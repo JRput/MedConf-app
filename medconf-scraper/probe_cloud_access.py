@@ -19,7 +19,8 @@ Results JSON, per domain: {"domain", "cleared", "verdict", "cleared_url",
 "browser_cleared", "results": [...]}. Per URL (old keys unchanged): url,
 cleared (= browser-only navigation verdict), secs, title, len, reason, marker
 or error; NEW per URL: production_fetch = {ok, length, challenge, blocked,
-unreachable, elapsed_ms}. Top-level "cleared" is now the production verdict.
+unreachable, elapsed_ms}; bot_fetch = the same block fetched with the MedConfBot
+User-Agent; per domain bot_verdict / bot_cleared_url. Top-level "cleared" is now the production verdict.
 """
 import json
 import os
@@ -42,7 +43,10 @@ except ImportError as e:  # fail loudly: a probe that cannot use the production 
 _MARKER_RE = re.compile(r"(?i)(just a moment|attention required|verif\w+ (?:you are )?human|security verification|access denied|cf-chl|challenge-platform|turnstile|captcha)")
 
 
-def production_probe(url, browser, fetch=None, reset=None, problems=None):
+BOT_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; MedConfBot)"}  # same literal as extractors/eha_congress.py
+
+
+def production_probe(url, browser, fetch=None, reset=None, problems=None, headers=None):
     """Fetch `url` the way the scraper does and describe the outcome.
 
     ok = a body came back, it carries no challenge marker and links to more
@@ -54,7 +58,7 @@ def production_probe(url, browser, fetch=None, reset=None, problems=None):
     reset()
     t = time.time()
     try:
-        body = fetch(url, browser=browser)
+        body = fetch(url, browser=browser, headers=headers) if headers else fetch(url, browser=browser)
     except Exception:  # fetch_html never raises; a fake or a bug must not kill the probe
         body = None
     elapsed = int((time.time() - t) * 1000)
@@ -94,16 +98,29 @@ def domain_verdict(results):
     return "unreachable", None
 
 
-def probe_domain(cand, browser, prod=production_probe, brow=browser_probe):
+def bot_domain_verdict(results):
+    """Same logic as domain_verdict, over each URL's bot_fetch block."""
+    return domain_verdict([{"url": r["url"], "production_fetch": r["bot_fetch"]} for r in results])
+
+
+def probe_domain(cand, browser, prod=production_probe, brow=browser_probe, bot=None):
+    """One request per URL per agent: default agent (production_fetch) and the
+    MedConfBot agent (bot_fetch), both through the production fetch path. The
+    default-agent verdict stops at the first cleared URL as before; the bot
+    agent is tried on the same URLs."""
+    bot = bot or (lambda url, b: production_probe(url, b, headers=BOT_HEADERS))
     results = []
     for url in cand["candidate_urls"]:
         rec = brow(url, browser)
         rec["production_fetch"] = prod(url, browser)
+        rec["bot_fetch"] = bot(url, browser)
         results.append(rec)
-        if rec["production_fetch"]["ok"]:
+        if rec["production_fetch"]["ok"] and rec["bot_fetch"]["ok"]:
             break
     verdict, url = domain_verdict(results)
+    bverdict, burl = bot_domain_verdict(results)
     return {"domain": cand["domain"], "cleared": verdict == "cleared", "verdict": verdict, "cleared_url": url,
+            "bot_verdict": bverdict, "bot_cleared_url": burl,
             "browser_cleared": any(r["cleared"] for r in results), "results": results}
 
 
@@ -118,13 +135,17 @@ def main(argv):
             rec = probe_domain(c, b)
             last = rec["results"][-1]
             print(f"{rec['verdict'].upper():11} {c['domain']:36} {last['production_fetch']['elapsed_ms']}ms "
-                  f"browser_only={'cleared' if rec['browser_cleared'] else 'no'} url={rec['cleared_url'] or '-'}", flush=True)
+                  f"bot={rec['bot_verdict']} browser_only={'cleared' if rec['browser_cleared'] else 'no'} url={rec['cleared_url'] or '-'}", flush=True)
             out.append(rec)
     finally:
         b.close()
     print("SUMMARY (production fetch path):")
     for label in ("cleared", "challenged", "unreachable"):
         names = [f"{r['domain']} ({r['cleared_url']})" if label == "cleared" else r["domain"] for r in out if r["verdict"] == label]
+        print(f"  {label}: {', '.join(names) if names else '-'}")
+    print("SUMMARY (MedConfBot agent):")
+    for label in ("cleared", "challenged", "unreachable"):
+        names = [f"{r['domain']} ({r['bot_cleared_url']})" if label == "cleared" else r["domain"] for r in out if r["bot_verdict"] == label]
         print(f"  {label}: {', '.join(names) if names else '-'}")
     print(f"SUMMARY: {sum(r['cleared'] for r in out)}/{len(out)} cleared")
     json.dump(out, open(out_path, "w"), indent=1)

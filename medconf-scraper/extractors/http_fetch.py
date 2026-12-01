@@ -167,7 +167,8 @@ def _fetch_via_own_page(url: str, page: Any, wait_s: float = 20.0, expect_select
         return None
 
 
-def _fetch_via_browser(url: str, page: Any, wait_s: float = 20.0, expect_selector: Optional[str] = None) -> Optional[str]:
+def _fetch_via_browser(url: str, page: Any, wait_s: float = 20.0, expect_selector: Optional[str] = None,
+                       user_agent: str = DEFAULT_USER_AGENT) -> Optional[str]:
     """Fetch `url` in a brand-new context+page on `page`'s Browser, waiting
     briefly for a challenge interstitial to auto-resolve. Never touches
     `page` itself.
@@ -181,7 +182,7 @@ def _fetch_via_browser(url: str, page: Any, wait_s: float = 20.0, expect_selecto
     new_context = None
     new_page = None
     try:
-        new_context = page.context.browser.new_context(user_agent=DEFAULT_USER_AGENT)
+        new_context = page.context.browser.new_context(user_agent=user_agent)
         new_page = new_context.new_page()
         new_page.set_default_timeout(30000)
         new_page.goto(url, wait_until="load", timeout=30000)
@@ -281,7 +282,8 @@ def fetch_html(
         return None
 
     logger.warning(f"http_fetch: falling back to Playwright (new page) for {url}")
-    result = _fetch_via_browser(url, page, expect_selector=expect_selector)
+    result = _fetch_via_browser(url, page, expect_selector=expect_selector,
+                                user_agent=req_headers.get("User-Agent", DEFAULT_USER_AGENT))
     if result is None:
         _finish_failed(url, browser, httpx_blocked)
     return result

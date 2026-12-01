@@ -1,0 +1,74 @@
+[
+ {
+  "domain": "aapexperience.org",
+  "candidate_urls": [
+   "https://aapexperience.org/future-dates/",
+   "https://aapexperience.org/"
+  ],
+  "notes": "robots.txt (1 Dec 2026, readable locally): User-agent * Disallow empty = everything allowed; Crawl-delay 10 (the probe makes one request per URL per agent). Listing path /future-dates/ allowed."
+ },
+ {
+  "domain": "eans.org",
+  "candidate_urls": [
+   "https://www.eans.org/events/event_list.asp",
+   "https://www.eans.org/"
+  ],
+  "notes": "robots.txt could not be read: www.eans.org/robots.txt returns a Cloudflare 'Just a moment' challenge to curl (local, 1 Dec 2026), so no Disallow could be checked. The probe fetches only the listing and the home page, the same two pages the production source already reads."
+ },
+ {
+  "domain": "theabn.org",
+  "candidate_urls": [
+   "https://www.theabn.org/events/event_list.asp",
+   "https://www.theabn.org/"
+  ],
+  "notes": "robots.txt could not be read: www.theabn.org/robots.txt returns a Cloudflare 'Just a moment' challenge to curl (local, 1 Dec 2026), so no Disallow could be checked. Only the listing and the home page are fetched, as the production source does."
+ },
+ {
+  "domain": "faceconference.com",
+  "candidate_urls": [
+   "https://www.faceconference.com/",
+   "https://www.faceconference.com/registration/"
+  ],
+  "notes": "robots.txt is a 404 (1 Dec 2026): no restrictions published. /registration/ may 404; that is recorded, not an error."
+ },
+ {
+  "domain": "advance-he.ac.uk",
+  "candidate_urls": [
+   "https://advance-he.ac.uk/events/",
+   "https://advance-he.ac.uk/events/?query-10-page=2"
+  ],
+  "notes": "robots.txt (1 Dec 2026): User-agent * Disallow empty = all allowed, including /events/ and the query-string page."
+ },
+ {
+  "domain": "era-online.org",
+  "candidate_urls": [
+   "https://www.era-online.org/events/other-events/",
+   "https://www.era-online.org/"
+  ],
+  "notes": "robots.txt (1 Dec 2026): User-agent * Allow: /. The named AI/training crawlers (Amazonbot, ClaudeBot, GPTBot, CCBot, ...) are disallowed; MedConfBot is not named, so * applies and /events/other-events/ is allowed."
+ },
+ {
+  "domain": "arvo.org",
+  "candidate_urls": [
+   "https://www.arvo.org/annual-meeting",
+   "https://www.arvo.org/"
+  ],
+  "notes": "Listing URL = BASE_URL in extractors/arvo.py (https://www.arvo.org/annual-meeting). robots.txt (1 Dec 2026): User-agent * disallows only /cpresources/, /vendor/, /.env, /cache/; both URLs allowed."
+ },
+ {
+  "domain": "professional.heart.org",
+  "candidate_urls": [
+   "https://professional.heart.org/en/meetings",
+   "https://professional.heart.org/en/meetings/scientific-sessions"
+  ],
+  "notes": "robots.txt allows /en/ (checked 1 Dec 2026). A local headless Playwright fetch with a custom UA returned 200 on 20 Nov while the default agent got a Cloudflare 403. One request per URL per agent."
+ },
+ {
+  "domain": "astro.org",
+  "candidate_urls": [
+   "https://www.astro.org/meetings-and-education/",
+   "https://annualmeeting.astro.org/"
+  ],
+  "notes": "robots.txt itself sits behind a Cloudflare managed challenge for non-browser clients as of 1 Dec 2026, so no Disallow could be checked. Record verdicts only; no retries beyond one request per URL per agent."
+ }
+]

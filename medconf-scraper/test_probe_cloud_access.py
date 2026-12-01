@@ -73,19 +73,42 @@ def test_domain_verdict_picks_first_clearing_url_and_stops():
     def prod(url, browser):
         seen.append(url)
         return {"u1": BLK, "u2": OK, "u3": OK}[url]
-    rec = p.probe_domain({"domain": "x.test", "candidate_urls": ["u1", "u2", "u3"]}, None, prod=prod, brow=fake_brow)
+    rec = p.probe_domain({"domain": "x.test", "candidate_urls": ["u1", "u2", "u3"]}, None, prod=prod, brow=fake_brow, bot=_prod({"u1": BLK, "u2": OK, "u3": OK}))
     assert rec["verdict"] == "cleared" and rec["cleared"] and rec["cleared_url"] == "u2"
     assert seen == ["u1", "u2"]
     assert all("production_fetch" in r for r in rec["results"])
 
 
 def test_browser_only_clear_does_not_clear_domain():
-    rec = p.probe_domain({"domain": "x.test", "candidate_urls": ["u1"]}, None, prod=_prod({"u1": BLK}), brow=fake_brow)
+    rec = p.probe_domain({"domain": "x.test", "candidate_urls": ["u1"]}, None, prod=_prod({"u1": BLK}), brow=fake_brow, bot=_prod({"u1": BLK}))
     assert rec["verdict"] == "challenged" and not rec["cleared"] and rec["browser_cleared"]
 
 
 def test_domain_unreachable_and_mixed():
-    rec = p.probe_domain({"domain": "x.test", "candidate_urls": ["u1", "u2"]}, None, prod=_prod({"u1": UNR, "u2": UNR}), brow=fake_brow)
+    rec = p.probe_domain({"domain": "x.test", "candidate_urls": ["u1", "u2"]}, None, prod=_prod({"u1": UNR, "u2": UNR}), brow=fake_brow, bot=_prod({"u1": UNR, "u2": UNR}))
     assert rec["verdict"] == "unreachable" and rec["cleared_url"] is None
-    rec = p.probe_domain({"domain": "x.test", "candidate_urls": ["u1", "u2"]}, None, prod=_prod({"u1": UNR, "u2": BLK}), brow=fake_brow)
+    rec = p.probe_domain({"domain": "x.test", "candidate_urls": ["u1", "u2"]}, None, prod=_prod({"u1": UNR, "u2": BLK}), brow=fake_brow, bot=_prod({"u1": UNR, "u2": BLK}))
     assert rec["verdict"] == "challenged"
+
+
+def test_bot_probe_passes_bot_headers_only_for_bot():
+    calls = []
+
+    def fetch(u, browser=None, headers=None):
+        calls.append(headers)
+        return REAL
+    probs = {"blocked": 0, "unreachable": 0, "url": {}}
+    reset = lambda: probs.update(blocked=0, unreachable=0, url={})
+    p.production_probe("https://a.test/", FakeBrowser(), fetch=fetch, reset=reset, problems=probs)
+    p.production_probe("https://a.test/", FakeBrowser(), fetch=fetch, reset=reset, problems=probs, headers=p.BOT_HEADERS)
+    assert calls == [None, {"User-Agent": "Mozilla/5.0 (compatible; MedConfBot)"}]
+
+
+def test_bot_verdict_independent_of_default_verdict():
+    rec = p.probe_domain({"domain": "x.test", "candidate_urls": ["u1", "u2"]}, None,
+                         prod=_prod({"u1": BLK, "u2": BLK}), brow=fake_brow, bot=_prod({"u1": BLK, "u2": OK}))
+    assert rec["verdict"] == "challenged" and rec["bot_verdict"] == "cleared" and rec["bot_cleared_url"] == "u2"
+    assert all("bot_fetch" in r for r in rec["results"])
+    rec = p.probe_domain({"domain": "x.test", "candidate_urls": ["u1"]}, None,
+                         prod=_prod({"u1": OK}), brow=fake_brow, bot=_prod({"u1": UNR}))
+    assert rec["verdict"] == "cleared" and rec["bot_verdict"] == "unreachable" and rec["bot_cleared_url"] is None

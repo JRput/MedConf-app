@@ -107,9 +107,11 @@ class FakeBrowser:
     def __init__(self, new_context_to_return):
         self._new_context_to_return = new_context_to_return
         self.new_context_calls = 0
+        self.new_context_kwargs = []
 
     def new_context(self, **kwargs):
         self.new_context_calls += 1
+        self.new_context_kwargs.append(kwargs)
         return self._new_context_to_return
 
 
@@ -425,3 +427,28 @@ def test_interstitial_markers_still_detected_after_widget_exclusion():
     from browser import looks_like_challenge
     assert looks_like_challenge('<html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>', 200)
     assert looks_like_challenge('<html><body><a href="/a">a</a><a href="/b">b</a><input name="cf-chl-bypass"></body></html>', 200)
+
+
+def _fallback_ua(headers):
+    original = http_fetch.httpx.Client
+    try:
+        _patch_httpx_client(None, FakeResponse(403, "Forbidden"))
+        good_html = "<html><body>real page<a href='/a'>a</a><a href='/b'>b</a></body></html>"
+        caller_page, _ = _make_caller_page(FakePage([good_html]))
+        browser = FakeBrowserController(caller_page)
+        kwargs = {"headers": headers} if headers else {}
+        assert http_fetch.fetch_html("https://example.org/hub", browser=browser, timeout=5.0, **kwargs) == good_html
+        return caller_page.context.browser.new_context_kwargs
+    finally:
+        _restore_httpx_client(original)
+
+
+def test_browser_fallback_default_user_agent_unchanged():
+    assert _fallback_ua(None) == [{"user_agent": http_fetch.DEFAULT_USER_AGENT}]
+
+
+def test_browser_fallback_honours_declared_user_agent():
+    bot = "Mozilla/5.0 (compatible; MedConfBot)"
+    assert _fallback_ua({"User-Agent": bot}) == [{"user_agent": bot}]
+    # headers without a User-Agent keep the default
+    assert _fallback_ua({"Accept-Language": "en"}) == [{"user_agent": http_fetch.DEFAULT_USER_AGENT}]
