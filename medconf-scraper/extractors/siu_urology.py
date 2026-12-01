@@ -230,6 +230,11 @@ class SiuUrologyExtractor(BaseExtractor):
             else:
                 logger.warning(f"SIU: congress-{years[0]} highlights gave no upcoming dates")
         logger.info(f"SIU: {len(shells)} upcoming shells")
+        if not shells and parse_events_page(html):
+            # 2026-12-01: events grid parsed fine but every block is past and the latest congress
+            # (Florence, 11-14 Nov 2026) has ended; the 2027 edition is not announced yet.
+            self.verified_empty = "SIU events grid parsed; no upcoming events and the latest congress has ended"
+            return []
         return shells or None
 
     # ---- Phase B -----------------------------------------------------------
