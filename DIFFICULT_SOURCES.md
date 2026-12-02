@@ -48,6 +48,7 @@ Background: GitHub's hosted-runner IP range is challenged by Cloudflare/Wordfenc
 | 140 | AAN (American Academy of Neurology) | Terms forbid automated access and AI use; robots blocks AI crawlers. Owner excluded 2026-10-23 | The society offers a listing route / permission |
 | 141 | AAD (American Academy of Dermatology) | Terms forbid AI use. Excluded 2026-10-23 | As above |
 | 142 | CNS (Congress of Neurological Surgeons) | Terms forbid AI use. Excluded 2026-10-23 | As above |
+| 169 (pending) | Diabetes UK — dukpc.diabetes.org.uk conference subsite (fees, abstracts, venue) | Haymarket web terms cl. 3.2 ban scraping/bots/TDM/AI use without written consent (found 2026-12-02, wave 4). The parent site www.diabetes.org.uk is scraped for the listing; the subsite is never fetched, so fees stay absent | Diabetes UK / Haymarket grant written consent |
 | — | AAO-HNSF (American Academy of Otolaryngology–Head and Neck Surgery Foundation, entnet.org) | Terms of Use forbid making site materials accessible to "any application, software, bot, or website" that indexes/copies/analyses them, incl. AI training; robots also names ClaudeBot/GPTBot. Runner cleared it (probe 46934757900) but terms rule — wave 4 Gate 0, 2026-12-02 | The society offers a listing route / permission |
 | — | esge.com (ESGE society site) | Off-limits by its terms — ESGE Days 162 is scraped from esgedays.org instead | — |
 | — | Doctors Academy | Commercial course shop — owner's call, not built | Owner decision |
