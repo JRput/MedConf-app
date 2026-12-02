@@ -11,10 +11,8 @@ Rows (all `conference`, USD, specialty "Diabetes & Endocrinology"):
   fee grid on its own sub-page /scientific-sessions/registration-information (two <table class="ada-table"> grids: in-person and
   on-demand-only, columns Early bird / Advance / Final with a date row), late-breaking window on /scientific-sessions/abstracts.
 - Diabetes Technology Meeting: own page /meetings/diabetes-technology-meeting (save-the-date only: dates, no venue, no fees yet).
-- Clinical Update Conference: no own page on this host; the only link is the registration app corereg.cmrus.com/adacuc2027/
-  (Blazor SPA, sign-in required before any fee is shown, so fees stay absent: never log in). The row's source_url is the listing
-  anchor `meetings#clinical-update-conference` (a #fragment marks it a shared page, so discovery does not run on it), its booking_url is
-  the registration link, and its facts come from the listing paragraph.
+- Clinical Update Conference: has its own page /clinical-update-conference on this host, which publishes USD fee tiers (live check 2026-12-02).
+  The registration app corereg.cmrus.com/adacuc2027/ (Blazor SPA, sign-in required before any fee is shown) is never logged into.
 
 ADA's terms are copyright-only (no automation clause): only facts are stored (names, dates, venue, fees, links); descriptions are
 built from those facts, never copied prose. Public community events (Tour de Cure, Step Out, diabetes.org) are not on this

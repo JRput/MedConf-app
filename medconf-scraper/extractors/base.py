@@ -40,11 +40,18 @@ class BaseExtractor(ABC):
     `REFRESH_DETAIL_WHEN_NO_PRICING_DAYS` is read by scraper.py (default 7 for
     every extractor; None opts out): stored rows with no pricing tiers are
     re-detailed after that many days, capped per run, oldest first.
+
+    `FORBIDDEN_HOSTS` (default ()): hosts the pipeline must never fetch for this
+    source, e.g. a subsite whose terms bar scraping. Matching rule: a URL's host is
+    forbidden when it equals an entry or ends with "." + entry (host suffix on a
+    label boundary, case-insensitive). Currently enforced for the call-for-papers
+    link followed by llm_agent._ensure_submission_info.
     """
 
     verified_empty: Optional[str] = None
     DISCOVERY_ENABLED: bool = True
     DISCOVERY_HINTS: Optional["DiscoveryHints"] = None
+    FORBIDDEN_HOSTS: tuple = ()
 
     def __init__(self, source: Dict[str, Any]):
         self.source = source

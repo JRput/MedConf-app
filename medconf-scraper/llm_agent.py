@@ -401,6 +401,13 @@ class AgentLoop:
                 start = date.fromisoformat(str(merged.get("start_date"))[:10])
             except (ValueError, TypeError):
                 pass
+            forbidden = getattr(getattr(self, "extractor", None), "FORBIDDEN_HOSTS", ())
+            if forbidden and html:
+                from extractors.abstract_classifier import find_call_for_papers_link
+                cfp_host = (urlparse(find_call_for_papers_link(html, url) or "").hostname or "").lower()
+                if cfp_host and any(cfp_host == h or cfp_host.endswith("." + h) for h in forbidden):
+                    logger.info(f"  submission link skipped: forbidden host {cfp_host}")
+                    html = ""
             hit = classify_page_submission(text, html, url, date.today(), start)
             if not hit:
                 return

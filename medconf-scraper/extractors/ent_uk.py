@@ -11,8 +11,8 @@ LISTING
 - The calendar class is the owning ENT UK *group* (`entukevents`, `brsjuniors-...`), NOT the event type, so ENT UK / BACO vs "Third Party" cannot
   be read from the cell. The site's own type filter works on the calendar though: `...?view=month&type=89` is "Third Party Events"
   (90 = BACO, 88 = ENT UK Events). For every month that has events a second request with `type=89` yields the third-party ids; those go through a
-  clinician-relevance gate (`is_relevant_third_party`), everything else (ENT UK, BACO, group meetings) is kept. If the typed request fails, every
-  event of that month goes through the gate instead (fail-closed). Dropped titles are logged like BOA / BAAPS do.
+  clinician-relevance gate (`is_relevant_third_party`), everything else (ENT UK, BACO, group meetings) is kept. If the typed request fails, the month's rows are
+  kept ungated as ENT UK-owned (fail-open, WARNING logged; Third Party events are rare and clinical). Dropped titles are logged like BOA / BAAPS do.
 - robots.txt disallows 444 stale `/events/<id>/` pages individually: every event URL goes through `robots_gate.allowed()`; refused ones are skipped
   and counted in the log line.
 
@@ -490,9 +490,11 @@ class EntUkExtractor(BaseExtractor):
             if month_events:
                 tp = self._get_month(month_url(y, m, third_party=True))
                 if tp is None:
-                    logger.warning(f"ENT UK: third-party filter for {y}-{m:02d} unavailable - every event of the month goes through the relevance gate")
+                    # Level 2 rationale: Third Party events on this calendar are rare (zero today) and clinical, so on a
+                    # failed filter request keeping the month's rows ungated (fail-open on ENT UK's own rows, e.g. the
+                    # "Leadership Webinar") is the lesser error than dropping them for lacking an ENT word.
+                    logger.warning(f"ENT UK: third-party filter unavailable for {y}-{m:02d}; rows kept ungated")
                     gate_all_months.add((y, m))
-                    third_party.update(e["id"] for e in month_events)
                 else:
                     third_party |= parse_third_party_ids(tp)
         if not fetched:

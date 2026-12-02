@@ -229,12 +229,15 @@ def test_irrelevant_third_party_row_is_dropped_but_ent_uk_rows_stay(monkeypatch)
     assert "382" not in _ids(shells) and {"335", "371", "373", "372", "386", "381"} <= set(_ids(shells))
 
 
-def test_failed_third_party_request_gates_every_event_of_the_month(monkeypatch):
+def test_failed_third_party_request_keeps_the_months_rows_ungated(monkeypatch):
     _frozen(monkeypatch)
+    warnings = []
+    monkeypatch.setattr(ent_uk.logger, "warning", lambda msg, *a, **k: warnings.append(str(msg)))
     shells = _Ext(fail_third_party=True).list_shells_override()
     got = _ids(shells)
-    assert "382" not in got                                                             # no ENT cue + cannot prove it is ENT UK's own -> dropped
-    assert "335" in got and "372" in got and all(s["third_party"] for s in shells)      # titles with an ENT cue survive the gate
+    assert "382" in got                                                                 # ENT UK's own row without an ENT word is no longer dropped
+    assert "335" in got and "372" in got and not any(s["third_party"] for s in shells)
+    assert any("third-party filter unavailable for 2027-11; rows kept ungated" in w for w in warnings)
 
 
 def test_extract_detail_stamps_provenance_and_maps_event_type(monkeypatch):

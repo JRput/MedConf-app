@@ -76,6 +76,8 @@ def test_ticket_pdf_grid():
     by = {t["tier_label"]: t for t in tiers}
     k = "In-person · 3-day meeting · Member consultant · "
     assert by[k + "Early bird, before 8 Jan 2027"]["price_gbp"] == 395.0 and by[k + "Early bird, before 8 Jan 2027"]["is_early_bird"]
+    assert by[k + "Early bird, before 8 Jan 2027"]["early_bird_deadline"] == "2027-01-08"
+    assert all(t["early_bird_deadline"] is None for t in tiers if not t["is_early_bird"])
     assert by[k + "Late, after 20 Feb 2027"]["price_gbp"] == 495.0
     assert by["In-person · Single day · Non-member consultant · Mid, before 19 Feb 2027"]["price_gbp"] == 510.0
     assert by["In-person · Instructional course · Medical student / FY doctor · Early bird, before 8 Jan 2027"]["price_gbp"] == 50.0

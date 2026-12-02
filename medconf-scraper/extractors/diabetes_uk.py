@@ -176,6 +176,7 @@ def parse_event_page(html: str, today: Optional[date] = None) -> Dict[str, Any]:
 
 
 class DiabetesUkExtractor(BaseExtractor):
+    FORBIDDEN_HOSTS = ("dukpc.diabetes.org.uk",)   # terms-barred subsite: the pipeline's call-for-papers follow must never go there
     DISCOVERY_ENABLED = False            # never let the shared engine follow a link off a row (the flagship's links lead to a terms-restricted host)
 
     def __init__(self, source: Dict[str, Any]):

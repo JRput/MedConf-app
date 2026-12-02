@@ -223,6 +223,11 @@ def parse_ticket_pdf(text: str, start_iso: str, end_iso: Optional[str]) -> List[
     if set(seen_h) != {"EARLY", "MID", "LATE"}:
         return []
     frames = [("EARLY", "Early bird, " + seen_h["EARLY"], True), ("MID", "Mid, " + seen_h["MID"], False), ("LATE", "Late, " + seen_h["LATE"], False)]
+    early_iso: Optional[str] = None
+    for kind, rel, d, mon in heads:
+        if kind == "EARLY" and rel == "before" and _M3.get(mon.lower()):
+            early_iso = date(_deadline_year(int(d), _M3[mon.lower()], start), _M3[mon.lower()], int(d)).isoformat()
+            break
 
     rows: List[Tuple[str, List[float]]] = []
     i = 0
@@ -251,7 +256,7 @@ def parse_ticket_pdf(text: str, start_iso: str, end_iso: Optional[str]) -> List[
     def add(section: str, cat: str, vals: List[float]) -> None:
         for (_, fl, early), amt in zip(frames, vals):
             tiers.append({"tier_label": f"{section} · {cat} · {fl}", "price_gbp": amt, "currency": "GBP",
-                          "is_early_bird": early, "early_bird_deadline": None})
+                          "is_early_bird": early, "early_bird_deadline": early_iso if early else None})
 
     for cat, v in in_person:                                    # columns: 3-day (E,M,L) | single day (E,M,L) | instructional course (E,M,L)
         add("In-person · 3-day meeting", cat, v[0:3])

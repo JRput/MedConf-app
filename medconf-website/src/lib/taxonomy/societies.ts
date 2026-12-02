@@ -181,6 +181,10 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   // Wave 3 batch 3-D (2026-11-20)
   HIMSS: { short: 'HIMSS', name: 'HIMSS – Healthcare Information and Management Systems Society', kind: 'international', country: 'US' },
   ESSKA: { short: 'ESSKA', name: 'European Society for Sports Traumatology, Knee Surgery and Arthroscopy', kind: 'international', country: 'EU' },
+  ADA: { short: 'ADA', name: 'American Diabetes Association', kind: 'international', country: 'US' },
+  'Diabetes UK': { short: 'Diabetes UK', name: 'Diabetes UK', kind: 'specialist', country: 'UK' },
+  'ENT UK': { short: 'ENT UK', name: 'ENT UK – British Association of Otorhinolaryngology', kind: 'specialist', country: 'UK' },
+  BHS: { short: 'BHS', name: 'British Hip Society', kind: 'specialist', country: 'UK' },
   // AAN (American Academy of Neurology), AAD (American Academy of Dermatology) and
   // CNS (Congress of Neurological Surgeons) were excluded by the owner on 2026-10-23
   // (their terms forbid automated access / third-party reuse). scraper_sources rows
