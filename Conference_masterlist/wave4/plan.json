@@ -1,0 +1,144 @@
+{
+ "generated": "2026-12-02",
+ "next_free_id": 173,
+ "brief": "CLAUDE_CODE_PROMPT.md",
+ "batches": {
+  "4 multi_event": [
+   {
+    "domain": "professional.diabetes.org",
+    "source_id": 168,
+    "slug": "ada_meetings",
+    "candidate_urls": [
+     "https://professional.diabetes.org/meetings",
+     "https://professional.diabetes.org/scientific-sessions"
+    ],
+    "recon": {
+     "domain": "diabetes.org",
+     "status": "resolved",
+     "platform": "wordpress_other",
+     "js_required": false,
+     "listing_url": "https://professional.diabetes.org/meetings",
+     "api_url": "",
+     "bot_protection": "none",
+     "event_type_mix": "conference",
+     "detail_topology": "on_event_page",
+     "pagination": "none",
+     "volume_estimate": 3,
+     "expected_found": [
+      "ADA Scientific Sessions"
+     ],
+     "notes": "ADA maintains dual sites: public diabetes.org for community events (Tour de Cure, Step Out), and professional.diabetes.org for scientific conferences. The flagship \"ADA Scientific Sessions\" (2027, June 18-21 in Washington D.C.) is the primary conference. Drupal 10 CMS, server-side rendered, clean HTTP 200 response, no bot protection encountered.",
+     "batch": "4"
+    }
+   },
+   {
+    "domain": "diabetes.org.uk",
+    "source_id": 169,
+    "slug": "diabetes_uk",
+    "candidate_urls": [
+     "https://www.diabetes.org.uk/for-professionals/get-involved/conferences-and-events/events",
+     "https://dukpc.diabetes.org.uk/"
+    ],
+    "recon": {
+     "domain": "diabetes.org.uk",
+     "status": "resolved",
+     "platform": "wordpress_other",
+     "js_required": false,
+     "listing_url": "https://www.diabetes.org.uk/for-professionals/get-involved/conferences-and-events/events",
+     "api_url": "",
+     "bot_protection": "none",
+     "event_type_mix": "conference",
+     "detail_topology": "standard_subpages",
+     "pagination": "none",
+     "volume_estimate": 3,
+     "expected_found": [
+      "Diabetes UK Professional Conference"
+     ],
+     "notes": "Drupal 11 site hosting professional medical conferences. Diabetes UK Professional Conference 2027 (successor to 2026 Liverpool April 22-24 event) and Diabetes in Pregnancy Conference (10 Nov 2026) are documented with dates. Events listing page includes featured conferences. Professionals section clearly organized with conference details on dedicated subsites (dukpc.diabetes.org.uk).",
+     "batch": "4"
+    }
+   },
+   {
+    "domain": "entnet.org",
+    "source_id": 170,
+    "slug": "aao_hnsf",
+    "candidate_urls": [
+     "https://www.entnet.org/events/",
+     "https://www.entnet.org/events/calendar/"
+    ],
+    "recon": {
+     "domain": "entnet.org",
+     "status": "resolved",
+     "platform": "wordpress_other",
+     "js_required": false,
+     "listing_url": "https://www.entnet.org/events/",
+     "api_url": "",
+     "bot_protection": "cloudflare",
+     "event_type_mix": "mixed",
+     "detail_topology": "standard_subpages",
+     "pagination": "none",
+     "volume_estimate": 5,
+     "expected_found": [
+      "AAO-HNSF Annual Meeting & OTO EXPO"
+     ],
+     "notes": "WordPress site with Cloudflare protection. AAO-HNSF Annual Meeting (Oct 17-20, 2026) is upcoming flagship conference. Event calendar at /events/calendar/ lists all upcoming events. Registration pricing available on subpages. Mixed event types: conferences, courses, simulation events.",
+     "batch": "4"
+    }
+   },
+   {
+    "domain": "entuk.org",
+    "source_id": 171,
+    "slug": "ent_uk",
+    "candidate_urls": [
+     "https://www.entuk.org/events/"
+    ],
+    "recon": {
+     "domain": "entuk.org",
+     "status": "resolved",
+     "platform": "wordpress_other",
+     "js_required": false,
+     "listing_url": "https://www.entuk.org/events/",
+     "api_url": "",
+     "bot_protection": "none",
+     "event_type_mix": "conference",
+     "detail_topology": "on_event_page",
+     "volume_estimate": 3,
+     "pagination": "query_param",
+     "expected_found": [
+      "ENT UK National ENT Trauma Course 2026",
+      "SAS Conference 2026"
+     ],
+     "parked_reason": "",
+     "notes": "Live events directory with month-based calendar pagination. Upcoming events visible on listing page with dates/times (e.g., 30 Sep\u20132 Oct 2026). Filters by event type (BACO, ENT UK Events, Third Party) and specialty (Otology, Rhinology, Laryngology, etc.); detail pages exist per event.",
+     "batch": "4"
+    }
+   },
+   {
+    "domain": "britishhipsociety.com",
+    "source_id": 172,
+    "slug": "british_hip_society",
+    "candidate_urls": [
+     "https://britishhipsociety.com/meetings/events"
+    ],
+    "recon": {
+     "domain": "britishhipsociety.com",
+     "status": "resolved",
+     "platform": "wordpress_other",
+     "js_required": false,
+     "listing_url": "https://britishhipsociety.com/meetings/events",
+     "api_url": "",
+     "event_type_mix": "conference",
+     "volume_estimate": 4,
+     "detail_topology": "on_event_page",
+     "pagination": "none",
+     "bot_protection": "none",
+     "expected_found": [
+      "British Hip Society Annual Meeting"
+     ],
+     "notes": "DotNetNuke CMS with EasyDNNnews events module. Events listing page at /meetings/events displays 4 upcoming dated events (Sept 2026\u2013March 2027). Main flagship event is BHS Annual Meeting 2027 (10/03/2027\u201312/03/2027) at Manchester Central Convention Centre. Details (dates, location, abstracts info) appear on event detail pages. Some events link to external registrar sites (BOA, ORUK, Clockwork Medical).",
+     "batch": "4"
+    }
+   }
+  ]
+ }
+}

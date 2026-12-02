@@ -1,0 +1,40 @@
+[
+ {
+  "domain": "professional.diabetes.org",
+  "candidate_urls": [
+   "https://professional.diabetes.org/meetings",
+   "https://professional.diabetes.org/scientific-sessions"
+  ],
+  "notes": "Wave 4 (2026-12-02). Recon 2026-10: ADA maintains dual sites: public diabetes.org for community events (Tour de Cure, Step Out), and professional.diabetes.org for scientific conferences. The flagship \"ADA Scientific Sessions\" (2027, June 18-21 in Washington D.C.) is the primary conference. Drupal 10 CMS, server-side rendered, clean HTTP 200 response, no bot protection encountered. Professional site only (professional.diabetes.org). Ignore diabetes.org community events (Tour de Cure, Step Out) \u2014 not CPD."
+ },
+ {
+  "domain": "diabetes.org.uk",
+  "candidate_urls": [
+   "https://www.diabetes.org.uk/for-professionals/get-involved/conferences-and-events/events",
+   "https://dukpc.diabetes.org.uk/"
+  ],
+  "notes": "Wave 4 (2026-12-02). Recon 2026-10: Drupal 11 site hosting professional medical conferences. Diabetes UK Professional Conference 2027 (successor to 2026 Liverpool April 22-24 event) and Diabetes in Pregnancy Conference (10 Nov 2026) are documented with dates. Events listing page includes featured conferences. Professionals section clearly organized with conference details on dedicated subsites (dukpc.diabetes.org.uk). Flagship detail lives on the subsite dukpc.diabetes.org.uk \u2014 probe it too."
+ },
+ {
+  "domain": "entnet.org",
+  "candidate_urls": [
+   "https://www.entnet.org/events/",
+   "https://www.entnet.org/events/calendar/"
+  ],
+  "notes": "Wave 4 (2026-12-02). Recon 2026-10: WordPress site with Cloudflare protection. AAO-HNSF Annual Meeting (Oct 17-20, 2026) is upcoming flagship conference. Event calendar at /events/calendar/ lists all upcoming events. Registration pricing available on subpages. Mixed event types: conferences, courses, simulation events. WordPress behind Cloudflare \u2014 runner access unknown; built only if the probe clears."
+ },
+ {
+  "domain": "entuk.org",
+  "candidate_urls": [
+   "https://www.entuk.org/events/"
+  ],
+  "notes": "Wave 4 (2026-12-02). Recon 2026-10: Live events directory with month-based calendar pagination. Upcoming events visible on listing page with dates/times (e.g., 30 Sep\u20132 Oct 2026). Filters by event type (BACO, ENT UK Events, Third Party) and specialty (Otology, Rhinology, Laryngology, etc.); detail pages exist per event. Month-paginated calendar; filters BACO / ENT UK Events / Third Party. Keep ENT UK + BACO; relevance gate for Third Party (BOA/BAAPS precedent)."
+ },
+ {
+  "domain": "britishhipsociety.com",
+  "candidate_urls": [
+   "https://britishhipsociety.com/meetings/events"
+  ],
+  "notes": "Wave 4 (2026-12-02). Recon 2026-10: DotNetNuke CMS with EasyDNNnews events module. Events listing page at /meetings/events displays 4 upcoming dated events (Sept 2026\u2013March 2027). Main flagship event is BHS Annual Meeting 2027 (10/03/2027\u201312/03/2027) at Manchester Central Convention Centre. Details (dates, location, abstracts info) appear on event detail pages. Some events link to external registrar sites (BOA, ORUK, Clockwork Medical). DotNetNuke + EasyDNNnews; some events link out to BOA / ORUK / Clockwork Medical registrars."
+ }
+]
