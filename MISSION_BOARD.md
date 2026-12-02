@@ -125,7 +125,7 @@ Architecture rule: **platform-family extractors, not 186 bespoke modules.**
 | P1 Recon batch 2 (remaining 164 domains, `haiku`) | ✅ 2026-09-21 — 126 resolved · 29 parked · 9 out of scope → `recon.json` now covers all 184 |
 | P3 Wave 1d — ARVO 42 · IAS 43 · MDDUS 44 · MDU 45 | ✅ 2026-09-30 — **GATE PASSED** (cloud run green 5/5 groups, 44 active sources). +65 events (MDDUS 57). Cloud access probe (`probe_cloud_access.py` + `probe-cloud-access.yml`) showed only these 4 of 18 Cloudflare-parked domains are readable from runner IPs; the other 14 (ASTRO, AHA, HIMSS, ESSKA, EANS, ABN, USCAP, FACE, ESPNIC, IAS-adjacent…) block datacenter IPs → parked with reason. ARVO clears intermittently → 3-attempt retry. Also this cycle: FICM routing change (/index.php) fixed same day; remediator vision hangs capped (no SDK retries, 60 s, 15 images / 12 min per run). |
 | P3 Wave 2 (platform families) | ⬜ planned 2026-09-30 — see §7 |
-| P3 Wave 3+ (long tail) | ⬜ |
+| P3 Wave 3+ (long tail) | ✅ waves 3 (147–167) and 4 (168–172 minus 170) delivered 2026-12-02 — masterlist exhausted; remainder parked in DIFFICULT_SOURCES.md |
 | P4 CI scale-up | ⬜ |
 | P5 Gates | ⬜ per-wave |
 
