@@ -180,3 +180,7 @@ Disallow: /Activity-Feed/userId/
 | 5 | britishhipsociety.com | yes (avoid /ctl/) | no | BUILD |
 
 Decisions recorded: for host 2b the parent Diabetes UK terms were treated as the applicable terms. For host 2 both "Terms of website use" and the Acceptable Use Policy were read.
+
+
+## Correction 2026-12-02 (foreman)
+§2b is wrong: the dukpc.diabetes.org.uk footer links "Website Terms and Conditions" to https://haymarket.com/terms-and-conditions/#web-terms (Haymarket/Wonderly run the subsite). Clause 3.2 bans text/data mining, screen scraping, bots/spiders/scrapers and any use to train or test AI/LLMs without express written consent; cl. 3.4 reserves the EU copyright-directive rights. Verdict for dukpc.diabetes.org.uk: **STOP — not fetched**. Source 169 is built from www.diabetes.org.uk only.

@@ -1,0 +1,87 @@
+{
+  "source_id": 169,
+  "slug": "diabetes_uk",
+  "class_name": "DiabetesUkExtractor",
+  "status": "partial",
+  "file_written": "medconf-scraper/extractors/diabetes_uk.py",
+  "source_row": {
+    "source_name": "Diabetes UK Professional Events",
+    "society": "Diabetes UK",
+    "base_url": "https://www.diabetes.org.uk/for-professionals/get-involved/conferences-and-events",
+    "default_event_type": "conference",
+    "pagination_type": "single_page",
+    "pagination_template": null,
+    "max_pages_hint": 1,
+    "detail_is_multipage": false,
+    "active": true,
+    "extraction_instructions": "Listing is the diary table (Event | Date | In-Person/Virtual) on the conferences-and-events page; keep only upcoming rows that link to a diabetes.org.uk page, drop other organisers. The flagship Professional Conference lives on dukpc.diabetes.org.uk, whose Haymarket terms ban scraping and AI use: never fetch it, build the row from the diary row only (dates, city, format). Crawl-delay 5 on www. GBP only."
+  },
+  "registry_comment": "Diabetes UK professional events diary (flagship built from the diary row only; dukpc subsite is terms-restricted)",
+  "coverage_run": {
+    "date": "2026-12-02",
+    "pages_checked": 1,
+    "warnings": [
+      {
+        "code": "PRICE_TEXT_ON_PAGE",
+        "message": "no tiers but the page shows currency amounts",
+        "url": "https://www.diabetes.org.uk/for-professionals/get-involved/conferences-and-events#diabetes-uk-professional-conference-2027",
+        "evidence": "£50 M&S e-gift card."
+      }
+    ],
+    "blocking": true,
+    "exit_code": 2
+  },
+  "probe_results": {
+    "shells": 1,
+    "shells_forced_fallback": 1,
+    "details_tested": 1,
+    "with_date": 1,
+    "with_pricing": 0,
+    "with_venue": 0,
+    "with_description": 0,
+    "with_specialty": 1,
+    "with_city": 1
+  },
+  "test_urls": [
+    "https://www.diabetes.org.uk/for-professionals/get-involved/conferences-and-events",
+    "https://www.diabetes.org.uk/for-professionals/get-involved/conferences-and-events/pregnancy-conference",
+    "https://www.diabetes.org.uk/for-professionals/get-involved/conferences-and-events/events"
+  ],
+  "spot_check": [
+    {
+      "url": "https://www.diabetes.org.uk/for-professionals/get-involved/conferences-and-events",
+      "field": "flagship dates/city/format",
+      "site_says": "Diabetes UK Professional Conference 2027, Liverpool | 20 - 22 April 2027 | In Person",
+      "extractor_says": "2027-04-20..2027-04-22, Liverpool, in_person",
+      "match": true
+    },
+    {
+      "url": "https://www.diabetes.org.uk/for-professionals/get-involved/conferences-and-events/pregnancy-conference",
+      "field": "date/format/fee/CPD (past, parser only)",
+      "site_says": "took place online, Tuesday 10 November 2026, 10:00 to 16:00; Registration fee (including VAT) £36; 5 category 1 CPD points",
+      "extractor_says": "2026-11-10, online, 10:00-16:00, 36.0 GBP, 5.0 CPD; past+on-demand so no row and no tier",
+      "match": true
+    },
+    {
+      "url": "https://www.diabetes.org.uk/for-professionals/get-involved/conferences-and-events/events",
+      "field": "landing page is not the list",
+      "site_says": "3 promo boxes only (all-events, dukpc, pregnancy); all-events redirects to the diary",
+      "extractor_says": "diary URL used as base_url",
+      "match": true
+    }
+  ],
+  "concerns": [
+    "HAYMARKET TERMS (verbatim; handling approved by team-lead 2026-12-02): URL https://haymarket.com/terms-and-conditions/#web-terms, linked as 'Website Terms and Conditions' in the footer of https://dukpc.diabetes.org.uk/. Clause 3.2: \"you shall not conduct, facilitate, authorise or permit any text or data mining or 'screen scraping' in relation to our Website ... or use any Materials to train, develop, fine-tune, test, validate or improve any artificial intelligence or machine learning model, system or tool (including any large language model or generative AI system), without our express written consent. This includes using ... any 'robot', 'bot', 'spider', 'scraper' or other automated algorithm, code, device, program, tool, method, system, software, methodology or manual process to access, use, search, copy, monitor or extract any Material\". Clause 3.4 is an express reservation of rights (Art. 4(3) EU Directive 2019/790 and equivalents). Handling: zero dukpc fetches, no dukpc fixtures, booking_url and organiser_url are own-host www pages only, DISCOVERY_ENABLED=False, fees not recovered. The Diabetes in Pregnancy Conference (10 Nov 2026) is past and on-demand, so it is not listed.",
+    "LEVEL 3 TERMS STOP: dukpc.diabetes.org.uk footer links Haymarket 'Website Terms and Conditions' (haymarket.com/terms-and-conditions/#web-terms) whose clause 3.2 bans text/data mining, screen scraping, bots/scrapers and any use of material to train/test/improve AI/LLMs without written consent (clause 3.4 reserves rights). gate0.md section 2b said no terms link exists on that host: wrong, needs correcting. The dukpc subsite is NOT fetched by the extractor, NOT stored as any URL, and no dukpc fixture is saved. I did fetch 4 dukpc pages (home, tickets, abstract-submissions, venue-travel) for recon BEFORE finding the clause; their text was deleted and none is in the repo. Owner decision needed: obtain Haymarket/Diabetes UK written consent, or accept the flagship without fees.",
+    "Consequences: flagship 'Diabetes UK Professional Conference 2027' row has dates (20-22 Apr 2027), city Liverpool, in_person, is_flagship only. No venue, fees, description, CPD, or abstract data. Facts that exist on dukpc (for the owner's consent decision only): 18 CPD credits, Liverpool Experience Campus, abstract deadline passed (11 Sep 2026), GBP fee grid early/standard/late x 1/2/3 day. A later dukpc hop would need a hop in extract_detail and provenance: a dukpc page reached from the row's declared link is that event's own page.",
+    "The flagship's diary link redirects (301) to dukpc, so its stored booking_url/source_url is the diary URL plus a fragment (browser lands on the www diary page, never dukpc). Users reach the flagship from the diary page. Coverage 'tiers empty' is justified by the terms stop, not by a missed fee location; own-site page, sub-pages and external hop were deliberately not checked for the flagship.",
+    "Shared-file risk (Level 3, not touched): the remediator explorer is not robots/terms gated and could follow an organiser link to dukpc if one were ever stored; none is stored. DISCOVERY_ENABLED=False blocks scrape-time discovery. The scraper itself navigates the browser to booking_url (the www diary page) once per row, unpaced by crawl-delay.",
+    "Diary rows for other organisers (EASD, CVRM Professional Care, PCDO, ABCD DTN-UK, BDA, Nursing Live, SAHF, Diabetes Africa, Cardiovascular Health Summit) are dropped and logged: not Diabetes UK events, each host has its own unchecked terms. All 2026 rows except the flagship are past on 2026-12-02 anyway. The diary has typos (SAHF '26 - 22 November'): end before start is dropped.",
+    "Diabetes in Pregnancy Conference (10 Nov 2026, online, GBP 36, 5 CPD) is past and now an on-demand recording: not emitted (no is_on_demand row, no fee tier). If a 2027 edition is announced with a diary row linking to a diabetes.org.uk page, it flows through the own-host path (date line, 'Registration fee (including VAT) £x', CPD points), unproven on a live future page.",
+    "Plan said listing is .../events; that page is three promo boxes only. base_url is the diary page one level up (/professionals/conferences/all-events redirects there).",
+    "Coverage run fired PRICE_TEXT_ON_PAGE on '£50 M&S e-gift card': a site-wide JS banner on the diary page, not an event fee. Harness exits 2 for that reason only.",
+    "Provenance: city/region/dates on the flagship come from the diary entry; the pipeline stamps venue_evidence as own_page against the diary URL (the row's own address), which is the listing entry rather than a dedicated event page.",
+    "Checklist: multi-day range verified (20-22 Apr), no end_date left to merge; fees via external 'here' link: none on www; image fee tables: none; same-site registration sub-page: none on www (registration is on dukpc, stopped); two-hop external site: stopped for terms; poster/abstract: on dukpc, stopped; CTA text: none; city/venue: city only. Crawl-delay 5 honoured via robots_gate.pace for every own-host fetch (1 listing fetch per run); robots disallowed paths (?search, ?region, /documents, /resources) never requested. Needs: societies.ts entry 'Diabetes UK' (not touched). Not run: audit, live main.py.",
+    "Request count against www.diabetes.org.uk this session: about 12 (recon + 3 harness runs + curls), all >=3 s apart, most >=6 s."
+  ]
+}

@@ -166,6 +166,10 @@ from .esge_days import EsgeDaysExtractor
 from .eha_congress import EhaCongressExtractor
 from .himss_conference import HimssConferenceExtractor
 from .esska_congress import EsskaCongressExtractor
+from .ada_meetings import AdaMeetingsExtractor
+from .diabetes_uk import DiabetesUkExtractor
+from .ent_uk import EntUkExtractor
+from .british_hip_society import BritishHipSocietyExtractor
 from .cns import CnsExtractor
 from .eshre import EshreExtractor
 from .eular import EularExtractor
@@ -345,6 +349,10 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     165: EhaCongressExtractor,                # 165: EHA Congress (ehaweb.org/connect-network): single_congress; congress.ehaweb.org robots Disallow / — never fetched
     166: HimssConferenceExtractor,          # 166: HIMSS Global Health Conference (himssconference.com): single_congress, USD pass cards; himss.org blocked on the runner — never fetched
     167: EsskaCongressExtractor,            # 167: ESSKA Congress (esska-congress.org, biennial): single_congress; fees/abstracts not published until autumn 2027; esska.org blocked on the runner — never fetched
+    168: AdaMeetingsExtractor,              # 168: ADA professional meetings (professional.diabetes.org/meetings): prose listing, USD fee grids via bespoke parser; diabetes.org community events excluded (wave 4)
+    169: DiabetesUkExtractor,              # 169: Diabetes UK (www.diabetes.org.uk diary): own host ONLY — dukpc.diabetes.org.uk is Haymarket-terms-barred (scraping/AI ban), never fetched/stored; fees absent by design (wave 4)
+    171: EntUkExtractor,                   # 171: ENT UK events calendar (entuk.org/events, month walk 15 months, Third Party relevance gate; GBP ticket tables per membership grade) (wave 4)
+    172: BritishHipSocietyExtractor,       # 172: British Hip Society (britishhipsociety.com/meetings/events, DotNetNuke): fees via declared registrar link (rsm.ac.uk page / bhsmeeting.com ticket PDF), strong provenance (wave 4)
 }
 
 

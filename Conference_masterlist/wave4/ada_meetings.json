@@ -1,0 +1,93 @@
+{
+ "source_id": 168,
+ "slug": "ada_meetings",
+ "class_name": "AdaMeetingsExtractor",
+ "status": "done",
+ "file_written": "medconf-scraper/extractors/ada_meetings.py",
+ "source_row": {
+  "source_name": "American Diabetes Association (ADA) professional meetings",
+  "society": "ADA",
+  "base_url": "https://professional.diabetes.org/meetings",
+  "default_event_type": "conference",
+  "pagination_type": "single_page",
+  "pagination_template": null,
+  "max_pages_hint": 1,
+  "detail_is_multipage": false,
+  "active": true,
+  "extraction_instructions": "Listing: /meetings Drupal colour blocks, one h2 per meeting with a paragraph holding dates and (CUC) the city; blocks without a date are not events. Detail: Scientific Sessions and Diabetes Technology Meeting have own pages; fees are a pair of ada-table grids on /scientific-sessions/registration-information, abstract deadline on the event page. Clinical Update Conference has no page on this host (registration app is sign-in gated)."
+ },
+ "registry_comment": "ADA (168): professional.diabetes.org/meetings colour blocks (Scientific Sessions, DTM, CUC); USD; Diabetes & Endocrinology",
+ "coverage_run": {
+  "date": "2026-12-02",
+  "pages_checked": 3,
+  "warnings": [
+   {
+    "code": "PRICE_EXTERNAL_LINK",
+    "message": "no tiers but the page links to an external registration/event site",
+    "url": "https://professional.diabetes.org/meetings/diabetes-technology-meeting",
+    "evidence": "Login/Register -> https://my.diabetes.org/NC__Login?; More information -> https://cookiepedia.co.uk/giving-consent-to-cookies"
+   }
+  ],
+  "blocking": true,
+  "exit_code": 2
+ },
+ "probe_results": {
+  "shells": 3,
+  "shells_forced_fallback": 3,
+  "details_tested": 3,
+  "with_date": 3,
+  "with_pricing": 2,
+  "with_venue": 2,
+  "with_description": 3,
+  "with_specialty": 3,
+  "with_city": 2,
+  "with_abstract_deadline": 1
+ },
+ "test_urls": [
+  "https://professional.diabetes.org/scientific-sessions",
+  "https://professional.diabetes.org/clinical-update-conference",
+  "https://professional.diabetes.org/meetings/diabetes-technology-meeting"
+ ],
+ "spot_check": [
+  {
+   "url": "https://professional.diabetes.org/scientific-sessions/registration-information",
+   "field": "fee In-person Member Early bird",
+   "site_says": "Member EARLY BIRD $710 (1/6/27-3/4/27)",
+   "extractor_says": "710.0 USD, early_bird_deadline 2027-03-04",
+   "match": true
+  },
+  {
+   "url": "https://professional.diabetes.org/scientific-sessions",
+   "field": "dates/venue/abstract deadline",
+   "site_says": "Washington, D.C., June 18-21, 2027, Walter E. Washington Convention Center; abstracts until Tuesday, January 5, 2027",
+   "extractor_says": "2027-06-18..2027-06-21, that venue, abstract_deadline 2027-01-05",
+   "match": true
+  },
+  {
+   "url": "https://professional.diabetes.org/clinical-update-conference",
+   "field": "venue/city/fee",
+   "site_says": "Feb 5-7 2027, Marriott Marquis Houston, Houston, Texas; Physician (Member) Early Bird $485 to 12/10/26",
+   "extractor_says": "2027-02-05..07, Marriott Marquis Houston, Houston, 485.0 USD deadline 2026-12-10",
+   "match": true
+  },
+  {
+   "url": "https://professional.diabetes.org/meetings/diabetes-technology-meeting",
+   "field": "dates",
+   "site_says": "Save the Date! November 2-4, 2027 (no venue, no fees)",
+   "extractor_says": "2027-11-02..2027-11-04, no city, no tiers",
+   "match": true
+  }
+ ],
+ "concerns": [
+  "Level 2: standalone BaseExtractor subclass, not single_congress (3 events on one prose listing; single_congress models one congress per site) and not a WordPress/Tribe family (Drupal, no event markup).",
+  "Fees: pricing_tables.py was tried first on the registration grid and was lossy (dropped the Final column, no deadlines, truncated labels, merged the in-person and on-demand-only grids and flagged Advance as early bird), so a small bespoke grid parser handles both ADA layouts (SS: dates in a body row; CUC: dates inside header cells). Tiers carry evidence_url = the registration sub-page, identity own_page.",
+  "Coverage checklist verified: (1) multi-day ranges kept as start/end; (2) no 'here' links; (3) no image fee tables; (4) fees read from the event's own Registration sub-page via its real nav link (SS and CUC); (5) no two-hop needed; (6)/(7) SS abstracts: deadline 2027-01-05 plus late-breaking window as abstract_deadline_note from /scientific-sessions/abstracts, no PDF followed; (8) tier labels clean, 120-char cap, no CTA text; (9) venue/city read from the page, DTM has none published so none stored.",
+  "No fees stored for DTM (save-the-date page only, registration not open). The harness PRICE_EXTERNAL_LINK warning on DTM/CUC pages points at my.diabetes.org Login/Register and a cookie-policy link, not fee pages. CUC registration app corereg.cmrus.com/adacuc2027 is sign-in gated and is never entered; CUC fees come from the public professional.diabetes.org page instead.",
+  "CUC row: source_url is the own page /clinical-update-conference, booking_url is overridden to the registration app link (detail booking_url). Shared-page logic is not triggered since each row has a distinct own page.",
+  "Terms are copyright-only, so descriptions are one factual sentence built from stored fields, no copied prose and no LLM call (no soft field needs one; specialty is fixed). Community events (Tour de Cure, Step Out, diabetes.org) are not on this listing; any such block or link is logged ('community event excluded') and skipped; non-meeting blocks without a date (ADA Meeting News, Institute of Learning) are logged and skipped. diabetes.org community pages were never fetched.",
+  "robots: every fetch goes through robots_gate.allowed; only /meetings, the event pages, /registration-information and /abstracts are fetched, no query strings, no /search. Runner probe 46934757900 cleared the host via plain httpx; in forced-fallback the abstracts page returned 403 over httpx here and loaded via Playwright, shell counts equal (3/3). Total requests about 20 across harness runs plus recon.",
+  "Society code ADA and specialty 'Diabetes & Endocrinology' need entries in societies.ts / specialties.ts (foreman). Rows are all event_type conference (Scientific Sessions flagship via title/URL rule is not forced). Region stored as 'United States'; city 'Washington, D.C.' kept with its qualifier.",
+  "Only 3 events today; the listing text is prose, so a redesign of the colour blocks would yield zero shells (extractor logs skipped blocks; zero shells from a 200 page is a failure, not verified_empty).",
+  "Provenance: the pipeline stamps venue/abstract evidence against the shell's booking_url, which is each row's own page (the CUC registration-app link travels only as the detail booking_url override), so own_page is accurate. The SS late-breaking note comes from the event's own /abstracts sub-page; the deadline itself is also on the event page. Confirm in the live stored-row diff (LESSON #95)."
+ ]
+}

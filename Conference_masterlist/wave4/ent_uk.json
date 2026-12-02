@@ -1,0 +1,80 @@
+{
+  "source_id": 171,
+  "slug": "ent_uk",
+  "class_name": "EntUkExtractor",
+  "status": "done",
+  "file_written": "medconf-scraper/extractors/ent_uk.py",
+  "source_row": {
+    "source_name": "ENT UK Events",
+    "society": "ENT UK",
+    "base_url": "https://www.entuk.org/events/",
+    "default_event_type": "mixed",
+    "pagination_type": "single_page",
+    "pagination_template": null,
+    "max_pages_hint": 1,
+    "detail_is_multipage": false,
+    "active": true,
+    "extraction_instructions": "Listing is a month calendar (/events/calendar/date/YYYY/M?view=month); the extractor walks 15 months and dedupes by event id. Third Party events are found with the site's own type=89 filter and pass a clinician-relevance gate. Detail pages hold date/venue metadata lines, a free-text Event tab and a Prices tab whose table-striped ticket table is the authoritative GBP fee list."
+  },
+  "registry_comment": "ENT UK events (entuk.org month calendar; ENT UK + BACO + relevant third-party events, ticket-table fees, GBP)",
+  "coverage_run": {
+    "date": "2026-12-02",
+    "pages_checked": 5,
+    "warnings": [],
+    "blocking": false,
+    "exit_code": 0
+  },
+  "probe_results": {
+    "shells": 12,
+    "shells_forced_fallback": 12,
+    "details_tested": 5,
+    "with_date": 12,
+    "with_pricing": 8,
+    "with_venue": 7,
+    "with_description": 12,
+    "with_specialty": 12,
+    "note": "field counts over all 12 live shells parsed from the saved 2026-12-02 pages: date 12, fees 8 (3 pages have no fee published yet, 1 has registration closed), venue 7 (2 online, 3 'TBC'/region-only), abstract deadline or note 4, CPD points 1"
+  },
+  "test_urls": [
+    "https://www.entuk.org/events/386/ent_uk_national_ent_trauma_course_2027_london",
+    "https://www.entuk.org/events/373/bsfps_british_society_of_facial_plastic_surgery_juniors_day_and_annual_meeting_2027",
+    "https://www.entuk.org/events/381/brs_british_rhinological_society_juniors_day_annual_meeting_2027"
+  ],
+  "spot_check": [
+    {
+      "url": "events/386",
+      "field": "date/venue/fee",
+      "site_says": "10 May 2027 8:00AM-5:00PM; Medical Education Centre for UCLH, 250 Euston Road, Euston, London NW1 2PB; 'The \u00a3500 fee is inclusive of VAT'",
+      "extractor_says": "2027-05-10 08:00; venue 'Medical Education Centre for UCLH', city London; one GBP 500 tier 'Registration \u00b7 Course fee'",
+      "match": true
+    },
+    {
+      "url": "events/373",
+      "field": "fees/abstract/venue",
+      "site_says": "ticket table Member Consultant \u00a3160 advance (until 14 Jan) / \u00a3195 late; dinner \u00a345 add-on; abstract deadline Midnight Tuesday 15 December 2026; West Downs Centre, Winchester",
+      "extractor_says": "Member - Consultant Advance 160 (early bird deadline 2027-01-14) / Late 195; dinner not a tier; abstract_deadline 2026-12-15; city Winchester",
+      "match": true
+    },
+    {
+      "url": "events/381",
+      "field": "dates/abstract/early bird",
+      "site_says": "20 May 8:00AM - 21 May 6:00PM 2027; abstract deadline 17th Jan 2027; early bird ends 7th March 2027",
+      "extractor_says": "2027-05-20..2027-05-21; abstract_deadline 2027-01-17; Advance tiers early_bird_deadline 2027-03-07",
+      "match": true
+    }
+  ],
+  "concerns": [
+    "Level 2: standalone extractor (the site is an ASP.NET CMS, not WordPress/Tribe, so no family fits). Listing = month calendar walk of 15 months (current month + 14, ENT UK publishes ~11 months ahead; the tail has been empty since Dec 2027), 1 req/s, each month retried 3x and only accepted when the calendar grid is present. Requests per listing run: 15 month pages + one `type=89` (Third Party) request per month that has events (8 today) + 1 page per event detail.",
+    "Level 2 relevance rule: the calendar cell class is the owning ENT UK GROUP (entukevents, brsjuniors-...), not the event type, so Third Party cannot be read from the cell. The site's own filter `?view=month&type=89` is used to list third-party ids; those pass `is_relevant_third_party` (ENT/head-and-neck/otology/rhinology/audiology/airway cue in the title or the page's lead text, or a CPD cue plus clinical cue; admin/commercial words such as exhibitor, AGM, committee, dinner, golf always drop). If the typed request fails the whole month goes through the gate (fail-closed). ENT UK, BACO and group events are kept without the gate.",
+    "Dropped third-party titles: NONE today. Verified on 2026-12-02 that `type=89` returns zero events in each of the 8 months of the walk that have any event (and for Oct 2026); the rule is covered by unit tests only (10 parametrised titles incl. 'Exhibitor stand booking for ENT Expo', 'ENT Committee AGM', 'Leadership in Healthcare Summit', 'Cardiology Update 2027', 'Charity golf day for ENT' dropped; 'BSHENT Annual Meeting', 'Rhinoplasty Masterclass', 'Cadaveric Temporal Bone Dissection Course' kept). No live third-party example existed to fixture. BACO: no BACO event is in the upcoming calendar (BACO International 2026, /events/347, is a private page with no date and is not in the calendar).",
+    "Specialty string is 'ENT' (the specialty_classifier output and an existing raw key in specialties.ts mapping to ent-otolaryngology), not the label 'ENT / Otolaryngology', which is NOT a raw key in RAW_TO_CANONICAL and would land in Other.",
+    "robots.txt: every event URL goes through robots_gate.allowed(); refused ids are skipped and counted in the 'urls refused by robots.txt' log field (0 refused today). Detail fetches also check it. Terms: personal / non-commercial wording only, no automation ban (gate0 \u00a74). Default User-Agent only. No login anywhere.",
+    "Coverage checklist verified: (1) multi-day ranges: listing title attribute and detail date line both parsed, end_date kept (BSFPS, BSO, BRS); (2) fees via external 'here' links: none, registration is on entuk.org/events/<id>/book (member login) but the public Prices tab lists every ticket; (3) image fee tables: none seen on 12 pages; (4) same-site registration sub-page: `/book` needs an ENT UK account, never fetched; (5) two-hop external sites: none, organiser is ENTUK Enterprises Ltd on the same host; (6) poster competitions: 'Call for Abstracts' parsed (deadline or 'closed' note); (7) CFP PDFs: the BSFPS poster PDF was not parsed (discovery handles one PDF); (8) CTA text in tier labels: none, ticket names are stripped of the event name/year; (9) city/venue: header line parsed, 3 events have venue 'TBC' / a bare region ('West Midlands') and store no venue by design.",
+    "Fees: 8 of 12 events publish a price list now (7 ticket tables or fee sentence, 1 free webinar). 379 BOARS, 380 SFO Conference, 382 Global Health Conference say 'Registration will open in early 2027' (no fees yet); 335 BSHENT registration is closed with no prices tab. Empty pricing_tiers justified: Event tab, Prices tab and the same-site registration page (login) checked.",
+    "Large tier counts are real: ENT UK sells one ticket per membership grade (Member - Consultant, Member - ST1-3, Non Member - Retired ...), so BSFPS has 52 tiers, BRS 46, BSO 42, H&N Spring Meeting 30. They are kept 1:1 with the ticket table (grade granularity is the site's); the frontend PricingTable groups by label. Dinner / reception tickets are excluded as add-ons; member-only \u00a30.00 tickets are kept as \u00a30 tiers.",
+    "Ticket table is authoritative; the editorial member / non-member grids on the same tab duplicate it and are used only when no ticket table exists. Early-bird deadline comes from 'Advance booking is available from X until Y'.",
+    "LESSON #95 risk to check in the live run: the harness and production both read the server-rendered pages, which carry everything needed (no JS-only content seen), but the foreman should diff the stored rows for venue_name/city against the live pages after `main.py --run-now --source 171`.",
+    "Not touched: extractors/__init__.py (registry entry needed: 'ent_uk' -> EntUkExtractor), scraper_sources row (source_row above; base_url https://www.entuk.org/events/), societies.ts needs the 'ENT UK' code (name 'ENT UK', kind society, country UK), specialties.ts already maps 'ENT'. No shared-file change needed otherwise.",
+    "Provenance: pricing tiers carry evidence_url (event page) + evidence_identity own_page; venue_/abstract_ evidence fields are stamped too; organiser_url set only for third-party rows."
+  ]
+}

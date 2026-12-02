@@ -1,0 +1,93 @@
+{
+  "source_id": 172,
+  "slug": "british_hip_society",
+  "class_name": "BritishHipSocietyExtractor",
+  "status": "done",
+  "file_written": "medconf-scraper/extractors/british_hip_society.py",
+  "source_row": {
+    "source_name": "British Hip Society Meetings",
+    "society": "BHS",
+    "base_url": "https://britishhipsociety.com/meetings/events",
+    "default_event_type": "conference",
+    "pagination_type": "single_page",
+    "pagination_template": null,
+    "max_pages_hint": 1,
+    "detail_is_multipage": false,
+    "active": true,
+    "extraction_instructions": "EasyDNNnews events list on DotNetNuke: one bhs-event-card per upcoming event (date tile, title link, dd/mm/yyyy calendar line, location line), no pagination. Detail page has an info aside and one declared external registration link (RSM page or bhsmeeting.com) followed only if robots allow and the page names the edition's dates. Never fetch /ctl/ URLs."
+  },
+  "registry_comment": "British Hip Society events (EasyDNNnews list; fees from the declared RSM / bhsmeeting.com registrar)",
+  "coverage_run": {
+    "date": "2026-12-02",
+    "pages_checked": 2,
+    "warnings": [],
+    "blocking": false,
+    "exit_code": 0
+  },
+  "probe_results": {
+    "shells": 2,
+    "shells_forced_fallback": 2,
+    "details_tested": 2,
+    "with_date": 2,
+    "with_pricing": 2,
+    "with_venue": 2,
+    "with_description": 2,
+    "with_specialty": 2,
+    "tiers_trauma_symposium": 19,
+    "tiers_annual_meeting": 77
+  },
+  "test_urls": [
+    "https://britishhipsociety.com/meetings/events/trauma-symposium-2027",
+    "https://britishhipsociety.com/meetings/events/bhs-annual-meeting-2027",
+    "https://www.bhsmeeting.com/ (declared registrar; ticket PDF)"
+  ],
+  "spot_check": [
+    {
+      "url": "https://britishhipsociety.com/meetings/events/trauma-symposium-2027",
+      "field": "dates",
+      "site_says": "01/02/2027 08:30 - 02/02/2027 18:00",
+      "extractor_says": "2027-02-01 / 2027-02-02 08:30",
+      "match": true
+    },
+    {
+      "url": "https://britishhipsociety.com/meetings/events/trauma-symposium-2027",
+      "field": "venue",
+      "site_says": "Royal Society of Medicine, 1 Wimpole St, Marylebone, London, W1G 0AE",
+      "extractor_says": "Royal Society of Medicine / London / London",
+      "match": true
+    },
+    {
+      "url": "https://www.rsm.ac.uk/events/orthopaedics/2026-27/orv02/",
+      "field": "fees",
+      "site_says": "Non-member Consultant/GP/SAS £141 Day 1 and Day 2; Student £25; members £0 + optional lunch £35.75; early bird until 28 Dec 2026",
+      "extractor_says": "19 tiers, same values, GBP, strong",
+      "match": true
+    },
+    {
+      "url": "https://britishhipsociety.com/meetings/events/bhs-annual-meeting-2027",
+      "field": "dates+venue",
+      "site_says": "10/03/2027 - 12/03/2027, Manchester Central Petersfield M2 3GX / Manchester Central Convention Centre",
+      "extractor_says": "2027-03-10..12, Manchester Central Convention Centre, Manchester",
+      "match": true
+    },
+    {
+      "url": "https://www.bhsmeeting.com/ (declared registrar; ticket PDF)",
+      "field": "fees",
+      "site_says": "PDF image checked by eye: In-person 3-day member consultant £395/£460/£495; live-stream member consultant £350/£415/£440; single day non-member consultant £450/£510/£565",
+      "extractor_says": "77 GBP tiers incl. those values",
+      "match": true
+    }
+  ],
+  "concerns": [
+    "Listing holds only 2 upcoming events on 2026-12-02 (Trauma Symposium 2027, Annual Meeting 2027); recon's ~4 included events that have since passed.",
+    "Registrars touched: rsm.ac.uk (declared 'Find out more' link; robots Allow /) and bhsmeeting.com (declared 'Meeting details' link; robots Allow /, ticket PDF under /_files/). Not touched: pci.jotform.com (payment form behind the PDF buttons), any ORUK / Clockwork Medical host (no current event links to them).",
+    "rsm.ac.uk answers httpx with 403 and fetch_html's browser fallback reports 'challenge/empty-shell' even though a plain browser navigation returns the full page (291 KB, price tables). The extractor therefore falls back to browser.navigate for the registrar and navigates back to the BHS page afterwards. Shared-file note for the foreman: http_fetch's challenge heuristic misreads rsm.ac.uk (not changed).",
+    "Abstract info for the Annual Meeting is NOT returned: bhsmeeting.com says 'Submit your Abstracts - closing 11.59pm on 27th November 2026' (already closed), but discovery rates that page weak_identity (verified by running discovery.discover) and llm_agent._stamp_own_page_fields would overwrite an extractor-supplied abstract_evidence_url/identity with the BHS page / own_page, mislabelling the provenance. Left to the pipeline; shared-file question for the foreman. The BHS page itself only says abstracts 'will be available from end of September 2026'.",
+    "Annual Meeting fees come from the 'Ticket Prices' PDF (two grids, 75 grid tiers + 2 BOMFA parallel-meeting tiers). Accepted only when the PDF's 'Friday 12th March' matches the event's last-day weekday, 5+5 category rows have 9 / 6 prices and the three timeframe headers exist; verified against a rendered image of the PDF (Option 1 In-Person = 9 columns incl. single day; Option 2 Live-stream = 6). Early/mid/late deadlines say 'before 8 Jan' / 'before 19 Feb' / 'after 20 Feb' with no year: year inferred as the latest date not after the event start; early_bird_deadline left null (is_early_bird True) rather than guess the day before.",
+    "RSM tiers: members pay £0 (RSM members attend free) plus optional lunch £35.75, emitted once as 'All categories · Optional lunch'. The page also says 'Registrations will close on 3 December 2026' while saying early-bird runs to 28 Dec 2026 (contradictory on the source); only the early-bird sentence is used.",
+    "CPD: bhsmeeting.com says '22.5 CPD points - applied for from RCSEd'; not accredited yet, so cpd_points / cpd_accredited stay null.",
+    "Coverage checklist verified: 1 multi-day ranges (end_date set from the listing/detail range, both events); 2 fees on an external link (followed through the declared link only); 3 image fee tables (none: the grid is a text PDF; bhsmeeting home has icons only); 4 same-site Registration sub-page (none on britishhipsociety.com); 5 two hops (listing -> event page -> registrar, no further hop); 6 poster / case competitions (none stated on either BHS page); 7 call-for-papers PDF (the programme PDF was not parsed; abstract deadline comes from the HTML only, see above); 8 CTA text in tier labels (labels built from table headings only); 9 venue/city on page (stored from the Location line, hint line for the Manchester venue name).",
+    "Never fetched: any /ctl/ URL, the login page, the Past BHS Meetings page. Requests to britishhipsociety.com during development about 12 (listing, 2 event pages, 3 harness runs x 3, robots, terms), plus a handful to rsm.ac.uk and bhsmeeting.com.",
+    "event_type is 'conference' for both (a 2-day symposium and the annual meeting); 'course'/'workshop' only if a title says so. Annual Meeting is flagged is_flagship. Specialty string is 'Trauma & Orthopaedics' (already mapped to msk-trauma-orthopaedics in specialties.ts). Society code 'BHS' is for the foreman to add to societies.ts."
+  ]
+}
