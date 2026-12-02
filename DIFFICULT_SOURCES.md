@@ -48,6 +48,7 @@ Background: GitHub's hosted-runner IP range is challenged by Cloudflare/Wordfenc
 | 140 | AAN (American Academy of Neurology) | Terms forbid automated access and AI use; robots blocks AI crawlers. Owner excluded 2026-10-23 | The society offers a listing route / permission |
 | 141 | AAD (American Academy of Dermatology) | Terms forbid AI use. Excluded 2026-10-23 | As above |
 | 142 | CNS (Congress of Neurological Surgeons) | Terms forbid AI use. Excluded 2026-10-23 | As above |
+| — | AAO-HNSF (American Academy of Otolaryngology–Head and Neck Surgery Foundation, entnet.org) | Terms of Use forbid making site materials accessible to "any application, software, bot, or website" that indexes/copies/analyses them, incl. AI training; robots also names ClaudeBot/GPTBot. Runner cleared it (probe 46934757900) but terms rule — wave 4 Gate 0, 2026-12-02 | The society offers a listing route / permission |
 | — | esge.com (ESGE society site) | Off-limits by its terms — ESGE Days 162 is scraped from esgedays.org instead | — |
 | — | Doctors Academy | Commercial course shop — owner's call, not built | Owner decision |
 | — | Harley Academy / SkinViva | Commercial aesthetics training — owner's call, not built | Owner decision |
