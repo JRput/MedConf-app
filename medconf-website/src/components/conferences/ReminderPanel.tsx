@@ -6,9 +6,11 @@ import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 import type { Conference, UserReminder, ReminderType, CourseSession } from '@/lib/types'
 import { isCourseLike, upcomingSessions } from '@/lib/conference-helpers'
-import { Bell, Plus, X, Clock, AlertCircle, Check } from 'lucide-react'
+import Link from 'next/link'
+import { Bell, Plus, X, Clock, AlertCircle, Check, Settings2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { leadDaysLabel, nextEarlyBirdDate } from '@/lib/reminders/labels'
 
 interface Props {
   conference: Conference
@@ -41,6 +43,8 @@ export function ReminderPanel({ conference, sessions }: Props) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [justSaved, setJustSaved] = useState(false)
+  // Earliest future early-bird end date among this event's tiers (null when none).
+  const [earlyBirdDate, setEarlyBirdDate] = useState<string | null>(null)
 
   // Only multi-session courses use the session picker. Single-date courses
   // (no course_sessions rows) fall back to the conventional date-based
@@ -60,6 +64,9 @@ export function ReminderPanel({ conference, sessions }: Props) {
         conference.abstract_deadline
           ? { type: 'abstract_deadline', label: 'Abstract deadline', targetDate: conference.abstract_deadline }
           : null,
+        earlyBirdDate
+          ? { type: 'registration_deadline', label: 'Early-bird price ends', targetDate: earlyBirdDate }
+          : null,
         conference.start_date
           ? { type: 'conference_start', label: 'Conference start', targetDate: conference.start_date }
           : null,
@@ -77,18 +84,22 @@ export function ReminderPanel({ conference, sessions }: Props) {
       if (data) setReminders(data as UserReminder[])
       setLoading(false)
     }
+    const loadEarlyBird = async () => {
+      const { data } = await supabase
+        .from('pricing_tiers')
+        .select('early_bird_deadline')
+        .eq('conference_id', conference.id)
+        .not('early_bird_deadline', 'is', null)
+      if (data) setEarlyBirdDate(nextEarlyBirdDate(data as { early_bird_deadline: string | null }[], todayIso()))
+    }
     load()
+    loadEarlyBird()
   }, [user, conference.id, supabase])
 
-  // Default to whichever type is available when opening the form
-  useEffect(() => {
-    if (showForm && availableTypes.length > 0) {
-      const firstAvail = availableTypes[0].type
-      if (!availableTypes.find(t => t.type === reminderType)) {
-        setReminderType(firstAvail)
-      }
-    }
-  }, [showForm])
+  // The chosen type, falling back to the first available one. Derived during render rather than
+  // synced from an effect: the available types change as the early-bird date loads.
+  const effectiveReminderType: ReminderType =
+    availableTypes.find(t => t.type === reminderType)?.type ?? availableTypes[0]?.type ?? reminderType
 
   if (!user) return null
   if (availableTypes.length === 0) return null
@@ -99,7 +110,7 @@ export function ReminderPanel({ conference, sessions }: Props) {
     // For courses, the target_date is the chosen session's start_date.
     // For conferences, it comes from availableTypes (deadline / start).
     let targetDate: string | null = null
-    let effectiveType: ReminderType = reminderType
+    let effectiveType: ReminderType = effectiveReminderType
     if (isCourse) {
       effectiveType = 'conference_start'
       targetDate = selectedSessionDate || availableSessions[0]?.start_date || null
@@ -108,7 +119,7 @@ export function ReminderPanel({ conference, sessions }: Props) {
         return
       }
     } else {
-      const typeInfo = availableTypes.find(t => t.type === reminderType)
+      const typeInfo = availableTypes.find(t => t.type === effectiveReminderType)
       if (!typeInfo || !typeInfo.targetDate) {
         setError('This conference does not have a date for that reminder.')
         return
@@ -125,7 +136,35 @@ export function ReminderPanel({ conference, sessions }: Props) {
       return
     }
 
+    // Already set automatically with the same lead time: nothing to add.
+    const sameSlot = reminders.find(r => r.reminder_type === effectiveType && r.lead_time_days === leadDays && r.target_date === targetDate)
+    if (sameSlot && sameSlot.status === 'scheduled' && sameSlot.source === 'auto') {
+      setError('That reminder is already set automatically.')
+      return
+    }
+
     setSaving(true)
+    // A reminder you switched off earlier still occupies its slot: turn it back on as a manual one.
+    if (sameSlot && sameSlot.status === 'cancelled') {
+      const { data: revived, error: reviveError } = await supabase
+        .from('user_reminders')
+        .update({ status: 'scheduled', source: 'manual', target_date: targetDate, scheduled_for: scheduled.toISOString().slice(0, 10) })
+        .eq('id', sameSlot.id)
+        .eq('user_id', user.id)
+        .select('*')
+        .single()
+      setSaving(false)
+      if (reviveError || !revived) {
+        setError('Could not create the reminder.')
+        return
+      }
+      setReminders(prev => prev.map(r => (r.id === sameSlot.id ? (revived as UserReminder) : r)))
+      setShowForm(false)
+      setJustSaved(true)
+      setTimeout(() => setJustSaved(false), 2500)
+      return
+    }
+
     const { error: insertError, data } = await supabase
       .from('user_reminders')
       .insert({
@@ -136,6 +175,7 @@ export function ReminderPanel({ conference, sessions }: Props) {
         target_date: targetDate,
         scheduled_for: scheduled.toISOString().slice(0, 10),
         status: 'scheduled',
+        source: 'manual',
       })
       .select('*')
       .single()
@@ -167,6 +207,23 @@ export function ReminderPanel({ conference, sessions }: Props) {
     }
   }
 
+  // Switching an automatic reminder off keeps the row (status 'cancelled') so the trigger never re-creates it.
+  const switchOffAuto = async (id: string) => {
+    const { error } = await supabase
+      .from('user_reminders')
+      .update({ status: 'cancelled' })
+      .eq('id', id)
+      .eq('user_id', user.id)
+    if (!error) {
+      setReminders(prev => prev.map(r => (r.id === id ? { ...r, status: 'cancelled' } : r)))
+    } else {
+      setError('Could not switch that reminder off. Please try again.')
+    }
+  }
+
+  const autoReminders = reminders.filter(r => r.source === 'auto' && r.status === 'scheduled')
+  const manualReminders = reminders.filter(r => r.status !== 'cancelled' && !(r.source === 'auto' && r.status === 'scheduled'))
+
   return (
     <section className="space-y-4 rounded-lg border border-border bg-surface p-5">
       <div className="flex items-center justify-between">
@@ -187,13 +244,45 @@ export function ReminderPanel({ conference, sessions }: Props) {
 
       {loading ? (
         <p className="type-small text-fg-subtle">Loading reminders…</p>
-      ) : reminders.length === 0 && !showForm ? (
+      ) : manualReminders.length === 0 && autoReminders.length === 0 && !showForm ? (
         <p className="type-small text-fg-muted">
           Get a notification in advance so you don&apos;t miss the deadline.
         </p>
       ) : (
+        <>
+        {autoReminders.length > 0 && (
+          <div className="space-y-2">
+            <p className="flex flex-wrap items-center gap-x-1.5 type-caption font-medium text-fg-muted">
+              <Settings2 className="size-3.5 text-fg-subtle" aria-hidden />
+              Set automatically —{' '}
+              <Link href="/settings" className="text-brand-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                change in Settings
+              </Link>
+            </p>
+            <ul className="space-y-2">
+              {autoReminders.map(r => (
+                <li key={r.id} className="flex items-center gap-3 rounded-md border border-border-subtle bg-surface-muted px-3 py-2.5">
+                  <Clock className="size-4 text-warn-text" aria-hidden />
+                  <div className="min-w-0 flex-1">
+                    <p className="type-small text-fg">
+                      {TYPE_LABEL[r.reminder_type]} · {leadDaysLabel(r.lead_time_days)}
+                    </p>
+                    <p className="type-caption text-fg-subtle">Fires {new Date(r.scheduled_for).toLocaleDateString('en-GB')}</p>
+                  </div>
+                  <button
+                    onClick={() => switchOffAuto(r.id)}
+                    aria-label={`Switch off automatic reminder: ${TYPE_LABEL[r.reminder_type]}`}
+                    className="inline-flex min-h-9 shrink-0 items-center rounded-md px-2 type-caption font-medium text-fg-muted transition-colors duration-150 hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    Switch off
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <ul className="space-y-2">
-          {reminders.map(r => (
+          {manualReminders.map(r => (
             <li
               key={r.id}
               className="flex items-center gap-3 rounded-md border border-border-subtle bg-surface-muted px-3 py-2.5"
@@ -201,7 +290,7 @@ export function ReminderPanel({ conference, sessions }: Props) {
               <Clock className={cn('size-4', r.status === 'sent' ? 'text-fg-subtle' : 'text-warn-text')} aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className={cn('type-small', r.status === 'sent' ? 'text-fg-subtle' : 'text-fg')}>
-                  {TYPE_LABEL[r.reminder_type]} · {r.lead_time_days} day{r.lead_time_days === 1 ? '' : 's'} before
+                  {TYPE_LABEL[r.reminder_type]} · {leadDaysLabel(r.lead_time_days)}
                 </p>
                 <p className="type-caption text-fg-subtle">
                   {r.status === 'sent'
@@ -221,11 +310,19 @@ export function ReminderPanel({ conference, sessions }: Props) {
             </li>
           ))}
         </ul>
+        </>
       )}
 
       {justSaved && (
         <div className="flex items-center gap-2 rounded-md border border-ok-border bg-ok-subtle px-3 py-2 type-small text-ok-text">
           <Check className="size-4" aria-hidden /> Reminder set.
+        </div>
+      )}
+
+      {!showForm && error && (
+        <div role="alert" className="flex items-center gap-2 rounded-md border border-danger-border bg-danger-subtle px-3 py-2 type-caption text-danger-text">
+          <AlertCircle className="size-4 shrink-0" aria-hidden />
+          {error}
         </div>
       )}
 
@@ -255,7 +352,7 @@ export function ReminderPanel({ conference, sessions }: Props) {
             <div>
               <label className="mb-1.5 block type-caption font-medium text-fg-muted">Remind me about</label>
               <select
-                value={reminderType}
+                value={effectiveReminderType}
                 onChange={e => setReminderType(e.target.value as ReminderType)}
                 className={selectClass}
               >
@@ -302,5 +399,9 @@ export function ReminderPanel({ conference, sessions }: Props) {
 const TYPE_LABEL: Record<ReminderType, string> = {
   abstract_deadline: 'Abstract deadline',
   conference_start: 'Conference start',
-  registration_deadline: 'Registration deadline',
+  registration_deadline: 'Early-bird price ends',
+}
+
+function todayIso(): string {
+  return new Date().toISOString().slice(0, 10)
 }

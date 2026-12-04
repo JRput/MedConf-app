@@ -129,6 +129,8 @@ export interface UserReminder {
   target_date: string // YYYY-MM-DD
   scheduled_for: string // YYYY-MM-DD
   status: ReminderStatus
+  /** 'auto' rows are created by the save trigger; 'manual' by the user. Absent before the UX Brief B migration. */
+  source?: 'manual' | 'auto'
   sent_at: string | null
   created_at: string
   updated_at: string

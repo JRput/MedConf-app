@@ -246,6 +246,7 @@ export function queryFacetsFixture(filters: Partial<DirectoryFilters> = {}): Dir
     countryName: {},
     band: countBy('price', bandOf),
     nonClinical: FIXTURE_EVENTS.filter((e) => isNonClinical(e) && matches(e, { ...f, nonClinical: true }, 'nonClinical')).length,
+    earlyBirdSoon: null,
     societiesLive: new Set(FIXTURE_EVENTS.filter((e) => !isNonClinical(e) || f.nonClinical).map((e) => e.society)).size,
     specialty,
   }

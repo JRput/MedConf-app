@@ -15,10 +15,12 @@ import { Button } from '@/components/ui/button'
 import { CalendarLinkCard } from '@/components/calendar/CalendarLinkCard'
 import { NamePrompt } from '@/components/dashboard/NamePrompt'
 import { greetingFor } from '@/lib/profile/greeting'
-import { buildDashboardFeedQueries } from '@/lib/profile/dashboard-queries'
+import { buildDashboardFeedQueries, buildEarlyBirdSoonQueries, mergeEarlyBird } from '@/lib/profile/dashboard-queries'
+import { EarlyBirdSoon } from '@/components/dashboard/EarlyBirdSoon'
 
 const DAYS_30 = 30 * 86_400_000
 const DAYS_7 = 7 * 86_400_000
+const DAYS_14 = 14 * 86_400_000
 
 /** Legacy profiles may still hold a raw specialty string from the old fixed
  *  onboarding list (e.g. "Cardiology") rather than a taxonomy slug — map
@@ -41,6 +43,8 @@ export default function DashboardPage() {
   const [deadlines, setDeadlines] = useState<DirectoryEvent[]>([])
   const [newInSpecialty, setNewInSpecialty] = useState<DirectoryEvent[]>([])
   const [feedLoading, setFeedLoading] = useState(true)
+  const [earlyBird, setEarlyBird] = useState<DirectoryEvent[]>([])
+  const [earlyBirdLoading, setEarlyBirdLoading] = useState(true)
 
   useEffect(() => {
     if (!user) return
@@ -86,6 +90,38 @@ export default function DashboardPage() {
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileLoaded, specialtySlug])
+
+  // Early-bird section: saved events first, then the user's specialty. Re-runs when the saved set changes.
+  const savedKey = useMemo(() => Array.from(savedIds).sort((a, b) => a - b).join(','), [savedIds])
+  useEffect(() => {
+    if (!profileLoaded || savedLoading) return
+    let cancelled = false
+    const today = new Date().toISOString().slice(0, 10)
+    const in14 = new Date(Date.now() + DAYS_14).toISOString().slice(0, 10)
+    const { saved: savedQ, specialty: specialtyQ } = buildEarlyBirdSoonQueries(supabase, {
+      specialtySlug,
+      rawSpecialties: specialtySlug ? expandSpecialtyFilter([specialtySlug]) : [],
+      savedIds: savedKey ? savedKey.split(',').map(Number) : [],
+      today,
+      in14,
+    })
+    Promise.all([savedQ ?? Promise.resolve({ data: [] }), specialtyQ ?? Promise.resolve({ data: [] })])
+      .then(([a, b]: Array<{ data: unknown }>) => {
+        if (cancelled) return
+        const toEvents = (r: { data: unknown }) => ((r.data ?? []) as DirectoryEventRow[]).map(directoryEventFromRow)
+        setEarlyBird(mergeEarlyBird(toEvents(a), toEvents(b)))
+        setEarlyBirdLoading(false)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setEarlyBird([])
+        setEarlyBirdLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileLoaded, savedLoading, specialtySlug, savedKey])
 
   const next30Days = useMemo(() => {
     const cutoff = new Date(Date.now() + DAYS_30).toISOString().slice(0, 10)
@@ -142,6 +178,13 @@ export default function DashboardPage() {
             }
           />
         </AccountSection>
+
+        <EarlyBirdSoon
+          events={earlyBird}
+          savedIds={savedIds}
+          onToggleSave={(id) => toggleSave(id)}
+          loading={earlyBirdLoading}
+        />
 
         {specialtySlug && (
           <AccountSection title={`Deadlines in ${specialtyLabel}`}>

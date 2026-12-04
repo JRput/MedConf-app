@@ -100,6 +100,7 @@ export function parseDirectoryUrl(params: URLSearchParams | string): DirectoryFi
     society: csv(p, 'society'),
     cpd: p.get('cpd') === '1',
     abstractsOpen: p.get('abstractsOpen') === '1',
+    earlyBirdSoon: p.get('earlybird') === '1',
     sort,
     page: Number.isFinite(pageRaw) && pageRaw > 0 ? Math.min(pageRaw, MAX_PAGE) : DEFAULT_FILTERS.page,
     pageSize:
@@ -129,6 +130,7 @@ export function serializeDirectoryFilters(f: DirectoryFilters): URLSearchParams 
   if (f.society.length) p.set('society', f.society.join(','))
   if (f.cpd) p.set('cpd', '1')
   if (f.abstractsOpen) p.set('abstractsOpen', '1')
+  if (f.earlyBirdSoon) p.set('earlybird', '1')
   // The default sort depends on whether a search term is present, so it is omitted only when it matches.
   if (f.sort !== defaultSortFor(f.q)) p.set('sort', f.sort)
   if (f.page !== DEFAULT_FILTERS.page) p.set('page', String(f.page))

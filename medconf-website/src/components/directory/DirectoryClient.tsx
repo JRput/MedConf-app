@@ -119,7 +119,7 @@ export function DirectoryClient({
   }
 
   function clearAll() {
-    navigate({ ...filters, q: '', dateFrom: null, dateTo: null, datePreset: null, format: [], type: [], specialty: [], region: [], scope: null, countryName: [], nonClinical: false, price: 'any', society: [], cpd: false, abstractsOpen: false, sort: sortAfterQueryChange(filters, ''), page: 1 })
+    navigate({ ...filters, q: '', dateFrom: null, dateTo: null, datePreset: null, format: [], type: [], specialty: [], region: [], scope: null, countryName: [], nonClinical: false, price: 'any', society: [], cpd: false, abstractsOpen: false, earlyBirdSoon: false, sort: sortAfterQueryChange(filters, ''), page: 1 })
   }
 
   const activeFilterCount = countActiveFilters(filters)
@@ -141,7 +141,7 @@ export function DirectoryClient({
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SearchInput value={filters.q} onChange={(q) => patch({ q })} className="w-full sm:max-w-sm" />
-          <QuickFilterChips filters={filters} onChange={patch} />
+          <QuickFilterChips filters={filters} onChange={patch} facets={data.facets} />
         </div>
       </header>
 

@@ -11,6 +11,7 @@ import { CpdLabel } from './CpdLabel'
 import { SocietyChip } from './SocietyChip'
 import { EventStatus } from './EventStatus'
 import { SaveToggle } from './SaveToggle'
+import { EarlyBirdLabel } from './EarlyBirdLabel'
 
 /**
  * The mobile unit. Same five facts as EventRow, restacked for a 390px viewport:
@@ -87,6 +88,7 @@ export function EventCardCompact({
         {event.format && <FormatBadge format={event.format} />}
         {place && <span className="truncate">{place}</span>}
         <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} />
+        <EarlyBirdLabel deadline={event.nextEarlyBirdDeadline} />
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-border-subtle pt-2.5">

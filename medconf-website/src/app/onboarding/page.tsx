@@ -226,7 +226,7 @@ function OnboardingWizard() {
                 autoComplete="name"
                 autoFocus
                 maxLength={FULL_NAME_MAX}
-                placeholder="Alex Taylor"
+                placeholder="Your full name"
                 value={fullName}
                 onChange={(e) => {
                   setFullName(e.target.value)

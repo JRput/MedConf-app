@@ -12,6 +12,7 @@ import { CpdLabel } from './CpdLabel'
 import { SocietyChip } from './SocietyChip'
 import { EventStatus } from './EventStatus'
 import { SaveToggle } from './SaveToggle'
+import { EarlyBirdLabel } from './EarlyBirdLabel'
 
 /**
  * The dense row — the directory's default unit from W2 onwards, rendered
@@ -107,6 +108,7 @@ export function EventRow({
             {event.format && <FormatBadge format={event.format} />}
             {place && <span className="truncate">{place}</span>}
             <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} />
+            <EarlyBirdLabel deadline={event.nextEarlyBirdDeadline} />
             <PriceLabel min={event.priceMin} max={event.priceMax} currency={event.currency} href={event.organiserUrl} approxGbp={event.priceFromGbp} approxVisible />
             <EventStatus event={event} />
           </div>
@@ -158,6 +160,7 @@ export function EventRow({
         </div>
 
         <div className="flex items-center justify-end gap-3 sm:gap-4">
+          <EarlyBirdLabel deadline={event.nextEarlyBirdDeadline} className="hidden md:inline-flex" />
           <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} className="hidden xl:inline-flex" />
           <EventStatus event={event} className="hidden md:inline-flex" />
           <PriceLabel min={event.priceMin} max={event.priceMax} currency={event.currency} href={event.organiserUrl} approxGbp={event.priceFromGbp} approxVisible className="w-28 shrink-0 justify-end text-right" />

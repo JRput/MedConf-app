@@ -23,6 +23,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { directoryEventFromRow, type DirectoryEvent, type DirectoryEventRow } from './directory'
 import { canonicalSpecialty, rawValuesForParent } from './taxonomy/specialties'
+import { earlyBirdSoonWindow } from './reminders/labels'
 
 export type DirectoryFormat = 'in_person' | 'online' | 'hybrid'
 export type DirectoryType = 'conference' | 'course' | 'workshop' | 'degree'
@@ -65,6 +66,7 @@ export function countActiveFilters(f: DirectoryFilters): number {
   if (f.society.length) n++
   if (f.cpd) n++
   if (f.abstractsOpen) n++
+  if (f.earlyBirdSoon) n++
   if (f.nonClinical) n++
   return n
 }
@@ -92,6 +94,8 @@ export interface DirectoryFilters {
   society: string[]
   cpd: boolean
   abstractsOpen: boolean
+  /** Earliest future early-bird price ends within the next 14 days (view column next_early_bird_deadline). */
+  earlyBirdSoon: boolean
   sort: DirectorySort
   page: number
   pageSize: number
@@ -113,6 +117,7 @@ export const DEFAULT_FILTERS: DirectoryFilters = {
   society: [],
   cpd: false,
   abstractsOpen: false,
+  earlyBirdSoon: false,
   sort: 'date',
   page: 1,
   pageSize: 30,
@@ -177,6 +182,11 @@ function applyFilters(query: any, f: DirectoryFilters, rawSpecialty: string[], u
   if (f.society.length) q = q.in('society', f.society)
   if (f.cpd) q = q.eq('cpd_accredited', true)
   if (f.abstractsOpen) q = q.eq('abstract_open', true)
+  if (f.earlyBirdSoon) {
+    // Mirrors directory_facets: next_early_bird_deadline between today and today + 14 days, inclusive.
+    const w = earlyBirdSoonWindow()
+    q = q.gte('next_early_bird_deadline', w.from).lte('next_early_bird_deadline', w.to)
+  }
 
   const { from, to } = effectiveDateRange(f)
   // Overlap semantics, not "starts inside the window": an event that started
@@ -400,6 +410,7 @@ async function queryRelevance(
   const { data, error } = await supabase.rpc('directory_relevance_ids', {
     p_q: f.q.trim(),
     ...rpcFilterParams(f, rawSpecialty),
+    p_early_bird_soon: f.earlyBirdSoon,
     p_limit: pageSize,
     p_offset: (page - 1) * pageSize,
   })
@@ -442,6 +453,8 @@ export interface DirectoryFacets {
   band: Record<string, number>
   /** Non-clinical events matching every other active filter (label of the toggle). */
   nonClinical: number
+  /** Events whose next early-bird price ends in the next 14 days, under every other active filter. */
+  earlyBirdSoon: number | null
   /** Societies with at least one live event (clinical unless the toggle is on); null if the RPC predates it. */
   societiesLive: number | null
   /** Rolled up from raw DB values to canonical parent slugs — see below. */
@@ -465,6 +478,7 @@ export async function queryFacets(
   const { data, error } = await supabase.rpc('directory_facets', {
     p_q: f.q.trim() || null,
     ...rpcFilterParams(f, rawSpecialty),
+    p_early_bird_soon: f.earlyBirdSoon,
   })
   if (error) throw error
 
@@ -480,6 +494,7 @@ export async function queryFacets(
     country_name?: Record<string, number>
     band?: Record<string, number>
     societies_live?: number
+    early_bird_soon?: number
   }
 
   const specialty: Record<string, number> = {}
@@ -498,6 +513,7 @@ export async function queryFacets(
     countryName: raw.country_name ?? {},
     band: raw.band ?? {},
     nonClinical: Number(raw.non_clinical ?? 0),
+    earlyBirdSoon: typeof raw.early_bird_soon === 'number' ? raw.early_bird_soon : null,
     societiesLive: typeof raw.societies_live === 'number' ? raw.societies_live : null,
     specialty,
   }

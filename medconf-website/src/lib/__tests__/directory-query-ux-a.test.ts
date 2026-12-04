@@ -139,6 +139,12 @@ describe('queryDirectory filters', () => {
 })
 
 describe('relevance path', () => {
+  it('sends p_early_bird_soon: true when the early-bird filter is on', async () => {
+    const { client, rpcCalls } = fakeSupabase({ rpc: { directory_relevance_ids: { data: [] } } })
+    await queryDirectory(client, { q: 'ESMO', sort: 'relevance', earlyBirdSoon: true })
+    expect(rpcCalls[0].fn).toBe('directory_relevance_ids')
+    expect(rpcCalls[0].args.p_early_bird_soon).toBe(true)
+  })
   it('asks the RPC for the page, then returns the rows in the RPC order with the RPC total', async () => {
     const { client, rpcCalls, tableCalls } = fakeSupabase({
       table: { data: [row(1), row(2), row(3)] }, // the view returns them in id order
@@ -146,7 +152,7 @@ describe('relevance path', () => {
     })
     const page = await queryDirectory(client, { q: 'ESMO', sort: 'relevance', page: 2, pageSize: 3, scope: 'uk', price: 'free' })
     expect(rpcCalls[0].fn).toBe('directory_relevance_ids')
-    expect(rpcCalls[0].args).toMatchObject({ p_q: 'ESMO', p_limit: 3, p_offset: 3, p_scope: 'uk', p_band: 'free', p_non_clinical: false })
+    expect(rpcCalls[0].args).toMatchObject({ p_q: 'ESMO', p_limit: 3, p_offset: 3, p_scope: 'uk', p_band: 'free', p_non_clinical: false, p_early_bird_soon: false })
     expect(tableCalls).toContainEqual(['in', ['id', [3, 1, 2]]])
     expect(page.rows.map((r) => r.id)).toEqual([3, 1, 2])
     expect(page.total).toBe(41)

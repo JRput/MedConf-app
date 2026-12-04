@@ -4,6 +4,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
+import { toast } from 'sonner'
+import { UNSAVE_TOAST } from '@/lib/reminders/prefs'
 
 // Stable reference for the logged-out case, so callers relying on identity
 // (e.g. a useMemo/useEffect keyed on `savedIds`) don't re-run every render.
@@ -67,8 +69,10 @@ export function useSaved() {
         return next
       })
 
-      await supabase.from('saved_conferences').delete()
+      const { error } = await supabase.from('saved_conferences').delete()
         .eq('user_id', user.id).eq('conference_id', conferenceId)
+      // The database trigger cancels the automatic reminders; say so, and that manual ones stay.
+      if (!error) toast(UNSAVE_TOAST, { id: 'unsave-reminders' })
     } else {
       // Add to saved
       savedRef.current = new Set([...savedRef.current, conferenceId])

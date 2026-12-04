@@ -17,6 +17,14 @@ import { ThemeToggle } from '@/components/theme/ThemeToggle'
 import { toast } from 'sonner'
 import { SpecialtyAlertToggle } from '@/components/settings/SpecialtyAlertToggle'
 import { DeleteAccountSection } from '@/components/settings/DeleteAccountSection'
+import { AutoReminderToggles } from '@/components/settings/AutoReminderToggles'
+import {
+  AUTO_REMIND_ERROR,
+  autoRemindPrefsFromRow,
+  saveAutoRemindPref,
+  type AutoRemindColumn,
+  type AutoRemindPrefs,
+} from '@/lib/reminders/prefs'
 import { FULL_NAME_MAX, validateFullName } from '@/lib/profile/validate-name'
 import {
   DELETE_ACCOUNT_ERROR,
@@ -45,6 +53,9 @@ export default function SettingsPage() {
   const [alertsBusy, setAlertsBusy] = useState(false)
   const [alertsStatus, setAlertsStatus] = useState<string | null>(null)
   const [alertsError, setAlertsError] = useState<string | null>(null)
+  const [autoPrefs, setAutoPrefs] = useState<AutoRemindPrefs>(autoRemindPrefsFromRow(null))
+  const [autoBusy, setAutoBusy] = useState(false)
+  const [autoError, setAutoError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
@@ -77,6 +88,35 @@ export default function SettingsPage() {
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
+
+  // Separate query so a database without the new columns yet cannot break the alerts toggle above.
+  useEffect(() => {
+    if (!user) return
+    supabase
+      .from('notification_preferences')
+      .select('auto_remind_abstract, auto_remind_early_bird, auto_remind_start')
+      .eq('id', user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        // No row (or columns not deployed yet): everything is on by default.
+        if (!error) setAutoPrefs(autoRemindPrefsFromRow(data))
+      })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
+
+  const handleAutoChange = async (column: AutoRemindColumn, next: boolean) => {
+    if (!user || autoBusy) return
+    const previous = autoPrefs
+    setAutoPrefs({ ...autoPrefs, [column]: next })
+    setAutoBusy(true)
+    setAutoError(null)
+    const { ok } = await saveAutoRemindPref(supabase, user.id, column, next)
+    setAutoBusy(false)
+    if (!ok) {
+      setAutoPrefs(previous)
+      setAutoError(AUTO_REMIND_ERROR)
+    }
+  }
 
   const handleAlertsChange = async (next: boolean) => {
     if (!user || alertsBusy) return
@@ -155,7 +195,7 @@ export default function SettingsPage() {
         <AccountSection title="Profile">
           <div className="space-y-4 rounded-lg border border-border bg-surface p-5">
             <Field label="Name">
-              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Alex Taylor" maxLength={100} autoComplete="name" />
+              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your full name" maxLength={100} autoComplete="name" />
             </Field>
             <Field label="Specialty">
               <SpecialtyCombobox value={specialtySlug} onChange={setSpecialtySlug} />
@@ -191,6 +231,9 @@ export default function SettingsPage() {
               status={alertsStatus}
               error={alertsError}
             />
+            <Separator />
+            <AutoReminderToggles prefs={autoPrefs} busy={autoBusy} onChange={handleAutoChange} error={autoError} />
+            <Separator />
             <p className="type-small text-fg-muted">
               In-app notifications for saved-event reminders and specialty alerts are on by default — see the bell icon. Email digests
               are coming soon.

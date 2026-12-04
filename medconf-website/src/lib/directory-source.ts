@@ -45,7 +45,7 @@ export function emptyDirectory(filters: Partial<DirectoryFilters>, wantFacets: b
   const pageSize = filters.pageSize && filters.pageSize > 0 ? filters.pageSize : DEFAULT_FILTERS.pageSize
   const page = filters.page && filters.page > 0 ? filters.page : 1
   const facets: DirectoryFacets | null = wantFacets
-    ? { format: {}, type: {}, region: {}, society: {}, cpd: {}, scope: {}, countryName: {}, band: {}, nonClinical: 0, societiesLive: null, specialty: {} }
+    ? { format: {}, type: {}, region: {}, society: {}, cpd: {}, scope: {}, countryName: {}, band: {}, nonClinical: 0, earlyBirdSoon: null, societiesLive: null, specialty: {} }
     : null
   return { page: { rows: [], total: 0, page, pageSize } as DirectoryPage, facets, usedFixture: false }
 }

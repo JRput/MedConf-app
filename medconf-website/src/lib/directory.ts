@@ -41,6 +41,8 @@ export interface DirectoryEvent {
   sourceShortName?: string | null
   /** Organiser's own site (falls back to the booking URL) — used for "See organiser site" prompts. */
   organiserUrl?: string | null
+  /** Earliest future early-bird price end (YYYY-MM-DD), from the view; null/absent when none. */
+  nextEarlyBirdDeadline?: string | null
 }
 
 /**
@@ -124,6 +126,7 @@ export function directoryEventFromRow(row: DirectoryEventRow): DirectoryEvent {
     priceFromGbp: row.price_from_gbp == null || !Number.isFinite(Number(row.price_from_gbp)) ? null : Number(row.price_from_gbp),
     sourceShortName: row.source_short_name,
     organiserUrl: row.organiser_url ?? row.booking_url ?? null,
+    nextEarlyBirdDeadline: row.next_early_bird_deadline ?? null,
   }
 }
 
@@ -170,6 +173,8 @@ export interface DirectoryEventRow {
   price_from_currency?: string | null
   price_band?: 'unknown' | 'free' | 'under-100' | '100-300' | '300-500' | 'over-500'
   deadline_sort_key?: string | null
+  // Added by UX Brief B
+  next_early_bird_deadline?: string | null
 }
 
 /** "Bristol" / "Bristol, South West" / "Online" — one place line, never blank. */

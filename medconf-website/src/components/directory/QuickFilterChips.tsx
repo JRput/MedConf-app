@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
-import type { DirectoryFilters } from '@/lib/directory-query'
+import type { DirectoryFacets, DirectoryFilters } from '@/lib/directory-query'
 import type { FilterPatch } from './FilterControls'
 
 /**
@@ -10,11 +10,13 @@ import type { FilterPatch } from './FilterControls'
  * real filter field — clicking one twice returns to the previous state — so
  * there's no separate "quick filter" state to keep in sync with the sidebar.
  */
-export function QuickFilterChips({ filters, onChange }: { filters: DirectoryFilters; onChange: (patch: FilterPatch) => void }) {
+export function QuickFilterChips({ filters, onChange, facets }: { filters: DirectoryFilters; onChange: (patch: FilterPatch) => void; facets?: DirectoryFacets | null }) {
   const isThisMonth = filters.datePreset === 'this-month'
   const isOnline = filters.format.length === 1 && filters.format[0] === 'online'
   const isFree = filters.price === 'free'
   const isAbstractsOpen = filters.abstractsOpen
+  const isEarlyBird = filters.earlyBirdSoon
+  const earlyBirdCount = facets?.earlyBirdSoon
 
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -29,6 +31,10 @@ export function QuickFilterChips({ filters, onChange }: { filters: DirectoryFilt
       </Chip>
       <Chip active={isAbstractsOpen} onClick={() => onChange({ abstractsOpen: !isAbstractsOpen })}>
         Abstracts open
+      </Chip>
+      <Chip active={isEarlyBird} onClick={() => onChange({ earlyBirdSoon: !isEarlyBird })}>
+        Early bird ending soon
+        {typeof earlyBirdCount === 'number' && <span className="ml-1 tabular-nums text-fg-subtle">({earlyBirdCount.toLocaleString('en-GB')})</span>}
       </Chip>
     </div>
   )
