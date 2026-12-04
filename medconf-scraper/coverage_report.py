@@ -38,7 +38,8 @@ from pathlib import Path
 MIN_EVENTS = 25  # below this a single event moves a metric by > MAX_DROP_PP: advisory only
 MAX_DROP_PP = 10.0
 RECENT_DAYS = 7
-METRICS = ("fees_pct", "abstracts_pct", "venue_pct", "city_pct")
+METRICS = ("fees_pct", "abstracts_pct", "venue_pct", "city_pct", "country_pct", "region_pct")
+UK_COUNTRY = "United Kingdom"
 PAGE = 1000  # PostgREST row cap (HQ LESSONS #87)
 PROVENANCE_SINCE = "2026-10-31"
 
@@ -57,9 +58,11 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
     for s in sources:
         acc[s["id"]] = {"name": s.get("source_name"), "society": s.get("society"),
                         "events": 0, "fee_ok": 0, "abs_n": 0, "abs_ok": 0,
-                        "loc_n": 0, "venue_ok": 0, "city_ok": 0}
+                        "loc_n": 0, "venue_ok": 0, "city_ok": 0, "country_ok": 0, "uk_n": 0, "region_ok": 0}
     tot = {"events": 0, "fee_ok": 0, "abs_n": 0, "abs_ok": 0,
-           "loc_n": 0, "venue_ok": 0, "city_ok": 0}
+           "loc_n": 0, "venue_ok": 0, "city_ok": 0, "country_ok": 0, "uk_n": 0, "region_ok": 0}
+    # `country` exists only after migration 20261204000002: without the key the two place metrics are n/a
+    has_country = any("country" in c for c in confs)
     for c in confs:
         a = acc.get(c.get("source_id"))
         if a is None:
@@ -78,13 +81,24 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
                     t["venue_ok"] += 1
                 if c.get("city"):
                     t["city_ok"] += 1
+                if c.get("country"):
+                    t["country_ok"] += 1
+                if c.get("country") == UK_COUNTRY:
+                    t["uk_n"] += 1
+                    if c.get("region"):
+                        t["region_ok"] += 1
 
     def fmt(a):
         return {"events": a["events"],
                 "fees_pct": _pct(a["fee_ok"], a["events"]),
                 "abstracts_pct": _pct(a["abs_ok"], a["abs_n"]), "abstracts_n": a["abs_n"],
                 "venue_pct": _pct(a["venue_ok"], a["loc_n"]),
-                "city_pct": _pct(a["city_ok"], a["loc_n"]), "location_n": a["loc_n"]}
+                "city_pct": _pct(a["city_ok"], a["loc_n"]), "location_n": a["loc_n"],
+                # country_pct: in-person/hybrid/unset rows with a country; region_pct: of those whose
+                # country is the United Kingdom, the share with a region (None until `country` exists)
+                "country_pct": _pct(a["country_ok"], a["loc_n"]) if has_country else None,
+                "region_pct": _pct(a["region_ok"], a["uk_n"]) if has_country else None,
+                "uk_location_n": a["uk_n"]}
 
     out = {}
     for sid, a in acc.items():
@@ -218,17 +232,19 @@ def render_markdown(current: dict, problems: list[str], day: str, advisories: li
     t = current["totals"]
     lines = [f"## Coverage report {day}", "",
              f"Global: {t['events']} events | fees {f(t['fees_pct'])} | abstracts {f(t['abstracts_pct'])} "
-             f"| venue {f(t['venue_pct'])} | city {f(t['city_pct'])}", ""]
+             f"| venue {f(t['venue_pct'])} | city {f(t['city_pct'])} | country {f(t.get('country_pct'))} "
+             f"| UK region {f(t.get('region_pct'))}", ""]
     lines += ["**Regressions:** " + ("none" if not problems else ""), ""]
     lines += [f"- {p}" for p in problems]
     if provenance:
         lines += ["", f"**Provenance:** {provenance}"]
     if advisories:
         lines += ["", "**Advisory (never red):**", ""] + [f"- {a}" for a in advisories]
-    lines += ["", "| id | source | events | fees | abstracts | venue | city |", "|---|---|---|---|---|---|---|"]
+    lines += ["", "| id | source | events | fees | abstracts | venue | city | country | UK region |", "|---|---|---|---|---|---|---|---|---|"]
     for sid, e in sorted(current["sources"].items(), key=lambda kv: int(kv[0])):
         lines.append(f"| {sid} | {e.get('name') or ''} | {e['events']} | {f(e['fees_pct'])} | "
-                     f"{f(e['abstracts_pct'])} | {f(e['venue_pct'])} | {f(e['city_pct'])} |")
+                     f"{f(e['abstracts_pct'])} | {f(e['venue_pct'])} | {f(e['city_pct'])} | "
+                     f"{f(e.get('country_pct'))} | {f(e.get('region_pct'))} |")
     return "\n".join(lines) + "\n"
 
 
@@ -264,9 +280,12 @@ def main() -> int:
         from supabase import create_client
         cl = create_client(url, key)
         sources = _fetch_all(cl, "scraper_sources", "id,source_name,society,active,created_at", active=True)
-        confs = _fetch_all(cl, "conferences",
-                           "id,source_id,event_type,event_format,venue_name,city,abstract_deadline,"
-                           "abstract_deadline_note,is_on_demand", archived=False)
+        cols = ("id,source_id,event_type,event_format,venue_name,city,region,abstract_deadline,"
+                "abstract_deadline_note,is_on_demand")
+        try:
+            confs = _fetch_all(cl, "conferences", cols + ",country", archived=False)
+        except Exception:  # noqa: BLE001 - `country` column not migrated yet: place metrics are n/a
+            confs = _fetch_all(cl, "conferences", cols, archived=False)
         tiers = {r["conference_id"] for r in _fetch_all(cl, "pricing_tiers", "id,conference_id")}
         prov_line, prov_n = provenance_check(cl)
     except Exception as e:

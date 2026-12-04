@@ -17,6 +17,7 @@ import { ThemeToggle } from '@/components/theme/ThemeToggle'
 import { toast } from 'sonner'
 import { SpecialtyAlertToggle } from '@/components/settings/SpecialtyAlertToggle'
 import { DeleteAccountSection } from '@/components/settings/DeleteAccountSection'
+import { FULL_NAME_MAX, validateFullName } from '@/lib/profile/validate-name'
 import {
   DELETE_ACCOUNT_ERROR,
   SPECIALTY_ALERT_ERROR,
@@ -116,6 +117,10 @@ export default function SettingsPage() {
 
   const handleSave = async () => {
     if (!user) return
+    if (fullName.trim().length > FULL_NAME_MAX) {
+      toast.error(validateFullName(fullName) ?? 'Please check your name')
+      return
+    }
     setSaving(true)
     const { error } = await supabase
       .from('user_profiles')
@@ -150,7 +155,7 @@ export default function SettingsPage() {
         <AccountSection title="Profile">
           <div className="space-y-4 rounded-lg border border-border bg-surface p-5">
             <Field label="Name">
-              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Dr Jai Rajput" />
+              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jai Rajput" maxLength={100} autoComplete="name" />
             </Field>
             <Field label="Specialty">
               <SpecialtyCombobox value={specialtySlug} onChange={setSpecialtySlug} />

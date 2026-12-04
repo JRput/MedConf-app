@@ -1,0 +1,1580 @@
+{
+ "_meta": {
+  "description": "Foreign cities -> country (+ US state where unambiguous). Names that also exist in the UK are listed in uk_places.json under uk_default_on_collision; Perth and Richmond have no default and stay country-less without a hint.",
+  "source": "Hand-curated by MedConf: every distinct city in the production conferences table on 2026-12-04 plus the major congress cities of Europe, North America and Asia/Middle East. Country/state assignment is common geographic knowledge.",
+  "licence": "MedConf project, own work (facts only; no third-party dataset redistributed).",
+  "alternates": "Same-name cities used only when the row's own hint (region text / country mention) names the alternate country; the main entry stays the default."
+ },
+ "cities": {
+  "Aarhus": [
+   "Denmark",
+   null
+  ],
+  "Abu Dhabi": [
+   "United Arab Emirates",
+   null
+  ],
+  "Adelaide": [
+   "Australia",
+   null
+  ],
+  "Aix-en-Provence": [
+   "France",
+   null
+  ],
+  "Alexandria": [
+   "Egypt",
+   null
+  ],
+  "Almaty": [
+   "Kazakhstan",
+   null
+  ],
+  "Amman": [
+   "Jordan",
+   null
+  ],
+  "Amsterdam": [
+   "Netherlands",
+   null
+  ],
+  "Anaheim": [
+   "United States",
+   "California"
+  ],
+  "Ankara": [
+   "Turkey",
+   null
+  ],
+  "Ann Arbor": [
+   "United States",
+   "Michigan"
+  ],
+  "Annecy": [
+   "France",
+   null
+  ],
+  "Antalya": [
+   "Turkey",
+   null
+  ],
+  "Antwerp": [
+   "Belgium",
+   null
+  ],
+  "Arequipa": [
+   "Peru",
+   null
+  ],
+  "Asheville": [
+   "United States",
+   "North Carolina"
+  ],
+  "Aspen": [
+   "United States",
+   "Colorado"
+  ],
+  "Athens": [
+   "Greece",
+   null
+  ],
+  "Atlanta": [
+   "United States",
+   "Georgia"
+  ],
+  "Auckland": [
+   "New Zealand",
+   null
+  ],
+  "Austin": [
+   "United States",
+   "Texas"
+  ],
+  "Baghdad": [
+   "Iraq",
+   null
+  ],
+  "Bali": [
+   "Indonesia",
+   null
+  ],
+  "Baltimore": [
+   "United States",
+   "Maryland"
+  ],
+  "Bangkok": [
+   "Thailand",
+   null
+  ],
+  "Barcelona": [
+   "Spain",
+   null
+  ],
+  "Basel": [
+   "Switzerland",
+   null
+  ],
+  "Bassano del Grappa": [
+   "Italy",
+   null
+  ],
+  "Beijing": [
+   "China",
+   null
+  ],
+  "Beirut": [
+   "Lebanon",
+   null
+  ],
+  "Bekasi": [
+   "Indonesia",
+   null
+  ],
+  "Belgrade": [
+   "Serbia",
+   null
+  ],
+  "Bengaluru": [
+   "India",
+   null
+  ],
+  "Bergen": [
+   "Norway",
+   null
+  ],
+  "Berlin": [
+   "Germany",
+   null
+  ],
+  "Bern": [
+   "Switzerland",
+   null
+  ],
+  "Bethesda": [
+   "United States",
+   "Maryland"
+  ],
+  "Bilbao": [
+   "Spain",
+   null
+  ],
+  "Birmingham": [
+   "United States",
+   "Alabama"
+  ],
+  "Bled": [
+   "Slovenia",
+   null
+  ],
+  "Bogotá": [
+   "Colombia",
+   null
+  ],
+  "Bologna": [
+   "Italy",
+   null
+  ],
+  "Bonn": [
+   "Germany",
+   null
+  ],
+  "Bordeaux": [
+   "France",
+   null
+  ],
+  "Boston": [
+   "United States",
+   "Massachusetts"
+  ],
+  "Boyne Falls": [
+   "United States",
+   "Michigan"
+  ],
+  "Brasília": [
+   "Brazil",
+   null
+  ],
+  "Breckenridge": [
+   "United States",
+   "Colorado"
+  ],
+  "Brisbane": [
+   "Australia",
+   null
+  ],
+  "Brno": [
+   "Czech Republic",
+   null
+  ],
+  "Brooklyn": [
+   "United States",
+   "New York"
+  ],
+  "Bruges": [
+   "Belgium",
+   null
+  ],
+  "Brussels": [
+   "Belgium",
+   null
+  ],
+  "Bucharest": [
+   "Romania",
+   null
+  ],
+  "Budapest": [
+   "Hungary",
+   null
+  ],
+  "Buenos Aires": [
+   "Argentina",
+   null
+  ],
+  "Busan": [
+   "South Korea",
+   null
+  ],
+  "Cairns": [
+   "Australia",
+   null
+  ],
+  "Cairo": [
+   "Egypt",
+   null
+  ],
+  "Calgary": [
+   "Canada",
+   null
+  ],
+  "Cambridge": [
+   "United States",
+   "Massachusetts"
+  ],
+  "Cancún": [
+   "Mexico",
+   null
+  ],
+  "Cannes": [
+   "France",
+   null
+  ],
+  "Cape Town": [
+   "South Africa",
+   null
+  ],
+  "Cartagena": [
+   "Colombia",
+   null
+  ],
+  "Casablanca": [
+   "Morocco",
+   null
+  ],
+  "Cascais": [
+   "Portugal",
+   null
+  ],
+  "Changi": [
+   "Singapore",
+   null
+  ],
+  "Charlotte": [
+   "United States",
+   "North Carolina"
+  ],
+  "Chengdu": [
+   "China",
+   null
+  ],
+  "Chennai": [
+   "India",
+   null
+  ],
+  "Chiang Mai": [
+   "Thailand",
+   null
+  ],
+  "Chicago": [
+   "United States",
+   "Illinois"
+  ],
+  "Christchurch": [
+   "New Zealand",
+   null
+  ],
+  "Cincinnati": [
+   "United States",
+   "Ohio"
+  ],
+  "Cleveland": [
+   "United States",
+   "Ohio"
+  ],
+  "Cluj-Napoca": [
+   "Romania",
+   null
+  ],
+  "Cochabamba": [
+   "Bolivia",
+   null
+  ],
+  "Cologne": [
+   "Germany",
+   null
+  ],
+  "Colombo": [
+   "Sri Lanka",
+   null
+  ],
+  "Columbus": [
+   "United States",
+   "Ohio"
+  ],
+  "Como": [
+   "Italy",
+   null
+  ],
+  "Copenhagen": [
+   "Denmark",
+   null
+  ],
+  "Cork": [
+   "Ireland",
+   null
+  ],
+  "Coronado": [
+   "United States",
+   "California"
+  ],
+  "Cremona": [
+   "Italy",
+   null
+  ],
+  "Dallas": [
+   "United States",
+   "Texas"
+  ],
+  "Danville": [
+   "United States",
+   null
+  ],
+  "Davos": [
+   "Switzerland",
+   null
+  ],
+  "Debrecen": [
+   "Hungary",
+   null
+  ],
+  "Delhi": [
+   "India",
+   null
+  ],
+  "Denver": [
+   "United States",
+   "Colorado"
+  ],
+  "Detroit": [
+   "United States",
+   "Michigan"
+  ],
+  "Dhaka": [
+   "Bangladesh",
+   null
+  ],
+  "Doha": [
+   "Qatar",
+   null
+  ],
+  "Dresden": [
+   "Germany",
+   null
+  ],
+  "Dubai": [
+   "United Arab Emirates",
+   null
+  ],
+  "Dublin": [
+   "Ireland",
+   null
+  ],
+  "Dubrovnik": [
+   "Croatia",
+   null
+  ],
+  "Durban": [
+   "South Africa",
+   null
+  ],
+  "Durham": [
+   "United States",
+   "North Carolina"
+  ],
+  "Düsseldorf": [
+   "Germany",
+   null
+  ],
+  "Edmonton": [
+   "Canada",
+   null
+  ],
+  "Eger": [
+   "Hungary",
+   null
+  ],
+  "Erfurt": [
+   "Germany",
+   null
+  ],
+  "Erice": [
+   "Italy",
+   null
+  ],
+  "Estoril": [
+   "Portugal",
+   null
+  ],
+  "Evanston": [
+   "United States",
+   "Illinois"
+  ],
+  "Florence": [
+   "Italy",
+   null
+  ],
+  "Fort Lauderdale": [
+   "United States",
+   "Florida"
+  ],
+  "Fort Worth": [
+   "United States",
+   "Texas"
+  ],
+  "Fortaleza": [
+   "Brazil",
+   null
+  ],
+  "Frankfurt": [
+   "Germany",
+   null
+  ],
+  "Fribourg": [
+   "Switzerland",
+   null
+  ],
+  "Fukuoka": [
+   "Japan",
+   null
+  ],
+  "Funchal": [
+   "Portugal",
+   null
+  ],
+  "Galway": [
+   "Ireland",
+   null
+  ],
+  "Gdańsk": [
+   "Poland",
+   null
+  ],
+  "Geneva": [
+   "Switzerland",
+   null
+  ],
+  "Genoa": [
+   "Italy",
+   null
+  ],
+  "Ghent": [
+   "Belgium",
+   null
+  ],
+  "Glendale": [
+   "United States",
+   null
+  ],
+  "Gothenburg": [
+   "Sweden",
+   null
+  ],
+  "Granada": [
+   "Spain",
+   null
+  ],
+  "Graz": [
+   "Austria",
+   null
+  ],
+  "Greensboro": [
+   "United States",
+   "North Carolina"
+  ],
+  "Greenville": [
+   "United States",
+   null
+  ],
+  "Groningen": [
+   "Netherlands",
+   null
+  ],
+  "Guadalajara": [
+   "Mexico",
+   null
+  ],
+  "Guangzhou": [
+   "China",
+   null
+  ],
+  "Gyeongju": [
+   "South Korea",
+   null
+  ],
+  "Hamburg": [
+   "Germany",
+   null
+  ],
+  "Hammamet": [
+   "Tunisia",
+   null
+  ],
+  "Hannover": [
+   "Germany",
+   null
+  ],
+  "Hanoi": [
+   "Vietnam",
+   null
+  ],
+  "Heidelberg": [
+   "Germany",
+   null
+  ],
+  "Helsinki": [
+   "Finland",
+   null
+  ],
+  "Hershey": [
+   "United States",
+   "Pennsylvania"
+  ],
+  "Hillsborough": [
+   "United States",
+   null
+  ],
+  "Ho Chi Minh City": [
+   "Vietnam",
+   null
+  ],
+  "Hollywood": [
+   "United States",
+   "Florida"
+  ],
+  "Hong Kong": [
+   "Hong Kong",
+   null
+  ],
+  "Honolulu": [
+   "United States",
+   "Hawaii"
+  ],
+  "Houston": [
+   "United States",
+   "Texas"
+  ],
+  "Hyderabad": [
+   "India",
+   null
+  ],
+  "Incheon": [
+   "South Korea",
+   null
+  ],
+  "Indianapolis": [
+   "United States",
+   "Indiana"
+  ],
+  "Innsbruck": [
+   "Austria",
+   null
+  ],
+  "Irving": [
+   "United States",
+   "Texas"
+  ],
+  "Islamabad": [
+   "Pakistan",
+   null
+  ],
+  "Istanbul": [
+   "Turkey",
+   null
+  ],
+  "Itasca": [
+   "United States",
+   "Illinois"
+  ],
+  "Izmir": [
+   "Turkey",
+   null
+  ],
+  "Jacksonville": [
+   "United States",
+   "Florida"
+  ],
+  "Jakarta": [
+   "Indonesia",
+   null
+  ],
+  "Jeddah": [
+   "Saudi Arabia",
+   null
+  ],
+  "Jeju": [
+   "South Korea",
+   null
+  ],
+  "Jerusalem": [
+   "Israel",
+   null
+  ],
+  "Johannesburg": [
+   "South Africa",
+   null
+  ],
+  "Kansas City": [
+   "United States",
+   "Missouri"
+  ],
+  "Karachi": [
+   "Pakistan",
+   null
+  ],
+  "Kathmandu": [
+   "Nepal",
+   null
+  ],
+  "Keystone": [
+   "United States",
+   "Colorado"
+  ],
+  "Kissimmee": [
+   "United States",
+   "Florida"
+  ],
+  "Kobe": [
+   "Japan",
+   null
+  ],
+  "Kochi": [
+   "India",
+   null
+  ],
+  "Kona": [
+   "United States",
+   "Hawaii"
+  ],
+  "Kraków": [
+   "Poland",
+   null
+  ],
+  "Kuala Lumpur": [
+   "Malaysia",
+   null
+  ],
+  "Kyoto": [
+   "Japan",
+   null
+  ],
+  "La Paz": [
+   "Bolivia",
+   null
+  ],
+  "Lahore": [
+   "Pakistan",
+   null
+  ],
+  "Lake Buena Vista": [
+   "United States",
+   "Florida"
+  ],
+  "Las Vegas": [
+   "United States",
+   "Nevada"
+  ],
+  "Lausanne": [
+   "Switzerland",
+   null
+  ],
+  "Leiden": [
+   "Netherlands",
+   null
+  ],
+  "Leipzig": [
+   "Germany",
+   null
+  ],
+  "Leuven": [
+   "Belgium",
+   null
+  ],
+  "Lille": [
+   "France",
+   null
+  ],
+  "Lima": [
+   "Peru",
+   null
+  ],
+  "Limerick": [
+   "Ireland",
+   null
+  ],
+  "Linz": [
+   "Austria",
+   null
+  ],
+  "Lisbon": [
+   "Portugal",
+   null
+  ],
+  "Liège": [
+   "Belgium",
+   null
+  ],
+  "Ljubljana": [
+   "Slovenia",
+   null
+  ],
+  "Long Beach": [
+   "United States",
+   "California"
+  ],
+  "Los Angeles": [
+   "United States",
+   "California"
+  ],
+  "Louisville": [
+   "United States",
+   "Kentucky"
+  ],
+  "Lucerne": [
+   "Switzerland",
+   null
+  ],
+  "Lugano": [
+   "Switzerland",
+   null
+  ],
+  "Lund": [
+   "Sweden",
+   null
+  ],
+  "Luxembourg": [
+   "Luxembourg",
+   null
+  ],
+  "Lyon": [
+   "France",
+   null
+  ],
+  "Maastricht": [
+   "Netherlands",
+   null
+  ],
+  "Madrid": [
+   "Spain",
+   null
+  ],
+  "Mainz": [
+   "Germany",
+   null
+  ],
+  "Malmö": [
+   "Sweden",
+   null
+  ],
+  "Mangalore": [
+   "India",
+   null
+  ],
+  "Manila": [
+   "Philippines",
+   null
+  ],
+  "Marrakech": [
+   "Morocco",
+   null
+  ],
+  "Marseille": [
+   "France",
+   null
+  ],
+  "Maui": [
+   "United States",
+   "Hawaii"
+  ],
+  "Medellín": [
+   "Colombia",
+   null
+  ],
+  "Melbourne": [
+   "Australia",
+   null
+  ],
+  "Melle": [
+   "Belgium",
+   null
+  ],
+  "Memphis": [
+   "United States",
+   "Tennessee"
+  ],
+  "Mendoza": [
+   "Argentina",
+   null
+  ],
+  "Menton": [
+   "France",
+   null
+  ],
+  "Mestre": [
+   "Italy",
+   null
+  ],
+  "Mexico City": [
+   "Mexico",
+   null
+  ],
+  "Miami": [
+   "United States",
+   "Florida"
+  ],
+  "Miami Beach": [
+   "United States",
+   "Florida"
+  ],
+  "Midway": [
+   "United States",
+   "Utah"
+  ],
+  "Milan": [
+   "Italy",
+   null
+  ],
+  "Milwaukee": [
+   "United States",
+   "Wisconsin"
+  ],
+  "Minneapolis": [
+   "United States",
+   "Minnesota"
+  ],
+  "Monroe": [
+   "United States",
+   null
+  ],
+  "Monterrey": [
+   "Mexico",
+   null
+  ],
+  "Montevideo": [
+   "Uruguay",
+   null
+  ],
+  "Montpellier": [
+   "France",
+   null
+  ],
+  "Montreal": [
+   "Canada",
+   null
+  ],
+  "Montreux": [
+   "Switzerland",
+   null
+  ],
+  "Morelia": [
+   "Mexico",
+   null
+  ],
+  "Moscow": [
+   "Russia",
+   null
+  ],
+  "Mount Prospect": [
+   "United States",
+   "Illinois"
+  ],
+  "Mumbai": [
+   "India",
+   null
+  ],
+  "Munich": [
+   "Germany",
+   null
+  ],
+  "Málaga": [
+   "Spain",
+   null
+  ],
+  "Nagasaki": [
+   "Japan",
+   null
+  ],
+  "Nagoya": [
+   "Japan",
+   null
+  ],
+  "Nairobi": [
+   "Kenya",
+   null
+  ],
+  "Nantes": [
+   "France",
+   null
+  ],
+  "Naples": [
+   "Italy",
+   null
+  ],
+  "Nashville": [
+   "United States",
+   "Tennessee"
+  ],
+  "New Brunswick": [
+   "United States",
+   "New Jersey"
+  ],
+  "New Delhi": [
+   "India",
+   null
+  ],
+  "New Haven": [
+   "United States",
+   "Connecticut"
+  ],
+  "New Orleans": [
+   "United States",
+   "Louisiana"
+  ],
+  "New York": [
+   "United States",
+   "New York"
+  ],
+  "Newark": [
+   "United States",
+   "New Jersey"
+  ],
+  "Nice": [
+   "France",
+   null
+  ],
+  "Nijmegen": [
+   "Netherlands",
+   null
+  ],
+  "Norcross": [
+   "United States",
+   "Georgia"
+  ],
+  "Nuremberg": [
+   "Germany",
+   null
+  ],
+  "Oak Brook": [
+   "United States",
+   "Illinois"
+  ],
+  "Oakland": [
+   "United States",
+   "California"
+  ],
+  "Odense": [
+   "Denmark",
+   null
+  ],
+  "Omaha": [
+   "United States",
+   "Nebraska"
+  ],
+  "Orlando": [
+   "United States",
+   "Florida"
+  ],
+  "Osaka": [
+   "Japan",
+   null
+  ],
+  "Oslo": [
+   "Norway",
+   null
+  ],
+  "Ostrava": [
+   "Czech Republic",
+   null
+  ],
+  "Ottawa": [
+   "Canada",
+   null
+  ],
+  "Padua": [
+   "Italy",
+   null
+  ],
+  "Palermo": [
+   "Italy",
+   null
+  ],
+  "Palm Springs": [
+   "United States",
+   "California"
+  ],
+  "Palma": [
+   "Spain",
+   null
+  ],
+  "Pamplona": [
+   "Spain",
+   null
+  ],
+  "Parede": [
+   "Portugal",
+   null
+  ],
+  "Paris": [
+   "France",
+   null
+  ],
+  "Park City": [
+   "United States",
+   "Utah"
+  ],
+  "Pasadena": [
+   "United States",
+   "California"
+  ],
+  "Pattaya": [
+   "Thailand",
+   null
+  ],
+  "Penang": [
+   "Malaysia",
+   null
+  ],
+  "Perth": [
+   "Australia",
+   null
+  ],
+  "Peshawar": [
+   "Pakistan",
+   null
+  ],
+  "Philadelphia": [
+   "United States",
+   "Pennsylvania"
+  ],
+  "Phnom Penh": [
+   "Cambodia",
+   null
+  ],
+  "Phoenix": [
+   "United States",
+   "Arizona"
+  ],
+  "Phuket": [
+   "Thailand",
+   null
+  ],
+  "Pittsburgh": [
+   "United States",
+   "Pennsylvania"
+  ],
+  "Portland": [
+   "United States",
+   "Oregon"
+  ],
+  "Porto": [
+   "Portugal",
+   null
+  ],
+  "Prague": [
+   "Czech Republic",
+   null
+  ],
+  "Princeton": [
+   "United States",
+   "New Jersey"
+  ],
+  "Pune": [
+   "India",
+   null
+  ],
+  "Quebec City": [
+   "Canada",
+   null
+  ],
+  "Raleigh": [
+   "United States",
+   "North Carolina"
+  ],
+  "Rennes": [
+   "France",
+   null
+  ],
+  "Richmond": [
+   "United States",
+   "Virginia"
+  ],
+  "Rijeka": [
+   "Croatia",
+   null
+  ],
+  "Rimini": [
+   "Italy",
+   null
+  ],
+  "Rio de Janeiro": [
+   "Brazil",
+   null
+  ],
+  "Riyadh": [
+   "Saudi Arabia",
+   null
+  ],
+  "Roanoke": [
+   "United States",
+   "Virginia"
+  ],
+  "Rochester": [
+   "United States",
+   null
+  ],
+  "Rodney Bay": [
+   "Saint Lucia",
+   null
+  ],
+  "Rome": [
+   "Italy",
+   null
+  ],
+  "Rosemont": [
+   "United States",
+   "Illinois"
+  ],
+  "Rotterdam": [
+   "Netherlands",
+   null
+  ],
+  "Rovinj": [
+   "Croatia",
+   null
+  ],
+  "Sacramento": [
+   "United States",
+   "California"
+  ],
+  "Saint Paul": [
+   "United States",
+   "Minnesota"
+  ],
+  "Salt Lake City": [
+   "United States",
+   "Utah"
+  ],
+  "Salvador": [
+   "Brazil",
+   null
+  ],
+  "Salzburg": [
+   "Austria",
+   null
+  ],
+  "San Antonio": [
+   "United States",
+   "Texas"
+  ],
+  "San Diego": [
+   "United States",
+   "California"
+  ],
+  "San Francisco": [
+   "United States",
+   "California"
+  ],
+  "San Jose": [
+   "United States",
+   "California"
+  ],
+  "Sandanski": [
+   "Bulgaria",
+   null
+  ],
+  "Santa Cruz de la Sierra": [
+   "Bolivia",
+   null
+  ],
+  "Santiago": [
+   "Chile",
+   null
+  ],
+  "Santiago de Compostela": [
+   "Spain",
+   null
+  ],
+  "Savannah": [
+   "United States",
+   "Georgia"
+  ],
+  "Scottsdale": [
+   "United States",
+   "Arizona"
+  ],
+  "Seattle": [
+   "United States",
+   "Washington"
+  ],
+  "Seoul": [
+   "South Korea",
+   null
+  ],
+  "Seville": [
+   "Spain",
+   null
+  ],
+  "Shanghai": [
+   "China",
+   null
+  ],
+  "Sharm El Sheikh": [
+   "Egypt",
+   null
+  ],
+  "Shenzhen": [
+   "China",
+   null
+  ],
+  "Singapore": [
+   "Singapore",
+   null
+  ],
+  "Sint-Michielsgestel": [
+   "Netherlands",
+   null
+  ],
+  "Snowmass": [
+   "United States",
+   "Colorado"
+  ],
+  "Sofia": [
+   "Bulgaria",
+   null
+  ],
+  "Sophia Antipolis": [
+   "France",
+   null
+  ],
+  "Sorrento": [
+   "Italy",
+   null
+  ],
+  "Split": [
+   "Croatia",
+   null
+  ],
+  "St Louis": [
+   "United States",
+   "Missouri"
+  ],
+  "St. Anton am Arlberg": [
+   "Austria",
+   null
+  ],
+  "Stockholm": [
+   "Sweden",
+   null
+  ],
+  "Strasbourg": [
+   "France",
+   null
+  ],
+  "Stuttgart": [
+   "Germany",
+   null
+  ],
+  "Sydney": [
+   "Australia",
+   null
+  ],
+  "Szeged": [
+   "Hungary",
+   null
+  ],
+  "São Paulo": [
+   "Brazil",
+   null
+  ],
+  "Taipei": [
+   "Taiwan",
+   null
+  ],
+  "Tallinn": [
+   "Estonia",
+   null
+  ],
+  "Tampa": [
+   "United States",
+   "Florida"
+  ],
+  "Tampere": [
+   "Finland",
+   null
+  ],
+  "Tel Aviv": [
+   "Israel",
+   null
+  ],
+  "The Hague": [
+   "Netherlands",
+   null
+  ],
+  "Thessaloniki": [
+   "Greece",
+   null
+  ],
+  "Tirana": [
+   "Albania",
+   null
+  ],
+  "Tokyo": [
+   "Japan",
+   null
+  ],
+  "Toluca": [
+   "Mexico",
+   null
+  ],
+  "Toronto": [
+   "Canada",
+   null
+  ],
+  "Toulouse": [
+   "France",
+   null
+  ],
+  "Trieste": [
+   "Italy",
+   null
+  ],
+  "Tripoli": [
+   "Libya",
+   null
+  ],
+  "Tromsø": [
+   "Norway",
+   null
+  ],
+  "Tucson": [
+   "United States",
+   "Arizona"
+  ],
+  "Tunis": [
+   "Tunisia",
+   null
+  ],
+  "Turin": [
+   "Italy",
+   null
+  ],
+  "Udine": [
+   "Italy",
+   null
+  ],
+  "Uppsala": [
+   "Sweden",
+   null
+  ],
+  "Utrecht": [
+   "Netherlands",
+   null
+  ],
+  "Vail": [
+   "United States",
+   "Colorado"
+  ],
+  "Valencia": [
+   "Spain",
+   null
+  ],
+  "Vancouver": [
+   "Canada",
+   null
+  ],
+  "Varna": [
+   "Bulgaria",
+   null
+  ],
+  "Venice": [
+   "Italy",
+   null
+  ],
+  "Verona": [
+   "Italy",
+   null
+  ],
+  "Vienna": [
+   "Austria",
+   null
+  ],
+  "Warsaw": [
+   "Poland",
+   null
+  ],
+  "Washington": [
+   "United States",
+   "District of Columbia"
+  ],
+  "Washington DC": [
+   "United States",
+   "District of Columbia"
+  ],
+  "Wellington": [
+   "New Zealand",
+   null
+  ],
+  "Wilkes-Barre": [
+   "United States",
+   "Pennsylvania"
+  ],
+  "Winnipeg": [
+   "Canada",
+   null
+  ],
+  "Worcester": [
+   "United States",
+   "Massachusetts"
+  ],
+  "Wrocław": [
+   "Poland",
+   null
+  ],
+  "Wuhan": [
+   "China",
+   null
+  ],
+  "Yerevan": [
+   "Armenia",
+   null
+  ],
+  "Yokohama": [
+   "Japan",
+   null
+  ],
+  "Zagreb": [
+   "Croatia",
+   null
+  ],
+  "Zurich": [
+   "Switzerland",
+   null
+  ],
+  "Łódź": [
+   "Poland",
+   null
+  ]
+ },
+ "aliases": {
+  "Sao Paulo": "São Paulo",
+  "Lisboa": "Lisbon",
+  "Torino": "Turin",
+  "Genova": "Genoa",
+  "Beyrouth": "Beirut",
+  "Abudhabi": "Abu Dhabi",
+  "Talinn": "Tallinn",
+  "Budepest": "Budapest",
+  "Hong Kong SAR": "Hong Kong",
+  "Krakow": "Kraków",
+  "Cracow": "Kraków",
+  "Malaga": "Málaga",
+  "Washington, D.C.": "Washington DC",
+  "Washington, DC": "Washington DC",
+  "Washington D.C.": "Washington DC",
+  "New York City": "New York",
+  "NYC": "New York",
+  "Nagasaki city": "Nagasaki",
+  "Sint Michielsgestel": "Sint-Michielsgestel",
+  "Chiyoda-ku": "Tokyo",
+  "Bagdad": "Baghdad",
+  "Zürich": "Zurich",
+  "München": "Munich",
+  "Wien": "Vienna",
+  "Praha": "Prague",
+  "Köln": "Cologne",
+  "Firenze": "Florence",
+  "Napoli": "Naples",
+  "Milano": "Milan",
+  "Roma": "Rome",
+  "Genève": "Geneva",
+  "Kobenhavn": "Copenhagen",
+  "København": "Copenhagen",
+  "Bruxelles": "Brussels",
+  "Cluj": "Cluj-Napoca",
+  "Istanbul": "Istanbul",
+  "Mexico DF": "Mexico City",
+  "Bangkok Atrium": "Bangkok",
+  "Incheon & Seoul": "Seoul",
+  "Saint Paul": "Saint Paul",
+  "St Louis": "St Louis",
+  "Dusseldorf": "Düsseldorf",
+  "Rio": "Rio de Janeiro"
+ },
+ "areas": {
+  "Kerala": "India",
+  "Sicily": "Italy",
+  "Catalonia": "Spain",
+  "Bavaria": "Germany",
+  "Tuscany": "Italy",
+  "Ontario": "Canada",
+  "Quebec": "Canada",
+  "British Columbia": "Canada",
+  "Alberta": "Canada",
+  "Michoacan": "Mexico",
+  "Michoacán": "Mexico",
+  "Estado de Mexico": "Mexico",
+  "Hesse": "Germany",
+  "Lombardy": "Italy",
+  "Andalusia": "Spain"
+ },
+ "alternates": {
+  "Alexandria": [
+   [
+    "United States",
+    "Virginia"
+   ]
+  ],
+  "La Paz": [
+   [
+    "Mexico",
+    null
+   ]
+  ],
+  "Dublin": [
+   [
+    "United States",
+    "Ohio"
+   ]
+  ],
+  "Santiago": [
+   [
+    "Spain",
+    null
+   ]
+  ],
+  "Valencia": [
+   [
+    "Venezuela",
+    null
+   ]
+  ]
+ }
+}

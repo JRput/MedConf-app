@@ -25,6 +25,7 @@ from playwright.sync_api import Page
 
 from .base import BaseExtractor
 import money
+from description_boilerplate import is_boilerplate
 from logger import logger
 
 
@@ -746,6 +747,8 @@ def _extract_description_from_paragraphs(
         pl = p.lower()
         if any(bad in pl for bad in REJECT_PHRASES):
             continue
+        if is_boilerplate(p):  # shared site-wide reject list
+            continue
         if not (80 <= len(p) <= 700):
             continue
         if title_tokens and any(t in pl for t in title_tokens):
@@ -960,7 +963,8 @@ class ESMOExtractor(BaseExtractor):
             # Description — short_description (Kontent) is authoritative
             desc_raw = (kontent.get("short_description") or {}).get("value", "")
             desc_text = _strip_html_to_text(desc_raw)
-            if desc_text and 50 <= len(desc_text) <= 700:
+            if (desc_text and 50 <= len(desc_text) <= 700
+                    and not is_boilerplate(desc_text)):
                 out["description"] = desc_text
 
         # 2. Fetch HTML for fee table + venue + description.
@@ -1186,7 +1190,7 @@ class ESMOExtractor(BaseExtractor):
                 )
                 if m:
                     d = _html.unescape(m.group(1)).strip()
-                    if 50 <= len(d) <= 700:
+                    if 50 <= len(d) <= 700 and not is_boilerplate(d):
                         out["description"] = d
             if "description" not in out:
                 # Take the longest <p> paragraph on the page (excluding nav
@@ -1202,7 +1206,7 @@ class ESMOExtractor(BaseExtractor):
                 general_candidates: List[str] = []
                 for p in re.finditer(r"<p[^>]*>([^<]{80,700})</p>", decoded, re.I):
                     d = _html.unescape(re.sub(r"\s+", " ", p.group(1))).strip()
-                    if not (50 <= len(d) <= 700):
+                    if not (50 <= len(d) <= 700) or is_boilerplate(d):
                         continue
                     dl = d.lower()
                     if any(bad in dl for bad in ("cookie", "javascript",

@@ -1,0 +1,41 @@
+name: Refresh FX rates
+
+# Weekly (Monday 05:37 UTC, off the :00 slot): ECB daily reference rates -> public.fx_rates.
+# Used for the GBP price bands in the directory. Idempotent upsert.
+on:
+  schedule:
+    - cron: '37 5 * * 1'
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    name: Refresh fx_rates from ECB
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install Python dependencies
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Dry run (fetch and validate, write nothing)
+        working-directory: medconf-scraper
+        run: python fetch_fx_rates.py --dry-run
+
+      - name: Refresh rates
+        working-directory: medconf-scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python fetch_fx_rates.py

@@ -4,6 +4,7 @@
 import logging
 from supabase import create_client
 import money
+import location
 from config import SUPABASE_URL, SUPABASE_KEY
 from datetime import datetime, date, timedelta
 from typing import Optional, List, Dict, Any
@@ -72,14 +73,81 @@ def get_conference_by_source_url(source_url: str) -> Optional[Dict[str, Any]]:
     return response.data[0] if response.data else None
 
 
+# ---- location normalisation (UX Brief A section 4): every write passes through location.normalise ----
+_COUNTRY_COLUMN: Dict[str, bool] = {}
+_LOCATION_KEYS = ("city", "region", "country", "venue_name", "event_format", "conference_name")
+_REASON_PREFIX = {"city": "city_", "venue_name": "venue_", "region": "region_", "country": "country_",
+                  "event_format": "format_"}
+
+
+def _country_column_exists(table: str) -> bool:
+    """True when `<table>.country` exists (migration 20261204000002 applied). Probed once per
+    process; until the migration lands the scraper simply does not write `country`."""
+    if table in _COUNTRY_COLUMN:
+        return _COUNTRY_COLUMN[table]
+    try:
+        supabase.table(table).select("country").limit(1).execute()
+        _COUNTRY_COLUMN[table] = True
+    except Exception as e:  # noqa: BLE001
+        text = f"{getattr(e, 'code', '')} {e}"
+        if any(m in text for m in ("42703", "does not exist", "PGRST204", "PGRST200", "country")):
+            _COUNTRY_COLUMN[table] = False
+        else:
+            logger.warning(f"country column probe on {table} failed ({type(e).__name__}); skipping country this call")
+            return False
+    return _COUNTRY_COLUMN[table]
+
+
+def _normalise_location(row: Dict[str, Any], table: str, label: str, base: Optional[Dict[str, Any]] = None,
+                        title_key: str = "conference_name") -> Dict[str, Any]:
+    """Return the location columns to write for `row` (a dict shaped like the table's row).
+
+    `base` is the stored row for an update (the normaliser sees merged values). Only columns that are
+    present in `row` or whose normalised value differs from `base` are returned. Every changed column
+    is logged at INFO with its reason codes."""
+    include_country = _country_column_exists(table)
+    merged = {**(base or {}), **row}
+    patch, res = location.normalise_row(merged, include_country=include_country, title_key=title_key)
+    out: Dict[str, Any] = {}
+    for col in ("city", "region", "country", "venue_name", "event_format"):
+        if col == "country" and not include_country:
+            continue
+        new = getattr(res, col)
+        if col in row or col in patch:
+            out[col] = new
+        before = (merged.get(col) or None)
+        if before != (new or None):
+            why = [r for r in res.reasons if r.startswith(_REASON_PREFIX[col])] or ["normalised"]
+            logger.info(f"location {table} {label}: {col} {before!r} -> {new!r} [{', '.join(why)}]")
+    return out
+
+
 def insert_conference(data: Dict[str, Any]) -> int:
     """Insert a new conference record. Returns the new ID."""
+    try:
+        data.update(_normalise_location(data, "conferences", f"new {str(data.get('conference_name', ''))[:40]!r}"))
+    except Exception as e:  # noqa: BLE001 - never lose a scrape over the normaliser
+        logger.warning(f"location normaliser failed on insert ({type(e).__name__}: {e}); row written as extracted")
     response = supabase.table("conferences").insert(data).execute()
     return response.data[0]["id"]
 
 
 def update_conference(conference_id: int, data: Dict[str, Any]) -> None:
-    """Update an existing conference record with changed fields."""
+    """Update an existing conference record with changed fields.
+
+    Location columns: when the change set touches the place, the stored place columns are read once
+    and the merged row goes through location.normalise (Level-2 rule: the normaliser sees stored + new
+    values; it writes a location column only when the key is in `data` or its value changes)."""
+    if any(k in data for k in _LOCATION_KEYS):
+        try:
+            cols = "city,region,venue_name,event_format,conference_name"
+            if _country_column_exists("conferences"):
+                cols += ",country"
+            rows = supabase.table("conferences").select(cols).eq("id", conference_id).limit(1).execute().data
+            if rows:
+                data.update(_normalise_location(data, "conferences", f"id={conference_id}", base=rows[0]))
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"location normaliser failed on update id={conference_id} ({type(e).__name__}: {e}); written as extracted")
     data["updated_at"] = datetime.utcnow().isoformat()
     supabase.table("conferences").update(data).eq("id", conference_id).execute()
 
@@ -155,7 +223,14 @@ def insert_course_sessions(course_id: int, sessions: List[Dict[str, Any]]) -> Li
         return []
     rows = []
     for s in sessions:
+        loc = {"city": s.get("city"), "region": s.get("region"), "venue_name": s.get("venue_name")}
+        try:
+            loc.update(_normalise_location(loc, "course_sessions", f"course={course_id}", title_key="_none"))
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"location normaliser failed on session ({type(e).__name__}: {e}); written as extracted")
+        loc.pop("event_format", None)
         rows.append({
+            **({"country": loc["country"]} if "country" in loc else {}),
             "course_id": course_id,
             "start_date": s["start_date"],
             "end_date": s.get("end_date"),
@@ -164,9 +239,9 @@ def insert_course_sessions(course_id: int, sessions: List[Dict[str, Any]]) -> Li
             "availability_status": s.get("availability_status", "unknown"),
             "spots_left": s.get("spots_left"),
             "booking_url": s.get("booking_url"),
-            "venue_name": s.get("venue_name"),
-            "city": s.get("city"),
-            "region": s.get("region"),
+            "venue_name": loc.get("venue_name"),
+            "city": loc.get("city"),
+            "region": loc.get("region"),
             "notes": s.get("notes"),
         })
     response = supabase.table("course_sessions").insert(rows).execute()

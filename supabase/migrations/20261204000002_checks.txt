@@ -1,0 +1,7 @@
+-- [20261204000002] after 20261204000002_conferences_country.sql (one SELECT ... AS ok per line; every row must be true)
+SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='conferences' AND column_name='country' AND data_type='text') AS ok
+SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='course_sessions' AND column_name='country' AND data_type='text') AS ok
+SELECT EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND tablename='conferences' AND indexname='conferences_country_idx') AS ok
+SELECT EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND tablename='course_sessions' AND indexname='course_sessions_country_idx') AS ok
+SELECT (SELECT count(*) FROM public.conferences WHERE country IS NOT NULL AND archived = false) = 0 AS ok -- true only BEFORE the backfill; after repair_location.py --apply expect > 0
+SELECT count(*) AS live_rows_without_country FROM public.conferences WHERE archived = false AND country IS NULL

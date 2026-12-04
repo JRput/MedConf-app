@@ -13,6 +13,8 @@ import { AccountContainer, AccountPageHeader, AccountSection, AccountEmptyState 
 import { EventRowList } from '@/components/account/EventRowList'
 import { Button } from '@/components/ui/button'
 import { CalendarLinkCard } from '@/components/calendar/CalendarLinkCard'
+import { NamePrompt } from '@/components/dashboard/NamePrompt'
+import { greetingFor } from '@/lib/profile/greeting'
 
 const DAYS_30 = 30 * 86_400_000
 const DAYS_7 = 7 * 86_400_000
@@ -108,18 +110,20 @@ export default function DashboardPage() {
   }, [saved])
 
   const specialtyLabel = specialtySlug ? SPECIALTY_PARENTS.find((p) => p.slug === specialtySlug)?.label : null
-  const firstName = fullName?.split(' ')[0] || null
+  const hasName = !!fullName?.trim()
 
   return (
     <AccountContainer className="max-w-[920px]">
       <AccountPageHeader
-        title={firstName ? `Welcome back, ${firstName}` : 'Your dashboard'}
+        title={greetingFor(fullName)}
         subtitle={
           specialtyLabel
             ? `Tracking ${specialtyLabel.toLowerCase()} and your saved events.`
             : 'Save events from the directory to start tracking them here.'
         }
       />
+
+      {profileLoaded && !hasName && <NamePrompt />}
 
       <div className="space-y-10">
         <AccountSection

@@ -1,12 +1,10 @@
 // src/app/onboarding/page.tsx
 //
-// Two steps — specialty, then grade — down from the old 3-step wizard (name,
-// role + specialty, institution/country/region). Still writes to
+// Three steps — name (required), specialty, then grade. Still writes to
 // `user_profiles` with the same columns the old wizard used (see
-// supabase_schema.sql:177-199); the fields this version no longer collects
-// (full_name, institution, country, region) are simply left out of the
-// upsert payload so they keep their existing value (or the DB default) —
-// Settings lets a user fill in their name afterwards.
+// supabase_schema.sql:177-199); the fields this version does not collect
+// (institution, country, region) are simply left out of the
+// upsert payload so they keep their existing value (or the DB default).
 //
 // `specialty` now stores the canonical taxonomy parent SLUG (see
 // ../../lib/taxonomy/specialties.ts) rather than a raw label string, so the
@@ -32,6 +30,8 @@ import { Button } from '@/components/ui/button'
 import { safeNextPath } from '@/lib/auth/password'
 import { isUnder } from '@/lib/auth/gate'
 import { clearNextCookie, readNextCookie } from '@/lib/auth/next-cookie'
+import { AuthField } from '@/components/auth/AuthCard'
+import { validateFullName, FULL_NAME_MAX } from '@/lib/profile/validate-name'
 
 export default function OnboardingPage() {
   // useSearchParams needs a Suspense boundary for static prerender.
@@ -52,7 +52,9 @@ function OnboardingWizard() {
   const destination = () => queryNext || notOnboarding(readNextCookie()) || '/dashboard'
   const supabase = createSupabaseClient()
 
-  const [step, setStep] = useState<1 | 2>(1)
+  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [fullName, setFullName] = useState('')
+  const [nameError, setNameError] = useState('')
   const [specialtySlug, setSpecialtySlug] = useState<string | null>(null)
   const [grade, setGrade] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -68,7 +70,7 @@ function OnboardingWizard() {
 
     supabase
       .from('user_profiles')
-      .select('specialty, role, profile_completed_at')
+      .select('full_name, specialty, role, profile_completed_at')
       .eq('id', user.id)
       .maybeSingle()
       .then(({ data }) => {
@@ -78,6 +80,7 @@ function OnboardingWizard() {
           router.push(dest)
           return
         }
+        if (data?.full_name) setFullName(data.full_name)
         if (data?.specialty) setSpecialtySlug(data.specialty)
         if (data?.role) setGrade(data.role)
         setLoadingProfile(false)
@@ -85,13 +88,24 @@ function OnboardingWizard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading, router])
 
+  const handleNameNext = () => {
+    const problem = validateFullName(fullName)
+    if (problem) {
+      setNameError(problem)
+      return
+    }
+    setNameError('')
+    setError('')
+    setStep(2)
+  }
+
   const handleNext = () => {
     if (!specialtySlug) {
       setError('Please select your specialty')
       return
     }
     setError('')
-    setStep(2)
+    setStep(3)
   }
 
   const handleDone = async () => {
@@ -100,6 +114,13 @@ function OnboardingWizard() {
       return
     }
     if (!user) return
+    // Defence in depth: the name step can't be skipped, but never save without it.
+    const nameProblem = validateFullName(fullName)
+    if (nameProblem) {
+      setNameError(nameProblem)
+      setStep(1)
+      return
+    }
 
     setSaving(true)
     setError('')
@@ -109,6 +130,7 @@ function OnboardingWizard() {
         {
           id: user.id,
           email: user.email ?? '',
+          full_name: fullName.trim(),
           role: grade,
           specialty: specialtySlug,
           profile_completed_at: nowIso,
@@ -165,23 +187,55 @@ function OnboardingWizard() {
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 flex items-center justify-center gap-3">
-          {[1, 2].map((n, i) => (
+          {[1, 2, 3].map((n, i) => (
             <div key={n} className="flex items-center gap-3">
               <div className={`size-2.5 rounded-full transition-colors ${step >= n ? 'bg-brand' : 'bg-border'}`} />
-              {i < 1 && <div className={`h-0.5 w-12 transition-colors ${step > n ? 'bg-brand' : 'bg-border'}`} />}
+              {i < 2 && <div className={`h-0.5 w-12 transition-colors ${step > n ? 'bg-brand' : 'bg-border'}`} />}
             </div>
           ))}
         </div>
 
         <div className="mb-8 text-center">
-          <h1 className="type-h1 text-fg-strong">{step === 1 ? 'What’s your specialty?' : 'What’s your grade?'}</h1>
+          <h1 className="type-h1 text-fg-strong">
+            {step === 1 ? 'What’s your name?' : step === 2 ? 'What’s your specialty?' : 'What’s your grade?'}
+          </h1>
           <p className="mt-1.5 type-body text-fg-muted">
-            {step === 1 ? 'Step 1 of 2 — we use this to surface relevant events on your dashboard.' : 'Step 2 of 2 — almost done.'}
+            {step === 1
+              ? 'Step 1 of 3 — so we can greet you properly.'
+              : step === 2
+                ? 'Step 2 of 3 — we use this to surface relevant events on your dashboard.'
+                : 'Step 3 of 3 — almost done.'}
           </p>
         </div>
 
         <div className="space-y-5 rounded-lg border border-border bg-surface p-6">
           {step === 1 ? (
+            <form
+              id="name-form"
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault()
+                handleNameNext()
+              }}
+            >
+              <AuthField
+                id="full_name"
+                name="full_name"
+                label="Your name"
+                type="text"
+                autoComplete="name"
+                autoFocus
+                maxLength={FULL_NAME_MAX}
+                placeholder="Jai Rajput"
+                value={fullName}
+                onChange={(e) => {
+                  setFullName(e.target.value)
+                  if (nameError) setNameError('')
+                }}
+                error={nameError || undefined}
+              />
+            </form>
+          ) : step === 2 ? (
             <SpecialtyCombobox value={specialtySlug} onChange={setSpecialtySlug} />
           ) : (
             <GradeSelect value={grade} onChange={setGrade} />
@@ -190,13 +244,18 @@ function OnboardingWizard() {
           {error && <p className="text-[0.8125rem] text-danger-text">{error}</p>}
 
           <div className="flex gap-3">
-            {step === 2 && (
-              <Button type="button" variant="outline" onClick={() => setStep(1)} disabled={saving}>
+            {step > 1 && (
+              <Button type="button" variant="outline" onClick={() => setStep(step === 3 ? 2 : 1)} disabled={saving}>
                 <ArrowLeft className="size-4" />
                 Back
               </Button>
             )}
             {step === 1 ? (
+              <Button type="submit" form="name-form" className="flex-1">
+                Continue
+                <ArrowRight className="size-4" />
+              </Button>
+            ) : step === 2 ? (
               <Button type="button" className="flex-1" onClick={handleNext}>
                 Continue
                 <ArrowRight className="size-4" />

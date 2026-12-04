@@ -17,6 +17,8 @@ recoverable. The remediator inserts tiers only into a conference that has none, 
 truncated and the first written label is present on the row, the other current tiers are taken to be
 the document's too (reason says "truncated report").
 
+Rows deleted by this tool are covered by the website's hide-if-none-live rule for specialty-alert notifications.
+
 Run from medconf-scraper/:  ./.venv/bin/python tools/repair_document_pricing.py [--reports DIR ...] [--apply]
 """
 from __future__ import annotations

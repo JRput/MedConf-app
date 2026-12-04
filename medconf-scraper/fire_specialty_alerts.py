@@ -9,6 +9,12 @@ finds conferences/courses where:
   - specialty matches the user's specialty
   - created_at > user.last_specialty_alert_at  (the per-user watermark)
   - not archived
+  - not non-clinical (`conferences.is_non_clinical`), unless the user's own
+    specialty is leadership-management (UX brief A section 2)
+
+Each notification row also records `conference_ids` (every id counted, not
+just the three named in the body) so the website can hide the row once all of
+its events are deleted or archived (UX brief A section 1).
 
 Since W6 onboarding, `user_profiles.specialty` stores a canonical PARENT
 SLUG from medconf-website/src/lib/taxonomy/specialties.ts (e.g. "oncology"),
@@ -47,7 +53,10 @@ from typing import Optional
 from dotenv import load_dotenv
 from supabase import create_client, Client
 
-from specialty_taxonomy import TaxonomyLoadError, parent_label, raw_values_for_profile_specialty
+from specialty_taxonomy import TaxonomyLoadError, canonical_parent, parent_label, raw_values_for_profile_specialty
+
+PAGE_SIZE = 1000  # PostgREST caps a response at 1000 rows; page with .range()
+NON_CLINICAL_SPECIALTY = "leadership-management"
 
 
 def _supabase() -> Client:
@@ -88,6 +97,46 @@ def _format_body(rows: list, specialty: str) -> str:
     if len(rows) > 3:
         head += f" + {len(rows) - 3} more"
     return head
+
+
+def _wants_non_clinical(specialty: str) -> bool:
+    """True when the user's own specialty is the non-clinical parent (slug or legacy label)."""
+    try:
+        return (canonical_parent(specialty) or specialty).strip().lower() == NON_CLINICAL_SPECIALTY
+    except TaxonomyLoadError:
+        return specialty.strip().lower() == NON_CLINICAL_SPECIALTY
+
+
+def _fetch_matches(sb: Client, specialty: str, raw_values: list, watermark: Optional[str]) -> list:
+    """Every live matching conference (id, name, type), newest first, paged past the 1000-row cap."""
+    out: list = []
+    start = 0
+    while True:
+        q = sb.table("conferences") \
+            .select("id, conference_name, event_type, created_at") \
+            .eq("archived", False)
+        if not _wants_non_clinical(specialty):
+            q = q.eq("is_non_clinical", False)
+        if raw_values:
+            # specialty is a canonical slug (or a legacy raw label that
+            # mapped to one) — match every raw value under that parent,
+            # e.g. "oncology" -> ["Oncology","Clinical Oncology",...].
+            q = q.in_("specialty", raw_values)
+        else:
+            # Unmapped value — not a known slug and not in the
+            # raw->canonical map (e.g. a brand-new raw specialty the
+            # scraper just introduced, before specialties.ts has been
+            # updated for it). Fall back to the original substring
+            # match rather than silently matching nothing.
+            q = q.ilike("specialty", specialty)
+        if watermark:
+            q = q.gt("created_at", watermark)
+        page = q.order("created_at", desc=True).order("id", desc=True) \
+            .range(start, start + PAGE_SIZE - 1).execute().data or []
+        out.extend(page)
+        if len(page) < PAGE_SIZE:
+            return out
+        start += PAGE_SIZE
 
 
 def fire_alerts(sb: Client, dry_run: bool = False) -> dict:
@@ -133,28 +182,7 @@ def fire_alerts(sb: Client, dry_run: bool = False) -> dict:
             raw_values = []
 
         try:
-            q = sb.table("conferences") \
-                .select("id, conference_name, event_type, created_at") \
-                .eq("archived", False) \
-                .order("created_at", desc=True)
-            if raw_values:
-                # specialty is a canonical slug (or a legacy raw label that
-                # mapped to one) — match every raw value under that parent,
-                # e.g. "oncology" -> ["Oncology","Clinical Oncology",...].
-                q = q.in_("specialty", raw_values)
-            else:
-                # Unmapped value — not a known slug and not in the
-                # raw->canonical map (e.g. a brand-new raw specialty the
-                # scraper just introduced, before specialties.ts has been
-                # updated for it). Fall back to the original substring
-                # match rather than silently matching nothing.
-                q = q.ilike("specialty", specialty)
-            if watermark:
-                q = q.gt("created_at", watermark)
-            # Cap at 50 — beyond that the user gets one rolled-up notification
-            # anyway; we just don't need every single id for the body summary.
-            resp = q.limit(50).execute()
-            matches = resp.data or []
+            matches = _fetch_matches(sb, specialty, raw_values, watermark)
         except Exception as e:
             print(f"  user {u['id']}: query failed ({e})")
             errors += 1
@@ -188,6 +216,8 @@ def fire_alerts(sb: Client, dry_run: bool = False) -> dict:
                 # NotificationBell click handler (deep-links to the
                 # specialty-filtered directory).
                 "conference_id": None,
+                # Every id counted, so the website can drop dead ones.
+                "conference_ids": [m["id"] for m in matches],
             }).execute()
 
             sb.table("user_profiles") \

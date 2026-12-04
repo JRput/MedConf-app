@@ -1,0 +1,8 @@
+-- [0000] after 20261204000000_notifications_conference_ids.sql (one SELECT ... AS ok per line; every row must be true)
+SELECT (SELECT data_type = 'ARRAY' AND udt_name = '_int4' AND is_nullable = 'YES' FROM information_schema.columns WHERE table_schema='public' AND table_name='notifications' AND column_name='conference_ids') AS ok
+-- no foreign key was added on the array column (the single conference_id FK stays)
+SELECT (SELECT count(*) FROM pg_constraint WHERE conrelid='public.notifications'::regclass AND contype='f' AND conkey @> ARRAY[(SELECT attnum FROM pg_attribute WHERE attrelid='public.notifications'::regclass AND attname='conference_ids')]::smallint[]) = 0 AS ok
+-- existing rows untouched: the column is NULL everywhere until the cron writes new rows
+SELECT (SELECT count(*) FROM public.notifications WHERE conference_ids IS NOT NULL AND created_at < '2026-12-04') = 0 AS ok
+-- RLS still on, owner policies unchanged
+SELECT (SELECT relrowsecurity FROM pg_class WHERE oid='public.notifications'::regclass) AS ok

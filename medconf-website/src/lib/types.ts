@@ -143,6 +143,8 @@ export interface NotificationItem {
   title: string
   body: string | null
   conference_id: number | null
+  /** Ids a batched specialty alert advertises; null/absent on every other row. */
+  conference_ids?: number[] | null
   reminder_id: string | null
   read_at: string | null
   created_at: string

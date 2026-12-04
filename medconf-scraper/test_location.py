@@ -1,0 +1,443 @@
+"""Offline tests for location.py (UX Brief A section 4.1) and its database.py hook.
+
+Every row of the brief's measured-causes table has a case. No network."""
+import json
+import logging
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+import database
+import location as L
+from location import normalise
+
+UK = "United Kingdom"
+US = "United States"
+DATA = Path(__file__).resolve().parent / "data"
+
+
+def n(city=None, region=None, venue=None, fmt="in_person", title=None, address=None):
+    return normalise(venue_name=venue, city=city, region=region, address_text=address, event_format=fmt, title=title)
+
+
+# ---------------------------------------------------------------- cause 2: city known, region never set
+@pytest.mark.parametrize("city,region,country", [
+    ("London", "London", UK), ("Oxford", "South East", UK), ("Glasgow", "Scotland", UK), ("Manchester", "North West", UK),
+    ("Cardiff", "Wales", UK), ("Belfast", "Northern Ireland", UK), ("Leeds", "Yorkshire and the Humber", UK),
+    ("Norwich", "East of England", UK), ("Nottingham", "East Midlands", UK), ("Bristol", "South West", UK),
+    ("Newcastle upon Tyne", "North East", UK), ("Birmingham", "West Midlands", UK),
+])
+def test_uk_city_gets_region_and_country(city, region, country):
+    r = n(city)
+    assert (r.city, r.region, r.country) == (city, region, country)
+    assert "region_from_city" in r.reasons
+
+
+@pytest.mark.parametrize("city,country", [("Lugano", "Switzerland"), ("Singapore", "Singapore"), ("Barcelona", "Spain"),
+                                          ("Honolulu", US), ("Toronto", "Canada"), ("Sao Paulo", "Brazil"), ("Kraków", "Poland")])
+def test_world_city_gets_country_never_uk(city, country):
+    r = n(city)
+    assert r.country == country
+    assert r.region in (None, "Hawaii")                 # outside the UK/US region stays null
+    assert "country_from_city" in r.reasons
+
+
+def test_us_city_gets_state_as_region():
+    r = n("San Diego")
+    assert (r.region, r.country) == ("California", US)
+
+
+# ---------------------------------------------------------------- cause 4: city field holds something that is not a city
+def test_venue_name_in_city_field_moves_to_venue():
+    r = n("San Diego Convention Center")
+    assert (r.city, r.venue_name, r.region, r.country) == ("San Diego", "San Diego Convention Center", "California", US)
+    assert "city_cleaned" in r.reasons and "venue_from_city_field" in r.reasons
+
+
+def test_venue_in_city_field_does_not_overwrite_existing_venue():
+    r = n("Hilton San Diego Bayfront", venue="Bayfront Ballroom")
+    assert (r.city, r.venue_name) == ("San Diego", "Bayfront Ballroom")
+
+
+def test_full_address_yields_city_postcode_region_and_venue():
+    r = n("Woodland Grange, Royal Leamington Spa, CV32 6RN")
+    assert (r.city, r.region, r.country, r.venue_name) == ("Leamington Spa", "West Midlands", UK, "Woodland Grange")
+
+
+def test_address_with_street_and_county():
+    r = n("Lister Education Centre, Lister Hospital, Coreys Mill Lane, Stevenage, Hertfordshire SG1 4AB")
+    assert (r.city, r.region) == ("Stevenage", "East of England")
+
+
+def test_road_name_is_not_a_city():
+    assert n(None, venue="12 Oxford Street, London").city == "London"      # not Oxford
+    assert n("South Parks Road", venue="Rhodes House").city is None
+    assert n("Kings Road", venue="Brighton Centre").city == "Brighton"
+
+
+def test_online_and_in_person_is_not_a_city_and_means_hybrid():
+    r = n("Online & In-Person")
+    assert r.city is None and r.event_format == "hybrid" and "format_hybrid_from_text" in r.reasons
+
+
+@pytest.mark.parametrize("junk", ["TBC", "tbc", "venue to be confirmed", "Morning", "Afternoon", ".", "!", "Contact our team to enquire about booking",
+                                  "403 721", "multiple dates/locations"])
+def test_placeholders_and_junk_become_null_city(junk):
+    r = n(junk)
+    assert r.city is None and r.country is None and r.region is None
+
+
+@pytest.mark.parametrize("text", ["Online", "Online via Zoom", "(Online)", "Virtual event", "15:00-16.00 GMT | Online", "Live Online", "Webinar", "via Zoom"])
+def test_online_tokens_in_city_field(text):
+    r = n(text)
+    assert r.city is None
+    assert r.event_format == "online" and "format_online_from_text" in r.reasons
+
+
+def test_country_in_city_field_moves_to_country():
+    r = n("United Arab Emirates")
+    assert (r.city, r.country, r.region) == (None, "United Arab Emirates", None)
+    assert "city_nulled_country_in_city_field" in r.reasons
+    assert n("Netherlands").country == "Netherlands" and n("Republic of Korea").country == "South Korea"
+
+
+def test_county_in_city_field_maps_to_region():
+    r = n("Kent")
+    assert (r.city, r.region, r.country) == (None, "South East", UK)
+    assert n("Greater Manchester").region == "North West" and n("Wales").region == "Wales"
+
+
+def test_postcode_only_city_field():
+    r = n("EX4")
+    assert (r.city, r.region, r.country) == (None, "South West", UK)
+    assert n("Surrey KT16 OPZ").region == "South East"
+
+
+def test_title_fragment_in_city_field_is_junk():
+    r = n("Liver Matters", title="Liver Matters: early detection of fibrosis")
+    assert r.city is None
+    assert n("EASL DeepDive").city is None                      # brand name, not a town
+
+
+def test_unknown_but_town_like_city_is_kept_without_country():
+    r = n("Salen")
+    assert (r.city, r.country, r.region) == ("Salen", None, None)
+
+
+def test_multiple_places_in_one_field():
+    r = n("Lima and Arequipa", region="Peru")
+    assert (r.city, r.country) == (None, "Peru")
+    r = n("Belfast | Birmingham - RCSEd | Chorley | Edinburgh - RCSEd")
+    assert r.city is None and r.region is None and r.country == UK
+    r = n("Edinburgh - RCSEd | United Arab Emirates")           # the field contradicts itself: trust neither
+    assert (r.city, r.country) == (None, None)
+
+
+def test_org_suffix_and_postcode_digits_are_stripped():
+    assert n("Edinburgh - RCSEd").city == "Edinburgh"
+    assert n("6900 Lugano").city == "Lugano"
+    assert n("Hull\nHU3 2JZ").region == "Yorkshire and the Humber"
+    assert n("Singapore – Hybrid Event").city == "Singapore"
+
+
+def test_known_london_venues_in_the_city_field():
+    r = n("Royal Society of Medicine")
+    assert (r.city, r.region, r.venue_name) == ("London", "London", "Royal Society of Medicine")
+
+
+# ---------------------------------------------------------------- city from venue / address when the city is missing
+def test_city_taken_from_venue_when_city_missing():
+    r = n(None, venue="Hilton London Metropole")
+    assert (r.city, r.region) == ("London", "London") and "city_from_venue" in r.reasons
+    r = n(None, venue="Kingsmills Hotel, Culcabock Road, Inverness")
+    assert (r.city, r.region) == ("Inverness", "Scotland")
+
+
+def test_city_taken_from_address_text():
+    r = n(None, address="1 High Street, Bath, BA1 1AA")        # Bath only matches as a whole segment
+    assert r.city == "Bath" and r.region == "South West"
+
+
+def test_ordinary_words_that_are_cities_do_not_match_inside_text():
+    assert n(None, venue="Reading Mask accessibility widget").city is None
+    assert n("Reading").city == "Reading"
+
+
+# ---------------------------------------------------------------- cause 5: region values inconsistent
+@pytest.mark.parametrize("raw", ["United Kingdom", "England", "UK", "GB", "United Kingdom of Great Britain and Northern Ireland"])
+def test_uk_country_spellings_in_region_become_country_and_region_from_city(raw):
+    r = n("London", region=raw)
+    assert (r.region, r.country) == ("London", UK)
+    r = n(None, region=raw, fmt="online")
+    assert (r.region, r.country) == (None, UK)         # country known, region unknown: stays unknown
+
+
+@pytest.mark.parametrize("raw,canon", [("North West England", "North West"), ("South East England", "South East"),
+                                      ("Yorkshire and Humber", "Yorkshire and the Humber"), ("East of England", "East of England")])
+def test_old_uk_region_spellings_are_canonicalised(raw, canon):
+    r = n("Warrington" if canon == "North West" else None, region=raw)
+    assert r.region == canon and r.country == UK
+
+
+def test_us_state_spellings():
+    assert n("Chicago", region="Illinois").region == "Illinois"
+    for raw in ("California, USA", "California", "CA"):
+        r = n(None, region=raw)
+        assert (r.region, r.country) == ("California", US)
+    assert n(None, region="DC").region == "District of Columbia"
+    assert n(None, region="Mount Prospect, IL").region == "Illinois"
+    assert n(None, region="LA").region == "Louisiana"
+
+
+@pytest.mark.parametrize("raw", ["The Netherlands", "Netherlands"])
+def test_country_in_region_field_moves_to_country(raw):
+    r = n("Leiden", region=raw)
+    assert (r.region, r.country) == (None, "Netherlands") and "region_is_country" in r.reasons
+
+
+def test_non_canonical_region_values_are_dropped():
+    for raw in ("international", "Other", "North of England"):
+        r = n(None, region=raw)
+        assert r.region is None and r.country is None
+
+
+def test_georgia_is_not_a_country_and_needs_a_us_city():
+    assert n("Atlanta", region="Georgia").region == "Georgia"
+    assert n(None, region="Georgia").country is None
+
+
+# ---------------------------------------------------------------- unknown stays unknown / ambiguous names
+def test_perth_needs_a_hint():
+    assert n("Perth").country is None
+    assert n("Perth", region="Scotland").country == UK
+    assert n("Perth", title="RCGP Scotland | Joint Injections").country == UK
+    assert n("Perth", region="Australia").country == "Australia"
+
+
+def test_cambridge_defaults_to_uk_but_follows_the_row():
+    assert n("Cambridge").region == "East of England"
+    r = n("Cambridge", region="Massachusetts")
+    assert (r.country, r.region) == (US, "Massachusetts")
+
+
+def test_conflict_between_city_and_region_country_fails_closed():
+    r = n("Southampton", region="Bangladesh")
+    assert r.country is None and "country_conflict_city_vs_region" in r.reasons
+    r = n("Dublin", region="Ohio")                       # same name, the row says which one
+    assert (r.country, r.region) == (US, "Ohio")
+    assert n("Dublin").country == "Ireland"
+
+
+def test_country_is_never_guessed_from_nothing():
+    for kw in ({}, {"title": "RCGP Annual Conference"}, {"venue": "Conference Hall"}):
+        assert n(None, **kw).country is None
+
+
+def test_case_accent_and_punctuation_tolerant():
+    assert n("LONDON").city == "London" and n("NOTTINGHAM").city == "Nottingham"
+    assert n("Krakow").city == "Kraków" and n("Cracow").city == "Kraków" and n("Malaga").city == "Málaga"
+    assert n("Washington, D.C.").region == "District of Columbia"
+    assert n("Washington DC").city == "Washington DC" or n("Washington DC").city == "Washington"
+    assert n("St. Anton am Arlberg").country == "Austria"
+
+
+def test_newcastle_alias_and_stockton():
+    assert n("Newcastle").city == "Newcastle upon Tyne"
+    assert n("Stockton-On-Tees").city == "Stockton-on-Tees"
+
+
+# ---------------------------------------------------------------- cause 3: format correction
+def test_webinar_title_without_venue_becomes_online():
+    r = n(None, fmt="in_person", title="RCPCH Grand Round webinars 2026-27")
+    assert r.event_format == "online" and r.reasons == ["format_online_from_text"]
+
+
+def test_webinar_title_with_a_physical_venue_is_left_alone():
+    r = n("London", fmt="in_person", venue="Royal Society of Medicine", title="Webinar-style evening: ...")
+    assert r.event_format == "in_person"
+    assert n(None, fmt="in_person", venue="Lecture Theatre 3", title="Virtual Reality in surgery").event_format == "in_person"
+
+
+def test_unset_format_with_online_title_becomes_online_but_unset_stays_unset_otherwise():
+    assert n(None, fmt=None, title="E-learning: sepsis").event_format == "online"
+    assert n("Geneva", fmt=None).event_format is None
+
+
+def test_hybrid_and_online_rows_are_not_downgraded_and_keep_their_place():
+    assert n(None, fmt="hybrid", title="Webinar").event_format == "hybrid"
+    r = n("Glasgow", fmt="online", title="Livingstone Fellowship")
+    assert (r.city, r.region, r.event_format) == ("Glasgow", "Scotland", "online")
+
+
+def test_in_person_and_online_wording_gives_hybrid():
+    r = n("In person and Online", region="United Kingdom")
+    assert r.event_format == "hybrid" and r.city is None
+    r = n("London SE24 0HJ & Online")
+    assert (r.city, r.event_format) == ("London", "hybrid")
+
+
+# ---------------------------------------------------------------- invariants
+CASES = [("San Diego Convention Center", None, None), ("Woodland Grange, Royal Leamington Spa, CV32 6RN", None, None),
+         ("Kent", None, None), ("UK", "England", None), ("Lugano", "Switzerland", None), ("TBC", None, None),
+         ("Online & In-Person", None, None), ("Perth", None, None), ("Salen", None, None), ("Lima and Arequipa", "Peru", None),
+         (None, "California, USA", None), ("Hull\nHU3 2JZ", "Yorkshire and the Humber", None)]
+
+
+@pytest.mark.parametrize("city,region,venue", CASES)
+def test_idempotent(city, region, venue):
+    a = n(city, region, venue)
+    b = normalise(venue_name=a.venue_name, city=a.city, region=a.region, event_format=a.event_format, prior_country=a.country)
+    assert (b.city, b.region, b.country, b.venue_name, b.event_format) == (a.city, a.region, a.country, a.venue_name, a.event_format)
+
+
+def test_unchanged_clean_row_has_no_reasons_beyond_derived_fields():
+    r = n("Edinburgh", region="Scotland", venue="Royal College of Physicians of Edinburgh")
+    assert [x for x in r.reasons if x.startswith(("city_", "venue_", "format_", "region_"))] == []
+
+
+def test_normalise_row_patch_only_has_changed_columns():
+    row = {"city": "LONDON", "region": "London", "venue_name": "RSM", "event_format": "in_person", "conference_name": "X"}
+    patch, res = L.normalise_row(row)
+    assert patch == {"city": "London", "country": UK}
+    patch2, _ = L.normalise_row(row, include_country=False)
+    assert patch2 == {"city": "London"}
+
+
+# ---------------------------------------------------------------- data integrity
+def test_vocabulary_files_are_consistent():
+    v = L.vocab()
+    assert len(v["uk_regions"]) == 12 and len(set(v["countries"])) == len(v["countries"])
+    uk = json.loads((DATA / "uk_places.json").read_text())
+    world = json.loads((DATA / "world_cities.json").read_text())
+    pcs = json.loads((DATA / "uk_postcode_areas.json").read_text())["areas"]
+    assert set(uk["places"].values()) <= set(v["uk_regions"])
+    assert set(uk["counties"].values()) <= set(v["uk_regions"])
+    assert set(pcs.values()) <= set(v["uk_regions"])
+    assert {c for c, _s in world["cities"].values()} <= set(v["countries"])
+    assert {c for c in world["areas"].values()} <= set(v["countries"])
+    assert all(a in uk["places"] for a in uk["aliases"].values())
+    assert all(a in world["cities"] for a in world["aliases"].values())
+    assert {s for _c, s in world["cities"].values() if s} <= set(v["us_states"])
+    raw = json.loads((DATA / "location_vocab.json").read_text())
+    assert set(raw["country_aliases"].values()) <= set(raw["countries"])
+    assert len(uk["places"]) >= 400
+
+
+# ---------------------------------------------------------------- database.py hook
+class _Q:
+    def __init__(self, sb, table):
+        self.sb, self.table, self.op, self.payload, self.cols = sb, table, None, None, None
+
+    def select(self, cols="*", **kw):
+        self.op, self.cols = "select", cols
+        return self
+
+    def insert(self, p):
+        self.op, self.payload = "insert", p
+        return self
+
+    def update(self, p):
+        self.op, self.payload = "update", p
+        return self
+
+    def eq(self, *a):
+        return self
+
+    def limit(self, *a):
+        return self
+
+    def execute(self):
+        sb = self.sb
+        if self.op == "select":
+            if "country" in self.cols and not sb.has_country:
+                raise Exception("42703 column conferences.country does not exist")
+            return SimpleNamespace(data=sb.stored)
+        sb.writes.append((self.table, self.op, self.payload))
+        return SimpleNamespace(data=self.payload if isinstance(self.payload, list) else [{"id": 77}])
+
+
+class _SB:
+    def __init__(self, has_country=True, stored=None):
+        self.has_country, self.stored, self.writes = has_country, stored or [], []
+
+    def table(self, name):
+        return _Q(self, name)
+
+
+@pytest.fixture
+def sb(monkeypatch):
+    def make(**kw):
+        fake = _SB(**kw)
+        monkeypatch.setattr(database, "supabase", fake)
+        monkeypatch.setattr(database, "_COUNTRY_COLUMN", {})
+        return fake
+    return make
+
+
+def test_insert_writes_normalised_location_with_country(sb, caplog):
+    fake = sb()
+    with caplog.at_level(logging.INFO, logger="database"):
+        database.insert_conference({"conference_name": "X", "city": "San Diego Convention Center", "region": "California, USA",
+                                    "venue_name": None, "event_format": "in_person"})
+    table, op, row = fake.writes[0]
+    assert (table, op) == ("conferences", "insert")
+    assert (row["city"], row["region"], row["country"], row["venue_name"]) == ("San Diego", "California", US, "San Diego Convention Center")
+    text = caplog.text
+    assert "city 'San Diego Convention Center' -> 'San Diego' [city_cleaned]" in text
+    assert "country None -> 'United States' [country_from_city]" in text
+
+
+def test_insert_before_the_migration_does_not_write_country(sb):
+    fake = sb(has_country=False)
+    database.insert_conference({"conference_name": "X", "city": "Lugano", "event_format": "in_person"})
+    row = fake.writes[0][2]
+    assert "country" not in row and row["city"] == "Lugano"
+
+
+def test_insert_untouched_row_keeps_keys(sb):
+    fake = sb()
+    database.insert_conference({"conference_name": "X", "event_format": "in_person"})
+    row = fake.writes[0][2]
+    assert "city" not in row and "region" not in row and row.get("country") is None or "country" not in row
+
+
+def test_insert_never_fails_because_of_the_normaliser(sb, monkeypatch):
+    fake = sb()
+    monkeypatch.setattr(database.location, "normalise_row", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    assert database.insert_conference({"conference_name": "X", "city": "Lugano"}) == 77
+    assert fake.writes[0][2]["city"] == "Lugano"
+
+
+def test_update_merges_with_stored_row_and_only_touches_changed_columns(sb):
+    fake = sb(stored=[{"city": "Newcastle upon Tyne", "region": "North East", "venue_name": "RVI", "event_format": "in_person",
+                       "conference_name": "X", "country": UK}])
+    database.update_conference(5, {"city": "Newcastle", "last_seen_at": "t"})
+    _t, op, p = fake.writes[0]
+    assert op == "update"
+    assert p["city"] == "Newcastle upon Tyne" and p["last_seen_at"] == "t" and p["updated_at"]
+    assert "venue_name" not in p and "event_format" not in p
+
+
+def test_update_without_location_keys_does_not_read_or_normalise(sb):
+    fake = sb(stored=[{"city": "x"}])
+    database.update_conference(5, {"description": "d"})
+    assert fake.writes[0][2].keys() == {"description", "updated_at"}
+
+
+def test_update_fills_missing_region_and_country_for_a_stored_city(sb):
+    fake = sb(stored=[{"city": "Glasgow", "region": None, "venue_name": None, "event_format": "in_person",
+                       "conference_name": "X", "country": None}])
+    database.update_conference(5, {"venue_name": "Hall"})
+    p = fake.writes[0][2]
+    assert (p["region"], p["country"]) == ("Scotland", UK)
+
+
+def test_sessions_are_normalised(sb):
+    fake = sb()
+    database.insert_course_sessions(3, [{"start_date": "2027-01-01", "city": "Edinburgh - RCSEd", "region": None, "venue_name": None},
+                                        {"start_date": "2027-02-01", "city": "Online", "region": None, "venue_name": None}])
+    rows = fake.writes[0][2]
+    assert (rows[0]["city"], rows[0]["region"], rows[0]["country"]) == ("Edinburgh", "Scotland", UK)
+    assert rows[1]["city"] is None
+    assert "event_format" not in rows[0]

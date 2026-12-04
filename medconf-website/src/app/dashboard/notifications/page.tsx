@@ -11,26 +11,42 @@ import { AccountContainer, AccountPageHeader, AccountEmptyState } from '@/compon
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { notificationHref } from '@/lib/notifications'
+import { fetchLiveEvents, filterLiveNotifications, referencedConferenceIds, type DisplayNotification, type LiveEvent } from '@/lib/notifications/live-filter'
+
+const MAX_LINKED_EVENTS = 5
 
 export default function NotificationsPage() {
   const { user } = useAuth()
   const supabase = createSupabaseClient()
-  const [items, setItems] = useState<NotificationItem[]>([])
+  const [items, setItems] = useState<DisplayNotification[]>([])
+  const [liveEvents, setLiveEvents] = useState<Map<number, LiveEvent>>(new Map())
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
 
   useEffect(() => {
     if (!user) return
-    supabase
-      .from('notifications')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(200)
-      .then(({ data }) => {
-        if (data) setItems(data as NotificationItem[])
+    const load = async () => {
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(200)
+      if (error || !data) {
+        setLoadError(true)
         setLoading(false)
-      })
+        return
+      }
+      const rows = data as NotificationItem[]
+      // One query for every event the alerts advertise. If it fails, show the rows as stored rather than hide them.
+      const ids = referencedConferenceIds(rows)
+      const live = ids.length > 0 ? await fetchLiveEvents(supabase, ids) : new Map<number, LiveEvent>()
+      setItems(live ? filterLiveNotifications(rows, new Set(live.keys())) : rows)
+      setLiveEvents(live ?? new Map())
+      setLoading(false)
+    }
+    load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
@@ -70,7 +86,12 @@ export default function NotificationsPage() {
         subtitle={items.length === 0 ? 'You have no notifications yet.' : `${unreadCount} unread of ${items.length}`}
       />
 
-      {items.length === 0 ? (
+      {loadError ? (
+        <AccountEmptyState
+          title="Notifications could not be loaded"
+          description="Please refresh the page. If it keeps happening, try again later."
+        />
+      ) : items.length === 0 ? (
         <AccountEmptyState
           title="No notifications yet"
           description="Save events you care about and you'll see reminders and specialty alerts here."
@@ -96,7 +117,7 @@ export default function NotificationsPage() {
                 {filter === 'unread' ? 'No unread notifications' : 'No notifications match'}
               </p>
             ) : (
-              visible.map((n) => <Row key={n.id} item={n} onClick={() => markAsRead(n.id)} />)
+              visible.map((n) => <Row key={n.id} item={n} liveEvents={liveEvents} onClick={() => markAsRead(n.id)} />)
             )}
           </div>
         </div>
@@ -128,16 +149,17 @@ const TYPE_STYLE = {
   moderation: { icon: ShieldCheck, color: 'text-warn-text' },
 } as const
 
-function Row({ item, onClick }: { item: NotificationItem; onClick: () => void }) {
+function Row({ item, liveEvents, onClick }: { item: DisplayNotification; liveEvents: Map<number, LiveEvent>; onClick: () => void }) {
   const unread = !item.read_at
   const style = TYPE_STYLE[item.type] ?? TYPE_STYLE.system
   const Icon = style.icon
   const href = notificationHref(item)
+  const named = (item.liveConferenceIds ?? []).map((id) => liveEvents.get(id)).filter((e): e is LiveEvent => !!e)
+  const shown = named.slice(0, MAX_LINKED_EVENTS)
+  const more = (item.liveConferenceIds?.length ?? 0) - shown.length
 
   return (
-    <Link
-      href={href}
-      onClick={onClick}
+    <div
       className={cn(
         'flex gap-3.5 border-b border-border-subtle px-4 py-3.5 last:border-b-0',
         'transition-colors duration-150 hover:bg-surface-hover',
@@ -146,12 +168,28 @@ function Row({ item, onClick }: { item: NotificationItem; onClick: () => void })
     >
       <Icon className={cn('mt-0.5 size-[18px] shrink-0', unread ? style.color : 'text-fg-subtle')} aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className={cn('text-[0.875rem] leading-snug', unread ? 'font-medium text-fg-strong' : 'text-fg')}>{item.title}</p>
-        {item.body && <p className="mt-0.5 type-small text-fg-muted">{item.body}</p>}
+        <Link href={href} onClick={onClick} className="block rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+          <p className={cn('text-[0.875rem] leading-snug', unread ? 'font-medium text-fg-strong' : 'text-fg')}>{item.title}</p>
+        </Link>
+        {shown.length > 0 ? (
+          <p className="mt-0.5 type-small text-fg-muted">
+            {shown.map((e, i) => (
+              <span key={e.id}>
+                {i > 0 && ', '}
+                <Link href={`/conferences/${e.id}`} onClick={onClick} className="underline-offset-2 hover:text-fg hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                  {e.conference_name}
+                </Link>
+              </span>
+            ))}
+            {more > 0 && ` + ${more} more`}
+          </p>
+        ) : (
+          item.body && <p className="mt-0.5 type-small text-fg-muted">{item.body}</p>
+        )}
         <p className="mt-1 type-caption text-fg-subtle">{absoluteTime(item.created_at)}</p>
       </div>
       {unread && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand" aria-label="Unread" />}
-    </Link>
+    </div>
   )
 }
 

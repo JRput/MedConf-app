@@ -1,0 +1,681 @@
+"""Shared location normaliser (UX Brief A section 4.1).
+
+One function, `normalise(venue_name, city, region, address_text, event_format, title)`,
+returns clean `city`, canonical `region` and `country`, a possibly moved `venue_name`, a
+corrected `event_format`, and a list of reason codes (one per change).
+
+Vocabulary (data/location_vocab.json, mirrored by medconf-website/src/lib/taxonomy/regions.ts):
+  * country = English short name, one spelling each ("United Kingdom", "Netherlands", ...)
+  * region  = for the UK one of the 12 ONS-style regions; for the United States the state;
+              everywhere else null (filters work on country)
+
+Rules that matter:
+  * FAIL CLOSED. Unknown stays unknown. The country is never guessed from the society and never
+    defaults to the UK; a place name that exists in several countries (Perth, Richmond) stays
+    country-less unless the row itself carries a hint (region text, a postcode, a country name).
+  * The city field is cleaned: venue names, addresses, placeholders ("TBC"), online tokens, a country
+    or a county in the city field are moved to the right column or dropped, each with a reason code.
+  * Case, accents and punctuation are ignored when matching ("LONDON", "Kraków"/"Krakow").
+  * Online events keep whatever real place they carry; a row is only reclassified as `online` when
+    the title or listing says so AND there is no physical venue or place.
+
+The data files carry their source and licence (data/README.md). Pure functions, no network.
+"""
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Optional
+
+DATA = Path(__file__).resolve().parent / "data"
+UK = "United Kingdom"
+US = "United States"
+LOCATION_FIELDS = ("city", "region", "country", "venue_name", "event_format")
+
+
+@dataclass
+class LocationResult:
+    city: Optional[str]
+    region: Optional[str]
+    country: Optional[str]
+    venue_name: Optional[str]
+    event_format: Optional[str]
+    reasons: list = field(default_factory=list)
+
+
+# ---------------------------------------------------------------- text helpers
+_CHARMAP = str.maketrans({"ł": "l", "ø": "o", "đ": "d", "ß": "ss", "æ": "ae", "œ": "oe", "ı": "i"})
+
+
+def _key(s: str) -> str:
+    s = unicodedata.normalize("NFKD", str(s))
+    s = "".join(c for c in s if not unicodedata.combining(c)).lower().translate(_CHARMAP)
+    s = re.sub(r"[​-‏⁠﻿]", "", s)
+    s = re.sub(r"\bd\.\s?c\.?", "dc", s)
+    s = re.sub(r"['’`]", "", s)
+    s = re.sub(r"\bsaint\b", "st", s)
+    s = re.sub(r"[^a-z0-9]+", " ", s).strip()
+    return re.sub(r"^the ", "", s)
+
+
+def _clean(v) -> Optional[str]:
+    if v is None:
+        return None
+    s = re.sub(r"[​-‏⁠﻿ ]", " ", str(v))
+    s = re.sub(r"\s+", " ", s).strip(" \t.,;:|-")
+    return s or None
+
+
+_ONLINE_WORD = re.compile(r"\b(online|virtual|virtually|webinar|zoom|teams|remote|live ?stream|e-?learning|on-?demand|digital)\b", re.I)
+_TITLE_ONLINE = re.compile(
+    r"\b(webinars?|e-?learning|on-?demand|live ?stream(?:ed)?|via zoom|zoom|"
+    r"online (?:course|event|session|sessions|learning|taster|module|modules|conference|workshop|masterclass|training|meeting|teaching|symposium|series|seminar|lecture|webinar|talk)|"
+    r"virtual (?:event|conference|meeting|congress|course|classroom|session|sessions|workshop|grand round|summit|symposium|series|seminar|lecture|talk))\b", re.I)
+_HYBRID_TEXT = re.compile(r"\bhybrid\b|\bin[- ]?person\b|(?:&|\band\b|\+)\s*online\b|\bonline\s*(?:&|\band\b|\+)", re.I)
+_PLACEHOLDER = re.compile(
+    r"^(?:tb[cad]|n/?a|none|unknown|various|multiple|tbc\.?|to be (?:confirmed|announced|determined)|"
+    r"venue to be (?:confirmed|announced)|location (?:tbc|tba|to be confirmed)|multiple (?:dates|locations|venues)(?:\s*/\s*\w+)?|"
+    r"contact .*|see .*|enquire .*|morning|afternoon|evening|hybrid|in[- ]?person|online|virtual|webinar|live|\W+|[\d\W]+)$", re.I)
+_VENUE_WORDS = {"centre", "center", "hotel", "hospital", "college", "university", "hall", "institute", "campus", "suite", "resort",
+                "building", "house", "school", "academy", "foundation", "headquarters", "society", "association", "conference",
+                "convention", "congress", "arena", "stadium", "museum", "library", "clinic", "laboratory", "lab", "nec", "icc",
+                "atrium", "grange", "lodge", "manor", "castle", "inn", "spa", "trust", "course", "training", "meeting", "summit",
+                "education", "complex", "facility", "room", "floor", "studio", "intercontinental", "hilton", "marriott", "hyatt",
+                "radisson", "sheraton", "novotel", "ibis", "mercure", "sofitel", "crowne", "campanile", "plaza"}
+_ROAD_WORDS = {"street", "st", "road", "rd", "lane", "ln", "avenue", "ave", "square", "way", "drive", "close", "gardens",
+               "terrace", "crescent", "row", "court", "boulevard", "place", "walk"}
+_STOP = {"and", "the", "of", "to", "for", "with", "via", "in", "on", "at", "from", "by", "or", "a", "an", "is", "are", "our",
+         "your", "about", "enquire", "book", "booking", "matters"}
+# Names that are also ordinary words / surnames: never matched inside longer text, only as a whole segment.
+_NO_SUBSTRING = {"reading", "bath", "wells", "march", "barry", "sale", "lincoln", "rugby", "bury", "mold", "neath", "preston",
+                 "newry", "ely", "hove", "ayr", "eger", "bled", "split", "lima", "nice", "como", "mendoza", "salem"}
+
+
+# ---------------------------------------------------------------- data
+class _Data:
+    pass
+
+
+_D: Optional[_Data] = None
+
+
+def _load(name: str) -> dict:
+    return json.loads((DATA / name).read_text(encoding="utf-8"))
+
+
+def _get() -> _Data:
+    global _D
+    if _D is not None:
+        return _D
+    d = _Data()
+    vocab, ukp, world, pcs = _load("location_vocab.json"), _load("uk_places.json"), _load("world_cities.json"), _load("uk_postcode_areas.json")
+    d.uk_regions = list(vocab["uk_regions"])
+    d.countries = list(vocab["countries"])
+    d.us_states = dict(vocab["us_states"])
+    d.uk_idx = {}          # key -> (canonical, region)
+    for name, reg in ukp["places"].items():
+        d.uk_idx[_key(name)] = (name, reg)
+    for alias, canon in ukp["aliases"].items():
+        if canon in ukp["places"]:
+            d.uk_idx[_key(alias)] = (canon, ukp["places"][canon])
+    d.world_idx = {}       # key -> (canonical, country, state)
+    for name, (country, state) in world["cities"].items():
+        d.world_idx[_key(name)] = (name, country, state)
+    for alias, canon in world["aliases"].items():
+        if canon in world["cities"]:
+            c, s = world["cities"][canon]
+            d.world_idx[_key(alias)] = (canon, c, s)
+    d.alts = {}
+    for name, lst in world.get("alternates", {}).items():
+        d.alts[_key(name)] = [(name, c, st) for c, st in lst]
+    d.uk_default = {_key(n) for n in ukp["_meta"]["uk_default_on_collision"]}
+    d.counties = {_key(k): v for k, v in ukp["counties"].items()}
+    d.areas = {_key(k): v for k, v in world["areas"].items()}
+    d.uk_region_alias = {_key(k): v for k, v in ukp["region_aliases"].items()}
+    for r in d.uk_regions:
+        d.uk_region_alias[_key(r)] = r
+    d.country_idx = {_key(c): c for c in d.countries}
+    for a, c in vocab["country_aliases"].items():
+        d.country_idx[_key(a)] = c
+    d.state_name = {_key(s): s for s in d.us_states}
+    d.state_abbr = {ab: s for s, ab in d.us_states.items()}
+    d.pc_area = dict(pcs["areas"])
+    d.known_venues = {}
+    for k, place in ukp["known_venues"].items():
+        pk = _key(place)
+        if pk in d.uk_idx:
+            d.known_venues[_key(k)] = d.uk_idx[pk]
+    d.no_default_keys = set()
+    _D = d
+    return d
+
+
+def vocab() -> dict:
+    """Canonical lists (what the TypeScript mirror must equal)."""
+    d = _get()
+    return {"uk_regions": list(d.uk_regions), "countries": sorted(d.countries), "us_states": dict(d.us_states)}
+
+
+# ---------------------------------------------------------------- places
+@dataclass(frozen=True)
+class Place:
+    name: str
+    country: Optional[str]
+    region: Optional[str]    # UK region
+    state: Optional[str]     # US state
+    ambiguous: bool = False
+
+
+def _lookup(k: str, hint: Optional[str], d: _Data) -> Optional[Place]:
+    uk, wd = d.uk_idx.get(k), d.world_idx.get(k)
+    if hint and k in d.alts and not (wd and wd[1] == hint):
+        for name, c, st in d.alts[k]:
+            if c == hint:
+                return Place(name, c, None, st)
+    if uk and wd:
+        if hint == UK:
+            return Place(uk[0], UK, uk[1], None)
+        if hint and hint == wd[1]:
+            return Place(wd[0], wd[1], None, wd[2])
+        if k in d.uk_default:
+            return Place(uk[0], UK, uk[1], None)
+        return Place(uk[0], None, None, None, ambiguous=True)
+    if uk:
+        return Place(uk[0], UK, uk[1], None)
+    if wd:
+        return Place(wd[0], wd[1], None, wd[2])
+    return None
+
+
+_FULL_PC = re.compile(r"(?<![A-Za-z0-9])([A-Za-z]{1,2}\d{1,2}[A-Za-z]?)\s*(\d[A-Za-z]{2})(?![A-Za-z0-9])")
+_BARE_PC = re.compile(r"^(?P<rest>.*?)(?:^|\s)(?P<out>[A-Z]{1,2}\d{1,2}[A-Z]?)(?:\s+(?:\d[A-Z]{2}|[0-9O][A-Z]{2}|\d|[A-Z]{2}))?\.?$")
+_SPLIT = re.compile(r"\s*[,;|\n\r:()]\s*|\s+[-–—]\s+|\s+&\s+|\s+(?:and|und)\s+|\s*\+\s*|\s*/\s*")
+
+
+_UNMAPPED_AREAS = {"EN", "KT", "DA", "SY", "JE", "GY", "IM"}   # real areas that straddle regions: UK evidence, no region
+
+
+def _pc_region(outward: str, d: _Data) -> Optional[str]:
+    """Region of a postcode area; "" for a real area that spans regions (UK, region unknown); None if not a postcode."""
+    m = re.match(r"^([A-Za-z]{1,2})\d", outward)
+    if not m:
+        return None
+    a = m.group(1).upper()
+    return d.pc_area.get(a, "" if a in _UNMAPPED_AREAS else None)
+
+
+@dataclass
+class _Analysis:
+    places: list = field(default_factory=list)       # distinct Place
+    place_seg: int = -1
+    segs: list = field(default_factory=list)
+    countries: set = field(default_factory=set)
+    uk_evidence: bool = False
+    uk_regions: set = field(default_factory=set)     # from region/county mentions
+    pc_regions: set = field(default_factory=set)
+    state_mentions: set = field(default_factory=set)
+    area_countries: set = field(default_factory=set)
+    online: bool = False
+    leftovers: list = field(default_factory=list)    # unresolved segments
+    known_venue: bool = False
+    ambiguous: bool = False
+    exact_single: bool = False                       # whole text is exactly one place name
+
+
+def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
+    A = _Analysis()
+    text = re.sub(r"Washington,?\s*D\.?\s?C\.?", "Washington DC", text, flags=re.I)
+    text = re.sub(r"\bBrighton\s*(?:and|&)\s*Hove\b", "Brighton", text, flags=re.I)
+    A.online = bool(_ONLINE_WORD.search(text))
+    # known well-known venues (RCS England, Royal Society of Medicine ...)
+    tk = _key(text)
+    for vk, (name, reg) in d.known_venues.items():
+        if re.search(rf"(?:^| ){re.escape(vk)}(?: |$)", tk):
+            A.places.append(Place(name, UK, reg, None))
+            A.known_venue = True
+            A.segs = [text]
+            A.uk_evidence = True
+            return A
+    # full postcodes anywhere
+    def _pc(m):
+        r = _pc_region(m.group(1), d)
+        if r is not None:
+            if r:
+                A.pc_regions.add(r)
+            A.uk_evidence = True
+            return " "
+        return m.group(0)
+    text = _FULL_PC.sub(_pc, text)
+    segs = [s.strip() for s in _SPLIT.split(text) if s and s.strip()]
+    cands = []          # (seg_idx, key, exact)
+    for i, seg in enumerate(segs):
+        # strip a leading numeric postal code ("6900 Lugano", "51000 Rijeka")
+        seg = re.sub(r"^\d{3,6}\s+(?=[^\d])", "", seg).strip()
+        segs[i] = seg
+        k = _key(seg)
+        if not k:
+            continue
+        if re.fullmatch(r"[\d ]+", k):
+            A.leftovers.append(seg)
+            continue
+        # bare outward code at the end of a segment ("EX4", "Surrey KT16 OPZ")
+        m = _BARE_PC.match(seg)
+        if m and _pc_region(m.group("out"), d) is not None:
+            rest = m.group("rest").strip()
+            rk = _key(rest)
+            if (not rk) or rk in d.counties or rk in d.uk_idx or rk in d.uk_region_alias:
+                if _pc_region(m.group("out"), d):
+                    A.pc_regions.add(_pc_region(m.group("out"), d))
+                A.uk_evidence = True
+                seg = rest
+                segs[i] = seg
+                k = rk
+                if not k:
+                    continue
+        if k in d.uk_idx or k in d.world_idx:
+            cands.append((i, k, True))
+        elif k in d.counties:
+            A.uk_regions.add(d.counties[k])
+            A.uk_evidence = True
+        elif k in d.uk_region_alias:
+            A.uk_regions.add(d.uk_region_alias[k])
+            A.uk_evidence = True
+        elif k in d.country_idx:
+            c = d.country_idx[k]
+            A.countries.add(c)
+            if c == UK:
+                A.uk_evidence = True
+        elif k in d.areas:
+            A.area_countries.add(d.areas[k])
+        elif k in d.state_name:
+            A.state_mentions.add(d.state_name[k])
+        else:
+            toks = seg.split()
+            hit = False
+            used = [False] * len(toks)
+            for n in (4, 3, 2, 1):
+                for j in range(len(toks) - n + 1):
+                    if any(used[j:j + n]):
+                        continue
+                    kk = _key(" ".join(toks[j:j + n]))
+                    if not kk or (kk not in d.uk_idx and kk not in d.world_idx):
+                        continue
+                    if n == 1 and kk in _NO_SUBSTRING:
+                        continue
+                    nxt = _key(toks[j + n]) if j + n < len(toks) else ""
+                    if nxt in _ROAD_WORDS:
+                        continue
+                    for t in range(j, j + n):
+                        used[t] = True
+                    cands.append((i, kk, False))
+                    hit = True
+            if not hit:
+                A.leftovers.append(seg)
+    A.segs = segs
+    mention = None
+    mentions = set(A.countries) | set(A.area_countries)
+    if A.uk_evidence:
+        mentions.add(UK)
+    if len(mentions) == 1:
+        mention = next(iter(mentions))
+    eff = hint or mention
+    seen = {}
+    for (i, k, exact) in cands:
+        p = _lookup(k, eff, d)
+        if p is None:
+            continue
+        if p.ambiguous:
+            A.ambiguous = True
+        if (p.name, p.country) not in seen:
+            seen[(p.name, p.country)] = (p, i, exact)
+    A.places = [v[0] for v in seen.values()]
+    if seen:
+        first = next(iter(seen.values()))
+        A.place_seg = first[1]
+        A.exact_single = len(segs) == 1 and first[2]
+    for p in A.places:
+        if p.country == UK:
+            A.uk_evidence = True
+    return A
+
+
+def _parse_region(rt: Optional[str], d: _Data):
+    """region text -> (country, uk_region, us_state, state_is_weak)."""
+    country = ukreg = state = None
+    weak = False
+    if not rt:
+        return country, ukreg, state, weak
+    for p in re.split(r"[,/|]", rt):
+        p = p.strip()
+        k = _key(p)
+        if not k:
+            continue
+        if k in d.uk_region_alias:
+            ukreg, country = d.uk_region_alias[k], UK
+        elif k in d.counties:
+            ukreg, country = d.counties[k], UK
+        elif k in d.country_idx:
+            country = d.country_idx[k]
+        elif k in d.state_name:
+            state = d.state_name[k]
+            if k == "georgia":
+                weak = True
+            elif country is None:
+                country = US
+        elif len(p) == 2 and p == p.upper() and p in d.state_abbr:
+            state = d.state_abbr[p]
+            if country is None:
+                country = US
+        elif k in d.areas:
+            country = d.areas[k]
+    if state and country is None and not weak:
+        country = US
+    return country, ukreg, state, weak
+
+
+def _title_hint(title: Optional[str]) -> Optional[str]:
+    if title and re.search(r"\b(scotland|scottish|wales|welsh|northern ireland|england|english|uk)\b", title, re.I):
+        return UK
+    return None
+
+
+def _is_venue_like(text: str) -> bool:
+    toks = {_key(t) for t in text.split()}
+    return bool(toks & _VENUE_WORDS)
+
+
+def _place_like(text: str) -> bool:
+    toks = text.split()
+    if not 1 <= len(toks) <= 3 or len(text) > 40 or re.search(r"\d", text):
+        return False
+    if text.isupper() and len(toks) == 1:
+        return False  # abbreviation (MECC, ASFFSF); real all-caps cities resolve through the gazetteer first
+    for t in toks:
+        kt = _key(t)
+        if not kt or kt in _STOP or kt in _VENUE_WORDS or (kt in _ROAD_WORDS and not (kt == "st" and t is toks[0])):
+            return False
+        if not re.fullmatch(r"[A-Z][\w'’.\-]+", t, re.U):
+            return False
+        if (len(t) >= 3 and t.isupper()) or re.search(r"[a-z][A-Z]", t):
+            return False  # EASL, DeepDive: abbreviations / brand names, not towns
+    return True
+
+
+def _fix_text(s: str) -> str:
+    """Display cleanup for a kept free-text city: all-caps -> Title Case."""
+    return s.title() if s.isupper() and len(s) > 3 else s
+
+
+# ---------------------------------------------------------------- main
+def normalise(venue_name=None, city=None, region=None, address_text=None, event_format=None, title=None,
+              prior_country=None) -> LocationResult:
+    """`prior_country` is the value already stored (optional): it is kept when the texts give no country, so a
+    re-run never erases a country that an earlier pass derived from text that has since been cleaned."""
+    d = _get()
+    vt, ct, rt, at, tt = _clean(venue_name), _clean(city), _clean(region), _clean(address_text), _clean(title)
+    reasons: list = []
+    fmt = event_format if event_format not in ("", None) else None
+    rc, rreg, rstate, rweak = _parse_region(rt, d)
+    prior = _clean(prior_country)
+    prior = prior if prior in d.countries else None
+    hint = rc or prior or _title_hint(tt)
+
+    # ---- analyses
+    Ac = _analyse(ct, hint, d) if ct else None
+    analyses = []
+    if Ac:
+        analyses.append(("city", Ac))
+
+    place: Optional[Place] = None
+    place_src = None
+    multi: list = []
+    ambiguous_hit = False
+
+    def _consider(src, A):
+        nonlocal place, place_src, multi, ambiguous_hit
+        if place is not None or multi:
+            return
+        real = [p for p in A.places if not p.ambiguous]
+        amb = [p for p in A.places if p.ambiguous]
+        if len(A.places) == 1 and real:
+            place, place_src = real[0], src
+        elif len(A.places) == 1 and amb:
+            place, place_src, ambiguous_hit = amb[0], src, True
+        elif len(A.places) > 1:
+            multi = A.places
+            place_src = src
+
+    if Ac:
+        _consider("city", Ac)
+    if place is None and not multi:
+        for src, txt in (("venue", vt), ("address", at)):
+            if not txt:
+                continue
+            A = _analyse(txt, hint, d)
+            analyses.append((src, A))
+            _consider(src, A)
+            if place is not None or multi:
+                break
+    # a place hidden in the region field ("Maastricht")
+    if place is None and not multi and rt and not (rc or rreg):
+        A = _analyse(rt, hint, d)
+        analyses.append(("region", A))
+        _consider("region", A)
+
+    # a place whose country contradicts a country named in the city field is not trusted
+    if place is not None and not place.ambiguous and Ac and (Ac.countries | Ac.area_countries):
+        if place.country not in (Ac.countries | Ac.area_countries):
+            if place_src == "city":
+                multi = [place]
+                place = None
+                reasons.append("city_conflicting_places")
+            else:
+                place, place_src = None, None
+                analyses = [(s_, A_) for s_, A_ in analyses if s_ == "city"]
+                reasons.append("place_from_venue_conflicts_city_field")
+    # ---- country / region evidence from all texts
+    ev_countries = set()
+    ev_pc, ev_cty = set(), set()
+    uk_ev = False
+    ev_states = set()
+    for src, A in analyses:
+        if src != "region":          # the region field is parsed separately (a bare "Georgia" is not evidence)
+            ev_states |= A.state_mentions
+            if A.state_mentions and not (A.countries or A.area_countries):
+                ev_countries.add(US)
+        ev_countries |= A.countries | A.area_countries
+        ev_pc |= A.pc_regions
+        ev_cty |= A.uk_regions
+        uk_ev = uk_ev or A.uk_evidence
+    if uk_ev:
+        ev_countries.add(UK)
+
+    # ---- city
+    city_out: Optional[str] = None
+    venue_out = vt
+    if place is not None:
+        city_out = place.name
+        if place_src == "city":
+            if _key(ct) == _key(place.name):
+                if ct != place.name:
+                    reasons.append("city_canonical")
+            else:
+                reasons.append("city_cleaned")
+                if not vt:
+                    cand = _venue_from_city_field(ct, Ac, place)
+                    if cand:
+                        venue_out = cand
+                        reasons.append("venue_from_city_field")
+        elif place_src == "region":
+            reasons.append("city_from_region")
+            if ct:
+                reasons.append("city_junk_removed")
+        else:
+            reasons.append("city_from_venue" if place_src == "venue" else "city_from_address")
+            if ct:
+                reasons.append("city_junk_removed")
+        if Ac and Ac.known_venue and not vt and place_src == "city":
+            venue_out = ct
+            reasons.append("venue_from_city_field")
+    elif multi:
+        if ct and "city_conflicting_places" not in reasons:
+            reasons.append("city_multiple_places")
+    elif ct:
+        city_out, why = _classify_unresolved(ct, Ac, tt, d)
+        if city_out is None and why == "venue_like" and not vt:
+            venue_out = ct
+            reasons.append("venue_from_city_field")
+        if city_out is None:
+            reasons.append("city_nulled_" + why if why != "venue_like" else "city_nulled_venue_name")
+        elif city_out != ct:
+            reasons.append("city_canonical")
+
+    # ---- country
+    country: Optional[str] = None
+    if place is not None and not place.ambiguous:
+        country = place.country
+        if ev_countries and place.country not in ev_countries and len(ev_countries) == 1:
+            reasons.append("country_conflict_kept_city")
+        if place.country:
+            reasons.append("country_from_city")
+    elif multi:
+        cs = {p.country for p in multi}
+        country = next(iter(cs)) if len(cs) == 1 and "city_conflicting_places" not in reasons else None
+        if country:
+            reasons.append("country_from_city")
+    else:
+        if len(ev_countries) == 1:
+            country = next(iter(ev_countries))
+            reasons.append("country_from_text")
+        elif not ev_countries and rc:
+            country = rc
+            reasons.append("country_from_region")
+        elif not ev_countries and (rreg or ev_pc or ev_cty):
+            country = UK
+            reasons.append("country_from_uk_evidence")
+    if country is None and rc and place is not None and place.ambiguous:
+        country = rc
+
+    if place is not None and not place.ambiguous and rc and place.country and place.country != rc:
+        country = None
+        reasons.append("country_conflict_city_vs_region")
+    elif country is None and prior and "city_conflicting_places" not in reasons and not ev_countries - {prior}:
+        country = prior          # nothing in the texts contradicts the stored country: keep it
+    # ---- region
+    region_out: Optional[str] = None
+    region_src = None
+    if country == UK:
+        cand_regs = []
+        if place is not None and place.region and place.country == UK:
+            region_out, region_src = place.region, "city"
+        elif multi:
+            rs = {p.region for p in multi if p.country == UK}
+            if len(rs) == 1 and next(iter(rs)):
+                region_out, region_src = next(iter(rs)), "city"
+        if region_out is None:
+            if len(ev_pc) == 1:
+                region_out, region_src = next(iter(ev_pc)), "postcode"
+            elif len(ev_cty) == 1 and not ev_pc:
+                region_out, region_src = next(iter(ev_cty)), "county"
+            elif rreg:
+                region_out, region_src = rreg, "region_field"
+        if region_out and rreg and rreg != region_out and region_src != "region_field":
+            reasons.append("region_conflict_city_wins")
+    elif country == US:
+        st = place.state if place is not None else None
+        if st is None and rstate and (not rweak or country == US):
+            st = rstate
+        if st is None and place is None:
+            st = next(iter(ev_states)) if len(ev_states) == 1 else None
+        region_out = st
+        region_src = "city" if (place is not None and place.state) else "region_field"
+
+    if region_out != rt:
+        if region_out:
+            reasons.append({"city": "region_from_city", "postcode": "region_from_postcode", "county": "region_from_county"}.get(
+                region_src, "region_canonicalised" if rt else "region_from_text"))
+        elif rt:
+            reasons.append("region_is_country" if rc and not rreg else "region_dropped_non_canonical")
+
+    # ---- format
+    has_place = place is not None or bool(multi) or bool(ev_pc)
+    venue_real = bool(vt) and not _PLACEHOLDER.match(vt) and not _ONLINE_WORD.search(vt)
+    online_signal = bool((Ac and Ac.online and city_out is None) or (vt and _ONLINE_WORD.search(vt) and not venue_real)
+                         or (tt and _TITLE_ONLINE.search(tt)))
+    hybrid_text = bool(ct) and bool(re.search(r"\bhybrid\b", ct, re.I) or
+                                    (re.search(r"online|virtual", ct, re.I) and re.search(r"in[- ]?person", ct, re.I)) or
+                                    (place is not None and re.search(r"(?:&|\band\b|\+)\s*online\b|\bonline\s*(?:&|\band\b|\+)", ct, re.I)))
+    if fmt in (None, "in_person") and hybrid_text:
+        fmt = "hybrid"
+        reasons.append("format_hybrid_from_text")
+    elif fmt in (None, "in_person") and online_signal and not has_place and not venue_real:
+        fmt = "online"
+        reasons.append("format_online_from_text")
+
+    return LocationResult(city_out, region_out, country, venue_out, fmt, reasons)
+
+
+def _venue_from_city_field(ct: str, A: _Analysis, place: Place) -> Optional[str]:
+    """When the city field held a venue/address, what part is the venue name?"""
+    segs = [s for s in (A.segs if A else []) if s]
+    if not segs:
+        return None
+    idx = A.place_seg
+    if idx > 0:
+        prefix = ", ".join(s for s in segs[:idx] if not re.fullmatch(r"[\d\W]+", s))
+        if len(prefix) >= 4 and not _ONLINE_WORD.search(prefix) and not _PLACEHOLDER.match(prefix):
+            return prefix
+        return None
+    seg = segs[0] if idx == 0 else ""
+    if idx == 0 and _key(seg) != _key(place.name) and _is_venue_like(seg):
+        if not _ONLINE_WORD.search(seg):
+            return seg
+    return None
+
+
+def _classify_unresolved(ct: str, A: Optional[_Analysis], title: Optional[str], d: _Data):
+    """(kept city or None, reason). A city field with no gazetteer place."""
+    if A is not None:
+        if A.online:
+            return None, "online_token"
+        if A.state_mentions:
+            return None, "state_in_city_field"
+        if A.countries or A.area_countries:
+            return None, "country_in_city_field"
+        if A.uk_regions:
+            return None, "region_or_county_in_city_field"
+        if A.pc_regions:
+            return None, "postcode_in_city_field"
+    if _PLACEHOLDER.match(ct):
+        return None, "placeholder"
+    if title and len(ct.split()) >= 2 and _key(ct) and _key(ct) in _key(title):
+        return None, "title_fragment"
+    if _is_venue_like(ct) or any(_key(t) in _ROAD_WORDS for t in ct.split()):
+        return None, "venue_like" if _is_venue_like(ct) else "junk"
+    if _place_like(ct):
+        return _fix_text(ct), "kept"
+    return None, "junk"
+
+
+# ---------------------------------------------------------------- row helper
+def normalise_row(row: dict, include_country: bool = True, title_key: str = "conference_name") -> tuple:
+    """Run the normaliser on a conferences/course_sessions-shaped dict.
+
+    Returns (patch, result): `patch` holds only the columns whose normalised value differs from
+    the row (and `country` only when include_country)."""
+    res = normalise(row.get("venue_name"), row.get("city"), row.get("region"), row.get("address_text"),
+                    row.get("event_format"), row.get(title_key), prior_country=row.get("country"))
+    patch = {}
+    for col in LOCATION_FIELDS:
+        if col == "country" and not include_country:
+            continue
+        if col == "event_format" and row.get("event_format") is None and res.event_format is None:
+            continue
+        new = getattr(res, col)
+        old = row.get(col)
+        if (old or None) != (new or None):
+            patch[col] = new
+    return patch, res

@@ -16,6 +16,8 @@ import logging
 import re
 from typing import Callable, List, Optional, Tuple
 
+from description_boilerplate import is_boilerplate
+
 logger = logging.getLogger(__name__)
 
 _NAV_LEAK_RE = re.compile(
@@ -74,6 +76,8 @@ def _is_clean(c: str) -> bool:
     """True only for a genuine prose candidate (no chrome, nav or cookie text)."""
     c = _norm(c)
     if not c or len(c) < 50 or len(c) > 700:
+        return False
+    if is_boilerplate(c):  # shared site-wide reject list (scraped AND LLM output)
         return False
     low = c.lower()
     if any(p in low for p in _AUDIT_PHRASES) or _NAV_LEAK_RE.search(c):

@@ -11,34 +11,45 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { notificationHref } from '@/lib/notifications'
+import { fetchLiveEvents, filterLiveNotifications, referencedConferenceIds, type DisplayNotification, type LiveEvent } from '@/lib/notifications/live-filter'
 
 const POLL_INTERVAL_MS = 60_000 // re-fetch unread count every minute
 const RECENT_LIMIT = 6
+const FETCH_LIMIT = 200 // newest rows pulled so dead-event alerts can be filtered out before counting
+const MAX_LINKED_EVENTS = 3
 
 export function NotificationBell() {
   const { user } = useAuth()
   const supabase = createSupabaseClient()
-  const [recentAll, setRecentAll] = useState<NotificationItem[]>([])
-  const [recentUnread, setRecentUnread] = useState<NotificationItem[]>([])
-  const [total, setTotal] = useState(0)
-  const [unread, setUnread] = useState(0)
+  const [items, setItems] = useState<DisplayNotification[]>([])
+  const [liveEvents, setLiveEvents] = useState<Map<number, LiveEvent>>(new Map())
+  const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
 
   const loadRecent = async () => {
     if (!user) return
-    const base = () => supabase.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(RECENT_LIMIT)
-    const count = () => supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', user.id)
-    const [allResp, unreadResp, totalResp, unreadCountResp] = await Promise.all([
-      base(),
-      base().is('read_at', null),
-      count(),
-      count().is('read_at', null),
-    ])
-    if (allResp.data) setRecentAll(allResp.data as NotificationItem[])
-    if (unreadResp.data) setRecentUnread(unreadResp.data as NotificationItem[])
-    if (totalResp.count !== null && totalResp.count !== undefined) setTotal(totalResp.count)
-    if (unreadCountResp.count !== null && unreadCountResp.count !== undefined) setUnread(unreadCountResp.count)
+    const { data, error } = await supabase
+      .from('notifications')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(FETCH_LIMIT)
+    if (error || !data) {
+      setFailed(true)
+      setLoaded(true)
+      return
+    }
+    const rows = data as NotificationItem[]
+    // One query for every event the alerts advertise. If it fails, show the rows as stored rather than hide them.
+    const ids = referencedConferenceIds(rows)
+    const live = ids.length > 0 ? await fetchLiveEvents(supabase, ids) : new Map<number, LiveEvent>()
+    const shown = live ? filterLiveNotifications(rows, new Set(live.keys())) : rows
+    setItems(shown)
+    setLiveEvents(live ?? new Map())
+    setFailed(false)
+    setLoaded(true)
   }
 
   useEffect(() => {
@@ -49,24 +60,23 @@ export function NotificationBell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
+  const total = items.length
+  const unread = items.filter((n) => !n.read_at).length
+  const recentAll = items.slice(0, RECENT_LIMIT)
+  const recentUnread = items.filter((n) => !n.read_at).slice(0, RECENT_LIMIT)
+
   const markAsRead = async (id: string) => {
     if (!user) return
-    const wasUnread = recentAll.some((n) => n.id === id && !n.read_at) || recentUnread.some((n) => n.id === id)
-    await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id).eq('user_id', user.id)
-    if (!wasUnread) return
     const now = new Date().toISOString()
-    setRecentAll((prev) => prev.map((n) => (n.id === id ? { ...n, read_at: now } : n)))
-    setRecentUnread((prev) => prev.filter((n) => n.id !== id))
-    setUnread((n) => Math.max(0, n - 1))
+    await supabase.from('notifications').update({ read_at: now }).eq('id', id).eq('user_id', user.id)
+    setItems((prev) => prev.map((n) => (n.id === id && !n.read_at ? { ...n, read_at: now } : n)))
   }
 
   const markAllRead = async () => {
     if (!user) return
     const now = new Date().toISOString()
     await supabase.from('notifications').update({ read_at: now }).eq('user_id', user.id).is('read_at', null)
-    setRecentAll((prev) => prev.map((n) => (n.read_at ? n : { ...n, read_at: now })))
-    setRecentUnread([])
-    setUnread(0)
+    setItems((prev) => prev.map((n) => (n.read_at ? n : { ...n, read_at: now })))
   }
 
   if (!user) return null
@@ -111,7 +121,11 @@ export function NotificationBell() {
         </div>
 
         <div className="max-h-[400px] overflow-y-auto">
-          {visible.length === 0 ? (
+          {!loaded ? (
+            <p className="px-4 py-8 text-center type-small text-fg-muted">Loading notifications…</p>
+          ) : failed ? (
+            <p className="px-4 py-8 text-center type-small text-fg-muted">Notifications could not be loaded. Try again shortly.</p>
+          ) : visible.length === 0 ? (
             <p className="px-4 py-8 text-center type-small text-fg-muted">
               {filter === 'unread' ? 'No unread notifications' : 'No notifications yet'}
             </p>
@@ -120,6 +134,7 @@ export function NotificationBell() {
               <NotificationRow
                 key={n.id}
                 item={n}
+                liveEvents={liveEvents}
                 onClick={() => {
                   markAsRead(n.id)
                   setOpen(false)
@@ -166,17 +181,17 @@ const TYPE_STYLE = {
   moderation: { icon: ShieldCheck, color: 'text-warn-text' },
 } as const
 
-function NotificationRow({ item, onClick }: { item: NotificationItem; onClick: () => void }) {
+function NotificationRow({ item, liveEvents, onClick }: { item: DisplayNotification; liveEvents: Map<number, LiveEvent>; onClick: () => void }) {
   const unread = !item.read_at
   const style = TYPE_STYLE[item.type] ?? TYPE_STYLE.system
   const Icon = style.icon
-
   const href = notificationHref(item)
+  const named = (item.liveConferenceIds ?? []).map((id) => liveEvents.get(id)).filter((e): e is LiveEvent => !!e)
+  const shown = named.slice(0, MAX_LINKED_EVENTS)
+  const more = (item.liveConferenceIds?.length ?? 0) - shown.length
 
   return (
-    <Link
-      href={href}
-      onClick={onClick}
+    <div
       className={cn(
         'flex gap-3 border-b border-border-subtle px-4 py-3 last:border-b-0',
         'transition-colors duration-150 hover:bg-surface-hover',
@@ -185,12 +200,28 @@ function NotificationRow({ item, onClick }: { item: NotificationItem; onClick: (
     >
       <Icon className={cn('mt-0.5 size-[18px] shrink-0', unread ? style.color : 'text-fg-subtle')} aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className={cn('text-[0.8125rem] leading-snug', unread ? 'font-medium text-fg-strong' : 'text-fg')}>{item.title}</p>
-        {item.body && <p className="mt-0.5 type-small text-fg-muted">{item.body}</p>}
+        <Link href={href} onClick={onClick} className="block rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+          <p className={cn('text-[0.8125rem] leading-snug', unread ? 'font-medium text-fg-strong' : 'text-fg')}>{item.title}</p>
+        </Link>
+        {shown.length > 0 ? (
+          <p className="mt-0.5 type-small text-fg-muted">
+            {shown.map((e, i) => (
+              <span key={e.id}>
+                {i > 0 && ', '}
+                <Link href={`/conferences/${e.id}`} onClick={onClick} className="underline-offset-2 hover:text-fg hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                  {e.conference_name}
+                </Link>
+              </span>
+            ))}
+            {more > 0 && ` + ${more} more`}
+          </p>
+        ) : (
+          item.body && <p className="mt-0.5 type-small text-fg-muted">{item.body}</p>
+        )}
         <p className="mt-1 type-caption text-fg-subtle">{relativeTime(item.created_at)}</p>
       </div>
       {unread && <span className="mt-2 size-2 shrink-0 rounded-full bg-brand" aria-label="Unread" />}
-    </Link>
+    </div>
   )
 }
 

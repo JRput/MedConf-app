@@ -8,6 +8,8 @@ Dry-run (default): prints a decision table and totals. Never writes.
 --apply: PATCH {"city": null, "remediation_attempted_at": null} for "null" decisions,
         only where city still equals the value read (compare-and-swap).
 
+This tool only nulls cities; if a repair tool deletes rows, specialty-alert notifications naming them are covered by the website's hide-if-none-live rule (conference_ids).
+
 Run from medconf-scraper/:  ./.venv/bin/python tools/repair_heuristic_city.py [--reports DIR ...]
 """
 from __future__ import annotations

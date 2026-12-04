@@ -122,3 +122,48 @@ def test_needs_coverage_exempts_verified_empty_and_blocked_new_sources():
     latest = {152: "success", 164: "success", 159: "blocked", 170: "unreachable",
               165: "failed", 171: None, 172: "partial"}
     assert cr.needs_coverage([152, 164, 159, 170, 165, 171, 172], latest) == [165, 171]
+
+
+def test_country_and_region_metrics():
+    """country_pct: in-person/hybrid/unset rows with a country; region_pct: UK rows with a region."""
+    srcs = [{"id": 1, "source_name": "A"}]
+    confs = [
+        conf(1, 1, country="United Kingdom", region="London"),
+        conf(2, 1, country="United Kingdom", region=None),
+        conf(3, 1, country="Italy", region=None),                       # non-UK: counts for country, not region
+        conf(4, 1, country=None),                                       # in-person without a country
+        conf(5, 1, event_format="online", country=None, city=None),     # online: excluded from both
+    ]
+    r = cr.compute_coverage(srcs, confs, set())["sources"]["1"]
+    assert r["location_n"] == 4
+    assert r["country_pct"] == 75.0
+    assert r["uk_location_n"] == 2 and r["region_pct"] == 50.0
+
+
+def test_place_metrics_not_applicable_before_the_country_column_exists():
+    """Rows without a `country` key (pre-migration select): both metrics are None, never 0 %."""
+    r = cr.compute_coverage([{"id": 1}], [conf(1, 1)], set())["sources"]["1"]
+    assert r["country_pct"] is None and r["region_pct"] is None
+    assert cr.compute_coverage([{"id": 1}], [conf(1, 1, country=None)], set())["sources"]["1"]["country_pct"] == 0.0
+
+
+def test_old_baseline_without_the_new_metrics_does_not_crash_or_alert():
+    old_base = {"sources": {"1": {"events": 30, "name": "S", "fees_pct": 80.0, "abstracts_pct": 80.0,
+                                  "venue_pct": 80.0, "city_pct": 80.0}}}      # no country_pct / region_pct
+    cur = _cur(30, country_pct=0.0, region_pct=0.0)
+    assert cr.compare(old_base, cur, [], cur) == []
+    probs, adv = cr.evaluate(old_base, cur, [], cur)
+    assert probs == [] and adv == []
+
+
+def test_country_drop_is_a_regression_like_city():
+    base = _cur(30, country_pct=95.0, region_pct=95.0)
+    bad = _cur(30, country_pct=60.0, region_pct=95.0)
+    assert len(cr.compare(base, bad, [], bad)) == 1
+    assert "country_pct" in cr.compare(base, bad, [], bad)[0]
+
+
+def test_markdown_shows_country_and_uk_region():
+    cur = cr.compute_coverage([{"id": 1, "source_name": "A"}], [conf(1, 1, country="United Kingdom", region="London")], {1})
+    md = cr.render_markdown(cur, [], "2026-12-04")
+    assert "country 100%" in md and "UK region 100%" in md and "| 100% | 100% |" in md
