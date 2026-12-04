@@ -78,6 +78,9 @@ _MARKER_FILLER = {"via", "on", "in", "microsoft", "ms", "live", "a", "an", "the"
                   "congress", "workshop", "call", "link", "delivery", "and", "or", "hybrid"}
 
 
+_MARKER_LABELS = {"location", "venue", "format", "delivery", "where", "place", "mode"}
+
+
 def _is_marker(seg) -> bool:
     """A whole segment made ONLY of online vocabulary (at least one core word): "Online via Zoom", "Live Online",
     "Microsoft Teams". Any other word ("Valley", "Room", "Hotel", "Medicine") makes it a real name."""
@@ -85,6 +88,8 @@ def _is_marker(seg) -> bool:
         return False
     toks = re.findall(r"[a-z]+", re.sub(r"(?i)e-learning", "elearning", re.sub(r"(?i)on-demand", "ondemand",
                                           re.sub(r"(?i)live[- ]?stream", "livestream", str(seg)))).lower())
+    if len(toks) > 1 and toks[0] in _MARKER_LABELS:  # "Location Online": a leading label word + marker vocabulary
+        toks = toks[1:]
     return bool(toks) and all(t in _MARKER_CORE or t in _MARKER_FILLER for t in toks) and any(t in _MARKER_CORE for t in toks)
 
 

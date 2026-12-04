@@ -6,6 +6,8 @@ Per ACTIVE source (non-archived events only):
   abstracts_pct % of conferences + workshops with an abstract deadline or note
                 (courses and on-demand rows excluded; same rule as
                 remediator/detector.py)
+  (TBC / TBA / "to be confirmed" venue or city = not yet published: excluded from numerator
+   and denominator of all four location metrics; reported as "Location pending (TBC)")
   venue_pct     % of in-person/hybrid/unset-format events with a venue
   city_pct      % of in-person/hybrid/unset-format events with a city
                 (online rows are NOT_APPLICABLE for venue and city)
@@ -31,6 +33,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -48,6 +51,28 @@ COVERAGE_DIR = REPO_ROOT / "reports" / "coverage"
 BASELINE = COVERAGE_DIR / "baseline.json"
 
 
+_PLACEHOLDER = re.compile(
+    r"(?<![a-z0-9])(?:t\.?\s?b\.?\s?[ca]\.?|to\s+be\s+(?:confirmed|announced|decided|determined|advised|released|published))(?![a-z0-9])")
+_FILLER = {"venue", "location", "city", "place", "see", "website", "site", "web", "page", "details", "detail",
+           "soon", "for", "further", "info", "information", "to", "be", "the", "and", "or", "shortly", "later",
+           "in", "due", "course", "check", "back", "more", "will", "announced", "confirmed", "yet", "not", "a",
+           "available", "published", "released", "at", "this", "time", "date", "dates", "online", "visit", "our"}
+
+
+def is_placeholder_place(text) -> bool:
+    """True when a venue/city value says the place is NOT YET PUBLISHED (TBC, TBA, to be confirmed /
+    announced / decided, "venue TBC", "TBC - see website"). A real place never matches: "Tbilisi" has no
+    word boundary after "tb", and "TBC Bank Arena" leaves a non-filler word behind."""
+    if not isinstance(text, str) or not text.strip():
+        return False
+    low = text.lower().replace("\u2013", " ").replace("\u2014", " ")
+    m = _PLACEHOLDER.search(low)
+    if not m:
+        return False
+    rest = re.sub(r"[^a-z0-9 ]+", " ", low[:m.start()] + " " + low[m.end():]).split()
+    return all(w in _FILLER for w in rest)
+
+
 def _pct(n: int, d: int):
     return round(100.0 * n / d, 1) if d else None
 
@@ -58,9 +83,11 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
     for s in sources:
         acc[s["id"]] = {"name": s.get("source_name"), "society": s.get("society"),
                         "events": 0, "fee_ok": 0, "abs_n": 0, "abs_ok": 0,
-                        "loc_n": 0, "venue_ok": 0, "city_ok": 0, "country_ok": 0, "uk_n": 0, "region_ok": 0}
+                        "loc_n": 0, "venue_n": 0, "city_n": 0, "pending_n": 0,
+                        "venue_ok": 0, "city_ok": 0, "country_ok": 0, "uk_n": 0, "region_ok": 0}
     tot = {"events": 0, "fee_ok": 0, "abs_n": 0, "abs_ok": 0,
-           "loc_n": 0, "venue_ok": 0, "city_ok": 0, "country_ok": 0, "uk_n": 0, "region_ok": 0}
+           "loc_n": 0, "venue_n": 0, "city_n": 0, "pending_n": 0,
+           "venue_ok": 0, "city_ok": 0, "country_ok": 0, "uk_n": 0, "region_ok": 0}
     # `country` exists only after migration 20261204000002: without the key the two place metrics are n/a
     has_country = any("country" in c for c in confs)
     for c in confs:
@@ -76,9 +103,19 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
                 if c.get("abstract_deadline") or c.get("abstract_deadline_note"):
                     t["abs_ok"] += 1
             if (c.get("event_format") or "").lower() in ("in_person", "hybrid", ""):
+                # TBC / TBA / "to be confirmed" = not yet published, not missing: out of numerator AND
+                # denominator, like online rows. A TBC venue with a real city still counts the city.
+                v_tbc = is_placeholder_place(c.get("venue_name"))
+                c_tbc = is_placeholder_place(c.get("city"))
+                if c_tbc or (v_tbc and not c.get("city")):
+                    t["pending_n"] += 1          # place unknown: no location metric for this row
+                    continue
                 t["loc_n"] += 1
-                if c.get("venue_name"):
-                    t["venue_ok"] += 1
+                t["city_n"] += 1
+                if not v_tbc:
+                    t["venue_n"] += 1
+                    if c.get("venue_name"):
+                        t["venue_ok"] += 1
                 if c.get("city"):
                     t["city_ok"] += 1
                 if c.get("country"):
@@ -92,8 +129,9 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
         return {"events": a["events"],
                 "fees_pct": _pct(a["fee_ok"], a["events"]),
                 "abstracts_pct": _pct(a["abs_ok"], a["abs_n"]), "abstracts_n": a["abs_n"],
-                "venue_pct": _pct(a["venue_ok"], a["loc_n"]),
-                "city_pct": _pct(a["city_ok"], a["loc_n"]), "location_n": a["loc_n"],
+                "venue_pct": _pct(a["venue_ok"], a["venue_n"]),
+                "city_pct": _pct(a["city_ok"], a["city_n"]), "location_n": a["loc_n"],
+                "location_pending_n": a["pending_n"],
                 # country_pct: in-person/hybrid/unset rows with a country; region_pct: of those whose
                 # country is the United Kingdom, the share with a region (None until `country` exists)
                 "country_pct": _pct(a["country_ok"], a["loc_n"]) if has_country else None,
@@ -233,18 +271,20 @@ def render_markdown(current: dict, problems: list[str], day: str, advisories: li
     lines = [f"## Coverage report {day}", "",
              f"Global: {t['events']} events | fees {f(t['fees_pct'])} | abstracts {f(t['abstracts_pct'])} "
              f"| venue {f(t['venue_pct'])} | city {f(t['city_pct'])} | country {f(t.get('country_pct'))} "
-             f"| UK region {f(t.get('region_pct'))}", ""]
+             f"| UK region {f(t.get('region_pct'))}",
+             f"Location pending (TBC): {t.get('location_pending_n', 0)} events", ""]
     lines += ["**Regressions:** " + ("none" if not problems else ""), ""]
     lines += [f"- {p}" for p in problems]
     if provenance:
         lines += ["", f"**Provenance:** {provenance}"]
     if advisories:
         lines += ["", "**Advisory (never red):**", ""] + [f"- {a}" for a in advisories]
-    lines += ["", "| id | source | events | fees | abstracts | venue | city | country | UK region |", "|---|---|---|---|---|---|---|---|---|"]
+    lines += ["", "| id | source | events | fees | abstracts | venue | city | country | UK region | location pending (TBC) |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
     for sid, e in sorted(current["sources"].items(), key=lambda kv: int(kv[0])):
         lines.append(f"| {sid} | {e.get('name') or ''} | {e['events']} | {f(e['fees_pct'])} | "
                      f"{f(e['abstracts_pct'])} | {f(e['venue_pct'])} | {f(e['city_pct'])} | "
-                     f"{f(e.get('country_pct'))} | {f(e.get('region_pct'))} |")
+                     f"{f(e.get('country_pct'))} | {f(e.get('region_pct'))} | {e.get('location_pending_n', 0)} |")
     return "\n".join(lines) + "\n"
 
 

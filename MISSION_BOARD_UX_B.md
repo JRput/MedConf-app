@@ -1,0 +1,40 @@
+# Mission board — UX Brief B: reminders that set themselves + five extra tickets (2026-12-04)
+
+Brief: `UX_ROADMAP/BRIEF_B.md` (owner approved); README decisions + standing checklist apply. Extras from the owner's message (do #1 first): (1) RCPCH "Location Online" regression from `8eb8fa5`; (2) FOM 34 / MDU 45 "No event cards extracted" since 3–4 Dec; (3) coverage gate: venue/city "TBC" = not-yet-published, then baseline refresh; (4) non-clinical keywords carols / mince pies / (faculty) board meeting; (5) apply the ~140-row description clean-up ✅ DONE by the foreman (135 rows nulled, CAS), re-tag RCP/ALSG 'Medical Leadership' teaching/exam courses → Medical Education, remove the 'Alex Taylor' placeholder, commit UX_ROADMAP/ ✅ DONE (`71bab18`).
+
+**Baseline:** main `71bab18`; tree clean apart from the owner's two files. Foreman = session model; workers `model: sonnet`; blind reviewer `model: opus`; adversarial-review + proof-check at the end (DB triggers = state mutators → mandatory). PRINCIPLES arm OFF.
+
+## Grounding (as-built verbatim)
+- `user_reminders` (`supabase_schema.sql:254-268`): reminder_type ∈ abstract_deadline/conference_start/registration_deadline; lead_time_days; target_date; scheduled_for; status scheduled/sent/cancelled; UNIQUE (user_id, conference_id, reminder_type, lead_time_days). No `source` column.
+- `notification_preferences` (`:237-245`): email_new_conferences/email_abstract_deadlines/email_price_changes/email_frequency only. `saved_conferences` (`:227-233`): (user_id, conference_id) unique. `delete_my_account()` already removes all three tables' rows.
+- `fire_reminders.py` (147 lines): fires `scheduled_for <= today AND status='scheduled'`, cancels archived; `_build_title/_build_body` generic copy.
+- `ReminderPanel.tsx` 306 lines (manual: abstract deadline / start only; pre-existing lint error `set-state-in-effect` :88); `settings/page.tsx` reads only `email_new_conferences`; `QuickFilterChips.tsx` 43 lines; `directory_events` has no early-bird column.
+- RCPCH regression: `location.normalise(venue_name="Location Online", event_format="in_person")` → in_person, [] (label + marker segment not recognised; "Location: Online" with a colon works); 26 of 34 live RCPCH rows carry venue "Location Online", 2 are in_person (4507, 1793).
+- FOM 34 / MDU 45: `failed` "No event cards extracted from listing" on 4 Dec after success on 2 Dec (FOM https://www.fom.ac.uk/media-events/conferences-and-events, MDU https://www.themdu.com/learn-and-develop).
+
+## Contracts fixed by the foreman
+- `notification_preferences.auto_remind_abstract | auto_remind_early_bird | auto_remind_start boolean NOT NULL DEFAULT true`; a missing preferences row = all true.
+- `user_reminders.source text NOT NULL DEFAULT 'manual' CHECK (source IN ('manual','auto'))`.
+- ONE SQL home for the auto-reminder logic: `public.auto_reminders_for_save(p_user uuid, p_conference int) RETURNS int` (SECURITY DEFINER, service_role + trigger use) — creates/updates `auto` scheduled rows: abstract_deadline lead 7 (open call, future deadline), registration_deadline lead 7 (earliest FUTURE `pricing_tiers.early_bird_deadline`), conference_start lead 3 (`start_date`, or next future course session); `scheduled_for = GREATEST(target - lead, current_date)`; target in the past → nothing. Trigger AFTER INSERT on `saved_conferences` calls it; AFTER DELETE cancels that user's `auto` scheduled rows for the event (manual untouched). `public.resync_auto_reminders() RETURNS TABLE(updated int, cancelled int)` (service_role) re-targets every scheduled auto row and cancels when the date disappeared / call closed.
+- `directory_events.next_early_bird_deadline date`; `directory_facets` gains `p_early_bird_soon boolean DEFAULT false` (next 14 days) and facet key `early_bird_soon` (count).
+- Notification copy (B2): "Early-bird price for <event> ends in N days (<date>) — <cheapest early-bird tier amount + currency>", "Abstract deadline for <event> in N days (<date>)", "<event> starts in N days — <city or Online>"; manual reminders whose event date moved get " (date changed to <date>)".
+
+## Tickets
+| id | tier | scope | status | write set | evidence |
+|---|---|---|---|---|---|
+| X1 RCPCH online regression | sonnet | label+marker venue segments = online; keep Teams Valley; tests | DONE — 191 target / 1985 suite; repair applied (4 rows: 1793 + 4507 → online, 2 unrelated derivations); `main.py --run-now --source 31` success 34 found; RCPCH live 34 (27 online), 0 non-online rows without a city → venue/city 100 %; baseline refreshed (Global 1,882: venue 82 % city 93 % country 94 % UK region 96 %) | location.py, test_location.py | repair + rerun by foreman |
+| X2 FOM 34 / MDU 45 listings | sonnet | diagnose + fix both | DISPATCHED | extractors/fom.py, mdu.py, tests, fixtures | live runs |
+| X3 coverage TBC | sonnet | venue/city 'TBC' = not-yet-published in coverage_report.py | DONE — 20 tests; Global 1,882 events, venue 82 % city 93 % country 94 % UK region 96 %, 'Location pending (TBC): 2'; Level 2: TBC venue + real city counts for city/country/region | coverage_report.py, test_coverage_report.py | baseline refresh by foreman |
+| X4 non-clinical keywords | sonnet | carols / mince pies / (faculty) board meeting; migration 20261205000001 (v3) | DONE — 121 tests; dry run PASSED on production; APPLIED, checks 6/6 (+ informational); live non-clinical 153 → 164 (12 new: Carols Concert, Carols and Mince Pies, 10 RCGP faculty board meetings) | non_clinical_rule.py, test, migration 20261205000001 | dry run + apply by foreman |
+| X5 re-tag Medical Leadership → Medical Education | sonnet | rcp.py / alsg.py (+ rcpsych.py, Level 2) specialty for teaching/exam courses + CAS retag tool | DONE — 103 tests; `retag_medical_education.py --apply`: 39 rows (RCP 34, ALSG 4, RCPsych 1) → 'Medical Education', trigger recomputed is_non_clinical=false on them; live non-clinical stays 164 (those rows were already rescued by the title exclusion) | extractors/rcp.py, alsg.py, tests, tools/retag_medical_education.py | dry run → apply by foreman |
+| B1 SQL | sonnet | migration 20261205000000_auto_reminders (prefs, source, fn, triggers, resync, view column, facets) + dry run + schema.sql | DISPATCHED | listed | dry run on production |
+| B2 jobs | sonnet | fire_reminders.py resync + copy; backfill tool; tests (B5, B6) | DONE — 9 tests; copy per contract ('ends tomorrow'/'is today'); past-target due rows now cancelled (`skipped_past`); backfill preflight waits for the `source` column (B1) | fire_reminders.py, test_fire_reminders.py, tools/backfill_auto_reminders.py | tests |
+| B3 website | sonnet | Settings toggles, ReminderPanel auto + early-bird option, unsave toast, chip + row label + dashboard section, placeholder removal, ReminderPanel lint | DISPATCHED | listed | vitest/tsc/lint/build |
+| V1 | opus | blind review | PENDING | | |
+| gates | — | adversarial-review → proof-check; backfill apply; baseline refresh; docs; push; workflow run ids | PENDING | | |
+
+## Log
+- 2026-12-04 — board opened; extras 5a (135 descriptions nulled) and 5d (UX_ROADMAP committed `71bab18`) done; wave 1 = 8 sonnet workers on disjoint write sets dispatched.
+- 2026-12-04 — X3 DONE. Foreman finding on the RCPath 26 dip: only 6 of its 35 live rows are non-online (29 online), and ONE new row (4509, 'UK CLL Forum Annual Scientific Day', scraped 4 Dec, format None, venue/city None) takes venue/city from 100 % to 83 % — a small-denominator effect, not TBC text and not the backfill. The baseline refresh (after X1's repair) records 83 %. Follow-up: RCPath extractor should store the page's venue placeholder when present; the gate could ignore sources with < 10 location rows (owner call).
+- 2026-12-04 — X4 APPLIED (20261205000001); X5 re-tag APPLIED (39 rows, CAS, 0 skipped); B2 done. `supabase_schema.sql` v3 body patch deferred until B1 releases the file. Pending: X1 (RCPCH repair/rerun → baseline refresh), X2, B1 (→ dry run/apply → B2 backfill → B3 prod check), B3.
+- 2026-12-04 — X1 APPLIED + RCPCH re-run + baseline refresh (with X3's TBC rule). RCPath stays 83 % (1 of 6 location rows — see note above).

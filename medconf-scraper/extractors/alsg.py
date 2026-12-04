@@ -55,6 +55,7 @@ from playwright.sync_api import Page
 
 from .base import BaseExtractor
 from .specialty_classifier import classify_specialty
+from .rcp import retag_medical_education  # UX-B X5 rule (pattern in rcp.py docstring block)
 from logger import logger
 
 
@@ -210,7 +211,7 @@ class ALSGExtractor(BaseExtractor):
         parent_region = self._uniform([s["region"] for s in upcoming if s.get("region")])
 
         description = COURSE_TYPE_DESC.get(course_type)
-        specialty = classify_specialty(course_name, description)
+        specialty = retag_medical_education(course_name, classify_specialty(course_name, description))
 
         return {
             "conference_name": course_name,

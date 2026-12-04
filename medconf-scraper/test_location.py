@@ -726,6 +726,13 @@ def test_apostrophe_city_is_not_junk(city):
     ("Zoom", None, "online"),
     ("Online", "in_person", "online"),
     ("Microsoft Teams", "in_person", "online"),
+    ("Location Online", "in_person", "online"),
+    ("Location: Online", "in_person", "online"),
+    ("Venue – Online", "in_person", "online"),
+    ("Format: Virtual", "in_person", "online"),
+    ("Location Online\nZoom", "in_person", "online"),
+    ("Online Learning Centre, Leeds", "in_person", "in_person"),
+    ("Location: Leeds", "in_person", "in_person"),
 ])
 def test_online_marker_is_a_whole_segment(venue, fmt, expect):
     r = n(venue=venue, fmt=fmt, title="GP update")

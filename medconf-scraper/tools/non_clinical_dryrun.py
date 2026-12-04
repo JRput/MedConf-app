@@ -85,8 +85,8 @@ def main():
           "## Headline", "",
           "| Measure | Count |", "|---|---|",
           f"| Live events | {len(rows)} |",
-          f"| Caught (non-clinical), v1 rule (before) | {len(v1_caught)} |",
-          f"| **Caught (non-clinical), v2 rule (after)** | **{len(caught)}** |",
+          f"| Caught (non-clinical), previous (v2) rule at git HEAD (before) | {len(v1_caught)} |",
+          f"| **Caught (non-clinical), v3 rule (after)** | **{len(caught)}** |",
           f"| Specialty parent `leadership-management` rows (raw, before exclusion) | {len(spec_raw)} |",
           f"| ...of which kept clinical by the v2 title exclusion | {len(spec_kept)} |",
           f"| Caught by specialty parent `leadership-management` | {len(by_spec)} |",
@@ -99,11 +99,11 @@ def main():
           "| id | Title | Specialty | Society |", "|---|---|---|---|"]
     for r in sorted(spec_kept, key=lambda r: r["id"]):
         L.append(f"| {r['id']} | {esc(r['conference_name'])} | {esc(r['specialty'])} | {r['soc']} |")
-    L += ["", "## Keyword-route changes v1 -> v2", "",
-          f"Dropped (caught by v1 keyword, not caught now): {len(dropped_kw)}", "", "| id | Title | Specialty |", "|---|---|---|"]
+    L += ["", "## Keyword-route changes v2 -> v3", "",
+          f"Dropped (caught by v2 keyword, not caught now): {len(dropped_kw)}", "", "| id | Title | Specialty |", "|---|---|---|"]
     for r in sorted(dropped_kw, key=lambda r: r["id"]):
         L.append(f"| {r['id']} | {esc(r['conference_name'])} | {esc(r['specialty'])} |")
-    L += ["", f"Newly caught by keyword (not v1): {len(added_kw)}", "", "| id | Title | Specialty |", "|---|---|---|"]
+    L += ["", f"Newly caught by keyword (not v2): {len(added_kw)}", "", "| id | Title | Specialty |", "|---|---|---|"]
     for r in sorted(added_kw, key=lambda r: r["id"]):
         L.append(f"| {r['id']} | {esc(r['conference_name'])} | {esc(r['specialty'])} |")
     L += ["", "## Caught per society (top 15)", "", "| Society | Caught |", "|---|---|"]

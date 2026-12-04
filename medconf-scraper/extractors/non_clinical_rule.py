@@ -1,7 +1,7 @@
 """ONE Python home of the non-clinical event rule (UX Brief A section 2, owner decision 1).
 
 Must stay IDENTICAL to public.is_non_clinical in
-supabase/migrations/20261204000005_non_clinical_v2.sql (v1: 20261204000001; Postgres `\\y` == Python `\\b`,
+supabase/migrations/20261205000001_non_clinical_v3.sql (v1/v2: 20261204000001; Postgres `\\y` == Python `\\b`,
 `''` == `'`; the SQL compares the specialty case-insensitively, as does
 specialty_taxonomy.canonical_parent). test_non_clinical_rule.py loads the SQL file and
 asserts the patterns and the raw-value list are equal, and that the list equals the raw
@@ -36,6 +36,9 @@ update in medicine, paces, mimms/hmimms, major incident, teach*, supervis*, educ
 trainer(s)/training, medicine, surgery/surgical, resuscitation, life support,
 simulation, exam*, humanitarian. "Clinical director" and "Skills for Clinical
 Excellence" leadership courses therefore stay non-clinical.
+v3 (2026-12-05, owner keywords): carols, mince pies, board meeting / faculty board meeting
+(a board meeting passes the "meeting" gate like an AGM; "Advisory board on ..." has no "board
+meeting" so stays clinical; "Carole" is not "carols").
 """
 import re
 from typing import Optional
@@ -67,6 +70,9 @@ INCLUDE_PATTERN = (
     r"|\b(annual|charity|summer|winter|gala|president['’]?s?|hospital)\s+ball\b"
     r"|\bball\s+(20\d\d|night)\b"
     r"|\bcarol\s+(service|concert|celebration)\b"
+    r"|\bcarols\b"
+    r"|\bmince\s+pies?\b"
+    r"|\b(faculty\s+)?board\s+meetings?\b"
     r"|\b(quiz|ceilidh|fundrais(er|ers|ing)|escape\s+room)\b"
     r"|\bburns\s+(night|supper)\b"
     r"|\b(wellbeing|charity|sponsored|fun)\s+(walk|run)\b"
@@ -86,7 +92,7 @@ EXCLUDE_PATTERN = (
 # and AGM" stays clinical, but "Conference Dinner" / "Congress Gala Dinner" are social.
 # A title with "meeting" is society business only when it is an AGM / members' meeting.
 MEETING_PATTERN = r"\bmeeting\b"
-MEMBERS_MEETING_PATTERN = r"\b(agm|annual\s+general\s+meeting|members?['’]?s?['’]?\s+meeting|retired)\b"
+MEMBERS_MEETING_PATTERN = r"\b(agm|annual\s+general\s+meeting|members?['’]?s?['’]?\s+meeting|board\s+meetings?|retired)\b"
 
 # Specialty route: clinical-teaching words that keep a "Medical Leadership" row clinical.
 SPECIALTY_EXCLUDE_PATTERN = (

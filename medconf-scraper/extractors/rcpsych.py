@@ -47,6 +47,7 @@ from playwright.sync_api import Page
 
 from .base import BaseExtractor
 from .specialty_classifier import classify_specialty
+from .rcp import retag_medical_education  # UX-B X5 rule (pattern in rcp.py docstring block)
 from .abstract_classifier import extract_abstract_info
 from .pricing_tables import parse_pricing_tables
 from logger import logger
@@ -573,6 +574,8 @@ Respond with valid JSON only, no markdown, no extra text:
                 or "Mental Health"
             )
             result["specialty"] = heuristic
+
+        result["specialty"] = retag_medical_education(title, result.get("specialty"))
 
         if not result.get("description") and text:
             first_chunk = text.split(" \n ", 1)[0].strip()

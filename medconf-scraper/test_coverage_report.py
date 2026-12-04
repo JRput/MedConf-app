@@ -167,3 +167,39 @@ def test_markdown_shows_country_and_uk_region():
     cur = cr.compute_coverage([{"id": 1, "source_name": "A"}], [conf(1, 1, country="United Kingdom", region="London")], {1})
     md = cr.render_markdown(cur, [], "2026-12-04")
     assert "country 100%" in md and "UK region 100%" in md and "| 100% | 100% |" in md
+
+
+def test_is_placeholder_place():
+    for v in ("TBC", "tbc", "T.B.C.", "TBA", "To be confirmed", "to be announced", "To Be Decided",
+              "Venue TBC", "TBC - see website", "TBC \u2014 see website", "Location: TBA", "TBC."):
+        assert cr.is_placeholder_place(v), v
+    for v in ("Tbilisi", "Tbilisi, Georgia", "TBC Bank Arena", "London", "Abate Hotel", "", None, "  ", 5):
+        assert not cr.is_placeholder_place(v), v
+
+
+def test_tbc_rows_excluded_from_location_metrics():
+    srcs = [{"id": 1}]
+    confs = [conf(1, 1, country="United Kingdom", region="London"),
+             conf(2, 1, venue_name="TBC", city="TBC", country=None),
+             conf(3, 1, venue_name="To be confirmed", city=None, country=None),
+             conf(4, 1, venue_name=None, city=None, country=None)]          # genuinely missing: counts
+    r = cr.compute_coverage(srcs, confs, set())["sources"]["1"]
+    assert r["location_n"] == 2 and r["location_pending_n"] == 2
+    assert r["venue_pct"] == 50.0 and r["city_pct"] == 50.0
+    assert r["country_pct"] == 50.0 and r["region_pct"] == 100.0
+
+
+def test_tbc_venue_with_real_city_still_counts_city():
+    srcs = [{"id": 1}]
+    confs = [conf(1, 1, venue_name="TBC", city="Leeds", country="United Kingdom", region="Yorkshire"),
+             conf(2, 1, venue_name=None, city="Leeds", country="United Kingdom", region=None)]
+    r = cr.compute_coverage(srcs, confs, set())["sources"]["1"]
+    assert r["location_pending_n"] == 0 and r["location_n"] == 2
+    assert r["venue_pct"] == 0.0           # only row 2 in the venue denominator, and it lacks a venue
+    assert r["city_pct"] == 100.0 and r["region_pct"] == 50.0
+
+
+def test_markdown_has_pending_line():
+    cur = cr.compute_coverage([{"id": 1}], [conf(1, 1, venue_name="TBC", city="TBC")], set())
+    md = cr.render_markdown(cur, [], "2026-12-04")
+    assert "Location pending (TBC): 1 events" in md

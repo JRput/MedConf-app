@@ -36,6 +36,30 @@ from playwright.sync_api import Page
 
 from .base import BaseExtractor
 from .specialty_classifier import classify_specialty
+from .non_clinical_rule import LEADERSHIP_RAW_VALUES
+
+# UX-B X5 (owner decision 2026-12-04): clinical teaching / supervision / exam-preparation
+# courses must not carry a leadership-management specialty (hidden by the non-clinical
+# rule). Per-source post-classification rule, shared by RCP (4), ALSG (24) and RCPsych (27).
+# Pattern (TITLE only; descriptions mention "training" in genuine leadership courses):
+#   update in medicine, PACES, MIMMS/HMIMMS, major incident, teach*, supervis*, educator(s),
+#   trainer(s), training, exam*, simulation, resuscitation, life support.
+# Deliberately narrower than non_clinical_rule.SPECIALTY_EXCLUDE_PATTERN: no bare
+# medicine/surgery/humanitarian. Genuine leadership titles ("clinical director",
+# "Leadership course for new consultants") do not match and stay "Medical Leadership".
+MEDICAL_EDUCATION = "Medical Education"
+_TEACHING_TITLE = re.compile(
+    r"\b(update\s+in\s+medicine|paces|h?mimms|major\s+incident|teach\w*|supervis\w*|educators?"
+    r"|trainers?|training|exam\w*|simulation|resuscitation|life\s+support)\b", re.I)
+_LEADERSHIP_LOWER = frozenset(v.lower() for v in LEADERSHIP_RAW_VALUES)
+
+
+def retag_medical_education(title, specialty):
+    """Return "Medical Education" when a leadership-management specialty sits on a teaching title."""
+    if (specialty or "").strip().lower() in _LEADERSHIP_LOWER and _TEACHING_TITLE.search(title or ""):
+        return MEDICAL_EDUCATION
+    return specialty
+
 from .abstract_classifier import extract_abstract_info
 from logger import logger
 
@@ -434,6 +458,8 @@ Respond with valid JSON only, no markdown, no extra text:
             heuristic = classify_specialty(shell.get("title"), text)
             if heuristic:
                 result["specialty"] = heuristic
+
+        result["specialty"] = retag_medical_education(shell.get("title"), result.get("specialty"))
 
         # Description fallback — when the LLM call didn't produce one (NVIDIA
         # 504/timeout etc.), take the first chunk of Overview tab text directly.

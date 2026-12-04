@@ -8,7 +8,7 @@ import pytest
 from extractors import non_clinical_rule as rule
 
 ROOT = Path(__file__).resolve().parent.parent
-SQL = ROOT / "supabase/migrations/20261204000005_non_clinical_v2.sql"
+SQL = ROOT / "supabase/migrations/20261205000001_non_clinical_v3.sql"
 SPECIALTIES_JSON = ROOT / "medconf-website/src/lib/taxonomy/specialties.json"
 
 
@@ -59,10 +59,10 @@ def test_sql_function_signature_and_grants():
     assert "IS DISTINCT FROM public.is_non_clinical(conference_name, specialty, event_type)" in txt
 
 
-def test_rollback_restores_v1_function_verbatim():
-    v1 = (SQL.parent / "20261204000001_non_clinical.sql").read_text()
-    fn = v1[v1.index("CREATE OR REPLACE FUNCTION public.is_non_clinical"):v1.index("$f$;") + 4]
-    assert fn in (SQL.parent / "20261204000005_rollback.sql").read_text()
+def test_rollback_restores_v2_function_verbatim():
+    v2 = (SQL.parent / "20261204000005_non_clinical_v2.sql").read_text()
+    fn = v2[v2.index("CREATE OR REPLACE FUNCTION public.is_non_clinical"):v2.index("$f$;") + 4]
+    assert fn in (SQL.parent / "20261205000001_rollback.sql").read_text()
 
 
 CAUGHT = [
@@ -94,6 +94,11 @@ CAUGHT = [
     ("Admission Ceremony", "General Practice"),
     ("Networking breakfast", "General Practice"),
     ("Later Career and Retired Members Festive Lunch", "Medical Leadership"),
+    ("Carol Service", "General Practice"),
+    ("Christmas Carols and Mince Pies", "General Practice"),
+    ("Mince pies and mulled wine evening", "General Practice"),
+    ("Faculty Board Meeting", "General Practice"),
+    ("Board meeting – members only", "General Practice"),
     # specialty route stays on for leadership content (no clinical-teaching word)
     ("Mastering the transition to clinical director", "Medical Leadership"),
     ("Professional Passport: Leadership- Applying the Skills for Clinical Excellence", "Leadership & Management"),
@@ -133,6 +138,10 @@ NOT_CAUGHT = [
     ("Gala Lecture", "Cardiology"),
     ("Breakfast CPD session", "General Practice"),
     ("Dinner Meeting", "Cardiology"),
+    ("Carole Smith Memorial Lecture", "Cardiology"),
+    ("Advisory board on sepsis guidelines", "Cardiology"),
+    ("Advisory board meeting on sepsis guidelines", "Cardiology"),
+    ("Pie charts in audit", "Cardiology"),
     # finding 1: clinical courses tagged "Medical Leadership" / "Leadership & Management"
     ("Update in medicine - Southampton 2027", "Medical Leadership"),
     ("Update in medicine - Cardiff 2027", "Medical Leadership"),

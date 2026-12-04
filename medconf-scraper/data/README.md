@@ -68,7 +68,9 @@ and place-to-country assignment is geographic fact. Each file also carries a `_m
   comma/slash-separated segment is made of marker vocabulary and holds at least one core word. Core: online, virtual,
   virtually, webinar(s), zoom, teams, remote, livestream, e-learning, on-demand. Filler: via, on, in, microsoft, ms, live,
   a/an/the, event(s), meeting(s), session(s), conference, course, only, platform, learning, access, classroom, congress,
-  workshop, call, link, delivery, and, or, hybrid. "Digital" is not a marker. "Teams Valley Conference Centre", "Zoom Room,
+  workshop, call, link, delivery, and, or, hybrid. A single leading LABEL word (location, venue, format, delivery, where,
+  place, mode) before marker vocabulary is ignored, so "Location Online" is a marker (2026-12-04, UX-B X1; "Location: Online"
+  already split into label + marker segments); a label alone, or label + a real place ("Location: Leeds"), is not. "Digital" is not a marker. "Teams Valley Conference Centre", "Zoom Room,
   Hilton Hotel", "Remote Medicine Centre" are real venues. An explicit `in_person` is downgraded only for a venue/city marker
   (or, as before, a title marker when venue and city are both empty).
 * **State / province codes in a city string**: a trailing ", XX" is hint evidence (US state code, or Canadian province
