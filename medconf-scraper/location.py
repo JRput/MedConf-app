@@ -142,6 +142,12 @@ def _get() -> _Data:
         d.country_idx[_key(a)] = c
     d.state_name = {_key(s): s for s in d.us_states}
     d.state_abbr = {ab: s for s, ab in d.us_states.items()}
+    d.au_states = dict(vocab["au_states"])
+    d.ca_provinces = dict(vocab["ca_provinces"])
+    d.au_name = {_key(n): n for n in d.au_states}
+    d.ca_name = {_key(n): n for n in d.ca_provinces}
+    # "Victoria" is a canonical AU region but also a city in Canada / Seychelles: never evidence by itself
+    d.au_evidence_name = {k: v for k, v in d.au_name.items() if k != "victoria"}
     d.pc_area = dict(pcs["areas"])
     d.known_venues = {}
     for k, place in ukp["known_venues"].items():
@@ -156,7 +162,8 @@ def _get() -> _Data:
 def vocab() -> dict:
     """Canonical lists (what the TypeScript mirror must equal)."""
     d = _get()
-    return {"uk_regions": list(d.uk_regions), "countries": sorted(d.countries), "us_states": dict(d.us_states)}
+    return {"uk_regions": list(d.uk_regions), "countries": sorted(d.countries), "us_states": dict(d.us_states),
+            "au_states": dict(d.au_states), "ca_provinces": dict(d.ca_provinces)}
 
 
 # ---------------------------------------------------------------- places
@@ -227,7 +234,8 @@ class _Analysis:
     # Used only by the conflict cross-check and the hint, never to classify a city field.
     hint_regions: set = field(default_factory=set)   # UK regions (county words)
     hint_states: set = field(default_factory=set)    # US states (state name / state + ZIP)
-    hint_countries: set = field(default_factory=set) # Canada (province + postal code)
+    hint_countries: set = field(default_factory=set) # Canada (province + postal code), Australia (state name / state + postcode)
+    au_states: set = field(default_factory=set)      # Australian states named in the text
 
 
 _US_ZIP = re.compile(r"(?<![A-Za-z0-9])([A-Z]{2})\s+\d{5}(?:-\d{4})?(?![A-Za-z0-9])")
@@ -236,6 +244,7 @@ _CA_POSTAL = re.compile(r"(?<![A-Za-z0-9])(?:AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK
 # Kent State, Cleveland Clinic, Norfolk VA, Suffolk University, Berkshire Medical Center, New Hampshire ...
 _COUNTY_SUBSTRING_OK = {"cumbria", "northumberland", "merseyside", "greater manchester", "west midlands", "west yorkshire",
                         "south yorkshire", "north yorkshire", "east riding of yorkshire", "isle of wight"}
+_AU_POSTCODE = re.compile(r"(?<![A-Za-z0-9])(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\s+\d{4}(?![A-Za-z0-9])")
 _COUNTY_SUBSTRING_NEVER = {"berkshire", "hampshire", "cheshire"}
 
 
@@ -272,6 +281,19 @@ def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
         A.hint_countries.add("Canada")
         return " "
     text = _CA_POSTAL.sub(_ca, text)
+
+    def _au(m):
+        # state abbreviation + 4-digit postcode ("NSW 2300", "WA 6000"): Australia evidence
+        A.au_states.add({v: k for k, v in d.au_states.items()}[m.group(1)])
+        A.hint_countries.add("Australia")
+        return " "
+    text = _AU_POSTCODE.sub(_au, text)
+    # an Australian state NAME anywhere in the text (never bare "Victoria": Canadian city)
+    tkey = " " + _key(text) + " "
+    for kk, name in d.au_evidence_name.items():
+        if f" {kk} " in tkey:
+            A.au_states.add(name)
+            A.hint_countries.add("Australia")
     text = re.sub(r"Washington,?\s*D\.?\s?C\.?", "Washington DC", text, flags=re.I)
     text = re.sub(r"\bBrighton\s*(?:and|&)\s*Hove\b", "Brighton", text, flags=re.I)
     text = re.sub(r"\bTyne\s*(?:and|&)\s*Wear\b", "Tyne-and-Wear", text, flags=re.I)   # the one county whose name holds "and"
@@ -345,6 +367,8 @@ def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
                 A.uk_evidence = True
         elif k in d.areas:
             A.area_countries.add(d.areas[k])
+        elif k in d.au_name:
+            pass                                   # evidence already read above
         elif k in d.state_name:
             A.state_mentions.add(d.state_name[k])
         else:
@@ -413,6 +437,8 @@ def _implied(A: _Analysis):
         countries.add(UK)
     if A.state_mentions or A.hint_states:
         countries.add(US)
+    if A.au_states:
+        countries.add("Australia")
     return regs, states, countries
 
 
@@ -427,7 +453,11 @@ def _parse_region(rt: Optional[str], d: _Data):
         k = _key(p)
         if not k:
             continue
-        if k in d.uk_region_alias:
+        if k in d.au_evidence_name:
+            country = "Australia"
+        elif k in d.ca_name:
+            country = "Canada"
+        elif k in d.uk_region_alias:
             ukreg, country = d.uk_region_alias[k], UK
         elif k in d.counties:
             ukreg, country = d.counties[k], UK
@@ -448,6 +478,29 @@ def _parse_region(rt: Optional[str], d: _Data):
     if state and country is None and not weak:
         country = US
     return country, ukreg, state, weak
+
+
+def _newcastle_kinds(texts, rc, rreg, d: _Data) -> set:
+    """Which Newcastle the row's OTHER fields name: NE (upon Tyne), WM (under-Lyme), AU (New South Wales).
+    Empty = no evidence. More than one kind = contradictory evidence (the caller writes nothing)."""
+    blob = " ".join(t for t in texts if t)
+    kinds = set()
+    ne = bool(re.search(r"(?<![A-Za-z0-9])NE\d{1,2}[A-Z]?(?![A-Za-z0-9])", blob)) or bool(
+        re.search(r"\b(?:upon|on)[\s-]+tyne\b|\btyne\s*(?:and|&)\s*wear\b|\bgateshead\b", blob, re.I))
+    if ne or rreg == "North East":
+        kinds.add("NE")
+    if (re.search(r"\bunder[\s-]*lyme\b|\bstaffordshire\b", blob, re.I)
+            or re.search(r"(?<![A-Za-z0-9])ST\d{1,2}[A-Z]?(?![A-Za-z0-9])", blob) or rreg == "West Midlands"):
+        kinds.add("WM")
+    if re.search(
+            r"(?<![A-Za-z0-9])BT\d{1,2}[A-Z]?(?![A-Za-z0-9])|\bcounty down\b|\bco\.? down\b|\bnorthern ireland\b|\bmourne\b", blob, re.I) \
+            or rreg == "Northern Ireland":
+        kinds.add("NI")          # Newcastle, County Down
+    bk = " " + _key(blob) + " "
+    if (rc == "Australia" or _AU_POSTCODE.search(blob) or " australia " in bk
+            or any(f" {k} " in bk for k in d.au_evidence_name)):
+        kinds.add("AU")
+    return kinds
 
 
 def _title_hint(title: Optional[str]) -> Optional[str]:
@@ -507,6 +560,12 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
         reasons.append("venue_dict_string")
     fmt = event_format if event_format not in ("", None) else None
     rc, rreg, rstate, rweak = _parse_region(rt, d)
+    # "Newcastle" alone is three places (upon Tyne, under-Lyme, New South Wales): it is rewritten to Newcastle upon
+    # Tyne ONLY when the row's other fields name Tyneside and nothing else; otherwise it stays as stored.
+    ct_stored = ct
+    if ct and _key(ct) == "newcastle" and _newcastle_kinds((vt, at), rc, rreg, d) == {"NE"}:
+        ct = "Newcastle upon Tyne"
+        reasons.append("city_newcastle_resolved")
     prior = _clean(prior_country)
     prior = prior if prior in d.countries else None
     hint = rc or prior or _title_hint(tt)
@@ -553,6 +612,24 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
         analyses.append(("region", A))
         _consider("region", A)
 
+    # a city that is ambiguous on its own (Perth, Worcester ...) is resolved when the venue / address texts name
+    # exactly one country (a postcode, a state, "Australia"); contradictory or absent evidence leaves it ambiguous
+    if place is not None and place.ambiguous and place_src == "city" and Ac is not None:
+        hs = set()
+        for txt in (vt, at):
+            if txt:
+                cut = _VENUE_TAIL.split(txt, 1)[0]
+                if cut.strip():
+                    A_ = _analyse(cut, None, d)
+                    hs |= _implied(A_)[2]
+                    if A_.uk_evidence:
+                        hs.add(UK)
+        if len(hs) == 1:
+            A2 = _analyse(ct, next(iter(hs)), d)
+            if len(A2.places) == 1 and not A2.places[0].ambiguous:
+                place, Ac, ambiguous_hit = A2.places[0], A2, False
+                analyses = [(s_, A2 if s_ == "city" else A_x) for s_, A_x in analyses]
+
     # a place whose country contradicts a country named in the city field is not trusted
     if place is not None and not place.ambiguous and Ac and (Ac.countries | Ac.area_countries):
         if place.country not in (Ac.countries | Ac.area_countries):
@@ -587,6 +664,8 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
             regs |= r_
             states |= st_
             countries |= c_
+        if rreg and ct_stored and _key(ct_stored) == "newcastle":
+            regs.add(rreg)          # a homonym city has no region of its own: the stored region must agree with the venue
         if place is not None and not place.ambiguous and place.country:
             countries.add(place.country)
             if place.country == UK and place.region:
@@ -607,12 +686,16 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
     ev_pc, ev_cty = set(), set()
     uk_ev = False
     ev_states = set()
+    ev_au = set()
     for src, A in analyses:
         if src != "region":          # the region field is parsed separately (a bare "Georgia" is not evidence)
             ev_states |= A.state_mentions
             if A.state_mentions and not (A.countries or A.area_countries):
                 ev_countries.add(US)
         ev_countries |= A.countries | A.area_countries
+        if A.au_states:
+            ev_countries.add("Australia")
+            ev_au |= A.au_states
         ev_pc |= A.pc_regions
         ev_cty |= A.uk_regions
         uk_ev = uk_ev or A.uk_evidence
@@ -647,7 +730,9 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
             venue_out = ct
             reasons.append("venue_from_city_field")
     elif multi:
-        if ct and "city_conflicting_places" not in reasons:
+        if place_src != "city" and ct_stored and is_known_place(ct_stored):
+            city_out = ct_stored      # a real place name stored in the city field, several places in the venue text: keep it
+        elif ct and "city_conflicting_places" not in reasons:
             reasons.append("city_multiple_places")
     elif ct:
         city_out, why = _classify_unresolved(ct, Ac, tt, d)
@@ -702,13 +787,19 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
         country = conflict_country or (prior if prior and not (ev_countries - {prior}) else None)
         if conflict_country and "country_from_city" not in reasons:
             reasons.append("country_from_city")
+    # a conflict never rewrites the city: keep what is stored (the cleaned/canonical city could be the wrong place)
+    if (conflict or "country_conflict_city_vs_region" in reasons) and place_src == "city" and ct_stored is not None:
+        city_out = ct_stored
+        venue_out = vt
+        reasons[:] = [r for r in reasons if r not in ("city_cleaned", "city_canonical", "venue_from_city_field",
+                                                    "city_newcastle_resolved")]
     # ---- region
     region_out: Optional[str] = None
     region_src = None
     if keep_region or conflict:
         # keep the stored region only when it is already canonical; anything else is removed (fail closed, `country`
         # untouched) and listed for manual repair. A bare country name moves to `country` once both agree on it.
-        canon = set(d.uk_regions) | set(d.us_states)
+        canon = set(d.uk_regions) | set(d.us_states) | set(d.au_states) | set(d.ca_provinces)
         region_out = rt if rt in canon else None
         if rt and region_out is None and not (conflict and country and rc and not rreg and not rstate and rc == country):
             reasons.append("region_noncanonical_removed_on_conflict")
@@ -729,6 +820,16 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
                 region_out, region_src = rreg, "region_field"
         if region_out and rreg and rreg != region_out and region_src != "region_field":
             reasons.append("region_conflict_city_wins")
+    elif country == "Australia":
+        # a stored canonical state is kept; otherwise a single state named in the texts; a bare country-name region
+        # ("Australia") or the hint alone never produces a state
+        if rt in d.au_states:
+            region_out, region_src = rt, "region_field"
+        elif len(ev_au) == 1:
+            region_out, region_src = next(iter(ev_au)), "text"
+    elif country == "Canada":
+        if rt in d.ca_provinces:
+            region_out, region_src = rt, "region_field"
     elif country == US:
         st = place.state if place is not None else None
         if st is None and rstate and (not rweak or country == US):

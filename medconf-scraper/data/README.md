@@ -39,4 +39,21 @@ and place-to-country assignment is geographic fact. Each file also carries a `_m
   Wight), never Berkshire / Hampshire / Cheshire, never after "New", and never Kent, Cleveland, Norfolk, Suffolk, Essex,
   Surrey, Cornwall ... (Kent State, Cleveland Clinic, Norfolk VA). Disagreeing evidence -> the conflict path above. A stored
   region "Georgia" is a canonical US state: with a city outside the US / Georgia it is a conflict, never junk.
+* **Newcastle (review FV3-loc, 2026-12-04).** Bare "Newcastle" is a homonym (upon Tyne / under-Lyme / New South Wales / County
+  Down) and has no alias any more; it sits in `world_cities.json` `alternates` (Australia, United Kingdom, no state). It is
+  rewritten to "Newcastle upon Tyne" (region North East) ONLY when the row's venue/address text or stored region shows
+  Tyneside evidence and no other kind: `NE<digit>` postcode, "upon/on Tyne", "Tyne and Wear", "Gateshead", stored region
+  North East. Evidence for the other readings is: West Midlands = "under-Lyme", "Staffordshire", `ST<digit>` postcode, stored
+  region West Midlands; Australia = state abbreviation + 4-digit postcode, the word "Australia", an Australian state name
+  (never bare "Victoria"), stored Australian region; Northern Ireland = `BT<digit>` postcode, "County Down", "Northern
+  Ireland", "Mourne". Two kinds at once = write nothing. Under-Lyme and Australia keep the city as stored; region and
+  country come from the evidence (postcode / county / state). A stored region on a Newcastle row must agree with the venue
+  postcode or the row is a conflict.
+* **Australia / Canada (FV3-loc).** `au_states` and `ca_provinces` in `location_vocab.json` (mirrored in `regions.ts`) are
+  canonical regions. Australian evidence: `NSW 2300`-style abbreviation + postcode (NSW VIC QLD WA SA TAS ACT NT), a state
+  name in the text or stored region, "Australia". A bare country-name region ("Australia") moves to `country`, never to
+  `region`.
+* **Conflicts never rewrite the city.** When any conflict reason is set the stored city text is kept (no `city_cleaned`,
+  `city_canonical`, `venue_from_city_field`).
+* **Ambiguous city + one country in the venue/address** (Perth + `PH1`) resolves to that country's place.
 * Never add a place to the gazetteer to "make a source look better": an unknown place stays unknown.

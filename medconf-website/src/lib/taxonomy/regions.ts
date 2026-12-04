@@ -216,6 +216,35 @@ export const US_STATES = [
   "Wyoming",
 ] as const
 
+/** Australian states and territories (canonical `region` values for Australia). */
+export const AU_STATES = [
+  "New South Wales",
+  "Victoria",
+  "Queensland",
+  "Western Australia",
+  "South Australia",
+  "Tasmania",
+  "Australian Capital Territory",
+  "Northern Territory",
+] as const
+
+/** Canadian provinces and territories (canonical `region` values for Canada). */
+export const CA_PROVINCES = [
+  "Alberta",
+  "British Columbia",
+  "Manitoba",
+  "New Brunswick",
+  "Newfoundland and Labrador",
+  "Nova Scotia",
+  "Northwest Territories",
+  "Nunavut",
+  "Ontario",
+  "Prince Edward Island",
+  "Quebec",
+  "Saskatchewan",
+  "Yukon",
+] as const
+
 export type UkRegion = (typeof UK_REGIONS)[number]
 export type Country = (typeof COUNTRIES)[number]
 export type UsState = (typeof US_STATES)[number]

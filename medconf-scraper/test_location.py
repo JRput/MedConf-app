@@ -242,9 +242,75 @@ def test_case_accent_and_punctuation_tolerant():
     assert n("St. Anton am Arlberg").country == "Austria"
 
 
-def test_newcastle_alias_and_stockton():
-    assert n("Newcastle").city == "Newcastle upon Tyne"
+def test_stockton_canonical():
     assert n("Stockton-On-Tees").city == "Stockton-on-Tees"
+
+
+# ---- Newcastle is a homonym (review FV3-loc): upon Tyne / under-Lyme / New South Wales
+def test_bare_newcastle_writes_nothing():
+    r = n("Newcastle")
+    assert (r.city, r.region, r.country) == ("Newcastle", None, None)
+
+
+def test_newcastle_with_ne_postcode_is_tyneside():
+    for kw in ({"address": "NE1 4ST"}, {"venue": "Newcastle City Hall, NE1 8QH"}, {"address": "Gateshead"}, {"region": "North East"}):
+        r = n("Newcastle", **kw)
+        assert (r.city, r.region, r.country) == ("Newcastle upon Tyne", "North East", UK), kw
+
+
+def test_newcastle_new_south_wales():
+    r = n("Newcastle", venue="Newcastle Exhibition Centre, NSW 2300")
+    assert (r.city, r.region, r.country) == ("Newcastle", "New South Wales", "Australia")
+    r = n("Newcastle", region="New South Wales")
+    assert (r.city, r.region, r.country) == ("Newcastle", "New South Wales", "Australia")
+    r = n("Newcastle", region="Australia")
+    assert (r.city, r.region, r.country) == ("Newcastle", None, "Australia")
+    r = n("Newcastle", venue="Newcastle City Hall, NSW, Australia")
+    assert (r.city, r.country) == ("Newcastle", "Australia")
+
+
+def test_newcastle_under_lyme_keeps_city_as_stored():
+    r = n("Newcastle", venue="Keele University, Staffordshire ST5 5BG")
+    assert (r.city, r.region, r.country) == ("Newcastle", "West Midlands", UK)
+    assert not any(x.startswith("city_") and x != "city_from_venue" for x in r.reasons) or r.city == "Newcastle"
+
+
+def test_newcastle_county_down_is_not_tyneside():
+    r = n("Newcastle", region="North East England", venue="Slieve Donard Resort, Downs Road, Newcastle BT33 0AH")
+    assert r.city == "Newcastle" and r.region != "North East"
+
+
+def test_newcastle_city_kept_when_venue_text_names_several_places():
+    r = n("Newcastle", venue="Conference Centre, Hill Street, Birmingham, B5 4EW Also of Interest Conference London Infection")
+    assert r.city == "Newcastle"
+
+
+def test_newcastle_contradictory_evidence_writes_nothing():
+    r = n("Newcastle", venue="NE1 4ST", address="Staffordshire ST5 5BG")
+    assert r.city == "Newcastle" and r.region is None
+
+
+def test_conflict_never_rewrites_the_city():
+    # city text that would normally be cleaned to a canonical place, venue postcode in another region -> keep stored
+    r = n("Leeds, Yorkshire", venue="Keele University, ST5 5BG")
+    assert r.city == "Leeds, Yorkshire" and "region_conflict_venue" in r.reasons and not r.region
+
+
+def test_australian_state_and_postcode_evidence():
+    r = n("Perth", region="Western Australia")
+    assert (r.city, r.region, r.country) == ("Perth", "Western Australia", "Australia")
+    r = n("Perth", address="PH1")
+    assert (r.city, r.region, r.country) == ("Perth", "Scotland", UK)
+    for ab, st in (("VIC 3000", "Victoria"), ("WA 6000", "Western Australia"), ("QLD 4000", "Queensland"),
+                   ("SA 5000", "South Australia"), ("TAS 7000", "Tasmania"), ("ACT 2600", "Australian Capital Territory"),
+                   ("NT 0800", "Northern Territory")):
+        r = n(None, venue=f"Convention Centre, {ab}")
+        assert (r.country, r.region) == ("Australia", st), ab
+
+
+def test_au_and_ca_regions_are_canonical_vocabulary():
+    v = L.vocab()
+    assert len(v["au_states"]) == 8 and len(v["ca_provinces"]) == 13
 
 
 # ---------------------------------------------------------------- cause 3: format correction

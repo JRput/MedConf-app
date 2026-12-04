@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "description": "Canonical location vocabulary: the single source read by medconf-scraper/location.py and medconf-website/src/lib/taxonomy/regions.ts (equivalence test). countries = English short names; uk_regions = the 12 ONS-style regions; us_states = the only non-UK region values (name -> postal abbreviation)."
+  "description": "Canonical location vocabulary: the single source read by medconf-scraper/location.py and medconf-website/src/lib/taxonomy/regions.ts (equivalence test). countries = English short names; uk_regions = the 12 ONS-style regions; us_states = the only non-UK region values (name -> postal abbreviation). au_states / ca_provinces (name -> abbreviation) are the canonical non-UK, non-US sub-national regions (added 2026-12-04, review FV3-loc)."
  },
  "uk_regions": [
   "London",
@@ -237,5 +237,30 @@
   "West Virginia": "WV",
   "Wisconsin": "WI",
   "Wyoming": "WY"
+ },
+ "au_states": {
+  "New South Wales": "NSW",
+  "Victoria": "VIC",
+  "Queensland": "QLD",
+  "Western Australia": "WA",
+  "South Australia": "SA",
+  "Tasmania": "TAS",
+  "Australian Capital Territory": "ACT",
+  "Northern Territory": "NT"
+ },
+ "ca_provinces": {
+  "Alberta": "AB",
+  "British Columbia": "BC",
+  "Manitoba": "MB",
+  "New Brunswick": "NB",
+  "Newfoundland and Labrador": "NL",
+  "Nova Scotia": "NS",
+  "Northwest Territories": "NT",
+  "Nunavut": "NU",
+  "Ontario": "ON",
+  "Prince Edward Island": "PE",
+  "Quebec": "QC",
+  "Saskatchewan": "SK",
+  "Yukon": "YT"
  }
 }
