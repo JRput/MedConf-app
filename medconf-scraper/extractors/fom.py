@@ -103,16 +103,24 @@ class FOMExtractor(BaseExtractor):
     # per-card class, just an h2 + a floating date/CPD strip).
     # ------------------------------------------------------------------ #
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
+        self.verified_empty = None  # reset so a retried instance carries no stale reason
         html = fetch_html(LISTING_URL, browser=getattr(self, "browser", None))
         if not html:
             logger.warning("FOM: listing fetch failed, no shells")
             return None
 
+        return self.shells_from_listing_html(html)
+
+    def shells_from_listing_html(self, html: str) -> List[Dict[str, Any]]:
+        """Parse the listing HTML. Sets `verified_empty` when the page is
+        recognisably FOM's events listing and genuinely lists no upcoming event."""
         today = date.today()
         shells: List[Dict[str, Any]] = []
         seen_urls = set()
+        cards_seen = 0
 
         for m in CARD_RE.finditer(html):
+            cards_seen += 1
             url = m.group("url").strip()
             if url in seen_urls:
                 continue
@@ -136,6 +144,23 @@ class FOMExtractor(BaseExtractor):
                 "description_hint": _strip_tags(m.group("desc"))[:400] or None,
             })
 
+        if not shells:
+            # FOM's listing only shows current/future events: once the last one
+            # ends the body is just <h1>Events</h1> (2026-12-04, after the MRO
+            # workshop window closed 08/10 and the last MRO-by-MROs date 03/12).
+            # Claim "empty" only when the page is clearly the listing template
+            # (heading + filter panel) AND carries no event-detail text at all;
+            # anything else (redesign, error page) stays a failure.
+            is_listing_page = (
+                re.search(r"<h1>\s*Events\s*</h1>", html) is not None
+                and "Filter Events" in html
+            )
+            if cards_seen:
+                self.verified_empty = "FOM listing: every listed event has already ended"
+            elif is_listing_page and not re.search(r"Start Date:|End Date:|CPD Points:|/event/", html):
+                self.verified_empty = "FOM listing page shows no upcoming events"
+            if self.verified_empty:
+                logger.warning(f"FOM: {self.verified_empty}")
         logger.info(f"FOM: {len(shells)} upcoming shells from listing")
         return shells
 

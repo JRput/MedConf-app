@@ -257,14 +257,18 @@ class MDUExtractor(BaseExtractor):
             logger.warning("MDU: no BrowserController available")
             return None
 
+        self.verified_empty = None  # reset so a retried instance carries no stale reason
         payload = self._fetch_search_payload(browser)
         if payload is None:
             return None
 
-        results = payload.get("results") or []
+        return self.shells_from_results(payload.get("results") or [])
+
+    def shells_from_results(self, results: List[Dict[str, Any]]) -> Optional[List[Dict[str, Any]]]:
         today = date.today().isoformat()
         shells: List[Dict[str, Any]] = []
         seen: set = set()
+        unparsed_dates = 0  # a non-empty `dates` string we could not read: never call that "empty"
 
         for r in results:
             if (r.get("parent") or "").strip().lower() != "course":
@@ -282,6 +286,8 @@ class MDUExtractor(BaseExtractor):
                 ) if d and d >= today
             )
             if not upcoming_dates:
+                if not any(_parse_ddmmyyyy(part) for part in dates_raw.split(",")):
+                    unparsed_dates += 1
                 continue  # every session for this course has already run
 
             url = r.get("url") or ""
@@ -306,6 +312,15 @@ class MDUExtractor(BaseExtractor):
 
         logger.info(f"MDU: {len(shells)} dated courses from search API "
                     f"(of {sum(1 for r in results if (r.get('parent') or '').lower() == 'course')} Course entries)")
+        n_courses = sum(1 for r in results if (r.get("parent") or "").strip().lower() == "course")
+        if not shells and n_courses and not unparsed_dates:
+            # 2026-12-04: all 8 Course entries have an empty `dates` field and
+            # each detail page says "No dates available" (0 booking sections).
+            self.verified_empty = (
+                f"MDU Learn and develop: {n_courses} courses listed, none with an upcoming session "
+                "('No dates available')"
+            )
+            logger.warning(f"MDU: {self.verified_empty}")
         return shells or None
 
     # ------------------------------------------------------------------ #
