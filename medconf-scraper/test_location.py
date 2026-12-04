@@ -315,8 +315,30 @@ def test_au_and_ca_regions_are_canonical_vocabulary():
 
 # ---------------------------------------------------------------- cause 3: format correction
 def test_webinar_title_without_venue_becomes_online():
-    r = n(None, fmt="in_person", title="RCPCH Grand Round webinars 2026-27")
+    r = n(None, fmt=None, title="RCPCH Grand Round webinars 2026-27")
     assert r.event_format == "online" and r.reasons == ["format_online_from_text"]
+
+
+def test_title_marker_never_overrides_explicit_in_person():
+    assert n(None, fmt="in_person", title="RCPCH Grand Round webinars 2026-27").event_format == "in_person"
+    assert n(None, fmt="in_person", title="Zoom in on dermatology").event_format == "in_person"
+    assert n(None, fmt="in_person", title="On-demand ultrasound hands-on workshop").event_format == "in_person"
+    assert n(None, fmt=None, title="Zoom in on dermatology").event_format is None
+    assert n(None, fmt=None, title="Virtual grand round").event_format == "online"
+    assert n(None, fmt=None, title="Grand round via Zoom").event_format == "online"
+    assert n(None, fmt=None, title="Dermatology Zoom webinar").event_format == "online"
+
+
+def test_st_petersburg_is_a_homonym_resolved_only_by_evidence():
+    r = n("St. Petersburg")
+    assert (r.city, r.region, r.country) == ("St. Petersburg", None, None)
+    assert n("Saint Petersburg").country is None and n("St Petersburg").country is None
+    assert n("St Petersburg, Russia").country == "Russia"
+    assert n("St. Petersburg", region="Russia").country == "Russia"
+    assert n("St. Petersburg, Russia").country == "Russia"
+    r = n("St. Petersburg", region="Florida")
+    assert (r.country, r.region) == (US, "Florida")
+    assert n("St. Petersburg, FL 33701").country == US
 
 
 def test_webinar_title_with_a_physical_venue_is_left_alone():
@@ -383,7 +405,7 @@ def test_vocabulary_files_are_consistent():
     assert {c for c, _s in world["cities"].values()} <= set(v["countries"])
     assert {c for c in world["areas"].values()} <= set(v["countries"])
     assert all(a in uk["places"] for a in uk["aliases"].values())
-    assert all(a in world["cities"] for a in world["aliases"].values())
+    assert all(a in world["cities"] or a in world["alternates"] for a in world["aliases"].values())
     assert {s for _c, s in world["cities"].values() if s} <= set(v["us_states"])
     raw = json.loads((DATA / "location_vocab.json").read_text())
     assert set(raw["country_aliases"].values()) <= set(raw["countries"])
@@ -742,7 +764,7 @@ def test_full_names_and_institutions_still_resolve():
 
 # ---------------------------------------------------------------- FV4: real cities are not junk
 @pytest.mark.parametrize("text,country", [
-    ("St. Gallen", "Switzerland"), ("St Moritz", "Switzerland"), ("St. Petersburg", "Russia"),
+    ("St. Gallen", "Switzerland"), ("St Moritz", "Switzerland"),
     ("Palm Beach Gardens", US), ("Hilton Head", US), ("Castle Combe", UK),
 ])
 def test_real_cities_with_road_or_venue_words_are_kept(text, country):

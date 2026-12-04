@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button'
 import { CalendarLinkCard } from '@/components/calendar/CalendarLinkCard'
 import { NamePrompt } from '@/components/dashboard/NamePrompt'
 import { greetingFor } from '@/lib/profile/greeting'
-import { shouldHideNonClinical } from '@/lib/profile/non-clinical'
+import { buildDashboardFeedQueries } from '@/lib/profile/dashboard-queries'
 
 const DAYS_30 = 30 * 86_400_000
 const DAYS_7 = 7 * 86_400_000
@@ -72,29 +72,14 @@ export default function DashboardPage() {
     const in30 = new Date(Date.now() + DAYS_30).toISOString().slice(0, 10)
     const sevenDaysAgo = new Date(Date.now() - DAYS_7).toISOString()
 
-    const hideNonClinical = shouldHideNonClinical(specialtySlug)
-
     setFeedLoading(true)
+    const { deadlines: deadlinesQ, newInSpecialty: newQ } = buildDashboardFeedQueries(supabase, {
+      specialtySlug, rawSpecialties: rawSpecialty, today, in30, sevenDaysAgo,
+    })
     Promise.all([
-      supabase
-        .from('directory_events')
-        .select('*')
-        .eq('is_non_clinical', hideNonClinical ? false : undefined as unknown as boolean)
-        .in('specialty', rawSpecialty)
-        .not('abstract_deadline', 'is', null)
-        .gte('abstract_deadline', today)
-        .lte('abstract_deadline', in30)
-        .order('abstract_deadline', { ascending: true })
-        .limit(5),
-      supabase
-        .from('directory_events')
-        .select('*')
-        .eq('is_non_clinical', hideNonClinical ? false : undefined as unknown as boolean)
-        .in('specialty', rawSpecialty)
-        .gte('created_at', sevenDaysAgo)
-        .order('created_at', { ascending: false })
-        .limit(5),
-    ]).then(([deadlineResp, newResp]) => {
+      deadlinesQ,
+      newQ,
+    ]).then(([deadlineResp, newResp]: Array<{ data: unknown }>) => {
       setDeadlines(((deadlineResp.data ?? []) as DirectoryEventRow[]).map(directoryEventFromRow))
       setNewInSpecialty(((newResp.data ?? []) as DirectoryEventRow[]).map(directoryEventFromRow))
       setFeedLoading(false)

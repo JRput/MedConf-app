@@ -1478,10 +1478,6 @@
    "Switzerland",
    null
   ],
-  "St. Petersburg": [
-   "Russia",
-   null
-  ],
   "Palm Beach Gardens": [
    "United States",
    "Florida"
@@ -1539,7 +1535,8 @@
   "Saint Gallen": "St. Gallen",
   "St Petersburg": "St. Petersburg",
   "St. Moritz": "St Moritz",
-  "Hilton Head Island": "Hilton Head"
+  "Hilton Head Island": "Hilton Head",
+  "Saint Petersburg": "St. Petersburg"
  },
  "areas": {
   "Kerala": "India",
@@ -1640,6 +1637,10 @@
    ]
   ],
   "St. Petersburg": [
+   [
+    "Russia",
+    null
+   ],
    [
     "United States",
     "Florida"

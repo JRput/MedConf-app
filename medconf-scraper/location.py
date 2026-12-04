@@ -94,7 +94,7 @@ def _has_marker_seg(text) -> bool:
 
 
 _TITLE_ONLINE = re.compile(
-    r"\b(webinars?|e-?learning|on-?demand|live ?stream(?:ed)?|via zoom|zoom|"
+    r"\b(webinars?|e-?learning|on-?demand|live ?stream(?:ed)?|via zoom|on zoom|zoom webinar|"
     r"online (?:course|event|session|sessions|learning|taster|module|modules|conference|workshop|masterclass|training|meeting|teaching|symposium|series|seminar|lecture|webinar|talk)|"
     r"virtual (?:event|conference|meeting|congress|course|classroom|session|sessions|workshop|grand round|summit|symposium|series|seminar|lecture|talk))\b", re.I)
 _HYBRID_TEXT = re.compile(r"\bhybrid\b|\bin[- ]?person\b|(?:&|\band\b|\+)\s*online\b|\bonline\s*(?:&|\band\b|\+)", re.I)
@@ -915,7 +915,8 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
     if fmt in (None, "in_person") and hybrid_text:
         fmt = "hybrid"
         reasons.append("format_hybrid_from_text")
-    elif fmt in (None, "in_person") and online_signal and not has_place and not venue_real:
+    elif ((place_marker and fmt in (None, "in_person")) or (title_marker and fmt is None)) \
+            and not has_place and not venue_real:
         fmt = "online"
         reasons.append("format_online_from_text")
 

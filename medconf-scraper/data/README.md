@@ -25,6 +25,11 @@ and place-to-country assignment is geographic fact. Each file also carries a `_m
   (region Massachusetts, "MA 02115", the USA). Audit of the reverse direction (US/world names that are also UK towns):
   Boston moved; Rochester, Hillsborough, Hollywood, Glendale, Greenville, Danville stay (the US reading hosts the meetings,
   and any UK county / US state-ZIP in the venue now fails closed through the cross-check).
+* **St. Petersburg (2026-12-04).** Russia / Florida homonym, so it left `world_cities.json` `cities` and is alternates-only
+  (Russia, United States/Florida); aliases "St Petersburg" and "Saint Petersburg" point at it. A bare name keeps the city and derives nothing;
+  Russia needs "Russia"/"RU" evidence, Florida needs "FL"/"Florida"/a 337xx ZIP.
+* **Title-only online rule (2026-12-04).** A title marker (webinar, online, virtual, "via/on Zoom", "Zoom webinar", on-demand...) sets
+  `event_format='online'` only when the stored format is unset and venue and city are empty; an explicit `in_person` is never overridden by the title.
 * **Known venues** (`uk_places.json` `known_venues`) match a WHOLE venue name: a name followed by "of" / "and" is another
   institution ("Royal College of Physicians of Edinburgh / of Ireland / and Surgeons of Glasgow"), and a postcode in the
   same text is checked first (a known name is ignored when the postcode points at another region).
