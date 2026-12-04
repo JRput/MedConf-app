@@ -389,6 +389,7 @@ function rpcFilterParams(f: DirectoryFilters, rawSpecialty: string[]) {
  * the view and put back into the RPC's order client-side (an `.in('id', ...)` select has no order).
  * Returns null when the RPC does not exist in this environment (PGRST202) so the caller can fall back.
  */
+let relevanceFallbackWarned = false
 async function queryRelevance(
   supabase: SupabaseClient,
   f: DirectoryFilters,
@@ -403,7 +404,13 @@ async function queryRelevance(
     p_offset: (page - 1) * pageSize,
   })
   if (error) {
-    if (error.code === 'PGRST202' || /directory_relevance_ids/i.test(error.message ?? '')) return null
+    if (error.code === 'PGRST202') {
+      if (!relevanceFallbackWarned) {
+        relevanceFallbackWarned = true
+        console.warn('[directory] relevance RPC missing (PGRST202); falling back to date order')
+      }
+      return null
+    }
     throw error
   }
   const hits = (data ?? []) as { id: number; total: number | string }[]

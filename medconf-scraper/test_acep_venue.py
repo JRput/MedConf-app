@@ -73,3 +73,28 @@ def test_organiser_hop_respects_robots(monkeypatch):
     AcepExtractor.__new__(AcepExtractor)._dated_city_from_organiser(
         res, "https://hospitalprocedures.org/", '<a href="/course-registration/">r</a>', "Arizona")
     assert "city" not in res
+
+
+# ---------------------------------------------------------------- FV4: every fetch is robots-gated and size-capped
+def test_every_get_is_gated_and_counted(monkeypatch):
+    import robots_gate
+    monkeypatch.setattr(acep, "_CACHE", {})
+    monkeypatch.setattr(acep, "_REFUSED", [])
+    monkeypatch.setattr(robots_gate, "allowed", lambda u: "/private" not in u)
+    paced = []
+    monkeypatch.setattr(robots_gate, "pace", lambda u: paced.append(u))
+    monkeypatch.setattr(acep, "_get_uncached", lambda u, t=25.0: (u, "<html>ok</html>"))
+    assert acep._get("https://org.test/travel") == ("https://org.test/travel", "<html>ok</html>")
+    assert acep._get("https://org.test/private/x") == ("https://org.test/private/x", "")
+    assert paced == ["https://org.test/travel"]
+    assert acep.refused_count() == 1
+
+
+def test_body_is_capped(monkeypatch):
+    import httpx
+    big = b"a" * (acep._MAX_BODY + 500_000)
+    real = httpx.Client
+    monkeypatch.setattr(httpx, "Client", lambda **kw: real(transport=httpx.MockTransport(
+        lambda req: httpx.Response(200, content=big, headers={"content-type": "text/html"})), **kw))
+    _, body = acep._get_uncached("https://org.test/big")
+    assert len(body) == acep._MAX_BODY

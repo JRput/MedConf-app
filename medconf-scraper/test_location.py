@@ -693,3 +693,63 @@ def test_us_venue_with_state_zip_keeps_us_city():
 def test_apostrophe_city_is_not_junk(city):
     r = n(city)
     assert r.city == "Val d'Isère" and r.country == "France" and "city_nulled_junk" not in r.reasons
+
+
+# ---------------------------------------------------------------- FV4: online markers are whole segments
+@pytest.mark.parametrize("venue,fmt,expect", [
+    ("Teams Valley Conference Centre", "in_person", "in_person"),
+    ("Remote Medicine Centre", "in_person", "in_person"),
+    ("Zoom Room, Hilton Hotel", "in_person", "in_person"),
+    ("The Digital Village", None, None),
+    ("Zoom", None, "online"),
+    ("Online", "in_person", "online"),
+    ("Microsoft Teams", "in_person", "online"),
+])
+def test_online_marker_is_a_whole_segment(venue, fmt, expect):
+    r = n(venue=venue, fmt=fmt, title="GP update")
+    assert r.event_format == expect
+
+
+def test_title_marker_never_overrides_a_stated_venue_or_in_person_format():
+    assert n(venue="Hilton Hotel", fmt="in_person", title="Webinar series").event_format == "in_person"
+    assert n(venue="Hilton Hotel", fmt=None, title="Webinar series").event_format is None
+    assert n(fmt=None, title="Webinar series").event_format == "online"
+
+
+# ---------------------------------------------------------------- FV4: "City, ST" / "City, Province"
+@pytest.mark.parametrize("text", ["Manchester, NH", "London, ON", "Halifax, Nova Scotia", "Sydney, Nova Scotia"])
+def test_city_with_foreign_state_or_province_is_not_read_as_the_uk_or_australian_city(text):
+    r = n(text)
+    assert r.city == text and r.region is None and r.country is None
+
+
+@pytest.mark.parametrize("text,city,state", [("Durham, NC", "Durham", "North Carolina"), ("Birmingham, AL", "Birmingham", "Alabama")])
+def test_city_with_us_state_code_resolves_to_the_us_place(text, city, state):
+    r = n(text)
+    assert (r.city, r.region, r.country) == (city, state, US)
+
+
+@pytest.mark.parametrize("text", ["New Plymouth", "Plymouth Meeting", "East London", "Newport Beach"])
+def test_partial_gazetteer_match_resolves_nothing(text):
+    r = n(text)
+    assert r.city == text and r.region is None and r.country is None and r.venue_name is None
+
+
+def test_full_names_and_institutions_still_resolve():
+    assert n("Plymouth").city == "Plymouth" and n("London").country == UK
+    assert n("Imperial College London").city == "London"
+
+
+# ---------------------------------------------------------------- FV4: real cities are not junk
+@pytest.mark.parametrize("text,country", [
+    ("St. Gallen", "Switzerland"), ("St Moritz", "Switzerland"), ("St. Petersburg", "Russia"),
+    ("Palm Beach Gardens", US), ("Hilton Head", US), ("Castle Combe", UK),
+])
+def test_real_cities_with_road_or_venue_words_are_kept(text, country):
+    r = n(text)
+    assert r.city == text and r.country == country and "city_nulled_junk" not in r.reasons
+
+
+def test_st_ives_is_kept_unplaced_not_nulled():
+    r = n("St Ives")
+    assert r.city == "St Ives" and r.country is None and r.region is None

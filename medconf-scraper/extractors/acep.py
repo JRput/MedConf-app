@@ -128,13 +128,31 @@ def _txt(frag: str) -> str:
 
 
 _CACHE: Dict[str, Any] = {}
+_MAX_BODY = 2_000_000           # bytes read per page; the rest is dropped
+_REFUSED: List[str] = []         # URLs robots.txt refused this process (skipped, counted)
+
+
+def refused_count() -> int:
+    return len(_REFUSED)
 
 
 def _get(url: str, timeout: float = 25.0):
-    """(final_url, html) following redirects; (url, '') on failure. Cached per process."""
+    """(final_url, html) following redirects; (url, '') on failure or when robots.txt refuses it.
+    Cached per process. EVERY fetch of this extractor (organiser root, travel pages, registration hop) goes
+    through robots_gate; a refused URL is skipped and counted, never fetched."""
     if url in _CACHE:
         return _CACHE[url]
-    out = _get_uncached(url, timeout)
+    import robots_gate
+    if not robots_gate.allowed(url):
+        _REFUSED.append(url)
+        logger.info(f"ACEP: robots.txt refuses {url}; skipped")
+        out = (url, "")
+    else:
+        robots_gate.pace(url)
+        out = _get_uncached(url, timeout)
+        if out[1] and out[0] != url and not robots_gate.allowed(out[0]):
+            _REFUSED.append(out[0])           # a redirect landed on a disallowed path
+            out = (url, "")
     _CACHE[url] = out
     return out
 
@@ -143,9 +161,14 @@ def _get_uncached(url: str, timeout: float = 25.0):
     try:
         import httpx
         with httpx.Client(timeout=timeout, follow_redirects=True, headers=_HEADERS) as c:
-            r = c.get(url)
-            if r.status_code < 400:
-                return str(r.url), r.text
+            with c.stream("GET", url) as r:
+                if r.status_code < 400:
+                    buf = bytearray()
+                    for chunk in r.iter_bytes():
+                        buf += chunk
+                        if len(buf) >= _MAX_BODY:
+                            break
+                    return str(r.url), bytes(buf[:_MAX_BODY]).decode(r.encoding or "utf-8", "replace")
     except Exception as e:  # noqa: BLE001
         logger.warning(f"ACEP fetch failed {url}: {e}")
     return url, ""
@@ -690,7 +713,6 @@ class AcepExtractor(BaseExtractor):
         for u in links[:2]:
             if not robots_gate.allowed(u):
                 continue
-            robots_gate.pace(u)
             _, h = _get(u)
             time.sleep(1)
             if h:

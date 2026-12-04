@@ -327,8 +327,37 @@ def _evidence_columns(field: str, ev: tuple) -> dict:
     return {f"{prefix}_evidence_url": ev[0], f"{prefix}_evidence_identity": ev[1]}
 
 
+def _location_companions(row: Optional[dict], field: str, value: Any) -> dict:
+    """{col: (new, read)} for the location columns that must be written WITH a city / venue_name patch.
+
+    The scraper's hash fast-skip never re-normalises a row, so a city written alone leaves region / country stale.
+    `row` is the conferences row as read. Returns {} when the normaliser cannot run (the plain patch is then used)."""
+    if not row:
+        return {}
+    try:
+        import location
+        merged = {**row, field: value}
+        include_country = "country" in row
+        res = location.normalise(merged.get("venue_name"), merged.get("city"), merged.get("region"),
+                                 merged.get("address_text"), merged.get("event_format"), merged.get("conference_name"),
+                                 prior_country=row.get("country"))
+    except Exception as e:  # noqa: BLE001 - never lose a fix over the normaliser
+        logger.warning(f"remediator: location normaliser failed ({type(e).__name__}: {e}); plain {field} patch")
+        return {}
+    out = {}
+    cols = ("city", "region") + (("country",) if include_country else ())
+    for col in cols:
+        new = getattr(res, col)
+        if col == field:
+            new = new or value
+        if col != field and (new or None) == (row.get(col) or None):
+            continue
+        out[col] = (new, row.get(col))
+    return out
+
+
 def _patch_row(supabase, conference_id: int, field: str, value: Any,
-               expected: Any = None, replace: bool = False, evidence=None) -> bool:
+               expected: Any = None, replace: bool = False, evidence=None, row: Optional[dict] = None) -> bool:
     """Apply one patch to the conferences row. Returns True only if it landed.
 
     Compare-and-swap (2026-10-24): the remediator fills gaps, so every write is
@@ -389,13 +418,22 @@ def _patch_row(supabase, conference_id: int, field: str, value: Any,
             res = q.execute()
         else:
             payload = {field: value}
+            companions = {}
             if field in ("venue_name", "city"):
                 payload.update(_evidence_columns(field, ev))
+                # city / region / country move together, under one compare-and-swap on all the values read
+                companions = _location_companions(row, field, value)
+                for col, (new, _read) in companions.items():
+                    payload[col] = new
             q = supabase.table("conferences").update(payload).eq("id", conference_id)
             if expected is None:
                 q = q.is_(field, "null")
             else:
                 q = q.eq(field, expected)
+            for col, (_new, read) in companions.items():
+                if col == field:
+                    continue
+                q = q.is_(col, "null") if read is None else q.eq(col, read)
             res = q.execute()
         if not res.data:
             return _skip_changed(conference_id, field)
@@ -741,7 +779,7 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                               expected=row if field == "abstract_status" else row.get(field),
                               replace=(field == "pricing"
                                        and row.get("_pricing_gap_kind") in ("zero", "partial")),
-                              evidence=ev):
+                              evidence=ev, row=row):
                     patches_applied.append({
                         "conference_id": row["id"],
                         "conference_name": (row.get("conference_name") or "")[:60],

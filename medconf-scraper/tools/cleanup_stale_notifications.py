@@ -34,10 +34,28 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s or "").strip().lower()
 
 
-def body_names(body: str) -> list[str]:
-    """Event names a baked alert body lists, normalised ('+ N more' tail dropped)."""
+def body_names(body: str, live_names: set[str] | None = None) -> list[str]:
+    """Event names a baked alert body lists, normalised ('+ N more' tail dropped).
+
+    The body joins names with ", ", so a name that itself holds a comma ("Update in Medicine, Surgery and Oncology")
+    arrives split. With `live_names`, adjacent fragments are re-joined longest-first and a join that equals a live
+    name is returned as ONE name, so a live event is never declared dead only because of its comma."""
     head = _MORE.sub("", body or "")
-    return [n for n in (_norm(p) for p in head.split(", ")) if n]
+    frags = [f for f in (_norm(p) for p in head.split(", ")) if f]
+    if not live_names:
+        return frags
+    out, i = [], 0
+    while i < len(frags):
+        for j in range(len(frags), i, -1):
+            joined = ", ".join(frags[i:j])
+            if joined in live_names:
+                out.append(joined)
+                i = j
+                break
+        else:
+            out.append(frags[i])
+            i += 1
+    return out
 
 
 def classify(body: str, live_names: set[str]) -> str | None:
@@ -45,7 +63,7 @@ def classify(body: str, live_names: set[str]) -> str | None:
     low = _norm(body)
     if any(j in low for j in JUNK_TITLES):
         return "junk"
-    names = body_names(body)
+    names = body_names(body, live_names)
     if names and not any(n in live_names for n in names):
         return "dead"
     return None

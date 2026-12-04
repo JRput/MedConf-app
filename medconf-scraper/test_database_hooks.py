@@ -84,3 +84,52 @@ def test_rows_without_a_description_key_gain_none(sb):
     database.insert_conference({"conference_name": "X"})
     database.update_conference(5, {"last_seen_at": "t"})
     assert all("description" not in w[1] for w in sb.writes)
+
+
+# ---------------------------------------------------------------- FV4: online marker end to end (RCGP output shape)
+def test_rcgp_shaped_row_with_a_teams_named_venue_stays_in_person(sb):
+    row = {"conference_name": "GP update", "source_url": "https://x.test/e/1", "event_format": "in_person",
+           "venue_name": "Teams Valley Conference Centre", "city": "Gateshead", "region": None}
+    database.insert_conference(row)
+    (_, payload), = sb.writes
+    assert payload["event_format"] == "in_person"
+    assert payload["venue_name"] == "Teams Valley Conference Centre"
+    assert payload["city"] == "Gateshead"
+
+
+def test_rcgp_shaped_online_row_stays_online(sb):
+    row = {"conference_name": "GP update", "source_url": "https://x.test/e/2", "event_format": "online",
+           "venue_name": None, "city": None, "region": None}
+    database.insert_conference(row)
+    (_, payload), = sb.writes
+    assert payload["event_format"] == "online"
+
+
+# ---------------------------------------------------------------- FV4: country-column probe
+class _ProbeSB:
+    def __init__(self, exc):
+        self.exc = exc
+
+    def table(self, _n):
+        return self
+
+    def select(self, *a):
+        return self
+
+    def limit(self, *a):
+        return self
+
+    def execute(self):
+        raise self.exc
+
+
+def test_country_probe_caches_false_only_on_the_undefined_column_error(monkeypatch, caplog):
+    monkeypatch.setattr(database, "_COUNTRY_COLUMN", {})
+    monkeypatch.setattr(database, "supabase", _ProbeSB(RuntimeError("canceling statement: country lookup timeout")))
+    assert database._country_column_exists("conferences") is False
+    assert "conferences" not in database._COUNTRY_COLUMN          # a transient error is not cached
+    monkeypatch.setattr(database, "supabase", _ProbeSB(RuntimeError('42703: column conferences.country does not exist')))
+    with caplog.at_level(logging.WARNING):
+        assert database._country_column_exists("conferences") is False
+    assert database._COUNTRY_COLUMN["conferences"] is False
+    assert any("country column not found" in r.message for r in caplog.records)

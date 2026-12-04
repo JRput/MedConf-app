@@ -91,8 +91,11 @@ def _country_column_exists(table: str) -> bool:
         _COUNTRY_COLUMN[table] = True
     except Exception as e:  # noqa: BLE001
         text = f"{getattr(e, 'code', '')} {e}"
-        if any(m in text for m in ("42703", "does not exist", "PGRST204", "PGRST200", "country")):
+        # only the undefined-column error means "the migration has not landed"; any other error mentioning
+        # the word "country" (a timeout, an RLS message) must not switch the column off for the process
+        if any(m in text for m in ("42703", "PGRST204", "does not exist")):
             _COUNTRY_COLUMN[table] = False
+            logger.warning(f"{table}.country column not found ({type(e).__name__}); country will not be written this run")
         else:
             logger.warning(f"country column probe on {table} failed ({type(e).__name__}); skipping country this call")
             return False

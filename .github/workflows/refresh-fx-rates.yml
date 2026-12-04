@@ -7,10 +7,14 @@ on:
     - cron: '37 5 * * 1'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   refresh:
     name: Refresh fx_rates from ECB
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Check out repository

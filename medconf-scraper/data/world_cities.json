@@ -1469,6 +1469,26 @@
   "Val d'Isère": [
    "France",
    null
+  ],
+  "St. Gallen": [
+   "Switzerland",
+   null
+  ],
+  "St Moritz": [
+   "Switzerland",
+   null
+  ],
+  "St. Petersburg": [
+   "Russia",
+   null
+  ],
+  "Palm Beach Gardens": [
+   "United States",
+   "Florida"
+  ],
+  "Hilton Head": [
+   "United States",
+   "South Carolina"
   ]
  },
  "aliases": {
@@ -1514,7 +1534,12 @@
   "Saint Paul": "Saint Paul",
   "St Louis": "St Louis",
   "Dusseldorf": "Düsseldorf",
-  "Rio": "Rio de Janeiro"
+  "Rio": "Rio de Janeiro",
+  "St Gallen": "St. Gallen",
+  "Saint Gallen": "St. Gallen",
+  "St Petersburg": "St. Petersburg",
+  "St. Moritz": "St Moritz",
+  "Hilton Head Island": "Hilton Head"
  },
  "areas": {
   "Kerala": "India",
@@ -1612,6 +1637,12 @@
    [
     "United Kingdom",
     null
+   ]
+  ],
+  "St. Petersburg": [
+   [
+    "United States",
+    "Florida"
    ]
   ]
  }

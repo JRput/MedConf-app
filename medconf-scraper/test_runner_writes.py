@@ -319,3 +319,44 @@ def test_rpc_non_int_result_is_not_success(caplog):
     assert ok is False
     assert "unexpected tier rpc result" in caplog.text
     assert "[{'x': 1}]" in caplog.text
+
+
+# ------------------------------------------------- FV4: city patches carry region / country in the same CAS update
+
+def _loc_sb(**extra):
+    row = _conf(city=None, region=None, country=None, event_format="in_person", **extra)
+    return _SB({"conferences": [row]}), row
+
+
+def test_city_patch_writes_region_and_country_together():
+    sb, row = _loc_sb()
+    ok = runner._patch_row(sb, 1, "city", "Leeds", expected=None, evidence=(SRC, "own_page"), row=dict(row))
+    assert ok
+    (table, op, payload), = sb.writes
+    assert payload["city"] == "Leeds"
+    assert payload["region"] == "Yorkshire and the Humber" and payload["country"] == "United Kingdom"
+    assert sb.tables["conferences"][0]["region"] == "Yorkshire and the Humber"
+
+
+def test_city_patch_is_skipped_when_region_changed_since_read():
+    sb, row = _loc_sb()
+    read = dict(row)
+    sb.tables["conferences"][0]["region"] = "Scotland"        # a moderator edit between read and write
+    ok = runner._patch_row(sb, 1, "city", "Leeds", expected=None, evidence=(SRC, "own_page"), row=read)
+    assert ok is False
+    assert sb.tables["conferences"][0]["city"] is None
+
+
+def test_city_patch_without_a_row_is_the_plain_patch():
+    sb, _row = _loc_sb()
+    assert runner._patch_row(sb, 1, "city", "Leeds", expected=None, evidence=(SRC, "own_page"))
+    (_t, _o, payload), = sb.writes
+    assert "region" not in payload and "country" not in payload
+
+
+def test_country_is_not_written_when_the_row_has_no_country_column():
+    row = _conf(city=None, region=None, event_format="in_person")
+    sb = _SB({"conferences": [row]})
+    assert runner._patch_row(sb, 1, "city", "Leeds", expected=None, evidence=(SRC, "own_page"), row=dict(row))
+    (_t, _o, payload), = sb.writes
+    assert "country" not in payload and payload["region"] == "Yorkshire and the Humber"

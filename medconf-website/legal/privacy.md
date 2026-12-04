@@ -2,7 +2,7 @@
 title: Privacy Policy
 slug: /privacy
 status: Plain-English rewrite, 31 Oct 2026 — not yet reviewed by a solicitor
-last_updated: "31 October 2026"
+last_updated: "4 December 2026"
 ---
 
 <!--
@@ -19,7 +19,7 @@ last_updated: "31 October 2026"
 
 # Privacy Policy
 
-**Last updated:** 31 October 2026
+**Last updated:** 4 December 2026
 
 This policy explains what personal information MediCon collects, how we use it, and the choices you have. We've kept it short and in plain English.
 
@@ -32,7 +32,7 @@ MediCon runs this website and is responsible for looking after your personal inf
 **Information you give us**
 
 - Your email address and password (your password is stored securely and we can never see it)
-- Your specialty and grade, and your name if you choose to add it
+- Your name, specialty and grade, which you give us when you sign up and set up your profile. We use your name to greet you, and you can change it in Settings
 - Events you save, reminders you set and your personal calendar
 - Event details you submit to the community, along with any note or link you add for our moderators
 - Anything you send us when you get in touch

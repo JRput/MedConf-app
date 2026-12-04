@@ -98,3 +98,13 @@ def test_cleanup_classifier():
     assert c.classify("Gone One, Gone Two + 4 more", live) == "dead"
     assert c.classify("Gone One, Event  A", live) is None
     assert c.classify("", live) is None
+
+
+def test_cleanup_matches_event_names_that_contain_a_comma():
+    from tools import cleanup_stale_notifications as c
+    live = {"update in medicine, surgery and oncology", "event b"}
+    body = "Update in Medicine, Surgery and Oncology, Gone One + 2 more"
+    assert c.body_names(body, live) == ["update in medicine, surgery and oncology", "gone one"]
+    assert c.classify(body, live) is None                        # a live name (with its comma) is not dead
+    assert c.classify("Update in Medicine, Gone One", live) == "dead"
+    assert c.classify("Gone One, Gone Two", live) == "dead"

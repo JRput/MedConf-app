@@ -58,8 +58,53 @@ export async function fetchLiveEvents(client: EventsClient, ids: number[]): Prom
       .select('id, conference_name')
       .in('id', ids.slice(i, i + ID_CHUNK))
       .eq('archived', false)
-    if (error || !data) return null
+    if (error || !data) {
+      // Code only: never ids or user data in the console.
+      console.warn('[notifications] live-event check failed', (error as { code?: string } | null)?.code ?? 'no-data')
+      return null
+    }
     for (const e of data) live.set(e.id, e)
   }
   return live
+}
+
+/**
+ * Alert titles are written when the alert fires ("50 new Oncology conferences"). Once some events are gone the
+ * count is stale, so restate it with the live count. Only the shape "N new X conferences|events|courses|workshops"
+ * is rewritten (singular when 1); anything else is returned untouched.
+ */
+const TITLE_SHAPE = /^(\d+)( new .+?)\s(conferences?|events?|courses?|workshops?)$/i
+export function rewriteTitleWithLiveCount(title: string, liveCount: number): string {
+  const m = TITLE_SHAPE.exec(title)
+  if (!m || liveCount < 1) return title
+  const noun = m[3].toLowerCase().replace(/s$/, '')
+  return `${liveCount}${m[2]} ${liveCount === 1 ? noun : `${noun}s`}`
+}
+
+/** Title to show for a row: live count when the row carries ids, the stored title otherwise. */
+export function displayTitle(item: DisplayNotification): string {
+  return item.liveConferenceIds ? rewriteTitleWithLiveCount(item.title, item.liveConferenceIds.length) : item.title
+}
+
+/** Remembers which conferences were live for a given id set, so the 60 s poll does not re-ask for unchanged sets. */
+export function createLiveCache(ttlMs: number, now: () => number = Date.now) {
+  const entries = new Map<string, { at: number; live: Map<number, LiveEvent> }>()
+  const key = (ids: number[]) => [...ids].sort((a, b) => a - b).join(',')
+  return {
+    get(ids: number[]): Map<number, LiveEvent> | null {
+      const e = entries.get(key(ids))
+      if (!e) return null
+      if (now() - e.at > ttlMs) {
+        entries.delete(key(ids))
+        return null
+      }
+      return e.live
+    },
+    set(ids: number[], live: Map<number, LiveEvent>) {
+      entries.set(key(ids), { at: now(), live })
+    },
+    clear() {
+      entries.clear()
+    },
+  }
 }

@@ -1,7 +1,7 @@
 // src/components/layout/NotificationBell.tsx
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AlertCircle, ArrowRight, Bell, Check, Clock, Info, MessageSquareText, ShieldCheck, Sparkles } from 'lucide-react'
 import { createSupabaseClient } from '@/lib/supabase'
@@ -11,12 +11,13 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { notificationHref } from '@/lib/notifications'
-import { fetchLiveEvents, filterLiveNotifications, referencedConferenceIds, type DisplayNotification, type LiveEvent } from '@/lib/notifications/live-filter'
+import { createLiveCache, displayTitle, fetchLiveEvents, filterLiveNotifications, referencedConferenceIds, type DisplayNotification, type LiveEvent } from '@/lib/notifications/live-filter'
 
 const POLL_INTERVAL_MS = 60_000 // re-fetch unread count every minute
 const RECENT_LIMIT = 6
 const FETCH_LIMIT = 200 // newest rows pulled so dead-event alerts can be filtered out before counting
 const MAX_LINKED_EVENTS = 3
+const LIVE_CACHE_TTL_MS = POLL_INTERVAL_MS * 5 // an unchanged id set is not re-checked on every poll
 
 export function NotificationBell() {
   const { user } = useAuth()
@@ -27,6 +28,7 @@ export function NotificationBell() {
   const [failed, setFailed] = useState(false)
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
+  const liveCache = useRef(createLiveCache(LIVE_CACHE_TTL_MS))
 
   const loadRecent = async () => {
     if (!user) return
@@ -44,7 +46,14 @@ export function NotificationBell() {
     const rows = data as NotificationItem[]
     // One query for every event the alerts advertise. If it fails, show the rows as stored rather than hide them.
     const ids = referencedConferenceIds(rows)
-    const live = ids.length > 0 ? await fetchLiveEvents(supabase, ids) : new Map<number, LiveEvent>()
+    let live: Map<number, LiveEvent> | null = new Map<number, LiveEvent>()
+    if (ids.length > 0) {
+      live = liveCache.current.get(ids)
+      if (!live) {
+        live = await fetchLiveEvents(supabase, ids)
+        if (live) liveCache.current.set(ids, live)
+      }
+    }
     const shown = live ? filterLiveNotifications(rows, new Set(live.keys())) : rows
     setItems(shown)
     setLiveEvents(live ?? new Map())
@@ -53,7 +62,10 @@ export function NotificationBell() {
   }
 
   useEffect(() => {
-    if (!user) return
+    if (!user) {
+      liveCache.current.clear() // signed out: forget what was live for the previous account
+      return
+    }
     loadRecent()
     const id = setInterval(loadRecent, POLL_INTERVAL_MS)
     return () => clearInterval(id)
@@ -201,7 +213,7 @@ function NotificationRow({ item, liveEvents, onClick }: { item: DisplayNotificat
       <Icon className={cn('mt-0.5 size-[18px] shrink-0', unread ? style.color : 'text-fg-subtle')} aria-hidden />
       <div className="min-w-0 flex-1">
         <Link href={href} onClick={onClick} className="block rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-          <p className={cn('text-[0.8125rem] leading-snug', unread ? 'font-medium text-fg-strong' : 'text-fg')}>{item.title}</p>
+          <p className={cn('text-[0.8125rem] leading-snug', unread ? 'font-medium text-fg-strong' : 'text-fg')}>{displayTitle(item)}</p>
         </Link>
         {shown.length > 0 ? (
           <p className="mt-0.5 type-small text-fg-muted">

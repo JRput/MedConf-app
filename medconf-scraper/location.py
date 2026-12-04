@@ -69,7 +69,30 @@ def _clean(v) -> Optional[str]:
     return s or None
 
 
-_ONLINE_WORD = re.compile(r"\b(online|virtual|virtually|webinar|zoom|teams|remote|live ?stream|e-?learning|on-?demand|digital)\b", re.I)
+# An online MARKER is a whole segment ("Online", "Microsoft Teams", "Zoom", "Online event", "Livestream"), never a word
+# inside a real venue name ("Teams Valley Conference Centre", "Zoom Room, Hilton Hotel", "Remote Medicine Centre").
+_MARKER_CORE = {"online", "virtual", "virtually", "webinar", "webinars", "zoom", "teams", "remote", "livestream", "livestreamed",
+                "livestreaming", "elearning", "ondemand", "stream"}
+_MARKER_FILLER = {"via", "on", "in", "microsoft", "ms", "live", "a", "an", "the", "event", "events", "meeting", "meetings",
+                  "session", "sessions", "conference", "course", "only", "platform", "learning", "access", "classroom",
+                  "congress", "workshop", "call", "link", "delivery", "and", "or", "hybrid"}
+
+
+def _is_marker(seg) -> bool:
+    """A whole segment made ONLY of online vocabulary (at least one core word): "Online via Zoom", "Live Online",
+    "Microsoft Teams". Any other word ("Valley", "Room", "Hotel", "Medicine") makes it a real name."""
+    if not seg:
+        return False
+    toks = re.findall(r"[a-z]+", re.sub(r"(?i)e-learning", "elearning", re.sub(r"(?i)on-demand", "ondemand",
+                                          re.sub(r"(?i)live[- ]?stream", "livestream", str(seg)))).lower())
+    return bool(toks) and all(t in _MARKER_CORE or t in _MARKER_FILLER for t in toks) and any(t in _MARKER_CORE for t in toks)
+
+
+def _has_marker_seg(text) -> bool:
+    """True when the text is, or has a WHOLE comma/slash-separated segment that is, an online marker."""
+    return bool(text) and any(_is_marker(sg) for sg in _SPLIT.split(str(text)))
+
+
 _TITLE_ONLINE = re.compile(
     r"\b(webinars?|e-?learning|on-?demand|live ?stream(?:ed)?|via zoom|zoom|"
     r"online (?:course|event|session|sessions|learning|taster|module|modules|conference|workshop|masterclass|training|meeting|teaching|symposium|series|seminar|lecture|webinar|talk)|"
@@ -226,6 +249,7 @@ class _Analysis:
     state_mentions: set = field(default_factory=set)
     area_countries: set = field(default_factory=set)
     online: bool = False
+    partial: bool = False                            # city only PARTLY matches a gazetteer name
     leftovers: list = field(default_factory=list)    # unresolved segments
     known_venue: bool = False
     ambiguous: bool = False
@@ -265,8 +289,26 @@ def _county_in_text(seg: str, d: _Data) -> set:
     return found
 
 
-def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
+# A trailing ", NC" / ", ON" in a city string is a US state / Canadian province code: hint evidence like a ZIP.
+# DE (Germany / Delaware) and PE (Peru / Prince Edward Island) are ISO country codes too: never read as a code.
+_CA_CODES = {"AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "QC", "SK", "YT"}
+_CODE_AMBIGUOUS = {"DE", "PE", "DC"}      # DC: "Washington, DC" is its own gazetteer entry
+_TRAIL_CODE = re.compile(r"(?<=,)\s*([A-Z]{2})\s*$")
+# tokens that make a multi-token city a real institution/venue name (no partial-place doubt)
+_STRONG_VENUE = _VENUE_WORDS - {"meeting", "summit", "course", "training", "education", "conference", "congress"}
+
+
+def _analyse(text: str, hint: Optional[str], d: _Data, strict_partial: bool = False) -> _Analysis:
     A = _Analysis()
+    mc = _TRAIL_CODE.search(text)
+    if mc and mc.group(1) not in _CODE_AMBIGUOUS:
+        code = mc.group(1)
+        if code in d.state_abbr:
+            A.hint_states.add(d.state_abbr[code])
+            text = text[:mc.start()].rstrip(" ,")
+        elif code in _CA_CODES:
+            A.hint_countries.add("Canada")
+            text = text[:mc.start()].rstrip(" ,")
     # state + ZIP ("MA 02115") and province + postal code ("ON N6A"): evidence the cross-check must see,
     # whichever place name the same text happens to hold
     def _zip(m):
@@ -297,7 +339,7 @@ def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
     text = re.sub(r"Washington,?\s*D\.?\s?C\.?", "Washington DC", text, flags=re.I)
     text = re.sub(r"\bBrighton\s*(?:and|&)\s*Hove\b", "Brighton", text, flags=re.I)
     text = re.sub(r"\bTyne\s*(?:and|&)\s*Wear\b", "Tyne-and-Wear", text, flags=re.I)   # the one county whose name holds "and"
-    A.online = bool(_ONLINE_WORD.search(text))
+    A.online = _has_marker_seg(text)
     # known well-known venues (RCS England, Royal Society of Medicine ...)
     tk = _key(text)
     pcs = {r for r in (_pc_region(m.group(1), d) for m in _FULL_PC.finditer(text)) if r}
@@ -371,10 +413,13 @@ def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
             pass                                   # evidence already read above
         elif k in d.state_name:
             A.state_mentions.add(d.state_name[k])
+        elif k in d.ca_name:
+            A.hint_countries.add("Canada")          # ", Nova Scotia" / ", Ontario": province name = Canada evidence
         else:
             toks = seg.split()
             hit = False
             used = [False] * len(toks)
+            found = []
             for n in (4, 3, 2, 1):
                 for j in range(len(toks) - n + 1):
                     if any(used[j:j + n]):
@@ -389,8 +434,17 @@ def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
                         continue
                     for t in range(j, j + n):
                         used[t] = True
-                    cands.append((i, kk, False))
+                    found.append((i, kk, False))
                     hit = True
+            # a 2-3 token CITY that only partly matches a gazetteer name ("New Plymouth", "East London", "Newport Beach",
+            # "Plymouth Meeting") is another place: resolve nothing, the caller keeps the stored text
+            if (strict_partial and hit and len(toks) <= 3 and len(segs) == 1
+                    and not any(_key(t) in _STRONG_VENUE for t in toks)
+                    and all(re.fullmatch(r"[A-Z][a-z]+", t) for t, u in zip(toks, used) if not u) and not all(used)):
+                A.partial = True
+                found = []
+                hit = False
+            cands.extend(found)
             A.hint_regions |= _county_in_text(seg, d)
             if not hit:
                 A.leftovers.append(seg)
@@ -571,7 +625,7 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
     hint = rc or prior or _title_hint(tt)
 
     # ---- analyses
-    Ac = _analyse(ct, hint, d) if ct else None
+    Ac = _analyse(ct, hint, d, True) if ct else None
     analyses = []
     if Ac:
         analyses.append(("city", Ac))
@@ -625,7 +679,7 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
                     if A_.uk_evidence:
                         hs.add(UK)
         if len(hs) == 1:
-            A2 = _analyse(ct, next(iter(hs)), d)
+            A2 = _analyse(ct, next(iter(hs)), d, True)
             if len(A2.places) == 1 and not A2.places[0].ambiguous:
                 place, Ac, ambiguous_hit = A2.places[0], A2, False
                 analyses = [(s_, A2 if s_ == "city" else A_x) for s_, A_x in analyses]
@@ -848,9 +902,13 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
 
     # ---- format
     has_place = place is not None or bool(multi) or bool(ev_pc)
-    venue_real = bool(vt) and not _PLACEHOLDER.match(vt) and not _ONLINE_WORD.search(vt)
-    online_signal = bool((Ac and Ac.online and city_out is None) or (vt and _ONLINE_WORD.search(vt) and not venue_real)
-                         or (tt and _TITLE_ONLINE.search(tt)))
+    v_marker = _has_marker_seg(vt)
+    venue_real = bool(vt) and not _PLACEHOLDER.match(vt) and not v_marker
+    # the venue / city text is itself a marker (explicit in_person is only downgraded for that); a title marker
+    # may set online only when venue and city are both empty
+    place_marker = bool((Ac and Ac.online and city_out is None) or (v_marker and not venue_real))
+    title_marker = bool(tt and _TITLE_ONLINE.search(tt)) and not vt and not ct
+    online_signal = place_marker or title_marker
     hybrid_text = bool(ct) and bool(re.search(r"\bhybrid\b", ct, re.I) or
                                     (re.search(r"online|virtual", ct, re.I) and re.search(r"in[- ]?person", ct, re.I)) or
                                     (place is not None and re.search(r"(?:&|\band\b|\+)\s*online\b|\bonline\s*(?:&|\band\b|\+)", ct, re.I)))
@@ -872,12 +930,12 @@ def _venue_from_city_field(ct: str, A: _Analysis, place: Place) -> Optional[str]
     idx = A.place_seg
     if idx > 0:
         prefix = ", ".join(s for s in segs[:idx] if not re.fullmatch(r"[\d\W]+", s))
-        if len(prefix) >= 4 and not _ONLINE_WORD.search(prefix) and not _PLACEHOLDER.match(prefix):
+        if len(prefix) >= 4 and not _has_marker_seg(prefix) and not _PLACEHOLDER.match(prefix):
             return prefix
         return None
     seg = segs[0] if idx == 0 else ""
     if idx == 0 and _key(seg) != _key(place.name) and _is_venue_like(seg):
-        if not _ONLINE_WORD.search(seg):
+        if not _is_marker(seg):
             return seg
     return None
 
@@ -885,6 +943,8 @@ def _venue_from_city_field(ct: str, A: _Analysis, place: Place) -> Optional[str]
 def _classify_unresolved(ct: str, A: Optional[_Analysis], title: Optional[str], d: _Data):
     """(kept city or None, reason). A city field with no gazetteer place."""
     if A is not None:
+        if A.partial and not A.online:
+            return _fix_text(ct), "kept"        # "New Plymouth": a real name we cannot place; stays as stored
         if A.online:
             return None, "online_token"
         if A.state_mentions:
@@ -899,7 +959,9 @@ def _classify_unresolved(ct: str, A: Optional[_Analysis], title: Optional[str], 
         return None, "placeholder"
     if title and len(ct.split()) >= 2 and _key(ct) and _key(ct) in _key(title):
         return None, "title_fragment"
-    if _is_venue_like(ct) or any(_key(t) in _ROAD_WORDS for t in ct.split()):
+    # a leading "St"/"St."/"Saint" is a saint's name, not a street ("St. Gallen", "St Ives")
+    road = any(_key(t) in _ROAD_WORDS for i_, t in enumerate(ct.split()) if not (i_ == 0 and _key(t) == "st"))
+    if _is_venue_like(ct) or road:
         return None, "venue_like" if _is_venue_like(ct) else "junk"
     if _place_like(ct):
         return _fix_text(ct), "kept"

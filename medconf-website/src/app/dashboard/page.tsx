@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { CalendarLinkCard } from '@/components/calendar/CalendarLinkCard'
 import { NamePrompt } from '@/components/dashboard/NamePrompt'
 import { greetingFor } from '@/lib/profile/greeting'
+import { shouldHideNonClinical } from '@/lib/profile/non-clinical'
 
 const DAYS_30 = 30 * 86_400_000
 const DAYS_7 = 7 * 86_400_000
@@ -71,11 +72,14 @@ export default function DashboardPage() {
     const in30 = new Date(Date.now() + DAYS_30).toISOString().slice(0, 10)
     const sevenDaysAgo = new Date(Date.now() - DAYS_7).toISOString()
 
+    const hideNonClinical = shouldHideNonClinical(specialtySlug)
+
     setFeedLoading(true)
     Promise.all([
       supabase
         .from('directory_events')
         .select('*')
+        .eq('is_non_clinical', hideNonClinical ? false : undefined as unknown as boolean)
         .in('specialty', rawSpecialty)
         .not('abstract_deadline', 'is', null)
         .gte('abstract_deadline', today)
@@ -85,6 +89,7 @@ export default function DashboardPage() {
       supabase
         .from('directory_events')
         .select('*')
+        .eq('is_non_clinical', hideNonClinical ? false : undefined as unknown as boolean)
         .in('specialty', rawSpecialty)
         .gte('created_at', sevenDaysAgo)
         .order('created_at', { ascending: false })

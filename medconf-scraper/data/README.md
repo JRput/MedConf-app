@@ -57,3 +57,21 @@ and place-to-country assignment is geographic fact. Each file also carries a `_m
   `city_canonical`, `venue_from_city_field`).
 * **Ambiguous city + one country in the venue/address** (Perth + `PH1`) resolves to that country's place.
 * Never add a place to the gazetteer to "make a source look better": an unknown place stays unknown.
+
+## FV4 decisions (2026-12-04, Level 2)
+* **Online markers** (`location.py` `_MARKER_CORE` / `_MARKER_FILLER`): a venue or city counts as online only when a WHOLE
+  comma/slash-separated segment is made of marker vocabulary and holds at least one core word. Core: online, virtual,
+  virtually, webinar(s), zoom, teams, remote, livestream, e-learning, on-demand. Filler: via, on, in, microsoft, ms, live,
+  a/an/the, event(s), meeting(s), session(s), conference, course, only, platform, learning, access, classroom, congress,
+  workshop, call, link, delivery, and, or, hybrid. "Digital" is not a marker. "Teams Valley Conference Centre", "Zoom Room,
+  Hilton Hotel", "Remote Medicine Centre" are real venues. An explicit `in_person` is downgraded only for a venue/city marker
+  (or, as before, a title marker when venue and city are both empty).
+* **State / province codes in a city string**: a trailing ", XX" is hint evidence (US state code, or Canadian province
+  code) like a ZIP; a province or state NAME segment likewise. Not read as codes: DE (Germany / Delaware), PE (Peru / Prince
+  Edward Island), DC ("Washington, DC" is its own entry). Conflicting evidence fails closed: the stored city text is kept.
+  Canadian codes: AB BC MB NB NL NS NT NU ON QC SK YT.
+* **Partial gazetteer match** in a 2-3 token city field ("New Plymouth", "East London", "Newport Beach", "Plymouth Meeting")
+  resolves nothing and keeps the stored text. Names holding a strong venue word (hotel, hospital, college ...) are unaffected.
+* **Saint names**: a leading "St" / "St." / "Saint" is never a road word. Added cities: St. Gallen, St Moritz, St. Petersburg
+  (Russia; alternate US/Florida), Palm Beach Gardens, Hilton Head (SC), Castle Combe (South West). "St Ives" is deliberately
+  NOT in a gazetteer (Cornwall and Cambridgeshire): it is kept as free text and takes its region from a county word.

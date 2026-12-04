@@ -6,7 +6,7 @@ GBP-per-unit rates into public.fx_rates for every ECB currency plus GBP = 1.
 
     rate_to_gbp[X] = (1 / EUR_to_X) / (1 / EUR_to_GBP)      EUR = 1 / EUR_to_GBP GBP
 
-Validates before writing (GBP present, all rates > 0, USD/GBP in 0.4-1.5); on any failure exits
+Validates before writing (GBP present, all rates > 0, USD/GBP in 0.4-1.5, EUR/GBP in 0.6-1.2); on any failure exits
 non-zero WITHOUT writing. `--dry-run` prints the table and writes nothing.
 """
 import argparse
@@ -19,13 +19,15 @@ from typing import Dict, Tuple
 
 ECB_URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
 USD_SANITY = (Decimal("0.4"), Decimal("1.5"))
+EUR_SANITY = (Decimal("0.6"), Decimal("1.2"))      # GBP per 1 EUR
+MAX_BYTES = 1_000_000                              # the ECB daily file is ~2 KB
 _Q = Decimal("0.00000001")
 
 
 def fetch_xml(url: str = ECB_URL) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "MedConfFxJob/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read()
+    # no custom User-Agent: any change of identity toward a third party is an owner decision (urllib's default is used)
+    with urllib.request.urlopen(url, timeout=30) as r:
+        return r.read(MAX_BYTES)
 
 
 def parse_ecb(xml_bytes: bytes) -> Tuple[str, Dict[str, Decimal]]:
@@ -64,6 +66,9 @@ def validate(rates: Dict[str, Decimal]) -> None:
     usd = rates.get("USD")
     if usd is None or not (USD_SANITY[0] <= usd <= USD_SANITY[1]):
         raise ValueError(f"USD/GBP {usd} outside sanity band {USD_SANITY}")
+    eur = rates.get("EUR")
+    if eur is None or not (EUR_SANITY[0] <= eur <= EUR_SANITY[1]):
+        raise ValueError(f"EUR/GBP {eur} outside sanity band {EUR_SANITY}")
 
 
 def main(argv=None) -> int:
