@@ -42,3 +42,27 @@ Deferred (judgement, not defects): "Mark all read" in the bell is a `size="xs"` 
 
 ## Signed-in screens: owner driver
 Signed-in screens (directory filters closed/open, Location UK/International/Online, Non-clinical, `q=ESMO` + Relevance, Deadline soonest, a price band, sort menu, one full event page, Saved, Calendar, Dashboard name prompt, Notifications, Settings, Onboarding, bell popover) are DEFERRED to the owner. Run `reports/ux/A/capture_signed_in.py`: first `medconf-scraper/.venv/bin/python reports/ux/A/capture_signed_in.py --save-state ~/medconf-state.json` (opens `/auth/login` in a headed browser, you sign in by hand, it waits for `/dashboard` and saves cookies only), then start the production build on port 3002 and run the same script with the state file as its only argument. Screenshots land in `reports/ux/A/mobile/` and `reports/ux/A/desktop/` for both themes, and the script prints any 390 px page whose scrollWidth exceeds 390. It never reads or prints credentials; delete the state file afterwards.
+
+## Fixed in FV2-ui (tap targets below `lg`, 2026-12-04)
+Measured at 390 px on the production build (`next build && next start`, signed out). "Before" is the figure from the table above. Desktop (1280 px) re-measured: footer links 16/20, logo 32, inputs 40, submit 36 px, i.e. unchanged.
+
+| Element | Before | After |
+|---|---|---|
+| Footer links (8 + Cookie settings button) | 16 px | 44 px (full-width rows; vertical list on phones, `lg:space-y-2.5` restores desktop spacing) |
+| Footer contact email | 20 px | 44 px |
+| Navbar logo link | 32 px | 44 px |
+| Navbar "Open menu" button | 40x40 | 44x44 |
+| Mobile menu links, Sign out, Create account | about 42 px | 44 px (`min-h-11`) |
+| Auth card logo link | about 28 px | 44 px |
+| Auth inputs | 40 px | 44 px |
+| Submit buttons (login, signup, forgot, reset; also reset "Request a new link" and "Try again" buttons) | 36 px | 44 px |
+| "Forgot password?", "Create one", "Sign in", "Back to sign in" (AuthCard footer / label action) | 16-17 px | 44 px |
+| "Resend confirmation email" (login) | 16 px | 44 px |
+| Terms of Use / Privacy Policy (inline in the consent sentence) | 15 px | 47.5 px (inline-block with equal negative margin; line spacing unchanged, hit areas may overlap adjacent lines) |
+| Notifications: "Mark all as read" | about 32 px (`sm`) | 44 px |
+| Notifications: All/Unread tabs, "Back to dashboard" | about 30 / 20 px | 44 px |
+| Notifications: row | title/event links only | whole row opens the notification target (stretched link on the title); event-name links sit above it with `z-10` |
+
+Notifications page is gated, so it was checked by reasoning and the test suite, not measured. Event-name links inside a row stay inline text (about 20 px high); the row itself is the 44 px+ target.
+Not done (outside the write set): `components/auth/...` is covered, but `app/auth/verify/VerifyPanel.tsx` still has its "Resend" button at 36 px, and "Back to home" on the event teaser is untouched.
+Screenshots re-captured: `mobile/home-light.png`, `mobile/login-light.png`, `mobile/signup-light.png`.

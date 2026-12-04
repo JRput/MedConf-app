@@ -20,8 +20,11 @@ and place-to-country assignment is geographic fact. Each file also carries a `_m
   entry, no state). Without a hint (region text, country mention, postcode, county in the same text) they stay
   country-less; "Washington, DC" is its own entry, "Washington, Tyne and Wear" resolves to the UK / North East.
   Names that are in both gazetteers stay in `cities` so the collision logic applies (ambiguous without a hint; the UK is
-  the default only for `uk_default_on_collision`: Birmingham, Cambridge, Durham): Newark, Worcester, Perth. Boston (MA) keeps its
-  entry on purpose: the Lincolnshire town hosts no medical meetings and Boston MA hosts dozens.
+  the default only for `uk_default_on_collision`: Birmingham, Cambridge, Durham): Newark, Worcester, Perth. Boston moved to
+  alternates-only on 2026-12-04 (review FV2-loc): a bare "Boston" writes nothing; it resolves to Massachusetts only with a hint
+  (region Massachusetts, "MA 02115", the USA). Audit of the reverse direction (US/world names that are also UK towns):
+  Boston moved; Rochester, Hillsborough, Hollywood, Glendale, Greenville, Danville stay (the US reading hosts the meetings,
+  and any UK county / US state-ZIP in the venue now fails closed through the cross-check).
 * **Known venues** (`uk_places.json` `known_venues`) match a WHOLE venue name: a name followed by "of" / "and" is another
   institution ("Royal College of Physicians of Edinburgh / of Ireland / and Surgeons of Glasgow"), and a postcode in the
   same text is checked first (a known name is ignored when the postcode points at another region).
@@ -29,4 +32,11 @@ and place-to-country assignment is geographic fact. Each file also carries a `_m
   states or countries no region is derived, the stored region is kept, `country` is set only when they agree, and the row is
   listed under "Location conflicts" in the dry-run report (`region_conflict_venue`, `country_conflict_venue`,
   `country_conflict_city_vs_region`). A venue that is a JSON/dict fragment is nulled (`venue_dict_string`).
+* **Evidence inside venue/address text (FV2-loc, 2026-12-04).** The cross-check also reads a US state name or `XX 12345`
+  state+ZIP token (United States), a Canadian province + postal code (`ON N6A`, Canada) and a UK county word inside a longer
+  segment ("United Lincolnshire Hospitals" -> East Midlands). County words are read inside longer text only when they end in
+  "shire" or are listed (Cumbria, Northumberland, Merseyside, Greater Manchester, West Midlands, the Yorkshires, Isle of
+  Wight), never Berkshire / Hampshire / Cheshire, never after "New", and never Kent, Cleveland, Norfolk, Suffolk, Essex,
+  Surrey, Cornwall ... (Kent State, Cleveland Clinic, Norfolk VA). Disagreeing evidence -> the conflict path above. A stored
+  region "Georgia" is a canonical US state: with a city outside the US / Georgia it is a conflict, never junk.
 * Never add a place to the gazetteer to "make a source look better": an unknown place stays unknown.

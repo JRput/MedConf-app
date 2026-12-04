@@ -76,7 +76,7 @@ export default function NotificationsPage() {
 
   return (
     <AccountContainer className="max-w-[720px]">
-      <Link href="/dashboard" className="mb-6 inline-flex items-center gap-1.5 type-small text-fg-muted hover:text-fg">
+      <Link href="/dashboard" className="mb-6 inline-flex min-h-11 items-center gap-1.5 lg:min-h-0 type-small text-fg-muted hover:text-fg">
         <ChevronLeft className="size-4" />
         Back to dashboard
       </Link>
@@ -104,7 +104,7 @@ export default function NotificationsPage() {
               <FilterTab label={`Unread (${unreadCount})`} active={filter === 'unread'} onClick={() => setFilter('unread')} />
             </div>
             {unreadCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={markAllRead}>
+              <Button variant="ghost" size="sm" className="max-lg:h-11" onClick={markAllRead}>
                 <Check className="size-3.5" />
                 Mark all as read
               </Button>
@@ -131,7 +131,7 @@ function FilterTab({ label, active, onClick }: { label: string; active: boolean;
     <button
       onClick={onClick}
       className={cn(
-        'rounded-md px-2.5 py-1.5 text-[0.8125rem] font-medium transition-colors duration-150',
+        'min-h-11 rounded-md px-2.5 py-1.5 text-[0.8125rem] font-medium transition-colors duration-150 lg:min-h-0',
         active ? 'bg-surface-muted text-fg' : 'text-fg-muted hover:text-fg'
       )}
     >
@@ -161,14 +161,14 @@ function Row({ item, liveEvents, onClick }: { item: DisplayNotification; liveEve
   return (
     <div
       className={cn(
-        'flex gap-3.5 border-b border-border-subtle px-4 py-3.5 last:border-b-0',
+        'relative flex gap-3.5 border-b border-border-subtle px-4 py-3.5 last:border-b-0',
         'transition-colors duration-150 hover:bg-surface-hover',
         unread && 'bg-brand-subtle'
       )}
     >
       <Icon className={cn('mt-0.5 size-[18px] shrink-0', unread ? style.color : 'text-fg-subtle')} aria-hidden />
       <div className="min-w-0 flex-1">
-        <Link href={href} onClick={onClick} className="block rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+        <Link href={href} onClick={onClick} className="block rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-lg:after:absolute max-lg:after:inset-0 max-lg:after:content-['']">
           <p className={cn('text-[0.875rem] leading-snug', unread ? 'font-medium text-fg-strong' : 'text-fg')}>{item.title}</p>
         </Link>
         {shown.length > 0 ? (
@@ -176,7 +176,7 @@ function Row({ item, liveEvents, onClick }: { item: DisplayNotification; liveEve
             {shown.map((e, i) => (
               <span key={e.id}>
                 {i > 0 && ', '}
-                <Link href={`/conferences/${e.id}`} onClick={onClick} className="underline-offset-2 hover:text-fg hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                <Link href={`/conferences/${e.id}`} onClick={onClick} className="max-lg:relative max-lg:z-10 underline-offset-2 hover:text-fg hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                   {e.conference_name}
                 </Link>
               </span>

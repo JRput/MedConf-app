@@ -34,6 +34,7 @@ CONF_COLS = "id,source_id,conference_name,city,region,venue_name,event_format,ev
 SESS_COLS = "id,course_id,city,region,venue_name"
 PLACE_FORMATS = ("in_person", "hybrid", None, "")
 UK = "United Kingdom"
+CONFLICT = ("region_conflict_venue", "country_conflict_venue", "country_conflict_city_vs_region")
 
 
 def fetch_all(cl, table: str, cols: str, order: str = "id", **eq) -> list:
@@ -207,7 +208,6 @@ def build_report(planned: list, sources: dict, sess_planned: list, seed: int, da
     L += [f"| {r['id']} | {_esc(soc(r))} | {_esc(repr(r.get('venue_name')))} |" for r, a, res in dicts] + [""]
 
     # ---- conflicts: the texts point at different places; nothing derived, the stored value is kept
-    CONFLICT = ("region_conflict_venue", "country_conflict_venue", "country_conflict_city_vs_region")
     conflicts = [(r, a, res) for r, a, res, p in afters if any(c in res.reasons for c in CONFLICT)]
     L += [f"## Location conflicts: city / venue / region point at different places ({len(conflicts)})", "",
           "No region is derived for these rows and the stored region is kept (a bare country name moves to `country` only when "
@@ -260,10 +260,40 @@ def build_report(planned: list, sources: dict, sess_planned: list, seed: int, da
         L.append(f"| {_esc(s)} | {len(nocity.get(s, []))} | {len(nocity_v.get(s, []))} | {', '.join(map(str, nocity.get(s, [])[:5]))} |")
     L += [""]
 
-    # ---- sessions
-    sc = sum(1 for _r, p, _res in sess_planned if p)
-    L += ["## Course sessions", "", f"{len(sess_planned)} sessions read, {sc} would change "
-          f"({collections.Counter(c for _r, p, _res in sess_planned for c in p)}).", ""]
+    # ---- sessions (reported like conferences: headline, reasons, conflicts, seeded sample)
+    s_after = [(r, _after(r, p), res, p) for r, p, res in sess_planned]
+    s_changed = [x for x in s_after if x[3]]
+    s_conf = [(r, a, res) for r, a, res, p in s_after if any(c in res.reasons for c in CONFLICT)]
+    s_reasons = collections.Counter(x for *_, res, _p in s_changed for x in res.reasons)
+    s_cols = collections.Counter(c for _r, p, _res in sess_planned for c in p)
+    L += ["## Course sessions", "",
+          "| Metric | Value |", "|---|---|",
+          f"| Sessions read | {len(sess_planned)} |",
+          f"| Sessions that would change | {len(s_changed)} ({100*len(s_changed)/max(len(sess_planned),1):.1f}%) |",
+          f"| Columns written (rows per column) | {dict(s_cols)} |",
+          f"| Sessions whose venue disagrees with the city (nothing derived, stored kept) | {len(s_conf)} |",
+          f"| Sessions gaining a region | {sum(1 for r, a, *_ in s_after if not r.get('region') and a.get('region'))} |",
+          f"| Sessions gaining a country | {sum(1 for r, a, *_ in s_after if not r.get('country') and a.get('country'))} |", "",
+          "Session reason codes (rows per code):", "", "| Code | Sessions |", "|---|---|"]
+    L += [f"| {k} | {v} |" for k, v in s_reasons.most_common()] + [""]
+    L += [f"### Sessions whose venue disagrees with the city ({len(s_conf)})", "",
+          "Same rule as the conference conflicts: no region is derived, the stored region is kept, `country` is set only when "
+          "the texts agree. Review by hand.", "",
+          "| id | course | city | region before | venue (start) | region after | country after | reason |", "|---|---|---|---|---|---|---|---|"]
+    for r, a, res in s_conf:
+        L.append(f"| {r['id']} | {r.get('course_id')} | {_esc(r.get('city'))} | {_esc(r.get('region'))} | {_esc(r.get('venue_name'))[:60]} | "
+                 f"{_esc(a.get('region'))} | {_esc(a.get('country'))} | {', '.join(c for c in res.reasons if c in CONFLICT)} |")
+    L += [""]
+    srng = random.Random(seed)
+    ssample = srng.sample(s_after, min(30, len(s_after)))
+    L += [f"### Random sample of 30 sessions (seed {seed}; includes unchanged rows)", "",
+          "| id | course | before (city / region / country / venue) | after (city / region / country / venue) | reasons |", "|---|---|---|---|---|"]
+    for r, a, res, p in sorted(ssample, key=lambda x: str(x[0]["id"])):
+        L.append(f"| {r['id']} | {r.get('course_id')} | "
+                 f"{_esc(r.get('city'))} / {_esc(r.get('region'))} / {_esc(r.get('country'))} / {_esc(r.get('venue_name'))} | "
+                 f"{_esc(a.get('city'))} / {_esc(a.get('region'))} / {_esc(a.get('country'))} / {_esc(a.get('venue_name'))} | "
+                 f"{', '.join(res.reasons) or '(unchanged)'} |")
+    L += [""]
 
     # ---- sample
     rng = random.Random(seed)

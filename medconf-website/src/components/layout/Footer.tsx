@@ -24,7 +24,7 @@ export function Footer() {
               <span className="type-mono-label text-fg-subtle">Contact us</span>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="text-[0.8125rem] font-medium text-fg transition-colors duration-150 hover:text-brand-text"
+                className="inline-flex min-h-11 items-center text-[0.8125rem] font-medium text-fg transition-colors duration-150 hover:text-brand-text lg:min-h-0"
               >
                 {CONTACT_EMAIL}
               </a>
@@ -33,7 +33,7 @@ export function Footer() {
 
           <div>
             <h3 className="type-mono-label mb-3 text-fg-subtle">Platform</h3>
-            <ul className="space-y-2.5">
+            <ul className="lg:space-y-2.5">
               <FooterLink href="/conferences">Directory</FooterLink>
               <FooterLink href="/societies">Societies</FooterLink>
               <FooterLink href="/submit">Submit an event</FooterLink>
@@ -44,12 +44,12 @@ export function Footer() {
 
           <div>
             <h3 className="type-mono-label mb-3 text-fg-subtle">Legal</h3>
-            <ul className="space-y-2.5">
+            <ul className="lg:space-y-2.5">
               <FooterLink href="/privacy">Privacy policy</FooterLink>
               <FooterLink href="/terms">Terms of service</FooterLink>
               <FooterLink href="/cookies">Cookie policy</FooterLink>
               <li>
-                <CookieSettingsButton className="text-[0.8125rem] text-fg-muted transition-colors duration-150 hover:text-fg" />
+                <CookieSettingsButton className="flex min-h-11 items-center text-[0.8125rem] text-fg-muted transition-colors duration-150 hover:text-fg lg:inline lg:min-h-0" />
               </li>
             </ul>
           </div>
@@ -67,7 +67,7 @@ export function Footer() {
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} className="text-[0.8125rem] text-fg-muted transition-colors duration-150 hover:text-fg">
+      <Link href={href} className="flex min-h-11 items-center text-[0.8125rem] text-fg-muted transition-colors duration-150 hover:text-fg lg:inline lg:min-h-0">
         {children}
       </Link>
     </li>

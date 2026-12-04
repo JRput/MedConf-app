@@ -35,7 +35,7 @@ export function Navbar() {
     <nav className="sticky top-0 z-40 border-b border-border bg-bg">
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
         <div className="flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" className="flex min-h-11 items-center gap-2 lg:min-h-0">
             <div className="flex size-8 items-center justify-center rounded-md bg-brand">
               <span className="text-sm font-bold text-fg-onbrand">M</span>
             </div>
@@ -93,7 +93,7 @@ export function Navbar() {
 
           <button
             onClick={() => setIsMenuOpen((o) => !o)}
-            className="rounded-md p-2 text-fg-muted hover:bg-surface-hover hover:text-fg xl:hidden"
+            className="flex size-11 items-center justify-center rounded-md text-fg-muted hover:bg-surface-hover hover:text-fg lg:size-auto lg:p-2 xl:hidden"
             aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
           >
             {isMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
@@ -144,7 +144,7 @@ export function Navbar() {
                     void handleSignOut()
                     setIsMenuOpen(false)
                   }}
-                  className="block w-full rounded-md px-3 py-2.5 text-left text-[0.9375rem] text-danger-text hover:bg-surface-hover"
+                  className="block min-h-11 w-full rounded-md px-3 py-2.5 text-left text-[0.9375rem] text-danger-text hover:bg-surface-hover"
                 >
                   Sign out
                 </button>
@@ -157,7 +157,7 @@ export function Navbar() {
                 <Link
                   href="/auth/signup"
                   onClick={() => setIsMenuOpen(false)}
-                  className="mt-1 block rounded-md bg-brand px-3 py-2.5 text-center text-[0.9375rem] font-medium text-fg-onbrand"
+                  className="mt-1 flex min-h-11 items-center justify-center rounded-md bg-brand px-3 py-2.5 text-center text-[0.9375rem] font-medium text-fg-onbrand"
                 >
                   Create a free account
                 </Link>
@@ -198,7 +198,7 @@ function NavLink({ href, children, icon }: { href: string; children: React.React
 
 function MobileNavLink({ href, children, onClick }: { href: string; children: React.ReactNode; onClick: () => void }) {
   return (
-    <Link href={href} onClick={onClick} className="block rounded-md px-3 py-2.5 text-[0.9375rem] text-fg hover:bg-surface-hover">
+    <Link href={href} onClick={onClick} className="flex min-h-11 items-center rounded-md px-3 py-2.5 text-[0.9375rem] text-fg hover:bg-surface-hover">
       {children}
     </Link>
   )

@@ -568,3 +568,62 @@ def test_conflict_rows_keep_only_a_canonical_stored_region():
     assert r.region is None and "region_noncanonical_removed_on_conflict" in r.reasons
     r = normalise(venue_name="SEC Glasgow, G3 8YW", city="Manchester", region="Scotland", event_format="in_person")
     assert r.region == "Scotland" and "region_noncanonical_removed_on_conflict" not in r.reasons
+
+
+# ---------------------------------------------------------------- FV2-loc: US/Canada/county evidence inside venue text
+@pytest.mark.parametrize("city,venue", [
+    ("Cambridge", "Harvard Medical School, MA 02115"),
+    ("Birmingham", "UAB, Birmingham, AL 35294"),
+    ("Manchester", "Manchester, NH 03101"),
+    ("London", "Western University, London ON N6A"),
+    ("Aberdeen", "Aberdeen, South Dakota"),
+    ("Paris", "Paris, Texas"),
+])
+def test_foreign_evidence_in_venue_fails_closed(city, venue):
+    r = n(city, venue=venue)
+    assert r.region is None and r.country is None, r
+    assert "country_conflict_venue" in r.reasons or "region_conflict_venue" in r.reasons
+
+
+def test_stored_canonical_region_kept_on_conflict():
+    r = n("Cambridge", region="East of England", venue="Harvard Medical School, MA 02115")
+    assert (r.region, r.country) == ("East of England", None)
+
+
+def test_athens_with_stored_region_georgia_is_a_conflict_not_junk():
+    r = n("Athens", region="Georgia")
+    assert (r.city, r.region, r.country) == ("Athens", "Georgia", None)
+    assert "country_conflict_city_vs_region" in r.reasons and "region_dropped_non_canonical" not in r.reasons
+
+
+def test_boston_lincolnshire_session_is_never_massachusetts():
+    # production course_session bcf7ccc0-4066-431f-8da7-5a51624f889b (course 1548)
+    r = n("Boston", venue="United Lincolnshire Hospitals NHS Trust")
+    assert r.region != "Massachusetts" and r.country != US
+    assert (r.region, r.country) == (None, None)
+
+
+def test_bare_boston_writes_nothing_but_hinted_boston_resolves():
+    r = n("Boston")
+    assert (r.city, r.region, r.country) == ("Boston", None, None)
+    assert (n("Boston", region="Massachusetts").country, n("Boston, MA 02115").country) == (US, US)
+    assert n("Boston", region="Massachusetts").region == "Massachusetts"
+
+
+def test_county_word_inside_venue_is_uk_evidence_but_us_towns_are_not():
+    d = L._get()
+    assert L._county_in_text("United Lincolnshire Hospitals NHS Trust", d) == {"East Midlands"}
+    for txt in ("Kent State University", "Cleveland Clinic", "University of New Hampshire", "Berkshire Medical Center",
+                "Norfolk Convention Center", "Suffolk University"):
+        assert L._county_in_text(txt, d) == set(), txt
+
+
+def test_us_venue_with_state_zip_keeps_us_city():
+    r = n("Chicago", venue="Hyatt Regency, IL 60601")
+    assert (r.city, r.region, r.country) == ("Chicago", "Illinois", US)
+
+
+@pytest.mark.parametrize("city", ["Val d'Isère", "Val d’Isère"])
+def test_apostrophe_city_is_not_junk(city):
+    r = n(city)
+    assert r.city == "Val d'Isère" and r.country == "France" and "city_nulled_junk" not in r.reasons

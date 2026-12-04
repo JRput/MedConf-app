@@ -41,3 +41,13 @@ def test_not_a_place(ex):
 
 def test_comma_form_unchanged():
     assert E._location("t", "Novotel Al Barsha, Dubai", "") == {"city": "Dubai", "venue_name": "Novotel Al Barsha"}
+
+
+@pytest.mark.parametrize("ex", ["Postponed", "Cancelled", "Sold Out", "Save the date", "Annual Meeting"])
+def test_bare_excerpt_must_be_a_gazetteer_place(ex):
+    assert E._excerpt_place(ex) == {}
+
+
+@pytest.mark.parametrize("ex,city", [("Vienna", "Vienna"), ("Barcelona", "Barcelona"), ("Newcastle upon Tyne", "Newcastle upon Tyne")])
+def test_bare_gazetteer_city_is_kept(ex, city):
+    assert E._excerpt_place(ex) == {"city": city}

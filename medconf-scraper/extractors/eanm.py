@@ -60,6 +60,7 @@ from playwright.sync_api import Page
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
+from location import is_known_place
 from logger import logger
 
 API_URL = "https://eanm.org/wp-json/stec/v5/events"
@@ -482,8 +483,9 @@ class EanmExtractor(BaseExtractor):
         m = re.fullmatch(rf"({EanmExtractor._CITY_TOKENS}) \(([^()]+)\)", ex)
         if m and m.group(2).strip().lower() in _COUNTRIES:
             return {"city": m.group(1).strip(), "region": m.group(2).strip()}
+        # a bare 1-3 word excerpt is a city only when the gazetteers know it ("Postponed", "Cancelled" are not places)
         if re.fullmatch(rf"{EanmExtractor._CITY_TOKENS}", ex) and ex.lower() not in _COUNTRIES \
-                and len(ex.split()) <= 3:
+                and len(ex.split()) <= 3 and is_known_place(ex):
             return {"city": ex}
         cc = "|".join(sorted((re.escape(c) for c in _COUNTRIES), key=len, reverse=True))
         m = re.fullmatch(

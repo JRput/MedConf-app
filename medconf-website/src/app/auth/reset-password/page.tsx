@@ -89,7 +89,7 @@ export default function ResetPasswordPage() {
         title="This link has expired"
         intro="Reset links work once and expire after an hour. Request a new one and open it on the same device."
       >
-        <Button className="w-full" asChild>
+        <Button className="w-full max-lg:h-11" asChild>
           <Link href="/auth/forgot-password">Request a new link</Link>
         </Button>
       </AuthCard>
@@ -107,7 +107,7 @@ export default function ResetPasswordPage() {
             You&apos;re signed in on this device. Other devices stay signed in until their sessions expire.
           </p>
         </div>
-        <Button className="mt-4 w-full" onClick={() => router.push('/dashboard')}>
+        <Button className="mt-4 w-full max-lg:h-11" onClick={() => router.push('/dashboard')}>
           Continue to dashboard
         </Button>
       </AuthCard>
@@ -159,7 +159,7 @@ export default function ResetPasswordPage() {
 
         {error && <AuthError message={error} />}
 
-        <Button type="submit" disabled={loading} className="w-full">
+        <Button type="submit" disabled={loading} className="w-full max-lg:h-11">
           {loading ? 'Updating…' : 'Update password'}
         </Button>
       </form>

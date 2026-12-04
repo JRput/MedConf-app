@@ -3,7 +3,7 @@
   "description": "Foreign cities -> country (+ US state where unambiguous). Names that also exist in the UK are listed in uk_places.json under uk_default_on_collision; Perth and Richmond have no default and stay country-less without a hint.",
   "source": "Hand-curated by MedConf: every distinct city in the production conferences table on 2026-12-04 plus the major congress cities of Europe, North America and Asia/Middle East. Country/state assignment is common geographic knowledge.",
   "licence": "MedConf project, own work (facts only; no third-party dataset redistributed).",
-  "alternates": "Same-name cities used only when the row's own hint (region text / country mention / postcode / county) names the alternate country; the main entry stays the default. Homonym rule: a name that is a real place in the UK AND abroad with no clear default (Richmond, Washington, Portland) lives here only: without a hint it stays country-less. Boston (MA) keeps its entry; names that are also in uk_places (Newark, Worcester, Cambridge, Durham, Birmingham) stay in `cities` so the collision logic applies: ambiguous without a hint, or UK for the uk_default_on_collision trio (see data/README.md)."
+  "alternates": "Same-name cities used only when the row's own hint (region text / country mention / postcode / county) names the alternate country; the main entry stays the default. Homonym rule: a name that is a real place in the UK AND abroad with no clear default (Richmond, Washington, Portland) lives here only: without a hint it stays country-less. Boston (MA) moved to alternates-only on 2026-12-04 (review FV2-loc: a bare Boston is not assumed to be Massachusetts; Boston, Lincolnshire is real); names that are also in uk_places (Newark, Worcester, Cambridge, Durham, Birmingham) stay in `cities` so the collision logic applies: ambiguous without a hint, or UK for the uk_default_on_collision trio (see data/README.md)."
  },
  "cities": {
   "Aarhus": [
@@ -181,10 +181,6 @@
   "Bordeaux": [
    "France",
    null
-  ],
-  "Boston": [
-   "United States",
-   "Massachusetts"
   ],
   "Boyne Falls": [
    "United States",
@@ -1469,6 +1465,10 @@
   "Newark": [
    "United States",
    "New Jersey"
+  ],
+  "Val d'Isère": [
+   "France",
+   null
   ]
  },
  "aliases": {
@@ -1588,6 +1588,16 @@
    [
     "United States",
     null
+   ],
+   [
+    "United Kingdom",
+    null
+   ]
+  ],
+  "Boston": [
+   [
+    "United States",
+    "Massachusetts"
    ],
    [
     "United Kingdom",

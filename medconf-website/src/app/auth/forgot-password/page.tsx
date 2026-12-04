@@ -95,7 +95,7 @@ function ForgotPasswordForm() {
           </p>
         </div>
 
-        <Button variant="outline" className="mt-4 w-full" onClick={() => setSent(false)}>
+        <Button variant="outline" className="mt-4 w-full max-lg:h-11" onClick={() => setSent(false)}>
           Use a different email
         </Button>
       </AuthCard>
@@ -136,7 +136,7 @@ function ForgotPasswordForm() {
 
         {error && <AuthError message={error} />}
 
-        <Button type="submit" disabled={loading} className="w-full">
+        <Button type="submit" disabled={loading} className="w-full max-lg:h-11">
           {loading ? 'Sending…' : 'Send reset link'}
         </Button>
       </form>

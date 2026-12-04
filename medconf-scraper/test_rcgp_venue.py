@@ -75,3 +75,17 @@ def test_parse_primary_venue(text, fmt, venue, city):
 @pytest.mark.parametrize("text", [None, "", "Primary venue"])
 def test_parse_nothing(text):
     assert _ext()._parse_primary_venue(text) is None
+
+
+@pytest.mark.parametrize("text,fmt,venue,city", [
+    ("Primary venue\n\nTeams Valley Conference Centre", "in_person", "Teams Valley Conference Centre", None),
+    ("Primary venue\n\nVirtual Reality Suite, Bristol", "in_person", "Virtual Reality Suite", "Bristol"),
+    ("Primary venue\n\nArdoe House Hotel, Aberdeen\n\nAlso streamed online", "hybrid", "Ardoe House Hotel", "Aberdeen"),
+    ("Primary venue\n\nMicrosoft Teams", "online", None, None),
+    ("Primary venue\n\nOnline event", "online", None, None),
+    ("Primary venue\n\nDelivered online via Zoom", "online", None, None),
+    ("Primary venue\n\nVirtual", "online", None, None),
+])
+def test_online_check_only_on_delivery_markers(text, fmt, venue, city):
+    r = _ext()._parse_primary_venue(text)
+    assert (r["event_format"], r["venue_name"], r["city"]) == (fmt, venue, city)

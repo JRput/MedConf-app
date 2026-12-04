@@ -131,12 +131,12 @@ function LoginForm() {
 
         {error && <AuthError message={error} />}
         {unconfirmed && (
-          <Link href={resendHref} className="block text-[0.8125rem] font-medium text-brand-text hover:underline">
+          <Link href={resendHref} className="flex min-h-11 items-center text-[0.8125rem] font-medium text-brand-text hover:underline lg:block lg:min-h-0">
             Resend confirmation email
           </Link>
         )}
 
-        <Button type="submit" disabled={loading} className="w-full">
+        <Button type="submit" disabled={loading} className="w-full max-lg:h-11">
           {loading ? 'Signing in…' : 'Sign in'}
         </Button>
 

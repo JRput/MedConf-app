@@ -540,44 +540,121 @@ The stored region was not one of the 12 UK regions or a US state, so it is writt
 | RCGP | 10 | 24 | 489, 1593, 3076, 3562, 3721 |
 | ACEP | 9 | 0 | 2558, 2977, 2978, 2979, 2980 |
 | EANM | 8 | 0 | 2275, 2299, 2312, 2320, 2335 |
-| EASL | 2 | 2 | 2745, 2746 |
-| Resus Council UK | 4 | 0 | 1536, 1545, 1547, 1551 |
 | RCSEd | 3 | 1 | 1521, 3646, 4065 |
+| Resus Council UK | 4 | 0 | 1536, 1545, 1547, 1551 |
+| EASL | 2 | 2 | 2745, 2746 |
 | ACPGBI | 1 | 2 | 3824 |
-| BAUS | 0 | 3 |  |
 | AANS | 3 | 0 | 2162, 2174, 2177 |
+| BAUS | 0 | 3 |  |
 | ISUOG | 2 | 0 | 3553, 4350 |
 | Vascular Society | 1 | 1 | 3321 |
+| AACR | 0 | 2 |  |
 | BIA | 0 | 2 |  |
 | BSGE | 0 | 2 |  |
-| AACR | 0 | 2 |  |
 | SAM | 1 | 1 | 3714 |
-| ERS | 0 | 1 |  |
-| BTS | 0 | 1 |  |
-| BSG | 1 | 0 | 4377 |
 | ENT UK | 1 | 0 | 4370 |
-| IHI | 1 | 0 | 2481 |
+| SCCM | 0 | 1 |  |
+| EANS | 1 | 0 | 3968 |
 | ABS | 0 | 1 |  |
+| ALSG | 1 | 0 | 1171 |
+| BTS | 0 | 1 |  |
+| RCR | 1 | 0 | 968 |
 | BSIR | 0 | 1 |  |
 | EUSEM | 0 | 1 |  |
-| RCR | 1 | 0 | 968 |
-| ATACC Group | 1 | 0 | 2955 |
-| SCCM | 0 | 1 |  |
-| RCSEng | 1 | 0 | 4381 |
-| RCoA | 0 | 1 |  |
+| ESICM | 1 | 0 | 3660 |
+| BSH | 1 | 0 | 4063 |
+| ABN | 0 | 1 |  |
 | RCPSG | 0 | 1 |  |
 | ASN | 0 | 1 |  |
+| BSG | 1 | 0 | 4377 |
 | RCOphth | 1 | 0 | 3491 |
+| IHI | 1 | 0 | 2481 |
 | BMFMS | 0 | 1 |  |
-| BSH | 1 | 0 | 4063 |
-| ALSG | 1 | 0 | 1171 |
-| ESICM | 1 | 0 | 3660 |
-| ABN | 0 | 1 |  |
-| EANS | 1 | 0 | 3968 |
+| RCSEng | 1 | 0 | 4381 |
+| ERS | 0 | 1 |  |
+| ATACC Group | 1 | 0 | 2955 |
+| RCoA | 0 | 1 |  |
 
 ## Course sessions
 
-1160 sessions read, 1120 would change (Counter({'country': 1108, 'region': 709, 'city': 243, 'venue_name': 17})).
+| Metric | Value |
+|---|---|
+| Sessions read | 1160 |
+| Sessions that would change | 1119 (96.5%) |
+| Columns written (rows per column) | {'region': 708, 'country': 1107, 'venue_name': 17, 'city': 243} |
+| Sessions whose venue disagrees with the city (nothing derived, stored kept) | 4 |
+| Sessions gaining a region | 257 |
+| Sessions gaining a country | 1107 |
+
+Session reason codes (rows per code):
+
+| Code | Sessions |
+|---|---|
+| country_from_city | 1083 |
+| region_from_city | 690 |
+| city_canonical | 170 |
+| city_cleaned | 38 |
+| country_from_text | 19 |
+| city_nulled_region_or_county_in_city_field | 18 |
+| region_from_county | 15 |
+| city_nulled_venue_name | 8 |
+| country_from_region | 5 |
+| region_conflict_city_wins | 4 |
+| city_from_venue | 4 |
+| city_junk_removed | 4 |
+| city_nulled_junk | 4 |
+| venue_from_city_field | 2 |
+| region_is_country | 1 |
+| city_multiple_places | 1 |
+| region_dropped_non_canonical | 1 |
+| region_canonicalised | 1 |
+| region_conflict_venue | 1 |
+
+### Sessions whose venue disagrees with the city (4)
+
+Same rule as the conference conflicts: no region is derived, the stored region is kept, `country` is set only when the texts agree. Review by hand.
+
+| id | course | city | region before | venue (start) | region after | country after | reason |
+|---|---|---|---|---|---|---|---|
+| 5eb1c7fb-ceda-473b-a544-f88b97ff8790 | 1535 | London | London | Cleveland Clinic London | London |  | country_conflict_venue |
+| 9f2ec1e5-360a-48f3-ad8e-29389662864b | 1535 | London | London | Cleveland Clinic London | London |  | country_conflict_venue |
+| c5873dcd-70f5-4af3-83e4-90a93a28c324 | 1539 | London | London | Cleveland Clinic London | London |  | country_conflict_venue |
+| f25f3e5e-e930-497c-a3d3-80559debf736 | 502 | Greater London (Chelmsford)                                      View | London | Academy of Life Support Greater London (Chelmsford) | London | United Kingdom | region_conflict_venue |
+
+### Random sample of 30 sessions (seed 20261204; includes unchanged rows)
+
+| id | course | before (city / region / country / venue) | after (city / region / country / venue) | reasons |
+|---|---|---|---|---|
+| 01c029dd-f117-4332-b247-84b95991da33 | 502 | LONDON / London /  / RCS - Bjorn Saven Centre for Surgical Education LONDON | London / London / United Kingdom / RCS - Bjorn Saven Centre for Surgical Education LONDON | city_canonical, country_from_city |
+| 02d6c5c7-198c-43cf-b72c-29f83edfd496 | 1539 | London / London /  / Guy's & St Thomas' Hospital | London / London / United Kingdom / Guy's & St Thomas' Hospital | country_from_city |
+| 0aefd71a-c636-4f20-a999-f1c5cd08b74c | 1553 | Manchester / North West England /  / Pacemaker Academy Limited | Manchester / North West / United Kingdom / Pacemaker Academy Limited | country_from_city, region_from_city |
+| 175ad830-893e-47e7-894a-e6f108a6cae4 | 1169 | Northampton / East Midlands /  / Northampton General Hospital | Northampton / East Midlands / United Kingdom / Northampton General Hospital | country_from_city |
+| 26f6d88c-02f7-4c27-b170-312b1228eaa8 | 512 | LONDON / London /  / RCS - Bjorn Saven Centre for Surgical Education LONDON | London / London / United Kingdom / RCS - Bjorn Saven Centre for Surgical Education LONDON | city_canonical, country_from_city |
+| 2a5e5ac7-9de4-4cfd-bc14-b580ea2f1611 | 1553 | London / London /  / Hunter Clinical Training | London / London / United Kingdom / Hunter Clinical Training | country_from_city |
+| 34854cad-d6fa-481b-83e6-fe23f264425c | 1164 | Mercure Birmingham West Hotel B70 6TU / West Midlands /  / AORTA - Mercure Birmingham West Hotel | Birmingham / West Midlands / United Kingdom / AORTA - Mercure Birmingham West Hotel | city_cleaned, country_from_city |
+| 514c3b89-d485-4b51-b8e9-d4674fb61b55 | 1550 | Bury St Edmunds /  /  / West Suffolk Hospital | Bury St Edmunds / East of England / United Kingdom / West Suffolk Hospital | country_from_city, region_from_city |
+| 55f6c976-dcd9-4b4e-a84f-0da224e37c98 | 1539 | Leeds / Yorkshire and the Humber /  / Lambda Medical | Leeds / Yorkshire and the Humber / United Kingdom / Lambda Medical | country_from_city |
+| 5769a362-3ab9-46c9-a310-88f662c89275 | 2467 |  /  /  /  |  /  /  /  | (unchanged) |
+| 593d4561-b111-4723-a7fc-0147b7158333 | 1550 | Plymouth / South West England /  / University Hospital Plymouth | Plymouth / South West / United Kingdom / University Hospital Plymouth | country_from_city, region_from_city |
+| 5e0054f7-8020-4d29-9d35-3f68954b69ce | 543 | LONDON / London /  / RCS - Bjorn Saven Centre for Surgical Education LONDON | London / London / United Kingdom / RCS - Bjorn Saven Centre for Surgical Education LONDON | city_canonical, country_from_city |
+| 610326b6-39f0-494f-9255-a2634b398021 | 1535 | Runcorn /  /  / Warrington & Halton Teaching Hospitals Foundation Trust | Runcorn / North West / United Kingdom / Warrington & Halton Teaching Hospitals Foundation Trust | country_from_city, region_from_city |
+| 611c4380-cc2c-4b15-b56f-8720e1f0ceaf | 1550 | Manchester / North West England /  / PLAB Guide Academy | Manchester / North West / United Kingdom / PLAB Guide Academy | country_from_city, region_from_city |
+| 7dbbdf24-1d80-4fc8-bfd9-be71804c29ea | 1548 | Manchester / North West England /  / PLAB Guide Academy | Manchester / North West / United Kingdom / PLAB Guide Academy | country_from_city, region_from_city |
+| 8baf8b17-ea77-4c0b-931c-53af11b1ba0c | 1539 | Birmingham / West Midlands /  / Specialist Medical and Resuscitation Training Ltd. | Birmingham / West Midlands / United Kingdom / Specialist Medical and Resuscitation Training Ltd | country_from_city |
+| 9e19235c-0c89-4ab2-b837-b673a4890872 | 1383 |  /  /  / Clinical Anatomy Skills Centre |  /  /  / Clinical Anatomy Skills Centre | (unchanged) |
+| a5478211-6dcc-4eda-8030-d83831cd95eb | 502 | Kettering / East Midlands /  / Learnix Limited | Kettering / East Midlands / United Kingdom / Learnix Limited | country_from_city |
+| ae46eaae-96e3-4c47-be4c-fd7ebc5bbcc9 | 1553 | Staines /  /  / Bupa Clinical Training Academy | Staines / South East / United Kingdom / Bupa Clinical Training Academy | country_from_city, region_from_city |
+| af9dda52-98ff-4b3c-a9d4-3be8a552e392 | 1164 | Cannock / West Midlands /  / Specialist Medical and Resuscitation Training Ltd. | Cannock / West Midlands / United Kingdom / Specialist Medical and Resuscitation Training Ltd | country_from_city |
+| b6e46e0d-08ac-43d5-8370-34bcd3d2af16 | 1403 | Glasgow / Scotland /  / Clinical Anatomy Skills Centre (CASC) Glasgow University | Glasgow / Scotland / United Kingdom / Clinical Anatomy Skills Centre (CASC) Glasgow University | country_from_city |
+| d161fe98-b703-44e0-a23e-966cd5764ac1 | 512 | LONDON / London /  / RCS - Bjorn Saven Centre for Surgical Education LONDON | London / London / United Kingdom / RCS - Bjorn Saven Centre for Surgical Education LONDON | city_canonical, country_from_city |
+| dc83d147-eec2-4bbd-a9db-50c5659d9af1 | 1553 | Manchester / North West England /  / PLAB Guide Academy | Manchester / North West / United Kingdom / PLAB Guide Academy | country_from_city, region_from_city |
+| e035be70-5f3e-4065-8713-db33ca0ecc60 | 2796 | London / United Kingdom /  /  | London / London / United Kingdom /  | country_from_city, region_from_city |
+| e0d46a6f-b6b3-45de-a597-a30d5e414f9e | 1539 | Uxbridge /  /  / Hillingdon Hospital | Uxbridge / London / United Kingdom / Hillingdon Hospital | country_from_city, region_from_city |
+| ed8c447d-1cc5-4032-be12-b368bfb93f68 | 507 | London / London /  / Digital 38-43 Lincoln's Inn Fields London | London / London / United Kingdom / Digital 38-43 Lincoln's Inn Fields London | country_from_city |
+| f86afae2-40e9-4f74-906d-4a2ad3117384 | 503 | LONDON / London /  / RCS - Bjorn Saven Centre for Surgical Education LONDON | London / London / United Kingdom / RCS - Bjorn Saven Centre for Surgical Education LONDON | city_canonical, country_from_city |
+| f88c885a-6cda-4eb9-a58a-6fb30473c9a0 | 1539 | Leeds / Yorkshire and the Humber /  / Lambda Medical | Leeds / Yorkshire and the Humber / United Kingdom / Lambda Medical | country_from_city |
+| fb222c8b-7f59-4171-b0e0-20c4579f6ddf | 1384 | Glasgow / Scotland /  / Royal College of Physicians and Surgeons of Glasgow | Glasgow / Scotland / United Kingdom / Royal College of Physicians and Surgeons of Glasgow | country_from_city |
+| ff02a61b-929d-4009-801c-39693a4912f4 | 1164 | Preston / North West England /  /  | Preston / North West / United Kingdom /  | country_from_city, region_from_city |
 
 ## Random sample of 50 rows (seed 20261204; includes unchanged rows)
 

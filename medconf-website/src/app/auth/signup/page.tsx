@@ -141,7 +141,7 @@ function SignUpForm() {
 
         {error && <AuthError message={error} />}
 
-        <Button type="submit" disabled={loading} className="w-full">
+        <Button type="submit" disabled={loading} className="w-full max-lg:h-11">
           {loading ? 'Creating account…' : 'Create account'}
         </Button>
 

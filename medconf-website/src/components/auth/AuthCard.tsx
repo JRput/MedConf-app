@@ -25,7 +25,7 @@ export function AuthCard({
 }) {
   return (
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[420px] flex-col justify-center px-4 py-12">
-      <Link href="/" className="mb-7 inline-flex items-center gap-2 self-start">
+      <Link href="/" className="mb-7 inline-flex min-h-11 items-center gap-2 self-start">
         <span className="flex size-7 items-center justify-center rounded-md bg-brand">
           <span className="text-[0.8125rem] font-bold text-fg-onbrand">M</span>
         </span>
@@ -38,7 +38,7 @@ export function AuthCard({
         <div className="mt-6">{children}</div>
       </div>
 
-      {footer && <div className="mt-5 text-[0.875rem] text-fg-muted">{footer}</div>}
+      {footer && <div className="mt-5 text-[0.875rem] text-fg-muted max-lg:[&_a]:inline-flex max-lg:[&_a]:min-h-11 max-lg:[&_a]:items-center">{footer}</div>}
     </div>
   )
 }
@@ -63,12 +63,12 @@ export function AuthField({
 
   return (
     <div>
-      <div className="mb-1.5 flex items-baseline justify-between gap-3">
+      <div className="mb-1.5 flex items-baseline justify-between gap-3 max-lg:items-center">
         <label htmlFor={id} className="block text-[0.8125rem] font-medium text-fg">
           {label}
         </label>
         {labelAction && (
-          <span className="text-[0.8125rem] text-fg-muted [&_a]:hover:text-fg [&_a]:hover:underline">
+          <span className="text-[0.8125rem] text-fg-muted [&_a]:hover:text-fg [&_a]:hover:underline max-lg:[&_a]:inline-flex max-lg:[&_a]:min-h-11 max-lg:[&_a]:items-center">
             {labelAction}
           </span>
         )}
@@ -77,7 +77,7 @@ export function AuthField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className="h-10"
+        className="h-11 lg:h-10"
         {...inputProps}
       />
       {error ? (
@@ -111,7 +111,8 @@ export function AuthError({ message, className }: { message: string; className?:
 
 /** Consent line under the auth forms. `signup` carries the 18+ / Terms wording. */
 export function AuthTerms({ variant = 'login' }: { variant?: 'signup' | 'login' }) {
-  const link = 'underline underline-offset-2 hover:text-fg'
+  // On phones the padding is cancelled by the negative margin: the line height is unchanged, the tap area is 44px+.
+  const link = 'underline underline-offset-2 hover:text-fg max-lg:inline-block max-lg:-my-3.5 max-lg:py-3.5'
   return (
     <p className="mt-4 text-[0.75rem] leading-relaxed text-fg-subtle">
       {variant === 'signup' ? (

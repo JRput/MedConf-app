@@ -442,6 +442,12 @@ class RCGPExtractor(BaseExtractor):
         r"gardens|crescent|terrace|row|hill|park|walk|grove)\b\.?)\s+(?P<town>[A-Z][A-Za-z'\u2019.-]+(?:\s+[A-Z][A-Za-z'\u2019.-]+){0,2})$"
     )
 
+    _DELIVERY_LINE_RE = re.compile(
+        r"^(?:(?:online|virtual|zoom|webinar|livestream|live stream|microsoft teams|ms teams|teams|"
+        r"online event|virtual event|online webinar|online course|online session|zoom meeting|teams meeting)[\s.!]*"
+        r"|(?:online|delivered online|virtual)\s*:.*|delivered online\b.*)$", re.I)
+    _HYBRID_LINE_RE = re.compile(r"\b(?:also|and)\s+(?:streamed|live[- ]?streamed|broadcast|available|offered)\s+(?:live\s+)?online\b|\bhybrid\b", re.I)
+
     def _parse_primary_venue(self, value: Optional[str]) -> Optional[Dict[str, Any]]:
         """Turn the innerText of the Primary-venue block into venue/city.
 
@@ -468,10 +474,16 @@ class RCGPExtractor(BaseExtractor):
         if not lines:
             return None
 
-        # Online keyword in any line
-        if any(re.search(r"\b(online|webinar|virtual|zoom|microsoft teams|ms teams|teams|livestream)\b", ln, re.I)
-               for ln in lines):
+        # Delivery markers: a line that IS "Online" / "Zoom" / "Microsoft Teams" / "Virtual" / "Online event" or
+        # starts "Online:" / "Delivered online". A venue-shaped line that merely contains the word ("Teams Valley
+        # Conference Centre", "Virtual Reality Suite, Bristol") is a venue. "Also streamed online" marks a hybrid.
+        if any(self._DELIVERY_LINE_RE.match(ln) for ln in lines):
             return {"event_format": "online", "venue_name": None, "city": None, "region": None}
+        hybrid = any(self._HYBRID_LINE_RE.search(ln) for ln in lines)
+        if hybrid:
+            lines = [ln for ln in lines if not self._HYBRID_LINE_RE.search(ln)]
+            if not lines:
+                return None
 
         def _clean_parts(text: str):
             return [
@@ -501,7 +513,7 @@ class RCGPExtractor(BaseExtractor):
                         city = m.group("town")[:80]
         region = self._infer_uk_region(city) if city else None
         return {
-            "event_format": "in_person",
+            "event_format": "hybrid" if hybrid else "in_person",
             "venue_name": venue_name,
             "city": city,
             "region": region,

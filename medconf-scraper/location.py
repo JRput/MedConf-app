@@ -223,10 +223,55 @@ class _Analysis:
     known_venue: bool = False
     ambiguous: bool = False
     exact_single: bool = False                       # whole text is exactly one place name
+    # Evidence read from INSIDE longer text (state+ZIP, province+postal code, a county word in a venue name).
+    # Used only by the conflict cross-check and the hint, never to classify a city field.
+    hint_regions: set = field(default_factory=set)   # UK regions (county words)
+    hint_states: set = field(default_factory=set)    # US states (state name / state + ZIP)
+    hint_countries: set = field(default_factory=set) # Canada (province + postal code)
+
+
+_US_ZIP = re.compile(r"(?<![A-Za-z0-9])([A-Z]{2})\s+\d{5}(?:-\d{4})?(?![A-Za-z0-9])")
+_CA_POSTAL = re.compile(r"(?<![A-Za-z0-9])(?:AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)\s+[A-Z]\d[A-Z](?:\s*\d[A-Z]\d)?(?![A-Za-z0-9])")
+# County words that are also US towns / counties / ordinary words are never read inside longer text:
+# Kent State, Cleveland Clinic, Norfolk VA, Suffolk University, Berkshire Medical Center, New Hampshire ...
+_COUNTY_SUBSTRING_OK = {"cumbria", "northumberland", "merseyside", "greater manchester", "west midlands", "west yorkshire",
+                        "south yorkshire", "north yorkshire", "east riding of yorkshire", "isle of wight"}
+_COUNTY_SUBSTRING_NEVER = {"berkshire", "hampshire", "cheshire"}
+
+
+def _county_in_text(seg: str, d: _Data) -> set:
+    """UK regions named by a county word INSIDE a longer segment ("United Lincolnshire Hospitals NHS Trust")."""
+    toks = seg.split()
+    found = set()
+    for n in (3, 2, 1):
+        for j in range(len(toks) - n + 1):
+            kk = _key(" ".join(toks[j:j + n]))
+            if kk not in d.counties:
+                continue
+            if not (kk in _COUNTY_SUBSTRING_OK or (kk.endswith("shire") and kk not in _COUNTY_SUBSTRING_NEVER)):
+                continue
+            if j > 0 and _key(toks[j - 1]) == "new":
+                continue
+            found.add(d.counties[kk])
+    return found
 
 
 def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
     A = _Analysis()
+    # state + ZIP ("MA 02115") and province + postal code ("ON N6A"): evidence the cross-check must see,
+    # whichever place name the same text happens to hold
+    def _zip(m):
+        st = d.state_abbr.get(m.group(1))
+        if st:
+            A.hint_states.add(st)
+            return " "
+        return m.group(0)
+    text = _US_ZIP.sub(_zip, text)
+
+    def _ca(m):
+        A.hint_countries.add("Canada")
+        return " "
+    text = _CA_POSTAL.sub(_ca, text)
     text = re.sub(r"Washington,?\s*D\.?\s?C\.?", "Washington DC", text, flags=re.I)
     text = re.sub(r"\bBrighton\s*(?:and|&)\s*Hove\b", "Brighton", text, flags=re.I)
     text = re.sub(r"\bTyne\s*(?:and|&)\s*Wear\b", "Tyne-and-Wear", text, flags=re.I)   # the one county whose name holds "and"
@@ -322,11 +367,14 @@ def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
                         used[t] = True
                     cands.append((i, kk, False))
                     hit = True
+            A.hint_regions |= _county_in_text(seg, d)
             if not hit:
                 A.leftovers.append(seg)
     A.segs = segs
     mention = None
-    mentions = set(A.countries) | set(A.area_countries)
+    mentions = set(A.countries) | set(A.area_countries) | set(A.hint_countries)
+    if A.state_mentions or A.hint_states:
+        mentions.add(US)
     if A.uk_evidence:
         mentions.add(UK)
     if len(mentions) == 1:
@@ -358,10 +406,13 @@ _VENUE_TAIL = re.compile(r"\b(?:also of interest|booking details|view in google 
 def _implied(A: _Analysis):
     """(uk regions, us states, countries) a text points at, from unambiguous evidence only."""
     regs = {p.region for p in A.places if p.country == UK and p.region and not p.ambiguous} | set(A.pc_regions) | set(A.uk_regions)
-    states = {p.state for p in A.places if p.country == US and p.state and not p.ambiguous} | set(A.state_mentions)
-    countries = {p.country for p in A.places if p.country and not p.ambiguous} | set(A.countries) | set(A.area_countries)
-    if A.pc_regions or A.uk_regions:
+    regs |= set(A.hint_regions)
+    states = {p.state for p in A.places if p.country == US and p.state and not p.ambiguous} | set(A.state_mentions) | set(A.hint_states)
+    countries = {p.country for p in A.places if p.country and not p.ambiguous} | set(A.countries) | set(A.area_countries) | set(A.hint_countries)
+    if A.pc_regions or A.uk_regions or A.hint_regions:
         countries.add(UK)
+    if A.state_mentions or A.hint_states:
+        countries.add(US)
     return regs, states, countries
 
 
@@ -418,6 +469,8 @@ def _place_like(text: str) -> bool:
         return False  # abbreviation (MECC, ASFFSF); real all-caps cities resolve through the gazetteer first
     for t in toks:
         kt = _key(t)
+        if re.fullmatch(r"[dl]['’][A-ZÀ-Ý][\w'’.\-]+", t, re.U):
+            continue         # elided article: Val d'Isère, L'Aquila
         if not kt or kt in _STOP or kt in _VENUE_WORDS or (kt in _ROAD_WORDS and not (kt == "st" and t is toks[0])):
             return False
         if not re.fullmatch(r"[A-Z][\w'’.\-]+", t, re.U):
@@ -425,6 +478,15 @@ def _place_like(text: str) -> bool:
         if (len(t) >= 3 and t.isupper()) or re.search(r"[a-z][A-Z]", t):
             return False  # EASL, DeepDive: abbreviations / brand names, not towns
     return True
+
+
+def is_known_place(text: Optional[str]) -> bool:
+    """True when `text` as a whole is a city in the UK gazetteer, the world-cities list or the homonym alternates."""
+    if not text:
+        return False
+    d = _get()
+    k = _key(text)
+    return bool(k) and (k in d.uk_idx or k in d.world_idx or k in d.alts)
 
 
 def _fix_text(s: str) -> str:
@@ -626,6 +688,12 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
     keep_region = False
     if place is not None and not place.ambiguous and rc and place.country and place.country != rc and not conflict:
         country = None           # the city and the stored region name different countries: keep both as stored, report
+        keep_region = True
+        reasons.append("country_conflict_city_vs_region")
+    elif (place is not None and not place.ambiguous and rweak and rstate and not rc and place.country
+          and place.country not in (US, "Georgia") and not conflict):
+        # a stored region "Georgia" is a canonical US state; a city elsewhere (Athens -> Greece) contradicts it
+        country = None
         keep_region = True
         reasons.append("country_conflict_city_vs_region")
     elif country is None and prior and "city_conflicting_places" not in reasons and not ev_countries - {prior}:
