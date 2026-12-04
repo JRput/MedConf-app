@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { DirectoryFilters } from '@/lib/directory-query'
 import { SPECIALTY_PARENTS } from '@/lib/taxonomy/specialties'
+import { PRICE_BANDS } from '@/lib/price-bands'
 import { societyInfo } from '@/lib/taxonomy/societies'
 import type { FilterPatch } from './FilterControls'
 
@@ -11,7 +12,8 @@ const SPECIALTY_LABEL = new Map(SPECIALTY_PARENTS.map((p) => [p.slug, p.label]))
 const FORMAT_LABEL: Record<string, string> = { in_person: 'In person', online: 'Online', hybrid: 'Hybrid' }
 const TYPE_LABEL: Record<string, string> = { conference: 'Conference', course: 'Course', workshop: 'Workshop', degree: 'Degree' }
 const DATE_PRESET_LABEL: Record<string, string> = { 'this-month': 'This month', 'next-3-months': 'Next 3 months', 'this-year': 'This year' }
-const PRICE_LABEL: Record<string, string> = { free: 'Free', 'under-100': 'Under £100', 'under-300': 'Under £300' }
+const PRICE_LABEL: Record<string, string> = Object.fromEntries(PRICE_BANDS.map((b) => [b.value, b.label]))
+const SCOPE_LABEL: Record<string, string> = { uk: 'UK', international: 'International', online: 'Online events' }
 
 interface Chip {
   key: string
@@ -32,10 +34,12 @@ function buildChips(f: DirectoryFilters): Chip[] {
   for (const v of f.specialty) chips.push({ key: `spec:${v}`, label: SPECIALTY_LABEL.get(v) ?? v, remove: { specialty: f.specialty.filter((x) => x !== v) } })
   for (const v of f.region) chips.push({ key: `region:${v}`, label: v, remove: { region: f.region.filter((x) => x !== v) } })
 
-  if (f.country) chips.push({ key: 'country', label: f.country === 'uk' ? 'UK' : 'International', remove: { country: null } })
+  if (f.scope) chips.push({ key: 'scope', label: SCOPE_LABEL[f.scope] ?? f.scope, remove: { scope: null, region: [], countryName: [] } })
+  for (const v of f.countryName) chips.push({ key: `cname:${v}`, label: v, remove: { countryName: f.countryName.filter((x) => x !== v) } })
   if (f.price !== 'any') chips.push({ key: 'price', label: PRICE_LABEL[f.price] ?? f.price, remove: { price: 'any' } })
   for (const v of f.society) chips.push({ key: `soc:${v}`, label: societyInfo(v)?.name ?? v, remove: { society: f.society.filter((x) => x !== v) } })
 
+  if (f.nonClinical) chips.push({ key: 'nonclinical', label: 'Including non-clinical', remove: { nonClinical: false } })
   if (f.cpd) chips.push({ key: 'cpd', label: 'CPD accredited', remove: { cpd: false } })
   if (f.abstractsOpen) chips.push({ key: 'abstracts', label: 'Abstracts open', remove: { abstractsOpen: false } })
 

@@ -229,15 +229,25 @@ def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
     A = _Analysis()
     text = re.sub(r"Washington,?\s*D\.?\s?C\.?", "Washington DC", text, flags=re.I)
     text = re.sub(r"\bBrighton\s*(?:and|&)\s*Hove\b", "Brighton", text, flags=re.I)
+    text = re.sub(r"\bTyne\s*(?:and|&)\s*Wear\b", "Tyne-and-Wear", text, flags=re.I)   # the one county whose name holds "and"
     A.online = bool(_ONLINE_WORD.search(text))
     # known well-known venues (RCS England, Royal Society of Medicine ...)
     tk = _key(text)
+    pcs = {r for r in (_pc_region(m.group(1), d) for m in _FULL_PC.finditer(text)) if r}
     for vk, (name, reg) in d.known_venues.items():
-        if re.search(rf"(?:^| ){re.escape(vk)}(?: |$)", tk):
+        for m in re.finditer(rf"(?:^| ){re.escape(vk)}(?= |$)", tk):
+            # a known name is a WHOLE venue name: "Royal College of Physicians of Edinburgh / and Surgeons of
+            # Glasgow / of Ireland" is another institution, not the London college
+            if tk[m.end():].split()[:1] in (["of"], ["and"]):
+                continue
+            # a postcode in the same text is checked first: it must not contradict the known place
+            if pcs and pcs != {reg}:
+                continue
             A.places.append(Place(name, UK, reg, None))
             A.known_venue = True
             A.segs = [text]
             A.uk_evidence = True
+            A.pc_regions |= pcs
             return A
     # full postcodes anywhere
     def _pc(m):
@@ -275,7 +285,7 @@ def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
                 k = rk
                 if not k:
                     continue
-        if k in d.uk_idx or k in d.world_idx:
+        if k in d.uk_idx or k in d.world_idx or k in d.alts:
             cands.append((i, k, True))
         elif k in d.counties:
             A.uk_regions.add(d.counties[k])
@@ -301,7 +311,7 @@ def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
                     if any(used[j:j + n]):
                         continue
                     kk = _key(" ".join(toks[j:j + n]))
-                    if not kk or (kk not in d.uk_idx and kk not in d.world_idx):
+                    if not kk or (kk not in d.uk_idx and kk not in d.world_idx and kk not in d.alts):
                         continue
                     if n == 1 and kk in _NO_SUBSTRING:
                         continue
@@ -340,6 +350,19 @@ def _analyse(text: str, hint: Optional[str], d: _Data) -> _Analysis:
         if p.country == UK:
             A.uk_evidence = True
     return A
+
+
+_VENUE_TAIL = re.compile(r"\b(?:also of interest|booking details|view in google maps|pricing notes|time:)", re.I)
+
+
+def _implied(A: _Analysis):
+    """(uk regions, us states, countries) a text points at, from unambiguous evidence only."""
+    regs = {p.region for p in A.places if p.country == UK and p.region and not p.ambiguous} | set(A.pc_regions) | set(A.uk_regions)
+    states = {p.state for p in A.places if p.country == US and p.state and not p.ambiguous} | set(A.state_mentions)
+    countries = {p.country for p in A.places if p.country and not p.ambiguous} | set(A.countries) | set(A.area_countries)
+    if A.pc_regions or A.uk_regions:
+        countries.add(UK)
+    return regs, states, countries
 
 
 def _parse_region(rt: Optional[str], d: _Data):
@@ -417,6 +440,9 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
     d = _get()
     vt, ct, rt, at, tt = _clean(venue_name), _clean(city), _clean(region), _clean(address_text), _clean(title)
     reasons: list = []
+    if vt and vt.startswith("{"):          # a scraped JSON/dict fragment, not a venue (ESMO 3504)
+        vt = None
+        reasons.append("venue_dict_string")
     fmt = event_format if event_format not in ("", None) else None
     rc, rreg, rstate, rweak = _parse_region(rt, d)
     prior = _clean(prior_country)
@@ -476,6 +502,44 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
                 place, place_src = None, None
                 analyses = [(s_, A_) for s_, A_ in analyses if s_ == "city"]
                 reasons.append("place_from_venue_conflicts_city_field")
+    # ---- cross-check: the city, venue and address texts must not point at different places.
+    # A venue whose postcode / recognised place implies another region (or US state, or country) than the
+    # city must not yield a derived region ("city wins" used to hide that). Fail closed: keep what is stored.
+    conflict = None
+    if not multi and (place is not None or Ac is not None):
+        texts = []
+        if Ac is not None:
+            texts.append(Ac)
+        for src, txt in (("venue", vt), ("address", at)):
+            if not txt:
+                continue
+            A = next((A_ for s_, A_ in analyses if s_ == src), None)
+            if A is None:
+                cut = _VENUE_TAIL.split(txt, 1)[0]
+                A = _analyse(cut, hint, d) if cut.strip() else None
+            if A is not None:
+                texts.append(A)
+        regs, states, countries = set(), set(), set()
+        for A in texts:
+            r_, st_, c_ = _implied(A)
+            regs |= r_
+            states |= st_
+            countries |= c_
+        if place is not None and not place.ambiguous and place.country:
+            countries.add(place.country)
+            if place.country == UK and place.region:
+                regs.add(place.region)
+            if place.country == US and place.state:
+                states.add(place.state)
+        if len(regs) > 1 or len(states) > 1:
+            conflict = "region_conflict_venue"
+        elif len(countries) > 1:
+            conflict = "country_conflict_venue"
+        if conflict:
+            reasons.append(conflict)
+            if place is not None and place_src in ("venue", "address"):
+                place, place_src = None, None          # a place read from a self-contradicting text is not trusted
+            conflict_country = next(iter(countries)) if len(countries) == 1 else None
     # ---- country / region evidence from all texts
     ev_countries = set()
     ev_pc, ev_cty = set(), set()
@@ -559,15 +623,28 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
     if country is None and rc and place is not None and place.ambiguous:
         country = rc
 
-    if place is not None and not place.ambiguous and rc and place.country and place.country != rc:
-        country = None
+    keep_region = False
+    if place is not None and not place.ambiguous and rc and place.country and place.country != rc and not conflict:
+        country = None           # the city and the stored region name different countries: keep both as stored, report
+        keep_region = True
         reasons.append("country_conflict_city_vs_region")
     elif country is None and prior and "city_conflicting_places" not in reasons and not ev_countries - {prior}:
         country = prior          # nothing in the texts contradicts the stored country: keep it
+    if conflict:
+        country = conflict_country or (prior if prior and not (ev_countries - {prior}) else None)
+        if conflict_country and "country_from_city" not in reasons:
+            reasons.append("country_from_city")
     # ---- region
     region_out: Optional[str] = None
     region_src = None
-    if country == UK:
+    if keep_region or conflict:
+        # keep the stored region only when it is already canonical; anything else is removed (fail closed, `country`
+        # untouched) and listed for manual repair. A bare country name moves to `country` once both agree on it.
+        canon = set(d.uk_regions) | set(d.us_states)
+        region_out = rt if rt in canon else None
+        if rt and region_out is None and not (conflict and country and rc and not rreg and not rstate and rc == country):
+            reasons.append("region_noncanonical_removed_on_conflict")
+    elif country == UK:
         cand_regs = []
         if place is not None and place.region and place.country == UK:
             region_out, region_src = place.region, "city"

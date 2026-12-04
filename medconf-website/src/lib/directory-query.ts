@@ -27,9 +27,47 @@ import { canonicalSpecialty, rawValuesForParent } from './taxonomy/specialties'
 export type DirectoryFormat = 'in_person' | 'online' | 'hybrid'
 export type DirectoryType = 'conference' | 'course' | 'workshop' | 'degree'
 export type DatePreset = 'this-month' | 'next-3-months' | 'this-year'
-export type PriceFilter = 'free' | 'under-100' | 'under-300' | 'any'
-export type DirectorySort = 'date' | 'newest' | 'price'
-export type CountryFilter = 'uk' | 'international'
+/** GBP price bands (UX Brief A section 5); see ./price-bands.ts. 'any' = no price filter. */
+export type PriceFilter = 'free' | 'under-100' | '100-300' | '300-500' | 'over-500' | 'any'
+export type DirectorySort = 'date' | 'newest' | 'price' | 'relevance' | 'deadline'
+/** Place scope (UX Brief A section 4.6), matches directory_events.place_scope. */
+export type ScopeFilter = 'uk' | 'international' | 'online'
+
+/**
+ * Sort used when the URL does not say otherwise: Relevance while a search term is present,
+ * otherwise Date. Relevance without a search term has nothing to rank by, so it never sticks.
+ */
+export function defaultSortFor(q: string): DirectorySort {
+  return q.trim() ? 'relevance' : 'date'
+}
+
+/**
+ * The sort to carry when the search term changes. A sort that was just the default for the old
+ * term follows the default for the new one (typing a term switches to Relevance, clearing it goes
+ * back to Date); an explicit choice (Price, Newest, Deadline, or Date while searching) is kept,
+ * except Relevance with no term, which cannot rank anything.
+ */
+export function sortAfterQueryChange(prev: { q: string; sort: DirectorySort }, nextQ: string): DirectorySort {
+  if (prev.sort === defaultSortFor(prev.q)) return defaultSortFor(nextQ)
+  if (prev.sort === 'relevance' && !nextQ.trim()) return 'date'
+  return prev.sort
+}
+
+/** Number of directory filters switched on, for the "Filters (n)" badge. Search text and sort are not counted. */
+export function countActiveFilters(f: DirectoryFilters): number {
+  let n = 0
+  if (f.datePreset || f.dateFrom || f.dateTo) n++
+  if (f.format.length) n++
+  if (f.type.length) n++
+  if (f.specialty.length) n++
+  if (f.scope || f.region.length || f.countryName.length) n++
+  if (f.price !== 'any') n++
+  if (f.society.length) n++
+  if (f.cpd) n++
+  if (f.abstractsOpen) n++
+  if (f.nonClinical) n++
+  return n
+}
 
 export interface DirectoryFilters {
   q: string
@@ -40,8 +78,14 @@ export interface DirectoryFilters {
   type: DirectoryType[]
   /** Canonical PARENT slugs (src/lib/taxonomy/specialties.ts), not raw DB values. */
   specialty: string[]
+  /** Canonical UK regions (src/lib/taxonomy/regions.ts). */
   region: string[]
-  country: CountryFilter | null
+  /** All / UK / International / Online. null = All. */
+  scope: ScopeFilter | null
+  /** Canonical country names (directory_events.country), international events only in the UI. */
+  countryName: string[]
+  /** false (default) hides non-clinical events (UX Brief A section 2); true shows them too. */
+  nonClinical: boolean
   /** "no pricing row" is a distinct, unknown state — NEVER coerced to free. */
   price: PriceFilter
   /** scraper_sources.society short codes (see taxonomy/societies.ts), not source_id. */
@@ -62,7 +106,9 @@ export const DEFAULT_FILTERS: DirectoryFilters = {
   type: [],
   specialty: [],
   region: [],
-  country: null,
+  scope: null,
+  countryName: [],
+  nonClinical: false,
   price: 'any',
   society: [],
   cpd: false,
@@ -104,30 +150,6 @@ export function expandSpecialtyFilter(parentSlugs: string[]): string[] {
   return parentSlugs.flatMap((slug) => rawValuesForParent(slug))
 }
 
-export type PriceBucket = 'unknown' | 'free' | 'under-100' | 'under-300' | 'over-300'
-
-/**
- * Mirrors the `bucket` CASE expression in directory_facets() (the
- * migration) exactly — kept here as a plain TS function purely so the
- * semantics have a unit-testable home. Not called by queryDirectory/
- * queryFacets themselves (those push the equivalent logic into SQL via
- * .eq/.lt on `price_from`); this exists so a behaviour change to the
- * bucket boundaries gets caught by a test even though the two
- * implementations live in different languages.
- *
- * `priceFrom === null` means "no pricing_tiers row for this event" per
- * the data audit (../../../reports/website-audit/data.md §6 item 3) —
- * that is NEVER the same as free (price 0), and must never silently
- * match a 'free' or 'under-X' filter.
- */
-export function classifyPriceBucket(priceFrom: number | null): PriceBucket {
-  if (priceFrom === null) return 'unknown'
-  if (priceFrom === 0) return 'free'
-  if (priceFrom < 100) return 'under-100'
-  if (priceFrom < 300) return 'under-300'
-  return 'over-300'
-}
-
 export interface DirectoryPage {
   rows: DirectoryEvent[]
   total: number
@@ -149,7 +171,9 @@ function applyFilters(query: any, f: DirectoryFilters, rawSpecialty: string[], u
   if (f.type.length) q = q.in('event_type', f.type)
   if (rawSpecialty.length) q = q.in('specialty', rawSpecialty)
   if (f.region.length) q = q.in('region', f.region)
-  if (f.country) q = q.eq('country_guess', f.country)
+  if (f.scope) q = q.eq('place_scope', f.scope)
+  if (f.countryName.length) q = q.in('country', f.countryName)
+  if (!f.nonClinical) q = q.eq('is_non_clinical', false)
   if (f.society.length) q = q.in('society', f.society)
   if (f.cpd) q = q.eq('cpd_accredited', true)
   if (f.abstractsOpen) q = q.eq('abstract_open', true)
@@ -163,11 +187,9 @@ function applyFilters(query: any, f: DirectoryFilters, rawSpecialty: string[], u
   if (to) q = q.lte('start_date', to)
   if (from) q = q.or(`end_date.gte.${from},and(end_date.is.null,start_date.gte.${from})`)
 
-  // Pricing: "no pricing row" (price_from IS NULL) is unknown, never free.
-  // 'any' applies no price filter at all, including rows with no pricing.
-  if (f.price === 'free') q = q.eq('price_from', 0)
-  else if (f.price === 'under-100') q = q.not('price_from', 'is', null).lt('price_from', 100)
-  else if (f.price === 'under-300') q = q.not('price_from', 'is', null).lt('price_from', 300)
+  // Price band on the GBP-equivalent of the cheapest tier (view column price_band). 'unknown'
+  // (no priced tier, or a currency with no rate) never matches a band; 'any' applies no filter.
+  if (f.price !== 'any') q = q.eq('price_band', f.price)
 
   if (f.q.trim()) {
     q = useIlikeSearch
@@ -239,18 +261,33 @@ export async function queryDirectory(
   const page = f.page > 0 ? f.page : 1
   const start = (page - 1) * pageSize
 
-  if (f.sort !== 'date') {
+  // Relevance needs a search term; without one it is just the date sort.
+  const sort: DirectorySort = f.sort === 'relevance' && !f.q.trim() ? 'date' : f.sort
+
+  if (sort === 'relevance') {
+    const ranked = await queryRelevance(supabase, f, rawSpecialty, page, pageSize)
+    if (ranked) return ranked
+    // RPC not deployed here: fall through to the date sort rather than failing the directory.
+  }
+
+  if (sort !== 'date' && sort !== 'relevance') {
     function build(useIlikeSearch: boolean) {
       let query = supabase.from('directory_events').select('*', { count: 'exact' })
       query = applyFilters(query, f, rawSpecialty, useIlikeSearch)
 
-      if (f.sort === 'newest') {
+      if (sort === 'newest') {
         query = query.order('created_at', { ascending: false })
+      } else if (sort === 'deadline') {
+        // Open abstract deadlines first, soonest first; events without an open deadline after,
+        // by start date (deadline_sort_key is NULL unless abstracts are open and not yet passed).
+        query = query
+          .order('deadline_sort_key', { ascending: true, nullsFirst: false })
+          .order('start_date', { ascending: true, nullsFirst: false })
+          .order('id', { ascending: true })
       } else {
-        // Unknown pricing sorts last regardless of direction — Postgres
-        // puts NULLs last on ASC by default, which is exactly "cheapest
-        // known price first, unpriced events at the bottom".
-        query = query.order('price_from', { ascending: true, nullsFirst: false })
+        // Cheapest first on the GBP equivalent (comparable across currencies). Unknown pricing
+        // sorts last regardless of direction: NULLs last on ASC with nullsFirst false.
+        query = query.order('price_from_gbp', { ascending: true, nullsFirst: false }).order('id', { ascending: true })
       }
       return query.range(start, start + pageSize - 1)
     }
@@ -321,14 +358,85 @@ export async function queryDirectory(
   return { rows, total, page, pageSize }
 }
 
+/**
+ * Filter parameters shared by directory_facets and directory_relevance_ids (identical names).
+ * Legacy p_country / p_price are deliberately null: scope and band replace them.
+ */
+function rpcFilterParams(f: DirectoryFilters, rawSpecialty: string[]) {
+  const { from, to } = effectiveDateRange(f)
+  return {
+    p_date_from: from,
+    p_date_to: to,
+    p_format: f.format.length ? f.format : null,
+    p_type: f.type.length ? f.type : null,
+    p_specialty_raw: rawSpecialty.length ? rawSpecialty : null,
+    p_region: f.region.length ? f.region : null,
+    p_country: null,
+    p_price: null,
+    p_society: f.society.length ? f.society : null,
+    p_cpd: f.cpd ? true : null,
+    p_abstracts_open: f.abstractsOpen ? true : null,
+    p_non_clinical: f.nonClinical,
+    p_scope: f.scope,
+    p_country_name: f.countryName.length ? f.countryName : null,
+    p_band: f.price === 'any' ? null : f.price,
+  }
+}
+
+/**
+ * Relevance order: the RPC returns the ids of one page best-match first (name hit boost, then
+ * ts_rank), with the matching total on every row. The rows themselves are then fetched by id from
+ * the view and put back into the RPC's order client-side (an `.in('id', ...)` select has no order).
+ * Returns null when the RPC does not exist in this environment (PGRST202) so the caller can fall back.
+ */
+async function queryRelevance(
+  supabase: SupabaseClient,
+  f: DirectoryFilters,
+  rawSpecialty: string[],
+  page: number,
+  pageSize: number
+): Promise<DirectoryPage | null> {
+  const { data, error } = await supabase.rpc('directory_relevance_ids', {
+    p_q: f.q.trim(),
+    ...rpcFilterParams(f, rawSpecialty),
+    p_limit: pageSize,
+    p_offset: (page - 1) * pageSize,
+  })
+  if (error) {
+    if (error.code === 'PGRST202' || /directory_relevance_ids/i.test(error.message ?? '')) return null
+    throw error
+  }
+  const hits = (data ?? []) as { id: number; total: number | string }[]
+  if (!hits.length) return { rows: [], total: 0, page, pageSize }
+  const total = Number(hits[0].total) || hits.length
+  const ids = hits.map((h) => h.id)
+
+  const { data: rowData, error: rowError } = await supabase.from('directory_events').select('*').in('id', ids)
+  if (rowError) throw rowError
+  const byId = new Map(((rowData ?? []) as DirectoryEventRow[]).map((r) => [r.id, r]))
+  const rows = ids.flatMap((id) => {
+    const r = byId.get(id)
+    return r ? [directoryEventFromRow(r)] : []
+  })
+  return { rows, total, page, pageSize }
+}
+
 export interface DirectoryFacets {
   format: Record<string, number>
   type: Record<string, number>
   region: Record<string, number>
-  country: Record<string, number>
   society: Record<string, number>
-  priceBucket: Record<string, number>
   cpd: Record<string, number>
+  /** Events per place scope: online / uk / international / unknown. */
+  scope: Record<string, number>
+  /** International countries (canonical names) with event counts. */
+  countryName: Record<string, number>
+  /** GBP price bands: free / under-100 / 100-300 / 300-500 / over-500 / unknown. */
+  band: Record<string, number>
+  /** Non-clinical events matching every other active filter (label of the toggle). */
+  nonClinical: number
+  /** Societies with at least one live event (clinical unless the toggle is on); null if the RPC predates it. */
+  societiesLive: number | null
   /** Rolled up from raw DB values to canonical parent slugs — see below. */
   specialty: Record<string, number>
 }
@@ -346,21 +454,10 @@ export async function queryFacets(
 ): Promise<DirectoryFacets> {
   const f: DirectoryFilters = { ...DEFAULT_FILTERS, ...filters }
   const rawSpecialty = expandSpecialtyFilter(f.specialty)
-  const { from, to } = effectiveDateRange(f)
 
   const { data, error } = await supabase.rpc('directory_facets', {
     p_q: f.q.trim() || null,
-    p_date_from: from,
-    p_date_to: to,
-    p_format: f.format.length ? f.format : null,
-    p_type: f.type.length ? f.type : null,
-    p_specialty_raw: rawSpecialty.length ? rawSpecialty : null,
-    p_region: f.region.length ? f.region : null,
-    p_country: f.country,
-    p_price: f.price,
-    p_society: f.society.length ? f.society : null,
-    p_cpd: f.cpd ? true : null,
-    p_abstracts_open: f.abstractsOpen ? true : null,
+    ...rpcFilterParams(f, rawSpecialty),
   })
   if (error) throw error
 
@@ -368,11 +465,14 @@ export async function queryFacets(
     format?: Record<string, number>
     type?: Record<string, number>
     region?: Record<string, number>
-    country?: Record<string, number>
     society?: Record<string, number>
-    priceBucket?: Record<string, number>
     cpd?: Record<string, number>
     specialtyRaw?: Record<string, number>
+    non_clinical?: number
+    scope?: Record<string, number>
+    country_name?: Record<string, number>
+    band?: Record<string, number>
+    societies_live?: number
   }
 
   const specialty: Record<string, number> = {}
@@ -385,10 +485,13 @@ export async function queryFacets(
     format: raw.format ?? {},
     type: raw.type ?? {},
     region: raw.region ?? {},
-    country: raw.country ?? {},
     society: raw.society ?? {},
-    priceBucket: raw.priceBucket ?? {},
     cpd: raw.cpd ?? {},
+    scope: raw.scope ?? {},
+    countryName: raw.country_name ?? {},
+    band: raw.band ?? {},
+    nonClinical: Number(raw.non_clinical ?? 0),
+    societiesLive: typeof raw.societies_live === 'number' ? raw.societies_live : null,
     specialty,
   }
 }

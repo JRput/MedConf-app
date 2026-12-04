@@ -226,7 +226,7 @@ function OnboardingWizard() {
                 autoComplete="name"
                 autoFocus
                 maxLength={FULL_NAME_MAX}
-                placeholder="Jai Rajput"
+                placeholder="Alex Taylor"
                 value={fullName}
                 onChange={(e) => {
                   setFullName(e.target.value)
@@ -241,27 +241,27 @@ function OnboardingWizard() {
             <GradeSelect value={grade} onChange={setGrade} />
           )}
 
-          {error && <p className="text-[0.8125rem] text-danger-text">{error}</p>}
+          {error && <p role="alert" className="text-[0.8125rem] text-danger-text">{error}</p>}
 
           <div className="flex gap-3">
             {step > 1 && (
-              <Button type="button" variant="outline" onClick={() => setStep(step === 3 ? 2 : 1)} disabled={saving}>
+              <Button type="button" size="lg" variant="outline" onClick={() => setStep(step === 3 ? 2 : 1)} disabled={saving}>
                 <ArrowLeft className="size-4" />
                 Back
               </Button>
             )}
             {step === 1 ? (
-              <Button type="submit" form="name-form" className="flex-1">
+              <Button type="submit" size="lg" form="name-form" className="flex-1">
                 Continue
                 <ArrowRight className="size-4" />
               </Button>
             ) : step === 2 ? (
-              <Button type="button" className="flex-1" onClick={handleNext}>
+              <Button type="button" size="lg" className="flex-1" onClick={handleNext}>
                 Continue
                 <ArrowRight className="size-4" />
               </Button>
             ) : (
-              <Button type="button" className="flex-1" onClick={handleDone} disabled={saving}>
+              <Button type="button" size="lg" className="flex-1" onClick={handleDone} disabled={saving}>
                 {saving ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle className="size-4" />}
                 {saving ? 'Saving…' : 'Done'}
               </Button>

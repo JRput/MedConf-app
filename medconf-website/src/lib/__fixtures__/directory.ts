@@ -20,13 +20,20 @@
 import type { DirectoryEvent } from '../directory'
 import {
   DEFAULT_FILTERS,
-  classifyPriceBucket,
   resolveDatePreset,
   type DirectoryFacets,
   type DirectoryFilters,
   type DirectoryPage,
 } from '../directory-query'
 import { canonicalSpecialty } from '../taxonomy/specialties'
+import { bandFor } from '../price-bands'
+
+// Fixed illustrative rates (GBP per unit) so the dev fixture bands like production does.
+const FIXTURE_RATES: Record<string, number> = { GBP: 1, EUR: 0.85, USD: 0.78, CHF: 0.9, SGD: 0.58, HKD: 0.1 }
+const bandOf = (e: DirectoryEvent) => bandFor(e.priceMin, e.currency, FIXTURE_RATES)
+/** Fixture stand-in for is_non_clinical: the leadership/management specialty. */
+const isNonClinical = (e: DirectoryEvent) => canonicalSpecialty(e.specialty).parent === 'leadership-management'
+const scopeOf = (e: DirectoryEvent) => (e.format === 'online' ? 'online' : (e.country ?? 'unknown'))
 
 function inDays(n: number): string {
   const d = new Date()
@@ -138,17 +145,14 @@ function matches(e: DirectoryEvent, f: DirectoryFilters, skip: keyof DirectoryFi
     if (!f.specialty.includes(parent)) return false
   }
   if (skip !== 'region' && f.region.length && (!e.region || !f.region.includes(e.region))) return false
-  if (skip !== 'country' && f.country && e.country !== f.country) return false
+  if (skip !== 'scope' && f.scope && scopeOf(e) !== f.scope) return false
+  if (skip !== 'countryName' && f.countryName.length) return false // fixture rows carry no country name
+  if (skip !== 'nonClinical' && !f.nonClinical && isNonClinical(e)) return false
   if (skip !== 'society' && f.society.length && (!e.society || !f.society.includes(e.society))) return false
   if (skip !== 'cpd' && f.cpd && !e.cpdAccredited) return false
   if (skip !== 'abstractsOpen' && f.abstractsOpen && !e.abstractOpen) return false
 
-  if (skip !== 'price' && f.price !== 'any') {
-    const bucket = classifyPriceBucket(e.priceMin)
-    if (f.price === 'free' && bucket !== 'free') return false
-    if (f.price === 'under-100' && !(bucket === 'free' || bucket === 'under-100')) return false
-    if (f.price === 'under-300' && !(bucket === 'free' || bucket === 'under-100' || bucket === 'under-300')) return false
-  }
+  if (skip !== 'price' && f.price !== 'any' && bandOf(e) !== f.price) return false
 
   if (skip !== 'datePreset' && skip !== 'dateFrom' && skip !== 'dateTo') {
     const { from, to } = f.datePreset ? resolveDatePreset(f.datePreset) : { from: f.dateFrom, to: f.dateTo }
@@ -179,6 +183,11 @@ export function queryDirectoryFixture(filters: Partial<DirectoryFilters> = {}): 
   const isFixtureOngoing = (e: DirectoryEvent) => !!e.startDate && e.startDate < today && !!e.endDate && e.endDate >= today
 
   const sorted = [...filtered].sort((a, b) => {
+    if (f.sort === 'deadline') {
+      const da = a.abstractOpen && a.abstractDeadline && a.abstractDeadline >= today ? a.abstractDeadline : '9999'
+      const db = b.abstractOpen && b.abstractDeadline && b.abstractDeadline >= today ? b.abstractDeadline : '9999'
+      return da.localeCompare(db) || (a.startDate ?? '9999').localeCompare(b.startDate ?? '9999')
+    }
     if (f.sort === 'price') {
       if (a.priceMin == null) return 1
       if (b.priceMin == null) return -1
@@ -231,10 +240,13 @@ export function queryFacetsFixture(filters: Partial<DirectoryFilters> = {}): Dir
     format: countBy('format', (e) => e.format),
     type: countBy('type', (e) => e.eventType),
     region: countBy('region', (e) => e.region),
-    country: countBy('country', (e) => e.country ?? null),
     society: countBy('society', (e) => e.society),
-    priceBucket: countBy('price', (e) => classifyPriceBucket(e.priceMin)),
     cpd: countBy('cpd', (e) => (e.cpdAccredited ? 'true' : 'false')),
+    scope: countBy('scope', scopeOf),
+    countryName: {},
+    band: countBy('price', bandOf),
+    nonClinical: FIXTURE_EVENTS.filter((e) => isNonClinical(e) && matches(e, { ...f, nonClinical: true }, 'nonClinical')).length,
+    societiesLive: new Set(FIXTURE_EVENTS.filter((e) => !isNonClinical(e) || f.nonClinical).map((e) => e.society)).size,
     specialty,
   }
 }

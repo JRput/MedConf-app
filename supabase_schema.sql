@@ -112,6 +112,11 @@ CREATE TABLE IF NOT EXISTS conferences (
     -- keep event_type='conference' but is_flagship=FALSE. Drives the
     -- Major / Regional split on the directory's type filter.
     is_flagship BOOLEAN NOT NULL DEFAULT FALSE,
+    -- UX Brief A (2026-12-04): leadership/management and social/membership events, kept current by trigger
+    -- conferences_set_is_non_clinical (migration 20261204000001; rule = public.is_non_clinical, section at the end).
+    is_non_clinical BOOLEAN NOT NULL DEFAULT FALSE,
+    -- UX Brief A (2026-12-04, migration 20261204000002): canonical English short country name; NULL = unknown.
+    country TEXT,
     archived BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -144,6 +149,8 @@ CREATE TABLE IF NOT EXISTS course_sessions (
     venue_name TEXT,
     city TEXT,
     region TEXT,
+    -- UX Brief A (2026-12-04, migration 20261204000002): canonical country name; NULL = unknown.
+    country TEXT,
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -275,6 +282,8 @@ CREATE TABLE IF NOT EXISTS notifications (
     body TEXT,
     conference_id INTEGER REFERENCES conferences(id) ON DELETE CASCADE,
     reminder_id UUID REFERENCES user_reminders(id) ON DELETE SET NULL,
+    -- UX Brief A (2026-12-04, migration 20261204000000): ids a batched new_in_specialty alert counted; NULL = no list.
+    conference_ids INTEGER[],
     read_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -685,6 +694,8 @@ GRANT EXECUTE ON FUNCTION public.remediator_insert_tiers_if_empty(INTEGER, JSONB
 -- (both live in 20261002000000_directory_query_layer.sql, not in this file).
 -- The anonymous teaser is served only by these SECURITY DEFINER functions:
 -- ============================================
+-- UX Brief A (2026-12-04, migration 20261204000004): live set excludes is_non_clinical; counts.events = clinical
+-- count; counts.non_clinical = live non-clinical events left out.
 CREATE OR REPLACE FUNCTION public.home_preview()
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   WITH live AS (
@@ -693,6 +704,7 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
     FROM public.conferences c
     LEFT JOIN public.scraper_sources s ON s.id = c.source_id
     WHERE c.archived = FALSE
+      AND c.is_non_clinical = FALSE
       AND (c.start_date IS NULL OR c.start_date >= current_date OR c.end_date >= current_date)
   ),
   month_rows AS (
@@ -735,7 +747,10 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
       'closing_soon', (SELECT count(*) FROM closing_window),
       'this_month', (SELECT count(*) FROM month_rows),
       'online_this_month', (SELECT count(*) FROM month_rows WHERE event_format = 'online'),
-      'active_sources', (SELECT count(*) FROM public.scraper_sources WHERE active = TRUE)
+      'active_sources', (SELECT count(*) FROM public.scraper_sources WHERE active = TRUE),
+      'non_clinical', (SELECT count(*) FROM public.conferences c
+                       WHERE c.archived = FALSE AND c.is_non_clinical = TRUE
+                         AND (c.start_date IS NULL OR c.start_date >= current_date OR c.end_date >= current_date))
     ),
     'closing_soon', COALESCE((
       SELECT jsonb_agg(jsonb_build_object(
@@ -934,3 +949,453 @@ GRANT EXECUTE ON FUNCTION public.remediator_replace_tiers_if_zero_or_generic(big
 -- Account deletion (20261101000000; body in the migration)
 REVOKE ALL ON FUNCTION public.delete_my_account() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.delete_my_account() TO authenticated;
+
+-- ============================================
+-- UX BRIEF A data layer (2026-12-04) - migrations 20261204000000 .. 0004
+--   0000 notifications.conference_ids (column above)
+--   0001 is_non_clinical function + column (above) + trigger + index (below)
+--   0002 conferences.country / course_sessions.country (columns above) + indexes (below)
+--   0003 fx_rates (below)
+--   0004 directory_events view (+7 columns), directory_facets (16 parameters), directory_relevance_ids,
+--        home_preview (edited in place in the ACCESS GATE section above)
+-- Access: everything below is signed-in only; anon still reaches directory data solely through
+-- home_preview / event_preview / sitemap_events.
+-- ============================================
+
+-- 0001: non-clinical rule (Python twin: medconf-scraper/extractors/non_clinical_rule.py)
+CREATE OR REPLACE FUNCTION public.is_non_clinical(p_title text, p_specialty text, p_event_type text)
+RETURNS boolean LANGUAGE sql IMMUTABLE PARALLEL SAFE SET search_path = pg_catalog AS $f$
+  SELECT lower(COALESCE(p_specialty, '')) = ANY (ARRAY['leadership & management', 'medical leadership', 'faculty & networking', 'finance & pensions', 'risk management', 'medico-legal', 'professionalism & ethics', 'wellbeing', 'leadership, management & professional practice']::text[])
+      OR (COALESCE(p_title, '') ~* '(\y(christmas|xmas|festive|summer|winter|spring|autumn|holiday)\s+(lunch|dinner|party|drinks|social|celebration|supper|tea|fair|market)\y|\yretire(d|ment)\s+(members?|doctors?|fellows?|social|lunch|dinner|group)\y|\yretired\y.*\y(group|members?|social)\y|\yagm\y|\yannual\s+general\s+meeting\y|\ymembers?[''’]?s?[''’]?\s+(meeting|forum|evening|lunch|dinner|social|drinks|reception|celebration)\y|\ynetworking\s+(drinks|dinner|lunch|reception|social)\y|\yreceptions?\y|\ygala\y|\y(annual|charity|summer|winter|gala|president[''’]?s?|hospital)\s+ball\y|\yball\s+(20\d\d|night)\y|\ycarol\s+(service|concert|celebration)\y|\y(quiz|ceilidh|fundrais(er|ers|ing)|escape\s+room)\y|\yburns\s+(night|supper)\y|\y(wellbeing|charity|sponsored|fun)\s+(walk|run)\y|\yawards?\s+(ceremony|ceremonies|dinner|night|evening|lunch|presentation)\y|\ydinner\y|\ycelebration\y|\ysocial\y(?!\s+(care|work|media|prescribing|determinants?|inequalit\w+|justice|medicine|history|science|psychiatry|anxiety|communication|cognition|emotional)))'
+          AND COALESCE(p_title, '') !~* '\y(symposi\w+|course|workshop|webinar|lecture|masterclass|scientific|abstracts?|clinical|research|study\s+day|training|teaching|update|seminar|guidelines?|surgery|surgical|cancer|oncology|cardiology|patient|simulation|exam\w*)\y'
+          AND (COALESCE(p_title, '') !~* '\y(conference|congress)\y'
+               OR COALESCE(p_title, '') ~* '\y(dinner|lunch|gala|ball|reception|drinks)\y'))
+$f$;
+REVOKE EXECUTE ON FUNCTION public.is_non_clinical(text, text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.is_non_clinical(text, text, text) TO service_role;
+
+CREATE OR REPLACE FUNCTION public.conferences_set_is_non_clinical()
+RETURNS trigger LANGUAGE plpgsql SET search_path = public, pg_catalog AS $t$
+BEGIN
+  NEW.is_non_clinical := public.is_non_clinical(NEW.conference_name, NEW.specialty, NEW.event_type);
+  RETURN NEW;
+END $t$;
+REVOKE EXECUTE ON FUNCTION public.conferences_set_is_non_clinical() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.conferences_set_is_non_clinical() TO service_role;
+
+DROP TRIGGER IF EXISTS conferences_set_is_non_clinical ON public.conferences;
+CREATE TRIGGER conferences_set_is_non_clinical
+  BEFORE INSERT OR UPDATE OF conference_name, specialty, event_type ON public.conferences
+  FOR EACH ROW EXECUTE FUNCTION public.conferences_set_is_non_clinical();
+
+
+CREATE INDEX IF NOT EXISTS conferences_archived_is_non_clinical_idx
+  ON public.conferences (archived, is_non_clinical);
+
+-- 0002: country indexes
+CREATE INDEX IF NOT EXISTS conferences_country_idx ON public.conferences (country);
+CREATE INDEX IF NOT EXISTS course_sessions_country_idx ON public.course_sessions (country);
+
+-- 0003: currency conversion table for price bands (written weekly by medconf-scraper/fetch_fx_rates.py)
+CREATE TABLE IF NOT EXISTS public.fx_rates (
+  currency     text PRIMARY KEY CHECK (currency ~ '^[A-Z]{3}$'),
+  rate_to_gbp  numeric(18,8) NOT NULL CHECK (rate_to_gbp > 0),   -- GBP per 1 unit of `currency`
+  fetched_at   timestamptz NOT NULL DEFAULT now(),
+  source       text NOT NULL DEFAULT 'ECB'
+);
+ALTER TABLE public.fx_rates ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "fx_rates_select_authenticated" ON public.fx_rates;
+CREATE POLICY "fx_rates_select_authenticated" ON public.fx_rates
+  FOR SELECT TO authenticated USING (true);
+REVOKE ALL ON public.fx_rates FROM anon, PUBLIC;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.fx_rates FROM authenticated;
+GRANT SELECT ON public.fx_rates TO authenticated;
+
+-- 0004 (prerequisite, created by 20261002000000): full-text column + index the view and RPCs read.
+ALTER TABLE public.conferences
+  ADD COLUMN IF NOT EXISTS search_vector tsvector
+  GENERATED ALWAYS AS (
+    to_tsvector('english',
+      coalesce(conference_name, '') || ' ' || coalesce(description, '') || ' ' ||
+      coalesce(specialty, '') || ' ' || coalesce(city, ''))
+  ) STORED;
+CREATE INDEX IF NOT EXISTS idx_conferences_search_vector ON public.conferences USING GIN (search_vector);
+
+-- ------------------------------------------------------------
+-- 1. directory_events view
+-- ------------------------------------------------------------
+-- price_from / price_currency / price_from_currency: the displayed "from" price, unchanged: the
+-- lowest raw tier amount and the currency of that tier (ties on amount: alphabetical currency, so the
+-- result is deterministic; before this it was arbitrary).
+-- price_from_gbp: MIN over the event's tiers of amount * fx_rates.rate_to_gbp (tiers whose currency
+-- has no rate are ignored); NULL when no tier is convertible.
+-- price_band: 'unknown' when there is no priced tier; 'free' when the lowest raw tier amount is 0
+-- (any currency, same order as price_bands.py); 'unknown' when no tier is convertible; else per GBP:
+-- < 100 under-100, < 300 100-300, < 500 300-500, otherwise over-500.
+-- place_scope: online | uk | international | unknown (unknown = no country yet, never guessed).
+-- deadline_sort_key: abstract_deadline while abstracts are open and the deadline has not passed.
+CREATE OR REPLACE VIEW public.directory_events
+  WITH (security_invoker = true)
+AS
+SELECT
+  c.id,
+  c.conference_name,
+  c.specialty,
+  c.event_type,
+  c.start_date,
+  c.end_date,
+  c.start_time,
+  c.venue_name,
+  c.city,
+  c.region,
+  c.event_format,
+  c.is_sold_out,
+  c.cpd_accredited,
+  c.cpd_points,
+  c.abstract_open,
+  c.abstract_deadline,
+  c.abstract_deadline_note,
+  c.organiser_url,
+  c.booking_url,
+  c.source_url,
+  c.description,
+  c.is_on_demand,
+  c.on_demand_original_date,
+  c.is_flagship,
+  c.created_at,
+  c.updated_at,
+  c.source_id,
+  s.society,
+  s.source_name AS source_short_name,
+  p.price_from,
+  p.price_currency,
+  CASE
+    WHEN c.event_format = 'online' THEN 'unknown'
+    WHEN c.region ~* '(england|scotland|wales|northern ireland|^uk$)' THEN 'uk'
+    WHEN c.city ~* '^(london|glasgow|edinburgh|liverpool|manchester|birmingham|cardiff|sheffield|belfast|leeds|bristol)$' THEN 'uk'
+    WHEN c.region IS NULL AND c.city IS NULL THEN 'unknown'
+    ELSE 'international'
+  END AS country_guess,
+  c.search_vector,
+  -- appended by 20261204000004 ------------------------------------------------
+  c.is_non_clinical,
+  c.country,
+  CASE
+    WHEN c.event_format = 'online' THEN 'online'
+    WHEN c.country = 'United Kingdom' THEN 'uk'
+    WHEN c.country IS NOT NULL THEN 'international'
+    ELSE 'unknown'
+  END AS place_scope,
+  g.price_from_gbp,
+  p.price_currency AS price_from_currency,
+  CASE
+    WHEN p.price_from IS NULL THEN 'unknown'
+    WHEN p.price_from = 0 THEN 'free'
+    WHEN g.price_from_gbp IS NULL THEN 'unknown'
+    WHEN g.price_from_gbp < 100 THEN 'under-100'
+    WHEN g.price_from_gbp < 300 THEN '100-300'
+    WHEN g.price_from_gbp < 500 THEN '300-500'
+    ELSE 'over-500'
+  END AS price_band,
+  CASE
+    WHEN c.abstract_open IS TRUE AND c.abstract_deadline >= current_date THEN c.abstract_deadline
+    ELSE NULL
+  END AS deadline_sort_key
+FROM public.conferences c
+LEFT JOIN public.scraper_sources s ON s.id = c.source_id
+LEFT JOIN LATERAL (
+  SELECT
+    MIN(pt.price_gbp) AS price_from,
+    (array_agg(pt.currency ORDER BY pt.price_gbp ASC, pt.currency ASC))[1] AS price_currency
+  FROM public.pricing_tiers pt
+  WHERE pt.conference_id = c.id
+) p ON true
+LEFT JOIN LATERAL (
+  SELECT MIN(pt.price_gbp * fx.rate_to_gbp) AS price_from_gbp
+  FROM public.pricing_tiers pt
+  JOIN public.fx_rates fx ON fx.currency = pt.currency
+  WHERE pt.conference_id = c.id
+) g ON true
+WHERE c.archived = FALSE;
+
+-- Posture as today: signed-in users read the view, anon nothing (CREATE OR REPLACE keeps the grants;
+-- restated so a re-apply on a drifted database lands on the same posture).
+REVOKE SELECT ON public.directory_events FROM PUBLIC, anon;
+GRANT SELECT ON public.directory_events TO authenticated;
+
+-- ------------------------------------------------------------
+-- 2. directory_facets
+-- ------------------------------------------------------------
+-- Old signature dropped first: two overloads sharing a name make PostgREST named-argument calls ambiguous.
+DROP FUNCTION IF EXISTS public.directory_facets(
+  text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean
+);
+
+-- Standard faceting as before: each facet applies every active filter except its own. Legacy
+-- behaviour kept exactly: the legacy p_price filter is NOT applied to the region / country /
+-- society / priceBucket / band facets; priceBucket and band ignore p_band too (they are price facets).
+-- p_non_clinical: false (default) hides non-clinical events everywhere; true = no filter.
+-- p_scope: uk | international | online (place_scope). p_country (legacy) still filters country_guess.
+-- p_country_name: canonical country names (conferences.country). p_band: price_band value.
+-- p_specialty_raw stays in the base set exactly as before.
+CREATE OR REPLACE FUNCTION public.directory_facets(
+  p_q text DEFAULT NULL,
+  p_date_from date DEFAULT NULL,
+  p_date_to date DEFAULT NULL,
+  p_format text[] DEFAULT NULL,
+  p_type text[] DEFAULT NULL,
+  p_specialty_raw text[] DEFAULT NULL,
+  p_region text[] DEFAULT NULL,
+  p_country text DEFAULT NULL,
+  p_price text DEFAULT NULL,
+  p_society text[] DEFAULT NULL,
+  p_cpd boolean DEFAULT NULL,
+  p_abstracts_open boolean DEFAULT NULL,
+  p_non_clinical boolean DEFAULT false,
+  p_scope text DEFAULT NULL,
+  p_country_name text[] DEFAULT NULL,
+  p_band text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY INVOKER
+SET search_path = public, pg_catalog
+AS $$
+  WITH f AS (
+    SELECT d.*,
+      (p_format IS NULL OR d.event_format = ANY(p_format)) AS ok_format,
+      (p_type IS NULL OR d.event_type = ANY(p_type)) AS ok_type,
+      (p_region IS NULL OR d.region = ANY(p_region)) AS ok_region,
+      (p_country IS NULL OR d.country_guess = p_country) AS ok_country,
+      (p_society IS NULL OR d.society = ANY(p_society)) AS ok_society,
+      (p_cpd IS NULL OR d.cpd_accredited = p_cpd) AS ok_cpd,
+      (
+        p_price IS NULL OR p_price = 'any'
+        OR (p_price = 'free' AND d.price_from = 0)
+        OR (p_price = 'under-100' AND d.price_from IS NOT NULL AND d.price_from < 100)
+        OR (p_price = 'under-300' AND d.price_from IS NOT NULL AND d.price_from < 300)
+      ) AS ok_price,
+      (p_scope IS NULL OR d.place_scope = p_scope) AS ok_scope,
+      (p_country_name IS NULL OR d.country = ANY(p_country_name)) AS ok_cname,
+      (p_band IS NULL OR d.price_band = p_band) AS ok_band,
+      (p_non_clinical IS TRUE OR d.is_non_clinical = FALSE) AS ok_nc
+    FROM public.directory_events d
+    WHERE (p_q IS NULL OR p_q = '' OR d.search_vector @@ websearch_to_tsquery('english', p_q))
+      AND (p_date_from IS NULL OR d.start_date >= p_date_from)
+      AND (p_date_to IS NULL OR d.start_date <= p_date_to)
+      AND (p_specialty_raw IS NULL OR d.specialty = ANY(p_specialty_raw))
+      AND (p_abstracts_open IS NULL OR d.abstract_open = p_abstracts_open)
+  ),
+  by_format AS (
+    SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
+      SELECT coalesce(event_format, 'unspecified') AS k, count(*) AS cnt FROM f
+      WHERE ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+      GROUP BY 1) x
+  ),
+  by_type AS (
+    SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
+      SELECT event_type AS k, count(*) AS cnt FROM f
+      WHERE ok_format AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+      GROUP BY 1) x
+  ),
+  by_region AS (
+    SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
+      SELECT coalesce(region, 'unspecified') AS k, count(*) AS cnt FROM f
+      WHERE ok_format AND ok_type AND ok_country AND ok_society AND ok_cpd
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+      GROUP BY 1) x
+  ),
+  by_country AS (
+    SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
+      SELECT country_guess AS k, count(*) AS cnt FROM f
+      WHERE ok_format AND ok_type AND ok_region AND ok_society AND ok_cpd
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+      GROUP BY 1) x
+  ),
+  by_society AS (
+    SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
+      SELECT coalesce(society, 'unspecified') AS k, count(*) AS cnt FROM f
+      WHERE ok_format AND ok_type AND ok_region AND ok_country AND ok_cpd
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+      GROUP BY 1) x
+  ),
+  by_price_bucket AS (
+    SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
+      SELECT
+        CASE
+          WHEN price_from IS NULL THEN 'unknown'
+          WHEN price_from = 0 THEN 'free'
+          WHEN price_from < 100 THEN 'under-100'
+          WHEN price_from < 300 THEN 'under-300'
+          ELSE 'over-300'
+        END AS k,
+        count(*) AS cnt
+      FROM f
+      WHERE ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd
+        AND ok_scope AND ok_cname AND ok_nc
+      GROUP BY 1) x
+  ),
+  by_cpd AS (
+    SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
+      SELECT coalesce(cpd_accredited, FALSE)::text AS k, count(*) AS cnt FROM f
+      WHERE ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_price
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+      GROUP BY 1) x
+  ),
+  by_specialty_raw AS (
+    SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
+      SELECT coalesce(specialty, 'unspecified') AS k, count(*) AS cnt FROM f
+      WHERE ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+      GROUP BY 1) x
+  ),
+  -- new facets ---------------------------------------------------------
+  by_scope AS (
+    SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
+      SELECT place_scope AS k, count(*) AS cnt FROM f
+      WHERE ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
+        AND ok_cname AND ok_band AND ok_nc
+      GROUP BY 1) x
+  ),
+  -- International countries only, the 60 largest (ties: alphabetical).
+  by_country_name AS (
+    SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
+      SELECT country AS k, count(*) AS cnt FROM f
+      WHERE place_scope = 'international' AND country IS NOT NULL
+        AND ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
+        AND ok_scope AND ok_band AND ok_nc
+      GROUP BY country
+      ORDER BY count(*) DESC, country ASC
+      LIMIT 60) x
+  ),
+  by_band AS (
+    SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
+      SELECT price_band AS k, count(*) AS cnt FROM f
+      WHERE ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd
+        AND ok_scope AND ok_cname AND ok_nc
+      GROUP BY 1) x
+  ),
+  -- Non-clinical events matching every OTHER active filter (label of the toggle).
+  nc_count AS (
+    SELECT count(*) AS n FROM f
+    WHERE is_non_clinical
+      AND ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
+      AND ok_scope AND ok_cname AND ok_band
+  ),
+  -- Distinct societies over the base set (query, dates, specialty, abstracts) honouring only the
+  -- non-clinical switch: with default parameters this is the number of societies that have events.
+  societies_live AS (
+    SELECT count(DISTINCT society) AS n FROM f
+    WHERE ok_nc AND society IS NOT NULL AND society <> ''
+  )
+  SELECT jsonb_build_object(
+    'format', (SELECT j FROM by_format),
+    'type', (SELECT j FROM by_type),
+    'region', (SELECT j FROM by_region),
+    'country', (SELECT j FROM by_country),
+    'society', (SELECT j FROM by_society),
+    'priceBucket', (SELECT j FROM by_price_bucket),
+    'cpd', (SELECT j FROM by_cpd),
+    'specialtyRaw', (SELECT j FROM by_specialty_raw),
+    'non_clinical', (SELECT n FROM nc_count),
+    'scope', (SELECT j FROM by_scope),
+    'country_name', (SELECT j FROM by_country_name),
+    'band', (SELECT j FROM by_band),
+    'societies_live', (SELECT n FROM societies_live)
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.directory_facets(
+  text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
+  boolean, text, text[], text
+) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.directory_facets(
+  text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
+  boolean, text, text[], text
+) TO authenticated, service_role;
+
+-- ------------------------------------------------------------
+-- 3. directory_relevance_ids: ids of one page, best match first
+-- ------------------------------------------------------------
+-- Same filters as directory_facets (every one applied). Ordered by relevance: a hit in the event's
+-- own name counts first (+1, so "ESMO" lists the ESMO congresses before a society page that merely
+-- mentions ESMO), then ts_rank on search_vector, then the soonest start date, then id.
+-- `total` is the number of matching rows (same on every returned row). Blank query = no rows.
+-- p_limit is clamped to 0..200.
+CREATE OR REPLACE FUNCTION public.directory_relevance_ids(
+  p_q text,
+  p_date_from date DEFAULT NULL,
+  p_date_to date DEFAULT NULL,
+  p_format text[] DEFAULT NULL,
+  p_type text[] DEFAULT NULL,
+  p_specialty_raw text[] DEFAULT NULL,
+  p_region text[] DEFAULT NULL,
+  p_country text DEFAULT NULL,
+  p_price text DEFAULT NULL,
+  p_society text[] DEFAULT NULL,
+  p_cpd boolean DEFAULT NULL,
+  p_abstracts_open boolean DEFAULT NULL,
+  p_non_clinical boolean DEFAULT false,
+  p_scope text DEFAULT NULL,
+  p_country_name text[] DEFAULT NULL,
+  p_band text DEFAULT NULL,
+  p_limit integer DEFAULT 30,
+  p_offset integer DEFAULT 0
+)
+RETURNS TABLE(id integer, total bigint)
+LANGUAGE sql
+STABLE
+SECURITY INVOKER
+SET search_path = public, pg_catalog
+AS $$
+  WITH q AS (
+    SELECT websearch_to_tsquery('english', p_q) AS tsq
+    WHERE btrim(coalesce(p_q, '')) <> ''
+  ),
+  hits AS (
+    SELECT d.id AS hit_id, d.start_date AS hit_start,
+           ts_rank(d.search_vector, q.tsq)
+             + CASE WHEN to_tsvector('english', coalesce(d.conference_name, '')) @@ q.tsq THEN 1 ELSE 0 END AS score
+    FROM public.directory_events d
+    CROSS JOIN q
+    WHERE d.search_vector @@ q.tsq
+      AND (p_date_from IS NULL OR d.start_date >= p_date_from)
+      AND (p_date_to IS NULL OR d.start_date <= p_date_to)
+      AND (p_specialty_raw IS NULL OR d.specialty = ANY(p_specialty_raw))
+      AND (p_abstracts_open IS NULL OR d.abstract_open = p_abstracts_open)
+      AND (p_format IS NULL OR d.event_format = ANY(p_format))
+      AND (p_type IS NULL OR d.event_type = ANY(p_type))
+      AND (p_region IS NULL OR d.region = ANY(p_region))
+      AND (p_country IS NULL OR d.country_guess = p_country)
+      AND (p_society IS NULL OR d.society = ANY(p_society))
+      AND (p_cpd IS NULL OR d.cpd_accredited = p_cpd)
+      AND (
+        p_price IS NULL OR p_price = 'any'
+        OR (p_price = 'free' AND d.price_from = 0)
+        OR (p_price = 'under-100' AND d.price_from IS NOT NULL AND d.price_from < 100)
+        OR (p_price = 'under-300' AND d.price_from IS NOT NULL AND d.price_from < 300)
+      )
+      AND (p_scope IS NULL OR d.place_scope = p_scope)
+      AND (p_country_name IS NULL OR d.country = ANY(p_country_name))
+      AND (p_band IS NULL OR d.price_band = p_band)
+      AND (p_non_clinical IS TRUE OR d.is_non_clinical = FALSE)
+  )
+  SELECT hit_id AS id, count(*) OVER () AS total
+  FROM hits
+  ORDER BY score DESC, hit_start ASC NULLS LAST, hit_id ASC
+  LIMIT LEAST(GREATEST(coalesce(p_limit, 30), 0), 200)
+  OFFSET GREATEST(coalesce(p_offset, 0), 0);
+$$;
+
+REVOKE ALL ON FUNCTION public.directory_relevance_ids(
+  text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
+  boolean, text, text[], text, integer, integer
+) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.directory_relevance_ids(
+  text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
+  boolean, text, text[], text, integer, integer
+) TO authenticated, service_role;
+

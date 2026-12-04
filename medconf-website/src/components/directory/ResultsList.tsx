@@ -10,6 +10,8 @@ import { EventCardCompact } from '@/components/domain/EventCardCompact'
 import type { DirectoryEvent } from '@/lib/directory'
 import type { DirectoryFacets } from '@/lib/directory-query'
 
+const SCOPE_NOUN = { uk: 'UK', international: 'international', online: 'online' } as const
+
 export function ResultsList({
   rows,
   loading,
@@ -20,6 +22,7 @@ export function ResultsList({
   onClearAll,
   onBroadenDate,
   hasDateFilter,
+  scope = null,
   onRetry,
 }: {
   rows: DirectoryEvent[]
@@ -31,6 +34,7 @@ export function ResultsList({
   onClearAll: () => void
   onBroadenDate: () => void
   hasDateFilter: boolean
+  scope?: 'uk' | 'international' | 'online' | null
   onRetry: () => void
 }) {
   if (error) {
@@ -54,8 +58,12 @@ export function ResultsList({
     return (
       <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-surface px-6 py-16 text-center">
         <SearchX className="size-8 text-fg-subtle" aria-hidden />
-        <p className="text-[0.9375rem] font-medium text-fg-strong">No events match your filters</p>
-        <p className="max-w-sm text-[0.8125rem] text-fg-muted">Try clearing a filter, or widen the date range.</p>
+        <p className="text-[0.9375rem] font-medium text-fg-strong">
+          {scope ? `No ${SCOPE_NOUN[scope]} events match your filters` : 'No events match your filters'}
+        </p>
+        <p className="max-w-sm text-[0.8125rem] text-fg-muted">
+          {scope ? 'Try a different location, clear a filter, or widen the date range.' : 'Try clearing a filter, or widen the date range.'}
+        </p>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={onClearAll}>
             Clear all filters

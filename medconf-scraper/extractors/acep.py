@@ -314,6 +314,35 @@ def _find_location(text: str, region: Optional[str]) -> Dict[str, Optional[str]]
     return {}
 
 
+_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september",
+           "october", "november", "december"]
+
+
+def _find_dated_location(text: str, start_iso: Optional[str], region: Optional[str]) -> Dict[str, Optional[str]]:
+    """City from an organiser's dated course list: "March 13-14, 2027 Phoenix, AZ".
+
+    Fail-closed on two keys: the line must open with THIS event's own start date (month, day,
+    year) and the "City, ST" that follows must be the event's own state. A bare city list
+    ("We have visited Phoenix, AZ ...") never matches because it carries no date.
+    """
+    forms = _state_forms(region)
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})$", start_iso or "")
+    if not forms or not m or not text:
+        return {}
+    year, month, day = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    name = _MONTHS[month - 1]
+    mon = rf"(?i:{name}|{name[:3]}\.?)"
+    st = "|".join(re.escape(f) for f in forms)
+    tok = r"[A-Z][A-Za-z.'\u2019&\-]*"
+    rx = re.compile(
+        rf"\b{mon}\s+{day}(?:\s*[-\u2013\u2014]\s*(?:{mon}\s+)?\d{{1,2}})?,?\s+{year}\s+"
+        rf"({tok}(?: {tok}){{0,2}}),\s*(?:{st})\b")
+    hits = {mm.group(1).strip() for mm in rx.finditer(re.sub(r"\s+", " ", text))}
+    if len(hits) == 1:  # two different cities for one date = ambiguous, say nothing
+        return {"city": hits.pop()}
+    return {}
+
+
 _MC_NAME = re.compile(
     r"(?:at|in) (?:the )?((?:[A-Z][\w'’&.\-]*\s){1,5}(?:" + _VENUE_KW + r"))(?=[ ,.]|$)")
 
@@ -613,6 +642,7 @@ class AcepExtractor(BaseExtractor):
         dm = re.search(r'(?is)<div[^>]*class="[^"]*mcEvent-description[^"]*"[^>]*>(.*?)</div>', html)
         texts.append(("page", f"{loc} {_flatten(dm.group(1)) if dm else shell.get('description_hint') or ''}"))
         ou = result.get("organiser_url")
+        ohtml = ""
         if ou:
             _, ohtml = _get(ou)
             if ohtml:
@@ -639,6 +669,38 @@ class AcepExtractor(BaseExtractor):
                 result["venue_name"] = found["venue_name"]
             if result.get("city") and result.get("venue_name"):
                 break
+        if not result.get("city") and ou and not _ACEP_HOST.match(ou):
+            self._dated_city_from_organiser(result, ou, ohtml, region)
+
+    def _dated_city_from_organiser(self, result: Dict[str, Any], ou: str, ohtml: str,
+                                   region: Optional[str]) -> None:
+        """The organiser's registration/schedule page lists each date with its city."""
+        import time
+        from urllib.parse import urljoin, urlparse
+        import robots_gate
+        pages = [ohtml or ""]
+        host = urlparse(ou).netloc.lower()
+        links = []
+        for href in re.findall(r'(?is)href="([^"#]+)"', ohtml or ""):
+            u = urljoin(ou, html_lib.unescape(href))
+            pu = urlparse(u)
+            if pu.netloc.lower() == host and re.search(r"(?i)/[^/]*(regist|schedule|dates|calendar|upcoming)", pu.path) \
+                    and u not in links and u.rstrip("/") != ou.rstrip("/"):
+                links.append(u)
+        for u in links[:2]:
+            if not robots_gate.allowed(u):
+                continue
+            robots_gate.pace(u)
+            _, h = _get(u)
+            time.sleep(1)
+            if h:
+                pages.append(h)
+        for h in pages:
+            text = _flatten(re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>", " ", h))
+            found = _find_dated_location(text, result.get("start_date"), region)
+            if found.get("city"):
+                result["city"] = found["city"]
+                return
 
     def _soft_fields(self, title: Optional[str], body: str, shell: Dict[str, Any],
                      llm_call: Callable[[str], Optional[str]]) -> Dict[str, Any]:

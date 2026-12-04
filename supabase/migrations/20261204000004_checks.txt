@@ -1,0 +1,23 @@
+-- [20261204000004] after 20261204000004_directory_layer_ux_a.sql (one SELECT ... AS ok per line; every row must be true)
+SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='directory_events' AND column_name IN ('country_guess','is_non_clinical','country','place_scope','price_from_gbp','price_from_currency','price_band','deadline_sort_key')) = 8 AS ok
+SELECT NOT has_table_privilege('anon','public.directory_events','SELECT') AND has_table_privilege('authenticated','public.directory_events','SELECT') AS ok
+SELECT (SELECT count(*) FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname='directory_facets') = 1 AS ok
+SELECT (SELECT pronargs FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname='directory_facets') = 16 AS ok
+SELECT NOT has_function_privilege('anon','public.directory_facets(text,date,date,text[],text[],text[],text[],text,text,text[],boolean,boolean,boolean,text,text[],text)','EXECUTE') AND has_function_privilege('authenticated','public.directory_facets(text,date,date,text[],text[],text[],text[],text,text,text[],boolean,boolean,boolean,text,text[],text)','EXECUTE') AS ok
+SELECT NOT has_function_privilege('anon','public.directory_relevance_ids(text,date,date,text[],text[],text[],text[],text,text,text[],boolean,boolean,boolean,text,text[],text,integer,integer)','EXECUTE') AND has_function_privilege('authenticated','public.directory_relevance_ids(text,date,date,text[],text[],text[],text[],text,text,text[],boolean,boolean,boolean,text,text[],text,integer,integer)','EXECUTE') AS ok
+SELECT has_function_privilege('anon','public.home_preview()','EXECUTE') AND has_function_privilege('anon','public.event_preview(integer)','EXECUTE') AND has_function_privilege('anon','public.sitemap_events()','EXECUTE') AS ok
+SELECT (SELECT sum(value::int) FROM jsonb_each_text(public.directory_facets()->'format')) = (SELECT count(*) FROM public.directory_events WHERE is_non_clinical = false) AS ok
+SELECT (SELECT sum(value::int) FROM jsonb_each_text(public.directory_facets(p_non_clinical => true)->'format')) = (SELECT count(*) FROM public.directory_events) AS ok
+SELECT (public.directory_facets()->>'non_clinical')::int = (SELECT count(*) FROM public.directory_events WHERE is_non_clinical) AS ok
+SELECT (public.directory_facets()->>'societies_live')::int = (SELECT count(DISTINCT society) FROM public.directory_events WHERE is_non_clinical = false AND society IS NOT NULL AND society <> '') AS ok
+SELECT (public.home_preview()->'counts') ? 'non_clinical' AS ok
+SELECT (public.home_preview()->'counts'->>'events')::int = (SELECT count(*) FROM public.conferences WHERE archived = false AND is_non_clinical = false AND (start_date IS NULL OR start_date >= current_date OR end_date >= current_date)) AS ok
+SELECT (SELECT count(*) FROM public.directory_events WHERE price_band NOT IN ('unknown','free','under-100','100-300','300-500','over-500')) = 0 AS ok
+SELECT (SELECT count(*) FROM public.directory_events WHERE (price_band = 'unknown') <> (price_from IS NULL OR (price_from <> 0 AND price_from_gbp IS NULL))) = 0 AS ok
+SELECT (SELECT count(*) FROM public.directory_events WHERE deadline_sort_key IS NOT NULL AND (abstract_open IS NOT TRUE OR deadline_sort_key < current_date)) = 0 AS ok
+SELECT (SELECT count(*) FROM public.directory_events WHERE place_scope NOT IN ('online','uk','international','unknown')) = 0 AS ok
+SELECT (SELECT count(*) FROM public.directory_relevance_ids('')) = 0 AS ok
+SELECT (SELECT count(*) FROM public.directory_events WHERE price_from_currency IS DISTINCT FROM price_currency) = 0 AS ok
+-- informational (not ok-flags): the five bands and the scopes after the location backfill
+SELECT price_band, count(*) FROM public.directory_events GROUP BY 1 ORDER BY 2 DESC
+SELECT place_scope, count(*) FROM public.directory_events GROUP BY 1 ORDER BY 2 DESC

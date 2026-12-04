@@ -25,7 +25,7 @@ export function FilterSheet({
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <Button variant="outline" size="sm" className="lg:hidden" onClick={() => setOpen(true)}>
+      <Button variant="outline" size="sm" className="h-11 lg:hidden" onClick={() => setOpen(true)}>
         <SlidersHorizontal />
         Filters{activeCount > 0 ? ` (${activeCount})` : ''}
       </Button>

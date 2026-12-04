@@ -76,6 +76,10 @@ def _after(r: dict, patch: dict) -> dict:
     return a
 
 
+def _ws0(x) -> str:
+    return " ".join(str(x or "").split())
+
+
 def _esc(s) -> str:
     return str(s if s is not None else "").replace("|", "\\|").replace("\n", " ")[:90]
 
@@ -137,7 +141,9 @@ def build_report(planned: list, sources: dict, sess_planned: list, seed: int, da
           f"({'only canonical' if not noncanon_after else 'NON-CANONICAL: ' + ', '.join(sorted(noncanon_after))}) |",
           f"| Format changes (A4.5) | | {len(fmt_changes)} |",
           f"| Cities cleaned / changed | | {len(city_changes)} |",
-          f"| Venue names filled from the city field | | {len(venue_changes)} |", ""]
+          f"| Venue names filled from the city field | | {len([1 for r, a, res in venue_changes if 'venue_from_city_field' in res.reasons and _ws0(r.get('venue_name')) != _ws0(a.get('venue_name'))])} |",
+          f"| Whitespace-only venue cleanups | | {len([1 for r, a, res in venue_changes if _ws0(r.get('venue_name')) == _ws0(a.get('venue_name'))])} |",
+          f"| Conflict rows (region kept, nothing derived) | | {len([1 for r, a, res, p in afters if any(c in res.reasons for c in ('region_conflict_venue', 'country_conflict_venue', 'country_conflict_city_vs_region'))])} |", ""]
     L += ["Reason codes (rows per code):", "",
           "| Code | Rows |", "|---|---|"] + [f"| {k} | {v} |" for k, v in reason_counts.most_common()] + [""]
 
@@ -179,9 +185,46 @@ def build_report(planned: list, sources: dict, sess_planned: list, seed: int, da
     for (b, a_, why), ids in sorted(trans.items(), key=lambda kv: (-len(kv[1]), str(kv[0][0]))):
         L.append(f"| {_esc(repr(b))} | {_esc(repr(a_))} | {why} | {len(ids)} | {', '.join(map(str, ids[:6]))} |")
     L += [""]
-    vt = collections.Counter((_esc(r.get("city")), _esc(a.get("venue_name"))) for r, a, res in venue_changes)
-    L += [f"## Venue names filled from the city field ({len(venue_changes)})", "", "| City field was | venue_name now | Rows |", "|---|---|---|"]
+    def _ws(x):
+        return " ".join(str(x or "").split())
+    ws_only = [(r, a, res) for r, a, res in venue_changes if _ws(r.get("venue_name")) == _ws(a.get("venue_name"))]
+    filled = [(r, a, res) for r, a, res in venue_changes
+              if "venue_from_city_field" in res.reasons and _ws(r.get("venue_name")) != _ws(a.get("venue_name"))]
+    other_v = [(r, a, res) for r, a, res in venue_changes
+               if (r, a, res) not in ws_only and (r, a, res) not in filled and "venue_dict_string" not in res.reasons]
+    vt = collections.Counter((_esc(r.get("city")), _esc(a.get("venue_name"))) for r, a, res in filled)
+    L += [f"## Venue names filled from the city field ({len(filled)})", "", "| City field was | venue_name now | Rows |", "|---|---|---|"]
     L += [f"| {c} | {v} | {k} |" for (c, v), k in vt.most_common()] + [""]
+    L += [f"## Whitespace-only venue cleanups ({len(ws_only)})", "",
+          "Newlines / repeated spaces collapsed; the words are unchanged.", "",
+          "| id | source | venue before | venue after |", "|---|---|---|---|"]
+    L += [f"| {r['id']} | {_esc(soc(r))} | {_esc(repr(r.get('venue_name')))} | {_esc(repr(a.get('venue_name')))} |" for r, a, res in ws_only] + [""]
+    if other_v:
+        L += [f"## Other venue changes ({len(other_v)})", "", "| id | before | after | reasons |", "|---|---|---|---|"]
+        L += [f"| {r['id']} | {_esc(repr(r.get('venue_name')))} | {_esc(repr(a.get('venue_name')))} | {', '.join(res.reasons)} |" for r, a, res in other_v] + [""]
+    dicts = [(r, a, res) for r, a, res, p in afters if "venue_dict_string" in res.reasons]
+    L += [f"## Venue is a JSON/dict string, nulled ({len(dicts)})", "", "| id | source | venue before |", "|---|---|---|"]
+    L += [f"| {r['id']} | {_esc(soc(r))} | {_esc(repr(r.get('venue_name')))} |" for r, a, res in dicts] + [""]
+
+    # ---- conflicts: the texts point at different places; nothing derived, the stored value is kept
+    CONFLICT = ("region_conflict_venue", "country_conflict_venue", "country_conflict_city_vs_region")
+    conflicts = [(r, a, res) for r, a, res, p in afters if any(c in res.reasons for c in CONFLICT)]
+    L += [f"## Location conflicts: city / venue / region point at different places ({len(conflicts)})", "",
+          "No region is derived for these rows and the stored region is kept (a bare country name moves to `country` only when "
+          "both texts agree on it). `country` is set only when city and venue agree. Review by hand.", "",
+          "| id | source | city | region before | venue (start) | region after | country after | reason |", "|---|---|---|---|---|---|---|---|"]
+    for r, a, res in conflicts:
+        L.append(f"| {r['id']} | {_esc(soc(r))} | {_esc(r.get('city'))} | {_esc(r.get('region'))} | {_esc(r.get('venue_name'))[:60]} | "
+                 f"{_esc(a.get('region'))} | {_esc(a.get('country'))} | {', '.join(c for c in res.reasons if c in CONFLICT)} |")
+    L += [""]
+
+    removed = [(r, a, res) for r, a, res, p in afters if "region_noncanonical_removed_on_conflict" in res.reasons]
+    L += [f"### Non-canonical region removed on conflict row (manual repair) ({len(removed)})", "",
+          "The stored region was not one of the 12 UK regions or a US state, so it is written NULL; `country` is left as it is. "
+          "The stored text is kept here so the signal is not lost.", "",
+          "| id | source | city | stored region | venue (start) | country after |", "|---|---|---|---|---|---|"]
+    L += [f"| {r['id']} | {_esc(soc(r))} | {_esc(r.get('city'))} | {_esc(repr(r.get('region')))} | {_esc(r.get('venue_name'))[:60]} | {_esc(a.get('country'))} |"
+          for r, a, res in removed] + [""]
 
     # ---- region histograms
     L += ["## Region values", "", "| Value | Before | After |", "|---|---|---|"]

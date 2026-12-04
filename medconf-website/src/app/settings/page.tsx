@@ -155,7 +155,7 @@ export default function SettingsPage() {
         <AccountSection title="Profile">
           <div className="space-y-4 rounded-lg border border-border bg-surface p-5">
             <Field label="Name">
-              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jai Rajput" maxLength={100} autoComplete="name" />
+              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Alex Taylor" maxLength={100} autoComplete="name" />
             </Field>
             <Field label="Specialty">
               <SpecialtyCombobox value={specialtySlug} onChange={setSpecialtySlug} />

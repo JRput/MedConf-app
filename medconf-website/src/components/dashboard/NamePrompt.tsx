@@ -37,7 +37,7 @@ export function NamePrompt() {
     <div className="mb-6 flex items-start justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="type-small text-fg-muted">Add your name so we can greet you properly.</p>
-        <Button variant="outline" size="sm" asChild>
+        <Button variant="outline" size="sm" className="h-11 sm:h-8" asChild>
           <Link href="/settings">Add your name</Link>
         </Button>
       </div>
@@ -45,7 +45,7 @@ export function NamePrompt() {
         type="button"
         onClick={dismiss}
         aria-label="Dismiss"
-        className="-m-1 rounded p-1 text-fg-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="-m-3 rounded p-3 text-fg-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         <X className="size-4" />
       </button>

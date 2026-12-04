@@ -5,9 +5,9 @@
 
 import { CLOSING_SOON_DAYS, type HomeStats } from '@/lib/home-teaser'
 
-export function StatsRow({ stats }: { stats: HomeStats }) {
+export function StatsRow({ stats, nonClinicalCount = 0 }: { stats: HomeStats; nonClinicalCount?: number }) {
   const items = [
-    { label: 'Events listed', value: stats.events },
+    { label: 'Clinical events listed', value: stats.events },
     { label: 'Societies', value: stats.societies },
     { label: 'Specialties', value: stats.specialties },
     { label: `Abstract deadlines in ${CLOSING_SOON_DAYS} days`, value: stats.closingSoon },
@@ -24,6 +24,12 @@ export function StatsRow({ stats }: { stats: HomeStats }) {
           </div>
         ))}
       </dl>
+      {nonClinicalCount > 0 && (
+        <p className="mt-6 max-w-[60ch] text-[0.8125rem] text-fg-subtle">
+          Counts show clinical events. {nonClinicalCount.toLocaleString('en-GB')} leadership, management and society events are hidden
+          by default and can be switched on in the directory.
+        </p>
+      )}
     </section>
   )
 }

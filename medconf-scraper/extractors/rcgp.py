@@ -413,51 +413,93 @@ class RCGPExtractor(BaseExtractor):
         """
         try:
             value = page.evaluate(r"""() => {
-                // RCGP engage's Lightning portal puts "Primary venue" and the
-                // venue value inside a single concatenated textContent (no
-                // separator). So find the smallest (leaf-most) element whose
-                // textContent STARTS with "Primary venue" and strip the label
-                // prefix to recover the value.
+                // RCGP engage's Lightning portal renders the venue block as
+                // "Primary venue" / <venue name> / <address line> in separate
+                // elements. textContent glues them together ("ZoomZoom",
+                // "...VenueNew Road"), so read innerText, which keeps the line
+                // breaks. Smallest element whose text starts with the label.
                 let best = null;
                 for (const el of document.querySelectorAll('*')) {
                     const t = (el.textContent || '').trim();
                     if (!/^primary\s*venue/i.test(t)) continue;
                     if (t.length < 15 || t.length > 250) continue;
-                    if (!best || t.length < best.length) best = t;
+                    if (!best || t.length < best.t.length) best = {t, el};
                 }
                 if (!best) return null;
-                // Strip the label prefix
-                const stripped = best.replace(/^primary\s*venue\s*:?\s*/i, '').trim();
-                return stripped || null;
+                return best.el.innerText || best.t;
             }""")
         except Exception as e:
             logger.warning(f"RCGP primary-venue probe failed: {e}")
             return None
 
+        return self._parse_primary_venue(value)
+
+    _STREET_WORD_RE = re.compile(
+        r"\b(?:road|rd|street|st|lane|ln|avenue|ave|way|close|drive|place|square|court|gardens|"
+        r"crescent|terrace|row|hill|park|walk|grove)\b", re.I)
+    _STREET_RE = re.compile(
+        r"^(?:.*?\b(?i:road|rd|street|st|lane|ln|avenue|ave|way|close|drive|place|square|court|"
+        r"gardens|crescent|terrace|row|hill|park|walk|grove)\b\.?)\s+(?P<town>[A-Z][A-Za-z'\u2019.-]+(?:\s+[A-Z][A-Za-z'\u2019.-]+){0,2})$"
+    )
+
+    def _parse_primary_venue(self, value: Optional[str]) -> Optional[Dict[str, Any]]:
+        """Turn the innerText of the Primary-venue block into venue/city.
+
+        Block shape: "Primary venue", then the venue name, then an address
+        line (the name again for online rooms, "New Road East Malling, GB" for
+        a real hall). A city is only taken from the address line, never from
+        other page text (LESSON #93).
+        """
         if not value:
             return None
-        value = value.strip()
-
-        # Online keyword
-        if re.search(r"\b(online|webinar|virtual|zoom|microsoft teams|ms teams|teams|livestream)\b", value, re.I):
-            return {"event_format": "online", "venue_name": None, "city": None, "region": None}
-
-        # Comma-split address. Strip postcodes and country tokens before picking
-        # venue/city, so "Portishead Marina, Portishead, Bristol, GB" gives a
-        # clean ["Portishead Marina","Portishead","Bristol"].
-        parts = [p.strip() for p in value.split(",") if p.strip()]
-        cleaned = [
-            p for p in parts
-            if p.lower() not in self._COUNTRY_TOKENS and not self.UK_POSTCODE_RE.match(p)
-        ]
-        if not cleaned:
+        lines = [ln.strip() for ln in re.split(r"[\r\n]+", value) if ln.strip()]
+        if lines and re.match(r"^primary\s*venue\s*:?$", lines[0], re.I):
+            lines = lines[1:]
+        elif lines:
+            lines[0] = re.sub(r"^primary\s*venue\s*:?\s*", "", lines[0], flags=re.I).strip()
+            lines = [ln for ln in lines if ln]
+        # drop repeated lines ("Zoom" / "Zoom")
+        seen, uniq = set(), []
+        for ln in lines:
+            if ln.lower() not in seen:
+                seen.add(ln.lower())
+                uniq.append(ln)
+        lines = uniq
+        if not lines:
             return None
 
-        # Heuristic: first part = venue; last part = city (postal town).
-        venue_name = cleaned[0][:200]
-        city = cleaned[-1][:80] if len(cleaned) >= 2 else None
-        region = self._infer_uk_region(city) if city else None
+        # Online keyword in any line
+        if any(re.search(r"\b(online|webinar|virtual|zoom|microsoft teams|ms teams|teams|livestream)\b", ln, re.I)
+               for ln in lines):
+            return {"event_format": "online", "venue_name": None, "city": None, "region": None}
 
+        def _clean_parts(text: str):
+            return [
+                p.strip() for p in text.split(",")
+                if p.strip() and p.strip().lower() not in self._COUNTRY_TOKENS
+                and not self.UK_POSTCODE_RE.match(p.strip())
+            ]
+
+        if len(lines) == 1:
+            cleaned = _clean_parts(lines[0])
+            if not cleaned:
+                return None
+            venue_name = cleaned[0][:200]
+            # Heuristic: first part = venue; last part = city (postal town).
+            city = cleaned[-1][:80] if len(cleaned) >= 2 else None
+        else:
+            venue_name = lines[0][:200]
+            addr = _clean_parts(", ".join(lines[1:]))
+            city = None
+            if addr:
+                if len(addr) >= 2:
+                    city = addr[-1][:80]
+                else:
+                    m = self._STREET_RE.match(addr[0])
+                    # "Park Lane" is a street, not "Lane" in "Park"; a town never holds a street word
+                    if m and not re.search(self._STREET_WORD_RE, m.group("town")):
+                        city = m.group("town")[:80]
+        region = self._infer_uk_region(city) if city else None
         return {
             "event_format": "in_person",
             "venue_name": venue_name,

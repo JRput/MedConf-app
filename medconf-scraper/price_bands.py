@@ -34,7 +34,7 @@ def band(price_from: Optional[Number], currency: Optional[str],
     if price == 0:
         return "free"
     rate = rates.get(currency) if currency else None
-    if rate is None:
+    if rate is None or Decimal(str(rate)) <= 0:
         return "unknown"
     gbp = price * Decimal(str(rate))
     if gbp < 100:

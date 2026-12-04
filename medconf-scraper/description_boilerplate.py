@@ -14,7 +14,7 @@ _PATTERNS = [
     # ESMO site-wide marketing line (ESMO Asia Congress 2026, conferences id 881,
     # source 17: "Follow live reporting, highlights, critical insights on data
     # presented at ESMO congresses, as well as expert opinions.").
-    r"live reporting\b.{0,60}\bhighlights",
+    r"live reporting\b.{0,60}\bhighlights,\s*critical insights",
     r"critical insights on data presented at",
     r"data presented at \w+ congresses",
     # ESMO course disclaimer, 24 courses (source 17).

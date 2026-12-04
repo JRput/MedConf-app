@@ -10,15 +10,15 @@
 // report for how the UI agent should handle them if old links need to
 // resolve to something.
 
-import type { CountryFilter, DatePreset, DirectoryFilters, DirectoryFormat, DirectorySort, DirectoryType, PriceFilter } from './directory-query'
-import { DEFAULT_FILTERS } from './directory-query'
+import type { ScopeFilter, DatePreset, DirectoryFilters, DirectoryFormat, DirectorySort, DirectoryType, PriceFilter } from './directory-query'
+import { DEFAULT_FILTERS, defaultSortFor } from './directory-query'
 
 const FORMATS: DirectoryFormat[] = ['in_person', 'online', 'hybrid']
 const TYPES: DirectoryType[] = ['conference', 'course', 'workshop', 'degree']
 const PRESETS: DatePreset[] = ['this-month', 'next-3-months', 'this-year']
-const PRICES: PriceFilter[] = ['free', 'under-100', 'under-300', 'any']
-const SORTS: DirectorySort[] = ['date', 'newest', 'price']
-const COUNTRIES: CountryFilter[] = ['uk', 'international']
+const PRICES: PriceFilter[] = ['free', 'under-100', '100-300', '300-500', 'over-500', 'any']
+const SORTS: DirectorySort[] = ['date', 'newest', 'price', 'relevance', 'deadline']
+const SCOPES: ScopeFilter[] = ['uk', 'international', 'online']
 
 function isOneOf<T extends string>(value: string, allowed: readonly T[]): value is T {
   return (allowed as readonly string[]).includes(value)
@@ -54,28 +54,36 @@ export function parseDirectoryUrl(params: URLSearchParams | string): DirectoryFi
   // and conference-scope split no longer exist — so they're intentionally
   // dropped rather than mapped.
   const maxPriceRaw = Number(p.get('maxPrice'))
+  // Legacy `price=under-300` (pre-2026-12 four-bucket model) maps to the £100–£300 band.
   const price =
-    priceRaw && isOneOf(priceRaw, PRICES)
-      ? priceRaw
-      : Number.isFinite(maxPriceRaw) && maxPriceRaw > 0
-        ? maxPriceRaw <= 100
-          ? 'under-100'
-          : maxPriceRaw <= 300
-            ? 'under-300'
-            : 'any'
-        : DEFAULT_FILTERS.price
+    priceRaw === 'under-300'
+      ? '100-300'
+      : priceRaw && isOneOf(priceRaw, PRICES)
+        ? priceRaw
+        : Number.isFinite(maxPriceRaw) && maxPriceRaw > 0
+          ? maxPriceRaw <= 100
+            ? 'under-100'
+            : maxPriceRaw <= 300
+              ? '100-300'
+              : 'any'
+          : DEFAULT_FILTERS.price
 
+  const q = p.get('q') ?? DEFAULT_FILTERS.q
+  // Sort: an explicit value wins, except Relevance with no search term (nothing to rank by).
+  // With no `sort` param the default depends on `q` (Relevance when searching, else Date).
   const sortRaw = p.get('sort')
-  const sort = sortRaw && isOneOf(sortRaw, SORTS) ? sortRaw : DEFAULT_FILTERS.sort
+  const sort: DirectorySort =
+    sortRaw && isOneOf(sortRaw, SORTS) ? (sortRaw === 'relevance' && !q.trim() ? 'date' : sortRaw) : defaultSortFor(q)
 
-  const countryRaw = p.get('country')
-  const country = countryRaw && isOneOf(countryRaw, COUNTRIES) ? countryRaw : null
+  // `scope` replaces the legacy `country=uk|international` param (old links keep working).
+  const scopeRaw = p.get('scope') ?? p.get('country')
+  const scope = scopeRaw && isOneOf(scopeRaw, SCOPES) ? scopeRaw : null
 
   const pageRaw = Number(p.get('page'))
   const pageSizeRaw = Number(p.get('pageSize'))
 
   return {
-    q: p.get('q') ?? DEFAULT_FILTERS.q,
+    q,
     // Explicit from/to are ignored when a preset is set — resolveDatePreset()
     // in directory-query.ts takes precedence.
     dateFrom: datePreset ? null : isoDateOrNull(p.get('dateFrom')),
@@ -85,7 +93,9 @@ export function parseDirectoryUrl(params: URLSearchParams | string): DirectoryFi
     type: csv(p, 'type').filter((v): v is DirectoryType => isOneOf(v, TYPES)),
     specialty: csv(p, 'specialty'),
     region: csv(p, 'region'),
-    country,
+    scope,
+    countryName: csv(p, 'countries'),
+    nonClinical: p.get('nonclinical') === '1',
     price,
     society: csv(p, 'society'),
     cpd: p.get('cpd') === '1',
@@ -112,12 +122,15 @@ export function serializeDirectoryFilters(f: DirectoryFilters): URLSearchParams 
   if (f.type.length) p.set('type', f.type.join(','))
   if (f.specialty.length) p.set('specialty', f.specialty.join(','))
   if (f.region.length) p.set('region', f.region.join(','))
-  if (f.country) p.set('country', f.country)
+  if (f.scope) p.set('scope', f.scope)
+  if (f.countryName.length) p.set('countries', f.countryName.join(','))
+  if (f.nonClinical) p.set('nonclinical', '1')
   if (f.price !== DEFAULT_FILTERS.price) p.set('price', f.price)
   if (f.society.length) p.set('society', f.society.join(','))
   if (f.cpd) p.set('cpd', '1')
   if (f.abstractsOpen) p.set('abstractsOpen', '1')
-  if (f.sort !== DEFAULT_FILTERS.sort) p.set('sort', f.sort)
+  // The default sort depends on whether a search term is present, so it is omitted only when it matches.
+  if (f.sort !== defaultSortFor(f.q)) p.set('sort', f.sort)
   if (f.page !== DEFAULT_FILTERS.page) p.set('page', String(f.page))
   if (f.pageSize !== DEFAULT_FILTERS.pageSize) p.set('pageSize', String(f.pageSize))
   return p

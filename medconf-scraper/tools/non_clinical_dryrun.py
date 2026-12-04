@@ -18,6 +18,21 @@ from supabase import create_client  # noqa: E402
 import specialty_taxonomy  # noqa: E402
 from extractors import non_clinical_rule as rule  # noqa: E402
 
+def load_v1():
+    """The v1 rule (git HEAD, before the v2 edit) for the before/after headline."""
+    import subprocess
+    import types
+    try:
+        src = subprocess.run(["git", "show", "HEAD:medconf-scraper/extractors/non_clinical_rule.py"],
+                             capture_output=True, text=True, check=True,
+                             cwd=Path(__file__).resolve().parent.parent.parent).stdout
+    except Exception:
+        return None
+    m = types.ModuleType("nc_v1")
+    exec(compile(src, "nc_v1", "exec"), m.__dict__)
+    return m
+
+
 OUT = Path(__file__).resolve().parent.parent.parent / "reports/ux/A/non_clinical_dryrun.md"
 
 
@@ -44,7 +59,7 @@ def main():
     soc = {s["id"]: s.get("society") for s in fetch(c, "scraper_sources", "id,society")}
     by_spec, by_kw = [], []
     for r in rows:
-        sp = rule.is_non_clinical_specialty(r["specialty"])
+        sp = rule.is_non_clinical_specialty_route(r["conference_name"], r["specialty"])
         kw = rule.is_non_clinical_title(r["conference_name"])
         r["soc"] = soc.get(r["source_id"]) or f"source {r['source_id']}"
         if sp:
@@ -52,7 +67,15 @@ def main():
         if kw:
             by_kw.append(r)
     caught = {r["id"]: r for r in by_spec + by_kw}
-    kw_only = [r for r in by_kw if not rule.is_non_clinical_specialty(r["specialty"])]
+    kw_only = [r for r in by_kw if not rule.is_non_clinical_specialty_route(r["conference_name"], r["specialty"])]
+    spec_raw = [r for r in rows if rule.is_non_clinical_specialty(r["specialty"])]
+    spec_kept = [r for r in spec_raw if not rule.is_non_clinical_specialty_route(r["conference_name"], r["specialty"])]
+    v1 = load_v1()
+    v1_caught = [r for r in rows if v1 and v1.is_non_clinical(r["conference_name"], r["specialty"], r["event_type"])]
+    v1_kw = [r for r in rows if v1 and v1.is_non_clinical_title(r["conference_name"])]
+    v1_ids = {r["id"] for r in v1_caught}
+    dropped_kw = [r for r in v1_kw if not rule.is_non_clinical_title(r["conference_name"]) and r["id"] not in caught]
+    added_kw = [r for r in by_kw if v1 and not v1.is_non_clinical_title(r["conference_name"])]
     kw_clinical = [r for r in kw_only if specialty_taxonomy.canonical_parent(r["specialty"]) not in (None, "leadership-management")]
     not_caught = [r for r in rows if r["id"] not in caught]
     rnd = random.Random(20261204)
@@ -62,13 +85,28 @@ def main():
           "## Headline", "",
           "| Measure | Count |", "|---|---|",
           f"| Live events | {len(rows)} |",
-          f"| Caught (non-clinical) | {len(caught)} |",
+          f"| Caught (non-clinical), v1 rule (before) | {len(v1_caught)} |",
+          f"| **Caught (non-clinical), v2 rule (after)** | **{len(caught)}** |",
+          f"| Specialty parent `leadership-management` rows (raw, before exclusion) | {len(spec_raw)} |",
+          f"| ...of which kept clinical by the v2 title exclusion | {len(spec_kept)} |",
           f"| Caught by specialty parent `leadership-management` | {len(by_spec)} |",
           f"| Caught by title keyword | {len(by_kw)} |",
           f"| Keyword-only (specialty not leadership) | {len(kw_only)} |",
           f"| Keyword hits where `leadership-management` also applies | {len(by_kw) - len(kw_only)} |",
           f"| Not caught | {len(not_caught)} |", ""]
-    L += ["## Caught per society (top 15)", "", "| Society | Caught |", "|---|---|"]
+    L += ["## Specialty-route rows the v2 title exclusion keeps clinical (full list)", "",
+          "Raw specialty maps to `leadership-management`, but the title carries a clinical-teaching word. Reviewer: confirm each is clinical.", "",
+          "| id | Title | Specialty | Society |", "|---|---|---|---|"]
+    for r in sorted(spec_kept, key=lambda r: r["id"]):
+        L.append(f"| {r['id']} | {esc(r['conference_name'])} | {esc(r['specialty'])} | {r['soc']} |")
+    L += ["", "## Keyword-route changes v1 -> v2", "",
+          f"Dropped (caught by v1 keyword, not caught now): {len(dropped_kw)}", "", "| id | Title | Specialty |", "|---|---|---|"]
+    for r in sorted(dropped_kw, key=lambda r: r["id"]):
+        L.append(f"| {r['id']} | {esc(r['conference_name'])} | {esc(r['specialty'])} |")
+    L += ["", f"Newly caught by keyword (not v1): {len(added_kw)}", "", "| id | Title | Specialty |", "|---|---|---|"]
+    for r in sorted(added_kw, key=lambda r: r["id"]):
+        L.append(f"| {r['id']} | {esc(r['conference_name'])} | {esc(r['specialty'])} |")
+    L += ["", "## Caught per society (top 15)", "", "| Society | Caught |", "|---|---|"]
     for s, n in Counter(r["soc"] for r in caught.values()).most_common(15):
         L.append(f"| {s} | {n} |")
     L += ["", "## Keyword-caught titles with a clinical specialty (false-positive risk)", "",
@@ -80,21 +118,23 @@ def main():
     L += ["## Decisions", ""] + DECISIONS + [""]
     L += ["## 20 random caught titles (seed 20261204)", "", "| id | Title | Specialty | Why |", "|---|---|---|---|"]
     for r in rnd.sample(list(caught.values()), min(20, len(caught))):
-        why = "specialty" if rule.is_non_clinical_specialty(r["specialty"]) else "keyword"
+        why = "specialty" if rule.is_non_clinical_specialty_route(r["conference_name"], r["specialty"]) else "keyword"
         L.append(f"| {r['id']} | {esc(r['conference_name'])} | {esc(r['specialty'])} | {why} |")
     L += ["", "## 20 random non-caught titles (same seed)", "", "| id | Title | Specialty |", "|---|---|---|"]
     for r in rnd.sample(not_caught, 20):
         L.append(f"| {r['id']} | {esc(r['conference_name'])} | {esc(r['specialty'])} |")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(L) + "\n")
-    print(len(rows), len(caught), len(by_spec), len(by_kw), len(kw_only), len(kw_clinical))
+    print("rows", len(rows), "v1", len(v1_caught), "v2", len(caught), "spec", len(by_spec), "kw", len(by_kw),
+          "kw_only", len(kw_only), "kw_clin", len(kw_clinical), "spec_kept", len(spec_kept),
+          "dropped_kw", len(dropped_kw), "added_kw", len(added_kw))
 
 
 DECISIONS = [
-    "- All 15 keyword-only catches were read; none is a clinical event. 14 sit under a clinical parent specialty because the source files social events under its general specialty (RCGP General Practice, FICM/ICS Intensive Care, RCPsych Psychiatry). They are the intended catches (festive lunch/party, awards evening, members' meetings, Burns night, carol celebration, Christmas fair, wellbeing walk, social dinner, escape-room social, retired members' lunch and group).",
-    "- Wording decisions (level 2): `dinner`, `celebration` and `social` match on their own. `social` is suppressed before care, work, media, prescribing, determinants, inequalities, justice, medicine, history, science, psychiatry, anxiety, communication, cognition and emotional, so 'Social Care SIG' stays clinical. Smart apostrophes in \"Members\u2019 Meeting\" are matched.",
-    "- Exclusion decision: a title that also names a conference, congress, symposium, course, workshop, webinar, lecture, masterclass, scientific, abstract, clinical, research, study day, training, teaching, update, seminar, guideline, surgery, surgical, cancer, oncology, cardiology, patient, simulation or exam stays clinical, even with AGM, awards, quiz or dinner in the title. The specialty route ignores the exclusion.",
-    "- Left clinical on purpose: 7th Annual Surgery Section Trainee Quiz Show (id 3843, teaching quiz, blocked by 'surgery'); MRCP(UK) Diploma Ceremony x5 (an exam-body ceremony, not matched); RCP 'Christmas lecture' (public lecture); 'Retirement - What's next?' webinar (planning-for-retirement CPD); 'Lunch and Learn' teaching sessions; Forum titles (IHI, BCIS Education, Squint) which are clinical or quality-improvement meetings.",
+    "- v2 specialty route (level 2 decision): a leadership-parent row stays clinical when its title has a clinical-teaching word: `update in medicine, paces, mimms/hmimms, major incident, teach*, supervis*, educators, trainer(s), training, medicine, surgery, surgical, resuscitation, life support, simulation, exam*, humanitarian`. Deliberately NOT bare course, workshop, webinar, symposium, conference, clinical or educational: Advance HE and RCP leadership events use those words and are genuinely non-clinical ('Mastering the transition to clinical director', 'Educational Excellence Symposium', 'Professional Passport: Leadership- Applying the Skills for Clinical Excellence').",
+    "- v2 keyword route: exclusion adds `talk, debate, grand rounds, guidance, nice, updates (plural), diagnos*, case, advances, managing, insulin, antibiotic*`; a title with `meeting` is caught only as an AGM / annual general meeting / members' meeting; `dinner` and `reception` do not count when followed by meeting/talk/debate/symposium; new catches: diploma/admission/graduation/degree/prize/medal ceremony and networking breakfast.",
+    "- Wording decisions from v1 (level 2) unchanged: `dinner`, `celebration` and `social` match on their own; `social` is suppressed before care, work, media, prescribing, determinants, inequalities, justice, medicine, history, science, psychiatry, anxiety, communication, cognition, emotional. Smart apostrophes in \"Members\u2019 Meeting\" are matched.",
+    "- Left non-clinical on purpose despite a clinical-sounding parent: RCP 'Starting strong as a new consultant', 'New consultants forum', 'College day 2027' (professional-body career / college events); MDDUS risk, boundaries and wellbeing sessions (medico-legal, not clinical teaching); 'OCSO Healthcare Science Webinar - Leadership in Healthcare Science'. Flagged for the owner: the tagging of RCP/ALSG courses as Medical Leadership is a taxonomy question, not changed here.",
     "- Risk to watch: 'Library Tour' (id 3529, Public Health) and 'Cultural' events are not caught; a later pass can add them if the owner wants every social item hidden.",
 ]
 

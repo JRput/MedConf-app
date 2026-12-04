@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { canonicalSpecialty, rawValuesForParent, RAW_TO_CANONICAL, SPECIALTY_PARENTS } from '../taxonomy/specialties'
-import { classifyPriceBucket } from '../directory-query'
 import { SOCIETIES, societyInfo, societiesByKind } from '../taxonomy/societies'
 
 describe('specialty taxonomy', () => {
@@ -62,21 +61,6 @@ describe('specialty taxonomy', () => {
     for (const parent of Object.values(RAW_TO_CANONICAL)) {
       expect(validSlugs.has(parent)).toBe(true)
     }
-  })
-})
-
-describe('price bucket semantics (unknown pricing is never "free")', () => {
-  it('null (no pricing_tiers row at all) is "unknown", not "free"', () => {
-    expect(classifyPriceBucket(null)).toBe('unknown')
-  })
-  it('0 is genuinely free', () => {
-    expect(classifyPriceBucket(0)).toBe('free')
-  })
-  it('boundaries are half-open on the upper bound', () => {
-    expect(classifyPriceBucket(99.99)).toBe('under-100')
-    expect(classifyPriceBucket(100)).toBe('under-300')
-    expect(classifyPriceBucket(299.99)).toBe('under-300')
-    expect(classifyPriceBucket(300)).toBe('over-300')
   })
 })
 

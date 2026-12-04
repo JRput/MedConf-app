@@ -34,6 +34,8 @@ export interface HomePreview {
     online_this_month: number
     /** Optional until the Phase 2a function that adds it is applied. */
     active_sources?: number
+    /** `events` counts clinical events only; non-clinical ones are counted here (UX Brief A, migration 20261204000004). */
+    non_clinical?: number
   }
   closing_soon: Array<{ id: number; name: string; society: string | null; days_left: number }>
   this_month: Array<{ id: number; name: string; society: string | null; start_date: string | null; end_date: string | null }>

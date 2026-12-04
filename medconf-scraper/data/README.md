@@ -15,4 +15,18 @@ and place-to-country assignment is geographic fact. Each file also carries a `_m
   change is data only, no code.
 * Names that exist in the UK **and** abroad: the UK reading is the default only for `uk_default_on_collision`
   (Birmingham, Cambridge, Durham). Perth and Richmond have no default: they get a country only from a hint on the row.
+* **Homonyms (decided 2026-12-04, review FV-loc).** Real places in the UK *and* abroad with no clear default live in
+  `world_cities.json` `alternates` only (Richmond, Washington, Portland: each has a United States and a United Kingdom
+  entry, no state). Without a hint (region text, country mention, postcode, county in the same text) they stay
+  country-less; "Washington, DC" is its own entry, "Washington, Tyne and Wear" resolves to the UK / North East.
+  Names that are in both gazetteers stay in `cities` so the collision logic applies (ambiguous without a hint; the UK is
+  the default only for `uk_default_on_collision`: Birmingham, Cambridge, Durham): Newark, Worcester, Perth. Boston (MA) keeps its
+  entry on purpose: the Lincolnshire town hosts no medical meetings and Boston MA hosts dozens.
+* **Known venues** (`uk_places.json` `known_venues`) match a WHOLE venue name: a name followed by "of" / "and" is another
+  institution ("Royal College of Physicians of Edinburgh / of Ireland / and Surgeons of Glasgow"), and a postcode in the
+  same text is checked first (a known name is ignored when the postcode points at another region).
+* **Conflicts.** The city, venue and address texts are always cross-checked. When they point at different UK regions, US
+  states or countries no region is derived, the stored region is kept, `country` is set only when they agree, and the row is
+  listed under "Location conflicts" in the dry-run report (`region_conflict_venue`, `country_conflict_venue`,
+  `country_conflict_city_vs_region`). A venue that is a JSON/dict fragment is nulled (`venue_dict_string`).
 * Never add a place to the gazetteer to "make a source look better": an unknown place stays unknown.

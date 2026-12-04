@@ -8,7 +8,7 @@ import pytest
 from extractors import non_clinical_rule as rule
 
 ROOT = Path(__file__).resolve().parent.parent
-SQL = ROOT / "supabase/migrations/20261204000001_non_clinical.sql"
+SQL = ROOT / "supabase/migrations/20261204000005_non_clinical_v2.sql"
 SPECIALTIES_JSON = ROOT / "medconf-website/src/lib/taxonomy/specialties.json"
 
 
@@ -16,21 +16,26 @@ def _sql_parts():
     txt = SQL.read_text()
     arr = re.search(r"lower\(COALESCE\(p_specialty, ''\)\) = ANY \(ARRAY\[(.*?)\]::text\[\]\)", txt, re.S).group(1)
     values = [v.replace("''", "'") for v in re.findall(r"'((?:[^']|'')*)'", arr)]
-    body = txt.split("OR (COALESCE(p_title, '') ~* '", 1)[1]
+    spx, body = txt.split("\n          AND COALESCE(p_title, '') !~* '", 1)[1].split("')\n      OR (COALESCE(p_title, '') ~* '", 1)
     inc, rest = body.split("'\n          AND COALESCE(p_title, '') !~* '", 1)
     exc, rest = rest.split("'\n          AND (COALESCE(p_title, '') !~* '", 1)
+    mt, rest = rest.split("'\n               OR COALESCE(p_title, '') ~* '", 1)
+    mm, rest = rest.split("')\n          AND (COALESCE(p_title, '') !~* '", 1)
     ev, soc = rest.split("'\n               OR COALESCE(p_title, '') ~* '", 1)
     soc = soc.split("'))\n$f$", 1)[0]
     conv = lambda s: s.replace("\\y", r"\b").replace("''", "'")
-    return values, conv(inc), conv(exc), conv(ev), conv(soc)
+    return values, conv(inc), conv(exc), conv(ev), conv(soc), conv(spx), conv(mt), conv(mm)
 
 
 def test_python_rule_equals_sql_rule():
-    values, inc, exc, ev, soc = _sql_parts()
+    values, inc, exc, ev, soc, spx, mt, mm = _sql_parts()
     assert rule.INCLUDE_PATTERN == inc
     assert rule.EXCLUDE_PATTERN == exc
     assert rule.EVENT_WORD_PATTERN == ev
     assert rule.SOCIAL_NOUN_PATTERN == soc
+    assert rule.SPECIALTY_EXCLUDE_PATTERN == spx
+    assert rule.MEETING_PATTERN == mt
+    assert rule.MEMBERS_MEETING_PATTERN == mm
     assert values == [v.lower() for v in rule.LEADERSHIP_RAW_VALUES]
 
 
@@ -47,9 +52,17 @@ def test_sql_function_signature_and_grants():
     assert "public.is_non_clinical(p_title text, p_specialty text, p_event_type text)" in txt
     assert "IMMUTABLE" in txt
     assert "GRANT EXECUTE ON FUNCTION public.is_non_clinical(text, text, text) TO service_role" in txt
-    assert "ADD COLUMN IF NOT EXISTS is_non_clinical boolean NOT NULL DEFAULT false" in txt
-    assert "BEFORE INSERT OR UPDATE OF conference_name, specialty, event_type" in txt
-    assert "(archived, is_non_clinical)" in txt
+    v1 = (SQL.parent / "20261204000001_non_clinical.sql").read_text()
+    assert "ADD COLUMN IF NOT EXISTS is_non_clinical boolean NOT NULL DEFAULT false" in v1
+    assert "BEFORE INSERT OR UPDATE OF conference_name, specialty, event_type" in v1
+    assert "(archived, is_non_clinical)" in v1
+    assert "IS DISTINCT FROM public.is_non_clinical(conference_name, specialty, event_type)" in txt
+
+
+def test_rollback_restores_v1_function_verbatim():
+    v1 = (SQL.parent / "20261204000001_non_clinical.sql").read_text()
+    fn = v1[v1.index("CREATE OR REPLACE FUNCTION public.is_non_clinical"):v1.index("$f$;") + 4]
+    assert fn in (SQL.parent / "20261204000005_rollback.sql").read_text()
 
 
 CAUGHT = [
@@ -75,6 +88,18 @@ CAUGHT = [
     ("Leadership in Clinical Practice", "Leadership & Management"),
     ("Leadership in Clinical Practice", "medical leadership"),
     ("Advance HE Governors Programme", "Wellbeing"),
+    ("RCPsych in Scotland Working Retired Psychiatrists Group Meeting 2027", "Psychiatry"),
+    ("Diploma Ceremony", "Cardiology"),
+    ("MRCP(UK) Diploma Ceremony", "Oncology"),
+    ("Admission Ceremony", "General Practice"),
+    ("Networking breakfast", "General Practice"),
+    ("Later Career and Retired Members Festive Lunch", "Medical Leadership"),
+    # specialty route stays on for leadership content (no clinical-teaching word)
+    ("Mastering the transition to clinical director", "Medical Leadership"),
+    ("Professional Passport: Leadership- Applying the Skills for Clinical Excellence", "Leadership & Management"),
+    ("Educational Excellence Symposium 2026", "Leadership & Management"),
+    ("Fundamentals of leading others", "Medical Leadership"),
+    ("Everyday leadership and management in the NHS", "Medical Leadership"),
 ]
 NOT_CAUGHT = [
     ("Medical Education Conference", "Medical Education"),
@@ -88,7 +113,6 @@ NOT_CAUGHT = [
     ("Social Care and General Practice Update", "General Practice"),
     ("Public Health Social Care SIG: Launch Event", "Public Health"),
     ("Lunch and Learn - G6PD Deficiency and Diabetes Care", "Diabetes & Endocrinology"),
-    ("MRCP(UK) Diploma Ceremony", "Oncology"),
     ("Ball Lecture 2027", "Cardiology"),
     ("Dinner Symposium: Heart Failure", "Cardiology"),
     ("7th Annual Surgery Section Trainee Quiz Show", "Intensive Care Medicine"),
@@ -96,6 +120,35 @@ NOT_CAUGHT = [
     ("Global Forum on Cardiology", "Intensive Care Medicine"),
     ("Cardiac Reception Mapping Workshop", "Cardiology"),
     ("Retirement - What's next? Retiring with purpose", "General Practice"),
+    # finding 2: keyword false positives from the blind review
+    ("Dinner Meeting: Advances in Heart Failure", "Cardiology"),
+    ("Evening Dinner Talk: Managing AF", "Cardiology"),
+    ("Paediatric Dinner Debate: Antibiotics for Sepsis", "Paediatrics"),
+    ("Grand Rounds Reception and Case Presentations", "Cardiology"),
+    ("Members' Meeting: New NICE Guidance on Hypertension", "Cardiology"),
+    ("Diabetes Celebration Day: Insulin Pump Updates", "Diabetes & Endocrinology"),
+    ("Quiz Night: Dermatology Spot Diagnoses", "Dermatology"),
+    ("Spring Meeting and Dinner", "Cardiology"),
+    ("Dinner Symposium on Sepsis", "Intensive Care Medicine"),
+    ("Gala Lecture", "Cardiology"),
+    ("Breakfast CPD session", "General Practice"),
+    ("Dinner Meeting", "Cardiology"),
+    # finding 1: clinical courses tagged "Medical Leadership" / "Leadership & Management"
+    ("Update in medicine - Southampton 2027", "Medical Leadership"),
+    ("Update in medicine - Cardiff 2027", "Medical Leadership"),
+    ("Communication skills for PACES", "Medical Leadership"),
+    ("Hospital Major Incident Medical Management and Support (HMIMMS)", "Leadership & Management"),
+    ("Hospital Major Incident Medical Management and Support (HMIMMS) — Team Provider", "Leadership & Management"),
+    ("Major Incident Medical Management and Support (MIMMS) — 2 Day Course", "Leadership & Management"),
+    ("Major Incident Medical Management and Support (MIMMS) — Team Provider", "Leadership & Management"),
+    ("Effective teaching skills", "Medical Leadership"),
+    ("On-the-job teaching", "Medical Leadership"),
+    ("Clinical supervision", "Medical Leadership"),
+    ("Educational Supervisor workshop and accreditation", "Medical Leadership"),
+    ("Advanced educational supervisory skills", "Medical Leadership"),
+    ("Clinical and Educational Supervisor Training", "Medical Leadership"),
+    ("Advanced skills for medical educators", "Medical Leadership"),
+    ("Introduction to Humanitarian Healthcare Online Course", "Leadership & Management"),
 ]
 
 
@@ -109,7 +162,7 @@ def test_not_caught(title, spec):
     assert rule.is_non_clinical(title, spec, "conference") is False
 
 
-def test_specialty_route_ignores_exclusion_words():
+def test_specialty_route_ignores_keyword_exclusion_words():
     assert rule.is_non_clinical("Clinical Leadership Conference", "Leadership & Management", None) is True
     assert rule.is_non_clinical("Clinical Leadership Conference", "Cardiology", None) is False
 

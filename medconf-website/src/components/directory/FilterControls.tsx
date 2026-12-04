@@ -3,7 +3,9 @@
 import * as React from 'react'
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { DatePreset, DirectoryFacets, DirectoryFilters, DirectoryFormat, DirectoryType, PriceFilter } from '@/lib/directory-query'
+import { countActiveFilters, type DatePreset, type DirectoryFacets, type DirectoryFilters, type DirectoryFormat, type DirectoryType, type PriceFilter, type ScopeFilter } from '@/lib/directory-query'
+import { PRICE_BANDS } from '@/lib/price-bands'
+import { UK_REGIONS } from '@/lib/taxonomy/regions'
 import { SPECIALTY_PARENTS } from '@/lib/taxonomy/specialties'
 import { societiesByKind, type SocietyKind } from '@/lib/taxonomy/societies'
 import { Button } from '@/components/ui/button'
@@ -29,12 +31,14 @@ const DATE_PRESETS: { value: DatePreset; label: string }[] = [
   { value: 'next-3-months', label: 'Next 3 months' },
   { value: 'this-year', label: 'This year' },
 ]
-const PRICE_OPTIONS: { value: PriceFilter; label: string }[] = [
-  { value: 'any', label: 'Any' },
-  { value: 'free', label: 'Free' },
-  { value: 'under-100', label: 'Under £100' },
-  { value: 'under-300', label: 'Under £300' },
+const PRICE_OPTIONS: { value: PriceFilter; label: string }[] = [{ value: 'any', label: 'Any' }, ...PRICE_BANDS]
+const SCOPE_OPTIONS: { value: 'all' | ScopeFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'uk', label: 'UK' },
+  { value: 'international', label: 'International' },
+  { value: 'online', label: 'Online' },
 ]
+const UK_REGION_SET = new Set<string>(UK_REGIONS)
 const SOCIETY_KIND_LABEL: Record<SocietyKind, string> = {
   'royal-college': 'Royal Colleges & Faculties',
   faculty: 'Royal Colleges & Faculties',
@@ -83,10 +87,16 @@ export function FilterControls({
   const [specialtyActive, setSpecialtyActive] = React.useState('__none__')
   const [societyActive, setSocietyActive] = React.useState('__none__')
 
-  const activeCount = countActive(filters)
+  const activeCount = countActiveFilters(filters) + (filters.q ? 1 : 0)
+  // Canonical UK regions only (older rows may still carry free-text values), biggest first.
+  const ukRegions = React.useMemo(
+    () => Object.entries(facets?.region ?? {}).filter(([r]) => UK_REGION_SET.has(r)).sort((a, b) => b[1] - a[1]),
+    [facets]
+  )
+  const countries = React.useMemo(() => Object.entries(facets?.countryName ?? {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), [facets])
   const societyGroups = React.useMemo(() => societiesByKind(Object.keys(facets?.society ?? {})), [facets])
 
-  function toggleInArray(key: 'format' | 'type' | 'specialty' | 'region' | 'society', value: string) {
+  function toggleInArray(key: 'format' | 'type' | 'specialty' | 'region' | 'society' | 'countryName', value: string) {
     const current = filters[key] as string[]
     const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value]
     onChange({ [key]: next } as FilterPatch)
@@ -116,9 +126,9 @@ export function FilterControls({
             else onChange({ datePreset: v as DatePreset, dateFrom: null, dateTo: null })
           }}
         >
-          <ToggleGroupItem value="any">Any</ToggleGroupItem>
+          <ToggleGroupItem value="any" className="h-11 lg:h-9">Any</ToggleGroupItem>
           {DATE_PRESETS.map((p) => (
-            <ToggleGroupItem key={p.value} value={p.value}>
+            <ToggleGroupItem key={p.value} value={p.value} className="h-11 lg:h-9">
               {p.label}
             </ToggleGroupItem>
           ))}
@@ -156,7 +166,7 @@ export function FilterControls({
           onValueChange={(v) => onChange({ format: v as DirectoryFormat[] })}
         >
           {FORMAT_OPTIONS.map((o) => (
-            <ToggleGroupItem key={o.value} value={o.value}>
+            <ToggleGroupItem key={o.value} value={o.value} className="h-11 lg:h-9">
               {o.label}
               <FacetCount n={facets?.format[o.value]} />
             </ToggleGroupItem>
@@ -210,35 +220,43 @@ export function FilterControls({
 
       <Separator />
 
-      {/* ------------------------------------------------- Region / country */}
-      <Section title="Region">
+      {/* ---------------------------------------------------- Location */}
+      <Section title="Location">
         <ToggleGroup
           type="single"
           variant="outline"
-          className="w-full"
-          value={filters.country ?? 'all'}
-          onValueChange={(v) => onChange({ country: v === 'all' ? null : (v as 'uk' | 'international') })}
+          className="w-full flex-wrap"
+          aria-label="Location"
+          value={filters.scope ?? 'all'}
+          onValueChange={(v) => {
+            // A radio group: clicking the selected segment keeps it. Changing scope drops the
+            // sub-selection that no longer applies (regions are UK-only, countries international-only).
+            if (!v) return
+            const scope = v === 'all' ? null : (v as ScopeFilter)
+            onChange({ scope, region: scope === 'uk' ? filters.region : [], countryName: scope === 'international' ? filters.countryName : [] })
+          }}
         >
-          <ToggleGroupItem value="all" className="flex-1">
-            All
-          </ToggleGroupItem>
-          <ToggleGroupItem value="uk" className="flex-1">
-            UK
-            <FacetCount n={facets?.country.uk} />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="international" className="flex-1">
-            International
-            <FacetCount n={facets?.country.international} />
-          </ToggleGroupItem>
+          {SCOPE_OPTIONS.map((o) => (
+            <ToggleGroupItem key={o.value} value={o.value} className="h-11 flex-1 px-2 lg:h-9">
+              {o.label}
+              {o.value !== 'all' && <FacetCount n={facets?.scope[o.value]} />}
+            </ToggleGroupItem>
+          ))}
         </ToggleGroup>
 
-        {facets && Object.keys(facets.region).length > 0 && (
-          <div className="mt-2 max-h-48 space-y-0.5 overflow-y-auto rounded-md border border-border p-1">
-            {Object.entries(facets.region)
-              .sort((a, b) => b[1] - a[1])
-              .map(([region, count]) => (
-                <CheckRow key={region} label={region} count={count} checked={filters.region.includes(region)} onToggle={() => toggleInArray('region', region)} />
-              ))}
+        {filters.scope === 'uk' && ukRegions.length > 0 && (
+          <div className="mt-2 max-h-48 space-y-0.5 overflow-y-auto rounded-md border border-border p-1" role="group" aria-label="UK regions">
+            {ukRegions.map(([region, count]) => (
+              <CheckRow key={region} label={region} count={count} checked={filters.region.includes(region)} onToggle={() => toggleInArray('region', region)} />
+            ))}
+          </div>
+        )}
+
+        {filters.scope === 'international' && countries.length > 0 && (
+          <div className="mt-2 max-h-48 space-y-0.5 overflow-y-auto rounded-md border border-border p-1" role="group" aria-label="Countries">
+            {countries.map(([country, count]) => (
+              <CheckRow key={country} label={country} count={count} checked={filters.countryName.includes(country)} onToggle={() => toggleInArray('countryName', country)} />
+            ))}
           </div>
         )}
       </Section>
@@ -251,18 +269,20 @@ export function FilterControls({
           type="single"
           variant="outline"
           className="w-full flex-wrap"
+          aria-label="Price band"
           value={filters.price}
           onValueChange={(v) => v && onChange({ price: v as PriceFilter })}
         >
           {PRICE_OPTIONS.map((o) => (
-            <ToggleGroupItem key={o.value} value={o.value}>
+            <ToggleGroupItem key={o.value} value={o.value} className="h-11 lg:h-9">
               {o.label}
+              {o.value !== 'any' && <FacetCount n={facets?.band[o.value]} />}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <p className="mt-1.5 text-[0.75rem] text-fg-subtle">Price bands compare the cheapest fee as a number, whatever its currency.</p>
-        {typeof facets?.priceBucket.unknown === 'number' && facets.priceBucket.unknown > 0 && (
-          <p className="mt-1.5 text-[0.75rem] text-fg-subtle">{facets.priceBucket.unknown} without a published price</p>
+        <p className="mt-1.5 text-[0.75rem] text-fg-subtle">Bands use the cheapest fee converted to pounds at recent exchange rates.</p>
+        {typeof facets?.band.unknown === 'number' && facets.band.unknown > 0 && (
+          <p className="mt-1.5 text-[0.75rem] text-fg-subtle">{facets.band.unknown} without a published price</p>
         )}
       </Section>
 
@@ -305,26 +325,15 @@ export function FilterControls({
         <div className="space-y-1">
           <SwitchRow label="CPD accredited" checked={filters.cpd} onToggle={() => onChange({ cpd: !filters.cpd })} />
           <SwitchRow label="Abstracts open" checked={filters.abstractsOpen} onToggle={() => onChange({ abstractsOpen: !filters.abstractsOpen })} />
+          <SwitchRow
+            label={`Non-clinical${typeof facets?.nonClinical === 'number' ? ` (${facets.nonClinical.toLocaleString('en-GB')})` : ''} — leadership, management and society events`}
+            checked={filters.nonClinical}
+            onToggle={() => onChange({ nonClinical: !filters.nonClinical })}
+          />
         </div>
       </Section>
     </div>
   )
-}
-
-function countActive(f: DirectoryFilters): number {
-  let n = 0
-  if (f.datePreset || f.dateFrom || f.dateTo) n++
-  if (f.format.length) n++
-  if (f.type.length) n++
-  if (f.specialty.length) n++
-  if (f.region.length) n++
-  if (f.country) n++
-  if (f.price !== 'any') n++
-  if (f.society.length) n++
-  if (f.cpd) n++
-  if (f.abstractsOpen) n++
-  if (f.q) n++
-  return n
 }
 
 function parseIso(iso: string | null): Date | undefined {
@@ -370,7 +379,7 @@ function CheckRow({ label, count, checked, onToggle }: { label: string; count?: 
       role="checkbox"
       aria-checked={checked}
       onClick={onToggle}
-      className="flex w-full items-center gap-2.5 rounded-sm px-2 py-1.5 text-left text-[0.8125rem] text-fg transition-colors duration-150 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className="flex w-full items-center gap-2.5 min-h-11 rounded-sm px-2 py-1.5 text-left lg:min-h-0 text-[0.8125rem] text-fg transition-colors duration-150 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <CheckBox checked={checked} />
       <span className="flex-1 truncate">{label}</span>
@@ -386,9 +395,9 @@ function SwitchRow({ label, checked, onToggle }: { label: string; checked: boole
       role="switch"
       aria-checked={checked}
       onClick={onToggle}
-      className="flex w-full items-center justify-between rounded-sm px-2 py-2 text-[0.8125rem] text-fg transition-colors duration-150 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className="flex w-full items-center justify-between min-h-11 rounded-sm px-2 py-2 text-[0.8125rem] lg:min-h-0 text-fg transition-colors duration-150 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
-      <span>{label}</span>
+      <span className="pr-3 text-left">{label}</span>
       <span
         className={cn(
           'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors duration-150',

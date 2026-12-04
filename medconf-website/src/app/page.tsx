@@ -68,7 +68,10 @@ const CHIP_LABEL: Record<string, string> = {
 /** Everything the page renders, independent of where it was read from. */
 interface HomeData {
   usedFixture: boolean
+  /** Clinical events only (non-clinical are hidden by default everywhere). */
   eventCount: number
+  /** Non-clinical events hidden from the counts, tiles and chips. */
+  nonClinicalCount: number
   societyCount: number
   societyCounts: Record<string, number>
   specialtyCounts: Record<string, number>
@@ -82,6 +85,9 @@ interface HomeData {
   sourceCount: number | null
 }
 
+/** Non-clinical by definition (UX Brief A section 2): never a homepage chip or tile, whatever the counts say. */
+const NON_CLINICAL_SPECIALTY = 'leadership-management'
+
 const societyName = (code: string | null) => (code ? (societyInfo(code)?.name ?? code) : null)
 
 /** Anonymous path: three narrow database functions, no table reads. */
@@ -91,6 +97,7 @@ function fromPreview(p: HomePreview): HomeData {
   return {
     usedFixture: false,
     eventCount: p.counts.events,
+    nonClinicalCount: p.counts.non_clinical ?? 0,
     societyCount: p.counts.societies,
     societyCounts,
     specialtyCounts,
@@ -144,11 +151,12 @@ async function fromDirectReads(supabase: ReturnType<typeof createServerClient>):
   return {
     usedFixture: overview.usedFixture,
     eventCount: overview.page.total,
+    nonClinicalCount: overview.facets?.nonClinical ?? 0,
     societyCount: Object.keys(societyCounts).length,
     societyCounts,
     specialtyCounts: facets?.specialty ?? {},
     onlineThisMonth: onlineThisMonth.page.total,
-    freeCount: facets?.priceBucket.free ?? null,
+    freeCount: facets?.band.free ?? null,
     closingTeaser: closingRows.flatMap((e) => {
       const meta = relativeDeadline(e.abstractDeadline, today)
       return meta ? [{ id: e.id, name: e.name, society: societyName(e.society), meta }] : []
@@ -191,7 +199,7 @@ export default async function HomePage() {
 
   const { usedFixture, eventCount, societyCount, societyCounts, specialtyCounts, closingTeaser, closingWithin14 } = data
 
-  const rankedSpecialties = SPECIALTY_PARENTS.filter((p) => p.slug !== 'other' && (specialtyCounts[p.slug] ?? 0) > 0).sort(
+  const rankedSpecialties = SPECIALTY_PARENTS.filter((p) => p.slug !== 'other' && p.slug !== NON_CLINICAL_SPECIALTY && (specialtyCounts[p.slug] ?? 0) > 0).sort(
     (a, b) => (specialtyCounts[b.slug] ?? 0) - (specialtyCounts[a.slug] ?? 0)
   )
 
@@ -246,7 +254,7 @@ export default async function HomePage() {
 
         <HomeHero eventCount={eventCount} societyCount={societyCount} quickEntries={quickEntries} />
 
-        <StatsRow stats={stats} />
+        <StatsRow stats={stats} nonClinicalCount={data.nonClinicalCount} />
 
         {closingTeaser.length > 0 && (
           <HomeSection

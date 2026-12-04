@@ -43,3 +43,9 @@ def test_gbp_boundaries(price, expected):
 def test_boundary_after_conversion():
     assert band(500 / 0.5, "XXX", {"XXX": 0.5}) == "over-500"   # exactly 500 GBP
     assert band(200, "XXX", {"XXX": 0.5}) == "100-300"          # exactly 100 GBP
+
+
+def test_nonpositive_rate_unknown():
+    assert band(200, "USD", {"USD": 0}) == "unknown"
+    assert band(200, "USD", {"USD": -0.5}) == "unknown"
+    assert band(0, "USD", {"USD": 0}) == "free"

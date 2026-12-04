@@ -22,6 +22,8 @@ export function PriceLabel({
   currency,
   size = 'sm',
   href,
+  approxGbp,
+  approxVisible = false,
   className,
 }: {
   min: number | null | undefined
@@ -30,6 +32,12 @@ export function PriceLabel({
   size?: 'sm' | 'md'
   /** Organiser URL; only used in the unknown state. */
   href?: string | null
+  /**
+   * Lowest fee converted to pounds. Shown as "approx. £X" (title always; printed under the price
+   * when `approxVisible`) for a non-GBP price, because the directory's price bands use the pound value.
+   */
+  approxGbp?: number | null
+  approxVisible?: boolean
   className?: string
 }) {
   const text = size === 'md' ? 'text-[0.9375rem]' : 'text-[0.8125rem]'
@@ -63,11 +71,18 @@ export function PriceLabel({
   }
 
   const hasRange = typeof max === 'number' && max > min
+  const approx =
+    currency && currency.toUpperCase() !== 'GBP' && typeof approxGbp === 'number' && approxGbp > 0
+      ? `approx. ${formatMoney(Math.max(1, Math.round(approxGbp)), 'GBP')}`
+      : null
 
   return (
-    <span className={cn('type-numeric font-medium text-fg', text, className)}>
-      {hasRange && <span className="mr-1 font-sans text-[0.6875rem] font-normal text-fg-subtle">from</span>}
-      {formatMoney(min, currency)}
+    <span className={cn('type-numeric font-medium text-fg', text, approx && approxVisible && 'inline-flex flex-col items-end', className)} title={approx ?? undefined}>
+      <span>
+        {hasRange && <span className="mr-1 font-sans text-[0.6875rem] font-normal text-fg-subtle">from</span>}
+        {formatMoney(min, currency)}
+      </span>
+      {approx && approxVisible && <span className="font-sans text-[0.6875rem] font-normal text-fg-subtle">{approx}</span>}
     </span>
   )
 }

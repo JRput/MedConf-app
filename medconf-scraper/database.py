@@ -5,6 +5,7 @@ import logging
 from supabase import create_client
 import money
 import location
+import description_boilerplate
 from config import SUPABASE_URL, SUPABASE_KEY
 from datetime import datetime, date, timedelta
 from typing import Optional, List, Dict, Any
@@ -122,8 +123,18 @@ def _normalise_location(row: Dict[str, Any], table: str, label: str, base: Optio
     return out
 
 
+def _drop_boilerplate_description(data: Dict[str, Any], label: str) -> None:
+    """Site-wide marketing / chrome text is not an event intro: write NULL instead (the repair tool's nulls
+    must not come back on the next scrape). Shared by every insert/update path."""
+    desc = data.get("description")
+    if isinstance(desc, str) and description_boilerplate.is_boilerplate(desc):
+        logger.info(f"description {label}: boilerplate rejected, written as NULL ({desc[:80]!r})")
+        data["description"] = None
+
+
 def insert_conference(data: Dict[str, Any]) -> int:
     """Insert a new conference record. Returns the new ID."""
+    _drop_boilerplate_description(data, f"new {str(data.get('conference_name', ''))[:40]!r}")
     try:
         data.update(_normalise_location(data, "conferences", f"new {str(data.get('conference_name', ''))[:40]!r}"))
     except Exception as e:  # noqa: BLE001 - never lose a scrape over the normaliser
@@ -138,6 +149,7 @@ def update_conference(conference_id: int, data: Dict[str, Any]) -> None:
     Location columns: when the change set touches the place, the stored place columns are read once
     and the merged row goes through location.normalise (Level-2 rule: the normaliser sees stored + new
     values; it writes a location column only when the key is in `data` or its value changes)."""
+    _drop_boilerplate_description(data, f"id={conference_id}")
     if any(k in data for k in _LOCATION_KEYS):
         try:
             cols = "city,region,venue_name,event_format,conference_name"

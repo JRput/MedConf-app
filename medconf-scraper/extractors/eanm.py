@@ -442,6 +442,8 @@ class EanmExtractor(BaseExtractor):
                 # "Novotel Al Barsha, Dubai": venue + city, no country given.
                 out["city"] = parts[-1]
                 out["venue_name"] = ", ".join(parts[:-1])[:200]
+        if "city" not in out:
+            out.update(EanmExtractor._excerpt_place(excerpt))
         # Body "Venue: X" line is the most explicit venue name.
         m = re.search(r"(?im)^\W*(?:conference\s+)?venue\s*:\s*([^\n]{3,160})$", body)
         if m:
@@ -460,6 +462,40 @@ class EanmExtractor(BaseExtractor):
             elif "venue_name" not in out and vparts and out.get("city", "").lower() not in vparts[0].lower():
                 out["venue_name"] = ", ".join(vparts[:-2] or vparts[:1])[:200]
         return out
+
+    _STREET_WORDS = r"(?:Allee|Stra(?:ß|ss)e|Str\.|Platz|Weg|Road|Street|Avenue|Boulevard|Rue|Via|Calle|Strada)"
+    _CITY_TOKENS = r"[^\W\d_][\w'\u2019.\-]*(?: [^\W\d_][\w'\u2019.\-]*){0,3}"
+
+    @staticmethod
+    def _excerpt_place(excerpt: str) -> Dict[str, Any]:
+        """Place carried by the calendar's excerpt when it holds no comma.
+
+        Shapes seen on eanm.org (2026-12-04): "Vienna"; "Val d\u2019Is\u00e8re (France)";
+        "Congress Center Leipzig Seehausener Allee 1 04356 Leipzig Germany" (venue, street,
+        postcode, city, country). Only these three shapes are read, so an excerpt that is a
+        sentence, a link or a meeting-room note never yields a city (LESSON #93).
+        """
+        ex = _flat(excerpt or "")
+        if not ex or "," in ex or "http" in ex or len(ex) > 160 \
+                or re.search(r"(?i)teams|zoom|webinar|online|event:|tba|tbc|to be|soon|detail|announce|website|venue|location|programme|register", ex):
+            return {}
+        m = re.fullmatch(rf"({EanmExtractor._CITY_TOKENS}) \(([^()]+)\)", ex)
+        if m and m.group(2).strip().lower() in _COUNTRIES:
+            return {"city": m.group(1).strip(), "region": m.group(2).strip()}
+        if re.fullmatch(rf"{EanmExtractor._CITY_TOKENS}", ex) and ex.lower() not in _COUNTRIES \
+                and len(ex.split()) <= 3:
+            return {"city": ex}
+        cc = "|".join(sorted((re.escape(c) for c in _COUNTRIES), key=len, reverse=True))
+        m = re.fullmatch(
+            rf"(?P<head>.+?)\s+(?P<zip>\d{{4,5}})\s+(?P<city>{EanmExtractor._CITY_TOKENS})\s+(?P<country>{cc})",
+            ex, re.I)
+        if m:
+            out: Dict[str, Any] = {"city": m.group("city").strip(), "region": m.group("country").strip()}
+            v = re.match(rf"(?P<venue>.+?)\s+\S+\s+{EanmExtractor._STREET_WORDS}\s*\d+\w*$", m.group("head"), re.I)
+            if v:
+                out["venue_name"] = v.group("venue").strip()[:200]
+            return out
+        return {}
 
     @staticmethod
     def _event_format(title: str, excerpt: str, body_flat: str, loc: Dict[str, Any]) -> Optional[str]:

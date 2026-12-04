@@ -21,6 +21,7 @@ def test_other_evidence_patterns():
 
 def test_genuine_intro_accepted():
     assert not is_boilerplate(GENUINE)
+    assert not is_boilerplate("Live reporting from the plenary and daily highlights sessions will run throughout the congress.")
     assert not is_boilerplate("")
     assert not is_boilerplate(None)
 

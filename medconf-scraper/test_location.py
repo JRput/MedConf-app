@@ -223,7 +223,7 @@ def test_cambridge_defaults_to_uk_but_follows_the_row():
 
 def test_conflict_between_city_and_region_country_fails_closed():
     r = n("Southampton", region="Bangladesh")
-    assert r.country is None and "country_conflict_city_vs_region" in r.reasons
+    assert (r.country, r.region) == (None, None) and "country_conflict_city_vs_region" in r.reasons   # non-canonical region removed
     r = n("Dublin", region="Ohio")                       # same name, the row says which one
     assert (r.country, r.region) == (US, "Ohio")
     assert n("Dublin").country == "Ireland"
@@ -441,3 +441,130 @@ def test_sessions_are_normalised(sb):
     assert (rows[0]["city"], rows[0]["region"], rows[0]["country"]) == ("Edinburgh", "Scotland", UK)
     assert rows[1]["city"] is None
     assert "event_format" not in rows[0]
+
+
+# ---------------------------------------------------------------- FV-loc: venue vs city conflicts (live before-values, read 2026-12-04)
+_LIVE = [  # id, city, stored region, venue_name (as stored, trimmed), format, expected reason
+    (1320, "Manchester", "Scotland", "SEC Glasgow, Scottish Event Campus, Glasgow, G3 8YW, United Kingdom Also of Interest British Society for Antimicrobial Chemotherapy's (BSAC) Antimicrobial Susceptibility Testing (AST) Hot Topic Webina", "in_person"),
+    (1323, "Glasgow", None, "Novotel London West, 1 Shortlands, Hammersmith, London , W6 8DR , United Kingdom Also of Interest 21st Annual Sickle Cell & Thalassaemia Conference 07 October 2026 London UK Complete Chronic Lymphocyt", "online"),
+    (1325, "Glasgow", None, "The Christie NHS FT , Education Centre (Dept 17), Wilmslow Road, Manchester, M20 4BX, United Kingdom Also of Interest 21st Annual Sickle Cell & Thalassaemia Conference 07 October 2026 London UK Comple", "online"),
+    (2591, "Manchester", None, "QEII Centre, Broad Sanctuary, London, SW1P 3EE, United Kingdom Also of Interest 21st Annual Sickle Cell & Thalassaemia Conference 07 October 2026 London Infection Prevention and Control (IPC) Partners", "online"),
+    (2877, "Liverpool", None, "QEII Centre, Broad Sanctuary, London, SW1P 3EE, United Kingdom Also of Interest St Mark's Gastrointestinal Histopathology Workshop 13 October 2026 Current Thinking in Haematological Malignancies (Manc", "hybrid"),
+    (1169, "Kettering", None, "University Hospital of Hartlepool, Holdforth Road, Hartlepool, TS24 9AH", "in_person"),
+    (547, "London", None, "Postgraduate Medical Education Centre Hucknall Road NOTTINGHAM NG5 1PB United Kingdom sarah.hutton11@nhs.net View in Google Maps Booking details Pricing notes: Full price: \u00a3500.00 Please ensure you ar", "in_person"),
+    (4047, None, None, "London Hilton Heathrow Airport Terminal 5, Poyle Road, Colnbrook, Heathrow, SL3", "online"),
+    (3522, "Glasgow", None, "The Hallam Conference Centre London Time: 12:45pm through to evening on Friday.", "hybrid"),
+]
+
+
+@pytest.mark.parametrize("cid,city,region,venue,fmt", _LIVE, ids=[str(r[0]) for r in _LIVE])
+def test_venue_pointing_at_another_region_never_derives_a_region(cid, city, region, venue, fmt):
+    r = normalise(venue_name=venue, city=city, region=region, event_format=fmt)
+    assert "region_conflict_venue" in r.reasons
+    assert r.region == region                       # the stored value is kept, nothing derived (1320 stays Scotland)
+    assert r.country == UK                          # both texts are UK: they agree on the country
+    if cid == 4047:
+        assert r.city is None                       # the city is not taken from a text whose postcode says Slough
+    else:
+        assert r.city == city
+
+
+def test_conflict_between_two_countries_sets_no_country():
+    r = n("Edinburgh", venue="Pune, India")
+    assert r.country is None and "country_conflict_venue" in r.reasons
+    r = n("Los Angeles", region="United States", venue="Washington, D.C.")
+    assert (r.region, r.country) == (None, US) and "region_conflict_venue" in r.reasons   # country name moves to country
+
+
+def test_agreeing_venue_still_derives_the_region_and_a_postcode_agrees_with_its_city():
+    assert n("Glasgow", venue="SEC Glasgow, G3 8YW").region == "Scotland"
+    r = n("London", venue="Novotel London West, Hammersmith, W6 8DR")
+    assert (r.region, r.country) == ("London", UK) and "region_conflict_venue" not in r.reasons
+
+
+# ---------------------------------------------------------------- FV-loc: known venues are whole names, postcode first
+def test_royal_college_of_physicians_other_institutions_are_not_the_london_college():
+    r = n(venue="Royal College of Physicians of Edinburgh")
+    assert (r.city, r.region, r.country) == ("Edinburgh", "Scotland", UK)
+    r = n(venue="Royal College of Physicians and Surgeons of Glasgow")
+    assert (r.city, r.region, r.country) == ("Glasgow", "Scotland", UK)
+    r = n(venue="Royal College of Physicians of Ireland, Dublin")
+    assert r.country == "Ireland" and r.country != UK
+    r = n(venue="Royal College of Physicians, London")
+    assert (r.city, r.region) == ("London", "London")
+    assert n(venue="Royal College of Physicians").city == "London"
+
+
+def test_a_postcode_is_checked_before_a_known_venue_name():
+    r = n(venue="Royal College of Physicians, Hospital Road, Leeds LS1 3EX")
+    assert r.region == "Yorkshire and the Humber"
+
+
+# ---------------------------------------------------------------- FV-loc: homonyms need a hint
+@pytest.mark.parametrize("name", ["Richmond", "Washington", "Portland"])
+def test_us_uk_homonyms_have_no_default_country(name):
+    for r in (n(venue=name), n(name)):
+        assert r.country is None
+    assert n(name, region="United Kingdom").country == UK or name == "Portland"
+
+
+def test_washington_variants():
+    assert n(venue="Washington").country is None
+    r = n(venue="Washington, DC")
+    assert (r.country, r.region) == (US, "District of Columbia")
+    r = n(venue="Washington, Tyne and Wear")
+    assert (r.country, r.region) == (UK, "North East")
+    assert n(venue="Washington, D.C.").country == US
+
+
+def test_richmond_follows_the_row_hint():
+    r = n("Richmond", region="Virginia")
+    assert (r.country, r.region) == (US, "Virginia")
+    assert n("Richmond", region="Surrey").country == UK
+
+
+def test_ambiguous_names_in_the_gazetteers_are_never_guessed():
+    world = json.loads((DATA / "world_cities.json").read_text())
+    uk = json.loads((DATA / "uk_places.json").read_text())
+    ukkeys = {L._key(k) for k in uk["places"]} | {L._key(k) for k in uk["aliases"]}
+    default = {L._key(k) for k in uk["_meta"]["uk_default_on_collision"]}
+    for name in ("Richmond", "Washington", "Portland"):
+        assert name not in world["cities"] and name in world["alternates"]
+    for name in world["cities"]:
+        k = L._key(name)
+        if k in ukkeys and k not in default:
+            assert n(name).country is None, name       # in both gazetteers, no default: needs a hint
+
+
+# ---------------------------------------------------------------- FV-loc: region that is a country name / dict venue
+def test_live_2829_and_rcog_london_rows_keep_region_and_report():
+    r = normalise(venue_name="75, Bournemouth Road, Chandlers Ford, Eastleigh, SO53 3AP, United Kingdom", city="Southampton",
+                  region="Bangladesh", event_format="in_person")
+    assert (r.region, r.country) == (None, None) and "country_conflict_city_vs_region" in r.reasons
+    for region, venue in (("Denmark", "Regional Hospital Viborg"), ("India", "Hotel Essentia, Indore")):
+        r = normalise(venue_name=venue, city="London", region=region, event_format="in_person")
+        assert r.region is None and r.country is None
+        assert {"country_conflict_city_vs_region", "country_conflict_venue", "region_conflict_venue"} & set(r.reasons)
+
+
+def test_region_that_is_a_country_name_moves_to_country_when_the_city_agrees_or_is_unknown():
+    r = n("Leiden", region="Netherlands")
+    assert (r.region, r.country) == (None, "Netherlands")
+    r = n(None, region="Brazil")
+    assert (r.region, r.country) == (None, "Brazil")
+
+
+def test_dict_string_venue_is_nulled_with_a_reason():
+    r = normalise(venue_name="{'images': [], 'linkedItemCodenames': [], 'linkedItems': [], 'links': []", city="Barcelona",
+                  region=None, event_format="in_person")
+    assert r.venue_name is None and "venue_dict_string" in r.reasons and (r.city, r.country) == ("Barcelona", "Spain")
+
+
+def test_conflict_rows_keep_only_a_canonical_stored_region():
+    r = normalise(venue_name="75, Bournemouth Road, Chandlers Ford, Eastleigh, SO53 3AP, United Kingdom", city="Southampton",
+                  region="Bangladesh", event_format="in_person")
+    assert r.region is None and r.country is None and "region_noncanonical_removed_on_conflict" in r.reasons
+    r = normalise(venue_name="Copenhagen", city="London", region="United Kingdom", event_format="in_person")
+    assert r.region is None and "region_noncanonical_removed_on_conflict" in r.reasons
+    r = normalise(venue_name="SEC Glasgow, G3 8YW", city="Manchester", region="Scotland", event_format="in_person")
+    assert r.region == "Scotland" and "region_noncanonical_removed_on_conflict" not in r.reasons

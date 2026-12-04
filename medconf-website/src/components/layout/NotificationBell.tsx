@@ -90,7 +90,7 @@ export function NotificationBell() {
           type="button"
           aria-label={`Notifications${unread > 0 ? `, ${unread} unread` : ''}`}
           className={cn(
-            'relative inline-flex size-9 shrink-0 items-center justify-center rounded-md text-fg-muted',
+            'relative inline-flex size-11 shrink-0 sm:size-9 items-center justify-center rounded-md text-fg-muted',
             'transition-colors duration-150 hover:bg-surface-hover hover:text-fg',
             'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none'
           )}
@@ -104,7 +104,7 @@ export function NotificationBell() {
         </button>
       </PopoverTrigger>
 
-      <PopoverContent align="end" className="w-[360px] p-0">
+      <PopoverContent align="end" className="w-[min(360px,calc(100vw-1rem))] p-0" collisionPadding={8}>
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <span className="text-[0.875rem] font-semibold text-fg-strong">Notifications</span>
           {unread > 0 && (
@@ -163,7 +163,7 @@ function FilterTab({ label, active, onClick }: { label: string; active: boolean;
     <button
       onClick={onClick}
       className={cn(
-        'rounded-md px-2 py-1 text-[0.75rem] font-medium transition-colors duration-150',
+        'min-h-11 rounded-md px-3 py-1 text-[0.75rem] sm:min-h-0 sm:px-2 font-medium transition-colors duration-150',
         active ? 'bg-surface-muted text-fg' : 'text-fg-muted hover:text-fg'
       )}
     >

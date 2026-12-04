@@ -3,8 +3,7 @@
 import * as React from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { parseDirectoryUrl, serializeDirectoryFilters } from '@/lib/directory-url'
-import type { DirectoryFacets, DirectoryFilters, DirectoryPage, DirectorySort } from '@/lib/directory-query'
-import { SOCIETIES } from '@/lib/taxonomy/societies'
+import { countActiveFilters, sortAfterQueryChange, type DirectoryFacets, type DirectoryFilters, type DirectoryPage, type DirectorySort } from '@/lib/directory-query'
 import { useSaved } from '@/hooks/useSaved'
 import { SearchInput } from './SearchInput'
 import { QuickFilterChips } from './QuickFilterChips'
@@ -114,15 +113,18 @@ export function DirectoryClient({
   function patch(p: FilterPatch) {
     const next: DirectoryFilters = { ...filters, ...p }
     if (!('page' in p)) next.page = 1
+    // Typing a search switches to Relevance, clearing it goes back to Date; an explicit sort stays.
+    if ('q' in p && !('sort' in p)) next.sort = sortAfterQueryChange(filters, next.q)
     navigate(next)
   }
 
   function clearAll() {
-    navigate({ ...filters, q: '', dateFrom: null, dateTo: null, datePreset: null, format: [], type: [], specialty: [], region: [], country: null, price: 'any', society: [], cpd: false, abstractsOpen: false, sort: filters.sort, page: 1 })
+    navigate({ ...filters, q: '', dateFrom: null, dateTo: null, datePreset: null, format: [], type: [], specialty: [], region: [], scope: null, countryName: [], nonClinical: false, price: 'any', society: [], cpd: false, abstractsOpen: false, sort: sortAfterQueryChange(filters, ''), page: 1 })
   }
 
-  const activeFilterCount = countSidebarFilters(filters)
-  const societyCount = Object.keys(SOCIETIES).length
+  const activeFilterCount = countActiveFilters(filters)
+  // Live societies from the facets (same definition as the homepage); hidden until the facets load.
+  const societyCount = data.facets?.societiesLive ?? null
 
   return (
     <div className="mx-auto max-w-[1320px] px-4 pb-20 sm:px-6">
@@ -132,7 +134,8 @@ export function DirectoryClient({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="type-h1 text-fg-strong">Conference directory</h1>
           <p className="type-mono-label text-fg-subtle">
-            {data.total.toLocaleString()} event{data.total === 1 ? '' : 's'} · {societyCount} societies
+            {data.total.toLocaleString()} event{data.total === 1 ? '' : 's'}
+            {societyCount !== null && ` · ${societyCount.toLocaleString()} societies`}
           </p>
         </div>
 
@@ -151,7 +154,7 @@ export function DirectoryClient({
               <FilterSheet filters={filters} facets={data.facets} activeCount={activeFilterCount} onChange={patch} onClearAll={clearAll} />
               <ActiveFilterChips filters={filters} onChange={patch} />
             </div>
-            <SortMenu value={filters.sort} onChange={(sort: DirectorySort) => patch({ sort })} />
+            <SortMenu value={filters.sort} hasQuery={!!filters.q.trim()} onChange={(sort: DirectorySort) => patch({ sort })} />
           </div>
 
           {signedOut ? (
@@ -170,6 +173,7 @@ export function DirectoryClient({
             onClearAll={clearAll}
             onBroadenDate={() => patch({ datePreset: null, dateFrom: null, dateTo: null })}
             hasDateFilter={!!(filters.datePreset || filters.dateFrom || filters.dateTo)}
+            scope={filters.scope}
             onRetry={() => navigate(filters)}
           />
           )}
@@ -181,19 +185,4 @@ export function DirectoryClient({
       </div>
     </div>
   )
-}
-
-function countSidebarFilters(f: DirectoryFilters): number {
-  let n = 0
-  if (f.datePreset || f.dateFrom || f.dateTo) n++
-  if (f.format.length) n++
-  if (f.type.length) n++
-  if (f.specialty.length) n++
-  if (f.region.length) n++
-  if (f.country) n++
-  if (f.price !== 'any') n++
-  if (f.society.length) n++
-  if (f.cpd) n++
-  if (f.abstractsOpen) n++
-  return n
 }

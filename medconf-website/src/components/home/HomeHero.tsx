@@ -37,7 +37,7 @@ export function HomeHero({
         </h1>
 
         <p className="mt-5 max-w-[56ch] text-[1.0625rem] leading-relaxed text-fg-muted">
-          <strong className="font-medium text-fg">{eventCount.toLocaleString('en-GB')} events</strong> from{' '}
+          <strong className="font-medium text-fg">{eventCount.toLocaleString('en-GB')} clinical events</strong> from{' '}
           {societyCount} royal colleges, faculties and international societies, re-checked every day. A free account
           unlocks search, fees, CPD points and abstract deadlines.
         </p>

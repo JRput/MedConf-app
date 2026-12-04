@@ -34,7 +34,10 @@ export interface DirectoryEvent {
   // Optional because toDirectoryEvent() (the original W1 builder, still used
   // by code that already has full Conference + PricingTier[] in hand) doesn't
   // populate them — only directoryEventFromRow() does.
-  country?: 'uk' | 'international' | 'unknown'
+  /** Place scope from the view (online / uk / international / unknown). */
+  country?: 'uk' | 'international' | 'unknown' | 'online'
+  /** Lowest tier converted to GBP (null when no tier is convertible). Used for the "approx. £" hint. */
+  priceFromGbp?: number | null
   sourceShortName?: string | null
   /** Organiser's own site (falls back to the booking URL) — used for "See organiser site" prompts. */
   organiserUrl?: string | null
@@ -117,7 +120,8 @@ export function directoryEventFromRow(row: DirectoryEventRow): DirectoryEvent {
     abstractDeadline: row.abstract_deadline,
     abstractDeadlineNote: row.abstract_deadline_note,
     abstractOpen: row.abstract_open && (!row.abstract_deadline || row.abstract_deadline >= new Date().toISOString().slice(0, 10)),
-    country: row.country_guess,
+    country: row.place_scope ?? row.country_guess,
+    priceFromGbp: row.price_from_gbp == null || !Number.isFinite(Number(row.price_from_gbp)) ? null : Number(row.price_from_gbp),
     sourceShortName: row.source_short_name,
     organiserUrl: row.organiser_url ?? row.booking_url ?? null,
   }
@@ -156,7 +160,16 @@ export interface DirectoryEventRow {
   source_short_name: string | null
   price_from: number | string | null // PostgREST may hand DECIMAL back as a string
   price_currency: string | null
-  country_guess: 'uk' | 'international' | 'unknown'
+  /** Legacy guess, superseded by place_scope. Do not use. */
+  country_guess?: 'uk' | 'international' | 'unknown'
+  // Added by 20261204000004 (UX Brief A)
+  is_non_clinical?: boolean
+  country?: string | null
+  place_scope?: 'online' | 'uk' | 'international' | 'unknown'
+  price_from_gbp?: number | string | null
+  price_from_currency?: string | null
+  price_band?: 'unknown' | 'free' | 'under-100' | '100-300' | '300-500' | 'over-500'
+  deadline_sort_key?: string | null
 }
 
 /** "Bristol" / "Bristol, South West" / "Online" — one place line, never blank. */
