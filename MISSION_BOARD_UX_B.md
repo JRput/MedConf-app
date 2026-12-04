@@ -30,12 +30,12 @@ Brief: `UX_ROADMAP/BRIEF_B.md` (owner approved); README decisions + standing che
 | B1 SQL | sonnet | migration 20261205000000_auto_reminders (prefs, source, fn, triggers, resync, view column, facets) + dry run + schema.sql | DONE (attempt 2: `course_sessions.course_id` fix + relevance RPC early-bird param) — dry run PASSED on production; APPLIED 25/25 checks; commit `dfeb958` | listed | dry run on production |
 | B2 jobs | sonnet | fire_reminders.py resync + copy; backfill tool; tests (B5, B6) | DONE — 9 tests; copy per contract ('ends tomorrow'/'is today'); past-target due rows now cancelled (`skipped_past`); backfill preflight waits for the `source` column (B1) | fire_reminders.py, test_fire_reminders.py, tools/backfill_auto_reminders.py | tests |
 | B3 website | sonnet | Settings toggles, ReminderPanel auto + early-bird option, unsave toast, chip + row label + dashboard section, placeholder removal, ReminderPanel lint | DONE — 636 vitest, tsc, lint 0 errors (ReminderPanel set-state-in-effect gone), build; Level 2: saved-first via two merged queries; write set widened to `components/domain/*`, `DirectoryClient.tsx`, `directory-source.ts`, fixtures; relevance RPC lacks the early-bird param → B1 asked to add it | listed | vitest/tsc/lint/build |
-| V1 | opus | blind review + skeptic lens | **FAIL → PUSH BLOCK**: B1 FAIL (HIGH-1 switched-off auto reminder revived by re-save / backfill re-run), B2 FAIL (MEDIUM-2 manual course-session reminder rewritten to the next session; MEDIUM-3 manual date changes only checked when due), B3/X2/X4 PASS_WITH_NOTES, X1/X3/X5 PASS; acceptance B1–B9 PASS on production; suites green | read-only | inbox |
+| V1 | opus | blind review + skeptic lens | RE-CHECK on `4e8d4e5`: **PASS, PUSH APPROVE** (all findings fixed; 2 LOW notes) — first pass: **FAIL → PUSH BLOCK**: B1 FAIL (HIGH-1 switched-off auto reminder revived by re-save / backfill re-run), B2 FAIL (MEDIUM-2 manual course-session reminder rewritten to the next session; MEDIUM-3 manual date changes only checked when due), B3/X2/X4 PASS_WITH_NOTES, X1/X3/X5 PASS; acceptance B1–B9 PASS on production; suites green | read-only | inbox |
 | Lens C | opus | hq-security-reviewer | PASS_WITH_NOTES (MDU fail-open on missing `dates`; `>` vs `>=` boundary drift cancels day-before reminders; resync failure green; raw error text; `_fetch_in` chunk cap) | read-only | inbox |
 | FB-sql | sonnet | migration 20261205000002: `reminder_target` `>=`; non-clinical v4 (tumour/MDT board meetings stay clinical) | DONE (attempt 2) — 129 tests; dry run PASSED on production (today-targets valid, resync keeps them, past/archived/on-demand/closed NULL, tumour/MDT clinical); **20261205000002 APPLIED, checks 10/10 (+ informational 164)**; live reminders unchanged (7 auto scheduled) | | |
-| FB-py | sonnet | fire_reminders.py (MED-2, MED-3, resync failure counted, logged fallback, no GBP default, start body, duplicate date text, chunking, `>=`), backfill skips existing keys, MDU `dates` key fail-closed | DISPATCHED | | |
+| FB-py | sonnet | fire_reminders.py (MED-2, MED-3, resync failure counted, logged fallback, no GBP default, start body, duplicate date text, chunking, `>=`), backfill skips existing keys, MDU `dates` key fail-closed | DONE — 11/11; suite 2144 (18 new tests fail on the old code); Level 2: date-changed note only when re-targeted on the firing day (no schema change); resync failure = error + purge step `if: always()`; live dry runs: fire_reminders 2 due with the new copy, backfill skips 6 existing / would create 1 | | |
 | FB-web | sonnet | ReminderPanel switch-off writes `source='manual'`, match on the unique key not target_date, mapped error text; privacy.md wording | DONE — 643 vitest, tsc, lint 0 errors, build; `switchOffPatch()`/`findSlot()`/`reminderErrorMessage()` in `src/lib/reminders/`; privacy.md line 36 + last_updated 5 Dec 2026; Level 2: switched-off rows listed as 'Switched off' with 'Turn on' | | |
-| gates | — | adversarial-review → proof-check; backfill apply; baseline refresh; docs; push; workflow run ids | PENDING | | |
+| gates | — | adversarial-review (V1 skeptic + Lens C) → proof-check PASSED → push; docs | DONE | | docs/reviews/adversarial-review-2026-12-04-ux-b.md |
 
 ## Log
 - 2026-12-04 — board opened; extras 5a (135 descriptions nulled) and 5d (UX_ROADMAP committed `71bab18`) done; wave 1 = 8 sonnet workers on disjoint write sets dispatched.
@@ -51,3 +51,28 @@ Brief: `UX_ROADMAP/BRIEF_B.md` (owner approved); README decisions + standing che
 - V1 (opus) verdict received: PUSH BLOCK (above). Lens C PASS_WITH_NOTES. Findings batched into ONE fix wave split by disjoint write sets: FB-sql ∥ FB-py ∥ FB-web (sonnet). Re-verification by the same V1 agent; then proof-check, push.
 - 2026-12-04 — FB-web DONE. Its concern (pre-fix switched-off rows still `source='auto'`) checked live: production has NO cancelled auto rows (the Switch-off button was never deployed) → no data migration needed. user_reminders owner UPDATE policy present (turn-on works under RLS).
 - 2026-12-04 — 20261205000002 APPLIED (reminder_target `>=`; non-clinical v4). Waiting on FB-py; then V1 re-check.
+- 2026-12-04 — Fix wave committed `4e8d4e5` (scraper 2144, vitest 643, tsc, lint 0 errors). V1 re-check requested on HEAD.
+- 2026-12-04 22:20 — **V1 re-check PASS, PUSH APPROVE.** Proof-check PASSED (0 CRITICAL / 0 HIGH open) → gate cleared. Review record: docs/reviews/adversarial-review-2026-12-04-ux-b.md.
+
+## Acceptance ledger (final)
+| id | result | evidence |
+|---|---|---|
+| B1 | PASS | dry run: open call 20 d out → one auto abstract row scheduled +13 (asserts on production, rolled back) |
+| B2 | PASS | earliest future early-bird +5 → registration_deadline scheduled today; past/later tiers ignored |
+| B3 | PASS | all prefs off → nothing; re-enable affects only future saves; Settings copy 'Applies to events you save from now on.' |
+| B4 | PASS | unsave cancels auto, keeps manual; toast copy |
+| B5 | PASS | moved abstract deadline → resync moves scheduled_for (+40/+33); closed call / archived → cancelled |
+| B6 | PASS | test_fire_reminders three texts; live dry run fires 'Abstract deadline for … in 3 days' and '… starts in 2 days' / 'Austin' |
+| B7 | PASS | facet early_bird_soon 4 == SQL count 4; dashboard section + empty state |
+| B8 | PASS | backfill dry run then apply: 7 auto rows (1 abstract, 6 start), 2 users, 49 saves; re-run now skips the 6 saves that have reminders |
+| B9 | PASS | dry-run snapshot asserted manual rows unchanged; production has 0 manual rows |
+| X1 | PASS | 'Location Online' → online; RCPCH 31 venue/city 100 %; Teams Valley kept |
+| X2 | PASS | FOM 34 / MDU 45 verified_empty success (sites genuinely empty); MDU missing-key fail-closed |
+| X3 | PASS | TBC = 'Location pending'; baseline refreshed, Regressions none |
+| X4 | PASS | carols / mince pies / board meetings (164 live); tumour/MDT boards clinical (v4) |
+| X5 | PASS | 39 rows → Medical Education; source rule in rcp/alsg/rcpsych |
+| X-desc | PASS | 135 junk descriptions nulled (CAS) |
+| X-placeholder | PASS | 'Your full name' |
+| X-roadmap | PASS | `71bab18` |
+
+**MISSION CLOSED 2026-12-04.** Follow-ups: session-pick fallback prefers the first session ≥ the stored date; firing-day test for the session case; shared fixture across the SQL/Python/TS target rules; RCPath extractor venue placeholder; gate could ignore sources with < 10 location rows (owner call).
