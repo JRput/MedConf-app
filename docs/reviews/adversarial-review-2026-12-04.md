@@ -55,3 +55,11 @@ Blast radius reviewed: `database.py` hooks on every nightly write (160 sources);
 Verdict covers: Brief A §1–§9 as delivered by tickets T1–T9, T3b, T5, T6, fix waves FV1/FV2/FV3; migrations 0000–0005; the applied location backfill and notification clean-up.
 
 Coverage + limits: both lenses read code + migrations and ran read-only production checks (anon key, service key, SQL); neither executed the rollback files nor opened a signed-in browser session. Residual risk after FV4: the price-band semantic drift on mixed-currency events, and the pre-existing two-statement alert insert.
+
+## Fix outcomes (appended after re-verification, same day)
+- HIGH (in-person → online on the write path): FIXED `8eb8fa5` — marker only when the whole segment is one; title-only rule further restricted in `0fb5782` to empty stored format + empty venue/city, bare "zoom" dropped. Re-check PASS (Lens B).
+- MEDIUM dashboard feeds: FIXED `8eb8fa5` → the fix itself regressed leadership users (`eq.undefined` → 22P02 → empty feeds), caught by the proof-check re-run; corrected in `0fb5782` with a recording-client test for both branches. Re-check PASS.
+- MEDIUM "City, ST" hints / partial matches; MEDIUM St-prefixed cities; MEDIUM remediator normalises city/venue patches; MEDIUM ACEP robots gating + body cap: FIXED `8eb8fa5`, re-check PASS.
+- LOW fixed: live-count alert titles; live-id cache; privacy.md wording + date; PGRST202-only fallback + warnings; country-probe cache narrowed + logged; FX default UA + read cap + EUR band + workflow permissions/timeout; cleanup tool comma-safe; St. Petersburg homonym (bare → nothing; "Hilton, FL 33701" fails closed rather than resolving Florida — LOW follow-up).
+- Filed as follow-ups (not fixed): price-band semantics Py/TS vs SQL on mixed-currency events + shared fixture; `full_name` CHECK constraint; URL array caps; pre-existing two-statement alert insert; scraper update without CAS vs the remediator; RCGP venue line without a city line; EANM "Saint Petersburg".
+Proof-check: PASSED after the re-run (0 CRITICAL / 0 HIGH open) — gate cleared, main pushed `0fb5782`.

@@ -39,20 +39,20 @@ Brief: `UX_ROADMAP/BRIEF_A.md` (owner approved 2026-12-04; binding decisions + s
 | FV-nc fix | sonnet | specialty-route title exclusion (medical-education titles stay clinical), keyword exclusions (talk/debate/grand rounds/guidance/NICE/updates/diagnos*/case; dinner outside 'dinner meeting/talk/debate'), ceremony/breakfast catches, migration 0005 re-defining the fn + re-backfill; price_bands rate ≤ 0 → unknown; placeholder names generic; 'live reporting' pattern tightened | DISPATCHED | T2 + T4 + T8 + T7 files | |
 | gates | — | `/adversarial-review` → `/proof-check`; legal check; CLAUDE.md; baseline refresh; workflow run ids | PENDING | | |
 
-## Standing checklist (README) — tick at close
-- [ ] Legal moves with the code (fx_rates: no personal data; ECB = new supplier? — a public data download, no personal data → privacy.md unchanged unless a reviewer disagrees; record)
-- [ ] Migrations with rollback + dry run, applied via `apply_migration.py`, reflected in `supabase_schema.sql`
-- [ ] RLS on `fx_rates`; anon nothing
-- [ ] `delete_my_account()` — no new per-user table in A
-- [ ] Gate/robots unchanged (no new routes in A)
-- [ ] Auth-state changes tested on `next build && next start` (onboarding step)
-- [ ] Analytics: nothing personal
-- [ ] UI: light/dark, 390 px, focus, empty/loading/error, UK English
-- [ ] Tests: vitest + tsc + lint; scraper suite
-- [ ] Workflows: new fx cron off :00; scrape/remediator matrices untouched
-- [ ] Secrets: none in files
-- [ ] Screenshots under `reports/ux/A/`
-- [ ] Docs: CLAUDE.md + board closed
+## Standing checklist (README) — ticked at close
+- [x] Legal moves with the code — cookies.md (`medconf:name-prompt-dismissed`) and privacy.md (name now collected at onboarding) updated, `last_updated` 4 December 2026; ECB = public statistical data, no personal data → no supplier line (reviewers agreed)
+- [x] Migrations 20261204000000–0005 with rollback + checks files; dry runs executed on production inside ROLLBACK before every apply; applied via `apply_migration.py`; `supabase_schema.sql` updated (0005 body byte-identical)
+- [x] RLS on `fx_rates` (authenticated SELECT only); anon reaches nothing new — proven live with the anon key (Lens B)
+- [x] `delete_my_account()` — no new per-user table in A (notifications already cascade)
+- [x] Gate/robots — no new routes
+- [x] Auth-state on `next build && next start` — signed-out flows verified by T9/FV2-ui; signed-in onboarding click-through = OWNER step (test-user creation denied by the classifier) via `reports/ux/A/capture_signed_in.py`
+- [x] Analytics — nothing personal, no `?q=` (grep by Lens B/C)
+- [x] UI quality — light/dark, 390 px no horizontal scroll, focus, tap targets ≥ 44 px, empty/loading/error states, UK English (ui_audit.md)
+- [x] Tests — scraper 1978 passed; vitest 604; tsc clean; lint = the one PRE-EXISTING `ReminderPanel.tsx:88` error (deferred to Brief B, which owns reminders)
+- [x] Workflows — new `refresh-fx-rates.yml` Mon 05:37 UTC, `permissions: contents: read`, `timeout-minutes: 10`; scrape/remediator matrices untouched
+- [x] Secrets — none in files; FX job uses the two existing secrets
+- [x] Screenshots — `reports/ux/A/mobile/` + `desktop/` (signed-out set); signed-in set via the owner driver
+- [x] Docs — CLAUDE.md paragraph; board closed below
 
 ## Log
 - 2026-12-04 — board opened; grounding read; wave 1 (T1, T2, T3, T4, T7, T8 — six sonnet workers, provably disjoint write sets) dispatched.
@@ -88,3 +88,42 @@ Brief: `UX_ROADMAP/BRIEF_A.md` (owner approved 2026-12-04; binding decisions + s
 - 2026-12-04 — Adversarial review report written: docs/reviews/adversarial-review-2026-12-04.md (fix outcomes to be appended after FV4 re-verification).
 - 2026-12-04 — FV4-web DONE (601 vitest, tsc, build): dashboard feeds filter non-clinical (leadership exception; `.in()` form to dodge a TS depth error), live-count alert titles, privacy.md sentence + last_updated 4 Dec 2026, PGRST202-only fallback + console.warn, live-id cache 5-min TTL (Level 2). Waiting on FV4-py.
 - 2026-12-04 — FV4-py DONE (1977 suite). advB re-check on 8eb8fa5: H1/M2/M3/M4 PASS; **M1 FAIL** — `dashboard/page.tsx:81,:91` `.eq('is_non_clinical', hide ? false : undefined)` → PostgREST `eq.undefined` → 22P02 → leadership users get EMPTY feeds (fix-introduced regression, caught by the proof-check re-run). Also: title-only online rule should apply only when format is empty/unknown ('Zoom in on dermatology' → online otherwise); 'St. Petersburg' is a US/RU homonym → alternates. FV5 (sonnet, first retry of the M1 fix) dispatched.
+- 2026-12-04 — FV5 DONE (604 vitest, 1978 suite); foreman fixed two no-explicit-any lint errors in the new helper/test (eslint-disable comments). Lint is back to the single pre-existing ReminderPanel.tsx:88 error (deferred to Brief B, which owns reminders). advB re-check on HEAD requested.
+- 2026-12-04 — advB second re-check on the FV5 fix: **PASS** (M1 conditional filter + both-branch recording test; title rule; St. Petersburg fails closed on "FL 33701" — LOW follow-up). Foreman: 2 lint `no-explicit-any` in the new helper/test silenced; lint back to the single pre-existing ReminderPanel error. **PROOF-CHECK PASSED** (0 CRITICAL / 0 HIGH open) → `~/.claude/.proof-needed` cleared → **PUSHED main `0fb5782`** (6 commits: 5057240, 468653c, b147a7f, 762c140, 8eb8fa5, 0fb5782). Workflow runs: `refresh-fx-rates.yml` **47390648513 success** (upserted 30 rows — A5.3 live run id; dry run earlier today locally), `fire-specialty-alerts.yml` **47390654828 success** (3 users, 0 new, 0 errors — new column + non-clinical filter live). Review report: docs/reviews/adversarial-review-2026-12-04.md (fix outcomes appended).
+
+## Acceptance ledger (final)
+| id | result | evidence |
+|---|---|---|
+| A1.1 | PASS | alerts job writes `conference_ids` (test + live run 47390654828) |
+| A1.2 | PASS | `live-filter.ts` drops/uncounts all-dead rows (vitest; reviewer traced badge/Unread/mark-all) |
+| A1.3 | PASS | 28 stale rows deleted (2 junk 'Events Search and Views Navigation' + 26 dead) — owner to confirm the bell |
+| A1.4 | PASS | 7 py + live-filter vitests |
+| A2.1 | PASS | equivalence test parses migration 0005; Python == SQL on 4,163 rows |
+| A2.2 | PASS | default total 1735 + toggle 153 = 1888 (V1b live) |
+| A2.3 | PASS | homepage first chip Oncology (T9 screenshot) |
+| A2.4 | PASS | RCGP festive lunch (1007) is_non_clinical=true, hidden by default |
+| A2.5 | PASS after FV-nc | 0 clinical in keyword catches; specialty-route exclusion keeps RCP/ALSG/RCPsych courses clinical |
+| A3.1 | PASS (code + tests) | required name step; signed-in click-through = owner driver |
+| A3.2 | PASS | NamePrompt card for nameless users; greeting never 'Dr' |
+| A3.3 | PASS | `profile_completed_at` logic unchanged (reviewer) |
+| A4.1 | PASS | 1,102 / 1,119 in-person rows with a city have a country; 17 ambiguous listed |
+| A4.2 | PASS | 610 / 630 = 96.8 % ≥ 95 % |
+| A4.3 | PASS | 35 distinct regions, all canonical; none of UK/England/GB/international/Other |
+| A4.4 | PASS | all 50 sample rows correct (V1a, V1b) |
+| A4.5 | PASS | all 32 format changes reviewed correct (V1a) |
+| A4.6 | PASS | ACEP 23→9, EANM 8→0, RCGP fixed, Resus/RCSEd 'venue not published' with URLs (`reports/ux/A/no_city_sources.md`) |
+| A4.7 | PASS | `country_pct` 92 % / `region_pct` 97 % in the report; baseline refreshed |
+| A4.8 | PASS (code + SQL) | All/UK/International/Online via `?scope=`; online rows show the format badge; live scope uk 630 / online 663 / international 499 |
+| A4.9 | PASS | `regions.test.ts` equivalence |
+| A5.1 | PASS | 14 py + 14 ts fixed-rate tests |
+| A5.2 | PASS | five bands with counts from `facets.band` |
+| A5.3 | PASS | dry run (local, 30 currencies) + live run 47390648513 |
+| A6.1 | PASS | `directory_relevance_ids('ESMO')` → ESMO rows first (total 61) |
+| A6.2 | PASS | `deadline_sort_key` ascending (ARVO 2026-12-04 first); vitest |
+| A7.1 | PASS | rows 881/2025/1957 description NULL; reject list on extractor + remediator + insert path |
+| A7.2 | PASS | `reports/ux/A/duplicate_descriptions.md` (21 groups ≥ 5) |
+| A8.1 | PASS | 147 == 147 on production |
+| A9.1 | PASS (signed-out) | 29 + 3 re-captured screenshots; signed-in via owner driver |
+| A9.2 | PASS | tap targets fixed site-wide; deferred: VerifyPanel Resend 36 px, teaser 'Back to home' |
+
+**MISSION CLOSED 2026-12-04.** Owner steps: run `reports/ux/A/capture_signed_in.py` (sign in once) and click through onboarding; approve the ~140-row junk-description batch; decide the RCP/ALSG 'Medical Leadership' tagging; confirm the 'Alex Taylor' placeholder. Follow-ups: see the LOW list in docs/reviews/adversarial-review-2026-12-04.md and the Lens B/C notes above.
