@@ -240,6 +240,10 @@ CREATE TABLE IF NOT EXISTS notification_preferences (
     email_abstract_deadlines BOOLEAN DEFAULT TRUE,
     email_price_changes BOOLEAN DEFAULT FALSE,
     email_frequency TEXT DEFAULT 'weekly',
+    -- 20261205000000 (UX Brief B): automatic reminders on save; a user with no row has all three on
+    auto_remind_abstract BOOLEAN NOT NULL DEFAULT TRUE,
+    auto_remind_early_bird BOOLEAN NOT NULL DEFAULT TRUE,
+    auto_remind_start BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -263,10 +267,13 @@ CREATE TABLE IF NOT EXISTS user_reminders (
     sent_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW(),
+    -- 20261205000000 (UX Brief B): 'auto' = created by the saved_conferences trigger
+    source TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('manual','auto')),
     UNIQUE (user_id, conference_id, reminder_type, lead_time_days)
 );
 CREATE INDEX IF NOT EXISTS idx_user_reminders_user ON user_reminders(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_reminders_scheduled ON user_reminders(scheduled_for) WHERE status = 'scheduled';
+CREATE INDEX IF NOT EXISTS idx_user_reminders_status_source_scheduled ON user_reminders(status, source, scheduled_for);
 
 -- Table: notifications
 -- The in-app notification feed surfaced in the bell dropdown.
@@ -957,7 +964,7 @@ GRANT EXECUTE ON FUNCTION public.delete_my_account() TO authenticated;
 --   0002 conferences.country / course_sessions.country (columns above) + indexes (below)
 --   0003 fx_rates (below)
 --   0005 is_non_clinical v2 (the function body below; backfill is in the migration only)
---   0004 directory_events view (+7 columns), directory_facets (16 parameters), directory_relevance_ids,
+--   0004 directory_events view (+7 columns), directory_facets (16 parameters; 17 since UX Brief B), directory_relevance_ids,
 --        home_preview (edited in place in the ACCESS GATE section above)
 -- Access: everything below is signed-in only; anon still reaches directory data solely through
 -- home_preview / event_preview / sitemap_events.
@@ -968,10 +975,10 @@ CREATE OR REPLACE FUNCTION public.is_non_clinical(p_title text, p_specialty text
 RETURNS boolean LANGUAGE sql IMMUTABLE PARALLEL SAFE SET search_path = pg_catalog AS $f$
   SELECT (lower(COALESCE(p_specialty, '')) = ANY (ARRAY['leadership & management', 'medical leadership', 'faculty & networking', 'finance & pensions', 'risk management', 'medico-legal', 'professionalism & ethics', 'wellbeing', 'leadership, management & professional practice']::text[])
           AND COALESCE(p_title, '') !~* '\y(update\s+in\s+medicine|paces|h?mimms|major\s+incident|teach\w*|supervis\w*|educators?|trainers?|training|medicine|surgery|surgical|resuscitation|life\s+support|simulation|exam\w*|humanitarian)\y')
-      OR (COALESCE(p_title, '') ~* '(\y(christmas|xmas|festive|summer|winter|spring|autumn|holiday)\s+(lunch|dinner|party|drinks|social|celebration|supper|tea|fair|market)\y|\yretire(d|ment)\s+(members?|doctors?|fellows?|social|lunch|dinner|group)\y|\yretired\y.*\y(group|members?|social)\y|\yagm\y|\yannual\s+general\s+meeting\y|\ymembers?[''’]?s?[''’]?\s+(meeting|forum|evening|lunch|dinner|social|drinks|reception|celebration)\y|\ynetworking\s+(drinks|dinner|lunch|reception|social|breakfast)\y|\yreceptions?\y(?!\s+(meeting|talk|debate|symposi\w*))|\ygala\y|\y(annual|charity|summer|winter|gala|president[''’]?s?|hospital)\s+ball\y|\yball\s+(20\d\d|night)\y|\ycarol\s+(service|concert|celebration)\y|\y(quiz|ceilidh|fundrais(er|ers|ing)|escape\s+room)\y|\yburns\s+(night|supper)\y|\y(wellbeing|charity|sponsored|fun)\s+(walk|run)\y|\yawards?\s+(ceremony|ceremonies|dinner|night|evening|lunch|presentation)\y|\y(diploma|admissions?|graduation|degree|prize|medal)\s+ceremon(y|ies)\y|\ydinner\y(?!\s+(meeting|talk|debate|symposi\w*))|\ycelebration\y|\ysocial\y(?!\s+(care|work|media|prescribing|determinants?|inequalit\w+|justice|medicine|history|science|psychiatry|anxiety|communication|cognition|emotional)))'
+      OR (COALESCE(p_title, '') ~* '(\y(christmas|xmas|festive|summer|winter|spring|autumn|holiday)\s+(lunch|dinner|party|drinks|social|celebration|supper|tea|fair|market)\y|\yretire(d|ment)\s+(members?|doctors?|fellows?|social|lunch|dinner|group)\y|\yretired\y.*\y(group|members?|social)\y|\yagm\y|\yannual\s+general\s+meeting\y|\ymembers?[''’]?s?[''’]?\s+(meeting|forum|evening|lunch|dinner|social|drinks|reception|celebration)\y|\ynetworking\s+(drinks|dinner|lunch|reception|social|breakfast)\y|\yreceptions?\y(?!\s+(meeting|talk|debate|symposi\w*))|\ygala\y|\y(annual|charity|summer|winter|gala|president[''’]?s?|hospital)\s+ball\y|\yball\s+(20\d\d|night)\y|\ycarol\s+(service|concert|celebration)\y|\ycarols\y|\ymince\s+pies?\y|\y(faculty\s+)?board\s+meetings?\y|\y(quiz|ceilidh|fundrais(er|ers|ing)|escape\s+room)\y|\yburns\s+(night|supper)\y|\y(wellbeing|charity|sponsored|fun)\s+(walk|run)\y|\yawards?\s+(ceremony|ceremonies|dinner|night|evening|lunch|presentation)\y|\y(diploma|admissions?|graduation|degree|prize|medal)\s+ceremon(y|ies)\y|\ydinner\y(?!\s+(meeting|talk|debate|symposi\w*))|\ycelebration\y|\ysocial\y(?!\s+(care|work|media|prescribing|determinants?|inequalit\w+|justice|medicine|history|science|psychiatry|anxiety|communication|cognition|emotional)))'
           AND COALESCE(p_title, '') !~* '\y(symposi\w+|course|workshop|webinar|lecture|masterclass|scientific|abstracts?|clinical|research|study\s+day|training|teaching|updates?|seminar|guidelines?|surgery|surgical|cancer|oncology|cardiology|patient|simulation|exam\w*|talk|debate|grand\s+rounds|guidance|nice|diagnos\w*|case|advances|managing|insulin|antibiotic\w*)\y'
           AND (COALESCE(p_title, '') !~* '\ymeeting\y'
-               OR COALESCE(p_title, '') ~* '\y(agm|annual\s+general\s+meeting|members?[''’]?s?[''’]?\s+meeting|retired)\y')
+               OR COALESCE(p_title, '') ~* '\y(agm|annual\s+general\s+meeting|members?[''’]?s?[''’]?\s+meeting|board\s+meetings?|retired)\y')
           AND (COALESCE(p_title, '') !~* '\y(conference|congress)\y'
                OR COALESCE(p_title, '') ~* '\y(dinner|lunch|gala|ball|reception|drinks)\y'))
 $f$;
@@ -1026,7 +1033,7 @@ ALTER TABLE public.conferences
 CREATE INDEX IF NOT EXISTS idx_conferences_search_vector ON public.conferences USING GIN (search_vector);
 
 -- ------------------------------------------------------------
--- 1. directory_events view
+-- 1. directory_events view (+ next_early_bird_deadline)
 -- ------------------------------------------------------------
 -- price_from / price_currency / price_from_currency: the displayed "from" price, unchanged: the
 -- lowest raw tier amount and the currency of that tier (ties on amount: alphabetical currency, so the
@@ -1104,7 +1111,9 @@ SELECT
   CASE
     WHEN c.abstract_open IS TRUE AND c.abstract_deadline >= current_date THEN c.abstract_deadline
     ELSE NULL
-  END AS deadline_sort_key
+  END AS deadline_sort_key,
+  -- appended by 20261205000000 ------------------------------------------------
+  eb.next_early_bird_deadline
 FROM public.conferences c
 LEFT JOIN public.scraper_sources s ON s.id = c.source_id
 LEFT JOIN LATERAL (
@@ -1120,6 +1129,11 @@ LEFT JOIN LATERAL (
   JOIN public.fx_rates fx ON fx.currency = pt.currency
   WHERE pt.conference_id = c.id
 ) g ON true
+LEFT JOIN LATERAL (
+  SELECT MIN(pt.early_bird_deadline) AS next_early_bird_deadline
+  FROM public.pricing_tiers pt
+  WHERE pt.conference_id = c.id AND pt.early_bird_deadline >= current_date
+) eb ON true
 WHERE c.archived = FALSE;
 
 -- Posture as today: signed-in users read the view, anon nothing (CREATE OR REPLACE keeps the grants;
@@ -1128,11 +1142,15 @@ REVOKE SELECT ON public.directory_events FROM PUBLIC, anon;
 GRANT SELECT ON public.directory_events TO authenticated;
 
 -- ------------------------------------------------------------
--- 2. directory_facets
+-- 2. directory_facets (+ p_early_bird_soon, facet key early_bird_soon)
 -- ------------------------------------------------------------
 -- Old signature dropped first: two overloads sharing a name make PostgREST named-argument calls ambiguous.
 DROP FUNCTION IF EXISTS public.directory_facets(
   text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean
+);
+DROP FUNCTION IF EXISTS public.directory_facets(
+  text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
+  boolean, text, text[], text
 );
 
 -- Standard faceting as before: each facet applies every active filter except its own. Legacy
@@ -1158,7 +1176,8 @@ CREATE OR REPLACE FUNCTION public.directory_facets(
   p_non_clinical boolean DEFAULT false,
   p_scope text DEFAULT NULL,
   p_country_name text[] DEFAULT NULL,
-  p_band text DEFAULT NULL
+  p_band text DEFAULT NULL,
+  p_early_bird_soon boolean DEFAULT false
 )
 RETURNS jsonb
 LANGUAGE sql
@@ -1183,7 +1202,9 @@ AS $$
       (p_scope IS NULL OR d.place_scope = p_scope) AS ok_scope,
       (p_country_name IS NULL OR d.country = ANY(p_country_name)) AS ok_cname,
       (p_band IS NULL OR d.price_band = p_band) AS ok_band,
-      (p_non_clinical IS TRUE OR d.is_non_clinical = FALSE) AS ok_nc
+      (p_non_clinical IS TRUE OR d.is_non_clinical = FALSE) AS ok_nc,
+      (p_early_bird_soon IS NOT TRUE
+        OR d.next_early_bird_deadline BETWEEN current_date AND current_date + 14) AS ok_eb
     FROM public.directory_events d
     WHERE (p_q IS NULL OR p_q = '' OR d.search_vector @@ websearch_to_tsquery('english', p_q))
       AND (p_date_from IS NULL OR d.start_date >= p_date_from)
@@ -1195,35 +1216,35 @@ AS $$
     SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
       SELECT coalesce(event_format, 'unspecified') AS k, count(*) AS cnt FROM f
       WHERE ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
-        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc AND ok_eb
       GROUP BY 1) x
   ),
   by_type AS (
     SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
       SELECT event_type AS k, count(*) AS cnt FROM f
       WHERE ok_format AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
-        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc AND ok_eb
       GROUP BY 1) x
   ),
   by_region AS (
     SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
       SELECT coalesce(region, 'unspecified') AS k, count(*) AS cnt FROM f
       WHERE ok_format AND ok_type AND ok_country AND ok_society AND ok_cpd
-        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc AND ok_eb
       GROUP BY 1) x
   ),
   by_country AS (
     SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
       SELECT country_guess AS k, count(*) AS cnt FROM f
       WHERE ok_format AND ok_type AND ok_region AND ok_society AND ok_cpd
-        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc AND ok_eb
       GROUP BY 1) x
   ),
   by_society AS (
     SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
       SELECT coalesce(society, 'unspecified') AS k, count(*) AS cnt FROM f
       WHERE ok_format AND ok_type AND ok_region AND ok_country AND ok_cpd
-        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc AND ok_eb
       GROUP BY 1) x
   ),
   by_price_bucket AS (
@@ -1239,21 +1260,21 @@ AS $$
         count(*) AS cnt
       FROM f
       WHERE ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd
-        AND ok_scope AND ok_cname AND ok_nc
+        AND ok_scope AND ok_cname AND ok_nc AND ok_eb
       GROUP BY 1) x
   ),
   by_cpd AS (
     SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
       SELECT coalesce(cpd_accredited, FALSE)::text AS k, count(*) AS cnt FROM f
       WHERE ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_price
-        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc AND ok_eb
       GROUP BY 1) x
   ),
   by_specialty_raw AS (
     SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
       SELECT coalesce(specialty, 'unspecified') AS k, count(*) AS cnt FROM f
       WHERE ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
-        AND ok_scope AND ok_cname AND ok_band AND ok_nc
+        AND ok_scope AND ok_cname AND ok_band AND ok_nc AND ok_eb
       GROUP BY 1) x
   ),
   -- new facets ---------------------------------------------------------
@@ -1261,7 +1282,7 @@ AS $$
     SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
       SELECT place_scope AS k, count(*) AS cnt FROM f
       WHERE ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
-        AND ok_cname AND ok_band AND ok_nc
+        AND ok_cname AND ok_band AND ok_nc AND ok_eb
       GROUP BY 1) x
   ),
   -- International countries only, the 60 largest (ties: alphabetical).
@@ -1270,7 +1291,7 @@ AS $$
       SELECT country AS k, count(*) AS cnt FROM f
       WHERE place_scope = 'international' AND country IS NOT NULL
         AND ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
-        AND ok_scope AND ok_band AND ok_nc
+        AND ok_scope AND ok_band AND ok_nc AND ok_eb
       GROUP BY country
       ORDER BY count(*) DESC, country ASC
       LIMIT 60) x
@@ -1279,7 +1300,7 @@ AS $$
     SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
       SELECT price_band AS k, count(*) AS cnt FROM f
       WHERE ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd
-        AND ok_scope AND ok_cname AND ok_nc
+        AND ok_scope AND ok_cname AND ok_nc AND ok_eb
       GROUP BY 1) x
   ),
   -- Non-clinical events matching every OTHER active filter (label of the toggle).
@@ -1287,13 +1308,21 @@ AS $$
     SELECT count(*) AS n FROM f
     WHERE is_non_clinical
       AND ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
-      AND ok_scope AND ok_cname AND ok_band
+      AND ok_scope AND ok_cname AND ok_band AND ok_eb
   ),
   -- Distinct societies over the base set (query, dates, specialty, abstracts) honouring only the
   -- non-clinical switch: with default parameters this is the number of societies that have events.
   societies_live AS (
     SELECT count(DISTINCT society) AS n FROM f
     WHERE ok_nc AND society IS NOT NULL AND society <> ''
+  ),
+  -- Events whose next early-bird deadline falls in the next 14 days, honouring every OTHER active
+  -- filter (the label of the "Early bird ending soon" chip); ok_eb itself is not applied here.
+  early_bird_soon AS (
+    SELECT count(*) AS n FROM f
+    WHERE next_early_bird_deadline BETWEEN current_date AND current_date + 14
+      AND ok_format AND ok_type AND ok_region AND ok_country AND ok_society AND ok_cpd AND ok_price
+      AND ok_scope AND ok_cname AND ok_band AND ok_nc
   )
   SELECT jsonb_build_object(
     'format', (SELECT j FROM by_format),
@@ -1308,27 +1337,33 @@ AS $$
     'scope', (SELECT j FROM by_scope),
     'country_name', (SELECT j FROM by_country_name),
     'band', (SELECT j FROM by_band),
-    'societies_live', (SELECT n FROM societies_live)
+    'societies_live', (SELECT n FROM societies_live),
+    'early_bird_soon', (SELECT n FROM early_bird_soon)
   );
 $$;
 
 REVOKE ALL ON FUNCTION public.directory_facets(
   text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
-  boolean, text, text[], text
+  boolean, text, text[], text, boolean
 ) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.directory_facets(
   text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
-  boolean, text, text[], text
+  boolean, text, text[], text, boolean
 ) TO authenticated, service_role;
 
 -- ------------------------------------------------------------
--- 3. directory_relevance_ids: ids of one page, best match first
+-- 3. directory_relevance_ids (+ p_early_bird_soon): ids of one page, best match first
 -- ------------------------------------------------------------
 -- Same filters as directory_facets (every one applied). Ordered by relevance: a hit in the event's
 -- own name counts first (+1, so "ESMO" lists the ESMO congresses before a society page that merely
 -- mentions ESMO), then ts_rank on search_vector, then the soonest start date, then id.
 -- `total` is the number of matching rows (same on every returned row). Blank query = no rows.
 -- p_limit is clamped to 0..200.
+DROP FUNCTION IF EXISTS public.directory_relevance_ids(
+  text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
+  boolean, text, text[], text, integer, integer
+);
+
 CREATE OR REPLACE FUNCTION public.directory_relevance_ids(
   p_q text,
   p_date_from date DEFAULT NULL,
@@ -1347,7 +1382,8 @@ CREATE OR REPLACE FUNCTION public.directory_relevance_ids(
   p_country_name text[] DEFAULT NULL,
   p_band text DEFAULT NULL,
   p_limit integer DEFAULT 30,
-  p_offset integer DEFAULT 0
+  p_offset integer DEFAULT 0,
+  p_early_bird_soon boolean DEFAULT false
 )
 RETURNS TABLE(id integer, total bigint)
 LANGUAGE sql
@@ -1386,6 +1422,8 @@ AS $$
       AND (p_country_name IS NULL OR d.country = ANY(p_country_name))
       AND (p_band IS NULL OR d.price_band = p_band)
       AND (p_non_clinical IS TRUE OR d.is_non_clinical = FALSE)
+      AND (p_early_bird_soon IS NOT TRUE
+           OR d.next_early_bird_deadline BETWEEN current_date AND current_date + 14)
   )
   SELECT hit_id AS id, count(*) OVER () AS total
   FROM hits
@@ -1396,10 +1434,196 @@ $$;
 
 REVOKE ALL ON FUNCTION public.directory_relevance_ids(
   text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
-  boolean, text, text[], text, integer, integer
+  boolean, text, text[], text, integer, integer, boolean
 ) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.directory_relevance_ids(
   text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
-  boolean, text, text[], text, integer, integer
+  boolean, text, text[], text, integer, integer, boolean
 ) TO authenticated, service_role;
 
+-- ============================================
+-- UX BRIEF B data layer (2026-12-05) - migration 20261205000000_auto_reminders.sql
+--   columns: notification_preferences.auto_remind_* and user_reminders.source (tables above); index (above)
+--   view: directory_events.next_early_bird_deadline (last column) and directory_facets(p_early_bird_soon,
+--   facet key early_bird_soon) are edited in place in the Brief A section above.
+--   Rules: reminder_target() is the single home of the target-date rules; event archived -> NULL;
+--   abstract_deadline (call open, after today, lead 7); registration_deadline (earliest future early-bird, lead 7);
+--   conference_start (start_date after today, lead 3; course sessions: next future session; on-demand: none).
+--   scheduled_for = GREATEST(target - lead, today). All functions EXECUTE service_role only.
+-- ============================================
+
+-- ------------------------------------------------------------
+-- 3a. reminder_target: the single definition of "what date is this reminder about"
+-- ------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.reminder_target(p_conference integer, p_type text)
+RETURNS date
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_catalog
+AS $$
+  SELECT CASE p_type
+    WHEN 'abstract_deadline' THEN
+      CASE WHEN c.abstract_open IS TRUE AND c.abstract_deadline > current_date
+           THEN c.abstract_deadline END
+    WHEN 'registration_deadline' THEN
+      (SELECT MIN(pt.early_bird_deadline) FROM public.pricing_tiers pt
+        WHERE pt.conference_id = c.id AND pt.early_bird_deadline > current_date)
+    WHEN 'conference_start' THEN
+      CASE
+        WHEN c.is_on_demand IS TRUE THEN NULL
+        WHEN EXISTS (SELECT 1 FROM public.course_sessions cs WHERE cs.course_id = c.id)
+          THEN (SELECT MIN(cs.start_date) FROM public.course_sessions cs
+                 WHERE cs.course_id = c.id AND cs.start_date > current_date)
+        WHEN c.start_date > current_date THEN c.start_date
+      END
+  END
+  FROM public.conferences c
+  WHERE c.id = p_conference AND c.archived = FALSE;
+$$;
+REVOKE ALL ON FUNCTION public.reminder_target(integer, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.reminder_target(integer, text) TO service_role;
+
+-- ------------------------------------------------------------
+-- 3b. auto_reminders_for_save
+-- ------------------------------------------------------------
+-- Returns the number of auto rows created or updated. A row that already exists with source='manual'
+-- (same user, event, type, lead) is never touched. An 'auto' row is re-targeted; one cancelled by an
+-- earlier unsave goes back to 'scheduled'; a 'sent' one stays sent.
+CREATE OR REPLACE FUNCTION public.auto_reminders_for_save(p_user uuid, p_conference integer)
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_catalog
+AS $$
+DECLARE
+  v_abs  boolean := true;
+  v_eb   boolean := true;
+  v_st   boolean := true;
+  r      record;
+  v_target date;
+  v_n    integer;
+  v_total integer := 0;
+BEGIN
+  SELECT np.auto_remind_abstract, np.auto_remind_early_bird, np.auto_remind_start
+    INTO v_abs, v_eb, v_st
+    FROM public.notification_preferences np WHERE np.id = p_user;
+  IF NOT FOUND THEN v_abs := true; v_eb := true; v_st := true; END IF;
+
+  FOR r IN
+    SELECT * FROM (VALUES
+      ('abstract_deadline',     7, v_abs),
+      ('registration_deadline', 7, v_eb),
+      ('conference_start',      3, v_st)
+    ) AS t(rtype, lead, enabled)
+  LOOP
+    CONTINUE WHEN NOT r.enabled;
+    v_target := public.reminder_target(p_conference, r.rtype);
+    CONTINUE WHEN v_target IS NULL;
+
+    INSERT INTO public.user_reminders AS ur
+      (user_id, conference_id, reminder_type, lead_time_days, target_date, scheduled_for, status, source)
+    VALUES
+      (p_user, p_conference, r.rtype, r.lead, v_target, GREATEST(v_target - r.lead, current_date), 'scheduled', 'auto')
+    ON CONFLICT (user_id, conference_id, reminder_type, lead_time_days) DO UPDATE
+      SET target_date   = EXCLUDED.target_date,
+          scheduled_for = EXCLUDED.scheduled_for,
+          status        = CASE WHEN ur.status = 'cancelled' THEN 'scheduled' ELSE ur.status END,
+          updated_at    = now()
+      WHERE ur.source = 'auto'
+        AND (ur.target_date IS DISTINCT FROM EXCLUDED.target_date OR ur.status = 'cancelled');
+    GET DIAGNOSTICS v_n = ROW_COUNT;
+    v_total := v_total + v_n;
+  END LOOP;
+  RETURN v_total;
+END $$;
+REVOKE ALL ON FUNCTION public.auto_reminders_for_save(uuid, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.auto_reminders_for_save(uuid, integer) TO service_role;
+
+-- ------------------------------------------------------------
+-- 3c. resync_auto_reminders (daily, before fire_reminders)
+-- ------------------------------------------------------------
+-- Same rules through reminder_target. Scheduled auto rows only. Target changed -> target_date and
+-- scheduled_for move; target gone (date removed, call closed, event archived) -> cancelled.
+CREATE OR REPLACE FUNCTION public.resync_auto_reminders()
+RETURNS TABLE(updated integer, cancelled integer)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_catalog
+AS $$
+DECLARE
+  v_updated integer := 0;
+  v_cancelled integer := 0;
+BEGIN
+  WITH cur AS (
+    SELECT ur.id, ur.lead_time_days, ur.target_date AS old_target,
+           public.reminder_target(ur.conference_id, ur.reminder_type) AS new_target
+    FROM public.user_reminders ur
+    WHERE ur.status = 'scheduled' AND ur.source = 'auto'
+  ),
+  upd AS (
+    UPDATE public.user_reminders ur
+       SET target_date   = cur.new_target,
+           scheduled_for = GREATEST(cur.new_target - cur.lead_time_days, current_date),
+           updated_at    = now()
+      FROM cur
+     WHERE ur.id = cur.id AND cur.new_target IS NOT NULL AND cur.new_target <> cur.old_target
+    RETURNING 1
+  ),
+  can AS (
+    UPDATE public.user_reminders ur
+       SET status = 'cancelled', updated_at = now()
+      FROM cur
+     WHERE ur.id = cur.id AND cur.new_target IS NULL
+    RETURNING 1
+  )
+  SELECT (SELECT count(*) FROM upd), (SELECT count(*) FROM can) INTO v_updated, v_cancelled;
+  RETURN QUERY SELECT v_updated, v_cancelled;
+END $$;
+REVOKE ALL ON FUNCTION public.resync_auto_reminders() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.resync_auto_reminders() TO service_role;
+
+-- ------------------------------------------------------------
+-- 4. triggers on saved_conferences
+-- ------------------------------------------------------------
+-- A failure inside the reminder logic must never block a save: it is logged as a WARNING instead.
+CREATE OR REPLACE FUNCTION public.saved_conferences_after_insert()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_catalog
+AS $$
+BEGIN
+  BEGIN
+    PERFORM public.auto_reminders_for_save(NEW.user_id, NEW.conference_id);
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'auto_reminders_for_save failed for user %, conference %: %', NEW.user_id, NEW.conference_id, SQLERRM;
+  END;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION public.saved_conferences_after_insert() FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.saved_conferences_after_delete()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_catalog
+AS $$
+BEGIN
+  UPDATE public.user_reminders
+     SET status = 'cancelled', updated_at = now()
+   WHERE user_id = OLD.user_id AND conference_id = OLD.conference_id
+     AND source = 'auto' AND status = 'scheduled';
+  RETURN OLD;
+END $$;
+REVOKE ALL ON FUNCTION public.saved_conferences_after_delete() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS saved_conferences_auto_reminders_ins ON public.saved_conferences;
+CREATE TRIGGER saved_conferences_auto_reminders_ins
+  AFTER INSERT ON public.saved_conferences
+  FOR EACH ROW EXECUTE FUNCTION public.saved_conferences_after_insert();
+
+DROP TRIGGER IF EXISTS saved_conferences_auto_reminders_del ON public.saved_conferences;
+CREATE TRIGGER saved_conferences_auto_reminders_del
+  AFTER DELETE ON public.saved_conferences
+  FOR EACH ROW EXECUTE FUNCTION public.saved_conferences_after_delete();
