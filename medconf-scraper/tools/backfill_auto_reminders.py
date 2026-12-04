@@ -51,7 +51,14 @@ def _in(sb, table, cols, col, ids):
     ids = list(ids)
     out = []
     for i in range(0, len(ids), 200):
-        out.extend(sb.table(table).select(cols).in_(col, ids[i:i + 200]).execute().data or [])
+        a = 0
+        while True:  # page past the 1000-row PostgREST cap
+            chunk = sb.table(table).select(cols).in_(col, ids[i:i + 200]).order("id") \
+                .range(a, a + PAGE - 1).execute().data or []
+            out.extend(chunk)
+            if len(chunk) < PAGE:
+                break
+            a += PAGE
     return out
 
 
@@ -85,9 +92,12 @@ def main() -> int:
     prefs = {}
     for p in _in(sb, "notification_preferences", ", ".join(["id"] + [t[2] for t in TYPES]), "id", users):
         prefs[p["id"]] = p
-    existing = set()
-    for r in _in(sb, "user_reminders", "user_id, conference_id, reminder_type, lead_time_days", "user_id", users):
-        existing.add((r["user_id"], r["conference_id"], r["reminder_type"], r["lead_time_days"]))
+    # A (user, event) pair with ANY reminder row (any source, any status) is never touched: a cancelled auto
+    # row is a user's "switch off", and auto_reminders_for_save would put it back to scheduled.
+    has_reminder = set()
+    for r in _in(sb, "user_reminders", "id, user_id, conference_id", "user_id", users):
+        has_reminder.add((r["user_id"], r["conference_id"]))
+    skipped = 0
 
     totals = {t[0]: 0 for t in TYPES}
     touched = set()
@@ -95,6 +105,9 @@ def main() -> int:
         u, c = s["user_id"], s["conference_id"]
         conf = confs.get(c)
         if not conf or conf.get("archived"):
+            continue
+        if (u, c) in has_reminder:
+            skipped += 1
             continue
         if args.apply:
             try:
@@ -114,14 +127,13 @@ def main() -> int:
             tgt = current_target(conf, tiers.get(c, []), sessions.get(c, []), rtype, today)
             if not tgt or tgt < today:
                 continue
-            if (u, c, rtype, lead) in existing:
-                continue
             totals[rtype] += 1
             touched.add(u)
 
     print(("APPLIED" if args.apply else "DRY RUN (would create; SQL is authoritative)") + " per-type totals:")
     for k, v in totals.items():
         print(f"  {k}: {v}")
+    print(f"saves skipped (already have a reminder row of any source/status): {skipped}")
     print(f"users touched: {len(touched)}")
     return 0
 

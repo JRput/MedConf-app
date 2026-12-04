@@ -273,6 +273,11 @@ class MDUExtractor(BaseExtractor):
         for r in results:
             if (r.get("parent") or "").strip().lower() != "course":
                 continue
+            if "dates" not in r:
+                # The API dropped/renamed the field: that is NOT "No dates available". Fail loudly
+                # (no verified_empty) instead of archiving real courses.
+                unparsed_dates += 1
+                continue
             dates_raw = (r.get("dates") or "").strip()
             if not dates_raw:
                 # "No dates available" on the page — a course with no

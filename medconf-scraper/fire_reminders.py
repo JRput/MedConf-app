@@ -14,7 +14,7 @@ run finds nothing because the first marked everything as 'sent'.
 
 import os
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 from dotenv import load_dotenv
@@ -75,19 +75,43 @@ def current_target(conf: dict, tiers: list, sessions: list, reminder_type: str,
         ds = [d for d in ds if d and d >= today]
         return min(ds) if ds else None
     if reminder_type == "conference_start":
-        ss = [_parse(s.get("start_date")) for s in sessions]
-        ss = [d for d in ss if d and d >= today]
-        if ss:
-            return min(ss)
-        return _parse(conf.get("start_date"))
+        if sessions:  # an event WITH sessions uses only its sessions (SQL rule); none left -> None
+            ss = [_parse(s.get("start_date")) for s in sessions]
+            ss = [d for d in ss if d and d >= today]
+            return min(ss) if ss else None
+        d = _parse(conf.get("start_date"))
+        return d if d and d >= today else None
     return None
+
+
+def retarget(conf: dict, tiers: list, sessions: list, reminder_type: str, stored: Optional[date],
+             today: date, manual: bool) -> tuple:
+    """Compare a scheduled reminder's stored target with the event's current one.
+
+    Returns (status, date): ("same", None) | ("moved", new_date) | ("gone", None) | ("cancel", None).
+    "gone"  = the event no longer has that date (a manual reminder stays on its stored date).
+    "cancel" = a session pick that no longer exists with nothing later, or an auto row whose date is gone.
+    A manual conference_start on an event with sessions counts as changed only when no session with
+    the stored date exists any more (finding 1); then it moves to the nearest future session.
+    """
+    if manual and reminder_type == "conference_start" and sessions:
+        if any(_parse(s.get("start_date")) == stored for s in sessions):
+            return "same", None
+        cur = current_target(conf, tiers, sessions, reminder_type, today)
+        return ("moved", cur) if cur else ("cancel", None)
+    cur = current_target(conf, tiers, sessions, reminder_type, today)
+    if cur is None:
+        return ("gone", None) if manual else ("cancel", None)
+    if cur == stored:
+        return "same", None
+    return "moved", cur
 
 
 def _cheapest_early_bird(tiers: list, target: date) -> Optional[dict]:
     """Cheapest early-bird tier ending on `target`. Ties: lower price, then
     currency code, then label, then id, so the choice is deterministic."""
     c = [t for t in tiers if t.get("is_early_bird") and _parse(t.get("early_bird_deadline")) == target
-         and t.get("price_gbp") is not None]
+         and t.get("price_gbp") is not None and (t.get("currency") or "").strip()]
     if not c:
         return None
     return min(c, key=lambda t: (float(t["price_gbp"]), str(t.get("currency") or ""),
@@ -105,7 +129,7 @@ def build_notification(reminder_type: str, conf: dict, tiers: list, target: date
         body = _fmt_date(target)
         t = _cheapest_early_bird(tiers, target)
         if t:
-            body += f" \u2014 from {_fmt_amount(t['price_gbp'])} {t.get('currency') or 'GBP'} (early-bird)"
+            body += f" \u2014 from {_fmt_amount(t['price_gbp'])} {t['currency'].strip()} (early-bird)"
         return title, body
     if reminder_type == "abstract_deadline":
         lead = f"Abstract deadline for {name} "
@@ -114,7 +138,7 @@ def build_notification(reminder_type: str, conf: dict, tiers: list, target: date
         if conf.get("event_format") == "online":
             where = "Online"
         else:
-            where = (conf.get("city") or "").strip()
+            where = (conf.get("city") or "").strip() or (conf.get("venue_name") or "").strip()
         return f"{name} starts {when}", where
     return f"{name}: reminder {when}", _fmt_date(target)
 
@@ -125,14 +149,29 @@ def _chunks(seq, n=200):
         yield seq[i:i + n]
 
 
+PAGE = 1000  # PostgREST row cap per request
+
+
+def _paged(q):
+    """Run a select, paging with .range() until a short page (the API caps a response at 1000 rows)."""
+    out, a = [], 0
+    while True:
+        chunk = q().order("id").range(a, a + PAGE - 1).execute().data or []
+        out.extend(chunk)
+        if len(chunk) < PAGE:
+            return out
+        a += PAGE
+
+
 def _fetch_in(sb, table, cols, col, ids):
     out = []
     for ch in _chunks(ids):
-        out.extend(sb.table(table).select(cols).in_(col, ch).execute().data or [])
+        out.extend(_paged(lambda ch=ch: sb.table(table).select(cols).in_(col, ch)))
     return out
 
 
-def _resync(sb) -> None:
+def _resync(sb) -> bool:
+    """Run the auto-reminder resync RPC. True on success; False (logged) so the caller counts an error."""
     try:
         resp = sb.rpc("resync_auto_reminders").execute()
         d = resp.data
@@ -140,49 +179,62 @@ def _resync(sb) -> None:
             d = d[0] if d else {}
         d = d or {}
         print(f"resync_auto_reminders: updated={d.get('updated', 0)} cancelled={d.get('cancelled', 0)}")
-    except Exception as e:  # never stop firing because of the resync
-        print(f"resync_auto_reminders failed (continuing): {e}")
+        return True
+    except Exception as e:  # never stop firing because of the resync, but do not stay green
+        print(f"resync_auto_reminders failed (continuing with the Python fallback): {e}")
+        return False
+
+
+def _load_scheduled(sb) -> list:
+    cols = "id, user_id, conference_id, reminder_type, lead_time_days, target_date, scheduled_for"
+    try:
+        return _paged(lambda: sb.table("user_reminders").select(cols + ", source").eq("status", "scheduled"))
+    except Exception as e:  # `source` column not migrated yet: every row is manual
+        print(f"user_reminders.source unavailable ({str(e)[:120]}); treating all rows as manual.")
+        return _paged(lambda: sb.table("user_reminders").select(cols).eq("status", "scheduled"))
 
 
 def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool = False) -> dict:
     today = today or date.today()
     today_iso = today.isoformat()
+    errors = 0
 
+    resync_ok = True
     if dry_run:
         print("DRY RUN: nothing is written (resync skipped too).")
     else:
-        _resync(sb)
+        resync_ok = _resync(sb)
+        if not resync_ok:
+            errors += 1  # the run must not stay green when the resync did not happen
 
-    # Find due, still-scheduled reminders
-    cols = "id, user_id, conference_id, reminder_type, lead_time_days, target_date, scheduled_for"
-    try:
-        due = sb.table("user_reminders").select(cols + ", source") \
-            .eq("status", "scheduled").lte("scheduled_for", today_iso).execute()
-    except Exception:  # `source` column not migrated yet
-        due = sb.table("user_reminders").select(cols) \
-            .eq("status", "scheduled").lte("scheduled_for", today_iso).execute()
-
-    rows = due.data or []
-    if not rows:
+    # Every scheduled reminder: manual rows are re-checked daily (brief section 2) even when not due;
+    # auto rows are re-checked here only when the resync RPC failed.
+    all_rows = _load_scheduled(sb)
+    empty = {"due": 0, "fired": 0, "skipped_archived": 0, "skipped_past": 0, "retargeted": 0, "errors": errors}
+    if not all_rows:
         print(f"[{today_iso}] No reminders due.")
-        return {"due": 0, "fired": 0, "skipped_archived": 0, "skipped_past": 0, "retargeted": 0, "errors": 0}
+        return empty
 
-    print(f"[{today_iso}] Found {len(rows)} due reminder(s).")
+    def is_manual(r):
+        return r.get("source", "manual") != "auto"
+
+    rows = [r for r in all_rows
+            if (_parse(r["scheduled_for"]) or today) <= today or is_manual(r) or not resync_ok]
 
     conference_ids = list({r["conference_id"] for r in rows})
     conf_by_id = {c["id"]: c for c in _fetch_in(
         sb, "conferences",
-        "id, conference_name, archived, abstract_deadline, start_date, city, event_format",
+        "id, conference_name, archived, abstract_deadline, start_date, city, venue_name, event_format",
         "id", conference_ids)}
     tiers_by_conf, sessions_by_conf = {}, {}
     for t in _fetch_in(sb, "pricing_tiers",
                        "id, conference_id, tier_label, price_gbp, currency, is_early_bird, early_bird_deadline",
                        "conference_id", conference_ids):
         tiers_by_conf.setdefault(t["conference_id"], []).append(t)
-    for s in _fetch_in(sb, "course_sessions", "course_id, start_date", "course_id", conference_ids):
+    for s in _fetch_in(sb, "course_sessions", "id, course_id, start_date", "course_id", conference_ids):
         sessions_by_conf.setdefault(s["course_id"], []).append(s)
 
-    fired = skipped_archived = skipped_past = retargeted = errors = 0
+    due = fired = skipped_archived = skipped_past = retargeted = 0
     now_iso = datetime.now(timezone.utc).isoformat()
 
     def cancel(r, why):
@@ -198,6 +250,7 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
             return False
 
     for r in rows:
+        was_due = (_parse(r["scheduled_for"]) or today) <= today
         conf = conf_by_id.get(r["conference_id"])
         if not conf:
             if not cancel(r, f"conference {r['conference_id']} missing"):
@@ -211,14 +264,36 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
             continue
 
         tiers = tiers_by_conf.get(r["conference_id"], [])
+        sessions = sessions_by_conf.get(r["conference_id"], [])
         target = _parse(r["target_date"])
         changed_to = None
-        if r.get("source", "manual") != "auto":
-            cur = current_target(conf, tiers, sessions_by_conf.get(r["conference_id"], []),
-                                 r["reminder_type"], today)
-            if cur and cur != target and cur >= today:
-                changed_to = cur
-                target = cur
+        scheduled_for = _parse(r["scheduled_for"]) or today
+        if is_manual(r) or not resync_ok:
+            status, cur = retarget(conf, tiers, sessions, r["reminder_type"], target, today, is_manual(r))
+            if status == "cancel":
+                if cancel(r, "its date no longer exists"):
+                    skipped_past += 1
+                else:
+                    errors += 1
+                continue
+            if status == "moved":
+                changed_to, target = cur, cur
+                scheduled_for = max(cur - timedelta(days=int(r["lead_time_days"] or 0)), today)
+        if scheduled_for > today:
+            if changed_to and not dry_run:
+                # moved to a later date: silent re-schedule, nothing fires today
+                try:
+                    sb.table("user_reminders").update({
+                        "target_date": changed_to.isoformat(), "scheduled_for": scheduled_for.isoformat(),
+                        "updated_at": now_iso}).eq("id", r["id"]).eq("status", "scheduled").execute()
+                    retargeted += 1
+                except Exception as e:
+                    print(f"  - reminder {r['id']}: failed to re-schedule ({e})")
+                    errors += 1
+            elif changed_to:
+                print(f"  - would re-schedule reminder {r['id']} to {scheduled_for.isoformat()} (date moved)")
+            continue
+        due += 1
         if target is None or target < today:
             if cancel(r, "target date already past"):
                 skipped_past += 1
@@ -228,7 +303,9 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
 
         title, body = build_notification(r["reminder_type"], conf, tiers, target, today)
         if changed_to:
-            body = f"{body} (date changed to {_fmt_date(changed_to)})".lstrip()
+            # the body already shows the new date for abstract / early-bird copy; add it only when absent
+            note = " (date changed)" if _fmt_date(changed_to) in body else f" (date changed to {_fmt_date(changed_to)})"
+            body = f"{body}{note}".lstrip()
 
         if dry_run:
             print(f"  - would fire reminder {r['id']}: {title!r} / {body!r}"
@@ -238,7 +315,8 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
         try:
             if changed_to:
                 sb.table("user_reminders") \
-                    .update({"target_date": changed_to.isoformat(), "updated_at": now_iso}) \
+                    .update({"target_date": changed_to.isoformat(), "scheduled_for": scheduled_for.isoformat(),
+                             "updated_at": now_iso}) \
                     .eq("id", r["id"]).execute()
                 retargeted += 1
             sb.table("notifications").insert({
@@ -257,7 +335,8 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
             print(f"  - reminder {r['id']}: failed to fire ({e})")
             errors += 1
 
-    summary = {"due": len(rows), "fired": fired, "skipped_archived": skipped_archived,
+    print(f"[{today_iso}] Found {due} due reminder(s).")
+    summary = {"due": due, "fired": fired, "skipped_archived": skipped_archived,
                "skipped_past": skipped_past, "retargeted": retargeted, "errors": errors}
     print(f"[{today_iso}] Done: {summary}")
     return summary

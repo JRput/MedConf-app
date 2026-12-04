@@ -11,6 +11,8 @@ import { Bell, Plus, X, Clock, AlertCircle, Check, Settings2 } from 'lucide-reac
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { leadDaysLabel, nextEarlyBirdDate } from '@/lib/reminders/labels'
+import { switchOffPatch, partitionReminders, findSlot } from '@/lib/reminders/helpers'
+import { reminderErrorMessage, REMINDER_SAVE_FAILED, REMINDER_SWITCH_OFF_FAILED } from '@/lib/reminders/errors'
 
 interface Props {
   conference: Conference
@@ -137,9 +139,14 @@ export function ReminderPanel({ conference, sessions }: Props) {
     }
 
     // Already set automatically with the same lead time: nothing to add.
-    const sameSlot = reminders.find(r => r.reminder_type === effectiveType && r.lead_time_days === leadDays && r.target_date === targetDate)
-    if (sameSlot && sameSlot.status === 'scheduled' && sameSlot.source === 'auto') {
+    // Match on the unique key (type + lead time); the target date is not part of it.
+    const sameSlot = findSlot(reminders, effectiveType, leadDays)
+    if (sameSlot && sameSlot.status === 'scheduled' && sameSlot.source === 'auto' && sameSlot.target_date === targetDate) {
       setError('That reminder is already set automatically.')
+      return
+    }
+    if (sameSlot && sameSlot.status !== 'cancelled') {
+      setError(reminderErrorMessage({ code: '23505' }))
       return
     }
 
@@ -155,7 +162,8 @@ export function ReminderPanel({ conference, sessions }: Props) {
         .single()
       setSaving(false)
       if (reviveError || !revived) {
-        setError('Could not create the reminder.')
+        if (reviveError) console.warn('reminder revive failed', reviveError.code)
+        setError(reminderErrorMessage(reviveError))
         return
       }
       setReminders(prev => prev.map(r => (r.id === sameSlot.id ? (revived as UserReminder) : r)))
@@ -182,14 +190,15 @@ export function ReminderPanel({ conference, sessions }: Props) {
 
     setSaving(false)
     if (insertError) {
-      if (insertError.code === '23505') {
-        setError('You already have a reminder for that combination.')
-      } else {
-        setError(insertError.message || 'Could not create the reminder.')
-      }
+      console.warn('reminder insert failed', insertError.code)
+      setError(reminderErrorMessage(insertError))
       return
     }
 
+    if (!data) {
+      setError(REMINDER_SAVE_FAILED)
+      return
+    }
     if (data) setReminders(prev => [...prev, data as UserReminder].sort((a, b) => a.scheduled_for.localeCompare(b.scheduled_for)))
     setShowForm(false)
     setJustSaved(true)
@@ -207,22 +216,38 @@ export function ReminderPanel({ conference, sessions }: Props) {
     }
   }
 
-  // Switching an automatic reminder off keeps the row (status 'cancelled') so the trigger never re-creates it.
+  // Switching an automatic reminder off hands the row to the user (source 'manual', status 'cancelled'). The save
+  // trigger's upsert only revives source = 'auto' rows, so saving, unsaving or resync never re-creates it.
   const switchOffAuto = async (id: string) => {
     const { error } = await supabase
       .from('user_reminders')
-      .update({ status: 'cancelled' })
+      .update(switchOffPatch())
       .eq('id', id)
       .eq('user_id', user.id)
     if (!error) {
-      setReminders(prev => prev.map(r => (r.id === id ? { ...r, status: 'cancelled' } : r)))
+      setReminders(prev => prev.map(r => (r.id === id ? { ...r, ...switchOffPatch() } : r)))
     } else {
-      setError('Could not switch that reminder off. Please try again.')
+      console.warn('reminder switch-off failed', error.code)
+      setError(REMINDER_SWITCH_OFF_FAILED)
     }
   }
 
-  const autoReminders = reminders.filter(r => r.source === 'auto' && r.status === 'scheduled')
-  const manualReminders = reminders.filter(r => r.status !== 'cancelled' && !(r.source === 'auto' && r.status === 'scheduled'))
+  // Re-enable a switched-off reminder; it stays the user's own (manual) row.
+  const turnOn = async (id: string) => {
+    const { error } = await supabase
+      .from('user_reminders')
+      .update({ status: 'scheduled', source: 'manual', updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .eq('user_id', user.id)
+    if (!error) {
+      setReminders(prev => prev.map(r => (r.id === id ? { ...r, status: 'scheduled', source: 'manual' } : r)))
+    } else {
+      console.warn('reminder turn-on failed', error.code)
+      setError(REMINDER_SAVE_FAILED)
+    }
+  }
+
+  const { auto: autoReminders, own: manualReminders } = partitionReminders(reminders)
 
   return (
     <section className="space-y-4 rounded-lg border border-border bg-surface p-5">
@@ -295,9 +320,20 @@ export function ReminderPanel({ conference, sessions }: Props) {
                 <p className="type-caption text-fg-subtle">
                   {r.status === 'sent'
                     ? `Sent ${new Date(r.sent_at ?? r.scheduled_for).toLocaleDateString('en-GB')}`
+                    : r.status === 'cancelled'
+                    ? 'Switched off'
                     : `Fires ${new Date(r.scheduled_for).toLocaleDateString('en-GB')}`}
                 </p>
               </div>
+              {r.status === 'cancelled' && r.scheduled_for >= todayIso() && (
+                <button
+                  onClick={() => turnOn(r.id)}
+                  aria-label={`Turn reminder back on: ${TYPE_LABEL[r.reminder_type]}`}
+                  className="inline-flex min-h-9 shrink-0 items-center rounded-md px-2 type-caption font-medium text-brand-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Turn on
+                </button>
+              )}
               {r.status !== 'sent' && (
                 <button
                   onClick={() => cancelReminder(r.id)}

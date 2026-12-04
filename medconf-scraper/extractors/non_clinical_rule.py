@@ -1,7 +1,7 @@
 """ONE Python home of the non-clinical event rule (UX Brief A section 2, owner decision 1).
 
 Must stay IDENTICAL to public.is_non_clinical in
-supabase/migrations/20261205000001_non_clinical_v3.sql (v1/v2: 20261204000001; Postgres `\\y` == Python `\\b`,
+supabase/migrations/20261205000002_reminder_target_today_non_clinical_v4.sql (v1/v2: 20261204000001; v3: 20261205000001; Postgres `\\y` == Python `\\b`,
 `''` == `'`; the SQL compares the specialty case-insensitively, as does
 specialty_taxonomy.canonical_parent). test_non_clinical_rule.py loads the SQL file and
 asserts the patterns and the raw-value list are equal, and that the list equals the raw
@@ -39,6 +39,10 @@ Excellence" leadership courses therefore stay non-clinical.
 v3 (2026-12-05, owner keywords): carols, mince pies, board meeting / faculty board meeting
 (a board meeting passes the "meeting" gate like an AGM; "Advisory board on ..." has no "board
 meeting" so stays clinical; "Carole" is not "carols").
+v4 (2026-12-05, UX Brief B review): clinical case-meeting exclusion words added to the keyword route:
+tumou?r board, mdt, multidisciplinary, case review/discussion (case alone was already excluded). A tumour
+board / MDT meeting is clinical even though "board meeting" passes the meeting gate; "Faculty Board Meeting"
+and "Board meeting - members only" stay non-clinical.
 """
 import re
 from typing import Optional
@@ -85,7 +89,8 @@ INCLUDE_PATTERN = (
 )
 EXCLUDE_PATTERN = (
     r"\b(symposi\w+|course|workshop|webinar|lecture|masterclass|scientific|abstracts?|clinical|research|study\s+day|training|teaching|updates?|seminar|guidelines?|surgery|surgical|cancer|oncology|cardiology|patient|simulation|exam\w*"
-    r"|talk|debate|grand\s+rounds|guidance|nice|diagnos\w*|case|advances|managing|insulin|antibiotic\w*)\b"
+    r"|talk|debate|grand\s+rounds|guidance|nice|diagnos\w*|case|advances|managing|insulin|antibiotic\w*"
+    r"|tumou?r\s+board|mdt|multidisciplinary|case\s+(review|discussion))\b"
 )
 
 # "conference"/"congress" exclude only when no social noun is present: "Annual Conference

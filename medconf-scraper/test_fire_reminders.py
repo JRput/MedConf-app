@@ -14,20 +14,31 @@ class Resp:
 class Q:
     def __init__(self, db, table):
         self.db, self.table, self.op, self.row, self.eqs = db, table, "select", None, []
+        self.in_f, self.rng = None, None
+        db.selects.append(table)
 
     def select(self, *a, **k): self.op = "select"; return self
     def insert(self, row): self.op = "insert"; self.row = row; return self
     def update(self, row): self.op = "update"; self.row = row; return self
     def eq(self, k, v): self.eqs.append((k, v)); return self
     def lte(self, *a): return self
-    def in_(self, *a): return self
+    def in_(self, col, ids): self.in_f = (col, set(ids)); return self
+    def order(self, *a): return self
+    def limit(self, *a): return self
+    def range(self, a, b): self.rng = (a, b); return self
 
     def execute(self):
         if self.op == "insert":
             self.db.inserts.append(self.row); return Resp([self.row])
         if self.op == "update":
             self.db.updates.append((self.table, self.row, self.eqs)); return Resp([])
-        return Resp(self.db.data.get(self.table, []))
+        rows = self.db.data.get(self.table, [])
+        if self.in_f:
+            rows = [r for r in rows if r.get(self.in_f[0]) in self.in_f[1]]
+        if self.rng:
+            rows = rows[self.rng[0]:self.rng[1] + 1]
+        self.db.ranges.append((self.table, self.rng, len(rows)))
+        return Resp(list(rows))
 
 
 class RPC:
@@ -45,14 +56,15 @@ class FakeDB:
         self.data = {"user_reminders": list(reminders), "conferences": list(confs),
                      "pricing_tiers": list(tiers), "course_sessions": list(sessions)}
         self.inserts, self.updates, self.rpcs, self.rpc_fail = [], [], [], rpc_fail
+        self.selects, self.ranges = [], []
 
     def table(self, name): return Q(self, name)
     def rpc(self, name, params=None): return RPC(self, name)
 
 
-def rem(rtype, target, lead=7, source="auto", rid="r1"):
+def rem(rtype, target, lead=7, source="auto", rid="r1", sched="2026-12-04"):
     return {"id": rid, "user_id": "u1", "conference_id": 1, "reminder_type": rtype,
-            "lead_time_days": lead, "target_date": target, "scheduled_for": "2026-12-04", "source": source}
+            "lead_time_days": lead, "target_date": target, "scheduled_for": sched, "source": source}
 
 
 def conf(**kw):
@@ -111,11 +123,11 @@ def test_start_copy_city_online_unknown():
 
 
 def test_manual_reminder_date_moved_updates_target_and_notes():
-    db = FakeDB([rem("abstract_deadline", "2026-12-08", source="manual")], [conf(abstract_deadline="2026-12-15")])
+    db = FakeDB([rem("abstract_deadline", "2026-12-08", source="manual")], [conf(abstract_deadline="2026-12-11")])
     run(db)
-    assert db.inserts[0]["title"] == "Abstract deadline for ESMO 2027 in 11 days"
-    assert db.inserts[0]["body"] == "15 Dec 2026 (date changed to 15 Dec 2026)"
-    assert any(t == "user_reminders" and row.get("target_date") == "2026-12-15" for t, row, _ in db.updates)
+    assert db.inserts[0]["title"] == "Abstract deadline for ESMO 2027 in 7 days"
+    assert db.inserts[0]["body"] == "11 Dec 2026 (date changed)"
+    assert any(t == "user_reminders" and row.get("target_date") == "2026-12-11" for t, row, _ in db.updates)
 
 
 def test_manual_unchanged_has_no_suffix_and_auto_is_not_retargeted():
@@ -128,10 +140,10 @@ def test_manual_unchanged_has_no_suffix_and_auto_is_not_retargeted():
 
 
 def test_resync_called_first_and_failure_tolerated():
-    db = FakeDB([rem("abstract_deadline", "2026-12-11")], [conf()], rpc_fail=True)
+    db = FakeDB([rem("abstract_deadline", "2026-12-11")], [conf(abstract_deadline="2026-12-11")], rpc_fail=True)
     s = run(db)
     assert db.rpcs == ["resync_auto_reminders"]
-    assert s["fired"] == 1 and s["errors"] == 0
+    assert s["fired"] == 1 and s["errors"] == 1  # still fires, but the run is red (finding 4)
 
 
 def test_archived_cancels():
@@ -148,3 +160,159 @@ def test_dry_run_writes_nothing():
     s = run(db, dry_run=True)
     assert not db.inserts and not db.updates and not db.rpcs
     assert s["fired"] == 3
+
+
+# ---- UX-B FB-py findings ----
+def sess(d, i=1):
+    return {"id": i, "course_id": 1, "start_date": d}
+
+
+def test_f1_manual_session_pick_not_retargeted_while_session_exists():
+    # picked the 19 Dec session; the 12 Dec one is nearer. Old code moved it to 12 Dec and said "date changed".
+    db = FakeDB([rem("conference_start", "2026-12-19", lead=7, source="manual", sched="2026-12-12")],
+                [conf(start_date="2026-12-12")], sessions=[sess("2026-12-12", 1), sess("2026-12-19", 2)])
+    s = run(db)
+    assert not db.inserts and s["retargeted"] == 0 and not db.updates
+
+
+def test_f1_session_gone_retargets_to_nearest_future_or_cancels():
+    db = FakeDB([rem("conference_start", "2026-12-01", lead=3, source="manual", sched="2026-11-28")],
+                [conf(start_date="2026-12-12")], sessions=[sess("2026-12-04", 1), sess("2026-12-19", 2)])
+    s = run(db)
+    assert s["retargeted"] == 1 and "starts today" in db.inserts[0]["title"]
+    assert "date changed" in db.inserts[0]["body"]
+    db = FakeDB([rem("conference_start", "2026-12-01", lead=3, source="manual", sched="2026-11-28")],
+                [conf()], sessions=[sess("2026-11-20")])
+    s = run(db)
+    assert not db.inserts and db.updates[0][1]["status"] == "cancelled"
+
+
+def test_f2_manual_not_yet_due_moved_later_is_rescheduled_silently():
+    # reminder due 11 Dec (target 18, lead 7); event moved to 1 Jan -> must not fire; scheduled_for = 25 Dec
+    db = FakeDB([rem("abstract_deadline", "2026-12-18", source="manual", sched="2026-12-11")],
+                [conf(abstract_deadline="2027-01-01")])
+    s = run(db)
+    assert not db.inserts and s["retargeted"] == 1
+    upd = [row for t, row, _ in db.updates if t == "user_reminders"][0]
+    assert upd["target_date"] == "2027-01-01" and upd["scheduled_for"] == "2026-12-25"
+
+
+def test_f2_manual_not_yet_due_moved_earlier_fires_today_with_note():
+    db = FakeDB([rem("abstract_deadline", "2027-01-20", source="manual", sched="2027-01-13")],
+                [conf(abstract_deadline="2026-12-08")])
+    s = run(db)
+    assert s["fired"] == 1 and db.inserts[0]["body"] == "8 Dec 2026 (date changed)"
+    upd = [row for t, row, _ in db.updates if t == "user_reminders"][0]
+    assert upd["scheduled_for"] == "2026-12-04"
+
+
+def test_f2_manual_disappeared_date_stays_scheduled_and_archived_cancels():
+    db = FakeDB([rem("abstract_deadline", "2026-12-18", source="manual", sched="2026-12-11")],
+                [conf(abstract_deadline=None)])
+    s = run(db)
+    assert not db.inserts and not db.updates
+    db = FakeDB([rem("abstract_deadline", "2026-12-18", source="manual", sched="2026-12-11")], [conf(archived=True)])
+    s = run(db)
+    assert s["skipped_archived"] == 1
+
+
+def test_f3_date_changed_body_shows_date_once():
+    db = FakeDB([rem("abstract_deadline", "2026-12-08", source="manual")], [conf(abstract_deadline="2026-12-11")])
+    run(db)
+    assert db.inserts[0]["body"].count("11 Dec 2026") == 1
+
+
+def test_f4_resync_failure_counts_error_and_stale_auto_not_fired():
+    db = FakeDB([rem("abstract_deadline", "2026-12-04", lead=7),
+                 rem("registration_deadline", "2026-12-04", rid="r2")],
+                [conf(abstract_deadline=None)], rpc_fail=True)  # both dates are gone
+    s = run(db)
+    assert s["errors"] == 1 and s["fired"] == 0 and not db.inserts
+    assert sum(1 for t, row, _ in db.updates if row.get("status") == "cancelled") == 2
+
+
+def test_f4_resync_failure_retargets_moved_auto_row_instead_of_firing_stale():
+    db = FakeDB([rem("abstract_deadline", "2026-12-04")], [conf(abstract_deadline="2027-01-30")], rpc_fail=True)
+    s = run(db)
+    assert not db.inserts and s["retargeted"] == 1 and s["errors"] == 1
+
+
+def test_f5_missing_source_column_is_logged(capsys):
+    class NoSrc(FakeDB):
+        def table(self, name):
+            q = Q(self, name)
+            orig = q.select
+            def sel(cols, *a, **k):
+                if name == "user_reminders" and "source" in cols:
+                    raise RuntimeError("column user_reminders.source does not exist")
+                return orig(cols, *a, **k)
+            q.select = sel
+            return q
+    db = NoSrc([{k: v for k, v in rem("abstract_deadline", "2026-12-11").items() if k != "source"}], [conf()])
+    s = run(db)
+    out = capsys.readouterr().out
+    assert "source" in out and "does not exist" in out and s["fired"] == 1
+
+
+def test_f6_no_currency_no_price_clause():
+    db = FakeDB([rem("registration_deadline", "2026-12-11")], [conf()], tiers=[tier(300, cur=None)])
+    run(db)
+    assert db.inserts[0]["body"] == "11 Dec 2026"
+
+
+def test_f7_start_body_falls_back_to_venue_name():
+    r = rem("conference_start", "2026-12-07", lead=3)
+    db = FakeDB([r], [conf(start_date="2026-12-07", city=None, venue_name="ExCeL Hall 3")])
+    run(db)
+    assert db.inserts[0]["body"] == "ExCeL Hall 3"
+
+
+def test_f8_fetch_in_pages_past_1000_rows():
+    tiers = [dict(tier(10, i=i), conference_id=1) for i in range(1, 2501)]
+    db = FakeDB([rem("registration_deadline", "2026-12-11")], [conf()], tiers=tiers)
+    got = f._fetch_in(db, "pricing_tiers", "*", "conference_id", [1])
+    assert len(got) == 2500
+    assert [n for t, rg, n in db.ranges if t == "pricing_tiers"] == [1000, 1000, 500]
+
+
+def test_f9_today_is_a_valid_target():
+    c = conf(abstract_deadline="2026-12-04", start_date="2026-12-04")
+    assert f.current_target(c, [tier(1, dl="2026-12-04")], [], "abstract_deadline", TODAY) == TODAY
+    assert f.current_target(c, [tier(1, dl="2026-12-04")], [], "registration_deadline", TODAY) == TODAY
+    assert f.current_target(c, [], [], "conference_start", TODAY) == TODAY
+    assert f.current_target(c, [], [sess("2026-12-04")], "conference_start", TODAY) == TODAY
+    assert f.current_target(conf(start_date="2026-12-03"), [], [], "conference_start", TODAY) is None
+
+
+def _run_backfill(monkeypatch, capsys, apply):
+    import sys as _sys
+    from tools import backfill_auto_reminders as b
+    saves = [{"user_id": "u1", "conference_id": 1}, {"user_id": "u2", "conference_id": 1}]
+    db = FakeDB([{"id": "x", "user_id": "u1", "conference_id": 1, "status": "cancelled", "source": "auto"}],
+                [conf(abstract_deadline="2027-02-01", start_date="2027-03-01")], tiers=[])
+    db.data["saved_conferences"] = saves
+    db.data["notification_preferences"] = []
+    calls = []
+
+    class R:
+        def __init__(self, p): self.p = p
+        def execute(self): calls.append(self.p); return Resp(2)
+    db.rpc = lambda name, params=None: R(params)
+    monkeypatch.setattr(b, "create_client", lambda *a, **k: db)
+    monkeypatch.setattr(b, "load_dotenv", lambda *a, **k: None)
+    monkeypatch.setenv("SUPABASE_URL", "x"); monkeypatch.setenv("SUPABASE_KEY", "y")
+    monkeypatch.setattr(_sys, "argv", ["backfill"] + (["--apply"] if apply else []))
+    b.main()
+    return calls, capsys.readouterr().out
+
+
+def test_f10_backfill_apply_skips_pairs_with_any_reminder_row(monkeypatch, capsys):
+    calls, out = _run_backfill(monkeypatch, capsys, apply=True)
+    assert calls == [{"p_user": "u2", "p_conference": 1}]  # u1 switched its reminders off: never revived
+    assert "skipped" in out and ": 1" in out.split("skipped")[1].splitlines()[0]
+
+
+def test_f10_backfill_dry_run_reports_same_skip(monkeypatch, capsys):
+    calls, out = _run_backfill(monkeypatch, capsys, apply=False)
+    assert not calls and "users touched: 1" in out
+    assert ": 1" in out.split("skipped")[1].splitlines()[0]

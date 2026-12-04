@@ -39,6 +39,7 @@ jobs:
 
       - name: Purge notifications older than 12 months
         # Retention job; a failure here must not block reminders.
+        if: always()  # still runs when Fire reminders exits non-zero (e.g. the resync RPC failed)
         continue-on-error: true
         working-directory: medconf-scraper
         env:

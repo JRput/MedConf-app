@@ -8,7 +8,7 @@ import pytest
 from extractors import non_clinical_rule as rule
 
 ROOT = Path(__file__).resolve().parent.parent
-SQL = ROOT / "supabase/migrations/20261205000001_non_clinical_v3.sql"
+SQL = ROOT / "supabase/migrations/20261205000002_reminder_target_today_non_clinical_v4.sql"
 SPECIALTIES_JSON = ROOT / "medconf-website/src/lib/taxonomy/specialties.json"
 
 
@@ -65,6 +65,24 @@ def test_rollback_restores_v2_function_verbatim():
     assert fn in (SQL.parent / "20261205000001_rollback.sql").read_text()
 
 
+def test_v4_rollback_restores_v3_function_and_0000_reminder_target_verbatim():
+    v3 = (SQL.parent / "20261205000001_non_clinical_v3.sql").read_text()
+    fn = v3[v3.index("CREATE OR REPLACE FUNCTION public.is_non_clinical"):v3.index("$f$;") + 4]
+    rb = (SQL.parent / "20261205000002_rollback.sql").read_text()
+    assert fn in rb
+    m0 = (SQL.parent / "20261205000000_auto_reminders.sql").read_text()
+    rt = m0[m0.index("CREATE OR REPLACE FUNCTION public.reminder_target"):m0.index("$$;", m0.index("CREATE OR REPLACE FUNCTION public.reminder_target")) + 3]
+    assert rt in rb
+    assert "> current_date" in rt and ">= current_date" not in rt
+
+
+def test_reminder_target_counts_today_in_v4():
+    txt = SQL.read_text()
+    fn = txt[txt.index("CREATE OR REPLACE FUNCTION public.reminder_target"):txt.index("TO service_role;", txt.index("public.reminder_target"))]
+    assert fn.count(">= current_date") == 4
+    assert "> current_date" not in fn.replace(">= current_date", "")
+
+
 CAUGHT = [
     ("RCGP Later Career and Retired Members Festive Lunch", "General Practice"),
     ("Later Career and Retired Members Festive Lunch", "General Practice"),
@@ -99,6 +117,7 @@ CAUGHT = [
     ("Mince pies and mulled wine evening", "General Practice"),
     ("Faculty Board Meeting", "General Practice"),
     ("Board meeting – members only", "General Practice"),
+    ("Faculty Board Meeting 2027", "Cardiology"),
     # specialty route stays on for leadership content (no clinical-teaching word)
     ("Mastering the transition to clinical director", "Medical Leadership"),
     ("Professional Passport: Leadership- Applying the Skills for Clinical Excellence", "Leadership & Management"),
@@ -142,6 +161,12 @@ NOT_CAUGHT = [
     ("Advisory board on sepsis guidelines", "Cardiology"),
     ("Advisory board meeting on sepsis guidelines", "Cardiology"),
     ("Pie charts in audit", "Cardiology"),
+    # v4: clinical case meetings that contain "board meeting"
+    ("Molecular Tumour Board Meeting 2027", "Oncology"),
+    ("MDT board meeting", "Oncology"),
+    ("Tumor Board meeting", "Oncology"),
+    ("Virtual tumour board", "Oncology"),
+    ("Multidisciplinary board meeting", "Cardiology"),
     # finding 1: clinical courses tagged "Medical Leadership" / "Leadership & Management"
     ("Update in medicine - Southampton 2027", "Medical Leadership"),
     ("Update in medicine - Cardiff 2027", "Medical Leadership"),

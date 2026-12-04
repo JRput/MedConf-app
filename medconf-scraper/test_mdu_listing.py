@@ -47,3 +47,11 @@ def test_unreadable_dates_or_no_courses_not_called_empty():
     assert ex.shells_from_results([dict(_results()[0], dates="Autumn 2027")]) is None
     assert ex.verified_empty is None
     assert ex.shells_from_results([]) is None and ex.verified_empty is None
+
+
+def test_missing_dates_key_is_not_verified_empty():
+    # finding 11: a renamed/dropped `dates` key must not read as "No dates available"
+    results = [{k: v for k, v in r.items() if k != "dates"} for r in _results()]
+    ex = _ex()
+    assert ex.shells_from_results(results) is None
+    assert ex.verified_empty is None
