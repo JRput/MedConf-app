@@ -46,12 +46,22 @@ class BaseExtractor(ABC):
     forbidden when it equals an entry or ends with "." + entry (host suffix on a
     label boundary, case-insensitive). Currently enforced for the call-for-papers
     link followed by llm_agent._ensure_submission_info.
+
+    `ALWAYS_REDETAIL` (default False): set True on a course-hub source, where the
+    listing shells carry only title + url (no dates) so the listing hash never
+    changes while the course pages' session tables do. scraper.py then re-details
+    EVERY shell every run, ignoring the hash (logs "course hub: re-detailing all N
+    shells"), with the full (destructive) update rules of a changed listing. The
+    detail may return `sessions` (a list; replaces the stored future sessions) and
+    `_sessions_confirmed_empty: True` when the page explicitly shows no sessions
+    (only then does an empty list wipe stored sessions).
     """
 
     verified_empty: Optional[str] = None
     DISCOVERY_ENABLED: bool = True
     DISCOVERY_HINTS: Optional["DiscoveryHints"] = None
     FORBIDDEN_HOSTS: tuple = ()
+    ALWAYS_REDETAIL: bool = False
 
     def __init__(self, source: Dict[str, Any]):
         self.source = source

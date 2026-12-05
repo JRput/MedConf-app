@@ -62,6 +62,11 @@ _EARLY_BIRD_BY_RE = re.compile(
 
 
 class RCOGExtractor(BaseExtractor):
+    # Course-hub audit 2026-12-05 (reports/course_hub_audit.md): the listing hash
+    # cannot see date changes for this source -> re-detail every shell every run.
+    # RCOG: shells carry title+URL only; a rescheduled event (row 701) stayed archived on its old date.
+    ALWAYS_REDETAIL: bool = True
+
 
     EVENTS_CALENDAR_ID = 9
     WORLD_CONGRESS_2027_ID = 10

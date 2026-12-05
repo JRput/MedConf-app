@@ -203,3 +203,114 @@ def test_markdown_has_pending_line():
     cur = cr.compute_coverage([{"id": 1}], [conf(1, 1, venue_name="TBC", city="TBC")], set())
     md = cr.render_markdown(cur, [], "2026-12-04")
     assert "Location pending (TBC): 1 events" in md
+
+
+# ---- course-hub safety nets (Resus mission) -------------------------------------------------
+TODAY = "2026-12-05"
+
+
+def _hub(sessions_future, name="Hub", events=12):
+    return {"events": events, "name": name, "fees_pct": None, "abstracts_pct": None, "venue_pct": None,
+            "city_pct": None, "sessions_future": sessions_future, "courses_live": 3, "course_hub": True}
+
+
+def _hubcur(n):
+    return {"sources": {"29": _hub(n)}, "course_hub_ids": [29], "stale_courses": {}}
+
+
+def test_sessions_future_computation():
+    confs = [{"id": 1, "source_id": 29, "event_type": "course", "start_date": "2026-12-10"},
+             {"id": 2, "source_id": 29, "event_type": "course", "start_date": None},
+             {"id": 3, "source_id": 7, "event_type": "course", "start_date": "2026-12-10"}]
+    sess = [{"course_id": 1, "start_date": "2026-12-10"}, {"course_id": 1, "start_date": "2027-01-10"},
+            {"course_id": 1, "start_date": "2026-11-01"},          # past: not counted
+            {"course_id": 3, "start_date": "2026-12-12"}]          # not a hub source
+    r = cr.compute_course_hubs([29], confs, sess, TODAY)
+    assert r["hub"] == {29: {"courses_live": 2, "sessions_future": 2}}
+    cur = cr.compute_coverage([{"id": 29, "source_name": "Resus"}], [], set())
+    cr.attach_course_hubs(cur, r)
+    assert cur["sources"]["29"]["sessions_future"] == 2 and cur["course_hub_ids"] == [29]
+
+
+def test_session_drop_two_consecutive_reports_is_red():
+    base = _hubcur(100)
+    probs, adv = cr.evaluate(base, _hubcur(50), [], _hubcur(55))
+    assert len(probs) == 1 and "29" in probs[0] and "2 consecutive" in probs[0]
+
+
+def test_session_drop_one_day_or_no_previous_is_advisory():
+    base = _hubcur(100)
+    probs, adv = cr.evaluate(base, _hubcur(50), [], _hubcur(95))
+    assert probs == [] and any("first day" in a for a in adv)
+    probs, adv = cr.evaluate(base, _hubcur(50), [], None)
+    assert probs == [] and any("no previous" in a for a in adv)
+
+
+def test_session_drop_thresholds():
+    prev = _hubcur(10)
+    # small source: baseline 18 -> 9 is -50 % but only 9 sessions: not red
+    assert cr.evaluate(_hubcur(18), _hubcur(9), [], prev)[0] == []
+    # exactly 40 % is not "more than 40 %"
+    assert cr.evaluate(_hubcur(100), _hubcur(60), [], _hubcur(60))[0] == []
+    # -41 sessions-of-100 on both days: red
+    assert len(cr.evaluate(_hubcur(100), _hubcur(59), [], _hubcur(59))[0]) == 1
+    # growth never red
+    assert cr.evaluate(_hubcur(100), _hubcur(300), [], _hubcur(300))[0] == []
+
+
+def test_missing_baseline_keys_never_crash():
+    cur = _hubcur(5)
+    assert cr.evaluate(None, cur, [], None) == ([], [])
+    old_base = {"sources": {"29": {"events": 12, "fees_pct": 50.0}}}          # no sessions_future key
+    assert cr.evaluate(old_base, cur, [], {"sources": {"29": {"events": 12}}}) == ([], [])
+    assert cr.evaluate({"sources": {}}, {"sources": {"29": {"events": 3}}}, [], None) == ([], [])
+
+
+def test_stale_date_both_shapes():
+    confs = [{"id": 1, "source_id": 29, "event_type": "course", "start_date": "2026-10-31", "end_date": "2026-11-01"},
+             {"id": 2, "source_id": 29, "event_type": "course", "start_date": "2026-11-20", "end_date": "2027-01-01"},
+             {"id": 3, "source_id": 29, "event_type": "course", "start_date": "2026-12-20", "end_date": "2026-12-21"},
+             {"id": 4, "source_id": 29, "event_type": "course", "start_date": "2026-12-05", "end_date": "2026-12-06"},
+             {"id": 5, "source_id": 29, "event_type": "course", "start_date": "2026-11-01", "end_date": "2026-12-06"},
+             {"id": 6, "source_id": 29, "event_type": "course", "start_date": None},
+             {"id": 7, "source_id": 29, "event_type": "course", "start_date": "2026-01-01", "archived": True}]
+    sess = [{"course_id": 2, "start_date": "2026-12-09"}, {"course_id": 3, "start_date": "2026-12-20"}]
+    st = cr.compute_course_hubs([29], confs, sess, TODAY)["stale"]
+    assert st == {29: [{"id": 1, "shape": "past_no_future"}, {"id": 2, "shape": "frozen_parent"}]}
+    # id 5 (still running, no future session) and 4 (starts today) are not stale
+
+
+def test_stale_two_consecutive_reports_red_for_hubs_only():
+    cur = {"sources": {"29": _hub(5), "7": {"events": 3, "name": "Other"}}, "course_hub_ids": [29],
+           "stale_courses": {"29": [{"id": 1, "shape": "past_no_future"}], "7": [{"id": 9, "shape": "frozen_parent"}]}}
+    prev = dict(cur)
+    probs, adv = cr.evaluate(None, cur, [], prev)
+    assert len(probs) == 1 and "source 29" in probs[0] and "2 consecutive" in probs[0]
+    assert any("source 7" in a and "advisory" in a for a in adv)
+    # yesterday clean: advisory only
+    probs, adv = cr.evaluate(None, cur, [], {"sources": {}, "stale_courses": {}})
+    assert probs == [] and any("source 29" in a and "first day" in a for a in adv)
+    # no previous report / previous without the key: advisory, no crash
+    assert cr.evaluate(None, cur, [], None)[0] == []
+    assert cr.evaluate(None, cur, [], {"sources": {}})[0] == []
+
+
+def test_course_hub_ids_db_flag_and_extractor_flag(monkeypatch):
+    import extractors
+
+    class Hub:
+        ALWAYS_REDETAIL = True
+
+    class Plain:
+        pass
+    monkeypatch.setattr(extractors, "EXTRACTOR_REGISTRY", {3: Hub, 4: Plain, 9: Hub})
+    srcs = [{"id": 1, "default_event_type": "course"}, {"id": 3}, {"id": 4}, {"id": 5, "default_event_type": "conference"}]
+    assert cr.course_hub_ids(srcs) == [1, 3]
+
+
+def test_markdown_has_hub_columns_and_stale_list():
+    cur = _hubcur(7)
+    cur["stale_courses"] = {"29": [{"id": 1535, "shape": "frozen_parent"}]}
+    cur["totals"] = cr.compute_coverage([], [], set())["totals"]
+    md = cr.render_markdown(cur, [], TODAY)
+    assert "future sessions" in md and "1535 (frozen_parent)" in md and "| 3 | 7 |" in md

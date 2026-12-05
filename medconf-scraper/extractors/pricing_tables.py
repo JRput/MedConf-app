@@ -24,6 +24,7 @@ import html as _html
 from typing import List, Dict, Any, Optional, Tuple
 
 import money
+from centre_charge import is_centre_charge_text
 from logger import logger
 
 
@@ -373,6 +374,9 @@ def parse_pricing_tables(
     seen: set = set()
     out: List[Dict[str, Any]] = []
     for t in tiers:
+        if is_centre_charge_text(t["tier_label"]):
+            logger.info("pricing_tables: centre-charge tier dropped")
+            continue
         key = (t["tier_label"], t["price_gbp"])
         if key in seen:
             continue

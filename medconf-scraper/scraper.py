@@ -14,7 +14,7 @@ between runs, so we save ~95% of LLM calls compared to a full re-fetch.
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
 from typing import Dict, Any, Optional
 
 from extractors import http_fetch
@@ -134,6 +134,21 @@ def _non_destructive_changes(existing: dict, cleaned: dict, evidence=()) -> dict
     return changes
 
 
+def _future_sessions(sessions: list, today: str) -> list:
+    """Sessions that have not started yet (start_date >= today, ISO strings); past ones are never stored."""
+    return [s for s in sessions if str(s.get("start_date") or "") >= today]
+
+
+def _session_parent_fields(future: list) -> Dict[str, Any]:
+    """Parent course dates derived from its future sessions: start = earliest session start,
+    end = latest session end (or its start). Empty dict when there is no future session."""
+    if not future:
+        return {}
+    starts = [str(s["start_date"]) for s in future]
+    ends = [str(s.get("end_date") or s["start_date"]) for s in future]
+    return {"start_date": min(starts), "end_date": max(ends + starts)}
+
+
 def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
     """
     Phase-6 multi-page incremental scrape for a single source.
@@ -217,6 +232,12 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
         refresh_days = (getattr(_ext, "REFRESH_DETAIL_WHEN_NO_PRICING_DAYS",
                                 DEFAULT_REFRESH_DETAIL_WHEN_NO_PRICING_DAYS)
                         if _ext is not None else None)
+        # Course hubs (ALWAYS_REDETAIL is True): shells carry no dates, so the listing hash
+        # never moves while the session tables do -> re-detail every shell every run.
+        always_redetail = getattr(_ext, "ALWAYS_REDETAIL", False) is True
+        redetailed = 0
+        if always_redetail:
+            logger.info(f"Source {source['id']}: course hub: re-detailing all {len(shells)} shells")
         existing_cache: Dict[str, Any] = {}
         hook_allowed_ids: set = set()
         if refresh_days:
@@ -276,10 +297,11 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
             # `via_hook`: this re-detail exists ONLY because of the hook (listing
             # unchanged, no self-heal need), so it is held to the non-destructive rule.
             via_hook = False
-            if existing and refresh_days and not needs_refresh_for_pending_fields:
+            if existing and refresh_days and not needs_refresh_for_pending_fields and not always_redetail:
                 needs_refresh_for_pending_fields = existing["id"] in hook_allowed_ids
                 via_hook = needs_refresh_for_pending_fields and existing.get("listing_hash") == new_hash
-            if existing and existing.get("listing_hash") == new_hash and not needs_refresh_for_pending_fields:
+            if (existing and existing.get("listing_hash") == new_hash
+                    and not needs_refresh_for_pending_fields and not always_redetail):
                 try:
                     bump_last_seen(existing["id"])
                     seen_bumped += 1
@@ -290,6 +312,8 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
 
             # Slow path: new event OR listing changed → fetch detail page and re-extract
             merged = agent.extract_detail_for_shell(shell)
+            redetailed += 1
+            sessions_confirmed_empty = merged.pop("_sessions_confirmed_empty", False) is True
             evidence = set(merged.pop("_evidence", None) or [])
             evidence_aware = bool(merged.pop("_evidence_aware", False))
             disc = merged.pop("_discovery_evidence", None)
@@ -340,6 +364,33 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                 tiers = []
             # course_sessions is a sidecar payload, not a conferences column
             sessions = cleaned.pop("sessions", None)
+            today_iso = date.today().isoformat()
+            future_sessions: list = []
+            unarchive_note = None
+            if sessions is not None:
+                # Course sessions are the schedule of record: the parent spans the future
+                # sessions, and only a future session un-archives it (the validator's
+                # archived=False default must not un-archive a finished course).
+                future_sessions = _future_sessions(sessions, today_iso)
+                cleaned.update(_session_parent_fields(future_sessions))
+                if future_sessions:
+                    cleaned["archived"] = False
+                    if existing and existing.get("archived"):
+                        unarchive_note = (f"un-archived course {existing['id']}: "
+                                          f"{len(future_sessions)} future sessions")
+                elif existing:
+                    cleaned["archived"] = bool(existing.get("archived"))
+            elif always_redetail and existing and existing.get("archived"):
+                # Course hub row without a session list: the page's own date decides (the validator's
+                # archived=False default must not un-archive a past row, nor leave a re-dated one archived).
+                key = "start_date" if cleaned.get("is_on_demand", existing.get("is_on_demand")) else "end_date"
+                dated = (cleaned.get(key) or cleaned.get("start_date")
+                         or existing.get(key) or existing.get("start_date"))
+                if dated and str(dated) >= today_iso:
+                    cleaned["archived"] = False
+                    unarchive_note = f"un-archived {existing['id']}: page now dates it {dated}"
+                else:
+                    cleaned["archived"] = True
 
             try:
                 if existing:
@@ -366,19 +417,23 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                 # re-fetch so the table mirrors the source page. Then map any
                 # per-session pricing tiers to the new session UUIDs.
                 idx_to_session_id: Dict[int, str] = {}
-                if sessions is not None and not sessions and via_hook and existing:
-                    # mirror of the tier rule: a HOOK-ONLY re-detail (listing unchanged)
-                    # that parses no sessions never wipes the stored ones
-                    logger.info(f"  {cleaned.get('conference_name', '?')[:50]}: no sessions parsed on a "
-                                f"hook-only re-detail; kept stored sessions (delete skipped)")
+                if (sessions is not None and not sessions and not sessions_confirmed_empty
+                        and (always_redetail or (via_hook and existing))):
+                    # Course hubs (re-read nightly) and hook-only re-details: an empty list is not
+                    # proof the page has no sessions (parse miss, layout change), so keep what is
+                    # stored unless the extractor confirmed it. Other re-details mirror the list.
+                    logger.warning(f"  {cleaned.get('conference_name', '?')[:50]}: no sessions parsed and "
+                                   f"not confirmed empty; kept stored sessions (delete skipped)")
                 elif sessions is not None:
                     delete_course_sessions(conference_id)
-                    inserted = insert_course_sessions(conference_id, sessions)
+                    inserted = insert_course_sessions(conference_id, future_sessions)
                     # Pair returned rows with input order (insert preserves order
                     # in PostgREST) — gives us per-row UUIDs to wire into pricing.
-                    for src, dst in zip(sessions, inserted):
+                    for src, dst in zip(future_sessions, inserted):
                         if "_idx" in src and dst.get("id"):
                             idx_to_session_id[src["_idx"]] = dst["id"]
+                if unarchive_note:
+                    logger.info(f"  {unarchive_note}")
 
                 # ---- Pricing tiers (with optional session_id wiring) ----
                 if not tiers and refresh_days and existing and existing.get("pricing_tiers"):
@@ -413,6 +468,7 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
             f"Source {source['id']}: status={summary['status']}, found={summary['conferences_found']}, "
             f"inserted={summary['conferences_inserted']}, updated={summary['conferences_updated']}, "
             f"skipped (unchanged)={skipped_unchanged}, errors={summary['errors_encountered']}"
+            + (f", re-detailed={redetailed} (course hub)" if always_redetail else "")
         )
 
     except Exception as e:

@@ -379,7 +379,11 @@ def _patch_row(supabase, conference_id: int, field: str, value: Any,
             # gap is all-zero / one generic tier) the replace function swaps the tiers
             # under its own rules instead (all-zero or one generic label only).
             rows = []
+            from centre_charge import is_centre_charge_text
             for t in value:
+                if is_centre_charge_text(t.get("tier_label")):
+                    logger.info(f"remediator: conference {conference_id}: centre-charge tier dropped at write")
+                    continue
                 rows.append({
                     "tier_label": t["tier_label"],
                     "price_gbp": t["price_gbp"],
@@ -390,6 +394,8 @@ def _patch_row(supabase, conference_id: int, field: str, value: Any,
                 if ev:
                     rows[-1].update(evidence_url=ev[0], evidence_identity=ev[1],
                                     written_by="remediator")
+            if not rows:
+                return False
             res = supabase.rpc(
                 REPLACE_TIERS_RPC if replace else "remediator_insert_tiers_if_empty",
                 {"p_conference_id": conference_id, "p_tiers": rows},

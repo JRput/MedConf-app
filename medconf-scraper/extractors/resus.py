@@ -38,6 +38,29 @@ products sell directly ("The BLSi course costs £80 inc VAT", "The course
 costs £35 (Incl. VAT)"); _direct_price() captures exactly that wording
 and nothing else.
 
+Session-table layouts (classified 2026-12-05 over all 22 course pages)
+---------------------------------------------------------------------
+A "dated"   5 columns: town | centre | Start date | organiser | availability.
+            ALS 2-day / Recert / Recert Short, e-ALS, OH-ALS, ILSi, NLS,
+            OH-NLS, ARNI, EPALS, FEEL. Each row is one real session.
+B "centres" 3 columns: town | centre | organiser (NO date column). ILS, ILS
+            Recert, e-ILS, PILS, PILS Recert, ePILS. This is a DIRECTORY of
+            the centres that run the course, not a schedule: dates are
+            agreed with each centre. There are no sessions to extract, so the
+            course gets sessions=[] and format in_person (hybrid for the
+            blended e-ILS/ePILS). Not confirmed-empty (the page does not say
+            there are no sessions) so stored sessions are never wiped.
+C "empty"   availability form + "We could not find any courses matching your
+            search criteria" (ALS Modular, NLS Recert today). Explicit "no
+            scheduled sessions" -> _sessions_confirmed_empty True.
+D "none"    no availability widget at all: RCUK-sold e-learning (Anaphylaxis
+            essentials, BLSi; direct price on the page) and the invitation-only
+            GIC (face-to-face, no schedule published).
+
+Walk cap: the longest dated list is e-ALS at ?page=46 (47 pages); the cap is
+60 pages so growth does not silently truncate, and a truncated or failed walk
+omits `sessions` (stored sessions are kept) instead of publishing a partial list.
+
 Session pages are fetched with httpx (server-rendered HTML, no JS
 needed) so we never navigate the Playwright page away from the detail
 URL (PLAYBOOK mistake #10). GitHub Actions runners get a 403 from
@@ -71,7 +94,7 @@ _NON_COURSE_SLUGS = {
 }
 
 # Safety cap on ?page=0..N walking per course (5 sessions/page).
-MAX_SESSION_PAGES = 40
+MAX_SESSION_PAGES = 60
 
 # "18 Aug. '26" — Drupal short months with trailing dot ("May." included).
 _MONTHS = {
@@ -101,7 +124,33 @@ def _cell(row_html: str, header_id_fragment: str) -> Optional[str]:
     return _strip_tags(m.group(1)) if m else None
 
 
+_EMPTY_PHRASE = "We could not find any courses matching your search criteria"
+_CENTRE_CHARGE_RE = re.compile(
+    r"charges?\s+(?:the\s+)?(?:course\s+)?centres?|decided locally|set locally|"
+    r"per\s+candidate\s+registration|per\s+(?:\w+\s+)?manual", re.I)
+# Courses whose name says "e-learning blended with face-to-face": e-ALS, e-ILS, ePILS.
+# (EPALS = European Paediatric ALS is NOT one: "epals" does not match.)
+_BLENDED_NAME_RE = re.compile(r"^\s*e-?(?:als|ils|pils)\b", re.I)
+_FACE_TO_FACE_RE = re.compile(r"face[- ]to[- ]face|take place in a .{0,40}course cent", re.I)
+
+
+def _organiser(row_html: str) -> Optional[str]:
+    """Organiser NAME only: the cell also carries a phone number and an e-mail
+    address, which are personal data and never stored."""
+    m = re.search(r'headers="view-field-organiser-table-column"[^>]*>(.*?)</td>', row_html, re.S)
+    if not m:
+        return None
+    first = re.split(r"<br\s*/?>", m.group(1), maxsplit=1)[0]
+    name = _strip_tags(first)
+    if not name or "@" in name or re.search(r"\d{5,}", name):
+        return None
+    return name[:80]
+
+
 class ResusExtractor(BaseExtractor):
+
+    # Course hub: shells carry no dates, so every course page is re-read nightly.
+    ALWAYS_REDETAIL = True
 
     # ------------------------------------------------------------------ #
     # Listing override — hub page instead of DOM walker
@@ -164,7 +213,8 @@ class ResusExtractor(BaseExtractor):
             body_text = ""
 
         # 3. Sessions — walk ?page=0..last via httpx (server-rendered)
-        sessions = self._extract_sessions(detail_url)
+        walk = self._walk_sessions(detail_url)
+        sessions = walk["sessions"]
 
         # 4. CPD — course-specific row of the shared CPD-points table
         cpd_points, cpd_accredited = self._extract_cpd(page, course_name, body_text)
@@ -177,43 +227,56 @@ class ResusExtractor(BaseExtractor):
         #    Emergency Medicine / Paediatrics / etc.)
         specialty = classify_specialty(course_name, body_text[:5000])
 
-        # 7. Parent fields from sessions
+        # 7. Parent fields from sessions: start = earliest FUTURE session,
+        #    end = latest session end (the course spans its whole schedule).
         today_iso = date.today().isoformat()
-        upcoming = [s for s in sessions if s["start_date"] and s["start_date"] >= today_iso]
-        available = [s for s in upcoming if s["availability_status"] != "sold_out"]
-
-        parent_start = None
-        pool = available or upcoming
-        if pool:
-            pool = sorted(pool, key=lambda s: s["start_date"])
-            parent_start = pool[0]["start_date"]
+        upcoming = sorted(
+            (s for s in sessions if s["start_date"] and s["start_date"] >= today_iso),
+            key=lambda s: s["start_date"],
+        )
+        for sess in upcoming:
+            if not sess.get("end_date"):
+                sess["end_date"] = self._end_from_duration(sess["start_date"], course_name)
+        parent_start = upcoming[0]["start_date"] if upcoming else None
+        parent_end = None
+        if upcoming:
+            parent_end = max((s.get("end_date") or s["start_date"]) for s in upcoming)
 
         # Venue/city come from the row whose date IS the event's start_date
         # (never a cross-row guess); no match / ambiguous -> absent.
         loc = self._location_for_start(upcoming, parent_start)
         parent_venue, parent_city, parent_region = loc["venue_name"], loc["city"], loc["region"]
 
-        return {
+        pricing = self._direct_price(body_text)
+        out: Dict[str, Any] = {
             "conference_name": course_name,
             "event_type": "course",
             "description": description,
             "specialty": specialty,
             "start_date": parent_start,
-            "end_date": self._end_from_duration(parent_start, course_name),
+            "end_date": parent_end,
             "venue_name": parent_venue,
             "city": parent_city,
             "region": parent_region,
-            "event_format": self._infer_format(course_name, detail_url, upcoming),
+            "event_format": self._infer_format(
+                course_name, detail_url, upcoming, layout=walk["layout"],
+                body_text=body_text, has_direct_price=bool(pricing)),
             "cpd_points": cpd_points,
             "cpd_accredited": cpd_accredited,
             "is_sold_out": False,   # per-session, never for the whole course
             "abstract_open": False,
             "abstract_deadline": None,
-            "sessions": upcoming,
             # Centre-run courses: no candidate fee (see module docstring).
             # Direct-sale RCUK products: single tier from the stated price.
-            "pricing_tiers": self._direct_price(body_text),
+            "pricing_tiers": pricing,
         }
+        if walk["complete"]:
+            # A truncated / failed walk omits `sessions` so the pipeline keeps
+            # the stored list instead of replacing it with a partial one.
+            out["sessions"] = upcoming
+            if walk["confirmed_empty"] and not upcoming:
+                out["_sessions_confirmed_empty"] = True
+        return out
 
     @staticmethod
     def _direct_price(body_text: str) -> List[Dict[str, Any]]:
@@ -227,6 +290,10 @@ class ResusExtractor(BaseExtractor):
              or re.search(r"cost of the e-learning course is\s*£\s?(\d+(?:\.\d{2})?)", text, re.I))
         if not m:
             return []
+        # Never a centre charge, even if the wording ever overlaps.
+        ctx = text[max(0, m.start() - 120): m.end() + 120]
+        if _CENTRE_CHARGE_RE.search(ctx):
+            return []
         return [{
             "tier_label": "Course fee (incl. VAT)",
             "price_gbp": float(m.group(1)),
@@ -239,37 +306,86 @@ class ResusExtractor(BaseExtractor):
     # Sessions — httpx walk of the Drupal Views availability table
     # ------------------------------------------------------------------ #
     def _extract_sessions(self, detail_url: str) -> List[Dict[str, Any]]:
+        return self._walk_sessions(detail_url)["sessions"]
+
+    def _walk_sessions(self, detail_url: str) -> Dict[str, Any]:
+        """Walk the availability view. Returns sessions, the page layout
+        (dated|centres|empty|none), whether the page explicitly shows no
+        sessions (confirmed_empty) and whether the walk covered every page."""
+        res: Dict[str, Any] = {"sessions": [], "layout": "none",
+                               "confirmed_empty": False, "complete": False,
+                               "pages": 0, "last_page": 0, "centres": 0}
         if not detail_url:
-            return []
-        sessions: List[Dict[str, Any]] = []
+            return res
+        import robots_gate
         seen: set = set()
         browser = getattr(self, "browser", None)
         try:
             last_page = 0
             page_no = 0
-            while page_no <= min(last_page, MAX_SESSION_PAGES - 1):
+            while page_no <= last_page:
+                if page_no >= MAX_SESSION_PAGES:
+                    logger.warning(f"Resus: {detail_url} has more than {MAX_SESSION_PAGES} "
+                                   f"pages; walk truncated, sessions left untouched")
+                    return res
                 url = f"{detail_url}?page={page_no}"
+                if not robots_gate.allowed(url):
+                    logger.warning(f"Resus: robots disallows {url}")
+                    return res
+                robots_gate.pace(url)
                 html = fetch_html(url, browser=browser, headers=HTTP_HEADERS, timeout=30.0)
                 if html is None:
                     logger.warning(f"Resus: session page fetch failed {url}")
-                    break
+                    return res
+                layout, rows = self._parse_page(html)
                 if page_no == 0:
+                    res["layout"] = layout
                     m = _LAST_PAGE_RE.search(html)
-                    if m:
-                        last_page = int(m.group(1))
-                rows = self._parse_rows(html)
-                if not rows and page_no > 0:
+                    last_page = int(m.group(1)) if m else 0
+                    res["last_page"] = last_page
+                    if layout == "centres":
+                        # Directory of centres, no dates: nothing to walk for.
+                        res["centres"] = len(rows)
+                        res["pages"] = 1
+                        res["complete"] = True
+                        return res
+                    if layout == "empty":
+                        res["confirmed_empty"] = True
+                elif not rows:
                     break  # walked past the end
                 for s in rows:
-                    key = (s["start_date"], s.get("venue_name"), s.get("city"))
+                    key = (s["start_date"], s.get("venue_name"), s.get("city"), s.get("notes"))
                     if key in seen:
                         continue
                     seen.add(key)
-                    sessions.append(s)
+                    res["sessions"].append(s)
+                res["pages"] = page_no + 1
                 page_no += 1
+            res["complete"] = True
         except Exception as e:
             logger.warning(f"Resus: session walk failed for {detail_url}: {e}")
-        return sessions
+            res["complete"] = False
+        return res
+
+    def _parse_page(self, html: str) -> Tuple[str, List[Dict[str, Any]]]:
+        """Classify the layout of one availability page and parse its rows."""
+        m = _AVAIL_TABLE_RE.search(html)
+        if not m:
+            if _EMPTY_PHRASE in html and "Course Availability" in html:
+                return "empty", []
+            return "none", []
+        if "view-field-start-date-1-table-column" not in m.group(0):
+            return "centres", self._parse_centre_rows(m.group(0))
+        return "dated", self._parse_rows(html)
+
+    def _parse_centre_rows(self, table_html: str) -> List[Dict[str, Any]]:
+        out = []
+        for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", table_html, re.S):
+            centre = _cell(row_html, "field-course-centre")
+            town = _cell(row_html, "field-course-centre-town")
+            if centre or town:
+                out.append({"venue_name": centre, "city": self._clean_city(town)})
+        return out
 
     def _parse_rows(self, html: str) -> List[Dict[str, Any]]:
         m = _AVAIL_TABLE_RE.search(html)
@@ -280,12 +396,14 @@ class ResusExtractor(BaseExtractor):
             town = _cell(row_html, "field-course-centre-town")
             centre = _cell(row_html, "field-course-centre")
             date_text = _cell(row_html, "field-start-date-1")
-            organiser = _cell(row_html, "field-organiser")
+            organiser = _organiser(row_html)
             avail_text = _cell(row_html, "nothing") or ""
 
             start_date = self._parse_date(date_text or "")
             if not start_date:
                 continue  # undated row is unusable
+            if "cancel" in f"{row_cls} {avail_text}".lower():
+                continue  # cancelled sessions are not listed
 
             avail = "unknown"
             low = avail_text.lower()
@@ -454,14 +572,24 @@ class ResusExtractor(BaseExtractor):
     # ------------------------------------------------------------------ #
     @staticmethod
     def _infer_format(
-        course_name: str, url: str, upcoming: List[Dict[str, Any]]
+        course_name: str, url: str, upcoming: List[Dict[str, Any]],
+        layout: str = "none", body_text: str = "", has_direct_price: bool = False,
     ) -> Optional[str]:
-        if upcoming:
-            return "in_person"  # scheduled runs are at physical course centres
-        if re.search(r"\be[- ]?learning\b|\bonline\b|\bvirtual\b|\be-(als|ils)\b",
-                     f"{course_name} {url}", re.I):
-            return "online"
-        return None  # unknown → retry next run (self-healing)
+        """in_person: centre-run courses (dated sessions, or a directory of
+        centres, or an explicit face-to-face programme). hybrid: the blended
+        e-ALS / e-ILS / ePILS (online module + face-to-face at a centre).
+        online: only RCUK-sold e-learning (direct price via the Learning
+        Portal). Never online merely because no dates are listed."""
+        blended = bool(_BLENDED_NAME_RE.search(course_name or ""))
+        if upcoming or layout in ("dated", "centres", "empty"):
+            if layout == "empty" and not upcoming and not _FACE_TO_FACE_RE.search(body_text or ""):
+                return None
+            return "hybrid" if blended else "in_person"
+        if has_direct_price:
+            return "online"  # sold directly as e-learning, no centre
+        if _FACE_TO_FACE_RE.search(body_text or ""):
+            return "hybrid" if blended else "in_person"
+        return None  # unknown -> retry next run (self-healing)
 
     @staticmethod
     def _end_from_duration(start_iso: Optional[str], course_name: str) -> Optional[str]:

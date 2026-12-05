@@ -988,7 +988,9 @@ _HOLDING_FEE_RE = re.compile(r"holding\s+fee|booking\s+deposit|fully\s+refund|re
 
 def _is_non_fee_text(s_: str) -> bool:
     from .signals import NON_FEE_CONTEXT_RE
-    return bool(s_) and bool(NON_FEE_CONTEXT_RE.search(s_) or _HOLDING_FEE_RE.search(s_))
+    from centre_charge import is_centre_charge_text
+    return bool(s_) and bool(NON_FEE_CONTEXT_RE.search(s_) or _HOLDING_FEE_RE.search(s_)
+                             or is_centre_charge_text(s_))
 
 
 def _amount_contexts(text: str):
@@ -1765,6 +1767,10 @@ def _llm_tiers_to_schema(parsed_tiers) -> list:
             continue
         label = str(t.get("tier_label", "")).strip()[:200]
         if not label or price <= 0:
+            continue
+        from centre_charge import is_centre_charge_text
+        if is_centre_charge_text(label):
+            logger.info("explorer: llm centre-charge tier dropped")
             continue
         cur = money.normalize_currency(t.get("currency"))
         if not cur:

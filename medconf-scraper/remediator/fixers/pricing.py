@@ -15,6 +15,7 @@ from typing import Callable, List, Optional, Tuple
 import httpx
 
 import money
+from centre_charge import is_centre_charge_text
 
 from remediator.signals import NON_FEE_CONTEXT_RE, free_phrase_context, price_text_signal
 
@@ -80,6 +81,9 @@ def _text_pricing_sweep(page_text: str) -> List[dict]:
     def add(label: str, mny) -> None:
         label = label.strip()[:200]
         if not label or len(label) < 3:
+            return
+        if is_centre_charge_text(label):
+            logger.info("pricing fixer: centre-charge tier dropped")
             return
         if NON_FEE_CONTEXT_RE.search(label):
             return  # cancellation / parking / deposit... is not a registration fee

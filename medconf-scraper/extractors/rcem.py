@@ -73,6 +73,11 @@ _CPD_RE = re.compile(r"(\d+)\s*[-–]?\s*CPD\s*points?", re.I)
 
 
 class RCEMExtractor(BaseExtractor):
+    # Course-hub audit 2026-12-05 (reports/course_hub_audit.md): the listing hash
+    # cannot see date changes for this source -> re-detail every shell every run.
+    # RCEM: shells carry title+URL only; reused URLs and on-demand deadlines move without a hash change.
+    ALWAYS_REDETAIL: bool = True
+
 
     # Constants distinguishing the three RCEM sources by their integer id in
     # scraper_sources. Bound at runtime in __init__ via self.source_id.

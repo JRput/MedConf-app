@@ -44,6 +44,7 @@ from urllib.parse import urljoin, urlparse
 from logger import logger
 
 import money
+from centre_charge import is_centre_charge_text
 
 __all__ = [
     "DiscoveryHints", "DiscoveryBudget", "VisionLedger", "DiscoveryResult",
@@ -573,6 +574,9 @@ def _clean_tiers(tiers: Iterable[dict]) -> List[Dict[str, Any]]:
         except (TypeError, ValueError):
             continue
         label = re.sub(r"\s+", " ", str(t.get("tier_label") or "")).strip()
+        if is_centre_charge_text(label):
+            logger.info("discovery: centre-charge tier dropped (society's charge to course centres, not a candidate fee)")
+            continue
         if not cur or price <= 0 or not money.plausible(price, cur) or len(re.findall(r"[A-Za-z]", label)) < 3:
             continue
         key = (label.lower(), price, cur)
@@ -712,6 +716,9 @@ def _money_sweep(lines_text: str) -> List[Dict[str, Any]]:
     tiers: List[Dict[str, Any]] = []
     for i, line in enumerate(lines):
         if _SIDE_CHARGE_RE.search(line):
+            continue
+        if is_centre_charge_text(line):
+            logger.info("discovery: centre-charge line skipped in money sweep")
             continue
         try:
             found = _dual_filter(line, money.find_amounts(line, context=head), billing)

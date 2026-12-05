@@ -27,6 +27,17 @@ the previous report file), OR a source registered in the last RECENT_DAYS days h
 no coverage entry (no live events). First run / no previous report: never red.
 Sources with fewer than MIN_EVENTS events are advisory only (printed, never red).
 --update-baseline rewrites the baseline from the current numbers.
+
+Course-hub safety nets (Resus course-hub mission, 2026-12-05). Course hubs = sources with
+scraper_sources.default_event_type = 'course' plus any source whose extractor sets
+ALWAYS_REDETAIL. Per hub source: courses_live and sessions_future (course_sessions with
+start_date >= today on its live courses). RED when sessions_future fell more than
+SESSION_DROP_FRAC (40 %) AND by >= SESSION_DROP_MIN (10) sessions vs the baseline on two
+consecutive daily reports. Stale-date check: a live course whose start_date is in the past
+while it has no future session (and has not ended), or whose start_date is in the past
+while future sessions exist (frozen parent date). RED for hub sources on two consecutive
+reports, advisory for any other source. A baseline / previous report without these keys
+means "no baseline": never red, never a crash.
 """
 from __future__ import annotations
 
@@ -45,6 +56,8 @@ METRICS = ("fees_pct", "abstracts_pct", "venue_pct", "city_pct", "country_pct", 
 UK_COUNTRY = "United Kingdom"
 PAGE = 1000  # PostgREST row cap (HQ LESSONS #87)
 PROVENANCE_SINCE = "2026-10-31"
+SESSION_DROP_FRAC = 0.40   # course hubs: sessions_future drop that counts ...
+SESSION_DROP_MIN = 10      # ... when it is also at least this many sessions
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 COVERAGE_DIR = REPO_ROOT / "reports" / "coverage"
@@ -225,6 +238,123 @@ def evaluate(baseline: dict | None, current: dict, recent_ids: list[int],
     for (sid, m), (bv, nv, n, name) in _drops(baseline, current, None, MIN_EVENTS).items():
         advisories.append(f"source {sid} ({name}): {m} fell {bv:.1f}% -> {nv:.1f}% "
                           f"(-{bv - nv:.1f} pp, only {n} events: advisory)")
+    hp, ha = evaluate_course_hubs(baseline, current, previous)
+    return problems + hp, advisories + ha
+
+
+def course_hub_ids(sources: list[dict]) -> list[int]:
+    """Ids of active course-hub sources: default_event_type == 'course', or the registered
+    extractor class sets ALWAYS_REDETAIL (the extractor import is optional: a failure only
+    narrows detection to the DB flag)."""
+    ids = {s["id"] for s in sources if s.get("default_event_type") == "course"}
+    try:
+        from extractors import EXTRACTOR_REGISTRY
+        active = {s["id"] for s in sources}
+        for sid, cls in EXTRACTOR_REGISTRY.items():
+            if sid in active and getattr(cls, "ALWAYS_REDETAIL", False):
+                ids.add(sid)
+    except Exception:  # noqa: BLE001
+        pass
+    return sorted(ids)
+
+
+def stale_shape(course: dict, future_ids: set, today: str):
+    """'past_no_future' / 'frozen_parent' / None for one live course row."""
+    if course.get("archived") or course.get("is_on_demand"):
+        return None
+    start = course.get("start_date")
+    if not start or start >= today:
+        return None
+    if course["id"] in future_ids:
+        return "frozen_parent"          # parent date in the past while future sessions exist
+    end = course.get("end_date")
+    if end and end >= today:
+        return None                      # multi-day course still running
+    return "past_no_future"
+
+
+def compute_course_hubs(hub_ids: list[int], confs: list[dict], future_sessions: list[dict],
+                        today: str) -> dict:
+    """Pure. confs = non-archived rows (id, source_id, event_type, start_date, end_date, ...);
+    future_sessions = course_sessions rows (course_id, start_date) already filtered to
+    start_date >= today. Returns {"hub": {sid: {courses_live, sessions_future}},
+    "stale": {sid: [{"id", "shape"}]}} (stale covers every source's course rows)."""
+    hubs = set(hub_ids)
+    per_course: dict = {}
+    for r in future_sessions:
+        if (r.get("start_date") or "") >= today:
+            per_course[r["course_id"]] = per_course.get(r["course_id"], 0) + 1
+    future_ids = set(per_course)
+    hub = {sid: {"courses_live": 0, "sessions_future": 0} for sid in hubs}
+    stale: dict = {}
+    for c in confs:
+        sid = c.get("source_id")
+        is_course = c.get("event_type") == "course"
+        if sid in hubs and (is_course or c["id"] in future_ids):
+            hub[sid]["courses_live"] += 1
+            hub[sid]["sessions_future"] += per_course.get(c["id"], 0)
+        if is_course or sid in hubs:
+            shape = stale_shape(c, future_ids, today)
+            if shape:
+                stale.setdefault(sid, []).append({"id": c["id"], "shape": shape})
+    return {"hub": hub, "stale": {k: sorted(v, key=lambda x: x["id"]) for k, v in stale.items()}}
+
+
+def attach_course_hubs(current: dict, hubs: dict) -> None:
+    """Merge compute_course_hubs output into a compute_coverage result (JSON-safe keys)."""
+    for sid, h in hubs["hub"].items():
+        e = current["sources"].get(str(sid))
+        if e is not None:
+            e["course_hub"] = True
+            e["courses_live"] = h["courses_live"]
+            e["sessions_future"] = h["sessions_future"]
+    current["course_hub_ids"] = sorted(hubs["hub"])
+    current["stale_courses"] = {str(k): v for k, v in hubs["stale"].items()}
+
+
+def _session_drops(baseline: dict | None, current: dict | None) -> dict:
+    """{sid: (base, now, name)} for hub sources whose sessions_future fell by more than
+    SESSION_DROP_FRAC and by >= SESSION_DROP_MIN. Missing keys = no baseline = no drop."""
+    out = {}
+    base = (baseline or {}).get("sources", {})
+    for sid, e in (current or {}).get("sources", {}).items():
+        b = base.get(sid) or {}
+        nv, bv = e.get("sessions_future"), b.get("sessions_future")
+        if not isinstance(nv, int) or not isinstance(bv, int) or bv <= 0:
+            continue
+        if bv - nv >= SESSION_DROP_MIN and (bv - nv) > SESSION_DROP_FRAC * bv:
+            out[sid] = (bv, nv, e.get("name"))
+    return out
+
+
+def evaluate_course_hubs(baseline: dict | None, current: dict,
+                         previous: dict | None = None) -> tuple[list[str], list[str]]:
+    """(regressions, advisories) for the course-hub safety nets."""
+    problems: list[str] = []
+    advisories: list[str] = []
+    prev_drops = _session_drops(baseline, previous) if previous else None
+    for sid, (bv, nv, name) in sorted(_session_drops(baseline, current).items(), key=lambda kv: int(kv[0])):
+        msg = (f"course hub {sid} ({name}): future sessions fell {bv} -> {nv} "
+               f"(-{bv - nv}, -{100.0 * (bv - nv) / bv:.0f}%)")
+        if prev_drops is not None and sid in prev_drops:
+            problems.append(msg + " on 2 consecutive reports")
+        else:
+            advisories.append(msg + (" (first day below threshold)" if prev_drops is not None
+                                     else " (no previous report to confirm)"))
+    hubs = {str(i) for i in current.get("course_hub_ids") or []}
+    prev_stale = (previous or {}).get("stale_courses") if previous else None
+    for sid, rows in sorted((current.get("stale_courses") or {}).items(), key=lambda kv: int(kv[0])):
+        if not rows:
+            continue
+        ids = ", ".join(f"{r['id']} ({r['shape']})" for r in rows[:25]) + (" ..." if len(rows) > 25 else "")
+        msg = f"source {sid}: {len(rows)} live course(s) with a stale date: {ids}"
+        if sid not in hubs:
+            advisories.append(msg + " (not a course hub: advisory)")
+        elif prev_stale is not None and prev_stale.get(sid):
+            problems.append(msg + " on 2 consecutive reports")
+        else:
+            advisories.append(msg + (" (first day)" if prev_stale is not None
+                                     else " (no previous report to confirm)"))
     return problems, advisories
 
 
@@ -279,12 +409,19 @@ def render_markdown(current: dict, problems: list[str], day: str, advisories: li
         lines += ["", f"**Provenance:** {provenance}"]
     if advisories:
         lines += ["", "**Advisory (never red):**", ""] + [f"- {a}" for a in advisories]
-    lines += ["", "| id | source | events | fees | abstracts | venue | city | country | UK region | location pending (TBC) |",
-              "|---|---|---|---|---|---|---|---|---|---|"]
+    stale = current.get("stale_courses") or {}
+    if stale:
+        lines += ["", "**Stale course dates (live course, next date already past):**", ""]
+        for sid, rows in sorted(stale.items(), key=lambda kv: int(kv[0])):
+            tag = "hub" if int(sid) in (current.get("course_hub_ids") or []) else "advisory"
+            lines.append(f"- source {sid} ({tag}): " + ", ".join(f"{r['id']} ({r['shape']})" for r in rows))
+    lines += ["", "| id | source | events | fees | abstracts | venue | city | country | UK region | location pending (TBC) | courses live | future sessions |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for sid, e in sorted(current["sources"].items(), key=lambda kv: int(kv[0])):
         lines.append(f"| {sid} | {e.get('name') or ''} | {e['events']} | {f(e['fees_pct'])} | "
                      f"{f(e['abstracts_pct'])} | {f(e['venue_pct'])} | {f(e['city_pct'])} | "
-                     f"{f(e.get('country_pct'))} | {f(e.get('region_pct'))} | {e.get('location_pending_n', 0)} |")
+                     f"{f(e.get('country_pct'))} | {f(e.get('region_pct'))} | {e.get('location_pending_n', 0)} | "
+                     f"{e.get('courses_live', '-')} | {e.get('sessions_future', '-')} |")
     return "\n".join(lines) + "\n"
 
 
@@ -295,6 +432,17 @@ def _fetch_all(client, table: str, cols: str, order: str = "id", **eq) -> list[d
         for k, v in eq.items():
             q = q.eq(k, v)
         batch = q.range(start, start + PAGE - 1).execute().data or []
+        rows += batch
+        if len(batch) < PAGE:
+            return rows
+        start += PAGE
+
+
+def _fetch_future_sessions(client, today: str) -> list[dict]:
+    rows, start = [], 0
+    while True:
+        batch = (client.table("course_sessions").select("id,course_id,start_date").gte("start_date", today)
+                 .order("id").range(start, start + PAGE - 1).execute().data or [])
         rows += batch
         if len(batch) < PAGE:
             return rows
@@ -319,7 +467,7 @@ def main() -> int:
     try:
         from supabase import create_client
         cl = create_client(url, key)
-        sources = _fetch_all(cl, "scraper_sources", "id,source_name,society,active,created_at", active=True)
+        sources = _fetch_all(cl, "scraper_sources", "id,source_name,society,active,created_at,default_event_type", active=True)
         cols = ("id,source_id,event_type,event_format,venue_name,city,region,abstract_deadline,"
                 "abstract_deadline_note,is_on_demand")
         try:
@@ -327,6 +475,11 @@ def main() -> int:
         except Exception:  # noqa: BLE001 - `country` column not migrated yet: place metrics are n/a
             confs = _fetch_all(cl, "conferences", cols, archived=False)
         tiers = {r["conference_id"] for r in _fetch_all(cl, "pricing_tiers", "id,conference_id")}
+        today = date.today().isoformat()
+        hub_ids = course_hub_ids(sources)
+        hub_confs = _fetch_all(cl, "conferences", "id,source_id,event_type,start_date,end_date,archived,is_on_demand",
+                               archived=False)
+        future_sessions = _fetch_future_sessions(cl, today)
         prov_line, prov_n = provenance_check(cl)
     except Exception as e:
         # A transient DB / network error says nothing about coverage: never red.
@@ -345,6 +498,7 @@ def main() -> int:
     day = date.today().isoformat()
     current = compute_coverage(sources, confs, tiers)
     current["date"] = day
+    attach_course_hubs(current, compute_course_hubs(hub_ids, hub_confs, future_sessions, today))
     bp = Path(args.baseline)
     baseline = json.loads(bp.read_text()) if bp.exists() else None
     previous = load_previous(Path(args.out_dir), day)
@@ -369,7 +523,7 @@ def main() -> int:
         with open(summ, "a", encoding="utf-8") as fh:
             fh.write(md)
     if args.update_baseline:
-        clean = {k: v for k, v in current.items() if k not in ("regressions", "advisories")}
+        clean = {k: v for k, v in current.items() if k not in ("regressions", "advisories", "stale_courses")}
         bp.write_text(json.dumps(clean, indent=2))
         print(f"baseline updated: {bp}")
         return 0

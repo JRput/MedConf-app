@@ -157,6 +157,11 @@ _UK_REGIONS: Dict[str, str] = {
 
 
 class ALSGExtractor(BaseExtractor):
+    # Course-hub audit 2026-12-05 (reports/course_hub_audit.md): the listing hash
+    # cannot see date changes for this source -> re-detail every shell every run.
+    # ALSG: one shell per course type, title+URL only; the course-type page lists many sessions.
+    ALWAYS_REDETAIL: bool = True
+
 
     # ------------------------------------------------------------------ #
     # Listing override — one shell per coursetype page (no sitemap/API

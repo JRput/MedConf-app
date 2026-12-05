@@ -4,6 +4,7 @@
 import logging
 from supabase import create_client
 import money
+import centre_charge
 import location
 import description_boilerplate
 from config import SUPABASE_URL, SUPABASE_KEY
@@ -179,6 +180,16 @@ def tiers_have_provenance(tiers: List[Dict[str, Any]]) -> bool:
     )
 
 
+_CENTRE_CHARGE_TEXT_KEYS = ("tier_label", "notes", "evidence", "evidence_text", "evidence_snippet", "description")
+
+
+def _is_centre_charge_tier(tier: Dict[str, Any]) -> bool:
+    """True when any text of the tier (label / notes / evidence) is an RCUK-style per-candidate
+    charge to centres or says course fees are set locally (centre_charge.is_centre_charge_text)."""
+    return any(isinstance(tier.get(k), str) and centre_charge.is_centre_charge_text(tier[k])
+               for k in _CENTRE_CHARGE_TEXT_KEYS)
+
+
 def insert_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]]) -> None:
     """Insert pricing tier rows for a conference.
 
@@ -188,7 +199,16 @@ def insert_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]]) -> Non
 
     PROVENANCE: every tier must carry `evidence_url` + `evidence_identity`
     (own_page | strong). A batch with any tier lacking them is dropped whole
-    (logged `provenance_rejected`, no write). Rows are stamped written_by='scraper'."""
+    (logged `provenance_rejected`, no write). Rows are stamped written_by='scraper'.
+
+    CENTRE CHARGE: a tier whose label/notes/evidence text is a charge to training centres
+    (not a candidate fee) is dropped here, whatever path produced it (logged: id + count)."""
+    if tiers:
+        kept = [t for t in tiers if not _is_centre_charge_tier(t)]
+        if len(kept) != len(tiers):
+            logger.warning(f"insert_pricing_tiers: conference {conference_id}: dropped "
+                           f"{len(tiers) - len(kept)} centre-charge tier(s)")
+        tiers = kept
     if tiers and not tiers_have_provenance(tiers):
         bad = [t.get("tier_label") for t in tiers
                if not (t.get("evidence_url") and t.get("evidence_identity") in PROVENANCE_IDENTITIES)]
@@ -268,23 +288,60 @@ def delete_pricing_tiers(conference_id: int) -> None:
     supabase.table("pricing_tiers").delete().eq("conference_id", conference_id).execute()
 
 
-def archive_expired_conferences() -> None:
+def _future_session_course_ids() -> set:
+    """ids of courses that still have a session starting today or later (paged past the 1000-row cap)."""
+    today = date.today().isoformat()
+    ids: set = set()
+    offset, page = 0, 1000
+    while True:
+        batch = (supabase.table("course_sessions").select("course_id")
+                 .gte("start_date", today).order("course_id").range(offset, offset + page - 1)
+                 .execute().data or [])
+        ids.update(r["course_id"] for r in batch)
+        if len(batch) < page:
+            return ids
+        offset += page
+
+
+def _archive_matching(apply_filters) -> int:
+    """Archive the not-yet-archived conferences matched by `apply_filters(query)`, EXCEPT any course
+    with a session still ahead (its last session decides, not the parent's dates). Candidates are
+    read first and archived by id in small chunks (no huge NOT-IN URL). Returns the count archived."""
+    protected = _future_session_course_ids()
+    candidates: list = []
+    offset, page = 0, 1000
+    while True:
+        batch = (apply_filters(supabase.table("conferences").select("id").eq("archived", False))
+                 .order("id").range(offset, offset + page - 1).execute().data or [])
+        candidates.extend(r["id"] for r in batch)
+        if len(batch) < page:
+            break
+        offset += page
+    ids = [i for i in candidates if i not in protected]
+    if len(ids) != len(candidates):
+        logger.info(f"archival: kept {len(candidates) - len(ids)} course(s) with future sessions")
+    for k in range(0, len(ids), 100):
+        supabase.table("conferences").update({
+            "archived": True,
+            "updated_at": datetime.utcnow().isoformat()
+        }).in_("id", ids[k:k + 100]).eq("archived", False).execute()
+    return len(ids)
+
+
+def archive_expired_conferences() -> int:
     """Mark conferences whose end_date has passed as archived.
 
     On-demand rows are excluded — their start_date IS the access deadline,
     so the archival logic for is_on_demand rows uses start_date instead of
     end_date and is handled in archive_undated_past_conferences below.
+    A course with any course_sessions row starting today or later is never archived.
+    Returns the number of rows archived.
     """
     today = date.today().isoformat()
-    supabase.table("conferences").update({
-        "archived": True,
-        "updated_at": datetime.utcnow().isoformat()
-    }).lt("end_date", today).eq("archived", False).eq("is_on_demand", False).execute()
+    n = _archive_matching(lambda q: q.lt("end_date", today).eq("is_on_demand", False))
     # On-demand rows expire when their start_date (= access deadline) passes
-    supabase.table("conferences").update({
-        "archived": True,
-        "updated_at": datetime.utcnow().isoformat()
-    }).lt("start_date", today).eq("archived", False).eq("is_on_demand", True).execute()
+    n += _archive_matching(lambda q: q.lt("start_date", today).eq("is_on_demand", True))
+    return n
 
 
 def archive_stale_conferences(stale_days: int = 14) -> int:
@@ -374,11 +431,8 @@ def archive_undated_past_conferences() -> int:
     duplicate archive sweeps over the same row.
     """
     today = date.today().isoformat()
-    response = supabase.table("conferences").update({
-        "archived": True,
-        "updated_at": datetime.utcnow().isoformat()
-    }).is_("end_date", "null").lt("start_date", today).eq("archived", False).eq("is_on_demand", False).execute()
-    return len(response.data) if response.data else 0
+    return _archive_matching(
+        lambda q: q.is_("end_date", "null").lt("start_date", today).eq("is_on_demand", False))
 
 
 def close_passed_abstract_deadlines() -> int:
