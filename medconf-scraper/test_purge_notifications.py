@@ -32,10 +32,11 @@ class FakeQuery:
 
 class FakeClient:
     def __init__(self, batches):
-        self.batches, self.deletes, self.filters = list(batches), 0, []
+        self.batches, self.deletes, self.filters, self.tables = list(batches), 0, [], []
 
     def table(self, name):
-        assert name == "notifications"
+        assert name in pn.TABLES
+        self.tables.append(name)
         return FakeQuery(self, name)
 
 
@@ -66,3 +67,20 @@ def test_dry_run_makes_no_delete():
     c = FakeClient([[{"id": "a"}]])
     assert pn.purge(c, "2025-01-01T00:00:00+00:00", dry_run=True) == 5
     assert c.deletes == 0
+
+
+def test_outbox_table_is_purged_with_same_cutoff(monkeypatch, capsys):
+    c = FakeClient([[{"id": "a"}], [], [{"id": "o1"}, {"id": "o2"}], []])
+    monkeypatch.setattr(pn, "_supabase", lambda: c)
+    assert pn.main([]) == 0
+    out = capsys.readouterr().out
+    assert "deleted 1 notifications rows" in out and "deleted 2 email_outbox rows" in out
+    assert set(c.tables) == {"notifications", "email_outbox"}
+
+
+def test_outbox_dry_run_deletes_nothing(monkeypatch, capsys):
+    c = FakeClient([])
+    monkeypatch.setattr(pn, "_supabase", lambda: c)
+    assert pn.main(["--dry-run"]) == 0
+    assert c.deletes == 0
+    assert "would delete 5 email_outbox rows" in capsys.readouterr().out

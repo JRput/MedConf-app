@@ -18,6 +18,9 @@ import { toast } from 'sonner'
 import { SpecialtyAlertToggle } from '@/components/settings/SpecialtyAlertToggle'
 import { DeleteAccountSection } from '@/components/settings/DeleteAccountSection'
 import { AutoReminderToggles } from '@/components/settings/AutoReminderToggles'
+import { EmailToggles } from '@/components/settings/EmailToggles'
+import { useIsAdmin } from '@/hooks/useIsAdmin'
+import { EMAIL_ERROR, emailPrefsFromRow, emailStatus, saveEmailPref, type EmailColumn, type EmailPrefs } from '@/lib/email/status'
 import {
   AUTO_REMIND_ERROR,
   autoRemindPrefsFromRow,
@@ -56,6 +59,10 @@ export default function SettingsPage() {
   const [autoPrefs, setAutoPrefs] = useState<AutoRemindPrefs>(autoRemindPrefsFromRow(null))
   const [autoBusy, setAutoBusy] = useState(false)
   const [autoError, setAutoError] = useState<string | null>(null)
+  const isAdmin = useIsAdmin()
+  const [emailPrefs, setEmailPrefs] = useState<EmailPrefs>(emailPrefsFromRow(null))
+  const [emailBusy, setEmailBusy] = useState(false)
+  const [emailError, setEmailError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
@@ -103,6 +110,34 @@ export default function SettingsPage() {
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
+
+  // Own query: a database without the email columns yet cannot break the toggles above.
+  useEffect(() => {
+    if (!user) return
+    supabase
+      .from('notification_preferences')
+      .select('email_digest, email_reminders')
+      .eq('id', user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!error) setEmailPrefs(emailPrefsFromRow(data))
+      })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
+
+  const handleEmailChange = async (column: EmailColumn, next: boolean) => {
+    if (!user || emailBusy) return
+    const previous = emailPrefs
+    setEmailPrefs({ ...emailPrefs, [column]: next })
+    setEmailBusy(true)
+    setEmailError(null)
+    const { ok } = await saveEmailPref(supabase, user.id, column, next)
+    setEmailBusy(false)
+    if (!ok) {
+      setEmailPrefs(previous)
+      setEmailError(EMAIL_ERROR)
+    }
+  }
 
   const handleAutoChange = async (column: AutoRemindColumn, next: boolean) => {
     if (!user || autoBusy) return
@@ -234,9 +269,18 @@ export default function SettingsPage() {
             <Separator />
             <AutoReminderToggles prefs={autoPrefs} busy={autoBusy} onChange={handleAutoChange} error={autoError} />
             <Separator />
+            <EmailToggles
+              prefs={emailPrefs}
+              status={emailStatus()}
+              isAdmin={isAdmin}
+              busy={emailBusy}
+              onChange={handleEmailChange}
+              error={emailError}
+            />
+            <Separator />
             <p className="type-small text-fg-muted">
-              In-app notifications for saved-event reminders and specialty alerts are on by default — see the bell icon. Email digests
-              are coming soon.
+              In-app notifications for saved-event reminders and specialty alerts are on by default — see the bell icon. Emails are
+              off unless you switch them on above.
             </p>
           </div>
         </AccountSection>

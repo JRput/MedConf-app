@@ -35,9 +35,36 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          # The reminder job also enqueues reminder emails (mode rules live in email_config.py).
+          EMAIL_TEST_RECIPIENTS: ${{ secrets.EMAIL_TEST_RECIPIENTS }}
+          EMAIL_MODE: ${{ vars.EMAIL_MODE }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          EMAIL_DAILY_CAP: ${{ vars.EMAIL_DAILY_CAP }}
         run: python fire_reminders.py
 
-      - name: Purge notifications older than 12 months
+      - name: Send queued emails
+        # EMAIL_MODE=off (the default) exits immediately; runs even if reminders failed.
+        if: always()
+        working-directory: medconf-scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_TEST_RECIPIENTS: ${{ secrets.EMAIL_TEST_RECIPIENTS }}
+          EMAIL_MODE: ${{ vars.EMAIL_MODE }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          EMAIL_DAILY_CAP: ${{ vars.EMAIL_DAILY_CAP }}
+        run: python send_email_outbox.py
+
+      - name: Upload email previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: email-previews-${{ github.run_id }}
+          path: medconf-scraper/email-previews/
+          if-no-files-found: ignore
+
+      - name: Purge notifications and email outbox older than 12 months
         # Retention job; a failure here must not block reminders.
         if: always()  # still runs when Fire reminders exits non-zero (e.g. the resync RPC failed)
         continue-on-error: true

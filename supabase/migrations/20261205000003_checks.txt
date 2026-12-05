@@ -1,0 +1,25 @@
+-- [0003] after 20261205000003_email.sql (one SELECT ... AS ok per line; every row must be true)
+SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='notification_preferences' AND column_name IN ('email_digest','email_reminders') AND column_default='false' AND is_nullable='NO' AND data_type='boolean') = 2 AS ok
+SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='notification_preferences' AND column_name='email_token' AND data_type='uuid' AND is_nullable='NO' AND column_default LIKE '%gen_random_uuid()%') = 1 AS ok
+SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='notification_preferences' AND column_name='digest_last_sent_at' AND data_type='timestamp with time zone' AND is_nullable='YES') = 1 AS ok
+SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='notification_preferences_email_token_key' AND conrelid='public.notification_preferences'::regclass AND contype='u') AS ok
+SELECT (SELECT count(*) FROM public.notification_preferences WHERE email_token IS NULL) = 0 AND (SELECT count(DISTINCT email_token) = count(*) FROM public.notification_preferences) AS ok
+SELECT to_regclass('public.email_outbox') IS NOT NULL AS ok
+SELECT (SELECT relrowsecurity FROM pg_class WHERE oid='public.email_outbox'::regclass) AS ok
+SELECT (SELECT count(*) FROM pg_policies WHERE schemaname='public' AND tablename='email_outbox') = 0 AS ok
+SELECT NOT has_table_privilege('anon','public.email_outbox','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AND NOT has_table_privilege('authenticated','public.email_outbox','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AND NOT has_table_privilege('public','public.email_outbox','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AND has_table_privilege('service_role','public.email_outbox','SELECT,INSERT,UPDATE,DELETE') AS ok
+SELECT (SELECT count(*) FROM information_schema.column_privileges WHERE table_schema='public' AND table_name='email_outbox' AND grantee IN ('anon','authenticated','PUBLIC')) = 0 AS ok
+SELECT EXISTS (SELECT 1 FROM pg_constraint c WHERE c.conrelid='public.email_outbox'::regclass AND c.contype='u' AND (SELECT array_agg(a.attname::text ORDER BY a.attname::text) FROM unnest(c.conkey) k JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=k) = ARRAY['kind','period_key','user_id']) AS ok
+SELECT (SELECT confdeltype = 'c' FROM pg_constraint WHERE conrelid='public.email_outbox'::regclass AND contype='f' AND confrelid='auth.users'::regclass) AS ok   -- c = CASCADE
+SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.email_outbox'::regclass AND contype='c' AND pg_get_constraintdef(oid) LIKE '%digest%reminder%') AS ok
+SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.email_outbox'::regclass AND contype='c' AND pg_get_constraintdef(oid) LIKE '%queued%sent%failed%skipped%') AS ok
+SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.email_outbox'::regclass AND contype='c' AND pg_get_constraintdef(oid) LIKE '%test%live%') AS ok
+SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='email_outbox' AND column_name IN ('email','to_email','recipient','address')) = 0 AS ok   -- no address column
+SELECT (SELECT prosecdef FROM pg_proc WHERE oid='public.email_unsubscribe(uuid,text)'::regprocedure) AND (SELECT proconfig::text FROM pg_proc WHERE oid='public.email_unsubscribe(uuid,text)'::regprocedure) LIKE '%search_path=public, pg_temp%' AND (SELECT prorettype = 'text'::regtype FROM pg_proc WHERE oid='public.email_unsubscribe(uuid,text)'::regprocedure) AS ok
+SELECT has_function_privilege('anon','public.email_unsubscribe(uuid,text)','EXECUTE') AND has_function_privilege('authenticated','public.email_unsubscribe(uuid,text)','EXECUTE') AND NOT has_function_privilege('public','public.email_unsubscribe(uuid,text)','EXECUTE') AS ok
+-- the internal deletion function names the outbox; still granted to nobody
+SELECT (SELECT prosecdef AND prosrc LIKE '%email_outbox%' AND prosrc LIKE '%pg_advisory_xact_lock%' AND prosrc LIKE '%medconf.account_deletion%' FROM pg_proc WHERE oid='public._erase_user_contributions(uuid)'::regprocedure) AS ok
+SELECT NOT has_function_privilege('authenticated','public._erase_user_contributions(uuid)','EXECUTE') AND NOT has_function_privilege('anon','public._erase_user_contributions(uuid)','EXECUTE') AND NOT has_function_privilege('public','public._erase_user_contributions(uuid)','EXECUTE') AS ok
+SELECT has_function_privilege('authenticated','public.delete_my_account()','EXECUTE') AND NOT has_function_privilege('anon','public.delete_my_account()','EXECUTE') AS ok
+-- the owner RLS policies on notification_preferences are unchanged (3 policies)
+SELECT (SELECT count(*) FROM pg_policies WHERE schemaname='public' AND tablename='notification_preferences') = 3 AS ok

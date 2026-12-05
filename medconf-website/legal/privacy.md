@@ -14,7 +14,7 @@ last_updated: "5 December 2026"
   - Any new data, supplier type, cookie or tracking: update this page and cookies.md in the same change and bump last_updated.
   - Still owed before launch: the operator's legal name must appear somewhere on the site (with a postal address — UK
     e-commerce rules). Once it does, add "MediCon is run by <name>" to section 1.
-  - FUTURE: marketing/digest emails (needs opt-in consent + unsubscribe), sponsored listings, ads, affiliate tracking.
+  - Digest/reminder emails (opt-in, unsubscribe link) are covered since 5 Dec 2026 (UX Brief C). FUTURE: marketing emails, sponsored listings, ads, affiliate tracking.
 -->
 
 # Privacy Policy
@@ -33,6 +33,7 @@ MediCon runs this website and is responsible for looking after your personal inf
 
 - Your email address and password (your password is stored securely and we can never see it)
 - Your name, specialty and grade, which you give us when you sign up and set up your profile. We use your name to greet you, and you can change it in Settings
+- Whether you want the weekly digest and reminder emails (both are off unless you switch them on in Settings)
 - Events you save, reminders you set, and the reminders we set automatically when you save an event (you can switch these off in Settings), and your personal calendar
 - Event details you submit to the community, along with any note or link you add for our moderators
 - Anything you send us when you get in touch
@@ -55,7 +56,9 @@ We don't ask for health information or any information about patients, so please
 
 We use automated tools, some powered by AI, to gather event information from organisers' websites and to check community submissions. These tools work with event details only — never your name or email address — and a person reviews every submission before it's published.
 
-We don't currently send marketing emails. If we ever do, we'll ask first, and you'll always be able to unsubscribe.
+- **To send you the emails you ask for** — a weekly digest of events matching your specialty, and emails for the reminders you have set *(your consent, which you give by switching emails on in Settings; you can withdraw it at any time in Settings or with the unsubscribe link in every email)*
+
+Emails are off unless you switch them on. We don't send marketing emails, and we'll ask first if that ever changes. Until MediCon has its own domain, test emails may be sent from a Mediguide address.
 
 ## 4. Who can see your information
 
@@ -65,7 +68,9 @@ Your saved events, reminders and calendar are private to you. Other users can't 
 
 We don't sell your personal information.
 
-We use a small number of trusted service providers to run MediCon — for website hosting, our database and sign-in system, sending account emails, analytics (Google Analytics, only if you accept) and AI tools that check event details. They only use your information to provide their service to us.
+We use a small number of trusted service providers to run MediCon — for website hosting, our database and sign-in system, sending account emails, sending the weekly digest and reminder emails you opt into, analytics (Google Analytics, only if you accept) and AI tools that check event details. They only use your information to provide their service to us.
+
+For the digest and reminder emails, an email service provider receives your email address, your name and the event details in the email so that it can deliver it. It acts for us under a data processing agreement and does not use your information for its own purposes.
 
 Some of these providers are based outside the UK, including in the US. When that's the case, we make sure appropriate safeguards are in place to protect your information.
 
@@ -77,6 +82,7 @@ We use a few essential cookies to keep you signed in, and Google Analytics cooki
 
 - **Your account and everything in it** — until you delete your account, which you can do at any time in Settings
 - **Contributions that have been published** — the event information stays on MediCon, but it's no longer linked to you once you delete your account
+- **Records of emails we send** — we keep a record of each email (the event details, not your email address) for 12 months and then delete it
 - **Analytics data** — automatically deleted by Google after 14 months
 - **Everything else** — only for as long as we need it, and then deleted
 
@@ -90,7 +96,7 @@ Depending on where you live, you can ask us to:
 - limit or stop how we use it
 - send your information to you in a format you can reuse
 
-You can also withdraw your consent to analytics at any time using **Cookie settings**. To make a request, just email hellomedicon@gmail.com.
+You can withdraw your consent to emails at any time in Settings or with the unsubscribe link in any email, and your consent to analytics at any time using **Cookie settings**. To make a request, just email hellomedicon@gmail.com.
 
 ## 9. Complaints
 

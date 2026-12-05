@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { leadDaysLabel, nextEarlyBirdDate } from '@/lib/reminders/labels'
 import { switchOffPatch, partitionReminders, findSlot } from '@/lib/reminders/helpers'
+import { onSavedChange } from '@/lib/reminders/saved-event'
 import { reminderErrorMessage, REMINDER_SAVE_FAILED, REMINDER_SWITCH_OFF_FAILED } from '@/lib/reminders/errors'
 
 interface Props {
@@ -47,6 +48,8 @@ export function ReminderPanel({ conference, sessions }: Props) {
   const [justSaved, setJustSaved] = useState(false)
   // Earliest future early-bird end date among this event's tiers (null when none).
   const [earlyBirdDate, setEarlyBirdDate] = useState<string | null>(null)
+  // Whether this user has the event saved (null until known; treated as saved so nothing flashes).
+  const [saved, setSaved] = useState<boolean | null>(null)
 
   // Only multi-session courses use the session picker. Single-date courses
   // (no course_sessions rows) fall back to the conventional date-based
@@ -74,6 +77,8 @@ export function ReminderPanel({ conference, sessions }: Props) {
           : null,
       ].filter((t): t is { type: ReminderType; label: string; targetDate: string } => t !== null)
 
+  // Reload the reminder rows and the saved flag. Also run after a save/unsave finishes, because the
+  // database trigger cancels or creates automatic rows server-side.
   useEffect(() => {
     if (!user) return
     const load = async () => {
@@ -84,6 +89,13 @@ export function ReminderPanel({ conference, sessions }: Props) {
         .eq('conference_id', conference.id)
         .order('scheduled_for', { ascending: true })
       if (data) setReminders(data as UserReminder[])
+      const { data: savedRow } = await supabase
+        .from('saved_conferences')
+        .select('conference_id')
+        .eq('user_id', user.id)
+        .eq('conference_id', conference.id)
+        .maybeSingle()
+      setSaved(!!savedRow)
       setLoading(false)
     }
     const loadEarlyBird = async () => {
@@ -96,6 +108,12 @@ export function ReminderPanel({ conference, sessions }: Props) {
     }
     load()
     loadEarlyBird()
+    // The Save button announces the change: flip the flag now (hides auto rows at once), then re-read.
+    const off = onSavedChange(conference.id, (nowSaved) => {
+      setSaved(nowSaved)
+      load()
+    })
+    return off
   }, [user, conference.id, supabase])
 
   // The chosen type, falling back to the first available one. Derived during render rather than
@@ -247,7 +265,7 @@ export function ReminderPanel({ conference, sessions }: Props) {
     }
   }
 
-  const { auto: autoReminders, own: manualReminders } = partitionReminders(reminders)
+  const { auto: autoReminders, own: manualReminders } = partitionReminders(reminders, saved !== false)
 
   return (
     <section className="space-y-4 rounded-lg border border-border bg-surface p-5">
@@ -270,11 +288,20 @@ export function ReminderPanel({ conference, sessions }: Props) {
       {loading ? (
         <p className="type-small text-fg-subtle">Loading reminders…</p>
       ) : manualReminders.length === 0 && autoReminders.length === 0 && !showForm ? (
-        <p className="type-small text-fg-muted">
-          Get a notification in advance so you don&apos;t miss the deadline.
-        </p>
+        <div className="space-y-2">
+          <p className="type-small text-fg-muted">
+            Get a notification in advance so you don&apos;t miss the deadline.
+          </p>
+          {saved === false && <p className="type-caption font-medium text-fg-muted">Save this event to get automatic reminders.</p>}
+        </div>
       ) : (
         <>
+        {saved === false && (
+          <p className="flex items-center gap-1.5 type-caption font-medium text-fg-muted">
+            <Settings2 className="size-3.5 text-fg-subtle" aria-hidden />
+            Save this event to get automatic reminders.
+          </p>
+        )}
         {autoReminders.length > 0 && (
           <div className="space-y-2">
             <p className="flex flex-wrap items-center gap-x-1.5 type-caption font-medium text-fg-muted">

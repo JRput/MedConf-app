@@ -9,7 +9,7 @@ describe('isGatedPath', () => {
 
   it.each([
     '/', '/conferences/548', '/conferences/548/', '/auth/login', '/auth/signup', '/auth/callback',
-    '/api/directory', '/design', '/conferencesx', '/societiesx',
+    '/api/directory', '/design', '/email/unsubscribe', '/email/unsubscribe/done', '/api/email/unsubscribe', '/conferencesx', '/societiesx',
   ])('leaves %s public', (p) => expect(isGatedPath(p)).toBe(false))
 })
 

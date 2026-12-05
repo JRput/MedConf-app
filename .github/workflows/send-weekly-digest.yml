@@ -1,0 +1,78 @@
+name: Send weekly digest
+
+# Mondays 06:23 UTC (off the :00 slot): builds each opted-in user's weekly digest into
+# email_outbox, then sends the queue through Resend. EMAIL_MODE (repo variable) decides
+# what happens: off = nothing, test = testers only, live = everyone opted in.
+# Manual runs: dry_run builds previews only; only_user_email limits the build to one user.
+on:
+  schedule:
+    - cron: '23 6 * * 1'   # Mondays 06:23 UTC
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build and write previews only; enqueue and send nothing'
+        type: boolean
+        default: false
+      only_user_email:
+        description: 'Optional: build the digest for this one user only'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    name: Build and send weekly digests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      EMAIL_TEST_RECIPIENTS: ${{ secrets.EMAIL_TEST_RECIPIENTS }}
+      EMAIL_MODE: ${{ vars.EMAIL_MODE }}
+      EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+      EMAIL_DAILY_CAP: ${{ vars.EMAIL_DAILY_CAP }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install Python dependencies
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build weekly digests
+        working-directory: medconf-scraper
+        env:
+          # Passed through the environment so the address is never echoed into the log.
+          DRY_RUN: ${{ inputs.dry_run }}
+          ONLY_USER_EMAIL: ${{ inputs.only_user_email }}
+        run: |
+          args=()
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          if [ -n "$ONLY_USER_EMAIL" ]; then args+=(--only-user-email "$ONLY_USER_EMAIL"); fi
+          python build_weekly_digest.py "${args[@]}"
+
+      - name: Send queued emails
+        if: ${{ inputs.dry_run != true }}
+        working-directory: medconf-scraper
+        run: python send_email_outbox.py
+
+      - name: Upload email previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: email-previews-${{ github.run_id }}
+          path: medconf-scraper/email-previews/
+          if-no-files-found: ignore

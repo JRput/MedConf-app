@@ -244,6 +244,11 @@ CREATE TABLE IF NOT EXISTS notification_preferences (
     auto_remind_abstract BOOLEAN NOT NULL DEFAULT TRUE,
     auto_remind_early_bird BOOLEAN NOT NULL DEFAULT TRUE,
     auto_remind_start BOOLEAN NOT NULL DEFAULT TRUE,
+    -- 20261205000003 (UX Brief C): email opt-ins (default off), unsubscribe token (UNIQUE), digest watermark
+    email_digest BOOLEAN NOT NULL DEFAULT FALSE,
+    email_reminders BOOLEAN NOT NULL DEFAULT FALSE,
+    email_token UUID NOT NULL DEFAULT gen_random_uuid() CONSTRAINT notification_preferences_email_token_key UNIQUE,
+    digest_last_sent_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -605,7 +610,7 @@ CREATE INDEX IF NOT EXISTS idx_community_tiers_conf_published ON community_tiers
 --   (search_path public, auth), EXECUTE for authenticated only. Deletes the caller's contributions whose
 --   status is not published / merged, anonymises the rest (user_id, note, evidence_url -> NULL), then deletes
 --   the auth.users row (cascades to user_profiles, notification_preferences, saved_conferences,
---   user_reminders, notifications). The erase logic lives in _erase_user_contributions(uid) (advisory lock,
+--   user_reminders, notifications, email_outbox). The erase logic lives in _erase_user_contributions(uid) (advisory lock,
 --   no grants), called by delete_my_account() via a BEFORE DELETE trigger on auth.users, so dashboard / GoTrue
 --   deletions behave identically. community_contributions_before_update() is SECURITY DEFINER and, when
 --   medconf.account_deletion = 'on' or the referenced auth user is gone, lets only user_id / moderator_id /
@@ -1627,3 +1632,89 @@ DROP TRIGGER IF EXISTS saved_conferences_auto_reminders_del ON public.saved_conf
 CREATE TRIGGER saved_conferences_auto_reminders_del
   AFTER DELETE ON public.saved_conferences
   FOR EACH ROW EXECUTE FUNCTION public.saved_conferences_after_delete();
+
+-- ============================================
+-- UX BRIEF C data layer (2026-12-05) - migration 20261205000003_email.sql
+--   notification_preferences.email_digest / email_reminders / email_token / digest_last_sent_at (table above).
+--   email_outbox: service-role only (RLS on, NO policy, all privileges revoked from PUBLIC/anon/authenticated).
+--   NO recipient address is ever stored; the sender resolves it from auth.users at send time.
+--   email_unsubscribe: the only thing anon gets; returns 'ok' | 'invalid' text, never row data.
+--   _erase_user_contributions (account deletion, internal) also deletes the user's outbox rows.
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS public.email_outbox (
+  id                  UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id             UUID        NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  kind                TEXT        NOT NULL CHECK (kind IN ('digest','reminder')),
+  period_key          TEXT        NOT NULL,   -- ISO week for digests, reminder id for reminders
+  subject             TEXT        NOT NULL,
+  payload             JSONB       NOT NULL,   -- {html, text, unsubscribe_url}; never an address
+  status              TEXT        NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','sent','failed','skipped')),
+  mode                TEXT        NOT NULL CHECK (mode IN ('test','live')),
+  attempts            INTEGER     NOT NULL DEFAULT 0,
+  provider_message_id TEXT,
+  error               TEXT,
+  created_at          TIMESTAMPTZ DEFAULT NOW(),
+  sent_at             TIMESTAMPTZ,
+  UNIQUE (user_id, kind, period_key)
+);
+ALTER TABLE public.email_outbox ENABLE ROW LEVEL SECURITY;   -- no policy: clients see nothing
+REVOKE ALL ON TABLE public.email_outbox FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.email_outbox TO service_role;
+
+CREATE OR REPLACE FUNCTION public.email_unsubscribe(p_token uuid, p_kind text)
+RETURNS text
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_id       uuid;
+  v_digest   boolean;
+  v_reminders boolean;
+BEGIN
+  IF p_token IS NULL OR p_kind IS NULL OR p_kind NOT IN ('digest', 'reminders', 'all') THEN
+    RETURN 'invalid';
+  END IF;
+
+  SELECT np.id, np.email_digest, np.email_reminders
+    INTO v_id, v_digest, v_reminders
+    FROM public.notification_preferences np
+   WHERE np.email_token = p_token;
+  IF v_id IS NULL THEN
+    RETURN 'invalid';
+  END IF;
+
+  IF (p_kind IN ('digest', 'all') AND v_digest) OR (p_kind IN ('reminders', 'all') AND v_reminders) THEN
+    UPDATE public.notification_preferences
+       SET email_digest    = CASE WHEN p_kind IN ('digest', 'all')    THEN false ELSE email_digest END,
+           email_reminders = CASE WHEN p_kind IN ('reminders', 'all') THEN false ELSE email_reminders END
+     WHERE id = v_id;
+  END IF;
+  RETURN 'ok';
+END $$;
+REVOKE ALL ON FUNCTION public.email_unsubscribe(uuid, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.email_unsubscribe(uuid, text) TO anon, authenticated;
+
+-- Account deletion (20261101000000 + 20261205000003): the internal erase function, now with the outbox delete.
+CREATE OR REPLACE FUNCTION public._erase_user_contributions(uid UUID)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth AS $$
+BEGIN
+  -- Same key as the insert trigger: a concurrent insert by this user waits, then fails its FK.
+  PERFORM pg_advisory_xact_lock(hashtext(uid::text));
+  -- Transaction-local marker read by community_contributions_before_update().
+  PERFORM set_config('medconf.account_deletion', 'on', true);
+
+  -- Queued / sent emails for this user (also covered by ON DELETE CASCADE; explicit so it is auditable).
+  DELETE FROM public.email_outbox WHERE user_id = uid;
+
+  -- Unpublished contributions go (their facts / tiers cascade).
+  DELETE FROM public.community_contributions
+   WHERE user_id = uid AND status NOT IN ('published', 'merged');
+
+  -- Published / merged contributions stay, anonymised.
+  UPDATE public.community_contributions
+     SET user_id = NULL, note = NULL, evidence_url = NULL
+   WHERE user_id = uid;
+END $$;
+REVOKE ALL ON FUNCTION public._erase_user_contributions(UUID) FROM PUBLIC, anon, authenticated;

@@ -1,7 +1,7 @@
 """
 purge_notifications.py
 
-Retention job: deletes rows from `notifications` older than 12 months.
+Retention job: deletes rows from `notifications` and `email_outbox` older than 12 months.
 Runs as an extra step of the daily fire-reminders workflow.
 
   python purge_notifications.py            # delete in batches of 1000
@@ -52,24 +52,27 @@ def _supabase():
     return create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
 
 
-def count_old(sb, cutoff: str) -> int:
-    res = sb.table("notifications").select("id", count="exact").lt("created_at", cutoff).limit(1).execute()
+TABLES = ("notifications", "email_outbox")
+
+
+def count_old(sb, cutoff: str, table: str = "notifications") -> int:
+    res = sb.table(table).select("id", count="exact").lt("created_at", cutoff).limit(1).execute()
     return res.count or 0
 
 
-def purge(sb, cutoff: str, dry_run: bool = False) -> int:
+def purge(sb, cutoff: str, dry_run: bool = False, table: str = "notifications") -> int:
     if dry_run:
-        return count_old(sb, cutoff)
+        return count_old(sb, cutoff, table)
     total = 0
     while True:
         rows = (
-            sb.table("notifications").select("id").lt("created_at", cutoff)
+            sb.table(table).select("id").lt("created_at", cutoff)
             .order("created_at").limit(BATCH_SIZE).execute().data
         )
         if not rows:
             return total
         ids = [r["id"] for r in rows]
-        sb.table("notifications").delete().in_("id", ids).execute()
+        sb.table(table).delete().in_("id", ids).execute()
         total += len(ids)
 
 
@@ -80,12 +83,13 @@ def main(argv=None) -> int:
     try:
         sb = _supabase()
         cutoff = cutoff_iso()
-        n = purge(sb, cutoff, dry_run=args.dry_run)
+        counts = {t: purge(sb, cutoff, dry_run=args.dry_run, table=t) for t in TABLES}
     except Exception as e:  # noqa: BLE001 - report type only, never secrets
         print(f"purge_notifications failed: {type(e).__name__}: {str(e)[:200]}", file=sys.stderr)
         return 1
     verb = "would delete" if args.dry_run else "deleted"
-    print(f"{verb} {n} notifications older than {cutoff}")
+    for t, n in counts.items():
+        print(f"{verb} {n} {t} rows older than {cutoff}")
     return 0
 
 

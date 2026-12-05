@@ -28,6 +28,7 @@ import { SpecialtyCombobox } from '@/components/account/SpecialtyCombobox'
 import { GradeSelect } from '@/components/account/GradeSelect'
 import { Button } from '@/components/ui/button'
 import { safeNextPath } from '@/lib/auth/password'
+import { emailStatus, saveEmailPref } from '@/lib/email/status'
 import { isUnder } from '@/lib/auth/gate'
 import { clearNextCookie, readNextCookie } from '@/lib/auth/next-cookie'
 import { AuthField } from '@/components/auth/AuthCard'
@@ -59,6 +60,8 @@ function OnboardingWizard() {
   const [grade, setGrade] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [wantsDigest, setWantsDigest] = useState(false)
+  const emailsLive = emailStatus() === 'live'
   const [loadingProfile, setLoadingProfile] = useState(true)
 
   useEffect(() => {
@@ -160,6 +163,8 @@ function OnboardingWizard() {
         { onConflict: 'id', ignoreDuplicates: true }
       )
       if (prefsError) console.warn('[onboarding] preferences upsert failed', prefsError.name ?? prefsError.code)
+      // Optional, unticked by default, only offered once emails are live. Best effort.
+      if (emailsLive && wantsDigest) await saveEmailPref(supabase, user.id, 'email_digest', true)
 
       // Hard navigation: the client router cache may hold a /dashboard prefetch
       // from before the profile was complete, which replays the bounce back here.
@@ -238,7 +243,23 @@ function OnboardingWizard() {
           ) : step === 2 ? (
             <SpecialtyCombobox value={specialtySlug} onChange={setSpecialtySlug} />
           ) : (
-            <GradeSelect value={grade} onChange={setGrade} />
+            <div className="space-y-4">
+              <GradeSelect value={grade} onChange={setGrade} />
+              {emailsLive && (
+                <label className="flex cursor-pointer items-start gap-2.5 type-small text-fg">
+                  <input
+                    type="checkbox"
+                    checked={wantsDigest}
+                    onChange={(e) => setWantsDigest(e.target.checked)}
+                    className="mt-0.5 size-4 shrink-0 accent-brand"
+                  />
+                  <span>
+                    Send me a weekly digest
+                    <span className="block text-fg-muted">Events matching your specialty, on Mondays. Unsubscribe any time.</span>
+                  </span>
+                </label>
+              )}
+            </div>
           )}
 
           {error && <p role="alert" className="text-[0.8125rem] text-danger-text">{error}</p>}

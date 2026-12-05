@@ -20,6 +20,7 @@ class Q:
     def select(self, *a, **k): self.op = "select"; return self
     def insert(self, row): self.op = "insert"; self.row = row; return self
     def update(self, row): self.op = "update"; self.row = row; return self
+    def upsert(self, row, **kw): self.op = "upsert"; self.row = row; self.kw = kw; return self
     def eq(self, k, v): self.eqs.append((k, v)); return self
     def lte(self, *a): return self
     def in_(self, col, ids): self.in_f = (col, set(ids)); return self
@@ -30,6 +31,11 @@ class Q:
     def execute(self):
         if self.op == "insert":
             self.db.inserts.append(self.row); return Resp([self.row])
+        if self.op == "upsert":
+            self.db.upserts.append((self.table, self.row, self.kw))
+            if self.table == "notification_preferences":
+                self.db.data[self.table].append({"id": self.row["id"], "email_reminders": False, "email_token": _TOKEN})
+            return Resp([self.row])
         if self.op == "update":
             self.db.updates.append((self.table, self.row, self.eqs)); return Resp([])
         rows = self.db.data.get(self.table, [])
@@ -56,7 +62,7 @@ class FakeDB:
         self.data = {"user_reminders": list(reminders), "conferences": list(confs),
                      "pricing_tiers": list(tiers), "course_sessions": list(sessions)}
         self.inserts, self.updates, self.rpcs, self.rpc_fail = [], [], [], rpc_fail
-        self.selects, self.ranges = [], []
+        self.selects, self.ranges, self.upserts = [], [], []
 
     def table(self, name): return Q(self, name)
     def rpc(self, name, params=None): return RPC(self, name)
@@ -316,3 +322,109 @@ def test_f10_backfill_dry_run_reports_same_skip(monkeypatch, capsys):
     calls, out = _run_backfill(monkeypatch, capsys, apply=False)
     assert not calls and "users touched: 1" in out
     assert ": 1" in out.split("skipped")[1].splitlines()[0]
+
+
+# ---- UX Brief C: reminder emails ------------------------------------------------------------
+from types import SimpleNamespace  # noqa: E402
+
+import pytest  # noqa: E402
+
+import email_templates as _et  # noqa: E402
+
+_TOKEN = "aaaaaaaa-0000-0000-0000-000000000001"
+
+
+def _email_cfg(monkeypatch, tmp_path, mode, testers=None):
+    settings = SimpleNamespace(mode=mode, base_url="https://medconf.example")
+
+    def delivery_for(st, uid, tst, opted_in):
+        if st.mode == "off":
+            return "none"
+        if st.mode == "test":
+            return "deliver" if uid in tst else ("would_send" if opted_in else "none")
+        return "deliver" if opted_in else "none"
+    cfg = SimpleNamespace(get_settings=lambda: settings, delivery_for=delivery_for,
+                          resolve_testers=lambda sb, st: (dict(testers or {}), 0))
+    import sys
+    monkeypatch.setitem(sys.modules, "email_config", cfg)
+    monkeypatch.setattr(_et, "email_config", cfg)
+    monkeypatch.setattr(_et, "PREVIEW_DIR", str(tmp_path / "pv"))
+
+
+def _email_db(opted_in=True):
+    db = FakeDB([rem("abstract_deadline", "2026-12-07")], [conf(abstract_deadline="2026-12-07")])
+    db.data["notification_preferences"] = [{"id": "u1", "email_reminders": opted_in, "email_token": _TOKEN}]
+    return db
+
+
+def test_c_reminder_email_enqueued_only_for_deliver(monkeypatch, tmp_path, capsys):
+    _email_cfg(monkeypatch, tmp_path, "live")
+    db = _email_db(opted_in=True)
+    run(db)
+    n = db.inserts[0]                                  # in-app notification unchanged
+    assert n["type"] == "reminder"
+    [(tbl, row, kw)] = db.upserts
+    assert tbl == "email_outbox" and kw == {"on_conflict": "user_id,kind,period_key", "ignore_duplicates": True}
+    assert row["kind"] == "reminder" and row["period_key"] == "r1" and row["user_id"] == "u1" and row["mode"] == "live"
+    assert row["subject"] == n["title"]
+    assert n["body"] in row["payload"]["html"] and "https://medconf.example/conferences/1" in row["payload"]["text"]
+    assert row["payload"]["unsubscribe_url"] == f"https://medconf.example/api/email/unsubscribe?t={_TOKEN}&k=reminders"
+    assert (tmp_path / "pv" / "reminder-1.html").exists()
+
+
+def test_c_reminder_email_not_queued_when_not_opted_in_or_off(monkeypatch, tmp_path):
+    _email_cfg(monkeypatch, tmp_path, "live")
+    db = _email_db(opted_in=False)
+    run(db)
+    assert db.upserts == [] and len(db.inserts) == 1
+    _email_cfg(monkeypatch, tmp_path, "off")
+    db = _email_db(opted_in=True)
+    run(db)
+    assert db.upserts == [] and len(db.inserts) == 1 and db.updates[-1][1]["status"] == "sent"
+
+
+def test_c_reminder_email_test_mode_tester_delivers_other_would_send(monkeypatch, tmp_path, capsys):
+    _email_cfg(monkeypatch, tmp_path, "test", testers={"u1": "t@example.com"})
+    db = _email_db(opted_in=False)                     # tester need not be opted in
+    run(db)
+    assert len(db.upserts) == 1 and db.upserts[0][1]["subject"].startswith("[TEST] ")
+    _email_cfg(monkeypatch, tmp_path, "test", testers={})
+    db = _email_db(opted_in=True)
+    run(db)
+    out = capsys.readouterr().out
+    assert db.upserts == [] and "would send: user u1 reminder '[TEST] " in out and "@" not in out.split("would send")[-1]
+
+
+def test_c_reminder_email_failure_does_not_undo_in_app(monkeypatch, tmp_path):
+    _email_cfg(monkeypatch, tmp_path, "live")
+    db = _email_db()
+    orig = Q.execute
+
+    def boom(self):
+        if self.op == "upsert":
+            raise RuntimeError("db down")
+        return orig(self)
+    monkeypatch.setattr(Q, "execute", boom)
+    out = run(db)
+    assert len(db.inserts) == 1 and db.updates[-1][1]["status"] == "sent" and out["errors"] == 1
+
+
+def test_c_dry_run_queues_no_email(monkeypatch, tmp_path):
+    _email_cfg(monkeypatch, tmp_path, "live")
+    db = _email_db()
+    run(db, dry_run=True)
+    assert db.upserts == [] and db.inserts == []
+
+
+def test_c_reminder_tester_without_prefs_row_gets_minimal_row(monkeypatch, tmp_path):
+    _email_cfg(monkeypatch, tmp_path, "test", testers={"u1": "t@example.com"})
+    db = _email_db()
+    db.data["notification_preferences"] = []
+    run(db)
+    assert db.upserts[0][0] == "notification_preferences" and db.upserts[0][1] == {"id": "u1"}
+    assert db.upserts[1][0] == "email_outbox"
+    _email_cfg(monkeypatch, tmp_path, "test", testers={"u1": "t@example.com"})
+    db = _email_db()
+    db.data["notification_preferences"] = []
+    run(db, dry_run=True)
+    assert db.upserts == []

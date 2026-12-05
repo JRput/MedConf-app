@@ -5,7 +5,8 @@ Runs daily (08:00 UTC) via GitHub Actions. Finds user_reminders rows
 whose scheduled_for date has arrived, creates an in-app notification
 row for each, and marks the reminder as sent.
 
-In-app only — there's no email send. The /dashboard notification bell
+In-app notifications always; when EMAIL_MODE is test/live a reminder email is also
+queued in email_outbox (UX Brief C; send_email_outbox.py sends it). The /dashboard notification bell
 polls notifications for unread counts.
 
 Idempotent: if the workflow is run twice on the same day, the second
@@ -170,6 +171,92 @@ def _fetch_in(sb, table, cols, col, ids):
     return out
 
 
+class _Email:
+    """Reminder emails (UX Brief C): enqueue into email_outbox next to the in-app notification.
+
+    Inert unless EMAIL_MODE is test/live. The in-app notification never depends on it.
+    """
+    MAX_PREVIEWS = 5
+
+    def __init__(self, sb, rows, dry_run):
+        self.sb, self.dry_run = sb, dry_run
+        self.mod = self.templates = self.settings = None
+        self.testers, self.prefs, self.previews, self.queued, self.would = {}, {}, 0, 0, 0
+        try:
+            import email_config as mod
+            import email_templates
+            settings = mod.get_settings()
+        except Exception as e:  # module missing / misconfigured: reminders stay in-app only
+            print(f"email: disabled ({type(e).__name__})")
+            return
+        if getattr(settings, "mode", "off") == "off":
+            return
+        self.mod, self.templates, self.settings = mod, email_templates, settings
+        if settings.mode == "test":
+            self.testers, unmatched = mod.resolve_testers(sb, settings)
+            if unmatched:
+                print(f"email: {unmatched} listed test recipient(s) have no MedConf account; skipped.")
+        users = list({r["user_id"] for r in rows})
+        for p in _fetch_in(sb, "notification_preferences", "id, email_reminders, email_token", "id", users):
+            self.prefs[p["id"]] = p
+
+    @property
+    def on(self) -> bool:
+        return self.settings is not None
+
+    def _ensure_row(self, uid) -> dict:
+        if self.dry_run:
+            print(f"  - user {uid}: tester has no preferences row; dry run uses a placeholder token.")
+            return {"id": uid, "email_reminders": False, "email_token": "00000000-0000-0000-0000-000000000000"}
+        try:
+            self.sb.table("notification_preferences").upsert({"id": uid}, on_conflict="id", ignore_duplicates=True).execute()
+            rows = _fetch_in(self.sb, "notification_preferences", "id, email_reminders, email_token", "id", [uid])
+            if rows:
+                self.prefs[uid] = rows[0]
+                return rows[0]
+        except Exception as e:
+            print(f"  - user {uid}: could not create preferences row ({str(e)[:120]})")
+        return {}
+
+    def handle(self, r, conf, title, body) -> bool:
+        """Queue (or report) the email for one fired reminder. Returns False on a write error."""
+        pr = self.prefs.get(r["user_id"]) or {}
+        if not pr and r["user_id"] in self.testers:  # tester who never opened Settings: no row, no token
+            pr = self._ensure_row(r["user_id"])
+        delivery = self.mod.delivery_for(self.settings, r["user_id"], self.testers,
+                                         opted_in=bool(pr.get("email_reminders")))
+        if delivery == "none":
+            return True
+        if not pr.get("email_token"):
+            print(f"  - reminder {r['id']}: no email token for user {r['user_id']}; email skipped.")
+            return True
+        subject, html, text = self.templates.render_reminder(
+            {"token": pr["email_token"], "title": title, "body": body, "conference_id": r["conference_id"]})
+        if self.previews < self.MAX_PREVIEWS:
+            self.previews += 1
+            self.templates.write_preview("reminder", self.previews, html)
+        if delivery == "would_send":
+            self.would += 1
+            print(f"would send: user {r['user_id']} reminder '{subject}'")
+            return True
+        if self.dry_run:
+            print(f"  - [dry-run] would queue reminder email for reminder {r['id']}: {subject!r}")
+            return True
+        base = str(self.settings.base_url).rstrip("/")
+        try:
+            self.sb.table("email_outbox").upsert({
+                "user_id": r["user_id"], "kind": "reminder", "period_key": str(r["id"]), "subject": subject,
+                "payload": {"html": html, "text": text,
+                            "unsubscribe_url": self.templates.unsubscribe_urls(base, pr["email_token"], "reminders")["post"]},
+                "mode": self.settings.mode, "status": "queued",
+            }, on_conflict="user_id,kind,period_key", ignore_duplicates=True).execute()
+            self.queued += 1
+            return True
+        except Exception as e:
+            print(f"  - reminder {r['id']}: email queue failed ({str(e)[:120]})")
+            return False
+
+
 def _resync(sb) -> bool:
     """Run the auto-reminder resync RPC. True on success; False (logged) so the caller counts an error."""
     try:
@@ -234,6 +321,7 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
     for s in _fetch_in(sb, "course_sessions", "id, course_id, start_date", "course_id", conference_ids):
         sessions_by_conf.setdefault(s["course_id"], []).append(s)
 
+    email = _Email(sb, rows, dry_run)
     due = fired = skipped_archived = skipped_past = retargeted = 0
     now_iso = datetime.now(timezone.utc).isoformat()
 
@@ -311,6 +399,8 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
             print(f"  - would fire reminder {r['id']}: {title!r} / {body!r}"
                   + (" [target moved]" if changed_to else ""))
             fired += 1
+            if email.on:
+                email.handle(r, conf, title, body)
             continue
         try:
             if changed_to:
@@ -334,8 +424,13 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
         except Exception as e:
             print(f"  - reminder {r['id']}: failed to fire ({e})")
             errors += 1
+            continue
+        if email.on and not email.handle(r, conf, title, body):
+            errors += 1  # the in-app notification is already written; make the run visible
 
     print(f"[{today_iso}] Found {due} due reminder(s).")
+    if email.on:
+        print(f"[{today_iso}] Reminder emails: queued={email.queued} would_send={email.would}")
     summary = {"due": due, "fired": fired, "skipped_archived": skipped_archived,
                "skipped_past": skipped_past, "retargeted": retargeted, "errors": errors}
     print(f"[{today_iso}] Done: {summary}")

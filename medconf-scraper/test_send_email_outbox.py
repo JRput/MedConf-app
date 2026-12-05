@@ -1,0 +1,301 @@
+import json
+from datetime import datetime, timezone
+
+import httpx
+import pytest
+
+import email_config as ec
+import send_email_outbox as so
+
+NOW = datetime(2026, 12, 7, 9, 0, tzinfo=timezone.utc)
+TEST = ec.EmailSettings(mode="test", sender="MedConf test <t@mediguide.co.uk>", daily_cap=100,
+                        test_recipients=("tester@example.com",), base_url="https://x")
+LIVE = ec.EmailSettings(mode="live", sender="MedConf <u@mail.medconf.example>", daily_cap=100, base_url="https://x")
+
+
+class Res:
+    def __init__(self, data=None, count=None):
+        self.data, self.count = data, count
+
+
+class Q:
+    def __init__(self, db, name):
+        self.db, self.name = db, name
+        self.f, self.op, self.patch, self._order, self._limit, self._cols = [], "select", None, None, None, None
+
+    def select(self, cols="*", count=None):
+        self._cols = cols; return self
+    def update(self, patch): self.op, self.patch = "update", patch; return self
+    def eq(self, c, v): self.f.append(lambda r: r.get(c) == v); return self
+    def gte(self, c, v): self.f.append(lambda r: (r.get(c) or "") >= v); return self
+    def order(self, c, **k): self._order = c; return self
+    def limit(self, n): self._limit = n; return self
+
+    def execute(self):
+        rows = [r for r in self.db.tables[self.name] if all(f(r) for f in self.f)]
+        if self.op == "update":
+            for r in rows:
+                r.update(self.patch)
+            return Res([])
+        if self._order:
+            rows = sorted(rows, key=lambda r: r[self._order])
+        n = len(rows)
+        if self._limit is not None:
+            rows = rows[: self._limit]
+        return Res([dict(r) for r in rows], n)
+
+
+class FakeAdmin:
+    def __init__(self, users): self.users = users
+    def list_users(self, page=None, per_page=None):
+        return self.users[(page - 1) * per_page: page * per_page] if page else self.users
+    def get_user_by_id(self, uid):
+        for u in self.users:
+            if u.id == uid:
+                return type("R", (), {"user": u})()
+        raise KeyError(uid)
+
+
+class FakeSb:
+    def __init__(self, outbox, users, prefs=None):
+        self.tables = {"email_outbox": outbox, "notification_preferences": prefs if prefs is not None else []}
+        self.auth = type("A", (), {})()
+        self.auth.admin = FakeAdmin(users)
+    def table(self, name): return Q(self, name)
+
+
+class U:
+    def __init__(self, id, email): self.id, self.email = id, email
+
+
+def row(i, kind="digest", user="u1", mode="test", status="queued", attempts=0, created=None, sent_at=None):
+    return {"id": f"r{i}", "user_id": user, "kind": kind, "subject": f"[TEST] s{i}", "mode": mode, "status": status,
+            "attempts": attempts, "created_at": created or f"2026-12-0{i}T00:00:00+00:00", "sent_at": sent_at, "error": None,
+            "payload": {"html": "<p>x</p>", "text": "x", "unsubscribe_url": f"https://x/api/email/unsubscribe?t=tok{i}&k={kind}"}}
+
+
+def client(handler):
+    calls = []
+    def wrapped(request):
+        calls.append(request)
+        return handler(request)
+    return httpx.Client(transport=httpx.MockTransport(wrapped)), calls
+
+
+def ok(request): return httpx.Response(200, json={"id": "msg_" + request.headers["Idempotency-Key"]})
+
+
+def go(sb, settings, c, **kw):
+    lines = []
+    code = so.run(sb, settings, "key-not-real", c, now=NOW, out=lines.append, **kw)
+    return code, lines
+
+
+def by_id(sb, i): return next(r for r in sb.tables["email_outbox"] if r["id"] == i)
+
+
+USERS = [U("u1", "tester@example.com"), U("u2", "other@example.com")]
+
+
+def test_c1_off_exits_clean_and_touches_nothing(capsys):
+    sb = FakeSb([row(1)], USERS)
+    c, calls = client(ok)
+    code, lines = go(sb, ec.EmailSettings(mode="off"), c)
+    assert code == 0 and lines == ["EMAIL_MODE=off — nothing sent"] and calls == []
+    assert by_id(sb, "r1")["status"] == "queued"
+
+
+def test_main_off_does_not_need_supabase(monkeypatch, capsys):
+    monkeypatch.delenv("EMAIL_MODE", raising=False)
+    monkeypatch.setattr(so, "_supabase", lambda: pytest.fail("must not connect when off"))
+    assert so.main([]) == 0
+    assert "EMAIL_MODE=off — nothing sent" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("settings", [
+    ec.EmailSettings(mode="live", sender="a@resend.dev"),
+    ec.EmailSettings(mode="live", sender="MedConf <a@mediguide.co.uk>"),
+    ec.EmailSettings(mode="live", sender="a@mail.medconf.example", test_recipients=("t@x.io",)),
+    ec.EmailSettings(mode="test", sender=""),
+])
+def test_c4_unsafe_config_exits_non_zero_without_sending(settings):
+    sb = FakeSb([row(1)], USERS)
+    c, calls = client(ok)
+    code, lines = go(sb, settings, c)
+    assert code == 1 and lines[0].startswith("REFUSED") and calls == []
+
+
+def test_c4_valid_live_config_sends():
+    sb = FakeSb([row(1, mode="live")], USERS, prefs=[{"user_id": "u1", "email_digest": True}])
+    c, calls = client(ok)
+    code, _ = go(sb, LIVE, c)
+    assert code == 0 and len(calls) == 1 and by_id(sb, "r1")["status"] == "sent"
+
+
+def test_c6_cap_three_of_five_reminders_first_oldest_first_then_next_day():
+    outbox = [row(1, "digest"), row(2, "digest"), row(3, "reminder"), row(4, "reminder"), row(5, "digest")]
+    sb = FakeSb(outbox, USERS)
+    s = ec.EmailSettings(**{**TEST.__dict__, "daily_cap": 3})
+    c, calls = client(ok)
+    code, _ = go(sb, s, c)
+    assert code == 0
+    sent = sorted(r["id"] for r in outbox if r["status"] == "sent")
+    assert sent == ["r1", "r3", "r4"]            # both reminders, then the oldest digest
+    assert [r["id"] for r in outbox if r["status"] == "queued"] == ["r2", "r5"]
+    # same day again: budget is 0, nothing more goes
+    c2, calls2 = client(ok)
+    go(sb, s, c2)
+    assert calls2 == []
+    # next day: the two leftovers go
+    tomorrow = datetime(2026, 12, 8, 9, 0, tzinfo=timezone.utc)
+    c3, calls3 = client(ok)
+    so.run(sb, s, "k", c3, now=tomorrow, out=lambda *_: None)
+    assert len(calls3) == 2 and all(r["status"] == "sent" for r in outbox)
+
+
+def test_budget_counts_all_kinds_sent_today():
+    outbox = [row(1, "reminder", status="sent", sent_at=NOW.isoformat()), row(2, "digest")]
+    sb = FakeSb(outbox, USERS)
+    s = ec.EmailSettings(**{**TEST.__dict__, "daily_cap": 1})
+    c, calls = client(ok)
+    go(sb, s, c)
+    assert calls == [] and by_id(sb, "r2")["status"] == "queued"
+
+
+def test_test_mode_non_tester_is_skipped_and_never_sent():
+    sb = FakeSb([row(1, user="u2")], USERS)
+    c, calls = client(ok)
+    go(sb, TEST, c)
+    r = by_id(sb, "r1")
+    assert calls == [] and r["status"] == "skipped" and r["error"] == "not a tester in test mode"
+
+
+def test_mode_mismatch_is_skipped():
+    sb = FakeSb([row(1, mode="live")], USERS)
+    c, calls = client(ok)
+    go(sb, TEST, c)
+    assert calls == [] and by_id(sb, "r1")["status"] == "skipped"
+
+
+def test_live_skips_user_who_unsubscribed_since_queueing():
+    sb = FakeSb([row(1, mode="live")], USERS, prefs=[{"user_id": "u1", "email_digest": False}])
+    c, calls = client(ok)
+    go(sb, LIVE, c)
+    assert calls == [] and by_id(sb, "r1")["status"] == "skipped"
+
+
+def test_success_records_sent_message_id_and_digest_timestamp():
+    prefs = [{"user_id": "u1", "email_digest": True, "digest_last_sent_at": None}]
+    sb = FakeSb([row(1, "digest")], USERS, prefs=prefs)
+    c, _ = client(ok)
+    go(sb, TEST, c)
+    r = by_id(sb, "r1")
+    assert r["status"] == "sent" and r["sent_at"] and r["provider_message_id"] == "msg_r1" and r["attempts"] == 1
+    assert prefs[0]["digest_last_sent_at"]
+
+
+def test_reminder_success_does_not_touch_digest_timestamp():
+    prefs = [{"user_id": "u1", "digest_last_sent_at": None}]
+    sb = FakeSb([row(1, "reminder")], USERS, prefs=prefs)
+    c, _ = client(ok)
+    go(sb, TEST, c)
+    assert by_id(sb, "r1")["status"] == "sent" and prefs[0]["digest_last_sent_at"] is None
+
+
+@pytest.mark.parametrize("code", [429, 500, 503])
+def test_transient_retries_twice_then_fails(code):
+    sb = FakeSb([row(1)], USERS)
+    c, calls = client(lambda r: httpx.Response(code, json={"message": "x"}))
+    go(sb, TEST, c)
+    assert (by_id(sb, "r1")["status"], by_id(sb, "r1")["attempts"]) == ("queued", 1)
+    go(sb, TEST, c)
+    assert (by_id(sb, "r1")["status"], by_id(sb, "r1")["attempts"]) == ("queued", 2)
+    go(sb, TEST, c)
+    r = by_id(sb, "r1")
+    assert (r["status"], r["attempts"], r["error"]) == ("failed", 3, f"http {code}")
+    go(sb, TEST, c)
+    assert len(calls) == 3  # a failed row is never retried
+
+
+def test_network_error_is_transient():
+    def boom(request): raise httpx.ConnectError("no route")
+    sb = FakeSb([row(1)], USERS)
+    c, _ = client(boom)
+    go(sb, TEST, c)
+    r = by_id(sb, "r1")
+    assert r["status"] == "queued" and r["attempts"] == 1 and r["error"] == "network ConnectError"
+
+
+def test_permanent_failure_marks_failed_with_status_only():
+    sb = FakeSb([row(1)], USERS)
+    c, _ = client(lambda r: httpx.Response(422, json={"message": "invalid to tester@example.com"}))
+    go(sb, TEST, c)
+    r = by_id(sb, "r1")
+    assert r["status"] == "failed" and r["error"] == "http 422" and "@" not in r["error"]
+
+
+def test_headers_and_body_for_resend():
+    sb = FakeSb([row(1, "reminder")], USERS)
+    c, calls = client(ok)
+    go(sb, TEST, c)
+    req = calls[0]
+    body = json.loads(req.content)
+    assert req.url == httpx.URL("https://api.resend.com/emails")
+    assert req.headers["Authorization"] == "Bearer key-not-real" and req.headers["Idempotency-Key"] == "r1"
+    assert body["headers"]["List-Unsubscribe"] == "<https://x/api/email/unsubscribe?t=tok1&k=reminder>"
+    assert body["headers"]["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
+    assert body["from"] == TEST.sender and body["to"] == ["tester@example.com"]
+    assert body["subject"] == "[TEST] s1" and body["html"] and body["text"] == "x"
+
+
+def test_payload_without_html_fails_permanently_without_a_call():
+    bad = row(1); bad["payload"] = {"text": "x"}
+    sb = FakeSb([bad], USERS)
+    c, calls = client(ok)
+    go(sb, TEST, c)
+    assert calls == [] and by_id(sb, "r1")["status"] == "failed"
+
+
+def test_no_address_in_any_printed_line_or_stored_error(capsys):
+    outbox = [row(1), row(2, user="u2"), row(3, "reminder"), row(4, mode="live")]
+    sb = FakeSb(outbox, USERS + [U("u3", "x@example.com")])
+    n = {"i": 0}
+    def flaky(request):
+        n["i"] += 1
+        return httpx.Response(500) if n["i"] == 1 else ok(request)
+    c, _ = client(flaky)
+    _, lines = go(sb, TEST, c)
+    assert lines and all("@" not in l for l in lines)
+    assert all("@" not in (r["error"] or "") for r in outbox)
+    assert "@" not in capsys.readouterr().out
+
+
+def test_main_prints_no_address(monkeypatch, capsys):
+    sb = FakeSb([row(1), row(2, user="u2")], USERS)
+    monkeypatch.setenv("EMAIL_MODE", "test"); monkeypatch.setenv("EMAIL_FROM", TEST.sender)
+    monkeypatch.setenv("EMAIL_TEST_RECIPIENTS", "tester@example.com"); monkeypatch.setenv("RESEND_API_KEY", "k")
+    monkeypatch.setattr(so, "_supabase", lambda: sb)
+    real = so.httpx.Client
+    monkeypatch.setattr(so.httpx, "Client", lambda *a, **k: real(transport=httpx.MockTransport(ok)))
+    assert so.main([]) == 0
+    out = capsys.readouterr()
+    assert "@" not in out.out and "@" not in out.err and by_id(sb, "r1")["status"] == "sent"
+
+
+def test_dry_run_sends_and_writes_nothing():
+    sb = FakeSb([row(1), row(2, user="u2")], USERS)
+    code, lines = go(sb, TEST, None, dry_run=True)
+    assert code == 0 and any("would send" in l for l in lines)
+    assert all(r["status"] == "queued" for r in sb.tables["email_outbox"])
+
+
+def test_missing_api_key_refuses():
+    sb = FakeSb([row(1)], USERS)
+    lines = []
+    assert so.run(sb, TEST, None, None, now=NOW, out=lines.append) == 1
+    assert "RESEND_API_KEY" in lines[0]
+
+
+def test_classify_status():
+    assert [so.classify_status(c) for c in (200, 202, 400, 401, 404, 422, 429, 500, 502)] == [
+        "sent", "sent", "permanent", "permanent", "permanent", "permanent", "transient", "transient", "transient"]

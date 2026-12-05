@@ -47,3 +47,40 @@ describe('reminderErrorMessage', () => {
     expect(reminderErrorMessage(null)).toBe(REMINDER_SAVE_FAILED)
   })
 })
+
+describe('partitionReminders with the saved flag', () => {
+  const autoScheduled = row({ id: 'as', source: 'auto', status: 'scheduled' })
+  const autoCancelled = row({ id: 'ac', source: 'auto', status: 'cancelled' })
+  const autoSent = row({ id: 'asent', source: 'auto', status: 'sent' })
+  const manualCancelled = row({ id: 'mc', source: 'manual', status: 'cancelled' })
+  const all = [autoScheduled, autoCancelled, autoSent, manualCancelled]
+
+  it('saved: unchanged (auto-scheduled up top, everything else in own)', () => {
+    const { auto, own } = partitionReminders(all, true)
+    expect(auto.map((r) => r.id)).toEqual(['as'])
+    expect(own.map((r) => r.id)).toEqual(['ac', 'asent', 'mc'])
+  })
+  it('defaults to saved', () => {
+    expect(partitionReminders(all)).toEqual(partitionReminders(all, true))
+  })
+  it('unsaved: auto-cancelled and auto-scheduled rows are hidden', () => {
+    const { auto, own } = partitionReminders(all, false)
+    expect(auto).toEqual([])
+    expect(own.map((r) => r.id)).not.toContain('ac')
+    expect(own.map((r) => r.id)).not.toContain('as')
+  })
+  it('unsaved: manual switched-off rows and sent history stay', () => {
+    const { own } = partitionReminders(all, false)
+    expect(own.map((r) => r.id)).toEqual(['asent', 'mc'])
+  })
+})
+
+describe('unsave without a reload', () => {
+  it('the same rows re-partition when saved flips true -> false (stale auto row hidden at once)', () => {
+    const rows = [row({ id: 'as', source: 'auto', status: 'scheduled' }), row({ id: 'm', source: 'manual', status: 'scheduled', lead_time_days: 3 })]
+    expect(partitionReminders(rows, true).auto.map((r) => r.id)).toEqual(['as'])
+    const after = partitionReminders(rows, false)
+    expect(after.auto).toEqual([])
+    expect(after.own.map((r) => r.id)).toEqual(['m'])
+  })
+})

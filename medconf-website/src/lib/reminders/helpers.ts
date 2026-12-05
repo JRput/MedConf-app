@@ -10,10 +10,22 @@ export function switchOffPatch(now: Date = new Date()): { status: 'cancelled'; s
   return { status: 'cancelled', source: 'manual', updated_at: now.toISOString() }
 }
 
-/** Splits a conference's reminders into the "Set automatically" list and the user's own list (switched-off rows included). */
-export function partitionReminders(reminders: UserReminder[]): { auto: UserReminder[]; own: UserReminder[] } {
-  const auto = reminders.filter((r) => r.source === 'auto' && r.status === 'scheduled')
-  const own = reminders.filter((r) => !(r.source === 'auto' && r.status === 'scheduled'))
+/**
+ * Splits a conference's reminders into the "Set automatically" list and the user's own list
+ * (switched-off rows included).
+ *
+ * When the event is NOT saved, automatic rows (source 'auto') are hidden whatever their status:
+ * unsaving cancels them in the database, and showing them as "Switched off" with "Turn back on"
+ * would be misleading. Sent automatic rows stay as history. Manual rows are never touched.
+ */
+export function partitionReminders(reminders: UserReminder[], saved = true): { auto: UserReminder[]; own: UserReminder[] } {
+  const isLiveAuto = (r: UserReminder) => r.source === 'auto' && r.status === 'scheduled'
+  const auto = saved ? reminders.filter(isLiveAuto) : []
+  const own = reminders.filter((r) => {
+    if (isLiveAuto(r)) return false
+    if (!saved && r.source === 'auto' && r.status !== 'sent') return false
+    return true
+  })
   return { auto, own }
 }
 
