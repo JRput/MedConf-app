@@ -113,8 +113,8 @@ def test_multi_page_walk_and_last_page(ext, monkeypatch):
     assert walk["sessions"][-1]["city"] == "Aylesbury"
 
 
-def test_walk_cap_is_above_longest_course():
-    assert resus.MAX_SESSION_PAGES >= 47      # e-ALS is ?page=46
+def test_walk_cap_is_a_generous_ceiling():
+    assert resus.MAX_SESSION_PAGES >= 200     # length comes from the pager; e-ALS is ?page=46
 
 
 def test_truncated_walk_omits_sessions(ext, monkeypatch):

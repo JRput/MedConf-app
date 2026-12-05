@@ -44,7 +44,9 @@ A "dated"   5 columns: town | centre | Start date | organiser | availability.
             ALS 2-day / Recert / Recert Short, e-ALS, OH-ALS, ILSi, NLS,
             OH-NLS, ARNI, EPALS, FEEL. Each row is one real session.
 B "centres" 3 columns: town | centre | organiser (NO date column). ILS, ILS
-            Recert, e-ILS, PILS, PILS Recert, ePILS. This is a DIRECTORY of
+            Recert, e-ILS, PILS, PILS Recert, ePILS. The three ILS pages (119
+            rows) and the three PILS pages (90 rows) serve ONE identical
+            table each (verified 2026-12-05, every page compared). This is a DIRECTORY of
             the centres that run the course, not a schedule: dates are
             agreed with each centre. There are no sessions to extract, so the
             course gets sessions=[] and format in_person (hybrid for the
@@ -57,8 +59,8 @@ D "none"    no availability widget at all: RCUK-sold e-learning (Anaphylaxis
             essentials, BLSi; direct price on the page) and the invitation-only
             GIC (face-to-face, no schedule published).
 
-Walk cap: the longest dated list is e-ALS at ?page=46 (47 pages); the cap is
-60 pages so growth does not silently truncate, and a truncated or failed walk
+Walk length comes from the page's own pager (last ?page=N + 1; e-ALS is 47);
+MAX_SESSION_PAGES = 200 is only a hard ceiling, logged when hit, and a truncated or failed walk
 omits `sessions` (stored sessions are kept) instead of publishing a partial list.
 
 Session pages are fetched with httpx (server-rendered HTML, no JS
@@ -94,7 +96,7 @@ _NON_COURSE_SLUGS = {
 }
 
 # Safety cap on ?page=0..N walking per course (5 sessions/page).
-MAX_SESSION_PAGES = 60
+MAX_SESSION_PAGES = 200
 
 # "18 Aug. '26" — Drupal short months with trailing dot ("May." included).
 _MONTHS = {
