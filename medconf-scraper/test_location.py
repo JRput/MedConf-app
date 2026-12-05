@@ -842,3 +842,20 @@ def test_gap_trust_match_is_exact_not_fuzzy():
 def test_gap_never_overwrites_stored_values():
     p, _ = _gap("Midlands Air Ambulance", "Cosford", "Wales", UK)
     assert "region" not in p
+
+
+# Resus local-centre towns (2026-12-05): every unambiguous centre town maps to its region;
+# homonyms (Leigh, Gillingham) stay unmapped without evidence; the Isle of Man is not a UK region.
+import pytest as _pytest_rc
+
+
+@_pytest_rc.mark.parametrize("town,region", [
+    ("Ashton-Under-Lyne", "North West"), ("Batley", "Yorkshire and the Humber"), ("Birchington", "South East"),
+    ("Bishop's Stortford", "East of England"), ("Buckley", "Wales"), ("Chatham Maritime", "South East"),
+    ("Cheam", "London"), ("Horncastle", "East Midlands"), ("Ibstock", "East Midlands"), ("Larbert", "Scotland"),
+    ("Leatherhead", "South East"), ("Runwell", "East of England"), ("Shifnal", "West Midlands"),
+    ("Staines-upon-Thames", "South East"), ("Torrington", "South West"), ("West Calder", "Scotland"),
+    ("Leigh", None), ("Gillingham", None), ("Isle of Man", None),
+])
+def test_resus_centre_towns_map_to_regions(town, region):
+    assert normalise(city=town).region == region
