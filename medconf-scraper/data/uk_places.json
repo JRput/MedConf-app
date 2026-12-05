@@ -119,6 +119,7 @@
   "Conwy": "Wales",
   "Cookstown": "Northern Ireland",
   "Corby": "East Midlands",
+  "Cosford": "West Midlands",
   "Coventry": "West Midlands",
   "Cowes": "South East",
   "Craigavon": "Northern Ireland",
@@ -249,6 +250,7 @@
   "Lewes": "South East",
   "Lewisham": "London",
   "Leyland": "North West",
+  "Leytonstone": "London",
   "Lichfield": "West Midlands",
   "Lincoln": "East Midlands",
   "Lisburn": "Northern Ireland",
@@ -448,6 +450,7 @@
   "Winchester": "South East",
   "Windermere": "North West",
   "Windsor": "South East",
+  "Wirral": "North West",
   "Witney": "South East",
   "Woking": "South East",
   "Wolverhampton": "West Midlands",
@@ -613,5 +616,60 @@
   "cymru": "Wales",
   "the north east": "North East",
   "the north west": "North West"
+ },
+ "evidence_homonyms": {
+  "_note": "Towns that exist in the UK twice (or abroad) with no default. Used ONLY by location.fill_session_gaps, ONLY when the row's venue/address/region text carries evidence for exactly one reading; otherwise nothing is written. 'words' match whole words/phrases (case-insensitive), 'outward' match a postcode outward code in the text.",
+  "Gillingham": [
+   {
+    "region": "South East",
+    "words": [
+     "medway",
+     "kent"
+    ],
+    "outward": [
+     "ME7",
+     "ME8"
+    ],
+    "reading": "Gillingham, Kent"
+   },
+   {
+    "region": "South West",
+    "words": [
+     "dorset"
+    ],
+    "outward": [
+     "SP8"
+    ],
+    "reading": "Gillingham, Dorset"
+   }
+  ],
+  "Perth": [
+   {
+    "region": "Scotland",
+    "words": [
+     "scotland",
+     "perth and kinross",
+     "perthshire"
+    ],
+    "outward": [
+     "PH1",
+     "PH2"
+    ],
+    "reading": "Perth, Scotland"
+   }
+  ],
+  "Boston": [
+   {
+    "region": "East Midlands",
+    "words": [
+     "lincolnshire"
+    ],
+    "outward": [
+     "PE21",
+     "PE22"
+    ],
+    "reading": "Boston, Lincolnshire"
+   }
+  ]
  }
 }

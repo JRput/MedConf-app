@@ -82,6 +82,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 from logger import logger
+import location as _location
 
 
 BASE = "https://www.resus.org.uk"
@@ -127,12 +128,66 @@ def _cell(row_html: str, header_id_fragment: str) -> Optional[str]:
 
 
 _EMPTY_PHRASE = "We could not find any courses matching your search criteria"
+_EMPTY_CORE = "could not find any courses"
+
+
+def _is_explicit_empty(page_text: str) -> bool:
+    """True when the page shows the availability form AND its own 'could not find any
+    courses' answer. Works on raw HTML and on rendered DOM text (innerText/textContent):
+    tags and entities are dropped, case/whitespace/curly quotes/nbsp are normalised, so
+    a line break, &nbsp; or text-transform inside the sentence cannot hide it."""
+    t = html.unescape(_TAG_RE.sub(" ", page_text or "")).replace("\xa0", " ")
+    t = re.sub(r"\s+", " ", t).lower()
+    if _EMPTY_CORE not in t:
+        return False
+    return "course availability" in t or "widening your search" in t or "search criteria" in t
+
+
+# Owner's specialty table (2026-12-05), keyed by the normalised course TITLE (text before the
+# first "(" with "Course" dropped, "Recertification" -> "recert", ":" removed).
+_EM, _PAED, _MEDED, _ALLERGY = ("Emergency Medicine", "Paediatrics", "Medical Education",
+                                "Allergy & Immunology")
+_SPECIALTY_TABLE: Dict[str, str] = {
+    "als 2 day": _EM, "als modular": _EM, "als recert": _EM, "als recert short": _EM,
+    "e-als": _EM, "oh-als 2 day": _EM, "oh-als": _EM, "ils": _EM, "ils recert": _EM,
+    "e-ils": _EM, "feel": _EM, "ilsi": _EM, "blsi": _EM,
+    "epals": _PAED, "pils": _PAED, "pils recert": _PAED, "epils": _PAED, "nls": _PAED,
+    "nls recert": _PAED, "oh-nls": _PAED, "arni": _PAED,
+    "gic": _MEDED,
+    "anaphylaxis essentials": _ALLERGY,
+}
+# Courses whose name says "e-learning blended with face-to-face": e-ALS, e-ILS, ePILS.
+# (EPALS = European Paediatric ALS is NOT one: "epals" does not match.)
+_BLENDED_NAME_RE = re.compile(r"^\s*e-?(?:als|ils|pils)\b", re.I)
+
+
+def specialty_from_title(title: Optional[str]) -> Optional[str]:
+    t = re.split(r"\(", title or "", maxsplit=1)[0].lower().replace(":", " ")
+    t = re.sub(r"\brecertification\b", "recert", t)
+    t = re.sub(r"\bshort course\b", "short", t)
+    t = re.sub(r"\bcourse\b", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return _SPECIALTY_TABLE.get(t)
+
+
+# JS run in the page: the course's OWN content only. Selector: the course node
+# (`article.node--type-course`, falling back to `main`), minus the related-courses list
+# (`.paragraph--type--related-content-list`), site chrome (nav, header, footer, aside),
+# the availability view (`.view`), forms, scripts and styles.
+_MAIN_CONTENT_JS = r"""() => {
+    const root = document.querySelector('article.node--type-course')
+              || document.querySelector('main, [role="main"]');
+    if (!root) return '';
+    const c = root.cloneNode(true);
+    c.querySelectorAll('.paragraph--type--related-content-list, nav, header, footer, aside,'
+        + ' .view, form, script, style').forEach(n => n.remove());
+    return (c.textContent || '').replace(/\s+/g, ' ').trim();
+}"""
 _CENTRE_CHARGE_RE = re.compile(
     r"charges?\s+(?:the\s+)?(?:course\s+)?centres?|decided locally|set locally|"
     r"per\s+candidate\s+registration|per\s+(?:\w+\s+)?manual", re.I)
 # Courses whose name says "e-learning blended with face-to-face": e-ALS, e-ILS, ePILS.
 # (EPALS = European Paediatric ALS is NOT one: "epals" does not match.)
-_BLENDED_NAME_RE = re.compile(r"^\s*e-?(?:als|ils|pils)\b", re.I)
 _FACE_TO_FACE_RE = re.compile(r"face[- ]to[- ]face|take place in a .{0,40}course cent", re.I)
 
 
@@ -224,10 +279,13 @@ class ResusExtractor(BaseExtractor):
         # 5. Description — first real paragraph of the course prose, LLM last
         description = self._extract_description(page, course_name, llm_call)
 
-        # 6. Specialty — deterministic classifier (resus courses are
-        #    cross-specialty; the classifier + title usually lands on
-        #    Emergency Medicine / Paediatrics / etc.)
-        specialty = classify_specialty(course_name, body_text[:5000])
+        # 6. Specialty — the owner's title table is authoritative. A title that is not in
+        #    the table falls back to the classifier fed the TITLE plus the course page's
+        #    own main content (never the menu, footer or related-courses block).
+        specialty = specialty_from_title(course_name)
+        specialty_authoritative = specialty is not None
+        if specialty is None:
+            specialty = classify_specialty(course_name, self._main_content(page)[:5000])
 
         # 7. Parent fields from sessions: start = earliest FUTURE session,
         #    end = latest session end (the course spans its whole schedule).
@@ -272,13 +330,46 @@ class ResusExtractor(BaseExtractor):
             # Direct-sale RCUK products: single tier from the stated price.
             "pricing_tiers": pricing,
         }
-        if walk["complete"]:
+        layout = walk["layout"]
+        if specialty_authoritative:
+            out["_specialty_authoritative"] = True
+        if layout == "centres":
+            # Dates are set by local centres: no sessions, no dates, no single location.
+            # Only town/region/country of each DISTINCT centre leaves this function.
+            out.update({
+                "schedule_type": "local_centres",
+                "venue_name": None, "city": None, "region": None,
+                "country": "United Kingdom",
+                "start_date": None, "end_date": None,
+                "_centres": walk["centres"],
+                "_centres_complete": bool(walk["complete"]),
+            })
+        elif layout == "empty":
+            out["schedule_type"] = "none_published"
+            out.update({"venue_name": None, "city": None, "region": None})
+        elif layout == "dated":
+            out["schedule_type"] = "sessions"
+        else:
+            out["schedule_type"] = None
+            if re.search(r"not open to applicants", body_text or "", re.I) and \
+                    re.search(r"\binvit", body_text or "", re.I):
+                out["_invitation_only"] = True
+        if walk["complete"] and layout != "centres":
             # A truncated / failed walk omits `sessions` so the pipeline keeps
             # the stored list instead of replacing it with a partial one.
             out["sessions"] = upcoming
             if walk["confirmed_empty"] and not upcoming:
                 out["_sessions_confirmed_empty"] = True
         return out
+
+    @staticmethod
+    def _main_content(page: Page) -> str:
+        """The course page's own text (see _MAIN_CONTENT_JS for the selector)."""
+        try:
+            txt = page.evaluate(_MAIN_CONTENT_JS)
+        except Exception:
+            return ""
+        return txt if isinstance(txt, str) else ""
 
     @staticmethod
     def _direct_price(body_text: str) -> List[Dict[str, Any]]:
@@ -316,7 +407,11 @@ class ResusExtractor(BaseExtractor):
         sessions (confirmed_empty) and whether the walk covered every page."""
         res: Dict[str, Any] = {"sessions": [], "layout": "none",
                                "confirmed_empty": False, "complete": False,
-                               "pages": 0, "last_page": 0, "centres": 0}
+                               "pages": 0, "last_page": 0,
+                               "centres": [], "centre_rows": 0}
+        # Centre directory: dedupe on (town, centre name) in memory ONLY; the centre
+        # name is never copied into the result (owner decision 2026-12-05).
+        centre_keys: set = set()
         if not detail_url:
             return res
         import robots_gate
@@ -345,12 +440,6 @@ class ResusExtractor(BaseExtractor):
                     m = _LAST_PAGE_RE.search(html)
                     last_page = int(m.group(1)) if m else 0
                     res["last_page"] = last_page
-                    if layout == "centres":
-                        # Directory of centres, no dates: nothing to walk for.
-                        res["centres"] = len(rows)
-                        res["pages"] = 1
-                        res["complete"] = True
-                        return res
                     if layout == "empty":
                         res["confirmed_empty"] = True
                 elif not rows:
@@ -359,6 +448,20 @@ class ResusExtractor(BaseExtractor):
                     logger.warning(f"Resus: page {page_no} of {last_page} returned no rows {url}; "
                                    f"walk incomplete, sessions left untouched")
                     return res
+                if res["layout"] == "centres":   # page 0 decides the layout of the walk
+                    for c in rows:
+                        res["centre_rows"] += 1
+                        key = ((c.get("city") or "").strip().lower(),
+                               (c.get("venue_name") or "").strip().lower())
+                        if key in centre_keys or not c.get("city"):
+                            continue
+                        centre_keys.add(key)
+                        res["centres"].append(
+                            {"town": c["city"], "region": self._centre_region(c["city"]),
+                             "country": "United Kingdom"})
+                    res["pages"] = page_no + 1
+                    page_no += 1
+                    continue
                 for s in rows:
                     key = (s["start_date"], s.get("venue_name"), s.get("city"), s.get("notes"))
                     if key in seen:
@@ -377,7 +480,7 @@ class ResusExtractor(BaseExtractor):
         """Classify the layout of one availability page and parse its rows."""
         m = _AVAIL_TABLE_RE.search(html)
         if not m:
-            if _EMPTY_PHRASE in html and "Course Availability" in html:
+            if _is_explicit_empty(html):
                 return "empty", []
             return "none", []
         if "view-field-start-date-1-table-column" not in m.group(0):
@@ -437,6 +540,19 @@ class ResusExtractor(BaseExtractor):
                 "notes": (f"Organiser: {organiser}" if organiser else None),
             })
         return out
+
+    _region_cache: Dict[str, Optional[str]] = {}
+
+    @classmethod
+    def _centre_region(cls, town: str) -> Optional[str]:
+        """Canonical region of a centre town via location.py (None when unmapped)."""
+        k = (town or "").strip().lower()
+        if k not in cls._region_cache:
+            try:
+                cls._region_cache[k] = _location.normalise(city=town).region
+            except Exception:
+                cls._region_cache[k] = None
+        return cls._region_cache[k]
 
     UK_POSTCODE_RE = re.compile(r"^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$", re.I)
 

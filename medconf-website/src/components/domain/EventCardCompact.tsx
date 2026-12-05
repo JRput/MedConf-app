@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { formatDateRange, isOngoing } from '@/lib/format'
+import { undatedLabel } from '@/lib/courses/schedule'
 import { locationLine, type DirectoryEvent } from '@/lib/directory'
 import { EventTypeBadge } from './EventTypeBadge'
 import { FormatBadge } from './FormatBadge'
@@ -35,7 +36,8 @@ export function EventCardCompact({
   className?: string
 }) {
   const place = locationLine(event)
-  const ongoing = !event.isOnDemand && isOngoing(event.startDate, event.endDate)
+  const undated = undatedLabel(event.scheduleType)
+  const ongoing = !undated && !event.isOnDemand && isOngoing(event.startDate, event.endDate)
 
   return (
     <article
@@ -50,7 +52,7 @@ export function EventCardCompact({
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-col gap-0.5">
           <span className={cn('type-mono-label', ongoing ? 'text-warn-text' : 'text-fg-muted')}>
-            {ongoing ? `Until ${formatDateRange(event.endDate, null)}` : formatDateRange(event.startDate, event.endDate)}
+            {undated ?? (ongoing ? `Until ${formatDateRange(event.endDate, null)}` : formatDateRange(event.startDate, event.endDate))}
           </span>
           {/* The full span stays visible underneath once we've swapped the
               headline to "Until <end>" — otherwise the start date disappears

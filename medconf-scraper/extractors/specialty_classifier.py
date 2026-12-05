@@ -31,7 +31,10 @@ SPECIALTY_RULES: List[Tuple[str, List[str]]] = [
                                       "women's pelvic"]),
     ("Men's Health",                 ["men's health", "mens health", "prostate", "testosterone", "erectile"]),
     ("Paediatrics",                  ["paediatric", "pediatric", "child health", "young people",
-                                      "adolescent", "children and young"]),
+                                      "adolescent", "children and young",
+                                      "newborn life support", "neonatal life support", "neonatal resus",
+                                      "newborn resus", "resuscitation of the newborn", " nls ", "(nls)", " pils", "(pils)", "epals", "(apls)",
+                                      " apls "]),
     ("Geriatric Medicine",           ["geriatric", "older adult", "elderly", "dementia", "frailty", "alzheimer"]),
     ("Respiratory",                  ["respirator", "asthma", "copd", "pulmonary"]),
     ("Musculoskeletal & Trauma",     ["musculoskeletal", " msk ", "orthopaedic", "orthopedic", "joint injection",
@@ -39,6 +42,12 @@ SPECIALTY_RULES: List[Tuple[str, List[str]]] = [
                                       "trauma management", "fracture",
                                       "trauma life support", "atls", "advanced trauma life",
                                       "trauma nursing", "atnc", "tnc"]),
+    # Resuscitation / life support. AFTER Paediatrics (paediatric/newborn life support)
+    # and Musculoskeletal & Trauma (ATLS) so those keep their results. Short acronyms are
+    # delimiter-bounded: the title is space-padded and "als" alone would hit "totals".
+    ("Emergency Medicine",           ["life support", "resuscitation", "resus ", " resus", "cardiac arrest",
+                                      "defibrillat", " als ", "(als)", " e-als", "oh-als", " ils ", "(ils)",
+                                      " e-ils", " ilsi", " bls ", "(bls)", " blsi", " bls,", "basic life"]),
     ("Neurology",                    ["neurolog", "stroke", "epilepsy", "migraine", "headache", "parkinson"]),
     ("Oncology",                     ["oncolog", "cancer ", "tumour", "chemotherap", "palliative", "breast cancer"]),
     ("Gastroenterology",             ["gastroenterolog", "gastrointestinal", " ibd ", " ibs ",
@@ -93,6 +102,28 @@ SPECIALTY_RULES: List[Tuple[str, List[str]]] = [
 ]
 
 
+# Bare acronyms that are ambiguous in running prose (" als ", " bls " ...): title only.
+_TITLE_ONLY = frozenset({" als ", "(als)", " e-als", "oh-als", " ils ", "(ils)", " e-ils", " ilsi",
+                         " bls ", "(bls)", " blsi", " bls,", " nls ", "(nls)", " pils", "(pils)",
+                         " apls ", "(apls)", "epals"})
+_BODY_MAX_CHARS = 1500
+_MIN_LINE_CHARS = 40  # shorter lines are menu items / course-name lists, not prose
+
+
+def _main_body(description: Optional[str]) -> str:
+    """First ~1,500 chars of the body after dropping navigation-looking lines.
+
+    Menus, footers and "related courses" blocks are lines of a few words; real
+    description prose comes in longer lines. Dropping short lines before the
+    cut keeps a "Paediatric ..." menu item from deciding a row's specialty.
+    """
+    if not description:
+        return ""
+    kept = [ln.strip() for ln in str(description).splitlines()
+            if len(ln.strip()) >= _MIN_LINE_CHARS]
+    return "\n".join(kept)[:_BODY_MAX_CHARS]
+
+
 def classify_specialty(title: Optional[str], description: Optional[str] = None) -> Optional[str]:
     """
     Return the FIRST matching specialty by keyword. None if nothing matched.
@@ -115,10 +146,10 @@ def classify_specialty(title: Optional[str], description: Optional[str] = None) 
 
     # Title didn't match — fall back to the body. The body still helps for
     # short titles like "MRCS prep" where the topic is only stated below.
-    desc_lc = f" {(description or '').lower()} "
+    desc_lc = f" {_main_body(description).lower()} "
     if desc_lc.strip():
         for label, keywords in SPECIALTY_RULES:
             for kw in keywords:
-                if kw in desc_lc:
+                if kw not in _TITLE_ONLY and kw in desc_lc:
                     return label
     return None

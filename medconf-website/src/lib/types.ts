@@ -44,6 +44,15 @@ export interface Conference {
   // "Conferences" directory chip into Major + Regional.
   is_flagship: boolean
   archived: boolean
+  // Course-hub display fields (migration 20261205000004). Optional: absent before the migration is applied.
+  /** 'sessions' (dated runs), 'local_centres' (dates set by local centres), 'none_published', or null (ordinary event). */
+  schedule_type?: 'sessions' | 'local_centres' | 'none_published' | null
+  /** Distinct future-session cities, or the number of centres for 'local_centres'. */
+  location_count?: number | null
+  location_regions?: string[] | null
+  /** Up to three towns/cities, most frequent first. */
+  location_sample?: string[] | null
+  location_region_counts?: Record<string, number> | null
   created_at: string
   updated_at: string
 }

@@ -118,6 +118,24 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
             if (c.get("event_format") or "").lower() in ("in_person", "hybrid", ""):
                 # TBC / TBA / "to be confirmed" = not yet published, not missing: out of numerator AND
                 # denominator, like online rows. A TBC venue with a real city still counts the city.
+                sched = c.get("schedule_type")
+                if sched == "none_published":
+                    continue                      # the organiser publishes no sessions or centres: nothing to publish
+                if sched == "local_centres" or (c.get("location_count") or 0) > 1:
+                    # Dates / places are set by local centres or the course runs at several places: its locations
+                    # live elsewhere (course_centres / sessions), so venue, city, country and region are PUBLISHED
+                    # even though the parent row holds none of them (RDISP D2d). Columns absent before the
+                    # migration (key missing) fall through to the ordinary rule.
+                    t["loc_n"] += 1
+                    t["city_n"] += 1
+                    t["venue_n"] += 1
+                    t["venue_ok"] += 1
+                    t["city_ok"] += 1
+                    t["country_ok"] += 1
+                    if c.get("country") in (None, "", UK_COUNTRY):
+                        t["uk_n"] += 1
+                        t["region_ok"] += 1
+                    continue
                 v_tbc = is_placeholder_place(c.get("venue_name"))
                 c_tbc = is_placeholder_place(c.get("city"))
                 if c_tbc or (v_tbc and not c.get("city")):
@@ -471,9 +489,13 @@ def main() -> int:
         cols = ("id,source_id,event_type,event_format,venue_name,city,region,abstract_deadline,"
                 "abstract_deadline_note,is_on_demand")
         try:
-            confs = _fetch_all(cl, "conferences", cols + ",country", archived=False)
-        except Exception:  # noqa: BLE001 - `country` column not migrated yet: place metrics are n/a
-            confs = _fetch_all(cl, "conferences", cols, archived=False)
+            # schedule_type / location_count exist after migration 20261205000004 (RDISP): feature-detected
+            confs = _fetch_all(cl, "conferences", cols + ",country,schedule_type,location_count", archived=False)
+        except Exception:  # noqa: BLE001 - new columns not migrated yet
+            try:
+                confs = _fetch_all(cl, "conferences", cols + ",country", archived=False)
+            except Exception:  # noqa: BLE001 - `country` column not migrated yet: place metrics are n/a
+                confs = _fetch_all(cl, "conferences", cols, archived=False)
         tiers = {r["conference_id"] for r in _fetch_all(cl, "pricing_tiers", "id,conference_id")}
         today = date.today().isoformat()
         hub_ids = course_hub_ids(sources)

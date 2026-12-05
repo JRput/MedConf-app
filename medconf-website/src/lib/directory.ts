@@ -6,6 +6,7 @@
 
 import type { Conference, PricingTier } from './types'
 import { isAbstractEffectivelyOpen } from './conference-helpers'
+import { eventLinkRegions, isMultiLocation, type ScheduleType } from './courses/schedule'
 
 export interface DirectoryEvent {
   id: number
@@ -43,6 +44,10 @@ export interface DirectoryEvent {
   organiserUrl?: string | null
   /** Earliest future early-bird price end (YYYY-MM-DD), from the view; null/absent when none. */
   nextEarlyBirdDeadline?: string | null
+  /** Course-hub display fields (see lib/courses/schedule.ts). */
+  scheduleType?: ScheduleType | null
+  locationCount?: number | null
+  locationSample?: string[] | null
 }
 
 /**
@@ -127,7 +132,28 @@ export function directoryEventFromRow(row: DirectoryEventRow): DirectoryEvent {
     sourceShortName: row.source_short_name,
     organiserUrl: row.organiser_url ?? row.booking_url ?? null,
     nextEarlyBirdDeadline: row.next_early_bird_deadline ?? null,
+    scheduleType: row.schedule_type ?? null,
+    locationCount: row.location_count ?? null,
+    locationSample: row.location_sample ?? null,
   }
+}
+
+/**
+ * directoryEventFromRow plus the visitor's directory region filter on the event link, for the course
+ * shapes that use it (local-centre and multi-location courses). Not a `.map` callback: it takes the
+ * regions as its second argument.
+ */
+export function directoryEventForFilters(row: DirectoryEventRow, selectedRegions: readonly string[]): DirectoryEvent {
+  const ev = directoryEventFromRow(row)
+  const regions = eventLinkRegions(row, selectedRegions)
+  return regions.length ? { ...ev, href: eventHref(row.id, regions) } : ev
+}
+
+/** `/conferences/12`, or `/conferences/12?region=London&region=Scotland` when the visitor's region filter matters there. */
+export function eventHref(id: number, regions: readonly string[] = []): string {
+  if (!regions.length) return `/conferences/${id}`
+  const qs = regions.map((r) => `region=${encodeURIComponent(r)}`).join('&')
+  return `/conferences/${id}?${qs}`
 }
 
 /** Shape of a row selected from the `directory_events` view (see the migration). */
@@ -175,11 +201,22 @@ export interface DirectoryEventRow {
   deadline_sort_key?: string | null
   // Added by UX Brief B
   next_early_bird_deadline?: string | null
+  // Added by 20261205000004 (course locations)
+  schedule_type?: ScheduleType | null
+  location_count?: number | null
+  location_regions?: string[] | null
+  location_sample?: string[] | null
+  location_region_counts?: Record<string, number> | null
 }
 
 /** "Bristol" / "Bristol, South West" / "Online" — one place line, never blank. */
-export function locationLine(e: Pick<DirectoryEvent, 'city' | 'region' | 'format'>): string | null {
+export function locationLine(
+  e: Pick<DirectoryEvent, 'city' | 'region' | 'format'> & Partial<Pick<DirectoryEvent, 'scheduleType' | 'locationCount'>>
+): string | null {
+  // A nationwide course never borrows one centre's city; the date slot already says "Local centres".
+  if (e.scheduleType === 'local_centres') return null
   if (e.format === 'online') return null // FormatBadge already says "Online"
+  if (isMultiLocation({ schedule_type: e.scheduleType, location_count: e.locationCount })) return `${e.locationCount} locations`
   const parts = [e.city, e.region].filter(Boolean) as string[]
   // A region that just repeats the city adds nothing.
   const deduped = parts.filter((p, i) => parts.findIndex((q) => q.toLowerCase() === p.toLowerCase()) === i)

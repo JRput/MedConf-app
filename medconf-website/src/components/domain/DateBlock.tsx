@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 import { dateParts, formatDateRange } from '@/lib/format'
+import { undatedLabel, type ScheduleType } from '@/lib/courses/schedule'
 
 /**
  * The calendar-leaf date stack that anchors every directory row: a large day
@@ -16,14 +17,35 @@ export function DateBlock({
    *  Shows "Until <end date>" instead of the now-stale start date. */
   ongoing = false,
   size = 'md',
+  scheduleType = null,
   className,
 }: {
   startDate: string | null
   endDate?: string | null
   ongoing?: boolean
   size?: 'sm' | 'md'
+  /** Course-hub rows without a date of their own say so here instead of "TBC". */
+  scheduleType?: ScheduleType | null
   className?: string
 }) {
+  const undated = undatedLabel(scheduleType)
+  if (undated) {
+    const [top, bottom] = scheduleType === 'local_centres' ? ['LOCAL', 'CENTRES'] : ['NO', 'DATES']
+    return (
+      <div
+        className={cn(
+          'flex shrink-0 flex-col items-center justify-center rounded-md border border-dashed border-border bg-surface-muted text-fg-subtle',
+          size === 'md' ? 'h-14 w-14' : 'h-11 w-11',
+          className
+        )}
+        aria-label={undated}
+      >
+        <span className="type-mono-label text-[0.625rem] leading-tight">{top}</span>
+        <span className="type-mono-label text-[0.625rem] leading-tight">{bottom}</span>
+      </div>
+    )
+  }
+
   const start = dateParts(startDate)
   const end = dateParts(endDate)
   const thisYear = new Date().getFullYear()

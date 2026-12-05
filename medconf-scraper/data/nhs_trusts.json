@@ -1,0 +1,65 @@
+{
+ "_meta": {
+  "description": "Curated NHS trust / hospital venue -> town, region. Used by location.fill_session_gaps ONLY for a course session that has no town (the region may also fill a missing region when it agrees with the stated town's region). Never overrides a stated town; matched on the whole normalised venue name or on a whole comma-separated segment of it; never fuzzy.",
+  "source": "Hand-curated from the trusts' own public site lists (NHS England provider directory facts). Own work; facts only, nothing redistributed.",
+  "licence": "MedConf project, own work (place names and the trust-to-site relation are facts).",
+  "normalisation": "lower-case, accents folded, punctuation to spaces, the tokens nhs / foundation / trust / the removed"
+ },
+ "trusts": [
+  {
+   "names": [
+    "United Lincolnshire Hospitals NHS Trust",
+    "United Lincolnshire Teaching Hospitals NHS Trust"
+   ],
+   "town": null,
+   "region": "East Midlands",
+   "country": "United Kingdom",
+   "note": "Sites in Lincoln, Boston, Grantham and Louth: no single town, so the town stays NULL and only the region is written."
+  },
+  {
+   "names": [
+    "Wirral University Teaching Hospital NHS Foundation Trust"
+   ],
+   "town": "Wirral",
+   "region": "North West",
+   "country": "United Kingdom",
+   "note": "Arrowe Park Hospital (Upton, Wirral) and Clatterbridge; Birkenhead is within the borough. 'Wirral' is the borough, the one name true for all sites."
+  },
+  {
+   "names": [
+    "Medway NHS Foundation Trust"
+   ],
+   "town": "Gillingham",
+   "region": "South East",
+   "country": "United Kingdom",
+   "note": "Medway Maritime Hospital, Gillingham, Kent (not Gillingham, Dorset)."
+  },
+  {
+   "names": [
+    "University Hospitals Sussex NHS Foundation Trust"
+   ],
+   "town": null,
+   "region": "South East",
+   "country": "United Kingdom",
+   "note": "Sites in Brighton, Worthing, Chichester and Haywards Heath: town stays NULL."
+  },
+  {
+   "names": [
+    "Royal Sussex County Hospital"
+   ],
+   "town": "Brighton",
+   "region": "South East",
+   "country": "United Kingdom",
+   "note": "Single site, Eastern Road, Brighton."
+  },
+  {
+   "names": [
+    "Barts Health NHS Trust"
+   ],
+   "town": null,
+   "region": "London",
+   "country": "United Kingdom",
+   "note": "Sites across east London (Whitechapel, Stratford, Leytonstone, Newham): town stays NULL."
+  }
+ ]
+}

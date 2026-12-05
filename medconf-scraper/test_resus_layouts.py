@@ -183,24 +183,25 @@ def test_centres_layout_has_no_sessions(ext):
     assert rows[0] == {"venue_name": "Tameside and Glossop Integrated Care NHS FT", "city": "Ashton-Under-Lyne"}
 
 
-def test_centres_walks_single_page(ext, monkeypatch):
-    calls = serve(monkeypatch, {0: fx("centres_ils")})
+def test_centres_walks_every_pager_page(ext, monkeypatch):
+    calls = serve(monkeypatch, {i: fx("centres_ils") for i in range(0, 30)})
     walk = ext._walk_sessions("https://www.resus.org.uk/training-courses/x/ils")
-    assert len(calls) == 1 and walk["sessions"] == [] and walk["complete"] is True
-    assert walk["last_page"] == 23
+    assert len(calls) == 24 and walk["sessions"] == [] and walk["complete"] is True
+    assert walk["last_page"] == 23 and walk["pages"] == 24
+    assert walk["centre_rows"] == 24 * 5           # every pager row was read
 
 
 def test_ils_is_in_person_not_online_and_not_confirmed_empty(ext, monkeypatch):
     out = detail(ext, monkeypatch, "centres_ils")
     assert out["event_format"] == "in_person"
-    assert out["sessions"] == [] and out["start_date"] is None
+    assert "sessions" not in out and out["start_date"] is None
     assert "_sessions_confirmed_empty" not in out      # page never says "no sessions"
     assert out["pricing_tiers"] == []
 
 
 def test_eils_is_hybrid(ext, monkeypatch):
     out = detail(ext, monkeypatch, "centres_eils")
-    assert out["event_format"] == "hybrid" and out["sessions"] == []
+    assert out["event_format"] == "hybrid" and "sessions" not in out
     assert "_sessions_confirmed_empty" not in out
 
 

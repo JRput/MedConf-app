@@ -34,6 +34,7 @@ import { FormatBadge } from '@/components/domain/FormatBadge'
 import { SocietyChip } from '@/components/domain/SocietyChip'
 import { PricingTable } from '@/components/conferences/PricingTable'
 import { SessionsTable } from '@/components/conferences/SessionsTable'
+import { isMultiLocation, multiLocationLine, parseRegionParam, scheduleNotice as buildScheduleNotice } from '@/lib/courses/schedule'
 import { ReminderPanel } from '@/components/conferences/ReminderPanel'
 import { CommunityNotes } from '@/components/community/CommunityNotes'
 import { AddInfoTrigger } from '@/components/community/AddInfoTrigger'
@@ -192,8 +193,16 @@ function renderTeaser(pub: PublicEventFields) {
   )
 }
 
-export default async function ConferenceDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ConferenceDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams?: Promise<{ region?: string | string[] }>
+}) {
   const { id } = await params
+  // The directory's region filter, carried on the event link for course hubs (never stored anywhere).
+  const selectedRegions = parseRegionParam((await searchParams)?.region)
   // Cookie-aware client so the session (and RLS) is the visitor's own. The
   // page is dynamic because of this; the anonymous branch below is the
   // teaser and is built only from publicEventFields().
@@ -245,6 +254,8 @@ export default async function ConferenceDetailPage({ params }: { params: Promise
   const tiers = pickTiers(scrapedTiers, communityTiers)
   const communityFieldList = [...communityFields]
   const related = await fetchRelatedEvents(c, supabase)
+  const notice = buildScheduleNotice(c, sessions.length > 0, selectedRegions)
+  const locationOverride = isMultiLocation(c) && c.location_count ? multiLocationLine(c.location_count, c.location_sample) : null
   const abstractsMissing = !hasAbstractInfo(c) && !isCourseLike(c.event_type) && !c.is_on_demand
 
   return (
@@ -253,7 +264,7 @@ export default async function ConferenceDetailPage({ params }: { params: Promise
         <Breadcrumb specialty={c.specialty} title={c.conference_name} />
 
         {/* Mobile summary card sits above the fold, before the body content */}
-        <EventSidebar conference={c} tiers={tiers} sessions={sessions} communityFields={communityFieldList} className="mb-6 lg:hidden" />
+        <EventSidebar conference={c} tiers={tiers} sessions={sessions} communityFields={communityFieldList} scheduleNotice={notice} locationOverride={locationOverride} className="mb-6 lg:hidden" />
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <main className="min-w-0 space-y-8">
@@ -285,6 +296,8 @@ export default async function ConferenceDetailPage({ params }: { params: Promise
                   sessions={sessions}
                   pricingTiers={tiers}
                   parentBookingUrl={c.booking_url ?? c.organiser_url}
+                  courseUrl={c.source_url ?? c.booking_url}
+                  initialRegion={selectedRegions[0] ?? null}
                 />
               </section>
             ) : (
@@ -321,6 +334,8 @@ export default async function ConferenceDetailPage({ params }: { params: Promise
             tiers={tiers}
             sessions={sessions}
             communityFields={communityFieldList}
+            scheduleNotice={notice}
+            locationOverride={locationOverride}
             className="hidden self-start lg:sticky lg:top-6 lg:block"
           />
         </div>

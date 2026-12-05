@@ -782,3 +782,63 @@ def test_real_cities_with_road_or_venue_words_are_kept(text, country):
 def test_st_ives_is_kept_unplaced_not_nulled():
     r = n("St Ives")
     assert r.city == "St Ives" and r.country is None and r.region is None
+
+
+# ---------------------------------------------------------------- RDISP D2d: session gap fill
+def _gap(venue=None, city=None, region=None, country=None, address_text=None):
+    return L.fill_session_gaps({"venue_name": venue, "city": city, "region": region, "country": country, "address_text": address_text})
+
+
+def test_gap_cosford_and_leytonstone_get_region_from_gazetteer():
+    p, _ = _gap("Midlands Air Ambulance", "Cosford")
+    assert p == {"region": "West Midlands", "country": UK}
+    assert _gap(None, "Leytonstone")[0]["region"] == "London"
+
+
+def test_gap_gillingham_needs_evidence():
+    assert _gap(None, "Gillingham")[0] == {}                                   # bare homonym: nothing written
+    assert _gap("Medway NHS Foundation Trust", "Gillingham")[0]["region"] == "South East"
+    assert _gap("Dorset Hotel", "Gillingham")[0]["region"] == "South West"
+    assert _gap("Medway Dorset Hall", "Gillingham")[0] == {}                   # two readings: nothing
+    assert _gap("Hall", "Gillingham", address_text="Gillingham ME7 5NY")[0]["region"] == "South East"
+
+
+def test_gap_perth_and_boston_need_evidence():
+    assert _gap("BASICS Scotland", "Perth")[0]["region"] == "Scotland"
+    assert _gap("Perth Arena", "Perth")[0] == {}
+    assert _gap("United Lincolnshire Hospitals NHS Trust", "Boston")[0]["region"] == "East Midlands"
+    assert _gap(None, "Boston")[0] == {}
+
+
+def test_gap_trust_fills_town_only_when_missing():
+    p, why = _gap("Wirral University Teaching Hospital NHS Foundation Trust", None, "North West", UK)
+    assert p == {"city": "Wirral"}
+    p, _ = _gap("Wirral University Teaching Hospital NHS Foundation Trust", "Chester", "North West", UK)
+    assert "city" not in p                                                     # a stated town is never overridden
+
+
+def test_gap_multi_site_trust_writes_region_not_town():
+    p, why = _gap("United Lincolnshire Hospitals NHS Trust")
+    assert p == {"region": "East Midlands", "country": UK} and "trust_town" not in why
+    p, _ = _gap("University Hospitals Sussex")
+    assert p == {"region": "South East", "country": UK}
+
+
+def test_gap_trust_never_contradicts_stored_region_or_town_region():
+    p, why = _gap("Medway NHS Foundation Trust", None, "London", UK)
+    assert p == {} and "trust_conflict_ignored" in why
+    p, why = _gap("Medway NHS Foundation Trust", "Manchester", None, None)     # town in another region
+    assert "region" not in p or p["region"] == "North West"
+    assert "trust_conflict_ignored" in why
+
+
+def test_gap_trust_match_is_exact_not_fuzzy():
+    assert L.trust_for_venue("Wirral Hospital Car Park") is None
+    assert L.trust_for_venue("Medway Maritime Hospital Simulation Suite") is None
+    assert L.trust_for_venue("LMB, Royal Sussex County Hospital")["town"] == "Brighton"
+    assert L.trust_for_venue("the Medway NHS Trust") is not None               # NHS/Foundation/Trust/The are dropped
+
+
+def test_gap_never_overwrites_stored_values():
+    p, _ = _gap("Midlands Air Ambulance", "Cosford", "Wales", UK)
+    assert "region" not in p

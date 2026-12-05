@@ -283,6 +283,55 @@ def insert_course_sessions(course_id: int, sessions: List[Dict[str, Any]]) -> Li
     return response.data or []
 
 
+def session_places(sessions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Canonical {city, region} of each session as insert_course_sessions would store it
+    (same location normaliser, no logging), so the parent's location summary matches the stored rows."""
+    out: List[Dict[str, Any]] = []
+    for s in sessions:
+        loc = {"city": s.get("city"), "region": s.get("region"), "venue_name": s.get("venue_name")}
+        try:
+            _, res = location.normalise_row(loc, include_country=False, title_key="_none")
+            out.append({"city": res.city or None, "region": res.region or None})
+        except Exception:  # noqa: BLE001 - fall back to the extracted values
+            out.append({"city": loc["city"], "region": loc["region"]})
+    return out
+
+
+# course_centres (service-only table, RDISP D2b): ONLY these three columns are ever written -
+# never a centre name, organiser, email or phone number.
+CENTRE_COLUMNS = ("town", "region", "country")
+
+
+def get_course_centres(course_id: int) -> List[Dict[str, Any]]:
+    """Stored course_centres (town/region/country) of a course; [] on any read error."""
+    try:
+        r = (supabase.table("course_centres").select(",".join(CENTRE_COLUMNS))
+             .eq("course_id", course_id).execute())
+        return list(r.data or [])
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"course_centres read failed for course {course_id}: {e}")
+        return []
+
+
+def replace_course_centres(course_id: int, centres: List[Dict[str, Any]]) -> int:
+    """Replace a course's centres (delete + insert) from a COMPLETE walk. Rows keep only
+    CENTRE_COLUMNS; an empty list never wipes. Returns the number of rows inserted."""
+    rows = []
+    for c in centres or []:
+        town = c.get("town").strip() if isinstance(c.get("town"), str) else None
+        if not town:
+            continue
+        row = {"course_id": course_id, "town": town,
+               "region": c.get("region") or None, "country": c.get("country") or None}
+        assert set(row) == {"course_id", *CENTRE_COLUMNS}, "course_centres row has unexpected keys"
+        rows.append(row)
+    if not rows:
+        return 0
+    supabase.table("course_centres").delete().eq("course_id", course_id).execute()
+    supabase.table("course_centres").insert(rows).execute()
+    return len(rows)
+
+
 def delete_pricing_tiers(conference_id: int) -> None:
     """Remove all pricing tiers for a conference before re-inserting updated ones."""
     supabase.table("pricing_tiers").delete().eq("conference_id", conference_id).execute()

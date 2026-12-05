@@ -1,8 +1,17 @@
 // src/components/conferences/SessionsTable.tsx
 'use client'
 
+import { useId, useMemo, useState } from 'react'
 import type { CourseSession, PricingTier } from '@/lib/types'
-import { Calendar, Building2, Globe, AlertCircle, Check, ExternalLink } from 'lucide-react'
+import { Calendar, Building2, Globe, AlertCircle, Check, ExternalLink, Search } from 'lucide-react'
+import {
+  SESSION_FILTER_THRESHOLD,
+  SESSION_PAGE_SIZE,
+  filterSessions,
+  nextSessionInRegion,
+  sessionRegions,
+  visibleSessions,
+} from '@/lib/courses/session-filter'
 import { upcomingSessions } from '@/lib/conference-helpers'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
@@ -11,6 +20,10 @@ interface Props {
   sessions: CourseSession[]
   pricingTiers: PricingTier[]   // all tiers for the course; we map by session_id
   parentBookingUrl: string | null
+  /** The course's own page on the organiser's site: "See every date" link under a long list. */
+  courseUrl?: string | null
+  /** Region carried from the directory filter (?region=); used only when it is one of the course's session regions. */
+  initialRegion?: string | null
 }
 
 function formatDate(iso: string | null): string | null {
@@ -26,8 +39,20 @@ function priceForSession(tiers: PricingTier[], sessionId: string): number | null
   return flat ? flat.price_gbp : null
 }
 
-export function SessionsTable({ sessions, pricingTiers, parentBookingUrl }: Props) {
-  const upcoming = upcomingSessions(sessions)
+export function SessionsTable({ sessions, pricingTiers, parentBookingUrl, courseUrl = null, initialRegion = null }: Props) {
+  const upcoming = useMemo(() => upcomingSessions(sessions), [sessions])
+  const regions = useMemo(() => sessionRegions(upcoming), [upcoming])
+  const longList = upcoming.length > SESSION_FILTER_THRESHOLD
+
+  const [region, setRegion] = useState<string>(() =>
+    initialRegion && regions.some((r) => r.toLowerCase() === initialRegion.toLowerCase())
+      ? (regions.find((r) => r.toLowerCase() === initialRegion.toLowerCase()) as string)
+      : ''
+  )
+  const [town, setTown] = useState('')
+  const [shown, setShown] = useState(SESSION_PAGE_SIZE)
+  const regionId = useId()
+  const townId = useId()
 
   if (upcoming.length === 0) {
     return (
@@ -38,9 +63,72 @@ export function SessionsTable({ sessions, pricingTiers, parentBookingUrl }: Prop
     )
   }
 
+  const matching = longList ? filterSessions(upcoming, { region: region || null, town }) : upcoming
+  const rows = longList ? visibleSessions(matching, shown) : matching
+  const next = longList && region ? nextSessionInRegion(upcoming, region) : null
+  const filtering = longList && (region !== '' || town.trim() !== '')
+
   return (
     <div className="space-y-2">
-      {upcoming.map(s => {
+      {longList && (
+        <div className="space-y-3 pb-1">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {regions.length > 0 && (
+              <div className="space-y-1">
+                <label htmlFor={regionId} className="type-caption text-fg-muted">Region</label>
+                <select
+                  id={regionId}
+                  value={region}
+                  onChange={(e) => { setRegion(e.target.value); setShown(SESSION_PAGE_SIZE) }}
+                  className="h-11 w-full rounded-md border border-border bg-surface px-3 text-base text-fg shadow-xs outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/35 md:text-sm"
+                >
+                  <option value="">All regions</option>
+                  {regions.map((r) => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="space-y-1">
+              <label htmlFor={townId} className="type-caption text-fg-muted">Town or city</label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden />
+                <input
+                  id={townId}
+                  type="search"
+                  value={town}
+                  onChange={(e) => { setTown(e.target.value); setShown(SESSION_PAGE_SIZE) }}
+                  placeholder="e.g. Leeds"
+                  autoComplete="off"
+                  className="h-11 w-full rounded-md border border-border bg-surface pl-9 pr-3 text-base text-fg shadow-xs outline-none placeholder:text-fg-subtle focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/35 md:text-sm"
+                />
+              </div>
+            </div>
+          </div>
+
+          {region && (
+            <p className="type-small text-fg-strong" data-testid="next-in-region">
+              {next
+                ? <>Next session in {region}: <span className="font-medium">{formatDate(next.start_date)}</span>{next.city ? ` · ${next.city}` : ''}</>
+                : <>No upcoming sessions in {region}.</>}
+            </p>
+          )}
+
+          <p className="type-caption text-fg-subtle" aria-live="polite">
+            {filtering
+              ? `${matching.length} of ${upcoming.length} sessions`
+              : `${upcoming.length} upcoming sessions`}
+          </p>
+        </div>
+      )}
+
+      {longList && matching.length === 0 && (
+        <div className="rounded-lg border border-border bg-surface-muted p-4 type-small text-fg-subtle">
+          No sessions match. Clear the region or town to see them all.
+        </div>
+      )}
+
+      {rows.map(s => {
         const isSold = s.availability_status === 'sold_out'
         const isLimited = s.availability_status === 'limited'
         const price = priceForSession(pricingTiers, s.id)
@@ -138,6 +226,30 @@ export function SessionsTable({ sessions, pricingTiers, parentBookingUrl }: Prop
           </div>
         )
       })}
+
+      {longList && matching.length > rows.length && (
+        <button
+          type="button"
+          onClick={() => setShown((n) => n + SESSION_PAGE_SIZE)}
+          className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-md border border-border bg-surface px-4 text-sm font-medium text-fg shadow-xs outline-none transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        >
+          Show more ({matching.length - rows.length} more)
+        </button>
+      )}
+
+      {longList && courseUrl && (
+        <p className="pt-1">
+          <a
+            href={courseUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1 type-small font-medium text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            See every date on the organiser&apos;s site
+            <ExternalLink className="size-3.5" aria-hidden />
+          </a>
+        </p>
+      )}
     </div>
   )
 }

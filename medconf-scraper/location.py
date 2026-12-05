@@ -993,3 +993,101 @@ def normalise_row(row: dict, include_country: bool = True, title_key: str = "con
         if (old or None) != (new or None):
             patch[col] = new
     return patch, res
+
+
+# ---------------------------------------------------------------- session gap fill (RDISP D2d)
+_TRUST_DROP = {"nhs", "foundation", "trust", "the"}
+_GAP_CACHE: dict = {}
+
+
+def _trust_key(s: str) -> str:
+    return " ".join(w for w in _key(s).split() if w not in _TRUST_DROP)
+
+
+def _gap_data() -> dict:
+    if _GAP_CACHE:
+        return _GAP_CACHE
+    trusts: dict = {}
+    for ent in _load("nhs_trusts.json").get("trusts", []):
+        for nm in ent["names"]:
+            trusts[_trust_key(nm)] = ent
+    ev = {_key(k): v for k, v in _load("uk_places.json").get("evidence_homonyms", {}).items() if not k.startswith("_")}
+    _GAP_CACHE.update(trusts=trusts, evidence=ev)
+    return _GAP_CACHE
+
+
+def trust_for_venue(venue: Optional[str]) -> Optional[dict]:
+    """The curated NHS trust / hospital entry for a venue name: exact match of the whole normalised name, or of one
+    whole comma-separated segment ('LMB, Royal Sussex County Hospital'). Never fuzzy."""
+    v = _clean(venue)
+    if not v:
+        return None
+    trusts = _gap_data()["trusts"]
+    for cand in [v] + [s for s in v.split(",") if s.strip()] if "," in v else [v]:
+        hit = trusts.get(_trust_key(cand))
+        if hit:
+            return hit
+    return None
+
+
+def evidence_region(city: Optional[str], *texts) -> Optional[str]:
+    """Region of a UK homonym town (Gillingham, Perth, Boston) when the venue/address/region texts carry evidence for
+    exactly ONE reading; None when there is none or the evidence disagrees."""
+    ck = _key(city or "")
+    readings = _gap_data()["evidence"].get(ck)
+    if not readings:
+        return None
+    blob = " ".join(_key(t) for t in texts if t)
+    outwards = {m.group(1).upper() for t in texts if t for m in _FULL_PC.finditer(t)}
+    hits = set()
+    for r in readings:
+        if any(re.search(r"(?<![a-z0-9])" + re.escape(_key(w)) + r"(?![a-z0-9])", blob) for w in r["words"]) or \
+                any(o in outwards for o in r.get("outward", [])):
+            hits.add(r["region"])
+    return hits.pop() if len(hits) == 1 else None
+
+
+def fill_session_gaps(row: dict) -> tuple:
+    """Fill-only patch for a course_sessions row ({venue_name, city, region, country}): city / region / country that are
+    NULL and that the evidence supports. Returns (patch, reasons). A stored value is never overwritten.
+
+    Order: (1) the shared normaliser (a known town gives region + country), (2) a homonym town (Gillingham ...) with
+    evidence in the venue/address/region text, (3) the curated NHS trust table: its town only when the session has no
+    town, its region only when it agrees with the region already known for the stored town."""
+    city, region, country, venue = (_clean(row.get(k)) for k in ("city", "region", "country", "venue_name"))
+    patch: dict = {}
+    reasons: list = []
+    norm, _res = normalise_row({k: row.get(k) for k in ("venue_name", "city", "region", "country", "address_text")}, include_country=True)
+    for col in ("city", "region", "country"):
+        if norm.get(col) and not _clean(row.get(col)):
+            patch[col] = norm[col]
+            reasons.append(f"normaliser_{col}")
+    cur = {"city": city or patch.get("city"), "region": region or patch.get("region"), "country": country or patch.get("country")}
+    if cur["city"] and not cur["region"]:
+        er = evidence_region(cur["city"], venue, row.get("address_text"), region)
+        if er:
+            patch["region"] = cur["region"] = er
+            reasons.append("homonym_evidence_region")
+            if not cur["country"]:
+                patch["country"] = cur["country"] = UK
+    trust = trust_for_venue(venue)
+    if trust:
+        d = _get()
+        town_region = None
+        if cur["city"]:
+            ent = d.uk_idx.get(_key(cur["city"]))
+            town_region = ent[1] if ent else None
+        agrees = (not cur["region"] or cur["region"] == trust["region"]) and (not town_region or town_region == trust["region"])
+        if agrees:
+            if not cur["city"] and trust.get("town"):
+                patch["city"] = cur["city"] = trust["town"]
+                reasons.append("trust_town")
+            if not cur["region"]:
+                patch["region"] = cur["region"] = trust["region"]
+                reasons.append("trust_region")
+            if not cur["country"] and trust.get("country"):
+                patch["country"] = cur["country"] = trust["country"]
+                reasons.append("trust_country")
+        else:
+            reasons.append("trust_conflict_ignored")
+    return patch, reasons

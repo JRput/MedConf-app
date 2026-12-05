@@ -9,6 +9,8 @@ import type { Conference, CourseSession, PricingTier } from '@/lib/types'
 import type { FactField } from '@/lib/community/types'
 import { CommunityTag } from '@/components/community/CommunityTag'
 import { AddInfoTrigger } from '@/components/community/AddInfoTrigger'
+import { ScheduleNoticeBlock } from '@/components/conferences/ScheduleNoticeBlock'
+import type { ScheduleNotice } from '@/lib/courses/schedule'
 import { formatDateRange } from '@/lib/format'
 import { summarisePrices } from '@/lib/conference-helpers'
 import { downloadIcs } from '@/lib/ics'
@@ -27,6 +29,8 @@ export function EventSidebar({
   tiers,
   communityFields = [],
   sessions,
+  scheduleNotice = null,
+  locationOverride = null,
   className,
 }: {
   conference: Conference
@@ -35,6 +39,10 @@ export function EventSidebar({
   tiers: (PricingTier & { fromCommunity?: boolean })[]
   /** Fields whose displayed value came from the community overlay. */
   communityFields?: readonly FactField[]
+  /** Course hubs without an ordinary date: replaces the date and location rows (and the book button). */
+  scheduleNotice?: ScheduleNotice | null
+  /** Multi-location course: "{N} locations · e.g. …" in place of one venue/city. */
+  locationOverride?: string | null
   className?: string
 }) {
   const c = conference
@@ -58,6 +66,10 @@ export function EventSidebar({
         className
       )}
     >
+      {scheduleNotice ? (
+        <ScheduleNoticeBlock notice={scheduleNotice} />
+      ) : (
+        <>
       {/* Date */}
       <div className="flex items-start gap-3">
         <Calendar className="mt-0.5 size-4 shrink-0 text-fg-subtle" strokeWidth={1.75} aria-hidden />
@@ -84,6 +96,8 @@ export function EventSidebar({
               Online
               {fromCommunity('event_format') && <CommunityTag className="ml-2" />}
             </p>
+          ) : locationOverride ? (
+            <p className="type-body font-medium text-fg-strong">{locationOverride}</p>
           ) : (c.venue_name || c.city) ? (
             <>
               <p className="type-body font-medium text-fg-strong">
@@ -112,6 +126,8 @@ export function EventSidebar({
           )}
         </div>
       </div>
+        </>
+      )}
 
       {/* CPD + price */}
       {(c.cpd_accredited || priceMin !== null) && (
@@ -129,7 +145,7 @@ export function EventSidebar({
 
       {/* Primary actions */}
       <div className="space-y-2 border-t border-border-subtle pt-4">
-        {c.organiser_url ? (
+        {scheduleNotice?.cta ? null : c.organiser_url ? (
           <Button asChild className="w-full">
             <a href={c.organiser_url} target="_blank" rel="noopener noreferrer">
               Book on organiser&apos;s site

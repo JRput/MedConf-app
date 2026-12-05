@@ -117,6 +117,15 @@ CREATE TABLE IF NOT EXISTS conferences (
     is_non_clinical BOOLEAN NOT NULL DEFAULT FALSE,
     -- UX Brief A (2026-12-04, migration 20261204000002): canonical English short country name; NULL = unknown.
     country TEXT,
+    -- Resus display (2026-12-05, migration 20261205000004): how a course-hub course is scheduled and where it runs.
+    -- schedule_type: sessions | local_centres | none_published; NULL = ordinary event. location_count = distinct
+    -- future-session cities (or the number of centres); location_regions = their canonical regions;
+    -- location_sample = up to 3 most frequent towns; location_region_counts = {region: n}. All NULL until filled.
+    schedule_type TEXT CONSTRAINT conferences_schedule_type_check CHECK (schedule_type IS NULL OR schedule_type IN ('sessions','local_centres','none_published')),
+    location_count INTEGER,
+    location_regions TEXT[],
+    location_sample TEXT[],
+    location_region_counts JSONB,
     archived BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -1118,7 +1127,13 @@ SELECT
     ELSE NULL
   END AS deadline_sort_key,
   -- appended by 20261205000000 ------------------------------------------------
-  eb.next_early_bird_deadline
+  eb.next_early_bird_deadline,
+  -- appended by 20261205000004 ------------------------------------------------
+  c.schedule_type,
+  c.location_count,
+  c.location_regions,
+  c.location_sample,
+  c.location_region_counts
 FROM public.conferences c
 LEFT JOIN public.scraper_sources s ON s.id = c.source_id
 LEFT JOIN LATERAL (
@@ -1165,6 +1180,9 @@ DROP FUNCTION IF EXISTS public.directory_facets(
 -- p_scope: uk | international | online (place_scope). p_country (legacy) still filters country_guess.
 -- p_country_name: canonical country names (conferences.country). p_band: price_band value.
 -- p_specialty_raw stays in the base set exactly as before.
+-- Region (20261205000004): a course matches a region when its own region is in p_region OR any of its
+-- location_regions is (multi-location courses carry region NULL). The region facet counts each course
+-- once per region it covers (distinct ids; own region plus location_regions; 'unspecified' when none).
 CREATE OR REPLACE FUNCTION public.directory_facets(
   p_q text DEFAULT NULL,
   p_date_from date DEFAULT NULL,
@@ -1194,7 +1212,7 @@ AS $$
     SELECT d.*,
       (p_format IS NULL OR d.event_format = ANY(p_format)) AS ok_format,
       (p_type IS NULL OR d.event_type = ANY(p_type)) AS ok_type,
-      (p_region IS NULL OR d.region = ANY(p_region)) AS ok_region,
+      (p_region IS NULL OR d.region = ANY(p_region) OR d.location_regions && p_region) AS ok_region,
       (p_country IS NULL OR d.country_guess = p_country) AS ok_country,
       (p_society IS NULL OR d.society = ANY(p_society)) AS ok_society,
       (p_cpd IS NULL OR d.cpd_accredited = p_cpd) AS ok_cpd,
@@ -1233,10 +1251,13 @@ AS $$
   ),
   by_region AS (
     SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
-      SELECT coalesce(region, 'unspecified') AS k, count(*) AS cnt FROM f
+      SELECT r AS k, count(DISTINCT f.id) AS cnt FROM f
+      CROSS JOIN LATERAL unnest(coalesce(
+        nullif(array_remove(coalesce(f.location_regions, '{}'::text[]) || ARRAY[f.region], NULL), '{}'::text[]),
+        ARRAY['unspecified'])) AS r
       WHERE ok_format AND ok_type AND ok_country AND ok_society AND ok_cpd
         AND ok_scope AND ok_cname AND ok_band AND ok_nc AND ok_eb
-      GROUP BY 1) x
+      GROUP BY r) x
   ),
   by_country AS (
     SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
@@ -1413,7 +1434,7 @@ AS $$
       AND (p_abstracts_open IS NULL OR d.abstract_open = p_abstracts_open)
       AND (p_format IS NULL OR d.event_format = ANY(p_format))
       AND (p_type IS NULL OR d.event_type = ANY(p_type))
-      AND (p_region IS NULL OR d.region = ANY(p_region))
+      AND (p_region IS NULL OR d.region = ANY(p_region) OR d.location_regions && p_region)
       AND (p_country IS NULL OR d.country_guess = p_country)
       AND (p_society IS NULL OR d.society = ANY(p_society))
       AND (p_cpd IS NULL OR d.cpd_accredited = p_cpd)
@@ -1718,3 +1739,28 @@ BEGIN
    WHERE user_id = uid;
 END $$;
 REVOKE ALL ON FUNCTION public._erase_user_contributions(UUID) FROM PUBLIC, anon, authenticated;
+
+-- ============================================
+-- RESUS DISPLAY data layer (2026-12-05) - migration 20261205000004_course_locations.sql
+--   conferences.schedule_type / location_count / location_regions / location_sample / location_region_counts
+--   (columns above); directory_events carries them as its last five columns; directory_facets (17 parameters)
+--   and directory_relevance_ids (19 parameters) keep their signatures and grants, with the region filter
+--   "region = ANY(p_region) OR location_regions && p_region" (above) and the region facet counting each
+--   course once per region it covers.
+--   course_centres: one row per local course centre of a 'local_centres' course; town / region / country
+--   ONLY (no centre name, organiser, email or phone, by design). Service-role only: RLS on, no policy,
+--   nothing granted to anon / authenticated. home_preview / event_preview / sitemap_events unchanged.
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS public.course_centres (
+  id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  course_id   INTEGER     NOT NULL REFERENCES public.conferences(id) ON DELETE CASCADE,
+  town        TEXT,
+  region      TEXT,
+  country     TEXT,
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_course_centres_course ON public.course_centres (course_id);
+ALTER TABLE public.course_centres ENABLE ROW LEVEL SECURITY;   -- no policy: clients see nothing
+REVOKE ALL ON TABLE public.course_centres FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.course_centres TO service_role;

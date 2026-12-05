@@ -1,6 +1,6 @@
 # Location data (read by `location.py`)
 
-All four JSON files are hand-curated by MedConf. Nothing here is a redistributed third-party dataset; place-to-region
+All five JSON files are hand-curated by MedConf. Nothing here is a redistributed third-party dataset; place-to-region
 and place-to-country assignment is geographic fact. Each file also carries a `_meta` block with the same notes.
 
 | File | Content | Source / licence |
@@ -9,6 +9,7 @@ and place-to-country assignment is geographic fact. Each file also carries a `_m
 | `uk_places.json` | ~450 UK towns/cities that can host a medical meeting -> region, county -> region, aliases ("Newcastle" -> "Newcastle upon Tyne"), a handful of well-known venues -> place (Royal Society of Medicine -> London). Includes every UK city present in the data on 2026-12-04. | Hand-curated from public facts; cross-checked against ONS Open Geography Portal region membership (OGL v3). No dataset copied. |
 | `uk_postcode_areas.json` | Postcode area letters -> region. Areas that straddle regions (EN, KT, DA, SY, JE, GY, IM) are omitted on purpose: they count as UK evidence but carry no region (fail closed). | Royal Mail postcode areas (names are public facts) mapped to ONS regions by the authors. |
 | `world_cities.json` | ~370 non-UK cities -> country (+ US state where unambiguous), aliases/spellings, sub-national areas -> country ("Kerala" -> India), `alternates` (same-name cities used only when the row names the alternate country: Dublin/Ohio, Alexandria/Virginia). Includes every distinct city present in production on 2026-12-04 that is a real place. | Hand-curated from common geographic knowledge. |
+| `nhs_trusts.json` | Curated NHS trust / hospital venue -> town, region (6 entries 2026-12-05: United Lincolnshire Hospitals, Wirral University Teaching Hospital, Medway, University Hospitals Sussex, Royal Sussex County Hospital, Barts Health). Read by `location.fill_session_gaps` only. | Hand-curated from the trusts' own public site lists (facts); own work, nothing redistributed. |
 
 ## Maintenance
 * A new city that shows up in the dry-run report's "kept as free text, no country" list is added to the right file; the
@@ -82,3 +83,16 @@ and place-to-country assignment is geographic fact. Each file also carries a `_m
 * **Saint names**: a leading "St" / "St." / "Saint" is never a road word. Added cities: St. Gallen, St Moritz, St. Petersburg
   (Russia; alternate US/Florida), Palm Beach Gardens, Hilton Head (SC), Castle Combe (South West). "St Ives" is deliberately
   NOT in a gazetteer (Cornwall and Cambridgeshire): it is kept as free text and takes its region from a county word.
+* **Session gap fill (RDISP D2d, 2026-12-05).** `location.fill_session_gaps` + `tools/repair_session_locations.py` (dry run
+  default, `--apply` compare-and-swap on `IS NULL`) fill NULL city / region / country on future `course_sessions`, never
+  overwriting a stored value. Towns added to `uk_places.json`: Cosford (Shropshire -> West Midlands; RAF Cosford),
+  Leytonstone (Waltham Forest -> London), Wirral (Merseyside borough -> North West). Homonyms live in `uk_places.json`
+  `evidence_homonyms` and resolve ONLY when the venue/address/region text carries evidence for exactly one reading
+  (words or a postcode outward code); two readings or none writes nothing: Gillingham (Kent -> South East on "Medway" /
+  "Kent" / ME7 / ME8; Dorset -> South West on "Dorset" / SP8), Perth (Scotland on "Scotland" / "Perth and Kinross" / PH1 / PH2),
+  Boston (Lincolnshire -> East Midlands on "Lincolnshire" / PE21 / PE22). Bare "Newcastle" on sessions with no venue stays
+  unresolved (no evidence). **NHS trust table:** matched on the whole normalised venue name (NHS / Foundation / Trust / The
+  dropped) or on a whole comma-separated segment, never fuzzy; supplies the town ONLY when the session has none (and the trust
+  has a single town), supplies the region only when it agrees with the stored region and with the stored town's gazetteer
+  region, otherwise `trust_conflict_ignored`. Multi-site trusts (United Lincolnshire, University Hospitals Sussex, Barts)
+  write the region, town stays NULL. Wirral rows get town "Wirral" (the borough, true for Arrowe Park and Clatterbridge).

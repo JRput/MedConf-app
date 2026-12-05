@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { locationLine, type DirectoryEvent } from '@/lib/directory'
 import { isOngoing } from '@/lib/format'
+import { undatedLabel } from '@/lib/courses/schedule'
 import { DateBlock } from './DateBlock'
 import { EventTypeBadge } from './EventTypeBadge'
 import { FormatBadge } from './FormatBadge'
@@ -61,7 +62,7 @@ export function EventRow({
   const place = locationLine(event)
   // On-demand rows reuse start_date as an access deadline, not a real start —
   // "ongoing" only applies to genuine start/end spans.
-  const ongoing = !event.isOnDemand && isOngoing(event.startDate, event.endDate)
+  const ongoing = !event.isOnDemand && !undatedLabel(event.scheduleType) && isOngoing(event.startDate, event.endDate)
 
   return (
     <div
@@ -75,7 +76,7 @@ export function EventRow({
     >
       {/* ---- row-sm..row-md: 3-line stack, nothing truncates but specialty/location ---- */}
       <div className="flex gap-3 @row-md:hidden">
-        <DateBlock startDate={event.startDate} endDate={event.endDate} ongoing={ongoing} />
+        <DateBlock startDate={event.startDate} endDate={event.endDate} ongoing={ongoing} scheduleType={event.scheduleType} />
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
@@ -117,7 +118,7 @@ export function EventRow({
 
       {/* ---- row-md+: the original dense single-line grid, unchanged ---- */}
       <div className="hidden @row-md:grid @row-md:grid-cols-[3.5rem_minmax(0,1fr)_auto] @row-md:items-center @row-md:gap-x-4">
-        <DateBlock startDate={event.startDate} endDate={event.endDate} ongoing={ongoing} />
+        <DateBlock startDate={event.startDate} endDate={event.endDate} ongoing={ongoing} scheduleType={event.scheduleType} />
 
         <div className="min-w-0">
           <h3

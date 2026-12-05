@@ -314,3 +314,46 @@ def test_markdown_has_hub_columns_and_stale_list():
     cur["totals"] = cr.compute_coverage([], [], set())["totals"]
     md = cr.render_markdown(cur, [], TODAY)
     assert "future sessions" in md and "1535 (frozen_parent)" in md and "| 3 | 7 |" in md
+
+
+# ---------------------------------------------------------------- RDISP D2d: multi-place courses
+def _bare(i, **kw):
+    """A course whose parent row holds no venue / city / region (its places live in sessions or centres)."""
+    d = dict(event_type="course", venue_name=None, city=None, region=None, country=None)
+    d.update(kw)
+    return conf(i, 1, **d)
+
+
+def test_local_centres_and_multi_location_courses_count_as_location_published():
+    srcs = [{"id": 1}]
+    confs = [conf(1, 1, country="United Kingdom", region="London"),
+             _bare(2, schedule_type="local_centres"),
+             _bare(3, schedule_type="sessions", location_count=12),
+             _bare(4, schedule_type="sessions", location_count=1)]          # one place and none stored: a real gap
+    r = cr.compute_coverage(srcs, confs, set())["sources"]["1"]
+    assert r["location_n"] == 4
+    assert r["venue_pct"] == 75.0 and r["city_pct"] == 75.0 and r["country_pct"] == 75.0
+    assert r["uk_location_n"] == 3 and r["region_pct"] == 100.0
+
+
+def test_none_published_is_excluded_from_every_location_denominator():
+    srcs = [{"id": 1}]
+    confs = [conf(1, 1, country="United Kingdom", region="London"), _bare(2, schedule_type="none_published")]
+    r = cr.compute_coverage(srcs, confs, set())["sources"]["1"]
+    assert r["location_n"] == 1 and r["location_pending_n"] == 0
+    assert r["venue_pct"] == r["city_pct"] == r["country_pct"] == r["region_pct"] == 100.0
+
+
+def test_multi_location_non_uk_course_does_not_inflate_uk_region():
+    srcs = [{"id": 1}]
+    confs = [_bare(1, schedule_type="sessions", location_count=3, country="Italy"),
+             conf(2, 1, country="United Kingdom", region=None)]
+    r = cr.compute_coverage(srcs, confs, set())["sources"]["1"]
+    assert r["uk_location_n"] == 1 and r["region_pct"] == 0.0
+
+
+def test_missing_new_columns_fall_back_to_the_ordinary_rule():
+    """Before migration 20261205000004 the keys are absent: a bare course is a plain gap, nothing crashes."""
+    srcs = [{"id": 1}]
+    r = cr.compute_coverage(srcs, [_bare(1)], set())["sources"]["1"]
+    assert r["venue_pct"] == 0.0 and r["city_pct"] == 0.0

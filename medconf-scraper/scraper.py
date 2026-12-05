@@ -30,6 +30,9 @@ from database import (
     delete_course_sessions,
     insert_course_sessions,
     bump_last_seen,
+    session_places,
+    get_course_centres,
+    replace_course_centres,
 )
 from logger import logger
 
@@ -140,10 +143,11 @@ def _future_sessions(sessions: list, today: str) -> list:
 
 
 def _stored_future_sessions(course_id) -> list:
-    """Stored course_sessions of a course starting today or later ([] on any read error)."""
+    """Stored course_sessions of a course starting today or later, with their place
+    ([] on any read error)."""
     try:
         from database import supabase
-        r = (supabase.table("course_sessions").select("start_date,end_date")
+        r = (supabase.table("course_sessions").select("start_date,end_date,city,region")
              .eq("course_id", course_id).gte("start_date", date.today().isoformat()).execute())
         return list(r.data or [])
     except Exception as e:  # noqa: BLE001
@@ -159,6 +163,82 @@ def _session_parent_fields(future: list) -> Dict[str, Any]:
     starts = [str(s["start_date"]) for s in future]
     ends = [str(s.get("end_date") or s["start_date"]) for s in future]
     return {"start_date": min(starts), "end_date": max(ends + starts)}
+
+
+# Structural fields a course-hub extractor can mark authoritative (RDISP D2b). On the
+# keep-stored-sessions path they are written as extracted, an explicit None included.
+_STRUCTURAL_KEYS = ("event_format", "venue_name", "city", "region", "country", "schedule_type")
+LOCATION_SUMMARY_KEYS = ("location_count", "location_regions", "location_sample", "location_region_counts")
+_CENTRE_KEYS = ("town", "region", "country")
+
+
+def _ranked(values) -> list:
+    """Distinct non-empty values, most frequent first, ties alphabetical."""
+    counts: Dict[str, int] = {}
+    for v in values:
+        if v:
+            counts[v] = counts.get(v, 0) + 1
+    return [v for v, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
+
+
+def _place_summary(places: list) -> Dict[str, Any]:
+    """Multi-location rule over future-session places [{city, region}]: more than one distinct
+    city -> parent venue/city/region NULL + the four location_* columns; one city -> keep the
+    parent place, location_count 1 (+ its region when known); none -> {} (leave unchanged)."""
+    def norm(c):
+        return " ".join(c.split()).casefold() if isinstance(c, str) and c.strip() else None
+    cities: Dict[str, Dict[str, Any]] = {}
+    session_regions = []
+    for p in places:
+        k = norm(p.get("city"))
+        if p.get("region"):
+            session_regions.append(p["region"])
+        if k:
+            c = cities.setdefault(k, {"label": " ".join(p["city"].split()), "n": 0, "regions": []})
+            c["n"] += 1
+            if p.get("region"):
+                c["regions"].append(p["region"])
+    if not cities:
+        return {}
+    regions = sorted(set(session_regions))
+    if len(cities) == 1:
+        return {"location_count": 1, "location_regions": regions or None,
+                "location_sample": None, "location_region_counts": None}
+    per_region: Dict[str, int] = {}
+    for c in cities.values():
+        r = (_ranked(c["regions"]) or [None])[0]
+        if r:
+            per_region[r] = per_region.get(r, 0) + 1
+    for r in regions:
+        per_region.setdefault(r, 1)    # a region seen only on city-less sessions still counts once
+    sample = sorted(cities.values(), key=lambda c: (-c["n"], c["label"]))[:3]
+    return {"venue_name": None, "city": None, "region": None,
+            "location_count": len(cities), "location_regions": regions or None,
+            "location_sample": [c["label"] for c in sample],
+            "location_region_counts": {r: per_region[r] for r in sorted(per_region)} or None}
+
+
+def _centre_summary(centres: list) -> Dict[str, Any]:
+    """Location columns of a local-centres course from its centres [{town, region}]: the count is the
+    number of centres; the parent place is NULL. {} when there are none."""
+    if not centres:
+        return {}
+    regions = [c.get("region") for c in centres if c.get("region")]
+    return {"venue_name": None, "city": None, "region": None,
+            "location_count": len(centres), "location_regions": sorted(set(regions)) or None,
+            "location_sample": _ranked(c.get("town") for c in centres)[:3] or None,
+            "location_region_counts": ({r: regions.count(r) for r in sorted(set(regions))} or None)}
+
+
+def _clean_centres(raw) -> list:
+    """Centres reduced to town/region/country (a name, organiser, email or phone never survives);
+    rows without a town are dropped."""
+    out = []
+    for c in raw or []:
+        if isinstance(c, dict) and isinstance(c.get("town"), str) and c["town"].strip():
+            out.append({k: (c.get(k).strip() if isinstance(c.get(k), str) else c.get(k)) or None
+                        for k in _CENTRE_KEYS})
+    return out
 
 
 def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
@@ -338,6 +418,11 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                 except Exception as e:
                     logger.warning(f"  bump_last_seen failed for id={existing['id']}: {e}")
                 continue
+            location_authoritative = (merged.pop("_location_authoritative", False) is True
+                                      or merged.get("schedule_type") is not None)
+            specialty_authoritative = merged.pop("_specialty_authoritative", False) is True
+            centres_in = merged.pop("_centres", None)
+            centres_complete = merged.pop("_centres_complete", False) is True
             evidence = set(merged.pop("_evidence", None) or [])
             evidence_aware = bool(merged.pop("_evidence_aware", False))
             disc = merged.pop("_discovery_evidence", None)
@@ -391,6 +476,7 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
             today_iso = date.today().isoformat()
             future_sessions: list = []
             unarchive_note = None
+            location_forced: set = set()      # derived location keys that overwrite stored values
             if sessions is not None:
                 # Course sessions are the schedule of record: the parent spans the future
                 # sessions, and only a future session un-archives it (the validator's
@@ -398,6 +484,12 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                 future_sessions = _future_sessions(sessions, today_iso)
                 cleaned.update(_session_parent_fields(future_sessions))
                 if future_sessions:
+                    loc_fields = _place_summary(session_places(future_sessions))
+                    cleaned.update(loc_fields)
+                    location_forced |= set(loc_fields)
+                    if not cleaned.get("schedule_type"):
+                        cleaned["schedule_type"] = "sessions"
+                        location_forced.add("schedule_type")
                     cleaned["archived"] = False
                     if existing and existing.get("archived"):
                         unarchive_note = (f"un-archived course {existing['id']}: "
@@ -433,6 +525,10 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                 if stored_future:
                     keep_stored = True
                     cleaned.update(_session_parent_fields(stored_future))
+                    loc_fields = _place_summary([{"city": x.get("city"), "region": x.get("region")}
+                                                 for x in stored_future])
+                    cleaned.update(loc_fields)
+                    location_forced |= set(loc_fields)
                     cleaned["archived"] = False
                     evidence |= {"start_date", "end_date"}
                     if existing.get("archived"):
@@ -442,6 +538,29 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                     keep_stored = True
                 elif not detail_succeeded:
                     keep_stored = True
+
+            # Local-centre courses (dates set by centres): centres from a COMPLETE non-empty walk replace the
+            # stored ones; a partial or empty read keeps what is stored (never wipes) and the summary is
+            # derived from the stored rows.
+            centres_to_store: list = []
+            if centres_in is not None:
+                incoming = _clean_centres(centres_in)
+                if centres_complete and incoming:
+                    centres_to_store = incoming
+                    summary_src = incoming
+                elif existing:
+                    summary_src = _clean_centres(get_course_centres(existing["id"]))
+                else:
+                    summary_src = []
+                loc_fields = _centre_summary(summary_src)
+                cleaned.update(loc_fields)
+                location_forced |= set(loc_fields)
+
+            if location_authoritative:
+                evidence |= {k for k in _STRUCTURAL_KEYS if k in cleaned}
+            if specialty_authoritative and "specialty" in cleaned:
+                evidence.add("specialty")
+            evidence |= location_forced
 
             try:
                 if existing:
@@ -488,6 +607,13 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                     for src, dst in zip(future_sessions, inserted):
                         if "_idx" in src and dst.get("id"):
                             idx_to_session_id[src["_idx"]] = dst["id"]
+                if centres_to_store:
+                    n = replace_course_centres(conference_id, centres_to_store)
+                    logger.info(f"  {cleaned.get('conference_name', '?')[:50]}: {n} course centres stored")
+                elif centres_in is not None:
+                    logger.warning(f"  {cleaned.get('conference_name', '?')[:50]}: centre walk "
+                                   f"{'complete but empty' if centres_complete else 'incomplete'}; "
+                                   f"kept stored centres")
                 if unarchive_note:
                     logger.info(f"  {unarchive_note}")
 

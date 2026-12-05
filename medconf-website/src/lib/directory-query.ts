@@ -21,7 +21,7 @@
 // confirmed applied in all environments this fallback can be deleted.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { directoryEventFromRow, type DirectoryEvent, type DirectoryEventRow } from './directory'
+import { directoryEventForFilters, type DirectoryEvent, type DirectoryEventRow } from './directory'
 import { canonicalSpecialty, rawValuesForParent } from './taxonomy/specialties'
 import { earlyBirdSoonWindow } from './reminders/labels'
 
@@ -175,7 +175,7 @@ function applyFilters(query: any, f: DirectoryFilters, rawSpecialty: string[], u
   if (f.format.length) q = q.in('event_format', f.format)
   if (f.type.length) q = q.in('event_type', f.type)
   if (rawSpecialty.length) q = q.in('specialty', rawSpecialty)
-  if (f.region.length) q = q.in('region', f.region)
+  if (f.region.length) q = q.or(regionOrFilter(f.region))
   if (f.scope) q = q.eq('place_scope', f.scope)
   if (f.countryName.length) q = q.in('country', f.countryName)
   if (!f.nonClinical) q = q.eq('is_non_clinical', false)
@@ -208,6 +208,21 @@ function applyFilters(query: any, f: DirectoryFilters, rawSpecialty: string[], u
   }
 
   return q
+}
+
+/** Quote one value for a PostgREST list/array literal: wrap in double quotes, escape backslash and quote. */
+function pgQuote(v: string): string {
+  return `"${v.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+}
+
+/**
+ * Region filter: the course's own region IN (...) OR any of its session/centre regions overlaps the
+ * selection (`location_regions` array overlap). Mirrors `region = ANY(p_region) OR location_regions && p_region`
+ * in directory_facets / directory_relevance_ids, so counts and rows agree.
+ */
+export function regionOrFilter(regions: readonly string[]): string {
+  const q = regions.map(pgQuote)
+  return `region.in.(${q.join(',')}),location_regions.ov.{${q.join(',')}}`
 }
 
 /** Strip characters that are structural in a PostgREST `.or()` filter string. */
@@ -311,7 +326,7 @@ export async function queryDirectory(
     }
     if (error) throw error
 
-    const rows = ((data ?? []) as DirectoryEventRow[]).map(directoryEventFromRow)
+    const rows = ((data ?? []) as DirectoryEventRow[]).map((r) => directoryEventForFilters(r, f.region))
     return { rows, total: count ?? 0, page, pageSize }
   }
 
@@ -364,7 +379,7 @@ export async function queryDirectory(
 
   const [upcomingRows, ongoingRows] = await Promise.all([fetchGroup('upcoming', split.upcoming), fetchGroup('ongoing', split.ongoing)])
 
-  const rows = [...upcomingRows, ...ongoingRows].map(directoryEventFromRow)
+  const rows = [...upcomingRows, ...ongoingRows].map((r) => directoryEventForFilters(r, f.region))
   return { rows, total, page, pageSize }
 }
 
@@ -434,7 +449,7 @@ async function queryRelevance(
   const byId = new Map(((rowData ?? []) as DirectoryEventRow[]).map((r) => [r.id, r]))
   const rows = ids.flatMap((id) => {
     const r = byId.get(id)
-    return r ? [directoryEventFromRow(r)] : []
+    return r ? [directoryEventForFilters(r, f.region)] : []
   })
   return { rows, total, page, pageSize }
 }
