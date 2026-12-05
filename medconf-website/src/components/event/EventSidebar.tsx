@@ -5,7 +5,7 @@ import { Calendar, MapPin, Building2, Globe, MonitorSmartphone, ExternalLink, Do
 import { Button } from '@/components/ui/button'
 import { CpdLabel } from '@/components/domain/CpdLabel'
 import { PriceLabel } from '@/components/domain/PriceLabel'
-import type { Conference, PricingTier } from '@/lib/types'
+import type { Conference, CourseSession, PricingTier } from '@/lib/types'
 import type { FactField } from '@/lib/community/types'
 import { CommunityTag } from '@/components/community/CommunityTag'
 import { AddInfoTrigger } from '@/components/community/AddInfoTrigger'
@@ -26,9 +26,12 @@ export function EventSidebar({
   conference,
   tiers,
   communityFields = [],
+  sessions,
   className,
 }: {
   conference: Conference
+  /** Course sessions: the .ics export is the NEXT session, not the whole schedule. */
+  sessions?: readonly CourseSession[]
   tiers: (PricingTier & { fromCommunity?: boolean })[]
   /** Fields whose displayed value came from the community overlay. */
   communityFields?: readonly FactField[]
@@ -153,7 +156,7 @@ export function EventSidebar({
             <Bookmark className="size-4" strokeWidth={1.75} fill={saved ? 'currentColor' : 'none'} aria-hidden />
             {saved ? 'Saved' : 'Save'}
           </Button>
-          <CalendarButton conference={c} />
+          <CalendarButton conference={c} sessions={sessions} />
         </div>
         <ShareButton conference={c} />
         <AddInfoTrigger conference={c} tiers={tiers} />
@@ -193,13 +196,13 @@ function FormatIcon({ format }: { format: Conference['event_format'] }) {
   return <Icon className="mt-0.5 size-4 shrink-0 text-fg-subtle" strokeWidth={1.75} aria-hidden />
 }
 
-function CalendarButton({ conference }: { conference: Conference }) {
+function CalendarButton({ conference, sessions }: { conference: Conference; sessions?: readonly CourseSession[] }) {
   if (!conference.start_date && !conference.abstract_deadline) return null
   return (
     // Labelled for what it is: a file for an EXTERNAL calendar. Inside
     // MedConf, saving an event is what puts it on /calendar — there is no
     // separate "add to calendar" step to confuse this with.
-    <Button variant="outline" onClick={() => downloadIcs(conference)}>
+    <Button variant="outline" onClick={() => downloadIcs(conference, sessions)}>
       <Download className="size-4" aria-hidden />
       Export .ics
     </Button>

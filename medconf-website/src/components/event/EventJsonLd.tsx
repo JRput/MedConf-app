@@ -1,9 +1,11 @@
-import type { Conference, PricingTier } from '@/lib/types'
+import type { Conference, CourseSession, PricingTier } from '@/lib/types'
+import { nextCourseSession } from '@/lib/ics'
 
 type JsonLdConference = Pick<
   Conference,
   'conference_name' | 'description' | 'start_date' | 'end_date' | 'event_format' | 'is_sold_out' | 'city' | 'region'
 > &
+  Partial<Pick<Conference, 'event_type'>> &
   Partial<Pick<Conference, 'venue_name' | 'organiser_url' | 'booking_url'>>
 
 /**
@@ -16,12 +18,16 @@ export function EventJsonLd({
   conference,
   tiers = [],
   anonymous = false,
+  sessions,
 }: {
   conference: JsonLdConference
   tiers?: PricingTier[]
+  /** Course sessions: a course's endDate is its NEXT session's end, not the end of the whole schedule. */
+  sessions?: readonly CourseSession[]
   anonymous?: boolean
 }) {
   const c = conference
+  const next = nextCourseSession({ event_type: c.event_type ?? 'conference' }, sessions)
   const prices = anonymous ? [] : tiers.map((t) => Number(t.price_gbp)).filter((n) => Number.isFinite(n))
   const priceMin = prices.length ? Math.min(...prices) : undefined
   const currency = tiers.find((t) => t.currency)?.currency ?? 'GBP'
@@ -41,7 +47,7 @@ export function EventJsonLd({
     name: c.conference_name,
     description: c.description ?? undefined,
     startDate: c.start_date ?? undefined,
-    endDate: c.end_date ?? c.start_date ?? undefined,
+    endDate: next ? (next.end_date ?? next.start_date) : (c.end_date ?? c.start_date ?? undefined),
     eventAttendanceMode:
       c.event_format === 'online'
         ? 'https://schema.org/OnlineEventAttendanceMode'

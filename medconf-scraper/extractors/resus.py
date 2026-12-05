@@ -354,7 +354,11 @@ class ResusExtractor(BaseExtractor):
                     if layout == "empty":
                         res["confirmed_empty"] = True
                 elif not rows:
-                    break  # walked past the end
+                    # page_no <= last_page: the site's own pager says this page exists, so an empty
+                    # table is a truncated/odd response, not the end. Incomplete -> sessions omitted.
+                    logger.warning(f"Resus: page {page_no} of {last_page} returned no rows {url}; "
+                                   f"walk incomplete, sessions left untouched")
+                    return res
                 for s in rows:
                     key = (s["start_date"], s.get("venue_name"), s.get("city"), s.get("notes"))
                     if key in seen:

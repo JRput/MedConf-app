@@ -72,6 +72,10 @@ _DAY_MON_RE = re.compile(r"\b(\d{1,2})\s+" + _MON_ALT + r"\b", re.I)
 _CPD_RE = re.compile(r"(\d+)\s*[-–]?\s*CPD\s*points?", re.I)
 
 
+_ACCESS_DEADLINE_RE = re.compile(r"\b(?:available|accessible|on\s+demand)\s+until\b", re.I)
+_ON_DEMAND_NOTICE_RE = re.compile(r"\bnot\s+a\s+live\s+event\b|\bis\s+an\s+on[-\s]demand\s+event\b", re.I)
+
+
 class RCEMExtractor(BaseExtractor):
     # Course-hub audit 2026-12-05 (reports/course_hub_audit.md): the listing hash
     # cannot see date changes for this source -> re-detail every shell every run.
@@ -222,10 +226,24 @@ class RCEMExtractor(BaseExtractor):
         line1 = headline[0] if headline else ""
         line2 = headline[1] if len(headline) > 1 else ""
 
+        # An "Available until <date>" headline is an ACCESS deadline, not an event date. On source 6/8
+        # pages (live calendar) it appears when the event has become a recording: such a page also says
+        # "this is not a live event / an on-demand event" -> it IS an on-demand row (access date = start_date,
+        # the is_on_demand contract). Without that notice the access date is never used as an event date.
+        access_wording = bool(_ACCESS_DEADLINE_RE.search(f"{joined} {line1} {line2}"))
+        suppress_dates = False
+        if access_wording and not is_on_demand:
+            if self._on_demand_notice(page):
+                is_on_demand = True
+            else:
+                suppress_dates = True
+
         # ---- Dates --------------------------------------------------------
         start_date, end_date, original_date = self._extract_dates(
             classified.get("date_piece") or line1, line2, page, is_on_demand
         )
+        if suppress_dates:
+            start_date = end_date = original_date = None
         if start_date:
             result["start_date"] = start_date
         if end_date:
@@ -429,6 +447,16 @@ class RCEMExtractor(BaseExtractor):
             if start and end and start < end:
                 return start, end
         return None
+
+    @staticmethod
+    def _on_demand_notice(page: Page) -> bool:
+        """True when the page itself says it is a recording: 'this is not a live event' /
+        'is an on-demand event' (RCEM's standard notice on /on-demand/ pages)."""
+        try:
+            body = page.evaluate("() => document.body.innerText || ''") or ""
+        except Exception:
+            return False
+        return bool(_ON_DEMAND_NOTICE_RE.search(body))
 
     def _extract_dates(
         self,

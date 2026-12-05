@@ -139,6 +139,18 @@ def _future_sessions(sessions: list, today: str) -> list:
     return [s for s in sessions if str(s.get("start_date") or "") >= today]
 
 
+def _stored_future_sessions(course_id) -> list:
+    """Stored course_sessions of a course starting today or later ([] on any read error)."""
+    try:
+        from database import supabase
+        r = (supabase.table("course_sessions").select("start_date,end_date")
+             .eq("course_id", course_id).gte("start_date", date.today().isoformat()).execute())
+        return list(r.data or [])
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"  stored sessions read failed for course {course_id}: {e}")
+        return []
+
+
 def _session_parent_fields(future: list) -> Dict[str, Any]:
     """Parent course dates derived from its future sessions: start = earliest session start,
     end = latest session end (or its start). Empty dict when there is no future session."""
@@ -314,6 +326,18 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
             merged = agent.extract_detail_for_shell(shell)
             redetailed += 1
             sessions_confirmed_empty = merged.pop("_sessions_confirmed_empty", False) is True
+            detail_failed = merged.pop("_detail_failed", False) is True
+            if detail_failed and always_redetail and existing:
+                # Course hub: a failed/challenged detail fetch carries only shell data. Writing it
+                # would null dates/city/format and reset event_type; just record that we saw the row.
+                logger.warning(f"  {shell.get('title', '?')[:50]}: detail fetch failed; stored row kept "
+                               f"(last_seen bumped only)")
+                try:
+                    bump_last_seen(existing["id"])
+                    seen_bumped += 1
+                except Exception as e:
+                    logger.warning(f"  bump_last_seen failed for id={existing['id']}: {e}")
+                continue
             evidence = set(merged.pop("_evidence", None) or [])
             evidence_aware = bool(merged.pop("_evidence_aware", False))
             disc = merged.pop("_discovery_evidence", None)
@@ -392,10 +416,37 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                 else:
                     cleaned["archived"] = True
 
+            if sessions is not None and tiers:
+                # A per-session tier whose session was dropped (past, or list not stored) must not
+                # fall through as a course-level tier: that would duplicate the fee.
+                kept_idx = {x["_idx"] for x in future_sessions if "_idx" in x}
+                tiers = [t for t in tiers
+                         if t.get("_session_idx") is None or t["_session_idx"] in kept_idx]
+
+            # Course hub that keeps its stored sessions (empty unconfirmed list, sessions omitted after an
+            # incomplete walk, or a page that yielded no soft fields): the stored schedule stays the
+            # truth, so the parent row's dates come from it and the write is non-destructive.
+            keep_stored = False
+            if always_redetail and existing:
+                no_list = sessions is None or (not sessions and not sessions_confirmed_empty)
+                stored_future = _stored_future_sessions(existing["id"]) if no_list else []
+                if stored_future:
+                    keep_stored = True
+                    cleaned.update(_session_parent_fields(stored_future))
+                    cleaned["archived"] = False
+                    evidence |= {"start_date", "end_date"}
+                    if existing.get("archived"):
+                        unarchive_note = (f"un-archived course {existing['id']}: "
+                                          f"{len(stored_future)} stored future sessions")
+                elif sessions is not None and no_list:
+                    keep_stored = True
+                elif not detail_succeeded:
+                    keep_stored = True
+
             try:
                 if existing:
                     # Update only changed fields (cheaper, less log noise)
-                    if refresh_days and (via_hook or evidence_aware):
+                    if keep_stored or (refresh_days and (via_hook or evidence_aware)):
                         # A hook-only re-detail (listing unchanged), or an extractor that
                         # reports its own evidence (ESMO), must never erase stored
                         # location/type data when the page yields nothing. Any other
@@ -439,7 +490,7 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                 if not tiers and refresh_days and existing and existing.get("pricing_tiers"):
                     logger.info(f"  {cleaned.get('conference_name', '?')[:50]}: no tiers parsed; "
                                 f"kept {len(existing['pricing_tiers'])} stored tier(s) (delete skipped)")
-                if (tiers or not refresh_days) and not tiers_rejected:
+                if (tiers or not (refresh_days or keep_stored)) and not tiers_rejected:
                     # opted-in sources never wipe stored fees on an empty parse
                     delete_pricing_tiers(conference_id)
                 if tiers:

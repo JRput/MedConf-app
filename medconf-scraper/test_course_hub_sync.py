@@ -54,19 +54,20 @@ def _detail(**over):
     return f
 
 
-def _run(monkeypatch, existing, detail, always=True, shells=None):
+def _run(monkeypatch, existing, detail, always=True, shells=None, stored=None):
     shells = shells or [{"title": "ALS", "booking_url": "https://x/als"}]
     if existing is not None and "listing_hash" not in existing:
         existing["listing_hash"] = scraper_mod._compute_listing_hash(shells[0])  # unchanged listing
-    rec = SimpleNamespace(updates=[], deleted=[], inserted=[], agent=None)
+    rec = SimpleNamespace(updates=[], deleted=[], inserted=[], agent=None, tiers=[], bumped=[])
+    monkeypatch.setattr(scraper_mod, "_stored_future_sessions", lambda i: list(stored or []))
     rec.agent = _Agent(shells, always, detail)
     monkeypatch.setattr(scraper_mod, "AgentLoop", lambda src: rec.agent)
     monkeypatch.setattr(scraper_mod, "get_conference_by_source_url", lambda u: existing)
     monkeypatch.setattr(scraper_mod, "update_conference", lambda i, ch: rec.updates.append((i, ch)))
     monkeypatch.setattr(scraper_mod, "insert_conference", lambda d: rec.updates.append(("new", d)) or 77)
-    monkeypatch.setattr(scraper_mod, "bump_last_seen", lambda i: None)
+    monkeypatch.setattr(scraper_mod, "bump_last_seen", lambda i: rec.bumped.append(i))
     monkeypatch.setattr(scraper_mod, "delete_pricing_tiers", lambda i: None)
-    monkeypatch.setattr(scraper_mod, "insert_pricing_tiers", lambda i, t: None)
+    monkeypatch.setattr(scraper_mod, "insert_pricing_tiers", lambda i, t: rec.tiers.append(list(t)))
     monkeypatch.setattr(scraper_mod, "delete_course_sessions", lambda i: rec.deleted.append(i))
     monkeypatch.setattr(scraper_mod, "insert_course_sessions",
                         lambda i, s: rec.inserted.append((i, [x["start_date"] for x in s])) or
@@ -324,3 +325,61 @@ def test_on_demand_hub_row_uses_start_date_deadline(monkeypatch):
     dead = _run(monkeypatch, _row(archived=True, is_on_demand=True),
                 _detail(is_on_demand=True, start_date=iso(-1), end_date=iso(50)))
     assert "archived" not in dead.updates[0][1]
+
+
+# ---- FV1: review fixes ----------------------------------------------------
+def _shell_only(shell):
+    import llm_agent
+    a = llm_agent.AgentLoop.__new__(llm_agent.AgentLoop)
+    a.source = {"base_url": "https://x"}
+    return a._merge_shell_only(shell)
+
+
+# H1a. old code: the shell-only merge was written as a full destructive diff (dates/city/format None,
+# event_type 'conference', cpd_accredited False).
+def test_failed_detail_on_hub_only_bumps_last_seen(monkeypatch):
+    existing = _row(start_date=iso(10), end_date=iso(200), is_on_demand=False, specialty="Resus",
+                    description="d" * 60, cpd_accredited=True)
+    rec = _run(monkeypatch, existing, _shell_only)
+    assert rec.updates == [] and rec.deleted == [] and rec.inserted == []
+    assert rec.bumped == [5]
+
+
+def test_failed_detail_on_non_hub_unchanged_behaviour(monkeypatch):
+    rec = _run(monkeypatch, _row(listing_hash="old"), _shell_only, always=None)
+    assert rec.updates and rec.bumped == []          # non-hubs keep their previous (full-write) behaviour
+
+
+# H1b. old code: an empty unconfirmed list wrote start/end None etc. on the parent row.
+def test_hub_keeping_stored_sessions_is_non_destructive_and_dates_from_them(monkeypatch):
+    existing = _row(start_date=iso(-30), end_date=iso(-30), archived=True, cpd_accredited=True)
+    rec = _run(monkeypatch, existing,
+               _detail(sessions=[], start_date=None, end_date=None, city=None, event_format=None,
+                       venue_name=None),
+               stored=[_s(6, 7), _s(40)])
+    ch = rec.updates[0][1]
+    assert ch["start_date"] == iso(6) and ch["end_date"] == iso(40) and ch["archived"] is False
+    for k in ("city", "venue_name", "event_format"):
+        assert k not in ch                              # stored values survive
+    assert rec.deleted == [] and rec.inserted == []
+
+
+def test_hub_with_omitted_sessions_and_stored_ones_recomputes_dates(monkeypatch):
+    d = _detail(start_date=None, end_date=None, city=None)
+    def no_sessions(shell):
+        x = d(shell); x.pop("sessions", None); return x
+    rec = _run(monkeypatch, _row(), no_sessions, stored=[_s(9)])
+    ch = rec.updates[0][1]
+    assert ch["start_date"] == iso(9) and ch["end_date"] == iso(9) and "city" not in ch
+
+
+# L1. old code: the tier of a dropped (past) session lost its _session_idx and became a course-level tier.
+def test_tier_of_dropped_past_session_is_not_written(monkeypatch):
+    tier = lambda idx, p: {"tier_label": "Course fee", "price_gbp": p, "currency": "GBP",
+                           "is_early_bird": False, "early_bird_deadline": None, "_session_idx": idx,
+                           "evidence_url": "https://x/als", "evidence_identity": "own_page"}
+    sess = [dict(_s(-9), _idx=0), dict(_s(4), _idx=1)]
+    rec = _run(monkeypatch, _row(), _detail(sessions=sess, pricing_tiers=[tier(0, 90), tier(1, 95)]))
+    written = [t for batch in rec.tiers for t in batch]
+    assert [t["price_gbp"] for t in written] == [95]
+    assert written[0].get("session_id") == "u0"

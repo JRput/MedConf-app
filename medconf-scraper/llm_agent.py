@@ -679,6 +679,7 @@ class AgentLoop:
         shell_ev = {"conference_name"} | ({"start_date"} if shell.get("start_date") else set()) \
             | ({"event_format"} if is_online else set())
         return {
+            "_detail_failed": True,   # scraper.py: a course hub keeps its stored row (bump last_seen only)
             "_evidence": sorted(shell_ev),
             "_evidence_aware": False,
             "conference_name": shell["title"],

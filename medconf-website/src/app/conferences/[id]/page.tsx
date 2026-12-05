@@ -253,7 +253,7 @@ export default async function ConferenceDetailPage({ params }: { params: Promise
         <Breadcrumb specialty={c.specialty} title={c.conference_name} />
 
         {/* Mobile summary card sits above the fold, before the body content */}
-        <EventSidebar conference={c} tiers={tiers} communityFields={communityFieldList} className="mb-6 lg:hidden" />
+        <EventSidebar conference={c} tiers={tiers} sessions={sessions} communityFields={communityFieldList} className="mb-6 lg:hidden" />
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <main className="min-w-0 space-y-8">
@@ -319,6 +319,7 @@ export default async function ConferenceDetailPage({ params }: { params: Promise
           <EventSidebar
             conference={c}
             tiers={tiers}
+            sessions={sessions}
             communityFields={communityFieldList}
             className="hidden self-start lg:sticky lg:top-6 lg:block"
           />
@@ -331,7 +332,7 @@ export default async function ConferenceDetailPage({ params }: { params: Promise
         </div>
       </div>
 
-      <EventJsonLd conference={c} tiers={tiers} />
+      <EventJsonLd conference={c} tiers={tiers} sessions={sessions} />
     </div>
   )
 }

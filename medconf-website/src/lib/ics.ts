@@ -11,7 +11,7 @@
 // Both go through `icsEvents()`, so a one-event download and a 40-event feed
 // agree on UIDs, all-day handling and escaping.
 
-import type { Conference } from './types'
+import type { Conference, CourseSession } from './types'
 import type { DirectoryEvent } from './directory'
 
 function pad(n: number): string {
@@ -69,12 +69,30 @@ interface IcsEvent {
   url?: string | null
 }
 
-function fromConference(c: Conference): IcsEvent {
+/**
+ * The session a course "happens" at next: the earliest session starting today or later (the same
+ * rule as the database's reminder_target). A course's own start/end span its whole published
+ * schedule, which can be a year, so calendar exports and structured data use this instead.
+ * Null for non-courses, courses without sessions, or when every session is past.
+ */
+export function nextCourseSession<S extends Pick<CourseSession, 'start_date' | 'end_date'>>(
+  c: Pick<Conference, 'event_type'>,
+  sessions: readonly S[] | undefined | null,
+  today: string = new Date().toISOString().slice(0, 10),
+): S | null {
+  if (c.event_type !== 'course' || !sessions?.length) return null
+  const upcoming = sessions.filter((s) => s.start_date && s.start_date >= today)
+  if (!upcoming.length) return null
+  return upcoming.reduce((a, b) => (b.start_date < a.start_date ? b : a))
+}
+
+function fromConference(c: Conference, sessions?: readonly CourseSession[]): IcsEvent {
+  const next = nextCourseSession(c, sessions)
   return {
     id: c.id,
     name: c.conference_name,
-    startDate: c.start_date,
-    endDate: c.end_date,
+    startDate: next ? next.start_date : c.start_date,
+    endDate: next ? (next.end_date ?? next.start_date) : c.end_date,
     abstractDeadline: c.abstract_deadline,
     location: [c.venue_name, c.city, c.region].filter(Boolean).join(', ') || (c.event_format === 'online' ? 'Online' : ''),
     description: c.description,
@@ -144,8 +162,8 @@ function wrapCalendar(body: string[], name?: string): string {
   return lines.join('\r\n')
 }
 
-export function generateIcs(c: Conference): string {
-  return wrapCalendar(icsEvents(fromConference(c), nowIcs()))
+export function generateIcs(c: Conference, sessions?: readonly CourseSession[]): string {
+  return wrapCalendar(icsEvents(fromConference(c, sessions), nowIcs()))
 }
 
 /**
@@ -182,8 +200,8 @@ function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 }
 
-export function downloadIcs(c: Conference) {
-  triggerDownload(generateIcs(c), `${slugify(c.conference_name) || 'conference'}.ics`)
+export function downloadIcs(c: Conference, sessions?: readonly CourseSession[]) {
+  triggerDownload(generateIcs(c, sessions), `${slugify(c.conference_name) || 'conference'}.ics`)
 }
 
 /** Download every saved event as a single importable file. */

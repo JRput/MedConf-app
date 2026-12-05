@@ -64,7 +64,8 @@ def serve(monkeypatch, pages):
 
 def detail(ext, monkeypatch, name, pages=None, url="https://www.resus.org.uk/training-courses/x/y"):
     html = fx(name)
-    serve(monkeypatch, pages or {0: html})
+    # later pages repeat page 0 (rows de-duplicate): a pager page with an EMPTY table is an incomplete walk
+    serve(monkeypatch, pages or {**{i: html for i in range(1, 80)}, 0: html})
     return ext.extract_detail(FakePage(html), {"booking_url": url, "title": "x"}, lambda p: None)
 
 
@@ -260,3 +261,16 @@ def test_no_fixture_yields_centre_charge_tier(ext, monkeypatch, name):
 
 def test_format_unknown_without_evidence():
     assert R._infer_format("Mystery", "u", [], layout="none", body_text="nothing here") is None
+
+
+def test_empty_middle_page_makes_walk_incomplete(ext, monkeypatch):
+    # M1: pager says 7 pages; page 3 answers 200 with an empty table -> must NOT publish a partial list
+    first = fx("dated_ilsi")
+    assert "?page=7" in first
+    pages = {i: first.replace("Specialist", f"Spec{i}") for i in range(0, 8)}
+    pages[3] = "<html><body>nothing</body></html>"
+    serve(monkeypatch, pages)
+    walk = ext._walk_sessions("https://www.resus.org.uk/training-courses/x/y")
+    assert walk["complete"] is False
+    out = ext.extract_detail(FakePage(first), {"booking_url": "https://www.resus.org.uk/t/x"}, lambda p: None)
+    assert "sessions" not in out and "_sessions_confirmed_empty" not in out
