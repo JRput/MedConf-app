@@ -721,7 +721,8 @@ CREATE OR REPLACE FUNCTION public.home_preview()
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   WITH live AS (
     SELECT c.id, c.conference_name, c.specialty, c.event_format, c.start_date,
-           c.end_date, c.abstract_open, c.abstract_deadline, s.society
+           c.end_date, c.abstract_open, c.abstract_deadline, s.society,
+           c.schedule_type, c.location_count
     FROM public.conferences c
     LEFT JOIN public.scraper_sources s ON s.id = c.source_id
     WHERE c.archived = FALSE
@@ -782,7 +783,8 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
     'this_month', COALESCE((
       SELECT jsonb_agg(jsonb_build_object(
                'id', id, 'name', conference_name, 'society', society,
-               'start_date', start_date, 'end_date', end_date)
+               'start_date', start_date, 'end_date', end_date,
+               'schedule_type', schedule_type, 'location_count', location_count)
              ORDER BY start_date ASC, id ASC)
       FROM (SELECT * FROM month_rows ORDER BY start_date ASC, id ASC LIMIT 12) m), '[]'::jsonb),
     'specialties', COALESCE((
@@ -811,6 +813,9 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
     'city', c.city,
     'region', c.region,
     'society', s.society,
+    'schedule_type', c.schedule_type,
+    'location_count', c.location_count,
+    'location_sample', CASE WHEN c.schedule_type = 'sessions' THEN to_jsonb(c.location_sample) END,
     'description_excerpt', NULLIF(left(btrim(regexp_replace(COALESCE(c.description, ''), '\s+', ' ', 'g')), 300), '')
   )
   FROM public.conferences c

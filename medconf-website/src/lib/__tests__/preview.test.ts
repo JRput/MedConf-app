@@ -84,10 +84,10 @@ describe('preview wrappers', () => {
     expect(await fetchHomePreview(ok('str'))).toEqual({ status: 'error' })
   })
 
-  it('toEventPreview keeps only the 13 public keys', () => {
+  it('toEventPreview keeps only the 16 public keys', () => {
     const out = toEventPreview({ id: 1, conference_name: 'N', venue_name: 'Secret', price_gbp: 9, organiser_url: 'u', society: 'RCP' })
     expect(Object.keys(out).sort()).toEqual(
-      ['id', 'conference_name', 'specialty', 'event_type', 'event_format', 'is_flagship', 'is_on_demand', 'start_date', 'end_date', 'city', 'region', 'society', 'description_excerpt'].sort()
+      ['id', 'conference_name', 'specialty', 'event_type', 'event_format', 'is_flagship', 'is_on_demand', 'start_date', 'end_date', 'city', 'region', 'society', 'schedule_type', 'location_count', 'location_sample', 'description_excerpt'].sort()
     )
     expect(JSON.stringify(out)).not.toMatch(/Secret|organiser_url|price_gbp/)
   })

@@ -25,6 +25,7 @@ import { societyInfo } from '@/lib/taxonomy/societies'
 import type { DirectoryEvent } from '@/lib/directory'
 import { HomeHero, type QuickEntry } from '@/components/home/HomeHero'
 import { HomeSection } from '@/components/home/HomeSection'
+import { teaserRowMeta } from '@/lib/courses/schedule'
 import { TeaserRows, type TeaserRow } from '@/components/home/TeaserRows'
 import { StatsRow } from '@/components/home/StatsRow'
 import { GateProvider } from '@/components/auth/GateProvider'
@@ -112,7 +113,7 @@ function fromPreview(p: HomePreview): HomeData {
       id: e.id,
       name: e.name,
       society: societyName(e.society),
-      meta: formatDateRange(e.start_date, e.end_date),
+      meta: teaserRowMeta(formatDateRange(e.start_date, e.end_date), e),
     })),
     monthTotal: p.counts.this_month,
     deadlineStat: p.counts.closing_soon,

@@ -13,6 +13,7 @@
 
 import { cache } from 'react'
 import type { PublicEventFields } from '@/lib/event-public'
+import { SCHEDULE_TYPES, type ScheduleType } from '@/lib/courses/schedule'
 
 /** Minimal client surface so tests can pass a stub. */
 type RpcResponse = { data: unknown; error: { code?: string; message?: string } | null }
@@ -38,7 +39,16 @@ export interface HomePreview {
     non_clinical?: number
   }
   closing_soon: Array<{ id: number; name: string; society: string | null; days_left: number }>
-  this_month: Array<{ id: number; name: string; society: string | null; start_date: string | null; end_date: string | null }>
+  this_month: Array<{
+    id: number
+    name: string
+    society: string | null
+    start_date: string | null
+    end_date: string | null
+    /** Course-hub display fields (migration 20261205000005); absent on a database without it. */
+    schedule_type?: ScheduleType | null
+    location_count?: number | null
+  }>
   specialties: Array<{ specialty: string; count: number }>
   societies: Array<{ society: string; count: number }>
 }
@@ -109,6 +119,9 @@ const EVENT_KEYS = [
   'city',
   'region',
   'society',
+  'schedule_type',
+  'location_count',
+  'location_sample',
   'description_excerpt',
 ] as const satisfies ReadonlyArray<keyof PublicEventFields>
 
@@ -120,6 +133,14 @@ export function toEventPreview(raw: unknown): EventPreview {
   out.id = src.id
   out.is_flagship = src.is_flagship === true
   out.is_on_demand = src.is_on_demand === true
+  // Course-hub display fields: validate shapes, and carry towns only for ordinary multi-session courses.
+  const st = SCHEDULE_TYPES.includes(src.schedule_type as ScheduleType) ? (src.schedule_type as ScheduleType) : null
+  out.schedule_type = st
+  out.location_count = typeof src.location_count === 'number' && Number.isFinite(src.location_count) ? src.location_count : null
+  out.location_sample =
+    st === 'sessions' && Array.isArray(src.location_sample)
+      ? src.location_sample.filter((t): t is string => typeof t === 'string').slice(0, 3)
+      : null
   return out as unknown as EventPreview
 }
 

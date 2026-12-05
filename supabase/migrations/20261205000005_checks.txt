@@ -1,0 +1,13 @@
+-- [0005] after 20261205000005_preview_course_locations.sql (one SELECT ... AS ok per line; every row must be true)
+SELECT (SELECT count(*) FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname IN ('home_preview','event_preview')) = 2 AS ok
+SELECT has_function_privilege('anon','public.home_preview()','EXECUTE') AND has_function_privilege('authenticated','public.home_preview()','EXECUTE') AND NOT has_function_privilege('public','public.home_preview()','EXECUTE') AS ok
+SELECT has_function_privilege('anon','public.event_preview(integer)','EXECUTE') AND has_function_privilege('authenticated','public.event_preview(integer)','EXECUTE') AND NOT has_function_privilege('public','public.event_preview(integer)','EXECUTE') AS ok
+SELECT (SELECT bool_and(prosecdef AND proconfig::text LIKE '%search_path=public%') FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname IN ('home_preview','event_preview')) AS ok
+SELECT pg_get_functiondef('public.event_preview(integer)'::regprocedure) NOT ILIKE '%course_centres%' AND pg_get_functiondef('public.home_preview()'::regprocedure) NOT ILIKE '%course_centres%' AS ok
+SELECT public.event_preview(1542) ? 'schedule_type' AND public.event_preview(1542) ? 'location_count' AND public.event_preview(1542) ? 'location_sample' AS ok
+SELECT NOT (public.event_preview(1542) ? 'location_regions') AND NOT (public.event_preview(1542) ? 'location_region_counts') AS ok
+SELECT jsonb_typeof(public.event_preview(1542)->'location_sample') = 'null' AS ok   -- no centre towns for local_centres
+SELECT public.event_preview(1542)->>'schedule_type' = 'local_centres' AND (public.event_preview(1542)->>'location_count')::int = 119 AS ok
+SELECT public.event_preview(1536)->>'schedule_type' = 'none_published' AS ok
+SELECT public.event_preview(1535)->>'schedule_type' = 'sessions' AND (public.event_preview(1535)->>'location_count')::int = 18 AS ok
+SELECT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(public.home_preview()->'this_month') e WHERE NOT (e ? 'schedule_type' AND e ? 'location_count')) AS ok

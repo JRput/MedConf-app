@@ -9,6 +9,8 @@ import { EventTypeBadge } from '@/components/domain/EventTypeBadge'
 import { FormatBadge } from '@/components/domain/FormatBadge'
 import { LockedPanel } from '@/components/auth/LockedPanel'
 import { formatDateRange } from '@/lib/format'
+import { isMultiLocation, multiLocationLine, teaserScheduleNotice } from '@/lib/courses/schedule'
+import { ScheduleNoticeBlock } from '@/components/conferences/ScheduleNoticeBlock'
 import { societyInfo } from '@/lib/taxonomy/societies'
 import type { PublicEventFields } from '@/lib/event-public'
 
@@ -30,6 +32,8 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
   const PlaceIcon = event.event_format === 'online' ? Globe : event.event_format === 'hybrid' ? MonitorSmartphone : event.event_format === 'in_person' ? Building2 : MapPin
   const societyName = event.society ? (societyInfo(event.society)?.name ?? event.society) : null
   const next = `/conferences/${event.id}`
+  const notice = teaserScheduleNotice(event)
+  const multi = isMultiLocation(event) && event.location_count ? multiLocationLine(event.location_count, event.location_sample) : null
 
   return (
     <div className="max-w-3xl space-y-8">
@@ -41,14 +45,22 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
         </div>
         <h1 className="type-h1 text-fg-strong">{event.conference_name}</h1>
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem] text-fg-muted">
-          <li className="inline-flex items-center gap-2">
-            <Calendar className="size-4 text-fg-subtle" strokeWidth={1.75} aria-hidden />
-            {formatDateRange(event.start_date, event.end_date)}
-          </li>
-          <li className="inline-flex items-center gap-2">
-            <PlaceIcon className="size-4 text-fg-subtle" strokeWidth={1.75} aria-hidden />
-            {place}
-          </li>
+          {notice ? (
+            <li className="w-full">
+              <ScheduleNoticeBlock notice={notice} />
+            </li>
+          ) : (
+            <>
+              <li className="inline-flex items-center gap-2">
+                <Calendar className="size-4 text-fg-subtle" strokeWidth={1.75} aria-hidden />
+                {formatDateRange(event.start_date, event.end_date)}
+              </li>
+              <li className="inline-flex items-center gap-2">
+                <PlaceIcon className="size-4 text-fg-subtle" strokeWidth={1.75} aria-hidden />
+                {multi ?? place}
+              </li>
+            </>
+          )}
           {event.specialty && <li>{event.specialty}</li>}
         </ul>
       </header>

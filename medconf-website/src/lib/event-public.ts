@@ -7,6 +7,7 @@
 // fine to show on a public, indexable page.
 
 import type { Conference } from '@/lib/types'
+import type { ScheduleType } from '@/lib/courses/schedule'
 
 export const DESCRIPTION_EXCERPT_MAX = 300
 
@@ -23,6 +24,10 @@ export interface PublicEventFields {
   city: string | null
   region: string | null
   society: string | null
+  /** Course-hub display fields only (no centre list, no regions). `location_sample` is set only for 'sessions'. */
+  schedule_type: ScheduleType | null
+  location_count: number | null
+  location_sample: string[] | null
   description_excerpt: string | null
 }
 
@@ -50,6 +55,9 @@ export function publicEventFields(row: Conference, society: string | null = null
     city: row.city,
     region: row.region,
     society,
+    schedule_type: row.schedule_type ?? null,
+    location_count: row.location_count ?? null,
+    location_sample: row.schedule_type === 'sessions' ? (row.location_sample ?? null) : null,
     description_excerpt: excerpt(row.description),
   }
 }

@@ -10,7 +10,11 @@
 
 import type { Conference } from '../types'
 
-export type ScheduleType = 'sessions' | 'local_centres' | 'none_published'
+export const SCHEDULE_TYPES = ['sessions', 'local_centres', 'none_published'] as const
+export type ScheduleType = (typeof SCHEDULE_TYPES)[number]
+
+/** `scraper_sources.society` code of the Resus Council hub (the anonymous preview carries no source id). */
+export const RESUS_SOCIETY = 'Resus Council UK'
 
 /** scraper_sources.id of the Resus Council course hub. */
 export const RESUS_SOURCE_ID = 29
@@ -166,4 +170,44 @@ export function parseRegionParam(raw: string | string[] | undefined): string[] {
     if (out.length >= 12) break
   }
   return out
+}
+
+/**
+ * The signed-out teaser's version of `scheduleNotice`: built from the public preview fields only. The
+ * preview carries no source or booking URL, so the notice never has a button; the Resus title rules
+ * (GIC, BLSi, anaphylaxis) key off the society code because the preview has no source id.
+ */
+export function teaserScheduleNotice(event: {
+  conference_name: string
+  society: string | null
+  event_format: Conference['event_format']
+  start_date: string | null
+  schedule_type?: ScheduleType | null
+  location_count?: number | null
+}): ScheduleNotice | null {
+  const notice = scheduleNotice(
+    {
+      conference_name: event.conference_name,
+      source_id: event.society === RESUS_SOCIETY ? RESUS_SOURCE_ID : 0,
+      source_url: '',
+      booking_url: null,
+      start_date: event.start_date,
+      event_format: event.event_format,
+      schedule_type: event.schedule_type,
+      location_count: event.location_count,
+    },
+    false
+  )
+  return notice ? { ...notice, cta: null } : null
+}
+
+/** Homepage row meta: the course's own label instead of a missing date; "N locations" appended to a date. */
+export function teaserRowMeta(
+  dateText: string,
+  row: { schedule_type?: ScheduleType | null; location_count?: number | null }
+): string {
+  const undated = undatedLabel(row.schedule_type)
+  if (undated) return undated
+  if (isMultiLocation(row) && row.location_count) return `${dateText} · ${row.location_count} locations`
+  return dateText
 }
