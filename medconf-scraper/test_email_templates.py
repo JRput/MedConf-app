@@ -102,3 +102,15 @@ def test_test_banner_says_testers_keep_receiving_while_listed(cfg):
     cfg("live")
     _, h, t = et.render_digest(dctx())
     assert sentence not in h and sentence not in t
+
+
+def test_more_links_and_subject_use_full_totals(cfg):
+    dl = [{"id": i, "name": f"E{i}", "kind": "abstract", "date": date(2026, 12, 10)} for i in range(1, 11)]
+    st = [{"id": 50 + i, "name": f"S{i}", "date": date(2026, 12, 20), "city": None} for i in range(1, 11)]
+    s, h, t = et.render_digest({"token": TOKEN, "deadlines": dl, "deadlines_total": 26, "starting": st, "starting_total": 13})
+    assert s == "Your MedConf digest: 26 deadlines, 13 starting soon"
+    assert "and 16 more deadlines: https://medconf.example/conferences?sort=deadline" in t
+    assert "and 3 more saved events: https://medconf.example/saved" in t
+    assert "and 16 more deadlines" in h and 'sort=deadline' in h
+    s2, h2, t2 = et.render_digest({"token": TOKEN, "deadlines": dl, "starting": []})
+    assert "more deadlines" not in t2 and s2 == "Your MedConf digest: 10 deadlines"

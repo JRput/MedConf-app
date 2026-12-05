@@ -323,3 +323,52 @@ def test_non_tester_without_prefs_row_gets_no_row(wire):
     db = basic_db(notification_preferences=[])
     run(db, s, only_user_id=UID2)
     assert db.upserts == []
+
+
+def _many_week(n_dl=26, dup=True):
+    old = "2026-01-01T00:00:00+00:00"
+    confs = [conf(i, f"Onc deadline {i:02d}", created=old, abstract_deadline=f"2026-12-{8 + i % 12:02d}") for i in range(1, n_dl + 1)]
+    if dup:  # same title, later date, different id: must collapse into the soonest one
+        confs.append(conf(900, "Onc deadline 01", created=old, abstract_deadline="2026-12-20"))
+    return b.load_week(basic_db(conferences=confs), TODAY)
+
+
+def test_deadlines_capped_sorted_deduped_with_full_totals():
+    sel = b.select_for_user(_many_week(), b.Matcher("oncology"), set())
+    assert sel["deadlines_total"] == 26 and len(sel["deadlines"]) == 10
+    dates = [d["date"] for d in sel["deadlines"]]
+    assert dates == sorted(dates)
+    assert [d["id"] for d in sel["deadlines"] if d["name"] == "Onc deadline 01"] == [1]   # duplicate title collapsed
+
+
+def test_deadline_ties_saved_first_then_title():
+    old = "2026-01-01T00:00:00+00:00"
+    confs = [conf(1, "Zeta", created=old, abstract_deadline="2026-12-10"), conf(2, "Alpha", created=old, abstract_deadline="2026-12-10"),
+             conf(3, "Mid", created=old, spec="Cardiology", abstract_deadline="2026-12-10")]
+    sel = b.select_for_user(b.load_week(basic_db(conferences=confs), TODAY), b.Matcher("oncology"), {3})
+    assert [d["name"] for d in sel["deadlines"]] == ["Mid", "Alpha", "Zeta"]
+
+
+def test_same_event_abstract_and_early_bird_both_kept():
+    c = [conf(1, "One", created="2026-01-01T00:00:00+00:00", abstract_deadline="2026-12-10")]
+    t = [{"id": 1, "conference_id": 1, "is_early_bird": True, "early_bird_deadline": "2026-12-12"}]
+    sel = b.select_for_user(b.load_week(basic_db(conferences=c, pricing_tiers=t), TODAY), b.Matcher("oncology"), set())
+    assert [d["kind"] for d in sel["deadlines"]] == ["abstract", "early_bird"]
+
+
+def test_starting_capped_and_deduped():
+    old = "2026-01-01T00:00:00+00:00"
+    confs = [conf(i, f"Start {i:02d}", created=old, start_date=f"2026-12-{10 + i % 15:02d}") for i in range(1, 16)]
+    confs.append(conf(99, "Start 01", created=old, start_date="2026-12-30"))
+    sel = b.select_for_user(b.load_week(basic_db(conferences=confs), TODAY), b.Matcher("oncology"), set(range(1, 16)) | {99})
+    assert sel["starting_total"] == 15 and len(sel["starting"]) == 10
+
+
+def test_digest_email_has_more_links_and_full_subject_counts(wire):
+    _, s = wire("live")
+    db = basic_db(conferences=[conf(i, f"Onc {i:02d}", created="2026-01-01T00:00:00+00:00", abstract_deadline=f"2026-12-{8 + i % 12:02d}") for i in range(1, 23)])
+    run(db, s)
+    row = db.upserts[0][1]
+    assert row["subject"] == "Your MedConf digest: 22 deadlines"
+    assert "and 12 more deadlines" in row["payload"]["html"]
+    assert "and 12 more deadlines: https://medconf.example/conferences?sort=deadline" in row["payload"]["text"]

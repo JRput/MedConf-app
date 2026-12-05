@@ -60,6 +60,7 @@ except ImportError:  # pragma: no cover
 PAGE = 1000  # PostgREST caps a response at 1000 rows
 NEW_DAYS, DEADLINE_DAYS, START_DAYS = 7, 14, 30
 MAX_NEW_SHOWN = 10
+MAX_SECTION = 10  # deadlines / starting-soon items shown; the rest become an "and N more" link
 NON_CLINICAL_SPECIALTY = "leadership-management"
 PLACEHOLDER_TOKEN = "00000000-0000-0000-0000-000000000000"  # dry run for a tester with no prefs row, and the synthetic preview
 SAMPLE_SPECIALTY = "Oncology"  # the synthetic preview profile ("Sample Clinician", no name is ever rendered)
@@ -226,27 +227,48 @@ def load_week(sb, today: date) -> dict:
     }
 
 
+def _norm_title(name) -> str:
+    return " ".join(str(name or "").split()).casefold()
+
+
+def _dedupe(items: list, key) -> list:
+    """Keep the first of each key; callers sort so the first is the soonest / saved one."""
+    seen, out = set(), []
+    for it in items:
+        k = key(it)
+        if k not in seen:
+            seen.add(k)
+            out.append(it)
+    return out
+
+
 def select_for_user(week: dict, matcher: Matcher, saved: set) -> dict:
+    """Per-user selection. Sections are de-duplicated by title (a deadline by title and kind, so one
+    event's abstract and early-bird dates both stay) and capped at MAX_SECTION; the *_total counts are
+    the full de-duplicated numbers and drive the subject and the "and N more" links."""
     confs = week["confs"]
-    new = [c for c in week["new"] if matcher(c)]
+    new = _dedupe([c for c in week["new"] if matcher(c)], lambda c: _norm_title(c["conference_name"]))
     dls = []
-    for cid, d in week["abstract"].items():
-        if cid in saved or matcher(confs[cid]):
-            dls.append({"id": cid, "name": confs[cid]["conference_name"], "kind": "abstract", "date": d})
-    for cid, d in week["early_bird"].items():
-        if cid in saved or matcher(confs[cid]):
-            dls.append({"id": cid, "name": confs[cid]["conference_name"], "kind": "early_bird", "date": d})
-    dls.sort(key=lambda x: (x["date"], x["name"], x["kind"]))
+    for kind, src in (("abstract", week["abstract"]), ("early_bird", week["early_bird"])):
+        for cid, d in src.items():
+            if cid in saved or matcher(confs[cid]):
+                dls.append({"id": cid, "name": confs[cid]["conference_name"], "kind": kind, "date": d,
+                            "saved": cid in saved})
+    dls.sort(key=lambda x: (x["date"], not x["saved"], _norm_title(x["name"]), x["kind"], str(x["id"])))
+    dls = _dedupe(dls, lambda x: (_norm_title(x["name"]), x["kind"]))
     starting = sorted(
         ({"id": cid, "name": confs[cid]["conference_name"], "date": d, "city": confs[cid].get("city")}
          for cid, d in week["start"].items() if cid in saved),
-        key=lambda x: (x["date"], x["name"]))
+        key=lambda x: (x["date"], _norm_title(x["name"]), str(x["id"])))
+    starting = _dedupe(starting, lambda x: _norm_title(x["name"]))
     return {
         "new_total": len(new),
         "new_events": [{"id": c["id"], "name": c["conference_name"], "start_date": c.get("start_date"),
                         "city": c.get("city"), "event_type": c.get("event_type")} for c in new[:MAX_NEW_SHOWN]],
-        "deadlines": dls,
-        "starting": starting,
+        "deadlines_total": len(dls),
+        "deadlines": dls[:MAX_SECTION],
+        "starting_total": len(starting),
+        "starting": starting[:MAX_SECTION],
     }
 
 
@@ -257,7 +279,7 @@ def synthetic_digest_ctx(week: dict, today: date) -> dict:
     upcoming = [i for i, _ in sorted(week["start"].items(), key=lambda kv: (kv[1], str(kv[0])))]
     saved = set(upcoming[:SAMPLE_SAVED])
     sel = select_for_user(week, m, saved)
-    if not (sel["new_total"] or sel["deadlines"] or sel["starting"]):  # quiet week: show some public events
+    if not (sel["new_total"] or sel["deadlines_total"] or sel["starting_total"]):  # quiet week: show some public events
         pool = sorted(week["confs"].values(), key=lambda c: (str(c.get("start_date") or ""), str(c["id"])))[:SAMPLE_SAVED]
         sel["new_events"] = [{"id": c["id"], "name": c["conference_name"], "start_date": c.get("start_date"),
                               "city": c.get("city"), "event_type": c.get("event_type")} for c in pool]
@@ -352,7 +374,7 @@ def build_digests(sb, settings, today: Optional[date] = None, dry_run: bool = Fa
             continue
         m = Matcher((profiles.get(uid) or {}).get("specialty"))
         sel = select_for_user(week, m, saved.get(uid, set()))
-        if not (sel["new_total"] or sel["deadlines"] or sel["starting"]):
+        if not (sel["new_total"] or sel["deadlines_total"] or sel["starting_total"]):
             out["skipped_empty"] += 1
             print(f"empty digest skipped (user {short_id(uid)})")
             continue

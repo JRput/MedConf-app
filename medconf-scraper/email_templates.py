@@ -234,10 +234,12 @@ def digest_subject(ctx: dict) -> str:
     if new_total:
         label = ctx.get("specialty_label")
         parts.append(f"{new_total} new {label + ' ' if label else ''}{'event' if new_total == 1 else 'events'}")
-    if ctx.get("deadlines"):
-        parts.append(_plural(len(ctx["deadlines"]), "deadline", "deadlines"))
-    if ctx.get("starting"):
-        parts.append(f"{len(ctx['starting'])} starting soon")
+    dl_total = int(ctx.get("deadlines_total") or len(ctx.get("deadlines") or []))
+    st_total = int(ctx.get("starting_total") or len(ctx.get("starting") or []))
+    if dl_total:
+        parts.append(_plural(dl_total, "deadline", "deadlines"))
+    if st_total:
+        parts.append(f"{st_total} starting soon")
     return f"Your {SITE_NAME} digest: " + ", ".join(parts)
 
 
@@ -258,6 +260,8 @@ def render_digest(ctx: dict) -> tuple:
     new_total = int(ctx.get("new_total") or len(new_events))
     deadlines = list(ctx.get("deadlines") or [])
     starting = list(ctx.get("starting") or [])
+    dl_more = int(ctx.get("deadlines_total") or len(deadlines)) - len(deadlines)
+    st_more = int(ctx.get("starting_total") or len(starting)) - len(starting)
     label = ctx.get("specialty_label")
     kind_name = {"abstract": "Abstract deadline", "early_bird": "Early-bird price ends"}
 
@@ -291,6 +295,10 @@ def render_digest(ctx: dict) -> tuple:
             rows.append(_event_line(base, dl["id"], dl["name"], f"{what}: {fmt_date(dl.get('date'))}"))
             text.append(f"- {_one_line(dl['name'])} ({what}: {fmt_date(dl.get('date'))})")
             text.append(f"  {event_url(base, dl['id'])}")
+        if dl_more > 0:
+            link = f"{base}/conferences?sort=deadline"
+            rows.append(_row(f'<a class="lnk" href="{_e(link)}" style="{_LNK}">and {dl_more} more deadlines</a>', "0 0 12px 0"))
+            text.append(f"  and {dl_more} more deadlines: {link}")
         text.append("")
 
     if starting:
@@ -301,6 +309,10 @@ def render_digest(ctx: dict) -> tuple:
             d = _event_detail({"start_date": ev.get("date"), "city": ev.get("city")})
             text.append(f"- {_one_line(ev['name'])}" + (f" ({d})" if d else ""))
             text.append(f"  {event_url(base, ev['id'])}")
+        if st_more > 0:
+            link = f"{base}/saved"
+            rows.append(_row(f'<a class="lnk" href="{_e(link)}" style="{_LNK}">and {st_more} more saved events</a>', "0 0 12px 0"))
+            text.append(f"  and {st_more} more saved events: {link}")
         text.append("")
 
     rows.append(_row(f'<a class="lnk" href="{_e(base)}/conferences" style="{_LNK}">Browse all events on {_e(SITE_NAME)}</a>', "8px 0 0 0"))
