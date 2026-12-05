@@ -27,7 +27,7 @@ Brief: `UX_ROADMAP/BRIEF_C.md` (owner approved); README decisions 3 + 9 and the 
 | V1 | opus | blind review + skeptic (PUSH + TEST-SEND verdicts) | **PUSH BLOCK** (H1 only_user_email in the PUBLIC run log); **TEST-SEND APPROVE after the fix**; C1–C13 PASS (C13 with notes); mode safety traced end-to-end (send-time tester re-resolution + per-row mode check); prod state matches contract | read-only | inbox |
 | FV1 | sonnet | batched fixes: sender `id` column + fixtures; masked/UUID dispatch input; synthetic previews + retention; would-send lines without subjects; reminders job survives a tester-lookup failure; workflow permissions/timeouts/concurrency; stale reminder skip; budget counts sends only; test-mode unsubscribe note; GO_LIVE + privacy wording | DONE — 10/10; suite 2224 (24 new/changed tests fail on the old code); `only_user_email` gone repo-wide; both workflows `contents: read` + `email-send` concurrency; commit `3d6bf1b` | listed | |
 | Lens C | opus | hq-security-reviewer | PASS_WITH_NOTES (sender `user_id`→`id` bug; dispatch input in log; workflow hardening) | read-only | inbox |
-| gates | — | migration apply ✓ → proof-check PASSED → push (mode off) → EMAIL_MODE=test → digest dry run → real test digest (C2/C3/C10) → docs | IN PROGRESS | | docs/reviews/adversarial-review-2026-12-05-ux-c.md |
+| gates | — | migration apply ✓ → proof-check PASSED → push (mode off) → EMAIL_MODE=test → digest dry run ✓ → real test digest ✗ (Resend: domain not verified — OWNER) → EMAIL_MODE back to off → docs | DONE except C2 delivery (owner blocker) | | docs/reviews/adversarial-review-2026-12-05-ux-c.md |
 
 ## Log
 - 2026-12-05 — board opened; 4 sonnet workers dispatched on disjoint write sets.
@@ -41,3 +41,24 @@ Brief: `UX_ROADMAP/BRIEF_C.md` (owner approved); README decisions 3 + 9 and the 
 - 2026-12-05 12:40 — Pushed `3afd00a` with EMAIL_MODE off; then **repo variable EMAIL_MODE=test set** (brief §1: test mode until a domain exists). **Digest DRY RUN 47520982656** (success): 3 testers resolved, all have accounts (0 unknown); 2 would queue, 1 empty digest skipped; nothing queued/sent; public log carries 8-char ids only — the only '@' strings are the sender address (`medconf-test@mediguide.co.uk`, public by nature) and action refs; artifact `email-previews-47520982656` (synthetic Oncology profile, `[TEST]` + banner, contact scrubbed, expires 2026-12-08). Screenshots `reports/ux/C/digest-preview-{mobile,desktop}-{light,dark}.png` — no horizontal overflow at 390 px; light + dark readable (C10).
 - Preview review → (a) deadlines section uncapped (26 items) + a duplicate title → follow-up to C-build (cap 10 + 'and N more' + dedupe) BEFORE the real test send; (b) **DATA BUG (out of Brief C scope, filed): 21 live AACR (source 18) events carry abstract_deadline 2026-12-07 with no evidence URL (incl. SABCS starting 8 Dec)** — a site-wide date stamped onto every AACR event; also drives Brief B auto abstract reminders → per-source AACR follow-up ticket recommended to the owner.
 - 2026-12-05 12:50 — Cap committed + pushed `60c72a7` (suite 2230). **First real test-mode digest run 47521566696 (success as a workflow):** builder created a minimal preferences row for 1 tester, queued 2 digests (2026-W49: '[TEST] … 2 new Dermatology events…', '[TEST] … 5 new Oncology events, 22 deadlines…'), skipped 1 empty; sender: mode=test cap=100, testers matched=3, listed_without_account=0 → **both rows `failed (http 403)` from Resend — nothing delivered.** Public-log scan: only the sender address appears. Cause unknown because the sender stores only the status code (by design) → follow-up to C-send: record Resend's error name + message with addresses redacted. Then reset the two rows to queued (CAS) and re-send.
+- 2026-12-05 12:55 — Error detail committed `5ea2aa7`; failed rows requeued (CAS); **retry run 47521920362**: idempotency held (`already_queued: 2`, nothing new), Resend refused both: `403 validation_error: The mediguide.co.uk domain is not verified` → the MedConf API key's Resend team does not have mediguide.co.uk verified (OWNER action). **EMAIL_MODE set back to `off`**; the two W49 test digests requeued (status queued) so they send once the owner fixes the domain and sets `test`. `UX_ROADMAP/EMAIL_GO_LIVE.md` gained a 'Blocker found' section with the exact steps.
+
+## Acceptance ledger (final)
+| id | result | evidence |
+|---|---|---|
+| C1 | PASS | off: both jobs 'nothing built/sent', exit 0 (tests + local + verifier) |
+| C2 | **BLOCKED (owner)** | pipeline proven: 2 testers' digests built + queued with `[TEST]` subject and banner, sent to Resend from the mediguide.co.uk sender; Resend 403 'domain is not verified'; no address in the public log |
+| C3 | PASS | 3 testers matched, 0 listed without account; non-testers only 'would send' (tests) |
+| C4 | PASS | live refuses resend.dev / mediguide.co.uk (incl. subdomains) / test list set (tests) |
+| C5 | PASS | retry run: `already_queued: 2`, nothing new (real constraint) |
+| C6 | PASS | cap 3 / 5 queued tests; reminders first |
+| C7 | PASS | `empty digest skipped` live (1 tester) |
+| C8 | PASS | dry run on production (all kinds, idempotent, invalid, anon) + route tests |
+| C9 | PASS | switches default off; disabled 'Coming soon' for non-admins |
+| C10 | PASS | artifact `email-previews-47520982656` (synthetic, 3-day retention); screenshots reports/ux/C/ light + dark, no overflow at 390 px |
+| C11 | PASS | privacy.md (provider, consent, retention); `delete_my_account()` removes outbox rows (dry run) |
+| C12 | PASS | selection tests (specialty expansion, non-clinical, windows) |
+| C13 | PASS | `UX_ROADMAP/EMAIL_GO_LIVE.md` (+ blocker section) |
+| Extra | PASS | unsaved event hides cancelled auto reminders, shows the save prompt immediately |
+
+**MISSION CLOSED 2026-12-05** except C2 delivery, which waits on the owner's Resend domain fix. Follow-ups: AACR 18 site-wide abstract deadline (21 rows 2026-12-07, incl. SABCS) — per-source ticket; `::add-mask::` for a mistakenly pasted address; re-armed manual reminder second email; GA network check on /email/unsubscribe.

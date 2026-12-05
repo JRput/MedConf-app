@@ -3,6 +3,17 @@
 Real users receive nothing until you complete this list. Until then the system runs in `off` or `test` mode.
 Settings live in GitHub: repo Settings, Secrets and variables, Actions. Variables are `EMAIL_MODE`, `EMAIL_FROM`, `EMAIL_DAILY_CAP`. Secrets are `RESEND_API_KEY`, `EMAIL_TEST_RECIPIENTS`.
 
+## Blocker found on 5 December 2026 — fix before test mode can deliver
+
+The first real test digests reached Resend, which refused them with
+`403 validation_error: The mediguide.co.uk domain is not verified`.
+The MedConf API key belongs to a Resend team or account where `mediguide.co.uk` is not verified.
+
+1. Open Resend → **Domains** in the SAME team that holds the "MedConf" API key. If `mediguide.co.uk` is not listed there, either add and verify it in that team, or create the MedConf key inside the team where Mediguide's domain is already verified and replace the `RESEND_API_KEY` secret.
+2. If the verified domain is a subdomain (for example `send.mediguide.co.uk`), change the `EMAIL_FROM` variable to an address on exactly that subdomain.
+3. Set the repository variable `EMAIL_MODE` back to `test` (it was switched to `off` after the failure).
+4. Run **Actions → Send weekly digest → Run workflow** with `dry_run` false. The two test digests for week 2026-W49 are still queued and will send; a new week builds fresh ones.
+
 ## Test mode now
 
 1. Make sure the secrets `RESEND_API_KEY` and `EMAIL_TEST_RECIPIENTS` exist, and the variable `EMAIL_FROM` is `MedConf test <medconf-test@mediguide.co.uk>`.
