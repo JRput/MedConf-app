@@ -135,6 +135,7 @@ def _drop_boilerplate_description(data: Dict[str, Any], label: str) -> None:
     if isinstance(desc, str) and description_boilerplate.is_boilerplate(desc):
         logger.info(f"description {label}: boilerplate rejected, written as NULL ({desc[:80]!r})")
         data["description"] = None
+        data["_desc_blanked"] = True    # popped by _apply_description_quality; a deliberate blank
 
 
 _DESC_QUALITY_COLUMN: Dict[str, bool] = {}
@@ -197,11 +198,13 @@ def _apply_description_quality(data: Dict[str, Any], label: str, stored: Optiona
     stored as extracted WITH their code (foreman decision 2026-12-05: a thin or logistics-bearing text beats nothing).
     description_quality always describes the text actually stored: 'ok' or the reason code. Only rows the
     scraper writes anyway are touched; the code write is skipped when the column does not exist."""
+    deliberate = bool(data.pop("_desc_blanked", False))
     if "description" not in data:
         return
     if not isinstance(data["description"], str) or not data["description"].strip():
-        # an explicit NULL / blank write (e.g. the boilerplate reject list) is not a "new text": write it as asked
-        code = "empty"
+        # an explicit NULL / blank write is not a "new text": write it as asked. 'blanked' only when a harmful
+        # text was refused (boilerplate list); a plain empty extraction stays 'empty' (still fillable).
+        code = description_quality.BLANKED if deliberate else "empty"
         if _description_quality_column_exists():
             data["description_quality"] = code
             data["description_checked_at"] = datetime.utcnow().isoformat()
@@ -215,7 +218,7 @@ def _apply_description_quality(data: Dict[str, Any], label: str, stored: Optiona
         logger.info(f"description {label}: refused ({res.reason}: {res.detail}) {str(data.get('description'))[:80]!r}")
         if stored is None:
             data["description"] = None
-            code = "empty"
+            code = description_quality.BLANKED
         else:
             data.pop("description")
             kept = _check_text(stored.get("description"), merged)

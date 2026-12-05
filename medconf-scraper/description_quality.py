@@ -58,6 +58,11 @@ BROKEN_REASONS = REASONS[:-1]
 NULL_ON_NO_GOOD = frozenset({"empty", "junk_markup", "wrong_edition", "template", "fees_admin",
                              "other_event", "truncated"})
 
+# description_quality code for a NULL written ON PURPOSE (a harmful text refused / nulled by the gate, the
+# boilerplate reject list, the rewrite tool or the remediator batch). A plain empty extraction stays 'empty'
+# and remains eligible for the fill-empty fixer; only 'blanked' is never refilled.
+BLANKED = "blanked"
+
 MIN_WORDS = 20
 # Owner asked for "about 40-80" words (the rewrite prompt still asks for 40-80); the gate accepts 30-90.
 STYLE_MIN_WORDS, STYLE_MAX_WORDS = 30, 90
@@ -409,6 +414,25 @@ def _check_other_event(t: str, title: str, organiser: Sequence[str] = ()) -> Opt
             break
     if acr or org:
         return f"no overlap with title subject; names '{(acr[0] if acr else org.group(0))}'"
+    return _lead_kind_mismatch(t, title, own, title_up)
+
+
+_LEAD_KIND_RX = re.compile(r"(?i)^\s*(?:this|the|our)\s+(?:[a-z-]+\s+){0,2}?(webinar|course|workshop|masterclass|seminar|symposium)\b")
+_TITLE_BIG_RX = re.compile(r"(?i)\b(?:congress|conference|annual meeting|summit|convention)\b")
+
+
+def _lead_kind_mismatch(t: str, title: str, own: Sequence[str], title_up: set) -> Optional[str]:
+    """The text opens by calling THIS event a webinar/course/workshop/... while the title is a congress or
+    conference, and it names another organisation (acronym or society) not the row's own: a pasted description
+    of a different event. (BOA Annual Congress carrying a BOTA / BESS / NJR webinar blurb.)"""
+    m = _LEAD_KIND_RX.match(t)
+    if not m or not _TITLE_BIG_RX.search(title or "") or re.search(r"(?i)\b" + m.group(1) + r"\b", title or ""):
+        return None
+    for a in re.finditer(r"\b[A-Z]{3,}\b", t):
+        w = a.group(0)
+        if w in _COMMON_ACRONYMS or w in title_up or w in _CAPS_WORDS or _is_own_org(w, own):
+            continue
+        return f"text describes a {m.group(1).lower()} run with '{w}', not this {_TITLE_BIG_RX.search(title).group(0).lower()}"
     return None
 
 

@@ -150,23 +150,37 @@ def _candidates(row: dict, page_text: str) -> List[str]:
 def is_deliberately_blank(row: dict) -> bool:
     """A NULL description that a quality gate / rewrite already checked and blanked on purpose."""
     return (not (row.get("description") or "").strip()
-            and bool(row.get("description_quality")) and bool(row.get("description_checked_at")))
+            and row.get("description_quality") == "blanked")
+
+
+def _own_society(row: dict) -> Optional[str]:
+    """The row's own organiser (source society code): row['_society'] when set, else the cached lookup
+    database.py uses. None on any failure."""
+    if row.get("_society"):
+        return row["_society"]
+    try:
+        import database
+        return database._society_for(row.get("source_id"))
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def _publishable(text: Optional[str], row: dict) -> bool:
     """check_description has no BROKEN reason AND the text passes the owner's style."""
     if not text:
         return False
+    soc = _own_society(row)
     try:
         res = description_quality.check_description(
             text, title=str(row.get("conference_name") or ""), start_date=row.get("start_date"),
             end_date=row.get("end_date"), city=row.get("city"), venue_name=row.get("venue_name"),
-            strict_style=True, organiser=[row["_society"]] if row.get("_society") else ())
+            strict_style=True, organiser=[soc] if soc else ())
     except Exception:  # noqa: BLE001 - an unreadable check means: write nothing
         return False
     if res.reason in description_quality.BROKEN_REASONS:
         return False
-    return description_quality.passes_style(text, city=row.get("city"), venue_name=row.get("venue_name"))
+    return description_quality.passes_style(text, city=row.get("city"), venue_name=row.get("venue_name"),
+                                            title=str(row.get("conference_name") or ""))
 
 
 def fix_description(
@@ -297,9 +311,8 @@ def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable
             except Exception:  # noqa: BLE001
                 pass
     base_count: dict = {}
-    for r in conferences:
-        if r.get("source_url"):
-            k = urldefrag(r["source_url"])[0].rstrip("/")
+    for r in conferences:       # all three URLs, as tools/rewrite_descriptions.py counts them
+        for k in {urldefrag(x)[0].rstrip("/") for x in (r.get("source_url"), r.get("booking_url"), r.get("organiser_url")) if x}:
             base_count[k] = base_count.get(k, 0) + 1
     log: List[dict] = []
     for r in batch:
@@ -316,7 +329,9 @@ def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable
         reason = row_fails_check(r, prices)
         if url:
             pace(url)
-        res = rewrite_row(r, llm, fetch=fetch, shell_titles=titles, shared=shared, robots_ok=robots_ok, prices=prices)
+        soc = _own_society(r)
+        res = rewrite_row({**r, "_society": soc} if soc else r, llm, fetch=fetch, shell_titles=titles, shared=shared, robots_ok=robots_ok, prices=prices,
+                          is_shared=lambda u: base_count.get(urldefrag(u)[0].rstrip("/"), 0) > 1)
         entry = {**res.log_fields(r["id"]), "reason": reason, "applied": "left"}
         if res.outcome == "written":
             ok = patch(r["id"], "description", res.new_text, expected=r.get("description"))
@@ -328,7 +343,7 @@ def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable
                 ok = patch(r["id"], "description", None, expected=r.get("description"))
                 entry["applied"] = "nulled" if ok else "skipped_changed"
                 if ok:
-                    _write_code(patch, r, "empty")
+                    _write_code(patch, r, "blanked")
             else:
                 entry["applied"] = "kept"
                 if reason:

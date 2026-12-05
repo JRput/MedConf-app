@@ -73,7 +73,7 @@ def test_insert_broken_text_is_stored_as_null(monkeypatch):
     sb = _install(monkeypatch)
     database.insert_conference({"conference_name": "Acute kidney injury update", "description": BROKEN})
     (_, p), = sb.writes
-    assert p["description"] is None and p["description_quality"] == "empty"
+    assert p["description"] is None and p["description_quality"] == "blanked"
 
 
 def test_update_broken_new_text_leaves_stored_text_untouched(monkeypatch):
@@ -202,3 +202,19 @@ def test_missing_baseline_key_is_never_red():
     base = {"sources": {"1": {"events": 100, "name": "S"}}}
     problems, adv = cr.evaluate(base, _cur(100, 5.0), [], _cur(100, 5.0))
     assert not any("description_ok_pct" in x for x in problems + adv)
+
+
+def test_plain_empty_extraction_is_coded_empty_not_blanked(monkeypatch):
+    sb = _install(monkeypatch)
+    database.insert_conference({"conference_name": "Acute kidney injury update", "description": None})
+    (_, p), = sb.writes
+    assert p["description_quality"] == "empty" and "_desc_blanked" not in p
+
+
+def test_boilerplate_reject_is_coded_blanked(monkeypatch):
+    import description_boilerplate
+    monkeypatch.setattr(description_boilerplate, "is_boilerplate", lambda t: True)
+    sb = _install(monkeypatch)
+    database.insert_conference({"conference_name": "Acute kidney injury update", "description": GOOD})
+    (_, p), = sb.writes
+    assert p["description"] is None and p["description_quality"] == "blanked" and "_desc_blanked" not in p

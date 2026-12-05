@@ -89,10 +89,19 @@ def test_unchecked_refill_is_refused():
 
 def test_deliberately_blanked_row_is_not_refilled():
     row = {"id": 7, "conference_name": "Spring Urology Meeting", "_page_html": GOOD_HTML,
-           "description": None, "description_quality": "empty", "description_checked_at": "2026-12-05T10:00:00"}
+           "description": None, "description_quality": "blanked", "description_checked_at": "2026-12-05T10:00:00"}
     assert fix_description(row, "", _no_llm) == (None, None)
-    row["description_checked_at"] = None          # never checked: the gated refill may still run
+    row["description_quality"] = "empty"          # a plain empty extraction: the gated refill may still run
     assert fix_description(row, "", _no_llm)[0]
+
+
+def test_plain_empty_checked_row_is_still_fillable_and_a_gap():
+    from remediator.detector import detect_gaps
+    row = {"id": 9, "conference_name": "Spring Urology Meeting", "_page_html": GOOD_HTML,
+           "description": None, "description_quality": "empty", "description_checked_at": "2026-12-05T10:00:00"}
+    assert fix_description(dict(row), "", _no_llm)[0]
+    assert "description" in detect_gaps(row, True)
+    assert "description" not in detect_gaps({**row, "description_quality": "blanked"}, True)
 
 
 def test_heuristic_text_is_whole_sentences_not_a_slice():
@@ -101,3 +110,37 @@ def test_heuristic_text_is_whole_sentences_not_a_slice():
     assert "[:320]" not in inspect.getsource(F.fix_description)
     val, method = fix_description({"id": 8, "conference_name": "Spring Urology Meeting", "_page_html": GOOD_HTML}, "", _no_llm)
     assert method == "heuristic_overview" and val.endswith(".") and val == LONG_OK
+
+
+def test_publishable_uses_the_source_society_and_the_title_n7(monkeypatch):
+    from remediator.fixers import description as F
+    seen = {}
+    real = F.description_quality.check_description
+    def spy(text, **kw):
+        seen["organiser"] = kw.get("organiser")
+        return real(text, **kw)
+    monkeypatch.setattr(F.description_quality, "check_description", spy)
+    monkeypatch.setattr(F, "_own_society", lambda row: "RCPsych")
+    styl = {}
+    realp = F.description_quality.passes_style
+    monkeypatch.setattr(F.description_quality, "passes_style", lambda t, **kw: styl.update(kw) or realp(t, **kw))
+    F._publishable(LONG_OK, {"id": 1, "conference_name": "Spring Urology Meeting", "source_id": 7})
+    assert seen["organiser"] == ["RCPsych"] and styl.get("title") == "Spring Urology Meeting"
+
+
+def test_rewrite_batch_counts_shared_pages_over_all_three_urls_n6(monkeypatch):
+    from remediator.fixers import description as F
+    got = {}
+    import description_rewrite as DR
+    def fake_rewrite_row(row, llm, **kw):
+        got["shared"] = kw["shared"]
+        got["is_shared"] = kw["is_shared"]("https://x.org/reg")
+        return DR.RewriteResult("fetch_failed")
+    monkeypatch.setattr(DR, "rewrite_row", fake_rewrite_row)
+    monkeypatch.setattr(F, "_own_society", lambda row: None)
+    bad = "a b c"
+    rows = [{"id": 1, "conference_name": "A", "description": bad, "source_url": "https://x.org/a", "booking_url": "https://x.org/reg"},
+            {"id": 2, "conference_name": "B", "description": bad, "source_url": "https://x.org/b", "booking_url": "https://x.org/reg"}]
+    F.rewrite_batch(rows, {}, lambda *a, **k: True, llm=lambda p: None, fetch=lambda u: None, cap=1,
+                    time_left=lambda: None, pace=lambda u: None)
+    assert got["is_shared"] is True and got["shared"] is False

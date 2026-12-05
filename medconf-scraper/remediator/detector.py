@@ -121,7 +121,7 @@ def detect_gaps(
     if not desc or len(desc) < 60:
         # A NULL that a quality gate / rewrite checked and blanked on purpose is not a gap to refill
         # (only the DESCRIPTION_REWRITE path touches it); a short stored text stays a gap.
-        blanked = not desc and row.get("description_quality") and row.get("description_checked_at")
+        blanked = not desc and row.get("description_quality") == "blanked"
         if not blanked:
             gaps.append("description")
 

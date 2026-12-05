@@ -156,6 +156,24 @@ def _meta(html: str, name: str) -> Optional[str]:
     return None
 
 
+_PRICE_LINE_RX = re.compile(
+    r"(?:[£$€]|\b(?:GBP|USD|EUR|CHF|HKD|SGD|BRL)\s?)\s?\d|\b\d[\d,]*(?:\.\d{1,2})?\s?(?:GBP|USD|EUR|pounds|euros|dollars)\b", re.I)
+_FEE_LABEL_RX = re.compile(
+    r"(?i)^\W*(?:(?:non[- ]?)?members?|fellows?|trainees?|students?|retired|concession(?:s|ary)?|early[- ]?bird|late|"
+    r"standard|delegates?|consultants?|nurses?|doctors?|all grades|full rate|day rate|international|uk)\b")
+_FEE_TABLE_RX = re.compile(r"(?is)<table\b.*?</table\s*>")
+
+
+def is_fee_line(line: str) -> bool:
+    """A fee-table line: carries a currency amount, or is a short price-category label ("Non-member all grades
+    except student / retired") with no sentence in it. Such lines say who pays what, not what the event is."""
+    if _PRICE_LINE_RX.search(line):
+        return True
+    words = line.split()
+    return (len(words) <= 12 and not re.search(r"[.!?]\s*$", line) and bool(_FEE_LABEL_RX.match(line))
+            and bool(re.search(r"(?i)\b(?:member|student|retired|concession|early|grades?|trainee|rate)", line)))
+
+
 def clean_page_text(html: str, limit: int = MAX_SOURCE_CHARS) -> str:
     """Main text of a page: meta description, then the headings / paragraphs / list items
     of <main> or <article> with chrome removed. Plain lines, deduplicated, capped."""
@@ -167,7 +185,7 @@ def clean_page_text(html: str, limit: int = MAX_SOURCE_CHARS) -> str:
         t = _norm(_html.unescape(re.sub(r"<[^>]+>", " ", t)))
         if not t or t.lower() in seen:
             return
-        if _LINE_CHROME_RE.search(t) or is_boilerplate(t):
+        if _LINE_CHROME_RE.search(t) or is_boilerplate(t) or is_fee_line(t):
             return
         if len(t.split()) < 4 and not t.endswith((".", ":")) and len(t) < 40 and not t.isupper():
             # short link-like fragments; short headings are kept below via the heading pass
@@ -187,6 +205,8 @@ def clean_page_text(html: str, limit: int = MAX_SOURCE_CHARS) -> str:
             body = m.group(1)
             break
     body = re.sub(r"(?is)<(script|style|noscript)\b.*?</\1\s*>", " ", body)
+    # a table that carries a price is a fee table: its labels are ticket categories, not event content
+    body = _FEE_TABLE_RX.sub(lambda m: " " if _PRICE_LINE_RX.search(re.sub(r"<[^>]+>", " ", m.group(0))) else m.group(0), body)
     for chunk in _BLOCK_SPLIT_RE.split(body):
         add(chunk)
     out, n = [], 0
@@ -214,6 +234,15 @@ def _host(u: str) -> str:
     return h[4:] if h.startswith("www.") else h
 
 
+def _extractor_class(source_id):
+    """The registered extractor CLASS of the row's source (class attributes only; None when unknown)."""
+    try:
+        from extractors import EXTRACTOR_REGISTRY
+        return EXTRACTOR_REGISTRY.get(source_id)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def candidate_urls(row: dict) -> List[Tuple[str, str]]:
     """(which, url) in order: source_url, booking_url, organiser_url. The organiser URL counts only on the
     same host as the source or booking URL (the event's own site / registration host); nothing else is
@@ -223,9 +252,17 @@ def candidate_urls(row: dict) -> List[Tuple[str, str]]:
         return u.split("#")[0] if u.lower().startswith(("http://", "https://")) else None
     out, seen = [], set()
     src, bk, org = ok(row.get("source_url")), ok(row.get("booking_url")), ok(row.get("organiser_url"))
+    ext = _extractor_class(row.get("source_id"))
+    forbidden = tuple(h.lower() for h in (getattr(ext, "FORBIDDEN_HOSTS", ()) or ()))
+    discovery_off = ext is not None and getattr(ext, "DISCOVERY_ENABLED", True) is False
     for which, u in (("source_url", src), ("booking_url", bk), ("organiser_url", org)):
         if not u or u.rstrip("/") in seen:
             continue
+        h = _host(u)
+        if forbidden and any(h == f or h.endswith("." + f) for f in forbidden):
+            continue                         # a terms-barred host: never fetched, whatever field it sits in
+        if discovery_off and which != "source_url":
+            continue                         # discovery off: only the row's own source page is followed
         if which == "organiser_url" and _host(u) not in {_host(x) for x in (src, bk) if x}:
             continue
         seen.add(u.rstrip("/"))
@@ -444,6 +481,39 @@ def _own_names(row: dict) -> list:
     return [soc] if soc else []
 
 
+def foreign_places(text: str, title: str, own: Iterable[str] = ()) -> List[str]:
+    """Place names (UK + world gazetteer, location.py) stated in `text` that are neither in the event title nor
+    inside an organiser's name ("Royal College of Surgeons of Edinburgh") nor the row's own organiser: a venue /
+    logistics mention that the page, not the stored row, supplied ("face-to-face venue in Bristol")."""
+    try:
+        import location
+        from description_quality import _place_is_not_venue
+        d = location._get()
+    except Exception:  # noqa: BLE001 - an unreadable gazetteer must not block a valid text
+        return []
+    own_low = " ".join(str(o).lower() for o in own if o)
+    runs = [m.group(0) for m in re.finditer(r"(?:[A-Z][\w'’.-]*)(?:\s+(?:of\s+)?[A-Z][\w'’.-]*){0,2}", text)]
+    found: List[str] = []
+    for run in runs:
+        words = run.split()
+        for n in (3, 2, 1):
+            hit = None
+            for i in range(0, len(words) - n + 1):
+                cand = " ".join(words[i:i + n]).strip(".,;:'’")
+                k = location._key(cand)
+                if not k or k in location._NO_SUBSTRING and n == 1:
+                    continue
+                if k in d.uk_idx or k in d.world_idx:
+                    hit = cand
+                    break
+            if hit:
+                if hit.lower() in own_low or _place_is_not_venue(hit, text, title):
+                    break
+                found.append(hit)
+                break
+    return list(dict.fromkeys(found))
+
+
 def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
              source: Optional[str] = None) -> List[str]:
     """Issues (empty = valid): strict quality check + owner style + subject mention."""
@@ -458,6 +528,9 @@ def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
         issues.append("does not mention the event's name or subject")
     if _PLACE_PHRASE_RX.search(text):
         issues.append("states where or when the event is held (venue / date wording)")
+    places = foreign_places(text, kw["title"], _own_names(row))
+    if places:
+        issues.append("names a place that is not in the event title (venue / logistics): " + ", ".join(places[:3]))
     if source is not None:
         bad = ungrounded_terms(text, source, kw["title"])
         if bad:

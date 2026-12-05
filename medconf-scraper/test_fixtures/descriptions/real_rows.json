@@ -218,5 +218,16 @@
   "venue_name": null,
   "source_id": 131,
   "society": "BOA"
+ },
+ {
+  "id": 4325,
+  "conference_name": "BOA Annual Congress",
+  "description": "This online webinar is a collaboration between BOTA, BESS-Trainee and the NJR aiming to inform trainees about the role of the NJR, how to access the wealth of information it contains and information about research opportunities. This online webinar is a collaboration between BOTA, BESS-Trainee and the NJR aiming to inform trainees about the role of the NJR, how to access the wealth of information it contains and information about research opportunities.",
+  "start_date": "2027-09-14",
+  "end_date": "2027-09-17",
+  "city": "Liverpool",
+  "venue_name": null,
+  "source_id": 88,
+  "society": "BOA"
  }
 ]

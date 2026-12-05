@@ -224,7 +224,7 @@ def test_written_and_nulled_rows_get_their_code_when_the_column_exists():
     assert (1, "description_quality", "ok", None) in p.calls
     p2 = Patcher()
     batch([row(description=HARMFUL, description_quality=None, description_checked_at=None)], p2, LLM("x.", "x."), cap=5)
-    assert (1, "description_quality", "empty", None) in p2.calls
+    assert (1, "description_quality", "blanked", None) in p2.calls
 
 
 def test_no_good_action_and_constant():
@@ -438,3 +438,42 @@ def test_event_name_words_from_the_page_heading_do_not_count_as_support():
     t = ("The 25th European Congress of Internal Medicine, ECIM 2027, is a gathering for internal medicine specialists. "
          "The event features presentations, discussions and networking opportunities.")
     assert len(D.unsupported_sentences(t, page, "ECIM 2027, 31 March – 3 April 2027, Paris")) == 2
+
+
+# ---- review wave 3 (N3 / N5)
+import os as _os
+_FX4040 = _os.path.join(_os.path.dirname(__file__), "test_fixtures", "descriptions", "page_4040_emsas.html")
+
+
+def test_fee_table_labels_never_reach_the_prompt_text_4040():
+    text = D.clean_page_text(open(_FX4040, encoding="utf-8").read())
+    assert "retired" not in text.lower() and "non-member" not in text.lower()
+    assert "EMSAS Conference features keynote sessions" in text
+    assert D.is_fee_line("Early bird member \u00a3250") and D.is_fee_line("Non-member student / retired")
+    assert not D.is_fee_line("Students and trainees will find the sessions on airway management especially useful.")
+
+
+def test_output_naming_a_place_not_in_title_or_organiser_fails_validation_4040():
+    row = {"id": 4040, "conference_name": "EMSAS Conference 2026", "city": None, "venue_name": None}
+    bad = ("The annual EMSAS Conference gives SAS grade clinicians keynote talks and CPD focussed sessions to refresh "
+           "their knowledge. It runs as a hybrid event with face-to-face components in Bristol and online access to the content.")
+    issues = D.validate(bad, row)
+    assert any("Bristol" in i for i in issues), issues
+    good = ("The annual EMSAS Conference gives SAS grade clinicians keynote talks and CPD focussed sessions to refresh "
+            "their knowledge, with updates from the EMSAS executive committee. Content can be watched online at your convenience.")
+    assert not any("place" in i for i in D.validate(good, row))
+    # a place in the title or an organiser's name is not a venue mention
+    assert D.foreign_places("Run by the Royal College of Surgeons of Edinburgh.", "Hernia Course") == []
+    assert D.foreign_places("Leeds Hernia Day covers repair of hernias in adults.", "Leeds Hernia Day") == []
+
+
+def test_forbidden_host_and_discovery_off_sources_never_yield_the_barred_url_n5():
+    row = {"source_id": 169, "source_url": "https://www.diabetes.org.uk/professionals/diary/x",
+           "booking_url": "https://dukpc.diabetes.org.uk/register", "organiser_url": "https://www.diabetes.org.uk/other"}
+    urls = [u for _, u in D.candidate_urls(row)]
+    assert urls == ["https://www.diabetes.org.uk/professionals/diary/x"], urls
+    row2 = {"source_id": 169, "source_url": "https://dukpc.diabetes.org.uk/event", "booking_url": None, "organiser_url": None}
+    assert D.candidate_urls(row2) == []
+    # an ordinary source keeps all three candidates
+    row3 = {"source_id": 1, "source_url": "https://a.org/e", "booking_url": "https://b.org/r", "organiser_url": "https://a.org/o"}
+    assert [w for w, _ in D.candidate_urls(row3)] == ["source_url", "booking_url", "organiser_url"]

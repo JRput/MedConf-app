@@ -151,6 +151,19 @@ def test_other_event_false_positives_pass(rid):
         assert run(row).reason != "other_event", (rid, "without the organiser hint")
 
 
+def test_other_event_webinar_blurb_on_a_congress_4325():
+    row = ROWS[4325]
+    assert run(row, organiser=[row.get("society")]).reason == "other_event"
+    assert run(row).reason == "other_event"
+    # the congress' own text about its own organiser, or a course titled course, is not flagged
+    ok = ("This annual congress brings together orthopaedic surgeons and trainees for three days of lectures on "
+          "arthroplasty, trauma and spinal surgery, with workshops and a trade exhibition for the whole team.")
+    assert check_description(ok, title="BOA Annual Congress", strict_style=False).reason != "other_event"
+    ws = ("This workshop is a collaboration between BOTA and the NJR aiming to inform trainees about registry data "
+          "and research opportunities in orthopaedic surgery across the whole country.")
+    assert check_description(ws, title="NJR Registry Workshop", strict_style=False).reason != "other_event"
+
+
 def test_other_event_requires_an_event_and_not_own_organiser():
     t = ("Delegates also attend the Royal College of Surgeons annual meeting 2026 for a week of lectures on "
          "wound care, sutures and theatre safety for general surgeons and trainees across the region.")

@@ -188,7 +188,7 @@ def apply_one(client, row, res, quality_col, reason=None, strict_blank=False):
     if kind == "written":
         payload, q = {"description": res.new_text}, "ok"
     elif kind == "nulled":
-        payload, q = {"description": None}, "empty"
+        payload, q = {"description": None}, "blanked"
     else:
         if not quality_col or not reason:
             return "kept"
