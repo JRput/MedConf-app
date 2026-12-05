@@ -453,6 +453,11 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                         # re-detail (the listing changed, self-heal) keeps plain semantics,
                         # so a real move in-person -> online or a cleared deadline lands.
                         changes = _non_destructive_changes(existing, cleaned, evidence)
+                        if keep_stored:
+                            # a page that yielded nothing must not flip stored True flags to the validator's False defaults
+                            for k in ("cpd_accredited", "is_on_demand", "is_flagship", "is_sold_out"):
+                                if existing.get(k) is True and changes.get(k) is False:
+                                    changes.pop(k)
                     else:
                         changes = {k: v for k, v in cleaned.items() if existing.get(k) != v}
                     if changes:

@@ -41,11 +41,24 @@ def _detail(pw_page, name, source_id=6):
     return e.extract_detail(pw_page, {"title": "x", "booking_url": "https://rcem.ac.uk/x/"}, lambda p: None)
 
 
-def test_source6_on_demand_page_is_marked_on_demand(pw_page):
+def test_source6_recording_page_is_never_on_demand_and_has_no_dates(pw_page):
+    # D1: source 7 owns recordings; a source-6 row on a recording page would duplicate it
     out = _detail(pw_page, "rcem_on_demand_clinical_toxicology_2026-12-05.html")
-    assert out["is_on_demand"] is True
-    assert out["start_date"] == "2027-07-01"
-    assert out["event_format"] == "online"
+    assert not out.get("is_on_demand")
+    assert not out.get("start_date") and not out.get("end_date")
+
+
+def test_source6_final_url_under_on_demand_suppresses_dates(pw_page):
+    # no notice text, but the page's final URL (after redirects) is under /on-demand/
+    pw_page.route("**/*", lambda r: r.fulfill(status=200, content_type="text/html",
+                  body=(FIX / "rcem_live_page_access_wording_2026-12-05.html").read_text()
+                       .replace("Available until 1 July 2027", "Friday 19 June 2027")))
+    pw_page.goto("https://rcem.ac.uk/on-demand/x/")
+    e = RCEMExtractor.__new__(RCEMExtractor)
+    e.source_id = 6
+    out = e.extract_detail(pw_page, {"title": "x", "booking_url": "https://rcem.ac.uk/virtual-events/x/"}, lambda p: None)
+    pw_page.unroute("**/*")
+    assert not out.get("is_on_demand") and not out.get("start_date")
 
 
 def test_source6_access_wording_without_on_demand_notice_gives_no_event_date(pw_page):

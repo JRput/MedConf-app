@@ -226,17 +226,16 @@ class RCEMExtractor(BaseExtractor):
         line1 = headline[0] if headline else ""
         line2 = headline[1] if len(headline) > 1 else ""
 
-        # An "Available until <date>" headline is an ACCESS deadline, not an event date. On source 6/8
-        # pages (live calendar) it appears when the event has become a recording: such a page also says
-        # "this is not a live event / an on-demand event" -> it IS an on-demand row (access date = start_date,
-        # the is_on_demand contract). Without that notice the access date is never used as an event date.
-        access_wording = bool(_ACCESS_DEADLINE_RE.search(f"{joined} {line1} {line2}"))
+        # Source 7 owns the on-demand recordings. On any other source a recording page (the
+        # "this is not a live event" notice, or a final URL under /on-demand/ after redirects) is a
+        # duplicate of a source-7 row: its access date is never an event date and the row never
+        # becomes on-demand (it stays archived). An "Available until" headline without either
+        # signal is likewise never used as an event date.
         suppress_dates = False
-        if access_wording and not is_on_demand:
-            if self._on_demand_notice(page):
-                is_on_demand = True
-            else:
-                suppress_dates = True
+        if not is_on_demand:
+            access_wording = bool(_ACCESS_DEADLINE_RE.search(f"{joined} {line1} {line2}"))
+            suppress_dates = (access_wording or self._on_demand_notice(page)
+                              or "/on-demand/" in (getattr(page, "url", "") or "").lower())
 
         # ---- Dates --------------------------------------------------------
         start_date, end_date, original_date = self._extract_dates(

@@ -383,3 +383,14 @@ def test_tier_of_dropped_past_session_is_not_written(monkeypatch):
     written = [t for batch in rec.tiers for t in batch]
     assert [t["price_gbp"] for t in written] == [95]
     assert written[0].get("session_id") == "u0"
+
+
+# N1. old code: on the kept-stored-sessions path validator False defaults overwrote stored True flags.
+def test_kept_stored_sessions_never_flip_true_flags_to_false(monkeypatch):
+    existing = _row(archived=False, cpd_accredited=True, is_on_demand=True, is_flagship=True, is_sold_out=True)
+    rec = _run(monkeypatch, existing,
+               _detail(sessions=[], cpd_accredited=False, is_on_demand=False, is_flagship=False, is_sold_out=False),
+               stored=[_s(6)])
+    ch = rec.updates[0][1] if rec.updates else {}
+    for k in ("cpd_accredited", "is_on_demand", "is_flagship", "is_sold_out"):
+        assert k not in ch
