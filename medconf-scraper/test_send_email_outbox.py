@@ -205,7 +205,7 @@ def test_reminder_success_does_not_touch_digest_timestamp():
 @pytest.mark.parametrize("code", [429, 500, 503])
 def test_transient_retries_twice_then_fails(code):
     sb = FakeSb([row(1)], USERS)
-    c, calls = client(lambda r: httpx.Response(code, json={"message": "x"}))
+    c, calls = client(lambda r: httpx.Response(code))
     go(sb, TEST, c)
     assert (by_id(sb, "r1")["status"], by_id(sb, "r1")["attempts"]) == ("queued", 1)
     go(sb, TEST, c)
@@ -226,12 +226,12 @@ def test_network_error_is_transient():
     assert r["status"] == "queued" and r["attempts"] == 1 and r["error"] == "network ConnectError"
 
 
-def test_permanent_failure_marks_failed_with_status_only():
+def test_permanent_failure_redacts_address_from_message():
     sb = FakeSb([row(1)], USERS)
     c, _ = client(lambda r: httpx.Response(422, json={"message": "invalid to tester@example.com"}))
     go(sb, TEST, c)
     r = by_id(sb, "r1")
-    assert r["status"] == "failed" and r["error"] == "http 422" and "@" not in r["error"]
+    assert r["status"] == "failed" and r["error"] == "http 422: invalid to [email]"
 
 
 def test_headers_and_body_for_resend():
@@ -351,3 +351,30 @@ def test_log_holds_no_user_id_subject_or_title():
     _, lines = go(sb, TEST, c)
     blob = "\n".join(lines)
     assert "5f3c9a1e" not in blob and "[TEST]" not in blob and "example.com" not in blob
+
+
+def test_403_body_is_stored_and_printed_redacted_with_name():
+    body = {"statusCode": 403, "name": "validation_error",
+            "message": "You can only send testing emails to your own email address (owner@example.com). Verify a domain."}
+    sb = FakeSb([row(1)], USERS)
+    c, _ = client(lambda r: httpx.Response(403, json=body))
+    _, lines = go(sb, TEST, c)
+    err = by_id(sb, "r1")["error"]
+    assert err.startswith("http 403 validation_error: You can only send testing emails")
+    assert "[email]" in err and "@" not in err and len(err) <= 200
+    assert any("validation_error" in l for l in lines) and all("@" not in l for l in lines)
+
+
+def test_error_text_is_capped_and_non_json_is_code_only():
+    long = httpx.Response(400, json={"name": "n", "message": "x" * 500})
+    assert len(so.error_text(long)) == 200
+    assert so.error_text(httpx.Response(502, text="<html>bad gateway a@b.io</html>")) == "http 502"
+    assert so.error_text(httpx.Response(400, json=["a@b.io"])) == "http 400"
+    assert so.error_text(httpx.Response(400, json={"x": 1})) == "http 400"
+
+
+def test_transient_error_also_carries_name():
+    sb = FakeSb([row(1)], USERS)
+    c, _ = client(lambda r: httpx.Response(429, json={"name": "rate_limit_exceeded", "message": "slow down"}))
+    go(sb, TEST, c)
+    assert by_id(sb, "r1")["error"] == "http 429 rate_limit_exceeded: slow down"

@@ -29,6 +29,7 @@ Exit 0 on a normal run (individual row failures are recorded, not fatal),
 
 import argparse
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional, Tuple
@@ -92,6 +93,33 @@ def _is_stale(row: dict, now: datetime) -> bool:
     return now - created > STALE_REMINDER
 
 
+_EMAIL_RE = re.compile(r"[^\s<>\"'(),;:]+@[^\s<>\"'(),;]+")
+ERROR_CAP = 200
+
+
+def redact(text: str) -> str:
+    return _EMAIL_RE.sub("[email]", text)
+
+
+def error_text(resp: httpx.Response) -> str:
+    """`http <code> <name>: <message>` from Resend's JSON error body, addresses redacted, capped."""
+    base = f"http {resp.status_code}"
+    try:
+        body = resp.json()
+    except ValueError:
+        return base
+    if not isinstance(body, dict):
+        return base
+    name, msg = body.get("name"), body.get("message")
+    if not isinstance(name, str) and not isinstance(msg, str):
+        return base
+    if isinstance(name, str):
+        base += f" {name}"
+    if isinstance(msg, str):
+        base += f": {msg}"
+    return redact(base)[:ERROR_CAP]
+
+
 def classify_status(code: int) -> str:
     """'sent' | 'transient' | 'permanent' for a Resend HTTP status."""
     if 200 <= code < 300:
@@ -132,7 +160,7 @@ def send_via_resend(client: httpx.Client, api_key: str, sender: str, to_addr: st
         except ValueError:
             mid = None
         return "sent", mid, ""
-    return outcome, None, f"http {resp.status_code}"
+    return outcome, None, error_text(resp)
 
 
 def _live_recipient(sb, user_id: str) -> Optional[str]:
