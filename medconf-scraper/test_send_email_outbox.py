@@ -231,7 +231,7 @@ def test_permanent_failure_redacts_address_from_message():
     c, _ = client(lambda r: httpx.Response(422, json={"message": "invalid to tester@example.com"}))
     go(sb, TEST, c)
     r = by_id(sb, "r1")
-    assert r["status"] == "failed" and r["error"] == "http 422: invalid to [email]"
+    assert r["status"] == "failed" and r["error"] == "http 422: [message withheld]"
 
 
 def test_headers_and_body_for_resend():
@@ -360,15 +360,16 @@ def test_403_body_is_stored_and_printed_redacted_with_name():
     c, _ = client(lambda r: httpx.Response(403, json=body))
     _, lines = go(sb, TEST, c)
     err = by_id(sb, "r1")["error"]
-    assert err.startswith("http 403 validation_error: You can only send testing emails")
-    assert "[email]" in err and "@" not in err and len(err) <= 200
-    assert any("validation_error" in l for l in lines) and all("@" not in l for l in lines)
+    assert err == "http 403 validation_error: [message withheld]"
+    assert any("failed (http 403 validation_error)" in l for l in lines)
+    assert all("testing emails" not in l and "@" not in l for l in lines)
 
 
 def test_error_text_is_capped_and_non_json_is_code_only():
     long = httpx.Response(400, json={"name": "n", "message": "x" * 500})
     assert len(so.error_text(long)) == 200
     assert so.error_text(httpx.Response(502, text="<html>bad gateway a@b.io</html>")) == "http 502"
+    assert so.public_error(httpx.Response(502, text="x")) == "http 502"
     assert so.error_text(httpx.Response(400, json=["a@b.io"])) == "http 400"
     assert so.error_text(httpx.Response(400, json={"x": 1})) == "http 400"
 
@@ -378,3 +379,35 @@ def test_transient_error_also_carries_name():
     c, _ = client(lambda r: httpx.Response(429, json={"name": "rate_limit_exceeded", "message": "slow down"}))
     go(sb, TEST, c)
     assert by_id(sb, "r1")["error"] == "http 429 rate_limit_exceeded: slow down"
+
+
+@pytest.mark.parametrize("variant", ["a@b.io", "a%40b.io", "a%40B.io", "a\uff20b.io", "a&#64;b.io"])
+def test_message_with_any_at_variant_is_withheld(variant):
+    r = httpx.Response(403, json={"name": "x_y", "message": f"cannot send to {variant}"})
+    assert so.error_text(r) == "http 403 x_y: [message withheld]"
+    assert variant not in so.error_text(r) and variant not in so.public_error(r)
+
+
+def test_control_chars_and_newlines_stripped_from_stored_message():
+    r = httpx.Response(400, json={"name": "bad", "message": "line1\nline2\r\x1b[31mred\x00end"})
+    out = so.error_text(r)
+    assert "\n" not in out and "\r" not in out and "\x1b" not in out and "\x00" not in out
+    assert out.startswith("http 400 bad: line1 line2")
+
+
+@pytest.mark.parametrize("name", ["Validation Error", "has space", "UPPER", "a" * 65, "x1", "a\nb"])
+def test_public_name_allow_list_rejects(name):
+    r = httpx.Response(403, json={"name": name, "message": "m"})
+    assert so.public_error(r) == "http 403"
+
+
+def test_public_name_allow_list_accepts_snake_case():
+    assert so.public_error(httpx.Response(403, json={"name": "validation_error"})) == "http 403 validation_error"
+
+
+def test_printed_line_has_no_message_text():
+    sb = FakeSb([row(1)], USERS)
+    c, _ = client(lambda r: httpx.Response(422, json={"name": "invalid_to", "message": "secret provider words"}))
+    _, lines = go(sb, TEST, c)
+    assert all("secret provider words" not in l for l in lines)
+    assert "secret provider words" in by_id(sb, "r1")["error"]

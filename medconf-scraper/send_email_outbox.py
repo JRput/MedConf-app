@@ -101,23 +101,42 @@ def redact(text: str) -> str:
     return _EMAIL_RE.sub("[email]", text)
 
 
-def error_text(resp: httpx.Response) -> str:
-    """`http <code> <name>: <message>` from Resend's JSON error body, addresses redacted, capped."""
-    base = f"http {resp.status_code}"
+_NAME_RE = re.compile(r"^[a-z_]{1,64}$")
+_CTRL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+")
+_AT_VARIANTS = ("@", "%40", "\uff20", "&#64;")
+
+
+def _body(resp: httpx.Response):
     try:
         body = resp.json()
     except ValueError:
-        return base
+        return None, None
     if not isinstance(body, dict):
-        return base
+        return None, None
     name, msg = body.get("name"), body.get("message")
-    if not isinstance(name, str) and not isinstance(msg, str):
-        return base
-    if isinstance(name, str):
-        base += f" {name}"
-    if isinstance(msg, str):
-        base += f": {msg}"
-    return redact(base)[:ERROR_CAP]
+    return (name if isinstance(name, str) else None), (msg if isinstance(msg, str) else None)
+
+
+def public_error(resp: httpx.Response) -> str:
+    """Safe for the PUBLIC run log: status code and an allow-listed name only."""
+    name, _ = _body(resp)
+    out = f"http {resp.status_code}"
+    if name and _NAME_RE.match(name):
+        out += f" {name}"
+    return out
+
+
+def error_text(resp: httpx.Response) -> str:
+    """Private DB value: `http <code> <name>: <message>`; message sanitised, withheld if it may hold an address."""
+    name, msg = _body(resp)
+    out = f"http {resp.status_code}"
+    if name:
+        out += " " + _CTRL_RE.sub(" ", name).strip()
+    if msg:
+        clean = _CTRL_RE.sub(" ", msg).strip()
+        low = clean.lower()
+        out += ": " + ("[message withheld]" if any(v in low for v in _AT_VARIANTS) else clean)
+    return out[:ERROR_CAP]
 
 
 def classify_status(code: int) -> str:
@@ -129,12 +148,12 @@ def classify_status(code: int) -> str:
     return "permanent"
 
 
-def send_via_resend(client: httpx.Client, api_key: str, sender: str, to_addr: str, row: dict) -> Tuple[str, Optional[str], str]:
-    """Returns (outcome, provider_message_id, error). The error never holds an address."""
+def send_via_resend(client: httpx.Client, api_key: str, sender: str, to_addr: str, row: dict) -> Tuple[str, Optional[str], str, str]:
+    """Returns (outcome, provider_message_id, db_error, public_error); only public_error may be printed."""
     payload = row.get("payload") or {}
     html, text, unsub = payload.get("html"), payload.get("text"), payload.get("unsubscribe_url")
     if not html or not unsub:
-        return "permanent", None, "payload incomplete"
+        return "permanent", None, "payload incomplete", "payload incomplete"
     body = {
         "from": sender,
         "to": [to_addr],
@@ -152,15 +171,16 @@ def send_via_resend(client: httpx.Client, api_key: str, sender: str, to_addr: st
             headers={"Authorization": f"Bearer {api_key}", "Idempotency-Key": str(row["id"])},
         )
     except httpx.HTTPError as e:
-        return "transient", None, f"network {type(e).__name__}"
+        msg = f"network {type(e).__name__}"
+        return "transient", None, msg, msg
     outcome = classify_status(resp.status_code)
     if outcome == "sent":
         try:
             mid = resp.json().get("id")
         except ValueError:
             mid = None
-        return "sent", mid, ""
-    return outcome, None, error_text(resp)
+        return "sent", mid, "", ""
+    return outcome, None, error_text(resp), public_error(resp)
 
 
 def _live_recipient(sb, user_id: str) -> Optional[str]:
@@ -246,7 +266,7 @@ def run(sb, settings: ec.EmailSettings, api_key: Optional[str], client: Optional
             counts["would_send"] += 1
             return True
 
-        outcome, mid, err = send_via_resend(client, api_key, settings.sender, to_addr, row)
+        outcome, mid, err, pub = send_via_resend(client, api_key, settings.sender, to_addr, row)
         attempts = int(row.get("attempts") or 0)
         stamp = clock.isoformat()
         if outcome == "sent":
@@ -264,11 +284,11 @@ def run(sb, settings: ec.EmailSettings, api_key: Optional[str], client: Optional
         if outcome == "transient" and attempts + 1 < MAX_ATTEMPTS:
             _update(sb, rid, {"attempts": attempts + 1, "error": err})
             counts["queued_retry"] += 1
-            out(f"row {rid} {kind}: transient failure ({err}), attempt {attempts + 1}, stays queued")
+            out(f"row {rid} {kind}: transient failure ({pub}), attempt {attempts + 1}, stays queued")
         else:
             _update(sb, rid, {"status": "failed", "attempts": attempts + 1, "error": err})
             counts["failed"] += 1
-            out(f"row {rid} {kind}: failed ({err})")
+            out(f"row {rid} {kind}: failed ({pub})")
         return False
 
     used = 0
