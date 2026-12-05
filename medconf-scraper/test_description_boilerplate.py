@@ -8,6 +8,10 @@ GENUINE = ("The ESMO Asia Congress 2026 brings together oncologists from across 
            "to discuss practice-changing trials and regional treatment guidelines.")
 
 
+GENUINE_LONG = (GENUINE + " Sessions cover lung, breast and gastrointestinal cancers, with trainee prize "
+                "presentations and panel discussions led by invited faculty.")
+
+
 def test_esmo_sentence_rejected():
     assert is_boilerplate(ESMO)
     assert is_boilerplate("  " + ESMO.lower().replace(" ", "\n"))
@@ -39,5 +43,5 @@ def test_fixer_never_writes_boilerplate():
                               lambda p: ESMO) == (None, None)
     # LLM returns boilerplate: its output is rejected, clean heuristic text wins.
     val, method = fx.fix_description({"id": 2, "conference_name": "X"},
-                                     GENUINE + "\n" + GENUINE, lambda p: ESMO)
+                                     GENUINE_LONG + "\n" + GENUINE_LONG, lambda p: ESMO)
     assert method == "heuristic_overview" and not is_boilerplate(val)

@@ -138,7 +138,7 @@ def _drop_boilerplate_description(data: Dict[str, Any], label: str) -> None:
 
 
 _DESC_QUALITY_COLUMN: Dict[str, bool] = {}
-_DESC_COLS = "conference_name,start_date,end_date,city,venue_name,description"
+_DESC_COLS = "conference_name,start_date,end_date,city,venue_name,description,source_id"
 
 
 def _description_quality_column_exists() -> bool:
@@ -160,10 +160,27 @@ def _description_quality_column_exists() -> bool:
     return _DESC_QUALITY_COLUMN["conferences"]
 
 
+_SOCIETY_BY_SOURCE: Dict[Any, Optional[str]] = {}
+
+
+def _society_for(source_id: Any) -> Optional[str]:
+    """The source's society code (its own organiser for the other_event check); cached, None on any failure."""
+    if source_id is None:
+        return None
+    if source_id not in _SOCIETY_BY_SOURCE:
+        try:
+            rows = supabase.table("scraper_sources").select("society").eq("id", source_id).limit(1).execute().data
+            _SOCIETY_BY_SOURCE[source_id] = (rows[0].get("society") if rows else None)
+        except Exception:  # noqa: BLE001
+            return None
+    return _SOCIETY_BY_SOURCE[source_id]
+
+
 def _check_text(text: Any, row: Dict[str, Any]):
     try:
+        soc = _society_for(row.get("source_id"))
         return description_quality.check_description(
-            text, title=str(row.get("conference_name") or ""), start_date=row.get("start_date"),
+            text, organiser=[soc] if soc else (), title=str(row.get("conference_name") or ""), start_date=row.get("start_date"),
             end_date=row.get("end_date"), city=row.get("city"), venue_name=row.get("venue_name"),
             strict_style=True)
     except Exception as e:  # noqa: BLE001 - the check must never lose a scrape
@@ -175,8 +192,9 @@ def _apply_description_quality(data: Dict[str, Any], label: str, stored: Optiona
     """Quality gate on the description about to be written. `stored` = the stored row for an update
     (None on insert; the merged row supplies title/dates/place to the check).
 
-    A NEW text with a BROKEN reason is never written: insert stores NULL, update leaves the stored text
-    untouched (key removed from `data`). A style-only failure (contains_logistics) is written as before.
+    A NEW text with a HARMFUL reason (description_quality.NULL_ON_NO_GOOD) is never written: insert stores NULL,
+    update leaves the stored text untouched (key removed from `data`). `too_thin` and `contains_logistics` are
+    stored as extracted WITH their code (foreman decision 2026-12-05: a thin or logistics-bearing text beats nothing).
     description_quality always describes the text actually stored: 'ok' or the reason code. Only rows the
     scraper writes anyway are touched; the code write is skipped when the column does not exist."""
     if "description" not in data:
@@ -193,7 +211,7 @@ def _apply_description_quality(data: Dict[str, Any], label: str, stored: Optiona
     if res is None:
         return
     code = res.reason or "ok"
-    if res.reason in description_quality.BROKEN_REASONS:
+    if res.reason in description_quality.NULL_ON_NO_GOOD:
         logger.info(f"description {label}: refused ({res.reason}: {res.detail}) {str(data.get('description'))[:80]!r}")
         if stored is None:
             data["description"] = None

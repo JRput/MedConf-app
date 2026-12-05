@@ -10,7 +10,8 @@ from typing import Optional
 _END = re.compile(r"""[.!?]["')\]]*(?=\s|$)""")
 _ENDS = re.compile(r"[.!?][\"')\]]*$")
 _TRUNCATED = re.compile(r"\s*(?:\u2026|\.{3,})\s*$")
-_ABBREV = re.compile(r"(?i)(?:\b(?:dr|mr|mrs|ms|prof|st|no|vs|etc|e\.g|i\.e|inc|ltd|approx|fig)|\b[A-Z])$")
+_ABBREV = re.compile(r"(?i)\b(?:dr|mr|mrs|ms|prof|st|no|vs|etc|e\.g|i\.e|inc|ltd|approx|fig)$")
+_SINGLE_CAPITAL = re.compile(r"\b[A-Z]$")        # "U.S.", "J. Smith": an abbreviation only when a lowercase word follows
 
 _JSON_START = re.compile(r'[{\[]\s*"[\w@:$-]+"\s*:')
 _SCRIPT_BLOCK = re.compile(r"(?is)<script\b.*?</script>|<style\b.*?</style>")
@@ -23,8 +24,11 @@ _LEAD_IN = re.compile(r"(?i)(?:please\s+)?(?:visit|see|go\s+to|register\s+(?:at|
 
 def _boundaries(text: str):
     for m in _END.finditer(text):
-        if _ABBREV.search(text[: m.start() + 1].rstrip(".!?")):
+        head = text[: m.start() + 1].rstrip(".!?")
+        if _ABBREV.search(head):
             continue
+        if _SINGLE_CAPITAL.search(head) and re.match(r"\s*[a-z]", text[m.end():m.end() + 3]):
+            continue                      # "vitamin D. More text" ends a sentence; "U.S. policy" does not
         yield m.end()
 
 
@@ -34,7 +38,9 @@ def cut_at_sentence(text: Optional[str], max_chars: int, strict: bool = False) -
     Text that already fits is returned whole (whitespace collapsed) unless it ends in an ellipsis or `strict` is set and
     it does not end in sentence punctuation (a site-truncated meta description such as "...breast cancer and prem"):
     then the trailing fragment is dropped. Longer text is cut after the last sentence end within the cap.
-    None when no full sentence is left.
+    When even the FIRST sentence is longer than the cap, that whole sentence is returned if it is at most twice the cap
+    (a real sentence a little over the limit beats nothing); a longer one, or long text with no sentence end at all, gives
+    None: a word-boundary cut would end mid-sentence and is never returned.
     """
     if not text:
         return None
@@ -51,6 +57,10 @@ def cut_at_sentence(text: Optional[str], max_chars: int, strict: bool = False) -
         if end > max_chars:
             break
         last = end
+    if not last:
+        first = next(_boundaries(t), 0)
+        if 0 < first <= 2 * max_chars:
+            last = first
     return t[:last].strip() or None
 
 
@@ -160,3 +170,16 @@ def is_admin_or_nav(text: Optional[str]) -> bool:
     if len(words) >= 3 and caps / len(words) > 0.6 and not re.search(r"[.!?][\"')\]]*(?:\s|$)", t):
         return True
     return False
+
+
+def drop_admin_sentences(text: Optional[str]) -> str:
+    """`text` without its fee / booking / menu / page-code sentences (whole paragraph kept when none is admin).
+
+    A good paragraph that happens to contain "now open", "early bird" or "cookie" in ONE sentence keeps its other
+    sentences; a menu run or JSON fragment (one chunk, no sentence end) is dropped whole. Empty string when nothing is left.
+    """
+    t = _WS.sub(" ", text or "").strip()
+    if not t:
+        return ""
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\"'(])", t) if s.strip()]
+    return " ".join(s for s in sents if not is_admin_or_nav(s))

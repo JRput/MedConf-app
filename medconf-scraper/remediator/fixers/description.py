@@ -8,6 +8,10 @@ Strategy:
   2. LLM: summarise ONLY the cleaned candidate text.
   3. Validate every candidate (scraped or LLM) with _is_clean(); on rejection
      write nothing (None) — null is better than chrome (HQ LESSONS #4).
+  4. Publish gate (TICKET_DESCRIPTIONS H2): the text that would be written must also pass the shared
+     quality check (no broken reason) AND the owner's style (2-3 sentences, 40-80 words, no logistics),
+     else nothing is written. A row deliberately blanked (description_quality + description_checked_at
+     set) is never refilled here; only the flag-gated rewrite path below touches it.
 """
 
 from __future__ import annotations
@@ -17,6 +21,7 @@ import re
 from typing import Callable, List, Optional, Tuple
 
 from description_boilerplate import is_boilerplate
+import description_quality
 
 logger = logging.getLogger(__name__)
 
@@ -142,12 +147,37 @@ def _candidates(row: dict, page_text: str) -> List[str]:
     return [c for c in cands if _is_clean(c)]
 
 
+def is_deliberately_blank(row: dict) -> bool:
+    """A NULL description that a quality gate / rewrite already checked and blanked on purpose."""
+    return (not (row.get("description") or "").strip()
+            and bool(row.get("description_quality")) and bool(row.get("description_checked_at")))
+
+
+def _publishable(text: Optional[str], row: dict) -> bool:
+    """check_description has no BROKEN reason AND the text passes the owner's style."""
+    if not text:
+        return False
+    try:
+        res = description_quality.check_description(
+            text, title=str(row.get("conference_name") or ""), start_date=row.get("start_date"),
+            end_date=row.get("end_date"), city=row.get("city"), venue_name=row.get("venue_name"),
+            strict_style=True, organiser=[row["_society"]] if row.get("_society") else ())
+    except Exception:  # noqa: BLE001 - an unreadable check means: write nothing
+        return False
+    if res.reason in description_quality.BROKEN_REASONS:
+        return False
+    return description_quality.passes_style(text, city=row.get("city"), venue_name=row.get("venue_name"))
+
+
 def fix_description(
     row: dict,
     page_text: str,
     llm_call: Callable[[str], Optional[str]],
 ) -> Tuple[Optional[str], Optional[str]]:
     rid = row.get("id")
+    if is_deliberately_blank(row):
+        logger.info(f"description: {rid} deliberately blanked, not refilled")
+        return None, None
     clean = _candidates(row, page_text)
     if not clean:
         logger.info(f"description: no clean candidate for {rid}")
@@ -157,8 +187,8 @@ def fix_description(
     # cleaned body text and its output is re-validated.
     chunk = " ".join(clean[:6])[:2500]
     title = row.get("conference_name") or ""
-    prompt = f"""Summarise this medical event in 30-50 words, using ONLY the supplied text.
-Plain prose, no markdown, no headings.
+    prompt = f"""Summarise this medical event in 40-70 words (2-3 sentences), using ONLY the supplied text.
+Plain prose, no markdown, no headings. Do not mention dates, fees, venue or registration.
 
 EVENT TITLE: {title}
 
@@ -170,15 +200,14 @@ Respond with ONLY the summary, nothing else."""
     raw = llm_call(prompt)
     if raw:
         candidate = _norm(raw.strip().strip("`"))
-        if _is_clean(candidate):
+        if _is_clean(candidate) and _publishable(candidate, row):
             return candidate, "llm_overview"
-    fallback = clean[0]
-    if len(fallback) > 320:
-        sents = re.split(r"(?<=[.!?])\s+", fallback)
-        fallback = sents[0] if len(sents[0]) >= 50 else fallback[:320].rsplit(" ", 1)[0]
-    if _is_clean(fallback):
+    # Heuristic: whole sentences from the leading clean paragraphs (never a character slice).
+    from extractors.description_text import cut_at_sentence
+    fallback = cut_at_sentence(" ".join(clean[:3]), 480)
+    if fallback and _is_clean(fallback) and _publishable(fallback, row):
         return fallback, "heuristic_overview"
-    logger.info(f"description: no clean candidate for {rid}")
+    logger.info(f"description: no publishable candidate for {rid}")
     return None, None
 
 
@@ -188,6 +217,7 @@ Respond with ONLY the summary, nothing else."""
 # the source's rows that fail the shared quality check, new / changed rows first.
 import os
 import time
+from datetime import datetime
 
 REWRITE_CAP_DEFAULT = 5          # rows per source per night (Level 2 decision, 2026-12-05)
 
@@ -217,14 +247,34 @@ def select_rewrite_rows(conferences: List[dict], prices_by_conf: dict, cap: int)
     return failing[:cap]
 
 
+MIN_ROW_BUDGET_S = 60.0     # a row needs a fetch + up to two LLM calls: do not start one with less left
+
+
+def _write_code(patch, row: dict, code: str) -> None:
+    """Record description_quality / description_checked_at (compare-and-swap through the same patch fn).
+    Feature-detected: skipped when the row carries no description_quality column (migration not applied)."""
+    if "description_quality" not in row:
+        return
+    try:
+        patch(row["id"], "description_quality", code, expected=row.get("description_quality"))
+        patch(row["id"], "description_checked_at", datetime.utcnow().isoformat(),
+              expected=row.get("description_checked_at"))
+    except Exception as e:  # noqa: BLE001 - the code is bookkeeping; never lose the batch
+        logger.warning(f"description rewrite: quality code not written for {row.get('id')}: {e}")
+
+
 def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable[..., bool], *,
                   llm=None, fetch=None, stop: Callable[[], bool] = lambda: False,
-                  cap: Optional[int] = None, robots_ok=None) -> List[dict]:
+                  cap: Optional[int] = None, robots_ok=None, time_left: Optional[Callable[[], Optional[float]]] = None,
+                  strict_blank: bool = False, pace: Optional[Callable[[str], None]] = None) -> List[dict]:
     """Rewrite up to `cap` failing rows. `patch(conference_id, "description", value, expected=old)`
     is the runner's compare-and-swap write. Returns one log dict per row handled. Never raises.
-    Transient outcomes (fetch / LLM failure) leave the row alone; a validated text is written; a
-    page that is refused or yields no valid text writes NULL (no template filler)."""
-    from description_rewrite import rewrite_row, NO_GOOD, make_llm
+    Transient outcomes (fetch / LLM failure) leave the row alone; a validated text is written. When no good
+    text is produced the row follows description_rewrite.no_good_action: a HARMFUL stored text (empty, junk,
+    wrong edition, template, fees/admin, other event, truncated) is blanked, a merely thin / logistics-bearing
+    one is kept (coded). Every handled row gets description_quality / description_checked_at when the column
+    exists. Skips a row when fewer than MIN_ROW_BUDGET_S remain in the source budget."""
+    from description_rewrite import rewrite_row, row_fails_check, no_good_action, NO_GOOD, make_llm
     from urllib.parse import urldefrag
     cap = rewrite_cap() if cap is None else cap
     if cap <= 0:
@@ -233,6 +283,19 @@ def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable
     if not batch:
         return []
     llm = llm or make_llm()
+    if time_left is None:
+        try:
+            from remediator.explorer import get_source_deadline
+            time_left = lambda: (None if get_source_deadline() is None else get_source_deadline() - time.time())  # noqa: E731
+        except Exception:  # noqa: BLE001
+            time_left = lambda: None  # noqa: E731
+    if pace is None:
+        def pace(url):
+            try:
+                import robots_gate
+                robots_gate.pace(url)
+            except Exception:  # noqa: BLE001
+                pass
     base_count: dict = {}
     for r in conferences:
         if r.get("source_url"):
@@ -242,19 +305,34 @@ def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable
     for r in batch:
         if stop():
             break
+        left = time_left()
+        if left is not None and left < MIN_ROW_BUDGET_S:
+            logger.info(f"description rewrite: {left:.0f}s of source budget left, stopping the batch")
+            break
         url = r.get("source_url") or ""
         shared = bool(url) and base_count.get(urldefrag(url)[0].rstrip("/"), 0) > 1
         titles = [c.get("conference_name") or "" for c in conferences if c["id"] != r["id"]]
-        res = rewrite_row(r, llm, fetch=fetch, shell_titles=titles, shared=shared, robots_ok=robots_ok,
-                          prices=[t.get("price_gbp") for t in prices_by_conf.get(r["id"], [])
-                                  if t.get("price_gbp") is not None])
-        entry = {**res.log_fields(r["id"]), "applied": "left"}
+        prices = [t.get("price_gbp") for t in prices_by_conf.get(r["id"], []) if t.get("price_gbp") is not None]
+        reason = row_fails_check(r, prices)
+        if url:
+            pace(url)
+        res = rewrite_row(r, llm, fetch=fetch, shell_titles=titles, shared=shared, robots_ok=robots_ok, prices=prices)
+        entry = {**res.log_fields(r["id"]), "reason": reason, "applied": "left"}
         if res.outcome == "written":
-            entry["applied"] = "written" if patch(r["id"], "description", res.new_text,
-                                                  expected=r.get("description")) else "skipped_changed"
+            ok = patch(r["id"], "description", res.new_text, expected=r.get("description"))
+            entry["applied"] = "written" if ok else "skipped_changed"
+            if ok:
+                _write_code(patch, r, "ok")
         elif res.outcome in NO_GOOD:
-            entry["applied"] = "nulled" if patch(r["id"], "description", None,
-                                                 expected=r.get("description")) else "skipped_changed"
+            if no_good_action(reason, strict_blank) == "null":
+                ok = patch(r["id"], "description", None, expected=r.get("description"))
+                entry["applied"] = "nulled" if ok else "skipped_changed"
+                if ok:
+                    _write_code(patch, r, "empty")
+            else:
+                entry["applied"] = "kept"
+                if reason:
+                    _write_code(patch, r, reason)
         logger.info(f"description rewrite {entry}")
         log.append(entry)
     return log

@@ -4,7 +4,8 @@ Used by tools/rewrite_descriptions.py and the remediator's capped nightly batch,
 both run the SAME function: `rewrite_row(row, ctx)`.
 
 Per row:
-  1. pick the event's OWN page (source_url, else booking_url); refuse document, archive /
+  1. pick the event's OWN page (source_url, then booking_url, then a same-host organiser_url; the first
+     that passes robots + identity is used and logged; one browser retry when the page is an empty shell); refuse document, archive /
      previous-edition and site-wide pages; robots.txt respected (robots_gate);
   2. identity gate (discovery.page_identity + own_page_scope): a REJECTED page, a page
      naming a sibling event, or a page shared by several rows without a STRONG verdict
@@ -13,7 +14,8 @@ Per row:
   4. the text chain writes 2-3 sentences (40-80 words) from that text only;
   5. validate: check_description ok (strict style) AND passes_style AND the text names
      the event's subject; one retry with the validator's issues fed back; otherwise the
-     result is None ("no good description" -> NULL, organiser summary line shown).
+     result is None ("no good description": the caller blanks the row only for a harmful stored text and
+     keeps a merely thin / logistics-bearing one, see no_good_action).
 
 Never raises. Nothing here writes to the database; callers do (compare-and-swap).
 """
@@ -28,7 +30,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from description_quality import (
-    BROKEN_REASONS, check_description, passes_style, style_issues, _subject_tokens, _stem,
+    BROKEN_REASONS, NULL_ON_NO_GOOD, check_description, passes_style, style_issues, _subject_tokens, _stem,
 )
 
 logger = logging.getLogger(__name__)
@@ -41,8 +43,9 @@ LLM_MAX_TOKENS = 1024
 _NO_THINK = {"chat_template_kwargs": {"enable_thinking": False}}
 LLM_HARD_S = 75.0
 
-# Outcomes. "written" = a validated description; the rest all mean "no description":
-NO_GOOD = ("page_refused", "no_source_text", "validation_failed")     # -> NULL is correct
+# Outcomes. "written" = a validated description; the rest all mean "no new description". What happens to the
+# STORED text then depends on why it failed (no_good_action): harmful text is blanked, thin / logistics text kept.
+NO_GOOD = ("page_refused", "no_source_text", "validation_failed")
 TRANSIENT = ("fetch_failed", "llm_failed", "no_url")                  # -> leave the row alone
 OUTCOMES = ("written",) + NO_GOOD + TRANSIENT
 
@@ -73,12 +76,17 @@ class RewriteResult:
     calls: int = 0
     detail: Optional[str] = None
     seconds: float = 0.0
+    fetch: Optional[str] = None                 # 'httpx' | 'browser' for the page that was used
+    candidates: List[str] = field(default_factory=list)   # 'which:url -> verdict' for every page tried
+    page_which: Optional[str] = None            # source_url | booking_url | organiser_url
 
     def log_fields(self, row_id) -> Dict[str, Any]:
         return {"id": row_id, "page_url": self.page_url, "source_sha256": self.source_sha256,
                 "model": self.model, "prompt_tokens": self.prompt_tokens,
                 "completion_tokens": self.completion_tokens, "outcome": self.outcome,
-                "detail": self.detail}
+                "source_chars": self.source_chars,
+                "detail": self.detail, "fetch": self.fetch, "page_which": self.page_which,
+                "candidates": self.candidates}
 
 
 # ---------------------------------------------------------------- LLM
@@ -124,6 +132,13 @@ def make_llm(max_tokens: int = LLM_MAX_TOKENS, hard_s: float = LLM_HARD_S) -> Ca
             return LLMReply(None)
 
     return call
+
+
+def no_good_action(reason: Optional[str], strict_blank: bool = False) -> str:
+    """'null' or 'keep' for a failing row when no good rewrite could be produced (foreman decision 2026-12-05).
+    Only the harmful reasons (description_quality.NULL_ON_NO_GOOD) blank the stored text; `too_thin` and
+    `contains_logistics` keep it (coded). strict_blank restores "NULL on any failure"."""
+    return "null" if strict_blank or reason in NULL_ON_NO_GOOD else "keep"
 
 
 # ---------------------------------------------------------------- page text
@@ -191,6 +206,45 @@ def pick_page_url(row: dict) -> Optional[str]:
         if u.lower().startswith(("http://", "https://")):
             return u.split("#")[0]
     return None
+
+
+def _host(u: str) -> str:
+    from urllib.parse import urlparse
+    h = (urlparse(u).hostname or "").lower()
+    return h[4:] if h.startswith("www.") else h
+
+
+def candidate_urls(row: dict) -> List[Tuple[str, str]]:
+    """(which, url) in order: source_url, booking_url, organiser_url. The organiser URL counts only on the
+    same host as the source or booking URL (the event's own site / registration host); nothing else is
+    ever followed."""
+    def ok(u):
+        u = (u or "").strip()
+        return u.split("#")[0] if u.lower().startswith(("http://", "https://")) else None
+    out, seen = [], set()
+    src, bk, org = ok(row.get("source_url")), ok(row.get("booking_url")), ok(row.get("organiser_url"))
+    for which, u in (("source_url", src), ("booking_url", bk), ("organiser_url", org)):
+        if not u or u.rstrip("/") in seen:
+            continue
+        if which == "organiser_url" and _host(u) not in {_host(x) for x in (src, bk) if x}:
+            continue
+        seen.add(u.rstrip("/"))
+        out.append((which, u))
+    return out
+
+
+MIN_PROSE_CHARS = 150
+
+
+def prose_chars(text: str) -> int:
+    """Characters in running-prose lines (>= 10 words, mostly lower-case words). A page that only carries the
+    title, a date line and an address has nothing to describe the event from."""
+    n = 0
+    for line in (text or "").split("\n"):
+        words = re.findall(r"[A-Za-z][A-Za-z'’-]*", line)
+        if len(words) >= 10 and sum(w[0].islower() for w in words) / len(words) >= 0.5:
+            n += len(line)
+    return n
 
 
 def _significant_title_words(title: str) -> List[str]:
@@ -287,16 +341,107 @@ def _clean_output(raw: Optional[str]) -> str:
 _PLACE_PHRASE_RX = re.compile(r"\b(?:held|hosted|located|based|taking place|takes place|take place)\s+(?:at|in|on)\b", re.I)
 
 
-def ungrounded_ratio(text: str, source: str) -> float:
-    """Share of the answer's long words (6+ letters) whose stem never occurs in the page text."""
-    src = {_stem(w) for w in re.findall(r"[a-z][a-z'’-]+", (source or "").lower())}
-    words = [w for w in re.findall(r"[a-z][a-z'’-]+", (text or "").lower()) if len(w) >= 6]
-    if not words:
-        return 0.0
-    return sum(1 for w in words if _stem(w) not in src) / len(words)
+_NUM_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight",
+              9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}
+_SENT_START_RX = re.compile(r"(?:^|[.!?]\s+)$")
 
 
-MAX_UNGROUNDED = 0.45
+def _term_key(w: str) -> str:
+    w = w.lower().replace("’", "'")
+    return w[:-2] if w.endswith("'s") else w
+
+
+def ungrounded_terms(text: str, source: str, title: str = "") -> List[str]:
+    """Capitalised names, acronyms and numbers in `text` that appear neither in the page text nor in the
+    event title. Ordinary paraphrase (lower-case words, sentence-initial words) is never checked."""
+    base = _norm(f"{source or ''} {title or ''}")
+    have = {_term_key(w) for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9'’&/.+-]*", base)}
+    have |= {w for h in list(have) for w in re.split(r"[-/&.]", h) if w}
+    low = base.lower()
+    out: List[str] = []
+    t = _norm(text)
+    for m in re.finditer(r"[A-Za-z0-9][A-Za-z0-9'’&+-]*", t):
+        tok = m.group(0)
+        pieces = [x for x in re.split(r"[-&+]", tok) if x]
+        for piece in pieces:
+            key = _term_key(piece)
+            if key in have or key.rstrip("s") in have or (key + "s") in have:
+                continue
+            if piece.isdigit():
+                n = int(piece)
+                if _NUM_WORDS.get(n) and re.search(r"\b" + _NUM_WORDS[n] + r"\b", low):
+                    continue
+                out.append(piece)
+            elif re.fullmatch(r"[A-Z0-9]{2,}s?", piece) or (piece[0].isupper() and any(c.isupper() for c in piece[1:])):
+                out.append(piece)                                   # acronym / CamelCase
+            elif piece[0].isupper() and not _SENT_START_RX.search(t[:m.start()]) and len(piece) > 1:
+                out.append(piece)                                   # mid-sentence capitalised name
+    seen, res = set(), []
+    for w in out:
+        if w.lower() not in seen:
+            seen.add(w.lower())
+            res.append(w)
+    return res
+
+
+_GENERIC = set("""about above across after again also among another because been before being between both bring brings
+cover covers covered course courses conference conferences congress delegate delegates designed discuss
+event events experience focus focused focusing forum from have include includes including aimed into more most
+other over participants professionals programme program provide provides provided session sessions share sharing
+should specialists study such that their them then there these they this those through together under upon
+very well were what when where which while with within without will would your you also each many much
+meeting meetings offers offer allows allow""".split())
+MIN_SENTENCE_OVERLAP = 2
+
+
+def _ckey(w: str) -> str:
+    w = re.sub(r"(?:ations?|ings?|ions?|ies|es|s)$", "", w) if len(w) > 6 else w
+    return w[:6]
+
+
+_MONTHS = set("january february march april may june july august september october november december".split())
+
+
+def _content_stems(text: str, exclude: Iterable[str] = ()) -> set:
+    out = set()
+    for w in re.findall(r"[a-z][a-z'’-]+", (text or "").lower()):
+        w = w.strip("'’-")
+        if len(w) < 4 or w in _GENERIC:
+            continue
+        st = _ckey(w)
+        if st not in exclude:
+            out.add(st)
+    return out
+
+
+def unsupported_sentences(text: str, source: str, title: str = "") -> List[str]:
+    """Sentences of `text` sharing fewer than MIN_SENTENCE_OVERLAP content words (stemmed; stop-words, generic
+    event words and the title's own words excluded) with the page text: invented generic filler."""
+    from description_quality import _sentences
+    names = title or ""
+    words = lambda x: {_ckey(w) for w in re.findall(r"[a-z][a-z'’]{2,}", x.lower()) if w not in _MONTHS}  # noqa: E731
+    ttoks = words(names)
+    best, best_n = "", 0
+    for ln in (source or "").split("\n"):                       # the page line that names the event
+        ln = ln.strip()
+        if 0 < len(ln) <= 160:
+            n = len(ttoks & words(ln))
+            if n > best_n:
+                best, best_n = ln, n
+    first = next((ln.strip() for ln in (source or "").split("\n") if ln.strip()), "")
+    tw = words(f"{names} {best} {first if len(first) <= 120 else ''}")
+    page = _content_stems(source, tw)
+    bad = []
+    for sent in _sentences(_norm(text)):
+        if len(_content_stems(sent, tw) & page) < MIN_SENTENCE_OVERLAP:
+            bad.append(sent)
+    return bad
+
+
+def _own_names(row: dict) -> list:
+    """The row's own society code, when the caller attached it as row['_society'] (in memory only)."""
+    soc = row.get("_society")
+    return [soc] if soc else []
 
 
 def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
@@ -305,16 +450,22 @@ def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
     issues: List[str] = []
     kw = dict(title=row.get("conference_name") or "", start_date=row.get("start_date"),
               end_date=row.get("end_date"), city=row.get("city"), venue_name=row.get("venue_name"))
-    res = check_description(text, prices=prices, strict_style=True, **kw)
+    res = check_description(text, prices=prices, strict_style=True, organiser=_own_names(row), **kw)
     if not res.ok:
         issues.append(f"{res.reason}" + (f" ({res.detail})" if res.detail else ""))
-    issues += style_issues(text, city=row.get("city"), venue_name=row.get("venue_name"))
+    issues += style_issues(text, city=row.get("city"), venue_name=row.get("venue_name"), title=kw["title"])
     if not mentions_subject(text, kw["title"]):
         issues.append("does not mention the event's name or subject")
     if _PLACE_PHRASE_RX.search(text):
         issues.append("states where or when the event is held (venue / date wording)")
-    if source is not None and ungrounded_ratio(text, source) > MAX_UNGROUNDED:
-        issues.append("uses wording that is not in the page text (stick to the page)")
+    if source is not None:
+        bad = ungrounded_terms(text, source, kw["title"])
+        if bad:
+            issues.append("names / numbers not in the page text: " + ", ".join(bad[:5]))
+        bad_s = unsupported_sentences(text, source, kw["title"])
+        if bad_s:
+            issues.append("sentence not supported by the page text (use only facts the page states): "
+                          + "; ".join(x[:80] for x in bad_s[:2]))
     seen, out = set(), []
     for i in issues:
         if i not in seen:
@@ -328,7 +479,7 @@ def row_fails_check(row: dict, prices: Optional[Iterable[float]] = None) -> Opti
     res = check_description(row.get("description"), title=row.get("conference_name") or "",
                             start_date=row.get("start_date"), end_date=row.get("end_date"),
                             city=row.get("city"), venue_name=row.get("venue_name"),
-                            prices=prices, strict_style=True)
+                            prices=prices, strict_style=True, organiser=_own_names(row))
     return None if res.ok else res.reason
 
 
@@ -338,12 +489,16 @@ def rewrite_row(row: dict, llm: Callable[[str], LLMReply], *,
                 fetch: Optional[Callable[[str], Optional[str]]] = None,
                 prices: Optional[Iterable[float]] = None,
                 shell_titles: Iterable[str] = (), shared: bool = False,
-                robots_ok: Optional[Callable[[str], bool]] = None) -> RewriteResult:
-    """Fetch the event's own page, write + validate a description. Never raises."""
+                robots_ok: Optional[Callable[[str], bool]] = None,
+                browser_fetch: Optional[Callable[[str], Optional[str]]] = None,
+                is_shared: Optional[Callable[[str], bool]] = None) -> RewriteResult:
+    """Fetch the event's own page, write + validate a description. Never raises.
+    `browser_fetch`: the one-shot retry for JS shells (None = no browser retry).
+    `is_shared(url)`: whether a candidate page is shared by several rows (default: `shared` for all)."""
     t0 = time.time()
     res = RewriteResult("no_url")
     try:
-        res = _rewrite(row, llm, fetch, prices, shell_titles, shared, robots_ok)
+        res = _rewrite(row, llm, fetch, prices, shell_titles, shared, robots_ok, browser_fetch, is_shared)
     except Exception as e:  # noqa: BLE001
         logger.warning(f"description_rewrite: row {row.get('id')} crashed: {e}")
         res = RewriteResult("llm_failed", detail=f"crash: {e}")
@@ -351,30 +506,109 @@ def rewrite_row(row: dict, llm: Callable[[str], LLMReply], *,
     return res
 
 
-def _rewrite(row, llm, fetch, prices, shell_titles, shared, robots_ok) -> RewriteResult:
-    url = pick_page_url(row)
-    if not url:
+def make_browser_fetch() -> Callable[[str], Optional[str]]:
+    """One shared headless browser (http_fetch's own Playwright path, same agent as the scraper's fallback),
+    launched on first use. Playwright's sync API is bound to the thread that started it, so every browser
+    call runs on ONE dedicated worker thread (calls from the tool's pool are serialised through it). The
+    caller has already passed robots + identity for the URL; the result goes through the same gates."""
+    from concurrent.futures import ThreadPoolExecutor
+    pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="desc-browser")
+    state: Dict[str, Any] = {}
+
+    def work(url: str) -> Optional[str]:
+        try:
+            if "ctl" not in state:
+                from browser import BrowserController
+                ctl = BrowserController()
+                ctl.launch()
+                state["ctl"] = ctl
+            from extractors.http_fetch import _fetch_via_browser
+            return _fetch_via_browser(url, state["ctl"].page)
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"description_rewrite: browser fetch of {url} failed: {e}")
+            return None
+
+    def fetch(url: str) -> Optional[str]:
+        try:
+            return pool.submit(work, url).result(timeout=120)
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"description_rewrite: browser fetch of {url} timed out / failed: {e}")
+            return None
+    return fetch
+
+
+_RANK = {"fetch_failed": 3, "no_source_text": 2, "page_refused": 1}   # a transient failure wins: leave the row alone
+
+
+def _select_page(row, fetch, robots_ok, shell_titles, shared, browser_fetch, is_shared):
+    """First candidate page that passes robots + identity and has enough text.
+    Returns (text, url, which, fetch_kind, attempts, None) or (None, ..., failure RewriteResult)."""
+    attempts: List[str] = []
+    best: Optional[RewriteResult] = None
+    browser_used = False
+
+    def note(res):
+        nonlocal best
+        if best is None or _RANK.get(res.outcome, 0) > _RANK.get(best.outcome, 0):
+            best = res
+
+    for which, url in candidate_urls(row):
+        if not robots_ok(url):
+            attempts.append(f"{which}:{url} -> robots_disallow")
+            note(RewriteResult("page_refused", page_url=url, detail="robots_disallow"))
+            continue
+        sh = is_shared(url) if is_shared else shared
+        html, kind = fetch(url), "httpx"
+        for rnd in range(2):
+            reason, text, scoped = None, "", None
+            if not html:
+                reason = "fetch_failed"
+            else:
+                scoped, refusal = check_identity(row, url, html, shell_titles=shell_titles, shared=sh)
+                if scoped is None:
+                    reason = refusal or "refused"
+                else:
+                    text = clean_page_text(scoped)
+                    if len(text) < MIN_SOURCE_CHARS or prose_chars(text) < MIN_PROSE_CHARS:
+                        reason = "no_source_text"
+            if reason is None:
+                attempts.append(f"{which}:{url} -> ok ({kind})")
+                return text, url, which, kind, attempts, None
+            shell = reason in ("fetch_failed", "no_source_text") or reason.startswith("weak:subject_absent")
+            if rnd == 0 and shell and browser_fetch is not None and not browser_used:
+                browser_used = True                      # ONE browser retry per row
+                html, kind = browser_fetch(url), "browser"
+                continue
+            attempts.append(f"{which}:{url} -> {reason} ({kind})")
+            if reason == "fetch_failed":
+                note(RewriteResult("fetch_failed", page_url=url))
+            elif reason == "no_source_text":
+                note(RewriteResult("no_source_text", page_url=url, source_chars=len(text),
+                                   source_sha256=hashlib.sha256(text.encode()).hexdigest() if text else None))
+            else:
+                note(RewriteResult("page_refused", page_url=url, detail=reason))
+            break
+    return None, None, None, None, attempts, best or RewriteResult("no_url")
+
+
+def _rewrite(row, llm, fetch, prices, shell_titles, shared, robots_ok, browser_fetch=None,
+             is_shared=None) -> RewriteResult:
+    if not candidate_urls(row):
         return RewriteResult("no_url")
     if robots_ok is None:
         import robots_gate
         robots_ok = robots_gate.allowed
-    if not robots_ok(url):
-        return RewriteResult("page_refused", page_url=url, detail="robots_disallow")
     if fetch is None:
         from extractors.http_fetch import fetch_html
-        fetch = lambda u: fetch_html(u, browser=None)  # noqa: E731  (httpx only, no browser fallback)
-    html = fetch(url)
-    if not html:
-        return RewriteResult("fetch_failed", page_url=url)
-    scoped, refusal = check_identity(row, url, html, shell_titles=shell_titles, shared=shared)
-    if scoped is None:
-        return RewriteResult("page_refused", page_url=url, detail=refusal)
-    text = clean_page_text(scoped)
-    if len(text) < MIN_SOURCE_CHARS:
-        return RewriteResult("no_source_text", page_url=url, source_chars=len(text),
-                             source_sha256=hashlib.sha256(text.encode()).hexdigest() if text else None)
+        fetch = lambda u: fetch_html(u, browser=None)  # noqa: E731  (httpx only; the browser retry is `browser_fetch`)
+    text, url, which, kind, attempts, failure = _select_page(
+        row, fetch, robots_ok, shell_titles, shared, browser_fetch, is_shared)
+    if failure is not None:
+        failure.candidates = attempts
+        return failure
     sha = hashlib.sha256(text.encode()).hexdigest()
-    out = RewriteResult("validation_failed", page_url=url, source_sha256=sha, source_chars=len(text))
+    out = RewriteResult("validation_failed", page_url=url, source_sha256=sha, source_chars=len(text),
+                        fetch=kind, page_which=which, candidates=attempts)
     title = row.get("conference_name") or ""
     prompt = _PROMPT.format(title=title, text=text)
     prev, issues = None, []

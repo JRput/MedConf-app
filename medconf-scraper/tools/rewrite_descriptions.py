@@ -2,8 +2,10 @@
 
 For every selected live row the event's OWN page is fetched (robots + identity gates, see
 description_rewrite.py), cleaned, and the text chain writes 2-3 sentences from that text only.
-Only a validated text is stored; otherwise the description becomes NULL (the website then shows
-"The organiser hasn't published a summary").
+Only a validated text is stored. When no good text can be produced the stored text is blanked (NULL: the website
+then shows "The organiser hasn't published a summary") ONLY if it is harmful (description_quality.NULL_ON_NO_GOOD:
+empty, junk_markup, wrong_edition, template, fees_admin, other_event, truncated); a row whose only failure is
+`too_thin` or `contains_logistics` KEEPS its text (coded). --strict-blank blanks on any failure.
 
 Dry run is the default and writes nothing to the database. --apply writes with compare-and-swap
 on the description that was read (a changed row is skipped and logged) and sets
@@ -15,7 +17,7 @@ fetched, LLM down) never change a row.
   ./.venv/bin/python tools/rewrite_descriptions.py --sample 50             # owner sample file
   ./.venv/bin/python tools/rewrite_descriptions.py --apply [selection]     # the foreman only
 
-Each run writes reports/descriptions/rewrite_dryrun_<stamp>.jsonl (one line per row: id, page URL,
+Each run writes reports/descriptions/rewrite_dryrun_<stamp>.jsonl (rewrite_apply_<stamp>.jsonl with --apply) (one line per row: id, page URL,
 sha256 of the source text, model, tokens, outcome) and prints a token + wall-time summary.
 """
 from __future__ import annotations
@@ -75,6 +77,8 @@ def load_world(client):
         if t.get("price_gbp") is not None:
             prices[t["conference_id"]].append(float(t["price_gbp"]))
     soc = {s["id"]: s["society"] for s in client.table("scraper_sources").select("id,society").execute().data}
+    for r in rows:
+        r["_society"] = soc.get(r.get("source_id"))          # in memory only: the row's own organiser for the check
     return rows, prices, soc
 
 
@@ -132,44 +136,66 @@ def stratified_sample(failing, n, seed=SAMPLE_SEED):
 
 
 def process(rows_with_reason, rows, prices, soc, llm, workers=4):
-    from description_rewrite import rewrite_row
+    from description_rewrite import rewrite_row, make_browser_fetch
     import robots_gate
+    browser_fetch = make_browser_fetch()
     shell = defaultdict(list)
     base_count = Counter()
     for r in rows:
         shell[r.get("source_id")].append(r.get("conference_name") or "")
-        if r.get("source_url"):
-            base_count[urldefrag(r["source_url"])[0].rstrip("/")] += 1
+        for u in {urldefrag(x)[0].rstrip("/") for x in (r.get("source_url"), r.get("booking_url"), r.get("organiser_url")) if x}:
+            base_count[u] += 1
 
     def one(item):
         r, reason = item
         url = (r.get("source_url") or "")
         shared = bool(url) and base_count[urldefrag(url)[0].rstrip("/")] > 1
-        try:
-            if url:
-                robots_gate.pace(url)
-        except Exception:  # noqa: BLE001
-            pass
+        def paced_fetch(u):
+            from extractors.http_fetch import fetch_html
+            try:
+                robots_gate.pace(u)
+            except Exception:  # noqa: BLE001
+                pass
+            return fetch_html(u, browser=None)
+
         titles = [t for t in shell[r.get("source_id")] if t and t != r.get("conference_name")]
-        res = rewrite_row(r, llm, prices=prices.get(r["id"]), shell_titles=titles, shared=shared)
+        res = rewrite_row(r, llm, prices=prices.get(r["id"]), shell_titles=titles, shared=shared,
+                          fetch=paced_fetch, browser_fetch=browser_fetch,
+                          is_shared=lambda u: base_count[urldefrag(u)[0].rstrip("/")] > 1)
         return r, reason, res
 
     with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
         return list(ex.map(one, rows_with_reason))
 
 
-def apply_one(client, row, res, quality_col):
-    """Compare-and-swap write. Returns 'written' / 'nulled' / 'skipped_changed' / 'left'."""
-    from description_rewrite import NO_GOOD
+def decide(res, reason, strict_blank=False) -> str:
+    """'written' / 'nulled' / 'kept' / 'left' for one result (what apply_one would do)."""
+    from description_rewrite import NO_GOOD, no_good_action
     if res.outcome == "written":
-        value, q, kind = res.new_text, "ok", "written"
-    elif res.outcome in NO_GOOD:
-        value, q, kind = None, "empty", "nulled"
-    else:
+        return "written"
+    if res.outcome in NO_GOOD:
+        return "nulled" if no_good_action(reason, strict_blank) == "null" else "kept"
+    return "left"
+
+
+def apply_one(client, row, res, quality_col, reason=None, strict_blank=False):
+    """Compare-and-swap write. Returns 'written' / 'nulled' / 'kept' / 'skipped_changed' / 'left'.
+    A kept row only gets its quality code (text untouched)."""
+    kind = decide(res, reason, strict_blank)
+    if kind == "left":
         return "left"
-    payload = {"description": value}
+    now = datetime.utcnow().isoformat()
+    if kind == "written":
+        payload, q = {"description": res.new_text}, "ok"
+    elif kind == "nulled":
+        payload, q = {"description": None}, "empty"
+    else:
+        if not quality_col or not reason:
+            return "kept"
+        payload, q = {}, reason
     if quality_col:
         payload["description_quality"] = q
+        payload["description_checked_at"] = now
     qb = client.table("conferences").update(payload).eq("id", row["id"])
     old = row.get("description")
     qb = qb.is_("description", "null") if old is None else qb.eq("description", old)
@@ -177,24 +203,29 @@ def apply_one(client, row, res, quality_col):
     return kind if got else "skipped_changed"
 
 
-def render_sample(items, soc, stamp, totals):
+def render_sample(items, soc, stamp, totals, strict_blank=False):
     L = [f"# Description rewrite sample ({len(items)} rows, dry run {stamp})", "",
          f"Seed {SAMPLE_SEED}; stratified over reasons, biggest sources first. Nothing was written to production.",
          f"Models answered: {', '.join(f'{m} x{n}' for m, n in totals['models'].most_common()) or 'n/a'}. "
-         f"Outcomes: {', '.join(f'{k} {v}' for k, v in totals['outcomes'].most_common())}.", "",
-         "| id | source | reason | outcome |", "|---|---|---|---|"]
+         f"Outcomes: {', '.join(f'{k} {v}' for k, v in totals['outcomes'].most_common())}.",
+         f"Would happen ({'strict-blank' if strict_blank else 'default'} rule): "
+         f"{', '.join(f'{k} {v}' for k, v in totals['actions'].most_common())}.", "",
+         "| id | source | reason | outcome | action |", "|---|---|---|---|---|"]
     for r, reason, res in items:
-        L.append(f"| {r['id']} | {soc.get(r.get('source_id'), r.get('source_id'))} | {reason} | {res.outcome} |")
+        L.append(f"| {r['id']} | {soc.get(r.get('source_id'), r.get('source_id'))} | {reason} | {res.outcome} | "
+                 f"{decide(res, reason, strict_blank)} |")
     L.append("")
     for r, reason, res in items:
         from description_rewrite import TRANSIENT
+        act = decide(res, reason, strict_blank)
         new = (res.new_text if res.outcome == "written"
                else "— unchanged: page or model unavailable, retried later —" if res.outcome in TRANSIENT
+               else f"— kept as is (coded `{reason}`) —" if act == "kept"
                else BLANK_NOTE)
         L += [f"## {r['id']} — {r.get('conference_name')}", "",
               f"- Source: {soc.get(r.get('source_id'), r.get('source_id'))} · reason: `{reason}` · outcome: `{res.outcome}`"
               + (f" ({res.detail})" if res.detail and res.outcome != "written" else ""),
-              f"- Page: {res.page_url or '—'} · model: {res.model or '—'}",
+              f"- Page: {res.page_url or '—'} ({res.page_which or '—'}, fetch: {res.fetch or '—'}) · model: {res.model or '—'}",
               f"- OLD: {(r.get('description') or '(empty)').strip()}",
               f"- NEW: {new}", ""]
     return "\n".join(L) + "\n"
@@ -207,6 +238,8 @@ def main() -> int:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--sample", type=int, help="random stratified N failing rows -> reports/descriptions/sample_<N>.md")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--strict-blank", action="store_true",
+                    help="NULL the stored text whenever no good rewrite is produced (default: keep too_thin / contains_logistics text)")
     ap.add_argument("--apply", action="store_true", help="write (compare-and-swap); default is a dry run")
     a = ap.parse_args()
 
@@ -231,8 +264,9 @@ def main() -> int:
     quality_col = has_quality_column(client) if a.apply else False
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    totals = {"outcomes": Counter(), "models": Counter(), "pt": 0, "ct": 0, "calls": 0, "applied": Counter()}
-    log_path = OUT_DIR / f"rewrite_dryrun_{stamp}.jsonl"
+    totals = {"outcomes": Counter(), "models": Counter(), "pt": 0, "ct": 0, "calls": 0, "applied": Counter(),
+              "actions": Counter()}
+    log_path = OUT_DIR / f"rewrite_{'apply' if a.apply else 'dryrun'}_{stamp}.jsonl"
     with open(log_path, "w", encoding="utf-8") as fh:
         for r, reason, res in results:
             totals["outcomes"][res.outcome] += 1
@@ -241,19 +275,22 @@ def main() -> int:
             totals["pt"] += res.prompt_tokens
             totals["ct"] += res.completion_tokens
             totals["calls"] += res.calls
+            totals["actions"][decide(res, reason, a.strict_blank)] += 1
             line = {**res.log_fields(r["id"]), "reason": reason, "new_text": res.new_text,
-                    "old_text": r.get("description"), "seconds": round(res.seconds, 1)}
+                    "old_text": r.get("description"), "seconds": round(res.seconds, 1),
+                    "action": decide(res, reason, a.strict_blank)}
             if a.apply:
-                line["applied"] = apply_one(client, r, res, quality_col)
+                line["applied"] = apply_one(client, r, res, quality_col, reason, a.strict_blank)
                 totals["applied"][line["applied"]] += 1
             fh.write(json.dumps(line, ensure_ascii=False) + "\n")
     wall = time.time() - t0
     if a.sample:
         path = OUT_DIR / f"sample_{a.sample}.md"
-        path.write_text(render_sample(results, soc, stamp, totals), encoding="utf-8")
+        path.write_text(render_sample(results, soc, stamp, totals, a.strict_blank), encoding="utf-8")
         print(f"sample written: {path}")
     print(f"log: {log_path}")
     print("outcomes: " + ", ".join(f"{k}={v}" for k, v in totals["outcomes"].most_common()))
+    print("actions: " + ", ".join(f"{k}={v}" for k, v in totals["actions"].most_common()))
     if a.apply:
         print("applied: " + ", ".join(f"{k}={v}" for k, v in totals["applied"].most_common()))
     print(f"models: {dict(totals['models'])}")

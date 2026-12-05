@@ -7,7 +7,8 @@
   "end_date": "2027-01-28",
   "city": null,
   "venue_name": null,
-  "source_id": 1
+  "source_id": 1,
+  "society": "RCGP"
  },
  {
   "id": 540,
@@ -17,7 +18,8 @@
   "end_date": null,
   "city": "London",
   "venue_name": "Royal College of Surgeons",
-  "source_id": 5
+  "source_id": 5,
+  "society": "RCSEng"
  },
  {
   "id": 590,
@@ -27,7 +29,8 @@
   "end_date": "2026-12-19",
   "city": null,
   "venue_name": null,
-  "source_id": 7
+  "source_id": 7,
+  "society": "RCEM"
  },
  {
   "id": 968,
@@ -37,7 +40,8 @@
   "end_date": "2027-03-19",
   "city": null,
   "venue_name": null,
-  "source_id": 12
+  "source_id": 12,
+  "society": "RCR"
  },
  {
   "id": 1096,
@@ -47,7 +51,30 @@
   "end_date": null,
   "city": "Kettering",
   "venue_name": "the Henry B. Gonzalez Convention Center, 900 E. Market Street, San Antonio, Texas. Attendees also have the opportunity to access the virtual meeting",
-  "source_id": 20
+  "source_id": 20,
+  "society": "SABCS"
+ },
+ {
+  "id": 1548,
+  "conference_name": "ILSi (Immediate Life Support Instructor Course)",
+  "description": "ILSi is not open to applications in the same way our other courses are.",
+  "start_date": "2026-12-10",
+  "end_date": "2027-12-14",
+  "city": null,
+  "venue_name": null,
+  "source_id": 29,
+  "society": "Resus Council UK"
+ },
+ {
+  "id": 1753,
+  "conference_name": "Faculty of Intellectual Disability Spring Conference 2027",
+  "description": "One-day conference hosted by the Royal College of Psychiatrists on 23 April 2027, featuring in-person and livestream options with catering and accessibility support.",
+  "start_date": "2027-04-23",
+  "end_date": "2027-04-23",
+  "city": "London",
+  "venue_name": "21 Prescot Street",
+  "source_id": 27,
+  "society": "RCPsych"
  },
  {
   "id": 2668,
@@ -57,7 +84,8 @@
   "end_date": "2026-12-18",
   "city": null,
   "venue_name": null,
-  "source_id": 60
+  "source_id": 60,
+  "society": "ERS"
  },
  {
   "id": 2669,
@@ -67,7 +95,8 @@
   "end_date": "2027-01-21",
   "city": null,
   "venue_name": null,
-  "source_id": 60
+  "source_id": 60,
+  "society": "ERS"
  },
  {
   "id": 2698,
@@ -77,7 +106,8 @@
   "end_date": "2027-01-22",
   "city": "Birmingham",
   "venue_name": "The Eastside Rooms & Aloft By Marriott Birmingham Eastside",
-  "source_id": 61
+  "source_id": 61,
+  "society": "BSGE"
  },
  {
   "id": 2705,
@@ -87,7 +117,8 @@
   "end_date": "2027-04-24",
   "city": "Kuala Lumpur",
   "venue_name": "Kuala Lumpur Convention Centre",
-  "source_id": 61
+  "source_id": 61,
+  "society": "BSGE"
  },
  {
   "id": 2728,
@@ -97,7 +128,8 @@
   "end_date": "2027-09-08",
   "city": null,
   "venue_name": null,
-  "source_id": 64
+  "source_id": 64,
+  "society": "ECCO"
  },
  {
   "id": 2814,
@@ -107,7 +139,19 @@
   "end_date": "2027-05-21",
   "city": "Vienna",
   "venue_name": null,
-  "source_id": 72
+  "source_id": 72,
+  "society": "BIASP"
+ },
+ {
+  "id": 2861,
+  "conference_name": "Clinical Supervision",
+  "description": "A 1-day workshop providing an overview of workplace-based assessment methods, including mini-CEX, CbD, ACAT, DOPS, and MSF, to develop skills in fair, effective assessment and feedback for trainee doctors.",
+  "start_date": "2027-05-28",
+  "end_date": "2027-05-28",
+  "city": "London",
+  "venue_name": "11 St Andrews Place Regent's Park",
+  "source_id": 4,
+  "society": "RCP"
  },
  {
   "id": 3195,
@@ -117,7 +161,30 @@
   "end_date": "2026-12-11",
   "city": null,
   "venue_name": null,
-  "source_id": 131
+  "source_id": 131,
+  "society": "BOA"
+ },
+ {
+  "id": 3326,
+  "conference_name": "The BAS 2027 Annual Conference",
+  "description": "The British Association 2027 Annual Conference will be held on 18-19 May 2027 at the Gorse Hill Hotel in Woking, Surrey. Programme and speakers will be announced.",
+  "start_date": "2027-05-18",
+  "end_date": "2027-05-19",
+  "city": "Woking",
+  "venue_name": "Gorse Hill Hotel, Surrey",
+  "source_id": 117,
+  "society": "Vascular Society"
+ },
+ {
+  "id": 3811,
+  "conference_name": "BSPED Annual Meeting 2026",
+  "description": "53rd Meeting of the British Society for Paediatric Endocrinology and Diabetes, Bristol, 8-10 December 2026.",
+  "start_date": "2026-12-08",
+  "end_date": "2026-12-10",
+  "city": "Bristol",
+  "venue_name": null,
+  "source_id": 150,
+  "society": "BSPED"
  },
  {
   "id": 4023,
@@ -127,7 +194,8 @@
   "end_date": "2027-07-07",
   "city": "York",
   "venue_name": "York",
-  "source_id": 32
+  "source_id": 32,
+  "society": "RCOphth"
  },
  {
   "id": 4111,
@@ -137,6 +205,18 @@
   "end_date": "2027-03-03",
   "city": null,
   "venue_name": null,
-  "source_id": 133
+  "source_id": 133,
+  "society": "ICS"
+ },
+ {
+  "id": 4277,
+  "conference_name": "Virtual Training Orthopaedic Trainers (V-TOTs) 2027 – 1",
+  "description": "The programme aims to improve the standard of teaching for those in trauma and orthopaedic (T&amp;O) training and practice entirely online. The underlying premise of TOTs is that if T&amp;O trainers understand how people learn and how the T&amp;O curriculum works, by translating that understanding into action, they should improve their teaching.",
+  "start_date": "2027-01-25",
+  "end_date": "2027-01-25",
+  "city": null,
+  "venue_name": null,
+  "source_id": 131,
+  "society": "BOA"
  }
 ]

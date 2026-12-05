@@ -15,7 +15,8 @@ ESHRE_TEXT = ("ESHRE 2027 Cookies ESHRE ® uses cookies to improve your browsing
 GOOD_HTML = """<html><head><meta name="description" content="Short."></head><body>
 <nav><a>Home</a> <a>Login</a></nav><main><h1>Spring Urology Meeting</h1>
 <p>The Spring Urology Meeting brings together surgeons and trainees to discuss advances in
-stone management, reconstructive surgery and robotic techniques over two days in Leeds.</p>
+stone management, reconstructive surgery and robotic techniques. It is aimed at urology consultants, registrars
+and specialist nurses, and includes case discussions, a trainee prize session and hands-on workshop sessions.</p>
 </main><footer>Privacy Terms</footer></body></html>"""
 
 
@@ -55,7 +56,8 @@ def test_real_paragraph_returned():
 
 def test_plain_text_paragraph():
     txt = ("Home Login\nThis two day course covers the assessment and management of acute "
-           "kidney injury for trainees and consultants, with practical case discussions.")
+           "kidney injury for trainees and consultants, with practical case discussions. It is aimed at "
+           "nephrology registrars and acute physicians, and includes simulation sessions, a trainee case presentation session and a final quiz.")
     val, _ = fix_description({"id": 2}, txt, _no_llm)
     assert val and val.startswith("This two day course")
 
@@ -64,3 +66,38 @@ def test_is_clean_rejects():
     assert not _is_clean("Home About Us News Events Education Research Training Contact Members Area Links Page")
     assert not _is_clean("Short text here.")
     assert not _is_clean("We value your privacy and this website stores data on your device to help us improve it.")
+
+
+LONG_OK = ("The Spring Urology Meeting brings together surgeons and trainees to discuss advances in stone management, "
+           "reconstructive surgery and robotic techniques. It is aimed at urology consultants, registrars and "
+           "specialist nurses, and includes case discussions, a trainee prize session and hands-on workshop sessions.")
+
+
+def test_unchecked_refill_is_refused():
+    # one clean sentence: _is_clean passes it, but it is not in the owner's style (2-3 sentences, 40-80 words)
+    html = ("<html><body><main><p>This two day course covers the assessment and management of acute kidney injury "
+            "for trainees and consultants.</p></main></body></html>")
+    row = {"id": 5, "conference_name": "AKI course", "_page_html": html}
+    assert fix_description(row, "", _no_llm) == (None, None)
+    # an LLM answer that is clean but dated / venue-bearing is refused too
+    bad = ("The AKI course takes place on 4 March 2027 at Leeds Library for trainees and consultants who want practical "
+           "teaching in acute kidney injury. It covers assessment, fluids and escalation with case discussions.")
+    row2 = {"id": 6, "conference_name": "AKI course", "start_date": "2027-03-04", "city": "Leeds",
+            "venue_name": "Leeds Library", "_page_html": html}
+    assert fix_description(row2, "", lambda p: bad) == (None, None)
+
+
+def test_deliberately_blanked_row_is_not_refilled():
+    row = {"id": 7, "conference_name": "Spring Urology Meeting", "_page_html": GOOD_HTML,
+           "description": None, "description_quality": "empty", "description_checked_at": "2026-12-05T10:00:00"}
+    assert fix_description(row, "", _no_llm) == (None, None)
+    row["description_checked_at"] = None          # never checked: the gated refill may still run
+    assert fix_description(row, "", _no_llm)[0]
+
+
+def test_heuristic_text_is_whole_sentences_not_a_slice():
+    import inspect
+    from remediator.fixers import description as F
+    assert "[:320]" not in inspect.getsource(F.fix_description)
+    val, method = fix_description({"id": 8, "conference_name": "Spring Urology Meeting", "_page_html": GOOD_HTML}, "", _no_llm)
+    assert method == "heuristic_overview" and val.endswith(".") and val == LONG_OK

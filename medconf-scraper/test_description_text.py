@@ -232,3 +232,51 @@ def test_no_extractor_still_slices_a_description_and_appends_an_ellipsis():
     for p in glob.glob("extractors/*.py"):
         for n, line in enumerate(open(p, encoding="utf-8"), 1):
             assert not bad.search(line), f"{p}:{n}: {line.strip()}"
+
+
+# ── review wave FV1: cut_at_sentence fallbacks, abbreviation rule, admin sentences only ────────
+
+def test_cut_at_sentence_single_capital_is_a_sentence_end_unless_a_lowercase_word_follows():
+    assert cut_at_sentence("A workshop on vitamin D. More text here.", 60) == "A workshop on vitamin D. More text here."
+    assert cut_at_sentence("A workshop on vitamin D. More text here.", 30) == "A workshop on vitamin D."
+    assert cut_at_sentence("Part A. Part B is next.", 10) == "Part A."
+    assert cut_at_sentence("Changes to the U.S. policy are covered today. More follows soon.", 50) == \
+        "Changes to the U.S. policy are covered today."
+
+
+def test_cut_at_sentence_first_sentence_over_the_cap_is_returned_whole_up_to_twice_the_cap():
+    s = "This is one reasonably long opening sentence about the course content and its aims."
+    assert cut_at_sentence(s + " And a second one.", 60) == s            # 84 chars, cap 60 -> whole first sentence
+    assert cut_at_sentence(s + " And a second one.", 30) is None         # more than twice the cap: nothing
+    assert cut_at_sentence("word " * 60, 100) is None                    # no punctuation: a word cut would end mid-sentence
+
+
+def test_drop_admin_sentences_keeps_the_prose():
+    from extractors.description_text import drop_admin_sentences
+    t = ("A practical two-day course in ultrasound for acute physicians and trainees. Registration is now open. "
+         "It covers cardiac, lung and abdominal scanning with supervised hands-on sessions.")
+    out = drop_admin_sentences(t)
+    assert "now open" not in out and out.startswith("A practical two-day course") and out.endswith("hands-on sessions.")
+    assert drop_admin_sentences("All prices are VAT exempt.") == ""
+    assert drop_admin_sentences("Home About Contact Programme Speakers Venue") == ""
+
+
+def test_wordpress_family_keeps_good_paragraph_with_one_admin_sentence():
+    # (the page body has no paragraph of its own, so the meta description path is used; tribe_events.pick_description,
+    # outside this ticket's write set, still rejects a whole BODY line that contains one admin sentence)
+    meta = ("A practical course on wound care for surgical trainees, covering sutures and dressings in depth. "
+            "Early bird rates apply until June. It suits trainees from every surgical specialty.")
+    page = _PAGE.replace("<html>", f'<html><head><meta name="description" content="{meta}"></head>', 1)
+    out = BsgeExtractor({"id": 61}).detail_from_html(page.format(title="Wound Care Course", body=""),
+                                                    {"title": "Wound Care Course"}, lambda p: None).get("description")
+    assert out and "A practical course" in out and "It suits trainees" in out and "Early bird" not in out
+
+
+def test_ems_calendar_keeps_good_paragraph_with_one_cookie_or_booking_sentence():
+    class X(ems_calendar.EmsCalendarExtractor):
+        pass
+    x = X.__new__(X)
+    entry = ("<p>A practical day of talks and workshops for intensive care clinicians and their teams. "
+             "Booking is now open. The programme covers sepsis, ventilation and delirium care.</p>")
+    out = x._description("", entry, {})
+    assert out and "now open" not in out and "sepsis" in out

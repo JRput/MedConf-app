@@ -119,7 +119,11 @@ def detect_gaps(
     # Description: null OR shorter than 60 chars (likely a stub)
     desc = (row.get("description") or "").strip()
     if not desc or len(desc) < 60:
-        gaps.append("description")
+        # A NULL that a quality gate / rewrite checked and blanked on purpose is not a gap to refill
+        # (only the DESCRIPTION_REWRITE path touches it); a short stored text stays a gap.
+        blanked = not desc and row.get("description_quality") and row.get("description_checked_at")
+        if not blanked:
+            gaps.append("description")
 
     # Venue / city — only if format is in-person/hybrid (or not yet set)
     fmt = (row.get("event_format") or "").lower()

@@ -134,11 +134,48 @@ def test_wrong_edition_variants():
 
 
 def test_other_event():
-    t = ("The Brazilian Society of Cardiology hosts a week of lectures on heart failure management, hypertension and "
-         "preventive cardiology for general physicians and specialists across the region.")
+    t = ("The Brazilian Society of Cardiology hosts its 2026 annual congress, a week of lectures on heart failure "
+         "management, hypertension and preventive cardiology for general physicians and specialists across the region.")
     r = check_description(t, title="Retinal Imaging Masterclass")
     assert r.reason == "other_event", r
     assert check_description(t, title="Heart Failure Week", strict_style=False).ok  # subject overlap
+
+
+@pytest.mark.parametrize("rid", [2861, 1753, 3326, 3811])
+def test_other_event_false_positives_pass(rid):
+    # 2861 lists assessment methods (ACAT), 1753 / 3326 / 3811 name the row's own organiser
+    row = ROWS[rid]
+    res = run(row, organiser=[row.get("society")])
+    assert res.reason != "other_event", (rid, res)
+    if rid != 1753:      # 1753 names "Royal College of Psychiatrists": needs the source society (RCPsych) to be recognised
+        assert run(row).reason != "other_event", (rid, "without the organiser hint")
+
+
+def test_other_event_requires_an_event_and_not_own_organiser():
+    t = ("Delegates also attend the Royal College of Surgeons annual meeting 2026 for a week of lectures on "
+         "wound care, sutures and theatre safety for general surgeons and trainees across the region.")
+    assert check_description(t, title="Retinal Imaging Masterclass").reason == "other_event"
+    assert check_description(t, title="Retinal Imaging Masterclass", organiser=["RCS"]).reason != "other_event"
+    assert check_description(t.replace(" annual meeting 2026", " guidance"), title="Retinal Imaging Masterclass").reason != "other_event"
+
+
+def test_2814_still_fails():
+    assert run(ROWS[2814]).reason == "wrong_edition"
+
+
+def test_dangling_copula_is_not_truncated_and_entities_are_not_junk():
+    assert run(ROWS[1548]).reason != "truncated"
+    assert run(ROWS[4277]).reason != "junk_markup"
+    t = ("A practical course for trainees covering assessment, feedback and teaching skills, with small-group work "
+         "and case discussion; the course is open to every specialty and the other courses are available")
+    assert check_description(t + " too.", title="Teaching skills course").reason != "truncated"
+    assert check_description(t + " and the", title="Teaching skills course").reason == "truncated"
+
+
+def test_null_on_no_good_is_the_harmful_set():
+    from description_quality import NULL_ON_NO_GOOD
+    assert NULL_ON_NO_GOOD == {"empty", "junk_markup", "wrong_edition", "template", "fees_admin", "other_event", "truncated"}
+    assert not {"too_thin", "contains_logistics"} & NULL_ON_NO_GOOD
 
 
 def test_contains_logistics_strict_and_soft():
@@ -262,3 +299,41 @@ def test_rcr_dropin_stored_text_has_meeting_credentials():
 def test_non_string_inputs():
     assert check_description(123, title="X").reason == "empty"
     assert check_description(None, title=None).reason == "empty"
+
+
+# ---------------------------------------------------------------- FV2: title / organiser places, word range
+
+SABCS_T = "San Antonio Breast Cancer Symposium 2027"
+SABCS = ("The San Antonio Breast Cancer Symposium is a meeting for oncologists, surgeons and researchers working "
+         "on breast cancer. It covers basic science, translational research and clinical trials, and is aimed at "
+         "clinicians and scientists who treat or study the disease.")
+
+
+def test_city_in_title_is_not_a_venue_mention():
+    kw = dict(title=SABCS_T, city="San Antonio", venue_name=None)
+    assert check_description(SABCS, **kw).ok
+    assert style_issues(SABCS, city="San Antonio", title=SABCS_T) == []
+    # without the title exemption the same text is flagged
+    assert any("venue" in i for i in style_issues(SABCS, city="San Antonio"))
+    # a real venue mention for another city still fails
+    assert not check_description(SABCS + " It is held in Dallas.", title=SABCS_T, city="Dallas").ok
+    mex = SABCS.replace("San Antonio Breast Cancer Symposium", "Global Dental Congress Mexico City")
+    assert check_description(mex, title="Global Dental Congress 2027 Mexico City", city="Mexico City").ok
+
+
+def test_organiser_name_containing_a_city_is_not_a_venue():
+    t = ("The Basic Surgical Skills course from the Royal College of Surgeons of Edinburgh teaches knot tying, "
+         "suturing and tissue handling to trainees through supervised practice stations and short demonstrations "
+         "delivered by experienced surgical tutors.")
+    assert check_description(t, title="Basic Surgical Skills", city="Edinburgh").ok
+    assert not check_description(t.replace("Royal College of Surgeons of Edinburgh", "organisers")
+                                 + " Sessions run in Edinburgh.", title="Basic Surgical Skills", city="Edinburgh").ok
+
+
+def test_word_range_is_30_to_90_with_2_or_3_sentences():
+    def mk(n):
+        return " ".join(["word"] * (n // 2 - 1)) + ". " + " ".join(["More"] + ["more"] * (n - n // 2 - 1)) + "."
+    assert style_issues(mk(31)) == [] and style_issues(mk(88)) == []
+    assert any("words" in i for i in style_issues(mk(24)))
+    assert any("words" in i for i in style_issues(mk(96)))
+    assert any("sentences" in i for i in style_issues("One sentence only " * 8 + "."))

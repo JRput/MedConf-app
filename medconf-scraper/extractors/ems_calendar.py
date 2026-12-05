@@ -32,7 +32,7 @@ import money
 
 from logger import logger
 
-from .description_text import cut_at_sentence, is_admin_or_nav, strip_json_ld_and_urls
+from .description_text import cut_at_sentence, drop_admin_sentences, strip_json_ld_and_urls
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 from .tribe_events import clip_venue, html_to_lines, sane_venue
@@ -388,7 +388,7 @@ class EmsCalendarExtractor(WordPressGenericExtractor):
         cands += [_clean(p) for p in re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", entry_html or "")]
         cands.append(shell.get("teaser") or "")
         cands = [strip_json_ld_and_urls(_COOKIE_JUNK_RE.sub("", c)) for c in cands]
-        cands = [c for c in cands if not is_admin_or_nav(c)]        # fee notes ("All prices are VAT exempt"), menus, page code
+        cands = [c for c in (drop_admin_sentences(c) for c in cands) if c]   # only the fee-note sentences ("All prices are VAT exempt"), menus, page code go
         for c in cands:
             if len(c) >= 60 and re.search(r"[.!?](\s|$)", c) and not _PROMO_RE.search(c) and not _HEADING_RE.match(c):
                 return cut_at_sentence(c, 600)

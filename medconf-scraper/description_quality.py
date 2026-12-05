@@ -32,11 +32,12 @@ rule that fires wins, in this order:
 
 `logistics_contradictions(...)` says which stated dates / prices / places CONTRADICT
 the stored fields (the D4 signal). `passes_style(text)` / `style_issues(text)` are the
-rewrite tool's output gate: 2-3 sentences, 40-80 words, no dates / fees / venue.
+rewrite tool's output gate: 2-3 sentences, 30-90 words, no dates / fees / venue.
 """
 
 from __future__ import annotations
 
+import html
 import re
 from dataclasses import dataclass, field
 from datetime import date
@@ -50,9 +51,16 @@ REASONS = (
 )
 # The "broken" reasons: everything except the style-only one.
 BROKEN_REASONS = REASONS[:-1]
+# Foreman decision (2026-12-05, Level 2): when no good text can be produced for a failing row, only these
+# HARMFUL reasons justify blanking the stored text / refusing a new one. `too_thin` and `contains_logistics`
+# are not harmful: the stored text is KEPT (coded). One constant, read by tools/rewrite_descriptions.py,
+# the remediator rewrite batch and database._apply_description_quality.
+NULL_ON_NO_GOOD = frozenset({"empty", "junk_markup", "wrong_edition", "template", "fees_admin",
+                             "other_event", "truncated"})
 
 MIN_WORDS = 20
-STYLE_MIN_WORDS, STYLE_MAX_WORDS = 40, 80
+# Owner asked for "about 40-80" words (the rewrite prompt still asks for 40-80); the gate accepts 30-90.
+STYLE_MIN_WORDS, STYLE_MAX_WORDS = 30, 90
 STYLE_MIN_SENTENCES, STYLE_MAX_SENTENCES = 2, 3
 
 
@@ -335,7 +343,43 @@ _ORG_CTX = re.compile(r"(?:organised|organized|run|hosted|delivered|led|joined|j
                       r"partnership|together|with|under|by|and)\s+(?:by\s+|with\s+|the\s+)?$", re.I)
 
 
-def _check_other_event(t: str, title: str) -> Optional[str]:
+_EVENT_NOUN_RX = re.compile(r"(?i)\b(?:congress|conference|meeting|symposium|course|summit|forum|convention|annual)\b")
+_EVENT_EDITION_RX = re.compile(r"\b(?:19|20)\d\d\b|\b\d{1,3}(?:st|nd|rd|th)\b")
+_ORG_STOP = {"of", "for", "and", "the", "in", "&"}
+
+
+def _initials(name: str) -> str:
+    return "".join(w[0] for w in re.findall(r"[A-Za-z][A-Za-z'’-]*", name) if w.lower() not in _ORG_STOP).lower()
+
+
+def _is_own_org(name: str, own: Sequence[str]) -> bool:
+    """True when the named organisation / acronym is the row's own society, organiser or event acronym:
+    its initials (or the acronym itself) prefix-match one of `own` (society code, society name, title
+    acronyms) in either direction, or it is the same phrase."""
+    low = name.lower()
+    ini = _initials(name) if " " in name.strip() else low
+    for o in own:
+        o = (o or "").strip()
+        if not o:
+            continue
+        ol = o.lower()
+        if ol == low or ol in low or low in ol:
+            return True
+        oi = _initials(o) if " " in o else ol
+        for a, b in ((ini, ol), (ini, oi), (oi, low)):
+            if len(a) >= 2 and len(b) >= 2 and (a.startswith(b) or b.startswith(a)):
+                return True
+    return False
+
+
+def _names_an_event(t: str, start: int, end: int) -> bool:
+    """The named organisation is part of an EVENT mention: a congress/conference/meeting/course word and a
+    year or ordinal edition within a short window of it (an acronym in a list of assessment methods is not)."""
+    w = t[max(0, start - 40):end + 60]
+    return bool(_EVENT_NOUN_RX.search(w) and _EVENT_EDITION_RX.search(w))
+
+
+def _check_other_event(t: str, title: str, organiser: Sequence[str] = ()) -> Optional[str]:
     subj = _subject_tokens(title)
     if not subj:
         return None
@@ -349,14 +393,20 @@ def _check_other_event(t: str, title: str) -> Optional[str]:
         if len(s) >= 3 and re.search(r"\b" + re.escape(s[:3]), low) and len(s) <= 5 and s.isalpha() and s.upper() in (title or ""):
             return None
     title_up = set(re.findall(r"\b[A-Z]{3,}\b", title or ""))
+    own = list(organiser or ()) + sorted(title_up)
     acr = []
     for m in re.finditer(r"\b[A-Z]{4,}\b", t):
         a = m.group(0)
-        if a in _COMMON_ACRONYMS or a in title_up or a in _CAPS_WORDS:
+        if a in _COMMON_ACRONYMS or a in title_up or a in _CAPS_WORDS or _is_own_org(a, own):
             continue
         if _ORG_CTX.search(t[max(0, m.start() - 24):m.start()]) or re.match(r"\s*[,&]\s*[A-Z]{3,}|\s+and\s+[A-Z]{3,}", t[m.end():m.end() + 8]):
-            acr.append(a)
-    org = _ORG_RX.search(t)
+            if _names_an_event(t, m.start(), m.end()):
+                acr.append(a)
+    org = None
+    for m in _ORG_RX.finditer(t):
+        if not _is_own_org(m.group(0), own) and _names_an_event(t, m.start(), m.end()):
+            org = m
+            break
     if acr or org:
         return f"no overlap with title subject; names '{(acr[0] if acr else org.group(0))}'"
     return None
@@ -364,10 +414,12 @@ def _check_other_event(t: str, title: str) -> Optional[str]:
 
 # ---------------------------------------------------------------- truncated
 
-_DANGLING = {"a", "an", "the", "and", "or", "of", "to", "in", "on", "at", "for", "with", "by", "from", "as", "is", "are",
-             "was", "were", "be", "that", "which", "who", "this", "these", "invited", "including", "such", "into", "their",
-             "our", "its", "your", "will", "can", "may", "also", "both", "between", "through", "about", "than", "then",
-             "per", "via", "but", "if", "when", "while", "where"}
+# Words a sentence cannot end on. Copulas ("...our other courses are."), demonstratives and "about"/"then"
+# can close a real sentence, so they are not listed.
+_DANGLING = {"a", "an", "the", "and", "or", "of", "to", "in", "on", "at", "for", "with", "by", "from", "as",
+             "invited", "including", "such", "into", "their", "our", "its", "your", "will", "can", "may",
+             "also", "both", "between", "through", "than", "per", "via", "but", "if", "when", "while",
+             "where", "which", "who", "that"}
 
 
 def _check_truncated(t: str) -> Optional[str]:
@@ -399,7 +451,21 @@ _FEEWORD_RX = re.compile(r"\b(?:free of charge|free to attend|no charge|costs?|p
 _VENUE_PHRASE_RX = re.compile(r"\b(?:held|taking place|takes place|take place|hosted|located|based)\s+(?:[^.]{0,60}?\s)?(?:at|in)\s+(?!the (?:UK|NHS)\b)[A-Z]")
 
 
-def _find_logistics(t: str, city=None, venue_name=None) -> List[str]:
+_ORG_OF_PLACE_RX = r"(?:College|Faculty|Society|Association|Academy|Institute|University|Council|Federation|School|Hospital)s?\s+(?:of|for)\s+(?:[A-Za-z&'’-]+\s+){0,4}?"
+
+
+def _place_is_not_venue(place: str, t: str, title: str) -> bool:
+    """A place name that is part of the event's TITLE ("San Antonio Breast Cancer Symposium") or of an
+    organiser's name ("Royal College of Surgeons of Edinburgh") is not a venue mention."""
+    ep = re.escape(place)
+    word = r"(?<![A-Za-z])" + ep + r"(?![A-Za-z])"
+    if re.search(word, _norm(title), re.I):
+        return True
+    rest = re.sub(_ORG_OF_PLACE_RX + ep + r"(?![A-Za-z])", " ", t)
+    return not re.search(word, rest, re.I)
+
+
+def _find_logistics(t: str, city=None, venue_name=None, title: str = "") -> List[str]:
     out: List[str] = []
     for rx in _DATE_PATTERNS:
         for m in rx.finditer(t):
@@ -411,7 +477,8 @@ def _find_logistics(t: str, city=None, venue_name=None) -> List[str]:
         out.append("fee: " + m.group(0).strip())
     for place in (city, venue_name):
         p = _norm(place)
-        if len(p) >= 4 and re.search(r"(?<![A-Za-z])" + re.escape(p) + r"(?![A-Za-z])", t, re.I):
+        if len(p) >= 4 and re.search(r"(?<![A-Za-z])" + re.escape(p) + r"(?![A-Za-z])", t, re.I) \
+                and not _place_is_not_venue(p, t, title):
             out.append("venue: " + p[:60])
     m = _VENUE_PHRASE_RX.search(t)
     if m:
@@ -548,9 +615,11 @@ def logistics_contradictions(text, *, start_date=None, end_date=None, city=None,
 
 def check_description(text, *, title: str = "", start_date=None, end_date=None, city=None,
                       venue_name=None, prices: Optional[Iterable[float]] = None,
-                      edition: Optional[int] = None, strict_style: bool = True) -> QualityResult:
-    """Run every rule; return the first failing reason (see module docstring)."""
-    raw = text if isinstance(text, str) else ""
+                      edition: Optional[int] = None, strict_style: bool = True,
+                      organiser: Sequence[str] = ()) -> QualityResult:
+    """Run every rule; return the first failing reason (see module docstring).
+    `organiser`: the row's own society code / name (a text naming its own organiser is not "another event")."""
+    raw = html.unescape(text) if isinstance(text, str) else ""     # "T&amp;O" is not markup
     t = _norm(raw)
     if not t or not re.search(r"[A-Za-z0-9]", t):
         return QualityResult(False, "empty")
@@ -559,7 +628,7 @@ def check_description(text, *, title: str = "", start_date=None, end_date=None, 
         ("wrong_edition", _check_edition(t, title, start_date, end_date, edition)),
         ("template", _check_template(t, title, city, venue_name)),
         ("fees_admin", _check_admin(t)),
-        ("other_event", _check_other_event(t, title)),
+        ("other_event", _check_other_event(t, title, organiser)),
         ("truncated", _check_truncated(t)),
     ):
         if detail:
@@ -569,7 +638,7 @@ def check_description(text, *, title: str = "", start_date=None, end_date=None, 
         return QualityResult(False, "too_thin", f"{n} words")
     if _norm(title).lower().rstrip(".") == t.lower().rstrip("."):
         return QualityResult(False, "too_thin", "just the title")
-    log = _find_logistics(t, city, venue_name)
+    log = _find_logistics(t, city, venue_name, title)
     if log:
         detail = "; ".join(log[:4])
         if strict_style:
@@ -578,7 +647,7 @@ def check_description(text, *, title: str = "", start_date=None, end_date=None, 
     return QualityResult(True)
 
 
-def style_issues(text, *, city=None, venue_name=None) -> List[str]:
+def style_issues(text, *, city=None, venue_name=None, title: str = "") -> List[str]:
     """Why `text` is not in the owner's style (empty list = it is): 2-3 sentences,
     40-80 words, no dates / fees / venue."""
     t = _norm(text)
@@ -590,11 +659,11 @@ def style_issues(text, *, city=None, venue_name=None) -> List[str]:
         issues.append(f"{ns} sentences (want {STYLE_MIN_SENTENCES}-{STYLE_MAX_SENTENCES})")
     if not (STYLE_MIN_WORDS <= nw <= STYLE_MAX_WORDS):
         issues.append(f"{nw} words (want {STYLE_MIN_WORDS}-{STYLE_MAX_WORDS})")
-    log = _find_logistics(t, city, venue_name)
+    log = _find_logistics(t, city, venue_name, title)
     if log:
         issues.append("logistics: " + "; ".join(log[:3]))
     return issues
 
 
-def passes_style(text, *, city=None, venue_name=None) -> bool:
-    return not style_issues(text, city=city, venue_name=venue_name)
+def passes_style(text, *, city=None, venue_name=None, title: str = "") -> bool:
+    return not style_issues(text, city=city, venue_name=venue_name, title=title)

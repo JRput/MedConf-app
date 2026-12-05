@@ -112,6 +112,34 @@ def test_style_only_failure_is_written_but_coded(monkeypatch):
     assert p["description"] == text and p["description_quality"] == "contains_logistics"
 
 
+THIN = "Practical teaching in acute kidney injury for foundation trainees and nurses."
+
+
+def test_insert_too_thin_text_is_stored_with_its_code_not_nulled(monkeypatch):
+    sb = _install(monkeypatch)
+    database.insert_conference({"conference_name": "Acute kidney injury update", "description": THIN})
+    (_, p), = sb.writes
+    assert p["description"] == THIN and p["description_quality"] == "too_thin"
+
+
+def test_update_too_thin_text_is_written_with_its_code(monkeypatch):
+    stored = {"conference_name": "Acute kidney injury update", "description": None, "city": None,
+              "venue_name": None, "start_date": None, "end_date": None}
+    sb = _install(monkeypatch, stored=stored)
+    database.update_conference(5, {"description": THIN})
+    (_, p), = sb.writes
+    assert p["description"] == THIN and p["description_quality"] == "too_thin"
+
+
+def test_only_the_harmful_set_is_refused(monkeypatch):
+    from description_quality import NULL_ON_NO_GOOD
+    assert "too_thin" not in NULL_ON_NO_GOOD and "contains_logistics" not in NULL_ON_NO_GOOD
+    sb = _install(monkeypatch)
+    database.insert_conference({"conference_name": "Informative session", "description": "Price: £250. All prices are VAT exempt for members booking now."})
+    (_, p), = sb.writes
+    assert p["description"] is None
+
+
 def test_column_missing_skips_the_code_but_still_refuses(monkeypatch):
     sb = _install(monkeypatch, has_column=False)
     database.insert_conference({"conference_name": "X", "description": GOOD})
