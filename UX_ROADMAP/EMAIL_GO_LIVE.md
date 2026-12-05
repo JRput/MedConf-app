@@ -3,20 +3,17 @@
 Real users receive nothing until you complete this list. Until then the system runs in `off` or `test` mode.
 Settings live in GitHub: repo Settings, Secrets and variables, Actions. Variables are `EMAIL_MODE`, `EMAIL_FROM`, `EMAIL_DAILY_CAP`. Secrets are `RESEND_API_KEY`, `EMAIL_TEST_RECIPIENTS`.
 
-## Blocker found on 5 December 2026 — fix before test mode can deliver
+## Blocker found on 5 December 2026 — RESOLVED the same day
 
-The first real test digests reached Resend, which refused them with
+The first real test digests were refused by Resend with
 `403 validation_error: The mediguide.co.uk domain is not verified`.
-The MedConf API key belongs to a Resend team or account where `mediguide.co.uk` is not verified.
-
-1. Open Resend → **Domains** in the SAME team that holds the "MedConf" API key. If `mediguide.co.uk` is not listed there, either add and verify it in that team, or create the MedConf key inside the team where Mediguide's domain is already verified and replace the `RESEND_API_KEY` secret.
-2. If the verified domain is a subdomain (for example `send.mediguide.co.uk`), change the `EMAIL_FROM` variable to an address on exactly that subdomain.
-3. Set the repository variable `EMAIL_MODE` back to `test` (it was switched to `off` after the failure).
-4. Run **Actions → Send weekly digest → Run workflow** with `dry_run` false. The two test digests for week 2026-W49 are still queued and will send; a new week builds fresh ones.
+Cause: the sender used `mediguide.co.uk`, but the domain verified in the MedConf key's Resend team is **`medi-guide.co.uk`** (with a hyphen).
+Fix: the variable `EMAIL_FROM` is `MedConf test <medconf-test@medi-guide.co.uk>`, and `medi-guide.co.uk` is in `TEST_ONLY_DOMAINS` (`medconf-scraper/email_config.py`), so live mode refuses it and every subdomain of it.
+The two queued week-2026-W49 test digests were then sent with `EMAIL_MODE=test` (run id recorded on `MISSION_BOARD_UX_C.md`).
 
 ## Test mode now
 
-1. Make sure the secrets `RESEND_API_KEY` and `EMAIL_TEST_RECIPIENTS` exist, and the variable `EMAIL_FROM` is `MedConf test <medconf-test@mediguide.co.uk>`.
+1. Make sure the secrets `RESEND_API_KEY` and `EMAIL_TEST_RECIPIENTS` exist, and the variable `EMAIL_FROM` is `MedConf test <medconf-test@medi-guide.co.uk>`.
 2. Set the repo variable `EMAIL_MODE` to `test`. Leave it unset (or `off`) to send nothing. Each tester must have a MedConf account using the same address as the list.
 3. Trigger a digest by hand: Actions, "Send weekly digest", Run workflow. Tick `dry_run` to build previews without queueing or sending. Fill `only_user_id` to build for one user only. It takes a user id (a UUID), never an email address, because workflow inputs are printed in the public run log. Find your own id in the Supabase dashboard: Authentication, Users, then copy the User UID of your account. The scheduled run is Mondays 06:23 UTC. Reminder emails go out with the daily 07:07 UTC reminders run.
 4. Read the result. This repository is public, so the run log is readable by signed-in GitHub users. It holds row ids, kinds, counts, the first 8 characters of a user id and short error classes. It never holds an email address, a subject, an event title or a full user id. Previews are in the run's artifact `email-previews-<run id>` (kept 3 days): one digest and one reminder per kind, rendered from a made-up sample profile ("Sample Clinician", Oncology, a fake token) with real upcoming public events, never from a real user.
@@ -31,7 +28,7 @@ The MedConf API key belongs to a Resend team or account where `mediguide.co.uk` 
 4. Add the DNS records Resend lists (SPF, DKIM, and the return-path record). If Vercel hosts the DNS, add them in Vercel, Domains, DNS records.
 5. Wait until Resend shows the domain as "verified". Do not continue before then.
 6. Delete the `EMAIL_TEST_RECIPIENTS` secret. Live mode refuses to run while it exists.
-7. Set the variable `EMAIL_FROM` to `MedConf <updates@mail.<domain>>`. Live mode refuses a `resend.dev` or `mediguide.co.uk` sender.
+7. Set the variable `EMAIL_FROM` to `MedConf <updates@mail.<domain>>`. Live mode refuses a `resend.dev`, `mediguide.co.uk` or `medi-guide.co.uk` sender (and their subdomains).
 8. Optional: create a new Resend API key restricted to the MedConf domain and replace the `RESEND_API_KEY` secret.
 9. Check the Resend plan allows the extra domain. The free plan has a domain limit and 100 emails a day.
 10. Set the repo variable `EMAIL_MODE` to `live`. Do not do this before steps 5 to 7.

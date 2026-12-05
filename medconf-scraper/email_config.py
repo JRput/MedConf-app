@@ -18,7 +18,7 @@ from email.utils import parseaddr
 from typing import Dict, List, Optional, Tuple
 
 # Domains that may send in test mode only. Keep this the ONE place that lists them.
-TEST_ONLY_DOMAINS = ("resend.dev", "mediguide.co.uk")
+TEST_ONLY_DOMAINS = ("resend.dev", "mediguide.co.uk", "medi-guide.co.uk")  # medi-guide.co.uk = the verified Resend domain used for test sends (2026-12-05)
 
 MODES = ("off", "test", "live")
 DEFAULT_CAP = 100

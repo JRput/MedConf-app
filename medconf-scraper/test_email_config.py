@@ -104,3 +104,16 @@ def test_delivery_for_matrix():
     assert ec.delivery_for(S(mode="test"), "u2", t, False) == "none"
     assert ec.delivery_for(S(mode="live"), "u2", {}, True) == "deliver"
     assert ec.delivery_for(S(mode="live"), "u2", {}, False) == "none"
+
+
+def test_live_refuses_the_hyphenated_test_domain_and_its_subdomains():
+    """medi-guide.co.uk (hyphen) is the verified Resend domain used for TEST sends; live must refuse it."""
+    for sender in ("MedConf test <medconf-test@medi-guide.co.uk>", "t@MEDI-GUIDE.co.uk", "t@send.medi-guide.co.uk"):
+        with pytest.raises(Exception):
+            ec.assert_mode_safe(S(mode="live", sender=sender, test_recipients=()))
+    # a look-alike that is NOT a subdomain is not caught by the suffix rule
+    assert "medi-guide.co.uk" in ec.TEST_ONLY_DOMAINS
+
+
+def test_test_mode_accepts_the_hyphenated_test_domain():
+    ec.assert_mode_safe(S(mode="test", sender="MedConf test <medconf-test@medi-guide.co.uk>", test_recipients=("a@x.io",)))

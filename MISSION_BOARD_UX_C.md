@@ -62,3 +62,4 @@ Brief: `UX_ROADMAP/BRIEF_C.md` (owner approved); README decisions 3 + 9 and the 
 | Extra | PASS | unsaved event hides cancelled auto reminders, shows the save prompt immediately |
 
 **MISSION CLOSED 2026-12-05** except C2 delivery, which waits on the owner's Resend domain fix. Follow-ups: AACR 18 site-wide abstract deadline (21 rows 2026-12-07, incl. SABCS) — per-source ticket; `::add-mask::` for a mistakenly pasted address; re-armed manual reminder second email; GA network check on /email/unsubscribe.
+- 2026-12-05 — Hardening (automated security review): public log = status + allow-listed name only; message only in the private DB row, withheld if it contains any '@' form; suite 2247; pushed.
