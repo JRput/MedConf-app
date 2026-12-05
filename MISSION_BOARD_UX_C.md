@@ -47,7 +47,7 @@ Brief: `UX_ROADMAP/BRIEF_C.md` (owner approved); README decisions 3 + 9 and the 
 | id | result | evidence |
 |---|---|---|
 | C1 | PASS | off: both jobs 'nothing built/sent', exit 0 (tests + local + verifier) |
-| C2 | **BLOCKED (owner)** | pipeline proven: 2 testers' digests built + queued with `[TEST]` subject and banner, sent to Resend from the mediguide.co.uk sender; Resend 403 'domain is not verified'; no address in the public log |
+| C2 | **PASS** | run **47523486869**: both W49 test digests `sent` (Resend message ids stored), `digest_last_sent_at` set on 2 rows; sender `medconf-test@medi-guide.co.uk`; the only address in the public log is the sender |
 | C3 | PASS | 3 testers matched, 0 listed without account; non-testers only 'would send' (tests) |
 | C4 | PASS | live refuses resend.dev / mediguide.co.uk (incl. subdomains) / test list set (tests) |
 | C5 | PASS | retry run: `already_queued: 2`, nothing new (real constraint) |
@@ -61,5 +61,6 @@ Brief: `UX_ROADMAP/BRIEF_C.md` (owner approved); README decisions 3 + 9 and the 
 | C13 | PASS | `UX_ROADMAP/EMAIL_GO_LIVE.md` (+ blocker section) |
 | Extra | PASS | unsaved event hides cancelled auto reminders, shows the save prompt immediately |
 
-**MISSION CLOSED 2026-12-05** except C2 delivery, which waits on the owner's Resend domain fix. Follow-ups: AACR 18 site-wide abstract deadline (21 rows 2026-12-07, incl. SABCS) — per-source ticket; `::add-mask::` for a mistakenly pasted address; re-armed manual reminder second email; GA network check on /email/unsubscribe.
+**MISSION CLOSED 2026-12-05** (C2 delivered after the domain correction). Follow-ups: AACR 18 site-wide abstract deadline (21 rows 2026-12-07, incl. SABCS) — per-source ticket; `::add-mask::` for a mistakenly pasted address; re-armed manual reminder second email; GA network check on /email/unsubscribe.
 - 2026-12-05 — Hardening (automated security review): public log = status + allow-listed name only; message only in the private DB row, withheld if it contains any '@' form; suite 2247; pushed.
+- 2026-12-05 13:10 — Owner: the verified Resend domain is `medi-guide.co.uk` (hyphen); EMAIL_FROM already used it. `medi-guide.co.uk` added to TEST_ONLY_DOMAINS (live refuses it + subdomains; new test fails on the old constant); go-live blocker section marked resolved; suite 2249; pushed `bbcad56`. **EMAIL_MODE=test** set; **Send weekly digest run 47523486869**: build `already_queued: 2`, empty 1 skipped; sender mode=test, testers matched 3 → **sent=2, failed=0**; both rows `sent` with provider ids; `digest_last_sent_at` set on 2 rows. EMAIL_MODE stays `test` (brief §1 intent; Monday 06:23 UTC digests and 07:07 reminder emails now reach the listed testers only).
