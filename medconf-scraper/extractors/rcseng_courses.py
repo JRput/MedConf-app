@@ -69,6 +69,14 @@ _MONTHS = {
 }
 
 
+
+_TEST_PAGE_RX = re.compile(r"^test-?(course|page)|web-?functionality-?test", re.I)
+
+
+def _is_site_test_page(slug: str) -> bool:
+    """True for the site's own CMS test pages (not courses)."""
+    return bool(_TEST_PAGE_RX.search(slug or ""))
+
 class RCSEngCoursesExtractor(BaseExtractor):
     # Course-hub audit 2026-12-05 (reports/course_hub_audit.md): the listing hash
     # cannot see date changes for this source -> re-detail every shell every run.
@@ -153,6 +161,11 @@ class RCSEngCoursesExtractor(BaseExtractor):
         shells: List[Dict[str, Any]] = []
         for url in urls:
             slug = url.rstrip("/").split("/")[-1]
+            if _is_site_test_page(slug):
+                # RCSEng's own CMS test page ("Test Course - Web functionality test") is in the
+                # sitemap; it is not a course (found live as row 798, 2026-12-05).
+                logger.info(f"RCSEng courses: skipping site test page {slug}")
+                continue
             shells.append({
                 "title": _slug_to_title(slug),  # placeholder — detail h1 replaces it
                 "booking_url": url,
