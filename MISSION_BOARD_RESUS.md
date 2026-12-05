@@ -46,3 +46,17 @@ Ticket: `UX_ROADMAP/TICKET_RESUS_COURSE_HUBS.md` (owner approved; merge only aft
 - **AFTER comparison (`reports/resus_session_comparison.md`):** 11 dated courses 11/11 OK (ALS 2-day 50/50, ALS Recert 60/60, e-ALS 230/235, NLS 80/80, EPALS 107/107, ILSi 36/36…); 6 centre directories, 2 'site says none', 3 'no schedule widget' — honest, nothing fabricated.
 - Found during the log scan: RCSEng's own CMS test page 'Test Course - Web functionality test' (row 798) was LIVE → archived (CAS) and `rcseng_courses.py` skips site test pages (`_is_site_test_page`, matches only 798 across all RCSEng rows; test).
 - Baseline refreshed after the repair (course-hub `sessions_future` keys now present).
+- 2026-12-05 14:35 — **GATE RUN 47529315676:** every course-hub source re-detailed on the GitHub runner with success (5 49/49, 6 10/10, 7 24/24, 8 1/1, 24 14/14, 25 63/63, 28 68/68, 29 22/22 — 'course hub: re-detailing all N shells' in the logs); Coverage gate success, Regressions none; taxonomy guard success; red only G2 (ERA 69), H (ARRS 78), R (FACE 164) — the owner's known items, no course-hub source in them. After the gate: Resus 22 live / 0 archived, £31.57 tiers 0, row 798 stays archived.
+
+## Acceptance ledger (final)
+| item | result | evidence |
+|---|---|---|
+| All 22 Resus courses live with correct next-session dates | PASS | 22/0 after repair and after the gate run; e.g. ALS 2-day 8 Dec, e-ALS 7 Dec, EPALS 9 Dec |
+| Session lists match resus.org.uk | PASS | `reports/resus_session_comparison.md`: 11/11 dated courses OK |
+| No £31.57 centre-charge tiers anywhere | PASS | 10 deleted (CAS), 0 left; blocked in every tier path + DB boundary |
+| ILS shows in-person sessions | **REWORDED (owner)** | ILS/PILS-family pages publish a centre directory with no dates → shown in person, no dated sessions (nothing fabricated) |
+| Nightly run re-reads course pages (visible in the log) | PASS | gate run logs 'course hub: re-detailing all N shells' for every hub |
+| Safety nets | PASS | coverage tracks future sessions per hub (drop → red), frozen-date check, comparison tool; baseline refreshed |
+| Per-source audit on the board | PASS | `reports/course_hub_audit.md`; flag set on 5, 6–8, 9–10, 22, 24, 25, 28, 29; 37 rows un-archived |
+
+**MISSION CLOSED 2026-12-05.** Commits b3f444b..909c44e. Follow-ups: MDU 45 / Derma 71 / ATACC 82 / Interface 83 only refresh their later sessions when the first passes (opt-in flag later); dateless flagship single-congress shells (11, 15, 20, 21, 23) stay hash-blind to reschedules; RCPSG/RCSEd audit hits flagged 'may be related-course dates' were un-archived only where the page itself dates the row ≥ today.
