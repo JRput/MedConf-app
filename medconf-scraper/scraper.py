@@ -201,7 +201,10 @@ def _place_summary(places: list) -> Dict[str, Any]:
     if not cities:
         return {}
     regions = sorted(set(session_regions))
-    if len(cities) == 1:
+    # A city counts as a location only when the gazetteer gave it a canonical region or it recurs on
+    # >= 2 sessions: one junk "city" ('Venue TBC') must not turn a one-town course into '2 locations'.
+    cities = {k: c for k, c in cities.items() if c["regions"] or c["n"] >= 2}
+    if len(cities) <= 1:
         return {"location_count": 1, "location_regions": regions or None,
                 "location_sample": None, "location_region_counts": None}
     per_region: Dict[str, int] = {}
@@ -421,6 +424,8 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
             location_authoritative = (merged.pop("_location_authoritative", False) is True
                                       or merged.get("schedule_type") is not None)
             specialty_authoritative = merged.pop("_specialty_authoritative", False) is True
+            merged.pop("_invitation_only", None)      # display-only hint, not a column
+            walk_incomplete = merged.pop("_walk_incomplete", False) is True
             centres_in = merged.pop("_centres", None)
             centres_complete = merged.pop("_centres_complete", False) is True
             evidence = set(merged.pop("_evidence", None) or [])
@@ -519,6 +524,7 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
             # incomplete walk, or a page that yielded no soft fields): the stored schedule stays the
             # truth, so the parent row's dates come from it and the write is non-destructive.
             keep_stored = False
+            stored_future: list = []
             if always_redetail and existing:
                 no_list = sessions is None or (not sessions and not sessions_confirmed_empty)
                 stored_future = _stored_future_sessions(existing["id"]) if no_list else []
@@ -536,8 +542,19 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                                           f"{len(stored_future)} stored future sessions")
                 elif sessions is not None and no_list:
                     keep_stored = True
-                elif not detail_succeeded:
+                elif not detail_succeeded or walk_incomplete:
                     keep_stored = True
+
+            # Sessions have run out (any source, hub or not): the multi-location summary and the 'sessions'
+            # schedule type describe sessions that no longer exist. local_centres / none_published rows
+            # (schedule set elsewhere, not by sessions) are never touched here.
+            if existing and sessions is not None and not future_sessions and not stored_future:
+                eff_type = cleaned["schedule_type"] if "schedule_type" in cleaned else existing.get("schedule_type")
+                if eff_type == "sessions":
+                    stale = {k: None for k in LOCATION_SUMMARY_KEYS}
+                    stale["schedule_type"] = None
+                    cleaned.update(stale)
+                    location_forced |= set(stale)
 
             # Local-centre courses (dates set by centres): centres from a COMPLETE non-empty walk replace the
             # stored ones; a partial or empty read keeps what is stored (never wipes) and the summary is

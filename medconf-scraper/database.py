@@ -264,6 +264,7 @@ def insert_course_sessions(course_id: int, sessions: List[Dict[str, Any]]) -> Li
         except Exception as e:  # noqa: BLE001
             logger.warning(f"location normaliser failed on session ({type(e).__name__}: {e}); written as extracted")
         loc.pop("event_format", None)
+        loc.update(_fill_session_gaps(loc, f"course={course_id}"))
         rows.append({
             **({"country": loc["country"]} if "country" in loc else {}),
             "course_id": course_id,
@@ -283,6 +284,20 @@ def insert_course_sessions(course_id: int, sessions: List[Dict[str, Any]]) -> Li
     return response.data or []
 
 
+def _fill_session_gaps(loc: Dict[str, Any], what: str) -> Dict[str, Any]:
+    """Fill-only town/region/country gaps of one session place (homonym evidence + curated NHS trusts,
+    `location.fill_session_gaps`), so the nightly re-insert keeps what tools/repair_session_locations.py fills.
+    A stored value is never overwritten; any failure leaves the place as extracted."""
+    try:
+        patch, _why = location.fill_session_gaps(loc)
+        # country only where the caller's place carries the column (the table may predate it)
+        return {c: v for c, v in patch.items()
+                if (c in ("city", "region") or (c == "country" and "country" in loc)) and v and not loc.get(c)}
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"session gap filler failed on {what} ({type(e).__name__}: {e}); written as extracted")
+        return {}
+
+
 def session_places(sessions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Canonical {city, region} of each session as insert_course_sessions would store it
     (same location normaliser, no logging), so the parent's location summary matches the stored rows."""
@@ -291,7 +306,9 @@ def session_places(sessions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         loc = {"city": s.get("city"), "region": s.get("region"), "venue_name": s.get("venue_name")}
         try:
             _, res = location.normalise_row(loc, include_country=False, title_key="_none")
-            out.append({"city": res.city or None, "region": res.region or None})
+            place = {"city": res.city or None, "region": res.region or None, "venue_name": loc["venue_name"]}
+            place.update(_fill_session_gaps(place, "session place"))
+            out.append({"city": place["city"], "region": place["region"]})
         except Exception:  # noqa: BLE001 - fall back to the extracted values
             out.append({"city": loc["city"], "region": loc["region"]})
     return out

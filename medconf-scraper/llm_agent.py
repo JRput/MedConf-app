@@ -173,6 +173,20 @@ def shared_page_info(shells, url: str):
         return False, []
 
 
+# Extractor keys that pass through the shell/detail merge untouched: public columns (schedule_type,
+# country) and the private `_` hints scraper.py pops (it also discards `_invitation_only`).
+_FORWARDED_DETAIL_KEYS = (
+    "schedule_type", "country",
+    "_centres", "_centres_complete",
+    "_specialty_authoritative", "_location_authoritative",
+    "_invitation_only", "_sessions_confirmed_empty", "_walk_incomplete",
+)
+
+
+def _forwarded_detail_keys(detail: Dict[str, Any]) -> Dict[str, Any]:
+    return {k: detail[k] for k in _FORWARDED_DETAIL_KEYS if k in detail}
+
+
 class AgentLoop:
     """
     The agentic loop that uses an LLM to navigate websites and extract conference data.
@@ -612,6 +626,7 @@ class AgentLoop:
             shell_ev.add("conference_name")
 
         return {
+            **_forwarded_detail_keys(detail),
             "_evidence": sorted(shell_ev),
             # Deterministic from listing
             "conference_name": conference_name,

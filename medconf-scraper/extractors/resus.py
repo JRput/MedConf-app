@@ -285,7 +285,7 @@ class ResusExtractor(BaseExtractor):
         specialty = specialty_from_title(course_name)
         specialty_authoritative = specialty is not None
         if specialty is None:
-            specialty = classify_specialty(course_name, self._main_content(page)[:5000])
+            specialty = classify_specialty(course_name, self._main_content(page)[:5000], v2=True)
 
         # 7. Parent fields from sessions: start = earliest FUTURE session,
         #    end = latest session end (the course spans its whole schedule).
@@ -354,6 +354,12 @@ class ResusExtractor(BaseExtractor):
             if re.search(r"not open to applicants", body_text or "", re.I) and \
                     re.search(r"\binvit", body_text or "", re.I):
                 out["_invitation_only"] = True
+        if not walk["complete"]:
+            # A failed / robots-blocked / capped walk has not classified the page: leave the stored
+            # place and schedule type alone (keys omitted, scraper.py keeps the stored row).
+            for k in ("schedule_type", "event_format", "venue_name", "city", "region"):
+                out.pop(k, None)
+            out["_walk_incomplete"] = True
         if walk["complete"] and layout != "centres":
             # A truncated / failed walk omits `sessions` so the pipeline keeps
             # the stored list instead of replacing it with a partial one.

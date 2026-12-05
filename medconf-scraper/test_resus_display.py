@@ -187,7 +187,9 @@ def test_centres_incomplete_when_walk_capped(ext, monkeypatch):
     pages = distinct_pages(24)
     serve(monkeypatch, pages)
     out = run(ext, pages[0])
-    assert out["schedule_type"] == "local_centres" and out["_centres_complete"] is False
+    # an incomplete walk has not classified the page: the stored place / type stay (RDISP FV1 M1)
+    assert "schedule_type" not in out and out["_centres_complete"] is False
+    assert out["_walk_incomplete"] is True
 
 
 def test_centres_incomplete_when_a_page_fails(ext, monkeypatch):
@@ -348,7 +350,7 @@ def test_unknown_title_not_authoritative_and_uses_main_content_only(ext, monkeyp
             '<footer>Paediatric footer</footer></article></body></html>')
     seen = {}
 
-    def spy(title, body=""):
+    def spy(title, body="", v2=False):
         seen["title"], seen["body"] = title, body
         return "Anaesthetics"
     monkeypatch.setattr(resus, "classify_specialty", spy)

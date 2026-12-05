@@ -31,10 +31,7 @@ SPECIALTY_RULES: List[Tuple[str, List[str]]] = [
                                       "women's pelvic"]),
     ("Men's Health",                 ["men's health", "mens health", "prostate", "testosterone", "erectile"]),
     ("Paediatrics",                  ["paediatric", "pediatric", "child health", "young people",
-                                      "adolescent", "children and young",
-                                      "newborn life support", "neonatal life support", "neonatal resus",
-                                      "newborn resus", "resuscitation of the newborn", " nls ", "(nls)", " pils", "(pils)", "epals", "(apls)",
-                                      " apls "]),
+                                      "adolescent", "children and young"]),
     ("Geriatric Medicine",           ["geriatric", "older adult", "elderly", "dementia", "frailty", "alzheimer"]),
     ("Respiratory",                  ["respirator", "asthma", "copd", "pulmonary"]),
     ("Musculoskeletal & Trauma",     ["musculoskeletal", " msk ", "orthopaedic", "orthopedic", "joint injection",
@@ -42,12 +39,6 @@ SPECIALTY_RULES: List[Tuple[str, List[str]]] = [
                                       "trauma management", "fracture",
                                       "trauma life support", "atls", "advanced trauma life",
                                       "trauma nursing", "atnc", "tnc"]),
-    # Resuscitation / life support. AFTER Paediatrics (paediatric/newborn life support)
-    # and Musculoskeletal & Trauma (ATLS) so those keep their results. Short acronyms are
-    # delimiter-bounded: the title is space-padded and "als" alone would hit "totals".
-    ("Emergency Medicine",           ["life support", "resuscitation", "resus ", " resus", "cardiac arrest",
-                                      "defibrillat", " als ", "(als)", " e-als", "oh-als", " ils ", "(ils)",
-                                      " e-ils", " ilsi", " bls ", "(bls)", " blsi", " bls,", "basic life"]),
     ("Neurology",                    ["neurolog", "stroke", "epilepsy", "migraine", "headache", "parkinson"]),
     ("Oncology",                     ["oncolog", "cancer ", "tumour", "chemotherap", "palliative", "breast cancer"]),
     ("Gastroenterology",             ["gastroenterolog", "gastrointestinal", " ibd ", " ibs ",
@@ -102,29 +93,78 @@ SPECIALTY_RULES: List[Tuple[str, List[str]]] = [
 ]
 
 
-# Bare acronyms that are ambiguous in running prose (" als ", " bls " ...): title only.
-_TITLE_ONLY = frozenset({" als ", "(als)", " e-als", "oh-als", " ils ", "(ils)", " e-ils", " ilsi",
-                         " bls ", "(bls)", " blsi", " bls,", " nls ", "(nls)", " pils", "(pils)",
-                         " apls ", "(apls)", "epals"})
-_BODY_MAX_CHARS = 1500
-_MIN_LINE_CHARS = 40  # shorter lines are menu items / course-name lists, not prose
+# ---------------------------------------------------------------------------
+# v2 (opt-in: classify_specialty(..., v2=True); used ONLY by extractors/resus.py)
+# ---------------------------------------------------------------------------
+# The default behaviour above is unchanged for every other caller. v2 adds a
+# life-support rule, a title-first / main-content body fallback and an ICM carve-out.
+_V2_PAEDIATRIC_EXTRAS = [
+    "newborn life support", "neonatal life support", "neonatal resus", "newborn resus",
+    "resuscitation of the newborn", " nls ", "(nls)", " pils", "(pils)", "epals", "(apls)", " apls "]
+# Critical-care titles stay Intensive Care Medicine instead of falling into life support.
+_V2_ICM_KEYWORDS = ["ecmo", "ecls", "ecpr", " shock", "critical care", "intensive care"]
+# Short life-support acronyms are delimiter-bounded: the text is space-padded and "als" alone
+# would hit "totals".
+_V2_LIFE_SUPPORT = ["life support", "resuscitation", "resus ", " resus", "cardiac arrest",
+                    "defibrillat", " als ", "(als)", " e-als", "oh-als", " ils ", "(ils)",
+                    " e-ils", " ilsi", " bls ", "(bls)", " blsi", " bls,", "basic life"]
+# Bare acronyms that are ambiguous in running prose: title only.
+_V2_TITLE_ONLY = frozenset({" als ", "(als)", " e-als", "oh-als", " ils ", "(ils)", " e-ils", " ilsi",
+                            " bls ", "(bls)", " blsi", " bls,", " nls ", "(nls)", " pils", "(pils)",
+                            " apls ", "(apls)", "epals"} | set(_V2_ICM_KEYWORDS))
+_V2_BODY_MAX_CHARS = 1500
+_V2_MIN_LINE_CHARS = 40  # shorter lines are menu items / course-name lists, not prose
 
 
-def _main_body(description: Optional[str]) -> str:
-    """First ~1,500 chars of the body after dropping navigation-looking lines.
+def _build_v2_rules() -> List[Tuple[str, List[str]]]:
+    rules: List[Tuple[str, List[str]]] = []
+    for label, kws in SPECIALTY_RULES:
+        if label == "Paediatrics":
+            kws = list(kws) + _V2_PAEDIATRIC_EXTRAS
+        rules.append((label, kws))
+        if label == "Musculoskeletal & Trauma":
+            # AFTER Paediatrics (paediatric/newborn life support) and Musculoskeletal & Trauma
+            # (ATLS) so those keep their results.
+            rules.append(("Emergency Medicine", _V2_LIFE_SUPPORT))
+    # ICM carve-out first, title only: "ECMO for respiratory failure" is critical care, not Respiratory
+    rules.insert(0, ("Intensive Care Medicine", _V2_ICM_KEYWORDS))
+    return rules
 
-    Menus, footers and "related courses" blocks are lines of a few words; real
-    description prose comes in longer lines. Dropping short lines before the
-    cut keeps a "Paediatric ..." menu item from deciding a row's specialty.
-    """
+
+SPECIALTY_RULES_V2: List[Tuple[str, List[str]]] = _build_v2_rules()
+
+
+def _v2_main_body(description: Optional[str]) -> str:
+    """First ~1,500 chars of the body after dropping navigation-looking lines."""
     if not description:
         return ""
-    kept = [ln.strip() for ln in str(description).splitlines()
-            if len(ln.strip()) >= _MIN_LINE_CHARS]
-    return "\n".join(kept)[:_BODY_MAX_CHARS]
+    kept = [ln.strip() for ln in str(description).splitlines() if len(ln.strip()) >= _V2_MIN_LINE_CHARS]
+    return "\n".join(kept)[:_V2_BODY_MAX_CHARS]
 
 
-def classify_specialty(title: Optional[str], description: Optional[str] = None) -> Optional[str]:
+def _v2_lc(text: str) -> str:
+    # "resuscitative" (e.g. a thoracotomy) is surgery, not the resuscitation keyword
+    return f" {text.lower().replace('resuscitative', '')} "
+
+
+def _classify_v2(title: Optional[str], description: Optional[str]) -> Optional[str]:
+    title_lc = _v2_lc(title or "")
+    if title_lc.strip():
+        for label, keywords in SPECIALTY_RULES_V2:
+            for kw in keywords:
+                if kw in title_lc:
+                    return label
+    desc_lc = _v2_lc(_v2_main_body(description))
+    if desc_lc.strip():
+        for label, keywords in SPECIALTY_RULES_V2:
+            for kw in keywords:
+                if kw not in _V2_TITLE_ONLY and kw in desc_lc:
+                    return label
+    return None
+
+
+def classify_specialty(title: Optional[str], description: Optional[str] = None,
+                       v2: bool = False) -> Optional[str]:
     """
     Return the FIRST matching specialty by keyword. None if nothing matched.
 
@@ -136,6 +176,8 @@ def classify_specialty(title: Optional[str], description: Optional[str] = None) 
     """
     if not title and not description:
         return None
+    if v2:
+        return _classify_v2(title, description)
 
     title_lc = f" {(title or '').lower()} "
     if title_lc.strip():
@@ -146,10 +188,10 @@ def classify_specialty(title: Optional[str], description: Optional[str] = None) 
 
     # Title didn't match — fall back to the body. The body still helps for
     # short titles like "MRCS prep" where the topic is only stated below.
-    desc_lc = f" {_main_body(description).lower()} "
+    desc_lc = f" {(description or '').lower()} "
     if desc_lc.strip():
         for label, keywords in SPECIALTY_RULES:
             for kw in keywords:
-                if kw not in _TITLE_ONLY and kw in desc_lc:
+                if kw in desc_lc:
                     return label
     return None

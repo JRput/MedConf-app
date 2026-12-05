@@ -1,6 +1,11 @@
 """Specialty classifier: life-support rule order, title-first, navigation-proof body."""
 import pytest
-from extractors.specialty_classifier import classify_specialty as c
+from extractors.specialty_classifier import classify_specialty as _c
+
+
+def c(title, body=None):
+    return _c(title, body, v2=True)   # life-support rules are the opt-in v2 (Resus only)
+
 
 EM, PAED, MSK = "Emergency Medicine", "Paediatrics", "Musculoskeletal & Trauma"
 

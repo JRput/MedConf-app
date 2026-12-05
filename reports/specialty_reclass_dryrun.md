@@ -1,10 +1,10 @@
-# Specialty reclassification dry run (REPORT ONLY, nothing written)
+# Specialty classifier v2 dry run (REPORT ONLY, nothing written)
+
+What `classify_specialty(..., v2=True)` WOULD change if adopted by other sources. Only the Resus extractor uses v2 today; the default classifier is unchanged. Uses stored titles and stored descriptions, not full page bodies.
 
 - Live rows read: 1911
-- Total rows that would change: 762
+- Total rows that would change: 757
 - Sources affected: 110
-
-> Reading this report: stored specialties mostly come from the LLM (it wins over the classifier at scrape time), so the totals below are mostly LLM-vs-classifier disagreement that already existed. Re-running the OLD classifier over the same rows against the NEW one differs on only 32 of 1911 rows (29 Resus, 5 RCGP CPR/BLS, 3 ICM/critical-care, 1 radiology fixed), so the title-first change itself loses nothing measurable. Nothing was written to the database.
 
 ## Top 10 sources by changes
 
@@ -308,26 +308,6 @@
   - 2322 | ESMIT Live Webinar “PET in Thyroid Disease” | Nuclear Medicine -> Diabetes & Endocrinology
   - 2326 | ESMIT Live Webinar “Incidental Findings and Limitations of Bone Scan” | Nuclear Medicine -> Dentistry
   - 2333 | ESMIT Live Webinar “Guidelines Meet Reality in Nuclear Cardiology Perfusion Imaging” | Nuclear Medicine -> Cardiology
-
-### Source 52: 14 changes
-- Intensive Care Medicine -> Leadership & Management: 3
-- Intensive Care Medicine -> Emergency Medicine: 3
-- Intensive Care Medicine -> Cardiology: 2
-- Intensive Care Medicine -> Research: 2
-- Intensive Care Medicine -> Paediatrics: 2
-- Intensive Care Medicine -> Public Health: 1
-- Intensive Care Medicine -> GP Training: 1
-
-  - 2334 | International Fluid Academy Days (IFAD) 2026 | Intensive Care Medicine -> Leadership & Management
-  - 2346 | Global Forum on Cardiology | Intensive Care Medicine -> Cardiology
-  - 2350 | "From Trauma to Transformation: Insights on Ending the Epidemic" A Conversation with Selwy | Intensive Care Medicine -> Public Health
-  - 2359 | Airway and Mechanical Ventilation Management | Intensive Care Medicine -> Leadership & Management
-  - 2367 | Airway and Mechanical Ventilation Management | Intensive Care Medicine -> Leadership & Management
-  - 2388 | REVIVE: Mastering the Art and Science of Resuscitation | Intensive Care Medicine -> Emergency Medicine
-  - 2414 | 2027 Critical Care Congress | Intensive Care Medicine -> Research
-  - 3839 | Is eCPR a viable strategy for OOHCA | Intensive Care Medicine -> Emergency Medicine
-  - 3842 | ARDS and ECMO in Trauma | Intensive Care Medicine -> Cardiology
-  - 3843 | 7th Annual Surgery Section Trainee Quiz Show | Intensive Care Medicine -> GP Training
 
 ### Source 131: 14 changes
 - Orthopaedics -> Musculoskeletal & Trauma: 12
@@ -647,6 +627,22 @@
   - 3071 | Personal Development Course 4 – 26/27 | Medical Education -> Exam Preparation
   - 3073 | Personal Development Course 5 – 26/27 | Medical Education -> Exam Preparation
 
+### Source 52: 8 changes
+- Intensive Care Medicine -> Leadership & Management: 3
+- Intensive Care Medicine -> Paediatrics: 2
+- Intensive Care Medicine -> Cardiology: 1
+- Intensive Care Medicine -> Emergency Medicine: 1
+- Intensive Care Medicine -> GP Training: 1
+
+  - 2334 | International Fluid Academy Days (IFAD) 2026 | Intensive Care Medicine -> Leadership & Management
+  - 2346 | Global Forum on Cardiology | Intensive Care Medicine -> Cardiology
+  - 2359 | Airway and Mechanical Ventilation Management | Intensive Care Medicine -> Leadership & Management
+  - 2367 | Airway and Mechanical Ventilation Management | Intensive Care Medicine -> Leadership & Management
+  - 2388 | REVIVE: Mastering the Art and Science of Resuscitation | Intensive Care Medicine -> Emergency Medicine
+  - 3843 | 7th Annual Surgery Section Trainee Quiz Show | Intensive Care Medicine -> GP Training
+  - 3852 | Critical Care Ultrasound: Pediatric and Neonatal | Intensive Care Medicine -> Paediatrics
+  - 3855 | Critical Care Ultrasound: Pediatric and Neonatal | Intensive Care Medicine -> Paediatrics
+
 ### Source 121: 8 changes
 - Breast Oncology -> Oncology: 3
 - Breast Surgery -> Aesthetic & Cosmetic Medicine: 1
@@ -832,6 +828,18 @@
   - 4008 | Advancing the Future of Stereotactic Radiosurgery in Neurosurgery | Neurology -> Mental Health
   - 4319 | Beyond Operative Skills: What Will Matter for the Neurosurgeon in 2030 | Neurology -> Surgery (General)
 
+### Source 74: 5 changes
+- Acute Medicine -> Intensive Care Medicine: 2
+- Acute Medicine -> Leadership & Management: 1
+- Acute Medicine -> Dermatology: 1
+- Acute Medicine -> Medical Education: 1
+
+  - 2829 | Acute Medicine & Critical Care Conference, 18-20 December 2026, Bangladesh | Acute Medicine -> Intensive Care Medicine
+  - 3683 | SAM/FPM Joint Meeting, 11 February 2027, London | Acute Medicine -> Leadership & Management
+  - 3714 | Patient Focused Photography course, multiple dates/locations | Acute Medicine -> Dermatology
+  - 3892 | FAMUS Course, 23 January 2027, Birmingham | Acute Medicine -> Medical Education
+  - 4401 | 23rd Annual Critical Care Symposium, 29 & 30 April 2027, Manchester | Acute Medicine -> Intensive Care Medicine
+
 ### Source 124: 5 changes
 - Radiology -> Faculty & Networking: 2
 - Radiology -> Paediatrics: 2
@@ -891,16 +899,6 @@
   - 2934 | BSCCP Online OSCE Preparation Course | Obstetrics & Gynaecology -> Exam Preparation
   - 2935 | BSCCP 2027 Annual Scientific Meeting | Obstetrics & Gynaecology -> Women's Health
   - 3061 | Basic Cervical Histopathology Virtual Course 2027 | Obstetrics & Gynaecology -> Women's Health
-
-### Source 133: 4 changes
-- Intensive Care Medicine -> Surgery (General): 2
-- Intensive Care Medicine -> Emergency Medicine: 1
-- Intensive Care Medicine -> Research: 1
-
-  - 3223 | UK Shock 26 | Intensive Care Medicine -> Emergency Medicine
-  - 3224 | Inside Intensive Care: Perioperative Management of the Intensive Care Patient | Intensive Care Medicine -> Surgery (General)
-  - 3459 | Inside Intensive Care: ICU AHP Research and Quality Improvement in Practice | Intensive Care Medicine -> Research
-  - 4112 | Perioperative Care after Emergency Abdominal Surgery: A Multidisciplinary Virtual Study Da | Intensive Care Medicine -> Surgery (General)
 
 ### Source 126: 4 changes
 - Respiratory -> Leadership & Management: 1
@@ -994,14 +992,14 @@
   - 2921 | ENDO 2028 | Endocrinology -> Diabetes & Endocrinology
   - 2922 | ENDO 2029 | Endocrinology -> Diabetes & Endocrinology
 
-### Source 74: 3 changes
-- Acute Medicine -> Leadership & Management: 1
-- Acute Medicine -> Dermatology: 1
-- Acute Medicine -> Medical Education: 1
+### Source 85: 3 changes
+- Anaesthetics -> Research: 1
+- Anaesthetics -> Intensive Care Medicine: 1
+- Anaesthetics -> Primary Care AI / Digital: 1
 
-  - 3683 | SAM/FPM Joint Meeting, 11 February 2027, London | Acute Medicine -> Leadership & Management
-  - 3714 | Patient Focused Photography course, multiple dates/locations | Acute Medicine -> Dermatology
-  - 3892 | FAMUS Course, 23 January 2027, Birmingham | Acute Medicine -> Medical Education
+  - 2986 | Masterclass in Statistics and Research Methodology 2027 | Anaesthetics -> Research
+  - 2987 | EEG Bootcamp | Anaesthetics -> Intensive Care Medicine
+  - 4005 | Patient Safety and Quality Masterclass 2027 | Anaesthetics -> Primary Care AI / Digital
 
 ### Source 33: 3 changes
 - Public Health -> Research: 1
@@ -1048,13 +1046,6 @@
   - 1980 | Shaping the Future of Women’s Health in Scotland | Sexual and Reproductive Health -> Women's Health
   - 4352 | CoSRH Essentials of Menopause Care course | Primary Care -> Women's Health
 
-### Source 41: 2 changes
-- Intensive Care Medicine -> Emergency Medicine: 1
-- Intensive Care Medicine -> Leadership & Management: 1
-
-  - 1990 | UK SHOCK 2026 | Intensive Care Medicine -> Emergency Medicine
-  - 3893 | College of ICM Clinical Leads Meeting 2027 | Intensive Care Medicine -> Leadership & Management
-
 ### Source 32: 2 changes
 - Ophthalmology -> Research: 1
 - Medical Education -> GP Training: 1
@@ -1068,12 +1059,11 @@
   - 2774 | Stuck for ideas? A practical guide to introducing new therapeutic options | Palliative Medicine -> Oncology
   - 2776 | Palliative Care Congress 2027 | Palliative Medicine -> Oncology
 
-### Source 85: 2 changes
-- Anaesthetics -> Research: 1
-- Anaesthetics -> Primary Care AI / Digital: 1
+### Source 82: 2 changes
+- Emergency Medicine -> Intensive Care Medicine: 2
 
-  - 2986 | Masterclass in Statistics and Research Methodology 2027 | Anaesthetics -> Research
-  - 4005 | Patient Safety and Quality Masterclass 2027 | Anaesthetics -> Primary Care AI / Digital
+  - 2954 | ATACC (Advanced Trauma and Critical Care) Course | Emergency Medicine -> Intensive Care Medicine
+  - 2955 | ATACC Ireland | Emergency Medicine -> Intensive Care Medicine
 
 ### Source 87: 2 changes
 - Gastroenterology & Hepatology -> Cardiology: 1
@@ -1088,6 +1078,13 @@
 
   - 3805 | The ORS-ISTS Global Summit on Tendon Research 2027 | Orthopaedics -> Research
   - 3806 | ORS Musculoskeletal Biology Workshop 2027 | Orthopaedics -> Musculoskeletal & Trauma
+
+### Source 156: 2 changes
+- Multi-specialty -> Surgery (General): 1
+- Multi-specialty -> Intensive Care Medicine: 1
+
+  - 4180 | GIRFT webinar: strengthening the delivery of bariatric services in England | Multi-specialty -> Surgery (General)
+  - 4275 | East of England Cardiogenic Shock Education Day | Multi-specialty -> Intensive Care Medicine
 
 ### Source 171: 2 changes
 - ENT -> Diabetes & Endocrinology: 1
@@ -1258,10 +1255,10 @@
 
   - 4074 | HIV Science Geneva 2027 | HIV Prevention Research -> Sexual & Reproductive Health
 
-### Source 156: 1 changes
-- Multi-specialty -> Surgery (General): 1
+### Source 133: 1 changes
+- Intensive Care Medicine -> Surgery (General): 1
 
-  - 4180 | GIRFT webinar: strengthening the delivery of bariatric services in England | Multi-specialty -> Surgery (General)
+  - 4112 | Perioperative Care after Emergency Abdominal Surgery: A Multidisciplinary Virtual Study Da | Intensive Care Medicine -> Surgery (General)
 
 ### Source 166: 1 changes
 - Digital Health -> Primary Care AI / Digital: 1
