@@ -11,8 +11,13 @@ Rules:
   * unsafe mode/sender combination -> exit 1 with a clear message (assert_mode_safe).
   * budget = EMAIL_DAILY_CAP - rows already 'sent' since 00:00 UTC (all kinds);
     reminders first, then digests, each oldest first; the rest wait for tomorrow.
+    Only actual sends use the budget: a row that is skipped never takes a slot.
+  * a reminder queued more than 2 days ago is skipped as 'stale' (a reminder held back by
+    the cap or a refused config must never arrive days late).
   * the recipient address is resolved at send time from the auth user id; it is
-    never stored and never printed. Run output holds row ids, kinds and counts only.
+    never stored and never printed. The run log is public (open repository): it holds
+    row ids, kinds, counts and short error classes only, never an address, user id,
+    subject or event title.
   * test mode delivers only to resolved testers; a row whose mode differs from
     the current mode is skipped.
   * 429 / 5xx / network errors are transient: attempts+1, stay queued until
@@ -25,7 +30,7 @@ Exit 0 on a normal run (individual row failures are recorded, not fatal),
 import argparse
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional, Tuple
 
 import httpx
@@ -36,6 +41,7 @@ import email_config as ec
 RESEND_URL = "https://api.resend.com/emails"
 HTTP_TIMEOUT = 20.0
 MAX_ATTEMPTS = 3
+STALE_REMINDER = timedelta(days=2)
 KIND_ORDER = ("reminder", "digest")  # reminders first
 _PREF_COLUMN = {"digest": "email_digest", "reminder": "email_reminders"}
 
@@ -63,21 +69,27 @@ def sent_today(sb, now: Optional[datetime] = None) -> int:
     return res.count or 0
 
 
-def select_queued(sb, budget: int):
-    """Queued rows, reminders before digests, each oldest first, at most `budget`."""
-    rows = []
-    for kind in KIND_ORDER:
-        left = budget - len(rows)
-        if left <= 0:
-            break
-        got = (
-            sb.table("email_outbox")
-            .select("id,user_id,kind,subject,payload,mode,attempts")
-            .eq("status", "queued").eq("kind", kind)
-            .order("created_at").limit(left).execute().data
-        ) or []
-        rows.extend(got[:left])
-    return rows
+def select_queued(sb, kind: str, limit: int):
+    """Queued rows of one kind, oldest first, at most `limit`."""
+    return (
+        sb.table("email_outbox")
+        .select("id,user_id,kind,subject,payload,mode,attempts,created_at")
+        .eq("status", "queued").eq("kind", kind)
+        .order("created_at").limit(limit).execute().data
+    ) or []
+
+
+def _is_stale(row: dict, now: datetime) -> bool:
+    """A reminder created more than STALE_REMINDER ago is too old to send."""
+    if row.get("kind") != "reminder":
+        return False
+    try:
+        created = datetime.fromisoformat(str(row.get("created_at")).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=timezone.utc)
+    return now - created > STALE_REMINDER
 
 
 def classify_status(code: int) -> str:
@@ -134,7 +146,7 @@ def _live_recipient(sb, user_id: str) -> Optional[str]:
 
 def _opted_in(sb, user_id: str, kind: str) -> bool:
     col = _PREF_COLUMN[kind]
-    data = sb.table("notification_preferences").select(col).eq("user_id", user_id).limit(1).execute().data or []
+    data = sb.table("notification_preferences").select(col).eq("id", user_id).limit(1).execute().data or []
     return bool(data and data[0].get(col))
 
 
@@ -158,9 +170,8 @@ def run(sb, settings: ec.EmailSettings, api_key: Optional[str], client: Optional
 
     already = sent_today(sb, now)
     budget = max(0, settings.daily_cap - already)
-    rows = select_queued(sb, budget)
-    out(f"mode={settings.mode} cap={settings.daily_cap} sent_today={already} budget={budget} selected={len(rows)}")
-    if not rows:
+    out(f"mode={settings.mode} cap={settings.daily_cap} sent_today={already} budget={budget}")
+    if budget == 0:
         return 0
 
     testers: Dict[str, str] = {}
@@ -169,67 +180,84 @@ def run(sb, settings: ec.EmailSettings, api_key: Optional[str], client: Optional
         out(f"testers matched={len(testers)} listed_without_account={unknown}")
 
     counts = {"sent": 0, "queued_retry": 0, "failed": 0, "skipped": 0, "would_send": 0}
+    clock = now or datetime.now(timezone.utc)
     own_client = client is None and not dry_run
     if own_client:
         client = httpx.Client()
-    try:
-        for row in rows:
-            rid, kind, uid = row["id"], row["kind"], row["user_id"]
-            if row.get("mode") != settings.mode:
-                out(f"row {rid} {kind}: skipped (mode mismatch)")
-                counts["skipped"] += 1
-                if not dry_run:
-                    _update(sb, rid, {"status": "skipped", "error": "mode mismatch"})
-                continue
-            if settings.mode == "test":
-                to_addr = testers.get(uid)
-                if not to_addr:
-                    out(f"row {rid} {kind}: skipped (not a tester in test mode)")
-                    counts["skipped"] += 1
-                    if not dry_run:
-                        _update(sb, rid, {"status": "skipped", "error": "not a tester in test mode"})
-                    continue
-            else:
-                if ec.delivery_for(settings, uid, testers, _opted_in(sb, uid, kind)) != "deliver":
-                    out(f"row {rid} {kind}: skipped (no longer opted in)")
-                    counts["skipped"] += 1
-                    if not dry_run:
-                        _update(sb, rid, {"status": "skipped", "error": "no longer opted in"})
-                    continue
-                to_addr = _live_recipient(sb, uid)
-                if not to_addr:
-                    out(f"row {rid} {kind}: skipped (no account)")
-                    counts["skipped"] += 1
-                    if not dry_run:
-                        _update(sb, rid, {"status": "skipped", "error": "no account"})
-                    continue
-            if dry_run:
-                out(f"row {rid} {kind}: would send")
-                counts["would_send"] += 1
-                continue
 
-            outcome, mid, err = send_via_resend(client, api_key, settings.sender, to_addr, row)
-            attempts = int(row.get("attempts") or 0)
-            stamp = (now or datetime.now(timezone.utc)).isoformat()
-            if outcome == "sent":
-                _update(sb, rid, {
-                    "status": "sent", "sent_at": stamp,
-                    "provider_message_id": mid, "attempts": attempts + 1, "error": None,
-                })
-                if kind == "digest":
-                    sb.table("notification_preferences").update(
-                        {"digest_last_sent_at": stamp}
-                    ).eq("user_id", uid).execute()
-                counts["sent"] += 1
-                out(f"row {rid} {kind}: sent")
-            elif outcome == "transient" and attempts + 1 < MAX_ATTEMPTS:
-                _update(sb, rid, {"attempts": attempts + 1, "error": err})
-                counts["queued_retry"] += 1
-                out(f"row {rid} {kind}: transient failure ({err}), attempt {attempts + 1}, stays queued")
-            else:
-                _update(sb, rid, {"status": "failed", "attempts": attempts + 1, "error": err})
-                counts["failed"] += 1
-                out(f"row {rid} {kind}: failed ({err})")
+    def skip(row, why: str) -> None:
+        out(f"row {row['id']} {row['kind']}: skipped ({why})")
+        counts["skipped"] += 1
+        if not dry_run:
+            _update(sb, row["id"], {"status": "skipped", "error": why})
+
+    def handle(row) -> bool:
+        """Process one row; True when it used a slot of the budget (an actual send)."""
+        rid, kind, uid = row["id"], row["kind"], row["user_id"]
+        if row.get("mode") != settings.mode:
+            skip(row, "mode mismatch")
+            return False
+        if _is_stale(row, clock):
+            skip(row, "stale")
+            return False
+        if settings.mode == "test":
+            to_addr = testers.get(uid)
+            if not to_addr:
+                skip(row, "not a tester in test mode")
+                return False
+        else:
+            if ec.delivery_for(settings, uid, testers, _opted_in(sb, uid, kind)) != "deliver":
+                skip(row, "no longer opted in")
+                return False
+            to_addr = _live_recipient(sb, uid)
+            if not to_addr:
+                skip(row, "no account")
+                return False
+        if dry_run:
+            out(f"row {rid} {kind}: would send")
+            counts["would_send"] += 1
+            return True
+
+        outcome, mid, err = send_via_resend(client, api_key, settings.sender, to_addr, row)
+        attempts = int(row.get("attempts") or 0)
+        stamp = clock.isoformat()
+        if outcome == "sent":
+            _update(sb, rid, {
+                "status": "sent", "sent_at": stamp,
+                "provider_message_id": mid, "attempts": attempts + 1, "error": None,
+            })
+            if kind == "digest":
+                sb.table("notification_preferences").update(
+                    {"digest_last_sent_at": stamp}
+                ).eq("id", uid).execute()
+            counts["sent"] += 1
+            out(f"row {rid} {kind}: sent")
+            return True
+        if outcome == "transient" and attempts + 1 < MAX_ATTEMPTS:
+            _update(sb, rid, {"attempts": attempts + 1, "error": err})
+            counts["queued_retry"] += 1
+            out(f"row {rid} {kind}: transient failure ({err}), attempt {attempts + 1}, stays queued")
+        else:
+            _update(sb, rid, {"status": "failed", "attempts": attempts + 1, "error": err})
+            counts["failed"] += 1
+            out(f"row {rid} {kind}: failed ({err})")
+        return False
+
+    used = 0
+    seen = set()  # rows already handled this run (some stay queued: retries and dry runs)
+    try:
+        for kind in KIND_ORDER:
+            while used < budget:
+                # Rows handled earlier may still be queued, so over-fetch by len(seen).
+                rows = [r for r in select_queued(sb, kind, budget - used + len(seen)) if r["id"] not in seen]
+                if not rows:
+                    break
+                for row in rows:
+                    if used >= budget:
+                        break
+                    seen.add(row["id"])
+                    if handle(row):
+                        used += 1
     finally:
         if own_client:
             client.close()

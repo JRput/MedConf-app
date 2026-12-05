@@ -70,7 +70,7 @@ class U:
 
 def row(i, kind="digest", user="u1", mode="test", status="queued", attempts=0, created=None, sent_at=None):
     return {"id": f"r{i}", "user_id": user, "kind": kind, "subject": f"[TEST] s{i}", "mode": mode, "status": status,
-            "attempts": attempts, "created_at": created or f"2026-12-0{i}T00:00:00+00:00", "sent_at": sent_at, "error": None,
+            "attempts": attempts, "created_at": created or (f"2026-12-07T0{i}:00:00+00:00" if kind == "reminder" else f"2026-12-0{i}T00:00:00+00:00"), "sent_at": sent_at, "error": None,
             "payload": {"html": "<p>x</p>", "text": "x", "unsubscribe_url": f"https://x/api/email/unsubscribe?t=tok{i}&k={kind}"}}
 
 
@@ -126,7 +126,7 @@ def test_c4_unsafe_config_exits_non_zero_without_sending(settings):
 
 
 def test_c4_valid_live_config_sends():
-    sb = FakeSb([row(1, mode="live")], USERS, prefs=[{"user_id": "u1", "email_digest": True}])
+    sb = FakeSb([row(1, mode="live")], USERS, prefs=[{"id": "u1", "email_digest": True}])
     c, calls = client(ok)
     code, _ = go(sb, LIVE, c)
     assert code == 0 and len(calls) == 1 and by_id(sb, "r1")["status"] == "sent"
@@ -178,14 +178,14 @@ def test_mode_mismatch_is_skipped():
 
 
 def test_live_skips_user_who_unsubscribed_since_queueing():
-    sb = FakeSb([row(1, mode="live")], USERS, prefs=[{"user_id": "u1", "email_digest": False}])
+    sb = FakeSb([row(1, mode="live")], USERS, prefs=[{"id": "u1", "email_digest": False}])
     c, calls = client(ok)
     go(sb, LIVE, c)
     assert calls == [] and by_id(sb, "r1")["status"] == "skipped"
 
 
 def test_success_records_sent_message_id_and_digest_timestamp():
-    prefs = [{"user_id": "u1", "email_digest": True, "digest_last_sent_at": None}]
+    prefs = [{"id": "u1", "email_digest": True, "digest_last_sent_at": None}]
     sb = FakeSb([row(1, "digest")], USERS, prefs=prefs)
     c, _ = client(ok)
     go(sb, TEST, c)
@@ -195,7 +195,7 @@ def test_success_records_sent_message_id_and_digest_timestamp():
 
 
 def test_reminder_success_does_not_touch_digest_timestamp():
-    prefs = [{"user_id": "u1", "digest_last_sent_at": None}]
+    prefs = [{"id": "u1", "digest_last_sent_at": None}]
     sb = FakeSb([row(1, "reminder")], USERS, prefs=prefs)
     c, _ = client(ok)
     go(sb, TEST, c)
@@ -299,3 +299,55 @@ def test_missing_api_key_refuses():
 def test_classify_status():
     assert [so.classify_status(c) for c in (200, 202, 400, 401, 404, 422, 429, 500, 502)] == [
         "sent", "sent", "permanent", "permanent", "permanent", "permanent", "transient", "transient", "transient"]
+
+
+def test_stale_reminder_is_skipped_never_sent_days_late():
+    old = row(1, "reminder", created="2026-12-04T08:00:00+00:00")      # 3 days before NOW
+    fresh = row(2, "reminder", created="2026-12-06T10:00:00+00:00")    # 23 h before NOW
+    digest = row(3, "digest", created="2026-12-01T00:00:00+00:00")     # digests are never stale
+    sb = FakeSb([old, fresh, digest], USERS)
+    c, calls = client(ok)
+    go(sb, TEST, c)
+    assert by_id(sb, "r1")["status"] == "skipped" and by_id(sb, "r1")["error"] == "stale"
+    assert by_id(sb, "r2")["status"] == "sent" and by_id(sb, "r3")["status"] == "sent"
+    assert len(calls) == 2
+
+
+def test_skipped_rows_do_not_consume_the_budget():
+    outbox = [row(1, "digest", user="u2"), row(2, "digest"), row(3, "digest"), row(4, "digest")]
+    for i, r in enumerate(outbox):          # distinct, ordered creation times
+        r["created_at"] = f"2026-12-0{i + 1}T00:00:00+00:00"
+    sb = FakeSb(outbox, USERS)               # u2 is not a tester: its row is skipped
+    s = ec.EmailSettings(**{**TEST.__dict__, "daily_cap": 2})
+    c, calls = client(ok)
+    go(sb, s, c)
+    assert len(calls) == 2
+    assert by_id(sb, "r1")["status"] == "skipped"
+    assert [r["status"] for r in outbox] == ["skipped", "sent", "sent", "queued"]
+
+
+def test_dry_run_skipped_rows_do_not_consume_the_budget_either():
+    outbox = [row(1, "digest", user="u2"), row(2, "digest"), row(3, "digest"), row(4, "digest")]
+    sb = FakeSb(outbox, USERS)
+    s = ec.EmailSettings(**{**TEST.__dict__, "daily_cap": 2})
+    code, lines = go(sb, s, None, dry_run=True)
+    assert code == 0 and sum("would send" in l for l in lines) == 2 and all(r["status"] == "queued" for r in outbox)
+
+
+def test_digest_timestamp_is_written_by_the_preferences_id_column():
+    prefs = [{"id": "u1", "digest_last_sent_at": None}, {"id": "u2", "digest_last_sent_at": None}]
+    sb = FakeSb([row(1, "digest")], USERS, prefs=prefs)
+    c, _ = client(ok)
+    go(sb, TEST, c)
+    assert prefs[0]["digest_last_sent_at"] and prefs[1]["digest_last_sent_at"] is None
+
+
+def test_log_holds_no_user_id_subject_or_title():
+    uid = "5f3c9a1e-7777-4b1a-9d0e-123456789abc"
+    users = [U(uid, "tester@example.com")]
+    outbox = [row(1, "reminder", user=uid), row(2, "digest", user=uid), row(3, "digest", user="gone")]
+    sb = FakeSb(outbox, users)
+    c, _ = client(ok)
+    _, lines = go(sb, TEST, c)
+    blob = "\n".join(lines)
+    assert "5f3c9a1e" not in blob and "[TEST]" not in blob and "example.com" not in blob

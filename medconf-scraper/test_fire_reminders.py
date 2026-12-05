@@ -23,6 +23,7 @@ class Q:
     def upsert(self, row, **kw): self.op = "upsert"; self.row = row; self.kw = kw; return self
     def eq(self, k, v): self.eqs.append((k, v)); return self
     def lte(self, *a): return self
+    def gte(self, *a): return self
     def in_(self, col, ids): self.in_f = (col, set(ids)); return self
     def order(self, *a): return self
     def limit(self, *a): return self
@@ -369,7 +370,7 @@ def test_c_reminder_email_enqueued_only_for_deliver(monkeypatch, tmp_path, capsy
     assert row["subject"] == n["title"]
     assert n["body"] in row["payload"]["html"] and "https://medconf.example/conferences/1" in row["payload"]["text"]
     assert row["payload"]["unsubscribe_url"] == f"https://medconf.example/api/email/unsubscribe?t={_TOKEN}&k=reminders"
-    assert (tmp_path / "pv" / "reminder-1.html").exists()
+    assert not (tmp_path / "pv" / "reminder-1.html").exists()          # previews are synthetic, not per reminder
 
 
 def test_c_reminder_email_not_queued_when_not_opted_in_or_off(monkeypatch, tmp_path):
@@ -392,7 +393,8 @@ def test_c_reminder_email_test_mode_tester_delivers_other_would_send(monkeypatch
     db = _email_db(opted_in=True)
     run(db)
     out = capsys.readouterr().out
-    assert db.upserts == [] and "would send: user u1 reminder '[TEST] " in out and "@" not in out.split("would send")[-1]
+    assert db.upserts == [] and "would send: reminder for user u1\u2026" in out and "@" not in out.split("would send")[-1]
+    assert "[TEST]" not in out.split("would send")[-1] and "ESMO" not in out.split("would send")[-1]
 
 
 def test_c_reminder_email_failure_does_not_undo_in_app(monkeypatch, tmp_path):
@@ -428,3 +430,77 @@ def test_c_reminder_tester_without_prefs_row_gets_minimal_row(monkeypatch, tmp_p
     db.data["notification_preferences"] = []
     run(db, dry_run=True)
     assert db.upserts == []
+
+
+def test_c_previews_are_synthetic_one_per_kind_from_a_public_event(monkeypatch, tmp_path):
+    _email_cfg(monkeypatch, tmp_path, "test", testers={"u1": "t@example.com"})
+    db = _email_db(opted_in=True)
+    db.data["conferences"][0]["conference_name"] = "Public Congress 2027"
+    run(db)
+    pv = tmp_path / "pv"
+    assert sorted(p.name for p in pv.iterdir()) == ["reminder-abstract.html", "reminder-early-bird.html", "reminder-start.html"]
+    for p in pv.iterdir():
+        text = p.read_text()
+        assert "Public Congress 2027" in text and _TOKEN not in text and not _et._EMAIL_RE.search(text)
+    assert "Abstract deadline" in (pv / "reminder-abstract.html").read_text()
+    assert "Early-bird price" in (pv / "reminder-early-bird.html").read_text()
+    assert "starts" in (pv / "reminder-start.html").read_text()
+
+
+def test_c_previews_off_mode_writes_nothing_and_fall_back_to_sample_event(monkeypatch, tmp_path):
+    _email_cfg(monkeypatch, tmp_path, "off")
+    run(_email_db())
+    assert not (tmp_path / "pv").exists()
+    _email_cfg(monkeypatch, tmp_path, "live")
+    db = _email_db()
+    db.data["conferences"] = [conf(abstract_deadline="2026-12-07")]
+    orig = Q.execute
+
+    def no_lookup(self):                       # the preview event lookup (a select with no id filter) fails
+        if self.table == "conferences" and not self.in_f:
+            raise RuntimeError("db down")
+        return orig(self)
+    monkeypatch.setattr(Q, "execute", no_lookup)
+    f.write_synthetic_previews(db, TODAY)
+    assert "Sample Congress 2027" in (tmp_path / "pv" / "reminder-start.html").read_text()
+
+
+def test_c_email_setup_failure_disables_email_but_in_app_still_fires(monkeypatch, tmp_path, capsys):
+    _email_cfg(monkeypatch, tmp_path, "test", testers={"u1": "t@example.com"})
+    import sys
+
+    def boom(sb, st):
+        raise RuntimeError("auth admin down for secret@example.com")
+    monkeypatch.setattr(sys.modules["email_config"], "resolve_testers", boom)
+    db = _email_db()
+    out = run(db)
+    printed = capsys.readouterr().out
+    assert len(db.inserts) == 1 and db.updates[-1][1]["status"] == "sent" and out["errors"] == 0
+    assert db.upserts == [] and "email: disabled for this run (RuntimeError)" in printed
+    assert "secret@example.com" not in printed and "auth admin down" not in printed
+
+
+def test_c_prefs_fetch_failure_also_disables_email(monkeypatch, tmp_path, capsys):
+    _email_cfg(monkeypatch, tmp_path, "live")
+    db = _email_db()
+    orig = Q.execute
+
+    def boom(self):
+        if self.table == "notification_preferences":
+            raise RuntimeError("prefs down")
+        return orig(self)
+    monkeypatch.setattr(Q, "execute", boom)
+    out = run(db)
+    assert len(db.inserts) == 1 and out["errors"] == 0 and db.upserts == []
+    assert "email: disabled for this run (RuntimeError)" in capsys.readouterr().out
+
+
+def test_c_fire_log_has_no_titles_or_full_user_ids(monkeypatch, tmp_path, capsys):
+    uid = "5f3c9a1e-7777-4b1a-9d0e-123456789abc"
+    _email_cfg(monkeypatch, tmp_path, "test", testers={})
+    db = _email_db()
+    db.data["user_reminders"][0]["user_id"] = uid
+    db.data["notification_preferences"] = [{"id": uid, "email_reminders": True, "email_token": _TOKEN}]
+    run(db, dry_run=True)
+    out = capsys.readouterr().out
+    assert "ESMO" not in out and "7777-4b1a" not in out and "[TEST]" not in out

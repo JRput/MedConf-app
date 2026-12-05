@@ -90,3 +90,15 @@ def test_preview_redaction(tmp_path, cfg):
     p = et.write_preview("digest", 1, h, str(tmp_path))
     out = open(p, encoding="utf-8").read()
     assert not et._EMAIL_RE.search(out) and "[email removed]" in out and TOKEN not in out and "t=TOKEN" in out
+
+
+def test_test_banner_says_testers_keep_receiving_while_listed(cfg):
+    sentence = "Testers keep receiving test emails while they are on the test list."
+    cfg("test")
+    _, h, t = et.render_digest(dctx())
+    assert sentence in h and sentence in t
+    _, h, t = et.render_reminder({"token": TOKEN, "title": "T", "body": "B", "conference_id": 3})
+    assert sentence in h and sentence in t
+    cfg("live")
+    _, h, t = et.render_digest(dctx())
+    assert sentence not in h and sentence not in t

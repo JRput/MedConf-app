@@ -24,19 +24,26 @@ An empty digest is skipped and logged. period_key is the ISO week
 EMAIL_MODE=off  -> prints "EMAIL_MODE=off - nothing built" and exits 0.
 test/live       -> email_config.delivery_for() decides per user:
                    deliver -> upsert into email_outbox (ON CONFLICT DO NOTHING)
-                   would_send -> print a "would send" line (user id, no address)
+                   would_send -> print a "would send" line (short user id, no address,
+                                 no subject, no event title: the run log is public)
                    none -> nothing.
 
 Usage:
-  python build_weekly_digest.py [--dry-run] [--only-user-email ADDR]
---dry-run writes no outbox rows and no digest_last_sent_at, but still writes the
-HTML previews to medconf-scraper/email-previews/digest-<n>.html (addresses and
-unsubscribe tokens removed).
+  python build_weekly_digest.py [--dry-run] [--only-user-id UUID]
+--only-user-id takes a user UUID (Supabase dashboard, Authentication, Users), never an
+address: an address passed through a workflow input would be printed in the public run log.
+Anything that is not a UUID is rejected.
+
+Previews: every run writes ONE digest preview to medconf-scraper/email-previews/digest-1.html,
+rendered from a SYNTHETIC profile ("Sample Clinician": specialty Oncology, a fake token, a
+handful of real upcoming public events as its saved events), never from a real user. The repository is
+public, so the uploaded artifact must hold nothing about a real user.
 """
 
 import argparse
 import os
 import sys
+import uuid
 from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
@@ -54,7 +61,9 @@ PAGE = 1000  # PostgREST caps a response at 1000 rows
 NEW_DAYS, DEADLINE_DAYS, START_DAYS = 7, 14, 30
 MAX_NEW_SHOWN = 10
 NON_CLINICAL_SPECIALTY = "leadership-management"
-PLACEHOLDER_TOKEN = "00000000-0000-0000-0000-000000000000"  # dry run only, for a tester with no prefs row
+PLACEHOLDER_TOKEN = "00000000-0000-0000-0000-000000000000"  # dry run for a tester with no prefs row, and the synthetic preview
+SAMPLE_SPECIALTY = "Oncology"  # the synthetic preview profile ("Sample Clinician", no name is ever rendered)
+SAMPLE_SAVED = 3  # saved events in the synthetic profile
 CONF_COLS = "id, conference_name, specialty, event_type, start_date, city, is_non_clinical, is_on_demand"
 
 
@@ -62,6 +71,19 @@ def _supabase():
     from supabase import create_client
     load_dotenv()
     return create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])  # service role
+
+
+def short_id(uid) -> str:
+    """First 8 characters of a user id plus an ellipsis: enough to follow a log, not to identify."""
+    return f"{str(uid)[:8]}\u2026"
+
+
+def parse_user_id(value) -> str:
+    """Canonical lower-case UUID, or ValueError for anything else (an address is rejected)."""
+    try:
+        return str(uuid.UUID(str(value).strip()))
+    except (ValueError, AttributeError, TypeError):
+        raise ValueError("user id must be a UUID (Supabase dashboard, Authentication, Users)") from None
 
 
 def _chunks(seq, n=200):
@@ -228,23 +250,33 @@ def select_for_user(week: dict, matcher: Matcher, saved: set) -> dict:
     }
 
 
-def _resolve_by_email(sb, addr: str) -> Optional[str]:
-    """Auth admin lookup of one account by address; the address is never printed."""
-    want = addr.strip().lower()
-    for page in range(1, 51):
-        res = sb.auth.admin.list_users(page=page, per_page=PAGE)
-        users = res if isinstance(res, list) else getattr(res, "users", None) or []
-        for u in users:
-            em = (u.get("email") if isinstance(u, dict) else getattr(u, "email", None)) or ""
-            if em.strip().lower() == want:
-                return str(u.get("id") if isinstance(u, dict) else u.id)
-        if len(users) < PAGE:
-            break
-    return None
+def synthetic_digest_ctx(week: dict, today: date) -> dict:
+    """The digest context for the SAMPLE profile: specialty Oncology, a fake token and a handful
+    of real upcoming public events as its saved events. No real user's row is read."""
+    m = Matcher(SAMPLE_SPECIALTY)
+    upcoming = [i for i, _ in sorted(week["start"].items(), key=lambda kv: (kv[1], str(kv[0])))]
+    saved = set(upcoming[:SAMPLE_SAVED])
+    sel = select_for_user(week, m, saved)
+    if not (sel["new_total"] or sel["deadlines"] or sel["starting"]):  # quiet week: show some public events
+        pool = sorted(week["confs"].values(), key=lambda c: (str(c.get("start_date") or ""), str(c["id"])))[:SAMPLE_SAVED]
+        sel["new_events"] = [{"id": c["id"], "name": c["conference_name"], "start_date": c.get("start_date"),
+                              "city": c.get("city"), "event_type": c.get("event_type")} for c in pool]
+        sel["new_total"] = len(pool)
+    return dict(sel, token=PLACEHOLDER_TOKEN, specialty_label=m.label, specialty_slug=m.slug,
+                week_key=iso_week_key(today))
+
+
+def write_synthetic_preview(week: dict, today: date, preview_dir: Optional[str] = None) -> Optional[str]:
+    """One preview, from the synthetic profile only. Returns the path (None when there is nothing to show)."""
+    ctx = synthetic_digest_ctx(week, today)
+    if not (ctx["new_total"] or ctx["deadlines"] or ctx["starting"]):
+        return None
+    _subject, html, _text = email_templates.render_digest(ctx)
+    return email_templates.write_preview("digest", 1, html, preview_dir)
 
 
 def build_digests(sb, settings, today: Optional[date] = None, dry_run: bool = False,
-                  only_user_email: Optional[str] = None, preview_dir: Optional[str] = None) -> dict:
+                  only_user_id: Optional[str] = None, preview_dir: Optional[str] = None) -> dict:
     today = today or datetime.now(timezone.utc).date()
     period = iso_week_key(today)
     out = {"candidates": 0, "queued": 0, "would_send": 0, "skipped_empty": 0, "already_queued": 0,
@@ -264,11 +296,8 @@ def build_digests(sb, settings, today: Optional[date] = None, dry_run: bool = Fa
         prefs[p["id"]] = p
 
     candidates = list(dict.fromkeys(list(prefs.keys()) + list(testers)))
-    if only_user_email:
-        uid = _resolve_by_email(sb, only_user_email)
-        if not uid:
-            print("--only-user-email: no matching MedConf account; nothing to build.")
-            return out
+    if only_user_id:
+        uid = parse_user_id(only_user_id)
         if uid not in prefs:
             for p in _in_paged(sb, "notification_preferences", "id, email_digest, email_token", "id", [uid]):
                 prefs[p["id"]] = p
@@ -280,21 +309,26 @@ def build_digests(sb, settings, today: Optional[date] = None, dry_run: bool = Fa
         if not prefs.get(u) and u in testers:
             if dry_run:
                 prefs[u] = {"id": u, "email_digest": False, "email_token": PLACEHOLDER_TOKEN}
-                print(f"user {u}: tester has no preferences row; dry run renders with a placeholder token.")
+                print(f"user {short_id(u)}: tester has no preferences row; dry run renders with a placeholder token.")
             else:
                 try:
                     sb.table("notification_preferences").upsert({"id": u}, on_conflict="id", ignore_duplicates=True).execute()
                     for p in _in_paged(sb, "notification_preferences", "id, email_digest, email_token", "id", [u]):
                         prefs[p["id"]] = p
-                    print(f"user {u}: created minimal notification_preferences row for a tester.")
+                    print(f"user {short_id(u)}: created minimal notification_preferences row for a tester.")
                 except Exception as e:
-                    print(f"user {u}: could not create preferences row ({str(e)[:120]})")
+                    print(f"user {short_id(u)}: could not create preferences row ({type(e).__name__})")
         if not prefs.get(u) or not prefs[u].get("email_token"):
             out["no_prefs"] += 1
-            print(f"user {u}: no notification_preferences row / token; skipped.")
+            print(f"user {short_id(u)}: no notification_preferences row / token; skipped.")
         else:
             cand.append(u)
     out["candidates"] = len(cand)
+    week = load_week(sb, today)
+    try:  # a preview failure must never stop the build
+        write_synthetic_preview(week, today, preview_dir)
+    except Exception as e:  # noqa: BLE001 - type only
+        print(f"preview not written ({type(e).__name__})")
     if not cand:
         print("No digest candidates.")
         return out
@@ -305,14 +339,12 @@ def build_digests(sb, settings, today: Optional[date] = None, dry_run: bool = Fa
         saved.setdefault(r["user_id"], set()).add(r["conference_id"])
     already = {r["user_id"] for r in _paged(lambda: sb.table("email_outbox").select("id, user_id")
                                              .eq("kind", "digest").eq("period_key", period))}
-    week = load_week(sb, today)
 
-    previews = 0
     for uid in cand:
         pr = prefs[uid]
         if uid in already:
             out["already_queued"] += 1
-            print(f"user {uid}: digest {period} already queued; skipped.")
+            print(f"user {short_id(uid)}: digest {period} already queued; skipped.")
             continue
         delivery = email_config.delivery_for(settings, uid, testers, opted_in=bool(pr.get("email_digest")))
         if delivery == "none":
@@ -322,20 +354,17 @@ def build_digests(sb, settings, today: Optional[date] = None, dry_run: bool = Fa
         sel = select_for_user(week, m, saved.get(uid, set()))
         if not (sel["new_total"] or sel["deadlines"] or sel["starting"]):
             out["skipped_empty"] += 1
-            print(f"empty digest skipped (user {uid})")
+            print(f"empty digest skipped (user {short_id(uid)})")
             continue
         ctx = dict(sel, token=pr["email_token"], specialty_label=m.label, specialty_slug=m.slug, week_key=period)
         subject, html, text = email_templates.render_digest(ctx)
-        if previews < email_templates.MAX_PREVIEWS:
-            previews += 1
-            email_templates.write_preview("digest", previews, html, preview_dir)
         if delivery == "would_send":
             out["would_send"] += 1
-            print(f"would send: user {uid} digest '{subject}'")
+            print(f"would send: digest for user {short_id(uid)}")
             continue
         if dry_run:
             out["queued"] += 1
-            print(f"[dry-run] would queue: user {uid} digest '{subject}'")
+            print(f"[dry-run] would queue: digest for user {short_id(uid)}")
             continue
         row = {
             "user_id": uid, "kind": "digest", "period_key": period, "subject": subject,
@@ -347,18 +376,26 @@ def build_digests(sb, settings, today: Optional[date] = None, dry_run: bool = Fa
         try:
             sb.table("email_outbox").upsert(row, on_conflict="user_id,kind,period_key", ignore_duplicates=True).execute()
             out["queued"] += 1
-            print(f"queued: user {uid} digest {period}")
+            print(f"queued: digest for user {short_id(uid)} ({period})")
         except Exception as e:
             out["errors"] += 1
-            print(f"user {uid}: queue failed ({str(e)[:120]})")
+            print(f"user {short_id(uid)}: queue failed ({type(e).__name__})")
     print(f"Digest summary {period}: {out}")
     return out
+
+
+def _uuid_arg(value: str) -> str:
+    try:
+        return parse_user_id(value)
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(str(e)) from None
 
 
 def _parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="queue nothing; still write the HTML previews")
-    ap.add_argument("--only-user-email", metavar="ADDR", help="build only for the account with this address")
+    ap.add_argument("--only-user-id", metavar="UUID", type=_uuid_arg,
+                    help="build only for this user id (a UUID, never an address)")
     return ap.parse_args(argv)
 
 
@@ -370,7 +407,7 @@ def main(argv=None) -> int:
         return 0
     email_config.assert_mode_safe(settings)
     sb = _supabase()
-    res = build_digests(sb, settings, dry_run=args.dry_run, only_user_email=args.only_user_email)
+    res = build_digests(sb, settings, dry_run=args.dry_run, only_user_id=args.only_user_id)
     return 1 if res["errors"] else 0
 
 

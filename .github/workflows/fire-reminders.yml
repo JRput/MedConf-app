@@ -8,10 +8,19 @@ on:
     - cron: '7 7 * * *'   # 07:07 UTC daily (off the :00 slot, 2026-11-20)
   workflow_dispatch:       # manual trigger from GitHub UI
 
+permissions:
+  contents: read
+
+# Shares one daily email cap with the weekly digest: the two must never overlap.
+concurrency:
+  group: email-send
+  cancel-in-progress: false
+
 jobs:
   fire:
     name: Fire due reminders
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Check out repository
@@ -62,6 +71,7 @@ jobs:
         with:
           name: email-previews-${{ github.run_id }}
           path: medconf-scraper/email-previews/
+          retention-days: 3
           if-no-files-found: ignore
 
       - name: Purge notifications and email outbox older than 12 months

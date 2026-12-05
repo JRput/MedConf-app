@@ -3,7 +3,9 @@ name: Send weekly digest
 # Mondays 06:23 UTC (off the :00 slot): builds each opted-in user's weekly digest into
 # email_outbox, then sends the queue through Resend. EMAIL_MODE (repo variable) decides
 # what happens: off = nothing, test = testers only, live = everyone opted in.
-# Manual runs: dry_run builds previews only; only_user_email limits the build to one user.
+# Manual runs: dry_run builds previews only; only_user_id (a user UUID, never an address) limits the
+# build to one user. This repository is public: run logs and artifacts are readable by signed-in
+# GitHub users, so nothing personal is printed or uploaded (previews use a synthetic profile).
 on:
   schedule:
     - cron: '23 6 * * 1'   # Mondays 06:23 UTC
@@ -13,13 +15,18 @@ on:
         description: 'Build and write previews only; enqueue and send nothing'
         type: boolean
         default: false
-      only_user_email:
-        description: 'Optional: build the digest for this one user only'
+      only_user_id:
+        description: 'Optional: user id (UUID from Supabase, Authentication, Users) to build for; never an email address'
         type: string
         required: false
 
 permissions:
   contents: read
+
+# The digest and reminder sends share one daily cap, so they must never overlap.
+concurrency:
+  group: email-send
+  cancel-in-progress: false
 
 jobs:
   digest:
@@ -55,13 +62,13 @@ jobs:
       - name: Build weekly digests
         working-directory: medconf-scraper
         env:
-          # Passed through the environment so the address is never echoed into the log.
+          # A user id is not an address; build_weekly_digest.py rejects anything that is not a UUID.
           DRY_RUN: ${{ inputs.dry_run }}
-          ONLY_USER_EMAIL: ${{ inputs.only_user_email }}
+          ONLY_USER_ID: ${{ inputs.only_user_id }}
         run: |
           args=()
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
-          if [ -n "$ONLY_USER_EMAIL" ]; then args+=(--only-user-email "$ONLY_USER_EMAIL"); fi
+          if [ -n "$ONLY_USER_ID" ]; then args+=(--only-user-id "$ONLY_USER_ID"); fi
           python build_weekly_digest.py "${args[@]}"
 
       - name: Send queued emails
@@ -75,4 +82,5 @@ jobs:
         with:
           name: email-previews-${{ github.run_id }}
           path: medconf-scraper/email-previews/
+          retention-days: 3
           if-no-files-found: ignore

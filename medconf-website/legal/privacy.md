@@ -70,7 +70,7 @@ We don't sell your personal information.
 
 We use a small number of trusted service providers to run MediCon — for website hosting, our database and sign-in system, sending account emails, sending the weekly digest and reminder emails you opt into, analytics (Google Analytics, only if you accept) and AI tools that check event details. They only use your information to provide their service to us.
 
-For the digest and reminder emails, an email service provider receives your email address, your name and the event details in the email so that it can deliver it. It acts for us under a data processing agreement and does not use your information for its own purposes.
+For the digest and reminder emails, an email service provider receives your email address and the event details in the email so that it can deliver it. It acts for us under a data processing agreement and does not use your information for its own purposes.
 
 Some of these providers are based outside the UK, including in the US. When that's the case, we make sure appropriate safeguards are in place to protect your information.
 

@@ -7,10 +7,10 @@ Settings live in GitHub: repo Settings, Secrets and variables, Actions. Variable
 
 1. Make sure the secrets `RESEND_API_KEY` and `EMAIL_TEST_RECIPIENTS` exist, and the variable `EMAIL_FROM` is `MedConf test <medconf-test@mediguide.co.uk>`.
 2. Set the repo variable `EMAIL_MODE` to `test`. Leave it unset (or `off`) to send nothing. Each tester must have a MedConf account using the same address as the list.
-3. Trigger a digest by hand: Actions, "Send weekly digest", Run workflow. Tick `dry_run` to build previews without queueing or sending. Fill `only_user_email` to build for one user only. The scheduled run is Mondays 06:23 UTC. Reminder emails go out with the daily 07:07 UTC reminders run.
-4. Read the result: the run summary lists row ids, kinds and counts only, never addresses. Rendered HTML previews are in the run's artifact `email-previews-<run id>` (up to 5 per kind, addresses removed).
-5. In test mode only listed testers receive anything (subject starts `[TEST]`, with a banner). Everyone else appears as a "would send" line. A listed address with no MedConf account is counted and skipped.
-6. The daily cap `EMAIL_DAILY_CAP` (default 100) is shared with Mediguide's own sending on the same Resend account. Reminders go first, then digests, oldest first. The remainder waits for the next UTC day.
+3. Trigger a digest by hand: Actions, "Send weekly digest", Run workflow. Tick `dry_run` to build previews without queueing or sending. Fill `only_user_id` to build for one user only. It takes a user id (a UUID), never an email address, because workflow inputs are printed in the public run log. Find your own id in the Supabase dashboard: Authentication, Users, then copy the User UID of your account. The scheduled run is Mondays 06:23 UTC. Reminder emails go out with the daily 07:07 UTC reminders run.
+4. Read the result. This repository is public, so the run log is readable by signed-in GitHub users. It holds row ids, kinds, counts, the first 8 characters of a user id and short error classes. It never holds an email address, a subject, an event title or a full user id. Previews are in the run's artifact `email-previews-<run id>` (kept 3 days): one digest and one reminder per kind, rendered from a made-up sample profile ("Sample Clinician", Oncology, a fake token) with real upcoming public events, never from a real user.
+5. In test mode only listed testers receive anything (subject starts `[TEST]`, with a banner). A tester who clicks Unsubscribe keeps receiving test emails while on the list, because the list is their consent; the banner says so. Everyone else appears as a "would send" line. A listed address with no MedConf account is counted and skipped.
+6. The daily cap `EMAIL_DAILY_CAP` (default 100) is shared with Mediguide's own sending on the same Resend account. Reminders go first, then digests, oldest first. Only real sends use the cap: skipped rows do not. The remainder waits for the next UTC day, except a reminder older than 2 days, which is dropped as stale so it never arrives late.
 
 ## Go-live, in order
 
@@ -25,7 +25,7 @@ Settings live in GitHub: repo Settings, Secrets and variables, Actions. Variable
 9. Check the Resend plan allows the extra domain. The free plan has a domain limit and 100 emails a day.
 10. Set the repo variable `EMAIL_MODE` to `live`. Do not do this before steps 5 to 7.
 11. In Vercel, set `NEXT_PUBLIC_EMAIL_STATUS=live` (Production) and redeploy with a Git push. A plain `vercel redeploy` reuses the cached build and does not pick the value up.
-12. Send one digest to yourself: run "Send weekly digest" with `only_user_email` set to your account address. Check the inbox, the unsubscribe link, and that the one-click unsubscribe works.
+12. Send one digest to yourself: run "Send weekly digest" with `only_user_id` set to your own user id (Supabase dashboard, Authentication, Users). Check the inbox, the unsubscribe link, and that the one-click unsubscribe works.
 13. Switch Supabase Auth mail from Gmail to Resend: run `scripts/supabase_auth_setup.py` with the new SMTP settings (see CLAUDE.md, Custom SMTP; use the `SSL_CERT_FILE` form given there).
 14. Replace `hellomedicon@gmail.com` and `medconf.vercel.app` everywhere (CONTACT_EMAIL and SITE_URL in `medconf-website/src/lib/site.ts`, the legal pages, the footer, the auth sender, the Supabase Auth Site URL and redirect allowlist, and the `SITE_URL` used by the email jobs). See CLAUDE.md section 5a.
 15. Plan for volume: if more than about 100 users opt in, the free plan's daily limit will delay sends. Move to a paid Resend plan, or raise `EMAIL_DAILY_CAP` to match it.

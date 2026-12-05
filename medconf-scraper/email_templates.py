@@ -47,7 +47,8 @@ SITE_NAME = "MedConf"
 CONTACT_EMAIL = "hellomedicon@gmail.com"  # keep in step with medconf-website/src/lib/site.ts
 TEST_PREFIX = "[TEST] "
 TEST_BANNER = (f"Test email from {SITE_NAME} — sent from a Mediguide address "
-               f"while {SITE_NAME} has no domain of its own")
+               f"while {SITE_NAME} has no domain of its own. "
+               f"Testers keep receiving test emails while they are on the test list.")
 
 PREVIEW_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "email-previews")
 MAX_PREVIEWS = 5

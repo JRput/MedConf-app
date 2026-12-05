@@ -130,7 +130,7 @@ def test_c7_empty_digest_skipped(wire, capsys):
     db = basic_db(conferences=[conf(2, "Old Onc", created="2026-11-20T10:00:00+00:00")])
     r = run(db, s)
     assert r["skipped_empty"] == 1 and not db.upserts
-    assert "empty digest skipped (user u1)" in capsys.readouterr().out
+    assert "empty digest skipped (user u1\u2026)" in capsys.readouterr().out
 
 
 def test_c12_specialty_expansion_and_new_window(wire):
@@ -203,7 +203,8 @@ def test_c2_c3_tester_delivers_nontester_would_send_no_address(wire, capsys):
     assert [u[1]["user_id"] for u in db.upserts] == ["u2"]                     # only the tester is queued
     assert db.upserts[0][1]["subject"].startswith("[TEST] ") and db.upserts[0][1]["mode"] == "test"
     assert et.TEST_BANNER in db.upserts[0][1]["payload"]["html"]
-    assert "would send: user u1 digest '[TEST] Your MedConf digest:" in out
+    assert "would send: digest for user u1\u2026" in out
+    assert "Your MedConf digest" not in out and "Fresh Onc" not in out        # no subject, no event title
     assert "@" not in out and "example.com" not in out.lower()
 
 
@@ -216,27 +217,69 @@ def test_dry_run_writes_nothing_but_previews(wire, tmp_path):
     assert pv.exists() and not et._EMAIL_RE.search(pv.read_text()) and TOK["u1"] not in pv.read_text()
 
 
-def test_previews_capped_at_five(wire, tmp_path):
+def test_preview_is_synthetic_never_a_real_users_row(wire, tmp_path, monkeypatch):
     _, s = wire("live")
+    seen = []
+    real = et.render_digest
+    monkeypatch.setattr(et, "render_digest", lambda ctx: (seen.append(ctx), real(ctx))[1])
     ids = [f"u{i}" for i in range(8)]
-    db = basic_db(notification_preferences=[{"id": u, "email_digest": True, "email_token": f"{i:08d}-0000-0000-0000-000000000000"} for i, u in enumerate(ids)],
-                  user_profiles=[{"id": u, "specialty": "oncology"} for u in ids])
+    db = basic_db(
+        notification_preferences=[{"id": u, "email_digest": True, "email_token": f"{i + 1:08d}-0000-0000-0000-000000000000"} for i, u in enumerate(ids)],
+        user_profiles=[{"id": u, "specialty": "cardiology"} for u in ids],
+        saved_conferences=[{"id": 1, "user_id": "u0", "conference_id": 3}])
     run(db, s, dry_run=True)
-    assert sorted(p.name for p in (tmp_path / "previews").iterdir()) == [f"digest-{i}.html" for i in range(1, 6)]
+    assert sorted(p.name for p in (tmp_path / "previews").iterdir()) == ["digest-1.html"]   # one preview, not one per user
+    preview_ctx = [c for c in seen if c["token"] == b.PLACEHOLDER_TOKEN]
+    assert len(preview_ctx) == 1 and preview_ctx[0]["specialty_label"] == "Oncology"        # not the users' Cardiology
+    assert not any(c["token"] in {f"{i + 1:08d}-0000-0000-0000-000000000000" for i in range(8)} for c in preview_ctx)
+    html = (tmp_path / "previews" / "digest-1.html").read_text()
+    assert "Fresh Onc" in html and "Fresh Cardio" not in html.split("New in Oncology")[0] and "u0" not in html
 
 
-def test_only_user_email_restricts_and_never_prints_address(wire, capsys):
+def test_preview_written_even_with_no_candidates_and_in_a_real_run(wire, tmp_path):
+    _, s = wire("live")
+    db = basic_db(notification_preferences=[])
+    run(db, s)
+    assert (tmp_path / "previews" / "digest-1.html").exists() and not db.upserts
+
+
+def test_log_lines_hold_short_ids_only(wire, capsys):
+    _, s = wire("live")
+    uid = "5f3c9a1e-7777-4b1a-9d0e-123456789abc"
+    db = basic_db(notification_preferences=[{"id": uid, "email_digest": True, "email_token": TOK["u1"]}],
+                  user_profiles=[{"id": uid, "specialty": "oncology"}])
+    run(db, s)
+    run(db, s, dry_run=True)
+    out = capsys.readouterr().out
+    assert "5f3c9a1e\u2026" in out and "7777-4b1a" not in out
+    assert "Fresh Onc" not in out and "Your MedConf digest" not in out
+
+
+UID2 = "22222222-2222-4222-8222-222222222222"
+
+
+def test_only_user_id_restricts_and_rejects_non_uuid(wire, capsys):
     _, s = wire("live")
     db = basic_db(
         notification_preferences=[{"id": "u1", "email_digest": True, "email_token": TOK["u1"]},
-                                  {"id": "u2", "email_digest": True, "email_token": TOK["u2"]}],
-        user_profiles=[{"id": "u1", "specialty": "oncology"}, {"id": "u2", "specialty": "oncology"}])
-    r = run(db, s, only_user_email="two@example.com")
-    assert [u[1]["user_id"] for u in db.upserts] == ["u2"] and r["candidates"] == 1
-    out = capsys.readouterr().out
-    assert "example.com" not in out.lower()
-    r = run(basic_db(), s, only_user_email="nobody@example.com")
-    assert r["queued"] == 0 and "example.com" not in capsys.readouterr().out.lower()
+                                  {"id": UID2, "email_digest": True, "email_token": TOK["u2"]}],
+        user_profiles=[{"id": "u1", "specialty": "oncology"}, {"id": UID2, "specialty": "oncology"}])
+    r = run(db, s, only_user_id=UID2.upper())
+    assert [u[1]["user_id"] for u in db.upserts] == [UID2] and r["candidates"] == 1
+    assert UID2 not in capsys.readouterr().out
+    for bad in ("two@example.com", "not-a-uuid", "u2", ""):
+        with pytest.raises(ValueError):
+            b.parse_user_id(bad)
+    with pytest.raises(SystemExit) as e:
+        b._parse_args(["--only-user-id", "two@example.com"])
+    assert e.value.code == 2
+    assert "example.com" not in capsys.readouterr().err
+    assert b._parse_args(["--only-user-id", UID2.upper()]).only_user_id == UID2
+
+
+def test_old_address_flag_is_rejected():
+    with pytest.raises(SystemExit):
+        b._parse_args(["--only-user-email", "x@example.com"])
 
 
 def test_reads_page_past_1000_rows(wire):
@@ -278,5 +321,5 @@ def test_tester_without_prefs_row_dry_run_writes_nothing(wire, capsys):
 def test_non_tester_without_prefs_row_gets_no_row(wire):
     _, s = wire("test", testers={})
     db = basic_db(notification_preferences=[])
-    run(db, s, only_user_email="two@example.com")
+    run(db, s, only_user_id=UID2)
     assert db.upserts == []
