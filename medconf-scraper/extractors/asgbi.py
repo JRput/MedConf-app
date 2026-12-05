@@ -67,6 +67,7 @@ from typing import Dict, Any, Optional, Callable, List
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -332,6 +333,6 @@ Respond with valid JSON only, no markdown, no extra text:
             sentences = re.split(r"(?<=[.!?])\s+", about_text)
             snippet = " ".join(sentences[:2]).strip()
             if len(snippet) > 40:
-                result["description"] = snippet[:320]
+                result["description"] = cut_at_sentence(snippet, 320)
 
         return result

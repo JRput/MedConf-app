@@ -21,6 +21,7 @@ from playwright.sync_api import Page
 
 from .tribe_events import html_to_lines
 from .wordpress_generic import WordPressGenericExtractor, dedupe_consecutive, pick_event_dates, _meta
+from .description_text import cut_at_sentence
 from logger import logger
 
 _BOX_RE = re.compile(r'(?is)<div class="box">(.*?)(?=<div class="box">|</section>)')
@@ -131,9 +132,7 @@ class CrfExtractor(WordPressGenericExtractor):
             md = _meta(html, "og:description") or _meta(html, "description")
             md = re.sub(r"\s+", " ", _html.unescape(md or "")).strip()
             if len(md) >= 60 and not re.search(r"(?i)cookie|javascript|just a moment", md):
-                desc = md[:600]
-        if not desc and shell.get("_tagline"):
-            desc = f"{title}: {shell['_tagline'].rstrip('. ')}. Organised by the Cardiovascular Research Foundation (CRF)."
+                desc = cut_at_sentence(md, 600, strict=True)
         if desc:
             out["description"] = desc
         if html:

@@ -24,6 +24,7 @@ import robots_gate
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
+from .description_text import cut_at_sentence
 
 ROOT = "https://www.ors.org"
 EVENTS_URL = ROOT + "/events/"
@@ -243,19 +244,7 @@ def combine_calls(calls: List[Dict[str, Any]], today: Optional[date] = None) -> 
 def with_title_token(desc: str, title: str) -> str:
     """The audit wants a description that names the event: prefix the title when the text shares no distinctive word with it. Pure."""
     words = [w for w in re.findall(r"[A-Za-z]{4,}", title) if w.lower() not in ("2027", "2028")]
-    return desc if any(w.lower() in desc.lower() for w in words) else f"{title}: {desc}"[:400]
-
-
-def fact_description(shell: Dict[str, Any], lines: List[str]) -> str:
-    """Description built only from facts on the page (title, dates, venue, guest society) for pages with no prose. Pure."""
-    s, e = date.fromisoformat(shell["start_date"]), date.fromisoformat(shell["end_date"])
-    span = f"{s.day}\u2013{e.day} {e.strftime('%B %Y')}" if s.month == e.month else f"{s.day} {s.strftime('%B')} \u2013 {e.day} {e.strftime('%B %Y')}"
-    where = ", ".join(x for x in (shell.get("venue"), shell.get("city"), shell.get("state")) if x)
-    out = f"{shell['title']} takes place {span}" + (f" at {where}." if where else ".")
-    i = next((k for k, l in enumerate(lines) if l == "Guest Clinical Society"), None)
-    if i is not None and i + 1 < len(lines) and len(lines[i + 1]) < 60:
-        out += f" Guest clinical society: {lines[i + 1]}."
-    return out
+    return desc if any(w.lower() in desc.lower() for w in words) else (cut_at_sentence(f"{title}: {desc}", 400) or desc)
 
 
 def event_type_for(title: str) -> str:
@@ -364,8 +353,6 @@ class OrsExtractor(BaseExtractor):
             if shell.get("state"):
                 out["region"] = "United States"
         if shell.get("save_the_date"):
-            out["description"] = (f"{shell['title']} (save the date) at {shell['venue_raw']}." if shell.get("venue_raw")
-                                  else f"{shell['title']} (save the date).")
             # The page also carries the NEXT meeting's abstract windows; a note here stops the pipeline's page-text classifier
             # from attaching them to this later edition.
             out["abstract_deadline_note"] = "Abstract dates not announced yet"
@@ -377,13 +364,12 @@ class OrsExtractor(BaseExtractor):
         meta = next((i for i, l in enumerate(lines) if re.search(r"\b(?:aeadmin|wp-support)\s+20\d\d-\d\d-\d\dT", l)), -1)
         for l in lines[meta + 1:]:
             if len(l) >= 80 and not _DATE_RE.match(l) and not re.match(r"(?i)^(additional details|this unique|registration|abstract)", l):
-                out["description"] = l if len(l) <= 400 else l[:397] + "..."
+                out["description"] = cut_at_sentence(l, 400)
                 break
         if not out.get("description") and meta >= 0 and meta + 2 < len(lines) and lines[meta + 1].endswith(":"):
-            out["description"] = f"{lines[meta + 1]} {lines[meta + 2]}"[:400]
-        if not out.get("description"):
-            out["description"] = fact_description(shell, lines)
-        out["description"] = with_title_token(out["description"], shell["title"])
+            out["description"] = cut_at_sentence(f"{lines[meta + 1]} {lines[meta + 2]}", 400)
+        if out.get("description"):                              # no prose on the page -> no description (no template filler)
+            out["description"] = with_title_token(out["description"], shell["title"])
 
         ab = self._abstracts_from_call_pages(html, shell) or parse_abstract_lines(lines)
         if ab:

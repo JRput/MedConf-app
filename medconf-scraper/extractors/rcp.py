@@ -61,6 +61,7 @@ def retag_medical_education(title, specialty):
     return specialty
 
 from .abstract_classifier import extract_abstract_info
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -486,4 +487,4 @@ Respond with valid JSON only, no markdown, no extra text:
         # Only use the sentence boundary if it's not too early (>50% through)
         if last_end > max_chars * 0.5:
             return cut[: last_end + 1].rstrip()
-        return cut.rstrip() + "…"
+        return cut_at_sentence(text, max_chars) or ""

@@ -22,6 +22,7 @@ from typing import Dict, Any, Optional, Callable, List, Tuple
 from playwright.sync_api import Page
 
 from .base import BaseExtractor
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -275,7 +276,8 @@ class SABCSExtractor(BaseExtractor):
         )
         if og_m:
             desc = _html.unescape(og_m.group(1)).strip()
-            if 50 <= len(desc) <= 700:
+            desc = cut_at_sentence(desc, 700, strict=True)   # og:description is cut mid-word by the site
+            if desc and len(desc) >= 50:
                 out["description"] = desc
 
         # 3. Dates

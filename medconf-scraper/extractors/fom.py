@@ -56,6 +56,7 @@ from .base import BaseExtractor
 from .specialty_classifier import classify_specialty
 from .abstract_classifier import extract_abstract_info
 from .http_fetch import fetch_html
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -141,7 +142,7 @@ class FOMExtractor(BaseExtractor):
                 "booking_url": url,
                 "start_date": start_d.isoformat() if start_d else None,
                 "end_date": end_d.isoformat() if end_d else None,
-                "description_hint": _strip_tags(m.group("desc"))[:400] or None,
+                "description_hint": cut_at_sentence(_strip_tags(m.group("desc")), 400) or None,
             })
 
         if not shells:
@@ -353,4 +354,4 @@ class FOMExtractor(BaseExtractor):
         last_end = max(candidates)
         if last_end > max_chars * 0.5:
             return cut[: last_end + 1].rstrip()
-        return cut.rstrip() + "…"
+        return cut_at_sentence(text, max_chars) or ""

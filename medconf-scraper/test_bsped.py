@@ -35,5 +35,5 @@ def test_city_from_title_line_and_no_registrar_discovery(monkeypatch):
     shell = {"title": "BSPED Annual Meeting 2026", "start_date": "2026-12-08", "end_date": "2026-12-10", "edition_year": 2026}
     out = e.detail_from_html(fx("bsped_home.html"), url, shell, None)
     assert (out["city"], out["region"]) == ("Bristol", "England")
-    assert out["description"] == "53rd Meeting of the British Society for Paediatric Endocrinology and Diabetes, Bristol, 8-10 December 2026."
+    assert not out.get("description")          # no page summary -> none (no "title, city, date" template)
     assert e._discover("<a href='/x'>Registration</a>", url, __import__("re").compile("regist"), None) == []

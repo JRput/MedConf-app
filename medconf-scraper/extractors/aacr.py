@@ -30,6 +30,7 @@ from typing import Dict, Any, Optional, Callable, List, Tuple
 from playwright.sync_api import Page
 
 from .base import BaseExtractor
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -607,28 +608,10 @@ class AACRExtractor(BaseExtractor):
                 )
                 if og_text and og_text.lower() != title.lower() and len(og_text) >= 50 and shares_token:
                     desc = og_text
-                # Synthesize when the page is sparse or og:desc has no shared token
-                if not desc or len(desc) < 100:
-                    parts: List[str] = [title]
-                    if shell.get("date_raw"):
-                        parts.append(f"takes place {shell['date_raw']}")
-                    where = ""
-                    city_raw = shell.get("city_raw") or ""
-                    if city_raw and city_raw.lower() not in ("webinar", "virtual", "online"):
-                        where = f"in {city_raw}"
-                    elif city_raw:
-                        where = "online"
-                    if where:
-                        parts.append(where)
-                    synth = ". ".join([p.strip(" .") for p in parts if p]) + "."
-                    if og_text and og_text.lower() != title.lower():
-                        synth = f"{synth} {og_text}"
-                    if len(synth) >= 50:
-                        desc = synth
         if desc:
             # Audit gate flags >700 chars as SUSPECT; cap at 690 for margin.
             if len(desc) > 690:
-                desc = desc[:687].rstrip() + "..."
+                desc = cut_at_sentence(desc, 690) or ""
             if len(desc) >= 50:
                 out["description"] = desc
 

@@ -60,6 +60,7 @@ from playwright.sync_api import Page
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 from location import is_known_place
 from logger import logger
 
@@ -542,10 +543,7 @@ class EanmExtractor(BaseExtractor):
             line = _flat(line)
             if len(line) < 60 or line.lower().startswith(("http", "dear", "greetings")) or "@" in line:
                 continue
-            if len(line) <= 450:
-                return line
-            cut = line[:450].rsplit(". ", 1)
-            return (cut[0] + ".") if len(cut) == 2 else line[:450].rstrip() + "…"
+            return cut_at_sentence(line, 450)
         return None
 
     def _page(self, url: str) -> str:
@@ -576,26 +574,6 @@ class EanmExtractor(BaseExtractor):
         text = _flat(_strip_html(self._page(url)))
         m = re.search(r"take place in ([A-Z][\w .'-]{2,40}?) \(([A-Z][\w .'-]{2,30})\)", text)
         return {"city": m.group(1).strip(), "region": m.group(2).strip()} if m else {}
-
-    @staticmethod
-    def _composed_description(title: str, shell: Dict[str, Any], society: str, fmt: Optional[str],
-                              city: Optional[str], region: Optional[str], lead: Optional[str]) -> str:
-        """Last resort: only facts already on the calendar record."""
-        try:
-            d = datetime.strptime(shell["start_date"], "%Y-%m-%d")
-            when = f"{d.day} {d.strftime('%B %Y')}"
-            if shell.get("end_date"):
-                e = datetime.strptime(shell["end_date"], "%Y-%m-%d")
-                when = f"{d.day} {d.strftime('%B')} to {e.day} {e.strftime('%B %Y')}" if d.month != e.month \
-                    else f"{d.day}-{e.day} {e.strftime('%B %Y')}"
-        except Exception:
-            when = ""
-        how = {"online": "online event", "hybrid": "hybrid (in-person and online) event",
-               "in_person": "in-person event"}.get(fmt or "", "event")
-        where = f" in {city}{', ' + region if region else ''}" if city else ""
-        who = "" if society.startswith("Third-party") else f" organised by {society}"
-        text = f"{title}: {how}{where}{who}" + (f", {when}." if when else ".")
-        return f"{text} {lead}".strip() if lead else text
 
     def _soft_fields(self, title: str, body: str, ext_url: str, own: bool,
                      llm_call: Callable[[str], Optional[str]],
@@ -644,13 +622,8 @@ Respond with valid JSON only, no markdown, no extra text:
         if not description:
             meta = self._page_meta(ext_url)      # event microsite / organiser landing page
             host = (urlparse(ext_url or "").netloc or "").lower()
-            if meta and host == "esmit.eanm.org":
-                # One generic school blurb for every ESMIT event: lead with the event itself.
-                description = self._composed_description(title, shell or {}, society, fmt, city, region, meta)
-            else:
-                description = meta
-        if not description and shell is not None:
-            description = self._composed_description(title, shell, society, fmt, city, region, None)
+            # esmit.eanm.org carries one generic school blurb for every ESMIT event: not a summary of this event.
+            description = None if host == "esmit.eanm.org" else meta
 
         if own:
             specialty = "Nuclear Medicine"      # EANM's own events: the whole society's field
@@ -666,7 +639,7 @@ Respond with valid JSON only, no markdown, no extra text:
             specialty = classify_specialty(title)
 
         if description and len(description) >= 40:
-            result["description"] = description[:700]
+            result["description"] = cut_at_sentence(description, 700)
         elif description and shell is not None:
             result["description"] = description
         result["specialty"] = specialty

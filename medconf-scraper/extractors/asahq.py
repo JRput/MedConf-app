@@ -55,8 +55,7 @@ class AsahqExtractor(SingleCongressExtractor):
         lines = html_lines(html)
         y = shell.get("edition_year")
         if not out.get("description") or re.search(r"2026|thank you|recordings", out.get("description", ""), re.I):
-            where = ", ".join(x for x in (out.get("venue_name"), out.get("city")) if x)
-            out["description"] = f"ANESTHESIOLOGY {y}, the annual meeting of the American Society of Anesthesiologists" + (f", {where}." if where else ".")
+            out.pop("description", None)                        # stale / previous-edition text; no template filler
         return out
 
     ABSTRACT_URLS = ("https://www.asahq.org/annualmeeting/education/submissions",)

@@ -97,9 +97,7 @@ class BoaExtractor(EmsCalendarExtractor):
     def synthetic_detail(self, shell: Dict[str, Any], llm_call: Callable[[str], Optional[str]]) -> Dict[str, Any]:
         venue = shell.get("venue_raw")
         out: Dict[str, Any] = {"society": self.SOCIETY, "event_type": "conference", "specialty": self.DEFAULT_SPECIALTY,
-                               "start_date": shell["start_date"], "end_date": shell["end_date"], "pricing_tiers": [],
-                               "description": (f"The {shell['title']}, the British Orthopaedic Association's flagship annual meeting"
-                                               f"{', at ' + venue if venue else ''}. Programme and registration details have not been published yet.")}
+                               "start_date": shell["start_date"], "end_date": shell["end_date"], "pricing_tiers": []}
         if venue:
             out["venue_name"] = venue
             m = re.search(r"\b(Liverpool|London|Aberdeen|Manchester|Birmingham|Edinburgh|Glasgow|Cardiff|Belfast|Harrogate)\b", venue)

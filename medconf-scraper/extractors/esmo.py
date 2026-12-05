@@ -1225,32 +1225,7 @@ class ESMOExtractor(BaseExtractor):
                     title_match_candidates.sort(key=len, reverse=True)
                     out["description"] = title_match_candidates[0]
 
-        # 3. Synthetic description as last resort — some ESMO pages have no
-        # rendered description at all (preceptorships, courses). Build one
-        # from the title + city + dates so users see something meaningful,
-        # AND it always shares title tokens with the title (passes audit).
-        if "description" not in out:
-            title = out.get("conference_name") or shell.get("title") or ""
-            city = out.get("city")
-            fmt = out.get("event_format")
-            start = out.get("start_date")
-            end = out.get("end_date")
-            date_str = ""
-            if start:
-                if end and end != start:
-                    date_str = f" running {start} to {end}"
-                else:
-                    date_str = f" on {start}"
-            loc_str = ""
-            if fmt == "online":
-                loc_str = " Delivered online."
-            elif city:
-                loc_str = f" Held in {city}."
-            out["description"] = (
-                f"{title} is an ESMO educational meeting for oncology "
-                f"professionals{date_str}.{loc_str} Registration and full "
-                f"details on the ESMO meeting calendar."
-            )[:700]
+        # No rendered description on the page (preceptorships, courses): leave it unset, no template filler.
 
         # 3. Final safety net for required fields
         if "conference_name" not in out and shell.get("title"):

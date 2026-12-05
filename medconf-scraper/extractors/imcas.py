@@ -20,6 +20,7 @@ from logger import logger
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
+from .description_text import cut_at_sentence
 
 ROOT = "https://www.imcas.com"
 LISTING_URL = ROOT + "/en/worldwide-events"
@@ -47,7 +48,7 @@ def _iso(y: int, m: int, d: int) -> Optional[str]:
 def with_title_token(desc: str, title: str) -> str:
     """Audit wants a description that names the event: prefix the title when the text shares no distinctive word with it. Pure."""
     words = [w for w in re.findall(r"[A-Za-z]{4,}", title)] + ([title.split()[1]] if len(title.split()) > 1 else [])
-    return desc if any(w.lower() in desc.lower() for w in words) else f"{title}: {desc}"[:400]
+    return desc if any(w.lower() in desc.lower() for w in words) else (cut_at_sentence(f"{title}: {desc}", 400) or desc)
 
 
 def slugify(title: str) -> str:
@@ -172,7 +173,8 @@ class ImcasExtractor(BaseExtractor):
             if re.match(r"(?i)^overview of the latest", l):
                 break
             if len(l) >= 90 and not re.match(r"(?i)^(please note|congress available|secure your spot|expand your network)", l):
-                l = l if len(l) <= 400 else (l[:400].rsplit(". ", 1)[0] + "." if ". " in l[:400] else l[:397] + "...")
-                out["description"] = with_title_token(l, title)
+                l = cut_at_sentence(l, 400)
+                if l:
+                    out["description"] = with_title_token(l, title)
                 break
         return out

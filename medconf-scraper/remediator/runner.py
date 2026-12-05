@@ -826,6 +826,19 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                     "fields": unfixed,
                 })
 
+    # Capped description rewrite (DESCRIPTION_REWRITE=1; default off = nothing below runs).
+    # Same function as tools/rewrite_descriptions.py; compare-and-swap writes through _patch_row.
+    description_rewrites: list = []
+    from remediator.fixers import description as _desc_fixer
+    if _desc_fixer.rewrite_enabled():
+        try:
+            description_rewrites = _desc_fixer.rewrite_batch(
+                conferences, pricing_by_conf,
+                lambda cid, fld, val, expected=None: _patch_row(sb, cid, fld, val, expected=expected),
+                stop=source_time_up)
+        except Exception as e:
+            logger.warning(f"remediator source {source_id}: description rewrite failed: {e}")
+
     set_source_deadline(None)
     close_render_browser()
     duration = time.time() - started

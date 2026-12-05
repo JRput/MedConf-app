@@ -49,10 +49,12 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import description_quality
+
 MIN_EVENTS = 25  # below this a single event moves a metric by > MAX_DROP_PP: advisory only
 MAX_DROP_PP = 10.0
 RECENT_DAYS = 7
-METRICS = ("fees_pct", "abstracts_pct", "venue_pct", "city_pct", "country_pct", "region_pct")
+METRICS = ("fees_pct", "abstracts_pct", "venue_pct", "city_pct", "country_pct", "region_pct", "description_ok_pct")
 UK_COUNTRY = "United Kingdom"
 PAGE = 1000  # PostgREST row cap (HQ LESSONS #87)
 PROVENANCE_SINCE = "2026-10-31"
@@ -90,6 +92,17 @@ def _pct(n: int, d: int):
     return round(100.0 * n / d, 1) if d else None
 
 
+def description_ok(c: dict) -> bool:
+    """True when the row's description has no BROKEN quality reason (strict_style=False)."""
+    try:
+        return description_quality.check_description(
+            c.get("description"), title=c.get("conference_name") or "", start_date=c.get("start_date"),
+            end_date=c.get("end_date"), city=c.get("city"), venue_name=c.get("venue_name"),
+            strict_style=False).ok
+    except Exception:  # noqa: BLE001 - a checker bug must not turn the gate red
+        return False
+
+
 def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set) -> dict:
     """Pure function. sources = active scraper_sources rows; confs = non-archived rows."""
     acc: dict[int, dict] = {}
@@ -97,18 +110,26 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
         acc[s["id"]] = {"name": s.get("source_name"), "society": s.get("society"),
                         "events": 0, "fee_ok": 0, "abs_n": 0, "abs_ok": 0,
                         "loc_n": 0, "venue_n": 0, "city_n": 0, "pending_n": 0,
-                        "venue_ok": 0, "city_ok": 0, "country_ok": 0, "uk_n": 0, "region_ok": 0}
+                        "venue_ok": 0, "city_ok": 0, "country_ok": 0, "uk_n": 0, "region_ok": 0, "desc_ok": 0}
     tot = {"events": 0, "fee_ok": 0, "abs_n": 0, "abs_ok": 0,
            "loc_n": 0, "venue_n": 0, "city_n": 0, "pending_n": 0,
-           "venue_ok": 0, "city_ok": 0, "country_ok": 0, "uk_n": 0, "region_ok": 0}
+           "venue_ok": 0, "city_ok": 0, "country_ok": 0, "uk_n": 0, "region_ok": 0, "desc_ok": 0}
     # `country` exists only after migration 20261204000002: without the key the two place metrics are n/a
     has_country = any("country" in c for c in confs)
+    # description_ok_pct: share of ALL live events whose stored description passes
+    # description_quality.check_description with strict_style=False, i.e. no BROKEN reason (style-only
+    # `contains_logistics` counts OK; NULL / empty is `empty` = not OK). Computed from the text, not from the
+    # stored code, so it works before every row has been re-checked. n/a when `description` was not fetched.
+    has_desc = any("description" in c for c in confs)
     for c in confs:
         a = acc.get(c.get("source_id"))
         if a is None:
             continue
+        desc_ok = has_desc and description_ok(c)
         for t in (a, tot):
             t["events"] += 1
+            if desc_ok:
+                t["desc_ok"] += 1
             if c["id"] in tier_conf_ids:
                 t["fee_ok"] += 1
             if c.get("event_type") in ("conference", "workshop") and not c.get("is_on_demand"):
@@ -167,7 +188,8 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
                 # country is the United Kingdom, the share with a region (None until `country` exists)
                 "country_pct": _pct(a["country_ok"], a["loc_n"]) if has_country else None,
                 "region_pct": _pct(a["region_ok"], a["uk_n"]) if has_country else None,
-                "uk_location_n": a["uk_n"]}
+                "uk_location_n": a["uk_n"],
+                "description_ok_pct": _pct(a["desc_ok"], a["events"]) if has_desc else None}
 
     out = {}
     for sid, a in acc.items():
@@ -419,7 +441,7 @@ def render_markdown(current: dict, problems: list[str], day: str, advisories: li
     lines = [f"## Coverage report {day}", "",
              f"Global: {t['events']} events | fees {f(t['fees_pct'])} | abstracts {f(t['abstracts_pct'])} "
              f"| venue {f(t['venue_pct'])} | city {f(t['city_pct'])} | country {f(t.get('country_pct'))} "
-             f"| UK region {f(t.get('region_pct'))}",
+             f"| UK region {f(t.get('region_pct'))} | descriptions ok {f(t.get('description_ok_pct'))}",
              f"Location pending (TBC): {t.get('location_pending_n', 0)} events", ""]
     lines += ["**Regressions:** " + ("none" if not problems else ""), ""]
     lines += [f"- {p}" for p in problems]
@@ -433,12 +455,13 @@ def render_markdown(current: dict, problems: list[str], day: str, advisories: li
         for sid, rows in sorted(stale.items(), key=lambda kv: int(kv[0])):
             tag = "hub" if int(sid) in (current.get("course_hub_ids") or []) else "advisory"
             lines.append(f"- source {sid} ({tag}): " + ", ".join(f"{r['id']} ({r['shape']})" for r in rows))
-    lines += ["", "| id | source | events | fees | abstracts | venue | city | country | UK region | location pending (TBC) | courses live | future sessions |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    lines += ["", "| id | source | events | fees | abstracts | venue | city | country | UK region | descriptions ok | location pending (TBC) | courses live | future sessions |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for sid, e in sorted(current["sources"].items(), key=lambda kv: int(kv[0])):
         lines.append(f"| {sid} | {e.get('name') or ''} | {e['events']} | {f(e['fees_pct'])} | "
                      f"{f(e['abstracts_pct'])} | {f(e['venue_pct'])} | {f(e['city_pct'])} | "
-                     f"{f(e.get('country_pct'))} | {f(e.get('region_pct'))} | {e.get('location_pending_n', 0)} | "
+                     f"{f(e.get('country_pct'))} | {f(e.get('region_pct'))} | {f(e.get('description_ok_pct'))} | "
+                     f"{e.get('location_pending_n', 0)} | "
                      f"{e.get('courses_live', '-')} | {e.get('sessions_future', '-')} |")
     return "\n".join(lines) + "\n"
 
@@ -496,6 +519,14 @@ def main() -> int:
                 confs = _fetch_all(cl, "conferences", cols + ",country", archived=False)
             except Exception:  # noqa: BLE001 - `country` column not migrated yet: place metrics are n/a
                 confs = _fetch_all(cl, "conferences", cols, archived=False)
+        try:  # description text for description_ok_pct; any failure = metric n/a, never red
+            desc = {r["id"]: r for r in _fetch_all(
+                cl, "conferences", "id,conference_name,start_date,end_date,city,venue_name,description", archived=False)}
+            confs = [{**c, **{k: v for k, v in desc.get(c["id"], {}).items() if k != "id"}} for c in confs]
+            for c in confs:
+                c.setdefault("description", None)
+        except Exception:  # noqa: BLE001
+            pass
         tiers = {r["conference_id"] for r in _fetch_all(cl, "pricing_tiers", "id,conference_id")}
         today = date.today().isoformat()
         hub_ids = course_hub_ids(sources)

@@ -78,6 +78,7 @@ from logger import logger
 
 from .base import BaseExtractor
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 
 BASE = "https://www.rcoa.ac.uk"
 LISTING = f"{BASE}/events"
@@ -778,7 +779,7 @@ class RCoAExtractor(BaseExtractor):
                         d = _clean_text(parsed.get("description"))
                         s = _clean_text(parsed.get("specialty"))
                         if len(d) > 40:
-                            description = d[:1500]
+                            description = cut_at_sentence(d, 1500)
                         if s and len(s) < 60:
                             specialty = s
                     except Exception:

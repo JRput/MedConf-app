@@ -22,6 +22,7 @@ from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
 from .wordpress_generic import WordPressGenericExtractor, dedupe_consecutive
 from .wordpress_generic import _iso, _mon
+from .description_text import cut_at_sentence
 from logger import logger
 
 _CATEGORY = "https://www.ataccgroup.com/product-category/atacc-course/"
@@ -142,7 +143,7 @@ class AtaccExtractor(WordPressGenericExtractor):
             out["city"] = city
         d = next((l for l in lines if len(l) >= 100 and l.startswith("ATACC")), None)
         if d:
-            out["description"] = d[:600]
+            out["description"] = cut_at_sentence(d, 600)
         cm = re.search(r"maximum of (\d+(?:\.\d+)?) CPD points", text)
         if cm and is_main:                                          # the RCS CPD statement is about the UK course
             out["cpd_points"], out["cpd_accredited"] = float(cm.group(1)), True

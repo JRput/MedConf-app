@@ -41,6 +41,7 @@ from playwright.sync_api import Page
 
 from .abstract_classifier import extract_abstract_info
 from .base import BaseExtractor
+from .description_text import cut_at_sentence
 
 logger = logging.getLogger("medconf-scraper")
 
@@ -333,7 +334,7 @@ class UrowebExtractor(BaseExtractor):
             # The site-wide default meta description is boilerplate, not event text.
             if og and not og.startswith("European Association of Urology -"):
                 desc = og
-        out["description"] = desc[:1200] or None
+        out["description"] = cut_at_sentence(desc, 1200) or None
 
         # Abstracts (only if the page talks about them)
         try:

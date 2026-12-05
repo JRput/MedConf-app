@@ -31,6 +31,7 @@ from .single_congress import html_lines
 from .wordpress_generic import json_ld_events
 from .specialty_classifier import classify_specialty
 from .tribe_events import pick_description
+from .description_text import cut_at_sentence
 
 BASE = "https://baaps.org.uk"
 _MON = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
@@ -181,7 +182,7 @@ class BaapsExtractor(BaseExtractor):
         body = [l for l in lines[s:e] if l not in ("Terms and Conditions",)]
         desc = pick_description(body, title)
         if desc:
-            out["description"] = desc[:600]
+            out["description"] = cut_at_sentence(desc, 600)
         text = " ".join(lines)
         if re.search(r"(?i)approved for (?:CPD|CME)|CPD certified", text):
             out["cpd_accredited"] = True

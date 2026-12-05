@@ -1,0 +1,142 @@
+[
+ {
+  "id": 206,
+  "conference_name": "Finance session for Mid-career GPs",
+  "description": "Informative session on financial matters for mid-career GPs.",
+  "start_date": "2027-01-28",
+  "end_date": "2027-01-28",
+  "city": null,
+  "venue_name": null,
+  "source_id": 1
+ },
+ {
+  "id": 540,
+  "conference_name": "Research Symposium: Unlocking Clinical Research: Funding, Ethics and Trial Design Essentials",
+  "description": "Why attend this symposium? Clinical research shapes the future of oral and dental care. This symposium brings together the dental team—those taking their first steps into research and those already beginning to build their academic path—to learn from colleagues who have led studies, secured funding, and navigated the r…",
+  "start_date": null,
+  "end_date": null,
+  "city": "London",
+  "venue_name": "Royal College of Surgeons",
+  "source_id": 5
+ },
+ {
+  "id": 590,
+  "conference_name": "Preparing for ACP credentialing",
+  "description": "Information regarding preparation for ACP credentialing, likely related to the 'Od' designation or process.",
+  "start_date": "2026-12-19",
+  "end_date": "2026-12-19",
+  "city": null,
+  "venue_name": null,
+  "source_id": 7
+ },
+ {
+  "id": 968,
+  "conference_name": "The 4th Annual Bristol and RCR Gynaecology Oncology Course 2027",
+  "description": "We are thrilled to announce the return of the Bristol Gynaecology Oncology course in 2027! Delivered online over two-days, this popular course offers an invaluable opportunity to enhance your knowledge and stay up-to-date with the latest developments in the field. Hosted by University Hospitals Bristol in collaboration with the Royal College of Radiologists, our multidisciplinary course is designed for clinical oncology consultants and residents, gynaecology specialists, therapeutic radiographers and surgical trainees. Complex case submission To maximise your learning, delegates are invited to",
+  "start_date": "2027-03-18",
+  "end_date": "2027-03-19",
+  "city": null,
+  "venue_name": null,
+  "source_id": 12
+ },
+ {
+  "id": 1096,
+  "conference_name": "San Antonio Breast Cancer Symposium",
+  "description": "Goals of the Symposium\nTarget Audience\nSymposium Location\nExecutive Committee\nProgram Planning Committee\nGoals of the Symposium\nThe San Antonio Breast Cancer Symposium® is designed to provide state-of-the-art information on the experimental biology, etiology, prevention, diagnosis, and therapy of breast cancer and prem",
+  "start_date": null,
+  "end_date": null,
+  "city": "Kettering",
+  "venue_name": "the Henry B. Gonzalez Convention Center, 900 E. Market Street, San Antonio, Texas. Attendees also have the opportunity to access the virtual meeting",
+  "source_id": 20
+ },
+ {
+  "id": 2668,
+  "conference_name": "Virtual school on clinical management of respiratory infections",
+  "description": "Registration Bursaries Accreditation Overview Registration Bursaries Accreditation {\"@context\":\"https://schema.org/\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home Page\",\"item\":\"https://channel.ersnet.org\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Courses\",\"item\":\"https://chan",
+  "start_date": "2026-12-17",
+  "end_date": "2026-12-18",
+  "city": null,
+  "venue_name": null,
+  "source_id": 60
+ },
+ {
+  "id": 2669,
+  "conference_name": "Virtual school on rare lung diseases",
+  "description": "Registration Bursaries Accreditation Case submission Overview Registration Bursaries Accreditation Case submission {\"@context\":\"https://schema.org/\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home Page\",\"item\":\"https://channel.ersnet.org\"},{\"@type\":\"ListItem\",\"position\":2,\"name",
+  "start_date": "2027-01-20",
+  "end_date": "2027-01-21",
+  "city": null,
+  "venue_name": null,
+  "source_id": 60
+ },
+ {
+  "id": 2698,
+  "conference_name": "BSGE Ambulatory Care Network (ACN)",
+  "description": "Registration now OPEN Please visit https://www.bsge.org.uk/product/ambulatory-care-network-acn-2027/",
+  "start_date": "2027-01-21",
+  "end_date": "2027-01-22",
+  "city": "Birmingham",
+  "venue_name": "The Eastside Rooms & Aloft By Marriott Birmingham Eastside",
+  "source_id": 61
+ },
+ {
+  "id": 2705,
+  "conference_name": "RCOG World Congress 2027",
+  "description": "Key dates Extended abstract submission deadline  Friday 18 September 2026 Super early bird registration deadline Saturday 31 October 2026 Early bird registration deadline",
+  "start_date": "2027-04-22",
+  "end_date": "2027-04-24",
+  "city": "Kuala Lumpur",
+  "venue_name": "Kuala Lumpur Convention Centre",
+  "source_id": 61
+ },
+ {
+  "id": 2728,
+  "conference_name": "39th European Congress of Pathology",
+  "description": "38th European Congress of Pathology 12 - 16 September 2026 Stockholmsmässan, Stockholm, Sweden Save the date! Read more 39th European Congress of Pathology 4",
+  "start_date": "2027-09-04",
+  "end_date": "2027-09-08",
+  "city": null,
+  "venue_name": null,
+  "source_id": 64
+ },
+ {
+  "id": 2814,
+  "conference_name": "ESOC 2027",
+  "description": "The BIASP Trainees’ Teaching Weekend held on 21–22 March 2021 attracted over 200 attendees, received exceptional feedback, and featured masterclasses and workshops on stroke care topics, while BIASP endorsed ESO’s statement calling for an end to violence in Ukraine and a peaceful resolution.",
+  "start_date": "2027-05-19",
+  "end_date": "2027-05-21",
+  "city": "Vienna",
+  "venue_name": null,
+  "source_id": 72
+ },
+ {
+  "id": 3195,
+  "conference_name": "UKITE 2026",
+  "description": "UKITE is an online mock examination that allows trainees to practice for section 1 of the FRCS Tr and Orth. UKITE 2025 will take place online from 5th - 12th December 2025.",
+  "start_date": "2026-12-04",
+  "end_date": "2026-12-11",
+  "city": null,
+  "venue_name": null,
+  "source_id": 131
+ },
+ {
+  "id": 4023,
+  "conference_name": "Specialist Registration via the Portfolio pathway Route",
+  "description": "One-day in-person workshop for Portfolio Pathway applicants, held on 25 February 2026 at the Royal College of Surgeons of Edinburgh in Birmingham.",
+  "start_date": "2027-07-07",
+  "end_date": "2027-07-07",
+  "city": "York",
+  "venue_name": "York",
+  "source_id": 32
+ },
+ {
+  "id": 4111,
+  "conference_name": "BIA/ICS Joint Study Day",
+  "description": "All prices are VAT exempt. Members benefit from significantly reduced rates.",
+  "start_date": "2027-03-03",
+  "end_date": "2027-03-03",
+  "city": null,
+  "venue_name": null,
+  "source_id": 133
+ }
+]

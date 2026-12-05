@@ -8,6 +8,7 @@ import re
 from typing import Any, Dict, List
 
 from .single_congress import SingleCongressExtractor, html_lines
+from .description_text import cut_at_sentence
 
 
 class UegExtractor(SingleCongressExtractor):
@@ -44,7 +45,7 @@ class UegExtractor(SingleCongressExtractor):
         # family picks the congress-platform blurb of the finished edition; the site's own one-line intro is stable
         intro = next((l for l in lines if l.startswith("UEG Week is our")), None)
         if intro:
-            out["description"] = re.split(r"(?<=\.)\s", intro)[0][:600]      # first sentence only (the next ones talk about 2026)
+            out["description"] = cut_at_sentence(re.split(r"(?<=\.)\s", intro)[0], 600)      # first sentence only (the next ones talk about 2026)
         # accreditation / abstract text on this page belongs to the finished edition
         for k in ("cpd_points", "cpd_accredited", "abstract_open", "abstract_deadline", "abstract_deadline_note"):
             out.pop(k, None)

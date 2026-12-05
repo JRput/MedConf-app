@@ -1,5 +1,6 @@
 """EAN (EAN Congress site): single-congress family subclass."""
 from .single_congress import SingleCongressExtractor
+from .description_text import cut_at_sentence
 
 
 class EanExtractor(SingleCongressExtractor):
@@ -78,5 +79,5 @@ class EanExtractor(SingleCongressExtractor):
         from .wordpress_generic import _meta
         intro = next((l for l in html_lines(html)[:15] if l.startswith("The EAN Congress is")), None) or _meta(html, "description")
         if intro and not re.search(r"(?i)submit|cookie", intro):
-            out["description"] = intro[:600]
+            out["description"] = cut_at_sentence(intro, 600)
         return out

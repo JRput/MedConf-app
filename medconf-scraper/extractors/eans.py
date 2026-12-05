@@ -18,6 +18,7 @@ from logger import logger
 from .community_calendar import CommunityCalendarExtractor
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
+from .description_text import cut_at_sentence
 
 CONGRESS_URL = "https://www.eans.org/page/EANS_Congress"
 _MONTHS = {m: i + 1 for i, m in enumerate(
@@ -81,6 +82,6 @@ class EansExtractor(CommunityCalendarExtractor):
             if len(desc) > 400:
                 cut = desc[:400]
                 idx = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
-                desc = cut[:idx + 1] if idx >= 150 else cut.rstrip() + "..."
+                desc = cut[:idx + 1] if idx >= 150 else cut_at_sentence(desc, 400)
             out["description"] = desc
         return {k: v for k, v in out.items() if v}

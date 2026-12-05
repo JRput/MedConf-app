@@ -373,9 +373,4 @@ class BritThoracicExtractor(WordPressGenericExtractor):
                                "end_date": shell.get("end_date") or shell["start_date"], "specialty": self.DEFAULT_SPECIALTY,
                                "event_type": "conference" if shell.get("bts_kind") == "static" and not shell.get("third_party") else classify_event_type(shell["title"], "")}
         out.update(self._place(shell.get("venue_raw"), False))
-        if shell.get("third_party"):
-            out["description"] = f"{shell['title']} is a respiratory event run by another organisation and listed on the BTS 'Other respiratory courses' page."
-        else:
-            where = f" in {shell['venue_raw']}" if shell.get("venue_raw") else ""
-            out["description"] = f"{shell['title']}{where}. Dates are listed on the BTS meeting dates page; programme and booking details are not yet published."
-        return out
+        return out                                                  # rows with no page of their own carry no summary (no template filler)

@@ -32,6 +32,7 @@ import { EventJsonLd } from '@/components/event/EventJsonLd'
 import { EventTypeBadge } from '@/components/domain/EventTypeBadge'
 import { FormatBadge } from '@/components/domain/FormatBadge'
 import { SocietyChip } from '@/components/domain/SocietyChip'
+import { NoSummary, isBlankDescription, summaryLinkUrl } from '@/components/event/NoSummary'
 import { PricingTable } from '@/components/conferences/PricingTable'
 import { SessionsTable } from '@/components/conferences/SessionsTable'
 import { isMultiLocation, multiLocationLine, parseRegionParam, scheduleNotice as buildScheduleNotice } from '@/lib/courses/schedule'
@@ -277,7 +278,9 @@ export default async function ConferenceDetailPage({
               <h1 className="type-h1 text-fg-strong">{c.conference_name}</h1>
             </header>
 
-            {c.description && (
+            {isBlankDescription(c.description) ? (
+              <NoSummary href={summaryLinkUrl(c)} />
+            ) : (
               <section className="space-y-2">
                 <h2 className="type-h3 text-fg-strong">About this event</h2>
                 <p className="type-body whitespace-pre-line text-fg-muted">{c.description}</p>
@@ -303,7 +306,12 @@ export default async function ConferenceDetailPage({
             ) : (
               <section className="space-y-3">
                 <h2 className="type-h3 text-fg-strong">Fees</h2>
-                <PricingTable tiers={tiers} organiserUrl={c.organiser_url ?? c.booking_url} conference={c} />
+                <PricingTable
+                  tiers={tiers}
+                  organiserUrl={c.organiser_url ?? c.booking_url}
+                  conference={c}
+                  localCentresHref={notice?.kind === 'local_centres' ? (notice.cta?.href ?? null) : undefined}
+                />
               </section>
             )}
 

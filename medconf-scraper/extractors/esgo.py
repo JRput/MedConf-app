@@ -17,6 +17,7 @@ from typing import Dict, Any, Optional, Callable, List, Tuple
 from playwright.sync_api import Page
 
 from .base import BaseExtractor
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -279,7 +280,7 @@ class ESGOCongressExtractor(BaseExtractor):
         if "description" not in out:
             m = re.search(r"<h2[^>]*>\s*(Join the ESGO[^<]{20,400})\s*</h2>", home)
             if m:
-                out["description"] = _clean(m.group(1))[:700]
+                out["description"] = cut_at_sentence(_clean(m.group(1)), 700)
 
         # Key dates for abstract deadline
         kd = _fetch("https://congress.esgo.org/congress-info/keydates-deadlines/")

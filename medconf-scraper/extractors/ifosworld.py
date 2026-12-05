@@ -38,6 +38,7 @@ import money
 
 from .base import BaseExtractor
 from .http_fetch import fetch_html
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -346,7 +347,7 @@ class IfosworldExtractor(BaseExtractor):
             if len(desc) >= 120:
                 break
         if len(desc) > 700:
-            desc = desc[:697].rsplit(" ", 1)[0].rstrip(" ,;:") + "..."
+            desc = cut_at_sentence(desc, 700) or ""
         if len(desc) >= 50:
             out["description"] = desc
 

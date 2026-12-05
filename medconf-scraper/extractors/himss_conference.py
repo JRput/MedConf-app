@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional
 
 from .single_congress import SingleCongressExtractor, html_lines
 from .wordpress_generic import _meta
+from .description_text import cut_at_sentence
 
 _MON = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 _TOKEN_RE = re.compile(
@@ -62,7 +63,7 @@ class HimssConferenceExtractor(SingleCongressExtractor):
         md = _meta(html, "description")       # the og:description is a stale HIMSS26 / Las Vegas text; the plain description is current
         yy = str(shell.get("edition_year") or (shell.get("start_date") or "")[:4])[-2:]
         if md and len(md) >= 50 and yy.isdigit() and f"HIMSS{yy}" in md:
-            out["description"] = re.sub(r"\s+", " ", md).strip()[:600]
+            out["description"] = cut_at_sentence(md, 600)
         return out
 
     def fees_from_pages(self, pages: Dict[str, str], year: int) -> List[Dict[str, Any]]:

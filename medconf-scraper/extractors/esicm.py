@@ -11,6 +11,7 @@ from datetime import date
 
 from .tribe_events import html_to_lines
 from .wordpress_generic import (_COUNTRIES, WordPressGenericExtractor, dedupe_consecutive, _DETAIL_CHROME_RE)
+from .description_text import cut_at_sentence
 
 _HEADER_RE = re.compile(
     r"^(?:[A-Z][A-Za-z&\- ]{1,30},\s+)?(?P<mon>[A-Z][a-z]+)\s+\d{1,2}(?:\s*[-&]\s*\d{1,2})?,\s+(?P<y>\d{4}),\s+(?P<city>[^()]+?)\s*(?:\((?P<venue>[^)]*)\))?\s*$")
@@ -99,7 +100,7 @@ class EsicmExtractor(WordPressGenericExtractor):
 
         desc = next((l for l in (lines[ti + 1:] if ti is not None else lines) if len(l) >= 80 and not _BOILER_RE.search(l)), None)
         if desc:
-            out["description"] = desc[:600]
+            out["description"] = cut_at_sentence(desc, 600)
         return out
 
     def _fee_grids(self, html, start_iso):

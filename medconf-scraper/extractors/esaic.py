@@ -27,6 +27,7 @@ from .http_fetch import fetch_html
 from .pricing_tables import parse_pricing_tables
 from .tribe_events import clip_venue, html_to_lines, sane_venue
 from .wordpress_generic import WordPressGenericExtractor, classify_event_type, find_dates, split_location
+from .description_text import cut_at_sentence
 
 _API = "https://esaic.org/wp-json/wp/v2/event?per_page=100&_fields=link,title,acf,class_list"
 _SKIP_KINDS = {"webinar", "exam"}
@@ -179,7 +180,7 @@ class EsaicExtractor(WordPressGenericExtractor):
             if m:
                 d = re.sub(r"\s+", " ", _html.unescape(m.group(1))).strip()
                 if not re.search(r"cookie|technical storage|consent|javascript", d, re.I):
-                    return d[:600]
+                    return cut_at_sentence(d, 600, strict=True)
         return None
 
     @staticmethod
@@ -189,7 +190,7 @@ class EsaicExtractor(WordPressGenericExtractor):
             if re.match(r"^event details$", ln, re.I):
                 para = " ".join(l for l in lines[i + 1:i + 8] if len(l) > 3)
                 para = re.sub(r"\s+", " ", para).strip()
-                return para[:600] if len(para) >= 40 else None
+                return cut_at_sentence(para, 600) if len(para) >= 40 else None
         return None
 
     def _listing_only(self, shell: Dict[str, Any], page=None) -> Dict[str, Any]:
@@ -228,9 +229,7 @@ class EsaicExtractor(WordPressGenericExtractor):
             out["event_format"] = "online" if re.search(r"(?i)\b(online|virtual|webinar)\b", title) else "in_person"
         out["specialty"] = self.DEFAULT_SPECIALTY
         desc = self._page_description(page)
-        who = "an anaesthesiology and intensive care meeting listed in the ESAIC events calendar" if (shell.get("esaic_kind") or "") in _EXTERNAL_KINDS \
-            else "an ESAIC congress"
-        out["description"] = desc or f"{title}: {who}. The event website has the programme and registration."
+        out["description"] = desc or None                           # no page summary -> no description (no template filler)
         if shell.get("external_url"):
             out["booking_url"] = shell["external_url"]               # register with the organiser, not on esaic.org
         # fee grids are read only for ESAIC's own congresses (Euroanaesthesia, Connect). Third-party sites are too varied:

@@ -16,6 +16,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from .single_congress import SingleCongressExtractor, html_lines
 from .wordpress_generic import _meta
+from .description_text import cut_at_sentence
 
 _PLACE_RE = re.compile(r"will take place in ([A-Z][\wÀ-ſ' -]+?),\s*([A-Z][a-z]+(?: [A-Z][a-z]+)?),?\s+from\b")
 
@@ -55,5 +56,5 @@ class EsskaCongressExtractor(SingleCongressExtractor):
             out.setdefault("event_format", "in_person")
         md = _meta(html, "description")
         if md and len(md) >= 50:
-            out["description"] = re.sub(r"\s+", " ", md).strip()[:600]
+            out["description"] = cut_at_sentence(md, 600)
         return out

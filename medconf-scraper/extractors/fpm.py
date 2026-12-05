@@ -86,6 +86,7 @@ from .base import BaseExtractor
 from .specialty_classifier import classify_specialty
 from .abstract_classifier import extract_abstract_info
 from .http_fetch import fetch_html
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -651,7 +652,7 @@ class FPMExtractor(BaseExtractor):
                 if match:
                     parsed = _json.loads(match.group(0))
                     if parsed.get("description"):
-                        description = parsed["description"][:320]
+                        description = cut_at_sentence(parsed["description"], 320)
         except Exception:
             pass
 
@@ -670,4 +671,4 @@ class FPMExtractor(BaseExtractor):
         last_end = max(candidates)
         if last_end > max_chars * 0.5:
             return cut[: last_end + 1].rstrip()
-        return cut.rstrip() + "…"
+        return cut_at_sentence(text, max_chars) or ""

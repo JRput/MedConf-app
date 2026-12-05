@@ -66,6 +66,7 @@ from playwright.sync_api import Page
 
 from .base import BaseExtractor
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 from logger import logger
 
 BASE_URL = "https://www.mddus.com"
@@ -228,7 +229,7 @@ class MDDUSExtractor(BaseExtractor):
                     "title": title,
                     "booking_url": href,
                     "start_time": _first_time(summary),
-                    "description_hint": (summary[:500] or None),
+                    "description_hint": (cut_at_sentence(summary, 500) or None),
                     "location_hint": "Online",
                     "_start_date_obj": start,
                 }
@@ -400,4 +401,4 @@ Respond with valid JSON only, no markdown, no extra text:
         last_end = max(candidates)
         if last_end > max_chars * 0.5:
             return cut[: last_end + 1].rstrip()
-        return cut.rstrip() + "…"
+        return cut_at_sentence(text, max_chars) or ""

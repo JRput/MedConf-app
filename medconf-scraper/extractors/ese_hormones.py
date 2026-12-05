@@ -27,6 +27,7 @@ from .http_fetch import fetch_html
 from .pricing_tables import parse_pricing_tables
 from .specialty_classifier import classify_specialty
 from .tribe_events import html_to_lines
+from .description_text import cut_at_sentence
 
 ROOT = "https://www.ese-hormones.org"
 LISTING_URL = ROOT + "/education-and-training/events-key-dates/"
@@ -235,7 +236,7 @@ class EseHormonesExtractor(BaseExtractor):
             if len(desc) > 400:
                 cut = desc[:400]
                 idx = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
-                desc = cut[:idx + 1] if idx >= 150 else cut.rstrip() + "..."
+                desc = cut[:idx + 1] if idx >= 150 else cut_at_sentence(desc, 400)
             out["description"] = desc
 
         tiers = (parse_fee_grid(body, body_text) or parse_pricing_tables(body, default_currency="")) if body else []

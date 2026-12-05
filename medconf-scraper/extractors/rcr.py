@@ -31,6 +31,7 @@ from playwright.sync_api import Page
 
 from .base import BaseExtractor
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence, prose_summary, strip_json_ld_and_urls
 from logger import logger
 
 
@@ -288,15 +289,8 @@ Respond with valid JSON only, no markdown, no extra text:
                 logger.warning(f"RCR AI Conference soft-fields JSON parse failed: {e}; raw[:200]={raw[:200]!r}")
 
         if not result.get("description") and text:
-            chunk = text[:320].rstrip()
-            cut = chunk.rfind(". ")
-            if cut > 100:
-                chunk = chunk[: cut + 1]
-            else:
-                chunk = chunk + "…"
-            # Append a pointer to where prices live
-            chunk += " Registration fees published on /pages/fees."
-            result["description"] = chunk
+            # prose sentences only (no nav, key-dates lists, fee notes, JSON-LD); None when the page has none
+            result["description"] = prose_summary(text, 320)
 
         return result
 
@@ -591,10 +585,9 @@ class RCREventsPortalExtractor(BaseExtractor):
         if description:
             desc = re.sub(r"\s+", " ", description).strip()
             # Strip trailing acknowledgements section if too long
-            desc_truncated = desc[:600]
-            if "acknowledg" in desc_truncated.lower():
-                desc_truncated = desc_truncated.split("Acknowledgements")[0].strip()
-            result["description"] = desc_truncated
+            if "Acknowledgements" in desc:
+                desc = desc.split("Acknowledgements")[0].strip()
+            result["description"] = cut_at_sentence(strip_json_ld_and_urls(desc), 600)
 
         # Free events
         if re.search(r"free of charge|free to attend|complimentary", body, re.I):

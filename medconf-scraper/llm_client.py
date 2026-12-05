@@ -37,6 +37,9 @@ _MIN_MAX_TOKENS = {
     "nvidia/nemotron-3.5-lightning-30b-a3b": 1024,
     "meta/muse-glimmer-30b": 1024,
     "openai/gpt-oss-20b": 800,
+    # reasoning models: vision answers came back empty at 1024 (2026-12-05)
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": 2048,
+    "nvidia/nemotron-3.5-super-vl-120b-a12b": 2048,
 }
 
 _CHAINS: Dict[str, List[str]] = {

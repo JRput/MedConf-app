@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional
 
 from .single_congress import SingleCongressExtractor, html_lines, parse_place as _base_parse_place
 from .wordpress_generic import _meta
+from .description_text import cut_at_sentence
 
 _MON = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 _CONGRESS_RE = re.compile(rf"^({_MON}) (\d{{1,2}})\s*[-–]\s*(?:({_MON}) )?(\d{{1,2}}), (20\d\d):?\s*ESGE Days \d{{4}} in ([A-Z][\w ]+), ([A-Z][a-z]+)")
@@ -76,7 +77,7 @@ class EsgeDaysExtractor(SingleCongressExtractor):
         out = super().detail_from_html(html, url, shell, llm_call)
         md = _meta(html, "description")
         if md and len(md) >= 50 and "ESGE Days" in md:
-            out["description"] = re.sub(r"\s+", " ", md).strip()[:600]
+            out["description"] = cut_at_sentence(md, 600)
         # register-now sells Virtual participation as its own ticket; the family's hybrid
         # rule only scans the home page head, which never says so (review 2026-11-14).
         if out.get("event_format") == "in_person":

@@ -93,3 +93,6 @@ tests/e2e/screenshots/
 
 # Local notes / credentials never belong in the repo
 *.rtf
+
+# a symlinked venv (git worktrees) must never be committed: ".venv/" only matches directories
+.venv

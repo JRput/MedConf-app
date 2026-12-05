@@ -47,6 +47,7 @@ import money
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .abstract_classifier import extract_abstract_info
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -492,7 +493,7 @@ class IsuogExtractor(BaseExtractor):
         backstop = None
         for p in ([intro] if intro else []) + paras:
             if p and len(p) > 40 and not p.lower().startswith(("register", "email", "contact")):
-                backstop = p[:400].rsplit(" ", 1)[0] if len(p) > 400 else p
+                backstop = cut_at_sentence(p, 400)
                 break
 
         body = " ".join(([intro] if intro else []) + paras)[:3000]

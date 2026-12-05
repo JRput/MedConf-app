@@ -31,6 +31,7 @@ from browser import has_content_shape, looks_like_challenge
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
+from .description_text import cut_at_sentence
 
 ROOT = "https://britishcardiovascularsociety.org.uk"
 COURSES_URL = ROOT + "/courses/"
@@ -229,7 +230,7 @@ def _description(lines: List[str], title: str) -> Optional[str]:
             return l
         cut = l[:380]
         idx = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
-        return cut[:idx + 1] if idx >= 150 else cut.rstrip() + "..."
+        return cut[:idx + 1] if idx >= 150 else cut_at_sentence(l, 380) or ""
     return None
 
 

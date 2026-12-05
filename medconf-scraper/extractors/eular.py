@@ -32,6 +32,7 @@ from safe_fetch import check_url_safe, fetch_validated
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .pricing_tables import parse_pricing_tables
+from .description_text import cut_at_sentence
 
 try:                                              # site timezone for the UTC card datetimes
     from zoneinfo import ZoneInfo
@@ -153,7 +154,7 @@ def pick_description(html: str, whole_page: bool = False) -> Optional[str]:
                 r'<meta[^>]+content="([^"]+)"[^>]*(?:property="og:description"|name="description")'):
         m = re.search(pat, html or "")
         if m and len(_txt(m.group(1))) >= 60 and _plausible(_txt(m.group(1))):
-            return _txt(m.group(1))[:600]
+            return cut_at_sentence(_txt(m.group(1)), 600)
     if whole_page:                                    # third-party organiser page: drop chrome, take the first real paragraph
         scope = re.sub(r"(?is)<(script|style|svg|noscript|nav|header|footer|aside|form)\b.*?</\1\s*>", " ", html or "")
     else:
@@ -162,7 +163,7 @@ def pick_description(html: str, whole_page: bool = False) -> Optional[str]:
     for p in re.findall(r"(?is)<p[^>]*>(.*?)</p>", scope):
         t = _txt(p)
         if len(t) >= 60 and _plausible(t):
-            return t[:600]
+            return cut_at_sentence(t, 600)
     return None
 
 

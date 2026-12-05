@@ -24,6 +24,7 @@ from logger import logger
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
 from .wordpress_generic import WordPressGenericExtractor, classify_event_type, split_location
+from .description_text import cut_at_sentence
 
 _LISTING = "https://bess.ac.uk/courses-and-events/"
 _MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
@@ -205,7 +206,8 @@ class BessExtractor(WordPressGenericExtractor):
             out["event_format"] = "in_person"
             out["region"] = k or "United Kingdom"
         note = shell.get("note") or ""
-        out["description"] = f"{shell['title']}. " + (f"{note}" if note and not re.fullmatch(r"coming soon!?", note, re.I) else "Details have not been published yet.")
+        if note and not re.fullmatch(r"coming soon!?", note, re.I) and len(note) >= 40:
+            out["description"] = cut_at_sentence(note, 600)     # the listing's own note; no template filler
         if shell.get("start_time"):
             out["start_time"] = shell["start_time"]
         return out

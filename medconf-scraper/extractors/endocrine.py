@@ -18,6 +18,7 @@ from logger import logger
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
 from .wordpress_generic import WordPressGenericExtractor, dedupe_consecutive, _iso, _mon
+from .description_text import cut_at_sentence
 
 _ROOT = "https://www.endocrine.org"
 _MONTH = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
@@ -112,7 +113,7 @@ class EndocrineExtractor(WordPressGenericExtractor):
                 out["event_format"] = "in_person"
             intro = next((l for l in lines if l.startswith("The Society's ENDO is")), None)
             if intro:
-                out["description"] = intro.split(" Mark your calendars")[0][:600]
+                out["description"] = cut_at_sentence(intro.split(" Mark your calendars")[0], 600)
             return out
         # Keystone joint meeting
         hl = next((l for l in lines if re.match(rf"^{_MONTH}\s+\d{{1,2}}\s*[–-]", l) and "|" in l), None)
@@ -127,7 +128,7 @@ class EndocrineExtractor(WordPressGenericExtractor):
         if i is not None:
             para = next((l for l in lines[i + 1:i + 4] if len(l) > 80), None)
             if para:
-                out["description"] = para[:600]
+                out["description"] = cut_at_sentence(para, 600)
         pm = re.search(r"/meeting/([A-Za-z0-9]+)$", shell["booking_url"])
         if pm:
             time.sleep(self.REQUEST_GAP_S)

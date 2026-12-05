@@ -18,6 +18,7 @@ from playwright.sync_api import Page
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
 from .wordpress_generic import WordPressGenericExtractor, dedupe_consecutive
+from .description_text import cut_at_sentence
 from logger import logger
 
 _COURSE_HREF_RE = re.compile(r"""href=["'](https://interfaceaesthetics\.co\.uk/courses/[a-z0-9-]+/)["']""", re.I)
@@ -161,10 +162,10 @@ class InterfaceAestheticsExtractor(WordPressGenericExtractor):
         if md:
             d = re.sub(r"\s+", " ", _html.unescape(md.group(1))).strip()
             if len(d) >= 60:
-                return d[:600]
+                return cut_at_sentence(d, 600)
         tl = re.sub(r"\W+", "", title.lower())
         idx = next((i for i, l in enumerate(lines) if re.sub(r"\W+", "", l.lower()) == tl), -1)
         for l in lines[idx + 1: idx + 14]:
             if len(l) >= 80 and not re.search(r"(?i)secure your spot|check availability|cookie", l):
-                return l[:600]
+                return cut_at_sentence(l, 600)
         return None

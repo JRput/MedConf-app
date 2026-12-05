@@ -81,6 +81,7 @@ from playwright.sync_api import Page
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 from logger import logger
 import location as _location
 
@@ -805,4 +806,4 @@ class ResusExtractor(BaseExtractor):
         last_end = max(cut.rfind(p + " ") for p in (".", "!", "?"))
         if last_end > max_chars * 0.5:
             return cut[: last_end + 1].rstrip()
-        return cut.rstrip() + "…"
+        return cut_at_sentence(text, max_chars) or ""

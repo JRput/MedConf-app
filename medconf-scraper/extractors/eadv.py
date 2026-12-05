@@ -21,6 +21,7 @@ from playwright.sync_api import Page
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
 from .wordpress_generic import WordPressGenericExtractor, pick_event_dates, _iso, _mon, _meta
+from .description_text import cut_at_sentence
 from logger import logger
 
 _CARD_SPLIT_RE = re.compile(r"""(?is)<a href="(https?://[^"]+)" target="_blank" rel="nofollow noopener">""")
@@ -168,7 +169,7 @@ class EadvExtractor(WordPressGenericExtractor):
                     parts = [cm.group(1).strip(), cm.group(2).strip()]
             md = _meta(vh, "og:description")
             if md:
-                out["description"] = _html.unescape(md)[:600]
+                out["description"] = cut_at_sentence(_html.unescape(md), 600, strict=True)
         if parts:
             out["city"] = parts[0]
             if len(parts) > 1:
@@ -185,11 +186,7 @@ class EadvExtractor(WordPressGenericExtractor):
             if html and shell.get("_partner"):
                 md = re.sub(r"\s+", " ", _html.unescape(_meta(html, "og:description") or _meta(html, "description") or "")).strip()
             if md and len(md) >= 60 and not re.search(r"(?i)cookie|javascript|just a moment|enable", md):
-                out["description"] = md[:600]
-            else:
-                where = f" in {place}" if place else ""
-                out["description"] = (f"{title}{where}. Dermatology meeting listed on the EADV events calendar." if shell.get("_partner")
-                                      else f"{title}{where}: EADV's annual dermatology and venereology meeting.")
+                out["description"] = cut_at_sentence(md, 600, strict=True)
         if shell.get("_partner"):
             out["organiser_url"] = shell["booking_url"]               # fees / registration are on the partner congress site
         return out

@@ -41,24 +41,28 @@ def _parse_chain(env_value: Optional[str], default_list: List[str], override: Op
 # 2026-10-21: nvidia/nemotron-3-super-120b-a12b returned 404 (retired);
 # replaced by nvidia/nemotron-3.5-lightning-30b-a3b (live, ~2s, reasoning
 # model so it gets a max_tokens floor in llm_client.py).
+# 2026-12-05: muse-glimmer-30b and gpt-oss-20b (text) and muse-glimmer-30b +
+# llama-3.2-11b-vision (vision) all return 410; the chains were down to ONE
+# live model each. Rotated to >= 2 live per chain (evidence: vision.py
+# rotation log); probe_models.py now warns when a chain has only one live.
 _KIMI_MODEL_CHAIN_DEFAULT = [
     "nvidia/nemotron-3.5-lightning-30b-a3b",
-    "meta/muse-glimmer-30b",
-    "openai/gpt-oss-20b",
+    "mistralai/mistral-large-4-1t-a52b",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
 ]
 KIMI_MODEL_CHAIN = _parse_chain(os.getenv("KIMI_MODEL_CHAIN"), _KIMI_MODEL_CHAIN_DEFAULT, os.getenv("KIMI_MODEL"))
 # Kept for backward compat with any code/log message that still reads a
 # single model name — always the first (current-best) model in the chain.
 KIMI_MODEL = KIMI_MODEL_CHAIN[0]
 
-# Vision model chain. Both entries confirmed live and multimodal as of
-# 2026-09-20 — see vision.py's rotation log for the multi-column
+# Vision model chain. Entries confirmed live and multimodal 2026-12-05
+# (earlier history: 2026-09-20 — see vision.py's rotation log for the multi-column
 # fee-table evaluation (synthetic table only; muse-glimmer-30b was
 # faster and doesn't carry 11b's known column-collapse history).
 _KIMI_VISION_MODEL_CHAIN_DEFAULT = [
-    "meta/muse-glimmer-30b",
     "nvidia/nemotron-3.5-super-vl-120b-a12b",
-    "meta/llama-3.2-11b-vision-instruct",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "mistralai/mistral-large-4-1t-a52b",
 ]
 KIMI_VISION_MODEL_CHAIN = _parse_chain(
     os.getenv("KIMI_VISION_MODEL_CHAIN"), _KIMI_VISION_MODEL_CHAIN_DEFAULT, os.getenv("KIMI_VISION_MODEL")

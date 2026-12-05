@@ -392,12 +392,6 @@ class SccmExtractor(BaseExtractor):
                 if m:
                     res["cpd_points"] = float(m.group(1))
                     res["cpd_accredited"] = True
-        if not desc and is_hosted:
-            host = title.split("-", 1)[1].strip() if "-" in title else ""
-            course = cats[0] if cats else title.split("-", 1)[0].strip()
-            desc = (f"{course} hosted-training course run by {host} under the Society of "
-                    f"Critical Care Medicine (SCCM) hosted-training programme.") if host else \
-                   f"{course} hosted-training course listed on the SCCM conference calendar."
         res["description"] = desc or None
 
         # Specialty: SCCM-run education is critical care by definition. Only

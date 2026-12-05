@@ -29,6 +29,7 @@ from typing import Dict, Any, Optional, Callable, List, Tuple
 from playwright.sync_api import Page
 
 from .base import BaseExtractor
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -238,7 +239,7 @@ def _extract_description(txt: str) -> Optional[str]:
     desc = txt[start:end].strip()
     # Trim to 700 chars
     if len(desc) > 700:
-        desc = desc[:697].rstrip() + "..."
+        desc = cut_at_sentence(desc, 700) or ""
     return desc if len(desc) >= 60 else None
 
 

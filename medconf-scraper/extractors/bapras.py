@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 
 from .tribe_events import html_to_lines
 from .wordpress_generic import _COUNTRIES, _VENUE_KW_RE, WordPressGenericExtractor, dedupe_consecutive, find_dates, pick_event_dates
+from .description_text import cut_at_sentence
 
 _CHROME_RE = re.compile(r"(?is)<(script|style|svg|noscript|nav|footer|aside|template)\b.*?</\1\s*>")
 _FEE_LABEL_RE = re.compile(r"^(registration (?:fees?|rates?)|course fees?|fees?|cost)\s*:?\s*(.*)$", re.I)
@@ -102,7 +103,7 @@ class BaprasExtractor(WordPressGenericExtractor):
         d = out.get("description") or ""
         if re.match(r"(?i)event date|.{0,80}overview more about event", d) or "Add to Calendar" in d:     # Cvent microsite chrome
             d = next((l for l in lines if len(l) >= 80 and not re.search(r"(?i)register|rates|secure your|cookie|sold out|waiting list", l)), "")
-            out["description"] = d[:600] if d else None
+            out["description"] = cut_at_sentence(d, 600) if d else None
             if not d:
                 out.pop("description")
         if out.get("event_type") == "conference" and not re.search(r"(?i)conference|congress|meeting|symposium|summit|day\b", shell.get("title") or "") \
@@ -227,7 +228,7 @@ class BaprasExtractor(WordPressGenericExtractor):
                     buf.append(n)
                 text = re.sub(r"\s+", " ", " ".join(buf)).strip()
                 if len(text) >= 40:
-                    return text[:600]
+                    return cut_at_sentence(text, 600)
         return None
 
     @staticmethod

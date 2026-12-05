@@ -13,6 +13,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from .tribe_events import html_to_lines
 from .wordpress_generic import WordPressGenericExtractor, dedupe_consecutive
+from .description_text import cut_at_sentence
 
 _REGISTER_RE = re.compile(r'(?is)<a\b[^>]*href="(https?://[^"]+)"[^>]*>\s*Register\s*</a>')
 _STALE_DESC_RE = re.compile(r"(?i)currently finalising arrangements|^save the date")
@@ -45,12 +46,12 @@ class BsccpExtractor(WordPressGenericExtractor):
         if not d or _STALE_DESC_RE.search(d):
             i = next((k for k, l in enumerate(lines) if re.match(r"^The 20\d\d Annual BSCCP Scientific Meeting", l)), None)
             if i is not None:
-                out["description"] = " ".join(lines[i:i + 2])[:600]
+                out["description"] = cut_at_sentence(" ".join(lines[i:i + 2]), 600)
             else:
                 ti = next((k for k, l in enumerate(lines) if l == title), 0)
                 alt = next((l for l in lines[ti + 1:ti + 14] if len(l) >= 80 and not _STALE_DESC_RE.search(l)), None)
                 if alt:
-                    out["description"] = alt[:600]
+                    out["description"] = cut_at_sentence(alt, 600)
                 else:
                     out.pop("description", None)
         rm = _REGISTER_RE.search(html or "")

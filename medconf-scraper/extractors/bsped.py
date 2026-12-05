@@ -35,6 +35,5 @@ class BspedExtractor(SingleCongressExtractor):
             m = re.match(r"^(\d+(?:st|nd|rd|th) Meeting of the British Society for .+?) - ([A-Z][a-z]+)$", l)
             if m and i + 2 < len(lines) and lines[i + 2] == m.group(2) and m.group(2) in _NATION:
                 out["city"], out["region"], out["event_format"] = m.group(2), _NATION[m.group(2)], "in_person"
-                out["description"] = f"{m.group(1)}, {m.group(2)}, {lines[i + 1]}."
                 break
         return out

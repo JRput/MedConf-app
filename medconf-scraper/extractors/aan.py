@@ -24,6 +24,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
 from .wordpress_generic import find_dates
+from .description_text import cut_at_sentence
 
 _ROOT = "https://www.aan.com"
 _LISTING = _ROOT + "/events/upcoming-events"
@@ -115,7 +116,7 @@ class AanExtractor(BaseExtractor):
             md = re.search(r"""(?i)<meta\b[^>]*name=["']description["'][^>]*content=["']([^"']*)""", html)
             desc = re.sub(r"\s+", " ", _html.unescape(md.group(1))).strip() if md else ""
             if len(desc) >= 60:
-                out["description"] = desc[:600]
+                out["description"] = cut_at_sentence(desc, 600)
         if re.search(r"(?i)accredited by the Accreditation Council for Continuing Medical Education", text):
             out["cpd_accredited"] = True
         return out

@@ -26,6 +26,7 @@ from logger import logger
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
 from .wordpress_generic import WordPressGenericExtractor
+from .description_text import cut_at_sentence
 
 _ROOT = "https://www.aasld.org"
 _LISTING = _ROOT + "/events-and-webinars"
@@ -317,7 +318,7 @@ class AasldExtractor(WordPressGenericExtractor):
             out["pricing_tiers"] = tiers
         text = _text(re.sub(r"(?is)<(script|style|nav|footer)\b.*?</\1>", " ", home_html))
         m = re.search(r"The Liver Meeting\W+\(TLM\)[^.]{0,200}\.|The Liver Meeting.{0,40}2026 will be held at[^.]+\.", text)
-        out["description"] = (m.group(0) if m else out.get("description") or "")[:600] or None
+        out["description"] = cut_at_sentence(m.group(0) if m else out.get("description") or "", 600)
         out["booking_url"] = shell["booking_url"]
         return out
 

@@ -36,6 +36,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
 from .wordpress_generic import classify_event_type
+from .description_text import cut_at_sentence
 
 _ROOT = "https://www.cns.org"
 _LISTINGS = [_ROOT + "/meetings/courses", _ROOT + "/meetings/joint-section-meetings", _ROOT + "/meetings/other-neurosurgical-meetings"]
@@ -259,7 +260,7 @@ def parse_detail_page(lines: List[str], title: str) -> Dict[str, Any]:
         out["cpd_accredited"] = True
     for i, l in enumerate(blk):
         if l in ("Course Description", "Description", "About The Event") and i + 1 < len(blk) and len(blk[i + 1]) >= 60:
-            out["description"] = blk[i + 1][:600]
+            out["description"] = cut_at_sentence(blk[i + 1], 600)
             break
     return out
 
@@ -376,7 +377,7 @@ class CnsExtractor(BaseExtractor):
             out["venue_name"] = lm.group(1).strip()
         for l in self._body_lines(html):
             if l.startswith(f"The {yr} CNS Annual Meeting") and len(l) >= 80:
-                out["description"] = l[:600]
+                out["description"] = cut_at_sentence(l, 600)
                 break
         out["cpd_accredited"] = True
 
@@ -411,7 +412,7 @@ class CnsExtractor(BaseExtractor):
             out.setdefault("event_format", "in_person")
         desc = d.get("description") or ("" if re.match(r"(?i)save the date|for the \d{4}|join us for the \d{4}", teaser) else teaser)
         if len(desc) >= 60:
-            out["description"] = desc[:600]
+            out["description"] = cut_at_sentence(desc, 600)
         # ---- fees: the page's own pricing table, else the third-party organiser's public fee list
         tiers = grid_tiers(html, currency="USD", ref_year=date.fromisoformat(start).year)
         organiser = None

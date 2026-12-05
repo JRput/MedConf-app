@@ -39,6 +39,7 @@ from playwright.sync_api import Page
 from .base import BaseExtractor
 from .specialty_classifier import classify_specialty
 from .abstract_classifier import extract_abstract_info
+from .description_text import prose_summary
 from logger import logger
 
 
@@ -998,12 +999,7 @@ Respond with valid JSON only, no markdown, no extra text:
             result["specialty"] = heuristic or "Emergency Medicine"
 
         if not result.get("description") and text:
-            chunk = text[:320].rstrip()
-            cut = chunk.rfind(". ")
-            if cut > 100:
-                chunk = chunk[: cut + 1]
-            else:
-                chunk = chunk + "…"
-            result["description"] = chunk
+            # prose sentences only (no nav, key-dates lists, fee notes, JSON-LD); None when the page has none
+            result["description"] = prose_summary(text, 320)
 
         return result

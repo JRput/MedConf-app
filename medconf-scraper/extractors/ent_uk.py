@@ -39,6 +39,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .pricing_tables import parse_pricing_tables
 from .tribe_events import html_to_lines
+from .description_text import cut_at_sentence
 
 ROOT = "https://www.entuk.org"
 EVENTS_URL = ROOT + "/events/"
@@ -396,7 +397,7 @@ def _description(event_html: str, title: str) -> Optional[str]:
         return pick
     cut = pick[:380]
     idx = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
-    return cut[:idx + 1] if idx >= 150 else cut.rstrip() + "..."
+    return cut[:idx + 1] if idx >= 150 else cut_at_sentence(pick, 380) or ""
 
 
 def parse_event_page(html: str, today: Optional[date] = None) -> Dict[str, Any]:

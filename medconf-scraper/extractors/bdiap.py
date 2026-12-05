@@ -22,6 +22,7 @@ from playwright.sync_api import Page
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
 from .wordpress_generic import WordPressGenericExtractor, split_location, clip_venue
+from .description_text import cut_at_sentence
 
 _CITIES = {"London", "Belfast", "Birmingham", "Manchester", "Leeds", "Glasgow", "Edinburgh", "Oxford", "Cardiff", "Newcastle", "Liverpool", "Cambridge", "Sheffield", "Bristol"}
 _CHROME_RE = re.compile(r"(?i)use this area to add quick shortcuts to your favou?rite pages\.?")
@@ -123,7 +124,7 @@ class BdiapExtractor(WordPressGenericExtractor):
         if len(d) < 40:
             lines = [l for l in html_to_lines(re.sub(r"(?is)<(script|style|nav|header|footer)\b.*?</\1\s*>", " ", html))
                      if len(l) >= 80 and not _CHROME_RE.search(l) and not re.search(r"(?i)cookie|etiquette|registering", l)]
-            d = lines[0][:600] if lines else ""
+            d = (cut_at_sentence(lines[0], 600) or "") if lines else ""
         if d:
             out["description"] = d
         else:

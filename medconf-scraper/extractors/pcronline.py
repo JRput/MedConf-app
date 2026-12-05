@@ -28,6 +28,7 @@ from logger import logger
 
 from .base import BaseExtractor
 from .http_fetch import fetch_html
+from .description_text import cut_at_sentence
 
 _ROOT = "https://www.pcronline.com"
 _LIST_URL = _ROOT + "/Courses"
@@ -288,7 +289,7 @@ class PcronlineExtractor(BaseExtractor):
             h2 = re.search(r'(?is)<h2 class="heading-two event-title">(.*?)</h2>', html)
             desc = _txt(h2.group(1)) if h2 else None
         if desc:
-            out["description"] = desc[:600]
+            out["description"] = cut_at_sentence(desc, 600)
         out["specialty"] = self.DEFAULT_SPECIALTY                  # every PCR course is interventional cardiology
         # fees: the course's /Register page (same site)
         reg = None

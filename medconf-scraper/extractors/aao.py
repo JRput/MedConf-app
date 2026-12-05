@@ -69,7 +69,5 @@ class AaoExtractor(SingleCongressExtractor):
         out.pop("abstract_deadline", None)
         out.pop("abstract_deadline_note", None)
         v, c = out.get("venue_name"), out.get("city")
-        d1, d2 = date.fromisoformat(shell["start_date"]), date.fromisoformat(shell["end_date"])
-        out["description"] = (f"Annual meeting of the American Academy of Ophthalmology, {d1:%d %B} to {d2:%d %B %Y}"
-                              + (f", {v}, {c}." if v and c else "."))
+        out.pop("description", None)                            # the page text describes the finished edition; no template filler
         return out

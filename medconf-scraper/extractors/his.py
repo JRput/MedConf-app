@@ -37,6 +37,7 @@ from playwright.sync_api import Page
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .pricing_tables import parse_pricing_tables
+from .description_text import cut_at_sentence
 from logger import logger
 
 BASE_URL = "https://www.his.org.uk"
@@ -383,7 +384,7 @@ def truncate_sentence(text: str, max_chars: int = 320) -> str:
     last = max(cut.rfind(p + " ") for p in (".", "!", "?"))
     if last > max_chars * 0.5:
         return cut[: last + 1].rstrip()
-    return cut.rstrip() + "…"
+    return cut_at_sentence(text, max_chars) or ""
 
 
 _JUNK_PARA_RE = re.compile(
@@ -769,7 +770,7 @@ class HISExtractor(BaseExtractor):
         if location:
             shell["location_hint"] = location
         if desc and _clean(desc.group(1)):
-            shell["description_hint"] = _clean(desc.group(1))[:300]
+            shell["description_hint"] = cut_at_sentence(_clean(desc.group(1)), 300)
         if start:
             if date.fromisoformat(end or start) < today:
                 return None

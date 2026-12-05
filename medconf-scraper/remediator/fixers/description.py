@@ -180,3 +180,81 @@ Respond with ONLY the summary, nothing else."""
         return fallback, "heuristic_overview"
     logger.info(f"description: no clean candidate for {rid}")
     return None, None
+
+
+# ── Capped nightly rewrite (TICKET_DESCRIPTIONS Fix 5) ───────────────────────────
+# Behind DESCRIPTION_REWRITE=1 (default OFF until the owner approves the sample). Runs the SAME
+# function as tools/rewrite_descriptions.py (description_rewrite.rewrite_row) on a capped batch of
+# the source's rows that fail the shared quality check, new / changed rows first.
+import os
+import time
+
+REWRITE_CAP_DEFAULT = 5          # rows per source per night (Level 2 decision, 2026-12-05)
+
+
+def rewrite_enabled() -> bool:
+    return os.environ.get("DESCRIPTION_REWRITE", "").strip() == "1"
+
+
+def rewrite_cap() -> int:
+    try:
+        return max(0, int(os.environ.get("DESCRIPTION_REWRITE_CAP", REWRITE_CAP_DEFAULT)))
+    except ValueError:
+        return REWRITE_CAP_DEFAULT
+
+
+def _freshness(row: dict) -> str:
+    return str(row.get("updated_at") or row.get("last_seen_at") or row.get("created_at") or "")
+
+
+def select_rewrite_rows(conferences: List[dict], prices_by_conf: dict, cap: int) -> List[dict]:
+    """Rows failing the check, most recently created/changed first, at most `cap`."""
+    from description_rewrite import row_fails_check
+    failing = [r for r in conferences
+               if row_fails_check(r, [t.get("price_gbp") for t in prices_by_conf.get(r["id"], [])
+                                      if t.get("price_gbp") is not None])]
+    failing.sort(key=_freshness, reverse=True)
+    return failing[:cap]
+
+
+def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable[..., bool], *,
+                  llm=None, fetch=None, stop: Callable[[], bool] = lambda: False,
+                  cap: Optional[int] = None, robots_ok=None) -> List[dict]:
+    """Rewrite up to `cap` failing rows. `patch(conference_id, "description", value, expected=old)`
+    is the runner's compare-and-swap write. Returns one log dict per row handled. Never raises.
+    Transient outcomes (fetch / LLM failure) leave the row alone; a validated text is written; a
+    page that is refused or yields no valid text writes NULL (no template filler)."""
+    from description_rewrite import rewrite_row, NO_GOOD, make_llm
+    from urllib.parse import urldefrag
+    cap = rewrite_cap() if cap is None else cap
+    if cap <= 0:
+        return []
+    batch = select_rewrite_rows(conferences, prices_by_conf, cap)
+    if not batch:
+        return []
+    llm = llm or make_llm()
+    base_count: dict = {}
+    for r in conferences:
+        if r.get("source_url"):
+            k = urldefrag(r["source_url"])[0].rstrip("/")
+            base_count[k] = base_count.get(k, 0) + 1
+    log: List[dict] = []
+    for r in batch:
+        if stop():
+            break
+        url = r.get("source_url") or ""
+        shared = bool(url) and base_count.get(urldefrag(url)[0].rstrip("/"), 0) > 1
+        titles = [c.get("conference_name") or "" for c in conferences if c["id"] != r["id"]]
+        res = rewrite_row(r, llm, fetch=fetch, shell_titles=titles, shared=shared, robots_ok=robots_ok,
+                          prices=[t.get("price_gbp") for t in prices_by_conf.get(r["id"], [])
+                                  if t.get("price_gbp") is not None])
+        entry = {**res.log_fields(r["id"]), "applied": "left"}
+        if res.outcome == "written":
+            entry["applied"] = "written" if patch(r["id"], "description", res.new_text,
+                                                  expected=r.get("description")) else "skipped_changed"
+        elif res.outcome in NO_GOOD:
+            entry["applied"] = "nulled" if patch(r["id"], "description", None,
+                                                 expected=r.get("description")) else "skipped_changed"
+        logger.info(f"description rewrite {entry}")
+        log.append(entry)
+    return log

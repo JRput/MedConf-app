@@ -72,6 +72,7 @@ from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 from .abstract_classifier import extract_abstract_info
 from .pricing_tables import parse_pricing_tables
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -512,4 +513,4 @@ Respond with valid JSON only, no markdown, no extra text:
         last_end = max(candidates)
         if last_end > max_chars * 0.5:
             return cut[: last_end + 1].rstrip()
-        return cut.rstrip() + "…"
+        return cut_at_sentence(text, max_chars) or ""

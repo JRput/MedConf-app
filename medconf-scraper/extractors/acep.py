@@ -56,6 +56,7 @@ from playwright.sync_api import Page
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 from logger import logger
 
 SITE = "https://www.acep.org"
@@ -508,7 +509,7 @@ class AcepExtractor(BaseExtractor):
                 "cpd_points": hours,
                 "cpd_accredited": bool(row.get("CMECreditAvailable")) or None,
                 "organiser_url": _organiser_url(row.get("Website")),
-                "description_hint": desc[:600] or None,
+                "description_hint": cut_at_sentence(desc, 600) or None,
                 "sponsor": (row.get("Sponsor") or "").strip() or None,
             }
             shell.update(self._location(row))
@@ -757,7 +758,7 @@ Respond with valid JSON only, no markdown:
             for line in re.split(r"\n+", body or ""):
                 line = line.strip()
                 if len(line) >= 60 and not line.startswith("http"):
-                    out["description"] = line[:500]
+                    out["description"] = cut_at_sentence(line, 500)
                     break
             else:
                 out["description"] = shell.get("description_hint")

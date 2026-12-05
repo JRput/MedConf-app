@@ -36,6 +36,7 @@ from .base import BaseExtractor
 from .abstract_classifier import extract_abstract_info
 from .http_fetch import fetch_html
 from .pricing_tables import parse_pricing_tables
+from .description_text import cut_at_sentence
 from logger import logger
 
 BASE_URL = "https://associationofbreastsurgery.org.uk"
@@ -366,7 +367,7 @@ def truncate_sentence(text: str, max_chars: int = 320) -> str:
     last = max(cut.rfind(p + " ") for p in (".", "!", "?"))
     if last > max_chars * 0.5:
         return cut[: last + 1].rstrip()
-    return cut.rstrip() + "…"
+    return cut_at_sentence(text, max_chars) or ""
 
 
 _JUNK_PARA_RE = re.compile(

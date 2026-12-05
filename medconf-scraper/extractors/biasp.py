@@ -21,6 +21,7 @@ from logger import logger
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .wordpress_generic import _COUNTRIES, classify_event_type, clip_venue, pick_event_dates
+from .description_text import cut_at_sentence
 
 _URL = "https://biasp.org/events/"
 _MONTHS = ("January February March April May June July August September October November December").split()
@@ -163,7 +164,7 @@ class BiaspExtractor(BaseExtractor):
         elif raw:
             out["event_format"] = "in_person"
         if shell.get("_desc"):
-            out["description"] = shell["_desc"][:600]
+            out["description"] = cut_at_sentence(shell["_desc"], 600)
         out["specialty"] = "Neurology"                              # stroke medicine has no taxonomy entry of its own; the site maps Neurology
         if shell.get("_register_url"):
             out["organiser_url"] = shell["_register_url"]

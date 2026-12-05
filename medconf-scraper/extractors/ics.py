@@ -23,6 +23,7 @@ from logger import logger
 from .ems_calendar import EmsCalendarExtractor, _clean, _iso, _MONTHS, _MON_RE
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
+from .description_text import cut_at_sentence
 
 _SOA_LINK_RE = re.compile(r'href="(https?://(?:www\.)?ics\.ac\.uk/events/(soa\d+)\.html)"', re.I)
 
@@ -79,7 +80,7 @@ class IcsExtractor(EmsCalendarExtractor):
             intro = re.search(r'(?is)class="page-banner-content-intro"[^>]*>(.*?)</div>', micro)
             text = _clean(intro.group(1)) if intro else ""
             if len(text) > len(out.get("description") or "") or (out.get("description") or "").lower().startswith("welcome"):
-                out["description"] = text[:600] or out.get("description")
+                out["description"] = cut_at_sentence(text, 600) or out.get("description")
         # The ticket page publishes its fee tables as images only (the 3-day image file is even named "SOA26-3-day-price-table").
         # A trial run of the vision chain timed out on two of three images and returned broken JSON on the third, so no fee row
         # is stored here. The page is handed to the remediator's explorer (image fee tables, PLAYBOOK pattern 3) instead.

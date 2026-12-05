@@ -74,7 +74,8 @@ def test_update_writes_boilerplate_description_as_null(sb):
 
 
 def test_real_description_is_untouched(sb):
-    real = "A two-day course on the management of acute kidney injury for foundation doctors, with simulation sessions."
+    real = ("A practical course on the assessment and management of acute kidney injury for foundation doctors, "
+            "covering recognition, fluid strategy and escalation, with simulation sessions led by renal consultants.")
     database.insert_conference({"conference_name": "X", "description": real})
     database.update_conference(5, {"description": real})
     assert [w[1]["description"] for w in sb.writes] == [real, real]

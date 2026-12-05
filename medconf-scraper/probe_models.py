@@ -19,6 +19,11 @@ Exit codes:
   0 — first model of every chain is live.
   0 — a chain's primary is dead but a fallback further down is live
       (prints a ::warning:: naming exactly what to fix).
+  0 — a chain has exactly ONE live model (DEGRADED: one more retirement
+      takes the chain down). Prints a ::warning::, appends a DEGRADED
+      line to $GITHUB_STEP_SUMMARY and writes degraded=true (plus
+      degraded_chains=...) to $GITHUB_OUTPUT so a workflow can see it
+      without the job failing.
   1 — an entire chain has no live model (prints a ::error::).
 """
 
@@ -26,6 +31,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import os
 import sys
 import time
 from dataclasses import dataclass, asdict
@@ -110,7 +116,7 @@ def _probe_vision(client: OpenAI, model: str) -> ProbeResult:
         t0 = time.time()
         try:
             resp = client.chat.completions.create(
-                model=model, max_tokens=400, temperature=0.0, messages=[{"role": "user", "content": content}]
+                model=model, max_tokens=max(400, _MIN_MAX_TOKENS.get(model, 0)), temperature=0.0, messages=[{"role": "user", "content": content}]
             )
             dt = time.time() - t0
             out = (resp.choices[0].message.content or "").strip()
@@ -127,6 +133,47 @@ def _probe_vision(client: OpenAI, model: str) -> ProbeResult:
                 continue
             return ProbeResult("vision", model, "ERROR", dt, f"{type(e).__name__}: {str(e)[:150]}")
     return ProbeResult("vision", model, "ERROR", None, f"{type(last_exc).__name__}: {last_exc}")
+
+
+def evaluate(results: list[ProbeResult], chain_names: list[str]) -> tuple[int, list[str]]:
+    """Judge each chain. Returns (exit_code, degraded_chain_descriptions).
+
+    Only a real LIVE completion counts: DEAD (404/410) and ERROR both count as
+    not live. 0 live -> exit 1; exactly 1 live -> degraded (exit stays 0)."""
+    exit_code = 0
+    degraded: list[str] = []
+    for chain_name in chain_names:
+        chain_results = [r for r in results if r.chain == chain_name]
+        live = [r for r in chain_results if r.status == "LIVE"]
+        primary = chain_results[0]
+        if not live:
+            print(f"::error::probe_models: entire '{chain_name}' chain is dead. "
+                  f"Tried: {[r.model for r in chain_results]}", file=sys.stderr)
+            exit_code = 1
+            continue
+        if primary.status != "LIVE":
+            print(f"::warning::probe_models: primary '{chain_name}' model '{primary.model}' is "
+                  f"{primary.status} — falling back to '{live[0].model}'. Remove '{primary.model}' "
+                  f"from the chain and promote '{live[0].model}' once confirmed stable.", file=sys.stderr)
+        if len(live) == 1:
+            msg = (f"{chain_name} chain has only ONE live model ('{live[0].model}') — one more "
+                   f"retirement takes it down. Add a live backup (see memory project_kimi_eol runbook).")
+            print(f"::warning::probe_models: DEGRADED: {msg}", file=sys.stderr)
+            degraded.append(msg)
+    return exit_code, degraded
+
+
+def _write_degraded_outputs(degraded: list[str]) -> None:
+    """Expose DEGRADED to the workflow (step summary + step output) without failing."""
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary and degraded:
+        with open(summary, "a", encoding="utf-8") as fh:
+            for msg in degraded:
+                fh.write(f"**DEGRADED** — {msg}\n\n")
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as fh:
+            fh.write(f"degraded={'true' if degraded else 'false'}\n")
 
 
 def main() -> int:
@@ -155,21 +202,8 @@ def main() -> int:
             lat = f"{r.latency_s:.1f}s" if r.latency_s is not None else "-"
             print(f"{r.chain:<8} {r.model:<42} {r.status:<7} {lat:<10} {r.detail}")
 
-    exit_code = 0
-    for chain_name, models in chains.items():
-        chain_results = [r for r in results if r.chain == chain_name]
-        live = [r for r in chain_results if r.status == "LIVE"]
-        primary = chain_results[0]
-        if not live:
-            print(f"::error::probe_models: entire '{chain_name}' chain is dead. "
-                  f"Tried: {[r.model for r in chain_results]}", file=sys.stderr)
-            exit_code = 1
-        elif primary.status != "LIVE":
-            first_live = live[0]
-            print(f"::warning::probe_models: primary '{chain_name}' model '{primary.model}' is "
-                  f"{primary.status} — falling back to '{first_live.model}'. Remove '{primary.model}' "
-                  f"from the chain and promote '{first_live.model}' once confirmed stable.", file=sys.stderr)
-
+    exit_code, degraded = evaluate(results, list(chains))
+    _write_degraded_outputs(degraded)
     return exit_code
 
 

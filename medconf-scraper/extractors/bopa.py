@@ -17,6 +17,7 @@ Detail strategy:
   gaps. This is the test case for the explorer-as-discoverer pattern.
 """
 
+import html as _html
 import re
 import httpx
 from datetime import date, timedelta
@@ -25,6 +26,7 @@ from playwright.sync_api import Page
 
 from .base import BaseExtractor
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -262,11 +264,11 @@ class BOPAExtractor(BaseExtractor):
             out["event_format"] = "online"  # Tribe leaves venue blank for online
 
         # 3. Description from API
-        desc_text = _strip_html(shell.get("description_html") or "")
+        desc_text = _html.unescape(_strip_html(shell.get("description_html") or ""))
         if desc_text:
             # Trim to 50-700 chars range (validator-safe)
             if len(desc_text) > 700:
-                desc_text = desc_text[:697].rstrip() + "..."
+                desc_text = cut_at_sentence(desc_text, 700) or ""
             if len(desc_text) >= 50:
                 out["description"] = desc_text
 
@@ -290,9 +292,6 @@ class BOPAExtractor(BaseExtractor):
         # abstract for BOPA <year-1>" link on the same page as this year's call.
         if shell.get("flagship_page"):
             out["is_flagship"] = True
-            out["description"] = (f"{title} will be held at {shell.get('venue_name') or 'a venue to be announced'} "
-                                  f"on {shell['start_date']} to {shell['end_date']}. "
-                                  "Registration and abstract details follow on the BOPA website.")
             if shell.get("save_the_date"):
                 out["abstract_open"] = False
                 out["abstract_deadline_note"] = "Abstract submission not yet announced"

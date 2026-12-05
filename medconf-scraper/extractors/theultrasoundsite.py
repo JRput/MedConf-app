@@ -17,6 +17,7 @@ from logger import logger
 
 from .http_fetch import fetch_html
 from .wordpress_generic import WordPressGenericExtractor, _iso, _mon, next_page_url, _meta
+from .description_text import cut_at_sentence
 
 _ITEM_RE = re.compile(r'(?is)<li\b[^>]*class="([^"]*\bproduct\b[^"]*)"[^>]*>\s*<a href="(https://theultrasoundsite\.co\.uk/product/[^"]+)".*?'
                       r'woocommerce-loop-product__title">(.*?)</h2>.*?<bdi>.*?</span>\s*([\d,]+(?:\.\d\d)?)</bdi>')
@@ -105,7 +106,7 @@ class TheUltrasoundSiteExtractor(WordPressGenericExtractor):
         md = _meta(html, "og:description") or _meta(html, "description") or ""
         md = _html.unescape(md).strip()
         if md:
-            out["description"] = md[:600]
+            out["description"] = cut_at_sentence(md, 600)
         out["specialty"] = "Radiology"
         tm = re.search(r"Start time:\s*</b>\s*(\d{1,2}:\d{2})", html)
         if tm:

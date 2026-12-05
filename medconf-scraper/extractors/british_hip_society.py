@@ -31,6 +31,7 @@ from .abstract_classifier import _default_fetcher, pdf_bytes_to_text
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
+from .description_text import cut_at_sentence
 
 ROOT = "https://britishhipsociety.com"
 LISTING_URL = ROOT + "/meetings/events"
@@ -337,7 +338,7 @@ def _description(lines: List[str]) -> Optional[str]:
             return l
         cut = l[:400]
         idx = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
-        return cut[:idx + 1] if idx >= 150 else cut.rstrip() + "..."
+        return cut[:idx + 1] if idx >= 150 else cut_at_sentence(l, 400) or ""
     return None
 
 

@@ -28,6 +28,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
 from .wordpress_generic import find_dates
+from .description_text import cut_at_sentence
 
 _ROOT = "https://www.aad.org"
 _LOCATIONS = _ROOT + "/member/meetings/events/locations"
@@ -321,5 +322,5 @@ class AadExtractor(BaseExtractor):
                 if tiers:
                     out["pricing_tiers"] = tiers
         if len(desc) >= 60:
-            out["description"] = desc[:600]
+            out["description"] = cut_at_sentence(desc, 600)
         return out

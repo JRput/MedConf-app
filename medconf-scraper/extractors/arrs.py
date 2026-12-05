@@ -18,6 +18,7 @@ from logger import logger
 from .pricing_tables import parse_pricing_tables
 from .tribe_events import html_to_lines
 from .wordpress_generic import WordPressGenericExtractor, dedupe_consecutive, _iso, _mon
+from .description_text import cut_at_sentence
 
 # 2026-10-14: rows gained a data-end="YYYY-MM-DD" attribute (<tr class="type-ajr" data-end="2026-10-14">)
 _ROW_RE = re.compile(r'(?is)<tr class="type-(\w+)"[^>]*>(.*?)</tr>')
@@ -139,17 +140,17 @@ class ArrsExtractor(WordPressGenericExtractor):
             tm_ = re.search(r"(?is)<title>(.*?)</title>", html or "")
             tt = _TXT(tm_.group(1)) if tm_ else ""
             if "#" not in shell["booking_url"] and " \u2013 " in tt:
-                out["description"] = tt.split(" \u2013 ", 1)[1][:600]          # "ARRS 2027 | May 2-5, 2027 \u2013 The premier educational event..."
+                out["description"] = cut_at_sentence(tt.split(" \u2013 ", 1)[1], 600)          # "ARRS 2027 | May 2-5, 2027 \u2013 The premier educational event..."
         else:
             for pm_ in (re.finditer(r"(?is)<p[^>]*>(.*?)</p>", (html or "")[h1.end():h1.end() + 20000]) if h1 else []):
                 para = _TXT(pm_.group(1))
                 if len(para) >= 80 and not re.search(r"(?i)cookies|^date\b|course director|^register", para[:60]):
-                    out["description"] = para[:600]
+                    out["description"] = cut_at_sentence(para, 600)
                     break
             if "description" not in out:
                 d = next((l for l in lines[(i or 0) + 1:(i or 0) + 14] if len(l) >= 120 and not re.search(r"(?i)cookies|system upgrade|maintenance|currently experiencing|incident", l)), None) if i is not None else None
                 if d:
-                    out["description"] = d[:600]
+                    out["description"] = cut_at_sentence(d, 600)
         if shell.get("venue_raw") == "Online":
             out["event_format"] = "online"
         elif cat == "Annual Meeting":

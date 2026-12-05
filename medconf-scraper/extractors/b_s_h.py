@@ -46,6 +46,7 @@ from logger import logger
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 
 BASE_URL = "https://b-s-h.org.uk"
 LISTING_URL = f"{BASE_URL}/education/conference-and-events/events"
@@ -497,8 +498,6 @@ Respond with valid JSON only, no markdown:
             if len(ln) < 60 or skip.match(ln) or ln.startswith("http") or "[email" in ln:
                 continue
             if len(ln) > 320:
-                cut = ln[:320]
-                dot = cut.rfind(". ")
-                ln = cut[:dot + 1] if dot > 120 else cut.rstrip() + "…"
+                ln = cut_at_sentence(ln, 320)
             return ln
         return None

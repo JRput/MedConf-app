@@ -69,6 +69,7 @@ from playwright.sync_api import Page
 from .base import BaseExtractor
 from .abstract_classifier import extract_abstract_info
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 from logger import logger
 
 BASE_URL = "https://www.ficm.ac.uk"
@@ -265,7 +266,7 @@ class FICMExtractor(BaseExtractor):
                     "title": title,
                     "booking_url": urljoin(BASE_URL, link.group(1)),
                     "event_format": _FORMAT_TOKENS.get(subtitle.lower()),
-                    "description_hint": _flatten(summary_m.group(1))[:300] if summary_m else None,
+                    "description_hint": cut_at_sentence(_flatten(summary_m.group(1)), 300) if summary_m else None,
                     "category": _flatten(category_m.group(1)) if category_m else None,
                     "_dates": self._parse_card_dates(
                         _flatten(date_m.group(1)) if date_m else ""
@@ -750,6 +751,5 @@ Respond with valid JSON only, no markdown, no extra text:
                 continue
             if len(line) <= 320:
                 return line
-            cut = line[:320].rsplit(". ", 1)
-            return (cut[0] + ".") if len(cut) == 2 else line[:320].rstrip() + "…"
+            return cut_at_sentence(line, 320)
         return None

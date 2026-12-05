@@ -7,6 +7,7 @@ import money
 import centre_charge
 import location
 import description_boilerplate
+import description_quality
 from config import SUPABASE_URL, SUPABASE_KEY
 from datetime import datetime, date, timedelta
 from typing import Optional, List, Dict, Any
@@ -136,9 +137,83 @@ def _drop_boilerplate_description(data: Dict[str, Any], label: str) -> None:
         data["description"] = None
 
 
+_DESC_QUALITY_COLUMN: Dict[str, bool] = {}
+_DESC_COLS = "conference_name,start_date,end_date,city,venue_name,description"
+
+
+def _description_quality_column_exists() -> bool:
+    """True when conferences.description_quality exists (migration 20261205000006 applied); probed once
+    per process. Until then the scraper simply does not write the code."""
+    if "conferences" in _DESC_QUALITY_COLUMN:
+        return _DESC_QUALITY_COLUMN["conferences"]
+    try:
+        supabase.table("conferences").select("description_quality").limit(1).execute()
+        _DESC_QUALITY_COLUMN["conferences"] = True
+    except Exception as e:  # noqa: BLE001
+        text = f"{getattr(e, 'code', '')} {e}"
+        if any(m in text for m in ("42703", "PGRST204", "does not exist")):
+            _DESC_QUALITY_COLUMN["conferences"] = False
+            logger.warning("conferences.description_quality column not found; the code will not be written this run")
+        else:
+            logger.warning(f"description_quality probe failed ({type(e).__name__}); skipping the code this call")
+            return False
+    return _DESC_QUALITY_COLUMN["conferences"]
+
+
+def _check_text(text: Any, row: Dict[str, Any]):
+    try:
+        return description_quality.check_description(
+            text, title=str(row.get("conference_name") or ""), start_date=row.get("start_date"),
+            end_date=row.get("end_date"), city=row.get("city"), venue_name=row.get("venue_name"),
+            strict_style=True)
+    except Exception as e:  # noqa: BLE001 - the check must never lose a scrape
+        logger.warning(f"description quality check failed ({type(e).__name__}: {e}); text written as extracted")
+        return None
+
+
+def _apply_description_quality(data: Dict[str, Any], label: str, stored: Optional[Dict[str, Any]] = None) -> None:
+    """Quality gate on the description about to be written. `stored` = the stored row for an update
+    (None on insert; the merged row supplies title/dates/place to the check).
+
+    A NEW text with a BROKEN reason is never written: insert stores NULL, update leaves the stored text
+    untouched (key removed from `data`). A style-only failure (contains_logistics) is written as before.
+    description_quality always describes the text actually stored: 'ok' or the reason code. Only rows the
+    scraper writes anyway are touched; the code write is skipped when the column does not exist."""
+    if "description" not in data:
+        return
+    if not isinstance(data["description"], str) or not data["description"].strip():
+        # an explicit NULL / blank write (e.g. the boilerplate reject list) is not a "new text": write it as asked
+        code = "empty"
+        if _description_quality_column_exists():
+            data["description_quality"] = code
+            data["description_checked_at"] = datetime.utcnow().isoformat()
+        return
+    merged = {**(stored or {}), **{k: v for k, v in data.items() if k in _DESC_COLS}}
+    res = _check_text(data.get("description"), merged)
+    if res is None:
+        return
+    code = res.reason or "ok"
+    if res.reason in description_quality.BROKEN_REASONS:
+        logger.info(f"description {label}: refused ({res.reason}: {res.detail}) {str(data.get('description'))[:80]!r}")
+        if stored is None:
+            data["description"] = None
+            code = "empty"
+        else:
+            data.pop("description")
+            kept = _check_text(stored.get("description"), merged)
+            code = (kept.reason or "ok") if kept is not None else None
+    if code and _description_quality_column_exists():
+        data["description_quality"] = code
+        data["description_checked_at"] = datetime.utcnow().isoformat()
+
+
 def insert_conference(data: Dict[str, Any]) -> int:
     """Insert a new conference record. Returns the new ID."""
     _drop_boilerplate_description(data, f"new {str(data.get('conference_name', ''))[:40]!r}")
+    try:
+        _apply_description_quality(data, f"new {str(data.get('conference_name', ''))[:40]!r}")
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"description quality gate failed on insert ({type(e).__name__}: {e}); written as extracted")
     try:
         data.update(_normalise_location(data, "conferences", f"new {str(data.get('conference_name', ''))[:40]!r}"))
     except Exception as e:  # noqa: BLE001 - never lose a scrape over the normaliser
@@ -154,6 +229,12 @@ def update_conference(conference_id: int, data: Dict[str, Any]) -> None:
     and the merged row goes through location.normalise (Level-2 rule: the normaliser sees stored + new
     values; it writes a location column only when the key is in `data` or its value changes)."""
     _drop_boilerplate_description(data, f"id={conference_id}")
+    if "description" in data:
+        try:
+            rows = supabase.table("conferences").select(_DESC_COLS).eq("id", conference_id).limit(1).execute().data
+            _apply_description_quality(data, f"id={conference_id}", rows[0] if rows else {})
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"description quality gate failed on update id={conference_id} ({type(e).__name__}: {e}); written as extracted")
     if any(k in data for k in _LOCATION_KEYS):
         try:
             cols = "city,region,venue_name,event_format,conference_name"

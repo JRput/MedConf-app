@@ -42,6 +42,7 @@ from playwright.sync_api import Page
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -275,13 +276,7 @@ class AdvanceHeExtractor(BaseExtractor):
             result.get("description") or "",
         ))
 
-        # Sparse pages (no summary, no prose) carry only the event-details
-        # block. Compose a short event-specific description from those page
-        # facts rather than leave it empty or inherit a generic site blurb.
-        if not result.get("description"):
-            result["description"] = self._fact_description(
-                result["conference_name"], adv_type, result["start_date"],
-                result["end_date"], result.get("event_format"), result.get("city"))
+        # No summary on the page -> no description (no template filler).
 
         # ---- pricing ----
         result["pricing_tiers"] = self._pricing(html) or self._pricing_prose(body_text)
@@ -406,23 +401,6 @@ class AdvanceHeExtractor(BaseExtractor):
         return out
 
     @staticmethod
-    def _fact_description(title: str, adv_type: str, start: str, end: str,
-                          fmt: Optional[str], city: Optional[str]) -> str:
-        def fmt_d(iso: str) -> str:
-            d = date.fromisoformat(iso)
-            return f"{d.day} {d.strftime('%b %Y')}"
-        kind = re.sub(r"\s+", " ", (adv_type or "").strip())
-        what = f"{kind}" if kind else "event"
-        if kind and not re.search(r"event|programme|course|conference|workshop|webinar|network", kind, re.I):
-            what = f"{kind} event"
-        when = fmt_d(start) if (not end or end == start) else f"{fmt_d(start)} to {fmt_d(end)}"
-        how = {"online": "online", "hybrid": "in person and online"}.get(fmt or "")
-        if fmt == "in_person":
-            how = f"in person in {city}" if city else "in person"
-        tail = f", delivered {how}" if how else ""
-        return f"{title}: an Advance HE {what} running {when}{tail}. See the booking page for programme details."
-
-    @staticmethod
     def _main_text(html: str) -> str:
         m = re.search(r"<main.*?</main>", html, re.DOTALL)
         t = m.group(0) if m else html
@@ -532,7 +510,7 @@ class AdvanceHeExtractor(BaseExtractor):
         desc = None
         spec = None
         if len(summary) >= 30:
-            desc = summary if len(summary) <= 400 else (summary[:400].rsplit(". ", 1)[0] + ".")
+            desc = summary if len(summary) <= 400 else cut_at_sentence(summary, 400)
         elif len(text) >= 150:
             prompt = f"""Summarise one UK higher-education event. Respond with strict JSON only.
 
@@ -555,7 +533,7 @@ PAGE TEXT:
                         logger.warning(f"AdvanceHE soft-fields JSON parse failed: {e}")
         if not desc and prose:
             first = prose[0]
-            desc = first if len(first) <= 400 else (first[:400].rsplit(". ", 1)[0] + ".")
+            desc = first if len(first) <= 400 else cut_at_sentence(first, 400)
         out["description"] = desc
         # Deterministic title rules win (keeps labels consistent across the
         # catalogue); the LLM only fills in when the title gives no signal.

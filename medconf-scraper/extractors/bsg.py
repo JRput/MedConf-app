@@ -23,6 +23,7 @@ from logger import logger
 from .http_fetch import fetch_html
 from .tribe_events import clip_venue, html_to_lines, sane_venue
 from .wordpress_generic import WordPressGenericExtractor, classify_event_type
+from .description_text import cut_at_sentence
 
 # UK city / county -> nation or region (local copy: BSG is not on the EMS platform). Unlisted cities fall back to "United Kingdom".
 _UK_PLACES = {
@@ -324,7 +325,7 @@ class BsgExtractor(WordPressGenericExtractor):
                 desc = t
                 break
         if desc:
-            out["description"] = desc[:600]
+            out["description"] = cut_at_sentence(desc, 600)
         out["specialty"] = self.DEFAULT_SPECIALTY
         return out
 

@@ -126,6 +126,11 @@ CREATE TABLE IF NOT EXISTS conferences (
     location_regions TEXT[],
     location_sample TEXT[],
     location_region_counts JSONB,
+    -- Description quality (2026-12-05, migration 20261205000006): reason code of the stored description ('ok' or
+    -- empty|junk_markup|wrong_edition|template|fees_admin|other_event|truncated|too_thin|contains_logistics);
+    -- NULL = not checked. Internal: not in directory_events or any anon function.
+    description_quality TEXT,
+    description_checked_at TIMESTAMPTZ,
     archived BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()

@@ -20,6 +20,7 @@ from .tribe_events import html_to_lines
 from .wordpress_generic import (WordPressGenericExtractor, dedupe_consecutive, find_dates, find_start_time, split_location,
                                 _DETAIL_CHROME_RE, _iso, _meta, _mon)
 from .http_fetch import fetch_html
+from .description_text import cut_at_sentence
 from logger import logger
 
 _ROOT = "https://www.era-online.org"
@@ -187,7 +188,7 @@ class EraExtractor(WordPressGenericExtractor):
         d = next((l for l in mlines if len(l) >= 70 and not re.search(r"(?i)summary report|^official information about|^home\b|avoid scammers|fake e-?mails|email-protection|cookie", l)), None)
         if kind == "reg":                                  # the page opens with the Registry's own blurb; the course paragraph follows
             d = next((l for l in mlines if re.search(r"epidemiology course|Many nephrologists", l)), d)
-        out["description"] = d[:600] if d else None
+        out["description"] = cut_at_sentence(d, 600) if d else None
         if not d:
             out.pop("description")
         if kind == "reg":
@@ -239,7 +240,7 @@ class EraExtractor(WordPressGenericExtractor):
         md = _meta(html, "og:description") or _meta(html, "description")
         yr = shell["start_date"][:4]
         if md and len(md) >= 50 and not re.search(r"(?i)cookie|javascript", md) and not (re.search(r"20\d\d", md) and yr not in md):
-            out["description"] = md[:600]               # a description naming another year is last edition's page
+            out["description"] = cut_at_sentence(md, 600)               # a description naming another year is last edition's page
         # fees: not scraped here. These are other organisers' sites (often last year's page, e.g. MIRCIM still shows 2026 fees),
         # so organiser_url hands the site to the explorer, which applies the registration-link / sub-page / PDF logic.
         out["organiser_url"] = shell["booking_url"]

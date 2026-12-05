@@ -22,6 +22,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 from .tribe_events import html_to_lines
+from .description_text import cut_at_sentence
 
 ROOT = "https://www.events.england.nhs.uk"
 LISTING_URL = ROOT + "/events"
@@ -283,7 +284,7 @@ class NhsEnglandEventsExtractor(BaseExtractor):
             if len(desc) > 400:
                 cut = desc[:400]
                 idx = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
-                desc = cut[:idx + 1] if idx >= 150 else cut.rstrip() + "..."
+                desc = cut[:idx + 1] if idx >= 150 else cut_at_sentence(desc, 400)
             out["description"] = desc
         spec = classify_specialty(title)
         if spec == "General Practice" and not re.search(r"(?i)\bGPs?\b|general practice|primary care", title):

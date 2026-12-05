@@ -29,6 +29,7 @@ from logger import logger
 from .http_fetch import fetch_html
 from .tribe_events import clip_venue, html_to_lines, sane_venue
 from .wordpress_generic import WordPressGenericExtractor, split_location
+from .description_text import cut_at_sentence
 
 _ROOT = "https://www.escrs.org"
 _LISTING = _ROOT + "/meetings-and-events/event-search"
@@ -274,7 +275,7 @@ class EscrsExtractor(WordPressGenericExtractor):
                     if d and d[0] <= shell["start_date"]:
                         out["abstract_deadline"], out["abstract_open"] = d[0], True
             if intro:
-                out["description"] = intro.group(0)[:600]
+                out["description"] = cut_at_sentence(intro.group(0), 600)
             elif micro_text:
                 out["description"] = self._blurb(shell)
         else:
@@ -283,7 +284,7 @@ class EscrsExtractor(WordPressGenericExtractor):
                 out["pricing_tiers"] = tiers
             lines = html_to_lines(re.sub(r"(?is)<(script|style|svg|nav|footer|head|header)\b.*?</\1>", " ", html))
             desc = next((l for l in lines if len(l) >= 90 and re.search(r"[.!?](\s|$)", l) and not re.match(r"(?i)^(?:explore|about cookies|we use cookies)", l)), None)
-            out["description"] = (desc or self._blurb(shell))[:600]
+            out["description"] = cut_at_sentence(desc or self._blurb(shell), 600)
         if not out.get("description"):
             out["description"] = self._blurb(shell)
         return out

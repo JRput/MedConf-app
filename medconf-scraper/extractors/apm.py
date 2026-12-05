@@ -12,6 +12,7 @@ import re
 
 from .tribe_events import html_to_lines
 from .wordpress_generic import WordPressGenericExtractor, dedupe_consecutive, json_ld_events, _iso, _mon
+from .description_text import cut_at_sentence
 
 _MONTHS = "January February March April May June July August September October November December".split()
 _ART_RE = re.compile(r'(?is)<div class="mec-month-divider"[^>]*>\s*<span>([^<]*)</span>|<article class="mec-event-article.*?</article>')
@@ -101,11 +102,11 @@ class ApmExtractor(WordPressGenericExtractor):
             ld = (json_ld_events(html) or [{}])[0].get("description") or ""
             ld = re.sub(r"\s+", " ", _html.unescape(ld)).strip()
             if len(ld) >= 60 and not re.search(r"(?i)late (?:bookings|registrants)|registration now|cookie|consent", ld[:200]):
-                out["description"] = ld[:600]
+                out["description"] = cut_at_sentence(ld, 600)
             else:
                 alt = next((l for l in lines if len(l) >= 60 and not re.search(r"(?i)late (?:bookings|registrants)|registration now|^please note|^a short video|^\[", l)), None)
                 if alt:
-                    out["description"] = alt[:600]
+                    out["description"] = cut_at_sentence(alt, 600)
         m = re.search(r"(?i)CPD approved for (\d+(?:\.\d+)?) credits?", text)
         if m:
             out["cpd_points"], out["cpd_accredited"] = float(m.group(1)), True

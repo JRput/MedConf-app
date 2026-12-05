@@ -16,6 +16,7 @@ from typing import Any, Dict, List
 
 from .single_congress import SingleCongressExtractor, html_lines
 from .wordpress_generic import json_ld_events
+from .description_text import cut_at_sentence
 
 _NATION = {"Birmingham": "England", "London": "England", "Manchester": "England", "Leeds": "England", "Liverpool": "England",
            "Glasgow": "Scotland", "Edinburgh": "Scotland", "Cardiff": "Wales", "Belfast": "Northern Ireland"}
@@ -91,6 +92,6 @@ class RewiredExtractor(SingleCongressExtractor):
                 out["city"], out["region"], out["event_format"] = city, _NATION[city], "in_person"
             d = (ev.get("description") or "").strip()
             if d:
-                out["description"] = d[:600]
+                out["description"] = cut_at_sentence(d, 600)
             break
         return out

@@ -90,8 +90,7 @@ def test_annual_meeting_detail_has_description_and_closed_general_call(monkeypat
     shell = {"title": "ORS 2027 Annual Meeting", "booking_url": "https://www.ors.org/2027-annual-meeting/", "start_date": "2027-02-19",
              "end_date": "2027-02-23", "venue": "Moscone West Convention Center", "city": "San Francisco", "state": "California"}
     out = ors.OrsExtractor({"id": 158}).extract_detail(None, shell, lambda p: None)
-    assert out["description"].startswith("ORS 2027 Annual Meeting takes place 19\u201323 February 2027 at Moscone West")
-    assert "Hip Society" in out["description"]
+    assert not out.get("description")          # no prose on the page -> none (no "takes place <dates> at <venue>" template)
     assert out["abstract_open"] is True and out["abstract_deadline"] == "2026-11-09"            # never open without a deadline here
 
 

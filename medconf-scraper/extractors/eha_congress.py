@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional
 
 from .http_fetch import fetch_html
 from .single_congress import SingleCongressExtractor, html_lines
+from .description_text import cut_at_sentence
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +80,7 @@ class EhaCongressExtractor(SingleCongressExtractor):
         if not desc or _COOKIE_RE.search(desc):
             intro = [l for l in html_lines(html) if _INTRO_RE.search(l) and len(l) >= 40 and not _COOKIE_RE.search(l)]
             if intro:
-                out["description"] = " ".join(intro[:2])[:600]
+                out["description"] = cut_at_sentence(" ".join(intro[:2]), 600)
             elif _COOKIE_RE.search(desc):
                 out.pop("description", None)
         return out

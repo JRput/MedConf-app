@@ -25,6 +25,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .pricing_tables import parse_pricing_tables
 from .tribe_events import html_to_lines
+from .description_text import cut_at_sentence
 
 MAX_PAGES = 8
 
@@ -330,7 +331,7 @@ class CommunityCalendarExtractor(BaseExtractor):
             if len(desc) > 400:
                 cut = desc[:400]
                 idx = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
-                desc = cut[:idx + 1] if idx >= 150 else cut.rstrip() + "..."
+                desc = cut[:idx + 1] if idx >= 150 else cut_at_sentence(desc, 400)
             out["description"] = re.sub(r"\s+([.,;:!?])", r"\1", desc)
 
         org = pick_organiser(d.get("links") or [], url, self.ROOT) or nav_page_for(html, title, self.ROOT)

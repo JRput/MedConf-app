@@ -16,6 +16,7 @@ from datetime import date
 from typing import Any, Dict, List, Optional
 
 from .single_congress import _STATE_NAMES as _US_STATE_NAMES, SingleCongressExtractor, html_lines
+from .description_text import cut_at_sentence
 
 _REG = "https://rheumatology.org/annual-meeting-registration"
 _RATE_RE = re.compile(r"^(Early|General) Rate \(through ([A-Z][a-z]+ \d{1,2})\)$")
@@ -138,5 +139,5 @@ class AcrExtractor(SingleCongressExtractor):
         if i is not None:
             d = next((l for l in lines[i + 1:i + 4] if len(l) > 80), None)
             if d:
-                out["description"] = d[:600]
+                out["description"] = cut_at_sentence(d, 600)
         return out

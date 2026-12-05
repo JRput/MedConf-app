@@ -15,15 +15,24 @@ def test_no_table_no_tiers():
     assert A._pricing("<h2>Event times</h2><p>Tue 2 Feb 2027</p>") == []
 
 
-def test_fact_description_mentions_title_and_dates():
-    d = A._fact_description("NTFS 2027 Reviewer Training – Option 1", "Member Bundle Event",
-                            "2027-02-02", "2027-02-02", "online", None)
-    assert "NTFS 2027 Reviewer Training" in d and "2 Feb 2027" in d and "online" in d and len(d) >= 50
+_SPARSE = ('<main><h1>NTFS 2027 Reviewer Training - Option 1</h1><h2>Event type</h2><p>Member Bundle Event</p>'
+           '<div class="event-details"><p class="event-details__schedule-datetime">Tue 2 Feb 2027, 10:00 - 12:00</p></div></main>')
 
 
-def test_fact_description_range_in_person():
-    d = A._fact_description("Aurora 26/27 – Midlands", "Aurora", "2027-01-15", "2027-06-25", "in_person", "Birmingham")
-    assert "15 Jan 2027 to 25 Jun 2027" in d and "in person in Birmingham" in d
+class _Page:
+    def __init__(self, html):
+        self._html = html
+
+    def content(self):
+        return self._html
+
+
+def test_sparse_page_has_no_template_description():
+    """No summary and no prose on the page: the description stays empty (no 'an Advance HE ... running ...' filler)."""
+    out = A({"id": 53}).extract_detail(_Page(_SPARSE), {"title": "NTFS 2027 Reviewer Training - Option 1", "booking_url": ""}, lambda _p: None)
+    assert out.get("start_date") == "2027-02-02"
+    assert not out.get("description")
+    assert not hasattr(A, "_fact_description")
 
 
 def test_prose_fees_programme_page():

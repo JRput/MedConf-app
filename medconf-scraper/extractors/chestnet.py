@@ -73,10 +73,7 @@ class ChestnetExtractor(SingleCongressExtractor):
             # The page text still describes the finished edition: keep only dates + place; no fees/abstracts yet.
             for k in ("pricing_tiers", "abstract_open", "abstract_deadline", "abstract_deadline_note", "cpd_points", "cpd_accredited"):
                 out.pop(k, None)
-            d1, d2 = date.fromisoformat(shell["start_date"]), date.fromisoformat(shell["end_date"])
-            where = ", ".join(x for x in (out.get("city"), out.get("region")) if x)
-            out["description"] = (f"Annual meeting of the American College of Chest Physicians (CHEST), {d1:%d %B} to {d2:%d %B %Y}"
-                                  + (f", {where}." if where else "."))
+            out.pop("description", None)                        # describes the finished edition; no template filler
         return out
 
     def fees_from_pages(self, pages, year):

@@ -8,6 +8,7 @@ import { Calendar, MapPin, Globe, MonitorSmartphone, Building2 } from 'lucide-re
 import { EventTypeBadge } from '@/components/domain/EventTypeBadge'
 import { FormatBadge } from '@/components/domain/FormatBadge'
 import { LockedPanel } from '@/components/auth/LockedPanel'
+import { NoSummary, isBlankDescription } from '@/components/event/NoSummary'
 import { formatDateRange } from '@/lib/format'
 import { isMultiLocation, multiLocationLine, teaserScheduleNotice } from '@/lib/courses/schedule'
 import { ScheduleNoticeBlock } from '@/components/conferences/ScheduleNoticeBlock'
@@ -65,7 +66,9 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
         </ul>
       </header>
 
-      {event.description_excerpt && (
+      {isBlankDescription(event.description_excerpt) ? (
+        <NoSummary />
+      ) : (
         <section className="space-y-2">
           <h2 className="type-h3 text-fg-strong">About this event</h2>
           <p className="type-body text-fg-muted">{event.description_excerpt}</p>

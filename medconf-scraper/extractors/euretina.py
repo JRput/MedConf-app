@@ -20,6 +20,7 @@ from logger import logger
 
 from .tribe_events import html_to_lines
 from .wordpress_generic import WordPressGenericExtractor, pick_event_dates, split_location
+from .description_text import cut_at_sentence
 
 _ROOT = "https://euretina.org"
 _LISTING = _ROOT + "/future-meetings/"
@@ -139,7 +140,7 @@ class EuretinaExtractor(WordPressGenericExtractor):
             if ln.strip().lower() == "introduction":
                 prose = [l.strip() for l in lines[i + 1:i + 8] if len(l.strip()) > 40 and not re.match(r"(?i)details for registration", l.strip())]
                 text = " ".join(prose[:3]).strip()
-                return text[:600] if len(text) >= 60 else None
+                return cut_at_sentence(text, 600) if len(text) >= 60 else None
         return None
 
     @staticmethod

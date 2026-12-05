@@ -44,6 +44,7 @@ from .wordpress_generic import (
     _DETAIL_CHROME_RE, _meta, dedupe_consecutive, find_dates, json_ld_events,
     location_from_ld, split_location, _COUNTRIES, _VENUE_KW_RE, tiers_from_offers,
 )
+from .description_text import cut_at_sentence
 
 # ── text helpers ────────────────────────────────────────────────────────────
 
@@ -791,7 +792,7 @@ class SingleCongressExtractor(BaseExtractor):
         if not desc:
             md = _meta(html, "og:description") or _meta(html, "description")
             desc = md if md and len(md) >= 50 and not re.search(r"cookie|consent", md, re.I) else None
-        desc = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", desc or ""))).strip()[:600]
+        desc = cut_at_sentence(_html.unescape(re.sub(r"<[^>]+>", " ", desc or "")), 600)
         if desc:
             out["description"] = desc
         spec = self.DEFAULT_SPECIALTY or classify_specialty(title) or classify_specialty(title, out.get("description"))

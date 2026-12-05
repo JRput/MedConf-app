@@ -98,6 +98,7 @@ from logger import logger
 
 from .base import BaseExtractor
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 
 BASE = "https://www.themdu.com"
 SEARCH_API = (
@@ -311,7 +312,7 @@ class MDUExtractor(BaseExtractor):
                 "booking_url": booking_url,
                 "start_date": upcoming_dates[0],
                 "event_type": "course",
-                "description_hint": desc_hint[:400] or None,
+                "description_hint": cut_at_sentence(desc_hint, 400) or None,
                 "is_sold_out": False,
             })
 
@@ -450,7 +451,7 @@ class MDUExtractor(BaseExtractor):
         if not fallback_description:
             fallback_description = shell.get("description_hint") or data.get("metaDescription") or None
         else:
-            fallback_description = fallback_description[:600]
+            fallback_description = cut_at_sentence(fallback_description, 600)
 
         description = fallback_description
         if body_paragraphs:

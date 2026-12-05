@@ -35,6 +35,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from playwright.sync_api import Page
 
 from .base import BaseExtractor
+from .description_text import cut_at_sentence, is_admin_or_nav, strip_json_ld_and_urls
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 import money
@@ -71,13 +72,7 @@ def html_to_text(fragment: str) -> str:
 
 
 def _first_sentences(text: str, limit: int = 600) -> str:
-    if len(text) <= limit:
-        return text
-    cut = text[:limit]
-    idx = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
-    if idx >= 150:
-        return cut[: idx + 1]
-    return cut[: limit - 3].rstrip() + "..."
+    return cut_at_sentence(text, limit) or ""
 
 
 def pick_description(lines: List[str], title: str) -> Optional[str]:
@@ -86,7 +81,8 @@ def pick_description(lines: List[str], title: str) -> Optional[str]:
     title_l = (title or "").lower()
     good: List[str] = []
     for ln in lines:
-        if len(ln) < 60 or ln.startswith("*") or not re.search(r"[.!?](\s|$)", ln):
+        ln = strip_json_ld_and_urls(ln)                 # JSON-LD / URLs picked up from the page body
+        if len(ln) < 60 or ln.startswith("*") or not re.search(r"[.!?](\s|$)", ln) or is_admin_or_nav(ln):
             continue
         if _BOILERPLATE_RE.search(ln):
             continue

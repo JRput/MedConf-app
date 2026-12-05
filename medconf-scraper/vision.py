@@ -59,6 +59,19 @@ ROTATION LOG:
   'Black'). Proven only on a 1x1 image, NOT on a fee table. muse-glimmer-30b
   and llama-3.2-11b answered the same probe. llama-3.2-90b-vision and
   gemma-4-31b-it timed out (100s) so were not adopted.
+
+  2026-12-05 rotation: muse-glimmer-30b and llama-3.2-11b-vision now 410
+  (and text muse-glimmer / gpt-oss-20b 410), leaving one live model per
+  chain with a DEAD vision primary. Probed 25 candidates with real
+  completions (tiny generated 'HI 7' PNG for vision; 4096 max_tokens):
+  vision LIVE and read it correctly: nemotron-3.5-super-vl-120b-a12b
+  (~6s), nemotron-3-nano-omni-30b-a3b-reasoning (~4.5s),
+  mistral-large-4-1t-a52b (~10s). gemma-3-12b/4b-it and cosmos-reason2-8b
+  404. The two NVIDIA reasoning models return EMPTY content at
+  max_tokens=1024 (token floor 2048 added in llm_client). New vision chain:
+  super-vl -> nano-omni -> mistral-large-4. New text chain: lightning ->
+  mistral-large-4 (2.4s) -> nano-omni (0.4s). NOT proven on a real fee
+  image — tiny-image probe only.
 """
 
 from __future__ import annotations

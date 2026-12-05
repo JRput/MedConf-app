@@ -86,6 +86,7 @@ from playwright.sync_api import Page
 from .base import BaseExtractor
 from .abstract_classifier import extract_abstract_info
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 from logger import logger
 
 BASE_URL = "https://www.arvo.org/annual-meeting"
@@ -546,6 +547,5 @@ Respond with valid JSON only, no markdown, no extra text:
                 continue
             if len(line) <= 400:
                 return line
-            cut = line[:400].rsplit(". ", 1)
-            return (cut[0] + ".") if len(cut) == 2 else line[:400].rstrip() + "…"
+            return cut_at_sentence(line, 400)
         return None

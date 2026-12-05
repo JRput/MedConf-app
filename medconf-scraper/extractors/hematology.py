@@ -27,6 +27,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
 from .wordpress_generic import find_dates
+from .description_text import cut_at_sentence
 
 _ROOT = "https://www.hematology.org"
 _LISTING = _ROOT + "/meetings"
@@ -377,7 +378,7 @@ class HematologyExtractor(BaseExtractor):
         if len(desc) < 60:
             desc = next((l for l in lines if re.match(r"^Join global hematology leaders", l)), "")
         if desc:
-            out["description"] = desc[:600]
+            out["description"] = cut_at_sentence(desc, 600)
         if re.search(r"(?i)\bCME\b", text):
             out["cpd_accredited"] = True
         # ---- Annual Meeting: the abstracts page states the late-breaking deadline in prose (the regular call has closed)

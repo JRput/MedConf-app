@@ -45,6 +45,7 @@ from .http_fetch import fetch_html
 from .pricing_tables import parse_pricing_tables
 from .specialty_classifier import classify_specialty
 from .tribe_events import clip_venue, html_to_lines, parse_fee_lines, pick_description
+from .description_text import cut_at_sentence, is_admin_or_nav, strip_json_ld_and_urls
 import money
 from logger import logger
 
@@ -997,12 +998,19 @@ class WordPressGenericExtractor(BaseExtractor):
         title_idx = [i for i, l in enumerate(lines) if tl and re.sub(r"\W+", "", l.lower()) == tl]
         body_lines = lines[title_idx[-1] + 1:] if title_idx else lines
         body_lines = [l for l in body_lines if not _COOKIE_RE.search(l)]
-        desc = pick_description(body_lines, title) or (ld or {}).get("description") or None
+        desc = pick_description(body_lines, title)
+        from_meta = False
+        if not desc:
+            desc = (ld or {}).get("description") or None
+            from_meta = bool(desc)
         if not desc:
             md = _meta(html, "og:description") or _meta(html, "description")
             desc = md if md and len(md) >= 50 else None
+            from_meta = bool(desc)
         if desc:
-            out["description"] = _html.unescape(re.sub(r"<[^>]+>", " ", desc)).strip()[:600]
+            desc = strip_json_ld_and_urls(_html.unescape(re.sub(r"<[^>]+>", " ", desc)))
+            if desc and not is_admin_or_nav(desc):          # fee notes, "Registration now OPEN", menus, page code are not a summary
+                out["description"] = cut_at_sentence(desc, 600, strict=from_meta)   # site-truncated meta text loses its fragment
         spec = None
         if self.PREFER_DEFAULT_SPECIALTY and self.DEFAULT_SPECIALTY:
             spec = self.DEFAULT_SPECIALTY

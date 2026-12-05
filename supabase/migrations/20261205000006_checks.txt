@@ -1,0 +1,12 @@
+-- [0006] after 20261205000006_description_quality.sql (one SELECT ... AS ok per line; every row must be true)
+SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='conferences' AND is_nullable='YES' AND column_default IS NULL AND ((column_name='description_quality' AND data_type='text') OR (column_name='description_checked_at' AND data_type='timestamp with time zone'))) = 2 AS ok
+-- not exposed: the view and the anon functions do not mention the columns
+SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='directory_events' AND column_name IN ('description_quality','description_checked_at')) = 0 AS ok
+SELECT (SELECT count(*) FROM pg_proc WHERE oid IN ('public.home_preview()'::regprocedure,'public.event_preview(integer)'::regprocedure,'public.sitemap_events()'::regprocedure) AND prosrc ~ 'description_(quality|checked_at)') = 0 AS ok
+SELECT has_function_privilege('anon','public.home_preview()','EXECUTE') AND has_function_privilege('anon','public.event_preview(integer)','EXECUTE') AND has_function_privilege('anon','public.sitemap_events()','EXECUTE') AS ok
+-- anon still has no read on conferences, including the new columns
+-- anon has the Supabase default table grant on conferences; RLS lets only authenticated read rows (no anon/PUBLIC policy).
+SELECT (SELECT relrowsecurity FROM pg_class WHERE oid='public.conferences'::regclass) AND NOT EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid='public.conferences'::regclass AND (0 = ANY(p.polroles) OR 'anon'::regrole::oid = ANY(p.polroles))) AS ok
+SELECT has_table_privilege('service_role','public.conferences','UPDATE') AS ok
+-- no bulk change: nothing is backfilled
+SELECT (SELECT count(*) FROM public.conferences WHERE description_quality IS NOT NULL OR description_checked_at IS NOT NULL) = 0 AS ok

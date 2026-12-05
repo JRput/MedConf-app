@@ -16,6 +16,7 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 from .single_congress import SingleCongressExtractor, html_lines
+from .description_text import cut_at_sentence
 
 _REG = "https://congress.eular.org/congress-registration"
 _EUR_RE = re.compile(r"^EUR (\d[\d,]*)$")
@@ -111,5 +112,5 @@ class EularCongressExtractor(SingleCongressExtractor):
         lines = html_lines(html)
         i = next((k for k, l in enumerate(lines) if l.startswith("We are excited to welcome you to the Messe Berlin")), None)
         if i is not None:
-            out["description"] = " ".join(lines[i:i + 2])[:600]
+            out["description"] = cut_at_sentence(" ".join(lines[i:i + 2]), 600)
         return out

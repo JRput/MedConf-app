@@ -44,6 +44,7 @@ from playwright.sync_api import Page
 from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -379,4 +380,4 @@ class IhiExtractor(BaseExtractor):
             return text
         cut = text[:max_chars]
         last = max(cut.rfind(p + " ") for p in (".", "!", "?"))
-        return cut[: last + 1] if last > max_chars * 0.5 else cut.rstrip() + "…"
+        return cut[: last + 1] if last > max_chars * 0.5 else (cut_at_sentence(text, max_chars) or "")

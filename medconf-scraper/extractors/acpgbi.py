@@ -79,6 +79,7 @@ from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 from .abstract_classifier import extract_abstract_info
 from .pricing_tables import parse_pricing_tables
+from .description_text import cut_at_sentence
 from logger import logger
 
 
@@ -571,7 +572,7 @@ class ACPGBIExtractor(BaseExtractor):
     ) -> Dict[str, Any]:
         # Deterministic backstop first: first real sentence-like chunk of
         # body copy (nav/metadata boilerplate already stripped by the caller).
-        fallback_description = (body[:400].strip() or None) if body else None
+        fallback_description = (cut_at_sentence(body, 400) or None) if body else None
 
         specialty = classify_specialty(title, fallback_description)
         description = fallback_description

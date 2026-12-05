@@ -31,6 +31,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .tribe_events import html_to_lines
 from .wordpress_generic import classify_event_type
+from .description_text import cut_at_sentence
 
 _ROOT = "https://www.augis.org"
 _LISTING = _ROOT + "/Events"
@@ -117,7 +118,7 @@ def pick_description(lines: List[str], meta: Optional[str] = None) -> Optional[s
     for cand in list(lines) + [meta or ""]:
         c = re.sub(r"\s+", " ", cand or "").strip()
         if len(c) >= 60 and re.search(r"[.!?]$", c) and not _NAV_RE.search(c[:200]):
-            return c[:600]
+            return cut_at_sentence(c, 600)
     return None
 
 

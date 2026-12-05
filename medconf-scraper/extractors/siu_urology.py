@@ -26,6 +26,7 @@ from logger import logger
 
 from .base import BaseExtractor
 from .http_fetch import fetch_html
+from .description_text import cut_at_sentence
 
 _ROOT = "https://www.siu-urology.org"
 _EVENTS_URL = _ROOT + "/events"
@@ -84,7 +85,7 @@ def parse_events_page(html: str) -> List[Dict[str, Any]]:
         rest = blk[h.end():]
         prose = [p for p in (_txt(x) for x in re.findall(r"(?is)<p[^>]*>(.*?)</p>", rest)) if len(p) > 60 and "Follow Us" not in p and "Copyright" not in p]
         out.append({"id": parts[i], "title": _txt(h.group(1)), "start_date": dates[0] if dates else None,
-                    "end_date": dates[1] if dates else None, "place": place, "description": prose[0][:600] if prose else None})
+                    "end_date": dates[1] if dates else None, "place": place, "description": cut_at_sentence(prose[0], 600) if prose else None})
     return out
 
 
@@ -113,7 +114,7 @@ def congress_info(html: str) -> Optional[Dict[str, Any]]:
         return None
     ed = re.search(r"The\s+(\d+(?:st|nd|rd|th))\s+SIU Congress", t)
     intro = re.search(r"The Soci\S+ Internationale d\S+Urologie \(SIU\) is pleased.*?\.\s+The \d+\w+ SIU Congress.*?\.", t)
-    return {"intro": intro.group(0)[:500] if intro else None, "start_date": dates[0], "end_date": dates[1], "city": m.group(1).strip(), "region": m.group(2).strip(),
+    return {"intro": cut_at_sentence(intro.group(0), 500) if intro else None, "start_date": dates[0], "end_date": dates[1], "city": m.group(1).strip(), "region": m.group(2).strip(),
             "edition": ed.group(1) if ed else None}
 
 

@@ -19,6 +19,8 @@ interface PricingTableProps {
   conference?: Conference
   /** Organiser's site; powers the "Visit organiser site" prompts. */
   organiserUrl?: string | null
+  /** Set (string or null) for a local-centres course: fees are set by each centre. Link = the course page. */
+  localCentresHref?: string | null
 }
 
 /** The one URL every displayed tier was published at, or null when absent or mixed. */
@@ -73,7 +75,7 @@ function isAddOn(label: string): boolean {
   return ADD_ON_TOKEN_RE.test(label)
 }
 
-export function PricingTable({ tiers, organiserUrl, conference }: PricingTableProps) {
+export function PricingTable({ tiers, organiserUrl, conference, localCentresHref }: PricingTableProps) {
   const fromCommunity = tiers.length > 0 && tiers.every((t) => t.fromCommunity)
   const evidenceUrl = sharedEvidenceUrl(tiers)
   // Separate optional add-ons (lunch, dinner, workshop) from core
@@ -134,6 +136,25 @@ export function PricingTable({ tiers, organiserUrl, conference }: PricingTablePr
     return [...set]
   }, [useTabs, active])
   const [activeSub, setActiveSub] = useState<string>('All')
+
+  if (tiers.length === 0 && localCentresHref !== undefined) {
+    return (
+      <div className="space-y-2 rounded-lg border border-border bg-surface-muted p-4 type-small">
+        <p className="text-fg-muted">Fees are set by each course centre — contact a centre for the price.</p>
+        {localCentresHref && (
+          <a
+            href={localCentresHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-medium text-brand-text hover:underline"
+          >
+            Find a centre near you
+            <ArrowUpRight className="size-3.5" aria-hidden />
+          </a>
+        )}
+      </div>
+    )
+  }
 
   if (tiers.length === 0) {
     return (

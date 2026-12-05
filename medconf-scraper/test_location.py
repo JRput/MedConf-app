@@ -509,8 +509,10 @@ def test_update_merges_with_stored_row_and_only_touches_changed_columns(sb):
 
 def test_update_without_location_keys_does_not_read_or_normalise(sb):
     fake = sb(stored=[{"city": "x"}])
-    database.update_conference(5, {"description": "d"})
-    assert fake.writes[0][2].keys() == {"description", "updated_at"}
+    database.update_conference(5, {"description": ("A practical programme on the assessment and management of acute kidney injury, "
+                                                   "covering recognition, fluid strategy and escalation, with case discussions led by consultants.")})
+    assert fake.writes[0][2].keys() == {"description", "updated_at", "description_quality", "description_checked_at"} \
+        or fake.writes[0][2].keys() == {"description", "updated_at"}
 
 
 def test_update_fills_missing_region_and_country_for_a_stored_city(sb):
