@@ -311,3 +311,41 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: python tools/description_fact_check.py --apply --examples 0
+
+  # Code-only description safety net (owner update 3, ticket E4, 2026-12-06): every live description is checked with the same positive
+  # check the description writer uses (description_quality.describes_event). A text that fails is trimmed (fee / society / postcode /
+  # off-topic sentences out) or blanked, with a 30-day backup, and a blanked row is flagged so the nightly fill picks it up. The health
+  # count (coverage-check `description_failing_positive_check`) must read 0. No AI, no page fetch, no AI keys. DESCRIPTION_REWRITE and
+  # DESCRIPTION_AT_SCRAPE stay unset (off); the logs and the job summary carry counts, reason codes and ids only (the repo is public).
+  description-safety-net:
+    name: Description safety net (code only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    needs: remediate
+    permissions:
+      contents: read
+    if: ${{ !cancelled() }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install Python dependencies
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Remove descriptions that do not describe the event
+        working-directory: medconf-scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python tools/description_safety_net.py --apply

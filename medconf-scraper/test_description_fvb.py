@@ -11,7 +11,7 @@ import description_rewrite as D
 import description_backup as B
 from test_description_pages import row as prow, world, fx, ALLOW, get, _sccm_row, _eanm, _eanm_fetch
 from test_description_rewrite import row as rrow, Chat, Page, GOOD, PAGE_TEXT, proc, GOOD_JSON, J
-from test_description_backup import mk
+from test_description_backup import mk, _describes_event_passes  # noqa: F401 - autouse: the positive gate is stubbed here
 
 GOODB = GOOD.replace("gives surgeons and trainees", "brings together surgeons and trainees")
 EMUC = {"id": 4015, "conference_name": "European Multidisciplinary Congress on Urological Cancers (EMUC28)",
@@ -110,7 +110,8 @@ def test_m6_junk_old_text_on_refused_or_failed_page_is_blanked():
     junk = "Our site is undergoing a system upgrade; a password update is needed for the annual meeting pages today."
     for outcome in ("refused", "fetch_failed"):
         res, _ = proc(rrow(description=junk), page=Page(outcome=outcome, text="", detail="x"))
-        assert res.action == "blank" and res.reason.startswith("blank:hard_junk:") and res.code in ("fetch_failed", "page_refused")
+        assert res.action == "blank" and res.reason.startswith(("blank:hard_junk:", "blank:old_not_description:")) \
+            and res.code in ("fetch_failed", "page_refused")
 
 
 # ---- L7
@@ -403,8 +404,13 @@ def test_f1_weak_identity_page_is_refused_not_widened():
     r = {**m["row"], "booking_url": None, "organiser_url": None}
     w = P.World({r["source_id"]: m["siblings"]}, Counter())
     html = (N1 / "3007.html").read_text()
+    # a page that is NOT the row's own stored URL keeps the rule: the window stops at the sibling named in the menu
+    reason, _text = P._judge_html(r, r["source_url"], html, m["siblings"], False, own_url=False)
+    assert reason == "scope_too_narrow"
+    # E3: the row's own URL is read with navigation / footer / menu chrome removed first, so a sibling named only in
+    # the menu (Euretina Innovation Spotlight) no longer cuts the event's own prose
     res = P.get_event_page(r, source={"id": r["source_id"]}, browser=lambda u: None, world=w, robots_ok=ALLOW, fetch=lambda u: html)
-    assert res.outcome != "ok"
+    assert res.outcome == "ok" and "Inherited Retinal Diseases" in res.text and "Innovation Spotlight" not in res.text
 
 
 def test_f1_page_with_a_sibling_event_heading_is_refused_fail_closed():

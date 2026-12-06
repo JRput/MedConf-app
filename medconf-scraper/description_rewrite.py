@@ -9,13 +9,18 @@ Round C flow (binding):
   * ONE AI call per event. The reply is JSON: {"sentences": [{"text": "...", "support": "exact page words"}]}.
     The code checks every support line against the event's own text (normalised exact substring), checks that the
     sentence's names / numbers / key words are carried by the page, DROPS sentences that carry a fee, contact detail,
-    link or joining / registration instruction, REMOVES marketing words in place, and accepts the remainder when it is
-    2-3 sentences (<= 90 words), names the event in the first sentence, passes the lenient validator and is not
-    copied. Only when the remainder fails is there ONE re-ask. No separate fact-check call.
+    link or joining / registration instruction, REMOVES marketing words in place, then runs the remainder through
+    `description_quality.trim_for_publish` (postcodes, society sentences, fee sentences) and accepts it when it names the
+    event in the first sentence, passes `describes_event` and the lenient validator and is not copied. NO sentence-count
+    or length limit (owner update 3, 2026-12-06): one sentence is fine. Only when the remainder fails is there ONE re-ask.
+    No separate fact-check call.
   * Honest failure codes (FAILURE_CODES): timeout / empty_answer / rate_limited / llm_error / rejected_by_check /
     fetch_failed / page_refused / no_usable_text.
-  * Junk never stays: `is_hard_junk` texts are blanked when no replacement can be written. A readable-page failure or
-    an unreadable page never blanks anything else (no wrong blanks, e.g. ASCO 848).
+  * When no replacement can be written the stored text is kept only if `trim_for_publish(old)` returns a text (written
+    trimmed when it differs: fees, society sentences and postcodes come out, an otherwise good text is never blanked,
+    RCGP 1949); otherwise it is blanked with reason `blank:old_not_description:<reason>`. Hard junk (wrong edition, text
+    about another event, markup) that trimming cannot remove is blanked too. An unreadable page never blanks accurate
+    text (no wrong blanks, e.g. ASCO 848).
 """
 from __future__ import annotations
 
@@ -29,8 +34,10 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from description_quality import (
-    BROKEN_REASONS, NULL_ON_NO_GOOD, check_description, style_issues, _subject_tokens, _stem, _sentences,
-    logistics_contradictions,
+    BROKEN_REASONS, NULL_ON_NO_GOOD, check_description, _subject_tokens, _stem, _sentences, logistics_contradictions,
+    describes_event, trim_for_publish, row_dates_apply,
+    EVENT_NOUNS as _EVENT_NOUNS, INTRO_RX as _INTRO_RX, CONTINUATION_RX as _CONTINUATION_RX,
+    FEE_SENTENCE_RX as _FEE_SENT_RX, _ORG_SUBJECT, _ORG_MISSION_RX,
 )
 
 logger = logging.getLogger(__name__)
@@ -47,15 +54,17 @@ _RATE_BACKOFF_S = (5.0, 15.0)
 _FORBIDDEN_MODEL_RX = re.compile(r"mistral-large|[-/_]1t[-_/]|\b1t\b", re.I)     # the 1T model is never used by this job
 
 FAILURE_CODES = ("timeout", "empty_answer", "rate_limited", "llm_error", "rejected_by_check",
-                 "fetch_failed", "page_refused", "no_usable_text")
+                 "fetch_failed", "page_refused", "no_usable_text", "old_not_description")
+# Owner update 3 (2026-12-06): when the writer cannot produce a text the stored one is kept only if `trim_for_publish`
+# leaves a text that describes the event; otherwise the row is blanked with the reason `old_not_description:<reason>`
+# (the result's `code` stays the writer's failure code so the retry rule is unchanged).
+OLD_NOT_DESCRIPTION = "old_not_description"
 _PAGE_CODE = {"fetch_failed": "fetch_failed", "refused": "page_refused", "no_usable_text": "no_usable_text"}
 
 # Level 2 decisions (recorded 2026-12-06): a stored text counts as a near-verbatim copy when more than 70 % of its
 # sentences appear verbatim on the page; a draft is "copied" at the same ratio or on a 20-word shared run (12 until trial C).
 COPY_THRESHOLD = 0.70
 COPY_RUN_WORDS = 20      # trial C: 12 flagged event names and attendee lists (no sentence copied whole)
-MIN_WORDS, MAX_WORDS = 25, 90
-MAX_SENTENCES = 3
 MAX_SOURCE_CHARS = 6000
 NO_GOOD = ("page_refused", "no_source_text", "validation_failed")      # legacy names (remediator shim)
 TRANSIENT = ("fetch_failed", "llm_failed", "no_url")
@@ -692,9 +701,7 @@ def logistics_conflicts(text: str, row: dict) -> List[str]:
     (start_date = access deadline) may state any session / access date: dates are not checked there. When the place gazetteer
     cannot be loaded every sentence with a Capitalised word outside the title / stored fields conflicts ('place check
     unavailable')."""
-    schedule = str(row.get("schedule_type") or "").lower()
-    sessions = (str(row.get("event_type") or "").lower() == "course" and schedule in ("sessions", "local_centres"))
-    dated = not (sessions or row.get("is_on_demand"))
+    dated = row_dates_apply(row)
     bad = logistics_contradictions(
         text, start_date=row.get("start_date") if dated else None, end_date=row.get("end_date") if dated else None,
         city=row.get("city"), venue_name=row.get("venue_name"),
@@ -729,13 +736,13 @@ def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
              source: Optional[str] = None) -> List[str]:
     """Issues (empty = valid) for a finished description: the LENIENT quality check (dates / venue / city are
     allowed, round C) + one plain paragraph + the event is named + no other edition + no format contradiction +
-    no marketing words + (with `source`) names / numbers carried by the page. No sentence-count or length rule here:
-    the acceptance rule (>= 2 sentences or >= 25 words) lives in the draft judge."""
+    no marketing words + (with `source`) names / numbers carried by the page. No sentence-count or length rule (owner
+    update 3: one sentence is fine); the positive check `describes_event` is applied by the draft judge."""
     issues: List[str] = []
     title = row.get("conference_name") or ""
     res = check_description(text, prices=prices, strict_style=False, organiser=_own_names(row), title=title,
                             start_date=row.get("start_date"), end_date=row.get("end_date"),
-                            city=row.get("city"), venue_name=row.get("venue_name"))
+                            city=row.get("city"), venue_name=row.get("venue_name"), min_words=1)
     if not res.ok:
         issues.append(f"{res.reason}" + (f" ({res.detail})" if res.detail else ""))
     if "\n" in (text or "").strip():
@@ -836,27 +843,7 @@ def is_hard_junk(text: Optional[str], row: dict) -> bool:
     return junk_kind(text, row) is not None
 
 
-_EVENT_NOUNS = (r"event|events|course|courses|conference|congress|congresses|meeting|meetings|symposium|workshop|"
-                r"workshops|webinar|webinars|masterclass|masterclasses|summit|forum|programme|program|day|days|seminar|"
-                r"school|bootcamp|training|session|sessions|convention|week|assembly|series|lecture|update|clinic|"
-                r"module|modules|package|e-?learning")
-_EVENT_NOUN_RX = re.compile(r"(?i)\b(?:" + _EVENT_NOUNS + r")\b")
-_INTRO_RX = re.compile(
-    r"(?i)^\W*(?:(?:[\w'’-]+,?\s+){0,6}?(?:" + _EVENT_NOUNS + r")\b|"
-    r"join|welcome|designed|aimed|created|developed|delivered|run\b|organi[sz]ed|hosted|held|learn|explore|discover|gain|"
-    r"prepare|dial|train|develop|build|an? )|\b(?:this|these|our)\s+(?:[\w'’-]+,?\s+){0,4}?(?:" + _EVENT_NOUNS + r")\b")
-_CONTINUATION_RX = re.compile(
-    r"(?i)^\W*(?:the\s+)?(?:presentations?|sessions?|talks?|speakers?|faculty|panel(?:l?ists)?|discussions?|lectures?)\s+"
-    r"(?:will|then|would|shall)\b|^\W*(?:together|then|finally|next|afterwards|subsequently|in addition)\b[, ]")
-_ORG_SUBJECT = r"[A-Z][\w&'’-]*(?:\s+(?:of\s+|for\s+|and\s+|the\s+)?[A-Z][\w&'’-]*){0,5}"
-_ORG_MISSION_RX = re.compile(
-    r"^\W*(?:" + _ORG_SUBJECT + r")\s+(?:and\s+" + _ORG_SUBJECT + r"\s+)?(?:promotes?|coordinates?|advocates?|represents|"
-    r"elevates?|champions|supports (?:its|the) members|is (?:a|an|the) (?:[\w'’-]+\s+){0,3}?(?:society|association|"
-    r"organi[sz]ation|body|college|charity|federation|network|academy|institute|foundation)\b|was (?:founded|established|"
-    r"formed|set up)|is dedicated to|is committed to)|"
-    r"^\W*(?i:(?:to|in order to) (?:create|build|advance|improve|promote|support|achieve) (?:a|an|the) (?:world|future|society))|"
-    r"(?i:\bour (?:mission|vision|members|values)\b|\bnon[- ]?profit\b|\bnot[- ]for[- ]profit\b|"
-    r"\bwith (?:over|more than) [\d,]+ members\b)")
+_EVENT_NOUN_RX = re.compile(r"(?i)\b(?:" + _EVENT_NOUNS + r")\b")      # _EVENT_NOUNS / _INTRO_RX / _CONTINUATION_RX / _ORG_* : description_quality
 _LOGISTICS_SENT_RX = re.compile(
     r"(?i)\bmobile app\b|\bdesktop planner\b|\bvisa\b|\binvitation letter\b|\b(?:claim(?:ing)?|earn(?:ing)?|print(?:ing)?|download(?:ing)?|obtain(?:ing)?)\b"
     r".{0,40}\b(?:CME|CPD|MOC|certificate|credits?)\b|\bcertificate of attendance\b|"
@@ -910,7 +897,8 @@ def _marketing_text(old: str) -> bool:
 
 def assess(row: dict, page_text: Optional[str], prices: Optional[Iterable[float]] = None) -> Optional[str]:
     """CODE ONLY, no AI. None = the stored description may stay; otherwise a short reason it must be (re)written.
-    Dates, months, years, city and venue in a description are NOT reasons (round C)."""
+    Dates, months, years, city and venue in a description are NOT reasons (round C). A stored text must pass the positive
+    check `describes_event` and have nothing for `trim_for_publish` to remove (owner update 3)."""
     old = (row.get("description") or "")
     if not old.strip():
         return "missing"
@@ -933,6 +921,12 @@ def assess(row: dict, page_text: Optional[str], prices: Optional[Iterable[float]
         return "marketing_text"
     if len(re.findall(r"\S+", old)) < 20:
         return "too_thin"
+    positive = describes_event(old, row)
+    if not positive.ok:
+        return f"not_description:{positive.reason}"           # owner update 3: a stored text must POSITIVELY describe the event
+    trimmed = trim_for_publish(old, row, prices)
+    if trimmed.text is not None and _norm(trimmed.text) != _norm(old):
+        return "trim:" + ",".join(trimmed.removed)             # postcodes / society / conflicting sentences are rewritten out
     return None
 
 
@@ -959,9 +953,11 @@ REPLY: {"sentences": [{"text": "The Basic Ultrasound Skills Course is a practica
 
 _PROMPT_HEAD = '''You write the short description shown for a medical conference, course or CPD event.
 
-Write 2 or 3 sentences (about 40 to 70 words in total) in UK English, in your own words, saying what the event is and what it covers. Use ONLY facts the PAGE TEXT below states.
+Write one to three short sentences (brief, about 25 to 70 words in total) in UK English, in your own words, describing the EVENT: what it is, who it is for and what it covers. Use ONLY facts the PAGE TEXT below states.
 Rules:
 - Name the event (or its acronym) in the first sentence. Paraphrase; never copy sentences from the page.
+- Describe the event, not the organising society: no sentences about who the organisation is, its history, members or mission.
+- No postcodes or street addresses.
 - You may mention the city, venue or month when the page states them.
 - Never mention fees, prices, discounts, e-mail addresses, phone numbers, web links, registration, booking or how to join.
 - No marketing words (leading, largest, world-class, cutting-edge, unmissable, renowned, ...). No "Who it is for" or "Why go" sections, no bullet points.
@@ -989,7 +985,7 @@ def reask_note(draft: "Draft") -> str:
         lines.append(f"- {i}")
     if not draft.parsed:
         lines.append("- the reply was not valid JSON of the requested shape")
-    lines.append("Write the JSON again: 2 or 3 sentences, each with a support line copied EXACTLY from the PAGE TEXT, "
+    lines.append("Write the JSON again: one to three short sentences about the event, each with a support line copied EXACTLY from the PAGE TEXT, "
                  "using only facts the page states, with no fees, links, contact details or registration wording.")
     return "\n".join(lines)
 
@@ -1079,10 +1075,6 @@ def support_found(support: str, page_norm: str) -> bool:
     return all(f in page_norm for f in frags)
 
 
-_FEE_SENT_RX = re.compile(
-    r"(?i)\bper (?:delegate|person)\b|\bearly[- ]bird\b|\bfree of charge\b|\bfree to attend\b|\bno charge\b|"
-    r"\b(?:registration|booking|attendance|delegate|ticket|conference|course|member(?:ship)?) (?:fees?|prices?|rates?|costs?)\b|"
-    r"\bfees?\b|\bprices?\b|\bpricing\b|\btickets?\b|\bdiscounts?\b|\bbursar(?:y|ies)\b|\bconcessions?\b")
 _PHONE_RX = re.compile(r"(?i)\b(?:tel|telephone|phone|fax)\b|\+\d[\d\s()-]{7,}\d|\b0\d{3,4}[\s-]?\d{3}[\s-]?\d{3,4}\b")
 _INSTR_RX = re.compile(
     r"(?i)\bregistration (?:is|opens?|closes?|deadline|required|page|link|fee)\b|\bregister (?:now|here|online|to|for|your|at|by|via)\b|"
@@ -1124,8 +1116,9 @@ def _clean_sentence(s: str) -> str:
 def judge_reply(raw: Optional[str], row: dict, page_text: str,
                 prices: Optional[Iterable[float]] = None) -> Draft:
     """Judge ONE model reply in code: per sentence drop what carries a fee / contact detail / link / instruction or
-    is not supported by the page; REMOVE marketing words in place; then accept the remainder when it is 2-3
-    sentences (<= 90 words), names the event in the FIRST sentence, passes the lenient validator and is not copied."""
+    is not supported by the page; REMOVE marketing words in place; trim postcodes / society / fee sentences; then accept
+    the remainder when it names the event in the FIRST sentence, passes `describes_event` and the lenient validator and
+    is not copied. No sentence-count or length limit (owner update 3)."""
     d = Draft()
     items = parse_reply(raw)
     if items is None:
@@ -1185,23 +1178,21 @@ def judge_reply(raw: Optional[str], row: dict, page_text: str,
                 d.dropped.append((sent, "words not on the page: " + ", ".join(miss[:5])))
                 continue
         d.kept.append(sent)
-    # owner format: 2-3 whole sentences. An item may hold more than one sentence: count real sentences.
-    flat = [x for item in d.kept for x in (_sentences(_norm(item)) or [item])]
-    if len(flat) > MAX_SENTENCES:
-        d.fixes.append(f"trimmed to the first {MAX_SENTENCES} sentences")
-        flat = flat[:MAX_SENTENCES]
-    while len(flat) > 2 and len(" ".join(flat).split()) > MAX_WORDS:
-        d.fixes.append("last sentence dropped: over the word limit")
-        flat.pop()
-    d.kept = flat
+    # an item may hold more than one sentence: count real sentences (no limit on how many: owner update 3)
+    d.kept = [x for item in d.kept for x in (_sentences(_norm(item)) or [item])]
     if not d.kept:
         d.issues.append("no sentence survived the checks")
         return d
-    text = " ".join(d.kept)
+    tr = trim_for_publish(" ".join(d.kept), row, prices)
+    if tr.removed:
+        d.fixes.append("trimmed: " + ", ".join(tr.removed))
+    if tr.text is None:
+        d.issues.append(f"not a description of the event: {tr.reason}")
+        text = " ".join(d.kept)
+    else:
+        d.kept = _sentences(_norm(tr.text)) or [tr.text]
+        text = " ".join(d.kept)
     d.text = text
-    n = len(d.kept)
-    if n < 2:
-        d.issues.append(f"too short: {n} sentence remains (the format is 2-3 sentences)")
     if not mentions_subject(d.kept[0], title):
         d.issues.append("the first sentence does not name the event")
     d.issues += validate(text, row, prices, source=page_text)
@@ -1256,13 +1247,29 @@ def process_row(row: dict, *, page=None, llm=None, prices: Optional[Iterable[flo
     return res
 
 
-def _fail(out: RewriteResult, row: dict, code: str) -> RewriteResult:
-    """The row could not be rewritten: hard junk never stays (blank), anything else is left as it is."""
+def _fail(out: RewriteResult, row: dict, code: str, prices: Optional[Iterable[float]] = None) -> RewriteResult:
+    """The writer could not produce a text for this row (`code`). Owner update 3: the stored text is KEPT only when
+    `trim_for_publish(old)` returns a text that describes the event (written trimmed when it differs: fee, society and
+    postcode sentences come out and an otherwise good text is never blanked, RCGP 1949); when nothing publishable is left
+    the row is blanked with reason `blank:old_not_description:<reason>`. Hard junk that trimming cannot remove (wrong
+    edition, text about another event, markup) is blanked too. The trimmed text is reported as action 'rewritten' (reason
+    'trimmed:<tags>') so every caller writes it through its backup + compare-and-swap path. `ai_not_budgeted` writes
+    no trimmed text (the row is still queued for the AI); it only blanks."""
     out.code = code
-    old = row.get("description")
-    if old and is_hard_junk(old, row):
+    old = row.get("description") or ""
+    if not old.strip():
+        out.action, out.new_text, out.reason = "left", None, f"left:{code}"
+        return out
+    tr = trim_for_publish(old, row, prices)
+    if tr.text is None:
+        out.action, out.new_text, out.reason = "blank", None, f"blank:{OLD_NOT_DESCRIPTION}:{tr.reason}"
+        out.checks["old_not_description"] = tr.reason
+    elif junk_kind(tr.text, row):
         out.action, out.new_text, out.reason = "blank", None, f"blank:hard_junk:{code}"
-    elif code == "rejected_by_check" and old:
+    elif code != "ai_not_budgeted" and _norm(tr.text) != _norm(old):
+        out.action, out.new_text, out.reason = "rewritten", tr.text, "trimmed:" + ",".join(tr.removed)
+        out.checks["trimmed"] = list(tr.removed)
+    elif code == "rejected_by_check":
         out.action, out.new_text, out.reason = "left", None, "kept:validation_failed"
     else:
         out.action, out.new_text, out.reason = "left", None, f"left:{code}"
@@ -1280,13 +1287,10 @@ def _process(row, page, llm, prices, force, source, browser, page_getter, no_ai=
     if outcome != "ok":
         code = _PAGE_CODE.get(outcome, "fetch_failed")
         out = RewriteResult("left", None, f"left:{code}", page, code=code, checks={"page_outcome": outcome})
-        if old.strip() and is_hard_junk(old, row):
-            out.action, out.reason = "blank", f"blank:hard_junk:{code}"      # junk never stays
-            return out
         if old.strip() and assess(row, None, prices) is None:
             return RewriteResult("unchanged_ok", None, f"already_ok:page_{outcome}", page,
                                  checks={"page_outcome": outcome})
-        return out                                                           # never blank anything else
+        return _fail(out, row, code, prices)       # trimmed text kept, or blanked: never blank accurate text
     why = assess(row, text, prices)
     if why is None and not force:
         return RewriteResult("unchanged_ok", None, "already_ok", page, checks={"assess": None})
@@ -1294,7 +1298,7 @@ def _process(row, page, llm, prices, force, source, browser, page_getter, no_ai=
     out = RewriteResult("left", None, "", page, checks={"assess": why})
     if llm is None:
         if no_ai:
-            return _fail(out, row, "ai_not_budgeted")
+            return _fail(out, row, "ai_not_budgeted", prices)
         llm = make_llm()
     prompt = build_prompt(row, text)
     prev: Optional[Draft] = None
@@ -1302,7 +1306,7 @@ def _process(row, page, llm, prices, force, source, browser, page_getter, no_ai=
         reply = llm(prompt if prev is None else prompt + reask_note(prev))
         _count(out, reply)
         if reply is None or not (reply.text or "").strip():
-            return _fail(out, row, (getattr(reply, "error", None) or "empty_answer"))
+            return _fail(out, row, (getattr(reply, "error", None) or "empty_answer"), prices)
         d = judge_reply(reply.text, row, text, prices)
         out.checks.setdefault("attempts", []).append({"attempt": attempt, **d.as_dict()})
         if d.ok:
@@ -1317,4 +1321,4 @@ def _process(row, page, llm, prices, force, source, browser, page_getter, no_ai=
             return out
         prev = d
     out.checks["final_issues"] = list(prev.issues if prev else [])
-    return _fail(out, row, "rejected_by_check")
+    return _fail(out, row, "rejected_by_check", prices)

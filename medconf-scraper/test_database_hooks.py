@@ -1,4 +1,4 @@
-"""database.py write hooks that are not about location: the description boilerplate reject list. Mocked client, no network."""
+"""database.py write hooks that are not about location: the description never reaches the table (source text instead). Mocked client, no network."""
 import logging
 from types import SimpleNamespace
 
@@ -58,33 +58,68 @@ def _a_boilerplate_text() -> str:
     return BOILERPLATE
 
 
-def test_insert_writes_boilerplate_description_as_null(sb, caplog):
+REAL = ("A practical course on the assessment and management of acute kidney injury for foundation doctors, "
+        "covering recognition, fluid strategy and escalation, with simulation sessions led by renal consultants.")
+
+
+@pytest.fixture
+def saved(monkeypatch):
+    """Records description_store.save_source_text calls (the database layer's only route for an extracted description)."""
+    import description_store
+    calls = []
+    monkeypatch.setattr(description_store, "save_source_text",
+                        lambda client, cid, text, origin: calls.append((cid, text, origin)) or True)
+    return calls
+
+
+def test_insert_never_sends_a_description_and_saves_it_as_source_text(sb, saved):
+    new_id = database.insert_conference({"conference_name": "X", "description": REAL})
+    op, payload = sb.writes[0]
+    assert op == "insert" and "description" not in payload
+    assert payload["description_quality"] == database.NO_DESCRIPTION_YET      # fillable by the writer
+    assert saved == [(new_id, REAL, "extractor")]
+
+
+def test_update_never_sends_a_description_and_saves_it_as_source_text(sb, saved):
+    database.update_conference(5, {"description": REAL, "last_seen_at": "t"})
+    op, payload = sb.writes[0]
+    assert op == "update" and "description" not in payload and payload["last_seen_at"] == "t"
+    assert saved == [(5, REAL, "extractor")]
+
+
+def test_update_with_only_a_description_writes_no_row(sb, saved):
+    database.update_conference(5, {"description": REAL})
+    assert sb.writes == [] and saved == [(5, REAL, "extractor")]
+
+
+def test_boilerplate_is_not_kept_as_source_text(sb, saved, caplog):
     text = _a_boilerplate_text()
     with caplog.at_level(logging.INFO, logger="database"):
         database.insert_conference({"conference_name": "X", "description": text})
-    assert sb.writes[0][0] == "insert" and sb.writes[0][1]["description"] is None
-    assert "boilerplate rejected" in caplog.text and text[:40] in caplog.text
+        database.update_conference(5, {"description": text, "last_seen_at": "t"})
+    assert saved == []
+    assert all("description" not in w[1] for w in sb.writes)
+    assert "boilerplate not kept as source text" in caplog.text and text[:40] in caplog.text
 
 
-def test_update_writes_boilerplate_description_as_null(sb):
-    text = _a_boilerplate_text()
-    database.update_conference(5, {"description": text, "last_seen_at": "t"})
-    op, payload = sb.writes[0]
-    assert op == "update" and payload["description"] is None and payload["last_seen_at"] == "t"
+def test_empty_description_is_not_source_text(sb, saved):
+    database.insert_conference({"conference_name": "X", "description": "   "})
+    database.update_conference(5, {"description": None, "last_seen_at": "t"})
+    assert saved == [] and all("description" not in w[1] for w in sb.writes)
 
 
-def test_real_description_is_untouched(sb):
-    real = ("A practical course on the assessment and management of acute kidney injury for foundation doctors, "
-            "covering recognition, fluid strategy and escalation, with simulation sessions led by renal consultants.")
-    database.insert_conference({"conference_name": "X", "description": real})
-    database.update_conference(5, {"description": real})
-    assert [w[1]["description"] for w in sb.writes] == [real, real]
+def test_a_source_text_failure_never_loses_the_scrape(sb, monkeypatch):
+    import description_store
+    monkeypatch.setattr(description_store, "save_source_text", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("down")))
+    assert database.insert_conference({"conference_name": "X", "description": REAL}) == 9
+    database.update_conference(5, {"description": REAL, "last_seen_at": "t"})
+    assert sb.writes[-1][0] == "update"
 
 
-def test_rows_without_a_description_key_gain_none(sb):
+def test_rows_without_a_description_key_gain_none(sb, saved):
     database.insert_conference({"conference_name": "X"})
     database.update_conference(5, {"last_seen_at": "t"})
-    assert all("description" not in w[1] for w in sb.writes)
+    assert all("description" not in w[1] for w in sb.writes) and saved == []
 
 
 # ---------------------------------------------------------------- FV4: online marker end to end (RCGP output shape)

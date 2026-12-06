@@ -367,6 +367,11 @@ def _patch_row(supabase, conference_id: int, field: str, value: Any,
     updated rows (update() defaults to return=representation), so an empty
     `data` means nothing was written.
     """
+    if field == "description":
+        # Only the description writer publishes conferences.description (description_backup.write_with_backup; owner update 3,
+        # 2026-12-06): a description the remediator finds is source text, never a generic patch.
+        logger.warning(f"remediator: description patch refused for {conference_id} (only the description writer publishes)")
+        return False
     ev = _clean_evidence(evidence)
     if field in ("venue_name", "city", "abstract_status") and ev is None:
         # write boundary: no evidence url + own_page/strong identity, no write
@@ -786,9 +791,6 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                               replace=(field == "pricing"
                                        and row.get("_pricing_gap_kind") in ("zero", "partial")),
                               evidence=ev, row=row):
-                    if field == "description":
-                        from remediator.fixers import description as _df
-                        _df.record_fill(lambda cid, fld, val, expected=None: _patch_row(sb, cid, fld, val, expected=expected), row)
                     patches_applied.append({
                         "conference_id": row["id"],
                         "conference_name": (row.get("conference_name") or "")[:60],

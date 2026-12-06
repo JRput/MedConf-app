@@ -1,5 +1,17 @@
 """description_backup: backup before write, CAS miss, restore CAS. Fake in-memory Supabase client."""
+import pytest
+
 import description_backup as db
+
+
+@pytest.fixture(autouse=True)
+def _describes_event_passes(monkeypatch):
+    """These tests are about the backup / compare-and-swap mechanics; the positive 'describes the event' gate of
+    write_with_backup (description_quality.describes_event, owner update 3) has its own tests in
+    test_description_single_writer.py. Here it accepts every text."""
+    import description_quality
+    monkeypatch.setattr(description_quality, "describes_event",
+                        lambda text, row=None: type("V", (), {"ok": True, "reason": None, "detail": None})(), raising=False)
 
 
 class FakeQ:

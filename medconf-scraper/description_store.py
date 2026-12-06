@@ -7,7 +7,9 @@ text (no second fetch) and only when the fingerprint moved. Brief F reuses the s
 Table: public.event_page_text (migration 20261206000000, service role only), one row per conference:
   conference_id PK -> conferences ON DELETE CASCADE, url, how, outcome (ok | no_usable_text | refused | fetch_failed),
   detail, main_text, fingerprint, fetched_at, text_changed_at, desc_fingerprint, desc_outcome, desc_decided_at,
-  desc_attempts (migration 20261206000001: failed description attempts at the current page text).
+  desc_attempts (migration 20261206000001: failed description attempts at the current page text),
+  source_text, source_text_from, source_text_at (migration 20261206000002: the text an extractor / the community path /
+  a tool found; INPUT to the description writer, never published as it is).
 
 Retry rule for failed description attempts (owner 2026-12-06; ONE implementation shared by description_scrape,
 description_batch and the remediator's nightly fill - see record_failure / retry_state / is_due):
@@ -24,6 +26,11 @@ description_batch and the remediator's nightly fill - see record_failure / retry
   * 'gave up' is not 'never again' (FV-E2, foreman decision): after MAX_ATTEMPTS tries at one page text the row is due again
     once its last attempt is older than DESCRIPTION_GAVE_UP_DAYS (default 14, the fact-check's re-flag interval) with its
     attempts reset (state DUE_REVIVED; the next failure counts as try 1). A page change makes it due at once, as before.
+
+Source text (owner update 3, 2026-12-06): only the description writer publishes `conferences.description`. Whatever description
+text an extractor, the remediator, the community path or a tool finds is stored here by save_source_text() as INPUT. The
+writer reads the stored page main text first and falls back to the source text only when no main text is stored
+(as_page_result, how 'stored:source_text'). Source text never changes the page fingerprint.
 
 Rules
   * the fingerprint is a hash of the NORMALISED main text, which description_pages has already cleaned of menus,
@@ -56,6 +63,8 @@ DEFAULT_COOLDOWN_HOURS = 20.0
 DEFAULT_GAVE_UP_DAYS = 14.0
 MIN_COOLDOWN_HOURS = 1.0         # N7: an env value below this (0, negative) can never switch the retry memory off
 MIN_GAVE_UP_DAYS = 1.0
+SOURCE_TEXT_HOW = "source_text"   # PageResult.how (after 'stored:') of a page result built from the source text
+SOURCE_TEXT_MAX = 8000            # = description_pages.MAX_TEXT
 FORCED_SUFFIX = ":forced"
 NOT_ATTEMPT_CODES = ("ai_not_budgeted",)      # asked for the AI the caller did not budget: queued, never an attempt
 LEFT_PREFIX = "left:"
@@ -95,6 +104,9 @@ class StoredPage:
     desc_outcome: Optional[str] = None
     desc_decided_at: Optional[str] = None
     desc_attempts: Optional[int] = 0
+    source_text: Optional[str] = None
+    source_text_from: Optional[str] = None
+    source_text_at: Optional[str] = None
 
 
 @dataclass
@@ -159,10 +171,16 @@ def same_text(a: Optional[str], b: Optional[str]) -> bool:
 
 
 def as_page_result(sp: Optional[StoredPage]) -> Optional[PageResult]:
-    """The stored text as a PageResult for the rewrite (no fetch), or None when no good text is stored."""
-    if sp is None or not sp.main_text:
+    """The stored text as a PageResult for the rewrite (no fetch), or None when no usable text is stored. The page's main
+    text comes first; when there is none, the source text (what an extractor / the community path found) is the text to write
+    from, marked by how = 'stored:source_text' so reports can tell."""
+    if sp is None:
         return None
-    return PageResult("ok", sp.main_text, sp.url, f"stored:{sp.how}")
+    if sp.main_text:
+        return PageResult("ok", sp.main_text, sp.url, f"stored:{sp.how}")
+    if (sp.source_text or "").strip():
+        return PageResult("ok", sp.source_text, sp.url, f"stored:{SOURCE_TEXT_HOW}")
+    return None
 
 
 def save_page(client, conference_id: int, page: PageResult, *,
@@ -219,6 +237,28 @@ def _write_marker(client, conference_id: int, patch: dict) -> bool:
     except Exception as e:  # noqa: BLE001 - maybe a concurrent writer created the row between the two calls
         logger.info("description_store marker insert for %s failed (%s); retrying as an update", cid, type(e).__name__)
     return bool(client.table(TABLE).update(patch).eq("conference_id", cid).execute().data)
+
+
+def save_source_text(client, conference_id: int, text: Optional[str], origin: str) -> bool:
+    """Store `text` (what an extractor / the community path / a tool found as the event's description) as SOURCE TEXT: input to
+    the description writer, never published as it is. Whitespace is normalised; empty text writes nothing. An existing row gets
+    source_text / source_text_from / source_text_at only (its outcome, main_text and decision are never touched); a conference
+    with no stored row gets one with outcome 'not_read' (as the decision markers do). The same text again writes nothing.
+    True when the source text is stored after the call (written or already there); never raises (a database error, or the
+    migration not applied yet, is logged: False)."""
+    try:
+        clean = " ".join(str(text or "").split())[:SOURCE_TEXT_MAX]
+        if not clean:
+            return False
+        cid = int(conference_id)
+        rows = client.table(TABLE).select("conference_id,source_text").eq("conference_id", cid).execute().data or []
+        if rows and rows[0].get("source_text") == clean:
+            return True
+        return _write_marker(client, cid, {"source_text": clean, "source_text_from": str(origin or "")[:40] or None,
+                                           "source_text_at": _now()})
+    except Exception as e:  # noqa: BLE001
+        logger.warning("description_store.save_source_text failed for %s: %s", conference_id, e)
+        return False
 
 
 def mark_decided(client, conference_id: int, *, fingerprint: Optional[str], outcome: str,

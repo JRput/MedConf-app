@@ -7,7 +7,6 @@ import money
 import centre_charge
 import location
 import description_boilerplate
-import description_quality
 from config import SUPABASE_URL, SUPABASE_KEY
 from datetime import datetime, date, timedelta
 from typing import Optional, List, Dict, Any
@@ -128,21 +127,8 @@ def _normalise_location(row: Dict[str, Any], table: str, label: str, base: Optio
     return out
 
 
-def _drop_boilerplate_description(data: Dict[str, Any], label: str) -> None:
-    """Site-wide marketing / chrome text is not an event intro: write NULL instead (the repair tool's nulls
-    must not come back on the next scrape). Shared by every insert/update path."""
-    desc = data.get("description")
-    if isinstance(desc, str) and not desc.strip():
-        data["description"] = desc = None       # "" and None are the same "no text" for the gate (extractors vary)
-    if isinstance(desc, str) and description_boilerplate.is_boilerplate(desc):
-        logger.info(f"description {label}: boilerplate rejected, written as NULL ({desc[:80]!r})")
-        data["description"] = None
-        data["_desc_blanked"] = True    # popped by _apply_description_quality; a refused (not rewrite-blanked) text
-
-
 _DESC_QUALITY_COLUMN: Dict[str, bool] = {}
-_DESC_COLS = "conference_name,start_date,end_date,city,venue_name,description,source_id"
-REFUSED = "refused"     # a text the insert/update gate refused: fillable by the CHECKED fill-empty fixer / rewrite tool
+NO_DESCRIPTION_YET = "empty"    # description_quality of a row the scraper just inserted: nothing is published until the writer makes a text
 
 
 def _description_quality_column_exists() -> bool:
@@ -180,120 +166,67 @@ def _society_for(source_id: Any) -> Optional[str]:
     return _SOCIETY_BY_SOURCE[source_id]
 
 
-def _check_text(text: Any, row: Dict[str, Any]):
-    try:
-        soc = _society_for(row.get("source_id"))
-        return description_quality.check_description(
-            text, organiser=[soc] if soc else (), title=str(row.get("conference_name") or ""), start_date=row.get("start_date"),
-            end_date=row.get("end_date"), city=row.get("city"), venue_name=row.get("venue_name"),
-            strict_style=True)
-    except Exception as e:  # noqa: BLE001 - the check must never lose a scrape
-        logger.warning(f"description quality check failed ({type(e).__name__}: {e}); text written as extracted")
+def _source_text_of(desc: Any, label: str) -> Optional[str]:
+    """The extractor's description as SOURCE TEXT, or None.
+
+    Only the description writer (description_backup.write_with_backup) publishes conferences.description (owner update 3,
+    2026-12-06; test_description_single_writer.py): insert_conference / update_conference pop the description key out of the
+    payload, so the scraper never sends it to the conferences table. What the extractor found is input to the writer, stored
+    with description_store.save_source_text. Site-wide marketing / chrome text (description_boilerplate) is not an event intro
+    and is not kept as input either."""
+    if not isinstance(desc, str) or not desc.strip():
         return None
+    if description_boilerplate.is_boilerplate(desc):
+        logger.info(f"description {label}: boilerplate not kept as source text ({desc[:80]!r})")
+        return None
+    return desc
 
 
-def _apply_description_quality(data: Dict[str, Any], label: str, stored: Optional[Dict[str, Any]] = None) -> None:
-    """Quality gate on the description about to be written. `stored` = the stored row for an update
-    (None on insert; the merged row supplies title/dates/place to the check).
-
-    A NEW text with a HARMFUL reason (description_quality.NULL_ON_NO_GOOD) is never written: insert stores NULL,
-    update leaves the stored text untouched (key removed from `data`). `too_thin` and `contains_logistics` are
-    stored as extracted WITH their code (foreman decision 2026-12-05: a thin or logistics-bearing text beats nothing).
-    description_quality always describes the text actually stored: 'ok' or the reason code. Only rows the
-    scraper writes anyway are touched; the code write is skipped when the column does not exist."""
-    deliberate = bool(data.pop("_desc_blanked", False))
-    if "description" not in data:
+def _store_source_text(conference_id: int, text: Optional[str]) -> None:
+    """Save the extractor's text as the event's source text. Never raises: the scrape must not fail over it."""
+    if not text:
         return
-    stored_q = stored.get("description_quality") if stored is not None else None
-    if stored is not None and stored_q in (description_quality.REWRITTEN, description_quality.BLANKED_WRONG_INFO):
-        # a rewritten text is changed only by the rewrite tool / restore; a wrong-information blank never refills
-        logger.info(f"description {label}: stored row is {stored_q}, scraped text not written")
-        data.pop("description")
-        return
-    if stored is not None and not (stored.get("description") or "").strip() and stored_q == description_quality.BLANKED:
-        # deliberately blanked ('no prose today'): refilled ONLY by a text that passes the strict check with
-        # no reason at all and is not junk; anything else leaves the blank
-        new_t = data.get("description")
-        ok_new = False
-        if isinstance(new_t, str) and new_t.strip():
-            merged_b = {**stored, **{k: v for k, v in data.items() if k in _DESC_COLS and k != "description"}}
-            res_b = _check_text(new_t, merged_b)
-            ok_new = res_b is not None and not res_b.reason
-            if ok_new:
-                try:
-                    from description_rewrite import _is_junk_text
-                    ok_new = not _is_junk_text(new_t, merged_b)
-                except Exception:  # noqa: BLE001
-                    ok_new = False
-        if not ok_new:
-            logger.info(f"description {label}: stored row is deliberately blanked, new text not written")
-            data.pop("description")
-            return
-    if not isinstance(data["description"], str) or not data["description"].strip():
-        # an explicit NULL / blank write is not a "new text": write it as asked. 'refused' when a harmful
-        # text was refused (boilerplate list); a plain empty extraction stays 'empty'. Both stay fillable;
-        # 'blanked' is reserved for the rewrite tool / trial (see description_quality.BLANKED).
-        code = REFUSED if deliberate else "empty"
-        if _description_quality_column_exists():
-            data["description_quality"] = code
-            data["description_checked_at"] = datetime.utcnow().isoformat()
-        return
-    merged = {**(stored or {}), **{k: v for k, v in data.items() if k in _DESC_COLS and k != "description"}}
-    res = _check_text(data.get("description"), merged)
-    if res is None:
-        return
-    code = res.reason or "ok"
-    stored_text = (stored.get("description") or "").strip() if stored is not None else ""
-    kept = _check_text(stored_text, merged) if (res.reason and stored_text) else None
-    if kept is not None and not kept.reason:
-        # a failing new text (any reason) never replaces a stored text that checks OK
-        logger.info(f"description {label}: new text fails ({res.reason}), stored text kept {str(data.get('description'))[:80]!r}")
-        data.pop("description")
-        code = "ok"
-    elif res.reason in description_quality.NULL_ON_NO_GOOD:
-        logger.info(f"description {label}: refused ({res.reason}: {res.detail}) {str(data.get('description'))[:80]!r}")
-        if stored is None:
-            data["description"] = None
-            code = REFUSED
-        else:
-            data.pop("description")
-            kept = kept if kept is not None else _check_text(stored.get("description"), merged)
-            code = (kept.reason or "ok") if kept is not None else None
-    if code and _description_quality_column_exists():
-        data["description_quality"] = code
-        data["description_checked_at"] = datetime.utcnow().isoformat()
+    try:
+        import description_store
+        description_store.save_source_text(supabase, conference_id, text, "extractor")
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"source text not stored for id={conference_id} ({type(e).__name__}: {e})")
 
 
 def insert_conference(data: Dict[str, Any]) -> int:
-    """Insert a new conference record. Returns the new ID."""
-    _drop_boilerplate_description(data, f"new {str(data.get('conference_name', ''))[:40]!r}")
+    """Insert a new conference record. Returns the new ID.
+
+    The row is inserted WITHOUT a description (coded 'empty', so the writer / nightly fill picks it up); the extracted text is
+    saved as source text for the writer once the id exists. `data` loses its description key (it describes the stored row)."""
+    label = f"new {str(data.get('conference_name', ''))[:40]!r}"
+    data.pop("_desc_blanked", None)
+    source_text = _source_text_of(data.pop("description", None), label)     # never sent to the table
     try:
-        _apply_description_quality(data, f"new {str(data.get('conference_name', ''))[:40]!r}")
-    except Exception as e:  # noqa: BLE001
-        logger.warning(f"description quality gate failed on insert ({type(e).__name__}: {e}); written as extracted")
-    try:
-        data.update(_normalise_location(data, "conferences", f"new {str(data.get('conference_name', ''))[:40]!r}"))
+        data.update(_normalise_location(data, "conferences", label))
     except Exception as e:  # noqa: BLE001 - never lose a scrape over the normaliser
-        logger.warning(f"location normaliser failed on insert ({type(e).__name__}: {e}); row written as extracted")
+        logger.warning(f"location normaliser failed on insert ({type(e).__name__}); row written as extracted")
+    if _description_quality_column_exists():
+        data["description_quality"] = NO_DESCRIPTION_YET
     response = supabase.table("conferences").insert(data).execute()
-    return response.data[0]["id"]
+    conference_id = response.data[0]["id"]
+    _store_source_text(conference_id, source_text)
+    return conference_id
 
 
 def update_conference(conference_id: int, data: Dict[str, Any]) -> None:
     """Update an existing conference record with changed fields.
 
+    A `description` in the change set is never written to the table: it is saved as source text (see _source_text_of); a
+    change set that held nothing else writes nothing.
+
     Location columns: when the change set touches the place, the stored place columns are read once
     and the merged row goes through location.normalise (Level-2 rule: the normaliser sees stored + new
     values; it writes a location column only when the key is in `data` or its value changes)."""
-    _drop_boilerplate_description(data, f"id={conference_id}")
-    if "description" in data:
-        try:
-            cols = _DESC_COLS + (",description_quality" if _description_quality_column_exists() else "")
-            rows = supabase.table("conferences").select(cols).eq("id", conference_id).limit(1).execute().data
-            _apply_description_quality(data, f"id={conference_id}", rows[0] if rows else {})
-        except Exception as e:  # noqa: BLE001
-            data.pop("_desc_blanked", None)
-            logger.warning(f"description quality gate failed on update id={conference_id} ({type(e).__name__}: {e}); written as extracted")
+    data.pop("_desc_blanked", None)
+    if "description" in data:                                                # never sent to the table
+        _store_source_text(conference_id, _source_text_of(data.pop("description"), f"id={conference_id}"))
+        if not data:
+            return                      # nothing but the description changed: no row write, no updated_at bump
     if any(k in data for k in _LOCATION_KEYS):
         try:
             cols = "city,region,venue_name,event_format,conference_name"

@@ -357,3 +357,53 @@ def test_missing_new_columns_fall_back_to_the_ordinary_rule():
     srcs = [{"id": 1}]
     r = cr.compute_coverage(srcs, [_bare(1)], set())["sources"]["1"]
     assert r["venue_pct"] == 0.0 and r["city_pct"] == 0.0
+
+
+# ---------------------------------------------------------------- E4: live descriptions failing the positive check (red when > 0)
+
+GOOD_DESC = ("The Spring Urology Meeting brings together surgeons and trainees to discuss stone management and robotic surgery. "
+             "It is aimed at urology consultants and registrars.")
+LOGIN_DESC = "Log in to your account to view this event and book your place."
+
+
+def dconf(i, sid, text, **kw):
+    return conf(i, sid, conference_name="Spring Urology Meeting", description=text, **kw)
+
+
+def test_failing_positive_check_is_counted_over_every_live_description_with_text():
+    srcs = [{"id": 1, "source_name": "A"}]
+    confs = [dconf(1, 1, GOOD_DESC), dconf(2, 1, LOGIN_DESC), dconf(3, 1, None), dconf(4, 1, "  "),
+             dconf(5, 99, LOGIN_DESC)]                                  # row 5: a source that is not active still counts
+    cur = cr.compute_coverage(srcs, confs, set())
+    assert cur["totals"]["description_failing_positive_check"] == 2
+    assert cur["description_failing_ids"] == [2, 5] and cur["description_failing_by_source"] == {"1": 1, "99": 1}
+    assert cur["totals"]["description_ok_pct"] is not None              # the existing metric is kept
+
+
+def test_failing_positive_check_is_not_available_without_description_text():
+    cur = cr.compute_coverage([{"id": 1}], [conf(1, 1)], set())          # `description` was not fetched
+    assert cur["totals"]["description_failing_positive_check"] is None
+    assert cr.evaluate(None, cur, [], None) == ([], [])
+
+
+def test_failing_positive_check_is_red_without_any_baseline_or_previous_report():
+    cur = cr.compute_coverage([{"id": 1}], [dconf(1, 1, GOOD_DESC), dconf(2, 1, LOGIN_DESC)], set())
+    probs, adv = cr.evaluate(None, cur, [], None)
+    assert probs == ["live descriptions failing the positive check: 1"]
+    assert cr.compare(None, cur, []) == probs                           # the gate (compare) is red too
+
+
+def test_zero_failing_is_green_and_the_markdown_shows_the_count():
+    ok = cr.compute_coverage([{"id": 1}], [dconf(1, 1, GOOD_DESC)], set())
+    assert cr.evaluate(None, ok, [], None)[0] == []
+    assert "Live descriptions failing the positive check: 0 (must be 0)" in cr.render_markdown(ok, [], "2026-12-06")
+    bad = cr.compute_coverage([{"id": 1, "source_name": "A"}], [dconf(2, 1, LOGIN_DESC)], set())
+    md = cr.render_markdown(bad, ["live descriptions failing the positive check: 1"], "2026-12-06")
+    assert "Live descriptions failing the positive check: 1 (must be 0)" in md and "ids: 2" in md and "- live descriptions failing" in md
+
+
+def test_a_checker_crash_never_turns_the_gate_red(monkeypatch):
+    import description_quality
+    monkeypatch.setattr(description_quality, "describes_event", lambda t, r: (_ for _ in ()).throw(RuntimeError("boom")))
+    cur = cr.compute_coverage([{"id": 1}], [dconf(1, 1, LOGIN_DESC)], set())
+    assert cur["totals"]["description_failing_positive_check"] == 0 and cr.evaluate(None, cur, [], None)[0] == []

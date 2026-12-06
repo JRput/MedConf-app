@@ -232,3 +232,52 @@ def test_n4_the_guard_installs_on_a_real_playwright_page_object():
     assert "goto" in page.__dict__ and "navigate" in b.__dict__
     g.restore()
     assert "goto" not in page.__dict__ and "navigate" not in b.__dict__
+
+
+# ---------------------------------------------------------------- E3: wait for the content before the first snapshot
+class _LatePage:
+    """A client-side page: draws its content 2.4 s after load; evaluate() reports the visible text length."""
+
+    def __init__(self):
+        self.url, self.t = "about:blank", 0
+        self.drawn = False
+
+    def content(self):
+        return RENDERED_HTML if self.t >= 2400 else SHELL_HTML
+
+    def evaluate(self, js):
+        return 4000 if self.t >= 2400 else 40
+
+    def wait_for_timeout(self, ms):
+        self.t += ms
+
+
+class _LateBrowser:
+    def __init__(self):
+        self.page = _LatePage()
+
+    def navigate(self, url):
+        self.page.url, self.page.t = url, 0
+
+    def goto_sub(self, url, html):                                 # an extractor that leaves the page without waiting
+        self.page.url = url
+        self.page.content = lambda: html
+
+    def get_page_text(self):
+        return ""
+
+
+def test_e3_first_snapshot_waits_for_a_page_that_draws_late():
+    b = _LateBrowser()
+    a = _agent(b, _NavigatingExtractor(b))
+    merged = a.extract_detail_for_shell({"title": "Congress 2027", "booking_url": EVENT_URL})
+    assert merged["_page_url"] == EVENT_URL
+    assert "Rendered own page" in merged["_page_html"]             # not the empty shell the load event holds
+    assert b.page.t <= 8000                                        # bounded
+
+
+def test_e3_a_page_without_evaluate_is_not_delayed():
+    b = _Browser()                                                 # no evaluate on the page: nothing to wait for
+    a = _agent(b, _NavigatingExtractor(b))
+    merged = a.extract_detail_for_shell({"title": "Congress 2027", "booking_url": EVENT_URL})
+    assert "Own page" in merged["_page_html"]

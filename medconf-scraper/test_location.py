@@ -509,10 +509,18 @@ def test_update_merges_with_stored_row_and_only_touches_changed_columns(sb):
 
 def test_update_without_location_keys_does_not_read_or_normalise(sb):
     fake = sb(stored=[{"city": "x"}])
-    database.update_conference(5, {"description": ("A practical programme on the assessment and management of acute kidney injury, "
-                                                   "covering recognition, fluid strategy and escalation, with case discussions led by consultants.")})
-    assert fake.writes[0][2].keys() == {"description", "updated_at", "description_quality", "description_checked_at"} \
-        or fake.writes[0][2].keys() == {"description", "updated_at"}
+    database.update_conference(5, {"last_seen_at": "t"})
+    assert fake.writes[0][2].keys() == {"last_seen_at", "updated_at"}
+
+
+def test_update_with_only_a_description_writes_no_row_and_reads_nothing(sb, monkeypatch):
+    """The description never reaches the table (it is source text); a change set that held nothing else writes nothing."""
+    import description_store
+    saved = []
+    monkeypatch.setattr(description_store, "save_source_text", lambda c, cid, text, origin: saved.append((cid, origin)) or True)
+    fake = sb(stored=[{"city": "x"}])
+    database.update_conference(5, {"description": "A practical programme on acute kidney injury for foundation trainees."})
+    assert fake.writes == [] and saved == [(5, "extractor")]
 
 
 def test_update_fills_missing_region_and_country_for_a_stored_city(sb):

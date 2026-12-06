@@ -1,5 +1,12 @@
 """30-day backup + restore around description writes (TICKET_DESCRIPTIONS owner update 2026-12-05).
 
+THE ONE PUBLISH PATH (owner update 3, 2026-12-06): this module is the only code that writes `conferences.description`
+(test_description_single_writer.py scans every module and fails on any other writer). Extractors, the remediator, the
+community path and every tool store what they find as source text (description_store.save_source_text) and the description
+writer publishes from it through write_with_backup(). A text is published only if description_quality.describes_event()
+says it positively describes the event; a refused text is not written, not backed up, and write_with_backup returns False.
+A NULL new text (a blanking) is always allowed, and still backed up.
+
 write_with_backup(): the backup row is inserted FIRST, then the conference update runs as a compare-and-swap on
 the old text; a CAS miss deletes the backup row again (nothing was replaced, so nothing to restore) and returns
 False. If the backup cannot be written the conference is not touched.
@@ -31,17 +38,52 @@ def _cas(q, column: str, value):
     return q.is_(column, "null") if value is None else q.eq(column, value)
 
 
+def _load_row(client, conference_id: int) -> Optional[dict]:
+    """The stored conference row (the columns the positive check and the protection rule need), or None when it cannot be read."""
+    try:
+        d = client.table("conferences").select("*").eq("id", conference_id).execute().data
+        return dict(d[0]) if d else None
+    except Exception as e:  # noqa: BLE001
+        logger.warning("row %s could not be read for the description check: %s", conference_id, e)
+        return None
+
+
+def _describes(text: str, row: dict):
+    """description_quality.describes_event(text, row): an object with .ok / .reason / .detail. Imported at call time. If the
+    check cannot be loaded or crashes, the text is refused (fail closed: nothing unchecked is published)."""
+    try:
+        from description_quality import describes_event
+        return describes_event(text, row)
+    except Exception as e:  # noqa: BLE001
+        class _Refused:
+            ok, reason, detail = False, "check_unavailable", f"{type(e).__name__}: {e}"
+        return _Refused()
+
+
 def write_with_backup(client, conference_id: int, *, old_text: Optional[str], new_text: Optional[str],
-                      new_quality: str, run_id: str, reason: str) -> bool:
-    """Back up `old_text`, then set description = new_text (CAS on old_text). True only if the row was written."""
+                      new_quality: str, run_id: str, reason: str, row: Optional[dict] = None) -> bool:
+    """Back up `old_text`, then set description = new_text (CAS on old_text). True only if the row was written.
+
+    A non-null `new_text` must pass description_quality.describes_event(new_text, row) first; refused: nothing is written, no
+    backup row is made, False is returned and the reason is logged. `row` = the conference fields the check needs
+    (conference_name, start_date, end_date, city, venue_name, region, country, source_id); when absent (or when the stored row
+    is unreadable and so cannot supply them) they are fetched. A NULL `new_text` is always allowed."""
     if old_text == new_text:
         return False
     if new_text is not None and new_quality == "ok":
         new_quality = REWRITTEN               # a written rewrite is protected from the nightly scrape
-    old_quality = _current_quality(client, conference_id)
+    stored = _load_row(client, conference_id)
+    old_quality = stored.get("description_quality") if stored else None
     if old_quality == PROTECTED_QUALITY:
         logger.info("row %s is coded %s: not written", conference_id, PROTECTED_QUALITY)
         return False
+    if new_text is not None:
+        check_row = {**(stored or {}), **(row or {}), "id": conference_id}
+        verdict = _describes(new_text, check_row)
+        if not verdict.ok:
+            logger.info("row %s: text refused, not a description of the event (%s: %s) %r", conference_id,
+                        verdict.reason, getattr(verdict, "detail", None), new_text[:80])
+            return False
     try:
         ins = client.table(TABLE).insert({
             "conference_id": conference_id, "run_id": run_id, "old_description": old_text,
@@ -78,14 +120,6 @@ def write_with_backup(client, conference_id: int, *, old_text: Optional[str], ne
         return True
     _drop_backup(client, backup_id)               # not applied: the row changed since it was read
     return False
-
-
-def _current_quality(client, conference_id: int) -> Optional[str]:
-    try:
-        d = client.table("conferences").select("description_quality").eq("id", conference_id).execute().data
-        return d[0].get("description_quality") if d else None
-    except Exception:  # noqa: BLE001
-        return None
 
 
 def _drop_backup(client, backup_id) -> None:

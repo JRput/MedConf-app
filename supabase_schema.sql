@@ -610,7 +610,9 @@ CREATE INDEX IF NOT EXISTS idx_community_tiers_conf_published ON community_tiers
 --   moderate_contribution(p_id, p_action, p_note, p_final) -> jsonb   admin only;
 --       actions approve | needs_info | reject | merge | hide; approve of a
 --       new_event inserts conferences (source_id 1000) + pricing_tiers and
---       returns {ok:false, code:'duplicate', conference_id} on a source_url clash
+--       returns {ok:false, code:'duplicate', conference_id} on a source_url clash.
+--       Since 20261206000002 it never writes conferences.description (insert or republish): the submitted text
+--       goes to event_page_text.source_text (source_text_from 'community') for the description writer.
 --   expire_stale_contributions() -> int   admin or service role; closes pending
 --       items whose event date has passed
 -- Triggers: trg_user_profiles_guard_is_admin (clients cannot set is_admin),
@@ -1814,7 +1816,12 @@ CREATE TABLE IF NOT EXISTS public.event_page_text (
   desc_fingerprint text,                      -- fingerprint the stored description was last decided against
   desc_outcome     text,                      -- rewritten | unchanged_ok | baseline_ok | blank | left:<code> | queued:<why> | flagged:<why>
   desc_decided_at  timestamptz,
-  desc_attempts    smallint NOT NULL DEFAULT 0   -- failed description attempts on this fingerprint (20261206000001; retry after ~1 night, max 3)
+  desc_attempts    smallint NOT NULL DEFAULT 0,  -- failed description attempts on this fingerprint (20261206000001; retry after ~1 night, max 3)
+  -- 20261206000002: SOURCE TEXT = what an extractor / the community path / a tool found as the event's description. INPUT to the
+  -- description writer, never published as it is (only description_backup.write_with_backup writes conferences.description).
+  source_text      text,
+  source_text_from text,                      -- extractor | community | ...
+  source_text_at   timestamptz
 );
 CREATE INDEX IF NOT EXISTS idx_event_page_text_desc_outcome ON public.event_page_text (desc_outcome);
 ALTER TABLE public.event_page_text ENABLE ROW LEVEL SECURITY;   -- no policy: clients see nothing

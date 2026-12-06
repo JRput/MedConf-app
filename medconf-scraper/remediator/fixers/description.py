@@ -26,6 +26,14 @@ longer writes anything through the runner's generic patch:
      runs force=True), a success
      (unchanged_ok / a blank with no code) at the current fingerprint with desc_attempts 0. One database client per process (N8).
 It always returns (None, None): the runner has nothing left to patch (the fill is already stored, with its backup).
+
+Queued rows (ticket E4, owner update 3): tools/description_safety_net.py blanks a live description that fails the positive check
+(description_quality.describes_event) with code 'empty' (NOT 'blanked': that one is never refilled) and flags it
+(description_store.flag_for_rewrite -> desc_outcome 'flagged:not_description', desc_fingerprint NULL). Such a row is picked up here:
+the detector reports a NULL description as a gap, `is_deliberately_blank` is False for code 'empty', and `is_queued(sp)` makes
+`_remembered` False, so a page fingerprint that was decided before ('remembered') cannot make the fill skip it. Its failed
+attempts then follow the same retry rule as any fill ('left:<code>:forced', cooldown, 3 tries). The cap (DESCRIPTION_FILL_MAX per
+source per night) and the source budget are unchanged: queued rows share them with every other empty description.
 """
 
 from __future__ import annotations
@@ -281,6 +289,8 @@ def _fill(row, rid, client, store, page_getter, llm, writer, run_id, deadline=No
     except Exception as e:  # noqa: BLE001 - L2: an unreadable decision is not 'never decided': skip this row this run
         logger.warning(f"description fill: {rid} stored decision could not be read ({type(e).__name__}), skipped")
         return None, None
+    if is_queued(sp):
+        logger.info(f"description fill: {rid} is queued for a rewrite ({sp.desc_outcome})")
     if _remembered(sp):                                 # N5: decided at this page fingerprint / failed and waiting or given up
         logger.info(f"description fill: {rid} already decided at this page fingerprint (or failed: cooldown / 3 tries), skipped")
         return None, None
@@ -394,12 +404,20 @@ def _floats(prices) -> list:
     return out
 
 
+QUEUED_PREFIXES = ("flagged:", "queued:")     # description_store.flag_for_rewrite / the scrape hook's queue marker
+
+
+def is_queued(sp) -> bool:
+    """The stored decision asks for a rewrite regardless of the page fingerprint: 'flagged:*' (fact check, safety net) or 'queued:*'."""
+    return bool(sp is not None and (sp.desc_outcome or "").startswith(QUEUED_PREFIXES))
+
+
 def _due_by_store(sp) -> bool:
     """The stored decision says this row is due although its text may pass the check: flagged / queued, or its page
     fingerprint moved since the last decision."""
     if sp is None:
         return False
-    if (sp.desc_outcome or "").startswith(("flagged:", "queued:")):
+    if is_queued(sp):
         return True
     import description_store
     if description_store.failed(sp):
@@ -415,8 +433,7 @@ def _remembered(sp, now=None) -> bool:
     import description_store
     if description_store.failed(sp):
         return not description_store.is_due(sp, sp.fingerprint, now)
-    return bool(sp.desc_fingerprint and sp.fingerprint and sp.desc_fingerprint == sp.fingerprint
-                and not (sp.desc_outcome or "").startswith(("flagged:", "queued:")))
+    return bool(sp.desc_fingerprint and sp.fingerprint and sp.desc_fingerprint == sp.fingerprint and not is_queued(sp))
 
 
 def select_rewrite_rows(conferences: List[dict], prices_by_conf: dict, cap: int, stored: Optional[dict] = None) -> List[dict]:

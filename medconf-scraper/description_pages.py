@@ -699,10 +699,13 @@ class World:
     rows, and how many live rows point at each page (a page shared by several rows)."""
 
     def __init__(self, titles: Optional[Dict[Any, List[str]]] = None, url_counts: Optional[Counter] = None,
-                 ok: bool = True):
+                 ok: bool = True, read_counts: Optional[Counter] = None):
         self.ok = ok                    # False: the catalogue could not be read (identity must fail closed)
         self.titles = titles or {}
         self.url_counts = url_counts if url_counts is not None else Counter()
+        # live rows per URL counting only the URLs the scraper READS for a row (source_url, booking_url); None =
+        # not known (tests, older callers): is_shared_read falls back to is_shared
+        self.read_counts = read_counts
 
     def shell_titles(self, row: dict) -> List[str]:
         own = row.get("conference_name") or ""
@@ -710,6 +713,13 @@ class World:
 
     def is_shared(self, url: str) -> bool:
         return self.url_counts.get(urldefrag(url or "")[0].rstrip("/"), 0) > 1
+
+    def is_shared_read(self, url: str) -> bool:
+        """Another live row's own page (source_url / booking_url) is this URL. A row that merely cites the page as
+        its organiser_url (an aggregator listing a society's congress) does not make it shared."""
+        if self.read_counts is None:
+            return self.is_shared(url)
+        return self.read_counts.get(urldefrag(url or "")[0].rstrip("/"), 0) > 1
 
 
 _world: Optional[World] = None
@@ -732,6 +742,7 @@ def load_world() -> World:
         client = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
         titles: Dict[Any, List[str]] = defaultdict(list)
         counts: Counter = Counter()
+        reads: Counter = Counter()
         o = 0
         while True:
             b = (client.table("conferences").select("id,source_id,conference_name,source_url,booking_url,organiser_url")
@@ -741,10 +752,12 @@ def load_world() -> World:
                 for u in {urldefrag(x)[0].rstrip("/") for x in
                           (r.get("source_url"), r.get("booking_url"), r.get("organiser_url")) if x}:
                     counts[u] += 1
+                for u in {urldefrag(x)[0].rstrip("/") for x in (r.get("source_url"), r.get("booking_url")) if x}:
+                    reads[u] += 1
             if len(b) < 1000:
                 break
             o += 1000
-        w = World(dict(titles), counts)
+        w = World(dict(titles), counts, read_counts=reads)
     except Exception as e:  # noqa: BLE001
         logger.warning(f"description_pages: could not load the catalogue ({type(e).__name__}); "
                        f"identity runs without sibling titles")
@@ -767,11 +780,13 @@ def get_world() -> World:
 _H1_RE = re.compile(r"<h1\b[^>]*>(.*?)</h1\s*>", re.I | re.S)
 
 
-def _anchored_window(row: dict, html: str, others: List[str]) -> Optional[str]:
+def _anchored_window(row: dict, html: str, others: List[str], any_heading: bool = False) -> Optional[str]:
     """When the page's main heading (its <h1>, else its <title> minus the site suffix) IS this event (equal
     to the title, the title + a section word, or the title contained in / containing it, without naming
     another shell), the HTML from the heading that carries it (else from <main>) down to the first
-    sibling-event occurrence after it; else None."""
+    sibling-event occurrence after it; else None. `any_heading` (the event's own stored URL): any h1-h4 may
+    carry the event, not only the main heading (a portal page whose <h1> is a section such as "Speakers" and
+    whose event title is an <h3>)."""
     from extractors import discovery as D
     title_n = D._norm(row.get("conference_name"))
     if not title_n:
@@ -794,7 +809,7 @@ def _anchored_window(row: dict, html: str, others: List[str]) -> Optional[str]:
         return D._has(title_n, hn) and len(hn.split()) >= 0.6 * len(title_n.split())
 
     mains = D._main_headings(html)
-    if not mains or not any(anchors(h) for h in mains):
+    if not any_heading and (not mains or not any(anchors(h) for h in mains)):
         return None
     start = None
     for m in re.finditer(r"<h[1-4]\b[^>]*>(.*?)</h[1-4]\s*>", D._blank_scripts(html), re.I | re.S):
@@ -802,6 +817,8 @@ def _anchored_window(row: dict, html: str, others: List[str]) -> Optional[str]:
             start = m.start()
             break
     if start is None:
+        if any_heading:
+            return None
         mm = re.search(r"<main\b", html, re.I)
         start = mm.start() if mm else 0
     cut = D._first_sibling_offset(html, title_n, others, after=start)
@@ -813,9 +830,47 @@ def _anchored_window(row: dict, html: str, others: List[str]) -> Optional[str]:
     return win
 
 
+def _segments(url: str) -> List[str]:
+    return [x for x in (urlparse(url or "").path or "").lower().split("/") if x]
+
+
+def is_own_url(row: dict, url: str) -> bool:
+    """`url` is the page the scraper stored for this event (source_url / booking_url; same host ignoring www,
+    same path ignoring query, fragment and a trailing slash), or where the browser landed after a redirect that
+    appended a slug to that stored record path (/event/<id> -> /event/<id>/<slug>; at least two stored segments,
+    so a one-level listing path never claims the page below it)."""
+    if not url:
+        return False
+    hu, su = _host(url), _segments(url)
+    for stored in (row.get("source_url"), row.get("booking_url")):
+        if not stored or _host(stored) != hu:
+            continue
+        ss = _segments(stored)
+        if ss == su or (len(ss) >= 2 and su[:len(ss)] == ss):
+            return True
+    return False
+
+
+_IDENTITY_STRIP_RE = re.compile(r"(?is)<(script|style|svg|noscript|template|iframe|nav|footer|aside)\b.*?</\1\s*>")
+
+
+def content_html(html: str) -> str:
+    """The page's content for identity checks: navigation, footer and aside elements and the chrome blocks
+    strip_chrome knows (menus, sidebars, related-event boxes, link lists) removed. A sibling event named in a
+    mega-menu or a prev / next event link is not this page being about that event."""
+    return strip_chrome(_IDENTITY_STRIP_RE.sub(" ", _COMMENT_RE.sub(" ", html or "")))[0]
+
+
 def check_identity(row: dict, url: str, html: str, *, shell_titles: Iterable[str] = (),
-                   shared: bool = False, info: Optional[dict] = None) -> Tuple[Optional[str], Optional[str]]:
-    """(scoped_html, refusal_reason). `info` (optional dict) receives {"strong": bool}: identity verdict STRONG."""
+                   shared: bool = False, info: Optional[dict] = None,
+                   own_url: bool = False) -> Tuple[Optional[str], Optional[str]]:
+    """(scoped_html, refusal_reason). `info` (optional dict) receives {"strong": bool}: identity verdict STRONG.
+    `own_url`: `html` is the page the scraper stored for this event (see is_own_url) and is not shared with another
+    row, already reduced to content_html. The scraper reached this page for this event, so (1) the event's title may
+    sit in any h1-h4, and the page is read from that heading down to the first sibling event, instead of being
+    refused for a sibling named elsewhere, and (2) a main heading that does not repeat the title (a homepage
+    "Europe's premier endoscopy meeting") is not a refusal while the page still mentions the event. Foreign-year,
+    archive, other-edition, shared-page and related-events protections are unchanged."""
     from extractors import discovery as D
     if D.url_edition_reason(row, url):
         return None, f"edition:{D.url_edition_reason(row, url)}"
@@ -824,7 +879,8 @@ def check_identity(row: dict, url: str, html: str, *, shell_titles: Iterable[str
     others = D._norm_shell_titles(row, shell_titles)
     own = [p for p in (D._own_path(url),) if p]
 
-    win = _anchored_window(row, html, others) if others else None
+    own_url = own_url and not shared
+    win = _anchored_window(row, html, others, any_heading=own_url) if others else None
     if win is not None:
         text = D._to_text(win)
         verdict, why = D.page_identity(row, url, win, text, own=own, shell_titles=shell_titles)
@@ -844,13 +900,48 @@ def check_identity(row: dict, url: str, html: str, *, shell_titles: Iterable[str
     if info is not None:
         info["strong"] = verdict == D.STRONG
     if verdict == D.WEAK:
-        if why == "acronym_row":
+        if why == "acronym_row" and not (own_url and mentions_subject(o_text[:20000], row.get("conference_name") or "")):
             return None, f"weak:{why}"
         if shared:
             return None, "weak:shared_page"
         if not mentions_subject(o_text[:20000], row.get("conference_name") or ""):
             return None, "weak:subject_absent"
     return scoped, None
+
+
+# ---------------------------------------------------------------- render wait
+
+CONTENT_WAIT_MAX_MS = 8000       # never wait longer than this for one page
+CONTENT_WAIT_STEP_MS = 400
+CONTENT_ENOUGH_CHARS = 800       # a page with this much visible text that stopped growing is rendered
+CONTENT_SETTLE_MS = 800          # ... after the text has been unchanged this long
+CONTENT_THIN_SETTLE_MS = 2400    # a thin page must stay unchanged this long before it is called finished
+
+
+def wait_for_content(page, max_ms: int = CONTENT_WAIT_MAX_MS) -> Tuple[int, int]:
+    """Wait until the page's visible text (document.body.innerText: it pierces shadow DOM, unlike content()) has
+    stopped growing: unchanged for CONTENT_SETTLE_MS once it holds CONTENT_ENOUGH_CHARS, or for
+    CONTENT_THIN_SETTLE_MS while it is thin (a client-side page that has not drawn yet looks thin and unchanged
+    for a moment; the longer settle covers that). Bounded by `max_ms`. Returns (ms waited, final text length;
+    -1 when the length could not be read). Never raises."""
+    waited, last, stable, last_step = 0, -2, 0, 0
+    try:
+        while True:
+            try:
+                n = page.evaluate("() => (document.body && document.body.innerText || '').length")
+                n = int(n)
+            except Exception:  # noqa: BLE001 - no usable page object / evaluate failed: nothing to wait for
+                return waited, -1
+            stable = stable + last_step if n == last else 0
+            last = n
+            if stable >= (CONTENT_SETTLE_MS if n >= CONTENT_ENOUGH_CHARS else CONTENT_THIN_SETTLE_MS) or waited >= max_ms:
+                return waited, n
+            step = min(CONTENT_WAIT_STEP_MS, max_ms - waited)
+            page.wait_for_timeout(step)
+            waited += step
+            last_step = step
+    except Exception:  # noqa: BLE001
+        return waited, -1
 
 
 # ---------------------------------------------------------------- browser (one thread; Playwright is thread-bound)
@@ -873,10 +964,11 @@ class PageBrowser:
                 self._ctl = ctl
             ctl = self._ctl
             ctl.navigate(url)
-            ctl.page.wait_for_timeout(wait_ms)
+            wait_for_content(ctl.page, wait_ms)
             for _ in range(scrolls):
                 ctl.page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
                 ctl.page.wait_for_timeout(1200)
+                wait_for_content(ctl.page, 2000)          # lazy sections drawn by the scroll
             from browser import looks_like_challenge
             html = ctl.page.content()
             return None if looks_like_challenge(html) else html
@@ -884,7 +976,7 @@ class PageBrowser:
             logger.warning(f"description_pages: browser render of {url} failed: {type(e).__name__}: {e}")
             return None
 
-    def render(self, url: str, wait_ms: int = 6000, scrolls: int = 1) -> Optional[str]:
+    def render(self, url: str, wait_ms: int = CONTENT_WAIT_MAX_MS, scrolls: int = 1) -> Optional[str]:
         """Rendered HTML of `url` after waiting for client-side content (None on failure / challenge)."""
         try:
             return self._pool.submit(self._work, url, wait_ms, scrolls).result(timeout=150)
@@ -1043,7 +1135,8 @@ def looks_blocked(html: str) -> bool:
 
 _RELATED_CUT_RX = re.compile(
     r"(?i)>\s*(?:other|related|more|upcoming|similar|further)\s+(?:events?|courses?|meetings?|congresses|conferences)"
-    r"(?:\s+(?:you|that|which)\b[^<]{0,40})?\s*<|>\s*you (?:may|might) (?:also )?like\s*<|>\s*(?:also|see also)\b[^<]{0,30}<")
+    r"(?:\s+(?:you|that|which)\b[^<]{0,40})?\s*<|>\s*you (?:may|might) (?:also )?(?:like|be interested in)\s*<|"
+    r">\s*(?:also|see also)\b[^<]{0,30}<")
 
 
 def cut_other_events(row: dict, html: str) -> str:
@@ -1165,13 +1258,18 @@ def get_event_page(row: dict, *, source: Optional[dict] = None, browser=None,
 
 
 def _judge_html(row: dict, url: str, html: Optional[str], shell_titles: Iterable[str],
-                shared: bool) -> Tuple[Optional[str], str]:
+                shared: bool, own_url: Optional[bool] = None,
+                read_shared: Optional[bool] = None) -> Tuple[Optional[str], str]:
     """(reason, text) for ONE fetched page. reason None = a usable page (`text` is its main prose); else
     'fetch_failed' | 'no_usable_text' | a refusal reason. No fetching, no browser."""
     if not html or looks_blocked(html) or error_text(clean_page_text(html)[:800]):
         return "fetch_failed", ""
     info: dict = {}
-    scoped, refusal = check_identity(row, url, html, shell_titles=shell_titles, shared=shared, info=info)
+    own = (is_own_url(row, url) if own_url is None else own_url) and not (shared if read_shared is None else read_shared)
+    if own:
+        html = content_html(html)
+        shared = False             # nobody else reads this page as their own: organiser_url citations do not count
+    scoped, refusal = check_identity(row, url, html, shell_titles=shell_titles, shared=shared, info=info, own_url=own)
     if scoped is None:
         return refusal or "refused", ""
     scoped = cut_other_events(row, scoped)
@@ -1204,8 +1302,9 @@ def _page_result(reason: Optional[str], text: str, url: str, how: str) -> PageRe
     if reason == "fetch_failed":
         return PageResult("fetch_failed", None, url, how, "page could not be fetched")
     if reason == "no_usable_text":
+        thin = " - the event page publishes no event text (title / dates / venue strip only)" if len(text) < 400 else ""
         return PageResult("no_usable_text", None, url, how,
-                          f"page text has no prose ({len(text)} chars, {prose_chars(text)} prose)")
+                          f"page text has no prose ({len(text)} chars, {prose_chars(text)} prose){thin}")
     return PageResult("refused", None, url, how, reason)
 
 
@@ -1219,7 +1318,7 @@ def page_from_html(row: dict, url: str, html: Optional[str], *, how: str = "scra
         w = world or get_world()
         if not w.ok:
             return PageResult("refused", None, None, how, "world_unavailable")
-        reason, text = _judge_html(row, url, html, w.shell_titles(row), w.is_shared(url))
+        reason, text = _judge_html(row, url, html, w.shell_titles(row), w.is_shared(url), read_shared=w.is_shared_read(url))
         return _page_result(reason, text, url, how)
     except Exception as e:  # noqa: BLE001
         logger.warning(f"description_pages: page_from_html row {row.get('id')} crashed: {type(e).__name__}: {e}")
@@ -1295,7 +1394,7 @@ def _get_event_page(row, source, browser, world, robots_ok, fetch) -> PageResult
         shared = w.is_shared(url)
         html, how = fetch(url), "httpx"
         for rnd in range(2):
-            reason, text = _judge_html(row, url, html, shell_titles, shared)
+            reason, text = _judge_html(row, url, html, shell_titles, shared, read_shared=w.is_shared_read(url))
             if reason is None:
                 return _page_result(None, text, url, how)
             retry = reason in ("fetch_failed", "no_usable_text") or reason.startswith("weak:subject_absent")

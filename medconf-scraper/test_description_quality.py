@@ -246,8 +246,9 @@ GOOD_STYLE = ("This course introduces surgical trainees to the core principles o
 
 def test_passes_style():
     assert passes_style(GOOD_STYLE)
-    assert any("sentences" in i for i in style_issues("One sentence only that is far too short."))
-    assert any("words" in i for i in style_issues("First sentence here. Second sentence here."))
+    # owner update 3 (2026-12-06): no sentence-count or length limit; one short sentence is fine
+    assert style_issues("One sentence only that is far too short.") == []
+    assert style_issues("First sentence here. Second sentence here.") == []
     assert not any("logistics" in i for i in style_issues(GOOD_STYLE.replace("laparoscopic", "laparoscopic (3 May 2027, Leeds)"),
                                                            city="Leeds"))
     assert any("logistics" in i for i in style_issues(GOOD_STYLE + " Fees are £250."))
@@ -415,13 +416,14 @@ def test_dates_months_years_and_places_never_fail_a_check():
                              venue_name="Royal Hospital").ok
 
 
-def test_word_range_is_30_to_90_with_2_or_3_sentences():
+def test_style_has_no_sentence_or_word_limit():
     def mk(n):
         return " ".join(["word"] * (n // 2 - 1)) + ". " + " ".join(["More"] + ["more"] * (n - n // 2 - 1)) + "."
-    assert style_issues(mk(31)) == [] and style_issues(mk(88)) == []
-    assert any("words" in i for i in style_issues(mk(24)))
-    assert any("words" in i for i in style_issues(mk(96)))
-    assert any("sentences" in i for i in style_issues("One sentence only " * 8 + "."))
+    for n in (4, 24, 31, 88, 96, 160):
+        assert style_issues(mk(n)) == [], n
+    assert style_issues("One sentence only " * 8 + ".") == []
+    assert style_issues("Four short sentences. Right here. And here. And here too.") == []
+    assert any("logistics" in i for i in style_issues("A short one costs £5."))
 
 
 # ---- FV-A M2: consent-widget rules must not hit ordinary medical prose

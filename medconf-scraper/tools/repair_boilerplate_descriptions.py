@@ -1,8 +1,10 @@
 """Null live conference descriptions that match the shared boilerplate list.
 
 Dry-run (default): lists id, title, society. Never writes.
---apply: PATCH description = NULL where description still equals the value read
-         (compare-and-swap). Only rows where is_boilerplate(description) is true.
+--apply: blank the description (NULL, coded 'refused' = fillable) where it still equals the value read, through
+         description_backup.write_with_backup (30-day backup, compare-and-swap, protected rows skipped): the only
+         code that writes conferences.description (owner update 3, 2026-12-06). Only rows where
+         is_boilerplate(description) is true. Restore with tools/restore_descriptions.py --run-id <printed id>.
 
 Run from medconf-scraper/:  ./.venv/bin/python tools/repair_boilerplate_descriptions.py [--apply]
 """
@@ -37,14 +39,17 @@ def main() -> int:
           f"({'APPLY' if a.apply else 'dry run'})")
     if not a.apply:
         return 0
+    from datetime import datetime, timezone
+    from description_backup import write_with_backup
     from supabase import create_client
     c = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
+    run_id = f"boilerplate-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     done = 0
     for r in hits:
-        res = (c.table("conferences").update({"description": None})
-               .eq("id", r["id"]).eq("description", r["description"]).execute())
-        done += len(res.data or [])
-    print(f"nulled {done}/{len(hits)} (rest changed since read)")
+        if write_with_backup(c, r["id"], old_text=r["description"], new_text=None, new_quality="refused",
+                             run_id=run_id, reason="boilerplate"):
+            done += 1
+    print(f"nulled {done}/{len(hits)} (rest changed since read or protected); run id {run_id}")
     return 0
 
 

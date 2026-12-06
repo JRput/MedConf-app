@@ -356,6 +356,13 @@ class AgentLoop:
             return self._merge_shell_only(shell)
         try:
             self.browser.navigate(booking_url)
+            # Let a client-side page draw before it is snapshotted (bounded, adaptive: ~1 s for a page that is
+            # already complete). The snapshot is the description reader's source text.
+            try:
+                from description_pages import wait_for_content
+                wait_for_content(self.browser.page)
+            except Exception as e:  # noqa: BLE001
+                logger.debug(f"  content wait skipped: {e}")
             # Snapshot the event's OWN page right after navigating, BEFORE the extractor runs: several extractors
             # (ESMO, RCOG, RCR, RCEM, SAM, SITC ...) walk the shared browser to registration / venue / abstract
             # sub-pages and never come back (FV-B H1).

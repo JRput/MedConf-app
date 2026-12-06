@@ -251,14 +251,15 @@ def test_no_second_call_when_the_remainder_is_long_enough():
     assert res.action == "rewritten" and res.calls == 1 and res.new_text == GOOD
 
 
-def test_one_sentence_is_not_enough_even_when_long_and_triggers_the_single_reask():
+def test_one_sentence_is_accepted_no_minimum_and_no_second_call():
+    # owner update 3 (2026-12-06): no sentence-count or length limit; one sentence is fine
     long1 = ("The Spring Urology Meeting gives surgeons and trainees two days of teaching on stone management, "
              "reconstructive surgery and robotic techniques, with case discussions for registrars.")
     res, chat = proc(chat=Chat(J((long1, SUP1)), GOOD_JSON))
-    assert res.action == "rewritten" and res.calls == 2 and res.new_text == GOOD
-    assert "1 sentence remains" in chat.prompts[1]
-    res, chat = proc(chat=Chat(J((long1, SUP1)), J((long1, SUP1))))
-    assert res.calls == 2 and res.action == "left" and res.code == "rejected_by_check"
+    assert res.action == "rewritten" and res.calls == 1 and res.new_text == long1
+    short1 = "The Spring Urology Meeting gives surgeons and trainees two days of teaching on stone management."
+    res, chat = proc(chat=Chat(J((short1, SUP1))))
+    assert res.action == "rewritten" and res.calls == 1 and res.new_text == short1
 
 
 def test_an_item_holding_two_sentences_counts_as_two():
@@ -319,7 +320,7 @@ def test_event_must_be_named_and_only_three_sentences_are_kept():
     four = J((S1, SUP1), (S2, SUP2), ("Surgeons also take part in live case discussions during the day.", SUP2),
              ("Trainees can take part in the prize session and the ureteroscopy workshops.", SUP2))
     d = _judge(four)
-    assert d.ok and len(d.kept) == 3 and any("trimmed" in f for f in d.fixes)
+    assert d.ok and len(d.kept) == 4 and not any("trimmed" in f for f in d.fixes)       # no sentence limit (owner update 3)
 
 
 # ================================================================ failure codes
@@ -463,7 +464,8 @@ def test_junk_rows_are_blanked_when_the_ai_fails():
     for rid in (2990, 1706, 1096):
         r = RC[rid]
         res, _ = proc(r, Chat(D.LLMReply(None, None, 0, 0, error="timeout")))
-        assert res.action == "blank" and res.code == "timeout" and res.reason == "blank:hard_junk:timeout", rid
+        assert res.action == "blank" and res.code == "timeout" and res.reason.startswith(
+            ("blank:hard_junk:", "blank:old_not_description:")), rid
         res, _ = proc(r, Chat("garbage", "still garbage"))
         assert res.action == "blank" and res.code == "rejected_by_check", rid
         res, _ = proc(r, page=Page(outcome="refused", text="", detail="x"))
@@ -544,7 +546,7 @@ A, B = D.DESCRIPTION_CHAIN
 def test_chain_constants_and_the_1t_model_is_never_used(monkeypatch):
     assert D.DESCRIPTION_CHAIN == ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning")
     assert D.FAILURE_CODES == ("timeout", "empty_answer", "rate_limited", "llm_error", "rejected_by_check",
-                               "fetch_failed", "page_refused", "no_usable_text")
+                               "fetch_failed", "page_refused", "no_usable_text", "old_not_description")
     monkeypatch.setenv("DESCRIPTION_MODEL_CHAIN", "a/one, mistralai/mistral-large-4-1t-a52b ,b/two")
     assert D.description_chain() == ("a/one", "b/two")
     monkeypatch.setenv("DESCRIPTION_MODEL_CHAIN", "mistralai/mistral-large-4-1t-a52b")

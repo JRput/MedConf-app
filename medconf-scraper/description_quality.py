@@ -39,7 +39,13 @@ invites to it, is `template`.
 the stored fields (the D4 signal). PLACES FAIL CLOSED (FV-F, owner 2026-12-06): any known city / country / region the text
 names that is not the stored city / region / country (or a container of it) or part of the title / venue conflicts - see
 `place_conflicts`. `passes_style(text)` / `style_issues(text)` are the
-rewrite tool's output gate: 2-3 sentences, 30-90 words, no fees / links.
+rewrite tool's output gate: no fees / links (no sentence-count or length limit since owner update 3).
+
+Owner update 3 (2026-12-06): `describes_event(text, row)` is the code-only POSITIVE check (the text names the event or its
+subject AND says what it is or covers; login prompts, hotel / travel booking, prices, venue-only lines, name lists, menus,
+consent text, error pages and newsletter / social prompts are "about something else"), and `trim_for_publish(text, row)`
+removes fee sentences, society sentences, conflicting place / date sentences, off-topic sentences and postcodes, and
+returns the remainder only when it passes `describes_event`.
 """
 
 from __future__ import annotations
@@ -48,7 +54,7 @@ import html
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Iterable, List, Optional, Sequence
+from typing import Iterable, List, Optional, Sequence, Tuple
 
 from description_boilerplate import is_boilerplate
 
@@ -76,9 +82,6 @@ BLANKED_WRONG_INFO = "blanked_wrong_info"
 REWRITTEN = "rewritten"
 
 MIN_WORDS = 20
-# Owner asked for "about 40-80" words (the rewrite prompt still asks for 40-80); the gate accepts 30-90.
-STYLE_MIN_WORDS, STYLE_MAX_WORDS = 30, 90
-STYLE_MIN_SENTENCES, STYLE_MAX_SENTENCES = 2, 3
 
 
 @dataclass(frozen=True)
@@ -118,8 +121,10 @@ def _words(t: str) -> List[str]:
     return re.findall(r"[A-Za-z0-9][A-Za-z0-9'’&-]*", t)
 
 
-def _sentences(t: str) -> List[str]:
-    parts = re.split(r"(?<=[.!?])[\"')\]”]*\s+(?=[A-Z0-9\"'(“])", _norm(t))
+def _sentences(t: str, keep_quotes: bool = False) -> List[str]:
+    """Split on sentence ends. `keep_quotes`: only collapse whitespace (trim_for_publish must not turn ’ into ')."""
+    base = re.sub(r"\s+", " ", t if isinstance(t, str) else "").strip() if keep_quotes else _norm(t)
+    parts = re.split(r"(?<=[.!?])[\"')\]”]*\s+(?=[A-Z0-9\"'(“])", base)
     return [p for p in parts if p.strip()]
 
 
@@ -348,13 +353,13 @@ welcome welcoming look forward returning returns return once again mark third an
 details follow soon further more information thank everyone participated""".split())
 
 
-def _uninformative(t: str, title: str, city, venue_name) -> bool:
+def _uninformative(t: str, title: str, city, venue_name, min_words: int = MIN_WORDS, max_left: int = 4) -> bool:
     """Round C: dates and places are allowed in a description, but a short text that ONLY says when and where the event
     happens, or invites to it ("The ESMO ... Congress 2027 will take place from 16 to 18 June 2027 in Vienna, Austria.",
     "Join us on 16 March at the studio, Birmingham, for the BSG ... event") describes nothing. True when the text is
     <= 40 words and <= 4 topical words are left after removing the title's words, dates, months, place names and
     invitation / location filler."""
-    if not (MIN_WORDS <= len(_words(t)) <= 40):       # shorter texts are `too_thin`
+    if not (min_words <= len(_words(t)) <= 40):       # shorter texts are `too_thin`
         return False
     skip = {w.lower() for w in re.findall(r"[A-Za-z]{3,}", _norm(title))}
     pskip = set()
@@ -375,7 +380,7 @@ def _uninformative(t: str, title: str, city, venue_name) -> bool:
             continue
         left += 1
     # only a text that states a date / place / invitation can be "only when and where" (a short topical sentence is not)
-    return left <= 4 and (dated or placed or bool(_TAKE_PLACE_RX.search(t)) or bool(re.search(r"(?i)\bjoin us\b", t)))
+    return left <= max_left and (dated or placed or bool(_TAKE_PLACE_RX.search(t)) or bool(re.search(r"(?i)\bjoin us\b", t)))
 
 
 def _check_template(t: str, title: str, city, venue_name) -> Optional[str]:
@@ -1154,9 +1159,10 @@ def logistics_contradictions(text, *, start_date=None, end_date=None, city=None,
 def check_description(text, *, title: str = "", start_date=None, end_date=None, city=None,
                       venue_name=None, prices: Optional[Iterable[float]] = None,
                       edition: Optional[int] = None, strict_style: bool = True,
-                      organiser: Sequence[str] = ()) -> QualityResult:
+                      organiser: Sequence[str] = (), min_words: int = MIN_WORDS) -> QualityResult:
     """Run every rule; return the first failing reason (see module docstring).
-    `organiser`: the row's own society code / name (a text naming its own organiser is not "another event")."""
+    `organiser`: the row's own society code / name (a text naming its own organiser is not "another event").
+    `min_words`: the `too_thin` threshold (the description writer passes 1: one sentence is fine, owner 2026-12-06)."""
     raw = html.unescape(text) if isinstance(text, str) else ""     # "T&amp;O" is not markup
     t = _norm(raw)
     if not t or not re.search(r"[A-Za-z0-9]", t):
@@ -1172,7 +1178,7 @@ def check_description(text, *, title: str = "", start_date=None, end_date=None, 
         if detail:
             return QualityResult(False, reason, detail)
     n = len(t.split())
-    if n < MIN_WORDS:
+    if n < min_words:
         return QualityResult(False, "too_thin", f"{n} words")
     if _norm(title).lower().rstrip(".") == t.lower().rstrip("."):
         return QualityResult(False, "too_thin", "just the title")
@@ -1186,17 +1192,13 @@ def check_description(text, *, title: str = "", start_date=None, end_date=None, 
 
 
 def style_issues(text, *, city=None, venue_name=None, title: str = "") -> List[str]:
-    """Why `text` is not in the owner's style (empty list = it is): 2-3 sentences,
-    30-90 words, no fees / links / registration wording (dates and venue are allowed, round C)."""
+    """Why `text` is not in the owner's style (empty list = it is): no fees / links / registration wording (dates and
+    venue are allowed, round C). There is NO sentence-count or length limit (owner update 3, 2026-12-06: one sentence is
+    fine; brief is preferred, accuracy and presence come first)."""
     t = _norm(text)
     if not t:
         return ["empty"]
     issues = []
-    ns, nw = len(_sentences(t)), len(_words(t))
-    if not (STYLE_MIN_SENTENCES <= ns <= STYLE_MAX_SENTENCES):
-        issues.append(f"{ns} sentences (want {STYLE_MIN_SENTENCES}-{STYLE_MAX_SENTENCES})")
-    if not (STYLE_MIN_WORDS <= nw <= STYLE_MAX_WORDS):
-        issues.append(f"{nw} words (want {STYLE_MIN_WORDS}-{STYLE_MAX_WORDS})")
     log = _find_logistics(t, city, venue_name, title)
     if log:
         issues.append("logistics: " + "; ".join(log[:3]))
@@ -1205,3 +1207,473 @@ def style_issues(text, *, city=None, venue_name=None, title: str = "") -> List[s
 
 def passes_style(text, *, city=None, venue_name=None, title: str = "") -> bool:
     return not style_issues(text, city=city, venue_name=venue_name, title=title)
+
+
+# ================================================================ positive check + trim (owner update 3, 2026-12-06)
+#
+# `describes_event(text, row)`: the code-only POSITIVE check. A published description must name the event (or its subject)
+# AND say what the event is or covers. It fails, with a reason code, for text that is about something else.
+# `trim_for_publish(text, row)`: removes whole sentences that state fees, describe the organising society or an
+# off-topic matter (login, hotel booking, newsletter ...), whose place / date conflicts with the stored fields, and
+# strips postcodes; returns the remainder only when it passes `describes_event`. Fees are TRIMMED, never a reason to
+# blank an otherwise good text (RCGP 1949).
+# Both reuse the junk detectors above (`_check_junk`, `_nav_run`, `_heading_run`, `_consent_widget`, the fee / link
+# patterns, `_uninformative`, `place_conflicts` / `logistics_contradictions`); only the classification is new.
+
+DESCRIBES_REASONS = (
+    "empty", "account_prompt", "travel_booking", "price_promo", "venue_or_date_only", "person_names", "menu_nav",
+    "consent_text", "error_page", "newsletter_social", "joining_instructions", "junk_markup", "not_about_event",
+    "no_event_kind",
+)
+
+
+@dataclass(frozen=True)
+class DescribesResult:
+    ok: bool
+    reason: Optional[str] = None
+    detail: str = ""
+
+
+@dataclass(frozen=True)
+class TrimResult:
+    text: Optional[str]
+    removed: List[str] = field(default_factory=list)
+    reason: Optional[str] = None
+
+
+# Event-kind nouns shared with description_rewrite (its intro / org-line rules).
+EVENT_NOUNS = (r"event|events|course|courses|conference|congress|congresses|meeting|meetings|symposium|workshop|"
+               r"workshops|webinar|webinars|masterclass|masterclasses|summit|forum|programme|program|day|days|seminar|"
+               r"school|bootcamp|training|session|sessions|convention|week|assembly|series|lecture|update|clinic|"
+               r"module|modules|package|e-?learning")
+_KIND_RX = re.compile(r"(?i)\b(?:" + EVENT_NOUNS + r"|conventions?|exams?|examinations?|assessments?|symposia|talks|"
+                      r"presentations?|teaching|curricul(?:um|a)|colloquium|retreat|hackathon|webcasts?|lectures?|awards?|"
+                      r"resources?|guides?|discussions?|education(?:al)?|learning|credentialing|panels?|debates?|showcase|"
+                      r"exhibitions?|competitions?|prizes?|fellowships?|schemes?|pathways?|drop-?ins?|town halls?|"
+                      r"classes|clinics?|rounds|journal clubs?|network(?:ing)?|tours?|visits?|receptions?|dinners?|lunch(?:es)?|socials?|"
+                      r"meet-?ups?|breakfasts?|evenings?|walks?|trips?|overviews?|introductions?|roadshows?|concerts?|carol services?|"
+                      r"celebrations?|festivals?|open days?|grand rounds?|yoga|workshops?)\b")
+_IMPERATIVE_RX = re.compile(
+    r"(?i)^\W*(?:advance|improve|enhance|master|deepen|strengthen|refresh|understand|apply|practi[sz]e|hear|meet|review|examine|"
+    r"address|connect|share|develop|update|focus|get|dive|take|see|discover|experience|enjoy|boost|sharpen|refine|use|build|"
+    r"gain|learn|explore|train|prepare|advocate|network)\b")
+INTRO_RX = re.compile(
+    r"(?i)^\W*(?:(?:[\w'’-]+,?\s+){0,6}?(?:" + EVENT_NOUNS + r")\b|"
+    r"join|welcome|designed|aimed|created|developed|delivered|run\b|organi[sz]ed|hosted|held|learn|explore|discover|gain|"
+    r"prepare|dial|train|develop|build|an? )|\b(?:this|these|our)\s+(?:[\w'’-]+,?\s+){0,4}?(?:" + EVENT_NOUNS + r")\b")
+CONTINUATION_RX = re.compile(
+    r"(?i)^\W*(?:the\s+)?(?:presentations?|sessions?|talks?|speakers?|faculty|panel(?:l?ists)?|discussions?|lectures?)\s+"
+    r"(?:will|then|would|shall)\b|^\W*(?:together|then|finally|next|afterwards|subsequently|in addition)\b[, ]")
+# "This event is organised by the Croatian Society ..." says who runs the event, not what it is or covers.
+_ORGANISED_BY_ONLY_RX = re.compile(r"(?i)^(?:this|the|our)\b[^.]{0,60}\b(?:organi[sz]ed|hosted|run|delivered|presented|supported|sponsored)"
+                                   r" by\b[^.]{0,120}\.?$")
+_DEICTIC_NOUNS = (r"conference|congress|meeting|course|workshop|symposium|webinar|masterclass|summit|forum|seminar|programme|"
+                  r"program|event|study day|training|school|series|bootcamp|convention|exam|module|lecture")
+_DEICTIC_RX = re.compile(r"(?i)\b(?:this|these|the|our|each)\s+(?:[a-z-]+\s+){0,3}?(?:" + _DEICTIC_NOUNS + r")s?\b")
+_COVERS_RX = re.compile(
+    r"(?i)\b(?:cover(?:s|ed|ing)?|focus(?:es|ed|ing)?\s+on|explor(?:e|es|ing)|bring(?:s|ing)?(?:\s+together)?|offer(?:s|ed|ing)?|"
+    r"teach(?:es|ing)?|introduc(?:e|es|ing)|designed\s+(?:for|to)|aimed\s+at|will\s+learn|learn(?:s|ing)?|provid(?:e|es|ing)|"
+    r"examin(?:e|es|ing)|address(?:es|ing)?|discuss(?:es|ing)?|look(?:s|ing)?\s+at|includ(?:e|es|ing)|feature[sd]?|"
+    r"showcas(?:e|es|ing)|review(?:s|ing)?|aims?\s+to|giv(?:e|es|ing)|help(?:s|ing)?|enabl(?:e|es|ing)|explain(?:s|ing)?|"
+    r"convene[sd]?|present(?:s|ing)?|highlight(?:s|ing)?|is\s+for|are\s+for|gain|gains|connect|trains?|equip(?:s|ped)?|"
+    r"develop(?:s|ing)?|recogni[sz]es?|celebrat\w+|experience[sd]?|meets|share[sd]?|sharing|support(?:s|ing)?|prepares?\s+(?:you|delegates|trainees|"
+    r"candidates|doctors|clinicians)|understand(?:ing)?|improv(?:e|es|ing)|manag(?:e|es|ing)|recogni[sz]ing)\b")
+
+# ---- sentence-level "about something else" patterns (what _check_junk has no code for)
+_ACCOUNT_RX = re.compile(
+    r"(?i)\b(?:log|sign)[- ]?(?:in|into)\b|\bmy account\b|\byour (?:account|profile|membership|password|username|login)\b|"
+    r"\b(?:create|register|set up|manage|update|renew|access) (?:an? |your |the )?(?:account|profile|membership|login)\b|"
+    r"\bforgot(?:ten)? (?:your )?(?:password|username)\b|\bmember(?:s)? (?:login|area|portal)\b")
+_TRAVEL_RX = re.compile(
+    r"(?i)\b(?:reserve|reserving|reservations?|book(?:ing)?)\b.{0,40}\b(?:hotels?|rooms?|accommodation|flights?|travel)\b|"
+    r"\b(?:hotels?|accommodation)\b.{0,50}\b(?:rates?|reserv\w+|booking|block|discount|available|options?)\b|"
+    r"\bexclusive rates?\b|\binvitation letters?\b|\bvisas?\b|\btravel (?:reimbursement|information|arrangements)\b|"
+    r"\brewards? points\b")
+_PROMO_RX = re.compile(
+    r"(?i)\bsave up to\b|\b\d+\s?%\s?(?:off|discount|saving)|\bspecial offers?\b|\blimited (?:time|offer|places|spaces)\b|"
+    r"\boffer ends\b|\breduced (?:rate|price|fee|cost)s?\b|\bsecure your (?:place|seat|spot)\b|\bspaces? (?:remain|left)\b|"
+    r"\bdiscount codes?\b|\bpromo(?:tion(?:al)?)?\s+(?:code|offer|price|rate)s?\b|\buse code\b|\bsold out\b|"
+    r"\bcomplimentary (?:registration|ticket|entry|admission|pass|lunch|dinner)\b|"
+    r"\bfree (?:entry|admission)\b")
+_SOCIAL_RX = re.compile(
+    r"(?i)\b(?:un)?subscribe\b|\bnewsletters?\b|\bmailing list\b|\bfollow us\b|\bfollow @|\blike us on\b|"
+    r"\b(?:twitter|facebook|linkedin|instagram|tiktok)\b|\bsocial media\b|\bhashtag\b|"
+    r"\bshare (?:this|on)\b|\bstay (?:up to date|in touch|informed|connected)\b|\bget (?:the )?latest (?:news|updates)\b|"
+    r"\bjoin (?:our|the) (?:community|network|mailing)\b")
+_ERRORPAGE_RX = re.compile(
+    r"(?i)\b404\b|\bsomething went wrong\b|\ban error (?:has )?occurred\b|\bserver error\b|\bservice unavailable\b|"
+    r"\bbad gateway\b|\boops\b|\bforbidden\b|\bpage (?:cannot|can't|could not) be (?:found|displayed)\b")
+
+# ---- person names: "Speakers include A B, C D and E F", "Dr A B, Prof C D" and "Name , University, City, State The goal ..."
+_PERSON_TITLE = r"(?:Dr|Prof|Professor|Mr|Mrs|Ms|Miss|Sir|Dame)\.?"
+_CREDENTIALS = {"MD", "PHD", "FRCP", "FRCS", "FRCR", "FRCPATH", "FRCA", "FRCPSYCH", "FRCOG", "FRCEM", "MBBS", "MRCP", "DM",
+                "MSC", "BSC", "RN", "DPHIL", "MBCHB", "FACC", "FESC", "FAHA", "MPH", "MMED"}
+_NAME_ITEM_RX = re.compile(r"^(?:" + _PERSON_TITLE + r"\s+)?(?:(?:[A-Z]\.?\s+){1,3}[A-Z][A-Za-z'’-]+|"
+                           r"[A-Z][A-Za-z'’-]+(?:\s+(?:[A-Z]\.?|[A-Z][A-Za-z'’-]+)){1,3})$")
+_MORE_ITEMS = {"more", "others", "many more", "etc", "colleagues", "and more"}
+_LEAD_IN_RX = re.compile(r"(?i)^(?:(?:our|the|confirmed|invited|keynote|international)\s+)*(?:speakers?|faculty|chairs?|chairpersons?|"
+                         r"presenters?|panell?ists?|moderators?|organi[sz]ers?|committee|keynotes?)\b\s*(?:include|includes|are|:|-|–)?\s*")
+_INSTITUTION_RX = re.compile(r"\b(?:University|Hospital|Institute|Centre|Center|College|School|Clinic|Foundation|Cancer|Medical|Trust|NHS)\b")
+_FRAG_CONNECTORS = {"of", "the", "and", "for", "&", "de", "von", "van", "at", "in", "la", "le", "del", "di", "du"}
+_SENT_START_RX = re.compile(r"\s(?=(?:The|This|These|Our|We|In|It|A|An|Join|Delegates|Participants|Attendees|Learn|Explore|"
+                            r"Designed|Aimed|Topics|Sessions|Over|During|Each|With|Through|Following)\s+[a-z])")
+
+
+def _name_list(sent: str) -> Optional[str]:
+    """A sentence that is a list of people ("Speakers include Jane Doe, John Roe and Ann Poe"; "Dr A B, Prof C D, E F")."""
+    s = sent.strip().rstrip(".;")
+    lead = bool(_LEAD_IN_RX.match(s))
+    s = _LEAD_IN_RX.sub("", s, count=1) if lead else s
+    items = [i.strip() for i in re.split(r"\s*(?:,|;|\band\b|&)\s*", s) if i.strip()]
+    items = [i for i in items if i.upper().strip(".") not in _CREDENTIALS and i.lower().strip(".") not in _MORE_ITEMS]
+    if len(items) < 3:
+        return None
+    names = [i for i in items if _NAME_ITEM_RX.match(i)]
+    if len(names) < 3 or len(names) < 0.7 * len(items):
+        return None
+    titled = any(re.match(_PERSON_TITLE + r"\s", i) for i in names)
+    if lead or titled or len(names) >= 4:
+        return ", ".join(names[:3])
+    return None
+
+
+def _fragment_like(prefix: str) -> bool:
+    """A glued speaker / affiliation fragment: "Tuveson , Duke University, Durham, North Carolina" (capitalised words and
+    commas only, no verb, no sentence punctuation)."""
+    p = prefix.strip()
+    toks = re.findall(r"[^\s,]+", p)
+    commas = p.count(",")
+    if not (3 <= len(toks) <= 18) or commas < 1:
+        return False
+    if commas < 2 and not _INSTITUTION_RX.search(p):
+        return False
+    for tok in toks:
+        bare = tok.strip("()")
+        if re.search(r"[.!?;:]$", bare) and not re.fullmatch(r"[A-Z]\.", bare):
+            return False
+        if bare.lower() in _FRAG_CONNECTORS or bare[:1].isupper() or bare[:1].isdigit():
+            continue
+        return False
+    return True
+
+
+_LIST_NAME = (r"(?:(?:Dr|Prof|Professor)\.?\s+)?(?:(?:[A-Z]\.\s?){1,3}[A-Z][A-Za-z'’-]+|[A-Z][A-Za-z'’-]+\s+[A-Z][A-Za-z'’-]+)")
+_LEADIN_LIST_RX = re.compile(
+    r"^\W*(?:(?:our|the|confirmed|invited|keynote)\s+)*(?:speakers?|faculty|chairs?|presenters?|panell?ists?|moderators?)\s*:\s*"
+    r"(?:" + _LIST_NAME + r"\s*(?:,\s*(?:and\s+)?|\s+and\s+))+" + _LIST_NAME + r"(?:\s*,?\s*(?:and more|etc\.?))?[.,]?\s*(?=[A-Z]|$)",
+    re.I)
+
+
+def _split_name_fragment(sent: str) -> Tuple[str, str]:
+    """(fragment, rest). A leading speaker / affiliation fragment glued onto a sentence ("Name , University, City The goal
+    of this conference is ..."); or ("whole sentence", "") when the sentence IS such a fragment."""
+    m = _LEADIN_LIST_RX.match(sent)
+    if m and (len(sent) == m.end() or sent[m.end():m.end() + 1].isupper()):
+        return sent[:m.end()], sent[m.end():]
+    for m in _SENT_START_RX.finditer(sent):
+        if _fragment_like(sent[:m.start()]):
+            return sent[:m.start()], sent[m.end():]
+    whole = sent.rstrip(" .")
+    if (_fragment_like(whole) and not _SENT_START_RX.search(sent) and not re.search(r"\d", whole)
+            and (_INSTITUTION_RX.search(whole) or re.search(r"\b(?:Dr|Prof|Professor)\b|\b[A-Z]\.", whole))):
+        return sent, ""
+    return "", sent
+
+
+# ---- the sentence classifier (shared by describes_event and trim_for_publish)
+
+_ABBREV_END_RX = re.compile(r"(?:\b[A-Z]|\b(?:Dr|Prof|Mr|Mrs|Ms|St|vs|Jr|Sr|No))\.$")
+
+
+def _split_sentences(t: str) -> List[str]:
+    """`_sentences`, but a speaker's initial ('C. Veneroni') or an abbreviation ('Dr. Smith') does not end a sentence."""
+    out: List[str] = []
+    for s in _sentences(t, keep_quotes=True):
+        if out and _ABBREV_END_RX.search(out[-1]):
+            out[-1] = out[-1] + " " + s
+        else:
+            out.append(s)
+    return out
+
+def _junk_code(detail: str, t: str) -> str:
+    d = detail.lower()
+    if d.startswith("cookie / consent"):
+        return "consent_text"
+    if d.startswith("cookie / error"):
+        m = _COOKIE_RX.search(t)
+        g = (m.group(0) if m else "").lower()
+        if "cookie" in g:
+            return "consent_text"
+        if re.search(r"log|sign|token|password|credential|session|mfa|2fa|factor", g):
+            return "account_prompt"
+        if "skip to" in g:
+            return "menu_nav"
+        return "error_page"
+    if d.startswith("meeting credentials"):
+        return "joining_instructions"
+    if d.startswith("site maintenance"):
+        return "account_prompt"
+    if d.startswith("network"):
+        return "error_page"
+    if d.startswith("run of"):
+        return "menu_nav"
+    return "junk_markup"
+
+
+def _about_something_else(raw: str, t: str) -> Optional[Tuple[str, str]]:
+    """(reason code, detail) when this chunk (the whole text or one sentence) is about something other than the event."""
+    j = _check_junk(raw, t)
+    if j:
+        return _junk_code(j, t), j
+    for code, rx in (("account_prompt", _ACCOUNT_RX), ("travel_booking", _TRAVEL_RX), ("newsletter_social", _SOCIAL_RX),
+                     ("error_page", _ERRORPAGE_RX)):
+        m = rx.search(t)
+        if m:
+            return code, m.group(0)
+    for rx in (_PRICE_RX, FEE_SENTENCE_RX, _PROMO_RX):
+        m = rx.search(t)
+        if m:
+            return "price_promo", m.group(0).strip()
+    nl = _name_list(t)
+    if nl:
+        return "person_names", nl
+    return None
+
+
+# A sentence that states what attending costs. 'price' / 'fee' are lower-case words only (a speaker called Liz Price is not a
+# fee) and 'cost' counts only as an attendance cost ('rising costs', 'reduce remediation costs' are topics).
+FEE_SENTENCE_RX = re.compile(
+    r"(?i)\bper (?:delegate|person)\b|\bearly[- ]bird\b|\bfree of charge\b|\bfree to attend\b|\bno charge\b|"
+    r"\b(?:registration|booking|attendance|delegate|ticket|conference|course|member(?:ship)?) (?:fees?|prices?|rates?|costs?)\b|"
+    r"\bdiscounts?\b|\bbursar(?:y|ies)\b|\bconcessions?\b|\bpricing\b|\btickets?\b|"
+    r"\bcosts?\s*[:£$€]|\bcosts? (?:is|are|from|per|of (?:attend|registration|the (?:course|conference|event|meeting)))|"
+    r"(?-i:\bfees?\b|\bFees?\b|\bprices?\b|\bPrices\b|(?<![A-Z][a-z]\s)^\W*Price\b)")
+
+
+def _is_known_place(w: str) -> bool:
+    """A title word that is only a place ('Copenhagen', 'Leeds') cannot show that a text is about THIS event."""
+    try:
+        import location
+        d = location._get()
+        k = location._key(w)
+        return k in d.uk_idx or k in d.world_idx
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _names_subject(t: str, title: str) -> bool:
+    """The text carries the event's acronym or a subject word of the
+    title (one matching 5-letter word stem, like `rewrite.mentions_subject`). A title with no subject word at all cannot be
+    checked: accepted. A deictic 'this conference' / 'the course' also names the event."""
+    toks = {_stem(w) for w in _subject_tokens(title) if not w.isdigit() and not _is_known_place(w)}
+    acr = [a for a in re.findall(r"\b[A-Z][A-Za-z]*[A-Z0-9][A-Za-z0-9]*\b", title or "") if len(a) >= 3]
+    if not toks and not acr:
+        return True
+    low = t.lower()
+    if any(re.search(r"(?<![a-z0-9])" + re.escape(a.lower()) + r"(?![a-z])", low) for a in acr):
+        return True
+    have = {_stem(w) for w in re.findall(r"[a-z][a-z'’]+", low)}
+    if toks & have:
+        return True
+    return bool(_DEICTIC_RX.search(t))
+
+
+def describes_event(text: str, row: dict) -> DescribesResult:
+    """Code-only positive check (owner update 3). ok only when the text (a) names the event or its subject and (b) says what
+    the event is or covers, and nothing in it is about something else (see DESCRIBES_REASONS). `row`: conference_name,
+    city, venue_name (others ignored)."""
+    row = row or {}
+    title = row.get("conference_name") or ""
+    raw = html.unescape(text) if isinstance(text, str) else ""
+    t = _norm(raw)
+    if not t or not re.search(r"[A-Za-z0-9]", t):
+        return DescribesResult(False, "empty")
+    hit = _about_something_else(raw, t)
+    if hit:
+        return DescribesResult(False, hit[0], hit[1][:80])
+    for sent in _split_sentences(t):
+        frag, rest = _split_name_fragment(sent)
+        if frag:
+            return DescribesResult(False, "person_names", frag[:80])
+        hit = _about_something_else(sent, sent)
+        if hit:
+            return DescribesResult(False, hit[0], hit[1][:80])
+    if _uninformative(t, title, row.get("city"), row.get("venue_name"), min_words=1, max_left=2):
+        return DescribesResult(False, "venue_or_date_only", "states only when / where the event is")
+    first_sentence = (_split_sentences(t) or [t])[0]
+    if CONTINUATION_RX.match(first_sentence) and not _names_subject(first_sentence, title):
+        return DescribesResult(False, "not_about_event", "opens in the middle of a programme without naming the event")
+    if not _names_subject(t, title):
+        # a description that does not restate the title still names the event when it opens as an introduction of one
+        # ("A two-day course for trainee doctors ...", "An online webinar from ..."); anything else is about something else
+        first = (_split_sentences(t) or [t])[0]
+        if not (INTRO_RX.search(first) or _IMPERATIVE_RX.match(first)) or CONTINUATION_RX.match(first):
+            return DescribesResult(False, "not_about_event", "names neither the event nor its subject")
+    if _ORGANISED_BY_ONLY_RX.match(t) or not (_KIND_RX.search(t) or _COVERS_RX.search(t)):
+        return DescribesResult(False, "no_event_kind", "does not say what the event is or covers")
+    return DescribesResult(True)
+
+
+# ---- trim
+
+_PC = r"\b[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}\b"
+_POSTCODE_RX = re.compile(r"\(\s*" + _PC + r"\s*\)|(?:\bpost ?code:?\s*)?[,;]?\s*" + _PC)
+_SOCIETY_SENT_RX = re.compile(
+    r"(?i)^\W*we\s+(?:are\s+(?:a|an|the)\b|represent\b|promote\b|champion\b|advocate\b|support\b|work\b|exist\b|believe\b|"
+    r"aim\b|were\b|have\s+(?:over|more|been|a)\b)|^\W*our\s+(?:members|society|college|faculty|association|mission|vision|values|"
+    r"network|community|organi[sz]ation|work)\b|\b(?:our|its) (?:mission|vision|values|members|membership)\b|\bwas (?:founded|established) in\b|"
+    r"\b(?:founded|established) in (?:1|2)\d{3}\b|\bwith (?:over|more than) [\d,]+ members\b|\bmembers (?:worldwide|across)\b|"
+    r"\bnon[- ]?profit\b|\bnot[- ]for[- ]profit\b|\bprofessional body\b|\bregistered charity\b")
+_ORG_SUBJECT = r"[A-Z][\w&'’-]*(?:\s+(?:of\s+|for\s+|and\s+|the\s+)?[A-Z][\w&'’-]*){0,5}"
+_ORG_MISSION_RX = re.compile(
+    r"^\W*(?:" + _ORG_SUBJECT + r")\s+(?:and\s+" + _ORG_SUBJECT + r"\s+)?(?:promotes?|coordinates?|advocates?|represents|"
+    r"elevates?|champions|supports (?:its|the) members|is (?:a|an|the) (?:[\w'’-]+\s+){0,3}?(?:society|association|"
+    r"organi[sz]ation|body|college|charity|federation|network|academy|institute|foundation)\b|was (?:founded|established|"
+    r"formed|set up)|is dedicated to|is committed to)|"
+    r"^\W*(?i:(?:to|in order to) (?:create|build|advance|improve|promote|support|achieve) (?:a|an|the) (?:world|future|society))|"
+    r"(?i:\bour (?:mission|vision|members|values)\b|\bnon[- ]?profit\b|\bnot[- ]for[- ]profit\b|"
+    r"\bwith (?:over|more than) [\d,]+ members\b)")
+_WE_PLEASED_RX = re.compile(r"(?i)^\W*we (?:are|were|have|'re)\s+(?:pleased|delighted|excited|proud|thrilled|hosting|holding|running|"
+                            r"offering|launching|announcing)\b|^\W*we (?:will|invite|welcome|look forward)\b")
+
+
+# Tags that mean the stored text was scraped page CHROME (cookie banner, joining credentials, menu, error page): the
+# sentences around such text are not trusted either (owner update 2: RCR 1706/1707, PAS 2990 are blanked, not salvaged).
+_CHROME_TAGS = frozenset({"consent_text", "joining_instructions", "menu_nav", "error_page"})
+
+
+def _strip_postcodes(t: str) -> str:
+    if not _POSTCODE_RX.search(t):
+        return t
+    out = _POSTCODE_RX.sub("", t)
+    out = re.sub(r"\(\s*\)", "", out)
+    out = re.sub(r"\s+([,.;:])", r"\1", out)
+    out = re.sub(r",\s*,", ",", out)
+    out = re.sub(r",\s*([.;:!?])", r"\1", out)
+    return re.sub(r"\s+", " ", out).strip()
+
+
+_CLAUSE_SPLIT_RX = re.compile(r"\s*(?:,|;|\s[–—-]\s|\()\s*|\s+(?:with|at|for|and|but|plus)\s+")
+
+
+def _cut_fee_clause(sent: str) -> Optional[str]:
+    """A sentence whose ONLY fee is a trailing clause ("EEG in the ICU is a meeting on 11 March 2027 discussing EEG ...,
+    with a registration fee of £55.") keeps its first part: the text is cut at the last clause delimiter before the fee.
+    None when the fee is not trailing (more than 6 words follow it), the rest is shorter than 6 words or still has a fee."""
+    hits = [m for m in (rx.search(sent) for rx in (_PRICE_RX, FEE_SENTENCE_RX, _PROMO_RX)) if m]
+    if not hits:
+        return None
+    first = min(hits, key=lambda m: m.start())
+    if len(sent[first.end():].split()) > 6:
+        return None
+    delim = None
+    for d in _CLAUSE_SPLIT_RX.finditer(sent, 0, first.start()):
+        delim = d
+    if delim is None:
+        return None
+    rest = re.sub(r"(?i)\s+(?:priced|costing|costs?|charged|available|offered|at a (?:cost|price) of)$", "",
+                  sent[:delim.start()].rstrip(" ,;–—-("))
+    if _check_truncated(rest + ".") or len(rest.split()) < 6 or any(rx.search(rest) for rx in (_PRICE_RX, FEE_SENTENCE_RX, _PROMO_RX)):
+        return None
+    return rest + "."
+
+
+def _society_sentence(sent: str, title: str) -> bool:
+    """About the organising society rather than the event: 'The Royal College of X is the professional body for ...',
+    'We are ...', 'Our members ...'. A sentence that names the event AND an event-kind noun describes the event."""
+    if not (_ORG_MISSION_RX.search(sent) or _SOCIETY_SENT_RX.search(sent)):
+        return False
+    if _WE_PLEASED_RX.search(sent) and _names_subject(sent, title):
+        return False
+    return not (_KIND_RX.search(sent) and _names_subject(sent, title))
+
+
+def _row_value(row: dict, key: str):
+    return (row or {}).get(key)
+
+
+def row_dates_apply(row: dict) -> bool:
+    """False when the stored start / end dates are not THE dates of the event: a course whose dates come from its sessions
+    (schedule_type 'sessions' / 'local_centres') or an on-demand recording (start_date = access deadline) may state any
+    session / access date."""
+    row = row or {}
+    schedule = str(row.get("schedule_type") or "").lower()
+    sessions = str(row.get("event_type") or "").lower() == "course" and schedule in ("sessions", "local_centres")
+    return not (sessions or row.get("is_on_demand"))
+
+
+def _conflict_tag(sent: str, row: dict, prices) -> Optional[str]:
+    dated = row_dates_apply(row)
+    bad = logistics_contradictions(
+        sent, start_date=_row_value(row, "start_date") if dated else None,
+        end_date=_row_value(row, "end_date") if dated else None, city=_row_value(row, "city"),
+        venue_name=_row_value(row, "venue_name"), prices=prices, region=_row_value(row, "region"),
+        country=_row_value(row, "country"), title=_row_value(row, "conference_name") or "",
+        event_format=_row_value(row, "event_format"), is_on_demand=bool(_row_value(row, "is_on_demand")))
+    if not bad:
+        return None
+    return "date_conflict" if any(b.startswith("date") for b in bad) else "place_conflict"
+
+
+def trim_for_publish(text: str, row: dict, prices=None) -> TrimResult:
+    """Remove from `text` every sentence that must not be published and return what remains (owner update 3):
+    fee / price / discount sentences ('fee_sentence'; a trailing fee clause is cut off instead: 'fee_clause'), registration instructions ('registration_sentence'), sentences about
+    the organising society ('society_sentence'), sentences whose place / date conflicts with the stored fields
+    ('place_conflict' / 'date_conflict'), off-topic sentences (the `describes_event` reason codes: login, hotel booking,
+    newsletter, consent text, name lists ...), a glued speaker / affiliation fragment ('name_fragment') and UK postcodes
+    ('postcode'). The remainder is returned only when it passes `describes_event`; otherwise text is None with the reason
+    (the first removal tag when nothing was left, or the chrome tag: a text that carries cookie / consent text, joining
+    credentials, a menu or an error page is page chrome and is not salvaged). A text with nothing to remove comes back whitespace-normalised, removed=[]."""
+    row = row or {}
+    title = row.get("conference_name") or ""
+    raw = html.unescape(text) if isinstance(text, str) else ""
+    t = re.sub(r"\s+", " ", raw).strip()        # whitespace only: quotes and dashes stay as they were
+    if not t or not re.search(r"[A-Za-z0-9]", t):
+        return TrimResult(None, [], "empty")
+    if _nav_run(raw) or _heading_run(t):
+        return TrimResult(None, [], "menu_nav")          # a pasted menu cannot be trimmed into a description
+    removed: List[str] = []
+    t2 = _strip_postcodes(t)
+    if t2 != t:
+        removed.append("postcode")
+        t = t2
+    kept: List[str] = []
+    for sent in _split_sentences(t):
+        frag, rest = _split_name_fragment(sent)
+        if frag:
+            removed.append("name_fragment")
+            sent = rest
+            if not sent.strip():
+                continue
+        hit = _about_something_else(sent, sent)
+        if hit and hit[0] == "price_promo":
+            cut = _cut_fee_clause(sent)
+            if cut:
+                removed.append("fee_clause")
+                sent, hit = cut, _about_something_else(cut, cut)
+        if hit:
+            removed.append("fee_sentence" if hit[0] == "price_promo" else hit[0])
+            continue
+        if _REGISTER_RX.search(sent):
+            removed.append("registration_sentence")
+            continue
+        if _society_sentence(sent, title):
+            removed.append("society_sentence")
+            continue
+        tag = _conflict_tag(sent, row, prices)
+        if tag:
+            removed.append(tag)
+            continue
+        kept.append(sent)
+    removed = list(dict.fromkeys(removed))
+    chrome = [x for x in removed if x in _CHROME_TAGS]
+    if chrome:
+        return TrimResult(None, removed, chrome[0])      # page chrome in the text: nothing around it can be trusted
+    if not kept:
+        sentence_tags = [x for x in removed if x != "postcode"]
+        return TrimResult(None, removed, (sentence_tags or removed or ["empty"])[0])
+    out = " ".join(kept)
+    res = describes_event(out, row)
+    if not res.ok:
+        return TrimResult(None, removed, res.reason)
+    return TrimResult(out, removed, None)

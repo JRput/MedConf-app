@@ -39,6 +39,11 @@ Decision policy per row (identical to the scrape-time ticket C4)
      (a user-submitted URL is never read by httpx or a headless browser).
   6. In-run memo: rows with the same (fingerprint, conference_name) reuse the first rewritten text without a second AI call.
 
+read_only=True (full-run read phase, ticket E4): phase 1 only. The same stored-text reuse, host-grouped httpx reads and serial browser
+retry as above (and, with apply=True, the same save_page), then every row is reported as action 'read' (page_outcome / page_detail /
+code from the page result, applied 'stored' | 'reused' | 'dry_run' | 'skipped' | 'carried'); NO AI model is built or called, no
+description is decided or written, nothing is marked decided.
+
 Level 2 decisions (recorded 2026-12-06): default 30 AI calls / minute and 6 workers (clamped 5-8); a stored refused / no_usable_text
 read younger than STORED_FAILURE_DAYS (7) is not read again; rows coded blanked_wrong_info are never processed.
 """
@@ -397,6 +402,7 @@ class _Item:
     prices: Optional[List[float]] = None
     host: str = ""
     read: bool = False                 # the page was fetched this run (so it is to be saved)
+    saved: bool = False                # the page read was stored (apply=True: description_store.save_page returned a result)
     skip_reason: Optional[str] = None  # community / safe-fetch row without stored text: never fetched
 
 
@@ -446,8 +452,10 @@ def run_batch(client, rows: Iterable[dict], *, sources: Dict[Any, dict], apply: 
               prices_by_conf: Optional[Dict[int, List[float]]] = None, force_ids: Iterable[int] = (),
               page_getter: Optional[Callable] = None, process: Optional[Callable] = None,
               writer: Optional[Callable] = None, store=None, today: Optional[date] = None,
-              now: Optional[datetime] = None, limiter: Optional[RateLimiter] = None) -> BatchReport:
-    """Process `rows` (live conference dicts). See the module docstring. Never raises for one bad row."""
+              now: Optional[datetime] = None, limiter: Optional[RateLimiter] = None,
+              read_only: bool = False) -> BatchReport:
+    """Process `rows` (live conference dicts). See the module docstring. Never raises for one bad row.
+    `read_only=True`: phase 1 (the page reads) only; no AI model is built or called and nothing is decided."""
     import description_rewrite as DR
     if store is None:
         import description_store as store
@@ -545,12 +553,19 @@ def run_batch(client, rows: Iterable[dict], *, sources: Dict[Any, dict], apply: 
         if apply:
             res = store.save_page(client, it.row["id"], pg, previous=it.sp)
             if res is not None:
+                it.saved = True
                 it.sp = res.stored
                 it.cur_fp = res.stored.fingerprint if pg.outcome == "ok" else (it.sp.fingerprint if it.sp else None)
                 continue
         it.cur_fp = _fingerprint(store, pg.text) if pg.outcome == "ok" and pg.text else (
             it.sp.fingerprint if it.sp is not None else None)
     phase1 = time.time() - p1
+
+    if read_only:
+        stop = "minutes" if (time_up() and any(i.page is None and not i.skip_reason for i in items)) else None
+        report.rows = [_read_only_row(i, apply, DR) for i in items]
+        report.finalise(time.time() - t0, phase1, 0.0, stop)
+        return report
 
     # ---- phase 2: decide + write
     p2 = time.time()
@@ -774,6 +789,31 @@ def run_batch(client, rows: Iterable[dict], *, sources: Dict[Any, dict], apply: 
     report.rows.sort(key=lambda x: order.get(x.id, 0))
     report.finalise(time.time() - t0, phase1, phase2, budget_stop)
     return report
+
+
+def _read_only_row(it: "_Item", apply: bool, DR) -> RowReport:
+    """The report row of one item in a read_only run (nothing decided): the page result, how it was obtained, and what happened to it."""
+    pg = it.page
+    rr = RowReport(id=it.row["id"], title=it.row.get("conference_name") or "", source=it.src.get("society") or it.src.get("source_name"),
+                   host=it.host, old_text=it.row.get("description"), decision="read", stored_text=it.stored_text,
+                   page_seconds=round(it.page_seconds, 2))
+    if it.skip_reason:
+        rr.action, rr.reason, rr.applied = "skipped", it.skip_reason, "skipped"
+        return rr
+    if pg is None:                                       # never read: the time budget ended phase 1
+        rr.action, rr.reason, rr.applied = "carried", "carried_to_next_run", "carried"
+        return rr
+    rr.url, rr.page_outcome, rr.page_detail, rr.page_how = pg.url, pg.outcome, pg.detail, pg.how
+    rr.action, rr.reason = "read", pg.outcome
+    if pg.outcome != "ok":
+        rr.code = DR._PAGE_CODE.get(pg.outcome, "fetch_failed")
+    if it.stored_text:
+        rr.applied = "reused"
+    elif apply:
+        rr.applied = "stored" if it.saved else "not_stored"
+    else:
+        rr.applied = "dry_run"
+    return rr
 
 
 def _fingerprint(store, text: Optional[str]) -> Optional[str]:

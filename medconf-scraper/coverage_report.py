@@ -28,6 +28,12 @@ no coverage entry (no live events). First run / no previous report: never red.
 Sources with fewer than MIN_EVENTS events are advisory only (printed, never red).
 --update-baseline rewrites the baseline from the current numbers.
 
+Description health (owner update 3, ticket E4): `description_failing_positive_check` = the number of LIVE descriptions (every
+non-archived row with a non-empty text, active source or not) that fail description_quality.describes_event, the same function the
+nightly safety net (tools/description_safety_net.py) and the description writer use. It is shown in the report and is RED when > 0
+(`evaluate`, independent of the baseline); a checker crash on one row counts that row as passing (a checker bug must not turn
+the gate red). `description_ok_pct` is unchanged.
+
 Course-hub safety nets (Resus course-hub mission, 2026-12-05). Course hubs = sources with
 scraper_sources.default_event_type = 'course' plus any source whose extractor sets
 ALWAYS_REDETAIL. Per hub source: courses_live and sessions_future (course_sessions with
@@ -103,6 +109,20 @@ def description_ok(c: dict) -> bool:
         return False
 
 
+def description_fails_positive_check(c: dict) -> bool:
+    """True when the row has a non-empty description that fails description_quality.describes_event (the positive check)."""
+    text = c.get("description")
+    if not isinstance(text, str) or not text.strip():
+        return False                       # nothing published: not a failing description
+    try:
+        return not description_quality.describes_event(text, c).ok
+    except Exception:  # noqa: BLE001 - a checker bug must not turn the gate red
+        return False
+
+
+POSITIVE_FAIL_IDS_MAX = 200
+
+
 def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set) -> dict:
     """Pure function. sources = active scraper_sources rows; confs = non-archived rows."""
     acc: dict[int, dict] = {}
@@ -121,7 +141,15 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
     # `contains_logistics` counts OK; NULL / empty is `empty` = not OK). Computed from the text, not from the
     # stored code, so it works before every row has been re-checked. n/a when `description` was not fetched.
     has_desc = any("description" in c for c in confs)
+    failing_ids: list[int] = []
+    failing_n = 0
+    failing_by_source: dict[str, int] = {}
     for c in confs:
+        if has_desc and description_fails_positive_check(c):        # every live row, active source or not
+            failing_n += 1
+            failing_by_source[str(c.get("source_id"))] = failing_by_source.get(str(c.get("source_id")), 0) + 1
+            if len(failing_ids) < POSITIVE_FAIL_IDS_MAX:
+                failing_ids.append(c["id"])
         a = acc.get(c.get("source_id"))
         if a is None:
             continue
@@ -196,7 +224,10 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
         row = fmt(a)
         row["name"], row["society"] = a["name"], a["society"]
         out[str(sid)] = row
-    return {"sources": out, "totals": fmt(tot)}
+    totals = fmt(tot)
+    totals["description_failing_positive_check"] = failing_n if has_desc else None
+    return {"sources": out, "totals": totals, "description_failing_ids": failing_ids,
+            "description_failing_by_source": failing_by_source}
 
 
 def recent_source_ids(sources: list[dict], now: datetime, days: int = RECENT_DAYS) -> list[int]:
@@ -279,6 +310,9 @@ def evaluate(baseline: dict | None, current: dict, recent_ids: list[int],
         advisories.append(f"source {sid} ({name}): {m} fell {bv:.1f}% -> {nv:.1f}% "
                           f"(-{bv - nv:.1f} pp, only {n} events: advisory)")
     hp, ha = evaluate_course_hubs(baseline, current, previous)
+    n_fail = (current.get("totals") or {}).get("description_failing_positive_check")
+    if n_fail:                  # RED while any live description fails the positive check (no baseline, no second report needed)
+        problems.append(f"live descriptions failing the positive check: {n_fail}")
     return problems + hp, advisories + ha
 
 
@@ -442,7 +476,15 @@ def render_markdown(current: dict, problems: list[str], day: str, advisories: li
              f"Global: {t['events']} events | fees {f(t['fees_pct'])} | abstracts {f(t['abstracts_pct'])} "
              f"| venue {f(t['venue_pct'])} | city {f(t['city_pct'])} | country {f(t.get('country_pct'))} "
              f"| UK region {f(t.get('region_pct'))} | descriptions ok {f(t.get('description_ok_pct'))}",
-             f"Location pending (TBC): {t.get('location_pending_n', 0)} events", ""]
+             f"Location pending (TBC): {t.get('location_pending_n', 0)} events"]
+    nf = t.get("description_failing_positive_check")
+    lines.append("Live descriptions failing the positive check: " + ("n/a" if nf is None else str(nf)) + " (must be 0)")
+    ids = current.get("description_failing_ids") or []
+    if nf:
+        by = current.get("description_failing_by_source") or {}
+        lines.append("  by source: " + ", ".join(f"{k}: {v}" for k, v in sorted(by.items(), key=lambda kv: -kv[1])[:15])
+                     + "; ids: " + ", ".join(str(i) for i in ids[:30]) + (" ..." if len(ids) > 30 or nf > len(ids) else ""))
+    lines.append("")
     lines += ["**Regressions:** " + ("none" if not problems else ""), ""]
     lines += [f"- {p}" for p in problems]
     if provenance:
@@ -576,7 +618,8 @@ def main() -> int:
         with open(summ, "a", encoding="utf-8") as fh:
             fh.write(md)
     if args.update_baseline:
-        clean = {k: v for k, v in current.items() if k not in ("regressions", "advisories", "stale_courses")}
+        clean = {k: v for k, v in current.items() if k not in ("regressions", "advisories", "stale_courses",
+                                                           "description_failing_ids", "description_failing_by_source")}
         bp.write_text(json.dumps(clean, indent=2))
         print(f"baseline updated: {bp}")
         return 0
