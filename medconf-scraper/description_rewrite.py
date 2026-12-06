@@ -38,6 +38,7 @@ _MARKETING_RX = re.compile(
     r"state[- ]of[- ]the[- ]art|unrivalled|unrivaled|unmissable|must[- ]attend|"
     r"leading\s+(?:experts?|specialists?|organi[sz]ations?|providers?|events?|conferences?|congress(?:es)?|voices|"
     r"authorit(?:y|ies)|figures|cent(?:re|er)s?)|(?:\ba|\bthe|\bone of the)\s+leading\b|"
+    r"largest|biggest|most comprehensive|redefin\w+|what(?:'s| is) possible|"
     r"policy advocacy|advocacy|scholarly programs?|our mission|world[- ]famous)\b")
 # Lines that describe the ORGANISATION, not the event: never a source for a claim.
 _ORG_LINE_RX = re.compile(
@@ -495,14 +496,25 @@ _FMT_WORDS = {
 }
 
 
-def stored_format_statement(text: str, fmt: Optional[str]) -> bool:
-    """True when `text` states the event's format and that is exactly what the stored row says: the row, not the
-    page, supports it (the prompt allows the format when the stored format says so)."""
+def stored_format_statement(text: str, fmt: Optional[str], title: str = "") -> bool:
+    """True when `text` ONLY states the event's format and that is exactly what the stored row says: after removing
+    the format words, the title's own words and generic event words NO content stem remains. A sentence that also
+    says something else ("the in-person course includes cadaveric dissection") is verified normally."""
     f = (fmt or "").lower().replace("-", "_")
     f = {"inperson": "in_person", "virtual": "online", "on_demand": "online"}.get(f, f)
     if f not in _FMT_WORDS:
         return False
-    return bool(_FMT_WORDS[f].search(text)) and not any(rx.search(text) for k, rx in _FMT_WORDS.items() if k != f)
+    if not _FMT_WORDS[f].search(text) or any(rx.search(text) for k, rx in _FMT_WORDS.items() if k != f):
+        return False
+    rest = text
+    for rx in _FMT_WORDS.values():
+        rest = rx.sub(" ", rest)
+    tw = {_ckey(w) for w in re.findall(r"[a-z][a-z'’]{2,}", (title or "").lower())}
+    return not (_content_stems(rest, tw) - {_ckey(w) for w in _FMT_FILLER})
+
+
+_FMT_FILLER = ("held", "offered", "delivered", "taking", "place", "format", "attend", "attendance", "participate",
+               "available", "delegates")
 
 
 def claim_check(text: str, page: str, llm, title: str = "", fmt: Optional[str] = None) -> tuple:
@@ -522,7 +534,7 @@ def claim_check(text: str, page: str, llm, title: str = "", fmt: Optional[str] =
         return ["claim check unreadable"], reply
     issues = []
     for c in claims:
-        if stored_format_statement(str(c.get("claim") or ""), fmt):
+        if stored_format_statement(str(c.get("claim") or ""), fmt, title):
             continue
         if (not c.get("supported") or not _quote_in_page(str(c.get("quote") or ""), page)
                 or not _quote_carries_claim(str(c.get("claim") or ""), str(c.get("quote") or ""), title, page)):
@@ -601,7 +613,7 @@ def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
         if bad:
             issues.append("names / numbers not in the page text: " + ", ".join(bad[:5]))
         fmt_row = row.get("event_format") or ("on_demand" if row.get("is_on_demand") else None)
-        bad_s = [x for x in unsupported_sentences(text, source, kw["title"]) if not stored_format_statement(x, fmt_row)]
+        bad_s = [x for x in unsupported_sentences(text, source, kw["title"]) if not stored_format_statement(x, fmt_row, kw["title"])]
         if bad_s:
             issues.append("sentence not supported by the page text (use only facts the page states): "
                           + "; ".join(x[:80] for x in bad_s[:2]))
@@ -665,7 +677,7 @@ def _sentence_flags(sent: str, row: dict, source: str, title: str, fmt: Optional
         pass
     if ungrounded_terms(sent, source, title):
         return True
-    return bool(unsupported_sentences(sent, source, title)) and not stored_format_statement(sent, fmt)
+    return bool(unsupported_sentences(sent, source, title)) and not stored_format_statement(sent, fmt, title)
 
 
 def _claim_sentence(claim: str, sents: List[str]) -> Optional[int]:

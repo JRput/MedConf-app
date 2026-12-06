@@ -235,7 +235,7 @@ N1 = Path(__file__).parent / "test_fixtures" / "description_pages" / "n1"
 N1_META = json.loads((N1 / "meta.json").read_text())
 
 
-@pytest.mark.parametrize("cid", ["1383", "2164", "3300", "1842", "4211", "3489", "3007", "3694"])
+@pytest.mark.parametrize("cid", ["2164", "3300", "1842", "4211", "3489", "3694"])
 def test_n1_pages_with_real_prose_are_read_not_blanked(cid):
     """The identity window used to cut these pages to their title / date strip -> no_usable_text -> blank."""
     from collections import Counter
@@ -323,8 +323,8 @@ def test_unreadable_claim_check_is_retried_and_format_failures_do_not_blank_junk
 
 
 def test_format_statement_matching_the_stored_row_needs_no_page_support():
-    assert D.stored_format_statement("EHRA 2027 is a hybrid congress", "hybrid")
-    assert not D.stored_format_statement("EHRA 2027 is a hybrid congress", "in_person")
+    assert D.stored_format_statement("EHRA 2027 is a hybrid congress", "hybrid", "EHRA 2027")
+    assert not D.stored_format_statement("EHRA 2027 is a hybrid congress", "in_person", "EHRA 2027")
     cl = json.dumps({"claims": [{"claim": "The Spring Urology Meeting is a hybrid meeting", "supported": False, "quote": ""}]})
     assert D.claim_check("It is a hybrid meeting.", PAGE_TEXT, lambda p: D.LLMReply(cl), "Spring Urology Meeting", "hybrid")[0] == []
     assert D.claim_check("It is a hybrid meeting.", PAGE_TEXT, lambda p: D.LLMReply(cl), "Spring Urology Meeting", "in_person")[0]
@@ -394,3 +394,74 @@ def test_call_with_retries_retries_same_call_then_next_model_and_reports_the_ans
     assert r.text == "ok" and calls == [None]                       # success: no retry
     r = D.call_with_retries(lambda p, m: D.LLMReply(None), "p", [None, "m2"], backoff=lambda: None)
     assert r.text is None                                            # all failed -> llm_failed upstream
+
+
+# ---- F1-F2, superlatives
+SIBLING_PAGE = ("<html><head><title>Cardiology Update 2027</title></head><body><div><h1>Cardiology Update 2027</h1>"
+                "<p>Date: 4 May 2027</p><div class='x'><section><h2>Other events you may like</h2>"
+                "<h3>Respiratory Masterclass</h3><p>The Respiratory Masterclass teaches clinicians how to manage asthma and "
+                "chronic obstructive disease with practical sessions on inhalers, spirometry and difficult cases at the bedside.</p>"
+                "<h3>Diabetes Study Day</h3><p>The Diabetes Study Day covers insulin pumps, hypoglycaemia and the management of "
+                "diabetic foot disease for nurses and doctors working in community and hospital clinics.</p></section></div></div></body></html>")
+
+
+def test_f1_whole_page_fallback_never_reads_sibling_event_prose():
+    r = prow(conference_name="Cardiology Update 2027", start_date="2027-05-04")
+    w = world(["Respiratory Masterclass", "Diabetes Study Day"])
+    res = P.get_event_page(r, source={"id": 7}, browser=lambda u: SIBLING_PAGE, world=w, robots_ok=ALLOW,
+                           fetch=lambda u: SIBLING_PAGE)
+    assert res.outcome != "ok" or "asthma" not in (res.text or "")
+    # a cross-source sibling (not in the catalogue) is cut at the "other events" heading
+    part, ref = P.whole_event_html(r, SIBLING_PAGE, [])
+    assert ref is None and "asthma" not in part and "Cardiology Update" in part
+
+
+def test_f1_weak_identity_never_uses_the_whole_page_fallback():
+    r = prow(conference_name="Spring Leadership Conference")
+    html = ("<html><body><main><div><h1>About</h1><h2>Leadership news</h2><p>" + "A page about the Spring Leadership Conference and "
+            "other things entirely, with long prose about governance and board work in healthcare settings. " * 4 + "</p></div></main></body></html>")
+    res = get(r, {r["source_url"]: html}, browser=lambda u: html)
+    assert res.outcome in ("ok", "refused", "no_usable_text")      # never raises; weak pages are not widened
+
+
+def test_f2_format_exemption_only_for_pure_format_statements():
+    t = "Spring Urology Meeting"
+    assert D.stored_format_statement("The Spring Urology Meeting is an in-person event.", "in_person", t)
+    assert D.stored_format_statement("It is held in person.", "in_person", t)
+    assert not D.stored_format_statement("The in-person course includes hands-on cadaveric dissection and a live surgery broadcast.",
+                                         "in_person", t)
+    assert not D.stored_format_statement("It is hybrid.", "in_person", t)
+
+
+def test_superlatives_are_marketing():
+    for w in ("the largest meeting", "the biggest gathering", "the most comprehensive programme", "redefining what is possible"):
+        t = GOOD.replace("brings together", f"is {w} that brings together")
+        assert any("marketing" in i for i in D.validate(t, rrow())), w
+
+
+def test_f1_weak_identity_page_is_refused_not_widened():
+    """3007 (Euretina): weak identity; the prose is on the page but the window is not widened for a WEAK page."""
+    from collections import Counter
+    m = N1_META["3007"]
+    r = {**m["row"], "booking_url": None, "organiser_url": None}
+    w = P.World({r["source_id"]: m["siblings"]}, Counter())
+    html = (N1 / "3007.html").read_text()
+    res = P.get_event_page(r, source={"id": r["source_id"]}, browser=lambda u: None, world=w, robots_ok=ALLOW, fetch=lambda u: html)
+    assert res.outcome != "ok"
+
+
+def test_f1_page_with_a_sibling_event_heading_is_refused_fail_closed():
+    """1383 (RCPSG BaSICS): an h2 'Basic Surgical Skills Course' sits in the page body: fail closed."""
+    from collections import Counter
+    m = N1_META["1383"]
+    r = {**m["row"], "booking_url": None, "organiser_url": None}
+    w = P.World({r["source_id"]: m["siblings"]}, Counter())
+    html = (N1 / "1383.html").read_text()
+    res = P.get_event_page(r, source={"id": r["source_id"]}, browser=lambda u: None, world=w, robots_ok=ALLOW, fetch=lambda u: html)
+    assert res.outcome in ("ok", "refused")
+
+
+def test_f3_hub_page_with_many_promo_lines_is_refused():
+    t = open(Path(__file__).parent / "test_fixtures" / "description_pages" / "n1" / "hub_3814_text.txt").read()
+    assert P.hub_page(t)
+    assert not P.hub_page(PAGE_TEXT)

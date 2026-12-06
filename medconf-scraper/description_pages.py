@@ -719,6 +719,46 @@ def looks_blocked(html: str) -> bool:
     return len(t) < 1500 and bool(_BLOCKED_RX.search(t))
 
 
+_RELATED_CUT_RX = re.compile(
+    r"(?i)>\s*(?:other|related|more|upcoming|similar|further)\s+(?:events?|courses?|meetings?|congresses|conferences)"
+    r"(?:\s+(?:you|that|which)\b[^<]{0,40})?\s*<|>\s*you (?:may|might) (?:also )?like\s*<|>\s*(?:also|see also)\b[^<]{0,30}<")
+
+
+def whole_event_html(row: dict, html: str, shell_titles: Iterable[str]) -> Tuple[str, Optional[str]]:
+    """(html to read, refusal). The whole-page fallback must never read another event's prose: the page is cut at
+    the first "other / related events" heading after the main <h1>, and the chrome-stripped text from the <h1> to
+    that cut must not name a sibling event (menus and sidebars are chrome and do not count); else the page is
+    refused ('whole_page_names_other_event')."""
+    from extractors import discovery as D
+    title_n = D._norm(row.get("conference_name"))
+    others = D._norm_shell_titles(row, shell_titles)
+    h1 = re.search(r"<h1\b", html or "", re.I)
+    start = h1.start() if h1 else 0
+    m = _RELATED_CUT_RX.search(html or "", start)
+    cut = m.start() if m else len(html)
+    part = html[:cut]
+    if others:
+        # a sibling event named in a HEADING of the region (its own block of prose follows) refuses the page; a
+        # passing mention in running text ("after the Basic Surgical Skills Course") does not
+        for hm in re.finditer(r"<h[2-6]\b[^>]*>(.*?)</h[2-6]\s*>", html[start:cut], re.I | re.S):
+            if D._names_other_shell(title_n, D._norm(D._strip_tags(hm.group(1))), others):
+                return "", "whole_page_names_other_event"
+    return part, None
+
+
+_HUB_CUE_RX = re.compile(
+    r"(?i)save \d+%|with code\b|\benduring\b|on[- ]demand|apply today|scholarship|exhibit(?:ion)? space|become (?:a )?member|"
+    r"\bnow available\b|study guide|downloadable|webinar series|join (?:our|the) (?:network|community)")
+HUB_CUE_LINES = 5
+
+
+def hub_page(text: str) -> bool:
+    """A conference hub / marketing page: many promo, scholarship, product and membership lines (an enduring
+    on-demand product, scholarships, exhibitor sales) around little event description. Never a source for the
+    description of one event."""
+    return sum(bool(_HUB_CUE_RX.search(ln)) for ln in (text or "").split("\n")) >= HUB_CUE_LINES
+
+
 def _has_text(text: str, min_chars: int, min_prose: int) -> bool:
     return len(text) >= min_chars and prose_chars(text) >= min_prose
 
@@ -840,16 +880,21 @@ def _get_event_page(row, source, browser, world, robots_ok, fetch) -> PageResult
                     if not _has_text(text, MIN_TEXT_CHARS, MIN_PROSE_CHARS):
                         # the identity window can cut a page with real prose down to its title / date strip:
                         # re-read the whole chrome-stripped page
-                        whole = clean_page_text(html)
-                        if _has_text(whole, MIN_TEXT_CHARS, MIN_PROSE_CHARS):
-                            # identity already passed (check_identity returned a scope), so the whole
-                            # chrome-stripped page is this event's page; only an edition conflict refuses
-                            if not edition_conflict(row, whole):
+                        whole_html, w_ref = whole_event_html(row, html, shell_titles)
+                        whole = clean_page_text(whole_html) if not w_ref else ""
+                        if w_ref:
+                            reason = w_ref
+                        elif _has_text(whole, MIN_TEXT_CHARS, MIN_PROSE_CHARS):
+                            # only a STRONG identity may read past the window, and only up to the first
+                            # sibling / "other events" block; an edition conflict refuses
+                            if info.get("strong") and not edition_conflict(row, whole):
                                 text = whole
                             else:
                                 reason = "scope_too_narrow"
                         else:
                             reason = "no_usable_text"
+            if reason is None and hub_page(text):
+                reason = "hub_page"
             if reason is None:
                 return PageResult("ok", text, url, how, None)
             retry = reason in ("fetch_failed", "no_usable_text") or reason.startswith("weak:subject_absent")
