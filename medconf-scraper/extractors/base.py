@@ -68,6 +68,19 @@ class BaseExtractor(ABC):
         self.source_id = source["id"]
         self.source_name = source.get("source_name", "")
 
+    @classmethod
+    def description_page_text(cls, row: Dict[str, Any], tools: Any) -> Optional[str]:
+        """Optional hook for the description rewrite (description_pages.get_event_page): the text of THIS
+        event's page as the extractor itself reads it, for sources whose per-event text is not in the plain
+        HTML of the stored URL (a listing card, a REST / wp-json record, a client-rendered page).
+
+        `row` is the stored conference row; `tools` is description_pages.PageTools (robots-gated, paced
+        `get` / `get_json` / `render`, no User-Agent of its own; set `tools.url`, `tools.reason`).
+        Return the text (HTML already stripped), "" when the event's data genuinely carries no prose (set
+        `tools.reason` to say why), or None when the hook does not apply (the generic page path runs).
+        Default None: the generic path."""
+        return None
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         """
         Optional listing-phase override. Return a list of shell dicts to

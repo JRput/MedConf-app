@@ -1,0 +1,9 @@
+-- [0007] after 20261205000007_description_backups.sql (one SELECT ... AS ok per line; every row must be true)
+SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='description_backups' AND column_name IN ('id','conference_id','run_id','old_description','old_quality','new_description','new_quality','reason','created_at','expires_at','restored_at')) = 11 AS ok
+SELECT (SELECT relrowsecurity FROM pg_class WHERE oid='public.description_backups'::regclass) AND NOT EXISTS (SELECT 1 FROM pg_policy WHERE polrelid='public.description_backups'::regclass) AS ok
+SELECT NOT has_table_privilege('anon','public.description_backups','SELECT') AND NOT has_table_privilege('authenticated','public.description_backups','SELECT') AND NOT has_table_privilege('anon','public.description_backups','INSERT') AND NOT has_table_privilege('authenticated','public.description_backups','UPDATE') AS ok
+SELECT has_table_privilege('service_role','public.description_backups','INSERT') AND has_table_privilege('service_role','public.description_backups','UPDATE') AND has_table_privilege('service_role','public.description_backups','DELETE') AS ok
+SELECT (SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND tablename='description_backups' AND indexname IN ('idx_description_backups_conference','idx_description_backups_run')) = 2 AS ok
+-- the table does not appear in the view or the anon functions
+SELECT (SELECT count(*) FROM pg_proc WHERE oid IN ('public.home_preview()'::regprocedure,'public.event_preview(integer)'::regprocedure,'public.sitemap_events()'::regprocedure) AND prosrc ~ 'description_backups') = 0 AS ok
+SELECT (SELECT count(*) FROM public.description_backups) = 0 AS ok

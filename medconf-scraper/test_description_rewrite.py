@@ -1,8 +1,12 @@
-"""Description rewrite core + capped remediator batch (LLM, fetch and robots mocked)."""
+"""Description rewrite core (LLM and page mocked): selection, format, claim support, blank rules."""
+import json
+from dataclasses import dataclass
+from typing import Optional
+
 import pytest
 
 import description_rewrite as D
-from remediator.fixers import description as F
+
 
 GOOD = ("The Spring Urology Meeting brings together surgeons and trainees for talks on stone management, "
         "reconstructive surgery and robotic techniques. It is aimed at urology consultants, registrars and "
@@ -34,316 +38,11 @@ class LLM:
         return D.LLMReply(a, "mock/model", 100, 50)
 
 
-def run(r=None, llm=None, html=PAGE, **kw):
-    return D.rewrite_row(r or row(), llm or LLM(GOOD), fetch=lambda u: html, robots_ok=lambda u: True, **kw)
 
-
-def test_valid_text_written_and_logged():
-    res = run()
-    assert res.outcome == "written" and res.new_text == GOOD
-    assert res.model == "mock/model" and res.prompt_tokens == 100 and len(res.source_sha256) == 64
-    assert "Privacy" not in res.source_sha256
-
-
-def test_prompt_only_has_clean_main_text():
-    llm = LLM(GOOD)
-    run(llm=llm)
-    p = llm.prompts[0]
-    assert "stone management" in p and "Login" not in p and "Cookies" not in p
-    assert "Do NOT mention dates" in p and "UK English" in p
-
-
-def test_retry_once_with_issue_then_ok():
-    bad = "The Spring Urology Meeting takes place on 4 March 2027 at Leeds Library."
-    llm = LLM(bad, GOOD)
-    res = run(llm=llm)
-    assert res.outcome == "written" and res.calls == 2
-    assert "rejected" in llm.prompts[1]
-
-
-def test_two_failures_gives_none():
-    bad = "Too short."
-    res = run(llm=LLM(bad, bad))
-    assert res.outcome == "validation_failed" and res.new_text is None and res.calls == 2
-
-
-def test_text_without_subject_rejected():
-    off = ("This two day gathering brings together clinicians for talks on cardiac imaging, heart failure "
-           "management and valve disease. It is aimed at cardiologists and echo technicians, and includes "
-           "case discussions and practical scanning sessions throughout the programme for all attendees.")
-    res = run(llm=LLM(off, off))
-    assert res.outcome == "validation_failed" and "subject" in res.detail
-
-
-def test_llm_down_is_transient():
-    assert run(llm=LLM(None)).outcome == "llm_failed"
-
-
-def test_fetch_failure_is_transient():
-    res = D.rewrite_row(row(), LLM(GOOD), fetch=lambda u: None, robots_ok=lambda u: True)
-    assert res.outcome == "fetch_failed" and res.outcome in D.TRANSIENT
-
-
-def test_robots_disallow_refused():
-    res = D.rewrite_row(row(), LLM(GOOD), fetch=lambda u: PAGE, robots_ok=lambda u: False)
-    assert res.outcome == "page_refused" and res.detail == "robots_disallow"
-
-
-@pytest.mark.parametrize("url", ["https://example.org/docs/programme.pdf"])
-def test_refuses_document_pages(url):
-    llm = LLM(GOOD)
-    res = run(row(source_url=url), llm)
-    assert res.outcome == "page_refused" and not llm.prompts
-
-
-@pytest.mark.parametrize("url,why", [
-    ("https://example.org/events/spring-urology-meeting-2025/", "edition:other_year_path"),
-    ("https://example.org/archive/spring-urology-meeting/", "edition:archive_path"),
-])
-def test_identity_refuses_previous_edition_and_archive_pages(url, why):
-    # the page the row points at is never a prior edition by construction; a different URL (e.g. a
-    # booking_url fallback or a stale link) is refused before any text is read
-    r = row(source_url="https://example.org/events/spring-urology-meeting/")
-    assert D.check_identity(r, url, PAGE) == (None, why)
-
-
-def test_refuses_page_naming_another_event_in_heading():
-    other = PAGE.replace("<h1>Spring Urology Meeting</h1>", "<h1>Autumn Urology Congress</h1>")
-    llm = LLM(GOOD)
-    res = run(llm=llm, html=other, shell_titles=["Autumn Urology Congress"])
-    assert res.outcome == "page_refused" and not llm.prompts
-
-
-def test_refuses_shared_page_without_strong_identity():
-    llm = LLM(GOOD)
-    res = run(llm=llm, shared=True, html=PAGE.replace("<h1>Spring Urology Meeting</h1>", "<h1>Events</h1>"))
-    assert res.outcome == "page_refused" and not llm.prompts
-
-
-def test_thin_page_is_no_source_text():
-    res = run(html="<html><body><main><p>Spring Urology Meeting. Book now.</p></main></body></html>")
-    assert res.outcome == "no_source_text"
-
-
-def test_no_url():
-    assert D.rewrite_row(row(source_url=None, booking_url=None), LLM(GOOD)).outcome == "no_url"
-
-
-def test_booking_url_fallback():
-    assert D.pick_page_url(row(source_url="", booking_url="https://x.org/e")) == "https://x.org/e"
-
-
-# ---- remediator batch ------------------------------------------------------------------
-
-class Patcher:
-    def __init__(self, ok=True):
-        self.calls, self.ok = [], ok
-
-    def __call__(self, cid, field, value, expected=None):
-        self.calls.append((cid, field, value, expected))
-        return self.ok
-
-
-def rows(n):
-    return [row(id=i, source_url=f"https://example.org/events/spring-urology-meeting-{i}/",
-                created_at=f"2026-12-0{i}") for i in range(1, n + 1)]
-
-
-def batch(rs, patch, llm, cap=None, html=PAGE, **kw):
-    return F.rewrite_batch(rs, {}, patch, llm=llm, fetch=lambda u: html, robots_ok=lambda u: True, cap=cap, **kw)
-
-
-def test_flag_off_by_default(monkeypatch):
-    monkeypatch.delenv("DESCRIPTION_REWRITE", raising=False)
-    assert F.rewrite_enabled() is False
-    monkeypatch.setenv("DESCRIPTION_REWRITE", "0")
-    assert F.rewrite_enabled() is False
-    monkeypatch.setenv("DESCRIPTION_REWRITE", "1")
-    assert F.rewrite_enabled() is True
-
-
-def test_runner_makes_no_llm_or_batch_call_when_flag_off(monkeypatch):
-    monkeypatch.delenv("DESCRIPTION_REWRITE", raising=False)
-    called = []
-    monkeypatch.setattr(F, "rewrite_batch", lambda *a, **k: called.append(1) or [])
-    import inspect
-    from remediator import runner
-    src = inspect.getsource(runner.remediate_source)
-    assert "if _desc_fixer.rewrite_enabled():" in src       # the only gate in front of the batch
-    assert called == []
-
-
-def test_batch_capped_newest_first_and_cas_write():
-    rs = rows(4)
-    p, llm = Patcher(), LLM(GOOD, GOOD, GOOD, GOOD)
-    log = batch(rs, p, llm, cap=2)
-    assert [e["id"] for e in log] == [4, 3]                  # newest first, capped at 2
-    assert len(llm.prompts) == 2
-    assert p.calls == [(4, "description", GOOD, "Informative session."),
-                       (3, "description", GOOD, "Informative session.")]
-    assert all(e["applied"] == "written" for e in log)
-
-
-def test_passing_rows_are_not_touched():
-    rs = rows(2)
-    rs[0]["description"] = GOOD
-    rs[1]["description"] = GOOD
-    llm = LLM(GOOD)
-    assert batch(rs, Patcher(), llm, cap=5) == [] and not llm.prompts
-
-
-HARMFUL = "All prices are VAT exempt and members benefit from a reduced delegate rate for this study day."
-
-
-def test_null_on_validation_failure_for_a_harmful_stored_text():
-    p = Patcher()
-    log = batch([row(description=HARMFUL)], p, LLM("Too short.", "Too short."), cap=5)
-    assert log[0]["outcome"] == "validation_failed" and log[0]["applied"] == "nulled" and log[0]["reason"] == "fees_admin"
-    assert p.calls == [(1, "description", None, HARMFUL)]
-
-
-def test_thin_stored_text_is_kept_when_no_good_rewrite_and_coded():
-    p = Patcher()
-    r = row(description_quality=None, description_checked_at=None)
-    log = batch([r], p, LLM("Too short.", "Too short."), cap=5)
-    assert log[0]["applied"] == "kept" and log[0]["reason"] == "too_thin"
-    fields = [c[1] for c in p.calls]
-    assert "description" not in fields                                   # text untouched
-    assert (1, "description_quality", "too_thin", None) in p.calls and "description_checked_at" in fields
-
-
-def test_strict_blank_nulls_a_thin_text_too():
-    p = Patcher()
-    log = batch(rows(1), p, LLM("Too short.", "Too short."), cap=5, strict_blank=True)
-    assert log[0]["applied"] == "nulled" and p.calls == [(1, "description", None, "Informative session.")]
-
-
-def test_written_and_nulled_rows_get_their_code_when_the_column_exists():
-    p = Patcher()
-    batch([row(description_quality=None, description_checked_at=None)], p, LLM(GOOD), cap=5)
-    assert (1, "description_quality", "ok", None) in p.calls
-    p2 = Patcher()
-    batch([row(description=HARMFUL, description_quality=None, description_checked_at=None)], p2, LLM("x.", "x."), cap=5)
-    assert (1, "description_quality", "blanked", None) in p2.calls
-
-
-def test_no_good_action_and_constant():
-    for r in ("empty", "junk_markup", "wrong_edition", "template", "fees_admin", "other_event", "truncated"):
-        assert D.no_good_action(r) == "null"
-    for r in ("too_thin", "contains_logistics", None):
-        assert D.no_good_action(r) == "keep" and D.no_good_action(r, strict_blank=True) == "null"
-
-
-def test_batch_paces_and_skips_rows_when_budget_is_nearly_spent():
-    paced = []
-    p, llm = Patcher(), LLM(GOOD, GOOD, GOOD)
-    budgets = iter([500.0, 30.0, 500.0])
-    log = batch(rows(3), p, llm, cap=3, time_left=lambda: next(budgets), pace=paced.append)
-    assert len(log) == 1 and len(paced) == 1 and paced[0].startswith("https://example.org/")
-
-
-def test_non_identity_page_refused_and_harmful_text_nulled_without_llm():
-    other = PAGE.replace("<h1>Spring Urology Meeting</h1>", "<h1>Autumn Urology Congress</h1>")
-    rs = [row(description=HARMFUL)]
-    llm, p = LLM(GOOD), Patcher()
-    log = F.rewrite_batch(rs + [row(id=9, conference_name="Autumn Urology Congress", description=GOOD,
-                                    source_url="https://example.org/events/autumn/")], {}, p, llm=llm,
-                          fetch=lambda u: other, robots_ok=lambda u: True, cap=5)
-    assert log[0]["outcome"] == "page_refused" and not llm.prompts and log[0]["applied"] == "nulled"
-
-
-def test_transient_failure_leaves_row_alone():
-    p = Patcher()
-    log = F.rewrite_batch(rows(1), {}, p, llm=LLM(GOOD), fetch=lambda u: None, robots_ok=lambda u: True, cap=5)
-    assert log[0]["outcome"] == "fetch_failed" and log[0]["applied"] == "left" and p.calls == []
-
-
-def test_cas_miss_is_reported():
-    log = batch(rows(1), Patcher(ok=False), LLM(GOOD), cap=5)
-    assert log[0]["applied"] == "skipped_changed"
-
-
-def test_stop_halts_batch():
-    llm = LLM(GOOD, GOOD)
-    assert batch(rows(3), Patcher(), llm, cap=3, stop=lambda: True) == [] and not llm.prompts
-
-
-# ---------------------------------------------------------------- FV2: candidates, browser retry, grounding
-
-SHELL = "<html><head><title>x</title></head><body><div id='app'></div></body></html>"
-LISTING = ("<html><body><main><h1>Conference calendar</h1><h2>Autumn Urology Congress</h2><p>"
-           + "Upcoming meetings listed by the society. " * 12 + "</p></main></body></html>")
-
-
-def pages(mapping):
-    return lambda u: mapping.get(u)
-
-
-def test_candidate_urls_order_and_organiser_same_host_only():
-    r = row(source_url="https://a.org/e/1", booking_url="https://reg.b.org/x",
-            organiser_url="https://www.reg.b.org/home")
-    assert [w for w, _ in D.candidate_urls(r)] == ["source_url", "booking_url", "organiser_url"]
-    r = row(source_url="https://a.org/e/1", booking_url="https://reg.b.org/x", organiser_url="https://other.org/")
-    assert [w for w, _ in D.candidate_urls(r)] == ["source_url", "booking_url"]
-    assert D.candidate_urls(row(source_url="https://a.org/e", booking_url="https://a.org/e#top")) == [("source_url", "https://a.org/e")]
-
-
-def test_falls_back_to_booking_url_when_source_page_is_refused():
-    r = row(source_url="https://example.org/conference-calendar", booking_url="https://example.org/events/spring-urology-meeting/")
-    f = pages({"https://example.org/conference-calendar": LISTING,
-               "https://example.org/events/spring-urology-meeting/": PAGE})
-    res = D.rewrite_row(r, LLM(GOOD), fetch=f, robots_ok=lambda u: True, shell_titles=["Autumn Urology Congress"],
-                        shared=False)
-    assert res.outcome == "written" and res.page_which == "booking_url" and res.fetch == "httpx"
-    assert res.page_url.endswith("spring-urology-meeting/") and "source_url" in res.candidates[0]
-    assert res.log_fields(1)["page_which"] == "booking_url"
-
-
-def test_robots_gate_applies_to_every_candidate():
-    r = row(source_url="https://a.org/e/1", booking_url="https://b.org/e/1")
-    seen = []
-    res = D.rewrite_row(r, LLM(GOOD), fetch=lambda u: seen.append(u) or PAGE,
-                        robots_ok=lambda u: False)
-    assert res.outcome == "page_refused" and not seen
-
-
-def test_browser_retry_once_for_empty_shell_and_logged():
-    calls = []
-    def browser(u):
-        calls.append(u)
-        return PAGE
-    res = D.rewrite_row(row(), LLM(GOOD), fetch=lambda u: SHELL, robots_ok=lambda u: True, browser_fetch=browser)
-    assert res.outcome == "written" and res.fetch == "browser" and len(calls) == 1
-    assert res.log_fields(1)["fetch"] == "browser"
-
-
-def test_browser_retry_for_subject_absent_and_only_once_per_row():
-    absent = SHELL
-    calls = []
-    def browser(u):
-        calls.append(u)
-        return SHELL
-    r = row(source_url="https://example.org/events/a/", booking_url="https://example.org/events/b/")
-    res = D.rewrite_row(r, LLM(GOOD), fetch=lambda u: absent, robots_ok=lambda u: True, browser_fetch=browser)
-    assert res.outcome != "written" and len(calls) == 1
-
-
-def test_browser_pages_go_through_the_identity_gate():
-    other = PAGE.replace("<h1>Spring Urology Meeting</h1>", "<h1>Autumn Urology Congress</h1>")
-    llm = LLM(GOOD)
-    res = D.rewrite_row(row(), llm, fetch=lambda u: SHELL, robots_ok=lambda u: True,
-                        browser_fetch=lambda u: other, shell_titles=["Autumn Urology Congress"])
-    assert res.outcome == "page_refused" and not llm.prompts
-
-
-def test_no_browser_when_not_provided_and_transient_fetch_failure_wins():
-    thin = "<html><body><main><h1>Spring Urology Meeting</h1><p>Book now.</p></main></body></html>"
-    res = D.rewrite_row(row(), LLM(GOOD), fetch=lambda u: thin, robots_ok=lambda u: True)
-    assert res.outcome == "no_source_text"
-    r = row(source_url="https://example.org/conference-calendar", booking_url="https://example.org/x/")
-    f = pages({"https://example.org/conference-calendar": LISTING})
-    res = D.rewrite_row(r, LLM(GOOD), fetch=f, robots_ok=lambda u: True, shell_titles=["Autumn Urology Congress"])
-    assert res.outcome == "fetch_failed"
+PAGE_TEXT = ("The Spring Urology Meeting is a two day meeting for surgeons and trainees covering stone management, "
+  "reconstructive surgery and robotic techniques, with case discussions and practical workshops for registrars, "
+  "consultants and specialist nurses working in urology across the region.\nSessions include live case discussions, "
+  "a trainee prize session and hands-on workshops on ureteroscopy.")
 
 
 def test_grounding_invented_organisation_rejected_paraphrase_passes():
@@ -366,19 +65,7 @@ def test_grounding_numbers_acronyms_and_number_words():
 def test_validate_uses_the_grounding_rule():
     issues = D.validate(GOOD.replace("urology consultants", "Mayo Clinic consultants"), row(), source=PAGE)
     assert any("not in the page text" in i and "Mayo" in i for i in issues)
-    assert D.validate(GOOD, row(), source=D.clean_page_text(PAGE)) == []
-
-
-def test_title_date_address_page_is_not_enough_to_describe_from():
-    stub = ("<html><body><main><h1>LPCCC Localised Prostate Cancer Consensus Conference</h1>"
-            "<p>LPCCC - Localised Prostate Cancer Consensus Conference 28 April, 2027 23:00 - 1 May, 2027 23:00 (UTC+1) "
-            "Convention Centre Palazzo dei Congressi Piazza Indipendenza 4, 6900 Lugano</p>"
-            "<p>Convention Centre/Palazzo dei Congressi Piazza Indipendenza 4, 6900 Lugano</p></main></body></html>")
-    r = row(conference_name="LPCCC Localised Prostate Cancer Consensus Conference", source_url="https://eanm.org/stec_event/lpccc/")
-    llm = LLM(GOOD)
-    res = D.rewrite_row(r, llm, fetch=lambda u: stub, robots_ok=lambda u: True)
-    assert res.outcome == "no_source_text" and not llm.prompts
-    assert D.prose_chars(D.clean_page_text(PAGE)) > D.MIN_PROSE_CHARS
+    assert D.validate(GOOD, row(), source=PAGE_TEXT) == []
 
 
 # ---------------------------------------------------------------- sentence-overlap grounding
@@ -428,7 +115,7 @@ def test_generic_networking_sentence_fails_when_page_lacks_it():
 def test_real_supported_texts_still_pass():
     assert D.unsupported_sentences(RCR_NEW, RCR_PAGE, "FRCR 2B (Radiology) Exam Preparation Course: Tips & Techniques (March 2027)") == []
     assert D.unsupported_sentences(SAM_NEW, SAM_PAGE, "SAM Ultrasound Course, 5 May 2027, Liverpool") == []
-    assert D.unsupported_sentences(GOOD, D.clean_page_text(PAGE), "Spring Urology Meeting") == []
+    assert D.unsupported_sentences(GOOD, PAGE_TEXT, "Spring Urology Meeting") == []
 
 
 def test_event_name_words_from_the_page_heading_do_not_count_as_support():
@@ -439,18 +126,6 @@ def test_event_name_words_from_the_page_heading_do_not_count_as_support():
          "The event features presentations, discussions and networking opportunities.")
     assert len(D.unsupported_sentences(t, page, "ECIM 2027, 31 March – 3 April 2027, Paris")) == 2
 
-
-# ---- review wave 3 (N3 / N5)
-import os as _os
-_FX4040 = _os.path.join(_os.path.dirname(__file__), "test_fixtures", "descriptions", "page_4040_emsas.html")
-
-
-def test_fee_table_labels_never_reach_the_prompt_text_4040():
-    text = D.clean_page_text(open(_FX4040, encoding="utf-8").read())
-    assert "retired" not in text.lower() and "non-member" not in text.lower()
-    assert "EMSAS Conference features keynote sessions" in text
-    assert D.is_fee_line("Early bird member \u00a3250") and D.is_fee_line("Non-member student / retired")
-    assert not D.is_fee_line("Students and trainees will find the sessions on airway management especially useful.")
 
 
 def test_output_naming_a_place_not_in_title_or_organiser_fails_validation_4040():
@@ -467,13 +142,265 @@ def test_output_naming_a_place_not_in_title_or_organiser_fails_validation_4040()
     assert D.foreign_places("Leeds Hernia Day covers repair of hernias in adults.", "Leeds Hernia Day") == []
 
 
-def test_forbidden_host_and_discovery_off_sources_never_yield_the_barred_url_n5():
-    row = {"source_id": 169, "source_url": "https://www.diabetes.org.uk/professionals/diary/x",
-           "booking_url": "https://dukpc.diabetes.org.uk/register", "organiser_url": "https://www.diabetes.org.uk/other"}
-    urls = [u for _, u in D.candidate_urls(row)]
-    assert urls == ["https://www.diabetes.org.uk/professionals/diary/x"], urls
-    row2 = {"source_id": 169, "source_url": "https://dukpc.diabetes.org.uk/event", "booking_url": None, "organiser_url": None}
-    assert D.candidate_urls(row2) == []
-    # an ordinary source keeps all three candidates
-    row3 = {"source_id": 1, "source_url": "https://a.org/e", "booking_url": "https://b.org/r", "organiser_url": "https://a.org/o"}
-    assert [w for w, _ in D.candidate_urls(row3)] == ["source_url", "booking_url", "organiser_url"]
+# ---------------------------------------------------------------- process_row (page + LLM mocked)
+
+@dataclass
+class Page:
+    outcome: str = "ok"
+    text: str = PAGE_TEXT
+    url: Optional[str] = "https://example.org/events/spring-urology-meeting/"
+    how: str = "httpx"
+    detail: str = ""
+
+
+QUOTE = "Spring Urology Meeting is a two day meeting for surgeons and trainees covering stone management"
+OK_CLAIMS = json.dumps({"claims": [{"claim": "it covers stone management", "supported": True, "quote": QUOTE}]})
+
+
+class Chat:
+    """Mock model: rewrite prompts and claim-check prompts are answered from separate queues."""
+    def __init__(self, rewrites=(GOOD,), claims=(OK_CLAIMS,)):
+        self.rewrites, self.claims, self.prompts = list(rewrites), list(claims), []
+
+    def __call__(self, prompt):
+        self.prompts.append(prompt)
+        q = self.claims if "fact-checking" in prompt else self.rewrites
+        a = q.pop(0) if q else None
+        return D.LLMReply(a, "mock/model", 100, 50)
+
+
+def proc(r=None, chat=None, page=None):
+    chat = chat if chat is not None else Chat()
+    res = D.process_row(r or row(), source={"id": 7}, llm=chat, page_getter=lambda *a, **k: page or Page())
+    return res, chat
+
+
+def test_rewrite_failing_description_ok_path():
+    res, chat = proc()
+    assert res.action == "rewritten" and res.new_text == GOOD
+    assert res.reason.startswith("rewritten_from:") and res.model == "mock/model"
+    assert res.tokens == 300 and chat.prompts[0].count("Do NOT mention dates") == 1   # rewrite + claim check
+
+
+def test_ok_description_untouched():
+    ok = ("The Spring Urology Meeting looks at how stone disease is diagnosed and managed, from imaging to surgery. "
+          "Talks cover kidney and ureteric stones, robotic approaches and reconstruction, and the programme includes "
+          "case discussions for registrars, consultants and nurses.")
+    res, chat = proc(row(description=ok))
+    assert res.action == "unchanged_ok" and res.new_text is None and not chat.prompts
+
+
+def test_copied_description_is_rewritten_rule_2579():
+    copied = ("The Spring Urology Meeting is a two day meeting for surgeons and trainees covering stone management, "
+              "reconstructive surgery and robotic techniques, with case discussions and practical workshops for "
+              "registrars, consultants and specialist nurses working in urology across the region. "
+              "Sessions include live case discussions, a trainee prize session and hands-on workshops on ureteroscopy.")
+    assert D.copy_ratio(copied, PAGE_TEXT) > D.COPY_THRESHOLD
+    res, _ = proc(row(description=copied))
+    assert res.action == "rewritten" and res.new_text == GOOD
+
+
+def test_thin_and_logistics_texts_are_rewritten():
+    for old in ("Informative session on urology.",
+                "The Spring Urology Meeting is on 4 March 2027 at Leeds Library, fees from 100 pounds, a fine day for surgeons."):
+        res, _ = proc(row(description=old))
+        assert res.action == "rewritten", old
+
+
+@pytest.mark.parametrize("junk", [
+    "Travel reimbursement: standard class rail £45.00 mileage 45p per mile hotel £120 subsistence £25 per night receipts required.",
+    "Contact jane.doe@nhs.net or john.smith@gmail.com for the Spring Urology Meeting programme and queries today.",
+    "The Spring Urology Meeting costs £250 for members and £350 for non members with early bird price available now.",
+])
+def test_junk_is_never_kept(junk):
+    bad = Chat(rewrites=("Too short.", "Too short."))
+    res, _ = proc(row(description=junk), bad)
+    assert res.action == "blank" and res.reason == "blank:junk_unfixable"
+
+
+def test_non_junk_old_text_kept_when_two_attempts_fail():
+    res, chat = proc(row(description="Informative session on urology."), Chat(rewrites=("Too short.", "Too short.")))
+    assert res.action == "left" and res.reason == "kept:validation_failed" and res.new_text is None
+
+
+def test_blank_only_when_page_has_no_usable_text():
+    res, chat = proc(row(), page=Page(outcome="no_usable_text", text="", detail="title_only"))
+    assert res.action == "blank" and res.reason == "blank:no_usable_text:title_only" and not chat.prompts
+    for out in ("fetch_failed", "refused"):
+        res, chat = proc(row(), page=Page(outcome=out, text="", detail="x"))
+        assert res.action == "left" and res.reason == f"left:{out}" and not chat.prompts
+
+
+def test_passing_description_survives_a_failed_page_fetch():
+    ok = ("The Spring Urology Meeting looks at how stone disease is diagnosed and managed, from imaging to surgery. "
+          "Talks cover kidney and ureteric stones, robotic approaches and reconstruction, and the programme includes "
+          "case discussions for registrars, consultants and nurses.")
+    res, _ = proc(row(description=ok), page=Page(outcome="fetch_failed", text=""))
+    assert res.action == "unchanged_ok"
+
+
+def test_llm_down_leaves_row():
+    res, _ = proc(chat=Chat(rewrites=()))
+    assert res.action == "left" and res.reason == "left:llm_failed"
+
+
+# ---- claim support
+
+def test_claim_check_rejection_then_retry_with_issue_fed_back():
+    bad_claims = json.dumps({"claims": [
+        {"claim": "it is run by the Royal Society", "supported": False, "quote": ""},
+        {"claim": "stone management", "supported": True, "quote": QUOTE}]})
+    chat = Chat(rewrites=(GOOD, GOOD), claims=(bad_claims, OK_CLAIMS))
+    res, _ = proc(chat=chat)
+    assert res.action == "rewritten" and res.calls == 4
+    retry = [p for p in chat.prompts if "was rejected" in p]
+    assert retry and "unsupported claim: it is run by the Royal Society" in retry[0]
+
+
+def test_claim_check_rejecting_twice_never_writes():
+    bad = json.dumps({"claims": [{"claim": "invented", "supported": False, "quote": ""}]})
+    res, _ = proc(chat=Chat(rewrites=(GOOD, GOOD), claims=(bad, bad)))
+    assert res.new_text is None and res.action in ("left", "blank")
+    assert res.checks["unsupported_claims"]
+
+
+def test_claim_with_a_fake_quote_is_unsupported():
+    fake = json.dumps({"claims": [{"claim": "x", "supported": True, "quote": "zebra giraffe astronaut unrelated"}]})
+    issues, _ = D.claim_check(GOOD, PAGE_TEXT, lambda p: D.LLMReply(fake))
+    assert issues and issues[0].startswith("unsupported claim")
+    issues, _ = D.claim_check(GOOD, PAGE_TEXT, lambda p: D.LLMReply("not json"))
+    assert issues == ["claim check unreadable"]
+
+
+# ---- contradictions with stored fields
+
+FACE = ("The annual Spring Urology Meeting gives surgeons keynote talks on stone management and robotic techniques. "
+        "It runs as a hybrid event with face-to-face sessions and online access to the recordings for registrars.")
+
+
+def test_on_demand_row_cannot_say_face_to_face_4040():
+    r = row(is_on_demand=True)
+    assert any("face-to-face" in i for i in D.validate(FACE, r))
+    r2 = row(event_format="online")
+    assert any("face-to-face" in i for i in D.validate(FACE, r2))
+    assert not any("face-to-face" in i for i in D.validate(FACE, row(event_format="hybrid")))
+
+
+def test_in_person_row_cannot_say_online_only():
+    t = GOOD.replace("hands-on workshop sessions", "sessions delivered entirely online")
+    assert any("online only" in i for i in D.validate(t, row(event_format="in_person")))
+    assert not any("online only" in i for i in D.validate(t, row(event_format="online")))
+
+
+@pytest.mark.parametrize("phrase", ["at the Manchester Conference Centre", "in the Grand Hotel", "in Lecture Theatre 4"])
+def test_venue_hotel_centre_names_rejected_4400(phrase):
+    t = f"The Spring Urology Meeting covers stone management and robotic surgery, with sessions {phrase} for registrars and nurses."
+    assert any("venue" in i or "place" in i or "held" in i for i in D.validate(t, row(city=None, venue_name=None))), phrase
+
+
+def test_format_rules_one_paragraph_two_to_three_sentences_25_to_90_words():
+    r = row(city=None, venue_name=None)
+    one = "The Spring Urology Meeting covers stone management and robotic surgery for urology trainees and consultants alike."
+    assert any("sentences" in i for i in D.validate(one, r))
+    four = " ".join(["Stone management is covered in the Spring Urology Meeting talks."] * 4)
+    assert any("sentences" in i for i in D.validate(four, r))
+    short = "The Spring Urology Meeting covers stone surgery. It is for trainees."
+    assert any("words" in i for i in D.validate(short, r))
+    assert not any("sentences" in i or "words" in i for i in D.validate(GOOD, r))
+    assert any("paragraph" in i for i in D.validate(GOOD.replace(". It", ".\n\nIt"), r))
+
+
+
+# ---- tool
+
+def _tool():
+    import importlib, sys, os
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "tools"))
+    return importlib.import_module("rewrite_descriptions")
+
+
+def test_tool_selection_ids_plus_random_and_dry_run_default():
+    T = _tool()
+    rows = [{"id": i, "source_id": 1} for i in range(40)]
+    sel = T.select_rows(rows, {2, 3}, None, 10)
+    assert {2, 3} <= {r["id"] for r in sel} and len(sel) == 12
+    assert T.select_rows(rows, {2, 3}, None, 10) == sel               # seeded: repeatable
+    import argparse, inspect
+    assert "--apply" in inspect.getsource(T.main) and "store_true" in inspect.getsource(T.main)
+
+
+def test_tool_apply_uses_write_with_backup_and_only_for_rewrite_or_blank(monkeypatch):
+    import sys, types
+    calls = []
+    mod = types.ModuleType("description_backup")
+    mod.write_with_backup = lambda client, cid, **kw: calls.append((cid, kw)) or True
+    monkeypatch.setitem(sys.modules, "description_backup", mod)
+    T = _tool()
+    r = row()
+    res, _ = proc()
+    assert T.apply_one(None, r, res, "run-1") == "rewritten"
+    cid, kw = calls[0]
+    assert cid == 1 and kw["old_text"] == r["description"] and kw["new_text"] == GOOD and kw["run_id"] == "run-1"
+    assert kw["reason"].startswith("rewritten_from:")
+    left = D.RewriteResult("left", None, "left:fetch_failed")
+    ok = D.RewriteResult("unchanged_ok", None, "already_ok")
+    assert T.apply_one(None, r, left, "run-1") == "left" and T.apply_one(None, r, ok, "run-1") == "left"
+    assert len(calls) == 1
+    blank = D.RewriteResult("blank", None, "blank:no_usable_text:title_only")
+    assert T.apply_one(None, r, blank, "run-1") == "blanked" and calls[1][1]["new_text"] is None
+
+
+def test_template_and_truncated_old_text_kept_but_fee_hotel_email_text_blanked():
+    fail = Chat(rewrites=("Too short.", "Too short."))
+    res, _ = proc(row(description="Spring Urology Meeting: a urology meeting listed in the events calendar."), fail)
+    assert res.action == "left" and res.reason == "kept:validation_failed"
+    res, _ = proc(row(description="Held at the Britannia Hotel nearby, transport provided to the venue for the Spring Urology Meeting."),
+                  Chat(rewrites=("Too short.", "Too short.")))
+    assert res.action == "blank" and res.reason == "blank:junk_unfixable"
+
+
+def test_refused_page_leaves_row_but_flags_junk_old_text():
+    res, _ = proc(row(description="Email jane@example.org about fees of £50 for the Spring Urology Meeting today."),
+                  page=Page(outcome="refused", text="", detail="x"))
+    assert res.action == "left" and res.checks["old_is_junk"] is True
+
+
+def test_pasted_fee_table_with_currency_codes_and_churches_are_junk_or_venues():
+    table = ("Distance between the city of departure and the city of arrival\tEligible amount in EUR per return trip "
+             "Up to 100 km\tEUR 70.00 101 > 399 km\tEUR 150.00")
+    res, _ = proc(row(description=table), Chat(rewrites=("Too short.", "Too short.")))
+    assert res.action == "blank" and res.reason == "blank:junk_unfixable"
+    t = ("The Spring Urology Meeting is a carol concert at All Saints church to support a charity. "
+         "It features readers and a musical performance, with a drink after the service.")
+    assert any("venue" in i for i in D.validate(t, row(city=None, venue_name=None)))
+
+
+def test_third_attempt_on_second_model_with_all_issues_fed_back():
+    class Second(Chat):
+        pass
+    first = Chat(rewrites=("Too short.", "Too short. Really."))
+    second = Chat(rewrites=(GOOD,))
+    first.second = lambda: second
+    res, _ = proc(row(description="Informative session on urology."), first)
+    assert res.action == "rewritten" and res.new_text == GOOD
+    p3 = [p for p in second.prompts if "was rejected" in p][0]
+    assert "attempt 1:" in p3 and "attempt 2:" in p3                  # issues of both earlier attempts
+    assert res.checks["third_attempt_model"] == "mock/model"
+    # same checks on the third attempt: a bad answer there still fails
+    first = Chat(rewrites=("Too short.", "Too short."))
+    first.second = lambda: Chat(rewrites=("Too short.",))
+    res, _ = proc(row(description="Informative session on urology."), first)
+    assert res.action == "left" and res.reason == "kept:validation_failed"
+
+
+def test_second_model_comes_from_config(monkeypatch):
+    import config
+    monkeypatch.setattr(config, "KIMI_MODEL_CHAIN", ["a/one", "b/two", "c/three"])
+    assert D.second_model() == "b/two"
+    monkeypatch.setattr(config, "KIMI_MODEL_CHAIN", ["a/one"])
+    assert D.second_model() is None
+
+
+def test_leading_article_before_a_title_place_is_not_a_venue_1467():
+    t = "The Glasgow Oral Surgery Symposium brings together oral surgeons to discuss current practice and research."
+    assert D.foreign_places(t, "Glasgow Oral Surgery Symposium") == []

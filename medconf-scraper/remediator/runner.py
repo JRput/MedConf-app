@@ -786,6 +786,9 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                               replace=(field == "pricing"
                                        and row.get("_pricing_gap_kind") in ("zero", "partial")),
                               evidence=ev, row=row):
+                    if field == "description":
+                        from remediator.fixers import description as _df
+                        _df.record_fill(lambda cid, fld, val, expected=None: _patch_row(sb, cid, fld, val, expected=expected), row)
                     patches_applied.append({
                         "conference_id": row["id"],
                         "conference_name": (row.get("conference_name") or "")[:60],

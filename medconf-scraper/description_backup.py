@@ -1,0 +1,129 @@
+"""30-day backup + restore around description writes (TICKET_DESCRIPTIONS owner update 2026-12-05).
+
+write_with_backup(): the backup row is inserted FIRST, then the conference update runs as a compare-and-swap on
+the old text; a CAS miss deletes the backup row again (nothing was replaced, so nothing to restore) and returns
+False. If the backup cannot be written the conference is not touched.
+restore(): puts old_description / old_quality back only where the current text still equals the text we wrote.
+purge_expired(): deletes backups past expires_at (tools/purge_description_backups.py).
+Table: public.description_backups (migration 20261205000007, service role only).
+"""
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timezone
+from typing import Dict, List, Optional
+
+logger = logging.getLogger(__name__)
+
+TABLE = "description_backups"
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _cas(q, column: str, value):
+    return q.is_(column, "null") if value is None else q.eq(column, value)
+
+
+def write_with_backup(client, conference_id: int, *, old_text: Optional[str], new_text: Optional[str],
+                      new_quality: str, run_id: str, reason: str) -> bool:
+    """Back up `old_text`, then set description = new_text (CAS on old_text). True only if the row was written."""
+    if old_text == new_text:
+        return False
+    try:
+        ins = client.table(TABLE).insert({
+            "conference_id": conference_id, "run_id": run_id, "old_description": old_text,
+            "new_description": new_text, "new_quality": new_quality, "reason": reason,
+            "old_quality": _current_quality(client, conference_id),
+        }).execute().data
+    except Exception as e:  # noqa: BLE001
+        logger.error("backup insert failed for %s, row left untouched: %s", conference_id, e)
+        return False
+    backup_id = ins[0]["id"] if ins else None
+    if backup_id is None:
+        logger.error("backup insert returned no id for %s, row left untouched", conference_id)
+        return False
+    payload = {"description": new_text, "description_quality": new_quality, "description_checked_at": _now()}
+    try:
+        got = _cas(client.table("conferences").update(payload).eq("id", conference_id), "description", old_text).execute().data
+    except Exception as e:  # noqa: BLE001
+        logger.error("conference update failed for %s: %s", conference_id, e)
+        got = None
+    if got:
+        return True
+    _drop_backup(client, backup_id)               # not applied: the row changed since it was read
+    return False
+
+
+def _current_quality(client, conference_id: int) -> Optional[str]:
+    try:
+        d = client.table("conferences").select("description_quality").eq("id", conference_id).execute().data
+        return d[0].get("description_quality") if d else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _drop_backup(client, backup_id) -> None:
+    try:
+        client.table(TABLE).delete().eq("id", backup_id).execute()
+    except Exception as e:  # noqa: BLE001
+        logger.warning("could not delete unused backup %s (%s); marking it not applied", backup_id, e)
+        try:
+            client.table(TABLE).update({"reason": "NOT_APPLIED", "restored_at": _now()}).eq("id", backup_id).execute()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def restore(client, *, run_id: Optional[str] = None, ids: Optional[List[int]] = None, dry_run: bool = True) -> Dict:
+    """Restore backed-up rows of `run_id` and/or conference `ids`. CAS: only where the current text still equals
+    the text the run wrote; rows edited since are skipped. Dry run (default) writes nothing."""
+    if run_id is None and not ids:
+        raise ValueError("restore needs run_id and/or ids")
+    q = client.table(TABLE).select("*").is_("restored_at", "null")
+    if run_id is not None:
+        q = q.eq("run_id", run_id)
+    if ids:
+        q = q.in_("conference_id", list(ids))
+    backups = sorted(q.execute().data or [], key=lambda b: b["id"], reverse=True)   # newest first
+    out = {"dry_run": dry_run, "candidates": len(backups), "restored": 0, "would_restore": 0,
+           "skipped_changed": 0, "skipped_missing": 0, "rows": []}
+    seen = set()
+    for b in backups:
+        cid = b["conference_id"]
+        if cid in seen:                                     # older backup of a row already handled this call
+            continue
+        seen.add(cid)
+        cur = client.table("conferences").select("id,description").eq("id", cid).execute().data
+        if not cur:
+            out["skipped_missing"] += 1
+            out["rows"].append({"id": cid, "backup_id": b["id"], "status": "skipped_missing"})
+            continue
+        if cur[0].get("description") != b.get("new_description"):
+            out["skipped_changed"] += 1
+            out["rows"].append({"id": cid, "backup_id": b["id"], "status": "skipped_changed"})
+            continue
+        if dry_run:
+            out["would_restore"] += 1
+            out["rows"].append({"id": cid, "backup_id": b["id"], "status": "would_restore"})
+            continue
+        payload = {"description": b.get("old_description"), "description_quality": b.get("old_quality"),
+                   "description_checked_at": _now()}
+        got = _cas(client.table("conferences").update(payload).eq("id", cid), "description", b.get("new_description")).execute().data
+        if got:
+            client.table(TABLE).update({"restored_at": _now()}).eq("id", b["id"]).execute()
+            out["restored"] += 1
+            out["rows"].append({"id": cid, "backup_id": b["id"], "status": "restored"})
+        else:
+            out["skipped_changed"] += 1
+            out["rows"].append({"id": cid, "backup_id": b["id"], "status": "skipped_changed"})
+    return out
+
+
+def purge_expired(client, *, dry_run: bool = True) -> Dict:
+    """Delete backups past expires_at."""
+    now = _now()
+    rows = client.table(TABLE).select("id").lt("expires_at", now).execute().data or []
+    if not dry_run and rows:
+        client.table(TABLE).delete().lt("expires_at", now).execute()
+    return {"dry_run": dry_run, "expired": len(rows), "deleted": 0 if dry_run else len(rows)}

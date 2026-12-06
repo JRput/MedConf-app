@@ -132,14 +132,17 @@ def _drop_boilerplate_description(data: Dict[str, Any], label: str) -> None:
     """Site-wide marketing / chrome text is not an event intro: write NULL instead (the repair tool's nulls
     must not come back on the next scrape). Shared by every insert/update path."""
     desc = data.get("description")
+    if isinstance(desc, str) and not desc.strip():
+        data["description"] = desc = None       # "" and None are the same "no text" for the gate (extractors vary)
     if isinstance(desc, str) and description_boilerplate.is_boilerplate(desc):
         logger.info(f"description {label}: boilerplate rejected, written as NULL ({desc[:80]!r})")
         data["description"] = None
-        data["_desc_blanked"] = True    # popped by _apply_description_quality; a deliberate blank
+        data["_desc_blanked"] = True    # popped by _apply_description_quality; a refused (not rewrite-blanked) text
 
 
 _DESC_QUALITY_COLUMN: Dict[str, bool] = {}
 _DESC_COLS = "conference_name,start_date,end_date,city,venue_name,description,source_id"
+REFUSED = "refused"     # a text the insert/update gate refused: fillable by the CHECKED fill-empty fixer / rewrite tool
 
 
 def _description_quality_column_exists() -> bool:
@@ -201,27 +204,41 @@ def _apply_description_quality(data: Dict[str, Any], label: str, stored: Optiona
     deliberate = bool(data.pop("_desc_blanked", False))
     if "description" not in data:
         return
+    if stored is not None and not (stored.get("description") or "").strip() \
+            and stored.get("description_quality") == description_quality.BLANKED:
+        # deliberately blanked (rewrite tool / trial): the nightly scrape never refills it
+        logger.info(f"description {label}: stored row is deliberately blanked, new text not written")
+        data.pop("description")
+        return
     if not isinstance(data["description"], str) or not data["description"].strip():
-        # an explicit NULL / blank write is not a "new text": write it as asked. 'blanked' only when a harmful
-        # text was refused (boilerplate list); a plain empty extraction stays 'empty' (still fillable).
-        code = description_quality.BLANKED if deliberate else "empty"
+        # an explicit NULL / blank write is not a "new text": write it as asked. 'refused' when a harmful
+        # text was refused (boilerplate list); a plain empty extraction stays 'empty'. Both stay fillable;
+        # 'blanked' is reserved for the rewrite tool / trial (see description_quality.BLANKED).
+        code = REFUSED if deliberate else "empty"
         if _description_quality_column_exists():
             data["description_quality"] = code
             data["description_checked_at"] = datetime.utcnow().isoformat()
         return
-    merged = {**(stored or {}), **{k: v for k, v in data.items() if k in _DESC_COLS}}
+    merged = {**(stored or {}), **{k: v for k, v in data.items() if k in _DESC_COLS and k != "description"}}
     res = _check_text(data.get("description"), merged)
     if res is None:
         return
     code = res.reason or "ok"
-    if res.reason in description_quality.NULL_ON_NO_GOOD:
+    stored_text = (stored.get("description") or "").strip() if stored is not None else ""
+    kept = _check_text(stored_text, merged) if (res.reason and stored_text) else None
+    if kept is not None and not kept.reason:
+        # a failing new text (any reason) never replaces a stored text that checks OK
+        logger.info(f"description {label}: new text fails ({res.reason}), stored text kept {str(data.get('description'))[:80]!r}")
+        data.pop("description")
+        code = "ok"
+    elif res.reason in description_quality.NULL_ON_NO_GOOD:
         logger.info(f"description {label}: refused ({res.reason}: {res.detail}) {str(data.get('description'))[:80]!r}")
         if stored is None:
             data["description"] = None
-            code = description_quality.BLANKED
+            code = REFUSED
         else:
             data.pop("description")
-            kept = _check_text(stored.get("description"), merged)
+            kept = kept if kept is not None else _check_text(stored.get("description"), merged)
             code = (kept.reason or "ok") if kept is not None else None
     if code and _description_quality_column_exists():
         data["description_quality"] = code
@@ -252,9 +269,11 @@ def update_conference(conference_id: int, data: Dict[str, Any]) -> None:
     _drop_boilerplate_description(data, f"id={conference_id}")
     if "description" in data:
         try:
-            rows = supabase.table("conferences").select(_DESC_COLS).eq("id", conference_id).limit(1).execute().data
+            cols = _DESC_COLS + (",description_quality" if _description_quality_column_exists() else "")
+            rows = supabase.table("conferences").select(cols).eq("id", conference_id).limit(1).execute().data
             _apply_description_quality(data, f"id={conference_id}", rows[0] if rows else {})
         except Exception as e:  # noqa: BLE001
+            data.pop("_desc_blanked", None)
             logger.warning(f"description quality gate failed on update id={conference_id} ({type(e).__name__}: {e}); written as extracted")
     if any(k in data for k in _LOCATION_KEYS):
         try:

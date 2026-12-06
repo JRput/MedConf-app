@@ -232,6 +232,33 @@ def parse_congress(page_html: str) -> Optional[Dict[str, Any]]:
 class SccmExtractor(BaseExtractor):
     """SCCM — one calendar page + the flagship Congress page."""
 
+    # ---- Description rewrite --------------------------------------------- #
+    @classmethod
+    def description_page_text(cls, row: Dict[str, Any], tools: Any) -> Optional[str]:
+        """A calendar card has no page of its own: its source_url is the shared calendar with an
+        `#evt-<ident>` fragment. The card's text (the extractor's own description_hint) is the
+        per-event page text. Rows with their own organiser page (no fragment) use the generic path."""
+        frag = ""
+        for key in ("source_url", "booking_url"):
+            u = str(row.get(key) or "")
+            if "#evt-" in u:
+                frag = u.split("#evt-", 1)[1]
+                break
+        if not frag:
+            return None
+        tools.url = LISTING_URL
+        tools.how = "extractor:sccm_calendar_card"
+        html = tools.get(LISTING_URL, cache=True)
+        if not html:
+            return None if tools.refused else ""
+        for c in parse_cards(html):
+            if c["ident"] == frag:
+                if not c["description"]:
+                    tools.reason = "calendar card carries no description"
+                return c["description"]
+        tools.reason = "calendar card no longer listed"
+        return ""
+
     # ---- Phase A ---------------------------------------------------------- #
     def _fetch(self, url: str) -> Optional[str]:
         for attempt in range(3):

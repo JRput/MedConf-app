@@ -128,19 +128,53 @@ def test_publishable_uses_the_source_society_and_the_title_n7(monkeypatch):
     assert seen["organiser"] == ["RCPsych"] and styl.get("title") == "Spring Urology Meeting"
 
 
-def test_rewrite_batch_counts_shared_pages_over_all_three_urls_n6(monkeypatch):
+def _batch(monkeypatch, rows, result, **kw):
     from remediator.fixers import description as F
-    got = {}
     import description_rewrite as DR
-    def fake_rewrite_row(row, llm, **kw):
-        got["shared"] = kw["shared"]
-        got["is_shared"] = kw["is_shared"]("https://x.org/reg")
-        return DR.RewriteResult("fetch_failed")
-    monkeypatch.setattr(DR, "rewrite_row", fake_rewrite_row)
+    seen = []
+    monkeypatch.setattr(DR, "process_row", lambda row, **k: seen.append(row["id"]) or result)
     monkeypatch.setattr(F, "_own_society", lambda row: None)
-    bad = "a b c"
-    rows = [{"id": 1, "conference_name": "A", "description": bad, "source_url": "https://x.org/a", "booking_url": "https://x.org/reg"},
-            {"id": 2, "conference_name": "B", "description": bad, "source_url": "https://x.org/b", "booking_url": "https://x.org/reg"}]
-    F.rewrite_batch(rows, {}, lambda *a, **k: True, llm=lambda p: None, fetch=lambda u: None, cap=1,
-                    time_left=lambda: None, pace=lambda u: None)
-    assert got["is_shared"] is True and got["shared"] is False
+    writes = []
+    log = F.rewrite_batch(rows, {}, lambda cid, fld, val, expected=None: writes.append((cid, fld, val)) or True,
+                          llm=lambda p: None, cap=kw.get("cap", 5), time_left=lambda: None, pace=lambda u: None)
+    return log, writes, seen
+
+
+BAD_ROWS = [{"id": 1, "conference_name": "A", "description": "a b c", "source_url": "https://x.org/a",
+             "description_quality": "too_thin", "description_checked_at": None}]
+
+
+def test_rewrite_batch_acts_on_process_row_actions(monkeypatch):
+    import description_rewrite as DR
+    log, w, _ = _batch(monkeypatch, BAD_ROWS, DR.RewriteResult("rewritten", "New text.", "rewritten_from:too_thin"))
+    assert (1, "description", "New text.") in w and (1, "description_quality", "ok") in w
+    log, w, _ = _batch(monkeypatch, BAD_ROWS, DR.RewriteResult("blank", None, "blank:no_usable_text:x"))
+    assert (1, "description", None) in w and (1, "description_quality", "blanked") in w
+    log, w, _ = _batch(monkeypatch, BAD_ROWS, DR.RewriteResult("left", None, "kept:validation_failed"))
+    assert not [x for x in w if x[1] == "description"] and (1, "description_quality", "truncated") in w
+    log, w, _ = _batch(monkeypatch, BAD_ROWS, DR.RewriteResult("left", None, "left:fetch_failed"))
+    assert w == [] and log[0]["applied"] == "left"
+
+
+def test_rewrite_batch_skips_deliberately_blanked_rows(monkeypatch):
+    import description_rewrite as DR
+    rows = [{"id": 2, "conference_name": "B", "description": None, "description_quality": "blanked",
+             "description_checked_at": "2026-12-05T10:00:00", "source_url": "https://x.org/b"}]
+    log, w, seen = _batch(monkeypatch, rows, DR.RewriteResult("rewritten", "x", "r"))
+    assert seen == [] and log == [] and w == []
+
+
+def test_no_compat_shims_left():
+    import description_rewrite as DR
+    assert not hasattr(DR, "rewrite_row") and not hasattr(DR.RewriteResult("left"), "outcome")
+
+
+def test_l3_record_fill_codes_the_filled_row_ok():
+    from remediator.fixers.description import record_fill
+    calls = []
+    patch = lambda cid, f, v, expected=None: calls.append((cid, f, v)) or True  # noqa: E731
+    record_fill(patch, {"id": 3, "description_quality": "empty", "description_checked_at": None})
+    assert (3, "description_quality", "ok") in calls and any(c[1] == "description_checked_at" for c in calls)
+    calls.clear()
+    record_fill(patch, {"id": 3})              # column not present: nothing written
+    assert calls == []

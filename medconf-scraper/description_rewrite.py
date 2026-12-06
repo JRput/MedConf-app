@@ -1,93 +1,76 @@
-"""Shared core of the description rewrite (TICKET_DESCRIPTIONS Fix 2 + Fix 5).
+"""Shared core of the description rewrite (TICKET_DESCRIPTIONS, owner update 2026-12-05 evening).
 
-Used by tools/rewrite_descriptions.py and the remediator's capped nightly batch, so
-both run the SAME function: `rewrite_row(row, ctx)`.
+ONE entry point: `process_row(row, source=..., llm=...)` -> RewriteResult.
 
-Per row:
-  1. pick the event's OWN page (source_url, then booking_url, then a same-host organiser_url; the first
-     that passes robots + identity is used and logged; one browser retry when the page is an empty shell); refuse document, archive /
-     previous-edition and site-wide pages; robots.txt respected (robots_gate);
-  2. identity gate (discovery.page_identity + own_page_scope): a REJECTED page, a page
-     naming a sibling event, or a page shared by several rows without a STRONG verdict
-     is refused;
-  3. clean to main text (no nav / footer / cookie / scripts), capped at ~6k chars;
-  4. the text chain writes 2-3 sentences (40-80 words) from that text only;
-  5. validate: check_description ok (strict style) AND passes_style AND the text names
-     the event's subject; one retry with the validator's issues fed back; otherwise the
-     result is None ("no good description": the caller blanks the row only for a harmful stored text and
-     keeps a merely thin / logistics-bearing one, see no_good_action).
+Rules (owner, binding):
+  1. Selection: a stored description that passes `check_description` (strict style) AND is not a near-verbatim
+     copy of the event's page (> COPY_THRESHOLD of its sentences appear verbatim on the page) stays
+     ('unchanged_ok'). Everything else (any failing reason, thin text, logistics, copied text) is rewritten.
+  2. Format: ONE plain paragraph, 2-3 sentences, 25-90 words, own words: what the event is and what it covers.
+     No dates, fees, venue / hotel / building names, emails, links, phone numbers.
+  3. Every claim supported: name / number grounding, per-sentence content-word overlap with the page, a
+     second LLM call listing each claim with a page quote (any unsupported claim -> reject, one retry with the
+     issue fed back), and deterministic contradictions with the stored row (online / on-demand vs
+     face-to-face; in-person vs online-only; place / venue / hotel / centre names).
+  4. Blank ONLY when the page has no usable text (PageResult.outcome == 'no_usable_text'). A usable page whose
+     two attempts fail validation keeps a non-junk old text ('kept:validation_failed') and blanks a junk one
+     ('blank:junk_unfixable'). fetch_failed / refused -> 'left' (row untouched).
 
-Never raises. Nothing here writes to the database; callers do (compare-and-swap).
+The page itself comes from description_pages.get_event_page (same fetch path as the scraper). Nothing here
+writes to the database; the tool / remediator do (with backup + compare-and-swap). Never raises.
 """
 from __future__ import annotations
 
-import hashlib
-import html as _html
+import json
 import logging
 import re
 import time
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional
 
 from description_quality import (
-    BROKEN_REASONS, NULL_ON_NO_GOOD, check_description, passes_style, style_issues, _subject_tokens, _stem,
+    BROKEN_REASONS, NULL_ON_NO_GOOD, check_description, style_issues, _subject_tokens, _stem, _sentences,
 )
 
 logger = logging.getLogger(__name__)
 
-MAX_SOURCE_CHARS = 6000
-MIN_SOURCE_CHARS = 200
+LLM_MAX_TOKENS = 1024
 LLM_MAX_TOKENS = 1024
 # nemotron-3.5-lightning is a reasoning model: with thinking on it spent 4096 tokens and returned no
 # answer (2026-12-05). Thinking off answers in ~50 tokens; other chain models ignore the flag.
 _NO_THINK = {"chat_template_kwargs": {"enable_thinking": False}}
 LLM_HARD_S = 75.0
 
-# Outcomes. "written" = a validated description; the rest all mean "no new description". What happens to the
-# STORED text then depends on why it failed (no_good_action): harmful text is blanked, thin / logistics text kept.
-NO_GOOD = ("page_refused", "no_source_text", "validation_failed")
-TRANSIENT = ("fetch_failed", "llm_failed", "no_url")                  # -> leave the row alone
-OUTCOMES = ("written",) + NO_GOOD + TRANSIENT
 
-_STRIP_BLOCK_RE = re.compile(
-    r"(?is)<(script|style|svg|noscript|nav|header|footer|aside|form|template|"
-    r"iframe|button|select|figure)\b.*?</\1\s*>")
-_STRIP_CLASS_RE = re.compile(
-    r"""(?is)<(div|section|ul|ol|p|span)\b[^>]*(?:class|id)=["'][^"']*"""
-    r"""(?:cookie|consent|gdpr|breadcrumb|menu|navbar|nav-|sidebar|banner|"""
-    r"""skip-link|social|share|related|newsletter)[^"']*["'][^>]*>.*?</\1\s*>""")
-_LINE_CHROME_RE = re.compile(
-    r"cookies?\b|privacy policy|terms (?:and|&|of)|accept all|all rights reserved|skip to|"
-    r"become a member|log ?in\b|sign ?in\b|sign ?up|my account|subscribe|newsletter|follow us|"
-    r"back to top|read more|click here|javascript|share this|copyright|©", re.I)
-_BLOCK_SPLIT_RE = re.compile(r"(?i)</?(?:p|div|li|ul|ol|tr|td|th|table|h[1-6]|br|section|article|dd|dt|blockquote)\b[^>]*>")
+# Level 2 decisions (recorded): a stored text counts as a near-verbatim copy when more than 70 % of its
+# sentences appear verbatim on the page; the claim check runs on the text chain's own (first live, cheapest)
+# model through the same `llm` callable.
+COPY_THRESHOLD = 0.70
+MIN_WORDS, MAX_WORDS = 25, 90
+MAX_SOURCE_CHARS = 6000
+NO_GOOD = ("page_refused", "no_source_text", "validation_failed")      # legacy names (remediator shim)
+TRANSIENT = ("fetch_failed", "llm_failed", "no_url")
 
 
 @dataclass
 class RewriteResult:
-    outcome: str
+    action: str                      # 'rewritten' | 'unchanged_ok' | 'blank' | 'left'
     new_text: Optional[str] = None
-    page_url: Optional[str] = None
-    source_sha256: Optional[str] = None
-    source_chars: int = 0
+    reason: str = ""
+    page: Any = None                 # description_pages.PageResult | None
     model: Optional[str] = None
+    tokens: int = 0
+    checks: dict = field(default_factory=dict)
     prompt_tokens: int = 0
     completion_tokens: int = 0
     calls: int = 0
-    detail: Optional[str] = None
     seconds: float = 0.0
-    fetch: Optional[str] = None                 # 'httpx' | 'browser' for the page that was used
-    candidates: List[str] = field(default_factory=list)   # 'which:url -> verdict' for every page tried
-    page_which: Optional[str] = None            # source_url | booking_url | organiser_url
 
     def log_fields(self, row_id) -> Dict[str, Any]:
-        return {"id": row_id, "page_url": self.page_url, "source_sha256": self.source_sha256,
-                "model": self.model, "prompt_tokens": self.prompt_tokens,
-                "completion_tokens": self.completion_tokens, "outcome": self.outcome,
-                "source_chars": self.source_chars,
-                "detail": self.detail, "fetch": self.fetch, "page_which": self.page_which,
-                "candidates": self.candidates}
-
+        p = self.page
+        return {"id": row_id, "url": getattr(p, "url", None), "how": getattr(p, "how", None),
+                "page_outcome": getattr(p, "outcome", None), "model": self.model, "tokens": self.tokens,
+                "action": self.action, "reason": self.reason, "calls": self.calls}
 
 # ---------------------------------------------------------------- LLM
 
@@ -99,8 +82,10 @@ class LLMReply:
     completion_tokens: int = 0
 
 
-def make_llm(max_tokens: int = LLM_MAX_TOKENS, hard_s: float = LLM_HARD_S) -> Callable[[str], LLMReply]:
-    """A closure over the production text chain that reports which model answered."""
+def make_llm(max_tokens: int = LLM_MAX_TOKENS, hard_s: float = LLM_HARD_S,
+             model: Optional[str] = None) -> Callable[[str], LLMReply]:
+    """A closure over the production text chain that reports which model answered. `model` pins one named model
+    (used for the third attempt, see second_model); the returned callable's `.second()` builds that pinned LLM."""
     from openai import OpenAI
     from config import KIMI_API_KEY, KIMI_BASE_URL
     from llm_client import chat_completion
@@ -111,13 +96,17 @@ def make_llm(max_tokens: int = LLM_MAX_TOKENS, hard_s: float = LLM_HARD_S) -> Ca
         try:
             def go(extra):
                 kw = {"extra_body": extra} if extra else {}
+                msgs = [{"role": "user", "content": prompt}]
+                if model:
+                    return call_with_hard_timeout(
+                        lambda: client.chat.completions.create(model=model, messages=msgs, temperature=0.2,
+                                                               max_tokens=max_tokens, timeout=hard_s - 10, **kw), hard_s)
                 return call_with_hard_timeout(
-                    lambda: chat_completion(client, chain="text",
-                                            messages=[{"role": "user", "content": prompt}],
+                    lambda: chat_completion(client, chain="text", messages=msgs,
                                             temperature=0.2, max_tokens=max_tokens, timeout=60.0, **kw),
                     hard_s)
             try:
-                resp = go(_NO_THINK)
+                resp = go({"reasoning_effort": "low"} if model else _NO_THINK)   # pinned model: low reasoning (the 1T model otherwise times out)
             except Exception as e:  # noqa: BLE001
                 if "400" not in str(e) and "extra" not in str(e).lower():
                     raise
@@ -131,7 +120,17 @@ def make_llm(max_tokens: int = LLM_MAX_TOKENS, hard_s: float = LLM_HARD_S) -> Ca
             logger.warning(f"description_rewrite: LLM call failed: {e}")
             return LLMReply(None)
 
+    call.second = lambda: (make_llm(max(max_tokens, 3000), max(hard_s, 170.0), model=second_model()) if second_model() else None)
     return call
+
+
+def second_model() -> Optional[str]:
+    """The text chain's SECOND model from config (None when the chain has only one)."""
+    try:
+        from config import KIMI_MODEL_CHAIN
+        return KIMI_MODEL_CHAIN[1] if len(KIMI_MODEL_CHAIN) > 1 else None
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def no_good_action(reason: Optional[str], strict_blank: bool = False) -> str:
@@ -141,147 +140,10 @@ def no_good_action(reason: Optional[str], strict_blank: bool = False) -> str:
     return "null" if strict_blank or reason in NULL_ON_NO_GOOD else "keep"
 
 
-# ---------------------------------------------------------------- page text
+
 
 def _norm(t: str) -> str:
     return re.sub(r"\s+", " ", t or "").strip()
-
-
-def _meta(html: str, name: str) -> Optional[str]:
-    for rx in (rf"""<meta\b[^>]*(?:property|name)=["']{name}["'][^>]*content=["']([^"']*)""",
-               rf"""<meta\b[^>]*content=["']([^"']*)["'][^>]*(?:property|name)=["']{name}["']"""):
-        m = re.search(rx, html or "", re.I)
-        if m:
-            return _norm(_html.unescape(m.group(1))) or None
-    return None
-
-
-_PRICE_LINE_RX = re.compile(
-    r"(?:[£$€]|\b(?:GBP|USD|EUR|CHF|HKD|SGD|BRL)\s?)\s?\d|\b\d[\d,]*(?:\.\d{1,2})?\s?(?:GBP|USD|EUR|pounds|euros|dollars)\b", re.I)
-_FEE_LABEL_RX = re.compile(
-    r"(?i)^\W*(?:(?:non[- ]?)?members?|fellows?|trainees?|students?|retired|concession(?:s|ary)?|early[- ]?bird|late|"
-    r"standard|delegates?|consultants?|nurses?|doctors?|all grades|full rate|day rate|international|uk)\b")
-_FEE_TABLE_RX = re.compile(r"(?is)<table\b.*?</table\s*>")
-
-
-def is_fee_line(line: str) -> bool:
-    """A fee-table line: carries a currency amount, or is a short price-category label ("Non-member all grades
-    except student / retired") with no sentence in it. Such lines say who pays what, not what the event is."""
-    if _PRICE_LINE_RX.search(line):
-        return True
-    words = line.split()
-    return (len(words) <= 12 and not re.search(r"[.!?]\s*$", line) and bool(_FEE_LABEL_RX.match(line))
-            and bool(re.search(r"(?i)\b(?:member|student|retired|concession|early|grades?|trainee|rate)", line)))
-
-
-def clean_page_text(html: str, limit: int = MAX_SOURCE_CHARS) -> str:
-    """Main text of a page: meta description, then the headings / paragraphs / list items
-    of <main> or <article> with chrome removed. Plain lines, deduplicated, capped."""
-    from description_boilerplate import is_boilerplate
-    lines: List[str] = []
-    seen = set()
-
-    def add(t: str):
-        t = _norm(_html.unescape(re.sub(r"<[^>]+>", " ", t)))
-        if not t or t.lower() in seen:
-            return
-        if _LINE_CHROME_RE.search(t) or is_boilerplate(t) or is_fee_line(t):
-            return
-        if len(t.split()) < 4 and not t.endswith((".", ":")) and len(t) < 40 and not t.isupper():
-            # short link-like fragments; short headings are kept below via the heading pass
-            return
-        seen.add(t.lower())
-        lines.append(t)
-
-    for name in ("description", "og:description"):
-        m = _meta(html, name)
-        if m:
-            add(m)
-    body = _STRIP_BLOCK_RE.sub(" ", html or "")
-    body = _STRIP_CLASS_RE.sub(" ", body)
-    for tag in ("main", "article"):
-        m = re.search(rf"(?is)<{tag}\b[^>]*>(.*)</{tag}\s*>", body)
-        if m:
-            body = m.group(1)
-            break
-    body = re.sub(r"(?is)<(script|style|noscript)\b.*?</\1\s*>", " ", body)
-    # a table that carries a price is a fee table: its labels are ticket categories, not event content
-    body = _FEE_TABLE_RX.sub(lambda m: " " if _PRICE_LINE_RX.search(re.sub(r"<[^>]+>", " ", m.group(0))) else m.group(0), body)
-    for chunk in _BLOCK_SPLIT_RE.split(body):
-        add(chunk)
-    out, n = [], 0
-    for ln in lines:
-        if n + len(ln) + 1 > limit:
-            break
-        out.append(ln)
-        n += len(ln) + 1
-    return "\n".join(out)
-
-
-# ---------------------------------------------------------------- page selection + identity
-
-def pick_page_url(row: dict) -> Optional[str]:
-    for k in ("source_url", "booking_url"):
-        u = (row.get(k) or "").strip()
-        if u.lower().startswith(("http://", "https://")):
-            return u.split("#")[0]
-    return None
-
-
-def _host(u: str) -> str:
-    from urllib.parse import urlparse
-    h = (urlparse(u).hostname or "").lower()
-    return h[4:] if h.startswith("www.") else h
-
-
-def _extractor_class(source_id):
-    """The registered extractor CLASS of the row's source (class attributes only; None when unknown)."""
-    try:
-        from extractors import EXTRACTOR_REGISTRY
-        return EXTRACTOR_REGISTRY.get(source_id)
-    except Exception:  # noqa: BLE001
-        return None
-
-
-def candidate_urls(row: dict) -> List[Tuple[str, str]]:
-    """(which, url) in order: source_url, booking_url, organiser_url. The organiser URL counts only on the
-    same host as the source or booking URL (the event's own site / registration host); nothing else is
-    ever followed."""
-    def ok(u):
-        u = (u or "").strip()
-        return u.split("#")[0] if u.lower().startswith(("http://", "https://")) else None
-    out, seen = [], set()
-    src, bk, org = ok(row.get("source_url")), ok(row.get("booking_url")), ok(row.get("organiser_url"))
-    ext = _extractor_class(row.get("source_id"))
-    forbidden = tuple(h.lower() for h in (getattr(ext, "FORBIDDEN_HOSTS", ()) or ()))
-    discovery_off = ext is not None and getattr(ext, "DISCOVERY_ENABLED", True) is False
-    for which, u in (("source_url", src), ("booking_url", bk), ("organiser_url", org)):
-        if not u or u.rstrip("/") in seen:
-            continue
-        h = _host(u)
-        if forbidden and any(h == f or h.endswith("." + f) for f in forbidden):
-            continue                         # a terms-barred host: never fetched, whatever field it sits in
-        if discovery_off and which != "source_url":
-            continue                         # discovery off: only the row's own source page is followed
-        if which == "organiser_url" and _host(u) not in {_host(x) for x in (src, bk) if x}:
-            continue
-        seen.add(u.rstrip("/"))
-        out.append((which, u))
-    return out
-
-
-MIN_PROSE_CHARS = 150
-
-
-def prose_chars(text: str) -> int:
-    """Characters in running-prose lines (>= 10 words, mostly lower-case words). A page that only carries the
-    title, a date line and an address has nothing to describe the event from."""
-    n = 0
-    for line in (text or "").split("\n"):
-        words = re.findall(r"[A-Za-z][A-Za-z'’-]*", line)
-        if len(words) >= 10 and sum(w[0].islower() for w in words) / len(words) >= 0.5:
-            n += len(line)
-    return n
 
 
 def _significant_title_words(title: str) -> List[str]:
@@ -304,64 +166,6 @@ def mentions_subject(text: str, title: str) -> bool:
     if any(_stem(w) in tw for w in words):
         return True
     return any(a.lower() in t for a in acr)
-
-
-def check_identity(row: dict, url: str, html: str, *, shell_titles: Iterable[str] = (),
-                   shared: bool = False) -> Tuple[Optional[str], Optional[str]]:
-    """(scoped_html, refusal_reason). Reuses discovery's identity rules."""
-    from extractors import discovery as D
-    if D.url_edition_reason(row, url):
-        return None, f"edition:{D.url_edition_reason(row, url)}"
-    low = url.lower().split("?")[0]
-    if low.endswith((".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx")):
-        return None, "document_url"
-    text = D._to_text(html)
-    o_html, o_text, _lines, o_reason = D.own_page_scope(row, html, text, shell_titles)
-    if not o_html:
-        return None, o_reason or "empty_scope"
-    own = [p for p in (D._own_path(url),) if p]
-    verdict, why = D.page_identity(row, url, html, text, own=own, shell_titles=shell_titles)
-    if verdict == D.REJECTED:
-        return None, f"rejected:{why}"
-    if verdict == D.WEAK:
-        if why == "acronym_row":
-            return None, f"weak:{why}"
-        # no_strong_identity / other_shell_in_body: acceptable only for the event's own, unshared
-        # page whose OWN-PAGE WINDOW names it. own_page_scope has already cut the text at the first
-        # sibling title after the main <h1> (related-event boxes and menus fall outside), so the
-        # text read below can never carry a sibling's content.
-        if shared:
-            return None, "weak:shared_page"
-        if not mentions_subject(o_text[:20000], row.get("conference_name") or ""):
-            return None, "weak:subject_absent"
-    return o_html, None
-
-
-# ---------------------------------------------------------------- prompt + validation
-
-_PROMPT = """You write the short description shown for a medical conference, course or CPD event.
-
-Write 2 or 3 sentences, 40 to 80 words in total, in UK English, using ONLY the page text below.
-Cover what the event is, who it is for, and its main topics or format.
-Rules:
-- Use only facts stated in the page text. Do not invent anything.
-- Do NOT mention dates, years, deadlines, fees, prices, venue, city, addresses, registration or links.
-- No marketing filler ("world-class", "unmissable", "join us"), no headings, no bullet points, no markdown.
-- Describe the event itself, not the organiser's legal status, its website or its travel grants.
-- Refer to the event by its name or acronym at least once.
-- Plain prose only. Reply with the description and nothing else.
-
-EVENT NAME: {title}
-
-PAGE TEXT:
-{text}
-"""
-
-_RETRY = """
-
-Your previous answer was rejected: {issues}
-Previous answer: {prev}
-Write a corrected description that fixes this."""
 
 
 def _clean_output(raw: Optional[str]) -> str:
@@ -500,6 +304,8 @@ def foreign_places(text: str, title: str, own: Iterable[str] = ()) -> List[str]:
             hit = None
             for i in range(0, len(words) - n + 1):
                 cand = " ".join(words[i:i + n]).strip(".,;:'’")
+                if cand.lower().startswith("the "):
+                    cand = cand[4:]            # "The Glasgow Oral Surgery Symposium": the article is not part of the place
                 k = location._key(cand)
                 if not k or k in location._NO_SUBSTRING and n == 1:
                     continue
@@ -514,16 +320,145 @@ def foreign_places(text: str, title: str, own: Iterable[str] = ()) -> List[str]:
     return list(dict.fromkeys(found))
 
 
+
+# ---------------------------------------------------------------- prompts
+
+_PROMPT = """You write the short description shown for a medical conference, course or CPD event.
+
+Write ONE plain paragraph of 2 or 3 sentences (about 40 to 70 words) in UK English, in your own words, using ONLY
+the page text below. Say what the event is and what it covers.
+Rules:
+- Use only facts the page text states. Do not invent or infer anything.
+- Do NOT mention dates, years, deadlines, fees, prices, venue, hotel, building, city, address, registration, emails,
+  phone numbers or links.
+- Do not say whether it is online, face-to-face or hybrid unless the stored format below says so.
+- Do not copy sentences from the page; paraphrase. No marketing words ("world-class", "unmissable", "join us").
+- No headings, no sections such as "Who it is for", no bullet points, no markdown.
+- Refer to the event by its name or acronym at least once.
+- Reply with the paragraph and nothing else.
+
+EVENT NAME: {title}
+STORED FORMAT: {fmt}
+
+PAGE TEXT:
+{text}
+"""
+
+_RETRY = """
+
+Your previous answer was rejected: {issues}
+Previous answer: {prev}
+Write a corrected paragraph that fixes this, using only what the page text states."""
+
+_CLAIM_PROMPT = """You are fact-checking a short description of an event against the event's page text.
+
+List every factual claim made in the DESCRIPTION. For each claim say whether the PAGE TEXT states it
+(or says the same thing in other words) and quote the supporting words from the page exactly. A claim the page
+does not state is unsupported.
+Reply with JSON only, in this shape:
+{{"claims": [{{"claim": "...", "supported": true, "quote": "words from the page"}}]}}
+
+DESCRIPTION:
+{desc}
+
+PAGE TEXT:
+{text}
+"""
+
+
+def _parse_claims(raw: Optional[str]) -> Optional[List[dict]]:
+    t = raw or ""
+    t = re.sub(r"(?is)<think>.*?</think>", " ", t)
+    m = re.search(r"\{.*\}", t, re.S)
+    if not m:
+        return None
+    try:
+        data = json.loads(m.group(0))
+    except Exception:  # noqa: BLE001
+        return None
+    cl = data.get("claims") if isinstance(data, dict) else None
+    if not isinstance(cl, list) or not cl:
+        return None
+    return [c for c in cl if isinstance(c, dict)]
+
+
+def _quote_in_page(quote: str, page: str) -> bool:
+    """A claimed quote must really be on the page: normalised substring, or >= 70 % of its content stems."""
+    q, p = _norm(quote).lower(), _norm(page).lower()
+    if not q:
+        return False
+    if q in p:
+        return True
+    qs = _content_stems(q)
+    return bool(qs) and len(qs & _content_stems(p)) / len(qs) >= 0.7
+
+
+def claim_check(text: str, page: str, llm) -> tuple:
+    """(issues, reply) - issues lists each unsupported claim; [] = every claim supported with a real quote.
+    reply is the LLMReply (tokens) or None. A failed call returns (None, reply)."""
+    reply = llm(_CLAIM_PROMPT.format(desc=text, text=page[:MAX_SOURCE_CHARS]))
+    if reply.text is None:
+        return None, reply
+    claims = _parse_claims(reply.text)
+    if claims is None:
+        return ["claim check unreadable"], reply
+    issues = []
+    for c in claims:
+        if not c.get("supported") or not _quote_in_page(str(c.get("quote") or ""), page):
+            issues.append("unsupported claim: " + str(c.get("claim") or "?")[:100])
+    return issues, reply
+
+
+# ---------------------------------------------------------------- deterministic contradictions
+
+_FACE_RX = re.compile(r"(?i)\bface[- ]to[- ]face\b|\bin[- ]person\b|\bhybrid\b|\bon[- ]site\b|\bonsite\b")
+_ONLINE_ONLY_RX = re.compile(r"(?i)\bonline[- ]only\b|\b(?:entirely|fully|purely|wholly) (?:online|virtual)\b|"
+                             r"\bvirtual[- ]only\b|\bonly (?:available )?online\b")
+_VENUE_WORD_RX = re.compile(
+    r"\b(?:[A-Z][\w'’&-]*\s+){0,3}(?:Hotel|Inn|Centre|Center|Hall|Campus|Building|Room|Suite|Auditorium|Theatre|"
+    r"Theater|Arena|Pavilion|Lodge|Resort|Stadium)\b|"
+    r"\b(?:[A-Z][\w'’&-]*\s+){1,3}(?i:church|chapel|cathedral|abbey|museum|library|gallery)\b")
+
+
+def contradictions(text: str, row: dict) -> List[str]:
+    """Statements that contradict the stored row, or name a venue-like place."""
+    out: List[str] = []
+    fmt = (row.get("event_format") or "").lower().replace("-", "_")
+    online = bool(row.get("is_on_demand")) or fmt in ("online", "virtual", "on_demand")
+    if online and _FACE_RX.search(text):
+        out.append("says face-to-face / in-person / hybrid, but the stored event is online / on demand")
+    if fmt in ("in_person", "inperson") and _ONLINE_ONLY_RX.search(text):
+        out.append("says online only, but the stored event is in person")
+    m = _VENUE_WORD_RX.search(text)
+    if m and not _own_title_contains(m.group(0), row.get("conference_name") or ""):
+        out.append("names a venue / hotel / centre: " + m.group(0).strip()[:40])
+    return out
+
+
+def _own_title_contains(phrase: str, title: str) -> bool:
+    return _norm(phrase).lower() in _norm(title).lower()
+
+
 def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
              source: Optional[str] = None) -> List[str]:
-    """Issues (empty = valid): strict quality check + owner style + subject mention."""
+    """Issues (empty = valid): quality check + owner format (one paragraph, 2-3 sentences, 25-90 words, no logistics)
+    + subject mention + contradictions + grounding."""
     issues: List[str] = []
     kw = dict(title=row.get("conference_name") or "", start_date=row.get("start_date"),
               end_date=row.get("end_date"), city=row.get("city"), venue_name=row.get("venue_name"))
-    res = check_description(text, prices=prices, strict_style=True, organiser=_own_names(row), **kw)
+    res = check_description(text, prices=prices, strict_style=False, organiser=_own_names(row), **kw)
     if not res.ok:
         issues.append(f"{res.reason}" + (f" ({res.detail})" if res.detail else ""))
-    issues += style_issues(text, city=row.get("city"), venue_name=row.get("venue_name"), title=kw["title"])
+    t = _norm(text)
+    if "\n" in (text or "").strip():
+        issues.append("not one plain paragraph")
+    ns, nw = len(_sentences(t)), len(re.findall(r"\S+", t))
+    if not 2 <= ns <= 3:
+        issues.append(f"{ns} sentences (want 2-3)")
+    if not MIN_WORDS <= nw <= MAX_WORDS:
+        issues.append(f"{nw} words (want {MIN_WORDS}-{MAX_WORDS})")
+    issues += [i for i in style_issues(text, city=row.get("city"), venue_name=row.get("venue_name"), title=kw["title"])
+               if i.startswith("logistics")]
     if not mentions_subject(text, kw["title"]):
         issues.append("does not mention the event's name or subject")
     if _PLACE_PHRASE_RX.search(text):
@@ -531,6 +466,7 @@ def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
     places = foreign_places(text, kw["title"], _own_names(row))
     if places:
         issues.append("names a place that is not in the event title (venue / logistics): " + ", ".join(places[:3]))
+    issues += contradictions(text, row)
     if source is not None:
         bad = ungrounded_terms(text, source, kw["title"])
         if bad:
@@ -539,12 +475,7 @@ def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
         if bad_s:
             issues.append("sentence not supported by the page text (use only facts the page states): "
                           + "; ".join(x[:80] for x in bad_s[:2]))
-    seen, out = set(), []
-    for i in issues:
-        if i not in seen:
-            seen.add(i)
-            out.append(i)
-    return out
+    return list(dict.fromkeys(issues))
 
 
 def row_fails_check(row: dict, prices: Optional[Iterable[float]] = None) -> Optional[str]:
@@ -556,150 +487,128 @@ def row_fails_check(row: dict, prices: Optional[Iterable[float]] = None) -> Opti
     return None if res.ok else res.reason
 
 
+def copy_ratio(old: Optional[str], page_text: str) -> float:
+    """Share of the old text's sentences that appear verbatim (normalised) on the page."""
+    sents = [_norm(s).lower() for s in _sentences(_norm(old or "")) if len(_norm(s)) >= 20]
+    if not sents:
+        return 0.0
+    p = _norm(page_text).lower()
+    return sum(s.rstrip(".!? ") in p for s in sents) / len(sents)
+
+
 # ---------------------------------------------------------------- the one function
 
-def rewrite_row(row: dict, llm: Callable[[str], LLMReply], *,
-                fetch: Optional[Callable[[str], Optional[str]]] = None,
-                prices: Optional[Iterable[float]] = None,
-                shell_titles: Iterable[str] = (), shared: bool = False,
-                robots_ok: Optional[Callable[[str], bool]] = None,
-                browser_fetch: Optional[Callable[[str], Optional[str]]] = None,
-                is_shared: Optional[Callable[[str], bool]] = None) -> RewriteResult:
-    """Fetch the event's own page, write + validate a description. Never raises.
-    `browser_fetch`: the one-shot retry for JS shells (None = no browser retry).
-    `is_shared(url)`: whether a candidate page is shared by several rows (default: `shared` for all)."""
+def get_event_page(row, *, source, browser=None):
+    """Indirection so tests (and B1's module) plug in: description_pages.get_event_page."""
+    from description_pages import get_event_page as _g
+    return _g(row, source=source, browser=browser)
+
+
+# Stored texts that must never stay (owner: junk is never kept). Template / truncated / thin / logistics-only
+# texts are not harmful: they are kept when two rewrite attempts fail.
+JUNK_REASONS = frozenset({"empty", "junk_markup", "wrong_edition", "fees_admin", "other_event"})
+
+
+def _is_junk(reason: Optional[str]) -> bool:
+    return reason in JUNK_REASONS
+
+
+def process_row(row: dict, *, source: dict, client=None, browser=None, llm=None,
+                prices: Optional[Iterable[float]] = None, page_getter: Optional[Callable] = None,
+                llm2=None) -> RewriteResult:
+    """Decide and (if needed) write one description. Never raises; never writes to the database."""
     t0 = time.time()
-    res = RewriteResult("no_url")
     try:
-        res = _rewrite(row, llm, fetch, prices, shell_titles, shared, robots_ok, browser_fetch, is_shared)
+        res = _process(row, source, browser, llm, prices, page_getter or get_event_page, llm2)
     except Exception as e:  # noqa: BLE001
         logger.warning(f"description_rewrite: row {row.get('id')} crashed: {e}")
-        res = RewriteResult("llm_failed", detail=f"crash: {e}")
+        res = RewriteResult("left", None, f"left:crash:{e}"[:200])
     res.seconds = time.time() - t0
     return res
 
 
-def make_browser_fetch() -> Callable[[str], Optional[str]]:
-    """One shared headless browser (http_fetch's own Playwright path, same agent as the scraper's fallback),
-    launched on first use. Playwright's sync API is bound to the thread that started it, so every browser
-    call runs on ONE dedicated worker thread (calls from the tool's pool are serialised through it). The
-    caller has already passed robots + identity for the URL; the result goes through the same gates."""
-    from concurrent.futures import ThreadPoolExecutor
-    pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="desc-browser")
-    state: Dict[str, Any] = {}
-
-    def work(url: str) -> Optional[str]:
-        try:
-            if "ctl" not in state:
-                from browser import BrowserController
-                ctl = BrowserController()
-                ctl.launch()
-                state["ctl"] = ctl
-            from extractors.http_fetch import _fetch_via_browser
-            return _fetch_via_browser(url, state["ctl"].page)
-        except Exception as e:  # noqa: BLE001
-            logger.warning(f"description_rewrite: browser fetch of {url} failed: {e}")
-            return None
-
-    def fetch(url: str) -> Optional[str]:
-        try:
-            return pool.submit(work, url).result(timeout=120)
-        except Exception as e:  # noqa: BLE001
-            logger.warning(f"description_rewrite: browser fetch of {url} timed out / failed: {e}")
-            return None
-    return fetch
-
-
-_RANK = {"fetch_failed": 3, "no_source_text": 2, "page_refused": 1}   # a transient failure wins: leave the row alone
-
-
-def _select_page(row, fetch, robots_ok, shell_titles, shared, browser_fetch, is_shared):
-    """First candidate page that passes robots + identity and has enough text.
-    Returns (text, url, which, fetch_kind, attempts, None) or (None, ..., failure RewriteResult)."""
-    attempts: List[str] = []
-    best: Optional[RewriteResult] = None
-    browser_used = False
-
-    def note(res):
-        nonlocal best
-        if best is None or _RANK.get(res.outcome, 0) > _RANK.get(best.outcome, 0):
-            best = res
-
-    for which, url in candidate_urls(row):
-        if not robots_ok(url):
-            attempts.append(f"{which}:{url} -> robots_disallow")
-            note(RewriteResult("page_refused", page_url=url, detail="robots_disallow"))
-            continue
-        sh = is_shared(url) if is_shared else shared
-        html, kind = fetch(url), "httpx"
-        for rnd in range(2):
-            reason, text, scoped = None, "", None
-            if not html:
-                reason = "fetch_failed"
-            else:
-                scoped, refusal = check_identity(row, url, html, shell_titles=shell_titles, shared=sh)
-                if scoped is None:
-                    reason = refusal or "refused"
-                else:
-                    text = clean_page_text(scoped)
-                    if len(text) < MIN_SOURCE_CHARS or prose_chars(text) < MIN_PROSE_CHARS:
-                        reason = "no_source_text"
-            if reason is None:
-                attempts.append(f"{which}:{url} -> ok ({kind})")
-                return text, url, which, kind, attempts, None
-            shell = reason in ("fetch_failed", "no_source_text") or reason.startswith("weak:subject_absent")
-            if rnd == 0 and shell and browser_fetch is not None and not browser_used:
-                browser_used = True                      # ONE browser retry per row
-                html, kind = browser_fetch(url), "browser"
-                continue
-            attempts.append(f"{which}:{url} -> {reason} ({kind})")
-            if reason == "fetch_failed":
-                note(RewriteResult("fetch_failed", page_url=url))
-            elif reason == "no_source_text":
-                note(RewriteResult("no_source_text", page_url=url, source_chars=len(text),
-                                   source_sha256=hashlib.sha256(text.encode()).hexdigest() if text else None))
-            else:
-                note(RewriteResult("page_refused", page_url=url, detail=reason))
-            break
-    return None, None, None, None, attempts, best or RewriteResult("no_url")
-
-
-def _rewrite(row, llm, fetch, prices, shell_titles, shared, robots_ok, browser_fetch=None,
-             is_shared=None) -> RewriteResult:
-    if not candidate_urls(row):
-        return RewriteResult("no_url")
-    if robots_ok is None:
-        import robots_gate
-        robots_ok = robots_gate.allowed
-    if fetch is None:
-        from extractors.http_fetch import fetch_html
-        fetch = lambda u: fetch_html(u, browser=None)  # noqa: E731  (httpx only; the browser retry is `browser_fetch`)
-    text, url, which, kind, attempts, failure = _select_page(
-        row, fetch, robots_ok, shell_titles, shared, browser_fetch, is_shared)
-    if failure is not None:
-        failure.candidates = attempts
-        return failure
-    sha = hashlib.sha256(text.encode()).hexdigest()
-    out = RewriteResult("validation_failed", page_url=url, source_sha256=sha, source_chars=len(text),
-                        fetch=kind, page_which=which, candidates=attempts)
-    title = row.get("conference_name") or ""
-    prompt = _PROMPT.format(title=title, text=text)
-    prev, issues = None, []
-    for attempt in range(2):
-        p = prompt if attempt == 0 else prompt + _RETRY.format(issues="; ".join(issues), prev=prev)
-        reply = llm(p)
-        out.calls += 1
-        out.prompt_tokens += reply.prompt_tokens
-        out.completion_tokens += reply.completion_tokens
-        out.model = reply.model or out.model
+def _process(row, source, browser, llm, prices, page_getter, llm2=None) -> RewriteResult:
+    old = row.get("description")
+    old_reason = row_fails_check(row, prices)
+    page = page_getter(row, source=source, browser=browser)
+    if page.outcome in ("fetch_failed", "refused"):
+        if old_reason is None:
+            return RewriteResult("unchanged_ok", None, f"already_ok:page_{page.outcome}", page)
+        junk = _is_junk(old_reason) or _is_junk_text(old or "", row)
+        return RewriteResult("left", None, f"left:{page.outcome}", page, checks={"old_is_junk": junk})
+    if page.outcome == "no_usable_text":
+        if old_reason is None:
+            return RewriteResult("unchanged_ok", None, "already_ok:no_usable_text", page)
+        return RewriteResult("blank", None, f"blank:no_usable_text:{page.detail or ''}".rstrip(":"), page)
+    text = (page.text or "")[:MAX_SOURCE_CHARS]
+    ratio = copy_ratio(old, text) if old else 0.0
+    if old_reason is None and ratio <= COPY_THRESHOLD:
+        return RewriteResult("unchanged_ok", None, "already_ok", page, checks={"copy_ratio": round(ratio, 2)})
+    why = old_reason or "copied_from_page"
+    if llm is None:
+        llm = make_llm()
+    out = RewriteResult("left", None, "", page, checks={"copy_ratio": round(ratio, 2)})
+    fmt = row.get("event_format") or ("on_demand" if row.get("is_on_demand") else "not stated")
+    prompt = _PROMPT.format(title=row.get("conference_name") or "", fmt=fmt, text=text)
+    prev, issues, history = None, [], []
+    # Attempts 1-2 on the text chain; attempt 3 (only when a second model is available) on the chain's SECOND
+    # model with every issue from the earlier attempts fed back. All checks are identical on every attempt.
+    for attempt in range(3):
+        model_llm = llm
+        if attempt == 2:
+            if llm2 is None:
+                sec = getattr(llm, "second", None)
+                llm2 = sec() if callable(sec) else None
+            if llm2 is None:
+                break
+            model_llm = llm2
+        p = prompt if attempt == 0 else prompt + _RETRY.format(issues="; ".join(history), prev=prev)
+        reply = model_llm(p)
+        _count(out, reply)
         if reply.text is None:
-            out.outcome = "llm_failed"
+            out.reason = "left:llm_failed"
             return out
         cand = _clean_output(reply.text)
         issues = validate(cand, row, prices, source=text) if cand else ["empty answer"]
+        out.checks["validator"] = list(issues)
         if not issues:
-            out.outcome, out.new_text = "written", cand
+            cissues, creply = claim_check(cand, text, model_llm)
+            _count(out, creply)
+            if cissues is None:
+                out.reason = "left:llm_failed"
+                return out
+            out.checks["unsupported_claims"] = list(cissues)
+            issues = cissues
+        if not issues:
+            out.action, out.new_text, out.reason = "rewritten", cand, f"rewritten_from:{why}"
+            if attempt == 2:
+                out.checks["third_attempt_model"] = out.model
             return out
+        history += [f"attempt {attempt + 1}: {i}" for i in issues]
         prev = cand
-    out.detail = "; ".join(issues)[:300]
+    out.checks["final_issues"] = list(issues)
+    if old and not _is_junk(old_reason) and not _is_junk_text(old, row):
+        out.action, out.reason = "left", "kept:validation_failed"
+    else:
+        out.action, out.reason = "blank", "blank:junk_unfixable"
     return out
+
+
+def _is_junk_text(old: str, row: dict) -> bool:
+    """A stored text that must never stay even when it passes the lenient check: fees / emails in the text."""
+    t = old or ""
+    from description_quality import _PRICE_RX
+    if _PRICE_RX.search(t) or re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", t) or t.count("\t") >= 2:
+        return True                                                         # fees / personal emails / pasted tables
+    m = _VENUE_WORD_RX.search(t)                                            # hotel / centre / hall names
+    return bool(m and not _own_title_contains(m.group(0), row.get("conference_name") or ""))
+
+
+def _count(out: RewriteResult, reply) -> None:
+    if reply is None:
+        return
+    out.calls += 1
+    out.prompt_tokens += reply.prompt_tokens
+    out.completion_tokens += reply.completion_tokens
+    out.tokens = out.prompt_tokens + out.completion_tokens
+    out.model = reply.model or out.model

@@ -227,7 +227,7 @@ Respond with ONLY the summary, nothing else."""
 
 # ── Capped nightly rewrite (TICKET_DESCRIPTIONS Fix 5) ───────────────────────────
 # Behind DESCRIPTION_REWRITE=1 (default OFF until the owner approves the sample). Runs the SAME
-# function as tools/rewrite_descriptions.py (description_rewrite.rewrite_row) on a capped batch of
+# function as tools/rewrite_descriptions.py (description_rewrite.process_row) on a capped batch of
 # the source's rows that fail the shared quality check, new / changed rows first.
 import os
 import time
@@ -255,7 +255,8 @@ def select_rewrite_rows(conferences: List[dict], prices_by_conf: dict, cap: int)
     """Rows failing the check, most recently created/changed first, at most `cap`."""
     from description_rewrite import row_fails_check
     failing = [r for r in conferences
-               if row_fails_check(r, [t.get("price_gbp") for t in prices_by_conf.get(r["id"], [])
+               if not is_deliberately_blank(r)
+               and row_fails_check(r, [t.get("price_gbp") for t in prices_by_conf.get(r["id"], [])
                                       if t.get("price_gbp") is not None])]
     failing.sort(key=_freshness, reverse=True)
     return failing[:cap]
@@ -277,19 +278,23 @@ def _write_code(patch, row: dict, code: str) -> None:
         logger.warning(f"description rewrite: quality code not written for {row.get('id')}: {e}")
 
 
+def record_fill(patch, row: dict) -> None:
+    """The fill-empty fixer wrote a checked text: code it 'ok' (feature-detected, same CAS patch fn)."""
+    _write_code(patch, row, "ok")
+
+
 def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable[..., bool], *,
                   llm=None, fetch=None, stop: Callable[[], bool] = lambda: False,
                   cap: Optional[int] = None, robots_ok=None, time_left: Optional[Callable[[], Optional[float]]] = None,
-                  strict_blank: bool = False, pace: Optional[Callable[[str], None]] = None) -> List[dict]:
-    """Rewrite up to `cap` failing rows. `patch(conference_id, "description", value, expected=old)`
-    is the runner's compare-and-swap write. Returns one log dict per row handled. Never raises.
-    Transient outcomes (fetch / LLM failure) leave the row alone; a validated text is written. When no good
-    text is produced the row follows description_rewrite.no_good_action: a HARMFUL stored text (empty, junk,
-    wrong edition, template, fees/admin, other event, truncated) is blanked, a merely thin / logistics-bearing
-    one is kept (coded). Every handled row gets description_quality / description_checked_at when the column
-    exists. Skips a row when fewer than MIN_ROW_BUDGET_S remain in the source budget."""
-    from description_rewrite import rewrite_row, row_fails_check, no_good_action, NO_GOOD, make_llm
-    from urllib.parse import urldefrag
+                  pace: Optional[Callable[[str], None]] = None, page_getter=None) -> List[dict]:
+    """Rewrite up to `cap` failing rows with description_rewrite.process_row (the same function as
+    tools/rewrite_descriptions.py). `patch(conference_id, "description", value, expected=old)` is the runner's
+    compare-and-swap write. Returns one log dict per row handled. Never raises.
+    action 'rewritten' -> the checked text is written (code 'ok'); 'blank' -> NULL (code 'blanked': the page has
+    no usable text, or a junk text could not be fixed); 'left' -> untouched (a kept non-junk text is coded with
+    its reason); 'unchanged_ok' -> coded 'ok'. Rows already deliberately blanked are never selected. Skips a row
+    when fewer than MIN_ROW_BUDGET_S remain in the source budget."""
+    from description_rewrite import process_row, row_fails_check, make_llm
     cap = rewrite_cap() if cap is None else cap
     if cap <= 0:
         return []
@@ -310,10 +315,10 @@ def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable
                 robots_gate.pace(url)
             except Exception:  # noqa: BLE001
                 pass
-    base_count: dict = {}
-    for r in conferences:       # all three URLs, as tools/rewrite_descriptions.py counts them
-        for k in {urldefrag(x)[0].rstrip("/") for x in (r.get("source_url"), r.get("booking_url"), r.get("organiser_url")) if x}:
-            base_count[k] = base_count.get(k, 0) + 1
+    if page_getter is None and (fetch is not None or robots_ok is not None):
+        def page_getter(row, *, source=None, browser=None):  # noqa: E306
+            from description_pages import get_event_page
+            return get_event_page(row, source=source, browser=browser, robots_ok=robots_ok, fetch=fetch)
     log: List[dict] = []
     for r in batch:
         if stop():
@@ -323,31 +328,31 @@ def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable
             logger.info(f"description rewrite: {left:.0f}s of source budget left, stopping the batch")
             break
         url = r.get("source_url") or ""
-        shared = bool(url) and base_count.get(urldefrag(url)[0].rstrip("/"), 0) > 1
-        titles = [c.get("conference_name") or "" for c in conferences if c["id"] != r["id"]]
         prices = [t.get("price_gbp") for t in prices_by_conf.get(r["id"], []) if t.get("price_gbp") is not None]
         reason = row_fails_check(r, prices)
         if url:
             pace(url)
         soc = _own_society(r)
-        res = rewrite_row({**r, "_society": soc} if soc else r, llm, fetch=fetch, shell_titles=titles, shared=shared, robots_ok=robots_ok, prices=prices,
-                          is_shared=lambda u: base_count.get(urldefrag(u)[0].rstrip("/"), 0) > 1)
-        entry = {**res.log_fields(r["id"]), "reason": reason, "applied": "left"}
-        if res.outcome == "written":
+        res = process_row({**r, "_society": soc} if soc else r, source={"id": r.get("source_id")}, llm=llm,
+                          prices=prices, page_getter=page_getter)
+        entry = {**res.log_fields(r["id"]), "check": reason, "applied": "left"}
+        if res.action == "rewritten":
             ok = patch(r["id"], "description", res.new_text, expected=r.get("description"))
             entry["applied"] = "written" if ok else "skipped_changed"
             if ok:
                 _write_code(patch, r, "ok")
-        elif res.outcome in NO_GOOD:
-            if no_good_action(reason, strict_blank) == "null":
-                ok = patch(r["id"], "description", None, expected=r.get("description"))
-                entry["applied"] = "nulled" if ok else "skipped_changed"
-                if ok:
-                    _write_code(patch, r, "blanked")
-            else:
-                entry["applied"] = "kept"
-                if reason:
-                    _write_code(patch, r, reason)
+        elif res.action == "blank":
+            ok = patch(r["id"], "description", None, expected=r.get("description"))
+            entry["applied"] = "nulled" if ok else "skipped_changed"
+            if ok:
+                _write_code(patch, r, "blanked")
+        elif res.action == "unchanged_ok":
+            entry["applied"] = "kept"
+            _write_code(patch, r, "ok")
+        elif res.reason.startswith("kept"):
+            entry["applied"] = "kept"
+            if reason:
+                _write_code(patch, r, reason)
         logger.info(f"description rewrite {entry}")
         log.append(entry)
     return log

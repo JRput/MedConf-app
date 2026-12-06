@@ -144,7 +144,10 @@ _URL_RX = re.compile(r"(?:https?://|www\.)\S+|\b[\w.-]+\.(?:com|org|net|co\.uk|a
 _EMAIL_RX = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
 _COOKIE_RX = re.compile(r"\bcookies?\b.{0,60}\b(accept|consent|browsing|preferences|policy)\b|\baccept (?:all )?cookies\b|"
                         r"\bjavascript (?:is|must be) (?:disabled|enabled)\b|enable javascript|"
-                        r"\bskip to (?:main )?content\b|\bprivacy policy\b.{0,40}\bterms\b|page not found|access denied", re.I)
+                        r"\bskip to (?:main )?content\b|\bprivacy policy\b.{0,40}\bterms\b|page not found|access denied|"
+                        r"\bcookie blocking\b|\benable cookies\b|\b(?:MFA|2FA|multi-factor|two-factor) (?:token|code|authentication)\b|"
+                        r"\b(?:log|sign)[- ]?in\b.{0,40}\b(?:token|password|credentials)\b|\bsession (?:has )?(?:timed out|expired)\b|"
+                        r"\b(?:token|session)s? (?:reset|expire)", re.I)
 _NAV_WORDS = set("""home about contact login log sign register registration bursaries bursary accreditation overview
 programme program sponsors sponsor exhibitors exhibitor exhibition speakers speaker abstracts abstract venue travel
 accommodation news faqs faq committee gallery menu search cart basket members membership donate privacy terms

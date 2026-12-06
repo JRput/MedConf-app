@@ -186,6 +186,38 @@ class AdvanceHeExtractor(BaseExtractor):
         return shells
 
     # ------------------------------------------------------------------ #
+    # Description rewrite: the event's page text from the site's own wp-json feed
+    # ------------------------------------------------------------------ #
+    EVENTS_API = "https://advance-he.ac.uk/wp-json/wp/v2/events"
+
+    @classmethod
+    def description_page_text(cls, row: Dict[str, Any], tools: Any) -> Optional[str]:
+        """The event pages answer a Cloudflare challenge to plain HTTP; the feed that carries the same
+        block content (summary, programme text) does not. Programme / member-benefit pages that are not
+        in the feed fall through to the generic page path (None)."""
+        from urllib.parse import urlparse
+        for key in ("source_url", "booking_url"):
+            path = urlparse(str(row.get(key) or "")).path.strip("/").split("/")
+            if len(path) == 2 and path[0] == "events":
+                slug = path[1]
+                break
+        else:
+            return None
+        url = f"{cls.EVENTS_API}?slug={slug}&_fields=slug,link,title,content"
+        data = tools.get_json(url)
+        recs = [d for d in data if isinstance(d, dict) and d.get("slug") == slug] if isinstance(data, list) else []
+        if not recs:
+            return None
+        tools.url = recs[0].get("link") or str(row.get(key))
+        tools.how = "extractor:advance_he_feed"
+        html = (recs[0].get("content") or {}).get("rendered") or ""
+        html = re.split(r"Related events", html)[0]
+        text = tools.text_of_html(html)
+        if not text:
+            tools.reason = "feed record has no content"
+        return text
+
+    # ------------------------------------------------------------------ #
     # Detail
     # ------------------------------------------------------------------ #
     def extract_detail(

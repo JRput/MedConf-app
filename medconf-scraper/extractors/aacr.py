@@ -541,6 +541,51 @@ class AACRExtractor(BaseExtractor):
         logger.info(f"AACR: {len(shells)} shells collected across paginated listing")
         return shells
 
+    @classmethod
+    def description_page_text(cls, row: Dict[str, Any], tools: Any) -> Optional[str]:
+        """The event's listing card text (the calendar's own summary) plus the intro paragraphs of its
+        page, found the way the extractor finds them. The page's site menu names sibling meetings right
+        under the title, which the generic page path reads as "another event"; the paragraph scan does
+        not depend on that. A page with only a speaker list and a meta line carries no prose ("")."""
+        url = str(row.get("source_url") or row.get("booking_url") or "").split("#")[0]
+        if not url:
+            return None
+        parts: List[str] = []
+        tools.url = url
+        tools.how = "extractor:aacr_card_and_page"
+        for pg in range(1, 12):
+            lurl = LISTING_URL if pg == 1 else f"{LISTING_URL}page/{pg}/"
+            lhtml = tools.get(lurl, cache=True)
+            if not lhtml:
+                break
+            hit = None
+            arts = re.findall(r'<article[^>]*class="[^"]*post-\d+ meeting[^"]*"[^>]*>(.*?)</article>', lhtml, re.DOTALL)
+            for body in arts:
+                m = re.search(r'<h3>\s*<a href="([^"]+)"', body)
+                if m and m.group(1).rstrip("/") == url.rstrip("/"):
+                    hit = body
+                    break
+            if hit is not None:
+                d = re.search(r"<p>(.*?)</p>", hit, re.DOTALL)
+                card = _clean_text(d.group(1)) if d else ""
+                if card:
+                    parts.append(card)
+                break
+            if not arts:
+                break
+        html = tools.get(url)
+        if not html:
+            return "\n".join(parts) if parts else (None if tools.refused else "")
+        noise = re.compile("|".join(_NOISE_PATTERNS), re.I)
+        for p in re.findall(r"<p[^>]*>(.*?)</p>", html, re.DOTALL):
+            txt = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", p))).strip()
+            if 150 <= len(txt) <= 1500 and not noise.search(txt) and txt not in parts and len(txt) < 1400:
+                if len(re.findall(r"\b(?:the|a|an|and|of|to|in|for|with|will|is|are)\b", txt, re.I)) >= max(6, len(txt) // 40):
+                    parts.append(txt)
+        if not parts:
+            tools.reason = "page has only title, dates and a speaker list (no overview paragraph)"
+        return "\n".join(parts)
+
     def extract_detail(
         self,
         page: Page,

@@ -73,7 +73,7 @@ def test_insert_broken_text_is_stored_as_null(monkeypatch):
     sb = _install(monkeypatch)
     database.insert_conference({"conference_name": "Acute kidney injury update", "description": BROKEN})
     (_, p), = sb.writes
-    assert p["description"] is None and p["description_quality"] == "blanked"
+    assert p["description"] is None and p["description_quality"] == "refused"
 
 
 def test_update_broken_new_text_leaves_stored_text_untouched(monkeypatch):
@@ -211,10 +211,77 @@ def test_plain_empty_extraction_is_coded_empty_not_blanked(monkeypatch):
     assert p["description_quality"] == "empty" and "_desc_blanked" not in p
 
 
-def test_boilerplate_reject_is_coded_blanked(monkeypatch):
+def test_boilerplate_reject_is_coded_refused(monkeypatch):
     import description_boilerplate
     monkeypatch.setattr(description_boilerplate, "is_boilerplate", lambda t: True)
     sb = _install(monkeypatch)
     database.insert_conference({"conference_name": "Acute kidney injury update", "description": GOOD})
     (_, p), = sb.writes
-    assert p["description"] is None and p["description_quality"] == "blanked" and "_desc_blanked" not in p
+    assert p["description"] is None and p["description_quality"] == "refused" and "_desc_blanked" not in p
+
+
+# ---- proof-check B4 (M1, M2, M3, L1, L5)
+OSATS = ("A hands-on simulation course covering assisted birth techniques, taught by obstetric consultants and "
+         "senior trainers, with structured OSATS assessment and feedback. It suits registrars preparing for "
+         "independent practice and uses models for instrumental deliveries and shoulder dystocia drills.")
+LOGIN_JUNK = [
+    "Creating a new MFA token resets existing tokens for login and you must sign in again.",
+    "Conference details unavailable due to cookie blocking restrictions.",
+]
+
+
+@pytest.mark.parametrize("new", ["RCOG simulation training for assisted birth techniques.", *LOGIN_JUNK])
+def test_m1_failing_new_text_never_replaces_a_stored_text_that_checks_ok(monkeypatch, new):
+    stored = {"conference_name": "Assisted birth simulation", "description": OSATS, "city": None,
+              "venue_name": None, "start_date": None, "end_date": None}
+    assert not database._check_text(OSATS, stored).reason
+    sb = _install(monkeypatch, stored=stored)
+    database.update_conference(5, {"description": new, "last_seen_at": "t"})
+    (_, p), = sb.writes
+    assert "description" not in p and p["description_quality"] == "ok"
+
+
+@pytest.mark.parametrize("junk", LOGIN_JUNK)
+def test_login_and_cookie_wording_is_junk_markup(junk):
+    import description_quality as dq
+    assert dq.check_description(junk, title="Assisted birth simulation").reason == "junk_markup"
+
+
+def test_m2_nightly_scrape_never_refills_a_blanked_row(monkeypatch):
+    stored = {"conference_name": "Acute kidney injury update", "description": None, "description_quality": "blanked",
+              "city": None, "venue_name": None, "start_date": None, "end_date": None}
+    sb = _install(monkeypatch, stored=stored)
+    database.update_conference(5, {"description": GOOD, "last_seen_at": "t"})
+    (_, p), = sb.writes
+    assert "description" not in p and "description_quality" not in p
+    # a 'refused' or 'empty' row stays fillable by the scrape
+    sb = _install(monkeypatch, stored={**stored, "description_quality": "refused"})
+    database.update_conference(5, {"description": GOOD})
+    assert sb.writes[0][1]["description"] == GOOD
+
+
+def test_m3_insert_refusal_is_refused_not_blanked(monkeypatch):
+    sb = _install(monkeypatch)
+    database.insert_conference({"conference_name": "Acute kidney injury update", "description": BROKEN})
+    assert sb.writes[0][1]["description_quality"] == "refused"
+
+
+def test_l1_stored_read_failure_does_not_leak_internal_key(monkeypatch):
+    import description_boilerplate
+    monkeypatch.setattr(description_boilerplate, "is_boilerplate", lambda t: True)
+    sb = _install(monkeypatch)
+
+    def boom(*a, **k):
+        raise RuntimeError("read failed")
+    monkeypatch.setattr(database, "_description_quality_column_exists", boom)
+    database.update_conference(5, {"description": GOOD})
+    (_, p), = sb.writes
+    assert "_desc_blanked" not in p
+
+
+@pytest.mark.parametrize("empty", ["", "   "])
+def test_l5_empty_string_is_treated_as_none(monkeypatch, empty):
+    sb = _install(monkeypatch)
+    database.insert_conference({"conference_name": "Acute kidney injury update", "description": empty})
+    (_, p), = sb.writes
+    assert p["description"] is None and p["description_quality"] == "empty"

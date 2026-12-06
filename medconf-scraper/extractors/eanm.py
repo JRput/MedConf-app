@@ -338,6 +338,52 @@ class EanmExtractor(BaseExtractor):
         return None
 
     # ------------------------------------------------------------------ #
+    # Description rewrite: the event's text from the same REST record the extractor reads
+    # ------------------------------------------------------------------ #
+    @classmethod
+    def description_page_text(cls, row: Dict[str, Any], tools: Any) -> Optional[str]:
+        """/stec_event/<slug>/ pages are JS-only shells (title, date, place). The text lives in the REST
+        record's `content`; EANM's own events have none (-> ""), a third-party entry may point at the
+        organiser's own site, whose meta description the extractor also uses (never esmit.eanm.org's
+        one generic blurb)."""
+        link = str(row.get("source_url") or row.get("booking_url") or "").split("#")[0]
+        if not link:
+            return None
+        tools.url = link
+        tools.how = "extractor:eanm_rest_record"
+        rec = None
+        for page_no in range(1, MAX_PAGES + 1):
+            body = tools.get(f"{API_URL}?per_page={PER_PAGE}&page={page_no}", cache=True)
+            data = _parse_json_body(body)
+            if not isinstance(data, list) or not data:
+                break
+            rec = next((r for r in data if str(r.get("link") or "").rstrip("/") == link.rstrip("/")), None)
+            if rec is not None or len(data) < PER_PAGE:
+                break
+        if rec is None:
+            return None if not tools.failed else ""
+        text = _strip_html((rec.get("content") or {}).get("rendered") or "")
+        if len(_flat(text)) >= 80:
+            return text
+        ext = (rec.get("meta") or {}).get("external_link")
+        ext_url = (ext.get("url") if isinstance(ext, dict) else None) or ""
+        stored = {str(row.get(k) or "").rstrip("/") for k in ("organiser_url", "booking_url")}
+        host = (urlparse(ext_url).netloc or "").lower()
+        if ext_url and ext_url.rstrip("/") in stored and host != "esmit.eanm.org":
+            page = tools.get(ext_url)
+            if page:
+                tools.url, tools.how = ext_url, "extractor:eanm_organiser_page"
+                cleaned = tools.text_of_html(page)
+                from description_pages import mentions_subject
+                if cleaned and mentions_subject(cleaned, row.get("conference_name") or ""):
+                    return cleaned
+                tools.reason = "organiser page has no prose naming this event"
+                return ""
+        tools.reason = ("EANM calendar entry carries only title, dates and place"
+                        + ("; its organiser link is the generic ESMIT page" if host == "esmit.eanm.org" else ""))
+        return ""
+
+    # ------------------------------------------------------------------ #
     # Phase B — everything derives from the API record on the shell
     # ------------------------------------------------------------------ #
 
