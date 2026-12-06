@@ -620,7 +620,7 @@ def edition_conflict(row: dict, page_text: str, head_chars: int = 2500) -> Optio
     return None
 
 
-def edition_issues(text: str, row: dict) -> List[str]:
+def edition_issues(text: str, row: dict, page_text: Optional[str] = None) -> List[str]:
     """Validation issues: the OUTPUT names a different edition than the row's. Only acronym+number tokens whose
     acronym is in the TITLE count (CD19, TP53, ICD10, COVID19 are not editions)."""
     out: List[str] = []
@@ -635,8 +635,9 @@ def edition_issues(text: str, row: dict) -> List[str]:
         elif not own:
             out.append(f"names an edition token ({a}{str(y)[2:]}) the row cannot confirm")
     t_ord = ordinal_editions(title)
+    p_ord = ordinal_editions(page_text) if (page_text and not t_ord) else set()
     for n in sorted(ordinal_editions(text)):
-        if n not in t_ord:
+        if n not in t_ord and n not in p_ord:          # an untitled edition number the event's own page states is fine
             out.append(f"names an edition number ({n}th) that is not in the title")
     return out
 

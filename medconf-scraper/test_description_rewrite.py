@@ -659,7 +659,10 @@ def test_foreign_places_helper_still_ignores_titles_and_organisers():
 def test_copy_helpers():
     assert D.copy_ratio(PAGE_TEXT.replace("\n", " "), PAGE_TEXT) > D.COPY_THRESHOLD
     assert D.copy_ratio(GOOD, PAGE_TEXT) == 0.0
-    assert D.shared_run("x " + " ".join(PAGE_TEXT.split()[:13]) + " y", PAGE_TEXT)
+    n = D.COPY_RUN_WORDS
+    assert len(PAGE_TEXT.split()) > n
+    assert D.shared_run("x " + " ".join(PAGE_TEXT.split()[:n + 1]) + " y", PAGE_TEXT)
+    assert not D.shared_run("x " + " ".join(PAGE_TEXT.split()[:n - 1]) + " y", PAGE_TEXT)
     assert not D.shared_run(GOOD, PAGE_TEXT)
 
 

@@ -51,9 +51,9 @@ FAILURE_CODES = ("timeout", "empty_answer", "rate_limited", "llm_error", "reject
 _PAGE_CODE = {"fetch_failed": "fetch_failed", "refused": "page_refused", "no_usable_text": "no_usable_text"}
 
 # Level 2 decisions (recorded 2026-12-06): a stored text counts as a near-verbatim copy when more than 70 % of its
-# sentences appear verbatim on the page; a draft is "copied" at the same ratio or on a 12-word shared run.
+# sentences appear verbatim on the page; a draft is "copied" at the same ratio or on a 20-word shared run (12 until trial C).
 COPY_THRESHOLD = 0.70
-COPY_RUN_WORDS = 12
+COPY_RUN_WORDS = 20      # trial C: 12 flagged event names and attendee lists (no sentence copied whole)
 MIN_WORDS, MAX_WORDS = 25, 90
 MAX_SENTENCES = 3
 MAX_SOURCE_CHARS = 6000
@@ -520,6 +520,14 @@ def _page_stems(page: str) -> set:
     return {_wstem(w) for w in re.findall(r"[a-z]+", (page or "").lower().replace("’", "'")) if len(w) >= 3}
 
 
+# Framing words a paraphrase may add without the page stating them (trial C, 2026-12-06: "a major event", "from 130
+# countries worldwide" were dropped). Adjectives / adverbs only — never a topic, audience, specialty or partner.
+_FILLER_WORDS = frozenset("""major main wide broad worldwide global globally international national regional local
+annual yearly key core important essential current latest recent new updated practical interactive dedicated
+various varied diverse range wide-ranging comprehensive overall general specific particular relevant many several
+numerous multiple large small brief short full together across including leading premier""".split())
+
+
 def unsupported_content_words(sentence: str, page: str, title: str = "", extra: Iterable[str] = ()) -> List[str]:
     """Content words of `sentence` (>= 4 letters, not function / generic-event / paraphrase-verb words, not the event
     title's own words, month names or `extra` words such as the row's city and venue) that do NOT occur (stem match)
@@ -709,10 +717,10 @@ def _own_title_contains(phrase: str, title: str) -> bool:
     return _norm(phrase).lower() in _norm(title).lower()
 
 
-def _edition_issues(text: str, row: dict) -> List[str]:
+def _edition_issues(text: str, row: dict, page_text: Optional[str] = None) -> List[str]:
     try:
         from description_pages import edition_issues
-        return list(edition_issues(text, row))
+        return list(edition_issues(text, row, page_text))
     except Exception:  # noqa: BLE001
         return []
 
@@ -739,7 +747,7 @@ def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
     m_mk = _MARKETING_RX.search(text)
     if m_mk:
         issues.append(f"marketing / organisation wording ({m_mk.group(0).lower()})")
-    issues += _edition_issues(text, row)
+    issues += _edition_issues(text, row, source)
     if source is not None:
         bad = ungrounded_terms(text, source, title)
         if bad:
@@ -957,7 +965,7 @@ Rules:
 - You may mention the city, venue or month when the page states them.
 - Never mention fees, prices, discounts, e-mail addresses, phone numbers, web links, registration, booking or how to join.
 - No marketing words (leading, largest, world-class, cutting-edge, unmissable, renowned, ...). No "Who it is for" or "Why go" sections, no bullet points.
-- Stay close to the page's own wording: every topic, audience, partner, format and detail you name must appear on the PAGE TEXT. Do not add anything the page does not state, even a plausible extra session or sponsor.
+- Write in your own words (do not copy the page's sentences), but every topic, audience, partner, format and detail you name must be stated on the PAGE TEXT. Do not add anything the page does not state, even a plausible extra session or sponsor.
 - Do not say whether it is online, in-person or hybrid unless STORED FORMAT below says so.
 - For EACH sentence give "support": words copied EXACTLY, character for character, from the PAGE TEXT (at least 4 words in a row) that state the facts of that sentence. Do not write a sentence you cannot support from the page.
 
@@ -1148,7 +1156,7 @@ def judge_reply(raw: Optional[str], row: dict, page_text: str,
         if len(sent.split()) < 3:
             d.dropped.append((sent, "nothing left after removing marketing words"))
             continue
-        ed = _edition_issues(sent, row)
+        ed = _edition_issues(sent, row, page_text)
         if ed:
             d.dropped.append((sent, ed[0]))
             continue
@@ -1171,7 +1179,8 @@ def judge_reply(raw: Optional[str], row: dict, page_text: str,
             if not _quote_carries_claim(sent, _mnorm(support), title, ctx_page):
                 d.dropped.append((sent, "support line does not carry the sentence's key words"))
                 continue
-            miss = unsupported_content_words(sent, ctx_page, title, _row_words(row))
+            miss = [w for w in unsupported_content_words(sent, ctx_page, title, _row_words(row))
+                    if w.lower() not in _FILLER_WORDS]   # plain framing words ('major', 'worldwide') carry no claim
             if miss:
                 d.dropped.append((sent, "words not on the page: " + ", ".join(miss[:5])))
                 continue
@@ -1195,7 +1204,7 @@ def judge_reply(raw: Optional[str], row: dict, page_text: str,
         d.issues.append(f"too short: {n} sentence remains (the format is 2-3 sentences)")
     if not mentions_subject(d.kept[0], title):
         d.issues.append("the first sentence does not name the event")
-    d.issues += validate(text, row, prices)
+    d.issues += validate(text, row, prices, source=page_text)
     if is_copied(text, page_text):
         d.issues.append("copied from the page")
     d.issues = list(dict.fromkeys(d.issues))

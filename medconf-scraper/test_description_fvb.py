@@ -1010,3 +1010,25 @@ def test_e1_hong_kong_sar_china_and_an_in_person_option_on_an_online_row_are_not
     assert D.logistics_conflicts("The conference offers in-person and livestream options in Edinburgh.", on)   # FV-F: any place conflicts
     assert not D.logistics_conflicts("The conference offers in-person and livestream options.", on)
     assert D.logistics_conflicts("The conference is held in Edinburgh.", on)       # (the 'in-person' wording itself is format_contradictions' job)
+
+
+def test_trial_c_filler_words_do_not_drop_a_supported_sentence():
+    """Trial C (2026-12-06) row 3211: 'a major event' / '130 countries worldwide' were dropped as unsupported words."""
+    page = ("45th Congress of the ESCRS\nThe ESCRS Congress brings together intraocular lens and refractive surgery professionals. "
+            "Over 7,000 members from 130 countries attend the meeting each year.")
+    reply = J(("The 45th Congress of the ESCRS is a major meeting for intraocular lens and refractive surgery professionals.",
+               "brings together intraocular lens and refractive surgery professionals"),
+              ("The Congress brings together over 7,000 members from 130 countries worldwide.",
+               "Over 7,000 members from 130 countries attend the meeting each year"))
+    d = D.judge_reply(reply, {"id": 1, "conference_name": "45th Congress of the ESCRS", "source_id": 1}, page)
+    assert not [w for _, w in d.dropped if "words not on the page" in w], d.dropped
+
+
+def test_trial_c_edition_number_stated_on_the_page_is_not_another_edition():
+    """Trial C row 3036: 'ESPID 2027 is the 45th Annual Meeting' — the page says 45th, the title has no ordinal."""
+    from description_pages import edition_issues
+    row = {"conference_name": "ESPID 2027", "start_date": "2027-05-10"}
+    assert edition_issues("ESPID 2027 is the 45th Annual Meeting of ESPID.", row,
+                          "ESPID 2027 — the 45th Annual Meeting of the European Society for Paediatric Infectious Diseases") == []
+    assert edition_issues("ESPID 2027 is the 44th Annual Meeting of ESPID.", row,
+                          "ESPID 2027 — the 45th Annual Meeting") != []
