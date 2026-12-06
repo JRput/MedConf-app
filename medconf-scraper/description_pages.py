@@ -724,6 +724,31 @@ _RELATED_CUT_RX = re.compile(
     r"(?:\s+(?:you|that|which)\b[^<]{0,40})?\s*<|>\s*you (?:may|might) (?:also )?like\s*<|>\s*(?:also|see also)\b[^<]{0,30}<")
 
 
+def cut_other_events(row: dict, html: str) -> str:
+    """The html up to where another event begins: the first "other / related events" heading after the main <h1>, or
+    the first h2-h4 heading of 2+ words that carries an event-type word (masterclass, study day, course, symposium, ...)
+    the row's own title does not have. Applied to every path, so sibling prose under its own heading never reaches
+    the writer even when the sibling is unknown to the catalogue."""
+    from extractors import discovery as D
+    h1 = re.search(r"<h1\b", html or "", re.I)
+    start = h1.end() if h1 else 0
+    m = _RELATED_CUT_RX.search(html or "", start)
+    base = html[:m.start()] if m else html           # the explicit related-events cut is unconditional
+    title_words = set(D._norm(row.get("conference_name")).split())
+    hits = []
+    for hm in re.finditer(r"<h[2-4]\b[^>]*>(.*?)</h[2-4]\s*>", base[start:], re.I | re.S):
+        words = D._norm(D._strip_tags(hm.group(1))).split()
+        if len(words) >= 2 and any(w in D.EVENT_TYPE_WORDS and w not in title_words for w in words):
+            hits.append(start + hm.start())
+    if hits:
+        part = base[:hits[0]]
+        # one such heading may be the page's OWN section ("Course overview"): the cut applies only when what is left
+        # before it is still a readable page. Two or more are a list of OTHER events: always cut.
+        if len(hits) >= 2 or _has_text(clean_page_text(part), MIN_TEXT_CHARS, MIN_PROSE_CHARS):
+            return part
+    return base
+
+
 def whole_event_html(row: dict, html: str, shell_titles: Iterable[str]) -> Tuple[str, Optional[str]]:
     """(html to read, refusal). The whole-page fallback must never read another event's prose: the page is cut at
     the first "other / related events" heading after the main <h1>, and the chrome-stripped text from the <h1> to
@@ -734,9 +759,8 @@ def whole_event_html(row: dict, html: str, shell_titles: Iterable[str]) -> Tuple
     others = D._norm_shell_titles(row, shell_titles)
     h1 = re.search(r"<h1\b", html or "", re.I)
     start = h1.start() if h1 else 0
-    m = _RELATED_CUT_RX.search(html or "", start)
-    cut = m.start() if m else len(html)
-    part = html[:cut]
+    part = cut_other_events(row, html)
+    cut = len(part)
     if others:
         # a sibling event named in a HEADING of the region (its own block of prose follows) refuses the page; a
         # passing mention in running text ("after the Basic Surgical Skills Course") does not
@@ -876,6 +900,7 @@ def _get_event_page(row, source, browser, world, robots_ok, fetch) -> PageResult
                 if scoped is None:
                     reason = refusal or "refused"
                 else:
+                    scoped = cut_other_events(row, scoped)
                     text = clean_page_text(scoped)
                     if not _has_text(text, MIN_TEXT_CHARS, MIN_PROSE_CHARS):
                         # the identity window can cut a page with real prose down to its title / date strip:

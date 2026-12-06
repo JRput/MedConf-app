@@ -465,3 +465,40 @@ def test_f3_hub_page_with_many_promo_lines_is_refused():
     t = open(Path(__file__).parent / "test_fixtures" / "description_pages" / "n1" / "hub_3814_text.txt").read()
     assert P.hub_page(t)
     assert not P.hub_page(PAGE_TEXT)
+
+
+def _cardiology(sibs, html):
+    r = prow(conference_name="Cardiology Update 2027", start_date="2027-05-04")
+    return P.get_event_page(r, source={"id": 7}, browser=lambda u: html, world=world(sibs), robots_ok=ALLOW, fetch=lambda u: html)
+
+
+def test_ordinary_path_cuts_related_events_even_when_siblings_are_unknown():
+    res = _cardiology([], SIBLING_PAGE)
+    assert "asthma" not in (res.text or "") and "diabetic foot" not in (res.text or "")
+
+
+def test_ordinary_path_cuts_sibling_blocks_under_event_type_headings_without_the_related_heading():
+    res = _cardiology([], SIBLING_PAGE.replace("<h2>Other events you may like</h2>", ""))
+    assert "asthma" not in (res.text or "") and "diabetic foot" not in (res.text or "")
+
+
+def test_own_section_headings_are_not_cut():
+    html = ("<html><body><main><h1>Spring Leadership Conference</h1><p>The Spring Leadership Conference is a two day meeting for "
+            "clinicians and managers covering leadership, governance and service improvement in busy hospitals.</p>"
+            "<h2>Who should attend</h2><p>Consultants, registrars, nurses and managers who lead teams and want practical tools "
+            "for quality improvement and safe staffing across the whole organisation.</p></main></body></html>")
+    r = prow()
+    res = get(r, {r["source_url"]: html}, browser=lambda u: html)
+    assert res.outcome == "ok" and "practical tools" in res.text
+
+
+def test_event_type_heading_cut_is_ignored_when_it_would_empty_the_page():
+    """3417 PCR Rio Valves: the page's own first section heading carries 'course' (the title does not)."""
+    html = ("<html><body><main><h1>PCR Rio Valves</h1><h2>Course overview</h2>"
+            "<p>PCR Rio Valves brings interventional cardiologists together to learn about transcatheter valve procedures, "
+            "with live case demonstrations, imaging sessions and discussion of complex patient selection in practice.</p>"
+            "<p>Faculty from leading centres present the latest evidence and share practical tips on device choice and follow up.</p>"
+            "</main></body></html>")
+    r = prow(conference_name="PCR Rio Valves")
+    res = get(r, {r["source_url"]: html}, browser=lambda u: html)
+    assert res.outcome == "ok" and "transcatheter valve" in res.text
