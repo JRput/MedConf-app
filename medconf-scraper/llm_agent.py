@@ -397,7 +397,11 @@ class AgentLoop:
             return merged
         except Exception as e:
             logger.warning(f"  Detail extraction failed for '{title_short}': {e}")
-            return self._merge_shell_only(shell)
+            merged = self._merge_shell_only(shell)
+            if getattr(e, "error_page", False) is True:
+                # the page itself is a "not found" template (RCSEd): scraper.py inserts nothing for it
+                merged["_detail_error_page"] = True
+            return merged
 
     def _own_page_after(self, booking_url, pre_html, pre_url, left=(None, None)):
         """(html, url) of the event's own page after the extractor ran: the fresh snapshot while the browser is still

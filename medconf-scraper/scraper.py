@@ -265,6 +265,7 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
     # Tracked locally for visibility — not stored in scraper_logs schema
     skipped_unchanged = 0
     seen_bumped = 0
+    skipped_error_pages = 0
     desc_stats = description_scrape.new_stats()     # description counters (logged at the end, never in `summary`)
 
     http_fetch.reset_blocks()
@@ -415,6 +416,12 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
             page_url = merged.pop("_page_url", None)
             sessions_confirmed_empty = merged.pop("_sessions_confirmed_empty", False) is True
             detail_failed = merged.pop("_detail_failed", False) is True
+            if merged.pop("_detail_error_page", False) is True and not existing:
+                # The event page is the site's own error page: the shell alone is not worth a row.
+                skipped_error_pages += 1
+                logger.warning(f"  {shell.get('title', '?')[:50]}: skipped: event page is an error page "
+                               f"({booking_url})")
+                continue
             if detail_failed and always_redetail and existing:
                 # Course hub: a failed/challenged detail fetch carries only shell data. Writing it
                 # would null dates/city/format and reset event_type; just record that we saw the row.
@@ -676,6 +683,7 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
             f"inserted={summary['conferences_inserted']}, updated={summary['conferences_updated']}, "
             f"skipped (unchanged)={skipped_unchanged}, errors={summary['errors_encountered']}"
             + (f", re-detailed={redetailed} (course hub)" if always_redetail else "")
+            + (f", skipped (error page)={skipped_error_pages}" if skipped_error_pages else "")
         )
 
     except Exception as e:

@@ -74,6 +74,34 @@ _DESC_RE = re.compile(r"Overview</h3>\s*<p>(.*?)</p>", re.DOTALL)
 _VIEWING_TOTAL_RE = re.compile(r"Viewing.*?of\s*(\d+)", re.DOTALL)
 
 
+# RCSEd's CMS answers a removed / mistyped course URL with a redirect to
+# /errors/page-not-found that returns HTTP 200 (a soft 404): <title>Page Not
+# Found | RCSEd</title>, <h1>Sorry, we couldn't perform that operation...</h1>.
+# The six rows stored under that h1 (ids 1460, 1472, 1476, 1480, 1530, 1533,
+# 2026-12-06) came from listing entries whose detail URL had gone dead.
+_ERROR_H1_RE = re.compile(r"^\s*sorry,?\s+we\s+couldn.?t\s+perform\s+that\s+operation", re.I)
+_ERROR_TITLE_RE = re.compile(r"^\s*page\s+not\s+found\b", re.I)
+_ERROR_BODY_RE = re.compile(r"the\s+page\s+or\s+file\s+you\s+requested\s+could\s+not\s+be\s+found", re.I)
+
+
+class RCSEdErrorPage(Exception):
+    """The detail URL landed on RCSEd's error template. The detail has failed:
+    llm_agent turns this into a shell-only result flagged `_detail_failed`, which
+    scraper.py treats on a course hub as "bump last_seen only, keep the stored row". `error_page` marks it as a
+    page that is gone (not a transient failure): a shell with no stored row is then not inserted either."""
+    error_page = True
+
+
+def is_error_page(h1: str = "", title: str = "", path: str = "", body: str = "") -> bool:
+    """True when the page is RCSEd's "page not found" template (any one signal is enough)."""
+    return bool(
+        _ERROR_H1_RE.match(h1 or "")
+        or _ERROR_TITLE_RE.match(title or "")
+        or (path or "").startswith("/errors/")
+        or _ERROR_BODY_RE.search((body or "")[:4000])
+    )
+
+
 def _clean_html_text(s: str) -> str:
     if not s:
         return ""
@@ -203,6 +231,21 @@ class RCSEdExtractor(BaseExtractor):
         llm_call: Callable[[str], Optional[str]],
     ) -> Dict[str, Any]:
         result: Dict[str, Any] = {}
+
+        # A dead detail URL renders the CMS error template with HTTP 200; its h1 would
+        # otherwise be stored as the event title. Fail the detail instead.
+        try:
+            sig = page.evaluate(r"""() => ({
+                h1: (document.querySelector('h1') || {}).textContent || '',
+                title: document.title || '',
+                path: location.pathname || '',
+                body: ((document.querySelector('.main-section') || document.body || {}).textContent || '')
+                    .replace(/\s+/g, ' ').slice(0, 4000),
+            })""") or {}
+        except Exception:
+            sig = {}
+        if is_error_page(sig.get("h1", ""), sig.get("title", ""), sig.get("path", ""), sig.get("body", "")):
+            raise RCSEdErrorPage(f"RCSEd error page for {shell.get('booking_url') or shell.get('title')}")
 
         # Real title from the h1, never the listing shell text (mistake #11)
         try:
