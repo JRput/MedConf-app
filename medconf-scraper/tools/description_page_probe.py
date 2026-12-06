@@ -112,6 +112,19 @@ def main(argv=None) -> int:
     n = sum(totals.values())
     print(f"\nTOTAL rows {n}: ok {totals['ok']}  no_usable_text {totals['no_usable_text']}  "
           f"refused {totals['refused']}  fetch_failed {totals['fetch_failed']}")
+    # no_usable_text rows whose raw page carries >= 3 <p> paragraphs of >= 12 words (target 0: a miss of the reader)
+    import re as _re
+    from extractors.http_fetch import fetch_html
+    suspect = []
+    for r, res in results:
+        if res.outcome != "no_usable_text":
+            continue
+        raw = fetch_html(res.url or r.get("source_url"), browser=None) or ""
+        paras = [_re.sub(r"<[^>]+>", " ", m) for m in _re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", raw)]
+        n = sum(len(p.split()) >= 12 for p in paras)
+        if n >= 3:
+            suspect.append((r["id"], r["source_id"], n))
+    print(f"no_usable_text rows with >= 3 raw <p> paragraphs of >= 12 words: {len(suspect)}  {suspect}")
     allbad = [sid for sid, v in per.items() if v and all(res.outcome in ("no_usable_text", "refused") for _, res in v)]
     if allbad:
         print("sources where every probed row is no_usable_text / refused:", ", ".join(map(str, sorted(allbad))))

@@ -49,7 +49,7 @@ logger = logging.getLogger(__name__)
 
 MAX_TEXT = 8000
 MIN_TEXT_CHARS = 200          # generic page: enough text to write from
-MIN_PROSE_CHARS = 150         # ... of which running prose
+MIN_PROSE_CHARS = 100         # ... of which running prose (a one-paragraph event page is a page)
 MIN_HOOK_CHARS = 80           # extractor-provided per-event text (a card summary can be two sentences)
 OUTCOMES = ("ok", "no_usable_text", "refused", "fetch_failed")
 
@@ -146,35 +146,45 @@ def _cap(lines: List[str], limit: int) -> str:
 
 def clean_page_text(html: str, limit: int = MAX_TEXT) -> str:
     """Main text of a page: meta description, then the headings / paragraphs / list items of <main> or
-    <article> with chrome removed. Plain lines, deduplicated, capped."""
-    lines: List[str] = []
-    seen: set = set()
-
-    def add(t: str):
-        t = scrub_sentences(_norm(_html.unescape(re.sub(r"<[^>]+>", " ", t))))
-        if _keep_line(t, seen):
-            seen.add(t.lower())
-            lines.append(t)
-
-    for name in ("description", "og:description"):
-        m = _meta(html, name)
-        if m:
-            add(m)
+    <article> with chrome removed. Plain lines, deduplicated, capped. When <main> / <article> is only a
+    widget (a search box) and carries no prose, the whole chrome-stripped body is read instead."""
+    meta_lines = [m for m in (_meta(html, n) for n in ("description", "og:description")) if m]
     body = _STRIP_BLOCK_RE.sub(" ", html or "")
     # WebForms / Umbraco wrap the whole page in ONE <form>: it is never stripped as a block, only its controls
     body = re.sub(r"(?is)<(?:input|label)\b[^>]*?(?:/>|>)", " ", body)
     body = _STRIP_CLASS_RE.sub(" ", body)
+
+    def lines_of(part: str) -> List[str]:
+        lines: List[str] = []
+        seen: set = set()
+
+        def add(t: str):
+            t = scrub_sentences(_norm(_html.unescape(re.sub(r"<[^>]+>", " ", t))))
+            if _keep_line(t, seen):
+                seen.add(t.lower())
+                lines.append(t)
+
+        for m in meta_lines:
+            add(m)
+        part = re.sub(r"(?is)<(script|style|noscript)\b.*?</\1\s*>", " ", part)
+        # a table that carries a price is a fee table: its labels are ticket categories, not event content
+        part = _FEE_TABLE_RX.sub(
+            lambda m: " " if _PRICE_LINE_RX.search(re.sub(r"<[^>]+>", " ", m.group(0))) else m.group(0), part)
+        for chunk in _BLOCK_SPLIT_RE.split(part):
+            add(chunk)
+        return lines
+
+    scoped = body
     for tag in ("main", "article"):
         m = re.search(rf"(?is)<{tag}\b[^>]*>(.*)</{tag}\s*>", body)
         if m:
-            body = m.group(1)
+            scoped = m.group(1)
             break
-    body = re.sub(r"(?is)<(script|style|noscript)\b.*?</\1\s*>", " ", body)
-    # a table that carries a price is a fee table: its labels are ticket categories, not event content
-    body = _FEE_TABLE_RX.sub(
-        lambda m: " " if _PRICE_LINE_RX.search(re.sub(r"<[^>]+>", " ", m.group(0))) else m.group(0), body)
-    for chunk in _BLOCK_SPLIT_RE.split(body):
-        add(chunk)
+    lines = lines_of(scoped)
+    if scoped is not body and prose_chars("\n".join(lines)) < MIN_PROSE_CHARS:
+        whole = lines_of(body)
+        if prose_chars("\n".join(whole)) > prose_chars("\n".join(lines)):
+            lines = whole
     return _cap(lines, limit)
 
 
@@ -263,35 +273,47 @@ def _title_acronyms(title: str) -> set:
 
 
 def edition_conflict(row: dict, page_text: str, head_chars: int = 2500) -> Optional[str]:
-    """A reason when the page is about ANOTHER edition of the event than the row: an acronym+number token
-    of the row's own acronym with a different year (EMUC26 on a row EMUC28) and none of the row's own, or
-    an edition ordinal in the page head that differs from the title's (18th vs 39th)."""
+    """A reason when the page is about ANOTHER edition of the event than the row. Only the page HEAD (the
+    event window: first `head_chars` of the chrome-stripped text) is read, so a nav / footer link to the
+    society's other congress never refuses the event's own page. A foreign acronym+year token of an acronym
+    in the TITLE conflicts only when the row's own token is absent from the head (and, for a title with no
+    edition token of its own, the row's own year is absent from the head too). An edition ordinal in the head
+    that differs from the title's also conflicts."""
     title = row.get("conference_name") or ""
+    head = (page_text or "")[:head_chars]
     own_years = _row_edition_years(row)
     acrs = _title_acronyms(title) | {a for a, _y in acr_editions(title)}
     if own_years and acrs:
-        page_ed = {(a, y) for a, y in acr_editions(page_text) if a in acrs}
+        page_ed = {(a, y) for a, y in acr_editions(head) if a in acrs}
         if page_ed and not any(y in own_years for _a, y in page_ed):
-            a, y = sorted(page_ed)[0]
-            return f"{a}{str(y)[2:]}"
+            title_token = bool(acr_editions(title))
+            year_in_head = any(re.search(rf"(?<!\d){y}(?!\d)", head) for y in own_years)
+            if title_token or not year_in_head:
+                a, y = sorted(page_ed)[0]
+                return f"{a}{str(y)[2:]}"
     t_ord = ordinal_editions(title)
     if t_ord:
-        p_ord = ordinal_editions((page_text or "")[:head_chars])
+        p_ord = ordinal_editions(head)
         if p_ord and not (t_ord & p_ord):
             return f"ordinal:{sorted(p_ord)[0]}th!={sorted(t_ord)[0]}th"
     return None
 
 
 def edition_issues(text: str, row: dict) -> List[str]:
-    """Validation issues: the OUTPUT names a different edition than the row's."""
+    """Validation issues: the OUTPUT names a different edition than the row's. Only acronym+number tokens whose
+    acronym is in the TITLE count (CD19, TP53, ICD10, COVID19 are not editions)."""
     out: List[str] = []
+    title = row.get("conference_name") or ""
+    acrs = _title_acronyms(title) | {a for a, _y in acr_editions(title)}
     own = _row_edition_years(row)
     for a, y in sorted(acr_editions(text)):
+        if a not in acrs:
+            continue
         if own and y not in own:
             out.append(f"names another edition ({a}{str(y)[2:]})")
         elif not own:
             out.append(f"names an edition token ({a}{str(y)[2:]}) the row cannot confirm")
-    t_ord = ordinal_editions(row.get("conference_name") or "")
+    t_ord = ordinal_editions(title)
     for n in sorted(ordinal_editions(text)):
         if n not in t_ord:
             out.append(f"names an edition number ({n}th) that is not in the title")
@@ -470,8 +492,8 @@ def _anchored_window(row: dict, html: str, others: List[str]) -> Optional[str]:
 
 
 def check_identity(row: dict, url: str, html: str, *, shell_titles: Iterable[str] = (),
-                   shared: bool = False) -> Tuple[Optional[str], Optional[str]]:
-    """(scoped_html, refusal_reason)."""
+                   shared: bool = False, info: Optional[dict] = None) -> Tuple[Optional[str], Optional[str]]:
+    """(scoped_html, refusal_reason). `info` (optional dict) receives {"strong": bool}: identity verdict STRONG."""
     from extractors import discovery as D
     if D.url_edition_reason(row, url):
         return None, f"edition:{D.url_edition_reason(row, url)}"
@@ -494,9 +516,11 @@ def check_identity(row: dict, url: str, html: str, *, shell_titles: Iterable[str
         scoped = o_html
     if verdict == D.REJECTED:
         return None, f"rejected:{why}"
-    ec = edition_conflict(row, o_text)
+    ec = edition_conflict(row, clean_page_text(scoped))
     if ec:
         return None, f"other_edition:{ec}"
+    if info is not None:
+        info["strong"] = verdict == D.STRONG
     if verdict == D.WEAK:
         if why == "acronym_row":
             return None, f"weak:{why}"
@@ -671,6 +695,30 @@ class PageTools:
 _RANK = {"fetch_failed": 3, "no_usable_text": 2, "refused": 1}
 
 
+_BLOCKED_RX = re.compile(r"(?i)request could not be satisfied|access denied|\b403 error\b|403 forbidden|"
+                         r"request blocked|you have been blocked|attention required|just a moment")
+
+
+# Server-side error / session text that came back as a page (YourMembership "problem loading this area", sign-out
+# timer): the page failed, it is not a page without prose.
+_ERROR_TEXT_RX = re.compile(
+    r"(?i)there was a problem loading this area|\bincident id\b|##LOC\[|"
+    r"something went wrong|an unexpected error (?:has )?occurred|service (?:is )?temporarily unavailable")
+
+
+def error_text(text: str) -> bool:
+    return bool(_ERROR_TEXT_RX.search(text or ""))
+
+
+def looks_blocked(html: str) -> bool:
+    """A CDN / WAF error page (CloudFront 403 etc.): short, and says so. Never a page "without prose"."""
+    if not html or len(html) > 20000:
+        return False
+    t = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", html)
+    t = _norm(re.sub(r"<[^>]+>", " ", t))
+    return len(t) < 1500 and bool(_BLOCKED_RX.search(t))
+
+
 def _has_text(text: str, min_chars: int, min_prose: int) -> bool:
     return len(text) >= min_chars and prose_chars(text) >= min_prose
 
@@ -780,16 +828,28 @@ def _get_event_page(row, source, browser, world, robots_ok, fetch) -> PageResult
         html, how = fetch(url), "httpx"
         for rnd in range(2):
             reason, text = None, ""
-            if not html:
+            if not html or looks_blocked(html) or error_text(clean_page_text(html)[:800]):
                 reason = "fetch_failed"
             else:
-                scoped, refusal = check_identity(row, url, html, shell_titles=shell_titles, shared=shared)
+                info: dict = {}
+                scoped, refusal = check_identity(row, url, html, shell_titles=shell_titles, shared=shared, info=info)
                 if scoped is None:
                     reason = refusal or "refused"
                 else:
                     text = clean_page_text(scoped)
                     if not _has_text(text, MIN_TEXT_CHARS, MIN_PROSE_CHARS):
-                        reason = "no_usable_text"
+                        # the identity window can cut a page with real prose down to its title / date strip:
+                        # re-read the whole chrome-stripped page
+                        whole = clean_page_text(html)
+                        if _has_text(whole, MIN_TEXT_CHARS, MIN_PROSE_CHARS):
+                            # identity already passed (check_identity returned a scope), so the whole
+                            # chrome-stripped page is this event's page; only an edition conflict refuses
+                            if not edition_conflict(row, whole):
+                                text = whole
+                            else:
+                                reason = "scope_too_narrow"
+                        else:
+                            reason = "no_usable_text"
             if reason is None:
                 return PageResult("ok", text, url, how, None)
             retry = reason in ("fetch_failed", "no_usable_text") or reason.startswith("weak:subject_absent")

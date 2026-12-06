@@ -228,3 +228,169 @@ def test_venue_and_date_mention_alone_is_not_junk_on_an_unreadable_page():
     res, _ = proc({**EMUC, "conference_name": "ASCO Annual Meeting", "start_date": "2027-05-28", "description": asco},
                   page=Page(outcome="refused", text="", detail="x"))
     assert res.action == "blank"
+
+
+# ---- N1-N4 (re-check wave)
+N1 = Path(__file__).parent / "test_fixtures" / "description_pages" / "n1"
+N1_META = json.loads((N1 / "meta.json").read_text())
+
+
+@pytest.mark.parametrize("cid", ["1383", "2164", "3300", "1842", "4211", "3489", "3007", "3694"])
+def test_n1_pages_with_real_prose_are_read_not_blanked(cid):
+    """The identity window used to cut these pages to their title / date strip -> no_usable_text -> blank."""
+    from collections import Counter
+    m = N1_META[cid]
+    r = {**m["row"], "booking_url": None, "organiser_url": None}
+    w = P.World({r["source_id"]: m["siblings"]}, Counter())
+    html = (N1 / f"{cid}.html").read_text()
+    res = P.get_event_page(r, source={"id": r["source_id"]}, browser=lambda u: None, world=w, robots_ok=ALLOW,
+                           fetch=lambda u: html)
+    assert res.outcome == "ok", (cid, res.outcome, res.detail)
+    assert P.prose_chars(res.text) >= 100
+
+
+def test_n1_page_with_no_prose_anywhere_is_still_no_usable_text():
+    html = "<html><head><title>Spring Leadership Conference</title></head><body><main><h1>Spring Leadership Conference</h1><p>Date: 2 March 2027</p></main></body></html>"
+    res = get(prow(), {prow()["source_url"]: html}, browser=lambda u: html)
+    assert res.outcome == "no_usable_text"
+
+
+def test_n2_nav_link_to_another_congress_does_not_refuse_the_event_page():
+    r = {"conference_name": "BSIR Nurses & Radiographers CPD Event 2027", "start_date": "2027-03-13"}
+    page = ("BSIR Nurses & Radiographers CPD Event 2027\nA CPD day on Saturday 13th March 2027 for nurses and "
+            "radiographers working in interventional radiology.\n" + "filler line about the programme. " * 5 +
+            "\nPrevious: BSIR25 Annual Scientific Meeting")
+    assert P.edition_conflict(r, page) is None
+    assert P.edition_conflict(r, "BSIR25 Annual Scientific Meeting\nA day for nurses.") == "BSIR25"
+    assert P.edition_conflict(r, ("filler. " * 400) + "BSIR25 link") is None      # outside the head window
+
+
+def test_n3_only_title_acronyms_count_as_editions():
+    r = {"conference_name": "Haematology Update 2027", "start_date": "2027-03-01"}
+    t = ("The Haematology Update covers CD19 and CD38 targeted therapy, TP53 mutations, IL17 inhibitors and ICD10 "
+         "coding for clinicians working in haematology services.")
+    assert P.edition_issues(t, r) == []
+    assert D.row_fails_check({**r, "description": t}) != "wrong_edition"
+    r2 = {"conference_name": "ASCO Annual Meeting", "start_date": "2027-06-04"}
+    assert any("ASCO25" in i for i in P.edition_issues("Discover who came together at ASCO25.", r2))
+
+
+def test_n4_cdn_error_page_is_fetch_failed_not_a_reader_fault():
+    blocked = "<html><body><h1>403 ERROR</h1><p>The request could not be satisfied. Request blocked.</p></body></html>"
+    assert P.looks_blocked(blocked) and not P.looks_blocked("<html><body><main><p>" + "word " * 400 + "</p></main></body></html>")
+    r = prow(conference_name="ASCO Annual Meeting")
+    res = get(r, {r["source_url"]: blocked}, browser=lambda u: blocked)
+    assert res.outcome == "fetch_failed"
+
+
+def test_3814_claim_quote_must_carry_the_claims_key_nouns():
+    page = "The ATS International Conference offers a scholarship for early career researchers to attend the meeting."
+    claims = json.dumps({"claims": [{"claim": "includes sessions on paediatric respiratory care", "supported": True,
+                                     "quote": "offers a scholarship for early career researchers"}]})
+    issues, _ = D.claim_check("It has sessions on paediatric respiratory care.", page, lambda p: D.LLMReply(claims),
+                              "ATS International Conference")
+    assert issues
+    ok = json.dumps({"claims": [{"claim": "offers a scholarship for early career researchers", "supported": True,
+                                 "quote": "offers a scholarship for early career researchers"}]})
+    assert D.claim_check("It offers a scholarship.", page, lambda p: D.LLMReply(ok), "ATS International Conference")[0] == []
+
+
+def test_n1_tiny_main_widget_does_not_hide_the_page_prose():
+    """ESE 3994: <main> held only a search box; the event text sat outside it."""
+    html = ("<html><body><div><h1>41st Spring Course</h1><p>The 41st Spring Course in clinical endocrinology will take "
+            "place in person over four days with lectures, case discussions and small-group workshops for trainees.</p>"
+            "<p>Registration is now open for all trainees and specialists working in endocrinology and diabetes.</p></div>"
+            "<main><div>Search site</div></main></body></html>")
+    t = P.clean_page_text(html)
+    assert "small-group workshops" in t and P.prose_chars(t) >= 100
+
+
+def test_claim_evidence_may_be_the_page_line_around_a_short_quote():
+    page = "The programme includes clinical case discussions led by consultants and a trainee prize session."
+    cl = json.dumps({"claims": [{"claim": "Attendees can take part in clinical discussions", "supported": True,
+                                 "quote": "case discussions led by consultants"}]})
+    assert D.claim_check("Attendees join clinical discussions.", page, lambda p: D.LLMReply(cl), "Spring Meeting")[0] == []
+
+
+def test_unreadable_claim_check_is_retried_and_format_failures_do_not_blank_junk():
+    page = PAGE_TEXT
+    good = json.dumps({"claims": [{"claim": "stone management", "supported": True, "quote": "stone management"}]})
+    seq = iter(["{\"claims\": [{\"claim\": \"x", good])
+    assert D.claim_check("It covers stone management.", page, lambda p: D.LLMReply(next(seq)), "Spring Urology Meeting")[0] == []
+    junk = "Meeting ID: 358 798 742 passcode: 65cQ7MA6 join the Spring Urology Meeting drop-in today please."
+    res, _ = proc(rrow(description=junk), Chat(rewrites=(GOOD, GOOD, GOOD), claims=("not json",) * 8))
+    assert res.action == "left" and res.reason == "left:llm_failed"
+
+
+def test_format_statement_matching_the_stored_row_needs_no_page_support():
+    assert D.stored_format_statement("EHRA 2027 is a hybrid congress", "hybrid")
+    assert not D.stored_format_statement("EHRA 2027 is a hybrid congress", "in_person")
+    cl = json.dumps({"claims": [{"claim": "The Spring Urology Meeting is a hybrid meeting", "supported": False, "quote": ""}]})
+    assert D.claim_check("It is a hybrid meeting.", PAGE_TEXT, lambda p: D.LLMReply(cl), "Spring Urology Meeting", "hybrid")[0] == []
+    assert D.claim_check("It is a hybrid meeting.", PAGE_TEXT, lambda p: D.LLMReply(cl), "Spring Urology Meeting", "in_person")[0]
+
+
+# ---- sentence-level repair
+T3683 = GOOD + " The meeting takes place at the Royal Society of Medicine."
+
+
+def test_trim_drops_only_the_sentence_with_the_scoped_issue_and_never_adds_text():
+    r = rrow(city=None, venue_name=None)
+    issues = D.validate(T3683, r, source=PAGE_TEXT)
+    assert issues and D._sentence_scoped(issues), issues
+    out = D.trim_candidate(T3683, issues, r, PAGE_TEXT, None)
+    assert out and "Royal Society" not in out
+    assert out == " ".join(D._sentences(T3683)[:2])
+    assert not D.validate(out, r, source=PAGE_TEXT)
+
+
+def test_trim_refuses_when_the_remainder_is_too_short_or_the_issue_is_not_sentence_scoped():
+    short = ("The Spring Urology Meeting covers stone management. It takes place at the Royal Society of Medicine.")
+    r = rrow(city=None, venue_name=None)
+    assert D.trim_candidate(short, D.validate(short, r, source=PAGE_TEXT), r, PAGE_TEXT, None) is None
+    assert D.trim_candidate(T3683, ["22 words (want 25-90)"], r, PAGE_TEXT, None) is None
+
+
+def test_process_row_accepts_the_trimmed_remainder_and_records_attempt_issues():
+    r = rrow(city=None, venue_name=None)
+    chat = Chat(rewrites=(T3683,), claims=(OK_CLAIMS, OK_CLAIMS))
+    res, _ = proc(r, chat)
+    assert res.action == "rewritten" and res.reason.startswith("rewritten:trimmed")
+    assert "Royal Society" not in res.new_text and res.checks["attempts"][0]["issues"]
+
+
+def test_error_page_text_is_fetch_failed_not_prose():
+    err = ("<html><body><main><h1>Event Display</h1><p>There was a problem loading this area.</p>"
+           "<p>Incident ID: 822963e87f804a99f1bff7efb32143bb</p><p>You are about to be signed out. You will be signed out "
+           "in seconds due to inactivity. Your changes will not be saved. To continue working click Stay Signed In.</p></main></body></html>")
+    r = prow()
+    res = get(r, {r["source_url"]: err}, browser=lambda u: err)
+    assert res.outcome == "fetch_failed"
+
+
+# ---- narrower marketing ban, LLM retries
+def test_leading_is_banned_only_as_a_marketing_phrase():
+    r = rrow()
+    bad = ("leading experts", "a leading centre", "the leading provider", "one of the leading conferences",
+           "leading specialists")
+    for w in bad:
+        t = GOOD.replace("brings together", f"brings together {w} who")
+        assert any("marketing" in i for i in D.validate(t, r)), w
+    for w in ("leading cause of kidney stones", "leading to better outcomes", "leading-edge imaging is not meant"):
+        t = GOOD.replace("covering", f"{w}, covering") if "covering" in GOOD else GOOD + " " + w
+        assert not any("marketing" in i for i in D.validate(t, r)) or w.startswith("leading-edge"), w
+
+
+def test_call_with_retries_retries_same_call_then_next_model_and_reports_the_answerer():
+    calls, slept = [], []
+
+    def once(prompt, pin):
+        calls.append(pin)
+        return D.LLMReply("answer" if pin == "m2" else None, pin)
+    r = D.call_with_retries(once, "p", [None, "m2"], backoff=lambda: slept.append(1))
+    assert r.text == "answer" and r.model == "m2" and calls == [None, None, "m2"] and slept == [1]
+    calls.clear()
+    r = D.call_with_retries(lambda p, m: calls.append(m) or D.LLMReply("ok", "m1"), "p", [None, "m2"], backoff=lambda: slept.append(2))
+    assert r.text == "ok" and calls == [None]                       # success: no retry
+    r = D.call_with_retries(lambda p, m: D.LLMReply(None), "p", [None, "m2"], backoff=lambda: None)
+    assert r.text is None                                            # all failed -> llm_failed upstream

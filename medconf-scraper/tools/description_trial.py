@@ -128,7 +128,8 @@ def run_trial(client, rows, soc, passes, process, *, seed, n=50, apply=False, ou
                       "reason": res.reason, "url": getattr(page, "url", None), "how": getattr(page, "how", None),
                       "page_outcome": getattr(page, "outcome", None),
                       "old": r.get("description"), "new": res.new_text if res.action == "rewritten" else None,
-                      "written": written, "tokens": _tokens(res), "model": getattr(res, "model", None)})
+                      "written": written, "tokens": _tokens(res), "model": getattr(res, "model", None),
+                      "issues": [a.get("issues") for a in (getattr(res, "checks", {}) or {}).get("attempts", [])]})
     summary = {"run_id": run_id, "seed": seed, "n": len(items), "applied": apply,
                "wall_seconds": round(time.time() - t0, 1),
                "actions": dict(Counter(i["action"] for i in items)),
@@ -160,6 +161,7 @@ def render_md(s, items) -> str:
         L += [f"### {i['id']} — {i['title']}", f"- source: {i['source']}",
               f"- page: {i['url'] or 'none'}" + (f" (read via {i['how']})" if i.get("how") else ""),
               f"- outcome: **{i['action']}**" + (f" — {i['reason']}" if i.get("reason") else "") + ("  [written]" if i["written"] else ""),
+              *([f"- issues (per attempt): {i['issues']}"] if i.get("issues") and i["action"] != "rewritten" else []),
               f"- old: {i['old'] if i['old'] else '(empty)'}",
               f"- new: {i['new'] if i['new'] else ('(blank)' if i['action'] == 'blank' else '(unchanged)')}", ""]
     return "\n".join(L) + "\n"

@@ -35,7 +35,9 @@ from description_quality import (
 # Level 2 (recorded 2026-12-06): marketing / organisation-mission wording is never allowed in a rewrite.
 _MARKETING_RX = re.compile(
     r"(?i)\b(?:premier|world[- ]class|world[- ]leading|renowned|unique|prestigious|acclaimed|foremost|cutting[- ]edge|"
-    r"state[- ]of[- ]the[- ]art|unrivalled|unrivaled|unmissable|must[- ]attend|leading(?!\s+(?:to|up|into|from|by)\b)|"
+    r"state[- ]of[- ]the[- ]art|unrivalled|unrivaled|unmissable|must[- ]attend|"
+    r"leading\s+(?:experts?|specialists?|organi[sz]ations?|providers?|events?|conferences?|congress(?:es)?|voices|"
+    r"authorit(?:y|ies)|figures|cent(?:re|er)s?)|(?:\ba|\bthe|\bone of the)\s+leading\b|"
     r"policy advocacy|advocacy|scholarly programs?|our mission|world[- ]famous)\b")
 # Lines that describe the ORGANISATION, not the event: never a source for a claim.
 _ORG_LINE_RX = re.compile(
@@ -94,6 +96,36 @@ class LLMReply:
     completion_tokens: int = 0
 
 
+_BACKOFF_S = (5.0, 10.0)
+
+
+def _sleep_backoff() -> None:
+    import random
+    time.sleep(random.uniform(*_BACKOFF_S))
+
+
+def call_with_retries(once: Callable[[str, Optional[str]], "LLMReply"], prompt: str, models: List[Optional[str]],
+                      backoff: Callable[[], None] = None) -> "LLMReply":
+    """Timeout / empty answer: retry the SAME call once after a short backoff; if that fails too, try each further
+    model of the chain for this call; the reply says which model answered. `once(prompt, pin)` -> LLMReply
+    (text None on a failure)."""
+    backoff = backoff or _sleep_backoff
+    first = models[0] if models else None
+    r = once(prompt, first)
+    if r.text:
+        return r
+    backoff()
+    r = once(prompt, first)
+    if r.text:
+        return r
+    for m in models[1:]:
+        logger.warning(f"description_rewrite: call failed twice, trying chain model {m}")
+        r = once(prompt, m)
+        if r.text:
+            return r
+    return r
+
+
 def make_llm(max_tokens: int = LLM_MAX_TOKENS, hard_s: float = LLM_HARD_S,
              model: Optional[str] = None) -> Callable[[str], LLMReply]:
     """A closure over the production text chain that reports which model answered. `model` pins one named model
@@ -104,21 +136,21 @@ def make_llm(max_tokens: int = LLM_MAX_TOKENS, hard_s: float = LLM_HARD_S,
     from vision import call_with_hard_timeout
     client = OpenAI(api_key=KIMI_API_KEY, base_url=KIMI_BASE_URL, max_retries=0)
 
-    def call(prompt: str) -> LLMReply:
+    def attempt(prompt: str, pin: Optional[str]) -> LLMReply:
         try:
             def go(extra):
                 kw = {"extra_body": extra} if extra else {}
                 msgs = [{"role": "user", "content": prompt}]
-                if model:
+                if pin:
                     return call_with_hard_timeout(
-                        lambda: client.chat.completions.create(model=model, messages=msgs, temperature=0.2,
+                        lambda: client.chat.completions.create(model=pin, messages=msgs, temperature=0.2,
                                                                max_tokens=max_tokens, timeout=hard_s - 10, **kw), hard_s)
                 return call_with_hard_timeout(
                     lambda: chat_completion(client, chain="text", messages=msgs,
                                             temperature=0.2, max_tokens=max_tokens, timeout=60.0, **kw),
                     hard_s)
             try:
-                resp = go({"reasoning_effort": "low"} if model else _NO_THINK)   # pinned model: low reasoning (the 1T model otherwise times out)
+                resp = go({"reasoning_effort": "low"} if pin else _NO_THINK)   # pinned model: low reasoning (the 1T model otherwise times out)
             except Exception as e:  # noqa: BLE001
                 if "400" not in str(e) and "extra" not in str(e).lower():
                     raise
@@ -131,6 +163,19 @@ def make_llm(max_tokens: int = LLM_MAX_TOKENS, hard_s: float = LLM_HARD_S,
         except Exception as e:  # noqa: BLE001
             logger.warning(f"description_rewrite: LLM call failed: {e}")
             return LLMReply(None)
+
+    def call(prompt: str) -> LLMReply:
+        try:
+            from config import KIMI_MODEL_CHAIN
+            chain = list(KIMI_MODEL_CHAIN)
+        except Exception:  # noqa: BLE001
+            chain = []
+        # a pinned LLM (third attempt) retries itself only; the default LLM walks the chain after two failures
+        models = [model] if model else [None] + chain[1:]
+        r = call_with_retries(attempt, prompt, models)
+        if r.model:
+            logger.info(f"description_rewrite: answered by {r.model}")
+        return r
 
     call.second = lambda: (make_llm(max(max_tokens, 3000), max(hard_s, 170.0), model=second_model()) if second_model() else None)
     return call
@@ -365,7 +410,8 @@ Write a corrected paragraph that fixes this, using only what the page text state
 _CLAIM_PROMPT = """You are fact-checking a short description of an event against the event's page text.
 
 List every factual claim made in the DESCRIPTION. For each claim say whether the PAGE TEXT states it
-(or says the same thing in other words) and quote the supporting words from the page exactly. A claim the page
+(or says the same thing in other words) and quote the supporting words from the page exactly. The quote must
+contain the claim's key nouns (what the claim is about), not just a related topic. A claim the page
 does not state is unsupported.
 Reply with JSON only, in this shape:
 {{"claims": [{{"claim": "...", "supported": true, "quote": "words from the page"}}]}}
@@ -423,18 +469,63 @@ def event_scoped_text(page: str, title: str) -> str:
     return "\n".join(ln for ln in lines[start:] if not _ORG_LINE_RX.search(ln))
 
 
-def claim_check(text: str, page: str, llm) -> tuple:
+def _quote_context(quote: str, page: str) -> str:
+    """The page line(s) that contain the quote (the evidence sentence around a short quote)."""
+    q = _norm(quote).lower()
+    ctx = [ln for ln in (page or "").split("\n") if q and q[:60] in _norm(ln).lower()]
+    return " ".join(ctx) or quote
+
+
+def _quote_carries_claim(claim: str, quote: str, title: str = "", page: str = "") -> bool:
+    """The evidence must contain the claim's KEY nouns (>= a third of the claim's content stems, the event title's own
+    words excluded), not merely overlap the topic: "sessions on paediatric respiratory care" is not supported by a
+    quote about a scholarship. The evidence is the quote plus the page line it sits in."""
+    tw = {_ckey(w) for w in re.findall(r"[a-z][a-z'’]{2,}", (title or "").lower())}
+    ck = _content_stems(claim, tw)
+    if not ck:
+        return True
+    ev = _content_stems(quote) | _content_stems(_quote_context(quote, page))
+    return len(ck & ev) >= -(-len(ck) // 3)   # >= a third of the claim's stems (verbs / fillers dilute the rest)
+
+
+_FMT_WORDS = {
+    "hybrid": re.compile(r"(?i)\bhybrid\b"),
+    "in_person": re.compile(r"(?i)\bin[- ]person\b|\bface[- ]to[- ]face\b|\bon[- ]site\b"),
+    "online": re.compile(r"(?i)\bonline\b|\bvirtual\b|\bwebinar\b|\bon[- ]demand\b"),
+}
+
+
+def stored_format_statement(text: str, fmt: Optional[str]) -> bool:
+    """True when `text` states the event's format and that is exactly what the stored row says: the row, not the
+    page, supports it (the prompt allows the format when the stored format says so)."""
+    f = (fmt or "").lower().replace("-", "_")
+    f = {"inperson": "in_person", "virtual": "online", "on_demand": "online"}.get(f, f)
+    if f not in _FMT_WORDS:
+        return False
+    return bool(_FMT_WORDS[f].search(text)) and not any(rx.search(text) for k, rx in _FMT_WORDS.items() if k != f)
+
+
+def claim_check(text: str, page: str, llm, title: str = "", fmt: Optional[str] = None) -> tuple:
     """(issues, reply) - issues lists each unsupported claim; [] = every claim supported with a real quote.
     reply is the LLMReply (tokens) or None. A failed call returns (None, reply)."""
-    reply = llm(_CLAIM_PROMPT.format(desc=text, text=page[:MAX_SOURCE_CHARS]))
+    prompt = _CLAIM_PROMPT.format(desc=text, text=page[:MAX_SOURCE_CHARS])
+    reply = llm(prompt)
     if reply.text is None:
         return None, reply
     claims = _parse_claims(reply.text)
+    if claims is None:                 # truncated / malformed JSON: ask once more, shorter
+        reply = llm(prompt + "\nList at most 6 claims. Reply with the JSON object only, no other text.")
+        if reply.text is None:
+            return None, reply
+        claims = _parse_claims(reply.text)
     if claims is None:
         return ["claim check unreadable"], reply
     issues = []
     for c in claims:
-        if not c.get("supported") or not _quote_in_page(str(c.get("quote") or ""), page):
+        if stored_format_statement(str(c.get("claim") or ""), fmt):
+            continue
+        if (not c.get("supported") or not _quote_in_page(str(c.get("quote") or ""), page)
+                or not _quote_carries_claim(str(c.get("claim") or ""), str(c.get("quote") or ""), title, page)):
             issues.append("unsupported claim: " + str(c.get("claim") or "?")[:100])
     return issues, reply
 
@@ -509,7 +600,8 @@ def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
         bad = ungrounded_terms(text, source, kw["title"])
         if bad:
             issues.append("names / numbers not in the page text: " + ", ".join(bad[:5]))
-        bad_s = unsupported_sentences(text, source, kw["title"])
+        fmt_row = row.get("event_format") or ("on_demand" if row.get("is_on_demand") else None)
+        bad_s = [x for x in unsupported_sentences(text, source, kw["title"]) if not stored_format_statement(x, fmt_row)]
         if bad_s:
             issues.append("sentence not supported by the page text (use only facts the page states): "
                           + "; ".join(x[:80] for x in bad_s[:2]))
@@ -540,6 +632,73 @@ def copy_ratio(old: Optional[str], page_text: str) -> float:
         return 0.0
     p = _norm(page_text).lower()
     return sum(s.rstrip(".!? ") in p for s in sents) / len(sents)
+
+
+
+# ---------------------------------------------------------------- sentence-level repair
+
+_SCOPED_PREFIXES = ("unsupported claim", "sentence not supported", "states where or when", "names a venue",
+                    "names a place", "marketing", "names / numbers not in the page text", "names another edition",
+                    "names an edition number", "says face-to-face", "says online only")
+
+
+def _sentence_scoped(issues: List[str]) -> bool:
+    return bool(issues) and all(i.startswith(_SCOPED_PREFIXES) for i in issues)
+
+
+def _sentence_flags(sent: str, row: dict, source: str, title: str, fmt: Optional[str]) -> bool:
+    """True when this ONE sentence trips a sentence-scoped check on its own."""
+    if _MARKETING_RX.search(sent) or _PLACE_PHRASE_RX.search(sent):
+        return True
+    if foreign_places(sent, title, _own_names(row)):
+        return True
+    m = _VENUE_WORD_RX.search(sent)
+    if m and not _own_title_contains(m.group(0), title):
+        return True
+    if contradictions(sent, row):
+        return True
+    try:
+        from description_pages import edition_issues
+        if edition_issues(sent, row):
+            return True
+    except Exception:  # noqa: BLE001
+        pass
+    if ungrounded_terms(sent, source, title):
+        return True
+    return bool(unsupported_sentences(sent, source, title)) and not stored_format_statement(sent, fmt)
+
+
+def _claim_sentence(claim: str, sents: List[str]) -> Optional[int]:
+    """Index of the sentence a claim belongs to (best content-stem overlap; None when nothing overlaps)."""
+    ck = _content_stems(claim)
+    best, bi = 0, None
+    for i, sn in enumerate(sents):
+        n = len(ck & _content_stems(sn))
+        if n > best:
+            best, bi = n, i
+    return bi
+
+
+def trim_candidate(cand: str, issues: List[str], row: dict, source: str, fmt: Optional[str],
+                   claims: Iterable[str] = ()) -> Optional[str]:
+    """Drop whole sentences that carry the sentence-scoped issues; None when nothing can be dropped, an issue is
+    not sentence-scoped, or fewer than 2 sentences / MIN_WORDS words remain. Never adds text."""
+    if not _sentence_scoped(issues):
+        return None
+    title = row.get("conference_name") or ""
+    sents = _sentences(_norm(cand))
+    drop = {i for i, sn in enumerate(sents) if _sentence_flags(sn, row, source, title, fmt)}
+    for cl in claims:
+        j = _claim_sentence(cl, sents)
+        if j is not None:
+            drop.add(j)
+    if not drop:
+        return None
+    keep = [sn for i, sn in enumerate(sents) if i not in drop]
+    out = " ".join(keep)
+    if len(keep) < 2 or len(re.findall(r"\S+", out)) < MIN_WORDS:
+        return None
+    return out
 
 
 # ---------------------------------------------------------------- the one function
@@ -619,16 +778,32 @@ def _process(row, source, browser, llm, prices, page_getter, llm2=None) -> Rewri
             out.reason = "left:llm_failed"
             return out
         cand = _clean_output(reply.text)
-        issues = validate(cand, row, prices, source=text) if cand else ["empty answer"]
+        scoped_text = event_scoped_text(text, row.get('conference_name') or '')
+        title_ = row.get('conference_name') or ''
+        issues, cl_bad = (validate(cand, row, prices, source=text) if cand else ["empty answer"]), []
         out.checks["validator"] = list(issues)
         if not issues:
-            cissues, creply = claim_check(cand, event_scoped_text(text, row.get('conference_name') or ''), model_llm)
+            cissues, creply = claim_check(cand, scoped_text, model_llm, title_, fmt)
             _count(out, creply)
             if cissues is None:
                 out.reason = "left:llm_failed"
                 return out
             out.checks["unsupported_claims"] = list(cissues)
             issues = cissues
+            cl_bad = [i.split(":", 1)[1].strip() for i in cissues if i.startswith("unsupported claim:")]
+        out.checks.setdefault("attempts", []).append({"attempt": attempt + 1, "text": cand, "issues": list(issues)})
+        if issues and cand:
+            trimmed = trim_candidate(cand, issues, row, text, fmt, cl_bad)
+            if trimmed:                      # remove whole bad sentences; the remainder must pass EVERYTHING
+                t_issues = validate(trimmed, row, prices, source=text)
+                if not t_issues:
+                    c2, r2 = claim_check(trimmed, scoped_text, model_llm, title_, fmt)
+                    _count(out, r2)
+                    t_issues = c2 if c2 is not None else ["claim check unreadable"]
+                out.checks["attempts"][-1]["trimmed"] = {"text": trimmed, "issues": list(t_issues)}
+                if not t_issues:
+                    out.action, out.new_text, out.reason = "rewritten", trimmed, f"rewritten:trimmed:{why}"
+                    return out
         if not issues:
             out.action, out.new_text, out.reason = "rewritten", cand, f"rewritten_from:{why}"
             if attempt == 2:
@@ -637,6 +812,9 @@ def _process(row, source, browser, llm, prices, page_getter, llm2=None) -> Rewri
         history += [f"attempt {attempt + 1}: {i}" for i in issues]
         prev = cand
     out.checks["final_issues"] = list(issues)
+    if issues and all(i in ("empty answer", "claim check unreadable") for i in issues):
+        out.action, out.reason = "left", "left:llm_failed"          # the model's format failed, not the content
+        return out
     if old and not _is_junk(old_reason) and not _is_junk_text(old, row):
         out.action, out.reason = "left", "kept:validation_failed"
     else:
