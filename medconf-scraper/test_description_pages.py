@@ -2,6 +2,7 @@
 Network, database and browser are injected; fixtures are small structural copies (no personal data)."""
 import json
 import re
+import threading
 from pathlib import Path
 
 import pytest
@@ -799,3 +800,134 @@ def test_l1_a_hidden_dialog_is_stripped_even_when_its_text_is_long_and_asn_3149_
     assert "Automatically load all pages" not in t and "simulation scenarios" in t
     asn = P.clean_page_text(live("asn_3149_kidneyweek.html"))
     assert "Automatically load all pages" not in asn and "Translate This Page" not in asn
+
+
+# ---------------------------------------------------------------- FV-H: browser-only retry, bounded and abandonable render
+
+def test_fvh_browser_only_retry_does_not_call_the_http_fetcher():
+    r = row(conference_name="Congress 2028", start_date="2028-05-01")
+    fetched, rendered = [], []
+
+    def fetch(url):
+        fetched.append(url)
+        return None                                         # the plain fetch would time out again
+
+    def browser(url):
+        rendered.append(url)
+        return fx("js_shell_rendered.html")
+    res = P.get_event_page(r, source={"id": 7}, browser=browser, world=world(), robots_ok=ALLOW, fetch=fetch, http_first=False)
+    assert res.outcome == "ok" and res.how == "browser"
+    assert fetched == [] and rendered == [r["source_url"]]
+
+
+def test_fvh_default_read_still_fetches_first_and_renders_once():
+    r = row(conference_name="Congress 2028", start_date="2028-05-01")
+    fetched, rendered = [], []
+
+    def fetch(url):
+        fetched.append(url)
+        return fx("js_shell.html")
+
+    def browser(url):
+        rendered.append(url)
+        return fx("js_shell_rendered.html")
+    res = P.get_event_page(r, source={"id": 7}, browser=browser, world=world(), robots_ok=ALLOW, fetch=fetch)
+    assert res.outcome == "ok" and len(fetched) == 1 and len(rendered) == 1
+
+
+def test_fvh_browser_only_retry_spends_one_render_per_row_across_candidates():
+    r = row(conference_name="Congress 2028", start_date="2028-05-01", organiser_url="https://example.org/events/other-page/")
+    fetched, rendered = [], []
+
+    def fetch(url):
+        fetched.append(url)
+        return None
+
+    def browser(url):
+        rendered.append(url)
+        return None                                          # the render fails
+    res = P.get_event_page(r, source={"id": 7}, browser=browser, world=world(), robots_ok=ALLOW, fetch=fetch, http_first=False)
+    assert res.outcome == "fetch_failed" and fetched == [] and len(rendered) == 1
+
+
+class _FakePage:
+    def __init__(self, hang: threading.Event, stuck: bool):
+        self.hang, self.stuck = hang, stuck
+        self.goto_args = []
+
+    def set_default_timeout(self, ms):
+        pass
+
+    def goto(self, url, wait_until=None, timeout=None):
+        self.goto_args.append((url, wait_until, timeout))
+        if self.stuck:
+            self.hang.wait(30)                               # a navigation that never comes back
+
+    def evaluate(self, js):
+        return 5000
+
+    def wait_for_timeout(self, ms):
+        pass
+
+    def content(self):
+        return "<html><body><main><h1>Event</h1><p>%s</p></main></body></html>" % ("Real page prose about the event. " * 20)
+
+
+def _fake_controller_class(hang, made):
+    class FakeController:
+        def __init__(self):
+            self.page = None
+            self.closed = False
+            made.append(self)
+
+        def launch(self):
+            self.page = _FakePage(hang, stuck=len(made) == 1)       # only the FIRST browser is stuck
+
+            class _B:
+                def close(s):
+                    self.closed = True
+
+            class _P:
+                def stop(s):
+                    pass
+            self.browser, self.playwright = _B(), _P()
+
+        def _is_challenged(self):
+            return False
+
+        def _wait_out_challenge(self, s):
+            pass
+    return FakeController
+
+
+def test_fvh_a_stuck_render_is_abandoned_and_the_next_page_is_read_within_the_bound(monkeypatch):
+    import time
+    import browser as BR
+    hang, made = threading.Event(), []
+    monkeypatch.setattr(BR, "BrowserController", _fake_controller_class(hang, made))
+    pb = P.PageBrowser(render_timeout_s=1.0, nav_timeout_ms=20000)
+    try:
+        t = time.time()
+        assert pb.render("https://example.org/stuck") is None            # gave up after the bound, not 150 s
+        assert time.time() - t < 3.0 and pb.abandoned == 1
+        t = time.time()
+        html = pb.render("https://example.org/next")                      # a fresh thread and a fresh browser
+        assert html and "Real page prose" in html and time.time() - t < 3.0
+        assert len(made) == 2
+        page = made[1].page
+        assert page.goto_args == [("https://example.org/next", "domcontentloaded", 20000)]   # ONE short goto, description-only
+        hang.set()                                                         # the stuck call returns: its browser is closed by its own thread
+        deadline = time.time() + 3
+        while not made[0].closed and time.time() < deadline:
+            time.sleep(0.05)
+        assert made[0].closed and not made[1].closed
+    finally:
+        hang.set()
+        pb.close()
+
+
+def test_fvh_the_scrapers_own_navigate_is_unchanged():
+    import inspect
+    import browser as BR
+    src = inspect.getsource(BR.BrowserController.navigate)
+    assert 'wait_until="load"' in src and "SCRAPER_TIMEOUT_MS" in src

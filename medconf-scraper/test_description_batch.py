@@ -67,11 +67,13 @@ class Pages:
     def __init__(self, table=None, default=None):
         self.table, self.default = table or {}, default
         self.calls = []
+        self.http_first = {}
         self.lock = threading.Lock()
 
-    def __call__(self, row, *, source=None, browser=None):
+    def __call__(self, row, *, source=None, browser=None, http_first=True):
         with self.lock:
             self.calls.append((row["id"], threading.current_thread().name, browser))
+            self.http_first[row["id"]] = http_first
         v = self.table.get(row["id"], self.default)
         v = v(row, browser) if callable(v) else v
         return v or PageResult("fetch_failed", None, row.get("source_url"), "httpx", "no page")
@@ -338,7 +340,7 @@ def test_budget_env_defaults(monkeypatch):
 
 # ---------------------------------------------------------------- pages: hosts + browser
 
-def test_pages_are_read_one_thread_per_host_without_a_browser_then_failures_use_the_browser_serially():
+def test_pages_are_read_one_thread_per_host_without_a_browser_then_failures_use_the_browser_in_one_lane():
     rows = []
     for i in range(1, 13):
         rows.append(mk(i, description=None, conference_name=f"Event {i}", source_url=f"https://host{i % 3}.example/e{i}"))
@@ -362,8 +364,7 @@ def test_pages_are_read_one_thread_per_host_without_a_browser_then_failures_use_
     assert len(first) == 12 and all(len(t) == 1 for t in by_host.values())       # one thread per host
     retry = [c for c in pages.calls if c[2] is sentinel]
     assert sorted(c[0] for c in retry) == [5, 7]
-    main = threading.current_thread().name
-    assert all(c[1] == main for c in retry)                                       # serial, main thread
+    assert len({c[1] for c in retry}) == 1                                        # one shared browser object = one lane (serial)
     outcomes = {r.id: r.page_outcome for r in rep.rows}
     assert outcomes[5] == "ok" and outcomes[7] == "no_usable_text"
     assert {s[0] for s in st.saved} == set(range(1, 13)) and rep.totals["pages_read"] == 12
@@ -727,3 +728,181 @@ def test_fve2_f5_a_row_that_gave_up_is_tried_again_after_the_interval_with_its_a
                 page_getter=lambda *a, **k: ok_page(), process=proc_fn(action="left", code="timeout", reason="left:timeout"),
                 writer=Writer(), store=ST, today=TODAY, now=NOW)
     assert c.rows[1]["desc_attempts"] == 1                                 # a fresh set of tries
+
+
+# ---------------------------------------------------------------- FV-H: resumable, bounded, parallel page reads
+
+import logging
+
+
+def _retry_rows(n, hosts=None):
+    return [mk(i, description=None, conference_name=f"Event {i}",
+               source_url=f"https://{(hosts or {}).get(i, f'h{i}')}.example/e{i}") for i in range(1, n + 1)]
+
+
+def _failing_first(browser_ok=True):
+    """Plain read (the no-browser renderer) fails; the browser read succeeds."""
+    def table(row, browser):
+        if browser is not None and getattr(browser, "is_lane_browser", False):
+            return ok_page(PAGE_TEXT + str(row["id"]), row["source_url"])
+        return PageResult("fetch_failed", None, row["source_url"], "httpx", "timeout")
+    return table
+
+
+class LaneBrowser:
+    is_lane_browser = True
+    made = []
+
+    def __init__(self):
+        self.closed = False
+        LaneBrowser.made.append(self)
+
+    def close(self):
+        self.closed = True
+
+
+def test_fvh_a_page_is_saved_as_soon_as_its_read_is_final_so_a_stop_midway_keeps_every_read():
+    rows = _retry_rows(6)
+    saved_when_stopped = {}
+
+    class Stop(Exception):
+        pass
+
+    def table(row, browser):
+        if browser is not None and getattr(browser, "is_lane_browser", False):
+            if row["id"] == 5:                                  # the run is killed while the 3rd retry is running
+                saved_when_stopped["ids"] = sorted(c for c, _ in st.saved)
+                raise Stop()
+            return ok_page(PAGE_TEXT + str(row["id"]), row["source_url"])
+        if row["id"] in (1, 2, 5):
+            return PageResult("fetch_failed", None, row["source_url"], "httpx", "timeout")
+        return ok_page(PAGE_TEXT + str(row["id"]), row["source_url"])
+    st = FakeStore()
+    pages = Pages(default=table)
+    LaneBrowser.made.clear()
+    rep, _, _, _ = run(rows, store=st, pages=pages, process=proc_fn(), browser_factory=LaneBrowser, browsers=1, read_only=True)
+    # rows 3, 4, 6 needed no retry: saved right after the plain read, before any retry started
+    assert {3, 4, 6} <= set(saved_when_stopped["ids"])
+    # the failed browser retry of row 5 does not stop the run; rows 1, 2 were saved right after their retry
+    assert {c for c, _ in st.saved} == {1, 2, 3, 4, 5, 6}
+
+
+def test_fvh_a_killed_read_run_resumes_from_what_was_stored():
+    rows = _retry_rows(4)
+    st = FakeStore()
+    stop_after = {"n": 0}
+
+    def table(row, browser):
+        if browser is not None and getattr(browser, "is_lane_browser", False):
+            stop_after["n"] += 1
+            if stop_after["n"] == 2:
+                raise KeyboardInterrupt()                       # not an Exception: kills the lane thread like a real stop
+            return ok_page(PAGE_TEXT + str(row["id"]), row["source_url"])
+        return PageResult("fetch_failed", None, row["source_url"], "httpx", "timeout")
+    pages = Pages(default=table)
+    try:
+        run(rows, store=st, pages=pages, process=proc_fn(), browser_factory=LaneBrowser, browsers=1, read_only=True)
+    except BaseException:  # noqa: BLE001
+        pass
+    kept = {c for c, o in st.saved if o == "ok"}
+    assert len(kept) >= 1                                       # the first retry was saved before the stop
+    pages2 = Pages(default=ok_page())
+    run(rows, store=st, pages=pages2, process=proc_fn(), read_only=True)
+    reread = {c[0] for c in pages2.calls}
+    assert reread.isdisjoint(kept) and reread | kept == {1, 2, 3, 4}            # a re-run reuses stored ok text, reads only the rest
+
+
+def test_fvh_a_dry_run_saves_nothing_even_with_retries():
+    rows = _retry_rows(4)
+    st = FakeStore()
+    LaneBrowser.made.clear()
+    rep, *_ = run(rows, store=st, apply=False, pages=Pages(default=_failing_first()), process=proc_fn(),
+                  browser_factory=LaneBrowser, browsers=2, read_only=True)
+    assert st.saved == [] and {r.page_outcome for r in rep.rows} == {"ok"}
+
+
+def test_fvh_the_browser_retry_is_browser_only_the_plain_fetch_is_not_repeated():
+    rows = _retry_rows(4)
+    pages = Pages(default=_failing_first())
+    LaneBrowser.made.clear()
+    run(rows, pages=pages, process=proc_fn(), browser_factory=LaneBrowser, browsers=2, read_only=True)
+    assert pages.http_first == {1: False, 2: False, 3: False, 4: False}           # the retry asked for the browser only
+    first = [c for c in pages.calls if not getattr(c[2], "is_lane_browser", False)]
+    assert len(first) == 4                                                        # plain read once per row, never again
+
+
+def test_fvh_a_page_getter_without_http_first_still_works():
+    seen = []
+
+    def getter(row, *, source=None, browser=None):
+        seen.append(getattr(browser, "is_lane_browser", False))
+        return ok_page() if seen[-1] else PageResult("fetch_failed", None, None, "httpx", "x")
+    rep, *_ = run(_retry_rows(2), pages=getter, process=proc_fn(), browser_factory=LaneBrowser, browsers=1, read_only=True)
+    assert {r.page_outcome for r in rep.rows} == {"ok"}
+
+
+def test_fvh_parallel_browsers_never_read_one_host_from_two_browsers_at_once():
+    hosts = {i: ("big" if i <= 6 else f"solo{i}") for i in range(1, 13)}
+    rows = _retry_rows(12, hosts)
+    busy, violations, concurrent, lock = {}, [], {"now": 0, "max": 0}, threading.Lock()
+    used = set()
+
+    def table(row, browser):
+        if not getattr(browser, "is_lane_browser", False):
+            return PageResult("fetch_failed", None, row["source_url"], "httpx", "timeout")
+        h = B.host_of(row)
+        with lock:
+            if busy.get(h):
+                violations.append(h)
+            busy[h] = browser
+            used.add(id(browser))
+            concurrent["now"] += 1
+            concurrent["max"] = max(concurrent["max"], concurrent["now"])
+        time.sleep(0.03)
+        with lock:
+            busy[h] = None
+            concurrent["now"] -= 1
+        return ok_page(PAGE_TEXT + str(row["id"]), row["source_url"])
+    LaneBrowser.made.clear()
+    rep, *_ = run(rows, pages=Pages(default=table), process=proc_fn(), browser_factory=LaneBrowser, browsers=3, read_only=True)
+    assert violations == []
+    assert len(used) == 3 and concurrent["max"] >= 2                              # really parallel, three browsers
+    assert all(b.closed for b in LaneBrowser.made) and len(LaneBrowser.made) == 3
+    assert rep.browsers == 3 and {r.page_outcome for r in rep.rows} == {"ok"}
+    assert all(r.browser_seconds > 0 for r in rep.rows)
+
+
+def test_fvh_all_rows_of_one_host_stay_with_one_browser():
+    hosts = {i: ("big" if i <= 6 else "other") for i in range(1, 11)}
+    owner = {}
+
+    def table(row, browser):
+        if not getattr(browser, "is_lane_browser", False):
+            return PageResult("fetch_failed", None, row["source_url"], "httpx", "timeout")
+        owner.setdefault(B.host_of(row), set()).add(id(browser))
+        return ok_page(PAGE_TEXT + str(row["id"]), row["source_url"])
+    run(_retry_rows(10, hosts), pages=Pages(default=table), process=proc_fn(), browser_factory=LaneBrowser, browsers=3, read_only=True)
+    assert all(len(v) == 1 for v in owner.values())
+
+
+def test_fvh_browsers_setting_is_clamped_and_read_from_the_environment(monkeypatch):
+    assert B.resolve_browsers(None) == 3 and B.resolve_browsers(0) == 1 and B.resolve_browsers(9) == 4
+    monkeypatch.setenv("DESCRIPTION_BROWSERS", "2")
+    assert B.resolve_browsers() == 2
+    monkeypatch.setenv("DESCRIPTION_BROWSERS", "99")
+    assert B.resolve_browsers() == 4
+
+
+def test_fvh_progress_is_logged_every_25_rows_in_both_phases(caplog):
+    rows = _retry_rows(60)
+    with caplog.at_level(logging.INFO, logger="description_batch"):
+        run(rows, pages=Pages(default=_failing_first()), process=proc_fn(), browser_factory=LaneBrowser, browsers=3, read_only=True)
+    lines = [r.getMessage() for r in caplog.records if r.name == "description_batch"]
+    read = [x for x in lines if "page read:" in x]
+    retry = [x for x in lines if "browser retry:" in x]
+    for group in (read, retry):
+        assert any("25 / 60 rows done" in x for x in group) and any("50 / 60 rows done" in x for x in group)
+        assert any("60 / 60 rows done" in x for x in group)
+        assert all("ok" in x and "failed" in x and "elapsed" in x for x in group)
+    assert "0 ok, 25 failed" in [x for x in read if "25 / 60" in x][0]
+    assert "25 ok, 0 failed" in [x for x in retry if "25 / 60" in x][0]

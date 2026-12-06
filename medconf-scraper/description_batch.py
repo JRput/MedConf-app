@@ -6,8 +6,12 @@ remediator's capped nightly batch. It does, for a list of live conference rows:
   Phase 1  pages      stored text (description_store) is used when the row has one; the rest are read with
                       description_pages.get_event_page in a thread pool GROUPED BY HOST (one thread per host, at most
                       `workers` hosts at once, no browser). Rows whose read is fetch_failed / no_usable_text are then retried
-                      ONE AT A TIME in the main thread with the browser (Playwright is not thread-safe). With apply=True every
-                      read is saved with description_store.save_page; a dry run never writes anything, not even event_page_text.
+                      with the browser, `browsers` lanes at once (env DESCRIPTION_BROWSERS, default 3, 1-4), each lane its own
+                      PageBrowser and thread, rows grouped by host (one host = one browser at a time), browser-only (the plain
+                      fetch that failed is not repeated; FV-H). With apply=True every read is saved with
+                      description_store.save_page THE MOMENT IT IS FINAL (after the plain read when no retry follows, right after
+                      each retry), so a stopped run keeps every page read so far and a re-run reuses the stored ok text; a dry
+                      run never writes anything, not even event_page_text. A progress line is logged every 25 rows per phase.
   Phase 2  decide     description_rewrite.process_row on a pool of 5-8 workers behind ONE shared rate limiter (`rpm` AI calls per
                       minute across all threads), the nightly AI budget (`max_calls`, `max_minutes`) and a queue
                       (`queue_order`). Rows the budget did not reach are left untouched and reported as carried over.
@@ -39,7 +43,7 @@ Decision policy per row (identical to the scrape-time ticket C4)
      (a user-submitted URL is never read by httpx or a headless browser).
   6. In-run memo: rows with the same (fingerprint, conference_name) reuse the first rewritten text without a second AI call.
 
-read_only=True (full-run read phase, ticket E4): phase 1 only. The same stored-text reuse, host-grouped httpx reads and serial browser
+read_only=True (full-run read phase, ticket E4): phase 1 only. The same stored-text reuse, host-grouped httpx reads and parallel browser
 retry as above (and, with apply=True, the same save_page), then every row is reported as action 'read' (page_outcome / page_detail /
 code from the page result, applied 'stored' | 'reused' | 'dry_run' | 'skipped' | 'carried'); NO AI model is built or called, no
 description is decided or written, nothing is marked decided.
@@ -49,6 +53,7 @@ read younger than STORED_FAILURE_DAYS (7) is not read again; rows coded blanked_
 """
 from __future__ import annotations
 
+import inspect
 import logging
 import os
 import threading
@@ -75,6 +80,9 @@ EXCLUDED_QUALITY = ("blanked_wrong_info",)
 FORCE_PREFIXES = ("flagged:", "queued:")
 NOT_DUE_DECISIONS = ("remembered", "waiting", "gave_up")     # zero AI, nothing written
 COMMUNITY_SOURCE_ID = 1000
+DEFAULT_BROWSERS = 3
+MIN_BROWSERS, MAX_BROWSERS = 1, 4
+PROGRESS_EVERY = 25
 
 
 # ---------------------------------------------------------------- settings
@@ -91,6 +99,12 @@ def _env_num(name: str, cast=int) -> Optional[float]:
 
 def clamp_workers(n: Optional[int]) -> int:
     return max(MIN_WORKERS, min(MAX_WORKERS, int(n if n is not None else DEFAULT_WORKERS)))
+
+
+def resolve_browsers(n: Optional[int] = None) -> int:
+    """How many browsers retry pages at once (env DESCRIPTION_BROWSERS, default 3, clamped 1-4)."""
+    v = n if n is not None else _env_num("DESCRIPTION_BROWSERS")
+    return max(MIN_BROWSERS, min(MAX_BROWSERS, int(v if v is not None else DEFAULT_BROWSERS)))
 
 
 def resolve_rpm(rpm: Optional[int] = None) -> int:
@@ -242,6 +256,7 @@ class RowReport:
     completion_tokens: int = 0
     seconds: float = 0.0
     page_seconds: float = 0.0
+    browser_seconds: float = 0.0       # of page_seconds, the browser retry (FV-H)
     ai_seconds: float = 0.0
     wait_seconds: float = 0.0
     applied: str = ""                  # written | nulled | kept | skipped_changed | dry_run | carried | remembered | error
@@ -262,6 +277,7 @@ class BatchReport:
     apply: bool = False
     workers: int = DEFAULT_WORKERS
     rpm: int = DEFAULT_RPM
+    browsers: int = 1                  # browsers that retried pages at once (FV-H)
     max_calls: Optional[int] = None
     max_minutes: Optional[float] = None
     rows: List[RowReport] = field(default_factory=list)
@@ -296,7 +312,7 @@ class BatchReport:
 
     def as_dict(self) -> Dict[str, Any]:
         return {"run_id": self.run_id, "apply": self.apply, "workers": self.workers, "rpm": self.rpm,
-                "max_calls": self.max_calls, "max_minutes": self.max_minutes, "totals": self.totals,
+                "browsers": self.browsers, "max_calls": self.max_calls, "max_minutes": self.max_minutes, "totals": self.totals,
                 "rows": [{**asdict(x), "tokens": x.tokens} for x in self.rows]}
 
 
@@ -361,7 +377,7 @@ def host_of(row: dict) -> str:
 
 
 def _no_browser(_url: str):
-    """Phase-1 renderer: never launches the browser (rows needing it are retried serially afterwards)."""
+    """Phase-1 renderer: never launches the browser (rows needing it are retried with the browsers afterwards)."""
     return None
 
 
@@ -395,6 +411,8 @@ class _Item:
     page: Any = None
     stored_text: bool = False
     page_seconds: float = 0.0
+    browser_seconds: float = 0.0
+    settled: bool = False              # the read is final and (apply=True) already saved
     cur_fp: Optional[str] = None
     decision: str = "check"
     force: bool = False
@@ -434,6 +452,35 @@ def _fresh_failure(sp, now: datetime) -> bool:
     return t is not None and now - t < timedelta(days=STORED_FAILURE_DAYS)
 
 
+def _accepts(fn: Callable, name: str) -> bool:
+    try:
+        ps = inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return False
+    return name in ps or any(p.kind is inspect.Parameter.VAR_KEYWORD for p in ps.values())
+
+
+class _Progress:
+    """One log line every PROGRESS_EVERY rows (and at the end): rows done / total, ok / failed, elapsed. Thread-safe."""
+
+    def __init__(self, label: str, total: int, every: int = PROGRESS_EVERY):
+        self.label, self.total, self.every = label, total, every
+        self.done = self.ok = self.failed = 0
+        self.t0 = time.time()
+        self._lock = threading.Lock()
+
+    def tick(self, ok: bool) -> None:
+        with self._lock:
+            self.done += 1
+            self.ok += 1 if ok else 0
+            self.failed += 0 if ok else 1
+            line = self.done % self.every == 0 or self.done == self.total
+            msg = (f"description batch {self.label}: {self.done} / {self.total} rows done, {self.ok} ok, {self.failed} failed, "
+                   f"{time.time() - self.t0:.0f} s elapsed")
+        if line:
+            logger.info(msg)
+
+
 # ---------------------------------------------------------------- the runner
 
 def load_stored_strict(store, client, ids) -> Tuple[Dict[int, Any], set]:
@@ -457,6 +504,7 @@ def load_stored_strict(store, client, ids) -> Tuple[Dict[int, Any], set]:
 def run_batch(client, rows: Iterable[dict], *, sources: Dict[Any, dict], apply: bool, run_id: str,
               workers: Optional[int] = DEFAULT_WORKERS, rpm: Optional[int] = None,
               max_calls: Optional[int] = None, max_minutes: Optional[float] = None, llm=None, browser=None,
+              browsers: Optional[int] = None, browser_factory: Optional[Callable[[], Any]] = None,
               prices_by_conf: Optional[Dict[int, List[float]]] = None, force_ids: Iterable[int] = (),
               page_getter: Optional[Callable] = None, process: Optional[Callable] = None,
               writer: Optional[Callable] = None, store=None, today: Optional[date] = None,
@@ -466,7 +514,10 @@ def run_batch(client, rows: Iterable[dict], *, sources: Dict[Any, dict], apply: 
     `read_only=True`: phase 1 (the page reads) only; no AI model is built or called and nothing is decided.
     `reread_failed=True` (full run, FV-G): a row whose stored page read failed (refused / no_usable_text / fetch_failed) is read
     again even inside the recent-failure window, so a page-read fix reaches it; stored ok text is still reused and a row that is
-    never fetched (community / safe-fetch) keeps what is stored."""
+    never fetched (community / safe-fetch) keeps what is stored.
+    Browser retry (FV-H): `browser` = one shared renderer (one lane); otherwise `browsers` lanes (env DESCRIPTION_BROWSERS, default 3,
+    1-4), each with its own browser from `browser_factory` (default: a fresh description_pages.PageBrowser), rows grouped by host so one
+    host is read by one browser at a time. Every read is saved the moment it is final (apply=True), so a stopped run keeps its reads."""
     import description_rewrite as DR
     if store is None:
         import description_store as store
@@ -486,7 +537,8 @@ def run_batch(client, rows: Iterable[dict], *, sources: Dict[Any, dict], apply: 
     now = now or datetime.now(timezone.utc)
     t0 = time.time()
     deadline = t0 + max_minutes * 60 if max_minutes is not None else None
-    report = BatchReport(run_id=run_id, apply=apply, workers=workers, rpm=rpm, max_calls=max_calls, max_minutes=max_minutes)
+    lanes = 1 if browser is not None else resolve_browsers(browsers)
+    report = BatchReport(run_id=run_id, apply=apply, workers=workers, rpm=rpm, browsers=lanes, max_calls=max_calls, max_minutes=max_minutes)
 
     def time_up() -> bool:
         return deadline is not None and time.time() >= deadline
@@ -530,6 +582,34 @@ def run_batch(client, rows: Iterable[dict], *, sources: Dict[Any, dict], apply: 
     for it in to_read:
         by_host[it.host].append(it)
 
+    save_lock = threading.Lock()
+
+    def settle(it: _Item) -> None:
+        """The read of `it` is final: save it now (apply=True) so a stopped run keeps it, and fix the fingerprint the decision uses.
+        Called from the host / browser threads; the store is written under one lock."""
+        if it.settled or it.page is None:
+            return
+        pg = it.page
+        with save_lock:
+            if it.settled:
+                return
+            it.settled = True
+            if apply:
+                try:
+                    res = store.save_page(client, it.row["id"], pg, previous=it.sp)
+                except Exception as e:  # noqa: BLE001 - one failed save never stops the run; the row is read again next time
+                    logger.warning(f"description batch: row {it.row['id']} page not saved: {type(e).__name__}: {e}")
+                    res = None
+                if res is not None:
+                    it.saved = True
+                    it.sp = res.stored
+                    it.cur_fp = res.stored.fingerprint if pg.outcome == "ok" else (it.sp.fingerprint if it.sp else None)
+                    return
+            it.cur_fp = _fingerprint(store, pg.text) if pg.outcome == "ok" and pg.text else (
+                it.sp.fingerprint if it.sp is not None else None)
+
+    read_progress = _Progress("page read", len(to_read))
+
     def read_host(group: List[_Item]) -> None:
         for it in group:
             if time_up():
@@ -538,39 +618,79 @@ def run_batch(client, rows: Iterable[dict], *, sources: Dict[Any, dict], apply: 
             it.page = page_getter(it.row, source=it.src, browser=_no_browser)
             it.page_seconds = time.time() - t
             it.read = True
+            if it.page.outcome not in BROWSER_RETRY_OUTCOMES:
+                settle(it)                                # final: no browser retry will follow
+            read_progress.tick(it.page.outcome == "ok")
 
     if by_host:
         with ThreadPoolExecutor(max_workers=max(1, min(workers, len(by_host))), thread_name_prefix="desc-host") as ex:
             list(ex.map(read_host, by_host.values()))
 
-    retry_browser = browser
-    for it in to_read:                                   # serial browser retry, queue order
-        if it.page is None or it.page.outcome not in BROWSER_RETRY_OUTCOMES or time_up():
-            continue
-        if retry_browser is None:
-            try:
-                from description_pages import default_browser
-                retry_browser = default_browser()
-            except Exception as e:  # noqa: BLE001
-                logger.warning(f"description batch: browser unavailable ({type(e).__name__}); no retries")
-                break
-        t = time.time()
-        it.page = page_getter(it.row, source=it.src, browser=retry_browser)
-        it.page_seconds += time.time() - t
+    # browser retry: rows whose plain read failed, `lanes` browsers at once, rows grouped by host (one host = one browser at a time).
+    # The plain fetch already failed, so the retry is browser-only (http_first=False) when the page getter supports it.
+    retry_items = [it for it in to_read if it.page is not None and it.page.outcome in BROWSER_RETRY_OUTCOMES]
+    if retry_items and not time_up():
+        groups: Dict[str, List[_Item]] = defaultdict(list)
+        for it in retry_items:
+            groups[it.host].append(it)
+        queue: Deque[List[_Item]] = deque(sorted(groups.values(), key=len, reverse=True))     # longest host first: even lanes
+        qlock = threading.Lock()
+        n_lanes = 1 if browser is not None else max(1, min(lanes, len(queue)))
+        browser_only = _accepts(page_getter, "http_first")
+        retry_progress = _Progress("browser retry", len(retry_items))
 
-    for it in to_read:
-        if it.page is None:
-            continue                                      # never read (time budget): carried over
-        pg = it.page
-        if apply:
-            res = store.save_page(client, it.row["id"], pg, previous=it.sp)
-            if res is not None:
-                it.saved = True
-                it.sp = res.stored
-                it.cur_fp = res.stored.fingerprint if pg.outcome == "ok" else (it.sp.fingerprint if it.sp else None)
-                continue
-        it.cur_fp = _fingerprint(store, pg.text) if pg.outcome == "ok" and pg.text else (
-            it.sp.fingerprint if it.sp is not None else None)
+        def make_browser():
+            if browser is not None:
+                return browser, False
+            if browser_factory is not None:
+                return browser_factory(), True
+            from description_pages import PageBrowser
+            return PageBrowser(), True
+
+        def retry_one(it: _Item, br) -> None:
+            t = time.time()
+            kw = {"http_first": False} if browser_only else {}
+            try:
+                it.page = page_getter(it.row, source=it.src, browser=br, **kw)
+            except Exception as e:  # noqa: BLE001 - keep the first read
+                logger.warning(f"description batch: browser retry of row {it.row['id']} failed: {type(e).__name__}: {e}")
+            spent = time.time() - t
+            it.page_seconds += spent
+            it.browser_seconds += spent
+            settle(it)
+            retry_progress.tick(it.page.outcome == "ok")
+
+        def lane() -> None:
+            try:
+                br, owned = make_browser()
+            except Exception as e:  # noqa: BLE001
+                logger.warning(f"description batch: browser unavailable ({type(e).__name__}); no retries from this lane")
+                return
+            try:
+                while True:
+                    with qlock:
+                        grp = queue.popleft() if queue else None
+                    if grp is None:
+                        return
+                    for it in grp:
+                        if time_up():
+                            return
+                        retry_one(it, br)
+            except Exception as e:  # noqa: BLE001
+                logger.warning(f"description batch: a browser lane stopped: {type(e).__name__}: {e}")
+            finally:
+                if owned and hasattr(br, "close"):
+                    try:
+                        br.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+
+        with ThreadPoolExecutor(max_workers=n_lanes, thread_name_prefix="desc-browser") as ex:
+            for f in [ex.submit(lane) for _ in range(n_lanes)]:
+                f.result()
+
+    for it in to_read:                                    # rows not yet final (no retry ran / the budget ended): save the first read
+        settle(it)
     phase1 = time.time() - p1
 
     if read_only:
@@ -610,6 +730,7 @@ def run_batch(client, rows: Iterable[dict], *, sources: Dict[Any, dict], apply: 
             id=it.row["id"], title=it.row.get("conference_name") or "", source=it.src.get("society") or it.src.get("source_name"),
             url=getattr(pg, "url", None), page_outcome=getattr(pg, "outcome", None), page_detail=getattr(pg, "detail", None),
             page_how=getattr(pg, "how", None), stored_text=it.stored_text, decision=it.decision, page_seconds=round(it.page_seconds, 2),
+            browser_seconds=round(it.browser_seconds, 2),
             old_text=it.row.get("description"), host=it.host)
 
     def carry(it: _Item) -> None:
@@ -808,7 +929,7 @@ def _read_only_row(it: "_Item", apply: bool, DR) -> RowReport:
     pg = it.page
     rr = RowReport(id=it.row["id"], title=it.row.get("conference_name") or "", source=it.src.get("society") or it.src.get("source_name"),
                    host=it.host, old_text=it.row.get("description"), decision="read", stored_text=it.stored_text,
-                   page_seconds=round(it.page_seconds, 2))
+                   page_seconds=round(it.page_seconds, 2), browser_seconds=round(it.browser_seconds, 2))
     if it.skip_reason:
         rr.action, rr.reason, rr.applied = "skipped", it.skip_reason, "skipped"
         return rr

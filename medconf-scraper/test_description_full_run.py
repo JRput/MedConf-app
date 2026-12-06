@@ -253,6 +253,31 @@ def test_the_estimate_shows_its_arithmetic():
         assert needle in text
 
 
+def test_fvh_the_estimate_divides_the_browser_retry_by_the_browsers_and_uses_the_retry_seconds_alone():
+    retry = _rr(6, "no_usable_text", 12.0, "browser")
+    retry.browser_seconds = 6.0                                  # 12 s in all, of which 6 s the browser retry
+    sample = [_rr(i, "ok", 1.0) for i in range(6)] + [retry, _rr(7, "ok", 0.0, "stored:scrape", True)]
+    u = {"live": 800, "need_read": 600, "never_fetched": 0, "hosts": 100, "max_host_rows": 20, "stored": 200}
+    est = FR.estimate(sample, u, workers=6, rpm=30, browsers=3)
+    page = max(600 * (6 / 7) * 1.0 / 6, 20 * 1.0) + 600 * (1 / 7) * 6.0 / 3
+    assert est["page_minutes"] == pytest.approx(page / 60, abs=0.06) and est["browser_retry_seconds"] == 6.0
+    assert "3 browsers at once" in "\n".join(est["lines"])
+
+
+def test_fvh_progress_logging_is_added_once_to_the_batch_logger():
+    import logging
+    log = logging.getLogger("description_batch")
+    before = (log.level, log.propagate, list(log.handlers))
+    try:
+        FR.progress_logging()
+        FR.progress_logging()
+        assert log.level == logging.INFO and sum(1 for h in log.handlers if getattr(h, "_progress", False)) == 1
+    finally:
+        log.setLevel(before[0])
+        log.propagate = before[1]
+        log.handlers[:] = before[2]
+
+
 def test_run_estimate_reads_a_dry_sample_makes_no_ai_call_and_writes_no_row(tmp_path):
     rows = [mk(i) for i in range(1, 21)]
     store = FakeStore({1: stored(1)})

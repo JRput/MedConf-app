@@ -3,7 +3,7 @@ this order by the foreman; dry run by default, `--apply` is for the foreman only
 
   --phase read     Reads (and with --apply stores, description_store.save_page) the page of every live row (archived = false, minus
                    description_quality 'blanked_wrong_info'). NO AI call: description_batch.run_batch(read_only=True). Same read path
-                   as the batch: stored text reused, host-grouped httpx reads, serial browser retry. Community rows (source 1000)
+                   as the batch: stored text reused, host-grouped httpx reads, browser retry on up to 3 browsers at once (DESCRIPTION_BROWSERS), every read saved as it is final. Community rows (source 1000)
                    and safe-fetch runs are never fetched (reported 'skipped'). Report per source: rows, ok / no_usable_text /
                    page_refused / fetch_failed (with the refusal / detail code) and read time.
   --phase write    Every live row goes through the writer ONCE, the stored "already OK" text included: every id is a force id, so
@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import random
 import re
 import sys
@@ -166,7 +167,7 @@ def _json_row(rr, phase):
          "action": rr.action, "category": write_category(rr) if phase == "write" else None, "reason": redact(rr.reason),
          "code": rr.code, "applied": rr.applied, "calls": rr.calls, "prompt_tokens": rr.prompt_tokens,
          "completion_tokens": rr.completion_tokens, "seconds": rr.seconds, "page_seconds": rr.page_seconds,
-         "ai_seconds": rr.ai_seconds, "model": rr.model}
+         "browser_seconds": getattr(rr, "browser_seconds", 0.0), "ai_seconds": rr.ai_seconds, "model": rr.model}
     if phase == "write":
         d.update(old_text=redact(rr.old_text), new_text=redact(rr.new_text))
     return d
@@ -175,7 +176,7 @@ def _json_row(rr, phase):
 def render_read_md(meta, totals, per) -> str:
     L = [f"# Full run, read phase — {meta['stamp']}", "",
          f"- mode: {'APPLIED (every page read stored in event_page_text)' if meta['apply'] else 'DRY RUN, nothing written'}; no AI calls",
-         f"- rows {totals['rows']}; wall time **{meta['wall_minutes']} min** ({meta['workers']} hosts at a time; browser retries one by one)",
+         f"- rows {totals['rows']}; wall time **{meta['wall_minutes']} min** ({meta['workers']} hosts at a time; browser retries on {meta.get('browsers', 1)} browsers, one host per browser)",
          f"- page outcomes: {_fmt(meta['outcomes'])}",
          f"- stored text reused {meta['stored_text']}; pages read this run {meta['pages_read']}; budget stop: {meta.get('budget_stop') or 'none'}",
          "", "## Per source", "",
@@ -237,7 +238,7 @@ def run_read(client, rows, *, sources, apply, stamp=None, run_batch=None, out_di
     per = per_source_read(report.rows)
     t = report.totals
     outcomes = Counter(page_name(r) for r in report.rows)
-    meta = {"phase": "read", "stamp": stamp, "apply": apply, "run_id": f"{RUN_PREFIX}{stamp}", "workers": report.workers,
+    meta = {"phase": "read", "stamp": stamp, "apply": apply, "run_id": f"{RUN_PREFIX}{stamp}", "workers": report.workers, "browsers": getattr(report, "browsers", 1),
             "wall_minutes": round((time.time() - t0) / 60, 1), "outcomes": dict(outcomes), "stored_text": t.get("stored_text_rows", 0),
             "pages_read": t.get("pages_read", 0), "budget_stop": t.get("budget_stop"), "ai_calls": t.get("calls", 0)}
     name = f"full_run_read_{stamp}"
@@ -326,9 +327,9 @@ def _mean(xs):
     return sum(xs) / len(xs) if xs else 0.0
 
 
-def estimate(sample_rows, universe, workers, rpm, wall_seconds=None, trial=TRIAL_C):
+def estimate(sample_rows, universe, workers, rpm, wall_seconds=None, trial=TRIAL_C, browsers=1):
     """Whole-run estimate from a timed sample READ. Phase 1 (pages): the rows without stored text are read one thread per host
-    (`workers` hosts at once), the rows whose httpx read failed are then retried one by one with the browser. Phase 2 (AI): every
+    (`workers` hosts at once), the rows whose httpx read failed are then retried with the browser, `browsers` at once. Phase 2 (AI): every
     row whose page is usable is forced through the writer, `calls_per_ai_row` calls each (trial C), `workers` at once behind the
     `rpm` limit. Returns {'minutes', ..., 'lines': [the arithmetic]}."""
     reads = [r for r in sample_rows if not r.stored_text and r.page_outcome is not None and r.action not in ("carried", "skipped")]
@@ -336,6 +337,8 @@ def estimate(sample_rows, universe, workers, rpm, wall_seconds=None, trial=TRIAL
     retry_ids = {id(r) for r in retry}
     fast = [r for r in reads if id(r) not in retry_ids]
     s_fast, s_slow = _mean(r.page_seconds for r in fast), _mean(r.page_seconds for r in retry)
+    s_browser = _mean(getattr(r, "browser_seconds", 0.0) for r in retry) or s_slow    # the retry alone (older reports: the whole row)
+    browsers = max(1, int(browsers or 1))
     rfrac = len(retry) / len(reads) if reads else 0.0
     judged = [r for r in sample_rows if r.page_outcome is not None and r.action not in ("carried", "skipped")]
     usable = sum(1 for r in judged if r.page_outcome == "ok") / len(judged) if judged else 0.0
@@ -344,7 +347,7 @@ def estimate(sample_rows, universe, workers, rpm, wall_seconds=None, trial=TRIAL
     par = min(workers, hosts)
     page_fast = N_read * (1 - rfrac) * s_fast / par
     page_busy = max_host * s_fast
-    page_slow = N_read * rfrac * s_slow
+    page_slow = N_read * rfrac * s_browser / browsers
     page_wall = max(page_fast, page_busy) + page_slow
     n_ai = (N_live - universe["never_fetched"]) * usable
     cpr = trial["calls"] / trial["ai_rows"]
@@ -357,12 +360,13 @@ def estimate(sample_rows, universe, workers, rpm, wall_seconds=None, trial=TRIAL
         f"sample: {len(sample_rows)} rows ({len(reads)} read from the web, {len(sample_rows) - len(reads)} already stored / not read)"
         + (f", sample wall time {wall_seconds:.0f} s" if wall_seconds is not None else ""),
         f"page read: {len(fast)} ordinary reads averaged {s_fast:.1f} s each; {len(retry)} of {len(reads)} reads ({rfrac:.0%}) needed the "
-        f"browser retry and averaged {s_slow:.1f} s (these run one at a time)",
+        f"browser retry; those rows averaged {s_slow:.1f} s in all, of which the browser retry alone {s_browser:.1f} s per row "
+        f"({browsers} browsers at once)",
         f"live now: {N_live} rows, {N_read} without stored page text (to be read), {universe['stored']} with stored text, "
         f"{universe['never_fetched']} never fetched (community / safe-fetch); the {N_read} reads spread over {universe['hosts']} hosts "
         f"(busiest host: {max_host} rows)",
         f"page phase = max({N_read} x {1 - rfrac:.2f} x {s_fast:.1f} s / {par} hosts at once = {page_fast / 60:.1f} min, "
-        f"busiest host {max_host} x {s_fast:.1f} s = {page_busy / 60:.1f} min) + browser retries {N_read} x {rfrac:.2f} x {s_slow:.1f} s "
+        f"busiest host {max_host} x {s_fast:.1f} s = {page_busy / 60:.1f} min) + browser retries {N_read} x {rfrac:.2f} x {s_browser:.1f} s / {browsers} browsers "
         f"= {page_slow / 60:.1f} min  =  {page_wall / 60:.1f} min",
         f"usable pages: {usable:.0%} of the sample rows read ok; every usable row is forced through the writer, so AI rows = "
         f"({N_live} - {universe['never_fetched']}) x {usable:.0%} = {n_ai:.0f}",
@@ -374,7 +378,8 @@ def estimate(sample_rows, universe, workers, rpm, wall_seconds=None, trial=TRIAL
         f"the trial only the {trial['ai_rows']} that needed AI; a retry storm or an NVIDIA slowdown raises the AI part)"]
     return {"minutes": round(total / 60, 1), "page_minutes": round(page_wall / 60, 1), "ai_minutes": round(ai_wall / 60, 1),
             "ai_rows": round(n_ai), "calls": round(calls), "usable_fraction": round(usable, 3), "retry_fraction": round(rfrac, 3),
-            "page_seconds_fast": round(s_fast, 2), "page_seconds_browser": round(s_slow, 2), "universe": universe, "lines": lines}
+            "page_seconds_fast": round(s_fast, 2), "page_seconds_browser": round(s_slow, 2), "browser_retry_seconds": round(s_browser, 2),
+            "browsers": browsers, "universe": universe, "lines": lines}
 
 
 def run_estimate(client, rows, *, sources, stored, seed, n, workers=6, rpm=None, run_batch=None, out_dir=OUT_DIR, out=print, stamp=None):
@@ -388,7 +393,7 @@ def run_estimate(client, rows, *, sources, stored, seed, n, workers=6, rpm=None,
     report = run_batch(client, sample, sources=sources, apply=False, run_id=f"{RUN_PREFIX}estimate-{stamp}", read_only=True,
                        workers=workers, rpm=rpm, reread_failed=True)
     wall = time.time() - t0
-    est = estimate(report.rows, universe_for_full_run(rows, stored), report.workers, report.rpm, wall)
+    est = estimate(report.rows, universe_for_full_run(rows, stored), report.workers, report.rpm, wall, browsers=getattr(report, "browsers", 1))
     per = per_source_read(report.rows)
     out(f"estimate: sample of {len(sample)} live rows (seed {seed}), dry read, nothing written, no AI call (calls {report.totals.get('calls', 0)})")
     out(f"sample outcomes: {_fmt(Counter(page_name(r) for r in report.rows))}")
@@ -402,6 +407,18 @@ def run_estimate(client, rows, *, sources, stored, seed, n, workers=6, rpm=None,
 
 
 # ---------------------------------------------------------------- command line
+
+def progress_logging() -> None:
+    """Show the batch's progress lines (one per 25 rows per phase, INFO) on stderr; the rest of the run's logging is left as it is."""
+    log = logging.getLogger("description_batch")
+    if not any(getattr(h, "_progress", False) for h in log.handlers):
+        h = logging.StreamHandler()
+        h._progress = True
+        h.setFormatter(logging.Formatter("%(asctime)s %(message)s", "%H:%M:%S"))
+        log.addHandler(h)
+    log.setLevel(logging.INFO)
+    log.propagate = False                      # one line, not a second copy from a root handler
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -422,6 +439,7 @@ def main(argv=None) -> int:
         ap.error("give --phase read|write or --estimate")
     if a.estimate and a.apply:
         ap.error("--estimate never writes: drop --apply")
+    progress_logging()
     from rewrite_descriptions import _client, load_world
     import description_store
     client = _client()

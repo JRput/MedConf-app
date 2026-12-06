@@ -37,8 +37,10 @@ import logging
 import os
 import re
 import threading
+import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urldefrag, urlparse
@@ -946,53 +948,126 @@ def wait_for_content(page, max_ms: int = CONTENT_WAIT_MAX_MS) -> Tuple[int, int]
 
 # ---------------------------------------------------------------- browser (one thread; Playwright is thread-bound)
 
-class PageBrowser:
-    """One shared headless browser, launched on first use. Playwright's sync API is bound to the thread
-    that started it, so every call runs on ONE dedicated worker thread (callers from any pool are
-    serialised through it). Same BrowserController as the scraper (default profile, challenge handling)."""
+RENDER_TIMEOUT_S = 45            # one description render (launch, navigate, wait, scroll) is abandoned after this long (FV-H)
+NAV_TIMEOUT_MS = 20000           # ONE goto, wait_until='domcontentloaded' (the scraper's own navigate does load + domcontentloaded at 30 s each)
+CHALLENGE_WAIT_S = 4.0           # a challenge page that clears on its own does so in a few seconds; no alternate-profile hop here
+RENDER_MARGIN_S = 3.0            # the work stops waiting this long before the render timeout so it can hand its HTML back
+
+
+class _Slot:
+    """One worker thread and the controller (browser) it owns. A render that times out ABANDONS its slot: the next render gets a
+    fresh thread and a fresh browser, so it never queues behind the stuck one. An abandoned slot closes its own browser from its
+    own thread (Playwright objects are thread-bound) as soon as the stuck call comes back."""
 
     def __init__(self):
-        self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="desc-pages-browser")
-        self._ctl = None
+        self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="desc-pages-browser")
+        self.ctl = None
+        self.abandoned = False
 
-    def _work(self, url: str, wait_ms: int, scrolls: int) -> Optional[str]:
+
+def _close_ctl(ctl) -> None:
+    try:
+        ctl.browser.close()
+        ctl.playwright.stop()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+class PageBrowser:
+    """One headless browser, launched on first use. Playwright's sync API is bound to the thread that started it, so every
+    call runs on ONE dedicated worker thread (callers from any pool are serialised through it). Same BrowserController as the
+    scraper (default profile), but a description read navigates ONCE with a short timeout (`nav_timeout_ms`, domcontentloaded)
+    and a whole render is bounded by `render_timeout_s`; a render that exceeds it returns None and the stuck thread / browser
+    is abandoned for a fresh one (FV-H). Use one PageBrowser per thread of readers: a PageBrowser serves one render at a time."""
+
+    def __init__(self, render_timeout_s: float = RENDER_TIMEOUT_S, nav_timeout_ms: int = NAV_TIMEOUT_MS):
+        self.render_timeout_s = render_timeout_s
+        self.nav_timeout_ms = nav_timeout_ms
+        self._lock = threading.Lock()
+        self._slot = _Slot()
+        self.abandoned = 0                                     # how many stuck renders were given up on (diagnostics)
+
+    def _navigate(self, ctl, url: str) -> None:
+        """Description-only navigation: one goto (domcontentloaded), a short challenge wait, no alternate-profile hop."""
         try:
-            if self._ctl is None:
+            ctl.page.goto(url, wait_until="domcontentloaded", timeout=self.nav_timeout_ms)
+        except Exception as e:  # noqa: BLE001 - the page may still hold usable content
+            logger.warning(f"description_pages: navigation to {url} did not finish ({type(e).__name__}); reading what is there")
+        if ctl._is_challenged():
+            ctl._wait_out_challenge(CHALLENGE_WAIT_S)
+
+    def _work(self, slot: _Slot, url: str, wait_ms: int, scrolls: int, stop_at: float) -> Optional[str]:
+        try:
+            if slot.ctl is None:
                 from browser import BrowserController
                 ctl = BrowserController()
                 ctl.launch()
-                self._ctl = ctl
-            ctl = self._ctl
-            ctl.navigate(url)
-            wait_for_content(ctl.page, wait_ms)
+                ctl.page.set_default_timeout(self.nav_timeout_ms)
+                slot.ctl = ctl
+            ctl = slot.ctl
+            self._navigate(ctl, url)
+
+            def left_ms() -> int:
+                return max(0, int((stop_at - time.time()) * 1000))
+            wait_for_content(ctl.page, min(wait_ms, left_ms()))
             for _ in range(scrolls):
+                if left_ms() < 4000:
+                    break
                 ctl.page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
                 ctl.page.wait_for_timeout(1200)
-                wait_for_content(ctl.page, 2000)          # lazy sections drawn by the scroll
+                wait_for_content(ctl.page, min(2000, left_ms()))          # lazy sections drawn by the scroll
             from browser import looks_like_challenge
             html = ctl.page.content()
             return None if looks_like_challenge(html) else html
         except Exception as e:  # noqa: BLE001
             logger.warning(f"description_pages: browser render of {url} failed: {type(e).__name__}: {e}")
             return None
+        finally:
+            if slot.abandoned and slot.ctl is not None:        # the render was given up on: this thread closes its own browser
+                _close_ctl(slot.ctl)
+                slot.ctl = None
+
+    def _abandon(self, slot: _Slot) -> None:
+        with self._lock:
+            slot.abandoned = True
+            self.abandoned += 1
+            if self._slot is slot:
+                self._slot = _Slot()
+        slot.pool.shutdown(wait=False)
 
     def render(self, url: str, wait_ms: int = CONTENT_WAIT_MAX_MS, scrolls: int = 1) -> Optional[str]:
-        """Rendered HTML of `url` after waiting for client-side content (None on failure / challenge)."""
+        """Rendered HTML of `url` after waiting for client-side content (None on failure / challenge / after render_timeout_s)."""
+        with self._lock:
+            slot = self._slot
+        stop_at = time.time() + self.render_timeout_s - RENDER_MARGIN_S
         try:
-            return self._pool.submit(self._work, url, wait_ms, scrolls).result(timeout=150)
+            fut = slot.pool.submit(self._work, slot, url, wait_ms, scrolls, stop_at)
+        except Exception as e:  # noqa: BLE001 - the slot's pool was shut down by a concurrent abandon: take the fresh one
+            logger.warning(f"description_pages: browser render of {url} could not start: {e}")
+            return None
+        try:
+            return fut.result(timeout=self.render_timeout_s)
+        except FutureTimeout:
+            fut.cancel()
+            self._abandon(slot)
+            logger.warning(f"description_pages: browser render of {url} gave up after {self.render_timeout_s:.0f} s; "
+                           f"that browser is abandoned and the next page gets a fresh one")
+            return None
         except Exception as e:  # noqa: BLE001
-            logger.warning(f"description_pages: browser render of {url} timed out / failed: {e}")
+            logger.warning(f"description_pages: browser render of {url} failed: {e}")
             return None
 
     fetch = render
 
     def close(self) -> None:
+        with self._lock:
+            slot = self._slot
         try:
-            if self._ctl is not None:
-                self._pool.submit(lambda: (self._ctl.browser.close(), self._ctl.playwright.stop())).result(timeout=30)
+            if slot.ctl is not None:
+                slot.pool.submit(_close_ctl, slot.ctl).result(timeout=30)
         except Exception:  # noqa: BLE001
             pass
-        self._pool.shutdown(wait=False)
+        slot.pool.shutdown(wait=False)
 
 
 _default_browser: Optional[PageBrowser] = None
@@ -1245,13 +1320,16 @@ def _try_hook(row: dict, ext: Optional[type], tools: PageTools) -> Optional[Page
 def get_event_page(row: dict, *, source: Optional[dict] = None, browser=None,
                    world: Optional[World] = None,
                    robots_ok: Optional[Callable[[str], bool]] = None,
-                   fetch: Optional[Callable[[str], Optional[str]]] = None) -> PageResult:
+                   fetch: Optional[Callable[[str], Optional[str]]] = None,
+                   http_first: bool = True) -> PageResult:
     """The event's own page text. Never raises.
 
     `browser`: a PageBrowser, a callable url -> html, or None (the shared PageBrowser is started on demand).
-    `world`, `robots_ok`, `fetch`: injection points for tests / callers that already hold the catalogue."""
+    `world`, `robots_ok`, `fetch`: injection points for tests / callers that already hold the catalogue.
+    `http_first=False` (FV-H, the batch's browser retry of a row whose plain read already failed): the stored URL is read with the
+    browser ONLY, the httpx fetch is not repeated; one render per row (the other candidates were already tried by httpx)."""
     try:
-        return _get_event_page(row, source, browser, world, robots_ok, fetch)
+        return _get_event_page(row, source, browser, world, robots_ok, fetch, http_first)
     except Exception as e:  # noqa: BLE001
         logger.warning(f"description_pages: row {row.get('id')} crashed: {type(e).__name__}: {e}")
         return PageResult("fetch_failed", None, None, "error", f"crash: {type(e).__name__}: {e}")
@@ -1345,7 +1423,7 @@ def page_for_scrape(row: dict, url: str, html: Optional[str], *, source: Optiona
         return PageResult("fetch_failed", None, url, "scrape", f"crash: {type(e).__name__}: {e}")
 
 
-def _get_event_page(row, source, browser, world, robots_ok, fetch) -> PageResult:
+def _get_event_page(row, source, browser, world, robots_ok, fetch, http_first: bool = True) -> PageResult:
     sid = row.get("source_id") if row.get("source_id") is not None else (source or {}).get("id")
     ext = extractor_class(sid)
     render = _as_renderer(browser)
@@ -1392,7 +1470,13 @@ def _get_event_page(row, source, browser, world, robots_ok, fetch) -> PageResult
             note(PageResult("refused", None, url, "none", "robots_disallow"))
             continue
         shared = w.is_shared(url)
-        html, how = fetch(url), "httpx"
+        if not http_first and render is not None:
+            if browser_used:
+                break                                     # the one render of this retry is spent; the other URLs were read by httpx
+            browser_used = True
+            html, how = render(url), "browser"
+        else:
+            html, how = fetch(url), "httpx"
         for rnd in range(2):
             reason, text = _judge_html(row, url, html, shell_titles, shared, read_shared=w.is_shared_read(url))
             if reason is None:
