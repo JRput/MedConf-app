@@ -190,31 +190,51 @@ class AdvanceHeExtractor(BaseExtractor):
     # ------------------------------------------------------------------ #
     EVENTS_API = "https://advance-he.ac.uk/wp-json/wp/v2/events"
 
+    PAGES_API = "https://advance-he.ac.uk/wp-json/wp/v2/pages"
+
     @classmethod
     def description_page_text(cls, row: Dict[str, Any], tools: Any) -> Optional[str]:
-        """The event pages answer a Cloudflare challenge to plain HTTP; the feed that carries the same
-        block content (summary, programme text) does not. Programme / member-benefit pages that are not
-        in the feed fall through to the generic page path (None)."""
+        """The event pages answer a Cloudflare challenge to plain HTTP; the feeds that carry the same
+        block content do not. `/events/<slug>/` pages: the `events` feed (summary, programme text).
+        `/programmes-events/...` and `/programme-events/...` pages (conferences, symposia, governance CPD, leadership
+        workshops) are ordinary WordPress pages: the `pages` feed, matched on the page's own path (a slug is only
+        unique within its parent). Anything not in a feed falls through to the generic page path (None)."""
         from urllib.parse import urlparse
+        path: List[str] = []
+        key = None
         for key in ("source_url", "booking_url"):
             path = urlparse(str(row.get(key) or "")).path.strip("/").split("/")
-            if len(path) == 2 and path[0] == "events":
-                slug = path[1]
+            if path and path[0] in ("events", "programmes-events", "programme-events") and len(path) >= 2:
                 break
         else:
             return None
-        url = f"{cls.EVENTS_API}?slug={slug}&_fields=slug,link,title,content"
+        slug = path[-1]
+        if path[0] == "events":
+            if len(path) != 2:
+                return None
+            url = f"{cls.EVENTS_API}?slug={slug}&_fields=slug,link,title,content"
+        else:
+            url = f"{cls.PAGES_API}?slug={slug}&_fields=slug,link,title,content"
         data = tools.get_json(url)
-        recs = [d for d in data if isinstance(d, dict) and d.get("slug") == slug] if isinstance(data, list) else []
+        want = "/".join(path)
+        recs = []
+        if isinstance(data, list):
+            for d in data:
+                if not isinstance(d, dict) or d.get("slug") != slug:
+                    continue
+                if path[0] != "events" and urlparse(str(d.get("link") or "")).path.strip("/") != want:
+                    continue
+                recs.append(d)
         if not recs:
             return None
         tools.url = recs[0].get("link") or str(row.get(key))
-        tools.how = "extractor:advance_he_feed"
+        tools.how = "extractor:advance_he_feed" if path[0] == "events" else "extractor:advance_he_pages_feed"
         html = (recs[0].get("content") or {}).get("rendered") or ""
         html = re.split(r"Related events", html)[0]
         text = tools.text_of_html(html)
-        if not text:
-            tools.reason = "feed record has no content"
+        if len(text) < 160:
+            tools.reason = ("feed record has no content beyond event type / times / prices (the page publishes no event text)"
+                            if path[0] == "events" else "feed record has no content")
         return text
 
     # ------------------------------------------------------------------ #

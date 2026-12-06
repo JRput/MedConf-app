@@ -768,6 +768,38 @@ class BASLExtractor(BaseExtractor):
         return out
 
     # ------------------------------------------------------------------ #
+    # Description rewrite: the event's own write-up on the shared "All Events" page
+    # ------------------------------------------------------------------ #
+    @classmethod
+    def description_page_text(cls, row: Dict[str, Any], tools: Any) -> Optional[str]:
+        """There is no per-event page: every row's URL is the one listing plus `#eventContentNNN`, the id of the collapsed
+        write-up of that event on the listing. The generic reader sees a page shared by every row and refuses it; this
+        returns the event's OWN write-up only (the block with that id, cut at its sponsor footer)."""
+        frag = ""
+        for key in ("source_url", "booking_url"):
+            u = str(row.get(key) or "")
+            m = re.search(r"#(eventContent\d+)$", u)
+            if m:
+                frag = m.group(1)
+                break
+        if not frag:
+            return None
+        tools.url, tools.how = LISTING_URL, "extractor:basl_listing_writeup"
+        html = tools.get(LISTING_URL, cache=True)
+        if not html:
+            return None                  # refused (tools.refused) or a failed fetch (tools.failed)
+        m = re.search(rf'id="{frag}">(.*?)(?=<div class="row no-margin"|<div class="eventItemArea|$)', html, re.S)
+        if not m:
+            tools.failed = True          # the event is no longer listed: leave the row alone
+            tools.reason = "write-up no longer on the listing"
+            return None
+        block = re.split(r"(?i)<hr\b", m.group(1), maxsplit=1)[0]
+        text = _text_lines(block)
+        if not text:
+            tools.reason = "the listing carries no write-up for this event"
+        return text
+
+    # ------------------------------------------------------------------ #
     # Detail — works on the write-up from the listing (no detail page exists)
     # ------------------------------------------------------------------ #
     def extract_detail(self, page: Page, shell: Dict[str, Any],

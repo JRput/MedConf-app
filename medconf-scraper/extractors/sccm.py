@@ -237,7 +237,8 @@ class SccmExtractor(BaseExtractor):
     def description_page_text(cls, row: Dict[str, Any], tools: Any) -> Optional[str]:
         """A calendar card has no page of its own: its source_url is the shared calendar with an
         `#evt-<ident>` fragment. The card's text (the extractor's own description_hint) is the
-        per-event page text. Rows with their own organiser page (no fragment) use the generic path."""
+        per-event page text. Rows with their own organiser page (no fragment) use the generic path; so does a card
+        with no description of its own (its stored booking_url is read instead)."""
         frag = ""
         for key in ("source_url", "booking_url"):
             u = str(row.get(key) or "")
@@ -253,8 +254,13 @@ class SccmExtractor(BaseExtractor):
             return None                  # refused (tools.refused) or a failed fetch (tools.failed): never "no text"
         for c in parse_cards(html):
             if c["ident"] == frag:
-                if not c["description"]:
-                    tools.reason = "calendar card carries no description"
+                from description_pages import MIN_HOOK_CHARS
+                if len(c["description"]) < MIN_HOOK_CHARS:
+                    # a card with no (or a one-line) description: the host's own course page (the stored booking_url)
+                    # may say more. None = the generic path reads it under the usual identity / shared-page / robots
+                    # rules; a host page shared by several cards (a hospital's events calendar) stays refused there.
+                    tools.url, tools.how, tools.reason = None, None, None
+                    return None
                 return c["description"]
         tools.failed = True              # a lookup miss is a fetch_failed (row left alone), not "no usable text"
         tools.reason = "calendar card no longer listed"

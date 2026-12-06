@@ -379,10 +379,17 @@ class EanmExtractor(BaseExtractor):
                 return None              # robots-refused (tools.refused) or a failed fetch (tools.failed)
             if page:
                 tools.url, tools.how = ext_url, "extractor:eanm_organiser_page"
-                cleaned = tools.text_of_html(page)
-                from description_pages import mentions_subject
-                if cleaned and mentions_subject(cleaned, row.get("conference_name") or ""):
+                # the same identity / related-events / edition rules the generic path applies to a stored page: a
+                # related-events strip naming other years or editions is not this event's own text (R2)
+                reason, cleaned = tools.judge_page(row, ext_url, page)
+                if reason is None:
                     return cleaned
+                if reason == "fetch_failed":
+                    tools.failed = True
+                    return None
+                if reason != "no_usable_text":
+                    tools.refused = reason
+                    return None
                 tools.reason = "organiser page has no prose naming this event"
                 return ""
         tools.reason = ("EANM calendar entry carries only title, dates and place"

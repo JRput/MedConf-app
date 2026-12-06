@@ -328,7 +328,7 @@ def test_eanm_organiser_page_of_another_edition_is_refused():
     page = fx("eanm_organiser_page.html")
     res = P.get_event_page(r, source={"id": 51}, browser=None, world=world(source_id=51), robots_ok=ALLOW,
                            fetch=lambda u: _eanm_fetch(u) if "stec" in u else page)
-    assert res.outcome == "refused" and "page_other_year" in res.detail
+    assert res.outcome == "refused" and "other_year" in res.detail          # page_other_year (hook) / rejected:other_year (identity)
 
 
 def test_aacr_card_and_intro_paragraph_but_not_the_speaker_list():
@@ -353,7 +353,8 @@ def test_aacr_page_with_only_dates_is_no_usable_text():
             return fx("aacr_listing.html") if "page/" not in u else None
         return fx("aacr_event_speakers_only.html")
     res = P.get_event_page(r, source={"id": 18}, browser=None, world=world(source_id=18), robots_ok=ALLOW, fetch=fetch)
-    assert res.outcome == "no_usable_text" and res.how == "extractor:aacr_card_and_page"
+    # the hook finds no overview paragraph and hands over to the generic path (R2); that page has no event text either
+    assert res.outcome in ("no_usable_text", "refused") and res.text is None
 
 
 def test_hook_that_crashes_falls_back_to_the_generic_path(monkeypatch):

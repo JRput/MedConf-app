@@ -547,6 +547,7 @@ class AACRExtractor(BaseExtractor):
         page, found the way the extractor finds them. The page's site menu names sibling meetings right
         under the title, which the generic page path reads as "another event"; the paragraph scan does
         not depend on that. A page with only a speaker list and a meta line carries no prose ("")."""
+        from description_pages import MIN_HOOK_CHARS, prose_chars
         url = str(row.get("source_url") or row.get("booking_url") or "").split("#")[0]
         if not url:
             return None
@@ -582,9 +583,14 @@ class AACRExtractor(BaseExtractor):
             if 150 <= len(txt) <= 1500 and not noise.search(txt) and txt not in parts and len(txt) < 1400:
                 if len(re.findall(r"\b(?:the|a|an|and|of|to|in|for|with|will|is|are)\b", txt, re.I)) >= max(6, len(txt) // 40):
                     parts.append(txt)
-        if not parts:
-            tools.reason = "page has only title, dates and a speaker list (no overview paragraph)"
-        return "\n".join(parts)
+        text = "\n".join(parts)
+        readable = tools.text_of_plain(text)           # what the reader keeps of it (site disclaimers are dropped)
+        if len(readable) < MIN_HOOK_CHARS or prose_chars(readable) < 40:
+            # the card + paragraph scan found (almost) nothing: let the generic path read the page (its own-main-content
+            # reader finds prose this paragraph scan does not, e.g. a tabbed overview); it reports "no text" itself
+            tools.url, tools.how, tools.reason = None, None, None
+            return None
+        return text
 
     def extract_detail(
         self,

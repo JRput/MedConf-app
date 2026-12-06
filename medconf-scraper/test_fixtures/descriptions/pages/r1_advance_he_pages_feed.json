@@ -1,0 +1,22 @@
+[
+ {
+  "slug": "leading-board",
+  "link": "https://advance-he.ac.uk/programmes-events/another-programme/leading-board/",
+  "title": {
+   "rendered": "Another page with the same slug"
+  },
+  "content": {
+   "rendered": "<p>This is a different page that only shares the last path segment with the event, a placeholder page.</p>"
+  }
+ },
+ {
+  "slug": "leading-board",
+  "link": "https://advance-he.ac.uk/programmes-events/governance-continuous-professional-development/leading-board/",
+  "title": {
+   "rendered": "Governance CPD: Leading the Board"
+  },
+  "content": {
+   "rendered": "<div class=\"wp-block-group\">\n<h1 class=\"wp-block-heading has-x-large-font-size\">Governance CPD: Leading the Board</h1>\n<p class=\"wp-block-paragraph\">Supporting those who are new to leading, or aspire to lead, governance in higher education, in collaboration with the Committee of University Chairs.</p>\n<p class=\"wp-block-paragraph\">The programme will be delivered across three sessions with the next sessions taking place 3 February and 28 April 2027.</p>\n<h2 class=\"wp-block-heading\" style=\"padding-top:0;padding-bottom:0\">In collaboration with</h2>\n<p class=\"wp-block-paragraph\"><img decoding=\"async\" src=\"https://advance-he.ac.uk/wp-content/uploads/sites/6/2026/07/Small-CUC-Logo-1-002-1.jpg\" alt=\"\"></p>\n<p class=\"wp-block-paragraph\">In collaboration with the <strong>Committee of University Chairs</strong>, Leading the Board is designed to support those who are new to leading, or aspire to lead, a governing body (or committee) of a higher education institution. These sessions are delivered with a focus on many of the current challenges of leading a board, including during a time of crisis, and will enable attendees to develop their confidence, skills and knowledge.&nbsp;</p>\n<p class=\"wp-block-paragraph\">The series of events will provide an opportunity to discuss and examine the role of the Chair in leading the board and the importance of creating boardroom culture and practice that enables effective governance and oversight.&nbsp; &nbsp;</p>\n<p class=\"wp-block-paragraph\">This programme will be delivered across three 90-minute, stand alone, sessions.&nbsp;</p>\n<h2 class=\"wp-block-heading\">Who is the programme for?</h2>\n</div>"
+  }
+ }
+]

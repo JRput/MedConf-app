@@ -94,12 +94,14 @@ _HARD_EXACT = frozenset(("off-canvas", "skip-link", "skip-links", "skiplink", "s
 _SOFT_PARTS = frozenset(("footer", "sidebar", "related", "social", "share", "sharing", "newsletter", "banner",
                          "masthead", "topbar", "tweet", "tweets", "twitter", "modal", "popup"))
 _SOFT_EXACT = frozenset(("site-header", "siteheader", "main-header", "global-header", "top-header", "header-main",
-                         "header-top", "site-branding", "top-bar", "utility-bar", "utility-nav", "widget", "widgets",
+                         "header-top", "site-branding", "top-bar", "utility-bar", "utility-nav",
                          "widget-area", "widget_area"))
 # FV-A L1 (2026-12-06): these tokens also name layout wrappers that hold real page prose (a hero "banner" with the
 # programme text, a "modal-body", an accordion "dropdown"). An element whose ONLY chrome signal is one of them is
 # stripped only when it is short or link-dense (see _is_chrome_block); prose-sized blocks are kept.
-_GUARD_EXACT = frozenset(("dropdown",))
+# R2: a bare "widget" / "widgets" class is a CMS content wrapper (SBNS wraps the whole event write-up in a
+# `widget two-column-widget`): guarded, i.e. stripped only when short or link-dense, like a banner.
+_GUARD_EXACT = frozenset(("dropdown", "widget", "widgets"))
 _GUARD_PARTS = frozenset(("banner", "modal", "popup"))
 GUARD_MIN_PROSE_WORDS = 25      # a guarded block with at least this many words of sentence prose is content
 GUARD_MAX_LINK_SHARE = 0.60     # ... unless this share of its words is link text
@@ -415,6 +417,24 @@ def scrub_sentences(t: str) -> str:
     return " ".join(p for p in parts if not _PII_RX.search(p)).strip()
 
 
+_TRUNCATED_TAIL_RX = re.compile(r"(?:^|\s)\S+(?:\s+\S+){0,2}\s*(?:\[\s*(?:…|\.{3}|&hellip;)\s*\]|…|\.{3})\s*$")
+
+
+def drop_fee_sentences(t: str) -> str:
+    """A line that carries prose AND a price ("The course runs on 23 April in London. Members GBP 55. Non-members GBP 105.
+    This [...]") loses its fee sentences and a truncated tail, not the whole line: the event sentences are the page's
+    description. A single-sentence line with a price stays as it is (is_fee_line then drops the whole line)."""
+    if len(t) < 100 or not _PRICE_LINE_RX.search(t):
+        return t
+    parts = [p for p in re.split(r"(?<=[.!?])\s+", t) if p]
+    if len(parts) < 2:
+        return t
+    kept = [p for p in parts if not _PRICE_LINE_RX.search(p)]
+    while kept and len(kept[-1].split()) <= 4 and _TRUNCATED_TAIL_RX.search(kept[-1]):
+        kept.pop()                                       # "This [...]": the site's own excerpt cut-off
+    return " ".join(kept).strip()
+
+
 def _keep_line(t: str, seen: set) -> bool:
     from description_boilerplate import is_boilerplate
     if not t or t.lower() in seen or _TICKET_RX.search(t):
@@ -471,7 +491,7 @@ def clean_page_text(html: str, limit: int = MAX_TEXT) -> str:
         seen: set = set()
 
         def add(t: str):
-            t = _denoise(scrub_sentences(_norm(_html.unescape(re.sub(r"<[^>]+>", " ", t)))))
+            t = _denoise(drop_fee_sentences(scrub_sentences(_norm(_html.unescape(re.sub(r"<[^>]+>", " ", t))))))
             if _keep_line(t, seen):
                 seen.add(t.lower())
                 lines.append(t)
@@ -505,20 +525,35 @@ def clean_plain_text(text: str, limit: int = MAX_TEXT) -> str:
     lines: List[str] = []
     seen: set = set()
     for raw in re.split(r"[\r\n]+", text or ""):
-        t = _denoise(scrub_sentences(_norm(_html.unescape(raw))))
+        t = _denoise(drop_fee_sentences(scrub_sentences(_norm(_html.unescape(raw)))))
         if _keep_line(t, seen):
             seen.add(t.lower())
             lines.append(t)
     return _cap(lines, limit)
 
 
+_FUNCTION_WORDS = frozenset((
+    "the a an of and or to in on for with by at from as is are was were be been will would can could has have had this that "
+    "these those it its their our we you your who which when where what into about over under between through during "
+    "than then also not no more most such each all any other").split())
+FUNCTION_WORD_SHARE = 0.2      # a Title-Case sentence ("is pleased to present this webinar focused on <Title Case Title>.")
+                               # is prose when it ends like a sentence and these words make up this share of its words
+
+
 def prose_chars(text: str) -> int:
-    """Characters in running-prose lines (>= 10 words, mostly lower-case words). A page that only carries the
-    title, a date line and an address has nothing to describe the event from."""
+    """Characters in running-prose lines (>= 10 words, and either mostly lower-case words or a sentence: it ends in
+    . ! ? and at least a fifth of its words are function words - a sentence that quotes a Title Case event title is
+    still a sentence, a bare title is not). A page that only carries the title, a date line and an address has
+    nothing to describe the event from."""
     n = 0
     for line in (text or "").split("\n"):
         words = re.findall(r"[A-Za-z][A-Za-z'’-]*", line)
-        if len(words) >= 10 and sum(w[0].islower() for w in words) / len(words) >= 0.5:
+        if len(words) < 10:
+            continue
+        if sum(w[0].islower() for w in words) / len(words) >= 0.5:
+            n += len(line)
+        elif (line.rstrip().endswith((".", "!", "?")) and
+              sum(w.lower() in _FUNCTION_WORDS for w in words) / len(words) >= FUNCTION_WORD_SHARE):
             n += len(line)
     return n
 
@@ -619,6 +654,27 @@ def edition_conflict(row: dict, page_text: str, head_chars: int = 2500) -> Optio
         p_ord = ordinal_editions(head)
         if p_ord and not (t_ord & p_ord):
             return f"ordinal:{sorted(p_ord)[0]}th!={sorted(t_ord)[0]}th"
+    return None
+
+
+YEAR_MAJORITY_MIN = 4          # a page about another edition names that edition's year at least this often ...
+YEAR_MAJORITY_RATIO = 2        # ... and at least this many times as often as the row's own year(s)
+
+
+def year_majority_conflict(row: dict, text: str) -> Optional[str]:
+    """The year of ANOTHER edition when the page is mostly about it: a home page that still reports the last meeting
+    ("Kidney Week 2026 ... Thank you to all participants ... claim credit by December 2026") with one save-the-date line for
+    the row's year. A year the row itself carries (start / end) is never foreign; a prior year mentioned a time or two
+    in a page about this edition is fine (the ratio and the minimum count)."""
+    from extractors import discovery as D
+    own = D.row_years(row)
+    if not own or not text:
+        return None
+    counts = Counter(re.findall(r"(?<!\d)(20[2-3]\d)(?!\d)", text))
+    own_n = sum(counts.get(y, 0) for y in own)
+    for y, n in counts.most_common():
+        if y not in own and n >= YEAR_MAJORITY_MIN and n >= YEAR_MAJORITY_RATIO * max(own_n, 1):
+            return y
     return None
 
 
@@ -863,6 +919,21 @@ def content_html(html: str) -> str:
     return strip_chrome(_IDENTITY_STRIP_RE.sub(" ", _COMMENT_RE.sub(" ", html or "")))[0]
 
 
+_DATE_STRIP_RX = re.compile(
+    r"(?i)^\W*(?:\d{1,2}(?:\s*(?:st|nd|rd|th))?(?:\s*[-\u2013\u2014]\s*\d{1,2}(?:\s*(?:st|nd|rd|th))?)?\s+(?:of\s+)?"
+    + _MONTH + r"\b|" + _MONTH + r"\.?\s+\d{1,2}\b)")
+
+
+def demote_date_strip_headings(html: str) -> str:
+    """An <h1> that is only a date line + place ("29-31 May 2027 Copenhagen, Denmark") names no event: it becomes a <div>,
+    so the page's own heading is read from the next <h1> or the <title>. (A year plus a place name made discovery's
+    heading rule read it as another event's name and refuse the event's own page: ESAIC.) Every other check stays."""
+    def fix(m):
+        inner = re.sub(r"<[^>]+>", " ", m.group(2))
+        return f"<div data-was-h1{m.group(1)}>{m.group(2)}</div>" if _DATE_STRIP_RX.match(_norm(_html.unescape(inner))) else m.group(0)
+    return re.sub(r"(?is)<h1\b([^>]*)>(.*?)</h1\s*>", fix, html or "")
+
+
 def check_identity(row: dict, url: str, html: str, *, shell_titles: Iterable[str] = (),
                    shared: bool = False, info: Optional[dict] = None,
                    own_url: bool = False) -> Tuple[Optional[str], Optional[str]]:
@@ -874,6 +945,7 @@ def check_identity(row: dict, url: str, html: str, *, shell_titles: Iterable[str
     "Europe's premier endoscopy meeting") is not a refusal while the page still mentions the event. Foreign-year,
     archive, other-edition, shared-page and related-events protections are unchanged."""
     from extractors import discovery as D
+    html = demote_date_strip_headings(html)
     if D.url_edition_reason(row, url):
         return None, f"edition:{D.url_edition_reason(row, url)}"
     if urlparse(url).path.lower().endswith((".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx")):
@@ -1170,6 +1242,17 @@ class PageTools:
             return None
         return self._render(url)
 
+    def judge_page(self, row: dict, url: str, html: Optional[str]) -> Tuple[Optional[str], str]:
+        """(reason, text) for ONE page a hook fetched: the rules the generic path applies to a stored URL (blocked / error
+        page, page identity against the source's other titles, the other-events cut, main-content cleaning, edition
+        conflict, hub page, no prose). reason None = usable (`text` is the event's own prose); else 'fetch_failed' |
+        'no_usable_text' | a refusal code. A hook reading an organiser's page uses this instead of the whole page's text,
+        so a related-events strip naming other years does not refuse the event's own page."""
+        w = get_world()
+        if not w.ok:
+            return "world_unavailable", ""
+        return _judge_html(row, url, html, w.shell_titles(row), w.is_shared(url), read_shared=w.is_shared_read(url))
+
     @staticmethod
     def text_of_html(html: str) -> str:
         return clean_page_text(html)
@@ -1209,9 +1292,63 @@ def looks_blocked(html: str) -> bool:
 
 
 _RELATED_CUT_RX = re.compile(
-    r"(?i)>\s*(?:other|related|more|upcoming|similar|further)\s+(?:events?|courses?|meetings?|congresses|conferences)"
+    r"(?i)>\s*(?:other|related|more|upcoming|similar|further)\s+(?:events?|courses?|meetings?|congresses|conferences|products)"
     r"(?:\s+(?:you|that|which)\b[^<]{0,40})?\s*<|>\s*you (?:may|might) (?:also )?(?:like|be interested in)\s*<|"
     r">\s*(?:also|see also)\b[^<]{0,30}<")
+
+
+# Words that make a heading a SECTION of this event's page ("Course description", "Aim of the course", "Key dates for this
+# course are", "Course led by", "In-person meeting", "Post meeting resources"), not the name of another event. A heading
+# counts as another event only when it also carries a word outside this set and outside the row's own title.
+_SECTION_WORDS = frozenset((
+    "a an the of for to in on by and or at with from this that these our your are is be will who what why how when where "
+    "about aim aims objective objectives outcome outcomes description overview details detail summary introduction "
+    "background content contents programme program agenda schedule timetable structure format faculty tutors tutor "
+    "led lead leaders chairs chair speakers speaker organisers organisers organizer organisers committee "
+    "include includes included including attend attendees audience target who should key dates date times time deadlines "
+    "important information info practical practicalities venue location travel accommodation hotel hotels registration "
+    "register fees fee price prices tickets ticket booking book cost costs cpd accreditation certificate certification "
+    "learning hours expected delegate delegates participants participant person online live virtual face meet directors director behind "
+    "post pre resources resource materials presentations recordings access demand next previous past upcoming "
+    "event events edition editions day days week weeks session sessions workshop workshops masterclass course courses "
+    "webinar webinars symposium congress conference meeting meetings summit forum lecture series seminar seminars "
+    "new now open closed free more less all any each other "
+    "monday tuesday wednesday thursday friday saturday sunday january february march april may june july august "
+    "september october november december jan feb mar apr jun jul aug sep sept oct nov dec").split())
+
+
+def _shares_title_word(row_title_words: set, heading_words: List[str]) -> bool:
+    own = [t for t in row_title_words if len(t) >= 4 and t not in _SECTION_WORDS and not t.isdigit()]
+    return any(len(w) >= 4 and (w == t or w in t or t in w) for w in heading_words for t in own)
+
+
+def _names_other_event(row_title_words: set, heading_words: List[str]) -> bool:
+    """A heading of >= 2 words with an event-type word the title lacks AND a distinctive word (not a section word, not a
+    number, not in the row's own title): the name of another event, not a section of this page."""
+    from extractors import discovery as D
+    if len(heading_words) < 2 or not any(w in D.EVENT_TYPE_WORDS and w not in row_title_words for w in heading_words):
+        return False
+    if not any(len(w) > 2 and not w.isdigit() and w not in _SECTION_WORDS and w not in row_title_words
+               for w in heading_words):
+        return False
+    # a heading that repeats a distinctive word of the row's own title ("... behind EuroPCR" on the EuroPCR page) is a
+    # section of this event's page, unless it carries several more distinctive words of its own ("EORTC Leukemia Autumn
+    # Group Meeting 2026" on an EORTC page is another event of the same organisation)
+    shares = _shares_title_word(row_title_words, heading_words)
+    own = [t for t in row_title_words if len(t) >= 4 and t not in _SECTION_WORDS and not t.isdigit()]
+    if not shares:
+        return True
+    extra = [w for w in heading_words if len(w) > 2 and not w.isdigit() and w not in _SECTION_WORDS
+             and w not in row_title_words and not any(len(w) >= 4 and (w in t or t in w) for t in own)]
+    return len(extra) >= 3
+
+
+def _section_has_prose(html: str, heading_start: int) -> bool:
+    """The block under the heading that starts at `heading_start` (up to the next heading) carries sentence prose."""
+    m = re.compile(r"(?is)<h[1-6]\b[^>]*>.*?</h[1-6]\s*>").match(html, heading_start)
+    body_start = m.end() if m else heading_start
+    nxt = re.compile(r"(?i)<h[1-6]\b").search(html, body_start)
+    return prose_chars(clean_page_text(html[body_start:nxt.start() if nxt else len(html)])) >= 40
 
 
 def cut_other_events(row: dict, html: str) -> str:
@@ -1228,8 +1365,18 @@ def cut_other_events(row: dict, html: str) -> str:
     hits = []
     for hm in re.finditer(r"<h[2-4]\b[^>]*>(.*?)</h[2-4]\s*>", base[start:], re.I | re.S):
         words = D._norm(D._strip_tags(hm.group(1))).split()
-        if len(words) >= 2 and any(w in D.EVENT_TYPE_WORDS and w not in title_words for w in words):
-            hits.append(start + hm.start())
+        if _names_other_event(title_words, words):
+            hits.append((start + hm.start(), words))
+    # a heading with neither readable page text before it nor a block of prose under it (before the next heading) is a
+    # banner / hero of the page itself ("Campus Workshop", a congress microsite's "The 13th Congress of ..."), not another
+    # event: another event's heading has its own prose, or follows the page's own text. Such banners never start the cut.
+    kept = []
+    for x, words in hits:
+        if _has_text(clean_page_text(base[:x]), MIN_TEXT_CHARS, MIN_PROSE_CHARS):
+            kept.append(x)                       # it follows the page's own text: another event
+        elif _section_has_prose(base, x) and not _shares_title_word(title_words, words):
+            kept.append(x)                       # it opens a block of prose of its own and is not named like this event
+    hits = kept
     if hits:
         part = base[:hits[0]]
         # one such heading may be the page's OWN section ("Course overview"): the cut applies only when what is left
@@ -1262,7 +1409,7 @@ def whole_event_html(row: dict, html: str, shell_titles: Iterable[str]) -> Tuple
 
 _HUB_CUE_RX = re.compile(
     r"(?i)save \d+%|with code\b|\benduring\b|on[- ]demand|apply today|scholarship|exhibit(?:ion)? space|become (?:a )?member|"
-    r"\bnow available\b|study guide|downloadable|webinar series|join (?:our|the) (?:network|community)")
+    r"\bnow available\b|study guide|downloadable|join (?:our|the) (?:network|community)")
 HUB_CUE_LINES = 5
 
 
@@ -1363,15 +1510,32 @@ def _judge_html(row: dict, url: str, html: Optional[str], shell_titles: Iterable
         elif _has_text(whole, MIN_TEXT_CHARS, MIN_PROSE_CHARS):
             # only a STRONG identity may read past the window, and only up to the first
             # sibling / "other events" block; an edition conflict refuses
-            if info.get("strong") and not edition_conflict(row, whole):
+            # an event's OWN page (the URL the scraper stored for it, read by no other row) whose main heading carries the
+            # event's title is as good as strong: the sibling-heading refusal above, the related-products / events cut and
+            # the edition check still apply (R2: WooCommerce product pages whose h1 prefixes the date)
+            if (info.get("strong") or (own and own_heading_has_title(row, html))) and not edition_conflict(row, whole):
                 text = whole
             else:
                 reason = "scope_too_narrow"
         else:
             reason = "no_usable_text"
+    if reason is None:
+        yr = year_majority_conflict(row, text)
+        if yr:
+            reason = f"other_edition:year_majority:{yr}"
     if reason is None and hub_page(text):
         reason = "hub_page"
     return reason, text
+
+
+def own_heading_has_title(row: dict, html: str) -> bool:
+    """A main heading (h1, else the page title) of `html` contains the row's own title (dates and a section word around it
+    allowed) without naming another event of the source."""
+    from extractors import discovery as D
+    title_n = D._norm(row.get("conference_name"))
+    if not title_n:
+        return False
+    return any(D._has(D._norm(h), title_n) for h in D._main_headings(html))
 
 
 def _page_result(reason: Optional[str], text: str, url: str, how: str) -> PageResult:
