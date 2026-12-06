@@ -122,7 +122,7 @@ def run_trial(client, rows, soc, passes, process, *, seed, n=50, apply=False, ou
         if apply and res.action in ("rewritten", "blank"):
             new = res.new_text if res.action == "rewritten" else None
             written = bool(writer(client, r["id"], old_text=r.get("description"), new_text=new,
-                                  new_quality="ok" if res.action == "rewritten" else "blanked",
+                                  new_quality="rewritten" if res.action == "rewritten" else "blanked",
                                   run_id=run_id, reason=res.reason or res.action))
         items.append({"id": r["id"], "title": r.get("conference_name"), "source": src, "action": res.action,
                       "reason": res.reason, "url": getattr(page, "url", None), "how": getattr(page, "how", None),
@@ -165,6 +165,11 @@ def render_md(s, items) -> str:
     return "\n".join(L) + "\n"
 
 
+def make_process(client, prices, process_row):
+    """The per-row callable: each row's tier prices go to process_row so fee contradictions are checked."""
+    return lambda r, src: process_row(r, source=src, client=client, prices=prices.get(r["id"]))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seed", type=int, default=int(date.today().strftime("%Y%m%d")))
@@ -178,7 +183,7 @@ def main(argv=None) -> int:
     rows, prices, soc = load_world(client)
     print(f"seed {a.seed}  run_id trial-{date.today().isoformat()}-{a.seed}  live rows {len(rows)}  apply={a.apply}")
     passes = lambda r: row_fails_check(r, prices.get(r["id"])) is None  # noqa: E731
-    s, _ = run_trial(client, rows, soc, passes, lambda r, src: process_row(r, source=src, client=client),
+    s, _ = run_trial(client, rows, soc, passes, make_process(client, prices, process_row),
                      seed=a.seed, n=a.n, apply=a.apply, workers=a.workers)
     print(json.dumps({k: v for k, v in s.items() if k != "blanks"}))
     print(f"report: {OUT_DIR / 'trial_50.md'}")

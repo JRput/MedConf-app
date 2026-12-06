@@ -66,8 +66,8 @@ class PageResult:
 # ---------------------------------------------------------------- text cleaning
 
 _STRIP_BLOCK_RE = re.compile(
-    r"(?is)<(script|style|svg|noscript|nav|header|footer|aside|form|template|"
-    r"iframe|button|select|figure)\b.*?</\1\s*>")
+    r"(?is)<(script|style|svg|noscript|nav|header|footer|aside|template|"
+    r"iframe|button|select|textarea|option|figure)\b.*?</\1\s*>")
 _STRIP_CLASS_RE = re.compile(
     r"""(?is)<(div|section|ul|ol|p|span)\b[^>]*(?:class|id)=["'][^"']*"""
     r"""(?:cookie|consent|gdpr|breadcrumb|menu|navbar|nav-|sidebar|banner|"""
@@ -161,6 +161,8 @@ def clean_page_text(html: str, limit: int = MAX_TEXT) -> str:
         if m:
             add(m)
     body = _STRIP_BLOCK_RE.sub(" ", html or "")
+    # WebForms / Umbraco wrap the whole page in ONE <form>: it is never stripped as a block, only its controls
+    body = re.sub(r"(?is)<(?:input|label)\b[^>]*?(?:/>|>)", " ", body)
     body = _STRIP_CLASS_RE.sub(" ", body)
     for tag in ("main", "article"):
         m = re.search(rf"(?is)<{tag}\b[^>]*>(.*)</{tag}\s*>", body)
@@ -221,6 +223,81 @@ def mentions_subject(text: str, title: str) -> bool:
     return any(a.lower() in t for a in acr)
 
 
+# ---------------------------------------------------------------- edition tokens (H1)
+
+_ACR_NUM_RX = re.compile(r"\b([A-Z]{2,}[a-z]?)(?:[\s'\u2019-]?(20\d\d)|(\d{2}))(?!\d)")
+_MONTH_AFTER = r"(?!\s+(?:of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)"
+_ORD_RX = re.compile(r"\b(\d{1,3})(?:st|nd|rd|th)\b" + _MONTH_AFTER, re.I)
+_MONTH_BEFORE_RX = re.compile(r"(?i)\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*$")
+
+
+def acr_editions(text: str) -> set:
+    """{(ACRONYM, year)} for `EMUC26`, `ESMO2027`, `ESMO 2027` style tokens."""
+    out = set()
+    for m in _ACR_NUM_RX.finditer(text or ""):
+        y = int(m.group(2)) if m.group(2) else 2000 + int(m.group(3))
+        if 2000 <= y <= 2099:
+            out.add((m.group(1).upper(), y))
+    return out
+
+
+def ordinal_editions(text: str) -> set:
+    """Ordinals that number an edition ('18th', '39th'); day-of-month ordinals ('5th March', 'March 5th') excluded."""
+    out = set()
+    for m in _ORD_RX.finditer(text or ""):
+        if _MONTH_BEFORE_RX.search((text or "")[max(0, m.start() - 12):m.start()]):
+            continue
+        out.add(int(m.group(1)))
+    return out
+
+
+def _row_edition_years(row: dict) -> set:
+    from extractors import discovery as D
+    ys = {int(y) for y in D.row_years(row)}
+    ys |= {y for _a, y in acr_editions(row.get("conference_name") or "")}
+    return ys
+
+
+def _title_acronyms(title: str) -> set:
+    return {a.upper() for a in re.findall(r"\b[A-Z]{3,}\b", re.sub(r"\b[A-Z]{2,}\d{2,4}\b", lambda m: re.match(r"[A-Z]+", m.group(0)).group(0), title or ""))}
+
+
+def edition_conflict(row: dict, page_text: str, head_chars: int = 2500) -> Optional[str]:
+    """A reason when the page is about ANOTHER edition of the event than the row: an acronym+number token
+    of the row's own acronym with a different year (EMUC26 on a row EMUC28) and none of the row's own, or
+    an edition ordinal in the page head that differs from the title's (18th vs 39th)."""
+    title = row.get("conference_name") or ""
+    own_years = _row_edition_years(row)
+    acrs = _title_acronyms(title) | {a for a, _y in acr_editions(title)}
+    if own_years and acrs:
+        page_ed = {(a, y) for a, y in acr_editions(page_text) if a in acrs}
+        if page_ed and not any(y in own_years for _a, y in page_ed):
+            a, y = sorted(page_ed)[0]
+            return f"{a}{str(y)[2:]}"
+    t_ord = ordinal_editions(title)
+    if t_ord:
+        p_ord = ordinal_editions((page_text or "")[:head_chars])
+        if p_ord and not (t_ord & p_ord):
+            return f"ordinal:{sorted(p_ord)[0]}th!={sorted(t_ord)[0]}th"
+    return None
+
+
+def edition_issues(text: str, row: dict) -> List[str]:
+    """Validation issues: the OUTPUT names a different edition than the row's."""
+    out: List[str] = []
+    own = _row_edition_years(row)
+    for a, y in sorted(acr_editions(text)):
+        if own and y not in own:
+            out.append(f"names another edition ({a}{str(y)[2:]})")
+        elif not own:
+            out.append(f"names an edition token ({a}{str(y)[2:]}) the row cannot confirm")
+    t_ord = ordinal_editions(row.get("conference_name") or "")
+    for n in sorted(ordinal_editions(text)):
+        if n not in t_ord:
+            out.append(f"names an edition number ({n}th) that is not in the title")
+    return out
+
+
 # ---------------------------------------------------------------- candidate URLs
 
 def _host(u: str) -> str:
@@ -277,7 +354,9 @@ class World:
     """What identity needs to know about the rest of the catalogue: per source the titles of its live
     rows, and how many live rows point at each page (a page shared by several rows)."""
 
-    def __init__(self, titles: Optional[Dict[Any, List[str]]] = None, url_counts: Optional[Counter] = None):
+    def __init__(self, titles: Optional[Dict[Any, List[str]]] = None, url_counts: Optional[Counter] = None,
+                 ok: bool = True):
+        self.ok = ok                    # False: the catalogue could not be read (identity must fail closed)
         self.titles = titles or {}
         self.url_counts = url_counts if url_counts is not None else Counter()
 
@@ -300,7 +379,7 @@ def set_world(w: Optional[World]) -> None:
 
 def load_world() -> World:
     """Read-only: one paged select of the live rows' ids, source, title and URLs."""
-    w = World()
+    w = World(ok=False)
     try:
         from dotenv import load_dotenv
         from pathlib import Path
@@ -331,8 +410,11 @@ def load_world() -> World:
 def get_world() -> World:
     global _world
     with _world_lock:
-        if _world is None:
-            _world = load_world()
+        if _world is None or not _world.ok:
+            w = load_world()
+            if not w.ok:
+                return w                # not cached: the next row retries
+            _world = w
         return _world
 
 
@@ -357,8 +439,15 @@ def _anchored_window(row: dict, html: str, others: List[str]) -> Optional[str]:
         hn = D._norm(h)
         if not hn or D._names_other_shell(title_n, hn, others):
             return False
-        return (D._heading_relation(title_n, hn, year) in ("equal", "section")
-                or (min(len(hn), len(title_n)) >= 8 and (D._has(hn, title_n) or D._has(title_n, hn))))
+        if D._heading_relation(title_n, hn, year) in ("equal", "section"):
+            return True
+        if min(len(hn), len(title_n)) < 8:
+            return False
+        if D._has(hn, title_n):
+            return True
+        # the heading is only PART of the title ("Medicine Update" for "Acute Medicine Update 2027"):
+        # it must carry >= 60 % of the title's words
+        return D._has(title_n, hn) and len(hn.split()) >= 0.6 * len(title_n.split())
 
     mains = D._main_headings(html)
     if not mains or not any(anchors(h) for h in mains):
@@ -405,6 +494,9 @@ def check_identity(row: dict, url: str, html: str, *, shell_titles: Iterable[str
         scoped = o_html
     if verdict == D.REJECTED:
         return None, f"rejected:{why}"
+    ec = edition_conflict(row, o_text)
+    if ec:
+        return None, f"other_edition:{ec}"
     if verdict == D.WEAK:
         if why == "acronym_row":
             return None, f"weak:{why}"
@@ -600,6 +692,8 @@ def _try_hook(row: dict, ext: Optional[type], tools: PageTools) -> Optional[Page
     if raw is None:
         if tools.refused:
             return PageResult("refused", None, tools.url, how, tools.refused)
+        if tools.failed:                                # a lookup miss / failed fetch is NOT "no text"
+            return PageResult("fetch_failed", None, tools.url, how, tools.reason or "hook lookup failed")
         return None
     text = clean_plain_text(raw)
     if text:
@@ -610,6 +704,9 @@ def _try_hook(row: dict, ext: Optional[type], tools: PageTools) -> Optional[Page
         fy = D._foreign_year(head, years, row.get("start_date")) if years else None
         if fy:
             return PageResult("refused", None, tools.url, how, f"page_other_year:{fy}")
+        ec = edition_conflict(row, text)
+        if ec:
+            return PageResult("refused", None, tools.url, how, f"other_edition:{ec}")
     if text and (len(text) >= MIN_HOOK_CHARS and prose_chars(text) >= 40):
         return PageResult("ok", text[:MAX_TEXT], tools.url, how, None)
     if tools.failed and not text:
@@ -651,6 +748,8 @@ def _get_event_page(row, source, browser, world, robots_ok, fetch) -> PageResult
     if not cands:
         return PageResult("refused", None, None, "none", skipped[0] if skipped else "no_url")
     w = world or get_world()
+    if not w.ok:
+        return PageResult("refused", None, None, "none", "world_unavailable")
     shell_titles = w.shell_titles(row)
     if robots_ok is None:
         import robots_gate

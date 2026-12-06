@@ -52,7 +52,7 @@ def test_backup_inserted_before_conference_update():
     b = c.tables["description_backups"][0]
     assert (b["old_description"], b["old_quality"], b["new_description"], b["run_id"]) == ("old text", "too_thin", "New text.", "r1")
     conf = c.tables["conferences"][0]
-    assert conf["description"] == "New text." and conf["description_quality"] == "ok" and conf["description_checked_at"]
+    assert conf["description"] == "New text." and conf["description_quality"] == "rewritten" and conf["description_checked_at"]
 
 
 def test_cas_miss_returns_false_and_drops_backup():

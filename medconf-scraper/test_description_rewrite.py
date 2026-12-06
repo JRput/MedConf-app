@@ -356,13 +356,16 @@ def test_template_and_truncated_old_text_kept_but_fee_hotel_email_text_blanked()
     assert res.action == "left" and res.reason == "kept:validation_failed"
     res, _ = proc(row(description="Held at the Britannia Hotel nearby, transport provided to the venue for the Spring Urology Meeting."),
                   Chat(rewrites=("Too short.", "Too short.")))
+    assert res.action == "left" and res.reason == "kept:validation_failed"      # a venue mention alone is not junk
+    res, _ = proc(row(description="Email jane@example.org for the Spring Urology Meeting programme and fees today."),
+                  Chat(rewrites=("Too short.", "Too short.")))
     assert res.action == "blank" and res.reason == "blank:junk_unfixable"
 
 
 def test_refused_page_leaves_row_but_flags_junk_old_text():
     res, _ = proc(row(description="Email jane@example.org about fees of £50 for the Spring Urology Meeting today."),
                   page=Page(outcome="refused", text="", detail="x"))
-    assert res.action == "left" and res.checks["old_is_junk"] is True
+    assert res.action == "blank" and res.reason == "blank:junk_on_unreadable_page"      # M6
 
 
 def test_pasted_fee_table_with_currency_codes_and_churches_are_junk_or_venues():

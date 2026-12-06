@@ -150,7 +150,7 @@ def _candidates(row: dict, page_text: str) -> List[str]:
 def is_deliberately_blank(row: dict) -> bool:
     """A NULL description that a quality gate / rewrite already checked and blanked on purpose."""
     return (not (row.get("description") or "").strip()
-            and row.get("description_quality") == "blanked")
+            and row.get("description_quality") in ("blanked", "blanked_wrong_info"))
 
 
 def _own_society(row: dict) -> Optional[str]:
@@ -286,7 +286,8 @@ def record_fill(patch, row: dict) -> None:
 def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable[..., bool], *,
                   llm=None, fetch=None, stop: Callable[[], bool] = lambda: False,
                   cap: Optional[int] = None, robots_ok=None, time_left: Optional[Callable[[], Optional[float]]] = None,
-                  pace: Optional[Callable[[str], None]] = None, page_getter=None) -> List[dict]:
+                  pace: Optional[Callable[[str], None]] = None, page_getter=None,
+                  client=None, writer=None, run_id: Optional[str] = None) -> List[dict]:
     """Rewrite up to `cap` failing rows with description_rewrite.process_row (the same function as
     tools/rewrite_descriptions.py). `patch(conference_id, "description", value, expected=old)` is the runner's
     compare-and-swap write. Returns one log dict per row handled. Never raises.
@@ -301,6 +302,18 @@ def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable
     batch = select_rewrite_rows(conferences, prices_by_conf, cap)
     if not batch:
         return []
+    # Every write goes through description_backup.write_with_backup (30-day backup + CAS); without a client
+    # (or an injected writer) nothing is written.
+    if writer is None:
+        from description_backup import write_with_backup as writer
+        if client is None:
+            try:
+                from supabase import create_client
+                client = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
+            except Exception as e:  # noqa: BLE001
+                logger.warning(f"description rewrite: no database client for backups ({type(e).__name__}); batch skipped")
+                return []
+    run_id = run_id or f"nightly-{datetime.utcnow().date().isoformat()}"
     llm = llm or make_llm()
     if time_left is None:
         try:
@@ -337,15 +350,13 @@ def rewrite_batch(conferences: List[dict], prices_by_conf: dict, patch: Callable
                           prices=prices, page_getter=page_getter)
         entry = {**res.log_fields(r["id"]), "check": reason, "applied": "left"}
         if res.action == "rewritten":
-            ok = patch(r["id"], "description", res.new_text, expected=r.get("description"))
+            ok = writer(client, r["id"], old_text=r.get("description"), new_text=res.new_text,
+                        new_quality="rewritten", run_id=run_id, reason=res.reason or "rewritten")
             entry["applied"] = "written" if ok else "skipped_changed"
-            if ok:
-                _write_code(patch, r, "ok")
         elif res.action == "blank":
-            ok = patch(r["id"], "description", None, expected=r.get("description"))
+            ok = writer(client, r["id"], old_text=r.get("description"), new_text=None,
+                        new_quality="blanked", run_id=run_id, reason=res.reason or "blank")
             entry["applied"] = "nulled" if ok else "skipped_changed"
-            if ok:
-                _write_code(patch, r, "blanked")
         elif res.action == "unchanged_ok":
             entry["applied"] = "kept"
             _write_code(patch, r, "ok")

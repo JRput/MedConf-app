@@ -204,12 +204,31 @@ def _apply_description_quality(data: Dict[str, Any], label: str, stored: Optiona
     deliberate = bool(data.pop("_desc_blanked", False))
     if "description" not in data:
         return
-    if stored is not None and not (stored.get("description") or "").strip() \
-            and stored.get("description_quality") == description_quality.BLANKED:
-        # deliberately blanked (rewrite tool / trial): the nightly scrape never refills it
-        logger.info(f"description {label}: stored row is deliberately blanked, new text not written")
+    stored_q = stored.get("description_quality") if stored is not None else None
+    if stored is not None and stored_q in (description_quality.REWRITTEN, description_quality.BLANKED_WRONG_INFO):
+        # a rewritten text is changed only by the rewrite tool / restore; a wrong-information blank never refills
+        logger.info(f"description {label}: stored row is {stored_q}, scraped text not written")
         data.pop("description")
         return
+    if stored is not None and not (stored.get("description") or "").strip() and stored_q == description_quality.BLANKED:
+        # deliberately blanked ('no prose today'): refilled ONLY by a text that passes the strict check with
+        # no reason at all and is not junk; anything else leaves the blank
+        new_t = data.get("description")
+        ok_new = False
+        if isinstance(new_t, str) and new_t.strip():
+            merged_b = {**stored, **{k: v for k, v in data.items() if k in _DESC_COLS and k != "description"}}
+            res_b = _check_text(new_t, merged_b)
+            ok_new = res_b is not None and not res_b.reason
+            if ok_new:
+                try:
+                    from description_rewrite import _is_junk_text
+                    ok_new = not _is_junk_text(new_t, merged_b)
+                except Exception:  # noqa: BLE001
+                    ok_new = False
+        if not ok_new:
+            logger.info(f"description {label}: stored row is deliberately blanked, new text not written")
+            data.pop("description")
+            return
     if not isinstance(data["description"], str) or not data["description"].strip():
         # an explicit NULL / blank write is not a "new text": write it as asked. 'refused' when a harmful
         # text was refused (boilerplate list); a plain empty extraction stays 'empty'. Both stay fillable;

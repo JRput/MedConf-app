@@ -247,15 +247,53 @@ def test_login_and_cookie_wording_is_junk_markup(junk):
     assert dq.check_description(junk, title="Assisted birth simulation").reason == "junk_markup"
 
 
-def test_m2_nightly_scrape_never_refills_a_blanked_row(monkeypatch):
+def test_m2_nightly_scrape_refills_a_blanked_row_only_with_a_strictly_clean_text(monkeypatch):
+    """M5: 'blanked' (no prose today) is refilled ONLY by a text with no reason at all; thin / bad text never."""
     stored = {"conference_name": "Acute kidney injury update", "description": None, "description_quality": "blanked",
               "city": None, "venue_name": None, "start_date": None, "end_date": None}
     sb = _install(monkeypatch, stored=stored)
-    database.update_conference(5, {"description": GOOD, "last_seen_at": "t"})
+    database.update_conference(5, {"description": THIN, "last_seen_at": "t"})
     (_, p), = sb.writes
     assert "description" not in p and "description_quality" not in p
-    # a 'refused' or 'empty' row stays fillable by the scrape
-    sb = _install(monkeypatch, stored={**stored, "description_quality": "refused"})
+    sb = _install(monkeypatch, stored=stored)
+    database.update_conference(5, {"description": BROKEN})
+    assert "description" not in sb.writes[0][1]
+    sb = _install(monkeypatch, stored=stored)
+    database.update_conference(5, {"description": GOOD})
+    assert sb.writes[0][1]["description"] == GOOD and sb.writes[0][1]["description_quality"] == "ok"
+    sb = _install(monkeypatch, stored=stored)         # a clean-looking text carrying a fee is junk: not written
+    database.update_conference(5, {"description": GOOD + " Tickets cost £50 for members."})
+    assert "description" not in sb.writes[0][1]
+
+
+def test_m5_wrong_information_blank_is_never_refilled(monkeypatch):
+    stored = {"conference_name": "Acute kidney injury update", "description": None,
+              "description_quality": "blanked_wrong_info", "city": None, "venue_name": None, "start_date": None, "end_date": None}
+    sb = _install(monkeypatch, stored=stored)
+    database.update_conference(5, {"description": GOOD})
+    assert "description" not in sb.writes[0][1]
+
+
+def test_m4_a_rewritten_text_is_never_replaced_by_scraped_text(monkeypatch):
+    stored = {"conference_name": "Acute kidney injury update", "description": GOOD2, "description_quality": "rewritten",
+              "city": None, "venue_name": None, "start_date": None, "end_date": None}
+    for new in (GOOD, THIN, BROKEN):
+        sb = _install(monkeypatch, stored=stored)
+        database.update_conference(5, {"description": new, "last_seen_at": "t"})
+        (_, p), = sb.writes
+        assert "description" not in p and "description_quality" not in p
+    sb = _install(monkeypatch, stored={**stored, "description_quality": "ok"})   # an ordinary 'ok' text still updates
+    database.update_conference(5, {"description": GOOD})
+    assert sb.writes[0][1]["description"] == GOOD
+
+
+
+
+def test_refused_row_stays_fillable_by_the_scrape(monkeypatch):
+    stored = {"conference_name": "Acute kidney injury update", "description": None, "description_quality": "refused",
+              "city": None, "venue_name": None, "start_date": None, "end_date": None}
+    if True:
+        sb = _install(monkeypatch, stored=stored)
     database.update_conference(5, {"description": GOOD})
     assert sb.writes[0][1]["description"] == GOOD
 

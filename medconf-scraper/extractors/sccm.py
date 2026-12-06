@@ -250,14 +250,15 @@ class SccmExtractor(BaseExtractor):
         tools.how = "extractor:sccm_calendar_card"
         html = tools.get(LISTING_URL, cache=True)
         if not html:
-            return None if tools.refused else ""
+            return None                  # refused (tools.refused) or a failed fetch (tools.failed): never "no text"
         for c in parse_cards(html):
             if c["ident"] == frag:
                 if not c["description"]:
                     tools.reason = "calendar card carries no description"
                 return c["description"]
+        tools.failed = True              # a lookup miss is a fetch_failed (row left alone), not "no usable text"
         tools.reason = "calendar card no longer listed"
-        return ""
+        return None
 
     # ---- Phase A ---------------------------------------------------------- #
     def _fetch(self, url: str) -> Optional[str]:

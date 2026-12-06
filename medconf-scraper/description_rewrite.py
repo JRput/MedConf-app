@@ -32,6 +32,18 @@ from description_quality import (
     BROKEN_REASONS, NULL_ON_NO_GOOD, check_description, style_issues, _subject_tokens, _stem, _sentences,
 )
 
+# Level 2 (recorded 2026-12-06): marketing / organisation-mission wording is never allowed in a rewrite.
+_MARKETING_RX = re.compile(
+    r"(?i)\b(?:premier|world[- ]class|world[- ]leading|renowned|unique|prestigious|acclaimed|foremost|cutting[- ]edge|"
+    r"state[- ]of[- ]the[- ]art|unrivalled|unrivaled|unmissable|must[- ]attend|leading(?!\s+(?:to|up|into|from|by)\b)|"
+    r"policy advocacy|advocacy|scholarly programs?|our mission|world[- ]famous)\b")
+# Lines that describe the ORGANISATION, not the event: never a source for a claim.
+_ORG_LINE_RX = re.compile(
+    r"(?i)\b(?:our mission|our members|our vision|our values|was (?:founded|established)|founded in|established in|"
+    r"(?:the|a) (?:society|association|college|faculty|academy|federation) (?:is|was|has|represents|exists)|"
+    r"we are (?:a|the)|policy advocacy|advocacy|premier|world[- ]class|scholarly programs?|with over [\d,]+ members|"
+    r"members? (?:worldwide|across))\b")
+
 logger = logging.getLogger(__name__)
 
 LLM_MAX_TOKENS = 1024
@@ -393,6 +405,24 @@ def _quote_in_page(quote: str, page: str) -> bool:
     return bool(qs) and len(qs & _content_stems(p)) / len(qs) >= 0.7
 
 
+def event_scoped_text(page: str, title: str) -> str:
+    """The part of the page text that is about THE EVENT: from the first line that names it (>= half of the
+    title's significant words, or its acronym) onward, with organisation-mission lines removed. A claim quote
+    must come from here. When no line names the event the whole page minus mission lines is used."""
+    lines = [ln for ln in (page or "").split("\n") if ln.strip()]
+    words = [_stem(w) for w in _significant_title_words(title)]
+    acr = [a.lower() for a in _acronyms(title)]
+    start = 0
+    for i, ln in enumerate(lines):
+        low = ln.lower()
+        stems = {_stem(w) for w in re.findall(r"[a-z][a-z'’]+", low)}
+        hit = sum(w in stems for w in words)
+        if (words and hit >= max(1, (len(words) + 1) // 2)) or any(a in low for a in acr):
+            start = i
+            break
+    return "\n".join(ln for ln in lines[start:] if not _ORG_LINE_RX.search(ln))
+
+
 def claim_check(text: str, page: str, llm) -> tuple:
     """(issues, reply) - issues lists each unsupported claim; [] = every claim supported with a real quote.
     reply is the LLMReply (tokens) or None. A failed call returns (None, reply)."""
@@ -467,6 +497,14 @@ def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
     if places:
         issues.append("names a place that is not in the event title (venue / logistics): " + ", ".join(places[:3]))
     issues += contradictions(text, row)
+    m_mk = _MARKETING_RX.search(text)
+    if m_mk:
+        issues.append(f"marketing / organisation wording ({m_mk.group(0).lower()})")
+    try:
+        from description_pages import edition_issues
+        issues += edition_issues(text, row)
+    except Exception:  # noqa: BLE001
+        pass
     if source is not None:
         bad = ungrounded_terms(text, source, kw["title"])
         if bad:
@@ -484,7 +522,15 @@ def row_fails_check(row: dict, prices: Optional[Iterable[float]] = None) -> Opti
                             start_date=row.get("start_date"), end_date=row.get("end_date"),
                             city=row.get("city"), venue_name=row.get("venue_name"),
                             prices=prices, strict_style=True, organiser=_own_names(row))
-    return None if res.ok else res.reason
+    if not res.ok:
+        return res.reason
+    try:                        # a stored text naming ANOTHER edition's acronym+year token (EMUC26 on EMUC28)
+        from description_pages import edition_issues
+        if any("another edition" in i for i in edition_issues(row.get("description") or "", row)):
+            return "wrong_edition"
+    except Exception:  # noqa: BLE001
+        pass
+    return None
 
 
 def copy_ratio(old: Optional[str], page_text: str) -> float:
@@ -532,19 +578,23 @@ def _process(row, source, browser, llm, prices, page_getter, llm2=None) -> Rewri
     old_reason = row_fails_check(row, prices)
     page = page_getter(row, source=source, browser=browser)
     if page.outcome in ("fetch_failed", "refused"):
+        junk = bool(old) and (_is_junk(old_reason) or _is_junk_text(old or "", row))
+        if junk:                # junk is never kept: a page we cannot read gives no replacement, so the text goes
+            return RewriteResult("blank", None, "blank:junk_on_unreadable_page", page,
+                                 checks={"old_is_junk": True, "page_outcome": page.outcome})
         if old_reason is None:
             return RewriteResult("unchanged_ok", None, f"already_ok:page_{page.outcome}", page)
-        junk = _is_junk(old_reason) or _is_junk_text(old or "", row)
-        return RewriteResult("left", None, f"left:{page.outcome}", page, checks={"old_is_junk": junk})
+        return RewriteResult("left", None, f"left:{page.outcome}", page, checks={"old_is_junk": False})
     if page.outcome == "no_usable_text":
-        if old_reason is None:
+        if old_reason is None and not (old and _is_junk_text(old, row)):
             return RewriteResult("unchanged_ok", None, "already_ok:no_usable_text", page)
         return RewriteResult("blank", None, f"blank:no_usable_text:{page.detail or ''}".rstrip(":"), page)
     text = (page.text or "")[:MAX_SOURCE_CHARS]
     ratio = copy_ratio(old, text) if old else 0.0
-    if old_reason is None and ratio <= COPY_THRESHOLD:
+    junk_old = bool(old) and old_reason is None and (_is_junk_text(old, row) or _names_venue(old, row))
+    if old_reason is None and ratio <= COPY_THRESHOLD and not junk_old:
         return RewriteResult("unchanged_ok", None, "already_ok", page, checks={"copy_ratio": round(ratio, 2)})
-    why = old_reason or "copied_from_page"
+    why = old_reason or ("junk_text" if junk_old else "copied_from_page")
     if llm is None:
         llm = make_llm()
     out = RewriteResult("left", None, "", page, checks={"copy_ratio": round(ratio, 2)})
@@ -572,7 +622,7 @@ def _process(row, source, browser, llm, prices, page_getter, llm2=None) -> Rewri
         issues = validate(cand, row, prices, source=text) if cand else ["empty answer"]
         out.checks["validator"] = list(issues)
         if not issues:
-            cissues, creply = claim_check(cand, text, model_llm)
+            cissues, creply = claim_check(cand, event_scoped_text(text, row.get('conference_name') or ''), model_llm)
             _count(out, creply)
             if cissues is None:
                 out.reason = "left:llm_failed"
@@ -594,13 +644,21 @@ def _process(row, source, browser, llm, prices, page_getter, llm2=None) -> Rewri
     return out
 
 
+from description_quality import _MAINTENANCE_RX as _MAINTENANCE_RX_JUNK  # noqa: E402
+
+
 def _is_junk_text(old: str, row: dict) -> bool:
     """A stored text that must never stay even when it passes the lenient check: fees / emails in the text."""
     t = old or ""
     from description_quality import _PRICE_RX
     if _PRICE_RX.search(t) or re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", t) or t.count("\t") >= 2:
         return True                                                         # fees / personal emails / pasted tables
-    m = _VENUE_WORD_RX.search(t)                                            # hotel / centre / hall names
+    return bool(_MAINTENANCE_RX_JUNK.search(t))
+
+
+def _names_venue(old: str, row: dict) -> bool:
+    """A hotel / centre / campus name in the text: rewritten when the page is readable, never a reason to blank."""
+    m = _VENUE_WORD_RX.search(old or "")
     return bool(m and not _own_title_contains(m.group(0), row.get("conference_name") or ""))
 
 

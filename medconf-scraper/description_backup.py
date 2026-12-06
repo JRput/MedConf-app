@@ -16,6 +16,7 @@ from typing import Dict, List, Optional
 logger = logging.getLogger(__name__)
 
 TABLE = "description_backups"
+from description_quality import REWRITTEN
 
 
 def _now() -> str:
@@ -31,6 +32,8 @@ def write_with_backup(client, conference_id: int, *, old_text: Optional[str], ne
     """Back up `old_text`, then set description = new_text (CAS on old_text). True only if the row was written."""
     if old_text == new_text:
         return False
+    if new_text is not None and new_quality == "ok":
+        new_quality = REWRITTEN               # a written rewrite is protected from the nightly scrape
     try:
         ins = client.table(TABLE).insert({
             "conference_id": conference_id, "run_id": run_id, "old_description": old_text,
@@ -49,6 +52,17 @@ def write_with_backup(client, conference_id: int, *, old_text: Optional[str], ne
         got = _cas(client.table("conferences").update(payload).eq("id", conference_id), "description", old_text).execute().data
     except Exception as e:  # noqa: BLE001
         logger.error("conference update failed for %s: %s", conference_id, e)
+        # the update may have committed before the error surfaced: look before dropping the backup
+        try:
+            cur = client.table("conferences").select("description").eq("id", conference_id).execute().data
+        except Exception as e2:  # noqa: BLE001
+            logger.error("re-read of %s failed (%s): backup %s kept", conference_id, e2, backup_id)
+            return False
+        if cur and cur[0].get("description") == new_text:
+            return True                           # it did commit: the backup stays
+        if not cur or cur[0].get("description") != old_text:
+            logger.error("row %s is neither old nor new text after an error: backup %s kept", conference_id, backup_id)
+            return False
         got = None
     if got:
         return True

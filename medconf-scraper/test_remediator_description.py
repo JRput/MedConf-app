@@ -135,8 +135,14 @@ def _batch(monkeypatch, rows, result, **kw):
     monkeypatch.setattr(DR, "process_row", lambda row, **k: seen.append(row["id"]) or result)
     monkeypatch.setattr(F, "_own_society", lambda row: None)
     writes = []
+    def writer(client, cid, *, old_text, new_text, new_quality, run_id, reason):
+        writes.append((cid, "description", new_text))
+        writes.append((cid, "description_quality", new_quality))
+        kw.setdefault("runs", []).append(run_id)
+        return True
     log = F.rewrite_batch(rows, {}, lambda cid, fld, val, expected=None: writes.append((cid, fld, val)) or True,
-                          llm=lambda p: None, cap=kw.get("cap", 5), time_left=lambda: None, pace=lambda u: None)
+                          llm=lambda p: None, cap=kw.get("cap", 5), time_left=lambda: None, pace=lambda u: None,
+                          writer=writer, client=object())
     return log, writes, seen
 
 
@@ -147,7 +153,7 @@ BAD_ROWS = [{"id": 1, "conference_name": "A", "description": "a b c", "source_ur
 def test_rewrite_batch_acts_on_process_row_actions(monkeypatch):
     import description_rewrite as DR
     log, w, _ = _batch(monkeypatch, BAD_ROWS, DR.RewriteResult("rewritten", "New text.", "rewritten_from:too_thin"))
-    assert (1, "description", "New text.") in w and (1, "description_quality", "ok") in w
+    assert (1, "description", "New text.") in w and (1, "description_quality", "rewritten") in w
     log, w, _ = _batch(monkeypatch, BAD_ROWS, DR.RewriteResult("blank", None, "blank:no_usable_text:x"))
     assert (1, "description", None) in w and (1, "description_quality", "blanked") in w
     log, w, _ = _batch(monkeypatch, BAD_ROWS, DR.RewriteResult("left", None, "kept:validation_failed"))
@@ -178,3 +184,18 @@ def test_l3_record_fill_codes_the_filled_row_ok():
     calls.clear()
     record_fill(patch, {"id": 3})              # column not present: nothing written
     assert calls == []
+
+
+def test_l11_rewrite_batch_writes_go_through_write_with_backup_with_a_nightly_run_id(monkeypatch):
+    import description_rewrite as DR
+    from remediator.fixers import description as F
+    monkeypatch.setattr(DR, "process_row", lambda row, **k: DR.RewriteResult("rewritten", "New text.", "r"))
+    monkeypatch.setattr(F, "_own_society", lambda row: None)
+    calls, direct = [], []
+    def writer(client, cid, **kw):
+        calls.append((cid, kw))
+        return True
+    F.rewrite_batch(BAD_ROWS, {}, lambda cid, fld, val, expected=None: direct.append(fld) or True, llm=lambda p: None,
+                    cap=5, time_left=lambda: None, pace=lambda u: None, writer=writer, client=object())
+    assert len(calls) == 1 and calls[0][1]["run_id"].startswith("nightly-") and calls[0][1]["old_text"] == "a b c"
+    assert "description" not in direct          # never the bare CAS patch

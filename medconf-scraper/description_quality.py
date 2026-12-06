@@ -62,6 +62,11 @@ NULL_ON_NO_GOOD = frozenset({"empty", "junk_markup", "wrong_edition", "template"
 # boilerplate reject list, the rewrite tool or the remediator batch). A plain empty extraction stays 'empty'
 # and remains eligible for the fill-empty fixer; only 'blanked' is never refilled.
 BLANKED = "blanked"
+# A NULL that must NEVER be refilled by the scrape: the stored text was wrong information (foreman-recoded rows).
+BLANKED_WRONG_INFO = "blanked_wrong_info"
+# A text written by the rewrite tool / trial / remediator batch: the scrape never replaces it (any quality);
+# only the rewrite tool or a restore may change it.
+REWRITTEN = "rewritten"
 
 MIN_WORDS = 20
 # Owner asked for "about 40-80" words (the rewrite prompt still asks for 40-80); the gate accepts 30-90.
@@ -173,6 +178,14 @@ def _nav_run(raw: str) -> Optional[str]:
     return None
 
 
+_MAINTENANCE_RX = re.compile(
+    r"\bsystem (?:upgrade|maintenance|update)s?\b|\b(?:website|site|server|portal|database) (?:upgrade|maintenance|migration)\b|"
+    r"\b(?:scheduled|planned|undergoing|undergo(?:ing)?) (?:site |system |website )?maintenance\b|"
+    r"\bpassword (?:update|reset|change)s?\b|\b(?:reset|update|change) your password\b|"
+    r"\byour (?:account|login|membership details) (?:will|may|has|have) (?:be|been|need)|"
+    r"\bwe (?:are|will be) (?:upgrading|migrating|updating) (?:our|the) (?:system|website|site|database)\b", re.I)
+
+
 def _check_junk(raw: str, t: str) -> Optional[str]:
     if is_boilerplate(raw):
         return "site-wide boilerplate (shared reject list)"
@@ -186,6 +199,8 @@ def _check_junk(raw: str, t: str) -> Optional[str]:
         return "cookie / error-page text"
     if re.search(r"\bmeeting id\b|\bpasscode\b|\bdial[- ]in (?:number|code)\b", t, re.I):
         return "meeting credentials in text"
+    if _MAINTENANCE_RX.search(t):
+        return "site maintenance / account notice"
     if re.search(r"lorem ipsum", t, re.I):
         return "placeholder text"
     if re.search(r"(.)\1{5,}|[|•·►»]{2,}|\s[|►»]\s", t):

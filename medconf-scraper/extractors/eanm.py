@@ -361,7 +361,11 @@ class EanmExtractor(BaseExtractor):
             if rec is not None or len(data) < PER_PAGE:
                 break
         if rec is None:
-            return None if not tools.failed else ""
+            if tools.refused:
+                return None
+            tools.failed = True          # a lookup miss is a fetch_failed (row left alone), not "no usable text"
+            tools.reason = tools.reason or "record not found in the REST listing"
+            return None
         text = _strip_html((rec.get("content") or {}).get("rendered") or "")
         if len(_flat(text)) >= 80:
             return text
@@ -371,6 +375,8 @@ class EanmExtractor(BaseExtractor):
         host = (urlparse(ext_url).netloc or "").lower()
         if ext_url and ext_url.rstrip("/") in stored and host != "esmit.eanm.org":
             page = tools.get(ext_url)
+            if not page:
+                return None              # robots-refused (tools.refused) or a failed fetch (tools.failed)
             if page:
                 tools.url, tools.how = ext_url, "extractor:eanm_organiser_page"
                 cleaned = tools.text_of_html(page)
