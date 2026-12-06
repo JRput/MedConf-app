@@ -1252,7 +1252,7 @@ _KIND_RX = re.compile(r"(?i)\b(?:" + EVENT_NOUNS + r"|conventions?|exams?|examin
                       r"exhibitions?|competitions?|prizes?|fellowships?|schemes?|pathways?|drop-?ins?|town halls?|"
                       r"classes|clinics?|rounds|journal clubs?|network(?:ing)?|tours?|visits?|receptions?|dinners?|lunch(?:es)?|socials?|"
                       r"meet-?ups?|breakfasts?|evenings?|walks?|trips?|overviews?|introductions?|roadshows?|concerts?|carol services?|"
-                      r"celebrations?|festivals?|open days?|grand rounds?|yoga|workshops?)\b")
+                      r"celebrations?|festivals?|open days?|grand rounds?|yoga|workshops?|this campus)\b")
 _IMPERATIVE_RX = re.compile(
     r"(?i)^\W*(?:advance|improve|enhance|master|deepen|strengthen|refresh|understand|apply|practi[sz]e|hear|meet|review|examine|"
     r"address|connect|share|develop|update|focus|get|dive|take|see|discover|experience|enjoy|boost|sharpen|refine|use|build|"
@@ -1270,6 +1270,13 @@ _ORGANISED_BY_ONLY_RX = re.compile(r"(?i)^(?:this|the|our)\b[^.]{0,60}\b(?:organ
 _DEICTIC_NOUNS = (r"conference|congress|meeting|course|workshop|symposium|webinar|masterclass|summit|forum|seminar|programme|"
                   r"program|event|study day|training|school|series|bootcamp|convention|exam|module|lecture")
 _DEICTIC_RX = re.compile(r"(?i)\b(?:this|these|the|our|each)\s+(?:[a-z-]+\s+){0,3}?(?:" + _DEICTIC_NOUNS + r")s?\b")
+# "This is a unique, intensive two-day surgical training course ..." opens by naming the event: up to ~10 words (commas allowed)
+# between "This is a/an/the" and the event noun (FV-G; the old deictic rule allowed 3 words and no comma).
+_THIS_IS_RX = re.compile(r"(?i)^\W*this is (?:an?|the)\s+(?:[\w'’-]+,?\s+){0,10}?(?:" + _DEICTIC_NOUNS + r")s?\b")
+# A talk described by who gives it and what it covers: "Professor A B explores the role of simulations in cosmology ...".
+_SPEAKER_LED_RX = re.compile(
+    r"^\W*(?:Dr|Prof|Professor|Sir|Dame)\.?\s+(?:[A-Z][\w'’.-]+\s+){1,3}(?:explores?|examines?|discusses|presents|investigates|"
+    r"traces|looks at|reveals|reflects on|argues|considers|describes|reviews|takes (?:us|you|the audience|listeners))\b")
 _COVERS_RX = re.compile(
     r"(?i)\b(?:cover(?:s|ed|ing)?|focus(?:es|ed|ing)?\s+on|explor(?:e|es|ing)|bring(?:s|ing)?(?:\s+together)?|offer(?:s|ed|ing)?|"
     r"teach(?:es|ing)?|introduc(?:e|es|ing)|designed\s+(?:for|to)|aimed\s+at|will\s+learn|learn(?:s|ing)?|provid(?:e|es|ing)|"
@@ -1295,11 +1302,18 @@ _PROMO_RX = re.compile(
     r"\bdiscount codes?\b|\bpromo(?:tion(?:al)?)?\s+(?:code|offer|price|rate)s?\b|\buse code\b|\bsold out\b|"
     r"\bcomplimentary (?:registration|ticket|entry|admission|pass|lunch|dinner)\b|"
     r"\bfree (?:entry|admission)\b")
+# A social platform / "social media" is junk only as a call to action: next to a follow / join / like / share / find verb
+# ("Follow us on Twitter", "Join us on LinkedIn", "share this on social media"). A course or lecture ABOUT social media
+# ("covers networking techniques and social media use", "regulatory guidance on gifts, social media, and ...") is a topic.
+_PLATFORM_NAMED = r"(?:twitter(?:/x)?|facebook|linkedin|instagram|tiktok|youtube|bluesky|whatsapp)"
+_PLATFORM = r"(?:" + _PLATFORM_NAMED + r"|social media|(?-i:\bX\b))"
 _SOCIAL_RX = re.compile(
-    r"(?i)\b(?:un)?subscribe\b|\bnewsletters?\b|\bmailing list\b|\bfollow us\b|\bfollow @|\blike us on\b|"
-    r"\b(?:twitter|facebook|linkedin|instagram|tiktok)\b|\bsocial media\b|\bhashtag\b|"
+    r"(?i)\b(?:un)?subscribe\b|\bnewsletters?\b|\bmailing list\b|\bfollow us\b|\bfollow @|\blike us on\b|\bhashtag\b|"
     r"\bshare (?:this|on)\b|\bstay (?:up to date|in touch|informed|connected)\b|\bget (?:the )?latest (?:news|updates)\b|"
-    r"\bjoin (?:our|the) (?:community|network|mailing)\b")
+    r"\bjoin (?:our|the) (?:community|network|mailing)\b|"
+    r"\b(?:follow|join|like|connect with|find|watch|share|tweet|message|post)\s+(?:us|our|me|it|them|this|along|@\w+|"
+    r"the (?:event|conversation|discussion|news|updates?|recordings?))\b[^.!?,;]{0,30}?\b" + _PLATFORM + r"|"
+    r"\b" + _PLATFORM_NAMED + r"\s+(?:handle|page|feed|account|channel|group)\b")
 _ERRORPAGE_RX = re.compile(
     r"(?i)\b404\b|\bsomething went wrong\b|\ban error (?:has )?occurred\b|\bserver error\b|\bservice unavailable\b|"
     r"\bbad gateway\b|\boops\b|\bforbidden\b|\bpage (?:cannot|can't|could not) be (?:found|displayed)\b")
@@ -1475,7 +1489,8 @@ def _names_subject(t: str, title: str) -> bool:
     have = {_stem(w) for w in re.findall(r"[a-z][a-z'’]+", low)}
     if toks & have:
         return True
-    return bool(_DEICTIC_RX.search(t))
+    first = (_split_sentences(t) or [t])[0]
+    return bool(_DEICTIC_RX.search(t) or _THIS_IS_RX.match(first) or _SPEAKER_LED_RX.match(first))
 
 
 def describes_event(text: str, row: dict) -> DescribesResult:

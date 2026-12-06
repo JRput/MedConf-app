@@ -3,6 +3,7 @@ Fakes only: no network, no database, no AI."""
 import functools
 import json
 import sys
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -125,6 +126,39 @@ def test_force_ids_are_passed_for_every_selected_row(tmp_path):
     FR.run_write(object(), [mk(1), mk(2), mk(5)], sources=SOURCES, prices={}, apply=False, stamp="s", run_batch=fake_batch,
                  scan_rows=[], out_dir=tmp_path, out=lambda *_: None)
     assert sorted(got["force_ids"]) == [1, 2, 5] and got["run_id"] == "fullrun-s" and got["apply"] is False
+
+
+def test_fvg_both_phases_ask_the_batch_to_reread_failed_reads(tmp_path):
+    got = []
+
+    def fake_batch(client, rows, **kw):
+        got.append(kw)
+        rep = B.BatchReport(run_id=kw["run_id"])
+        rep.finalise(0.0, 0.0, 0.0, None)
+        return rep
+
+    FR.run_read(object(), [mk(1)], sources=SOURCES, apply=False, stamp="s", run_batch=fake_batch, out_dir=tmp_path, out=lambda *_: None)
+    FR.run_write(object(), [mk(1)], sources=SOURCES, prices={}, apply=False, stamp="s", run_batch=fake_batch, scan_rows=[],
+                 out_dir=tmp_path, out=lambda *_: None)
+    assert [k.get("reread_failed") for k in got] == [True, True]
+
+
+def test_fvg_the_read_phase_reads_a_recent_stored_refusal_again(tmp_path):
+    refused = ST.StoredPage(conference_id=1, outcome="refused", detail="own_url:other", url="https://h1.example/e1",
+                            fetched_at=(NOW - timedelta(days=1)).isoformat())
+    pages = Pages(default=ok_page())
+    batch = functools.partial(B.run_batch, page_getter=pages, process=boom_process, llm=boom_llm, writer=Writer(),
+                              store=FakeStore({1: refused}), today=TODAY, now=NOW, rpm=100000)
+    meta, rep = FR.run_read(object(), [mk(1)], sources=SOURCES, apply=False, stamp="s", run_batch=batch, out_dir=tmp_path,
+                            out=lambda *_: None)
+    assert [c[0] for c in pages.calls] == [1] and rep.rows[0].page_outcome == "ok"
+
+
+def test_fvg_the_estimate_universe_counts_a_failed_stored_read_as_a_read():
+    refused = ST.StoredPage(conference_id=1, outcome="refused", detail="x", url="https://h1.example/e1",
+                            fetched_at=(NOW - timedelta(days=1)).isoformat())
+    assert FR.universe_for_full_run([mk(1)], {1: refused}, now=NOW)["need_read"] == 1
+    assert FR.universe_for_full_run([mk(1)], {1: refused}, now=NOW, reread_failed=False)["need_read"] == 0
 
 
 def test_apply_writes_through_the_backup_writer_under_one_fullrun_id(tmp_path):

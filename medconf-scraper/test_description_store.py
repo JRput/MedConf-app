@@ -127,6 +127,22 @@ def test_as_page_result_is_the_stored_text_or_none():
     assert S.as_page_result(None) is None
 
 
+def test_fvg_a_refused_page_is_never_replaced_by_its_source_text():
+    """FV-G: source text stands in only when no page text is stored AND the stored read was not a refusal."""
+    kw = dict(conference_id=1, url="https://x/", source_text="An extractor found this description of the event.")
+    assert S.as_page_result(S.StoredPage(outcome="not_read", **kw)).how == "stored:source_text"
+    assert S.as_page_result(S.StoredPage(outcome="fetch_failed", **kw)).text == kw["source_text"]       # a failed fetch is not a refusal
+    assert S.as_page_result(S.StoredPage(outcome="no_usable_text", **kw)) is not None
+    for outcome, detail in (("refused", "own_url:other"), ("refused", None), ("fetch_failed", "page_refused"),
+                            ("fetch_failed", "rejected:shared_page"), ("no_usable_text", "page_other_year:2025"),
+                            ("fetch_failed", "other_edition:2026")):
+        sp = S.StoredPage(outcome=outcome, detail=detail, **kw)
+        assert S.is_refusal(sp) and S.as_page_result(sp) is None, (outcome, detail)
+    # stored page text still wins first
+    assert S.as_page_result(S.StoredPage(outcome="ok", main_text=TEXT, **kw)).text == TEXT
+    assert not S.is_refusal(None)
+
+
 # ---------------------------------------------------------------- save_page: good reads
 
 def test_first_good_read_inserts_everything_and_is_marked_first():

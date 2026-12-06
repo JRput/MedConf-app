@@ -173,14 +173,26 @@ def same_text(a: Optional[str], b: Optional[str]) -> bool:
 def as_page_result(sp: Optional[StoredPage]) -> Optional[PageResult]:
     """The stored text as a PageResult for the rewrite (no fetch), or None when no usable text is stored. The page's main
     text comes first; when there is none, the source text (what an extractor / the community path found) is the text to write
-    from, marked by how = 'stored:source_text' so reports can tell."""
+    from, marked by how = 'stored:source_text' so reports can tell - unless the stored read was a refusal (is_refusal): a
+    refused page stays refused."""
     if sp is None:
         return None
     if sp.main_text:
         return PageResult("ok", sp.main_text, sp.url, f"stored:{sp.how}")
-    if (sp.source_text or "").strip():
+    if (sp.source_text or "").strip() and not is_refusal(sp):
         return PageResult("ok", sp.source_text, sp.url, f"stored:{SOURCE_TEXT_HOW}")
     return None
+
+
+_REFUSAL_DETAIL_RX = re.compile(r"(?i)page_refused|rejected:|other[_ -]?year|other[_ -]?edition")
+
+
+def is_refusal(sp: Optional[StoredPage]) -> bool:
+    """The stored page read was REFUSED (outcome 'refused' / any 'rejected:*', other-year, other-edition detail): the page is not
+    this event's, so no text may stand in for it - the source text is not offered as an ok page then (FV-G)."""
+    if sp is None:
+        return False
+    return sp.outcome == "refused" or bool(_REFUSAL_DETAIL_RX.search(sp.detail or ""))
 
 
 def save_page(client, conference_id: int, page: PageResult, *,

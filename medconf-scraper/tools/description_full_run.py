@@ -232,7 +232,8 @@ def run_read(client, rows, *, sources, apply, stamp=None, run_batch=None, out_di
         from description_batch import run_batch
     stamp = stamp or datetime.now().strftime("%Y%m%d_%H%M%S")
     t0 = time.time()
-    report = run_batch(client, rows, sources=sources, apply=apply, run_id=f"{RUN_PREFIX}{stamp}", read_only=True, **kw)
+    report = run_batch(client, rows, sources=sources, apply=apply, run_id=f"{RUN_PREFIX}{stamp}", read_only=True,
+                       reread_failed=True, **kw)
     per = per_source_read(report.rows)
     t = report.totals
     outcomes = Counter(page_name(r) for r in report.rows)
@@ -259,7 +260,7 @@ def run_write(client, rows, *, sources, prices, apply, stamp=None, run_batch=Non
     run_id = f"{RUN_PREFIX}{stamp}"
     t0 = time.time()
     report = run_batch(client, rows, sources=sources, apply=apply, run_id=run_id, prices_by_conf=prices,
-                       force_ids=[r["id"] for r in rows], **kw)
+                       force_ids=[r["id"] for r in rows], reread_failed=True, **kw)
     wall = round((time.time() - t0) / 60, 1)
     per = per_source_write(report.rows)
     t = report.totals
@@ -298,7 +299,7 @@ def _plain(per):
 
 # ---------------------------------------------------------------- the estimate
 
-def universe_for_full_run(rows, stored, now=None):
+def universe_for_full_run(rows, stored, now=None, reread_failed=True):
     """What the full run has to do now: live rows, those with no stored page text that would have to be READ, how they spread over
     hosts, and the rows that are never fetched (community / safe-fetch rows without stored text)."""
     import description_batch as B
@@ -309,6 +310,9 @@ def universe_for_full_run(rows, stored, now=None):
     need, never = [], []
     for r in live:
         sp = stored.get(r["id"])
+        if reread_failed and B._failed_read(sp) and not B._stored_only_reason(r):
+            need.append(r)            # the full run reads a failed stored read again
+            continue
         if store_mod.as_page_result(sp) is not None or B._fresh_failure(sp, now):
             continue
         (never if B._stored_only_reason(r) else need).append(r)
@@ -382,7 +386,7 @@ def run_estimate(client, rows, *, sources, stored, seed, n, workers=6, rpm=None,
     sample = select(rows, random_n=n, seed=seed)
     t0 = time.time()
     report = run_batch(client, sample, sources=sources, apply=False, run_id=f"{RUN_PREFIX}estimate-{stamp}", read_only=True,
-                       workers=workers, rpm=rpm)
+                       workers=workers, rpm=rpm, reread_failed=True)
     wall = time.time() - t0
     est = estimate(report.rows, universe_for_full_run(rows, stored), report.workers, report.rpm, wall)
     per = per_source_read(report.rows)

@@ -419,6 +419,14 @@ def _stored_only_reason(row: dict) -> Optional[str]:
     return None
 
 
+FAILED_READ_OUTCOMES = ("refused", "no_usable_text", "fetch_failed")
+
+
+def _failed_read(sp) -> bool:
+    """The stored page read of this row failed (a refusal, no usable text, a failed fetch): a run with reread_failed reads it again."""
+    return sp is not None and sp.outcome in FAILED_READ_OUTCOMES
+
+
 def _fresh_failure(sp, now: datetime) -> bool:
     if sp is None or sp.main_text or sp.outcome not in ("refused", "no_usable_text"):
         return False
@@ -453,9 +461,12 @@ def run_batch(client, rows: Iterable[dict], *, sources: Dict[Any, dict], apply: 
               page_getter: Optional[Callable] = None, process: Optional[Callable] = None,
               writer: Optional[Callable] = None, store=None, today: Optional[date] = None,
               now: Optional[datetime] = None, limiter: Optional[RateLimiter] = None,
-              read_only: bool = False) -> BatchReport:
+              read_only: bool = False, reread_failed: bool = False) -> BatchReport:
     """Process `rows` (live conference dicts). See the module docstring. Never raises for one bad row.
-    `read_only=True`: phase 1 (the page reads) only; no AI model is built or called and nothing is decided."""
+    `read_only=True`: phase 1 (the page reads) only; no AI model is built or called and nothing is decided.
+    `reread_failed=True` (full run, FV-G): a row whose stored page read failed (refused / no_usable_text / fetch_failed) is read
+    again even inside the recent-failure window, so a page-read fix reaches it; stored ok text is still reused and a row that is
+    never fetched (community / safe-fetch) keeps what is stored."""
     import description_rewrite as DR
     if store is None:
         import description_store as store
@@ -501,11 +512,12 @@ def run_batch(client, rows: Iterable[dict], *, sources: Dict[Any, dict], apply: 
     to_read: List[_Item] = []
     for it in items:
         sp = it.sp
-        pr = store.as_page_result(sp)
+        again = reread_failed and _failed_read(sp) and not _stored_only_reason(it.row)
+        pr = None if again else store.as_page_result(sp)
         if pr is not None:
             it.page, it.stored_text = pr, True
             it.cur_fp = sp.fingerprint or _fingerprint(store, sp.main_text)
-        elif _fresh_failure(sp, now):
+        elif _fresh_failure(sp, now) and not again:
             from description_pages import PageResult
             it.page = PageResult(sp.outcome, None, sp.url, f"stored:{sp.how}", sp.detail)
             it.stored_text = True

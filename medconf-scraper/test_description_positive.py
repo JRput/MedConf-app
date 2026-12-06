@@ -401,3 +401,61 @@ def test_overview_introduction_and_experience_rows_pass(rid):
 def test_more_event_kind_words(kind):
     t = f"The Spring Urology Meeting {kind} is for urologists and trainees across the region."
     assert describes_event(t, {"conference_name": "Spring Urology Meeting"}).ok, kind
+
+
+# ================================================================ FV-G: social-media topics, "This is a ..." openings
+
+FV_G_PASS = _POS["fv_g_pass"]
+FV_G_FAIL = _POS["fv_g_still_fail"]
+
+
+@pytest.mark.parametrize("row", FV_G_PASS, ids=lambda r: f"{r['society']}-{r['id']}")
+def test_fvg_accurate_rows_that_the_positive_check_wrongly_failed_now_pass(row):
+    res = de(row)
+    assert res.ok, (row["id"], row["why"], res)
+    assert tr(row).text == row["description"]
+
+
+@pytest.mark.parametrize("row", FV_G_FAIL, ids=lambda r: f"{r['society']}-{r['id']}")
+def test_fvg_rows_that_say_nothing_about_the_event_still_fail(row):
+    res = de(row)
+    assert not res.ok and res.reason == row["reason"], (row["id"], row["why"], res)
+
+
+@pytest.mark.parametrize("text", [
+    "Follow us on Twitter for the latest news. The Spring Urology Meeting is a two-day course on stone management.",
+    "Join us on LinkedIn. The Spring Urology Meeting is a two-day course on stone management.",
+    "Subscribe to our newsletter. The Spring Urology Meeting is a two-day course on stone management.",
+    "The Spring Urology Meeting is a two-day course on stone management. Share this event on social media.",
+    "The Spring Urology Meeting is a two-day course on stone management. Like us on Facebook and follow us on Instagram.",
+    "The Spring Urology Meeting is a two-day course on stone management. Join us on X.",
+    "The Spring Urology Meeting is a two-day course on stone management. Find us on YouTube.",
+    "The Spring Urology Meeting is a two-day course on stone management. Follow @spring_uro on Twitter.",
+])
+def test_fvg_real_social_prompts_still_fail(text):
+    res = describes_event(text, {"conference_name": "Spring Urology Meeting"})
+    assert not res.ok and res.reason == "newsletter_social", (text, res)
+
+
+@pytest.mark.parametrize("text", [
+    "The Social Media for Doctors course covers using Twitter, LinkedIn and Instagram professionally.",
+    "This workshop teaches clinicians to write about their work on social media and on LinkedIn without breaching confidentiality.",
+    "The Spring Urology Meeting is a lecture on how Facebook and YouTube shape what patients believe about stone management.",
+])
+def test_fvg_a_course_about_social_media_passes(text):
+    res = describes_event(text, {"conference_name": "Social Media for Doctors" if text.startswith("The Social") else "Spring Urology Meeting"})
+    assert res.ok, (text, res)
+
+
+@pytest.mark.parametrize("text,title", [
+    ("This is a unique, intensive two-day surgical training course conducted using cadaveric models.", "HUCAD Advanced Course on Kidney Transplantation"),
+    ("This is an intensive, hands-on, small-group training day for registrars preparing for the exam.", "Zebra Mastery"),
+    ("This is the first, long-awaited and fully revised edition of the national study day for nurses.", "Zebra Mastery"),
+])
+def test_fvg_this_is_a_long_opening_names_the_event(text, title):
+    assert describes_event(text, {"conference_name": title}).ok
+
+
+def test_fvg_this_is_a_opening_needs_an_event_kind_within_ten_words():
+    long_gap = "This is a very very very very very very very very very very very nice thing for doctors."
+    assert not describes_event(long_gap, {"conference_name": "Zebra Mastery"}).ok

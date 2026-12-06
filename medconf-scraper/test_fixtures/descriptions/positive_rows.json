@@ -374,5 +374,134 @@
    "event_format": null,
    "is_on_demand": false
   }
+ ],
+ "fv_g_pass": [
+  {
+   "id": 532,
+   "conference_name": "Professional Passport: Networking uncovered: how to cultivate professional relationships in leadership",
+   "description": "Professional Passport: Networking uncovered is a course for medical and dental professionals that covers networking techniques and social media use. It teaches practical techniques for engaging with others online and effective use of social media for networking.",
+   "start_date": "2027-01-01",
+   "end_date": "2027-06-30",
+   "city": "London",
+   "venue_name": "Digital 38-43 Lincoln's Inn Fields London",
+   "society": "RCSEng",
+   "why": "course that covers networking techniques and social media use"
+  },
+  {
+   "id": 2087,
+   "conference_name": "Professional boundaries",
+   "description": "This interactive course examines professional boundaries in clinical practice, covering societal pressures, types of boundaries, risk spectrum, boundary crossings vs violations, transference, and regulatory guidance on issues like gifts, social media, and treating friends and family.",
+   "start_date": "2027-02-03",
+   "end_date": "2027-02-03",
+   "city": null,
+   "venue_name": null,
+   "society": "MDDUS",
+   "why": "course examining boundaries incl. gifts, social media and friends"
+  },
+  {
+   "id": 2105,
+   "conference_name": "Professional boundaries",
+   "description": "This interactive course examines professional boundaries in clinical practice, covering societal pressures, types of boundaries, risk spectrum, boundary crossings vs violations, transference, and regulatory guidance on issues like gifts, social media, and treating friends/family.",
+   "start_date": "2027-08-03",
+   "end_date": "2027-08-03",
+   "city": null,
+   "venue_name": null,
+   "society": "MDDUS",
+   "why": "same text as 2087 (second MDDUS row)"
+  },
+  {
+   "id": 3426,
+   "conference_name": "Emerging Stem Cell-Based Technologies in Reproductive Medicine: From Bench to Bedside",
+   "description": "The hype and hope around emerging stem-cell and regenerative techniques is examined in this campus which analyses the potential for fertility patients from ethical, legal, safety and other perspectives.",
+   "start_date": "2027-04-28",
+   "end_date": "2027-04-29",
+   "city": "Uppsala",
+   "venue_name": "ELITE Hotel Academia",
+   "society": "ESHRE",
+   "why": "'is examined in this campus which analyses ...' says what the campus (an ESHRE educational event) covers"
+  },
+  {
+   "id": 3471,
+   "conference_name": "2027 Dangoor Lecture by Dr Jane Doe",
+   "description": "Dr Jane Doe explores how social media has become a powerful new frontier in public health, examining the spread of health misinformation and its impact on public behaviour, trust, and health decisions.",
+   "start_date": "2027-04-14",
+   "end_date": "2027-04-14",
+   "city": "London",
+   "venue_name": "Royal Society of Medicine",
+   "society": "RSM",
+   "why": "lecture on how social media affects public health"
+  },
+  {
+   "id": 4376,
+   "conference_name": "HUCAD Advanced Course on Kidney Transplantation",
+   "description": "This is a unique, intensive two-day surgical training course conducted using cadaveric models for a practical hands-on learning experience.",
+   "start_date": "2027-02-25",
+   "end_date": "2027-02-26",
+   "city": "Parede",
+   "venue_name": "NOVA Medical School - Campus de Carcavelos",
+   "society": "EAU",
+   "why": "'This is a unique, intensive two-day surgical training course ...' names the event"
+  },
+  {
+   "id": 4403,
+   "conference_name": "The universe in a box",
+   "description": "Professor Alex Doe explores the role of simulations in cosmology, tracing their development from weather forecasting to modelling black holes and dark matter, and concludes with the simulation hypothesis.",
+   "start_date": "2027-03-18",
+   "end_date": "2027-03-18",
+   "city": "London",
+   "venue_name": "Royal Society of Medicine",
+   "society": "RSM",
+   "why": "a talk: speaker-led 'Professor A B explores the role of simulations in cosmology ...' says what the talk covers"
+  }
+ ],
+ "fv_g_still_fail": [
+  {
+   "id": 1552,
+   "conference_name": "OH-NLS (Out-of-Hospital Newborn Life Support) Course",
+   "description": "Each year, thousands of babies are born outside the hospital setting, sometimes by choice, sometimes unexpectedly. In 2023, over 10,000 births occurred at home in England and Wales alone.",
+   "start_date": "2027-02-03",
+   "end_date": "2027-09-30",
+   "city": null,
+   "venue_name": null,
+   "society": "Resus Council UK",
+   "why": "birth statistics only: never says what the course is or covers",
+   "reason": "no_event_kind"
+  },
+  {
+   "id": 3550,
+   "conference_name": "EMBARC European Bronchiectasis Workshop & International Forum on Respiratory Tract Infections",
+   "description": "Bronchiectasis and respiratory tract infections are closely related: repeated respiratory tract infections can induce bronchiectasis, while exacerbations are the acute expression of the disease. Furthermore, infective comorbidities can worsen the prognosis of bronchiectasis and influence its management.",
+   "start_date": "2027-02-08",
+   "end_date": "2027-02-11",
+   "city": "London",
+   "venue_name": "Royal Papworth Hospital",
+   "society": "BTS",
+   "why": "disease background only: never says what the workshop covers",
+   "reason": "no_event_kind"
+  },
+  {
+   "id": 4002,
+   "conference_name": "ESE Summer School 2027",
+   "description": "With lectures from leading endocrine researchers and group breakout sessions to discuss scientific challenges in detail, delegates will benefit from expert education across this broad field.",
+   "start_date": "2027-06-27",
+   "end_date": "2027-06-30",
+   "city": "Innsbruck",
+   "venue_name": "Grillhofweg 100, 6080 Innsbruck, Austria The TBI Grillhof is the Educational",
+   "society": "ESE",
+   "why": "format sentence; never names the event (school) or its subject",
+   "reason": "not_about_event"
+  },
+  {
+   "id": 4086,
+   "conference_name": "“Green” home ventilation and PAP therapy: sustainability, resilience and future directions",
+   "description": "Home mechanical ventilation (HMV) and positive airway pressure (PAP) therapies are essential treatments for respiratory failure and sleep-disordered breathing. As the use of these therapies continues to grow worldwide, increasing attention is being paid to their environmental impact and long-term sustainability.",
+   "start_date": "2027-02-02",
+   "end_date": "2027-02-02",
+   "city": null,
+   "venue_name": null,
+   "society": "ERS",
+   "why": "treatment background only: never says what the session covers",
+   "reason": "no_event_kind"
+  }
  ]
 }

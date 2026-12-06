@@ -380,6 +380,33 @@ def test_a_fresh_stored_refusal_is_not_read_again_but_an_old_one_is():
     assert r1.page_outcome == "refused" and r1.stored_text
 
 
+def test_fvg_reread_failed_reads_every_failed_stored_read_again_and_reuses_ok_text():
+    """FV-G: a recent stored refusal / no_usable_text / fetch_failed is read again when reread_failed is set (the own-URL identity fix
+    must reach RCR 1674, ESGE 4004 ...); stored ok text is still reused, never fetched."""
+    fresh = lambda i, outcome: ST.StoredPage(conference_id=i, outcome=outcome, detail="own_url:other", url=f"https://h{i}.example/e{i}",
+                                             fetched_at=(NOW - timedelta(days=2)).isoformat())
+    store = FakeStore({1: fresh(1, "refused"), 2: fresh(2, "no_usable_text"), 3: fresh(3, "fetch_failed"), 4: stored(4)})
+    rep, st, pages, w = run([mk(1), mk(2), mk(3), mk(4)], store=store, process=proc_fn(), apply=False, reread_failed=True)
+    assert sorted(c[0] for c in pages.calls) == [1, 2, 3]                  # the three failed reads were read again, the ok one was not
+    assert next(r for r in rep.rows if r.id == 4).stored_text
+    assert next(r for r in rep.rows if r.id == 1).page_outcome == "ok" and not next(r for r in rep.rows if r.id == 1).stored_text
+    # the default is unchanged: the same fresh refusals are kept (this test fails on the old code, which had no such option)
+    store2 = FakeStore({1: fresh(1, "refused"), 2: fresh(2, "no_usable_text")})
+    rep2, st2, pages2, w2 = run([mk(1), mk(2)], store=store2, process=proc_fn(), apply=False)
+    assert pages2.calls == []
+
+
+def test_fvg_reread_failed_stores_the_new_read_and_never_fetches_a_community_row():
+    fresh = ST.StoredPage(conference_id=1, outcome="refused", detail="own_url:other", url="https://h1.example/e1",
+                          fetched_at=(NOW - timedelta(days=2)).isoformat())
+    com = ST.StoredPage(conference_id=2, outcome="refused", detail="x", url="https://h2.example/e2", source_text="From the community.",
+                        fetched_at=(NOW - timedelta(days=2)).isoformat())
+    store = FakeStore({1: fresh, 2: com})
+    rep, st, pages, w = run([mk(1), mk(2, source_id=B.COMMUNITY_SOURCE_ID)], store=store, process=proc_fn(), apply=True,
+                            reread_failed=True, read_only=True)
+    assert [c[0] for c in pages.calls] == [1] and st.saved == [(1, "ok")]
+
+
 def test_rows_coded_blanked_wrong_info_are_never_processed():
     rep, *_ = run([mk(1, description=None, description_quality="blanked_wrong_info"), mk(2, description=None)],
                   process=proc_fn())
