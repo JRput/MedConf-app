@@ -18,6 +18,10 @@ logger = logging.getLogger(__name__)
 TABLE = "description_backups"
 from description_quality import REWRITTEN
 
+# The owner coded these rows by hand after a wrong-information finding: nothing writes them again (FV-B H2).
+PROTECTED_QUALITY = "blanked_wrong_info"
+_NOT_PROTECTED = f"description_quality.is.null,description_quality.neq.{PROTECTED_QUALITY}"   # NULL passes
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -34,11 +38,15 @@ def write_with_backup(client, conference_id: int, *, old_text: Optional[str], ne
         return False
     if new_text is not None and new_quality == "ok":
         new_quality = REWRITTEN               # a written rewrite is protected from the nightly scrape
+    old_quality = _current_quality(client, conference_id)
+    if old_quality == PROTECTED_QUALITY:
+        logger.info("row %s is coded %s: not written", conference_id, PROTECTED_QUALITY)
+        return False
     try:
         ins = client.table(TABLE).insert({
             "conference_id": conference_id, "run_id": run_id, "old_description": old_text,
             "new_description": new_text, "new_quality": new_quality, "reason": reason,
-            "old_quality": _current_quality(client, conference_id),
+            "old_quality": old_quality,
         }).execute().data
     except Exception as e:  # noqa: BLE001
         logger.error("backup insert failed for %s, row left untouched: %s", conference_id, e)
@@ -49,7 +57,9 @@ def write_with_backup(client, conference_id: int, *, old_text: Optional[str], ne
         return False
     payload = {"description": new_text, "description_quality": new_quality, "description_checked_at": _now()}
     try:
-        got = _cas(client.table("conferences").update(payload).eq("id", conference_id), "description", old_text).execute().data
+        # the quality guard sits in the update itself: a recode that lands after the read above cannot slip through
+        got = _cas(client.table("conferences").update(payload).eq("id", conference_id).or_(_NOT_PROTECTED),
+                   "description", old_text).execute().data
     except Exception as e:  # noqa: BLE001
         logger.error("conference update failed for %s: %s", conference_id, e)
         # the update may have committed before the error surfaced: look before dropping the backup

@@ -1,4 +1,6 @@
 """Description fixer must never store site chrome (AUGIS/ESHRE nav-leak, 2026-10-22)."""
+import pytest
+
 from remediator.fixers.description import fix_description, _is_clean
 
 AUGIS_HTML = """<html><head><title>Yorkshire Regional Meeting</title></head><body>
@@ -24,44 +26,6 @@ def _no_llm(_p):
     return None
 
 
-def test_augis_chrome_rejected():
-    row = {"id": 3438, "conference_name": "Yorkshire Regional Meeting", "_page_html": AUGIS_HTML}
-    assert fix_description(row, AUGIS_TEXT, _no_llm) == (None, None)
-
-
-def test_eshre_cookie_rejected():
-    row = {"id": 3429, "conference_name": "ESHRE 2027", "_page_html": ESHRE_HTML}
-    assert fix_description(row, ESHRE_TEXT, _no_llm) == (None, None)
-
-
-def test_llm_output_revalidated():
-    bad = "AUGIS > Events > Event Booking Login Become a Member Contact Us Home About What we do"
-    row = {"id": 1, "conference_name": "X", "_page_html": GOOD_HTML}
-    val, method = fix_description(row, "", lambda p: bad)
-    assert method == "heuristic_overview" and "Spring Urology Meeting brings" in val
-
-
-def test_llm_gets_only_clean_text():
-    seen = []
-    row = {"id": 1, "conference_name": "X", "_page_html": GOOD_HTML}
-    fix_description(row, "Login Become a Member Contact Us", lambda p: seen.append(p))
-    assert seen and "Become a Member" not in seen[0] and "Spring Urology" in seen[0]
-
-
-def test_real_paragraph_returned():
-    row = {"id": 1, "conference_name": "Spring Urology Meeting", "_page_html": GOOD_HTML}
-    val, method = fix_description(row, "", _no_llm)
-    assert val and val.startswith("The Spring Urology Meeting") and method == "heuristic_overview"
-
-
-def test_plain_text_paragraph():
-    txt = ("Home Login\nThis two day course covers the assessment and management of acute "
-           "kidney injury for trainees and consultants, with practical case discussions. It is aimed at "
-           "nephrology registrars and acute physicians, and includes simulation sessions, a trainee case presentation session and a final quiz.")
-    val, _ = fix_description({"id": 2}, txt, _no_llm)
-    assert val and val.startswith("This two day course")
-
-
 def test_is_clean_rejects():
     assert not _is_clean("Home About Us News Events Education Research Training Contact Members Area Links Page")
     assert not _is_clean("Short text here.")
@@ -73,59 +37,219 @@ LONG_OK = ("The Spring Urology Meeting brings together surgeons and trainees to 
            "specialist nurses, and includes case discussions, a trainee prize session and hands-on workshop sessions.")
 
 
-def test_unchecked_refill_is_refused():
-    # one clean sentence: _is_clean passes it, but it is not in the owner's style (2-3 sentences, 40-80 words)
-    html = ("<html><body><main><p>This two day course covers the assessment and management of acute kidney injury "
-            "for trainees and consultants.</p></main></body></html>")
-    row = {"id": 5, "conference_name": "AKI course", "_page_html": html}
-    assert fix_description(row, "", _no_llm) == (None, None)
-    # an LLM answer that is clean but dated / venue-bearing is refused too
-    bad = ("The AKI course takes place on 4 March 2027 at Leeds Library for trainees and consultants who want practical "
-           "teaching in acute kidney injury. It covers assessment, fluids and escalation with case discussions.")
-    row2 = {"id": 6, "conference_name": "AKI course", "start_date": "2027-03-04", "city": "Leeds",
-            "venue_name": "Leeds Library", "_page_html": html}
-    assert fix_description(row2, "", lambda p: bad) == (None, None)
+# ---------------------------------------------------------------- FV-B M5: the nightly fill runs through round C
+import description_rewrite as _DR
+from description_pages import PageResult as _PR
+from remediator.fixers import description as _F
 
 
-def test_deliberately_blanked_row_is_not_refilled():
-    row = {"id": 7, "conference_name": "Spring Urology Meeting", "_page_html": GOOD_HTML,
-           "description": None, "description_quality": "blanked", "description_checked_at": "2026-12-05T10:00:00"}
-    assert fix_description(row, "", _no_llm) == (None, None)
-    row["description_quality"] = "empty"          # a plain empty extraction: the gated refill may still run
-    assert fix_description(row, "", _no_llm)[0]
+class _FillStore:
+    """description_store stand-in recording what the fill saved / decided."""
+    def __init__(self, stored=None):
+        self.stored, self.saved, self.decided = stored, [], []
+
+    def load(self, client, ids):
+        return {i: self.stored for i in ids} if self.stored is not None else {}
+
+    def load_strict(self, client, ids):
+        return self.load(client, ids)
+
+    def as_page_result(self, sp):
+        import description_store
+        return description_store.as_page_result(sp)
+
+    def save_page(self, client, cid, page, previous=None):
+        self.saved.append((cid, page.outcome))
+
+    def mark_decided(self, client, cid, **kw):
+        self.decided.append((cid, kw))
+        return True
+
+    def fingerprint(self, t):
+        import description_store
+        return description_store.fingerprint(t)
 
 
-def test_plain_empty_checked_row_is_still_fillable_and_a_gap():
+@pytest.fixture(autouse=True)
+def _fresh_fill_state(monkeypatch):
+    monkeypatch.delenv("DESCRIPTION_FILL_MAX", raising=False)
+    monkeypatch.delenv("REMEDIATOR_SAFE_FETCH", raising=False)
+    _F.reset_fill_counts()
+    monkeypatch.setattr(_F, "_CLIENT", None)
+    yield
+    _F.reset_fill_counts()
+
+
+def _stored(text="The Spring Urology Meeting covers stone management and robotic surgery. " * 4):
+    import description_store
+    return description_store.StoredPage(conference_id=1, url="https://x.org/a", how="scrape", outcome="ok", main_text=text,
+                                        fingerprint=description_store.fingerprint(text))
+
+
+def _fill(monkeypatch, row, result, *, store=None, getter=None, writer_ok=True, llm="LLM", budget=None):
+    seen, writes = {}, []
+    monkeypatch.setattr(_DR, "process_row", lambda r, **k: seen.update(k, row=r) or result)
+    monkeypatch.setattr(_F, "_own_society", lambda r: "SOC")
+    monkeypatch.setattr(_F, "_source_budget_left", lambda: budget)
+    monkeypatch.setattr(_F, "_tier_prices", lambda c, i: [10.0])
+    monkeypatch.setattr(_F, "_LLM", None)
+    monkeypatch.setattr(_DR, "make_llm", lambda *a, **k: seen.setdefault("made", []).append(1) or llm)
+    pages = []
+    store = store or _FillStore(_stored())
+
+    def writer(client, cid, **kw):
+        writes.append((cid, kw))
+        return writer_ok
+
+    def page_getter(r, *, source=None, browser=None):
+        pages.append(source)
+        return getter(r) if getter else _PR("ok", "Fresh page prose about the event. " * 10, "https://x.org/a", "httpx")
+
+    llm_call_used = []
+    out = _F.fix_description(row, "runner page text", lambda p: llm_call_used.append(p), client=object(), store=store,
+                             writer=writer, page_getter=page_getter)
+    return out, seen, writes, pages, store, llm_call_used
+
+
+FILL_ROW = {"id": 1, "conference_name": "Spring Urology Meeting", "description": None, "source_id": 7,
+            "source_url": "https://x.org/a"}
+REWRITTEN = _DR.RewriteResult("rewritten", "A fresh brief of the meeting.", "rewritten_from:missing", model="m", tokens=300)
+
+
+def test_m5_fill_writes_only_a_rewritten_text_through_the_backup_writer(monkeypatch):
+    out, seen, writes, pages, store, used = _fill(monkeypatch, dict(FILL_ROW), REWRITTEN)
+    assert out == (None, None)                                  # the runner has nothing left to patch
+    (cid, kw), = writes
+    assert cid == 1 and kw["new_text"] == "A fresh brief of the meeting." and kw["new_quality"] == "rewritten"
+    assert kw["old_text"] is None and kw["run_id"].startswith("nightly-fill-") and len(kw["run_id"]) == len("nightly-fill-2026-12-06")
+    assert store.decided and store.decided[0][0] == 1 and store.decided[0][1]["outcome"] == "rewritten"
+
+
+def test_m5_uses_the_stored_page_and_does_not_fetch(monkeypatch):
+    _, seen, _, pages, store, _ = _fill(monkeypatch, dict(FILL_ROW), REWRITTEN)
+    assert pages == [] and store.saved == []
+    assert seen["page"].how == "stored:scrape" and seen["force"] is True and seen["prices"] == [10.0]
+
+
+def test_m5_without_stored_text_the_page_is_read_and_stored(monkeypatch):
+    _, seen, _, pages, store, _ = _fill(monkeypatch, dict(FILL_ROW), REWRITTEN, store=_FillStore(None))
+    assert len(pages) == 1 and pages[0] == {"id": 7, "society": "SOC"} and store.saved == [(1, "ok")]
+    assert seen["page"].how == "httpx"
+
+
+def test_m5_uses_make_llm_not_the_runners_general_chain(monkeypatch):
+    _, seen, _, _, _, used = _fill(monkeypatch, dict(FILL_ROW), REWRITTEN, llm="DESC-LLM")
+    assert seen["llm"] == "DESC-LLM" and seen["made"] == [1] and used == []
+
+
+@pytest.mark.parametrize("res", [
+    _DR.RewriteResult("left", None, "left:timeout", code="timeout"),
+    _DR.RewriteResult("blank", None, "blank:hard_junk:fetch_failed", code="fetch_failed"),
+    _DR.RewriteResult("unchanged_ok", None, "already_ok"),
+    _DR.RewriteResult("rewritten", None, "empty"),
+])
+def test_m5_nothing_else_is_written(monkeypatch, res):
+    out, _, writes, _, store, _ = _fill(monkeypatch, dict(FILL_ROW), res)
+    assert out == (None, None) and writes == []
+    # N5 + FV-D: the decision is recorded at the current page fingerprint (batch rule). A failure (a 'left', or a blank that
+    # carries a failure code, transient or not) is 'left:<code>' with attempts 1 - retried by the shared cooldown / 3-tries rule;
+    # a success (unchanged_ok) resets the attempts
+    (cid, kw), = store.decided
+    assert kw["fingerprint"] == _stored().fingerprint and kw["outcome"] != "rewritten"
+    if res.action == "unchanged_ok":
+        assert kw == {"fingerprint": _stored().fingerprint, "outcome": "unchanged_ok"}      # mark_decided resets attempts to 0
+    else:
+        assert kw["outcome"].startswith("left:") and kw["attempts"] == 1
+
+
+def test_m5_a_refused_write_is_not_marked_decided(monkeypatch):
+    _, _, writes, _, store, _ = _fill(monkeypatch, dict(FILL_ROW), REWRITTEN, writer_ok=False)
+    assert len(writes) == 1 and store.decided == []
+
+
+def test_m5_protected_and_deliberately_blanked_rows_are_never_refilled(monkeypatch):
+    for q in ("blanked_wrong_info", "blanked"):
+        row = {**FILL_ROW, "description_quality": q, "description_checked_at": "2026-12-05T10:00:00"}
+        out, seen, writes, pages, store, _ = _fill(monkeypatch, row, REWRITTEN)
+        assert out == (None, None) and writes == [] and "row" not in seen and pages == []
+    row = {**FILL_ROW, "description": "a stub", "description_quality": "blanked_wrong_info"}   # even with a stub text
+    _, seen, writes, _, _, _ = _fill(monkeypatch, row, REWRITTEN)
+    assert writes == [] and "row" not in seen
+
+
+def test_m5_low_source_budget_starts_nothing(monkeypatch):
+    out, seen, writes, _, _, _ = _fill(monkeypatch, dict(FILL_ROW), REWRITTEN, budget=10.0)
+    assert out == (None, None) and writes == [] and "row" not in seen
+
+
+def test_m5_a_stub_is_overwritten_with_a_compare_and_swap_on_the_old_text(monkeypatch):
+    _, _, writes, _, _, _ = _fill(monkeypatch, {**FILL_ROW, "description": "stub text"}, REWRITTEN)
+    assert writes[0][1]["old_text"] == "stub text"
+
+
+def test_m5_no_database_client_means_nothing_is_written(monkeypatch):
+    monkeypatch.setattr(_F, "_own_society", lambda r: None)
+    monkeypatch.setattr(_F, "_fill_client", lambda: None)
+    monkeypatch.setattr(_DR, "process_row", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no")))
+    assert _F.fix_description(dict(FILL_ROW), "", _no_llm) == (None, None)
+
+
+def test_m5_a_crash_never_escapes(monkeypatch):
+    monkeypatch.setattr(_F, "_own_society", lambda r: None)
+    monkeypatch.setattr(_DR, "process_row", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    assert _F.fix_description(dict(FILL_ROW), "", _no_llm, client=object(), store=_FillStore(_stored()),
+                              writer=lambda *a, **k: True) == (None, None)
+
+
+def test_m5_the_registry_routes_to_the_round_c_fixer():
+    from remediator.fixers import REGISTRY
+    assert REGISTRY["description"] is _F.fix_description
+    import inspect
+    assert "llm_call(" not in inspect.getsource(_F.fix_description) and "llm_call(" not in inspect.getsource(_F._fill)
+
+
+def test_plain_empty_checked_row_is_still_a_gap_but_blanked_ones_are_not():
     from remediator.detector import detect_gaps
-    row = {"id": 9, "conference_name": "Spring Urology Meeting", "_page_html": GOOD_HTML,
-           "description": None, "description_quality": "empty", "description_checked_at": "2026-12-05T10:00:00"}
-    assert fix_description(dict(row), "", _no_llm)[0]
+    row = {"id": 9, "conference_name": "Spring Urology Meeting", "description": None, "description_quality": "empty",
+           "description_checked_at": "2026-12-05T10:00:00"}
     assert "description" in detect_gaps(row, True)
     assert "description" not in detect_gaps({**row, "description_quality": "blanked"}, True)
 
 
-def test_heuristic_text_is_whole_sentences_not_a_slice():
-    import inspect
-    from remediator.fixers import description as F
-    assert "[:320]" not in inspect.getsource(F.fix_description)
-    val, method = fix_description({"id": 8, "conference_name": "Spring Urology Meeting", "_page_html": GOOD_HTML}, "", _no_llm)
-    assert method == "heuristic_overview" and val.endswith(".") and val == LONG_OK
+class _NoStore:
+    """description_store stand-in: nothing stored, nothing written."""
+    @staticmethod
+    def load(client, ids):
+        return {}
+
+    @staticmethod
+    def load_strict(client, ids):
+        return {}
+
+    @staticmethod
+    def as_page_result(sp):
+        return None
+
+    @staticmethod
+    def save_page(client, cid, page, previous=None):
+        return None
+
+    @staticmethod
+    def mark_decided(client, cid, **kw):
+        return True
+
+    @staticmethod
+    def fingerprint(t):
+        import description_store
+        return description_store.fingerprint(t)
 
 
-def test_publishable_uses_the_source_society_and_the_title_n7(monkeypatch):
-    from remediator.fixers import description as F
-    seen = {}
-    real = F.description_quality.check_description
-    def spy(text, **kw):
-        seen["organiser"] = kw.get("organiser")
-        return real(text, **kw)
-    monkeypatch.setattr(F.description_quality, "check_description", spy)
-    monkeypatch.setattr(F, "_own_society", lambda row: "RCPsych")
-    styl = {}
-    realp = F.description_quality.passes_style
-    monkeypatch.setattr(F.description_quality, "passes_style", lambda t, **kw: styl.update(kw) or realp(t, **kw))
-    F._publishable(LONG_OK, {"id": 1, "conference_name": "Spring Urology Meeting", "source_id": 7})
-    assert seen["organiser"] == ["RCPsych"] and styl.get("title") == "Spring Urology Meeting"
+NOSTORE = _NoStore()
+
+
+def PAGE(row, *, source=None, browser=None):
+    from description_pages import PageResult
+    return PageResult("ok", "A page of prose about the event. " * 12, row.get("source_url"), "httpx")
 
 
 def _batch(monkeypatch, rows, result, **kw):
@@ -142,7 +266,7 @@ def _batch(monkeypatch, rows, result, **kw):
         return True
     log = F.rewrite_batch(rows, {}, lambda cid, fld, val, expected=None: writes.append((cid, fld, val)) or True,
                           llm=lambda p: None, cap=kw.get("cap", 5), time_left=lambda: None, pace=lambda u: None,
-                          writer=writer, client=object())
+                          writer=writer, client=object(), page_getter=PAGE, store=NOSTORE)
     return log, writes, seen
 
 
@@ -196,6 +320,106 @@ def test_l11_rewrite_batch_writes_go_through_write_with_backup_with_a_nightly_ru
         calls.append((cid, kw))
         return True
     F.rewrite_batch(BAD_ROWS, {}, lambda cid, fld, val, expected=None: direct.append(fld) or True, llm=lambda p: None,
-                    cap=5, time_left=lambda: None, pace=lambda u: None, writer=writer, client=object())
+                    cap=5, time_left=lambda: None, pace=lambda u: None, writer=writer, client=object(),
+                    page_getter=PAGE, store=NOSTORE)
     assert len(calls) == 1 and calls[0][1]["run_id"].startswith("nightly-") and calls[0][1]["old_text"] == "a b c"
     assert "description" not in direct          # never the bare CAS patch
+
+
+from datetime import datetime, timezone  # noqa: E402
+
+
+def test_select_rewrite_rows_uses_assess_stored_decisions_and_queue_order():
+    import description_store as ST
+    from remediator.fixers import description as F
+    good = ("The Spring Urology Meeting brings together surgeons and trainees to discuss advances in stone management, "
+            "reconstructive surgery and robotic techniques. It is aimed at urology consultants, registrars and specialist nurses.")
+    rows = [
+        {"id": 1, "conference_name": "Spring Urology Meeting", "description": good, "start_date": "2027-05-01"},     # OK text
+        {"id": 2, "conference_name": "Spring Urology Meeting", "description": None, "start_date": "2027-06-01"},     # missing
+        {"id": 3, "conference_name": "Spring Urology Meeting", "description": good, "start_date": "2027-04-01"},     # OK but flagged
+        {"id": 4, "conference_name": "Spring Urology Meeting", "description": good, "start_date": "2027-03-01"},     # OK, page moved
+        {"id": 5, "conference_name": "Spring Urology Meeting", "description": "a b c", "start_date": "2027-02-01"},  # failing but decided
+        {"id": 6, "conference_name": "Spring Urology Meeting", "description": good, "start_date": "2027-07-01",
+         "description_quality": "blanked_wrong_info"},
+    ]
+    st = {3: ST.StoredPage(3, outcome="ok", fingerprint="x", desc_outcome="flagged:date_mismatch"),
+          4: ST.StoredPage(4, outcome="ok", fingerprint="new", desc_fingerprint="old", desc_outcome="unchanged_ok"),
+          5: ST.StoredPage(5, outcome="ok", fingerprint="same", desc_fingerprint="same", desc_outcome="left:rejected_by_check",
+                           desc_attempts=1, desc_decided_at=datetime.now(timezone.utc).isoformat())}
+    got = [r["id"] for r in F.select_rewrite_rows(rows, {}, 10, st)]
+    assert got == [4, 3, 2]                        # by start_date; 1 OK, 5 remembered, 6 permanently blanked
+    assert [r["id"] for r in F.select_rewrite_rows(rows, {}, 2, st)] == [4, 3]
+
+
+# ---------------------------------------------------------------- FV-E2 (round C, proof-check wave 3)
+import time as _time  # noqa: E402
+
+
+def test_fve2_f2_a_fill_whose_text_equals_the_stored_stub_is_recorded_unchanged_ok_without_a_write(monkeypatch):
+    same = "A fresh brief of the meeting."
+    _, _, writes, _, store, _ = _fill(monkeypatch, {**FILL_ROW, "description": same}, REWRITTEN, writer_ok=False)
+    assert writes == []
+    (cid, kw), = store.decided
+    assert kw == {"fingerprint": _stored().fingerprint, "outcome": "unchanged_ok"}
+
+
+def test_fve2_f3_a_failed_fill_is_recorded_as_a_forced_attempt(monkeypatch):
+    _, _, _, _, store, _ = _fill(monkeypatch, dict(FILL_ROW), _DR.RewriteResult("left", None, "left:timeout", code="timeout"))
+    (cid, kw), = store.decided
+    assert kw["outcome"] == "left:timeout:forced" and kw["attempts"] == 1
+
+
+def test_fve2_f7_a_call_is_cut_off_at_the_time_left_not_at_45_seconds():
+    import threading
+    gate = threading.Event()
+    calls = []
+
+    def slow(prompt):
+        calls.append(prompt)
+        gate.wait(3.0)
+        return _DR.LLMReply("late", "m")
+    t0 = _time.time()
+    reply = _F._deadline_llm(slow, _time.time() + 0.3)("p")
+    elapsed = _time.time() - t0
+    gate.set()
+    assert reply.error == "timeout" and reply.text is None and elapsed < 1.5
+
+
+def test_fve2_f7_a_second_call_is_not_started_with_less_than_60_seconds_left():
+    calls = []
+
+    def fast(prompt):
+        calls.append(prompt)
+        return _DR.LLMReply("x", "m")
+    llm = _F._deadline_llm(fast, _time.time() + 50)             # 50 s left
+    assert llm("a").text == "x"                                   # the first call may start
+    assert llm("b").error == "timeout" and calls == ["a"]         # the second may not
+    llm = _F._deadline_llm(fast, _time.time() + 300)
+    assert llm("a").text == "x" and llm("b").text == "x"          # plenty of time: both allowed
+
+
+def test_fve2_f7_fills_stop_for_the_source_once_they_used_the_fill_time_budget(monkeypatch):
+    monkeypatch.setenv("DESCRIPTION_FILL_MAX_SECONDS", "0.05")
+
+    def slow_process(r, **k):
+        _time.sleep(0.12)
+        return REWRITTEN
+    seen = {}
+    monkeypatch.setattr(_DR, "process_row", slow_process)
+    monkeypatch.setattr(_F, "_own_society", lambda r: "SOC")
+    monkeypatch.setattr(_F, "_source_budget_left", lambda: None)
+    monkeypatch.setattr(_F, "_tier_prices", lambda c, i: [10.0])
+    monkeypatch.setattr(_F, "_LLM", None)
+    monkeypatch.setattr(_DR, "make_llm", lambda *a, **k: "LLM")
+    writes = []
+    for rid in (1, 2, 3):
+        _F.fix_description({**FILL_ROW, "id": rid}, "", _no_llm, client=object(), store=_FillStore(_stored()),
+                           writer=lambda c, cid, **kw: writes.append(cid) or True, page_getter=lambda *a, **k: None)
+    assert writes == [1]                                          # the first fill used the budget: the rest wait for tomorrow
+    assert _F.fill_max_seconds() == 0.05
+
+
+def test_fve2_f7_the_fill_time_budget_defaults_to_180_seconds(monkeypatch):
+    monkeypatch.delenv("DESCRIPTION_FILL_MAX_SECONDS", raising=False)
+    assert _F.fill_max_seconds() == 180.0

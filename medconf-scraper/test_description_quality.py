@@ -15,6 +15,8 @@ from description_quality import (
 
 _FX = os.path.join(os.path.dirname(__file__), "test_fixtures", "descriptions", "real_rows.json")
 ROWS = {r["id"]: r for r in json.load(open(_FX, encoding="utf-8"))}
+ROWS_C = {r["id"]: r for r in json.load(open(os.path.join(os.path.dirname(__file__), "test_fixtures", "descriptions",
+                                                          "round_c_rows.json"), encoding="utf-8"))}
 
 
 def run(row, **kw):
@@ -192,11 +194,20 @@ def test_null_on_no_good_is_the_harmful_set():
 
 
 def test_contains_logistics_strict_and_soft():
+    # round C: a date / venue is allowed; a fee word, a price, a link or a registration instruction still fails
     t = ("This two-day course covers laparoscopic suturing, energy devices and safe entry for surgical trainees, with "
          "supervised simulation and structured feedback. It runs on 12 March 2027 at the Royal Hospital.")
-    assert check_description(t, title="Laparoscopic suturing course", start_date="2027-03-12").reason == "contains_logistics"
-    soft = check_description(t, title="Laparoscopic suturing course", start_date="2027-03-12", strict_style=False)
+    assert check_description(t, title="Laparoscopic suturing course", start_date="2027-03-12").ok
+    fee = t + " Early bird places cost less for members."
+    assert check_description(fee, title="Laparoscopic suturing course", start_date="2027-03-12").reason == "contains_logistics"
+    soft = check_description(fee, title="Laparoscopic suturing course", start_date="2027-03-12", strict_style=False)
     assert soft.ok and soft.flags == ("contains_logistics",)
+    price = t + " The fee is £250 per delegate."
+    assert check_description(price, title="Laparoscopic suturing course", start_date="2027-03-12").reason == "contains_logistics"
+    for instr in (" Register now to secure a place.", " Booking is now open for all grades.", " Registration opens early in 2027.",
+                  " Email events@college.org.uk for details.", " See www.example.org/course for the programme."):
+        assert check_description(t + instr, title="Laparoscopic suturing course", start_date="2027-03-12").reason \
+            in ("contains_logistics", "junk_markup"), instr
     assert logistics_contradictions(t, start_date="2027-03-12", end_date="2027-03-13") == []
     bad = logistics_contradictions(t, start_date="2027-04-02", end_date="2027-04-03")
     assert bad and bad[0].startswith("date contradicts")
@@ -220,7 +231,9 @@ def test_contradictions_dates_prices_places():
     assert logistics_contradictions(t, prices=[250]) == []
     assert logistics_contradictions(t, prices=[300, 400])[0].startswith("price contradicts")
     assert logistics_contradictions(t, prices=None) == []
-    assert logistics_contradictions("Held on 3 May 2027 in Leeds.", start_date=None, city=None) == []
+    # a field that is not stored cannot contradict a DATE; a PLACE is fail-closed (FV-F): a row that stores no place owns none
+    assert logistics_contradictions("Held on 3 May 2027 in Leeds.", start_date=None, city=None) == ["place contradicts stored city/venue: Leeds"]
+    assert logistics_contradictions("Held on 3 May 2027.", start_date=None, city=None) == []
     assert logistics_contradictions("Held in Leeds on 3 May 2027.", start_date="2027-05-03", city="Leeds") == []
 
 
@@ -235,7 +248,9 @@ def test_passes_style():
     assert passes_style(GOOD_STYLE)
     assert any("sentences" in i for i in style_issues("One sentence only that is far too short."))
     assert any("words" in i for i in style_issues("First sentence here. Second sentence here."))
-    assert any("logistics" in i for i in style_issues(GOOD_STYLE + " It runs on 3 May 2027."))
+    assert not any("logistics" in i for i in style_issues(GOOD_STYLE.replace("laparoscopic", "laparoscopic (3 May 2027, Leeds)"),
+                                                           city="Leeds"))
+    assert any("logistics" in i for i in style_issues(GOOD_STYLE + " Fees are £250."))
     assert not passes_style(GOOD_STYLE.replace("laparoscopic", "£250 laparoscopic"))
     assert style_issues("") == ["empty"]
 
@@ -290,15 +305,15 @@ def test_good_descriptions_pass(title, text):
     assert res.ok, (title, res)
 
 
-def test_advance_he_external_examiners_full_text_is_style_only():
+def test_advance_he_external_examiners_full_text_passes_now_that_dates_are_allowed():
     r = {"conference_name": "Personal Development Course 5 – 26/27", "start_date": "2027-02-19", "end_date": "2027-02-26",
          "description": "The only training course for external examiners in the UK, this two-part online course aims to "
          "support the comparability of degree standards across the HE Sector. The modules will run from 09:15 to 13:00 "
          "on 19 & 26 February 2027."}
-    assert run(r).reason == "contains_logistics"            # owner style: no dates
-    soft = run(r, strict_style=False)
-    assert soft.ok and "contains_logistics" in soft.flags   # accurate, not broken
-    assert logistics_contradictions(r["description"], start_date="2027-02-19", end_date="2027-02-26") == []
+    assert run(r).ok                                        # round C: dates / times are allowed
+    assert logistics_contradictions(r["description"], start_date="2027-02-19", end_date="2027-02-26", country="United Kingdom") == []
+    moved = logistics_contradictions(r["description"], start_date="2027-03-19", end_date="2027-03-26", country="United Kingdom")
+    assert moved and moved[0].startswith("date contradicts")        # the nightly D4 check still catches a wrong date
 
 
 def test_rcr_dropin_stored_text_has_meeting_credentials():
@@ -322,25 +337,82 @@ SABCS = ("The San Antonio Breast Cancer Symposium is a meeting for oncologists, 
          "clinicians and scientists who treat or study the disease.")
 
 
-def test_city_in_title_is_not_a_venue_mention():
+def test_city_and_venue_are_allowed_in_the_text():
     kw = dict(title=SABCS_T, city="San Antonio", venue_name=None)
     assert check_description(SABCS, **kw).ok
     assert style_issues(SABCS, city="San Antonio", title=SABCS_T) == []
-    # without the title exemption the same text is flagged
-    assert any("venue" in i for i in style_issues(SABCS, city="San Antonio"))
-    # a real venue mention for another city still fails
-    assert not check_description(SABCS + " It is held in Dallas.", title=SABCS_T, city="Dallas").ok
-    mex = SABCS.replace("San Antonio Breast Cancer Symposium", "Global Dental Congress Mexico City")
-    assert check_description(mex, title="Global Dental Congress 2027 Mexico City", city="Mexico City").ok
+    assert style_issues(SABCS, city="San Antonio") == []                # a city mention is not logistics any more
+    assert check_description(SABCS + " It is held in Dallas.", title=SABCS_T, city="Dallas").ok
 
 
-def test_organiser_name_containing_a_city_is_not_a_venue():
+def test_organiser_name_containing_a_city_is_fine_and_so_is_a_venue_mention():
     t = ("The Basic Surgical Skills course from the Royal College of Surgeons of Edinburgh teaches knot tying, "
          "suturing and tissue handling to trainees through supervised practice stations and short demonstrations "
          "delivered by experienced surgical tutors.")
     assert check_description(t, title="Basic Surgical Skills", city="Edinburgh").ok
-    assert not check_description(t.replace("Royal College of Surgeons of Edinburgh", "organisers")
-                                 + " Sessions run in Edinburgh.", title="Basic Surgical Skills", city="Edinburgh").ok
+    assert check_description(t.replace("Royal College of Surgeons of Edinburgh", "organisers")
+                             + " Sessions run in Edinburgh.", title="Basic Surgical Skills", city="Edinburgh").ok
+
+
+# ---- round C: junk that never stays, and text that only says when / where
+
+def test_cookie_consent_widget_text_is_junk_pas_2990():
+    r = ROWS_C[2990]
+    assert run(r).reason == "junk_markup"
+    assert check_description("Accept Deny View preferences Save preferences Manage consent {title} {title}", title="PAS 2027").reason == "junk_markup"
+    t = ("Performance cookies are used to understand and analyze the key performance indexes of the website which helps in "
+         "delivering a better user experience for the visitors to the site and its pages.")
+    assert check_description(t, title="AANS Section Meeting").reason == "junk_markup"
+
+
+@pytest.mark.parametrize("t", [
+    "Dial in for live support. Join the meeting here Meeting ID: 000 000 000 Passcode: XXXXXXXX",
+    "Joining instructions will be emailed to registered delegates before the Zoom meeting starts for everyone on the course.",
+    "To join the webinar, use the Zoom link and the passcode that you receive in your confirmation message from the college.",
+])
+def test_joining_instructions_are_junk(t):
+    assert check_description(t, title="Portfolio Pathway Drop-in").reason == "junk_markup"
+
+
+def test_rcr_1706_and_1707_real_rows_are_junk_but_the_plain_dropin_sentence_is_not():
+    for rid in (1706, 1707):
+        assert run(ROWS_C[rid]).reason == "junk_markup"
+    ok = ("Dial in for live Portfolio Pathway Support. This is an open drop-in session; you’re welcome to join without "
+          "registering. However, if you choose to register, you'll receive the event link via email along with reminder emails.")
+    assert check_description(ok, title="RCR Portfolio Pathway Drop-in Clinic").reason != "junk_markup"
+
+
+def test_menu_heading_runs_are_junk_sabcs_1096():
+    assert run(ROWS_C[1096]).reason == "junk_markup"
+    flat = ("Goals of the Symposium Target Audience Symposium Location Executive Committee Program Planning Committee "
+            "Goals of the Symposium")
+    assert check_description(flat, title="SABCS 2027").reason == "junk_markup"
+    # a long organiser name inside a real sentence is not a menu
+    t = ("The British Society of Colposcopy and Cervical Pathology and The British Association of Gynaecological Pathologists "
+         "have put together this half day virtual course aimed at colposcopists and early career pathologists across the UK.")
+    assert check_description(t, title="Basic Cervical Histopathology Virtual Course 2027").ok
+
+
+def test_text_that_only_states_when_and_where_is_a_template():
+    t = ("The ESMO Gynaecological Cancers Congress 2027 will take place from 16 to 18 June 2027 in Vienna, Austria, with "
+         "sessions also available through a dedicated virtual platform.")
+    r = check_description(t, title="ESMO Gynaecological Cancers Congress 2027", start_date="2027-06-16", city="Vienna")
+    assert r.reason == "template"
+    inv = "Join us on Tuesday, 16 March 2027 at thestudio, Birmingham, for the BSG BSH Disorders of Iron Metabolism: Haemochromatosis & Iron Deficiency event."
+    assert check_description(inv, title="BSG BSH Disorders of Iron Metabolism: Haemochromatosis & Iron Deficiency", city="Birmingham").reason == "template"
+    # a date and a place WITH content stay fine, and a short topical sentence without date / place is not touched
+    ok = ("The Spring Urology Meeting runs on 4 and 5 March 2027 in Leeds, with talks on stone management, robotic "
+          "techniques and reconstruction for registrars, consultants and specialist nurses across the region.")
+    assert check_description(ok, title="Spring Urology Meeting", start_date="2027-03-04", city="Leeds").ok
+    mimms = "Major Incident Medical Management and Support (MIMMS) is a 2-day course covering the medical response to major incidents at the scene."
+    assert check_description(mimms, title="Major Incident Medical Management and Support (MIMMS)").ok
+
+
+def test_dates_months_years_and_places_never_fail_a_check():
+    t = ("The annual symposium brings together clinicians to discuss cardiac imaging in Leeds on 4 March 2027 at the "
+         "Royal Hospital, with talks on CT, MRI and echocardiography for the whole multidisciplinary team in March.")
+    assert check_description(t, title="Cardiac Imaging Symposium 2027", start_date="2027-03-04", city="Leeds",
+                             venue_name="Royal Hospital").ok
 
 
 def test_word_range_is_30_to_90_with_2_or_3_sentences():
@@ -350,3 +422,68 @@ def test_word_range_is_30_to_90_with_2_or_3_sentences():
     assert any("words" in i for i in style_issues(mk(24)))
     assert any("words" in i for i in style_issues(mk(96)))
     assert any("sentences" in i for i in style_issues("One sentence only " * 8 + "."))
+
+
+# ---- FV-A M2: consent-widget rules must not hit ordinary medical prose
+
+M2_PROSE = [
+    ("Palliative Care Study Day", "The Palliative Care Study Day teaches ward staff how to support patients who accept or "
+     "decline treatment, with case discussions on capacity, advance care planning and communicating with families."),
+    ("Imaging Appropriateness Course", "The Imaging Appropriateness Course covers when imaging is strictly necessary in children "
+     "and adults, using audit cases, referral guidelines and discussion of repeat scans with experienced radiologists."),
+    ("Consent and Capacity Workshop", "The Consent and Capacity Workshop explains how clinicians record the preferences of patients "
+     "who reject or refuse an intervention, and how to manage consent when a patient's wishes change during care."),
+]
+
+
+@pytest.mark.parametrize("title,text", M2_PROSE)
+def test_m2_normal_prose_with_accept_decline_or_strictly_necessary_is_not_junk(title, text):
+    r = check_description(text, title=title)
+    assert r.reason != "junk_markup", r
+
+
+@pytest.mark.parametrize("text", [
+    "Accept Deny View preferences",
+    "Accept all Reject all",
+    "Accept Reject Cookie settings",
+    "Strictly necessary cookies Always active Functional cookies Analytics cookies Save preferences",
+    "We use cookies on this site. Strictly necessary Accept Decline",
+    "se purposes Accept Deny View preferences Save preferences View preferences {title} {title} {title} Manage consent",
+    "Performance cookies are used to understand and analyze the key performance indexes of the website which helps in "
+    "delivering a better user experience for the visitors to the site and its pages.",
+])
+def test_m2_real_widget_strings_are_still_junk(text):
+    assert check_description(text, title="AANS Section Meeting").reason == "junk_markup"
+
+
+def test_m2_pas_2990_row_is_still_junk_and_title_case_prose_is_not_a_heading_run():
+    assert run(ROWS_C[2990]).reason == "junk_markup"
+    assert run(ROWS_C[1096]).reason == "junk_markup"                      # SABCS menu headings
+    t = ("The Annual Scientific Meeting of the Faculty of Dental Surgery brings the Programme Committee, the Executive "
+         "Board and Regional Advisers together to review the Training Curriculum and Examination Standards for trainees.")
+    assert check_description(t, title="Annual Scientific Meeting of the Faculty of Dental Surgery").reason != "junk_markup"
+
+
+def test_clock_time_range_is_not_an_older_year():
+    """'10 February 1900-2100hrs' on a 2027 event is an evening time, not the year 1900 (row 4399 re-ask)."""
+    from description_quality import check_description
+    t = ("The SAM Educational Evening on 10 February 1900-2100hrs covers critical care outreach for acute physicians. "
+         "Delegates hear talks on recognising deteriorating patients and on escalation pathways in hospital.")
+    r = check_description(t, title="SAM Educational Evening", start_date="2027-02-10", end_date="2027-02-10",
+                          city=None, venue_name=None, prices=[], edition=None)
+    assert r.reason != "wrong_edition", r
+    old = check_description(t.replace("1900-2100hrs", "1900"), title="SAM Educational Evening",
+                            start_date="2027-02-10", end_date="2027-02-10", city=None, venue_name=None, prices=[], edition=None)
+    assert old.reason == "wrong_edition"      # a real older year after a month is still caught
+
+
+def test_multi_site_list_naming_the_stored_city_is_not_a_conflict():
+    """FV-F (owner, 2026-12-06, replaces the multi-site exception of the first fact-check dry run): a list of sites that includes
+    the stored city is NOT excused any more - every other site named still conflicts (some accurate sentences are dropped by
+    design); the stored city on its own is fine."""
+    from description_quality import place_conflicts
+    assert place_conflicts("The course runs in London and in Manchester.", city="London") == ["Manchester"]
+    assert place_conflicts("Workshops are held in Edinburgh and Birmingham.", city="Edinburgh") == ["Birmingham"]
+    assert place_conflicts("The course runs in London.", city="London") == []
+    assert place_conflicts("The course runs in Leeds and in Manchester.", city="London") != []
+    assert place_conflicts("The congress meets in Vienna.", city="Berlin") != []

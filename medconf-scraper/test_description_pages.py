@@ -1,6 +1,7 @@
 """description_pages.get_event_page: interface contract, generic page path, refusals, per-source hooks.
 Network, database and browser are injected; fixtures are small structural copies (no personal data)."""
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -243,7 +244,8 @@ def test_advance_he_feed_with_only_type_times_prices_is_no_usable_text():
     fetch = lambda u: fx("advance_he_feed_title_only.json") if "wp-json" in u else None  # noqa: E731
     res = P.get_event_page(r, source={"id": 53}, browser=None, world=world(source_id=53), robots_ok=ALLOW, fetch=fetch)
     assert res.outcome == "no_usable_text" and res.how == "extractor:advance_he_feed"
-    assert "no prose" in res.detail
+    # the date-only line ("Tue 4 May 2027 - Tue 4 May 2027") is now dropped as noise, so the hook reports an empty record
+    assert "no prose" in res.detail or "no content" in res.detail
 
 
 def _sccm_row(title, idx):
@@ -369,3 +371,431 @@ def test_hook_fetches_are_robots_gated():
     res = P.get_event_page(r, source={"id": 53}, browser=None, world=world(source_id=53),
                            robots_ok=lambda u: False, fetch=lambda u: fetched.append(u))
     assert res.outcome == "refused" and not fetched
+
+
+# ================================================================ round C: main-content cleaning, page_from_html
+
+LIVE = Path(__file__).parent / "test_fixtures" / "descriptions" / "pages"
+
+
+def live(name: str) -> str:
+    return (LIVE / name).read_text(encoding="utf-8")
+
+
+def lines_of(html: str):
+    return P.clean_page_text(html).split("\n")
+
+
+def prose_page(inner: str, head: str = "") -> str:
+    return f"<html><head><title>Spring Leadership Conference</title>{head}</head><body>{inner}</body></html>"
+
+
+PROSE = ("The Spring Leadership Conference brings clinicians together for two days of practical sessions on leading "
+         "teams, running quality improvement projects and supporting colleagues through change.")
+
+
+# ---- ASN 3149 (Kidney Week 2027): menu words can never reach the writer
+
+ASN_MENU_TOPICS = [
+    "Board Review Course & Update", "Kidney Week Highlights - International", "AKI: From Bench to Bedside",
+    "Nephrology Self-Assessment Program (nephSAP)", "Kidney Self-Assessment Program (KSAP)",
+    "Maintenance of Certification (MOC)", "Cardiovascular-Kidney-Metabolic (CKM) Syndrome",
+    "Diabetic Kidney Disease Collaborative", "Nephrologists Transforming Dialysis Safety",
+    "PhD Students and Postdoctoral Research Fellows", "Loan Mitigation Program", "Nephrology Subspecialty Training",
+    "Legislative Action Center", "Policy Updates RSS Feed", "Clinician Educator Grant",
+    "Member Benefits Summary", "Fellow of the ASN (FASN)", "ASN Compensation Tool", "Request Missing Publication",
+]
+
+
+def _asn_variants():
+    html = live("asn_3149_kidneyweek.html")
+    # the same page on a site that builds its header / menu / footer from <div>s (no semantic tags): only the
+    # class / id tokens (main_nav, megamenu, top-bar-wrapper, footer-widget ...) identify the chrome
+    div_only = re.sub(r"(?i)<(/?)(nav|header|footer)\b", r"<\1div", html)
+    return {"as served": html, "div-only chrome": div_only}
+
+
+def test_asn_3149_menu_topics_are_in_the_fixture_but_never_in_the_cleaned_text():
+    for label, html in _asn_variants().items():
+        for topic in ASN_MENU_TOPICS:
+            assert topic in html.replace("&amp;", "&"), topic                  # the menu really is on the page
+        text_lines = [ln.lower() for ln in lines_of(html)]
+        for topic in ASN_MENU_TOPICS:
+            assert not any(topic.lower() in ln for ln in text_lines), (label, topic)
+        assert any("kidney week 2027 will be held october 27-31, 2027" in ln for ln in text_lines), label
+
+
+def test_asn_3149_social_feed_address_and_translate_widget_are_not_page_text():
+    for label, html in _asn_variants().items():
+        t = P.clean_page_text(html)
+        for junk in ("#KidneyWk on X", "RT @", "The webpage has been translated", "Automatically load all pages",
+                     "1401 H St", "The Latest on X"):
+            assert junk not in t, (label, junk)
+
+
+# ---- SABCS: the menu-heading run (an in-page anchor list) and the SEO meta description built from it
+
+def test_sabcs_menu_heading_run_is_not_page_text():
+    t = P.clean_page_text(live("sabcs_overview.html"))
+    assert "Goals of the Symposium Target Audience" not in t
+    assert "Target Audience Symposium Location Executive Committee" not in t
+    first = t.split("\n")[0]
+    assert first.startswith("The San Antonio Breast Cancer Symposium")        # the meta line lost its menu run
+    assert "designed to provide state-of-the-art information" in t             # the real prose stays
+
+
+def test_sabcs_meta_trim_needs_two_removed_menu_items():
+    html = prose_page("<h1>Spring Leadership Conference</h1><p>" + PROSE + "</p>",
+                      '<meta name="description" content="Spring Leadership Conference two days of practice for clinicians">')
+    assert "Spring Leadership Conference two days" in P.clean_page_text(html)  # nothing removed -> meta untouched
+
+
+# ---- PAS 2990: cookie / consent widget text and a key-dates grid
+
+def test_pas_2990_consent_words_and_date_grid_are_absent():
+    html = live("pas_2990_key_dates.html")
+    assert "technical storage" in html and "cmplz" in html                     # the consent dialog is on the page
+    t = P.clean_page_text(html)
+    for junk in ("Accept", "Deny", "View preferences", "Save preferences", "Manage consent", "{title}",
+                 "technical storage", "Call for Volunteers", "September 16, 2026"):
+        assert junk not in t, junk
+    res = P.page_from_html(row(conference_name="PAS 2027", source_url="https://www.pas-meeting.org/2027-key-dates/",
+                               start_date="2027-04-30"),
+                           "https://www.pas-meeting.org/2027-key-dates/", html, world=world())
+    assert res.outcome == "no_usable_text"
+
+
+def test_the_stored_pas_garbage_line_is_dropped_by_both_cleaners():
+    junk = ("se purposes Accept Deny View preferences Save preferences View preferences {title} {title} {title} "
+            "Manage consent")
+    assert P.clean_plain_text(junk) == ""
+    assert P.clean_page_text(prose_page(f"<p>{junk}</p><p>{PROSE}</p>")).strip() == PROSE
+    for line in ("Accept", "Deny", "{{ event.title }}", "Manage consent", "View preferences"):
+        assert P.clean_plain_text(line) == ""
+
+
+# ---- RCSEng course: the session / booking block and availability go, the course prose stays
+
+def test_rcseng_course_sessions_prices_and_booking_buttons_are_not_page_text():
+    html = live("rcseng_524_course.html")
+    assert "durationDate" in html and "Book Now" in html and "LONDON, United Kingdom" in html
+    t = P.clean_page_text(html)
+    for junk in ("Book Now", "Pricing notes", "LONDON, United Kingdom", "WC2A", "Booking Options", "Course Fees"):
+        assert junk not in t, junk
+    assert not [ln for ln in t.split("\n") if P._DATE_RX.search(ln)]
+    assert "will increase your skills in laparoscopic surgery including suturing and knot tying" in t
+    assert "Where can I attend Inter Lap?" in t
+    assert "After attending this course, you will be able to:" in t
+
+
+# ---- wrappers: token matching, never substring
+
+def test_content_inside_section_header_entry_content_and_subheader_wrappers_is_kept():
+    html = prose_page(
+        '<div class="section-header"><div class="entry-content"><div class="subheader has-sidebar">'
+        '<div class="elementor-widget-container">' + f"<p>{PROSE}</p>" +
+        '<p>Delegates choose between workshops on coaching, difficult conversations and service redesign '
+        'across the two days, with time for discussion.</p></div></div></div></div>')
+    t = P.clean_page_text(html)
+    assert PROSE in t and "workshops on coaching" in t
+
+
+def test_chrome_by_role_aria_and_class_token_is_removed():
+    chrome = [
+        '<div role="navigation"><p>Home About Us Education Training Publications Membership Contact</p></div>',
+        '<div role="banner"><p>Welcome to our society website for every member</p></div>',
+        '<div aria-label="Main menu"><p>Quick links to every section of the site above</p></div>',
+        '<div class="site-footer"><p>Registered charity number 123456 and all the legal small print</p></div>',
+        '<div id="cookie-notice"><p>We use tracking to improve this site for you today</p></div>',
+        '<div class="cky-consent-container"><p>Customise your preferences for third party services</p></div>',
+        '<div class="mega-menu"><p>Courses Webinars Resources Careers Journals Archive</p></div>',
+        '<div class="related-events"><p>Another Course on Ultrasound for all trainees and consultants</p></div>',
+        '<div class="sidebar"><p>Latest news from around the college this week and more</p></div>',
+        '<div class="widget"><p>Follow our podcasts and newsletters for regular updates</p></div>',
+        '<div class="upcoming-events"><p>Some Other Meeting happening in the autumn of next year</p></div>',
+        '<div class="offcanvas"><p>Mobile drawer with the whole site map in it for phones</p></div>',
+    ]
+    t = P.clean_page_text(prose_page("<main>" + "".join(chrome) + f"<p>{PROSE}</p></main>"))
+    assert t.strip() == PROSE
+
+
+def test_a_chrome_classed_wrapper_around_main_or_the_h1_is_kept():
+    wrapped = prose_page('<div class="site-footer-layout page-wrapper"><main><h1>Spring Leadership Conference</h1>'
+                         f'<p>{PROSE}</p></main></div>')
+    assert PROSE in P.clean_page_text(wrapped)
+    soft = prose_page(f'<div class="sidebar"><h1>Spring Leadership Conference</h1><p>{PROSE}</p></div>')
+    assert PROSE in P.clean_page_text(soft)                 # a soft-kind wrapper around the page's <h1> stays
+    hard = prose_page(f'<div class="main-menu"><h1>Spring Leadership Conference</h1><p>{PROSE}</p></div>')
+    assert PROSE not in P.clean_page_text(hard)
+
+
+def test_nested_same_tag_chrome_is_removed_whole():
+    html = prose_page('<div class="footer"><div><div>Legal notice and privacy for site visitors</div></div>'
+                      '<div>Registered office address and company numbers everywhere</div></div>'
+                      f'<p>{PROSE}</p>')
+    assert P.clean_page_text(html).strip() == PROSE
+
+
+# ---- link lists, date grids, counters
+
+def test_link_lists_are_dropped_by_the_item_rule():
+    def ul(items):
+        return "<ul>" + "".join(items) + "</ul>"
+    link = lambda t: f'<li><a href="/x">{t}</a></li>'      # noqa: E731
+    names = ["Goals of the Symposium", "Target Audience Of The Symposium", "Symposium Location And Venue",
+             "Executive Committee Of The Symposium", "Program Planning Committee Members"]
+    plain = ["<li>Plain text item without a link here</li>", "<li>Another plain text item without link</li>"]
+    menu = ul([link(n) for n in names])
+    assert "Target Audience" not in P.clean_page_text(prose_page(menu + f"<p>{PROSE}</p>"))
+    three = ul([link(n) for n in names[:3]])
+    assert "Target Audience" in P.clean_page_text(prose_page(three + f"<p>{PROSE}</p>"))             # < 4 items
+    four_of_five = ul([link(n) for n in names[:4]] + plain[:1])
+    assert "Target Audience" not in P.clean_page_text(prose_page(four_of_five + f"<p>{PROSE}</p>"))    # 80 %
+    three_of_five = ul([link(n) for n in names[:3]] + plain)
+    assert "Target Audience" in P.clean_page_text(prose_page(three_of_five + f"<p>{PROSE}</p>"))       # 60 %
+    sentences = ul([f'<li><a href="/x">Item {i} explains how the course works in practice.</a></li>' for i in range(5)])
+    assert "explains how the course works" in P.clean_page_text(prose_page(sentences + f"<p>{PROSE}</p>"))
+    long_items = ul([f'<li><a href="/x">A very long link text with many more than six words {i}</a></li>' for i in range(5)])
+    assert "very long link text" in P.clean_page_text(prose_page(long_items + f"<p>{PROSE}</p>"))
+
+
+def test_date_tables_are_dropped_and_key_fact_tables_are_not():
+    grid = ("<table><tr><td>Session 1 workshop on coaching</td><td>12 March 2027</td></tr>"
+            "<tr><td>Session 2 workshop on feedback</td><td>13 March 2027</td></tr>"
+            "<tr><td>Session 3 closing plenary session</td><td>14 March 2027</td></tr></table>")
+    assert "workshop on coaching" not in P.clean_page_text(prose_page(grid + f"<p>{PROSE}</p>"))
+    iso = "<table><tr><td>Intake A runs for the whole day</td><td>2027-03-12</td></tr><tr><td>Intake B</td><td>2027-04-02</td></tr></table>"
+    assert "Intake A runs" not in P.clean_page_text(prose_page(iso + f"<p>{PROSE}</p>"))
+    slash = "<table><tr><td>Cohort one lectures on audit</td><td>12/03/2027</td></tr><tr><td>Cohort two</td><td>19/03/2027</td></tr></table>"
+    assert "Cohort one lectures" not in P.clean_page_text(prose_page(slash + f"<p>{PROSE}</p>"))
+    facts = ("<table><tr><td>Format</td><td>In person workshop for consultants and trainees</td></tr>"
+             "<tr><td>Audience</td><td>Consultants, trainees and nurses working on wards</td></tr>"
+             "<tr><td>Starts</td><td>12 March 2027</td></tr></table>")
+    assert "workshop for consultants and trainees" in P.clean_page_text(prose_page(facts + f"<p>{PROSE}</p>"))
+    dl = ("<dl><dt>12 March 2027</dt><dd>Opening workshop on coaching for teams</dd><dt>13 March 2027</dt>"
+          "<dd>Second workshop on feedback skills</dd></dl>")
+    assert "Opening workshop" not in P.clean_page_text(prose_page(dl + f"<p>{PROSE}</p>"))
+
+
+def test_availability_counters_and_calls_to_action_are_dropped_but_prose_about_capacity_stays():
+    drop = ["3 places left", "Only 12 places remaining", "Sold out", "Fully booked", "Book now", "Register now",
+            "Add to calendar", "Join the waiting list", "Places available: 4", "Only 3 places left - book now"]
+    keep = "Places are limited, with 20 places available on each course, so groups stay small and practical."
+    t = P.clean_page_text(prose_page("".join(f"<p>{d}</p>" for d in drop) + f"<p>{PROSE}</p><p>{keep}</p>"))
+    assert t.split("\n") == [PROSE, keep]
+    mixed = P.clean_plain_text("Join us for a full day of case discussions led by senior clinicians. Only 3 places left.")
+    assert mixed == "Join us for a full day of case discussions led by senior clinicians."
+
+
+def test_date_only_lines_and_caps_menu_strips_are_dropped():
+    html = prose_page("<p>April 30 - May 3, 2027</p><p>Tuesday 2nd March 2027</p><p>2027-03-12</p>"
+                      "<p>TIMETABLE/</p><p>PROGRAMME</p><p>REGISTRATION</p><p>HOTELS</p>"
+                      f"<p>{PROSE}</p><p>The programme starts on 12 March and runs for two full days.</p>")
+    assert P.clean_page_text(html).split("\n") == [PROSE, "The programme starts on 12 March and runs for two full days."]
+
+
+# ---- the fingerprint contract: noise never moves it, prose always does
+
+def _fp(html):
+    import description_store as S
+    return S.fingerprint(P.clean_page_text(html))
+
+
+def test_fingerprint_ignores_counters_dates_cookie_widgets_and_session_grids_but_follows_prose():
+    base = prose_page("<main><h1>Spring Leadership Conference</h1>" + f"<p>{PROSE}</p>"
+                      "<p>Sessions cover coaching, feedback and service redesign for every grade of clinician.</p></main>")
+    noisy = prose_page(
+        '<div class="cookie-notice">Accept Deny View preferences Save preferences</div><main>'
+        "<h1>Spring Leadership Conference</h1><p>Only 3 places left</p><p>Book now</p>" + f"<p>{PROSE}</p>"
+        "<table><tr><td>Day one</td><td>12 March 2027</td></tr><tr><td>Day two</td><td>13 March 2027</td></tr></table>"
+        "<p>Sessions cover coaching, feedback and service redesign for every grade of clinician.</p>"
+        '<div class="booking-options"><p>RCS England centre 899.00 Book Now</p></div></main>')
+    changed_counter = noisy.replace("Only 3 places left", "Only 2 places left").replace("12 March", "19 March")
+    assert _fp(base) == _fp(noisy) == _fp(changed_counter)
+    edited = base.replace("service redesign", "digital transformation")
+    assert _fp(edited) != _fp(base)
+    added = base.replace("</main>", "<p>A new keynote on wellbeing has been added to the programme.</p></main>")
+    assert _fp(added) != _fp(base)
+
+
+# ---- page_from_html: the per-URL logic of get_event_page, without fetching
+
+FIXTURE_CASES = [
+    ("event_with_related_events.html", {}, ["Basic Ultrasound Course", "Certifying Exam Preparation Course"]),
+    ("page_names_sibling_h1.html", {"conference_name": "Certifying Exam Preparation Course",
+                                    "source_url": "https://example.org/events/certifying/"},
+     ["Basic Ultrasound Course", "Spring Leadership Conference"]),
+    ("title_only.html", {"conference_name": "NMN Symposium"}, []),
+    ("js_shell.html", {"conference_name": "Congress 2028", "start_date": "2028-05-01"}, []),
+    ("js_shell_rendered.html", {"conference_name": "Congress 2028", "start_date": "2028-05-01"}, []),
+]
+
+
+@pytest.mark.parametrize("name,kw,siblings", FIXTURE_CASES)
+def test_page_from_html_agrees_with_get_event_page_on_the_existing_fixtures(name, kw, siblings):
+    r = row(**kw)
+    html = fx(name)
+    old = get(r, {r["source_url"]: html}, world(siblings), browser=lambda u: html)       # the loop (one browser retry max)
+    new = P.page_from_html(r, r["source_url"], html, world=world(siblings))
+    assert (new.outcome, new.text, new.url, new.detail) == (old.outcome, old.text, old.url, old.detail)
+    assert new.how == "scrape"
+
+
+def test_page_from_html_other_year_document_url_and_blocked_pages():
+    r = row(start_date="2027-04-25")
+    html = fx("event_with_related_events.html").replace("Spring Leadership Conference", "Spring Leadership Conference 2025")
+    res = P.page_from_html(r, r["source_url"], html, world=world())
+    assert res.outcome == "refused" and "year" in res.detail
+    doc = P.page_from_html(r, "https://example.org/files/programme.pdf", "<html>x</html>", world=world())
+    assert doc.outcome == "refused" and doc.detail == "document_url"
+    blocked = "<html><body><h1>403 ERROR</h1>The request could not be satisfied. Request blocked.</body></html>"
+    assert P.page_from_html(r, r["source_url"], blocked, world=world()).outcome == "fetch_failed"
+    assert P.page_from_html(r, r["source_url"], None, world=world()).outcome == "fetch_failed"
+    assert P.page_from_html(r, r["source_url"], "", world=world()).outcome == "fetch_failed"
+
+
+def test_page_from_html_uses_the_worlds_shared_page_flag_and_fails_closed_without_a_world():
+    r = row(conference_name="Basic Ultrasound Course", source_url="https://example.org/calendar")
+    w = world(["Certifying Exam Preparation Course"], counts={"https://example.org/calendar": 3})
+    html = fx("page_names_sibling_h1.html")
+    old = get(r, {r["source_url"]: html}, w)
+    new = P.page_from_html(r, r["source_url"], html, world=w)
+    assert (new.outcome, new.detail) == (old.outcome, old.detail)
+    down = P.page_from_html(r, r["source_url"], html, world=P.World(ok=False))
+    assert down.outcome == "refused" and down.detail == "world_unavailable"
+
+
+def test_page_from_html_never_raises(monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("boom")
+    monkeypatch.setattr(P, "_judge_html", boom)
+    res = P.page_from_html(row(), "https://example.org/x/", "<html></html>", world=world())
+    assert res.outcome == "fetch_failed" and "crash" in res.detail
+    res2 = P.page_for_scrape(row(), "https://example.org/x/", "<html></html>", world=world())
+    assert res2.outcome == "fetch_failed" and "crash" in res2.detail
+
+
+# ---- page_for_scrape: the extractor's per-event data path, else the page already read
+
+def test_page_for_scrape_uses_the_extractor_hook_through_robots_gated_tools(monkeypatch):
+    r = row(source_id=53, conference_name="Leadership Course",
+            source_url="https://advance-he.example/events/leadership-course-26-27/")
+    seen = []
+
+    def get_(self, url, cache=False):
+        seen.append(url)
+        return fx("advance_he_feed.json") if "wp-json/wp/v2/events" in url else None
+    monkeypatch.setattr(P.PageTools, "get", get_)
+    monkeypatch.setattr(P.PageTools, "allowed", lambda self, url: True)
+    res = P.page_for_scrape(r, r["source_url"], "<html>ignored page</html>", source={"id": 53}, world=world(source_id=53))
+    assert res.outcome == "ok" and res.how == "extractor:advance_he_feed"
+    assert "practical leadership skills" in res.text and "£" not in res.text
+    assert seen and all("wp-json" in u for u in seen)
+
+
+def test_page_for_scrape_hook_fetches_are_robots_gated(monkeypatch):
+    import robots_gate
+    r = row(source_id=53, conference_name="Leadership Course",
+            source_url="https://advance-he.example/events/leadership-course-26-27/")
+    monkeypatch.setattr(robots_gate, "allowed", lambda url: False)
+    res = P.page_for_scrape(r, r["source_url"], "<html></html>", source={"id": 53}, world=world(source_id=53))
+    assert res.outcome == "refused" and res.detail == "robots_disallow"
+
+
+def test_page_for_scrape_without_a_hook_reads_the_page_it_was_given():
+    r = row()
+    html = fx("event_with_related_events.html")
+    res = P.page_for_scrape(r, r["source_url"], html, source={"id": 7}, world=world(["Basic Ultrasound Course"]))
+    assert res.outcome == "ok" and res.how == "scrape" and "two day meeting for clinicians" in res.text
+    forbidden = next(i for i, c in __import__("extractors").EXTRACTOR_REGISTRY.items() if getattr(c, "FORBIDDEN_HOSTS", ()))
+    from extractors import EXTRACTOR_REGISTRY
+    host = EXTRACTOR_REGISTRY[forbidden].FORBIDDEN_HOSTS[0]
+    res2 = P.page_for_scrape(row(source_id=forbidden), f"https://{host}/x/", html, source={"id": forbidden},
+                             world=world(source_id=forbidden))
+    assert res2.outcome == "refused" and res2.detail == "forbidden_host"
+
+
+# ---- BTOG 1628: a false refusal the page's own day range could cause
+
+BTOG = row(id=1628, source_id=14, conference_name="25th BTOG Annual Conference 2027", start_date="2027-03-03",
+           source_url="https://btog.org/25th-btog-annual-conference-2027/")
+
+
+def test_btog_1628_page_is_read_and_its_menu_strip_and_timetable_days_are_not_text():
+    w = world(["BTOG ESMO 2026 Update Webcast", "NSCLC Back to Basics: Getting ready for your first MDM"], source_id=14)
+    res = P.page_from_html(BTOG, BTOG["source_url"], live("btog_1628.html"), world=w)
+    assert res.outcome == "ok", res
+    assert "EICC Edinburgh" in res.text and "Abstract submission" in res.text
+    assert "TIMETABLE/" not in res.text and "Tuesday 2nd March 2027" not in res.text
+
+
+def test_day_ranges_are_not_edition_ordinals():
+    assert P.ordinal_editions("held from Wednesday 3rd to Friday 5th March 2027") == set()
+    assert P.ordinal_editions("on Wed 3rd and Thu 4th March") == set()
+    assert P.ordinal_editions("the 25th annual meeting, 3rd to 5th March") == {25}
+    assert P.ordinal_editions("Welcome to the 38th Annual Scientific Meeting") == {38}
+    head = "BTOG 2027 will be held at the EICC Edinburgh from Wednesday 3rd to Friday 5th March 2027.\nAbstracts are open."
+    assert P.edition_conflict(BTOG, head) is None                 # used to read "3rd" as another edition: refused
+    assert P.edition_conflict(BTOG, "Welcome to the 24th BTOG Annual Conference in Manchester") is not None
+
+
+# ================================================================ FV-A L1: soft chrome tokens never swallow real prose
+
+L1_PROSE = ("The two day programme covers airway management in the emergency setting, front-of-neck access and difficult "
+            "airway decision making, with simulation scenarios led by consultants and small group discussion of cases.")
+
+
+def _l1(inner_open: str, inner_close: str, body: str = L1_PROSE) -> str:
+    return (f"<html><head><title>Airway Update</title></head><body><div class='page'>{inner_open}<p>{body}</p>"
+            f"{inner_close}<p>Delegates are anaesthetists and intensive care trainees working in district hospitals "
+            f"across the region and beyond.</p></div></body></html>")
+
+
+@pytest.mark.parametrize("cls", ["hero-banner", "modal-body", "popup-content", "dropdown", "event-banner details"])
+def test_l1_prose_inside_banner_modal_popup_dropdown_without_an_h1_is_kept(cls):
+    t = P.clean_page_text(_l1(f"<div class='{cls}'>", "</div>"))
+    assert "simulation scenarios led by consultants" in t and "airway management" in t
+
+
+@pytest.mark.parametrize("cls", ["site-banner", "modal", "popup", "dropdown", "banner-wrap"])
+def test_l1_short_or_link_dense_blocks_with_those_tokens_are_still_stripped(cls):
+    short = ("<html><body><div class='%s'><p>Register now for the early bird rate</p></div><p>%s</p></body></html>" % (cls, L1_PROSE))
+    t = P.clean_page_text(short)
+    assert "early bird rate" not in t and "simulation scenarios" in t
+    links = "".join(f"<a href='/x{i}'>Link text number {i} to another page</a> " for i in range(14))
+    linky = ("<html><body><div class='%s'>%s</div><p>%s</p></body></html>" % (cls, links, L1_PROSE))
+    t2 = P.clean_page_text(linky)
+    assert "Link text number" not in t2 and "simulation scenarios" in t2
+
+
+def test_l1_cookie_widget_regex_only_matches_short_widget_lines_not_sentences():
+    sent = ("Delegates learn how to support patients who decline consent for treatment and how to record their "
+            "preferences, with case discussions led by consultants across the whole day.")
+    assert P._denoise(sent) == sent
+    s2 = "Trainees practise how to manage consent and view preferences of patients on the ward during simulated cases today."
+    assert P._denoise(s2) == s2
+    for line in ("Accept", "Deny", "Manage consent", "View preferences", "Save preferences", "Accept all cookies",
+                 "Reject all", "Manage consent preferences"):
+        assert P._denoise(line) == "", line
+    gdpr = ("To provide the best experiences, we use technologies like cookies. Consenting to these technologies will allow "
+            "us to process data such as browsing behaviour; not consenting may adversely affect certain features.")
+    assert P._denoise(gdpr) == ""
+    page = _l1("", "", body=sent)
+    assert "decline consent for treatment" in P.clean_page_text(page)
+
+
+def test_l1_cookie_widget_lines_are_still_dropped_from_a_page():
+    html = ("<html><body><main><h1>Airway Update</h1><p>Manage consent</p><p>View preferences</p><p>%s</p></main></body></html>" % L1_PROSE)
+    t = P.clean_page_text(html)
+    assert "Manage consent" not in t and "View preferences" not in t and "simulation scenarios" in t
+
+
+def test_l1_a_hidden_dialog_is_stripped_even_when_its_text_is_long_and_asn_3149_fixture_text_is_unchanged():
+    long_widget = ("The website can be translated into a number of different languages by an automatic service. For more "
+                   "information view the disclaimer before you choose. Automatically load all pages in this language today.")
+    html = ("<html><body><div class='modal fade' role='dialog' aria-hidden='true'><p>%s</p></div><p>%s</p></body></html>"
+            % (long_widget, L1_PROSE))
+    t = P.clean_page_text(html)
+    assert "Automatically load all pages" not in t and "simulation scenarios" in t
+    asn = P.clean_page_text(live("asn_3149_kidneyweek.html"))
+    assert "Automatically load all pages" not in asn and "Translate This Page" not in asn

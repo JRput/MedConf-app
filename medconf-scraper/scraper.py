@@ -35,6 +35,7 @@ from database import (
     replace_course_centres,
 )
 from logger import logger
+import description_scrape
 
 
 def _compute_listing_hash(shell: Dict[str, Any]) -> str:
@@ -264,6 +265,7 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
     # Tracked locally for visibility — not stored in scraper_logs schema
     skipped_unchanged = 0
     seen_bumped = 0
+    desc_stats = description_scrape.new_stats()     # description counters (logged at the end, never in `summary`)
 
     http_fetch.reset_blocks()
     agent = AgentLoop(source)
@@ -401,6 +403,7 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                     bump_last_seen(existing["id"])
                     seen_bumped += 1
                     skipped_unchanged += 1
+                    desc_stats.fast_skipped += 1
                 except Exception as e:
                     logger.warning(f"  bump_last_seen failed for id={existing['id']}: {e}")
                 continue
@@ -408,6 +411,8 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
             # Slow path: new event OR listing changed → fetch detail page and re-extract
             merged = agent.extract_detail_for_shell(shell)
             redetailed += 1
+            page_html = merged.pop("_page_html", None)      # the page the browser already held (description_scrape)
+            page_url = merged.pop("_page_url", None)
             sessions_confirmed_empty = merged.pop("_sessions_confirmed_empty", False) is True
             detail_failed = merged.pop("_detail_failed", False) is True
             if detail_failed and always_redetail and existing:
@@ -647,6 +652,9 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                         if sidx is not None and sidx in idx_to_session_id:
                             t["session_id"] = idx_to_session_id[sidx]
                     insert_pricing_tiers(conference_id, tiers)
+                description_scrape.on_detail(    # never raises; stores the page text, flag-gated description
+                    conference_id, cleaned=cleaned, existing=existing, html=page_html, url=page_url,
+                    source=source, prices=description_scrape.prices_from_tiers(tiers), stats=desc_stats)
             except Exception as db_error:
                 summary["errors_encountered"] += 1
                 msg = f"DB error for '{cleaned.get('conference_name', '?')}': {db_error}"
@@ -677,6 +685,7 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
         logger.exception(f"Source {source['id']}: scrape_source crashed")
     finally:
         agent.close_browser()
+        description_scrape.report(desc_stats, source["id"])
 
     summary["run_ended_at"] = datetime.utcnow().isoformat()
     return summary

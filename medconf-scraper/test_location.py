@@ -541,7 +541,7 @@ _LIVE = [  # id, city, stored region, venue_name (as stored, trimmed), format, e
     (2591, "Manchester", None, "QEII Centre, Broad Sanctuary, London, SW1P 3EE, United Kingdom Also of Interest 21st Annual Sickle Cell & Thalassaemia Conference 07 October 2026 London Infection Prevention and Control (IPC) Partners", "online"),
     (2877, "Liverpool", None, "QEII Centre, Broad Sanctuary, London, SW1P 3EE, United Kingdom Also of Interest St Mark's Gastrointestinal Histopathology Workshop 13 October 2026 Current Thinking in Haematological Malignancies (Manc", "hybrid"),
     (1169, "Kettering", None, "University Hospital of Hartlepool, Holdforth Road, Hartlepool, TS24 9AH", "in_person"),
-    (547, "London", None, "Postgraduate Medical Education Centre Hucknall Road NOTTINGHAM NG5 1PB United Kingdom sarah.hutton11@nhs.net View in Google Maps Booking details Pricing notes: Full price: \u00a3500.00 Please ensure you ar", "in_person"),
+    (547, "London", None, "Postgraduate Medical Education Centre Hucknall Road NOTTINGHAM NG5 1PB United Kingdom someone@nhs.example View in Google Maps Booking details Pricing notes: Full price: \u00a3500.00 Please ensure you ar", "in_person"),
     (4047, None, None, "London Hilton Heathrow Airport Terminal 5, Poyle Road, Colnbrook, Heathrow, SL3", "online"),
     (3522, "Glasgow", None, "The Hallam Conference Centre London Time: 12:45pm through to evening on Friday.", "hybrid"),
 ]

@@ -1,0 +1,3 @@
+-- [20261206000001] after 20261206000001_event_page_text_attempts.sql
+SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='event_page_text' AND column_name='desc_attempts' AND is_nullable='NO' AND column_default='0') = 1 AS ok
+SELECT (SELECT relrowsecurity FROM pg_class WHERE oid='public.event_page_text'::regclass) AND NOT has_table_privilege('anon','public.event_page_text','SELECT') AND NOT has_table_privilege('authenticated','public.event_page_text','SELECT') AS ok

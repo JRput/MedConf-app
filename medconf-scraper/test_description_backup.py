@@ -13,6 +13,18 @@ class FakeQ:
     def eq(self, k, v): self.f.append(lambda r: r.get(k) == v); return self
     def is_(self, k, v): self.f.append(lambda r: r.get(k) is None); return self
     def in_(self, k, vs): self.f.append(lambda r: r.get(k) in vs); return self
+    def neq(self, k, v): self.f.append(lambda r: r.get(k) is not None and r.get(k) != v); return self   # SQL: NULL <> v is NULL
+
+    def or_(self, spec):
+        conds = []
+        for part in spec.split(","):
+            col, op, val = part.split(".", 2)
+            conds.append((lambda r, c=col: r.get(c) is None) if op == "is" else
+                         (lambda r, c=col, v=val: r.get(c) is not None and r.get(c) != v) if op == "neq" else
+                         (lambda r, c=col, v=val: r.get(c) == v))
+        self.f.append(lambda r: any(c(r) for c in conds))
+        return self
+
     def lt(self, k, v): self.f.append(lambda r: r.get(k) is not None and r.get(k) < v); return self
 
     def execute(self):
@@ -130,3 +142,44 @@ def test_purge_expired():
     c.tables["description_backups"] += [{"id": 1, "expires_at": "2020-01-01T00:00:00+00:00"}, {"id": 2, "expires_at": "2999-01-01T00:00:00+00:00"}]
     assert db.purge_expired(c)["expired"] == 1 and len(c.tables["description_backups"]) == 2
     assert db.purge_expired(c, dry_run=False)["deleted"] == 1 and len(c.tables["description_backups"]) == 1
+
+
+# ---------------------------------------------------------------- FV-B H2: blanked_wrong_info is never refilled
+def test_blanked_wrong_info_row_is_not_written():
+    c = mk(desc=None, q="blanked_wrong_info")
+    assert not db.write_with_backup(c, 1, old_text=None, new_text="A fresh brief text.", new_quality="rewritten",
+                                    run_id="r", reason="x")
+    assert c.tables["conferences"][0]["description"] is None
+    assert c.tables["description_backups"] == []          # refused before any backup row
+
+
+def test_recode_between_check_and_update_cannot_slip_through():
+    """The quality is recoded to blanked_wrong_info AFTER write_with_backup read it (after the backup insert):
+    the compare-and-swap update itself must refuse, and the unused backup is dropped."""
+    c = mk(desc=None, q=None)
+    orig = c.table
+
+    def table(t):
+        q = orig(t)
+        if t == "description_backups":
+            ex = q.execute
+
+            def execute():
+                r = ex()
+                c.tables["conferences"][0]["description_quality"] = "blanked_wrong_info"
+                return r
+            q.execute = execute
+        return q
+    c.table = table
+    assert not db.write_with_backup(c, 1, old_text=None, new_text="A fresh brief text.", new_quality="rewritten",
+                                    run_id="r", reason="x")
+    conf = c.tables["conferences"][0]
+    assert conf["description"] is None and conf["description_quality"] == "blanked_wrong_info"
+    assert c.tables["description_backups"] == []
+
+
+def test_null_quality_and_other_codes_still_write():
+    for q in (None, "ok", "too_thin", "blanked"):
+        c = mk(desc=None, q=q)
+        assert db.write_with_backup(c, 1, old_text=None, new_text="A fresh brief text.", new_quality="rewritten",
+                                    run_id="r", reason="x"), q

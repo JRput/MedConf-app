@@ -1,67 +1,61 @@
-"""Shared core of the description rewrite (TICKET_DESCRIPTIONS, owner update 2026-12-05 evening).
+"""Shared core of the description rewrite (TICKET_DESCRIPTIONS; round C, owner update 2026-12-06).
 
-ONE entry point: `process_row(row, source=..., llm=...)` -> RewriteResult.
+ONE entry point: `process_row(row, page=..., llm=...)` -> RewriteResult. Nothing here writes to the database.
 
-Rules (owner, binding):
-  1. Selection: a stored description that passes `check_description` (strict style) AND is not a near-verbatim
-     copy of the event's page (> COPY_THRESHOLD of its sentences appear verbatim on the page) stays
-     ('unchanged_ok'). Everything else (any failing reason, thin text, logistics, copied text) is rewritten.
-  2. Format: ONE plain paragraph, 2-3 sentences, 25-90 words, own words: what the event is and what it covers.
-     No dates, fees, venue / hotel / building names, emails, links, phone numbers.
-  3. Every claim supported: name / number grounding, per-sentence content-word overlap with the page, a
-     second LLM call listing each claim with a page quote (any unsupported claim -> reject, one retry with the
-     issue fed back), and deterministic contradictions with the stored row (online / on-demand vs
-     face-to-face; in-person vs online-only; place / venue / hotel / centre names).
-  4. Blank ONLY when the page has no usable text (PageResult.outcome == 'no_usable_text'). A usable page whose
-     two attempts fail validation keeps a non-junk old text ('kept:validation_failed') and blanks a junk one
-     ('blank:junk_unfixable'). fetch_failed / refused -> 'left' (row untouched).
-
-The page itself comes from description_pages.get_event_page (same fetch path as the scraper). Nothing here
-writes to the database; the tool / remediator do (with backup + compare-and-swap). Never raises.
+Round C flow (binding):
+  * assess(row, page_text)  - CODE ONLY: may the stored description stay? ('unchanged_ok' when it may; a good
+    description is never rewritten.) Dates / venue / city are allowed in a description; fees, contact details, links,
+    joining instructions, marketing, copied text, logistics-only text, text about the organiser are not.
+  * ONE AI call per event. The reply is JSON: {"sentences": [{"text": "...", "support": "exact page words"}]}.
+    The code checks every support line against the event's own text (normalised exact substring), checks that the
+    sentence's names / numbers / key words are carried by the page, DROPS sentences that carry a fee, contact detail,
+    link or joining / registration instruction, REMOVES marketing words in place, and accepts the remainder when it is
+    2-3 sentences (<= 90 words), names the event in the first sentence, passes the lenient validator and is not
+    copied. Only when the remainder fails is there ONE re-ask. No separate fact-check call.
+  * Honest failure codes (FAILURE_CODES): timeout / empty_answer / rate_limited / llm_error / rejected_by_check /
+    fetch_failed / page_refused / no_usable_text.
+  * Junk never stays: `is_hard_junk` texts are blanked when no replacement can be written. A readable-page failure or
+    an unreadable page never blanks anything else (no wrong blanks, e.g. ASCO 848).
 """
 from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 import time
+import unicodedata
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, Iterable, List, Optional
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from description_quality import (
     BROKEN_REASONS, NULL_ON_NO_GOOD, check_description, style_issues, _subject_tokens, _stem, _sentences,
+    logistics_contradictions,
 )
-
-# Level 2 (recorded 2026-12-06): marketing / organisation-mission wording is never allowed in a rewrite.
-_MARKETING_RX = re.compile(
-    r"(?i)\b(?:premier|world[- ]class|world[- ]leading|renowned|unique|prestigious|acclaimed|foremost|cutting[- ]edge|"
-    r"state[- ]of[- ]the[- ]art|unrivalled|unrivaled|unmissable|must[- ]attend|"
-    r"leading\s+(?:experts?|specialists?|organi[sz]ations?|providers?|events?|conferences?|congress(?:es)?|voices|"
-    r"authorit(?:y|ies)|figures|cent(?:re|er)s?)|(?:\ba|\bthe|\bone of the)\s+leading\b|"
-    r"largest|biggest|most comprehensive|redefin\w+|what(?:'s| is) possible|"
-    r"policy advocacy|advocacy|scholarly programs?|our mission|world[- ]famous)\b")
-# Lines that describe the ORGANISATION, not the event: never a source for a claim.
-_ORG_LINE_RX = re.compile(
-    r"(?i)\b(?:our mission|our members|our vision|our values|was (?:founded|established)|founded in|established in|"
-    r"(?:the|a) (?:society|association|college|faculty|academy|federation) (?:is|was|has|represents|exists)|"
-    r"we are (?:a|the)|policy advocacy|advocacy|premier|world[- ]class|scholarly programs?|with over [\d,]+ members|"
-    r"members? (?:worldwide|across))\b")
 
 logger = logging.getLogger(__name__)
 
-LLM_MAX_TOKENS = 1024
-LLM_MAX_TOKENS = 1024
-# nemotron-3.5-lightning is a reasoning model: with thinking on it spent 4096 tokens and returned no
-# answer (2026-12-05). Thinking off answers in ~50 tokens; other chain models ignore the flag.
+# ---------------------------------------------------------------- model settings (round C)
+# nemotron-3.5-lightning answers in ~1 s with thinking OFF; without the flag it reasons until the token cap and
+# returns '' (finish_reason=length) -> "empty answer" (foreman probe 2026-12-06). The flag is sent on EVERY call.
+DESCRIPTION_CHAIN = ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning")
 _NO_THINK = {"chat_template_kwargs": {"enable_thinking": False}}
-LLM_HARD_S = 75.0
+LLM_TEMPERATURE = 0.1
+LLM_MAX_TOKENS = 700
+LLM_HARD_S = 45.0
+_RATE_BACKOFF_S = (5.0, 15.0)
+_FORBIDDEN_MODEL_RX = re.compile(r"mistral-large|[-/_]1t[-_/]|\b1t\b", re.I)     # the 1T model is never used by this job
 
+FAILURE_CODES = ("timeout", "empty_answer", "rate_limited", "llm_error", "rejected_by_check",
+                 "fetch_failed", "page_refused", "no_usable_text")
+_PAGE_CODE = {"fetch_failed": "fetch_failed", "refused": "page_refused", "no_usable_text": "no_usable_text"}
 
-# Level 2 decisions (recorded): a stored text counts as a near-verbatim copy when more than 70 % of its
-# sentences appear verbatim on the page; the claim check runs on the text chain's own (first live, cheapest)
-# model through the same `llm` callable.
+# Level 2 decisions (recorded 2026-12-06): a stored text counts as a near-verbatim copy when more than 70 % of its
+# sentences appear verbatim on the page; a draft is "copied" at the same ratio or on a 12-word shared run.
 COPY_THRESHOLD = 0.70
+COPY_RUN_WORDS = 12
 MIN_WORDS, MAX_WORDS = 25, 90
+MAX_SENTENCES = 3
 MAX_SOURCE_CHARS = 6000
 NO_GOOD = ("page_refused", "no_source_text", "validation_failed")      # legacy names (remediator shim)
 TRANSIENT = ("fetch_failed", "llm_failed", "no_url")
@@ -80,14 +74,14 @@ class RewriteResult:
     completion_tokens: int = 0
     calls: int = 0
     seconds: float = 0.0
+    code: Optional[str] = None       # one of FAILURE_CODES when the row was not written as intended, else None
 
     def log_fields(self, row_id) -> Dict[str, Any]:
         p = self.page
         return {"id": row_id, "url": getattr(p, "url", None), "how": getattr(p, "how", None),
                 "page_outcome": getattr(p, "outcome", None), "model": self.model, "tokens": self.tokens,
-                "action": self.action, "reason": self.reason, "calls": self.calls}
+                "action": self.action, "reason": self.reason, "calls": self.calls, "code": self.code}
 
-# ---------------------------------------------------------------- LLM
 
 @dataclass
 class LLMReply:
@@ -95,100 +89,126 @@ class LLMReply:
     model: Optional[str] = None
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    error: Optional[str] = None      # None | 'timeout' | 'empty_answer' | 'rate_limited' | 'llm_error'
 
 
-_BACKOFF_S = (5.0, 10.0)
+# ---------------------------------------------------------------- LLM
+
+def description_chain(chain: Optional[Iterable[str]] = None) -> Tuple[str, ...]:
+    """The model chain of this job: explicit `chain`, else env DESCRIPTION_MODEL_CHAIN (comma list), else
+    DESCRIPTION_CHAIN. The 1T model is never part of it."""
+    if chain:
+        raw = [m.strip() for m in chain if m and m.strip()]
+    else:
+        env = os.environ.get("DESCRIPTION_MODEL_CHAIN", "")
+        raw = [m.strip() for m in env.split(",") if m.strip()] or list(DESCRIPTION_CHAIN)
+    keep = [m for m in raw if not _FORBIDDEN_MODEL_RX.search(m)]
+    if len(keep) != len(raw):
+        logger.warning(f"description_rewrite: removed the 1T model from the chain: {sorted(set(raw) - set(keep))}")
+    return tuple(keep) or DESCRIPTION_CHAIN
 
 
-def _sleep_backoff() -> None:
-    import random
-    time.sleep(random.uniform(*_BACKOFF_S))
-
-
-def call_with_retries(once: Callable[[str, Optional[str]], "LLMReply"], prompt: str, models: List[Optional[str]],
-                      backoff: Callable[[], None] = None) -> "LLMReply":
-    """Timeout / empty answer: retry the SAME call once after a short backoff; if that fails too, try each further
-    model of the chain for this call; the reply says which model answered. `once(prompt, pin)` -> LLMReply
-    (text None on a failure)."""
-    backoff = backoff or _sleep_backoff
-    first = models[0] if models else None
-    r = once(prompt, first)
-    if r.text:
-        return r
-    backoff()
-    r = once(prompt, first)
-    if r.text:
-        return r
-    for m in models[1:]:
-        logger.warning(f"description_rewrite: call failed twice, trying chain model {m}")
-        r = once(prompt, m)
-        if r.text:
-            return r
-    return r
-
-
-def make_llm(max_tokens: int = LLM_MAX_TOKENS, hard_s: float = LLM_HARD_S,
-             model: Optional[str] = None) -> Callable[[str], LLMReply]:
-    """A closure over the production text chain that reports which model answered. `model` pins one named model
-    (used for the third attempt, see second_model); the returned callable's `.second()` builds that pinned LLM."""
+def _new_client():
     from openai import OpenAI
     from config import KIMI_API_KEY, KIMI_BASE_URL
-    from llm_client import chat_completion
-    from vision import call_with_hard_timeout
-    client = OpenAI(api_key=KIMI_API_KEY, base_url=KIMI_BASE_URL, max_retries=0)
+    return OpenAI(api_key=KIMI_API_KEY, base_url=KIMI_BASE_URL, max_retries=0)
 
-    def attempt(prompt: str, pin: Optional[str]) -> LLMReply:
-        try:
-            def go(extra):
-                kw = {"extra_body": extra} if extra else {}
-                msgs = [{"role": "user", "content": prompt}]
-                if pin:
-                    return call_with_hard_timeout(
-                        lambda: client.chat.completions.create(model=pin, messages=msgs, temperature=0.2,
-                                                               max_tokens=max_tokens, timeout=hard_s - 10, **kw), hard_s)
-                return call_with_hard_timeout(
-                    lambda: chat_completion(client, chain="text", messages=msgs,
-                                            temperature=0.2, max_tokens=max_tokens, timeout=60.0, **kw),
-                    hard_s)
-            try:
-                resp = go({"reasoning_effort": "low"} if pin else _NO_THINK)   # pinned model: low reasoning (the 1T model otherwise times out)
-            except Exception as e:  # noqa: BLE001
-                if "400" not in str(e) and "extra" not in str(e).lower():
-                    raise
-                resp = go(None)      # a chain model that rejects the flag
-            u = getattr(resp, "usage", None)
-            return LLMReply((resp.choices[0].message.content or "").strip(),
-                            getattr(resp, "model", None),
-                            int(getattr(u, "prompt_tokens", 0) or 0),
-                            int(getattr(u, "completion_tokens", 0) or 0))
-        except Exception as e:  # noqa: BLE001
-            logger.warning(f"description_rewrite: LLM call failed: {e}")
-            return LLMReply(None)
+
+def _sleep(seconds: float) -> None:
+    time.sleep(seconds)
+
+
+def _status(e: BaseException) -> Optional[int]:
+    for attr in ("status_code", "http_status", "code"):
+        v = getattr(e, attr, None)
+        if isinstance(v, int) and 100 <= v < 600:
+            return v
+    resp = getattr(e, "response", None)
+    v = getattr(resp, "status_code", None)
+    if isinstance(v, int):
+        return v
+    m = re.search(r"\b(?:error code|status(?: code)?|http)[: ]+(\d{3})\b|\b(4\d\d|5\d\d)\b", str(e))
+    return int(m.group(1) or m.group(2)) if m else None
+
+
+def _is_timeout(e: BaseException) -> bool:
+    return isinstance(e, TimeoutError) or "timeout" in type(e).__name__.lower() or "timed out" in str(e).lower()
+
+
+def _run_hook(hook: Optional[Callable[[], None]], name: str) -> None:
+    """Call an optional zero-argument hook; a failing hook is logged and never breaks the model call."""
+    if hook is None:
+        return
+    try:
+        hook()
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"description_rewrite: {name} hook failed: {type(e).__name__}: {str(e)[:100]}")
+
+
+def make_llm(*, max_tokens: int = LLM_MAX_TOKENS, hard_s: float = LLM_HARD_S,
+             chain: Optional[Iterable[str]] = None,
+             before_request: Optional[Callable[[], None]] = None,
+             on_rate_limited: Optional[Callable[[], None]] = None) -> Callable[[str], LLMReply]:
+    """A thread-safe callable prompt -> LLMReply over DESCRIPTION_CHAIN (no shared mutable state except the OpenAI
+    client). Every request carries enable_thinking=False and a low temperature; the flag is NEVER dropped.
+    404 / 410 -> next model; timeout -> next model; empty content (incl. finish_reason 'length' with '') -> next
+    model; 429 -> back off 5 s then 15 s on the same model, then next model; any other error -> next model.
+    The reply names the model that answered, its token usage and, on failure, the error code of the last failure.
+    `before_request()` runs immediately before EVERY HTTP attempt (first try, each 429 retry, each next model) so a
+    shared rate limiter sees the real request count; `on_rate_limited()` runs on EVERY 429, before the back-off.
+    Both are optional (None = no-op), called on the calling thread, and must themselves be thread-safe."""
+    from vision import call_with_hard_timeout
+    models = description_chain(chain)
+    client = _new_client()
 
     def call(prompt: str) -> LLMReply:
-        try:
-            from config import KIMI_MODEL_CHAIN
-            chain = list(KIMI_MODEL_CHAIN)
-        except Exception:  # noqa: BLE001
-            chain = []
-        # a pinned LLM (third attempt) retries itself only; the default LLM walks the chain after two failures
-        models = [model] if model else [None] + chain[1:]
-        r = call_with_retries(attempt, prompt, models)
-        if r.model:
-            logger.info(f"description_rewrite: answered by {r.model}")
-        return r
+        msgs = [{"role": "user", "content": prompt}]
+        pt = ct = 0
+        err: Optional[str] = None
+        for model in models:
+            tries_429 = 0
+            while True:
+                try:
+                    _run_hook(before_request, "before_request")
+                    resp = call_with_hard_timeout(
+                        lambda m=model: client.chat.completions.create(
+                            model=m, messages=msgs, temperature=LLM_TEMPERATURE, max_tokens=max_tokens,
+                            extra_body=_NO_THINK, timeout=max(5.0, hard_s - 5.0)), hard_s)
+                except Exception as e:  # noqa: BLE001
+                    st = _status(e)
+                    if _is_timeout(e):
+                        err = "timeout"
+                        logger.warning(f"description_rewrite: {model} timed out")
+                    elif st in (404, 410):
+                        logger.warning(f"description_rewrite: model {model} is gone ({st}); next model")
+                        err = err or "llm_error"
+                    elif st == 429:
+                        _run_hook(on_rate_limited, "on_rate_limited")
+                        if tries_429 < len(_RATE_BACKOFF_S):
+                            _sleep(_RATE_BACKOFF_S[tries_429])
+                            tries_429 += 1
+                            continue
+                        err = "rate_limited"
+                        logger.warning(f"description_rewrite: {model} rate limited")
+                    else:
+                        err = "llm_error"
+                        logger.warning(f"description_rewrite: {model} failed: {type(e).__name__}: {str(e)[:120]}")
+                    break
+                u = getattr(resp, "usage", None)
+                pt += int(getattr(u, "prompt_tokens", 0) or 0)
+                ct += int(getattr(u, "completion_tokens", 0) or 0)
+                try:
+                    text = (resp.choices[0].message.content or "").strip()
+                except Exception:  # noqa: BLE001
+                    text = ""
+                if text:
+                    return LLMReply(text, getattr(resp, "model", None) or model, pt, ct)
+                err = "empty_answer"
+                logger.warning(f"description_rewrite: {model} returned an empty answer")
+                break
+        return LLMReply(None, None, pt, ct, error=err or "llm_error")
 
-    call.second = lambda: (make_llm(max(max_tokens, 3000), max(hard_s, 170.0), model=second_model()) if second_model() else None)
     return call
-
-
-def second_model() -> Optional[str]:
-    """The text chain's SECOND model from config (None when the chain has only one)."""
-    try:
-        from config import KIMI_MODEL_CHAIN
-        return KIMI_MODEL_CHAIN[1] if len(KIMI_MODEL_CHAIN) > 1 else None
-    except Exception:  # noqa: BLE001
-        return None
 
 
 def no_good_action(reason: Optional[str], strict_blank: bool = False) -> str:
@@ -198,6 +218,75 @@ def no_good_action(reason: Optional[str], strict_blank: bool = False) -> str:
     return "null" if strict_blank or reason in NULL_ON_NO_GOOD else "keep"
 
 
+
+# ---------------------------------------------------------------- marketing wording (round C: removed, not rejected)
+
+# Level 2 (recorded 2026-12-06): the marketing list. Single words are REMOVED in place (strip_marketing); mission /
+# invitation sentences are dropped; neither rejects a draft.
+_STRIP_WORDS = (r"world[- ]class|world[- ]leading|world[- ]renowned|world[- ]famous|cutting[- ]edge|leading[- ]edge|"
+                r"state[- ]of[- ]the[- ]art|best[- ]in[- ]class|largest|biggest|premier|foremost|unmissable|"
+                r"must[- ]attend|must[- ]see|renowned|prestigious|acclaimed|unrivall?ed|unparalleled|unique|exciting|"
+                r"amazing|fantastic|incredible|exceptional|outstanding|top[- ]tier")
+# "leading" is removed only as a modifier before a noun, never as the verb ("leading to better outcomes").
+_LEADING_VERB_FOLLOW = (r"to|by|up|in|the|a|an|this|that|these|those|its|their|our|your|and|or|from|on|with|at|into|"
+                        r"through|towards?|off|out|across|over|for|of|as|is|are|was|were|cause|causes")
+_LEADING_MOD = r"leading(?=\s+(?!(?:" + _LEADING_VERB_FOLLOW + r")\b)[a-z])"
+_STRIP_ADJ_RX = re.compile(
+    r"(?i)(?<![\w-])(?:" + _STRIP_WORDS + r"|" + _LEADING_MOD + r"|most\s+comprehensive)(?![\w-])")
+_POSSESSIVE_SUP_RX = re.compile(
+    r"(?i)(?<![\w-])(?:(?:the|a|an)\s+)?(?:world|europe|european|asia|africa|uk|britain|america|australia|india|canada|"
+    r"[a-z]+)['’]s\s+(?:leading|largest|biggest|premier|foremost|most\s+[a-z]+|top)\s+")
+_MKT_SENTENCE_RX = re.compile(
+    r"(?i)\b(?:our mission|policy advocacy|advocacy|scholarly programs?|redefin\w+|what(?:'s| is) possible|join us|"
+    r"don'?t miss|do not miss|we invite you|we look forward|promises? (?:to|an|a)\b|the place to be)")
+# Detection regex (stored-text assess(), the validate shim): any strip word / mission phrase.
+_MARKETING_RX = re.compile(_STRIP_ADJ_RX.pattern + "|" + _MKT_SENTENCE_RX.pattern.replace("(?i)", ""))
+_ADJ_LIST_RX = re.compile(r"(?i)(?:" + _STRIP_ADJ_RX.pattern.replace("(?i)", "") + r")\s*(?:,|and)\s*(?=" +
+                          _STRIP_ADJ_RX.pattern.replace("(?i)", "") + r")")
+
+
+def _fix_articles(t: str) -> str:
+    def repl(m):
+        art, word = m.group(1), m.group(2)
+        vowel = word[:1].lower() in "aeiou" and not re.match(r"(?i)(?:uni|use|eur|one)", word)
+        new = ("an" if vowel else "a")
+        if art[0].isupper():
+            new = new.capitalize()
+        return f"{new} {word}"
+    return re.sub(r"\b([Aa]n?)\s+([A-Za-z][\w'’-]*)", repl, t)
+
+
+def strip_marketing(sentence: str) -> str:
+    """Remove marketing words from a sentence in place and tidy articles, commas and spaces:
+    "the world's largest annual congress" -> "an annual congress"; "Europe's leading event" -> "an event";
+    "a prestigious and renowned meeting" -> "a meeting"; "leading experts" -> "experts"."""
+    t = sentence or ""
+    start_cap = bool(re.match(r"\s*[A-Z]", t))
+    t = _POSSESSIVE_SUP_RX.sub("a ", t)
+    for _ in range(3):
+        t2 = _ADJ_LIST_RX.sub("", t)
+        if t2 == t:
+            break
+        t = t2
+    t = _STRIP_ADJ_RX.sub("", t)
+    t = re.sub(r"\s{2,}", " ", t)
+    t = re.sub(r"\s+([,.;:!?])", r"\1", t)
+    t = re.sub(r"([,;])\s*([,;])", r"\1", t)
+    t = re.sub(r"(?i)\b(the|a|an)\s+(?:the|a|an)\b", r"\1", t)
+    t = re.sub(r"\(\s*\)", "", t)
+    t = _fix_articles(t).strip(" ,;")
+    t = re.sub(r"^(?:and|or|,)\s+", "", t)
+    if start_cap and t and t[0].islower():
+        t = t[0].upper() + t[1:]
+    return re.sub(r"\s{2,}", " ", t).strip()
+
+
+# Lines that describe the ORGANISATION, not the event: never a source for a claim.
+_ORG_LINE_RX = re.compile(
+    r"(?i)\b(?:our mission|our members|our vision|our values|was (?:founded|established)|founded in|established in|"
+    r"(?:the|a) (?:society|association|college|faculty|academy|federation) (?:is|was|has|represents|exists)|"
+    r"we are (?:a|the)|policy advocacy|advocacy|premier|world[- ]class|scholarly programs?|with over [\d,]+ members|"
+    r"members? (?:worldwide|across))\b")
 
 
 def _norm(t: str) -> str:
@@ -224,17 +313,6 @@ def mentions_subject(text: str, title: str) -> bool:
     if any(_stem(w) in tw for w in words):
         return True
     return any(a.lower() in t for a in acr)
-
-
-def _clean_output(raw: Optional[str]) -> str:
-    t = raw or ""
-    t = re.sub(r"(?is)<think>.*?</think>", " ", t)
-    t = re.sub(r"(?is)^.*?</think>", " ", t)      # an unopened reasoning block
-    t = t.strip().strip("`").strip()
-    t = re.sub(r"^(?:description|summary)\s*:\s*", "", t, flags=re.I)
-    t = re.sub(r"[*_#]+", "", t)
-    t = _norm(t).strip("\"“”")
-    return t
 
 
 _PLACE_PHRASE_RX = re.compile(r"\b(?:held|hosted|located|based|taking place|takes place|take place)\s+(?:at|in|on)\b", re.I)
@@ -294,6 +372,7 @@ MIN_SENTENCE_OVERLAP = 2
 
 
 def _ckey(w: str) -> str:
+    w = _us_spelling(w)
     w = re.sub(r"(?:ations?|ings?|ions?|ies|es|s)$", "", w) if len(w) > 6 else w
     return w[:6]
 
@@ -316,7 +395,6 @@ def _content_stems(text: str, exclude: Iterable[str] = ()) -> set:
 def unsupported_sentences(text: str, source: str, title: str = "") -> List[str]:
     """Sentences of `text` sharing fewer than MIN_SENTENCE_OVERLAP content words (stemmed; stop-words, generic
     event words and the title's own words excluded) with the page text: invented generic filler."""
-    from description_quality import _sentences
     names = title or ""
     words = lambda x: {_ckey(w) for w in re.findall(r"[a-z][a-z'’]{2,}", x.lower()) if w not in _MONTHS}  # noqa: E731
     ttoks = words(names)
@@ -337,6 +415,135 @@ def unsupported_sentences(text: str, source: str, title: str = "") -> List[str]:
     return bad
 
 
+# ---------------------------------------------------------------- content-word support (round C review H3)
+# Level 2 decision (2026-12-06): EVERY content word of a kept sentence (letters only, >= 4 letters, after the
+# stop-word / framing lists below) must occur, stem-matched, in the event's own cleaned page text. The exemptions
+# are words that carry no claim about the event: function words, generic event nouns, the paraphrase verbs the owner
+# named, the event title's own words, month / weekday names and the row's own city / venue words.
+_FUNCTION_WORDS = set("""about above across after again against along alongside amongst beside besides beyond throughout toward towards also although among another around because been before
+being below between both could does doing done during each either even ever every from further have having here however
+into just like make made many might more most much must neither never next only onto other others over rather same
+shall should since some such than that their theirs them then there therefore these they this those though through
+thus together under until upon very well were what when where whether which while whom whose with within without
+would your yours yourself itself themselves still also able often usually typically""".split())
+_EVENT_WORDS = set("""event events course courses conference conferences congress congresses programme programmes program programs
+meeting meetings session sessions day days week weeks delegate delegates attendee attendees participant participants
+symposium workshop workshops webinar webinars forum study annual edition""".split())
+_PARAPHRASE_VERBS = set("""cover covers covered covering include includes included including offer offers offered offering
+bring brings brought bringing explore explores explored exploring focus focuses focused focusing feature features
+featured featuring provide provides provided providing give gives gave giving look looks looking examine examines
+examined examining address addresses addressed addressing discuss discusses discussed discussing teach teaches teaching
+taught learn learns learning learned help helps helping enable enables allow allows involve involves involving combine
+combines combining introduce introduces highlight highlights consider considers join joins attend attends take takes
+taking part place held hold holds host hosted hosts run runs aim aims aimed design designed intended suitable relevant
+topic topics theme themes range variety key main practical care talk talks presentation presentations lecture lectures
+discussion discussions open opens built based explain explains explained explaining show shows showed demonstrate
+demonstrates describe describes describing outline outlines receive receives received wish wishes want wants need needs
+role roles approach principles aspects areas overview introduction importance
+""".split())
+_SKIP_WORDS = _FUNCTION_WORDS | _EVENT_WORDS | _PARAPHRASE_VERBS | _GENERIC | _MONTHS | set(
+    "monday tuesday wednesday thursday friday saturday sunday".split())
+# FV-C1 N2 (2026-12-06): the stem is the FULL suffix-stripped word, never a 5-letter prefix (that made neurosurgery ~
+# neurology, radiotherapy ~ radiology, immunotherapy ~ immunology, cardiothoracic ~ cardiology, transplantation ~
+# transfusion, haematoma ~ haematology). Longest suffix first, at most two strips, >= 4 letters must remain.
+_STRIP_SUFFIXES = ("isations", "isation", "izations", "ization", "itions", "ition", "ising", "izing", "ised", "ized",
+                   "ises", "ise", "ize", "ational", "ations", "ation", "ically", "ical", "ments", "ment", "ness", "ally", "ings", "ing",
+                   "ions", "ion", "ities", "ity", "eries", "ery", "ories", "ory", "icians", "ician", "ians", "ian",
+                   "ists", "ist", "eons", "eon", "eutics", "eutic", "ics", "ic", "als", "al", "ership", "ships", "ship", "ively",
+                   "ive", "ers", "er", "ices", "ice", "ies", "ied", "ly", "ed", "es", "s")
+# The second strip (regional -> region -> reg) takes derivational endings only, never a plural / tense ending twice.
+_DERIVATIONAL = tuple(x for x in _STRIP_SUFFIXES if x not in ("ies", "ied", "es", "s", "ed", "ly", "als", "ings", "ing", "ics"))
+# Same-discipline adjectives that do not share the noun's stem (cardiac / cardiology, ophthalmic / ophthalmology).
+_STEM_ALIASES = {"cardiac": "cardiolog", "ophthalmic": "ophthalmolog", "endocrine": "endocrinolog"}
+
+
+_OUR_KEEP = {"contour", "contours", "detour", "detours", "devour", "devours", "tournament", "tournaments"}
+
+
+def _us_spelling(w: str) -> str:
+    """British -> American spelling, applied to BOTH sides of every word comparison (so any consistent map is enough):
+    ae / oe -> e, -our -> -or (tumour, colour, behaviour, favourable), -tre / -bre -> -ter / -ber (centre, litre, fibre),
+    -gramme -> -gram, -logue -> -log, -ence -> -ense (defence, licence), -yse -> -yze, ageing -> aging."""
+    w = w.replace("ae", "e").replace("oe", "e")
+    if w in _OUR_KEEP:
+        return w
+    w = re.sub(r"(?<=[a-z]{2})our(?=(?:s|ed|er|ers|ing|ings|able|ably|ite|ful|less|y|ist|ists)?$)", "or", w)
+    w = re.sub(r"(?<=[a-z]{2})([tb])re(s?)$", r"\1er\2", w)
+    w = re.sub(r"(?<=[a-z]{2})([tb])red$", r"\1ered", w)
+    w = re.sub(r"gramme(s?)$", r"gram\1", w)
+    w = re.sub(r"(?<=log)ue(s?)$", r"\1", w)
+    w = re.sub(r"^(def|lic|off|pret)ence", r"\1ense", w)
+    w = re.sub(r"(?<=[a-z]{2})ys(e|ed|es)$", lambda m: "yz" + m.group(1), w)
+    w = re.sub(r"(?<=[a-z]{2})ysing$", "yzing", w)
+    w = re.sub(r"^ageing$", "aging", w)
+    return w
+
+
+# -ate verbs and their -ation nouns share the root ("simulated" / "simulation" -> "simul"): the root is what remains after
+# the verb ending, 4+ letters of it (so "created" / "creation" fall through to the ordinary suffix rules and still agree).
+_ATE_ROOT_RX = re.compile(r"^([a-z]{4,}?)at(?:e|es|ed|ing|or|ors|ive|ively)$")
+
+
+def _wstem(w: str) -> str:
+    """The comparison stem of a word: inflections and same-root forms agree (emergency ~ emergencies, offers ~
+    offered, surgeon ~ surgery ~ surgical, paediatric ~ paediatrics, anaesthetist ~ anaesthesia, neurologist ~
+    neurology), different disciplines never do (neurosurgery != neurology, radiotherapy != radiology,
+    transplantation != transfusion). British / American spellings collapse (ae, oe -> e)."""
+    w = (w or "").lower().strip("'’-")
+    if w.endswith(("'s", "’s")):
+        w = w[:-2]
+    w = _us_spelling(w)
+    w = re.sub(r"icin(?:e|es|al)$", "ic", w)            # medicine / medicines / medicinal ~ medical
+    if w in _STEM_ALIASES:
+        return _STEM_ALIASES[w]
+    m = _ATE_ROOT_RX.match(w)
+    if m:
+        return m.group(1)
+    for rnd in range(2):
+        for suf in _STRIP_SUFFIXES if rnd == 0 else _DERIVATIONAL:
+            if w.endswith(suf) and len(w) - len(suf) >= 4:
+                w = w[:-len(suf)]
+                break
+        else:
+            break
+    if len(w.rstrip("eyio")) >= 4:
+        w = w.rstrip("eyio")
+    if w.startswith("anesth"):
+        w = "anesth"           # anaesthesia / anaesthetist / anaesthetic: one discipline
+    return w
+
+
+_SKIP_STEMS = {_wstem(w) for w in _SKIP_WORDS}
+
+
+def _page_stems(page: str) -> set:
+    return {_wstem(w) for w in re.findall(r"[a-z]+", (page or "").lower().replace("’", "'")) if len(w) >= 3}
+
+
+def unsupported_content_words(sentence: str, page: str, title: str = "", extra: Iterable[str] = ()) -> List[str]:
+    """Content words of `sentence` (>= 4 letters, not function / generic-event / paraphrase-verb words, not the event
+    title's own words, month names or `extra` words such as the row's city and venue) that do NOT occur (stem match)
+    in the page text: invented lower-case claims ("sponsored by industry partners", "paediatric sedation")."""
+    own = {_wstem(w) for src in (title, " ".join(str(x) for x in extra if x)) for w in re.findall(r"[a-z]+", (src or "").lower())}
+    have = _page_stems(page)
+    out: List[str] = []
+    for w in re.findall(r"[a-z]+(?:['’][a-z]+)?", (sentence or "").lower()):
+        base = w.split("'")[0].split("’")[0]
+        if len(base) < 4 or base in _SKIP_WORDS:
+            continue
+        st = _wstem(w)
+        if st in _SKIP_STEMS or st in own or st in have:
+            continue
+        if base not in out:
+            out.append(base)
+    return out
+
+
+def _row_words(row: dict) -> List[str]:
+    """Words of the row's own city / venue / country / society: a description may name them (owner rule)."""
+    return [str(row.get(k)) for k in ("city", "venue_name", "country", "region", "_society") if row.get(k)]
+
+
 def _own_names(row: dict) -> list:
     """The row's own society code, when the caller attached it as row['_society'] (in memory only)."""
     soc = row.get("_society")
@@ -345,8 +552,8 @@ def _own_names(row: dict) -> list:
 
 def foreign_places(text: str, title: str, own: Iterable[str] = ()) -> List[str]:
     """Place names (UK + world gazetteer, location.py) stated in `text` that are neither in the event title nor
-    inside an organiser's name ("Royal College of Surgeons of Edinburgh") nor the row's own organiser: a venue /
-    logistics mention that the page, not the stored row, supplied ("face-to-face venue in Bristol")."""
+    inside an organiser's name nor the row's own organiser. Kept for callers; round C no longer rejects a draft
+    for naming a place (dates / city / venue are allowed)."""
     try:
         import location
         from description_quality import _place_is_not_venue
@@ -378,84 +585,12 @@ def foreign_places(text: str, title: str, own: Iterable[str] = ()) -> List[str]:
     return list(dict.fromkeys(found))
 
 
-
-# ---------------------------------------------------------------- prompts
-
-_PROMPT = """You write the short description shown for a medical conference, course or CPD event.
-
-Write ONE plain paragraph of 2 or 3 sentences (about 40 to 70 words) in UK English, in your own words, using ONLY
-the page text below. Say what the event is and what it covers.
-Rules:
-- Use only facts the page text states. Do not invent or infer anything.
-- Do NOT mention dates, years, deadlines, fees, prices, venue, hotel, building, city, address, registration, emails,
-  phone numbers or links.
-- Do not say whether it is online, face-to-face or hybrid unless the stored format below says so.
-- Do not copy sentences from the page; paraphrase. No marketing words ("world-class", "unmissable", "join us").
-- No headings, no sections such as "Who it is for", no bullet points, no markdown.
-- Refer to the event by its name or acronym at least once.
-- Reply with the paragraph and nothing else.
-
-EVENT NAME: {title}
-STORED FORMAT: {fmt}
-
-PAGE TEXT:
-{text}
-"""
-
-_RETRY = """
-
-Your previous answer was rejected: {issues}
-Previous answer: {prev}
-Write a corrected paragraph that fixes this, using only what the page text states."""
-
-_CLAIM_PROMPT = """You are fact-checking a short description of an event against the event's page text.
-
-List every factual claim made in the DESCRIPTION. For each claim say whether the PAGE TEXT states it
-(or says the same thing in other words) and quote the supporting words from the page exactly. The quote must
-contain the claim's key nouns (what the claim is about), not just a related topic. A claim the page
-does not state is unsupported.
-Reply with JSON only, in this shape:
-{{"claims": [{{"claim": "...", "supported": true, "quote": "words from the page"}}]}}
-
-DESCRIPTION:
-{desc}
-
-PAGE TEXT:
-{text}
-"""
-
-
-def _parse_claims(raw: Optional[str]) -> Optional[List[dict]]:
-    t = raw or ""
-    t = re.sub(r"(?is)<think>.*?</think>", " ", t)
-    m = re.search(r"\{.*\}", t, re.S)
-    if not m:
-        return None
-    try:
-        data = json.loads(m.group(0))
-    except Exception:  # noqa: BLE001
-        return None
-    cl = data.get("claims") if isinstance(data, dict) else None
-    if not isinstance(cl, list) or not cl:
-        return None
-    return [c for c in cl if isinstance(c, dict)]
-
-
-def _quote_in_page(quote: str, page: str) -> bool:
-    """A claimed quote must really be on the page: normalised substring, or >= 70 % of its content stems."""
-    q, p = _norm(quote).lower(), _norm(page).lower()
-    if not q:
-        return False
-    if q in p:
-        return True
-    qs = _content_stems(q)
-    return bool(qs) and len(qs & _content_stems(p)) / len(qs) >= 0.7
-
+# ---------------------------------------------------------------- support evidence (kept ideas from the claim check)
 
 def event_scoped_text(page: str, title: str) -> str:
     """The part of the page text that is about THE EVENT: from the first line that names it (>= half of the
-    title's significant words, or its acronym) onward, with organisation-mission lines removed. A claim quote
-    must come from here. When no line names the event the whole page minus mission lines is used."""
+    title's significant words, or its acronym) onward, with organisation-mission lines removed. Kept for callers;
+    the round C support check uses `_page_units` (mission lines removed, no start cut)."""
     lines = [ln for ln in (page or "").split("\n") if ln.strip()]
     words = [_stem(w) for w in _significant_title_words(title)]
     acr = [a.lower() for a in _acronyms(title)]
@@ -517,31 +652,6 @@ _FMT_FILLER = ("held", "offered", "delivered", "taking", "place", "format", "att
                "available", "delegates")
 
 
-def claim_check(text: str, page: str, llm, title: str = "", fmt: Optional[str] = None) -> tuple:
-    """(issues, reply) - issues lists each unsupported claim; [] = every claim supported with a real quote.
-    reply is the LLMReply (tokens) or None. A failed call returns (None, reply)."""
-    prompt = _CLAIM_PROMPT.format(desc=text, text=page[:MAX_SOURCE_CHARS])
-    reply = llm(prompt)
-    if reply.text is None:
-        return None, reply
-    claims = _parse_claims(reply.text)
-    if claims is None:                 # truncated / malformed JSON: ask once more, shorter
-        reply = llm(prompt + "\nList at most 6 claims. Reply with the JSON object only, no other text.")
-        if reply.text is None:
-            return None, reply
-        claims = _parse_claims(reply.text)
-    if claims is None:
-        return ["claim check unreadable"], reply
-    issues = []
-    for c in claims:
-        if stored_format_statement(str(c.get("claim") or ""), fmt, title):
-            continue
-        if (not c.get("supported") or not _quote_in_page(str(c.get("quote") or ""), page)
-                or not _quote_carries_claim(str(c.get("claim") or ""), str(c.get("quote") or ""), title, page)):
-            issues.append("unsupported claim: " + str(c.get("claim") or "?")[:100])
-    return issues, reply
-
-
 # ---------------------------------------------------------------- deterministic contradictions
 
 _FACE_RX = re.compile(r"(?i)\bface[- ]to[- ]face\b|\bin[- ]person\b|\bhybrid\b|\bon[- ]site\b|\bonsite\b")
@@ -553,8 +663,8 @@ _VENUE_WORD_RX = re.compile(
     r"\b(?:[A-Z][\w'’&-]*\s+){1,3}(?i:church|chapel|cathedral|abbey|museum|library|gallery)\b")
 
 
-def contradictions(text: str, row: dict) -> List[str]:
-    """Statements that contradict the stored row, or name a venue-like place."""
+def format_contradictions(text: str, row: dict) -> List[str]:
+    """Statements that contradict the stored FORMAT (4040: 'hybrid with face-to-face sessions' for a recording)."""
     out: List[str] = []
     fmt = (row.get("event_format") or "").lower().replace("-", "_")
     online = bool(row.get("is_on_demand")) or fmt in ("online", "virtual", "on_demand")
@@ -562,6 +672,33 @@ def contradictions(text: str, row: dict) -> List[str]:
         out.append("says face-to-face / in-person / hybrid, but the stored event is online / on demand")
     if fmt in ("in_person", "inperson") and _ONLINE_ONLY_RX.search(text):
         out.append("says online only, but the stored event is in person")
+    return out
+
+
+def logistics_conflicts(text: str, row: dict) -> List[str]:
+    """FV-C1 N1 / FV-F: dates / places stated in `text` that CONTRADICT the row. A field that is not stored cannot be
+    contradicted (dates), but PLACES FAIL CLOSED (owner, 2026-12-06): any known city / country / region the text names that is
+    not the stored city / region / country or part of the title / venue conflicts, for every row (a row with no stored place
+    owns no place; a local-centres course or a multi-city course has no stored city, so any place it names conflicts too). A
+    course whose dates come from its sessions (schedule_type 'sessions' / 'local_centres') or an on-demand recording
+    (start_date = access deadline) may state any session / access date: dates are not checked there. When the place gazetteer
+    cannot be loaded every sentence with a Capitalised word outside the title / stored fields conflicts ('place check
+    unavailable')."""
+    schedule = str(row.get("schedule_type") or "").lower()
+    sessions = (str(row.get("event_type") or "").lower() == "course" and schedule in ("sessions", "local_centres"))
+    dated = not (sessions or row.get("is_on_demand"))
+    bad = logistics_contradictions(
+        text, start_date=row.get("start_date") if dated else None, end_date=row.get("end_date") if dated else None,
+        city=row.get("city"), venue_name=row.get("venue_name"),
+        region=row.get("region"), country=row.get("country"),
+        title=row.get("conference_name") or "", event_format=row.get("event_format"),
+        is_on_demand=bool(row.get("is_on_demand")))
+    return list(dict.fromkeys(bad))
+
+
+def contradictions(text: str, row: dict) -> List[str]:
+    """Format contradictions plus venue-like names (legacy helper; round C no longer rejects a venue mention)."""
+    out = format_contradictions(text, row)
     m = _VENUE_WORD_RX.search(text)
     if m and not _own_title_contains(m.group(0), row.get("conference_name") or ""):
         out.append("names a venue / hotel / centre: " + m.group(0).strip()[:40])
@@ -572,51 +709,41 @@ def _own_title_contains(phrase: str, title: str) -> bool:
     return _norm(phrase).lower() in _norm(title).lower()
 
 
+def _edition_issues(text: str, row: dict) -> List[str]:
+    try:
+        from description_pages import edition_issues
+        return list(edition_issues(text, row))
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def validate(text: str, row: dict, prices: Optional[Iterable[float]] = None,
              source: Optional[str] = None) -> List[str]:
-    """Issues (empty = valid): quality check + owner format (one paragraph, 2-3 sentences, 25-90 words, no logistics)
-    + subject mention + contradictions + grounding."""
+    """Issues (empty = valid) for a finished description: the LENIENT quality check (dates / venue / city are
+    allowed, round C) + one plain paragraph + the event is named + no other edition + no format contradiction +
+    no marketing words + (with `source`) names / numbers carried by the page. No sentence-count or length rule here:
+    the acceptance rule (>= 2 sentences or >= 25 words) lives in the draft judge."""
     issues: List[str] = []
-    kw = dict(title=row.get("conference_name") or "", start_date=row.get("start_date"),
-              end_date=row.get("end_date"), city=row.get("city"), venue_name=row.get("venue_name"))
-    res = check_description(text, prices=prices, strict_style=False, organiser=_own_names(row), **kw)
+    title = row.get("conference_name") or ""
+    res = check_description(text, prices=prices, strict_style=False, organiser=_own_names(row), title=title,
+                            start_date=row.get("start_date"), end_date=row.get("end_date"),
+                            city=row.get("city"), venue_name=row.get("venue_name"))
     if not res.ok:
         issues.append(f"{res.reason}" + (f" ({res.detail})" if res.detail else ""))
-    t = _norm(text)
     if "\n" in (text or "").strip():
         issues.append("not one plain paragraph")
-    ns, nw = len(_sentences(t)), len(re.findall(r"\S+", t))
-    if not 2 <= ns <= 3:
-        issues.append(f"{ns} sentences (want 2-3)")
-    if not MIN_WORDS <= nw <= MAX_WORDS:
-        issues.append(f"{nw} words (want {MIN_WORDS}-{MAX_WORDS})")
-    issues += [i for i in style_issues(text, city=row.get("city"), venue_name=row.get("venue_name"), title=kw["title"])
-               if i.startswith("logistics")]
-    if not mentions_subject(text, kw["title"]):
+    if not mentions_subject(text, title):
         issues.append("does not mention the event's name or subject")
-    if _PLACE_PHRASE_RX.search(text):
-        issues.append("states where or when the event is held (venue / date wording)")
-    places = foreign_places(text, kw["title"], _own_names(row))
-    if places:
-        issues.append("names a place that is not in the event title (venue / logistics): " + ", ".join(places[:3]))
-    issues += contradictions(text, row)
+    issues += format_contradictions(text, row)
+    issues += logistics_conflicts(text, row)
     m_mk = _MARKETING_RX.search(text)
     if m_mk:
         issues.append(f"marketing / organisation wording ({m_mk.group(0).lower()})")
-    try:
-        from description_pages import edition_issues
-        issues += edition_issues(text, row)
-    except Exception:  # noqa: BLE001
-        pass
+    issues += _edition_issues(text, row)
     if source is not None:
-        bad = ungrounded_terms(text, source, kw["title"])
+        bad = ungrounded_terms(text, source, title)
         if bad:
             issues.append("names / numbers not in the page text: " + ", ".join(bad[:5]))
-        fmt_row = row.get("event_format") or ("on_demand" if row.get("is_on_demand") else None)
-        bad_s = [x for x in unsupported_sentences(text, source, kw["title"]) if not stored_format_statement(x, fmt_row, kw["title"])]
-        if bad_s:
-            issues.append("sentence not supported by the page text (use only facts the page states): "
-                          + "; ".join(x[:80] for x in bad_s[:2]))
     return list(dict.fromkeys(issues))
 
 
@@ -628,13 +755,13 @@ def row_fails_check(row: dict, prices: Optional[Iterable[float]] = None) -> Opti
                             prices=prices, strict_style=True, organiser=_own_names(row))
     if not res.ok:
         return res.reason
-    try:                        # a stored text naming ANOTHER edition's acronym+year token (EMUC26 on EMUC28)
-        from description_pages import edition_issues
-        if any("another edition" in i for i in edition_issues(row.get("description") or "", row)):
-            return "wrong_edition"
-    except Exception:  # noqa: BLE001
-        pass
+    if any("another edition" in i for i in _edition_issues(row.get("description") or "", row)):
+        return "wrong_edition"      # a stored text naming ANOTHER edition's acronym+year token (EMUC26 on EMUC28)
     return None
+
+
+def _words_norm(t: str) -> List[str]:
+    return re.findall(r"[a-z0-9']+", _norm(t).lower())
 
 
 def copy_ratio(old: Optional[str], page_text: str) -> float:
@@ -646,210 +773,442 @@ def copy_ratio(old: Optional[str], page_text: str) -> float:
     return sum(s.rstrip(".!? ") in p for s in sents) / len(sents)
 
 
-
-# ---------------------------------------------------------------- sentence-level repair
-
-_SCOPED_PREFIXES = ("unsupported claim", "sentence not supported", "states where or when", "names a venue",
-                    "names a place", "marketing", "names / numbers not in the page text", "names another edition",
-                    "names an edition number", "says face-to-face", "says online only")
-
-
-def _sentence_scoped(issues: List[str]) -> bool:
-    return bool(issues) and all(i.startswith(_SCOPED_PREFIXES) for i in issues)
+def shared_run(text: str, page_text: str, n: int = COPY_RUN_WORDS) -> bool:
+    """True when `text` shares a run of >= n consecutive words with the page."""
+    pw = _words_norm(page_text)
+    if len(pw) < n:
+        return False
+    grams = {tuple(pw[i:i + n]) for i in range(len(pw) - n + 1)}
+    tw = _words_norm(text)
+    return any(tuple(tw[i:i + n]) in grams for i in range(len(tw) - n + 1))
 
 
-def _sentence_flags(sent: str, row: dict, source: str, title: str, fmt: Optional[str]) -> bool:
-    """True when this ONE sentence trips a sentence-scoped check on its own."""
-    if _MARKETING_RX.search(sent) or _PLACE_PHRASE_RX.search(sent):
-        return True
-    if foreign_places(sent, title, _own_names(row)):
-        return True
-    m = _VENUE_WORD_RX.search(sent)
-    if m and not _own_title_contains(m.group(0), title):
-        return True
-    if contradictions(sent, row):
-        return True
-    try:
-        from description_pages import edition_issues
-        if edition_issues(sent, row):
-            return True
-    except Exception:  # noqa: BLE001
-        pass
-    if ungrounded_terms(sent, source, title):
-        return True
-    return bool(unsupported_sentences(sent, source, title)) and not stored_format_statement(sent, fmt, title)
+def is_copied(text: str, page_text: str) -> bool:
+    return copy_ratio(text, page_text) > COPY_THRESHOLD or shared_run(text, page_text)
 
 
-def _claim_sentence(claim: str, sents: List[str]) -> Optional[int]:
-    """Index of the sentence a claim belongs to (best content-stem overlap; None when nothing overlaps)."""
-    ck = _content_stems(claim)
-    best, bi = 0, None
-    for i, sn in enumerate(sents):
-        n = len(ck & _content_stems(sn))
-        if n > best:
-            best, bi = n, i
-    return bi
 
-
-def trim_candidate(cand: str, issues: List[str], row: dict, source: str, fmt: Optional[str],
-                   claims: Iterable[str] = ()) -> Optional[str]:
-    """Drop whole sentences that carry the sentence-scoped issues; None when nothing can be dropped, an issue is
-    not sentence-scoped, or fewer than 2 sentences / MIN_WORDS words remain. Never adds text."""
-    if not _sentence_scoped(issues):
-        return None
-    title = row.get("conference_name") or ""
-    sents = _sentences(_norm(cand))
-    drop = {i for i, sn in enumerate(sents) if _sentence_flags(sn, row, source, title, fmt)}
-    for cl in claims:
-        j = _claim_sentence(cl, sents)
-        if j is not None:
-            drop.add(j)
-    if not drop:
-        return None
-    keep = [sn for i, sn in enumerate(sents) if i not in drop]
-    out = " ".join(keep)
-    if len(keep) < 2 or len(re.findall(r"\S+", out)) < MIN_WORDS:
-        return None
-    return out
-
-
-# ---------------------------------------------------------------- the one function
-
-def get_event_page(row, *, source, browser=None):
-    """Indirection so tests (and B1's module) plug in: description_pages.get_event_page."""
-    from description_pages import get_event_page as _g
-    return _g(row, source=source, browser=browser)
-
-
-# Stored texts that must never stay (owner: junk is never kept). Template / truncated / thin / logistics-only
-# texts are not harmful: they are kept when two rewrite attempts fail.
-JUNK_REASONS = frozenset({"empty", "junk_markup", "wrong_edition", "fees_admin", "other_event"})
-
-
-def _is_junk(reason: Optional[str]) -> bool:
-    return reason in JUNK_REASONS
-
-
-def process_row(row: dict, *, source: dict, client=None, browser=None, llm=None,
-                prices: Optional[Iterable[float]] = None, page_getter: Optional[Callable] = None,
-                llm2=None) -> RewriteResult:
-    """Decide and (if needed) write one description. Never raises; never writes to the database."""
-    t0 = time.time()
-    try:
-        res = _process(row, source, browser, llm, prices, page_getter or get_event_page, llm2)
-    except Exception as e:  # noqa: BLE001
-        logger.warning(f"description_rewrite: row {row.get('id')} crashed: {e}")
-        res = RewriteResult("left", None, f"left:crash:{e}"[:200])
-    res.seconds = time.time() - t0
-    return res
-
-
-def _process(row, source, browser, llm, prices, page_getter, llm2=None) -> RewriteResult:
-    old = row.get("description")
-    old_reason = row_fails_check(row, prices)
-    page = page_getter(row, source=source, browser=browser)
-    if page.outcome in ("fetch_failed", "refused"):
-        junk = bool(old) and (_is_junk(old_reason) or _is_junk_text(old or "", row))
-        if junk:                # junk is never kept: a page we cannot read gives no replacement, so the text goes
-            return RewriteResult("blank", None, "blank:junk_on_unreadable_page", page,
-                                 checks={"old_is_junk": True, "page_outcome": page.outcome})
-        if old_reason is None:
-            return RewriteResult("unchanged_ok", None, f"already_ok:page_{page.outcome}", page)
-        return RewriteResult("left", None, f"left:{page.outcome}", page, checks={"old_is_junk": False})
-    if page.outcome == "no_usable_text":
-        if old_reason is None and not (old and _is_junk_text(old, row)):
-            return RewriteResult("unchanged_ok", None, "already_ok:no_usable_text", page)
-        return RewriteResult("blank", None, f"blank:no_usable_text:{page.detail or ''}".rstrip(":"), page)
-    text = (page.text or "")[:MAX_SOURCE_CHARS]
-    ratio = copy_ratio(old, text) if old else 0.0
-    junk_old = bool(old) and old_reason is None and (_is_junk_text(old, row) or _names_venue(old, row))
-    if old_reason is None and ratio <= COPY_THRESHOLD and not junk_old:
-        return RewriteResult("unchanged_ok", None, "already_ok", page, checks={"copy_ratio": round(ratio, 2)})
-    why = old_reason or ("junk_text" if junk_old else "copied_from_page")
-    if llm is None:
-        llm = make_llm()
-    out = RewriteResult("left", None, "", page, checks={"copy_ratio": round(ratio, 2)})
-    fmt = row.get("event_format") or ("on_demand" if row.get("is_on_demand") else "not stated")
-    prompt = _PROMPT.format(title=row.get("conference_name") or "", fmt=fmt, text=text)
-    prev, issues, history = None, [], []
-    # Attempts 1-2 on the text chain; attempt 3 (only when a second model is available) on the chain's SECOND
-    # model with every issue from the earlier attempts fed back. All checks are identical on every attempt.
-    for attempt in range(3):
-        model_llm = llm
-        if attempt == 2:
-            if llm2 is None:
-                sec = getattr(llm, "second", None)
-                llm2 = sec() if callable(sec) else None
-            if llm2 is None:
-                break
-            model_llm = llm2
-        p = prompt if attempt == 0 else prompt + _RETRY.format(issues="; ".join(history), prev=prev)
-        reply = model_llm(p)
-        _count(out, reply)
-        if reply.text is None:
-            out.reason = "left:llm_failed"
-            return out
-        cand = _clean_output(reply.text)
-        scoped_text = event_scoped_text(text, row.get('conference_name') or '')
-        title_ = row.get('conference_name') or ''
-        issues, cl_bad = (validate(cand, row, prices, source=text) if cand else ["empty answer"]), []
-        out.checks["validator"] = list(issues)
-        if not issues:
-            cissues, creply = claim_check(cand, scoped_text, model_llm, title_, fmt)
-            _count(out, creply)
-            if cissues is None:
-                out.reason = "left:llm_failed"
-                return out
-            out.checks["unsupported_claims"] = list(cissues)
-            issues = cissues
-            cl_bad = [i.split(":", 1)[1].strip() for i in cissues if i.startswith("unsupported claim:")]
-        out.checks.setdefault("attempts", []).append({"attempt": attempt + 1, "text": cand, "issues": list(issues)})
-        if issues and cand:
-            trimmed = trim_candidate(cand, issues, row, text, fmt, cl_bad)
-            if trimmed:                      # remove whole bad sentences; the remainder must pass EVERYTHING
-                t_issues = validate(trimmed, row, prices, source=text)
-                if not t_issues:
-                    c2, r2 = claim_check(trimmed, scoped_text, model_llm, title_, fmt)
-                    _count(out, r2)
-                    t_issues = c2 if c2 is not None else ["claim check unreadable"]
-                out.checks["attempts"][-1]["trimmed"] = {"text": trimmed, "issues": list(t_issues)}
-                if not t_issues:
-                    out.action, out.new_text, out.reason = "rewritten", trimmed, f"rewritten:trimmed:{why}"
-                    return out
-        if not issues:
-            out.action, out.new_text, out.reason = "rewritten", cand, f"rewritten_from:{why}"
-            if attempt == 2:
-                out.checks["third_attempt_model"] = out.model
-            return out
-        history += [f"attempt {attempt + 1}: {i}" for i in issues]
-        prev = cand
-    out.checks["final_issues"] = list(issues)
-    if issues and all(i in ("empty answer", "claim check unreadable") for i in issues):
-        out.action, out.reason = "left", "left:llm_failed"          # the model's format failed, not the content
-        return out
-    if old and not _is_junk(old_reason) and not _is_junk_text(old, row):
-        out.action, out.reason = "left", "kept:validation_failed"
-    else:
-        out.action, out.reason = "blank", "blank:junk_unfixable"
-    return out
-
+# ---------------------------------------------------------------- stored-text junk and assess() (code only, no AI)
 
 from description_quality import _MAINTENANCE_RX as _MAINTENANCE_RX_JUNK  # noqa: E402
+from description_quality import _PRICE_RX, _EMAIL_RX, _URL_RX, _REGISTER_RX, _JOINING_RX  # noqa: E402
+
+_JUNK_CHECK_REASONS = ("junk_markup", "fees_admin", "other_event", "wrong_edition")
 
 
 def _is_junk_text(old: str, row: dict) -> bool:
     """A stored text that must never stay even when it passes the lenient check: fees / emails in the text."""
     t = old or ""
-    from description_quality import _PRICE_RX
     if _PRICE_RX.search(t) or re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", t) or t.count("\t") >= 2:
         return True                                                         # fees / personal emails / pasted tables
     return bool(_MAINTENANCE_RX_JUNK.search(t))
 
 
-def _names_venue(old: str, row: dict) -> bool:
-    """A hotel / centre / campus name in the text: rewritten when the page is readable, never a reason to blank."""
-    m = _VENUE_WORD_RX.search(old or "")
-    return bool(m and not _own_title_contains(m.group(0), row.get("conference_name") or ""))
+def junk_kind(text: Optional[str], row: dict) -> Optional[str]:
+    """Why `text` is hard junk (None when it is not). Hard junk = cookie / consent text, joining instructions,
+    menu-heading lists, JSON / HTML / code, site notices, boilerplate, fee / admin content, fees or e-mails in the
+    text, text about another event, a wrong edition's year. NOT hard junk: marketing, thin / template / truncated
+    text, copied text, an edition TOKEN (#ASCO25: ASCO 848 is accurate text that must never be blanked), a venue
+    or date mention."""
+    t = text or ""
+    if not t.strip():
+        return None
+    if _is_junk_text(t, row):
+        return "fees_or_contact"
+    res = check_description(t, title=row.get("conference_name") or "", start_date=row.get("start_date"),
+                            end_date=row.get("end_date"), city=row.get("city"), venue_name=row.get("venue_name"),
+                            strict_style=False, organiser=_own_names(row))
+    if res.reason in _JUNK_CHECK_REASONS:
+        return res.reason
+    return None
+
+
+def is_hard_junk(text: Optional[str], row: dict) -> bool:
+    """Junk that is blanked even when no replacement can be written."""
+    return junk_kind(text, row) is not None
+
+
+_EVENT_NOUNS = (r"event|events|course|courses|conference|congress|congresses|meeting|meetings|symposium|workshop|"
+                r"workshops|webinar|webinars|masterclass|masterclasses|summit|forum|programme|program|day|days|seminar|"
+                r"school|bootcamp|training|session|sessions|convention|week|assembly|series|lecture|update|clinic|"
+                r"module|modules|package|e-?learning")
+_EVENT_NOUN_RX = re.compile(r"(?i)\b(?:" + _EVENT_NOUNS + r")\b")
+_INTRO_RX = re.compile(
+    r"(?i)^\W*(?:(?:[\w'’-]+,?\s+){0,6}?(?:" + _EVENT_NOUNS + r")\b|"
+    r"join|welcome|designed|aimed|created|developed|delivered|run\b|organi[sz]ed|hosted|held|learn|explore|discover|gain|"
+    r"prepare|dial|train|develop|build|an? )|\b(?:this|these|our)\s+(?:[\w'’-]+,?\s+){0,4}?(?:" + _EVENT_NOUNS + r")\b")
+_CONTINUATION_RX = re.compile(
+    r"(?i)^\W*(?:the\s+)?(?:presentations?|sessions?|talks?|speakers?|faculty|panel(?:l?ists)?|discussions?|lectures?)\s+"
+    r"(?:will|then|would|shall)\b|^\W*(?:together|then|finally|next|afterwards|subsequently|in addition)\b[, ]")
+_ORG_SUBJECT = r"[A-Z][\w&'’-]*(?:\s+(?:of\s+|for\s+|and\s+|the\s+)?[A-Z][\w&'’-]*){0,5}"
+_ORG_MISSION_RX = re.compile(
+    r"^\W*(?:" + _ORG_SUBJECT + r")\s+(?:and\s+" + _ORG_SUBJECT + r"\s+)?(?:promotes?|coordinates?|advocates?|represents|"
+    r"elevates?|champions|supports (?:its|the) members|is (?:a|an|the) (?:[\w'’-]+\s+){0,3}?(?:society|association|"
+    r"organi[sz]ation|body|college|charity|federation|network|academy|institute|foundation)\b|was (?:founded|established|"
+    r"formed|set up)|is dedicated to|is committed to)|"
+    r"^\W*(?i:(?:to|in order to) (?:create|build|advance|improve|promote|support|achieve) (?:a|an|the) (?:world|future|society))|"
+    r"(?i:\bour (?:mission|vision|members|values)\b|\bnon[- ]?profit\b|\bnot[- ]for[- ]profit\b|"
+    r"\bwith (?:over|more than) [\d,]+ members\b)")
+_LOGISTICS_SENT_RX = re.compile(
+    r"(?i)\bmobile app\b|\bdesktop planner\b|\bvisa\b|\binvitation letter\b|\b(?:claim(?:ing)?|earn(?:ing)?|print(?:ing)?|download(?:ing)?|obtain(?:ing)?)\b"
+    r".{0,40}\b(?:CME|CPD|MOC|certificate|credits?)\b|\bcertificate of attendance\b|"
+    r"\b(?:how|where) to (?:register|join|access|log ?in|find)\b|\blog ?in (?:details|to)\b|"
+    r"\baccess (?:the|your|our) (?:app|platform|portal|recordings?|materials)\b|\bshuttle\b|\blogging into\b|\baccess the certificate\b|\bbadge (?:collection|pick[- ]?up)\b|"
+    r"\bcheck[- ]in (?:desk|time|opens)\b|\bdress code\b|\bwi-?fi\b")
+
+
+def _names_event(sentence: str, title: str) -> bool:
+    """The sentence carries >= half of the title's significant words, or one of its acronyms."""
+    words = [_stem(w) for w in _significant_title_words(title)]
+    acr = [a.lower() for a in _acronyms(title)]
+    low = sentence.lower()
+    if any(a in low for a in acr):
+        return True
+    if not words:
+        return False
+    stems = {_stem(w) for w in re.findall(r"[a-z][a-z'’]+", low)}
+    return sum(w in stems for w in words) >= max(1, (len(words) + 1) // 2)
+
+
+def _not_about_event(old: str, title: str) -> bool:
+    sents = _sentences(_norm(old))
+    if not sents:
+        return False
+    first = sents[0]
+    if _CONTINUATION_RX.match(first) and not _names_event(first, title):
+        return True                       # ESMO 3446 / 3016: opens mid-programme, never introduces the event
+    return not mentions_subject(old, title) and not _INTRO_RX.search(first)
+
+
+def _about_organisation(old: str) -> bool:
+    sents = _sentences(_norm(old))
+    if not sents:
+        return False
+    first = sents[0]
+    return bool(_ORG_MISSION_RX.search(first)) and not _EVENT_NOUN_RX.search(first)   # ESR 3008, ASN 3149
+
+
+def _logistics_text(old: str) -> bool:
+    sents = _sentences(_norm(old))
+    if not sents:
+        return False
+    hits = [bool(_LOGISTICS_SENT_RX.search(s)) for s in sents]
+    return hits[0] or sum(hits) * 2 >= len(sents)                                    # DDW 3031
+
+
+def _marketing_text(old: str) -> bool:
+    return len({m.group(0).lower() for m in _MARKETING_RX.finditer(old)}) >= 2        # ASCO 848
+
+
+def assess(row: dict, page_text: Optional[str], prices: Optional[Iterable[float]] = None) -> Optional[str]:
+    """CODE ONLY, no AI. None = the stored description may stay; otherwise a short reason it must be (re)written.
+    Dates, months, years, city and venue in a description are NOT reasons (round C)."""
+    old = (row.get("description") or "")
+    if not old.strip():
+        return "missing"
+    failing = row_fails_check(row, prices)
+    if failing:
+        return failing
+    kind = junk_kind(old, row)
+    if kind:
+        return f"junk:{kind}"
+    if page_text and copy_ratio(old, page_text) > COPY_THRESHOLD:
+        return "copied_from_page"
+    title = row.get("conference_name") or ""
+    if _not_about_event(old, title):
+        return "not_about_event"
+    if _about_organisation(old):
+        return "about_organisation"
+    if _logistics_text(old):
+        return "logistics_text"
+    if _marketing_text(old):
+        return "marketing_text"
+    if len(re.findall(r"\S+", old)) < 20:
+        return "too_thin"
+    return None
+
+
+# ---------------------------------------------------------------- the one AI call: prompt and reply handling
+
+_EXAMPLES = '''STYLE EXAMPLES (invented events - style only, never reuse their facts):
+
+Example 1
+PAGE TEXT: The Northern Renal Study Day is a one-day programme for nephrology trainees and specialist nurses. Sessions cover dialysis access, transplant follow-up and managing acute kidney injury on the ward, with case discussions led by consultants.
+REPLY: {"sentences": [{"text": "The Northern Renal Study Day gives nephrology trainees and specialist nurses a focused day of teaching on kidney care.", "support": "a one-day programme for nephrology trainees and specialist nurses"}, {"text": "Talks look at dialysis access, transplant follow-up and acute kidney injury on the ward, with consultant-led case discussions.", "support": "Sessions cover dialysis access, transplant follow-up and managing acute kidney injury on the ward"}]}
+
+Example 2
+PAGE TEXT: Harbour Dermatology Congress is the annual meeting for dermatologists and trainees in the south-west. The programme includes psoriasis biologics, skin cancer surveillance and a trainee poster session. Held in Plymouth in October.
+REPLY: {"sentences": [{"text": "The Harbour Dermatology Congress is an annual meeting for dermatologists and trainees in the south-west, held in Plymouth in October.", "support": "the annual meeting for dermatologists and trainees in the south-west"}, {"text": "Its programme covers psoriasis biologics and skin cancer surveillance, and includes a trainee poster session.", "support": "psoriasis biologics, skin cancer surveillance and a trainee poster session"}]}
+
+Example 3
+PAGE TEXT: Practical Sepsis Recognition is a live webinar for junior doctors and nurses on wards. It teaches early warning scores, the first hour of treatment and how to escalate concerns.
+REPLY: {"sentences": [{"text": "Practical Sepsis Recognition is a live webinar that helps junior doctors and ward nurses recognise sepsis early.", "support": "a live webinar for junior doctors and nurses on wards"}, {"text": "It explains early warning scores, what to do in the first hour of treatment and how to escalate concerns.", "support": "early warning scores, the first hour of treatment and how to escalate concerns"}]}
+
+Example 4
+PAGE TEXT: The Basic Ultrasound Skills Course is a hands-on course for emergency physicians. Delegates scan in small groups on live models, covering abdominal, cardiac and vascular views, with feedback from experienced faculty.
+REPLY: {"sentences": [{"text": "The Basic Ultrasound Skills Course is a practical course in which emergency physicians learn to scan.", "support": "a hands-on course for emergency physicians"}, {"text": "Small groups practise abdominal, cardiac and vascular views on live models and receive feedback from experienced faculty.", "support": "scan in small groups on live models, covering abdominal, cardiac and vascular views"}]}
+'''
+
+_PROMPT_HEAD = '''You write the short description shown for a medical conference, course or CPD event.
+
+Write 2 or 3 sentences (about 40 to 70 words in total) in UK English, in your own words, saying what the event is and what it covers. Use ONLY facts the PAGE TEXT below states.
+Rules:
+- Name the event (or its acronym) in the first sentence. Paraphrase; never copy sentences from the page.
+- You may mention the city, venue or month when the page states them.
+- Never mention fees, prices, discounts, e-mail addresses, phone numbers, web links, registration, booking or how to join.
+- No marketing words (leading, largest, world-class, cutting-edge, unmissable, renowned, ...). No "Who it is for" or "Why go" sections, no bullet points.
+- Stay close to the page's own wording: every topic, audience, partner, format and detail you name must appear on the PAGE TEXT. Do not add anything the page does not state, even a plausible extra session or sponsor.
+- Do not say whether it is online, in-person or hybrid unless STORED FORMAT below says so.
+- For EACH sentence give "support": words copied EXACTLY, character for character, from the PAGE TEXT (at least 4 words in a row) that state the facts of that sentence. Do not write a sentence you cannot support from the page.
+
+Reply with JSON only, no other text, in this shape:
+{"sentences": [{"text": "...", "support": "exact words copied from the page text"}]}
+
+'''
+
+
+def build_prompt(row: dict, page_text: str) -> str:
+    fmt = row.get("event_format") or ("on_demand" if row.get("is_on_demand") else "not stated")
+    return (_PROMPT_HEAD + _EXAMPLES + "\nNow the real event.\nEVENT NAME: " + str(row.get("conference_name") or "") +
+            "\nSTORED FORMAT: " + str(fmt) + "\n\nPAGE TEXT:\n" + (page_text or "")[:MAX_SOURCE_CHARS] + "\n")
+
+
+def reask_note(draft: "Draft") -> str:
+    lines = ["", "", "Your previous answer could not be used:"]
+    for sent, why in draft.dropped[:6]:
+        lines.append(f'- sentence "{sent[:90]}" was dropped: {why}')
+    for i in draft.issues[:4]:
+        lines.append(f"- {i}")
+    if not draft.parsed:
+        lines.append("- the reply was not valid JSON of the requested shape")
+    lines.append("Write the JSON again: 2 or 3 sentences, each with a support line copied EXACTLY from the PAGE TEXT, "
+                 "using only facts the page states, with no fees, links, contact details or registration wording.")
+    return "\n".join(lines)
+
+
+def _items_from(obj: Any) -> Optional[List[Tuple[str, str]]]:
+    def one(it):
+        if isinstance(it, str):
+            return (it, "")
+        if isinstance(it, dict):
+            t = it.get("text") or it.get("sentence") or it.get("description") or ""
+            s = it.get("support") or it.get("quote") or it.get("evidence") or ""
+            if isinstance(s, list):
+                s = " ... ".join(str(x) for x in s)
+            return (str(t), str(s)) if t else None
+        return None
+    if isinstance(obj, dict):
+        for key in ("sentences", "description", "items"):
+            v = obj.get(key)
+            if isinstance(v, list):
+                return [x for x in (one(i) for i in v) if x]
+        one_item = one(obj)
+        return [one_item] if one_item else None
+    if isinstance(obj, list):
+        return [x for x in (one(i) for i in obj) if x]
+    return None
+
+
+def parse_reply(raw: Optional[str]) -> Optional[List[Tuple[str, str]]]:
+    """[(sentence, support)] from the model's reply; None when nothing usable can be read. Strips <think>...</think>
+    (also an unopened block) and code fences, takes the first JSON object that holds the sentences, and salvages
+    complete {"text", "support"} pairs from a truncated reply."""
+    t = raw or ""
+    t = re.sub(r"(?is)<think>.*?</think>", " ", t)
+    t = re.sub(r"(?is)^.*?</think>", " ", t)
+    t = re.sub(r"```(?:json|JSON)?", " ", t)
+    dec = json.JSONDecoder()
+    for m in re.finditer(r"[\{\[]", t):
+        try:
+            obj, _ = dec.raw_decode(t[m.start():])
+        except ValueError:
+            continue
+        items = _items_from(obj)
+        if items is not None:
+            return items
+    pairs = re.findall(r'"text"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"support"\s*:\s*"((?:[^"\\]|\\.)*)"', t)
+    out = []
+    for a, b in pairs:
+        try:
+            out.append((json.loads('"' + a + '"'), json.loads('"' + b + '"')))
+        except ValueError:
+            continue
+    return out or None
+
+
+def _mnorm(s: str) -> str:
+    """Normalised form for matching a support line against the page: case, whitespace, typographic quotes and
+    dashes, (R)/(TM) marks, punctuation; hyphen == space. Words are compared exactly."""
+    s = unicodedata.normalize("NFKC", s or "").lower()
+    s = re.sub(r"[‘’ʼ`´]", "'", s)
+    s = re.sub("[\u200b-\u200f\ufeff\u00ad]", "", s)
+    s = re.sub(r"[^\w'\s]|_", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _page_units(page: str) -> List[str]:
+    """The page as lines (long lines split into sentences) with organisation-mission lines removed: only the event's
+    own text can support a sentence."""
+    units: List[str] = []
+    for ln in (page or "").split("\n"):
+        ln = ln.strip()
+        if not ln:
+            continue
+        parts = _sentences(ln) if len(ln) > 300 else [ln]
+        units += [p for p in parts if p.strip() and not _ORG_LINE_RX.search(p)]
+    return units
+
+
+def support_found(support: str, page_norm: str) -> bool:
+    """The support line is on the page: normalised exact substring of >= 4 words. An ellipsis joins fragments of
+    >= 3 words each; every fragment must be on the page. `page_norm` is `_mnorm` of the page text."""
+    frags = [_mnorm(f) for f in re.split(r"\.\.\.|…", support or "")]
+    frags = [f for f in frags if f]
+    if not frags or sum(len(f.split()) for f in frags) < 4:
+        return False
+    if len(frags) > 1 and any(len(f.split()) < 3 for f in frags):
+        return False
+    return all(f in page_norm for f in frags)
+
+
+_FEE_SENT_RX = re.compile(
+    r"(?i)\bper (?:delegate|person)\b|\bearly[- ]bird\b|\bfree of charge\b|\bfree to attend\b|\bno charge\b|"
+    r"\b(?:registration|booking|attendance|delegate|ticket|conference|course|member(?:ship)?) (?:fees?|prices?|rates?|costs?)\b|"
+    r"\bfees?\b|\bprices?\b|\bpricing\b|\btickets?\b|\bdiscounts?\b|\bbursar(?:y|ies)\b|\bconcessions?\b")
+_PHONE_RX = re.compile(r"(?i)\b(?:tel|telephone|phone|fax)\b|\+\d[\d\s()-]{7,}\d|\b0\d{3,4}[\s-]?\d{3}[\s-]?\d{3,4}\b")
+_INSTR_RX = re.compile(
+    r"(?i)\bregistration (?:is|opens?|closes?|deadline|required|page|link|fee)\b|\bregister (?:now|here|online|to|for|your|at|by|via)\b|"
+    r"\bbook(?:ing)?\b|\bsign[- ]?up\b|\bapply (?:now|here|online|by)\b|\bdeadline\b|\bjoin us\b|\bhow to (?:join|register|attend)\b")
+
+
+def _fee_or_contact(sentence: str) -> Optional[str]:
+    if _PRICE_RX.search(sentence) or _FEE_SENT_RX.search(sentence):
+        return "fee or price"
+    if _EMAIL_RX.search(sentence) or _PHONE_RX.search(sentence):
+        return "contact details"
+    if _URL_RX.search(sentence):
+        return "link"
+    if _REGISTER_RX.search(sentence) or _JOINING_RX.search(sentence) or _INSTR_RX.search(sentence):
+        return "registration / joining instructions"
+    return None
+
+
+@dataclass
+class Draft:
+    parsed: bool = True
+    text: Optional[str] = None
+    kept: List[str] = field(default_factory=list)
+    dropped: List[Tuple[str, str]] = field(default_factory=list)
+    fixes: List[str] = field(default_factory=list)
+    issues: List[str] = field(default_factory=list)
+    ok: bool = False
+
+    def as_dict(self) -> dict:
+        return {"text": self.text, "dropped": [list(d) for d in self.dropped], "fixes": list(self.fixes),
+                "issues": list(self.issues), "parsed": self.parsed, "ok": self.ok}
+
+
+def _clean_sentence(s: str) -> str:
+    s = re.sub(r"[*#]+", "", s or "")
+    return _norm(s).strip("\"“” ")
+
+
+def judge_reply(raw: Optional[str], row: dict, page_text: str,
+                prices: Optional[Iterable[float]] = None) -> Draft:
+    """Judge ONE model reply in code: per sentence drop what carries a fee / contact detail / link / instruction or
+    is not supported by the page; REMOVE marketing words in place; then accept the remainder when it is 2-3
+    sentences (<= 90 words), names the event in the FIRST sentence, passes the lenient validator and is not copied."""
+    d = Draft()
+    items = parse_reply(raw)
+    if items is None:
+        d.parsed = False
+        d.issues.append("reply is not valid JSON of the requested shape")
+        return d
+    title = row.get("conference_name") or ""
+    fmt = row.get("event_format") or ("on_demand" if row.get("is_on_demand") else None)
+    units = _page_units(page_text)
+    norm_lines = [_mnorm(u) for u in units]
+    page_norm = " ".join(norm_lines)
+    ctx_page = "\n".join(norm_lines)
+    for raw_sent, support in items:
+        sent = _clean_sentence(raw_sent)
+        if len(sent.split()) < 3:
+            continue
+        why = _fee_or_contact(sent)
+        if why:
+            d.dropped.append((sent, why))
+            continue
+        if _MKT_SENTENCE_RX.search(sent):
+            d.dropped.append((sent, "marketing / invitation wording"))
+            continue
+        stripped = strip_marketing(sent)
+        if stripped != sent:
+            d.fixes.append(f"marketing words removed: {sent[:60]!r} -> {stripped[:60]!r}")
+            sent = stripped
+        if len(sent.split()) < 3:
+            d.dropped.append((sent, "nothing left after removing marketing words"))
+            continue
+        ed = _edition_issues(sent, row)
+        if ed:
+            d.dropped.append((sent, ed[0]))
+            continue
+        fc = format_contradictions(sent, row)
+        if fc:
+            d.dropped.append((sent, fc[0]))
+            continue
+        lc = logistics_conflicts(sent, row)
+        if lc:
+            d.dropped.append((sent, lc[0]))
+            continue
+        if not stored_format_statement(sent, fmt, title):
+            if not support_found(support, page_norm):
+                d.dropped.append((sent, "support line not found in the page text"))
+                continue
+            bad = ungrounded_terms(sent, page_text, title)
+            if bad:
+                d.dropped.append((sent, "names / numbers not in the page text: " + ", ".join(bad[:4])))
+                continue
+            if not _quote_carries_claim(sent, _mnorm(support), title, ctx_page):
+                d.dropped.append((sent, "support line does not carry the sentence's key words"))
+                continue
+            miss = unsupported_content_words(sent, ctx_page, title, _row_words(row))
+            if miss:
+                d.dropped.append((sent, "words not on the page: " + ", ".join(miss[:5])))
+                continue
+        d.kept.append(sent)
+    # owner format: 2-3 whole sentences. An item may hold more than one sentence: count real sentences.
+    flat = [x for item in d.kept for x in (_sentences(_norm(item)) or [item])]
+    if len(flat) > MAX_SENTENCES:
+        d.fixes.append(f"trimmed to the first {MAX_SENTENCES} sentences")
+        flat = flat[:MAX_SENTENCES]
+    while len(flat) > 2 and len(" ".join(flat).split()) > MAX_WORDS:
+        d.fixes.append("last sentence dropped: over the word limit")
+        flat.pop()
+    d.kept = flat
+    if not d.kept:
+        d.issues.append("no sentence survived the checks")
+        return d
+    text = " ".join(d.kept)
+    d.text = text
+    n = len(d.kept)
+    if n < 2:
+        d.issues.append(f"too short: {n} sentence remains (the format is 2-3 sentences)")
+    if not mentions_subject(d.kept[0], title):
+        d.issues.append("the first sentence does not name the event")
+    d.issues += validate(text, row, prices)
+    if is_copied(text, page_text):
+        d.issues.append("copied from the page")
+    d.issues = list(dict.fromkeys(d.issues))
+    d.ok = not d.issues
+    return d
+
+
+# ---------------------------------------------------------------- the one function
+
+def get_event_page(row, *, source, browser=None):
+    """Indirection so tests plug in: description_pages.get_event_page."""
+    from description_pages import get_event_page as _g
+    return _g(row, source=source, browser=browser)
 
 
 def _count(out: RewriteResult, reply) -> None:
@@ -860,3 +1219,93 @@ def _count(out: RewriteResult, reply) -> None:
     out.completion_tokens += reply.completion_tokens
     out.tokens = out.prompt_tokens + out.completion_tokens
     out.model = reply.model or out.model
+
+
+def page_text_for_assess(page) -> str:
+    """THE page text every decision about a row is made on: the first MAX_SOURCE_CHARS characters of the page's text
+    (FV-C1 N8a). A caller that pre-checks "will process_row need the AI?" must call assess() on this same text, or the
+    pre-check and process_row can disagree."""
+    return (getattr(page, "text", None) or "")[:MAX_SOURCE_CHARS]
+
+
+def process_row(row: dict, *, page=None, llm=None, prices: Optional[Iterable[float]] = None, force: bool = False,
+                source=None, client=None, browser=None, page_getter: Optional[Callable] = None,
+                llm2=None, no_ai: bool = False) -> RewriteResult:
+    """Decide and (if needed) write ONE description. Never raises; never writes to the database.
+    `page` = the PageResult of the event's own page (nothing is fetched then); when None it comes from
+    `page_getter` / description_pages.get_event_page (compat for the old callers). `client`, `llm2`: ignored.
+    `no_ai=True` (FV-C1 N8a): the caller has NOT budgeted an AI call for this row (llm=None on purpose): process_row never
+    builds a model of its own then; a row that turns out to need one is left (hard junk still blanked) with code
+    'ai_not_budgeted' so the caller can queue it. llm=None without no_ai keeps building the default model (old callers)."""
+    t0 = time.time()
+    try:
+        res = _process(row, page, llm, prices, force, source, browser, page_getter, no_ai)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"description_rewrite: row {row.get('id')} crashed: {type(e).__name__}: {e}")
+        res = RewriteResult("left", None, f"left:crash:{e}"[:200], code="llm_error")
+    res.seconds = time.time() - t0
+    return res
+
+
+def _fail(out: RewriteResult, row: dict, code: str) -> RewriteResult:
+    """The row could not be rewritten: hard junk never stays (blank), anything else is left as it is."""
+    out.code = code
+    old = row.get("description")
+    if old and is_hard_junk(old, row):
+        out.action, out.new_text, out.reason = "blank", None, f"blank:hard_junk:{code}"
+    elif code == "rejected_by_check" and old:
+        out.action, out.new_text, out.reason = "left", None, "kept:validation_failed"
+    else:
+        out.action, out.new_text, out.reason = "left", None, f"left:{code}"
+    return out
+
+
+def _process(row, page, llm, prices, force, source, browser, page_getter, no_ai=False) -> RewriteResult:
+    old = row.get("description") or ""
+    if page is None:
+        page = (page_getter or get_event_page)(row, source=source, browser=browser)
+    outcome = getattr(page, "outcome", None)
+    text = page_text_for_assess(page)
+    if outcome == "ok" and not text.strip():
+        outcome = "no_usable_text"
+    if outcome != "ok":
+        code = _PAGE_CODE.get(outcome, "fetch_failed")
+        out = RewriteResult("left", None, f"left:{code}", page, code=code, checks={"page_outcome": outcome})
+        if old.strip() and is_hard_junk(old, row):
+            out.action, out.reason = "blank", f"blank:hard_junk:{code}"      # junk never stays
+            return out
+        if old.strip() and assess(row, None, prices) is None:
+            return RewriteResult("unchanged_ok", None, f"already_ok:page_{outcome}", page,
+                                 checks={"page_outcome": outcome})
+        return out                                                           # never blank anything else
+    why = assess(row, text, prices)
+    if why is None and not force:
+        return RewriteResult("unchanged_ok", None, "already_ok", page, checks={"assess": None})
+    why = why or "page_changed"
+    out = RewriteResult("left", None, "", page, checks={"assess": why})
+    if llm is None:
+        if no_ai:
+            return _fail(out, row, "ai_not_budgeted")
+        llm = make_llm()
+    prompt = build_prompt(row, text)
+    prev: Optional[Draft] = None
+    for attempt in (1, 2):
+        reply = llm(prompt if prev is None else prompt + reask_note(prev))
+        _count(out, reply)
+        if reply is None or not (reply.text or "").strip():
+            return _fail(out, row, (getattr(reply, "error", None) or "empty_answer"))
+        d = judge_reply(reply.text, row, text, prices)
+        out.checks.setdefault("attempts", []).append({"attempt": attempt, **d.as_dict()})
+        if d.ok:
+            out.checks["dropped"] = [list(x) for x in d.dropped]
+            out.checks["fixes"] = list(d.fixes)
+            if old.strip() and _norm(d.text) == _norm(old):
+                # FV-E1: the accepted draft IS the stored text (whitespace aside): nothing to write. Callers record success
+                # (the decision is stored, the page fingerprint moves on) instead of a "failed" no-op write that loops nightly.
+                out.action, out.new_text, out.reason = "unchanged_ok", None, f"already_ok:identical_rewrite({why})"
+                return out
+            out.action, out.new_text, out.reason = "rewritten", d.text, f"rewritten_from:{why}"
+            return out
+        prev = d
+    out.checks["final_issues"] = list(prev.issues if prev else [])
+    return _fail(out, row, "rejected_by_check")

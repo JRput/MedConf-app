@@ -275,3 +275,39 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: python -m remediator --source 1000
+
+  # Code-only description fact check (round C, 2026-12-06): compares the dates / venue / city a description states with the event's
+  # stored fields and flags a REAL conflict for rewrite on the next description run (event_page_text.desc_outcome 'flagged:*').
+  # No AI, no page fetch, no AI keys. It only flags; the rewrite itself stays behind DESCRIPTION_REWRITE (unset = off).
+  description-fact-check:
+    name: Description fact check (code only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    needs: remediate
+    permissions:
+      contents: read
+    if: ${{ !cancelled() }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install Python dependencies
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Flag descriptions that contradict the stored dates / venue
+        working-directory: medconf-scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python tools/description_fact_check.py --apply --examples 0

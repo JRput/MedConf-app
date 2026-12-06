@@ -105,6 +105,86 @@ _JUNK_TITLE_RE = re.compile(
 )
 
 
+def _same_page(a: Optional[str], b: Optional[str]) -> bool:
+    """Same host (ignoring a leading www.) and same path, ignoring query, fragment and a trailing slash."""
+    if not a or not b:
+        return False
+    try:
+        pa, pb = urlparse(a), urlparse(b)
+    except ValueError:
+        return False
+    host = lambda p: (p.hostname or "").lower().removeprefix("www.")  # noqa: E731
+    path = lambda p: (p.path or "").rstrip("/")  # noqa: E731
+    return bool(host(pa)) and host(pa) == host(pb) and path(pa) == path(pb)
+
+
+class _LeaveGuard:
+    """N4: take one snapshot of the event's OWN page just before an extractor first navigates away from it.
+
+    Extractors such as ESMO wait ~8 s and scroll the own page (so it is rendered) and then navigate the shared browser to
+    /registration; the load-event snapshot taken before the extractor runs may be an unrendered shell that churns between
+    runs, and the post-extractor snapshot is of the sub-page. While installed, the navigation entry points the extractors
+    use - `browser.navigate` and the Playwright page's `goto` (instance attributes: sync Page has no __slots__) - snapshot
+    `content()` + `url` first when the browser is still on the own page and the target is another page. Only the first
+    snapshot is kept. Never raises into the scrape; restore() puts the originals back (also on an exception)."""
+
+    _MISSING = object()
+
+    def __init__(self, browser, own_urls):
+        self.browser = browser
+        self.own_urls = [u for u in own_urls if u]
+        self.html: Optional[str] = None
+        self.url: Optional[str] = None
+        self._patched: list = []                     # (obj, name, previous instance value or _MISSING)
+
+    def install(self) -> None:
+        try:
+            page = getattr(self.browser, "page", None)
+            for obj, name in ((self.browser, "navigate"), (page, "goto")):
+                if obj is None or not callable(getattr(obj, name, None)):
+                    continue
+                prev = obj.__dict__.get(name, self._MISSING) if hasattr(obj, "__dict__") else self._MISSING
+                orig = getattr(obj, name)
+                setattr(obj, name, self._wrap(orig))
+                self._patched.append((obj, name, prev))
+        except Exception as e:  # noqa: BLE001
+            logger.debug(f"  leave-guard install skipped: {e}")
+
+    def restore(self) -> None:
+        for obj, name, prev in reversed(self._patched):
+            try:
+                if prev is self._MISSING:
+                    delattr(obj, name)
+                else:
+                    setattr(obj, name, prev)
+            except Exception as e:  # noqa: BLE001
+                logger.debug(f"  leave-guard restore skipped: {e}")
+        self._patched = []
+
+    def _is_own(self, url) -> bool:
+        return any(_same_page(url, u) for u in self.own_urls)
+
+    def _snapshot_before_leaving(self, target) -> None:
+        if self.html is not None:
+            return
+        try:
+            if isinstance(target, str) and self._is_own(target):
+                return                               # a reload of the own page is not leaving it
+            page = self.browser.page
+            html, url = page.content(), page.url
+            if isinstance(html, str) and html.strip() and self._is_own(url):
+                self.html, self.url = html, url
+        except Exception as e:  # noqa: BLE001
+            logger.debug(f"  leave snapshot skipped: {e}")
+
+    def _wrap(self, orig):
+        def wrapper(*args, **kwargs):
+            target = args[0] if args else kwargs.get("url")
+            self._snapshot_before_leaving(target)
+            return orig(*args, **kwargs)
+        return wrapper
+
+
 def _first_not_none(*vals):
     """First argument that is not None (False/0/'' count as real values)."""
     for v in vals:
@@ -276,12 +356,27 @@ class AgentLoop:
             return self._merge_shell_only(shell)
         try:
             self.browser.navigate(booking_url)
-            detail = self.extractor.extract_detail(
-                page=self.browser.page,
-                shell=shell,
-                llm_call=self._llm_call,
-            )
+            # Snapshot the event's OWN page right after navigating, BEFORE the extractor runs: several extractors
+            # (ESMO, RCOG, RCR, RCEM, SAM, SITC ...) walk the shared browser to registration / venue / abstract
+            # sub-pages and never come back (FV-B H1).
+            pre_html, pre_url = self._held_page()
+            guard = _LeaveGuard(self.browser, (booking_url, pre_url))
+            guard.install()
+            try:
+                detail = self.extractor.extract_detail(
+                    page=self.browser.page,
+                    shell=shell,
+                    llm_call=self._llm_call,
+                )
+            finally:
+                guard.restore()
+            # scraper.py hands this page to description_scrape (stored main text + fingerprint). Popped there
+            # before validation. The post-extractor snapshot is used only when the browser is still on the event's
+            # own page (booking URL, or the URL it landed on after navigating); otherwise the pre-extractor one.
+            page_html, page_url = self._own_page_after(booking_url, pre_html, pre_url, (guard.html, guard.url))
             merged = self._merge_shell_and_detail(shell, detail)
+            if page_html:
+                merged["_page_html"], merged["_page_url"] = page_html, page_url
             # `_evidence`: keys whose value is backed by the page (extractor-declared) or by
             # the listing card (shell); `_evidence_aware`: the extractor reports evidence at
             # all (ESMO). Both popped by scraper.py.
@@ -296,6 +391,27 @@ class AgentLoop:
         except Exception as e:
             logger.warning(f"  Detail extraction failed for '{title_short}': {e}")
             return self._merge_shell_only(shell)
+
+    def _own_page_after(self, booking_url, pre_html, pre_url, left=(None, None)):
+        """(html, url) of the event's own page after the extractor ran: the fresh snapshot while the browser is still
+        on the booking URL (or where navigating to it landed); else the snapshot taken just before the extractor first
+        navigated away (the rendered, scrolled own page, N4); else the snapshot taken before the extractor."""
+        post_html, post_url = self._held_page()
+        if post_html and (_same_page(post_url, booking_url) or _same_page(post_url, pre_url)):
+            return post_html, post_url
+        if left and left[0]:
+            return left[0], left[1]
+        return pre_html, pre_url
+
+    def _held_page(self):
+        """(html, url) of the page the browser holds right now, (None, None) on any failure. Read-only."""
+        try:
+            page = self.browser.page
+            html, url = page.content(), page.url
+            return (html, url) if isinstance(html, str) and html.strip() else (None, None)
+        except Exception as e:
+            logger.debug(f"  held-page capture skipped: {e}")
+            return None, None
 
     @staticmethod
     def _nav_anchor_texts(html: str) -> set:

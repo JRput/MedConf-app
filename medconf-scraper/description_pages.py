@@ -68,10 +68,300 @@ class PageResult:
 _STRIP_BLOCK_RE = re.compile(
     r"(?is)<(script|style|svg|noscript|nav|header|footer|aside|template|"
     r"iframe|button|select|textarea|option|figure)\b.*?</\1\s*>")
-_STRIP_CLASS_RE = re.compile(
-    r"""(?is)<(div|section|ul|ol|p|span)\b[^>]*(?:class|id)=["'][^"']*"""
-    r"""(?:cookie|consent|gdpr|breadcrumb|menu|navbar|nav-|sidebar|banner|"""
-    r"""skip-link|social|share|related|newsletter)[^"']*["'][^>]*>.*?</\1\s*>""")
+# ---- main-content isolation: chrome (menus, headers, footers, cookie banners, related-events boxes, link lists,
+# session / date grids) is removed by ELEMENT, not by line, so its words can never reach the writer or its check.
+
+_COMMENT_RE = re.compile(r"(?s)<!--.*?-->")
+_TAG_RE = re.compile(r"<(/?)([A-Za-z][A-Za-z0-9]*)((?:[^<>\"']|\"[^\"]*\"|'[^']*')*)>")
+_ATTR_RE = re.compile(r"""([A-Za-z_:][-\w:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""")
+_CANDIDATE_TAGS = frozenset(("div", "section", "aside", "ul", "ol", "nav", "header", "footer", "form", "span",
+                             "table", "dl"))
+_MAIN_RX = re.compile(r"(?i)<(?:main|article)\b|\brole=[\"']main[\"']")
+_H1_RX = re.compile(r"(?i)<h1\b")
+
+_ROLE_CHROME = frozenset(("navigation", "banner", "contentinfo", "menu", "menubar", "search"))
+# class / id TOKENS (whitespace-split, then split on - _ :). Whole-token or whole-part matches only, never substrings
+# (except the distinctive consent-vendor words), so "section-header", "entry-content", "subheader" stay content.
+_NEG_PARTS = frozenset(("has", "with", "no", "without", "is", "not", "open", "active", "layout"))   # layout modifiers
+_HARD_SUBSTR = ("cookie", "consent", "gdpr", "onetrust", "cmplz", "cookiebot", "cookielaw")
+_HARD_PARTS = frozenset(("nav", "navbar", "navigation", "menu", "menus", "megamenu", "breadcrumb", "breadcrumbs",
+                         "offcanvas", "hamburger"))
+_HARD_EXACT = frozenset(("off-canvas", "skip-link", "skip-links", "skiplink", "skip-to-content",
+                         "mainnav", "topnav", "subnav", "sidenav", "footnav", "mobilenav", "globalnav", "primarynav",
+                         "secondarynav"))
+_SOFT_PARTS = frozenset(("footer", "sidebar", "related", "social", "share", "sharing", "newsletter", "banner",
+                         "masthead", "topbar", "tweet", "tweets", "twitter", "modal", "popup"))
+_SOFT_EXACT = frozenset(("site-header", "siteheader", "main-header", "global-header", "top-header", "header-main",
+                         "header-top", "site-branding", "top-bar", "utility-bar", "utility-nav", "widget", "widgets",
+                         "widget-area", "widget_area"))
+# FV-A L1 (2026-12-06): these tokens also name layout wrappers that hold real page prose (a hero "banner" with the
+# programme text, a "modal-body", an accordion "dropdown"). An element whose ONLY chrome signal is one of them is
+# stripped only when it is short or link-dense (see _is_chrome_block); prose-sized blocks are kept.
+_GUARD_EXACT = frozenset(("dropdown",))
+_GUARD_PARTS = frozenset(("banner", "modal", "popup"))
+GUARD_MIN_PROSE_WORDS = 25      # a guarded block with at least this many words of sentence prose is content
+GUARD_MAX_LINK_SHARE = 0.60     # ... unless this share of its words is link text
+_RELATED_TOKEN_RX = re.compile(
+    r"(?:^|-)(?:upcoming|other|more|similar|recent|latest|featured)-(?:events?|courses?|posts?|news|articles?|"
+    r"meetings?|conferences?|webinars?)(?:-|$)")
+_TOPBAR_TOKEN_RX = re.compile(r"^(?:top-?bar|utility-bar|top-?header)(?:-|$)")
+_SESSION_TOKEN_RX = re.compile(
+    r"^(?:booking-?(?:options?|rows?|panel|widget|form)|sessions?-?(?:list|table|grid|picker|selector|panel)|"
+    r"course-?(?:dates|sessions)|date-?(?:list|picker|panel)|availability|add-?to-?calendar|atcb-?\w*)$")
+
+
+def _attr_dict(s: str) -> Dict[str, str]:
+    return {m.group(1).lower(): _html.unescape(m.group(2) or m.group(3) or m.group(4) or "")
+            for m in _ATTR_RE.finditer(s)}
+
+
+def _token_kind(tok: str) -> Optional[str]:
+    """'hard' (a menu / cookie / navigation element: stripped unless it wraps <main>/<article>), 'soft' (footer,
+    sidebar, related box...: also kept when it wraps the page's <h1>), 'guarded' (banner / modal / popup / dropdown:
+    soft, and kept as well when it is a prose-sized block), or None."""
+    if tok in _HARD_EXACT:
+        return "hard"
+    if tok in _SOFT_EXACT:
+        return "soft"
+    if tok in _GUARD_EXACT:
+        return "guarded"
+    parts = [p for p in re.split(r"[-_:]+", tok) if p]
+    if not parts or any(p in _NEG_PARTS for p in parts):
+        return None
+    if any(w in tok for w in _HARD_SUBSTR) or tok.startswith("cky-") or tok == "cky":
+        return "hard"
+    if any(p in _HARD_PARTS for p in parts):
+        return "hard"
+    joined = "-".join(parts)
+    if (any(p in _SOFT_PARTS - _GUARD_PARTS for p in parts) or _RELATED_TOKEN_RX.search(joined)
+            or _SESSION_TOKEN_RX.match(joined) or _TOPBAR_TOKEN_RX.match(joined)):
+        return "soft"
+    if any(p in _GUARD_PARTS for p in parts):
+        return "guarded"
+    return None
+
+
+def _is_hidden_dialog(attrs: Dict[str, str]) -> bool:
+    style = re.sub(r"\s+", "", (attrs.get("style") or "").lower())
+    return ((attrs.get("aria-hidden") or "").strip().lower() == "true" or "hidden" in attrs
+            or (attrs.get("role") or "").strip().lower() in ("dialog", "alertdialog", "modal")
+            or "display:none" in style)
+
+
+def _chrome_kind(attrs: Dict[str, str]) -> Optional[str]:
+    if (attrs.get("role") or "").strip().lower() in _ROLE_CHROME:
+        return "hard"
+    label = (attrs.get("aria-label") or "").lower()
+    if "menu" in label or "navigation" in label:
+        return "hard"
+    kind = None
+    for key in ("class", "id"):
+        for tok in (attrs.get(key) or "").lower().split():
+            k = _token_kind(tok)
+            if k == "hard":
+                return "hard"
+            if k == "soft" or (k and kind is None):
+                kind = k
+    if kind == "guarded" and _is_hidden_dialog(attrs):
+        return "soft"                       # a hidden dialog / modal is never page content, however long its text
+    return kind
+
+
+_LI_RX = re.compile(r"(?is)<li\b[^>]*>(.*?)</li\s*>")
+_A_RX = re.compile(r"(?is)<a\b[^>]*>(.*?)</a\s*>")
+
+
+def _plain(fragment: str) -> str:
+    return _norm(_html.unescape(re.sub(r"<[^>]+>", " ", fragment)))
+
+
+def _is_link_list(region: str) -> bool:
+    """A menu in disguise: >= 4 items, >= 80 % of them just a link of <= 6 words with no sentence punctuation."""
+    items = _LI_RX.findall(region)
+    if len(items) < 4:
+        return False
+    hits = 0
+    for it in items:
+        text = _plain(it)
+        anchors = " ".join(_plain(a) for a in _A_RX.findall(it))
+        if (text and anchors and len(text.split()) <= 6 and not re.search(r"[.!?]", text)
+                and re.sub(r"\W+", "", text.lower()) == re.sub(r"\W+", "", anchors.lower())):
+            hits += 1
+    return hits >= 0.8 * len(items)
+
+
+_MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|"
+          r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
+_WEEKDAY = r"(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?"
+_DATE_RX = re.compile(
+    rf"(?i)\b\d{{1,2}}(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH}\b|\b{_MONTH}\.?\s+\d{{1,2}}\b|"
+    rf"\b20\d\d-\d\d-\d\d\b|\b\d{{1,2}}[/.]\d{{1,2}}[/.](?:20)?\d\d\b")
+_ROW_RX = re.compile(r"(?is)<tr\b.*?</tr\s*>")
+
+
+def _is_date_table(region: str, name: str) -> bool:
+    """A session / date grid: a <table> (or <dl>) where at least two rows, and at least half of all rows, carry a date."""
+    rows = _ROW_RX.findall(region) if name == "table" else re.split(r"(?i)<dt\b", region)[1:]
+    if len(rows) < 2:
+        return False
+    dated = sum(bool(_DATE_RX.search(_plain(r))) for r in rows)
+    return dated >= 2 and dated * 2 >= len(rows)
+
+
+def _is_chrome_block(region: str) -> bool:
+    """True when an element is short or link-dense: < GUARD_MIN_PROSE_WORDS words of sentence prose (sentences of
+    >= 6 words) or >= GUARD_MAX_LINK_SHARE of its words are link text. Prose-sized blocks are page content."""
+    text = _plain(region)
+    words = len(text.split())
+    if not words:
+        return True
+    link_words = sum(len(_plain(a).split()) for a in _A_RX.findall(region))
+    if link_words / words >= GUARD_MAX_LINK_SHARE:
+        return True
+    prose = sum(len(x.split()) for x in re.split(r"(?<=[.!?])\s+", text) if len(x.split()) >= 6)
+    return prose < GUARD_MIN_PROSE_WORDS
+
+
+def _find_close(toks: list, by_name: Dict[str, List[int]], pos: Dict[int, int], i: int) -> Optional[int]:
+    """Token index of the closing tag that matches the opening tag toks[i] (same-name nesting counted)."""
+    name = toks[i][3]
+    seq = by_name[name]
+    depth = 1
+    for k in range(pos[i] + 1, len(seq)):
+        j = seq[k]
+        depth += -1 if toks[j][2] else 1
+        if depth == 0:
+            return j
+    return None
+
+
+def strip_chrome(html: str) -> Tuple[str, List[str]]:
+    """(html without chrome elements, anchor texts of the removed menus / link lists). Elements are removed whole
+    (balanced by tag name): by role / aria-label, by class / id token (see _token_kind), link lists and date grids.
+    An element that wraps the page's <main> / <article> (a layout wrapper), or - for the soft kinds - its <h1>,
+    is kept and only searched inside."""
+    html = _COMMENT_RE.sub(" ", html or "")
+    toks = [(m.start(), m.end(), bool(m.group(1)), m.group(2).lower(), m.group(3)) for m in _TAG_RE.finditer(html)]
+    by_name: Dict[str, List[int]] = defaultdict(list)
+    pos: Dict[int, int] = {}
+    for i, t in enumerate(toks):
+        if t[3] in _CANDIDATE_TAGS and (t[2] or not t[4].rstrip().endswith("/")):
+            pos[i] = len(by_name[t[3]])
+            by_name[t[3]].append(i)
+    cuts: List[Tuple[int, int]] = []
+    phrases: List[str] = []
+    skip_until = -1
+    for i, (start, _end, closing, name, attr) in enumerate(toks):
+        if closing or i not in pos or start < skip_until:
+            continue
+        kind = _chrome_kind(_attr_dict(attr)) if name in _CANDIDATE_TAGS else None
+        if not (kind or name in ("ul", "ol", "table", "dl")):
+            continue
+        j = _find_close(toks, by_name, pos, i)
+        if j is None:
+            continue
+        region = html[start:toks[j][1]]
+        strip = False
+        if kind:
+            strip = not (_MAIN_RX.search(region) or (kind in ("soft", "guarded") and _H1_RX.search(region)))
+            if strip and kind == "guarded" and not _is_chrome_block(region):
+                strip = False
+        if not strip and name in ("ul", "ol"):
+            strip = _is_link_list(region)
+        if not strip and name in ("table", "dl"):
+            strip = _is_date_table(region, name)
+        if strip:
+            cuts.append((start, toks[j][1]))
+            skip_until = toks[j][1]
+            for a in _A_RX.findall(region):
+                t = _plain(a)
+                if 0 < len(t.split()) <= 10:
+                    phrases.append(t)
+    if not cuts:
+        return html, []
+    out, last = [], 0
+    for a, b in cuts:
+        out.append(html[last:a])
+        out.append(" ")
+        last = b
+    out.append(html[last:])
+    return "".join(out), phrases
+
+
+def _trim_menu_run(text: str, phrases: List[str]) -> str:
+    """A meta description some SEO plugins build from the page text starts with the menu / anchor-list items
+    ("Goals of the Symposium Target Audience Symposium Location ..."): drop that leading run when it is made of
+    >= 2 items of a menu or link list removed from the page."""
+    if not phrases:
+        return text
+    known = sorted({p.lower() for p in phrases}, key=len, reverse=True)
+    rest, n = text, 0
+    while True:
+        low = rest.lower()
+        hit = next((p for p in known if low.startswith(p) and (len(low) == len(p) or not low[len(p)].isalnum())), None)
+        if hit is None:
+            break
+        rest = rest[len(hit):].lstrip(" \t|,;-")
+        n += 1
+    return rest if n >= 2 and rest else text
+
+
+_COUNTER_RX = re.compile(
+    r"(?i)\b(?:only\s+)?\d+\s+(?:places?|spaces?|spots?|seats?|tickets?|slots?)\s+(?:still\s+)?(?:left|remaining|available)\b|"
+    r"\b(?:places?|spaces?|spots?|seats?|tickets?)\s+(?:left|remaining|available)\s*:?\s*\d+\b|"
+    r"\b(?:last|few) (?:few )?(?:places|spaces|seats) (?:left|remaining)\b|\b(?:sold[- ]?out|fully[- ]?booked)\b")
+_CTA_RX = re.compile(
+    r"(?i)\b(?:waiting[- ]?list|book(?:ing)? now|register now|add to (?:my )?calendar|"
+    r"add to (?:google|outlook|apple|ical)|booking (?:is |are )?(?:now )?closed)\b")
+COUNTER_MAX_WORDS = 8          # an availability counter is a short phrase; a longer sentence is prose about capacity
+CTA_MAX_WORDS = 10
+# Distinctive consent-notice sentences: dropped at any length. Button / link labels ("Manage consent", "Accept all
+# cookies", "View preferences") only count as widget text on a SHORT line (<= COOKIE_LABEL_MAX_WORDS words): a
+# sentence such as "patients who decline consent for treatment" is prose (FV-A L1).
+_COOKIE_NOTICE_RX = re.compile(
+    r"(?i)\bread more about these purposes\b|\btechnical storage or access\b|\bconsenting to these technologies\b")
+_COOKIE_LABEL_RX = re.compile(
+    r"(?i)\b(?:view|save|manage|accept|deny|decline|reject)\s+(?:all\s+)?(?:preferences?|consent|options|services|vendors|"
+    r"cookies?|settings)\b|\bwithdrawing consent\b|\bstoring preferences\b")
+COOKIE_LABEL_MAX_WORDS = 8
+
+
+def _cookie_widget_line(t: str) -> bool:
+    return bool(_COOKIE_NOTICE_RX.search(t)) or (len(t.split()) <= COOKIE_LABEL_MAX_WORDS and bool(_COOKIE_LABEL_RX.search(t)))
+
+
+_PLACEHOLDER_RX = re.compile(r"\{\{[^{}]*\}\}|\{[A-Za-z_][\w.-]*\}")
+_BARE_COOKIE_RX = re.compile(r"(?i)^(?:accept|deny|decline|reject|allow)(?:\s+(?:all|cookies?))?$")
+_DATE_WORDS = frozenset(("st", "nd", "rd", "th", "to", "and", "of", "the", "until", "from", "till", "through", "am", "pm"))
+
+
+def _date_only(t: str) -> bool:
+    """A line that is nothing but a date or a date range ("April 30 - May 3, 2027", "Tuesday 2nd March 2027")."""
+    low = t.lower()
+    words = re.findall(r"[a-z]+|\d+", low)
+    if not words or len(words) > 14 or not (_DATE_RX.search(t) or re.search(_MONTH + r"\b", low)):
+        return False
+    return all(w.isdigit() or w in _DATE_WORDS or re.fullmatch(_MONTH, w) or re.fullmatch(_WEEKDAY, w) for w in words)
+
+
+def _noise_sentence(sent: str) -> bool:
+    n = len(sent.split())
+    return (n <= COUNTER_MAX_WORDS and bool(_COUNTER_RX.search(sent))) or (n <= CTA_MAX_WORDS and bool(_CTA_RX.search(sent)))
+
+
+def _denoise(t: str) -> str:
+    """The line without availability counters / calls to action (short sentences only: prose that happens to
+    mention a waiting list or a capacity stays inside long sentences), or '' when it is a cookie-widget line, a
+    template placeholder line or a bare date."""
+    if not t:
+        return t
+    if _PLACEHOLDER_RX.search(t) or _cookie_widget_line(t) or _BARE_COOKIE_RX.match(t) or _date_only(t):
+        return ""
+    if not (_COUNTER_RX.search(t) or _CTA_RX.search(t)):
+        return t
+    return " ".join(p for p in re.split(r"(?<=[.!?])\s+", t) if not _noise_sentence(p)).strip()
+
+
 _LINE_CHROME_RE = re.compile(
     r"cookies?\b|privacy policy|terms (?:and|&|of)|accept all|all rights reserved|skip to|"
     r"become a member|log ?in\b|sign ?in\b|sign ?up|my account|subscribe|newsletter|follow us|"
@@ -134,6 +424,25 @@ def _keep_line(t: str, seen: set) -> bool:
     return True
 
 
+def _drop_caps_runs(lines: List[str]) -> List[str]:
+    """Three or more consecutive ALL-CAPS lines of <= 3 words ("TIMETABLE/ PROGRAMME", "REGISTRATION", "HOTELS") are a
+    tab / menu strip built from text blocks, not prose."""
+    def capsy(ln: str) -> bool:
+        return ln.isupper() or (ln.rstrip("/").isupper() and len(ln.split()) <= 3)
+    out: List[str] = []
+    run: List[str] = []
+    for ln in lines + [""]:
+        if ln and len(ln.split()) <= 3 and capsy(ln):
+            run.append(ln)
+            continue
+        if len(run) < 3:
+            out.extend(run)
+        run = []
+        if ln:
+            out.append(ln)
+    return out
+
+
 def _cap(lines: List[str], limit: int) -> str:
     out, n = [], 0
     for ln in lines:
@@ -149,17 +458,18 @@ def clean_page_text(html: str, limit: int = MAX_TEXT) -> str:
     <article> with chrome removed. Plain lines, deduplicated, capped. When <main> / <article> is only a
     widget (a search box) and carries no prose, the whole chrome-stripped body is read instead."""
     meta_lines = [m for m in (_meta(html, n) for n in ("description", "og:description")) if m]
-    body = _STRIP_BLOCK_RE.sub(" ", html or "")
+    body = _STRIP_BLOCK_RE.sub(" ", _COMMENT_RE.sub(" ", html or ""))
     # WebForms / Umbraco wrap the whole page in ONE <form>: it is never stripped as a block, only its controls
     body = re.sub(r"(?is)<(?:input|label)\b[^>]*?(?:/>|>)", " ", body)
-    body = _STRIP_CLASS_RE.sub(" ", body)
+    body, menu_phrases = strip_chrome(body)
+    meta_lines = [_trim_menu_run(m, menu_phrases) for m in meta_lines]
 
     def lines_of(part: str) -> List[str]:
         lines: List[str] = []
         seen: set = set()
 
         def add(t: str):
-            t = scrub_sentences(_norm(_html.unescape(re.sub(r"<[^>]+>", " ", t))))
+            t = _denoise(scrub_sentences(_norm(_html.unescape(re.sub(r"<[^>]+>", " ", t)))))
             if _keep_line(t, seen):
                 seen.add(t.lower())
                 lines.append(t)
@@ -185,7 +495,7 @@ def clean_page_text(html: str, limit: int = MAX_TEXT) -> str:
         whole = lines_of(body)
         if prose_chars("\n".join(whole)) > prose_chars("\n".join(lines)):
             lines = whole
-    return _cap(lines, limit)
+    return _cap(_drop_caps_runs(lines), limit)
 
 
 def clean_plain_text(text: str, limit: int = MAX_TEXT) -> str:
@@ -193,7 +503,7 @@ def clean_plain_text(text: str, limit: int = MAX_TEXT) -> str:
     lines: List[str] = []
     seen: set = set()
     for raw in re.split(r"[\r\n]+", text or ""):
-        t = scrub_sentences(_norm(_html.unescape(raw)))
+        t = _denoise(scrub_sentences(_norm(_html.unescape(raw))))
         if _keep_line(t, seen):
             seen.add(t.lower())
             lines.append(t)
@@ -251,12 +561,23 @@ def acr_editions(text: str) -> set:
     return out
 
 
+_WEEKDAY_BEFORE_RX = re.compile(r"(?i)\b(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?\.?,?\s+(?:the\s+)?$")
+_DAY_RANGE_AFTER_RX = re.compile(
+    r"(?i)^\s*(?:to|until|till|through|and|&|[-\u2013\u2014])\s*(?:(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?\.?,?\s+)?"
+    r"\d{1,2}(?:st|nd|rd|th)?\s*(?:of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)")
+
+
 def ordinal_editions(text: str) -> set:
-    """Ordinals that number an edition ('18th', '39th'); day-of-month ordinals ('5th March', 'March 5th') excluded."""
+    """Ordinals that number an edition ('18th', '39th'); day-of-month ordinals ('5th March', 'March 5th',
+    'Wednesday 3rd to Friday 5th March', 'Wed 3rd' ) excluded."""
     out = set()
     for m in _ORD_RX.finditer(text or ""):
         if _MONTH_BEFORE_RX.search((text or "")[max(0, m.start() - 12):m.start()]):
             continue
+        if _WEEKDAY_BEFORE_RX.search((text or "")[max(0, m.start() - 14):m.start()]):
+            continue                           # "Wednesday 3rd": a day of the month
+        if _DAY_RANGE_AFTER_RX.match((text or "")[m.end():m.end() + 40]):
+            continue                           # "3rd to 5th March": the first end of a day range
         out.add(int(m.group(1)))
     return out
 
@@ -842,6 +1163,88 @@ def get_event_page(row: dict, *, source: Optional[dict] = None, browser=None,
         return PageResult("fetch_failed", None, None, "error", f"crash: {type(e).__name__}: {e}")
 
 
+def _judge_html(row: dict, url: str, html: Optional[str], shell_titles: Iterable[str],
+                shared: bool) -> Tuple[Optional[str], str]:
+    """(reason, text) for ONE fetched page. reason None = a usable page (`text` is its main prose); else
+    'fetch_failed' | 'no_usable_text' | a refusal reason. No fetching, no browser."""
+    if not html or looks_blocked(html) or error_text(clean_page_text(html)[:800]):
+        return "fetch_failed", ""
+    info: dict = {}
+    scoped, refusal = check_identity(row, url, html, shell_titles=shell_titles, shared=shared, info=info)
+    if scoped is None:
+        return refusal or "refused", ""
+    scoped = cut_other_events(row, scoped)
+    text = clean_page_text(scoped)
+    reason = None
+    if not _has_text(text, MIN_TEXT_CHARS, MIN_PROSE_CHARS):
+        # the identity window can cut a page with real prose down to its title / date strip:
+        # re-read the whole chrome-stripped page
+        whole_html, w_ref = whole_event_html(row, html, shell_titles)
+        whole = clean_page_text(whole_html) if not w_ref else ""
+        if w_ref:
+            reason = w_ref
+        elif _has_text(whole, MIN_TEXT_CHARS, MIN_PROSE_CHARS):
+            # only a STRONG identity may read past the window, and only up to the first
+            # sibling / "other events" block; an edition conflict refuses
+            if info.get("strong") and not edition_conflict(row, whole):
+                text = whole
+            else:
+                reason = "scope_too_narrow"
+        else:
+            reason = "no_usable_text"
+    if reason is None and hub_page(text):
+        reason = "hub_page"
+    return reason, text
+
+
+def _page_result(reason: Optional[str], text: str, url: str, how: str) -> PageResult:
+    if reason is None:
+        return PageResult("ok", text, url, how, None)
+    if reason == "fetch_failed":
+        return PageResult("fetch_failed", None, url, how, "page could not be fetched")
+    if reason == "no_usable_text":
+        return PageResult("no_usable_text", None, url, how,
+                          f"page text has no prose ({len(text)} chars, {prose_chars(text)} prose)")
+    return PageResult("refused", None, url, how, reason)
+
+
+def page_from_html(row: dict, url: str, html: Optional[str], *, how: str = "scrape",
+                   world: Optional[World] = None) -> PageResult:
+    """The event's own page text from HTML the caller has ALREADY fetched (the scraper's detail read): the same
+    per-URL rules `get_event_page` applies to one fetched page (blocked / error page -> fetch_failed, identity with
+    the catalogue's sibling titles and the shared-page flag, other-events cut, main-content cleaning, the STRONG-only
+    whole-page fallback, edition conflict, hub page, no prose), with no fetching and no browser retry. Never raises."""
+    try:
+        w = world or get_world()
+        if not w.ok:
+            return PageResult("refused", None, None, how, "world_unavailable")
+        reason, text = _judge_html(row, url, html, w.shell_titles(row), w.is_shared(url))
+        return _page_result(reason, text, url, how)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"description_pages: page_from_html row {row.get('id')} crashed: {type(e).__name__}: {e}")
+        return PageResult("fetch_failed", None, url, how, f"crash: {type(e).__name__}: {e}")
+
+
+def page_for_scrape(row: dict, url: str, html: Optional[str], *, source: Optional[dict] = None,
+                    world: Optional[World] = None) -> PageResult:
+    """`page_from_html` for the scraper, plus the per-source data path: when the row's extractor overrides
+    `description_page_text` (Advance HE's wp-json record, SCCM's calendar card, ...) that hook supplies the text, used
+    exactly as `get_event_page` uses it (robots-gated PageTools, no browser). Otherwise the page the scraper
+    already read. Never raises."""
+    try:
+        sid = row.get("source_id") if row.get("source_id") is not None else (source or {}).get("id")
+        ext = extractor_class(sid)
+        if url and is_forbidden_host(url, ext):
+            return PageResult("refused", None, url, "scrape", "forbidden_host")
+        hooked = _try_hook(row, ext, PageTools(ext))
+        if hooked is not None:
+            return hooked
+        return page_from_html(row, url, html, how="scrape", world=world)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"description_pages: page_for_scrape row {row.get('id')} crashed: {type(e).__name__}: {e}")
+        return PageResult("fetch_failed", None, url, "scrape", f"crash: {type(e).__name__}: {e}")
+
+
 def _get_event_page(row, source, browser, world, robots_ok, fetch) -> PageResult:
     sid = row.get("source_id") if row.get("source_id") is not None else (source or {}).get("id")
     ext = extractor_class(sid)
@@ -891,48 +1294,14 @@ def _get_event_page(row, source, browser, world, robots_ok, fetch) -> PageResult
         shared = w.is_shared(url)
         html, how = fetch(url), "httpx"
         for rnd in range(2):
-            reason, text = None, ""
-            if not html or looks_blocked(html) or error_text(clean_page_text(html)[:800]):
-                reason = "fetch_failed"
-            else:
-                info: dict = {}
-                scoped, refusal = check_identity(row, url, html, shell_titles=shell_titles, shared=shared, info=info)
-                if scoped is None:
-                    reason = refusal or "refused"
-                else:
-                    scoped = cut_other_events(row, scoped)
-                    text = clean_page_text(scoped)
-                    if not _has_text(text, MIN_TEXT_CHARS, MIN_PROSE_CHARS):
-                        # the identity window can cut a page with real prose down to its title / date strip:
-                        # re-read the whole chrome-stripped page
-                        whole_html, w_ref = whole_event_html(row, html, shell_titles)
-                        whole = clean_page_text(whole_html) if not w_ref else ""
-                        if w_ref:
-                            reason = w_ref
-                        elif _has_text(whole, MIN_TEXT_CHARS, MIN_PROSE_CHARS):
-                            # only a STRONG identity may read past the window, and only up to the first
-                            # sibling / "other events" block; an edition conflict refuses
-                            if info.get("strong") and not edition_conflict(row, whole):
-                                text = whole
-                            else:
-                                reason = "scope_too_narrow"
-                        else:
-                            reason = "no_usable_text"
-            if reason is None and hub_page(text):
-                reason = "hub_page"
+            reason, text = _judge_html(row, url, html, shell_titles, shared)
             if reason is None:
-                return PageResult("ok", text, url, how, None)
+                return _page_result(None, text, url, how)
             retry = reason in ("fetch_failed", "no_usable_text") or reason.startswith("weak:subject_absent")
             if rnd == 0 and retry and render is not None and not browser_used:
                 browser_used = True                       # ONE browser render per row
                 html, how = render(url), "browser"
                 continue
-            if reason == "fetch_failed":
-                note(PageResult("fetch_failed", None, url, how, "page could not be fetched"))
-            elif reason == "no_usable_text":
-                note(PageResult("no_usable_text", None, url, how,
-                                f"page text has no prose ({len(text)} chars, {prose_chars(text)} prose)"))
-            else:
-                note(PageResult("refused", None, url, how, reason))
+            note(_page_result(reason, text, url, how))
             break
     return best or PageResult("refused", None, None, "none", "no_url")

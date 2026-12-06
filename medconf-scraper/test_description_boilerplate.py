@@ -38,10 +38,29 @@ def test_esmo_paragraph_picker_skips_boilerplate():
 
 
 def test_fixer_never_writes_boilerplate():
-    page = ESMO + "\n" + ESMO
-    assert fx.fix_description({"id": 1, "conference_name": "X"}, page,
-                              lambda p: ESMO) == (None, None)
-    # LLM returns boilerplate: its output is rejected, clean heuristic text wins.
-    val, method = fx.fix_description({"id": 2, "conference_name": "X"},
-                                     GENUINE_LONG + "\n" + GENUINE_LONG, lambda p: ESMO)
-    assert method == "heuristic_overview" and not is_boilerplate(val)
+    """FV-B M5: the nightly fill runs through round C (real process_row checks, injected fakes: no database, no network).
+    An AI answer that is the site-wide marketing sentence is never written, whatever the page says."""
+    import description_rewrite as DR
+    import description_store as ST
+    from description_pages import PageResult
+    writes = []
+
+    class Store:
+        load = staticmethod(lambda c, ids: {})
+        load_strict = staticmethod(lambda c, ids: {})
+        as_page_result = staticmethod(lambda sp: None)
+        save_page = staticmethod(lambda *a, **k: None)
+        mark_decided = staticmethod(lambda *a, **k: writes.append("decided"))
+        record_failure = staticmethod(ST.record_failure)
+        fingerprint = staticmethod(ST.fingerprint)
+
+    page = PageResult("ok", GENUINE_LONG + "\n" + GENUINE_LONG, "https://x.org/e", "httpx")
+    for answer in (ESMO, "{}", ""):
+        out = fx.fix_description({"id": 2, "conference_name": "ESMO Asia Congress 2026", "description": None},
+                                 GENUINE_LONG, lambda p: ESMO, client=object(), store=Store,
+                                 page_getter=lambda r, **k: page, llm=lambda prompt: DR.LLMReply(answer, "m", 1, 1),
+                                 writer=lambda *a, **k: writes.append("written") or True)
+        assert out == (None, None)
+    # owner 2026-12-06 (FV-D): no description TEXT is ever written, and each failed fill is recorded (with its reason code,
+    # for the retry rule) instead of vanishing
+    assert "written" not in writes and "decided" in writes
