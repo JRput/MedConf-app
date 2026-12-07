@@ -200,6 +200,11 @@ jobs:
           # 03:00-04:00 UTC scrape window — 3 job failures in the last
           # week were all this.
           SCRAPER_TIMEOUT_MS: '30000'
+          # Owner decision 2026-12-06 (TICKET_DESCRIPTIONS owner notes (2)): a new or changed event gets its description when
+          # it is first scraped, through the one description writer (positive check, backup, compare-and-swap). Per source at
+          # most 40 AI rows and 300 s of description work, so a group of 11 sources stays inside the 120-minute job limit.
+          DESCRIPTION_AT_SCRAPE: '1'
+          DESCRIPTION_SCRAPE_MAX_SECONDS: '300'
         run: python main.py --run-now --sources "${{ matrix.source_ids }}"
 
       - name: Upload scraper logs as build artifact

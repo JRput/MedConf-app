@@ -204,12 +204,20 @@ def test_the_workflow_job_is_modelled_on_the_fact_check_job():
     assert set(run[0]["env"]) == {"SUPABASE_URL", "SUPABASE_KEY"}     # no AI keys: code only
 
 
-def test_no_workflow_switches_the_rewrite_or_the_scrape_hook_on():
+def test_no_workflow_switches_the_rewrite_on_and_the_scrape_hook_only_in_the_scrape_step():
+    # owner decision 2026-12-06: DESCRIPTION_AT_SCRAPE is on in the nightly scrape step only; DESCRIPTION_REWRITE stays off
+    at_scrape = []
     for p in WORKFLOWS.glob("*.yml"):
         wf = yaml.safe_load(p.read_text())
-        envs = [wf.get("env") or {}]
-        for job in (wf.get("jobs") or {}).values():
-            envs.append(job.get("env") or {})
-            envs += [s.get("env") or {} for s in job.get("steps", [])]
-        for e in envs:
-            assert "DESCRIPTION_REWRITE" not in e and "DESCRIPTION_AT_SCRAPE" not in e, p.name
+        envs = [("<workflow>", wf.get("env") or {})]
+        for name, job in (wf.get("jobs") or {}).items():
+            envs.append((name, job.get("env") or {}))
+            envs += [(f"{name}:{s.get('name')}", s.get("env") or {}) for s in job.get("steps", [])]
+        for where, e in envs:
+            assert "DESCRIPTION_REWRITE" not in e, (p.name, where)
+            if "DESCRIPTION_AT_SCRAPE" in e:
+                at_scrape.append((p.name, where, str(e["DESCRIPTION_AT_SCRAPE"]), str(e.get("DESCRIPTION_SCRAPE_MAX_SECONDS"))))
+    assert len(at_scrape) == 1, at_scrape
+    wf_name, where, value, max_seconds = at_scrape[0]
+    assert wf_name == "scrape-daily.yml" and where.startswith("scrape:Scrape group"), at_scrape
+    assert value == "1" and max_seconds == "300"
