@@ -47,6 +47,10 @@ def _no_production_writes(monkeypatch):
     monkeypatch.setattr(main, "get_last_success_at", lambda sid: None)
     import database
     monkeypatch.setattr(database, "insert_scraper_log", _refuse)
+    # Brief F6: run_single_source stores the shape fingerprint through finish_shape (a measurement table):
+    # never from a test. The shape of a test run is dropped.
+    monkeypatch.setattr(main, "finish_shape", lambda summary, **k: summary)
+    scraper.SHAPES.clear()
 
 
 def _scrape(monkeypatch, challenged):

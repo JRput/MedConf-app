@@ -327,6 +327,7 @@ from types import SimpleNamespace as _NS
 
 from remediator import runner as _runner
 from test_runner_writes import _SB as _BaseSB, _conf as _rconf
+from test_support_remediator_db import remediator_db_bridge  # noqa: F401  (F4: writes go through database.py)
 
 
 def test_shared_base_keeps_query_strips_fragment():
@@ -434,7 +435,7 @@ def _drive_pricing(monkeypatch, present, confs):
     return sb, fixed, cap
 
 
-def test_zero_tier_rows_write_through_replace_rpc_when_present(monkeypatch):
+def test_zero_tier_rows_write_through_replace_rpc_when_present(monkeypatch, remediator_db_bridge):
     confs = [_rconf(id=1, source_url="https://a.org/1"), _rconf(id=2, source_url="https://a.org/2")]
     sb, fixed, cap = _drive_pricing(monkeypatch, True, confs)
     names = [c[0] for c in sb.calls]
@@ -444,7 +445,7 @@ def test_zero_tier_rows_write_through_replace_rpc_when_present(monkeypatch):
     assert {a["conference_id"] for a in cap["patches_applied"]} == {1, 2}
 
 
-def test_zero_tier_rows_skipped_when_replace_rpc_absent(monkeypatch, caplog):
+def test_zero_tier_rows_skipped_when_replace_rpc_absent(monkeypatch, caplog, remediator_db_bridge):
     confs = [_rconf(id=1, source_url="https://a.org/1"), _rconf(id=2, source_url="https://a.org/2")]
     with caplog.at_level(logging.WARNING):
         sb, fixed, cap = _drive_pricing(monkeypatch, False, confs)

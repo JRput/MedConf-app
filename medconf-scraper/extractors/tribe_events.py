@@ -487,6 +487,12 @@ class TribeEventsExtractor(BaseExtractor):
 
         out["event_type"] = self.classify_event_type(title, cats)
         out["society"] = self.SOCIETY
+        # Organiser: the Tribe API's own `organizer` of this event (a body, not a person). The listing society is never
+        # substituted: an event whose organizer is blank keeps organiser_name unset (Brief F item 5).
+        from .organiser import clean_organiser_name
+        org = clean_organiser_name(shell.get("organizer"), self.SOCIETY)
+        if org:
+            out["organiser_name"] = org
 
         # Location. venue_name comes ONLY from the API venue record (never prose);
         # city falls back to the address line, then to the per-site text hook.

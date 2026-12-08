@@ -9,7 +9,7 @@ fetches the current rows and tiers and decides per row:
 
 Dry-run (default): prints a decision table and totals. Never writes.
 --apply: DELETE the row's tiers (after re-reading and re-confirming the labels), PATCH links with
-         compare-and-swap, then null remediation_attempted_at + listing_hash so the row is revisited.
+         compare-and-swap (both through database.py, Brief F3), then null remediation_attempted_at + listing_hash so the row is revisited.
          Archived rows are never touched (counted only). Refuses on zero candidates.
 
 Report patches truncate value_after at 200 characters, so only the first tier label (sometimes two) is
@@ -29,7 +29,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import unquote, urlsplit
 
 import httpx
 
@@ -261,38 +261,30 @@ def fetch_doc_link_rows() -> list[dict]:
         off += 1000
 
 
-def link_patch_url(url: str, row: dict, field: str) -> str:
-    return (f"{url}/rest/v1/conferences?id=eq.{row['id']}&archived=eq.false"
-            f"&{field}=eq.{quote(row[field], safe='')}")
-
-
-def stamp_patch_url(url: str, cid: int) -> str:
-    return f"{url}/rest/v1/conferences?id=eq.{cid}&archived=eq.false"
-
-
-def delete_decided_tiers(client, url: str, wh: dict, cid: int, decided: list[dict], fetcher=None) -> int:
-    """Delete exactly the tiers the decision pass saw; 0 (and nothing deleted) if the row's tier ids changed."""
+def delete_decided_tiers(cid: int, decided: list[dict], fetcher=None, source_id=None) -> int:
+    """Delete exactly the tiers the decision pass saw; 0 (and nothing deleted) if the row's tier ids changed.
+    The delete goes through database.py (the one writer of pricing_tiers; contract-on sources get a data_quarantine copy)."""
+    import database          # lazy: importing it opens the Supabase client
     fetcher = fetcher or fetch_tiers
     cur = fetcher([cid]).get(cid, [])
     if not cur or {t["id"] for t in cur} != {t["id"] for t in decided}:
         print(f"row {cid}: tiers changed since read, skipped")
         return 0
     print(f"  {cid}: deleting tiers: " + " | ".join(t.get("tier_label") or "" for t in cur))
-    ids = ",".join(str(t["id"]) for t in sorted(decided, key=lambda t: t["id"]))
-    r = client.delete(f"{url}/rest/v1/pricing_tiers?conference_id=eq.{cid}&id=in.({ids})", headers=wh, timeout=60)
-    r.raise_for_status()
-    n = len(r.json())
+    n = database.delete_pricing_tiers_where(
+        cid, sorted(t["id"] for t in decided), ctx=database.tool_context("repair_document_pricing", source_id),
+        reason="document_pricing")
     print(f"  {cid}: deleted {n} tiers")
     return n
 
 
 def apply_row(row: dict, tdec: str, decided_tiers: list[dict], ldecs: dict[str, str]) -> dict:
-    url, hdr = _env()
-    wh = {**hdr, "Content-Type": "application/json", "Prefer": "return=representation"}
+    import database
+    ctx = database.tool_context("repair_document_pricing", row.get("source_id"))
     res = {"tiers": 0, "links": 0, "skipped": 0}
     did = False
     if tdec == "delete":
-        n = delete_decided_tiers(httpx, url, wh, row["id"], decided_tiers)
+        n = delete_decided_tiers(row["id"], decided_tiers, source_id=row.get("source_id"))
         res["tiers"] = n
         did = n > 0
         if n == 0:
@@ -300,10 +292,9 @@ def apply_row(row: dict, tdec: str, decided_tiers: list[dict], ldecs: dict[str, 
     for field, d in ldecs.items():
         if d != "reset":
             continue
-        r = httpx.patch(link_patch_url(url, row, field),
-                        headers=wh, timeout=60, json={field: row["source_url"]})
-        r.raise_for_status()
-        if r.json():
+        # compare-and-swap on the link that was read, and never on an archived row
+        if database.patch_conference(row["id"], {field: row["source_url"]},
+                                     expected={field: row[field], "archived": False}, ctx=ctx):
             print(f"  {row['id']}: {field} reset to source_url")
             res["links"] += 1
             did = True
@@ -311,9 +302,8 @@ def apply_row(row: dict, tdec: str, decided_tiers: list[dict], ldecs: dict[str, 
             print(f"  {row['id']}: {field} changed since read, skipped")
             res["skipped"] += 1
     if did:
-        r = httpx.patch(stamp_patch_url(url, row["id"]), headers=wh, timeout=60,
-                        json={"remediation_attempted_at": None, "listing_hash": None})
-        r.raise_for_status()
+        database.patch_conference(row["id"], {"remediation_attempted_at": None, "listing_hash": None},
+                                  expected={"archived": False}, ctx=ctx)
         print(f"  {row['id']}: stamps nulled")
     return res
 

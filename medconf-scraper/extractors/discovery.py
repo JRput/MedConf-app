@@ -122,6 +122,9 @@ class DiscoveryResult:
     # per-field provenance: "pricing_tiers" | "venue" | "abstract" -> {"url", "identity"}
     # identity is "own_page" (the event's own page) or "strong" (page_identity STRONG).
     field_evidence: Dict[str, Dict[str, str]] = field(default_factory=dict)
+    # Brief F3 evidence corpus: the text of every FETCHED page / PDF that passed the identity gate
+    # ({"url", "identity": "strong", "kind": "subpage", "text"}); recorded only, it changes no decision.
+    texts: List[Dict[str, str]] = field(default_factory=list)
 
     def evidence_for(self, fieldname: str) -> Optional[Dict[str, str]]:
         """{"url","identity"} of the step that produced `fieldname`, or None."""
@@ -753,8 +756,30 @@ def _drop_conflicts(tiers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return [t for t in tiers if len(prices[_norm_label(t["tier_label"])]) == 1]
 
 
-def _fees_from(html: str, lines_text: str) -> Tuple[List[Dict[str, Any]], str]:
-    """pricing_tables -> fee_matrix -> money sweep. Returns (tiers, method)."""
+def _clean_ticket_tiers(tiers: Iterable[dict]) -> List[Dict[str, Any]]:
+    """`_clean_tiers` for fee_rules output: the same currency / amount / label / centre-charge / dedupe rules,
+    keeping the tier's `evidence_text` and its `_`-prefixed grid metadata (writers never send `_` keys)."""
+    out, seen = [], set()
+    for t in tiers or []:
+        c = _clean_tiers([t])
+        if not c:
+            continue
+        key = (c[0]["tier_label"].lower(), c[0]["price_gbp"], c[0]["currency"])
+        if key in seen:
+            continue
+        seen.add(key)
+        extra = {k: v for k, v in t.items() if k == "evidence_text" or str(k).startswith("_")}
+        out.append({**c[0], **extra})
+        if len(out) >= MAX_TIERS:
+            break
+    return out
+
+
+def _fees_from(html: str, lines_text: str, row: Optional[dict] = None,
+               contract: bool = False) -> Tuple[List[Dict[str, Any]], str]:
+    """pricing_tables -> fee_matrix -> money sweep. Returns (tiers, method).
+    `contract=True` (the row's source has the data contract on, Brief F3): the last step is
+    fee_rules.ticket_tiers_from_text (ticket prices only) instead of `_money_sweep`."""
     if html:
         try:
             from extractors.pricing_tables import parse_pricing_tables
@@ -770,6 +795,14 @@ def _fees_from(html: str, lines_text: str) -> Tuple[List[Dict[str, Any]], str]:
             return t, "fee_matrix"
     except Exception as e:  # noqa: BLE001
         logger.debug(f"discovery: fee_matrix failed: {e}")
+    if contract:
+        try:
+            import fee_rules
+            t = _clean_ticket_tiers(fee_rules.ticket_tiers_from_text(lines_text, conf=row))
+        except Exception as e:  # noqa: BLE001
+            logger.debug(f"discovery: ticket sweep failed: {e}")
+            t = []
+        return (t, "ticket_sweep") if t else ([], "")
     t = _money_sweep(lines_text)
     return (t, "money_sweep") if t else ([], "")
 
@@ -1284,8 +1317,9 @@ def missing_fields(row: dict) -> List[str]:
 
 
 class _Run:
-    def __init__(self, row, budget, hints, own=(), shell_titles=()):
+    def __init__(self, row, budget, hints, own=(), shell_titles=(), contract: bool = False):
         self.row, self.budget, self.hints = row, budget, hints
+        self.contract = bool(contract)
         self.own = [o for o in own if o]
         self.shell_titles = list(shell_titles or ())
         self.res = DiscoveryResult()
@@ -1348,12 +1382,16 @@ class _Run:
                                           "elapsed_ms": int((self.budget.clock() - t_start) * 1000)})
                 return False
             ev_identity = STRONG
+        if ev_identity == STRONG and (lines_text or text):
+            # recorded for the evidence corpus only (Brief F3); nothing below reads it
+            self.res.texts.append({"url": url, "identity": STRONG, "kind": "subpage",
+                                   "text": (lines_text or text)[:250_000]})
         if self.need(FIELD_FEES):
             if external and _is_ticketing_host(url):
                 # identity + same-date gated, holding fees / deposits removed (explorer)
                 tiers, how = _clean_tiers(_call("ticketing_host_tiers", self.row, text, html) or []), "ticketing_host"
             else:
-                tiers, how = _fees_from(html, lines_text)
+                tiers, how = _fees_from(html, lines_text, self.row, self.contract)
             if tiers:
                 self.res.tiers = tiers
                 self._stamp("pricing_tiers", url, ev_identity)
@@ -1521,7 +1559,8 @@ def discover(row: dict, page_html: str, page_text: str, base_url: str, *,
              skip_urls: Iterable[str] = (),
              shared: bool = False,
              shell_titles: Iterable[str] = (),
-             sibling_titles: Iterable[str] = ()) -> DiscoveryResult:
+             sibling_titles: Iterable[str] = (),
+             contract: Optional[bool] = None) -> DiscoveryResult:
     """Find missing fees / venue / abstract info on linked pages, a PDF and fee
     images. Never raises, never calls a text LLM. `skip_urls`: pages already
     followed by the caller (e.g. the call-for-papers link of _ensure_submission_info).
@@ -1529,9 +1568,13 @@ def discover(row: dict, page_html: str, page_text: str, base_url: str, *,
     a heading is rejected, in its body it is weak (see page_identity).
     `shared=True` or a #fragment row: the page carries several events -> NO scrape-time
     discovery at all (evidence [{"step": "skip", "reason": "shared_page"}]); the nightly
-    remediator's windowed guard owns shared pages."""
+    remediator's windowed guard owns shared pages.
+    `contract`: the row's source has the data contract on (Brief F3): fee sweeps use the ticket-prices-only rule
+    (fee_rules) instead of the money sweep. None = decided from `row["source_id"]` (data_contract.contract_on)."""
     budget = budget or DiscoveryBudget()
     row = row or {}
+    if contract is None:
+        contract = _contract_on(row.get("source_id"))
     if is_shared_page(row, base_url or "", shared):
         res = DiscoveryResult()
         res.evidence.append({"step": "skip", "reason": "shared_page", "url": base_url or "", "found": [], "elapsed_ms": 0})
@@ -1539,13 +1582,24 @@ def discover(row: dict, page_html: str, page_text: str, base_url: str, *,
     own = own_paths(row)
     if not own and not (row.get("booking_url") or row.get("source_url")):
         own = [_own_path(base_url or "")]        # no stored URL: the page the caller holds is the event's
-    run = _Run(row, budget, hints, own=own, shell_titles=list(shell_titles or ()) + list(sibling_titles or ()))
+    run = _Run(row, budget, hints, own=own, shell_titles=list(shell_titles or ()) + list(sibling_titles or ()),
+               contract=bool(contract))
     try:
         _discover(run, page_html or "", page_text or "", base_url or "", {_page_key(u) for u in skip_urls if u})
     except Exception as e:  # noqa: BLE001
         logger.warning(f"discovery: aborted ({type(e).__name__}: {e})")
         run.res.evidence.append({"step": "error", "url": base_url, "found": [type(e).__name__], "elapsed_ms": 0})
     return run.res
+
+
+def _contract_on(source_id) -> bool:
+    if source_id is None:
+        return False
+    try:
+        import data_contract
+        return data_contract.contract_on(source_id)
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _discover(run: _Run, html: str, text: str, base_url: str, skip: set) -> None:

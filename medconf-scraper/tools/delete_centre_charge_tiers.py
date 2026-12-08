@@ -71,11 +71,13 @@ def main(argv=None) -> int:
     if not args.apply:
         print("DRY RUN - nothing deleted. Re-run with --apply to delete.")
         return 0
+    import database          # the one writer of pricing_tiers (Brief F3); lazy: importing it opens the Supabase client
     deleted = skipped = 0
     for r in hits:
-        res = (sb.table("pricing_tiers").delete().eq("id", r["id"])
-               .eq("tier_label", r["tier_label"]).execute())
-        if res.data:
+        n = database.delete_pricing_tiers_where(
+            r["conference_id"], [r["id"]], ctx=database.tool_context("delete_centre_charge_tiers", r.get("source_id")),
+            reason="centre_charge", expected_labels={r["id"]: r["tier_label"]})      # CAS on id + label
+        if n:
             deleted += 1
         else:
             skipped += 1

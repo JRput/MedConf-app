@@ -15,6 +15,7 @@ from extractors import discovery
 from extractors.discovery import apply_to_row, discover
 from remediator import explorer, runner
 from remediator.explorer import AuditTrail, EXPLORERS, ExploreBudget, ExploreResult
+from test_support_remediator_db import remediator_db_bridge  # noqa: F401  (F4: writes go through database.py)
 
 OWN = "https://e.org/x"
 
@@ -470,8 +471,9 @@ class _SB:
         return SimpleNamespace(execute=lambda: SimpleNamespace(data=len(params["p_tiers"])))
 
 
-def test_patch_row_venue_and_city_write_the_venue_evidence_columns():
+def test_patch_row_venue_and_city_write_the_venue_evidence_columns(monkeypatch, remediator_db_bridge):
     sb = _SB()
+    monkeypatch.setattr(runner, "_get_supabase", lambda: sb)
     assert runner._patch_row(sb, 1, "venue_name", "Hall", expected=None, evidence=(SB + "/travel", "strong"))
     assert sb.updates[-1] == {"venue_name": "Hall", "venue_evidence_url": SB + "/travel",
                               "venue_evidence_identity": "strong"}
@@ -479,8 +481,9 @@ def test_patch_row_venue_and_city_write_the_venue_evidence_columns():
     assert sb.updates[-1]["venue_evidence_identity"] == "own_page" and sb.updates[-1]["city"] == "Leeds"
 
 
-def test_patch_row_abstract_writes_the_abstract_evidence_columns():
+def test_patch_row_abstract_writes_the_abstract_evidence_columns(monkeypatch, remediator_db_bridge):
     sb = _SB()
+    monkeypatch.setattr(runner, "_get_supabase", lambda: sb)
     val = {"abstract_open": True, "abstract_deadline": "2027-08-01"}
     assert runner._patch_row(sb, 1, "abstract_status", val, expected={}, evidence=(SB + "/abstracts", "strong"))
     assert sb.updates[-1] == {**val, "abstract_evidence_url": SB + "/abstracts",
@@ -499,8 +502,9 @@ def test_patch_row_refuses_without_valid_evidence(caplog, field, value, ev):
     assert sb.updates == [] and "provenance_rejected" in caplog.text
 
 
-def test_patch_row_pricing_puts_the_keys_inside_each_tier_json():
+def test_patch_row_pricing_puts_the_keys_inside_each_tier_json(monkeypatch, remediator_db_bridge):
     sb = _SB()
+    monkeypatch.setattr(runner, "_get_supabase", lambda: sb)
     assert runner._patch_row(sb, 1, "pricing", [_t(), _t("B", 5.0)], evidence=(SB + "/registration", "strong"))
     _name, params = sb.rpcs[-1]
     assert all(t["evidence_url"] == SB + "/registration" and t["evidence_identity"] == "strong"
@@ -571,14 +575,14 @@ def test_runner_refuses_explorer_venue_without_evidence(monkeypatch):
     assert cap["patches_couldnt_fix"] and cap["patches_couldnt_fix"][0]["fields"] == ["venue_name"]
 
 
-def test_runner_writes_explorer_venue_with_its_evidence(monkeypatch):
+def test_runner_writes_explorer_venue_with_its_evidence(monkeypatch, remediator_db_bridge):
     res = _venue_result(evidence_url=OWN + "/travel", evidence_identity="strong")
     sb, cap = _run_loop(monkeypatch, ["venue_name"], explorers={"venue_name": lambda **kw: res})
     w = [u for u in sb.updates if "venue_name" in u]
     assert w == [{"venue_name": "Hall", "venue_evidence_url": OWN + "/travel", "venue_evidence_identity": "strong"}]
 
 
-def test_runner_stamps_a_tier1_fixer_value_as_own_page(monkeypatch):
+def test_runner_stamps_a_tier1_fixer_value_as_own_page(monkeypatch, remediator_db_bridge):
     sb, _cap = _run_loop(monkeypatch, ["venue_name"], fixers={"venue_name": lambda row, t, llm: ("Hall", "text")})
     w = [u for u in sb.updates if "venue_name" in u]
     assert w == [{"venue_name": "Hall", "venue_evidence_url": OWN, "venue_evidence_identity": "own_page"}]

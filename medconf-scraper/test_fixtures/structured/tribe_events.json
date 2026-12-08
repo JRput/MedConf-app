@@ -1,0 +1,11 @@
+{"events":[
+ {"id":9101,"url":"https://events.example.org/event/spring-course/","title":"Spring Surgical Skills Course","description":"<p>Hands-on course &amp; lecture series.</p>",
+  "all_day":false,"start_date":"2027-03-10 09:00:00","end_date":"2027-03-11 17:00:00","modified_utc":"2026-11-02 10:30:00","status":"publish",
+  "cost":"£450","cost_details":{"currency_symbol":"£","currency_code":"GBP","currency_position":"prefix","values":["450"]},
+  "website":"https://www.example.org/register","categories":[{"name":"Courses","slug":"courses"}],
+  "venue":{"id":55,"venue":"Example Skills Centre","address":"3 Lab Road","city":"Birmingham","country":"United Kingdom","stateprovince":"West Midlands","zip":"B1 1AA"}},
+ {"id":9102,"url":"https://events.example.org/event/online-update/","title":"Online Update Day","description":"","all_day":true,
+  "start_date":"2027-04-01 00:00:00","end_date":"2027-04-01 23:59:59","status":"publish","cost":"","cost_details":{"values":[]},"venue":[],"categories":[]}
+ ],
+ "rest_url":"https://events.example.org/wp-json/tribe/events/v1/events/?per_page=2","total":3,"total_pages":2,
+ "next_rest_url":"https://events.example.org/wp-json/tribe/events/v1/events/?page=2&per_page=2"}

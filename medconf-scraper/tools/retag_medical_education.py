@@ -19,7 +19,6 @@ import argparse
 import os
 import sys
 from pathlib import Path
-from urllib.parse import quote
 
 import httpx
 
@@ -61,15 +60,14 @@ def select(rows: list[dict]) -> list[dict]:
             and r.get("specialty") != MEDICAL_EDUCATION]
 
 
-def apply_one(client, url: str, hdr: dict, row: dict) -> bool:
-    h = {**hdr, "Content-Type": "application/json", "Prefer": "return=representation"}
-    target = f"{url}/rest/v1/conferences?id=eq.{row['id']}&specialty=eq.{quote(row['specialty'], safe='')}"
-    resp = client.patch(target, headers=h, timeout=60, json={"specialty": MEDICAL_EDUCATION})
-    resp.raise_for_status()
-    if not resp.json():
+def apply_one(row: dict) -> bool:
+    """Retag one row, compare-and-swap on the specialty that was read, through database.py (the one writer of conferences)."""
+    import database          # lazy: importing it opens the Supabase client
+    landed = database.patch_conference(row["id"], {"specialty": MEDICAL_EDUCATION}, expected={"specialty": row["specialty"]},
+                                       ctx=database.tool_context("retag_medical_education", row.get("source_id")))
+    if not landed:
         print(f"row {row['id']} changed since read, skipped")
-        return False
-    return True
+    return landed
 
 
 def main(argv=None) -> int:
@@ -86,12 +84,11 @@ def main(argv=None) -> int:
     if not cands:
         sys.exit("refusing to apply: 0 candidates")
     ok = skipped = 0
-    with httpx.Client() as c:
-        for r in cands:
-            if apply_one(c, url, hdr, r):
-                ok += 1
-            else:
-                skipped += 1
+    for r in cands:
+        if apply_one(r):
+            ok += 1
+        else:
+            skipped += 1
     print(f"applied {ok}, skipped {skipped}")
     return 0
 

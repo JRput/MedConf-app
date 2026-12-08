@@ -6,6 +6,10 @@ community path and every tool store what they find as source text (description_s
 writer publishes from it through write_with_backup(). A text is published only if description_quality.describes_event()
 says it positively describes the event; a refused text is not written, not backed up, and write_with_backup returns False.
 A NULL new text (a blanking) is always allowed, and still backed up.
+For a row whose source the data contract is ON for (data_contract.contract_on), the check is the stricter
+data_contract.describes_event_strict (a sentence that only says when / where the event is does not describe it).
+THE UPDATE ITSELF is database.publish_description (Brief F3 "one gate": database.py is the only module that writes
+`conferences`); this module decides WHETHER a text may be published, backs the old one up, and calls it.
 
 write_with_backup(): the backup row is inserted FIRST, then the conference update runs as a compare-and-swap on
 the old text; a CAS miss deletes the backup row again (nothing was replaced, so nothing to restore) and returns
@@ -27,15 +31,10 @@ from description_quality import REWRITTEN
 
 # The owner coded these rows by hand after a wrong-information finding: nothing writes them again (FV-B H2).
 PROTECTED_QUALITY = "blanked_wrong_info"
-_NOT_PROTECTED = f"description_quality.is.null,description_quality.neq.{PROTECTED_QUALITY}"   # NULL passes
 
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
-
-
-def _cas(q, column: str, value):
-    return q.is_(column, "null") if value is None else q.eq(column, value)
 
 
 def _load_row(client, conference_id: int) -> Optional[dict]:
@@ -49,15 +48,25 @@ def _load_row(client, conference_id: int) -> Optional[dict]:
 
 
 def _describes(text: str, row: dict):
-    """description_quality.describes_event(text, row): an object with .ok / .reason / .detail. Imported at call time. If the
-    check cannot be loaded or crashes, the text is refused (fail closed: nothing unchecked is published)."""
+    """description_quality.describes_event(text, row): an object with .ok / .reason / .detail. Imported at call time. For a row
+    whose source the data contract is ON for, data_contract.describes_event_strict (row-1654 rule) instead. If the check
+    cannot be loaded or crashes, the text is refused (fail closed: nothing unchecked is published)."""
     try:
+        if _contract_on_for_row(row):
+            from data_contract import describes_event_strict
+            return describes_event_strict(text, row)
         from description_quality import describes_event
         return describes_event(text, row)
     except Exception as e:  # noqa: BLE001
         class _Refused:
             ok, reason, detail = False, "check_unavailable", f"{type(e).__name__}: {e}"
         return _Refused()
+
+
+def _contract_on_for_row(row: dict) -> bool:
+    """True when the data contract is ON for the row's source (env DATA_CONTRACT_SOURCES)."""
+    import data_contract
+    return bool(data_contract.contract_on((row or {}).get("source_id")))
 
 
 def write_with_backup(client, conference_id: int, *, old_text: Optional[str], new_text: Optional[str],
@@ -97,11 +106,10 @@ def write_with_backup(client, conference_id: int, *, old_text: Optional[str], ne
     if backup_id is None:
         logger.error("backup insert returned no id for %s, row left untouched", conference_id)
         return False
-    payload = {"description": new_text, "description_quality": new_quality, "description_checked_at": _now()}
     try:
         # the quality guard sits in the update itself: a recode that lands after the read above cannot slip through
-        got = _cas(client.table("conferences").update(payload).eq("id", conference_id).or_(_NOT_PROTECTED),
-                   "description", old_text).execute().data
+        import database          # lazy: importing it opens the Supabase client
+        got = database.publish_description(conference_id, new_text, old_text, new_quality, client=client)
     except Exception as e:  # noqa: BLE001
         logger.error("conference update failed for %s: %s", conference_id, e)
         # the update may have committed before the error surfaced: look before dropping the backup
@@ -165,9 +173,9 @@ def restore(client, *, run_id: Optional[str] = None, ids: Optional[List[int]] = 
             out["would_restore"] += 1
             out["rows"].append({"id": cid, "backup_id": b["id"], "status": "would_restore"})
             continue
-        payload = {"description": b.get("old_description"), "description_quality": b.get("old_quality"),
-                   "description_checked_at": _now()}
-        got = _cas(client.table("conferences").update(payload).eq("id", cid), "description", b.get("new_description")).execute().data
+        import database
+        got = database.publish_description(cid, b.get("old_description"), b.get("new_description"), b.get("old_quality"),
+                                           client=client, guard_protected=False)
         if got:
             client.table(TABLE).update({"restored_at": _now()}).eq("id", b["id"]).execute()
             out["restored"] += 1

@@ -80,6 +80,7 @@ def _is_site_test_page(slug: str) -> bool:
 
 class RCSEngCoursesExtractor(BaseExtractor):
     SOURCE_TYPE = "course_hub"
+    SPECIALTY_V2 = True
 
     # Course-hub audit 2026-12-05 (reports/course_hub_audit.md): the listing hash
     # cannot see date changes for this source -> re-detail every shell every run.
@@ -210,7 +211,7 @@ class RCSEngCoursesExtractor(BaseExtractor):
         description = self._extract_description(page, course_name, llm_call)
 
         # 5. Specialty — heuristic from title + body
-        specialty = classify_specialty(course_name, body_text)
+        specialty = self.classify_specialty_for_source(course_name, body_text)
 
         # 6. Compute parent course fields from sessions
         today_iso = date.today().isoformat()

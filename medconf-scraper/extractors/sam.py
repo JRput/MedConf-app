@@ -67,6 +67,10 @@ class SamExtractor(WordPressGenericExtractor):
     DEFAULT_SPECIALTY = "Acute Medicine"
     PREFER_DEFAULT_SPECIALTY = True
     DEFAULT_CURRENCY = "GBP"
+    SPECIALTY_V2 = True
+    # The society's own field: a title with one of these stays Acute Medicine whatever else it names ("Acute Medicine &
+    # Critical Care Conference", FAMUS / PoCUS courses). See BaseExtractor.specialty_or_default.
+    OWN_TERMS_RX = re.compile(r"(?i)\bacute\b|\bSAM\b|famus|pocus|point[- ]of[- ]care|ambulatory|medical (?:take|assessment)")
 
     def _fetch(self, url: str) -> Optional[str]:
         page = getattr(getattr(self, "browser", None), "page", None)
@@ -179,4 +183,5 @@ class SamExtractor(WordPressGenericExtractor):
                           "is_early_bird": False, "early_bird_deadline": None}]
         if tiers and len(tiers) >= len(out.get("pricing_tiers") or []):
             out["pricing_tiers"] = tiers
+        out["specialty"] = self.specialty_or_default(shell.get("title") or "", self.DEFAULT_SPECIALTY, self.OWN_TERMS_RX)
         return out

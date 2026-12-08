@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example Society//Events//EN
+BEGIN:VEVENT
+UID:evt-1@example.org
+SUMMARY:Spring Symposium\, Part 1
+DTSTART;VALUE=DATE:20270610
+DTEND;VALUE=DATE:20270612
+LOCATION:Example Hall\, 4 Park Lane\, Cardiff
+URL:https://www.example.org/events/spring-symposium/
+DESCRIPTION:Two days of talks.\nRegistration opens in
+  January.
+LAST-MODIFIED:20261105T120000Z
+STATUS:CONFIRMED
+CATEGORIES:Cardiology,Education
+END:VEVENT
+BEGIN:VEVENT
+UID:evt-2@example.org
+SUMMARY:Evening Webinar (online)
+DTSTART;TZID=Europe/London:20270203T180000
+DTEND;TZID=Europe/London:20270203T190000
+LOCATION:Online
+STATUS:CANCELLED
+END:VEVENT
+END:VCALENDAR

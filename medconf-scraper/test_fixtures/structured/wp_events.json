@@ -1,0 +1,8 @@
+[{"id":32058,"date":"2026-12-08T11:45:36","modified":"2026-12-08T11:45:36","modified_gmt":"2026-12-08T11:45:36","slug":"example-webinar-2","status":"publish","type":"events",
+  "link":"https://www.example.org/events/example-webinar-2/","title":{"rendered":"Example Webinar 2 &#8211; Governance"},
+  "content":{"rendered":"<div class=\"event-details\"><h2>Event prices</h2><table><tr><td>Member</td><td>Ticket</td><td>&pound;0</td></tr></table></div>","protected":false},
+  "excerpt":{"rendered":"<p>A short overview of the governance framework.</p>"},"acf":[]},
+ {"id":32059,"date":"2026-12-01T09:00:00","modified":"2026-12-02T08:00:00","modified_gmt":"2026-12-02T08:00:00","slug":"spring-conference","status":"publish","type":"events",
+  "link":"https://www.example.org/events/spring-conference/","title":{"rendered":"Spring Conference"},
+  "content":{"rendered":"<p>Join us in spring.</p>","protected":false},"excerpt":{"rendered":""},
+  "acf":{"event_start_date":"20270421","event_end_date":"20270422","venue_notes":"Main hall"}}]

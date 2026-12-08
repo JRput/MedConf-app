@@ -52,11 +52,11 @@ def plan(rows: list) -> list:
     return out
 
 
-def _cas_patch(cl, row: dict, patch: dict) -> bool:
-    q = cl.table("course_sessions").update(dict(patch)).eq("id", row["id"])
-    for col in patch:
-        q = q.is_(col, "null")
-    return bool(q.execute().data)
+def _cas_patch(row: dict, patch: dict, source_id=None) -> bool:
+    """One compare-and-swap UPDATE (`col IS NULL` for every written column) through database.py, the one writer."""
+    import database          # lazy: importing it opens the Supabase client
+    return database.patch_course_session(row["id"], dict(patch), expected={col: None for col in patch},
+                                         ctx=database.tool_context("repair_session_locations", source_id))
 
 
 def main() -> int:
@@ -92,7 +92,7 @@ def main() -> int:
     done = skipped = errors = 0
     for r, p, _w in planned:
         try:
-            if _cas_patch(cl, r, p):
+            if _cas_patch(r, p, (names.get(r["course_id"]) or {}).get("source_id")):
                 done += 1
             else:
                 skipped += 1

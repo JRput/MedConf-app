@@ -158,18 +158,17 @@ def main(argv: list[str] | None = None) -> int:
               f"        {url}\n        {d['why']}")
         if not args.apply or d["action"] == "skip":
             continue
-        base = db.table("conferences")
+        # database.py is the one writer; the compare-and-swap conditions are the ones the tool always used
         if d["action"] == "rename":
-            patch = {"conference_name": d["real_title"]}
-            q = base.update({"conference_name": d["real_title"]}).eq("id", rid).eq("conference_name", ERROR_TITLE)
+            patch, expected = {"conference_name": d["real_title"]}, {"conference_name": ERROR_TITLE}
         else:
-            patch = {"archived": True}
-            q = (base.update({"archived": True}).eq("id", rid).eq("conference_name", ERROR_TITLE)
-                 .eq("archived", False))
-        res = q.execute().data
-        if res:
-            counts["written"] += len(res)
-            print(f"        WROTE {patch} on {len(res)} row(s)")
+            patch, expected = {"archived": True}, {"conference_name": ERROR_TITLE, "archived": False}
+        import database
+        landed = database.patch_conference(rid, patch, expected=expected,
+                                           ctx=database.tool_context("repair_rcsed_error_titles", SOURCE_ID))
+        if landed:
+            counts["written"] += 1
+            print(f"        WROTE {patch} on 1 row(s)")
         else:
             counts["lost_cas"] += 1
             print("        NOT WRITTEN: row changed since it was read (compare-and-swap)")

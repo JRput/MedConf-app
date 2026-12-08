@@ -40,6 +40,7 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 
 import accuracy_store as acc
+import fee_rules
 
 logger = logging.getLogger("contradiction_scan")
 
@@ -57,19 +58,6 @@ CPD_PER_DAY_MAX = 10
 DUP_DAYS = 3
 STALE_DAYS = 10
 NO_SOURCE = 0            # contradiction_runs.source_id for live rows with no source (the NULL source_id row = totals)
-
-# TODO(fee_rules): a parallel ticket is building fee_rules.py with the shared fee-label deny-list. When it lands,
-# replace FEE_DENY_PATTERNS with its exported matcher (one list for the writer and the scan). Until then this local
-# list mirrors the owner's 2026-12-05 deny-list in BRIEF_F F3: not a ticket price.
-FEE_DENY_PATTERNS = [
-    r"\bhotel\b", r"\baccommodation\b", r"\bdinner\b", r"\bgala\b", r"\bsocial (?:event|ticket|programme|dinner)\b",
-    r"\bbanquet\b", r"\brefund", r"\bcancell?ation\b", r"\badmin(?:istration|istrative)? (?:fee|charge)\b",
-    r"\bdeposit\b", r"\bsponsor", r"\bexhibit(?:or|ion) (?:package|stand|space|fee)\b", r"\bexhibitor\b",
-    r"\bmembership (?:fee|subscription|renewal)\b", r"\bannual (?:membership|subscription)\b", r"\bsubscription\b",
-    r"\bexam(?:ination)? fee\b", r"\bper candidate\b", r"\bcentre charge\b", r"\bcenter charge\b",
-    r"\btravel (?:grant|bursary)\b", r"\bbursary\b", r"\bvisa\b", r"\bparking\b", r"\bcertificate (?:fee|replacement)\b",
-]
-_FEE_DENY_RX = re.compile("|".join(FEE_DENY_PATTERNS), re.I)
 
 _ONLINE_RX = re.compile(r"\b(?:online|virtual|zoom|teams|webinar|webcast|remote|live ?stream|youtube|digital|"
                         r"on-?demand|n/?a)\b", re.I)
@@ -113,16 +101,19 @@ def normalise_title(title: Any) -> str:
     return " ".join(w for w in t.split() if w != "the")
 
 
-_FEE_ALLOW_RX = re.compile(r"(?i)\(?\bincl(?:uding|uded|usive|\.)?\b[^·()]*\)?|\bnon[- ]?(?:sponsor|exhibitor)s?\b|"
-                           r"\bnot (?:sponsor|exhibit)\w*")
+# "Non-sponsors industry rate" names who the ticket is for, not a sponsor package. fee_rules' sponsor rule does not make that
+# distinction (reported to the foreman: the contract writer refuses such a label); the scan stays as lenient as its test.
+_NON_SPONSOR_RX = re.compile(r"(?i)\bnon[- ]?(?:sponsor|exhibitor)s?\b|\bnot (?:sponsor|exhibit)\w*")
 
 
-def fee_label_denied(label: Any) -> bool:
-    """True when a tier label names something that is not a ticket category. Phrases that only describe what a
-    genuine ticket includes ('(incl. networking dinner)') or who it is for ('non-sponsors rate') are removed first."""
+def fee_label_denied(label: Any, row: Optional[dict] = None) -> bool:
+    """True when a tier label names something that is not a ticket category: fee_rules.deny_reason, the one deny-list the
+    contract writer and this scan share (phrases that only describe what a genuine ticket includes - '(incl. networking
+    dinner)' - or who it is for - 'non-sponsors rate' - are removed first by fee_rules; a social event may sell dinner tickets)."""
     if not label:
         return False
-    return _FEE_DENY_RX.search(_FEE_ALLOW_RX.sub(" ", str(label))) is not None
+    text = _NON_SPONSOR_RX.sub(" ", str(label))
+    return fee_rules.deny_reason(text, social_event=fee_rules._is_social(row)) is not None
 
 
 def last_date(row: dict, sessions: list[dict]) -> Optional[date]:
@@ -216,7 +207,7 @@ def scan(live: list[dict], sessions: list[dict], tiers: list[dict], archived_cou
     # fee labels
     for t in tiers:
         r = live_by_id.get(t.get("conference_id"))
-        if r is not None and fee_label_denied(t.get("tier_label")):
+        if r is not None and fee_label_denied(t.get("tier_label"), r):
             found["fee_label_denylist"][_sid(r)].add(r["id"])
 
     # the same abstract deadline on >= 5 live events of one source

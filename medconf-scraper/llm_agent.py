@@ -12,6 +12,14 @@ from extractors import get_extractor
 from typing import Dict, Any, List, Optional
 from urllib.parse import urlparse
 from logger import logger
+from shape import LayoutUnknown
+import data_contract
+
+# Brief F organiser hook: another ticket adds extractors/organiser.py; used only when it exists.
+try:
+    from extractors.organiser import find_organiser as _find_organiser
+except Exception:  # noqa: BLE001 - ImportError (not built yet) or a broken module: the hook stays off
+    _find_organiser = None
 
 
 # ----------------------------------------------------------------------
@@ -263,8 +271,73 @@ _FORWARDED_DETAIL_KEYS = (
 )
 
 
-def _forwarded_detail_keys(detail: Dict[str, Any]) -> Dict[str, Any]:
-    return {k: detail[k] for k in _FORWARDED_DETAIL_KEYS if k in detail}
+# Brief F: shape header signatures an extractor may report (measured for every source; popped by scraper.py).
+_SHAPE_DETAIL_KEYS = ("_header_signatures",)
+# Brief F, data-contract sources only: extractor-supplied evidence texts and the real organiser name.
+_CONTRACT_DETAIL_KEYS = ("_evidence_texts", "organiser_name")
+
+
+def _forwarded_detail_keys(detail: Dict[str, Any], contract: bool = False) -> Dict[str, Any]:
+    keys = _FORWARDED_DETAIL_KEYS + _SHAPE_DETAIL_KEYS + (_CONTRACT_DETAIL_KEYS if contract else ())
+    return {k: detail[k] for k in keys if k in detail}
+
+
+class AIBudget:
+    """Per-source cap on LLM calls during detail extraction (Brief F1 "AI budget"; data-contract sources only).
+
+    scraper.py processes the source's rows in queue order (new -> near-term -> rest), so the first rows get the
+    calls. Once `limit` calls are spent every further call is refused (the extractor sees the same None as a
+    failed call and falls back to its heuristics). Row counters: `rows_due` (asked for >= 1 call), `rows_done`
+    (every call served), `rows_deferred` (>= 1 call refused)."""
+
+    def __init__(self, limit: Optional[int]):
+        self.limit = limit
+        self.calls = 0
+        self.refused = 0
+        self.rows_due = self.rows_done = self.rows_deferred = 0
+        self._row: Optional[Dict[str, int]] = None
+
+    def start_row(self) -> None:
+        self._row = {"asked": 0, "refused": 0}
+
+    def request(self) -> bool:
+        if self._row is not None:
+            self._row["asked"] += 1
+        if self.limit is not None and self.calls >= self.limit:
+            self.refused += 1
+            if self._row is not None:
+                self._row["refused"] += 1
+            return False
+        self.calls += 1
+        return True
+
+    def end_row(self) -> bool:
+        """Close the row's tally. True when at least one of its calls was refused (AI deferred)."""
+        r, self._row = self._row, None
+        if not r or not r["asked"]:
+            return False
+        self.rows_due += 1
+        if r["refused"]:
+            self.rows_deferred += 1
+            return True
+        self.rows_done += 1
+        return False
+
+    def stats(self) -> Dict[str, int]:
+        return {"ai_due": self.rows_due, "ai_done": self.rows_done, "ai_deferred": self.rows_deferred,
+                "ai_calls": self.calls, "ai_calls_refused": self.refused, "ai_limit": self.limit}
+
+
+def _main_content_text(html: Optional[str]) -> str:
+    """The page's main content (menus, banners, related-event blocks stripped) for the specialty v2 body."""
+    if not html:
+        return ""
+    try:
+        from description_pages import clean_page_text
+        return clean_page_text(html) or ""
+    except Exception as e:  # noqa: BLE001
+        logger.debug(f"  main-content text skipped: {e}")
+        return ""
 
 
 class AgentLoop:
@@ -299,6 +372,10 @@ class AgentLoop:
         # Per-source detail-page extractor (RSMExtractor for source_id=3, etc.).
         # Defaults to FallbackExtractor (LLM-only) for sources without a registered file.
         self.extractor = get_extractor(source)
+        # Brief F: data-contract switch for this source (env DATA_CONTRACT_SOURCES), read once per run.
+        self.contract = data_contract.contract_on(source.get("id")) if isinstance(source, dict) else False
+        # Brief F1 AI budget (set by scraper.py for data-contract sources; None = no cap, today's behaviour).
+        self.ai_budget: Optional[AIBudget] = None
 
     # ------------------------------------------------------------------ #
     # Phase A — listing walk (no LLM, no detail navigation)
@@ -384,6 +461,8 @@ class AgentLoop:
             merged = self._merge_shell_and_detail(shell, detail)
             if page_html:
                 merged["_page_html"], merged["_page_url"] = page_html, page_url
+            if getattr(self, "contract", False):
+                self._contract_soft_fields(merged, detail, page_html)
             # `_evidence`: keys whose value is backed by the page (extractor-declared) or by
             # the listing card (shell); `_evidence_aware`: the extractor reports evidence at
             # all (ESMO). Both popped by scraper.py.
@@ -398,10 +477,37 @@ class AgentLoop:
         except Exception as e:
             logger.warning(f"  Detail extraction failed for '{title_short}': {e}")
             merged = self._merge_shell_only(shell)
+            if isinstance(e, LayoutUnknown):
+                # Brief F6: a parser met a layout it does not know; scraper.py counts it (shape) and keeps the row
+                merged["_layout_unknown"] = str(e)[:200] or "layout unknown"
             if getattr(e, "error_page", False) is True:
                 # the page itself is a "not found" template (RCSEd): scraper.py inserts nothing for it
                 merged["_detail_error_page"] = True
             return merged
+
+    def _contract_soft_fields(self, merged: Dict[str, Any], detail: Dict[str, Any], page_html: Optional[str]) -> None:
+        """Data-contract sources only (Brief F, item 10). Specialty v2 on the title + the page's MAIN content
+        (never menus / related blocks) unless the extractor marked `_specialty_authoritative`; a v2 miss keeps the
+        extractor's value. organiser_name: the extractor's own key wins; else extractors.organiser.find_organiser
+        when that module exists. Never raises."""
+        try:
+            if not merged.get("_specialty_authoritative"):
+                from extractors.specialty_classifier import classify_specialty
+                v2 = classify_specialty(merged.get("conference_name"), _main_content_text(page_html), v2=True)
+                if v2:
+                    if v2 != merged.get("specialty"):
+                        logger.info(f"  specialty v2: {merged.get('specialty')!r} -> {v2!r}")
+                    merged["specialty"] = v2
+                    merged["_specialty_v2"] = True     # deterministic: kept even when the AI budget is spent
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"  specialty v2 skipped: {e}")
+        try:
+            if not merged.get("organiser_name") and _find_organiser is not None and page_html:
+                name = _find_organiser(page_html, merged)
+                if name:
+                    merged["organiser_name"] = name
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"  organiser hook skipped: {e}")
 
     def _own_page_after(self, booking_url, pre_html, pre_url, left=(None, None)):
         """(html, url) of the event's own page after the extractor ran: the fresh snapshot while the browser is still
@@ -612,10 +718,13 @@ class AgentLoop:
                 hints=getattr(self.extractor, "DISCOVERY_HINTS", None),
                 budget=discovery.DiscoveryBudget(vision=self._vision_ledger),
                 skip_urls=[u for u in skip if u],
-                shell_titles=others)
+                shell_titles=others,
+                contract=bool(getattr(self, "contract", False)))
             written = discovery.apply_to_row(merged, res)
             merged["_discovery_evidence"] = {
                 "filled": written, "evidence": res.evidence, "deferred": res.deferred}
+            if getattr(self, "contract", False) and res.texts:
+                merged["_discovery_texts"] = list(res.texts)      # STRONG sub-page texts (evidence corpus)
             if written or res.deferred:
                 logger.info(f"  discovery filled {written} deferred={res.deferred}")
         except Exception as e:
@@ -652,6 +761,8 @@ class AgentLoop:
                 d.pop("_evidence", None)  # scraper.py-only hint
                 d.pop("_evidence_aware", None)
                 d.pop("_discovery_evidence", None)
+                for k in ("_discovery_texts", "_evidence_texts", "_header_signatures", "_layout_unknown"):
+                    d.pop(k, None)
                 self.extracted_data.append(d)
             return {
                 "data": self.extracted_data,
@@ -753,7 +864,7 @@ class AgentLoop:
             shell_ev.add("conference_name")
 
         return {
-            **_forwarded_detail_keys(detail),
+            **_forwarded_detail_keys(detail, bool(getattr(self, "contract", False))),
             "_evidence": sorted(shell_ev),
             # Deterministic from listing
             "conference_name": conference_name,
@@ -868,6 +979,9 @@ class AgentLoop:
         config (model name, temperature, max_tokens) and lets the OpenAI client's
         built-in retry policy (max_retries=5) handle transient 429s.
         """
+        budget = getattr(self, "ai_budget", None)
+        if budget is not None and not budget.request():
+            return None                 # Brief F1: the source's AI budget is spent (same answer as a failed call)
         try:
             # max_tokens=512: the soft-fields prompt only needs a ~50-word
             # description + a specialty (~120 tokens). The old 4096 ceiling let

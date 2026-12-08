@@ -15,21 +15,19 @@ def test_no_table_no_tiers():
     assert A._pricing("<h2>Event times</h2><p>Tue 2 Feb 2027</p>") == []
 
 
-_SPARSE = ('<main><h1>NTFS 2027 Reviewer Training - Option 1</h1><h2>Event type</h2><p>Member Bundle Event</p>'
-           '<div class="event-details"><p class="event-details__schedule-datetime">Tue 2 Feb 2027, 10:00 - 12:00</p></div></main>')
-
-
-class _Page:
-    def __init__(self, html):
-        self._html = html
-
-    def content(self):
-        return self._html
+_SPARSE = ('<div class="event-details__outer-wrapper"><h2>Event type</h2><p>Member Bundle Event</p>'
+           '<h2>Event times</h2><p class="event-details__schedule-datetime">Tue 2 Feb 2027, 10:00 - 12:00</p></div>')
 
 
 def test_sparse_page_has_no_template_description():
-    """No summary and no prose on the page: the description stays empty (no 'an Advance HE ... running ...' filler)."""
-    out = A({"id": 53}).extract_detail(_Page(_SPARSE), {"title": "NTFS 2027 Reviewer Training - Option 1", "booking_url": ""}, lambda _p: None)
+    """No summary and no prose on the page: the description stays empty (no 'an Advance HE ... running ...' filler).
+    The detail is built from the API item the listing carried (shell['_api']); no page is read."""
+    adv_type, spans, epochs = A._parse_block(_SPARSE)
+    shell = {"title": "NTFS 2027 Reviewer Training - Option 1", "booking_url": "https://advance-he.ac.uk/events/ntfs/",
+             "start_date": "2027-02-02", "end_date": "2027-02-02",
+             "_api": {"content_html": _SPARSE, "page_html": "", "event_type": adv_type, "spans": spans,
+                      "programme": False, "page_record": False}}
+    out = A({"id": 53}).extract_detail(None, shell, lambda _p: None)
     assert out.get("start_date") == "2027-02-02"
     assert not out.get("description")
     assert not hasattr(A, "_fact_description")

@@ -309,13 +309,14 @@ def build_report(planned: list, sources: dict, sess_planned: list, seed: int, da
 
 
 def _cas_patch(cl, table: str, row: dict, patch: dict) -> bool:
-    """One UPDATE conditioned on every written column still holding the value that was read."""
-    q = cl.table(table).update(dict(patch)).eq("id", row["id"])
-    for col in patch:
-        old = row.get(col)
-        q = q.is_(col, "null") if old is None else q.eq(col, old)
-    res = q.execute()
-    return bool(res.data)
+    """One UPDATE conditioned on every written column still holding the value that was read. The write goes through
+    database.py (the one writer of conferences / course_sessions); `cl` is kept for the callers' signature."""
+    import database          # lazy: importing it opens the Supabase client
+    expected = {col: row.get(col) for col in patch}
+    ctx = database.tool_context("repair_location", row.get("source_id") if table == "conferences" else None)
+    if table == "conferences":
+        return database.patch_conference(row["id"], dict(patch), expected=expected, ctx=ctx)
+    return database.patch_course_session(row["id"], dict(patch), expected=expected, ctx=ctx)
 
 
 def apply_plan(cl, table: str, planned: list, limit: int | None = None) -> dict:

@@ -156,11 +156,17 @@ def test_h1_v2_body_rules():
 
 
 def test_h1_only_resus_opts_in():
+    """Brief F item 10 replaced "resus.py is the only module that says v2=True" with the per-source switch
+    BaseExtractor.SPECIALTY_V2: no extractor hard-codes the v2 flag any more (advance_he.py still does until its own ticket
+    moves it onto the switch), and the default for a source is v1."""
     import pathlib
+    from extractors.base import BaseExtractor
     root = pathlib.Path(__file__).parent / "extractors"
-    users = [p.name for p in root.glob("*.py") if "v2=True" in p.read_text(encoding="utf-8")
-             and p.name != "specialty_classifier.py"]
-    assert users == ["resus.py"]
+    users = {p.name for p in root.glob("*.py") if "v2=True" in p.read_text(encoding="utf-8")
+             and p.name != "specialty_classifier.py"}
+    assert users <= {"advance_he.py"}
+    assert BaseExtractor.SPECIALTY_V2 is False
+    assert resus.ResusExtractor.SPECIALTY_V2 is True
 
 
 # ---- M1 ----------------------------------------------------------------------

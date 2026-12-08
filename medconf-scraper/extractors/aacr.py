@@ -29,7 +29,7 @@ from datetime import date
 from typing import Dict, Any, Optional, Callable, List, Tuple
 from playwright.sync_api import Page
 
-from .base import BaseExtractor
+from .base import BaseExtractor, ONCOLOGY_TERMS_RX
 from .description_text import cut_at_sentence
 from logger import logger
 
@@ -534,6 +534,7 @@ class AACRExtractor(BaseExtractor):
     """Source 18: AACR meetings & workshops calendar (WordPress, paginated)."""
 
     SOURCE_TYPE = "listing"
+    SPECIALTY_V2 = True
 
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         shells = _walk_listing_pages()
@@ -606,7 +607,7 @@ class AACRExtractor(BaseExtractor):
 
         # 1. Society + specialty (AACR = Oncology / Cancer research)
         out["society"] = "AACR"
-        out["specialty"] = "Oncology"
+        out["specialty"] = self.specialty_or_default(title, "Oncology", ONCOLOGY_TERMS_RX)
 
         # 2. Event type
         out["event_type"] = _classify_event_type(title, shell.get("meeting_type", ""))

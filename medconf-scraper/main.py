@@ -6,6 +6,9 @@ Usage:
   python main.py                              # start the weekly APScheduler
   python main.py --run-now                    # scrape ALL active sources immediately
   python main.py --run-now --source <id>      # scrape ONE source immediately
+  python main.py --run-now --source <id> --recheck-all   # Brief F trial: re-read EVERY live row of the source
+                                              # (+ rows archived in the last 90 days), no budgets; needs
+                                              # DATA_CONTRACT_SOURCES to name the source (refused otherwise)
 
 The --source flag is what GitHub Actions uses to run each source as its own
 isolated cloud worker (one source per worker, all in parallel).
@@ -28,7 +31,8 @@ from database import (
 )
 from logger import logger, log_scrape_run
 from scheduler import run_all_sources, start_scheduler
-from scraper import scrape_source
+from scraper import scrape_source, finish_shape
+import data_contract
 
 
 RECENT_SUCCESS_DAYS = 7
@@ -66,7 +70,7 @@ def blocked_streak_reached(source_id: int, limit: int = BLOCKED_STREAK_LIMIT) ->
     return True
 
 
-def run_single_source(source_id: int) -> int:
+def run_single_source(source_id: int, recheck_all: bool = False) -> int:
     """Scrape exactly one source by id. Returns 0 on success, 1 on failure."""
     sources = get_active_sources()
     target = next((s for s in sources if s["id"] == source_id), None)
@@ -74,8 +78,10 @@ def run_single_source(source_id: int) -> int:
         logger.error(f"Source id={source_id} not found among active sources")
         return 1
 
-    logger.info(f"Single-source run: scraping source {target['id']}: {target['source_name']}")
-    summary = scrape_source(target)
+    logger.info(f"Single-source run: scraping source {target['id']}: {target['source_name']}"
+                + (" (--recheck-all)" if recheck_all else ""))
+    summary = scrape_source(target, recheck_all=True) if recheck_all else scrape_source(target)
+    summary = finish_shape(summary)      # Brief F6: store the shape fingerprint; an alarm on a contract source -> failed
     streak_reached = summary["status"] in TOLERATED_STATUSES and blocked_streak_reached(target["id"])
     log_scrape_run(summary)
     if summary["status"] in ("success", "partial"):
@@ -107,7 +113,12 @@ def run_single_source(source_id: int) -> int:
     return 0 if summary["status"] in ("success", "partial") else 1
 
 
-def run_source_group(source_ids: list[int]) -> int:
+def recheck_refusal(source_ids) -> list:
+    """The ids --recheck-all must refuse: the data contract is off for them (DATA_CONTRACT_SOURCES)."""
+    return [sid for sid in source_ids if not data_contract.contract_on(sid)]
+
+
+def run_source_group(source_ids: list[int], recheck_all: bool = False) -> int:
     """Scrape several sources sequentially in one process (one CI job).
 
     Added 2026-09-26 for the grouped matrix: at 38+ sources a job-per-source
@@ -120,7 +131,7 @@ def run_source_group(source_ids: list[int]) -> int:
     blocked: list[int] = []
     for sid in source_ids:
         try:
-            rc = run_single_source(sid)
+            rc = run_single_source(sid, recheck_all=True) if recheck_all else run_single_source(sid)
         except Exception as e:  # never let one source kill the group
             logger.error(f"Source {sid} crashed: {e}")
             rc = 1
@@ -149,6 +160,11 @@ def main() -> int:
     parser.add_argument("--sources", type=str, metavar="ID,ID,...",
                         help="When used with --run-now, scrape these sources sequentially "
                              "(one CI job per group; exit 1 if any fails)")
+    parser.add_argument("--recheck-all", action="store_true",
+                        help="With --run-now and --source/--sources: re-read every live row of the source(s) "
+                             "and rows archived in the last 90 days (un-archive when the page shows future "
+                             "dates), with no freshness / AI budgets. Requires the data contract to be on for "
+                             "every named source (DATA_CONTRACT_SOURCES); refused otherwise.")
     args = parser.parse_args()
 
     try:
@@ -156,6 +172,20 @@ def main() -> int:
     except EnvironmentError as e:
         logger.error(f"Configuration error: {e}")
         return 1
+
+    if args.recheck_all:
+        if not args.run_now or (args.source is None and not args.sources):
+            logger.error("--recheck-all needs --run-now and --source N or --sources N,M")
+            return 1
+        ids = [args.source] if args.source is not None else [int(x) for x in args.sources.split(",") if x.strip()]
+        refused = recheck_refusal(ids)
+        if refused:
+            logger.error(f"--recheck-all refused: the data contract is off for source(s) {refused} "
+                         f"(set DATA_CONTRACT_SOURCES)")
+            return 1
+        if args.source is not None:
+            return run_single_source(args.source, recheck_all=True)
+        return run_source_group(ids, recheck_all=True)
 
     if args.run_now:
         if args.source is not None:

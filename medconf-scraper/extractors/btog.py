@@ -29,7 +29,7 @@ from typing import Dict, Any, Optional, Callable, List
 
 from playwright.sync_api import Page
 
-from .base import BaseExtractor
+from .base import BaseExtractor, ONCOLOGY_TERMS_RX
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 from logger import logger
@@ -92,52 +92,62 @@ def _detect_format(title: str, body_text: str) -> str:
     return "in_person"
 
 
-def _extract_pricing(text: str) -> List[dict]:
-    """BTOG puts fees inline: '... £330 Full rate for Drs ... £600 Per day
-    charge £220 ...'. We match preceding label words up to 3 words back.
+_REG_START_RX = re.compile(r"(?i)^\s*(?:(?:online\s+)?registration\s+)?(?:rates?|fees?|prices?)\s*:?\s*$")
+_REG_END_RX = re.compile(
+    r"(?i)^\s*(?:registration\s+)?(?:cancell?ation|refund)\b|^\s*(?:hotels?|accommodation|funding|scholarships?|sponsors?(?:hip)?|"
+    r"exhibitors?|travel|venue)\b")
 
-    Explicitly reject no-show/penalty fees ("charged a fee of £75 to cover
-    the cost of your place if you do not attend") which are penalties,
-    not registration prices.
-    """
+
+def _html_to_lines_text(html: str) -> str:
+    """The page as text lines (blocks on their own lines, table cells TAB-separated) - the shape fee_rules scans.
+    The flattened single-space text the rest of this extractor uses has no line structure to read a fee table from."""
+    h = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>", " ", html or "")
+    h = re.sub(r"(?i)</t[dh]\s*>", "\t", h)
+    h = re.sub(r"(?i)<br\s*/?>|</(?:p|div|li|tr|h[1-6]|section|table|ul|ol)\s*>", "\n", h)
+    h = re.sub(r"<[^>]+>", " ", h)
+    h = _html.unescape(h).replace("\xa0", " ")
+    return "\n".join(re.sub(r"[ ]+", " ", ln).strip() for ln in h.split("\n") if ln.strip())
+
+
+def _registration_slice(lines_text: str) -> str:
+    """The registration-rates section only: from the 'Registration Rates' heading to the cancellation policy /
+    hotels / funding heading. '' when the page has no such heading (then no fee is read: hotels, the refund
+    administration charge and dinners live elsewhere on the same page)."""
+    lines = (lines_text or "").split("\n")
+    for i, ln in enumerate(lines):
+        if len(ln) <= 40 and _REG_START_RX.match(ln) and re.search(r"(?i)registration", ln):
+            end = len(lines)
+            for j in range(i + 1, len(lines)):
+                if len(lines[j]) <= 60 and _REG_END_RX.match(lines[j]):
+                    end = j
+                    break
+            return "\n".join(lines[i:end])
+    return ""
+
+
+def _extract_pricing(page: str, conf: Optional[dict] = None) -> List[dict]:
+    """Delegate prices from the page's registration section, through the contract's ticket rule (Brief F item 3).
+
+    BTOG puts fees in one 'Registration Rates' table; the same page carries hotel rates ('6 minute walk from the
+    venue'), the conference dinner, a refund administration charge and sponsor / industry rates. The old regex read
+    EVERY word-run before a pound sign as a tier (12 tiers for row 1628, 6 of them not tickets). Now only
+    fee_rules.scan_ticket_amounts on the registration slice decides: concessionary, full and non-profit delegate rates
+    are kept; per-day add-ons, the dinner, sponsor / industry / agency rates and everything outside the section are not
+    (Level 2: the contract's deny-list also drops BTOG's per-day £220 and the two industry rates - kept consistent with
+    fee_rules, no BTOG-specific allow rule). `page` is the page HTML (or its line text)."""
+    import fee_rules
+    text = _html_to_lines_text(page) if "<" in (page or "") else (page or "")
+    section = _registration_slice(text)
+    if not section:
+        return []
+    kept, rejected = fee_rules.scan_ticket_amounts(section, conf=conf)
+    for tier, code, detail in rejected:
+        logger.info(f"BTOG fee not stored ({code}): {tier.get('tier_label', '')[:60]!r} {tier.get('price_gbp')} {detail}")
     tiers: List[dict] = []
-    seen = set()
-
-    # Reject: look at 80 chars BEFORE the price for penalty/no-show wording
-    def is_penalty_context(text: str, price_start: int) -> bool:
-        window = text[max(0, price_start - 120):price_start].lower()
-        return any(k in window for k in (
-            "do not attend", "if you do not", "no-show", "no show",
-            "penalty", "will be charged a fee", "charged a fee of",
-            "cover the cost", "cancellation fee",
-        ))
-
-    for m in re.finditer(
-        r"((?:[A-Za-z][A-Za-z\-/]{2,30}\s+){1,8}?(?:rate|charge|day pass|charge|dinner|conference)|"
-        r"(?:Non-profit|Sponsor|Agency|Consultant|Trainee|Student|Full))"
-        r"[^£]{0,80}?£\s*(\d{1,4})",
-        text, re.I,
-    ):
-        if is_penalty_context(text, m.start(2)):
-            continue
-        label = re.sub(r"\s+", " ", m.group(1)).strip()[:200]
-        try:
-            price = float(m.group(2))
-        except ValueError:
-            continue
-        if price <= 0 or price > 10000:
-            continue
-        if not label or len(label) < 4:
-            continue
-        key = (label.lower(), price)
-        if key in seen:
-            continue
-        seen.add(key)
-        tiers.append({
-            "tier_label": label, "price_gbp": price, "currency": "GBP",
-            "is_early_bird": "early" in label.lower(),
-            "early_bird_deadline": None,
-        })
+    for t in kept:
+        tiers.append({"tier_label": t["tier_label"], "price_gbp": t["price_gbp"], "currency": t["currency"],
+                      "is_early_bird": t["is_early_bird"], "early_bird_deadline": t.get("early_bird_deadline"),
+                      "evidence_text": t.get("evidence_text")})
     return tiers
 
 
@@ -254,6 +264,7 @@ class BTOGExtractor(BaseExtractor):
     """British Thoracic Oncology Group."""
 
     SOURCE_TYPE = "listing"
+    SPECIALTY_V2 = True
 
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         # BTOG's WordPress host was intermittently slow (30-60s to
@@ -442,7 +453,8 @@ class BTOGExtractor(BaseExtractor):
                     break
 
         # Pricing (inline)
-        tiers = _extract_pricing(txt)
+        tiers = _extract_pricing(html, {"conference_name": out.get("conference_name") or title,
+                                        "start_date": out.get("start_date"), "end_date": out.get("end_date")})
         if tiers:
             out["pricing_tiers"] = tiers
 
@@ -451,7 +463,7 @@ class BTOGExtractor(BaseExtractor):
         # unknown titles to "General Practice" which is wrong here, so
         # force Oncology for this source.
         out["society"] = "BTOG"
-        out["specialty"] = "Oncology"
+        out["specialty"] = self.specialty_or_default(title, "Oncology", ONCOLOGY_TERMS_RX)
 
         # Note: image_url extraction removed — the conferences schema
         # doesn't currently have an image column. Add one when the

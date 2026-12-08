@@ -735,6 +735,58 @@ def ticket_tiers(html: str, *, currency: str = "GBP") -> List[Dict[str, Any]]:  
 _ROW_SPLIT_RE = re.compile(r'<div class="date_row([^"]*)">')
 
 
+_CHROME_RX = re.compile(r"(?is)<(script|style|noscript|nav|header|footer|aside|form|svg)\b[^>]*>.*?</\1>")
+
+
+def strip_site_chrome(html: str) -> str:
+    """The page without its navigation / header / footer / script blocks (site menus are not event content). Pure."""
+    return _CHROME_RX.sub(" ", html or "")
+
+
+_VENUE_CONNECTORS = {"of", "and", "the", "&", "de", "for", "in", "upon", "on", "at"}
+
+
+def trim_venue_phrase(text: str) -> str:
+    """'Royal College of Surgeons is now open and details can be found ...' -> 'Royal College of Surgeons':
+    a venue phrase ends at the first lowercase word that is not a name connector (of, and, the, ...). Pure."""
+    out: List[str] = []
+    for w in (text or "").split():
+        if w[:1].islower() and w.lower() not in _VENUE_CONNECTORS:
+            break
+        out.append(w)
+    while out and out[-1].lower() in _VENUE_CONNECTORS:
+        out.pop()
+    return " ".join(out)
+
+
+_LEAD_PLACE_RX = re.compile(
+    r"(?:taking\s+place|takes\s+place|will\s+be\s+held|is\s+held|are\s+held|held)\b[^.\n]{0,100}?\s+in\s+"
+    r"(?P<city>[A-Z][A-Za-z\u00c0-\u00ff'\u2019.-]+(?:\s+[A-Z][A-Za-z\u00c0-\u00ff'\u2019.-]+){0,2})"
+    r"(?:\s*,\s*(?P<country>[A-Z][A-Za-z\u00c0-\u00ff .'-]{2,30}?))?(?=\s*[.;,)\n]|\s*$)")
+
+
+def place_from_lead(body: str) -> Dict[str, Any]:
+    """City (+ country) from the event's own lead sentence ("... taking place 26-28 January 2027 in Leipzig, Germany.").
+    Only a city the shared gazetteer knows is accepted (location.is_known_place); no venue is invented. {} otherwise.
+    A sentence that names an online format returns {}. Pure."""
+    import location
+    for m in _LEAD_PLACE_RX.finditer(body or ""):
+        sentence = m.group(0)           # the matched clause only: a "Book online" button above it is not the event's format
+        if re.search(r"(?i)\b(?:online|virtual|webinar|zoom|teams)\b", sentence):
+            continue
+        city = m.group("city").strip(" .")
+        if not location.is_known_place(city):
+            continue
+        out: Dict[str, Any] = {"city": city, "event_format": "in_person"}
+        country = (m.group("country") or "").strip(" .")
+        if country and not re.search(r"\d", country):
+            res = location.normalise(city=city, region=country)
+            if res.country:
+                out["region"] = country
+        return out
+    return {}
+
+
 class VascularSocietyExtractor(BaseExtractor):
 
     SOURCE_TYPE = "listing"
@@ -845,7 +897,9 @@ class VascularSocietyExtractor(BaseExtractor):
             result["start_time"] = f"{hh:02d}:{mm}"
 
         bm = re.search(r'<div class="tab-content">(.*?)(?:Back to Events|<footer)', html, re.S)
-        body_html = bm.group(1) if bm else html
+        # Never the whole page as a fallback: its menus name other events' places ("ASM Liverpool 2026") and a place
+        # read from them was stored on LINC / ASPIRE rows (Brief F item 4).
+        body_html = bm.group(1) if bm else strip_site_chrome(html)
         body_html = re.sub(r'data:image/[^"\')\s]+', "", body_html)
         body = _text_lines(body_html)
 
@@ -853,9 +907,14 @@ class VascularSocietyExtractor(BaseExtractor):
         if not loc.get("venue_name") and not loc.get("city"):
             pm = re.search(r"(?:\bat|\bin) the ([A-Z][\w' &-]+(?:Hotel|Centre|Center|Hospital|College|University|Stadium|Campus|Hall|Institute|House|Museum|School)[^.\n]*?)\s*\.", body)
             if pm:
-                loc = split_location(pm.group(1))
+                loc = split_location(trim_venue_phrase(pm.group(1)))
         if loc:
             result.update(loc)
+        else:
+            lead = place_from_lead(body)
+            if lead:
+                result.update(lead)
+                result["_location_authoritative"] = True      # page evidence: a re-read may correct a wrong stored place
 
         pts, accredited = find_cpd(body)
         result["cpd_points"] = pts

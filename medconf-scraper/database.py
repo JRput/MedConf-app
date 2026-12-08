@@ -1,15 +1,35 @@
 # database.py
-"""Database layer - all Supabase read/write operations."""
+"""Database layer - all Supabase read/write operations.
+
+THE ONE GATE (Brief F3 "One gate for every write"; board MISSION_BOARD_DATA_ACCURACY.md design 3; API in
+docs/brief_f_db_api.md): this module is the only code that writes `conferences`, `pricing_tiers` and `course_sessions`
+(including the two tier RPCs and the description publish). test_single_writer.py fails on any other module that does.
+
+THE SWITCH: `data_contract.contract_on(source_id)` (env DATA_CONTRACT_SOURCES). OFF for the row's source = every function
+behaves exactly as it did before the contract existed (extra arguments are ignored). ON = a missing `ctx` raises
+ContractRequired (fail closed); otherwise the write is judged by data_contract.check_conference / check_tiers /
+check_sessions, every removed / replaced / refused value is copied into `data_quarantine` BEFORE the write (a missing holding
+table raises quarantine.QuarantineUnavailable and nothing is written), the verdict is what gets stored, per-field evidence is
+merged into conferences.field_evidence, and each rejection is logged with its reason code and counted per source
+(`contract_stats()`).
+
+Beyond docs/brief_f_db_api.md (all optional / additive, Level 1): patch_conference, patch_course_session,
+delete_pricing_tiers_where, tool_context, contract_stats, reset_contract_stats, reset_source_facts_cache, and the keyword-only
+`client` / `guard_protected` of publish_description (the description writer injects its own client; restore keeps its guard).
+"""
 
 import logging
+import os
 from supabase import create_client
 import money
 import centre_charge
 import location
 import description_boilerplate
+import data_contract
+import quarantine
 from config import SUPABASE_URL, SUPABASE_KEY
 from datetime import datetime, date, timedelta
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Set
 
 logger = logging.getLogger(__name__)
 
@@ -127,6 +147,187 @@ def _normalise_location(row: Dict[str, Any], table: str, label: str, base: Optio
     return out
 
 
+# ======================================================================================================================
+# THE CONTRACT GATE (Brief F3). Everything below `_normalise_location` that writes goes through these helpers.
+# ======================================================================================================================
+class ContractRequired(RuntimeError):
+    """The data contract is ON for this row's source and the caller passed no ContractContext (fail closed)."""
+
+
+_RUN_ID: Optional[str] = None
+_LAST_WRITER = "scraper"
+_STATS: Dict[Any, Dict[str, int]] = {}
+_SOURCE_FACTS: Dict[Any, Dict[str, Any]] = {}
+
+
+def set_run_id(run_id: str) -> None:
+    """The quarantine run id of every copy made from now on (default `<writer>-<YYYYMMDD>`)."""
+    global _RUN_ID
+    _RUN_ID = str(run_id) if run_id else None
+
+
+def current_run_id() -> str:
+    return _RUN_ID or f"{_LAST_WRITER}-{date.today().strftime('%Y%m%d')}"
+
+
+def _run_id_for(ctx) -> str:
+    global _LAST_WRITER
+    w = getattr(ctx, "writer", None)
+    if w:
+        _LAST_WRITER = w
+    return current_run_id()
+
+
+def contract_stats() -> Dict[Any, Dict[str, int]]:
+    """{source_id: {reason_code: n}} of every rejection this process counted."""
+    return {sid: dict(codes) for sid, codes in _STATS.items()}
+
+
+def reset_contract_stats() -> None:
+    _STATS.clear()
+
+
+def reset_source_facts_cache() -> None:
+    _SOURCE_FACTS.clear()
+
+
+def _count(source_id: Any, code: str) -> None:
+    bucket = _STATS.setdefault(source_id, {})
+    bucket[code] = bucket.get(code, 0) + 1
+
+
+def _log_rejection(ctx, source_id: Any, label: str, table: str, field: Optional[str], code: str, detail: str = "") -> None:
+    _count(source_id, code)
+    logger.info(f"contract {getattr(ctx, 'writer', '?')} src={source_id} {label} {table}"
+                f"{'.' + field if field else ''}: {code}" + (f" ({detail})" if detail else ""))
+
+
+def _contract_env_active() -> bool:
+    """True when DATA_CONTRACT_SOURCES is set at all. Unset = the contract is off for every source, so the OFF paths
+    never pay for a lookup of the row's source."""
+    return bool((os.environ.get(data_contract.ENV_SWITCH) or "").strip())
+
+
+def _read_conference(conference_id: int, columns: str = "*") -> Optional[Dict[str, Any]]:
+    rows = supabase.table("conferences").select(columns).eq("id", conference_id).limit(1).execute().data or []
+    return dict(rows[0]) if rows else None
+
+
+def _source_id_of(conference_id: int, *hints) -> Any:
+    """Source of a stored conference: from the first hint dict that carries source_id, else one tiny read."""
+    for h in hints:
+        if isinstance(h, dict) and h.get("source_id") is not None:
+            return h["source_id"]
+    row = _read_conference(conference_id, "id,source_id")
+    return row.get("source_id") if row else None
+
+
+def _contract_on_for(conference_id: Optional[int], *hints, ctx=None) -> tuple:
+    """(on, source_id): is the contract ON for this row's source. No lookup at all while the env switch is unset."""
+    if not _contract_env_active():
+        return False, None
+    sid = None
+    for h in hints:
+        if isinstance(h, dict) and h.get("source_id") is not None:
+            sid = h["source_id"]
+            break
+    if sid is None and ctx is not None and getattr(ctx, "source_id", None) is not None:
+        sid = ctx.source_id
+    if sid is None and conference_id is not None:
+        sid = _source_id_of(conference_id)
+    return bool(data_contract.contract_on(sid)), sid
+
+
+def _need_ctx(ctx, what: str, source_id: Any):
+    if ctx is None:
+        raise ContractRequired(f"{what}: the data contract is ON for source {source_id} and no ContractContext was passed")
+    if not isinstance(ctx, data_contract.ContractContext):
+        raise ContractRequired(f"{what}: ctx must be a data_contract.ContractContext, got {type(ctx).__name__}")
+    return ctx
+
+
+def tool_context(name: str, source_id: Any = None, **kw) -> "data_contract.ContractContext":
+    """A ContractContext for a repair / audit script (writer 'tool:<name>'): no page corpus, so a value that needs evidence
+    cannot be written by it; NULLing never needs any."""
+    return data_contract.ContractContext(source_id=source_id, writer=f"tool:{name}", **kw)
+
+
+def _apply_cas(q, expected: Optional[Dict[str, Any]]):
+    """Condition a query on the values that were read (None -> IS NULL; a bool is sent as PostgREST text)."""
+    for col, v in (expected or {}).items():
+        if v is None:
+            q = q.is_(col, "null")
+        else:
+            q = q.eq(col, str(v).lower() if isinstance(v, bool) else v)
+    return q
+
+
+def _qrow(ctx, source_id, table, reason, *, row_id=None, conference_id=None, field=None, old=None, new=None) -> Dict[str, Any]:
+    return quarantine.make_row(run_id=_run_id_for(ctx), source_id=source_id, table_name=table, reason_code=reason,
+                               writer=getattr(ctx, "writer", None), row_id=row_id, conference_id=conference_id,
+                               field=field, old_value=old, new_value=new)
+
+
+_NO_COPY_COLUMNS = frozenset(data_contract._BOOKKEEPING) | {"description", "id", "created_at", "field_evidence"}
+
+
+def _conference_quarantine_rows(ctx, source_id, conference_id, existing, verdict) -> List[Dict[str, Any]]:
+    """One copy per contract rejection of a conference verdict: the stored value (old), what the writer tried (proposed)
+    and what the contract stored (written; the stored value itself when the field was dropped from the patch)."""
+    old_row = existing or {}
+    out = []
+    for r in verdict.rejections:
+        old = old_row.get(r.field)
+        written = verdict.row[r.field] if r.field in verdict.row else old
+        out.append(_qrow(ctx, source_id, "conferences", r.reason_code, row_id=conference_id, conference_id=conference_id,
+                         field=r.field, old=old, new={"proposed": r.new_value, "written": written}))
+    if verdict.reject_row and verdict.reject_reason:
+        out.append(_qrow(ctx, source_id, "conferences", verdict.reject_reason, row_id=conference_id,
+                         conference_id=conference_id, field=None, old=None,
+                         new={"proposed_row": {k: v for k, v in (verdict.row or {}).items()}}))
+    elif existing is not None:
+        # "Nothing is lost": a stored value the write REPLACES or NULLS (not a contract refusal) is copied too. Bookkeeping
+        # columns and the description (never written here) are exempt.
+        seen = {r.field for r in verdict.rejections}
+        for f, new in verdict.row.items():
+            old = old_row.get(f)
+            if f in seen or f in _NO_COPY_COLUMNS or old in (None, "") or old == new:
+                continue
+            out.append(_qrow(ctx, source_id, "conferences", "nulled" if new in (None, "") else "replaced", row_id=conference_id,
+                             conference_id=conference_id, field=f, old=old, new={"proposed": new, "written": new}))
+    return out
+
+
+def _merge_field_evidence(existing: Optional[Dict[str, Any]], verdict) -> Optional[Dict[str, Any]]:
+    """The field_evidence JSON to store, or None when it does not change. Evidence of this write is merged in; the entry
+    of an evidence field whose value was nulled or changed WITHOUT new evidence is dropped (it would describe a value that
+    is no longer stored)."""
+    cur = dict((existing or {}).get("field_evidence") or {})
+    new = dict(cur)
+    for f in data_contract.EVIDENCE_FIELDS:
+        if f in verdict.row and f not in verdict.evidence:
+            if verdict.row[f] in (None, "") or verdict.row[f] != (existing or {}).get(f):
+                new.pop(f, None)
+    new.update(verdict.evidence)
+    return new if new != cur else None
+
+
+def _note_conference_rejections(ctx, source_id, label, verdict) -> None:
+    for r in verdict.rejections:
+        _log_rejection(ctx, source_id, label, "conferences", r.field, r.reason_code, r.detail)
+    if verdict.reject_row:
+        _log_rejection(ctx, source_id, label, "conferences", None, verdict.reject_reason or "reject_row")
+
+
+def _judge_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], ctx, source_id, label: str,
+                      conference_id: Optional[int]):
+    """check_conference + log/count + quarantine of every rejection, BEFORE any write. Returns (verdict, quarantine ids)."""
+    verdict = data_contract.check_conference(patch, existing, ctx)
+    _note_conference_rejections(ctx, source_id, label, verdict)
+    ids = quarantine.record(supabase, _conference_quarantine_rows(ctx, source_id, conference_id, existing, verdict))
+    return verdict, ids
+
+
 _DESC_QUALITY_COLUMN: Dict[str, bool] = {}
 NO_DESCRIPTION_YET = "empty"    # description_quality of a row the scraper just inserted: nothing is published until the writer makes a text
 
@@ -193,12 +394,17 @@ def _store_source_text(conference_id: int, text: Optional[str]) -> None:
         logger.warning(f"source text not stored for id={conference_id} ({type(e).__name__}: {e})")
 
 
-def insert_conference(data: Dict[str, Any]) -> int:
+def insert_conference(data: Dict[str, Any], ctx=None) -> Optional[int]:
     """Insert a new conference record. Returns the new ID.
 
     The row is inserted WITHOUT a description (coded 'empty', so the writer / nightly fill picks it up); the extracted text is
-    saved as source text for the writer once the id exists. `data` loses its description key (it describes the stored row)."""
+    saved as source text for the writer once the id exists. `data` loses its description key (it describes the stored row).
+
+    Contract ON for data['source_id']: `ctx` is required (ContractRequired otherwise); the row is judged by
+    data_contract.check_conference; the verdict row is what is stored; rejected values are copied to data_quarantine first.
+    Returns None when the contract rejects the whole row (logged + counted). OFF: `ctx` is ignored, behaviour as before."""
     label = f"new {str(data.get('conference_name', ''))[:40]!r}"
+    on, source_id = _contract_on_for(None, data, ctx=ctx)
     data.pop("_desc_blanked", None)
     source_text = _source_text_of(data.pop("description", None), label)     # never sent to the table
     try:
@@ -207,13 +413,28 @@ def insert_conference(data: Dict[str, Any]) -> int:
         logger.warning(f"location normaliser failed on insert ({type(e).__name__}); row written as extracted")
     if _description_quality_column_exists():
         data["description_quality"] = NO_DESCRIPTION_YET
-    response = supabase.table("conferences").insert(data).execute()
+    if not on:
+        response = supabase.table("conferences").insert(data).execute()
+        conference_id = response.data[0]["id"]
+        _store_source_text(conference_id, source_text)
+        return conference_id
+    # ---- contract ON
+    ctx = _need_ctx(ctx, f"insert_conference {label}", source_id)
+    quarantine.require(supabase)
+    verdict, q_ids = _judge_conference(data, None, ctx, source_id, label, None)
+    if verdict.reject_row:
+        return None
+    row = dict(verdict.row)
+    if verdict.evidence:
+        row["field_evidence"] = _merge_field_evidence(None, verdict) or dict(verdict.evidence)
+    response = supabase.table("conferences").insert(row).execute()
     conference_id = response.data[0]["id"]
+    quarantine.attach(supabase, q_ids, conference_id=conference_id, row_id=conference_id)
     _store_source_text(conference_id, source_text)
     return conference_id
 
 
-def update_conference(conference_id: int, data: Dict[str, Any]) -> None:
+def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existing: Optional[Dict[str, Any]] = None) -> None:
     """Update an existing conference record with changed fields.
 
     A `description` in the change set is never written to the table: it is saved as source text (see _source_text_of); a
@@ -221,12 +442,21 @@ def update_conference(conference_id: int, data: Dict[str, Any]) -> None:
 
     Location columns: when the change set touches the place, the stored place columns are read once
     and the merged row goes through location.normalise (Level-2 rule: the normaliser sees stored + new
-    values; it writes a location column only when the key is in `data` or its value changes)."""
+    values; it writes a location column only when the key is in `data` or its value changes).
+
+    Contract ON for the row's source: `ctx` is required; the stored row (`existing`, else read) is merged with the change
+    set and judged by data_contract.check_conference; every rejected / replaced value is copied to data_quarantine first;
+    the verdict row (with the recomputed classification) and the merged field_evidence are written. A refused row writes
+    nothing. OFF: `ctx` / `existing` are ignored, behaviour as before."""
+    on, source_id = _contract_on_for(conference_id, existing, data, ctx=ctx)
     data.pop("_desc_blanked", None)
     if "description" in data:                                                # never sent to the table
         _store_source_text(conference_id, _source_text_of(data.pop("description"), f"id={conference_id}"))
         if not data:
             return                      # nothing but the description changed: no row write, no updated_at bump
+    if on:
+        _update_conference_contract(conference_id, data, ctx, existing, source_id)
+        return
     if any(k in data for k in _LOCATION_KEYS):
         try:
             cols = "city,region,venue_name,event_format,conference_name"
@@ -239,6 +469,34 @@ def update_conference(conference_id: int, data: Dict[str, Any]) -> None:
             logger.warning(f"location normaliser failed on update id={conference_id} ({type(e).__name__}: {e}); written as extracted")
     data["updated_at"] = datetime.utcnow().isoformat()
     supabase.table("conferences").update(data).eq("id", conference_id).execute()
+
+
+def _update_conference_contract(conference_id: int, data: Dict[str, Any], ctx, existing: Optional[Dict[str, Any]],
+                                source_id: Any) -> None:
+    label = f"id={conference_id}"
+    data.pop("description", None)            # never reaches the table (update_conference already took it out as source text)
+    ctx = _need_ctx(ctx, f"update_conference {label}", source_id)
+    quarantine.require(supabase)
+    existing = existing if existing is not None else _read_conference(conference_id)
+    if existing is None:
+        logger.warning(f"update_conference {label}: row not found; nothing written")
+        return
+    if any(k in data for k in _LOCATION_KEYS):
+        try:
+            data.update(_normalise_location(data, "conferences", label, base=existing))
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"location normaliser failed on update {label} ({type(e).__name__}: {e}); judged as extracted")
+    verdict, _ids = _judge_conference(data, existing, ctx, source_id, label, conference_id)
+    if verdict.reject_row:
+        return
+    row = dict(verdict.row)
+    fe = _merge_field_evidence(existing, verdict)
+    if fe is not None:
+        row["field_evidence"] = fe
+    if not row:
+        return
+    row["updated_at"] = datetime.utcnow().isoformat()
+    supabase.table("conferences").update(row).eq("id", conference_id).execute()
 
 
 PROVENANCE_IDENTITIES = ("own_page", "strong")
@@ -263,7 +521,8 @@ def _is_centre_charge_tier(tier: Dict[str, Any]) -> bool:
                for k in _CENTRE_CHARGE_TEXT_KEYS)
 
 
-def insert_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]]) -> None:
+def insert_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=None,
+                         conf: Optional[Dict[str, Any]] = None) -> None:
     """Insert pricing tier rows for a conference.
 
     Each tier may carry a `session_id` (UUID string) to scope it to one
@@ -275,7 +534,15 @@ def insert_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]]) -> Non
     (logged `provenance_rejected`, no write). Rows are stamped written_by='scraper'.
 
     CENTRE CHARGE: a tier whose label/notes/evidence text is a charge to training centres
-    (not a candidate fee) is dropped here, whatever path produced it (logged: id + count)."""
+    (not a candidate fee) is dropped here, whatever path produced it (logged: id + count).
+
+    Contract ON for the conference's source (`conf` = the stored row, else read): `ctx` is required; data_contract.check_tiers
+    judges the batch per tier (ticket price only, evidence next to its label, grid alignment ...), each refused tier is copied to
+    data_quarantine first, and the kept tiers are stored with their `evidence_text`. OFF: `ctx` / `conf` are ignored."""
+    on, source_id = _contract_on_for(conference_id, conf, ctx=ctx)
+    if on:
+        _insert_pricing_tiers_contract(conference_id, tiers, ctx, conf, source_id)
+        return
     if tiers:
         kept = [t for t in tiers if not _is_centre_charge_tier(t)]
         if len(kept) != len(tiers):
@@ -315,20 +582,41 @@ def insert_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]]) -> Non
         supabase.table("pricing_tiers").insert(rows).execute()
 
 
-def delete_course_sessions(course_id: int) -> None:
-    """Remove all course_sessions rows for a course before re-inserting."""
+def delete_course_sessions(course_id: int, ctx=None, reason: str = "replaced") -> None:
+    """Remove all course_sessions rows for a course before re-inserting.
+
+    Contract ON for the course's source: `ctx` is required and every stored session is copied to data_quarantine
+    (reason `reason`) before the delete. OFF: `ctx` / `reason` are ignored."""
+    on, source_id = _contract_on_for(course_id, ctx=ctx)
+    if on:
+        ctx = _need_ctx(ctx, f"delete_course_sessions course={course_id}", source_id)
+        quarantine.require(supabase)
+        stored = supabase.table("course_sessions").select("*").eq("course_id", course_id).execute().data or []
+        # row_id stays NULL: data_quarantine.row_id is a bigint and course_sessions ids are UUIDs (kept inside old_value)
+        quarantine.record(supabase, [_qrow(ctx, source_id, "course_sessions", reason, conference_id=course_id, old=r)
+                                     for r in stored])
     supabase.table("course_sessions").delete().eq("course_id", course_id).execute()
 
 
-def insert_course_sessions(course_id: int, sessions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def insert_course_sessions(course_id: int, sessions: List[Dict[str, Any]], ctx=None,
+                           conf: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     """
     Insert course_sessions rows for a course. Returns the inserted rows so
     the caller can map per-session pricing back to the new UUIDs.
 
     Strips extractor-private keys (those starting with '_') before insert.
+
+    Contract ON for the course's source (`conf` = the stored course row, else read): `ctx` is required;
+    data_contract.check_sessions judges each session (ISO dates, window, finished, local-centre courses ...), each refused
+    session is copied to data_quarantine first and only the kept ones are stored. OFF: `ctx` / `conf` are ignored.
     """
     if not sessions:
         return []
+    on, source_id = _contract_on_for(course_id, conf, ctx=ctx)
+    if on:
+        sessions = _sessions_contract(course_id, sessions, ctx, conf, source_id)
+        if not sessions:
+            return []
     rows = []
     for s in sessions:
         loc = {"city": s.get("city"), "region": s.get("region"), "venue_name": s.get("venue_name")}
@@ -422,9 +710,125 @@ def replace_course_centres(course_id: int, centres: List[Dict[str, Any]]) -> int
     return len(rows)
 
 
-def delete_pricing_tiers(conference_id: int) -> None:
-    """Remove all pricing tiers for a conference before re-inserting updated ones."""
+def delete_pricing_tiers(conference_id: int, ctx=None, reason: str = "replaced") -> None:
+    """Remove all pricing tiers for a conference before re-inserting updated ones.
+
+    Contract ON for the conference's source: `ctx` is required and every stored tier is copied to data_quarantine (reason
+    `reason`, old_value = the tier row) before the delete. OFF: `ctx` / `reason` are ignored."""
+    on, source_id = _contract_on_for(conference_id, ctx=ctx)
+    if on:
+        ctx = _need_ctx(ctx, f"delete_pricing_tiers conference={conference_id}", source_id)
+        _quarantine_stored_tiers(ctx, source_id, conference_id, reason)
     supabase.table("pricing_tiers").delete().eq("conference_id", conference_id).execute()
+
+
+def _quarantine_stored_tiers(ctx, source_id, conference_id: int, reason: str, ids: Optional[List[Any]] = None) -> List[int]:
+    """Copy the stored tiers of a conference (all, or those with `ids`) into data_quarantine. Returns the copy ids."""
+    quarantine.require(supabase)
+    q = supabase.table("pricing_tiers").select("*").eq("conference_id", conference_id)
+    if ids is not None:
+        q = q.in_("id", list(ids))
+    stored = q.execute().data or []
+    return quarantine.record(supabase, [_qrow(ctx, source_id, "pricing_tiers", reason, row_id=t.get("id"),
+                                              conference_id=conference_id, old=t) for t in stored])
+
+
+def delete_pricing_tiers_where(conference_id: int, tier_ids: List[Any], ctx=None, reason: str = "repair",
+                               expected_labels: Optional[Dict[Any, str]] = None) -> int:
+    """Delete exactly these tier rows of a conference (repair tools). `expected_labels` {tier_id: label} makes each delete a
+    compare-and-swap on the label that was read (a tier edited since is left alone). Returns the number deleted.
+    Contract ON: `ctx` is required and the tiers are copied to data_quarantine first. OFF: no copy, `ctx` ignored."""
+    ids = list(tier_ids or [])
+    if not ids:
+        return 0
+    on, source_id = _contract_on_for(conference_id, ctx=ctx)
+    if on:
+        ctx = _need_ctx(ctx, f"delete_pricing_tiers_where conference={conference_id}", source_id)
+        _quarantine_stored_tiers(ctx, source_id, conference_id, reason, ids)
+    if expected_labels is not None:
+        n = 0
+        for tid in ids:
+            q = supabase.table("pricing_tiers").delete().eq("id", tid).eq("conference_id", conference_id)
+            if tid in expected_labels:
+                q = q.eq("tier_label", expected_labels[tid])
+            n += len(q.execute().data or [])
+        return n
+    res = supabase.table("pricing_tiers").delete().eq("conference_id", conference_id).in_("id", ids).execute()
+    return len(res.data or [])
+
+
+def _tier_rows_contract(conference_id: int, kept: List[Dict[str, Any]], written_by: str) -> List[Dict[str, Any]]:
+    """pricing_tiers insert rows of the contract-kept tiers (evidence_text included)."""
+    rows = []
+    for t in kept:
+        row = {
+            "conference_id": conference_id,
+            "tier_label": t["tier_label"],
+            "price_gbp": t["price_gbp"],
+            "currency": t["currency"],
+            "is_early_bird": t.get("is_early_bird", False),
+            "early_bird_deadline": t.get("early_bird_deadline"),
+            "evidence_url": t["evidence_url"],
+            "evidence_identity": t["evidence_identity"],
+            "evidence_text": t.get("evidence_text"),
+            "written_by": written_by,
+        }
+        if t.get("session_id"):
+            row["session_id"] = t["session_id"]
+        rows.append(row)
+    return rows
+
+
+def _judge_tiers(conference_id: int, tiers: List[Dict[str, Any]], conf: Dict[str, Any], ctx, source_id) -> List[Dict[str, Any]]:
+    """check_tiers + the write-boundary rules (provenance, centre charge) + log / count / quarantine of every refusal.
+    Returns the tiers to store. Raises QuarantineUnavailable (nothing stored) when the copies cannot be made."""
+    verdict = data_contract.check_tiers(tiers, conf, ctx)
+    kept: List[Dict[str, Any]] = []
+    rejected = list(verdict.rejected)
+    for t in verdict.kept:
+        if _is_centre_charge_tier(t):
+            rejected.append((t, "fee_centre_charge", "charge to training centres"))
+        elif not (t.get("evidence_url") and t.get("evidence_identity") in PROVENANCE_IDENTITIES):
+            rejected.append((t, data_contract.FEE_NO_PROVENANCE, "no evidence_url / own_page|strong identity"))
+        else:
+            kept.append(t)
+    copies = []
+    for t, code, detail in rejected:
+        _log_rejection(ctx, source_id, f"conference={conference_id} tier={str(t.get('tier_label'))[:40]!r}",
+                       "pricing_tiers", None, code, detail)
+        copies.append(_qrow(ctx, source_id, "pricing_tiers", code, conference_id=conference_id, new=t))
+    for label, fld, code, detail in verdict.field_rejections:
+        _log_rejection(ctx, source_id, f"conference={conference_id} tier={str(label)[:40]!r}", "pricing_tiers", fld, code, detail)
+        copies.append(_qrow(ctx, source_id, "pricing_tiers", code, conference_id=conference_id, field=fld,
+                            new={"tier_label": label, "detail": detail}))
+    quarantine.record(supabase, copies)
+    return kept
+
+
+def _insert_pricing_tiers_contract(conference_id: int, tiers: List[Dict[str, Any]], ctx, conf, source_id) -> None:
+    ctx = _need_ctx(ctx, f"insert_pricing_tiers conference={conference_id}", source_id)
+    quarantine.require(supabase)
+    if not tiers:
+        return
+    conf = conf if conf is not None else (_read_conference(conference_id) or {})
+    kept = _judge_tiers(conference_id, tiers, conf, ctx, source_id)
+    rows = _tier_rows_contract(conference_id, kept, "remediator" if ctx.writer == "remediator" else "scraper")
+    if rows:
+        supabase.table("pricing_tiers").insert(rows).execute()
+
+
+def _sessions_contract(course_id: int, sessions: List[Dict[str, Any]], ctx, conf, source_id) -> List[Dict[str, Any]]:
+    """The sessions data_contract.check_sessions keeps; the refused ones are logged, counted and copied first."""
+    ctx = _need_ctx(ctx, f"insert_course_sessions course={course_id}", source_id)
+    quarantine.require(supabase)
+    conf = conf if conf is not None else (_read_conference(course_id) or {})
+    verdict = data_contract.check_sessions(sessions, conf, ctx)
+    copies = []
+    for s_, code, detail in verdict.rejected:
+        _log_rejection(ctx, source_id, f"course={course_id} session={s_.get('start_date')}", "course_sessions", None, code, detail)
+        copies.append(_qrow(ctx, source_id, "course_sessions", code, conference_id=course_id, new=s_))
+    quarantine.record(supabase, copies)
+    return verdict.kept
 
 
 def _future_session_course_ids() -> set:
@@ -548,18 +952,40 @@ def archive_stale_conferences(stale_days: int = 14) -> int:
         )
 
     # Only archive rows whose source is healthy AND the row itself is stale
-    response = (
-        supabase.table("conferences")
-        .update({
-            "archived": True,
-            "updated_at": datetime.utcnow().isoformat(),
-        })
-        .lt("last_seen_at", threshold)
-        .eq("archived", False)
-        .in_("source_id", sorted(healthy_source_ids))
-        .execute()
-    )
-    return len(response.data) if response.data else 0
+    # F2 (contract ON sources only): a successful re-read of the event's own page (last_detail_at inside the window) counts
+    # as "seen" even when the listing no longer shows the event. Sources the contract is OFF for keep the exact old query.
+    healthy = sorted(healthy_source_ids)
+    seen_by_reread = [sid for sid in healthy if data_contract.contract_on(sid)] if _contract_env_active() else []
+    plain = [sid for sid in healthy if sid not in set(seen_by_reread)]
+    archived_n = 0
+    if plain:
+        response = (
+            supabase.table("conferences")
+            .update({
+                "archived": True,
+                "updated_at": datetime.utcnow().isoformat(),
+            })
+            .lt("last_seen_at", threshold)
+            .eq("archived", False)
+            .in_("source_id", plain)
+            .execute()
+        )
+        archived_n += len(response.data) if response.data else 0
+    if seen_by_reread:
+        response = (
+            supabase.table("conferences")
+            .update({
+                "archived": True,
+                "updated_at": datetime.utcnow().isoformat(),
+            })
+            .lt("last_seen_at", threshold)
+            .eq("archived", False)
+            .in_("source_id", seen_by_reread)
+            .or_(f"last_detail_at.is.null,last_detail_at.lt.{threshold}")
+            .execute()
+        )
+        archived_n += len(response.data) if response.data else 0
+    return archived_n
 
 
 def archive_undated_past_conferences() -> int:
@@ -613,3 +1039,443 @@ def insert_scraper_log(log_data: Dict[str, Any]) -> None:
     supabase.table("scraper_logs").insert(log_data).execute()
 
 
+
+
+# ======================================================================================================================
+# F1 / F2 bookkeeping, un-archiving, source facts (docs/brief_f_db_api.md)
+# ======================================================================================================================
+DETAIL_OUTCOMES = ("ok", "failed", "blocked", "error_page")
+_DETAIL_COLUMNS: Dict[str, bool] = {}
+
+
+def _detail_columns_exist() -> bool:
+    """True when conferences.last_detail_attempt_at exists (migration 20261208000000 applied); probed once per process."""
+    if "conferences" in _DETAIL_COLUMNS:
+        return _DETAIL_COLUMNS["conferences"]
+    try:
+        supabase.table("conferences").select("last_detail_attempt_at,last_detail_outcome,detail_hash").limit(1).execute()
+        _DETAIL_COLUMNS["conferences"] = True
+    except Exception as e:  # noqa: BLE001
+        text = f"{getattr(e, 'code', '')} {e}"
+        if any(m in text for m in ("42703", "PGRST204", "does not exist")):
+            _DETAIL_COLUMNS["conferences"] = False
+            logger.warning("conferences.last_detail_attempt_at columns not found; the attempt / outcome / hash will not be written")
+        else:
+            logger.warning(f"detail-columns probe failed ({type(e).__name__}); skipping them this call")
+            return False
+    return _DETAIL_COLUMNS["conferences"]
+
+
+def mark_detail_read(conference_id: int, outcome: str, detail_hash: Optional[str] = None, seen: bool = True) -> None:
+    """Record one re-read of an event's own page. Bookkeeping only: no contract, no quarantine.
+
+    Always sets last_detail_attempt_at = now and last_detail_outcome; outcome 'ok' also sets last_detail_at = now (the last
+    SUCCESSFUL read), last_seen_at = now when `seen`, and detail_hash when given. Until migration 20261208000000 is applied
+    only the pre-existing columns (last_detail_at / last_seen_at) are written."""
+    if outcome not in DETAIL_OUTCOMES:
+        raise ValueError(f"mark_detail_read: outcome {outcome!r} is not one of {DETAIL_OUTCOMES}")
+    now = datetime.utcnow().isoformat()
+    patch = {}
+    if _detail_columns_exist():
+        patch.update({"last_detail_attempt_at": now, "last_detail_outcome": outcome})
+    if outcome == "ok":
+        patch["last_detail_at"] = now
+        if seen:
+            patch["last_seen_at"] = now
+        if detail_hash is not None and _detail_columns_exist():
+            patch["detail_hash"] = detail_hash
+    if not patch:
+        return
+    supabase.table("conferences").update(patch).eq("id", conference_id).execute()
+
+
+def unarchive_conference(conference_id: int, reason: str, ctx=None) -> bool:
+    """A re-read that finds future dates un-archives the row (F2). Logs the change; contract ON copies the old
+    `archived = true` to data_quarantine first (and needs `ctx`). Compare-and-swap on archived = true. True when it landed."""
+    on, source_id = _contract_on_for(conference_id, ctx=ctx)
+    row = _read_conference(conference_id, "id,source_id,conference_name,archived")
+    if row is None or not row.get("archived"):
+        return False
+    if on:
+        ctx = _need_ctx(ctx, f"unarchive_conference id={conference_id}", source_id)
+        quarantine.record(supabase, [_qrow(ctx, source_id, "conferences", reason or "unarchived", row_id=conference_id,
+                                           conference_id=conference_id, field="archived", old=True,
+                                           new={"proposed": False, "written": False})])
+    res = (supabase.table("conferences").update({"archived": False, "updated_at": datetime.utcnow().isoformat()})
+           .eq("id", conference_id).eq("archived", True).execute())
+    landed = bool(res.data)
+    logger.info(f"unarchive id={conference_id} {str(row.get('conference_name'))[:50]!r}: {reason} -> {'done' if landed else 'row changed'}")
+    return landed
+
+
+def source_facts(source_id: int) -> Dict[str, Any]:
+    """{'abstract_deadline_counts': {iso date: number of live events of the source carrying it}} for ContractContext.
+    source_facts. Cached per process (= per run); reset_source_facts_cache() clears it."""
+    if source_id in _SOURCE_FACTS:
+        return _SOURCE_FACTS[source_id]
+    counts: Dict[str, int] = {}
+    offset, page = 0, 1000
+    while True:
+        batch = (supabase.table("conferences").select("abstract_deadline").eq("source_id", source_id)
+                 .eq("archived", False).not_.is_("abstract_deadline", "null")
+                 .order("id").range(offset, offset + page - 1).execute().data or [])
+        for r in batch:
+            d = str(r.get("abstract_deadline") or "")[:10]
+            if d:
+                counts[d] = counts.get(d, 0) + 1
+        if len(batch) < page:
+            break
+        offset += page
+    _SOURCE_FACTS[source_id] = {"abstract_deadline_counts": counts}
+    return _SOURCE_FACTS[source_id]
+
+
+def flagged_fields(conference_id: int, days: int = 30) -> Set[str]:
+    """Fields the contract refused for this row in the last `days` days that were not restored (data_quarantine). The
+    remediator (F4) may write a non-NULL field only when it is in this set. {} when the holding table cannot be read."""
+    return quarantine.flagged_fields(supabase, conference_id, days)
+
+
+# ======================================================================================================================
+# Remediator write paths (moved from remediator/runner.py: _patch_row and the two tier RPC wrappers)
+# ======================================================================================================================
+REPLACE_TIERS_RPC = "remediator_replace_tiers_if_zero_or_generic"
+INSERT_TIERS_RPC = "remediator_insert_tiers_if_empty"
+_RPC_ABSENT_CODES = ("PGRST202", "42883")
+_REPLACE_RPC: Dict[str, bool] = {}
+_REMEDIATOR_PROVENANCE_FIELDS = {"venue_name": "venue", "city": "venue", "abstract_status": "abstract"}
+
+
+def replace_rpc_available() -> bool:
+    """True when the replace-tiers DB function exists. Probed with a no-op call (conference id 0 does not exist: the function
+    returns 0 and changes nothing); cached per process. Only PGRST202 / 42883 mean absent; any other error is also treated as
+    unavailable for this run (we cannot tell), with its own log line."""
+    if "ok" in _REPLACE_RPC:
+        return _REPLACE_RPC["ok"]
+    try:
+        supabase.rpc(REPLACE_TIERS_RPC, {"p_conference_id": 0, "p_tiers": []}).execute()
+        _REPLACE_RPC["ok"] = True
+    except Exception as e:  # noqa: BLE001
+        text = f"{getattr(e, 'code', '')} {e}"
+        if any(c in text for c in _RPC_ABSENT_CODES) or "Could not find the function" in text:
+            logger.warning("remediator: %s is not installed yet (migration 20261027000001 pending): "
+                           "skipping zero/partial pricing rows this run", REPLACE_TIERS_RPC)
+        else:
+            logger.warning("remediator: %s probe failed (%s): skipping zero/partial pricing rows this run",
+                           REPLACE_TIERS_RPC, str(e)[:120])
+        _REPLACE_RPC["ok"] = False
+    return _REPLACE_RPC["ok"]
+
+
+def _location_companions(row: Optional[dict], field: str, value: Any) -> dict:
+    """{col: (new, read)} for the location columns that must be written WITH a city / venue_name patch.
+
+    The scraper's hash fast-skip never re-normalises a row, so a city written alone leaves region / country stale.
+    `row` is the conferences row as read. Returns {} when the normaliser cannot run (the plain patch is then used)."""
+    if not row:
+        return {}
+    try:
+        merged = {**row, field: value}
+        include_country = "country" in row
+        res = location.normalise(merged.get("venue_name"), merged.get("city"), merged.get("region"),
+                                 merged.get("address_text"), merged.get("event_format"), merged.get("conference_name"),
+                                 prior_country=row.get("country"))
+    except Exception as e:  # noqa: BLE001 - never lose a fix over the normaliser
+        logger.warning(f"remediator: location normaliser failed ({type(e).__name__}: {e}); plain {field} patch")
+        return {}
+    out = {}
+    cols = ("city", "region") + (("country",) if include_country else ())
+    for col in cols:
+        new = getattr(res, col)
+        if col == field:
+            new = new or value
+        if col != field and (new or None) == (row.get(col) or None):
+            continue
+        out[col] = (new, row.get(col))
+    return out
+
+
+def _skip_changed(conference_id: int, field: str) -> bool:
+    logger.warning(f"remediator: skipped {conference_id}.{field}: row changed since read")
+    return False
+
+
+def _remediator_ctx(ctx, method: str, field: Optional[str] = None):
+    """A copy of the caller's context with writer 'remediator' and the evidence method of this write."""
+    import dataclasses
+    methods = dict(ctx.methods)
+    if field:
+        methods.setdefault(field, method)
+    return dataclasses.replace(ctx, writer="remediator", methods=methods)
+
+
+def remediator_patch(conference_id: int, field: str, value: Any, expected: Any, ctx, evidence_cols: Optional[dict] = None,
+                     existing: Optional[dict] = None, method: str = "remediator") -> bool:
+    """Apply one remediator patch to the conferences row. True only if it landed.
+
+    Compare-and-swap (as runner._patch_row did): conditional on the stored value still being what the remediator read
+    (`expected`; None means the column was NULL). `field == 'abstract_status'`: `value` is a dict of the abstract columns to
+    set and `expected` the row as read (all three abstract columns must still match). venue_name / city / abstract_status need
+    `evidence_cols` (venue_evidence_url / venue_evidence_identity or the abstract_ pair, identity own_page|strong) - no
+    evidence, no write. city / venue_name also write the location companions (region / country) under the same CAS.
+    A description is never patched here (only the description writer publishes).
+
+    Contract ON for the row's source (`ctx` required, writer forced to 'remediator'): the patch is judged by
+    check_conference against `existing` (else read); a refusal of the requested field writes nothing, copies the refused
+    value to data_quarantine and returns False; accepted values are stored with field_evidence {method}."""
+    if field == "description":
+        logger.warning(f"remediator: description patch refused for {conference_id} (only the description writer publishes)")
+        return False
+    prefix = _REMEDIATOR_PROVENANCE_FIELDS.get(field)
+    cols = dict(evidence_cols or {})
+    if prefix is not None:
+        url, ident = cols.get(f"{prefix}_evidence_url"), cols.get(f"{prefix}_evidence_identity")
+        if not (url and ident in PROVENANCE_IDENTITIES):
+            logger.warning(f"remediator: provenance_rejected {conference_id}.{field}: no evidence")
+            return False
+    on, source_id = _contract_on_for(conference_id, existing, ctx=ctx)
+    try:
+        if field == "abstract_status":
+            requested = dict(value)
+            payload = {**requested, **cols}
+            src = expected if isinstance(expected, dict) else {}
+            cas = {c: src.get(c) for c in ("abstract_open", "abstract_deadline", "abstract_deadline_note")}
+        else:
+            requested = {field: value}
+            payload = {field: value}
+            companions = {}
+            if field in ("venue_name", "city"):
+                payload.update(cols)
+                companions = _location_companions(existing, field, value)
+                for col, (new, _read) in companions.items():
+                    payload[col] = new
+            cas = {field: expected}
+            for col, (_new, read) in companions.items():
+                if col != field:
+                    cas[col] = read
+        if on:
+            ctx = _need_ctx(ctx, f"remediator_patch {conference_id}.{field}", source_id)
+            rctx = _remediator_ctx(ctx, method, field)
+            quarantine.require(supabase)
+            ex = existing if existing is not None else _read_conference(conference_id)
+            if ex is None:
+                return _skip_changed(conference_id, field)
+            verdict, _ids = _judge_conference(payload, ex, rctx, source_id, f"id={conference_id}", conference_id)
+            if verdict.reject_row or (set(requested) & verdict.rejected_fields):
+                return False
+            fe = _merge_field_evidence(ex, verdict)
+            payload = {k: v for k, v in verdict.row.items() if k in payload or k in ("is_non_clinical", "event_type")}
+            if any(k not in payload for k in requested):       # a requested key the verdict dropped: nothing to write
+                return False
+            if fe is not None:
+                payload["field_evidence"] = fe
+        res = _apply_cas(supabase.table("conferences").update(payload).eq("id", conference_id), cas).execute()
+        if not res.data:
+            return _skip_changed(conference_id, field)
+        return True
+    except (ContractRequired, quarantine.QuarantineUnavailable):
+        raise
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"remediator: patch failed for {conference_id}.{field}: {e}")
+        return False
+
+
+def _remediator_tier_rows(tiers: List[Dict[str, Any]], conference_id: int) -> List[Dict[str, Any]]:
+    rows = []
+    for t in tiers or []:
+        if centre_charge.is_centre_charge_text(t.get("tier_label")):
+            logger.info(f"remediator: conference {conference_id}: centre-charge tier dropped at write")
+            continue
+        row = {
+            "tier_label": t["tier_label"],
+            "price_gbp": t["price_gbp"],
+            "currency": t.get("currency"),            # never defaulted; the DB rejects a missing one
+            "is_early_bird": t.get("is_early_bird", False),
+            "early_bird_deadline": t.get("early_bird_deadline"),
+        }
+        if t.get("evidence_url") and t.get("evidence_identity"):
+            row.update(evidence_url=t["evidence_url"], evidence_identity=t["evidence_identity"], written_by="remediator")
+        rows.append(row)
+    return rows
+
+
+def _remediator_tier_rpc(rpc: str, conference_id: int, tiers: List[Dict[str, Any]], ctx, conf: Optional[dict]) -> int:
+    on, source_id = _contract_on_for(conference_id, conf, ctx=ctx)
+    copies: List[int] = []
+    if on:
+        ctx = _need_ctx(ctx, f"{rpc} conference={conference_id}", source_id)
+        rctx = _remediator_ctx(ctx, "remediator")
+        quarantine.require(supabase)
+        c = conf if conf is not None else (_read_conference(conference_id) or {})
+        kept = _judge_tiers(conference_id, tiers or [], c, rctx, source_id)
+        if not kept:
+            return 0
+        if rpc == REPLACE_TIERS_RPC:                  # the tiers about to be replaced, copied BEFORE the RPC runs
+            copies = _quarantine_stored_tiers(rctx, source_id, conference_id, "replaced")
+        rows = [{k: v for k, v in r.items() if k != "conference_id"}
+                for r in _tier_rows_contract(conference_id, kept, "remediator")]
+    else:
+        rows = _remediator_tier_rows(tiers, conference_id)
+    if not rows:
+        return 0
+    try:
+        n = supabase.rpc(rpc, {"p_conference_id": conference_id, "p_tiers": rows}).execute().data
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"remediator: patch failed for {conference_id}.pricing: {e}")
+        quarantine.discard(supabase, copies)
+        return 0
+    if not (isinstance(n, int) and not isinstance(n, bool) and n > 0):
+        if n != 0:
+            logger.warning(f"remediator: unexpected tier rpc result for {conference_id}: {repr(n)[:80]}")
+        _skip_changed(conference_id, "pricing")
+        quarantine.discard(supabase, copies)          # nothing was replaced: nothing to restore
+        return 0
+    return n
+
+
+def remediator_insert_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx, conf: Optional[dict] = None) -> int:
+    """Insert tiers through RPC remediator_insert_tiers_if_empty (atomic; inserts only when the conference has no tiers,
+    never deletes). Each tier carries its own evidence_url / evidence_identity (the RPC refuses a batch without). Contract ON:
+    `ctx` required, check_tiers first (refused tiers copied to data_quarantine), evidence_text stored. Returns the number
+    inserted (0 = nothing written: the row had tiers, the batch was refused, or the call failed)."""
+    return _remediator_tier_rpc(INSERT_TIERS_RPC, conference_id, tiers, ctx, conf)
+
+
+def remediator_replace_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx, conf: Optional[dict] = None) -> int:
+    """Replace an all-zero / single generic tier set through RPC remediator_replace_tiers_if_zero_or_generic. Contract ON:
+    as remediator_insert_tiers, and the tiers that get replaced are copied to data_quarantine BEFORE the RPC (the copies
+    are dropped again when the RPC changed nothing). Returns the number inserted."""
+    return _remediator_tier_rpc(REPLACE_TIERS_RPC, conference_id, tiers, ctx, conf)
+
+
+# ======================================================================================================================
+# Description publish (moved from description_backup.py; only description_backup calls it)
+# ======================================================================================================================
+DESCRIPTION_PROTECTED_QUALITY = "blanked_wrong_info"
+_DESCRIPTION_NOT_PROTECTED = f"description_quality.is.null,description_quality.neq.{DESCRIPTION_PROTECTED_QUALITY}"
+
+
+def publish_description(conference_id: int, new_description: Optional[str], expected_old: Optional[str], quality: str,
+                        extra: Optional[Dict[str, Any]] = None, *, client=None, guard_protected: bool = True) -> bool:
+    """Compare-and-swap write of conferences.description (+ description_quality, description_checked_at, + `extra`). True
+    only if a row matched (description still equals `expected_old`; None = IS NULL; and, with `guard_protected`, the row is not
+    coded 'blanked_wrong_info'). Errors propagate: description_backup.write_with_backup decides what a failure means.
+
+    ONLY description_backup.py may call this (the description writer: it checks that the text describes the event, backs the old
+    text up first, and refuses protected rows). `client` lets that module pass its own Supabase client (tests); default is this
+    module's."""
+    from datetime import timezone
+    cl = client if client is not None else supabase
+    payload = {"description": new_description, "description_quality": quality,
+               "description_checked_at": datetime.now(timezone.utc).isoformat()}
+    if extra:
+        payload.update(extra)
+    q = cl.table("conferences").update(payload).eq("id", conference_id)
+    if guard_protected:
+        q = q.or_(_DESCRIPTION_NOT_PROTECTED)
+    q = q.is_("description", "null") if expected_old is None else q.eq("description", expected_old)
+    return bool(q.execute().data)
+
+
+# ======================================================================================================================
+# Generic compare-and-swap patches for repair tools (additive; not in docs/brief_f_db_api.md)
+# ======================================================================================================================
+def patch_conference(conference_id: int, patch: Dict[str, Any], *, expected: Optional[Dict[str, Any]] = None, ctx=None,
+                     existing: Optional[Dict[str, Any]] = None) -> bool:
+    """One UPDATE of conferences conditioned on `expected` ({column: value as read}; None -> IS NULL). True only if it landed.
+
+    Contract OFF: exactly that update (no updated_at, no normaliser: a repair tool plans its own patch). Contract ON (`ctx`
+    required, e.g. tool_context('repair_x', source_id)): the stored row (`existing`, else read) is merged with the patch and
+    judged by check_conference; refused / replaced values are copied to data_quarantine first; the verdict row and merged
+    field_evidence are written under the same CAS. A `description` in the patch is dropped (only the description writer
+    publishes one)."""
+    patch = dict(patch)
+    if patch.pop("description", None) is not None:
+        logger.warning(f"patch_conference id={conference_id}: description dropped (only the description writer publishes)")
+    on, source_id = _contract_on_for(conference_id, existing, ctx=ctx)
+    if not on:
+        res = _apply_cas(supabase.table("conferences").update(dict(patch)).eq("id", conference_id), expected).execute()
+        return bool(res.data)
+    ctx = _need_ctx(ctx, f"patch_conference id={conference_id}", source_id)
+    quarantine.require(supabase)
+    ex = existing if existing is not None else _read_conference(conference_id)
+    if ex is None:
+        return False
+    verdict, _ids = _judge_conference(dict(patch), ex, ctx, source_id, f"id={conference_id}", conference_id)
+    if verdict.reject_row:
+        return False
+    row = dict(verdict.row)
+    fe = _merge_field_evidence(ex, verdict)
+    if fe is not None:
+        row["field_evidence"] = fe
+    if not row:
+        return False
+    return bool(_apply_cas(supabase.table("conferences").update(row).eq("id", conference_id), expected).execute().data)
+
+
+def patch_course_session(session_id: Any, patch: Dict[str, Any], *, expected: Optional[Dict[str, Any]] = None, ctx=None,
+                         existing: Optional[Dict[str, Any]] = None, conf: Optional[Dict[str, Any]] = None) -> bool:
+    """One UPDATE of course_sessions conditioned on `expected`. True only if it landed. Contract ON (ctx required): the merged
+    session must pass check_sessions (else nothing is written, the proposal is copied to data_quarantine), and each stored
+    value the patch changes is copied to data_quarantine before the write."""
+    ex = existing
+    on, source_id = False, None
+    if _contract_env_active():
+        if ex is None:
+            rows = supabase.table("course_sessions").select("*").eq("id", session_id).limit(1).execute().data or []
+            ex = dict(rows[0]) if rows else None
+        course_id = (ex or {}).get("course_id")
+        if course_id is not None:
+            on, source_id = _contract_on_for(course_id, conf, ctx=ctx)
+    if not on:
+        return bool(_apply_cas(supabase.table("course_sessions").update(dict(patch)).eq("id", session_id), expected).execute().data)
+    ctx = _need_ctx(ctx, f"patch_course_session id={session_id}", source_id)
+    quarantine.require(supabase)
+    course_id = ex.get("course_id")
+    parent = conf if conf is not None else (_read_conference(course_id) or {})
+    verdict = data_contract.check_sessions([{**ex, **patch}], parent, ctx)
+    if verdict.rejected:
+        copies = []
+        for _s, code, detail in verdict.rejected:
+            _log_rejection(ctx, source_id, f"course={course_id} session={session_id}", "course_sessions", None, code, detail)
+            copies.append(_qrow(ctx, source_id, "course_sessions", code, conference_id=course_id,
+                                new={"session_id": session_id, "proposed": patch}))
+        quarantine.record(supabase, copies)
+        return False
+    row = {k: v for k, v in verdict.kept[0].items() if k in patch}
+    quarantine.record(supabase, [
+        _qrow(ctx, source_id, "course_sessions", "repaired", conference_id=course_id, field=k, old=ex.get(k),
+              new={"session_id": session_id, "proposed": patch[k], "written": row.get(k)})
+        for k in row if ex.get(k) not in (None, "") and ex.get(k) != row.get(k)])
+    if not row:
+        return False
+    return bool(_apply_cas(supabase.table("course_sessions").update(row).eq("id", session_id), expected).execute().data)
+
+
+# ======================================================================================================================
+# Restore path (tools/restore_quarantine.py). Bypasses the contract ON PURPOSE: the owner has ordered the old value back.
+# ======================================================================================================================
+_ROW_BOOKKEEPING_COLUMNS = ("id", "created_at", "updated_at")
+
+
+def restore_conference_values(conference_id: int, values: Dict[str, Any], expected: Dict[str, Any]) -> bool:
+    """Put `values` back on a conference, conditioned on `expected` (the values the contract wrote). True only if it landed.
+    A description is never restored here (description_backup.restore is its only way back)."""
+    values = {k: v for k, v in (values or {}).items() if k != "description"}
+    if not values:
+        return False
+    return bool(_apply_cas(supabase.table("conferences").update(dict(values)).eq("id", conference_id), expected).execute().data)
+
+
+def restore_pricing_tier(conference_id: int, tier: Dict[str, Any]) -> bool:
+    """Re-insert a quarantined tier row (same columns, new id)."""
+    row = {k: v for k, v in tier.items() if k not in _ROW_BOOKKEEPING_COLUMNS}
+    row["conference_id"] = conference_id
+    return bool(supabase.table("pricing_tiers").insert(row).execute().data)
+
+
+def restore_course_session(course_id: int, session: Dict[str, Any]) -> bool:
+    """Re-insert a quarantined course_sessions row (same columns, new id)."""
+    row = {k: v for k, v in session.items() if k not in _ROW_BOOKKEEPING_COLUMNS}
+    row["course_id"] = course_id
+    return bool(supabase.table("course_sessions").insert(row).execute().data)

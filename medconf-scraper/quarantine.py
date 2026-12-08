@@ -1,0 +1,196 @@
+"""The holding table of the data contract (Brief F3 "Nothing is lost"; board MISSION_BOARD_DATA_ACCURACY.md design 3).
+
+`public.data_quarantine` (migration 20261208000000): every value the contract removes or replaces, and every value it
+refuses to store, is copied here BEFORE the write, kept 30 days (expires_at), restorable with tools/restore_quarantine.py.
+
+This module holds the helpers database.py uses; it never touches `conferences`, `pricing_tiers` or `course_sessions`
+(only database.py writes those). The table is service-only (RLS on, no policy).
+
+FAIL CLOSED: a contract-on write must not run without its copy. `record()` / `require()` raise QuarantineUnavailable when the
+table is absent (migration not applied) or the insert fails; database.py lets that propagate, so nothing is written.
+
+ROW SHAPE (one row per removed / replaced / refused value; Level-2 granularity, recorded in the board log):
+  * conferences, one field:  table_name 'conferences', row_id = conference id, field = column,
+        old_value = the stored value that was there (NULL when there was none),
+        new_value = {"proposed": <what the writer tried to store>, "written": <what the contract stored>}
+        (restore puts old_value back only while the column still holds `written`).
+  * conferences, whole row refused (reject_row / refused insert): field NULL, row_id NULL for an insert,
+        new_value = {"proposed_row": {...}} (nothing to restore: the row never existed / never changed).
+  * pricing_tiers: one row per tier, field NULL.
+        replaced / deleted stored tier: row_id = tier id, old_value = the tier row as stored, new_value NULL
+        (restore re-inserts it); refused proposal: row_id NULL, old_value NULL, new_value = the tier as proposed.
+  * course_sessions: same, one row per session (old_value = the session row as stored).
+  * conferences.archived (un-archive): field 'archived', old_value true, new_value {"proposed": false, "written": false}.
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import decimal
+import logging
+from typing import Any, Dict, Iterable, List, Optional, Set
+
+logger = logging.getLogger(__name__)
+
+TABLE = "data_quarantine"
+PAGE = 1000
+
+# reasons that say "this writer may not write this field" - the stored value was never judged wrong, so they never
+# mark a field as "flagged" for the remediator (F4)
+WRITER_DISCIPLINE_CODES = frozenset({
+    "description_wrong_writer", "remediator_overwrite", "authoritative_field", "field_policy", "fee_policy",
+})
+
+_AVAILABLE: Dict[int, bool] = {}          # id(client) -> table probed present
+
+
+class QuarantineUnavailable(RuntimeError):
+    """The holding table cannot be written: a contract-on write must stop (fail closed)."""
+
+
+def json_safe(v: Any) -> Any:
+    """A JSON-serialisable copy of `v` (dates -> ISO text, Decimal -> float/str, sets -> sorted lists)."""
+    if v is None or isinstance(v, (bool, int, float, str)):
+        return v
+    if isinstance(v, (_dt.datetime, _dt.date)):
+        return v.isoformat()
+    if isinstance(v, decimal.Decimal):
+        return float(v) if v == v.to_integral_value() or abs(v) < 10 ** 12 else str(v)
+    if isinstance(v, dict):
+        return {str(k): json_safe(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [json_safe(x) for x in v]
+    if isinstance(v, (set, frozenset)):
+        return sorted((json_safe(x) for x in v), key=str)
+    return str(v)
+
+
+def table_available(client, refresh: bool = False) -> bool:
+    """True when data_quarantine can be read. A positive answer is cached per client; a negative one never is."""
+    key = id(client)
+    if not refresh and _AVAILABLE.get(key):
+        return True
+    try:
+        client.table(TABLE).select("id").limit(1).execute()
+    except Exception as e:  # noqa: BLE001
+        logger.error("data_quarantine is not usable (%s: %s)", type(e).__name__, str(e)[:160])
+        _AVAILABLE.pop(key, None)
+        return False
+    _AVAILABLE[key] = True
+    return True
+
+
+def require(client) -> None:
+    """Raise QuarantineUnavailable unless the holding table is there. Called before any contract-on write."""
+    if not table_available(client):
+        raise QuarantineUnavailable("data_quarantine is missing or unreadable: a contract-on write must not run "
+                                    "without its copy (apply migration 20261208000000)")
+
+
+def make_row(*, run_id: str, source_id: Optional[int], table_name: str, reason_code: str, writer: Optional[str],
+             row_id: Optional[int] = None, conference_id: Optional[int] = None, field: Optional[str] = None,
+             old_value: Any = None, new_value: Any = None) -> Dict[str, Any]:
+    """One data_quarantine row (JSON-safe)."""
+    if table_name not in ("conferences", "pricing_tiers", "course_sessions"):
+        raise ValueError(f"data_quarantine.table_name {table_name!r} is not allowed")
+    return {
+        "run_id": str(run_id), "source_id": source_id, "table_name": table_name,
+        "row_id": row_id, "conference_id": conference_id, "field": field,
+        "old_value": json_safe(old_value), "new_value": json_safe(new_value),
+        "reason_code": str(reason_code), "writer": writer,
+    }
+
+
+def record(client, rows: Iterable[Dict[str, Any]]) -> List[int]:
+    """Insert the copies. Returns their ids ([] for no rows). Raises QuarantineUnavailable on any failure (fail closed)."""
+    rows = list(rows)
+    if not rows:
+        return []
+    require(client)
+    ids: List[int] = []
+    try:
+        for i in range(0, len(rows), 200):
+            got = client.table(TABLE).insert(rows[i:i + 200]).execute().data or []
+            ids += [r["id"] for r in got if isinstance(r, dict) and r.get("id") is not None]
+    except Exception as e:  # noqa: BLE001
+        _AVAILABLE.pop(id(client), None)
+        raise QuarantineUnavailable(f"data_quarantine insert failed ({type(e).__name__}: {str(e)[:160]})") from e
+    if len(ids) != len(rows):
+        # the insert answered but did not hand every id back: the copies cannot be tracked, which is not "safe"
+        raise QuarantineUnavailable(f"data_quarantine insert returned {len(ids)} id(s) for {len(rows)} row(s)")
+    return ids
+
+
+def attach(client, ids: Iterable[int], *, conference_id: Optional[int] = None, row_id: Optional[int] = None) -> None:
+    """Best effort: after an insert gave the new row its id, stamp it on the copies made for that row."""
+    ids = list(ids)
+    patch = {k: v for k, v in (("conference_id", conference_id), ("row_id", row_id)) if v is not None}
+    if not ids or not patch:
+        return
+    try:
+        client.table(TABLE).update(patch).in_("id", ids).execute()
+    except Exception as e:  # noqa: BLE001
+        logger.warning("data_quarantine: could not attach row id to %d copies (%s)", len(ids), e)
+
+
+def discard(client, ids: Iterable[int]) -> None:
+    """Best effort: remove copies whose write turned out not to happen (an RPC that changed nothing)."""
+    ids = list(ids)
+    if not ids:
+        return
+    try:
+        client.table(TABLE).delete().in_("id", ids).execute()
+    except Exception as e:  # noqa: BLE001
+        logger.warning("data_quarantine: could not delete %d unused copies (%s); marking them restored", len(ids), e)
+        mark_restored(client, ids)
+
+
+def mark_restored(client, ids: Iterable[int]) -> None:
+    ids = list(ids)
+    if not ids:
+        return
+    try:
+        client.table(TABLE).update({"restored_at": _dt.datetime.now(_dt.timezone.utc).isoformat()}).in_("id", ids).execute()
+    except Exception as e:  # noqa: BLE001
+        logger.warning("data_quarantine: could not mark %d copies restored (%s)", len(ids), e)
+
+
+def fetch(client, *, source_id: Optional[int] = None, reason: Optional[str] = None, run_id: Optional[str] = None,
+          conference_id: Optional[int] = None, include_restored: bool = False, table_name: Optional[str] = None,
+          days: Optional[int] = None) -> List[Dict[str, Any]]:
+    """Copies matching the filters, oldest first (paged past the 1000-row cap). Restored rows are left out by default."""
+    out: List[Dict[str, Any]] = []
+    offset = 0
+    while True:
+        q = client.table(TABLE).select("*")
+        if not include_restored:
+            q = q.is_("restored_at", "null")
+        if source_id is not None:
+            q = q.eq("source_id", source_id)
+        if reason is not None:
+            q = q.eq("reason_code", reason)
+        if run_id is not None:
+            q = q.eq("run_id", run_id)
+        if conference_id is not None:
+            q = q.eq("conference_id", conference_id)
+        if table_name is not None:
+            q = q.eq("table_name", table_name)
+        if days is not None:
+            since = (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(days=days)).isoformat()
+            q = q.gte("removed_at", since)
+        batch = q.order("id").range(offset, offset + PAGE - 1).execute().data or []
+        out += batch
+        if len(batch) < PAGE:
+            return out
+        offset += PAGE
+
+
+def flagged_fields(client, conference_id: int, days: int = 30) -> Set[str]:
+    """Conference columns the contract refused for this row in the last `days` days and that were not restored
+    (data_quarantine, table 'conferences'). Writer-discipline refusals (a field a writer may not touch) do not count: the
+    stored value was not judged wrong. The remediator (F4) may write a NON-NULL field only when it is in this set."""
+    try:
+        rows = fetch(client, conference_id=conference_id, table_name="conferences", days=days)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("flagged_fields(%s): data_quarantine unreadable (%s); no field is flagged", conference_id, e)
+        return set()
+    return {r["field"] for r in rows if r.get("field") and r.get("reason_code") not in WRITER_DISCIPLINE_CODES}

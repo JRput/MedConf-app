@@ -40,6 +40,7 @@ from .http_fetch import fetch_html
 from .pricing_tables import parse_pricing_tables
 from .tribe_events import html_to_lines
 from .description_text import cut_at_sentence
+from .organiser import _CONTACT_RX, clean_organiser_name, find_organiser, looks_like_person
 
 ROOT = "https://www.entuk.org"
 EVENTS_URL = ROOT + "/events/"
@@ -441,6 +442,33 @@ def usable_loaded_page(page) -> Optional[Any]:
     return page if has_content_shape(html) and not looks_like_challenge(html) else None
 
 
+_ORGANISED_BY_RX = re.compile(r"(?is)<strong>\s*Organi[sz]ed\s+by\s*:?\s*</strong>(.*?)(?:<br|</p>|</div>|</li>|<strong|$)")
+_CONTACT_WORD_RX = re.compile(r"(?i)\b(?:team|secretariat|office|admin\w*|events?|bookings?|desk|support)\b")
+
+
+def _squash(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def organiser_of_page(html: str) -> Optional[str]:
+    """The organisation behind an ENT UK event page: the CPD box line 'Organised by: <contact> of <organisation>'
+    ("Events Team of ENT UK" -> ENT UK; "Organised by: ENT UK"; a third party's "<name> of <society>"). A contact label or
+    a person before ' of ' is dropped in favour of the organisation after it; a name that carries no organisation word
+    on its own side of ' of ' ("Royal College of Surgeons") is kept whole. Falls back to the shared page helper (JSON-LD,
+    labelled lines). None when nothing organisation-like is named. Pure."""
+    m = _ORGANISED_BY_RX.search(html or "")
+    if m:
+        text = re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", m.group(1)))).strip()
+        head, sep, tail = text.partition(" of ")
+        if sep and (_CONTACT_WORD_RX.search(head) or looks_like_person(head) or _CONTACT_RX.search(head)
+                    or _squash(head) in _squash(tail) or _squash(tail) in _squash(head)):
+            text = tail
+        got = clean_organiser_name(text, SOCIETY)
+        if got:
+            return got
+    return find_organiser(html, {}, SOCIETY)
+
+
 class EntUkExtractor(BaseExtractor):
 
     SOURCE_TYPE = "listing"
@@ -553,6 +581,9 @@ class EntUkExtractor(BaseExtractor):
             out["event_format"] = "online"
         if shell.get("third_party"):
             out["organiser_url"] = url
+        org = organiser_of_page(html or "")
+        if org:
+            out["organiser_name"] = org           # what the page itself names (a Third Party event's real organiser)
         for t in out["pricing_tiers"]:
             t["evidence_url"], t["evidence_identity"] = url, "own_page"
         if out.get("venue_name") or out.get("city"):

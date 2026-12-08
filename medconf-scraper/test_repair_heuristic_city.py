@@ -65,48 +65,52 @@ def test_scan(tmp_path):
     assert got[2][0] == "Sheffield"
 
 
-# ---- G: PATCH is compare-and-swap on the city that was read -----------------
-class _Resp:
-    def __init__(self, status=200, body=None):
-        self.status_code, self._body = status, body if body is not None else []
-
-    def json(self):
-        return self._body
-
-    def raise_for_status(self):
-        if self.status_code >= 300:
-            raise RuntimeError(f"HTTP {self.status_code}")
+# ---- G: the write is compare-and-swap on the city that was read, through database.py ---------------
+def _fake(monkeypatch, rows):
+    import database
+    from test_database_fake import FakeSB
+    sb = FakeSB({"conferences": rows})
+    monkeypatch.setattr(database, "supabase", sb)
+    monkeypatch.delenv("DATA_CONTRACT_SOURCES", raising=False)
+    return sb
 
 
-class _Client:
-    def __init__(self, resp):
-        self.resp, self.calls = resp, []
-
-    def patch(self, url, **kw):
-        self.calls.append((url, kw))
-        return self.resp
-
-
-def test_patch_carries_city_precondition():
+def test_patch_carries_city_precondition(monkeypatch):
     from repair_heuristic_city import apply_null
-    c = _Client(_Resp(200, [{"id": 7}]))
-    ok = apply_null(c, "https://x.supabase.co", {"apikey": "k"}, {"id": 7, "city": "Tunbridge Wells"})
-    url, kw = c.calls[0]
-    assert ok is True
-    assert url == "https://x.supabase.co/rest/v1/conferences?id=eq.7&city=eq.Tunbridge%20Wells"
-    assert kw["headers"]["Prefer"] == "return=representation"
-    assert kw["json"] == {"city": None, "remediation_attempted_at": None}
+    sb = _fake(monkeypatch, [{"id": 7, "source_id": 3, "city": "Tunbridge Wells", "remediation_attempted_at": "2026-10-01"}])
+    assert apply_null({"id": 7, "source_id": 3, "city": "Tunbridge Wells"}) is True
+    assert sb.tables["conferences"][0]["city"] is None and sb.tables["conferences"][0]["remediation_attempted_at"] is None
+    assert sb.writes("conferences", "update")[0][2] == {"city": None, "remediation_attempted_at": None}
 
 
-def test_patch_empty_result_is_skipped_not_error(capsys):
+def test_patch_empty_result_is_skipped_not_error(monkeypatch, capsys):
     from repair_heuristic_city import apply_null
-    c = _Client(_Resp(200, []))
-    assert apply_null(c, "https://x", {}, {"id": 9, "city": "Reading"}) is False
+    sb = _fake(monkeypatch, [{"id": 9, "source_id": 3, "city": "London"}])           # edited since it was read
+    assert apply_null({"id": 9, "source_id": 3, "city": "Reading"}) is False
     assert "row 9 changed since read, skipped" in capsys.readouterr().out
+    assert sb.tables["conferences"][0]["city"] == "London"
 
 
-def test_patch_non_2xx_raises():
+def test_a_write_error_propagates(monkeypatch):
     import pytest
     from repair_heuristic_city import apply_null
+    import database
+
+    class Boom:
+        def table(self, name):
+            raise RuntimeError("HTTP 500")
+    monkeypatch.setattr(database, "supabase", Boom())
+    monkeypatch.delenv("DATA_CONTRACT_SOURCES", raising=False)
     with pytest.raises(RuntimeError):
-        apply_null(_Client(_Resp(500)), "https://x", {}, {"id": 1, "city": "Reading"})
+        apply_null({"id": 1, "source_id": 3, "city": "Reading"})
+
+
+def test_contract_on_the_old_city_is_copied_first(monkeypatch):
+    from repair_heuristic_city import apply_null
+    sb = _fake(monkeypatch, [{"id": 7, "source_id": 3, "conference_name": "Course 2027", "event_type": "course", "city": "Reading",
+                              "source_url": "https://x.org/c", "start_date": "2027-03-10", "end_date": "2027-03-11"}])
+    monkeypatch.setenv("DATA_CONTRACT_SOURCES", "3")
+    assert apply_null({"id": 7, "source_id": 3, "city": "Reading"}) is True
+    assert sb.tables["conferences"][0]["city"] is None
+    cp = sb.tables["data_quarantine"]
+    assert [(c["field"], c["old_value"]) for c in cp] == [("city", "Reading")] and cp[0]["writer"] == "tool:repair_heuristic_city"

@@ -14,11 +14,14 @@ between runs, so we save ~95% of LLM calls compared to a full re-fetch.
 
 import hashlib
 import json
-from datetime import datetime, timezone, date
-from typing import Dict, Any, Optional
+import math
+import os
+import time
+from datetime import datetime, timezone, date, timedelta
+from typing import Dict, Any, List, Optional
 
 from extractors import http_fetch
-from llm_agent import AgentLoop
+from llm_agent import AgentLoop, AIBudget
 from validator import validate_conference
 from database import (
     get_conference_by_source_url,
@@ -36,6 +39,10 @@ from database import (
 )
 from logger import logger
 import description_scrape
+import data_contract
+import evidence as evidence_mod
+import freshness
+from shape import ShapeRecorder, LayoutUnknown
 
 
 def _compute_listing_hash(shell: Dict[str, Any]) -> str:
@@ -245,11 +252,860 @@ def _clean_centres(raw) -> list:
     return out
 
 
-def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
+# =====================================================================================================
+# Brief F (data accuracy): freshness schedule, detail hash, AI budget, evidence corpus, contract-aware
+# writes, seen / un-archive on re-read, shape fingerprints. Everything below the switch
+# `data_contract.contract_on(source_id)` is used only for sources it names; for every other source the
+# scrape is the pre-Brief-F one (same decisions, same database calls). Shape fingerprints are measured
+# for every source (board design 1: measurement runs everywhere).
+# =====================================================================================================
+
+FRESHNESS_MAX_SECONDS_DEFAULT = 600.0      # env FRESHNESS_MAX_SECONDS: wall clock for freshness-only re-reads
+FRESHNESS_OFFLIST_MAX_DEFAULT = 30         # env FRESHNESS_OFFLIST_MAX: due rows not on today's listing, per run
+AI_CALLS_PER_SOURCE_DEFAULT = 40           # env AI_CALLS_PER_SOURCE
+AI_CALLS_RECHECK_DEFAULT = 500             # env AI_CALLS_RECHECK (--recheck-all: "a generous cap")
+RECHECK_ARCHIVED_DAYS = 90                 # --recheck-all also re-reads rows archived in the last 90 days
+MISMATCH_LOOKBACK_DAYS = 2                 # accuracy mismatches younger than this are re-read tonight
+
+# Keys that do not describe the event page (bookkeeping / derived / written by another writer) and so never
+# change the detail hash. `description` is source text for the description writer (the contract refuses a
+# scraper-written description; its own page fingerprint drives it) and is LLM text that varies run to run.
+DETAIL_HASH_VOLATILE = frozenset({
+    "listing_hash", "last_seen_at", "last_detail_at", "last_detail_attempt_at", "last_detail_outcome",
+    "detail_hash", "updated_at", "created_at", "archived", "description", "remediation_attempted_at",
+})
+
+# The per-source shape fingerprint of the current process, handed to finish_shape() by main / scheduler
+# (kept out of the summary dict, which goes to scraper_logs as is).
+SHAPES: Dict[int, ShapeRecorder] = {}
+_SHAPE_RUN_ID: Optional[str] = None
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        v = int(str(os.environ.get(name, "")).strip())
+        return v if v >= 0 else default
+    except ValueError:
+        return default
+
+
+def _env_float(name: str, default: float) -> float:
+    try:
+        v = float(str(os.environ.get(name, "")).strip())
+        return v if v >= 0 else default
+    except ValueError:
+        return default
+
+
+def _db(name: str):
+    """A database.py function looked up at call time (the Brief F API lands in database.py separately)."""
+    import database
+    return getattr(database, name)
+
+
+def detail_hash(payload: Dict[str, Any]) -> str:
+    """sha256(CONTRACT_VERSION + canonical JSON of the extracted payload incl. tiers and sessions), with the
+    volatile keys and every `_`-prefixed top-level key left out. A contract rule change re-checks every row."""
+    body = {k: v for k, v in (payload or {}).items()
+            if k not in DETAIL_HASH_VOLATILE and not str(k).startswith("_")}
+    canon = json.dumps(body, sort_keys=True, default=str, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256((data_contract.CONTRACT_VERSION + "\n" + canon).encode("utf-8")).hexdigest()
+
+
+def _empty(v) -> bool:
+    return v is None or v == "" or v == [] or v == {}
+
+
+def _contract_changes(existing: dict, cleaned: dict, allow_null=()) -> dict:
+    """Changed keys for a listing-triggered re-read of a data-contract row: like the plain path, but an EMPTY
+    value never replaces a stored one (a fetch / parse miss is not proof the value is gone - the ACEP venue loss,
+    investigations item 1). Clearing a stored value that the page no longer shows is the contract's job: it
+    re-judges kept evidence fields against the page text. Keys in `allow_null` (derived summaries) may clear."""
+    out = {}
+    for k, v in cleaned.items():
+        old = existing.get(k)
+        if old == v:
+            continue
+        if _empty(v) and not _empty(old) and k not in allow_null:
+            continue
+        out[k] = v
+    return out
+
+
+def _existing_row(existing: Optional[dict]) -> dict:
+    """The stored row without the embedded pricing_tiers(id) list (a lookup artefact, not a column)."""
+    return {k: v for k, v in (existing or {}).items() if k != "pricing_tiers"}
+
+
+def _evidence_corpus(page_html, page_url, booking_url, disc_texts, ev_texts) -> list:
+    """Brief F3 corpus: the event's own page (own_page), STRONG discovery sub-pages, extractor-supplied texts."""
+    corpus = []
+    if page_html:
+        try:
+            text = evidence_mod.text_from_html(page_html)
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"  evidence: own page text failed ({type(e).__name__})")
+            text = ""
+        if text.strip():
+            corpus.append(evidence_mod.EvidenceText(page_url or booking_url or "", "own_page", "page", text))
+    for t in disc_texts or []:
+        if isinstance(t, dict) and t.get("text"):
+            corpus.append(evidence_mod.EvidenceText(t.get("url") or "", t.get("identity") or "strong",
+                                                    t.get("kind") or "subpage", t["text"]))
+    for t in ev_texts or []:
+        try:
+            if isinstance(t, dict):
+                url, ident, kind, text = t.get("url"), t.get("identity"), t.get("kind"), t.get("text")
+            else:
+                url, ident, kind, text = t
+            if text:
+                corpus.append(evidence_mod.EvidenceText(url or "", ident or "", kind or "structured", text))
+        except (TypeError, ValueError):
+            logger.warning("  evidence: malformed _evidence_texts entry ignored")
+    return corpus
+
+
+def _future_found(cleaned: dict, future_sessions: list, stored_future: list, today_iso: str) -> Optional[str]:
+    """Why the page now shows the event in the future (un-archive), or None."""
+    if future_sessions:
+        return f"{len(future_sessions)} future sessions on the page"
+    if stored_future:
+        return f"{len(stored_future)} stored future sessions"
+    if cleaned.get("is_on_demand"):
+        d = cleaned.get("start_date")
+        return f"on-demand until {d}" if d and str(d) >= today_iso else None
+    d = cleaned.get("end_date") or cleaned.get("start_date")
+    return f"page dates it {d}" if d and str(d) >= today_iso else None
+
+
+def _readable_url(row: dict) -> Optional[str]:
+    """The stored URL a row can be re-read from (its source_url, the lookup key): http(s), no #fragment."""
+    u = str(row.get("source_url") or "")
+    return u if u.lower().startswith(("http://", "https://")) and "#" not in u else None
+
+
+def _url_key(u) -> Optional[str]:
+    """host (without www.) + path (no trailing slash, no query/fragment), lower-cased: the same page."""
+    from urllib.parse import urlsplit
+    try:
+        p = urlsplit(str(u or "").strip())
+    except ValueError:
+        return None
+    host = (p.hostname or "").lower().removeprefix("www.")
+    return f"{host}{p.path.rstrip('/').lower()}" if host else None
+
+
+def _name_key(name) -> str:
+    return " ".join(str(name or "").lower().split())
+
+
+def _source_rows(source_id: int, *, archived: bool = False, updated_since: Optional[str] = None) -> List[dict]:
+    """Stored conferences of one source (live, or archived since `updated_since`) with `next_session_date` and
+    `next_early_bird_deadline` attached (read-only; paged past the 1000-row cap)."""
+    from database import supabase
+    today = date.today().isoformat()
+    rows: List[dict] = []
+    offset, page = 0, 1000
+    while True:
+        q = supabase.table("conferences").select("*").eq("source_id", source_id).eq("archived", archived)
+        if updated_since:
+            q = q.gte("updated_at", updated_since)
+        batch = q.order("id").range(offset, offset + page - 1).execute().data or []
+        rows += batch
+        if len(batch) < page:
+            break
+        offset += page
+    by_id = {r["id"]: r for r in rows}
+    ids = list(by_id)
+    for k in range(0, len(ids), 200):
+        chunk = ids[k:k + 200]
+        for t in (supabase.table("pricing_tiers").select("conference_id,early_bird_deadline")
+                  .in_("conference_id", chunk).gte("early_bird_deadline", today).execute().data or []):
+            r = by_id.get(t.get("conference_id"))
+            d = t.get("early_bird_deadline")
+            if r is not None and d and (not r.get("next_early_bird_deadline") or d < r["next_early_bird_deadline"]):
+                r["next_early_bird_deadline"] = d
+        for sx in (supabase.table("course_sessions").select("course_id,start_date")
+                   .in_("course_id", chunk).gte("start_date", today).execute().data or []):
+            r = by_id.get(sx.get("course_id"))
+            d = sx.get("start_date")
+            if r is not None and d and (not r.get("next_session_date") or d < r["next_session_date"]):
+                r["next_session_date"] = d
+    return rows
+
+
+def _mismatch_ids(source_id: int) -> set:
+    try:
+        import accuracy_store
+        from database import supabase
+        since = datetime.now(timezone.utc) - timedelta(days=MISMATCH_LOOKBACK_DAYS)
+        return set(accuracy_store.mismatch_row_ids(supabase, since, source_ids=[source_id]).get(source_id, []))
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"Source {source_id}: accuracy mismatch lookup failed ({type(e).__name__}); none queued")
+        return set()
+
+
+class _Counters:
+    def __init__(self):
+        self.skipped_unchanged = 0
+        self.seen_bumped = 0
+        self.skipped_error_pages = 0
+        self.redetailed = 0
+
+
+class _ContractRun:
+    """Per-source state of a data-contract scrape: the freshness plan, the AI budget, the shared source facts
+    and the outcome counters. Built only when data_contract.contract_on(source_id)."""
+
+    def __init__(self, source: dict, agent, recheck_all: bool = False, today: Optional[date] = None):
+        self.source = source
+        self.sid = source["id"]
+        self.agent = agent
+        self.recheck_all = recheck_all
+        self.today = today or date.today()
+        ext = getattr(agent, "extractor", None)
+        self.extractor = ext
+        st = getattr(ext, "SOURCE_TYPE", None)
+        self.source_type = "course_hub" if getattr(ext, "ALWAYS_REDETAIL", False) is True else st
+        self.field_policy = dict(getattr(ext, "FIELD_POLICY", None) or {})
+        self.ai = AIBudget(_env_int("AI_CALLS_RECHECK", AI_CALLS_RECHECK_DEFAULT) if recheck_all
+                           else _env_int("AI_CALLS_PER_SOURCE", AI_CALLS_PER_SOURCE_DEFAULT))
+        agent.ai_budget = self.ai
+        self.wall_limit = None if recheck_all else _env_float("FRESHNESS_MAX_SECONDS", FRESHNESS_MAX_SECONDS_DEFAULT)
+        self.offlist_max = None if recheck_all else _env_int("FRESHNESS_OFFLIST_MAX", FRESHNESS_OFFLIST_MAX_DEFAULT)
+        try:
+            self.source_facts = dict(_db("source_facts")(self.sid) or {})
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"Source {self.sid}: source_facts unavailable ({type(e).__name__}: {e})")
+            self.source_facts = {}
+        self.mismatch_ids: set = set()
+        self.reasons: Dict[int, str] = {}          # id -> due reason (rows read tonight by the plan)
+        self.due_ids: set = set()                  # every due row (planned + deferred)
+        self.plan_rows: List[dict] = []            # rows planned tonight, plan order
+        self.deferred_plan = 0
+        self.done_ids: set = set()
+        self.failed_ids: set = set()
+        self.unreadable = 0
+        self.offlist_capped = 0
+        self.deferred_wall = 0
+        self.unchanged = 0
+        self.rejected = 0
+        self.layout_unknown = 0
+        self.unarchived: List[int] = []
+        self.dup_skipped: List[int] = []
+        self.outcomes: Dict[str, int] = {}
+        self.live_index: Optional[Dict[Any, int]] = None   # None = unknown: un-archiving refused (fail closed)
+
+    def index_live(self, live: List[dict]) -> None:
+        idx: Dict[Any, int] = {}
+        for r in live:
+            k = _url_key(r.get("source_url"))
+            if k:
+                idx[("url", k)] = r["id"]
+            if r.get("conference_name") and r.get("start_date"):
+                idx[("name", _name_key(r["conference_name"]), str(r["start_date"])[:10])] = r["id"]
+        self.live_index = idx
+
+    def duplicate_of(self, row: dict, cleaned: Optional[dict] = None) -> Optional[int]:
+        """The id of ANOTHER live row of this source that is the same event (same page, or same title and start
+        date): an archived row must never be un-archived next to it (BTOG 842 is the archived twin of 1628).
+        Returns -1 when the live index is unknown (fail closed)."""
+        if self.live_index is None:
+            return -1
+        rid = row.get("id")
+        c = cleaned or {}
+        keys = [("url", _url_key(row.get("source_url")))]
+        for name, start in ((c.get("conference_name"), c.get("start_date")),
+                            (row.get("conference_name"), row.get("start_date"))):
+            if name and start:
+                keys.append(("name", _name_key(name), str(start)[:10]))
+        for k in keys:
+            other = self.live_index.get(k)
+            if other is not None and other != rid:
+                return other
+        return None
+
+    # ---- planning
+    def build_plan(self) -> None:
+        if self.recheck_all:
+            live = _source_rows(self.sid)
+            self.index_live(live)
+            since = (datetime.utcnow() - timedelta(days=RECHECK_ARCHIVED_DAYS)).isoformat()
+            arch = []
+            for r in _source_rows(self.sid, archived=True, updated_since=since):
+                dup = self.duplicate_of(r)
+                if dup:
+                    self.dup_skipped.append(r["id"])
+                    logger.info(f"Source {self.sid}: archived {r['id']} is the same event as live {dup}: not re-read")
+                else:
+                    arch.append(r)
+            self.plan_rows = live + arch
+            for r in self.plan_rows:
+                self.reasons[r["id"]] = "recheck"
+            self.due_ids = set(self.reasons)
+            logger.info(f"Source {self.sid}: --recheck-all: {len(live)} live + {len(arch)} archived "
+                        f"(last {RECHECK_ARCHIVED_DAYS} days) rows due, no budgets")
+            return
+        self.mismatch_ids = _mismatch_ids(self.sid)
+        live = _source_rows(self.sid)
+        self.index_live(live)
+        n_far = n_daily = n_mismatch = 0
+        for r in live:
+            eb = r.get("next_early_bird_deadline")
+            reason = freshness.due_reason(r, self.source_type, self.today, near_deadline=eb,
+                                          mismatch_ids=self.mismatch_ids)
+            r[freshness.DUE_KEY] = reason
+            if freshness.is_far(r, self.source_type, self.today, eb):
+                n_far += 1
+            elif reason in freshness.DAILY_REASONS:
+                n_daily += 1
+            if reason == "mismatch":
+                n_mismatch += 1
+        budget = _env_int("FRESHNESS_MAX_ROWS", -1)
+        if budget < 0:
+            budget = freshness.default_budget(n_far, n_daily, n_mismatch)
+        p = freshness.plan(live, n_far, budget)
+        self.plan_rows = p.do
+        self.reasons = {r["id"]: r[freshness.DUE_KEY] for r in p.do}
+        self.due_ids = set(self.reasons) | {r["id"] for r in p.deferred}
+        self.deferred_plan = len(p.deferred)
+        logger.info(f"Source {self.sid}: freshness plan: live={len(live)} far={n_far} daily={n_daily} "
+                    f"mismatch={n_mismatch} budget={budget} planned={len(p.do)} {p.counts()} "
+                    f"deferred={len(p.deferred)}")
+
+    def planned(self, row_id) -> bool:
+        return row_id in self.reasons
+
+    def priority(self, existing: Optional[dict]) -> int:
+        """Queue order (AI budget): new events, then near-term (daily / mismatch), then the rest."""
+        if not existing:
+            return 0
+        reason = self.reasons.get(existing.get("id"))
+        if reason in freshness.DAILY_REASONS or reason == "mismatch":
+            return 1
+        if reason == "recheck" and not freshness.is_far(existing, self.source_type, self.today,
+                                                         existing.get("next_early_bird_deadline")):
+            return 1
+        return 2
+
+    # ---- per-row helpers
+    def challenges(self) -> int:
+        fp = http_fetch.last_fetch_problem
+        return int(getattr(getattr(self.agent, "browser", None), "challenged_count", 0) or 0) + int(fp.get("blocked") or 0)
+
+    def mark(self, conference_id, outcome: str, dh: Optional[str] = None, seen: bool = True) -> None:
+        self.outcomes[outcome] = self.outcomes.get(outcome, 0) + 1
+        try:
+            _db("mark_detail_read")(conference_id, outcome, dh, seen=seen)
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"  mark_detail_read failed for id={conference_id}: {type(e).__name__}: {e}")
+
+    def ctx(self, *, corpus, authoritative, sessions):
+        return data_contract.ContractContext(
+            source_id=self.sid, writer="scraper", today=self.today, corpus=corpus,
+            field_policy=self.field_policy, authoritative=set(authoritative or ()),
+            source_facts=self.source_facts, sessions=sessions)
+
+    def stats(self) -> Dict[str, Any]:
+        due = len(self.due_ids)
+        done = len(self.done_ids & self.due_ids)
+        failed = len(self.failed_ids & self.due_ids)
+        out = {"freshness_due": due, "freshness_done": done, "freshness_failed": failed,
+               "freshness_deferred": max(0, due - done - failed),
+               "freshness_deferred_wall": self.deferred_wall, "freshness_offlist_capped": self.offlist_capped,
+               "freshness_unreadable": self.unreadable, "detail_unchanged": self.unchanged,
+               "contract_rejected": self.rejected, "unarchived": len(self.unarchived),
+               "archived_duplicates_kept_archived": len(self.dup_skipped),
+               "layout_unknown": self.layout_unknown, "recheck_all": self.recheck_all,
+               "detail_outcomes": dict(self.outcomes)}
+        out.update(self.ai.stats())
+        return out
+
+
+def _fast_path(existing: dict, cnt: _Counters, desc_stats) -> None:
+    try:
+        bump_last_seen(existing["id"])
+        cnt.seen_bumped += 1
+        cnt.skipped_unchanged += 1
+        desc_stats.fast_skipped += 1
+    except Exception as e:
+        logger.warning(f"  bump_last_seen failed for id={existing['id']}: {e}")
+
+
+def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, via_hook, refresh_days,
+                      always_redetail, summary, cnt: _Counters, desc_stats, rec: ShapeRecorder,
+                      cx: Optional[_ContractRun] = None, on_listing: bool = True,
+                      freshness_only: bool = False) -> str:
+    """The slow path for one shell: fetch the detail page, run the extractor, validate, write. With `cx` None
+    this is exactly the pre-Brief-F loop body (same decisions, same database calls). Returns an outcome code."""
+    if cx is not None:
+        cx.ai.start_row()
+        chal0 = cx.challenges()
+    try:
+        merged = agent.extract_detail_for_shell(shell)
+    except LayoutUnknown as e:          # a parser met an unknown layout and nothing caught it: count it, keep going
+        merged = {"_detail_failed": True, "_layout_unknown": str(e)[:200] or "layout unknown",
+                  "conference_name": shell.get("title"), "booking_url": shell.get("booking_url"),
+                  "source_url": shell.get("booking_url"), "pricing_tiers": []}
+    cnt.redetailed += 1
+    ai_deferred = cx.ai.end_row() if cx is not None else False
+    # Brief F private keys (absent for data-contract-off sources unless an extractor emits them): never stored
+    layout = merged.pop("_layout_unknown", None)
+    for sig in merged.pop("_header_signatures", None) or []:
+        rec.note_header(sig)
+    disc_texts = merged.pop("_discovery_texts", None) or []
+    ev_texts = merged.pop("_evidence_texts", None) or []
+    specialty_v2 = merged.pop("_specialty_v2", False) is True
+    title = str(shell.get("title") or "?")[:50]
+    if layout:
+        rec.detail_failed(f"{title}: layout unknown: {layout} ({booking_url})")
+        rec.add_stat("layout_unknown")
+        if cx is not None:
+            cx.layout_unknown += 1
+        logger.error(f"  {title}: parser met an unknown layout ({layout}) on {booking_url}; row kept")
+    elif merged.get("_detail_failed") is True:
+        rec.detail_failed(f"{title}: detail fetch failed ({booking_url})")
+    else:
+        rec.detail_parsed({k: v for k, v in merged.items() if not str(k).startswith("_")})
+    if isinstance(merged.get("sessions"), list):
+        rec.add_sessions(len(merged["sessions"]))
+
+    page_html = merged.pop("_page_html", None)      # the page the browser already held (description_scrape)
+    page_url = merged.pop("_page_url", None)
+    sessions_confirmed_empty = merged.pop("_sessions_confirmed_empty", False) is True
+    detail_failed = merged.pop("_detail_failed", False) is True
+    error_page = merged.pop("_detail_error_page", False) is True
+    if cx is not None and existing and (error_page or detail_failed or layout):
+        # Data contract: a failed read never writes. The stored row is kept whole (the ACEP venue loss came
+        # from a failed read writing NULLs); only the attempt is recorded.
+        outcome = "error_page" if error_page else ("blocked" if cx.challenges() > chal0 else "failed")
+        cx.mark(existing["id"], outcome, None, seen=False)
+        cx.failed_ids.add(existing["id"])
+        logger.warning(f"  {title}: detail read {outcome}; stored row kept ({booking_url})")
+        if on_listing and not error_page:
+            try:
+                bump_last_seen(existing["id"])          # still on today's listing: seen
+                cnt.seen_bumped += 1
+            except Exception as e:
+                logger.warning(f"  bump_last_seen failed for id={existing['id']}: {e}")
+        return outcome
+    if error_page and not existing:
+        # The event page is the site's own error page: the shell alone is not worth a row.
+        cnt.skipped_error_pages += 1
+        logger.warning(f"  {shell.get('title', '?')[:50]}: skipped: event page is an error page "
+                       f"({booking_url})")
+        return "error_page_skipped"
+    if detail_failed and always_redetail and existing:
+        # Course hub: a failed/challenged detail fetch carries only shell data. Writing it
+        # would null dates/city/format and reset event_type; just record that we saw the row.
+        logger.warning(f"  {shell.get('title', '?')[:50]}: detail fetch failed; stored row kept "
+                       f"(last_seen bumped only)")
+        try:
+            bump_last_seen(existing["id"])
+            cnt.seen_bumped += 1
+        except Exception as e:
+            logger.warning(f"  bump_last_seen failed for id={existing['id']}: {e}")
+        return "failed"
+    location_authoritative = (merged.pop("_location_authoritative", False) is True
+                              or merged.get("schedule_type") is not None)
+    specialty_authoritative = merged.pop("_specialty_authoritative", False) is True
+    merged.pop("_invitation_only", None)      # display-only hint, not a column
+    walk_incomplete = merged.pop("_walk_incomplete", False) is True
+    centres_in = merged.pop("_centres", None)
+    centres_complete = merged.pop("_centres_complete", False) is True
+    evidence = set(merged.pop("_evidence", None) or [])
+    evidence_aware = bool(merged.pop("_evidence_aware", False))
+    disc = merged.pop("_discovery_evidence", None)
+    if disc and (disc.get("filled") or disc.get("deferred") or disc.get("evidence")):
+        logger.info(f"  discovery_evidence {merged.get('conference_name', '?')[:50]!r}: "
+                    f"{json.dumps(disc, default=str)[:1500]}")
+
+    # Detect whether the SOFT (LLM-dependent) fields succeeded. We use
+    # these as the proxy for "the LLM call worked" — they're the parts
+    # most likely to fail under rate-limit pressure. If they're both
+    # null, leave listing_hash NULL so the next scrape retries. Other
+    # fields like pricing/format come from deterministic HTML parsing
+    # and don't tell us anything about LLM health.
+    detail_succeeded = bool(
+        merged.get("description")
+        or merged.get("specialty")
+    )
+
+    # Stamp the row with source_id, hash (only if detail succeeded),
+    # timestamps, and a canonical source_url
+    merged["source_id"] = source["id"]
+    merged["listing_hash"] = new_hash if detail_succeeded else None
+    now_iso = datetime.utcnow().isoformat()
+    merged["last_seen_at"] = now_iso
+    merged["last_detail_at"] = now_iso if detail_succeeded else None
+    if not merged.get("source_url"):
+        merged["source_url"] = booking_url
+    if cx is not None and existing and not on_listing:
+        # re-read from its stored URL (not on today's listing): keep the row's key, never stamp a listing hash
+        merged["source_url"] = existing.get("source_url") or merged["source_url"]
+        merged.pop("listing_hash", None)
+
+    # Validate before insert/update
+    validation = validate_conference(merged)
+    if not validation["valid"]:
+        summary["errors_encountered"] += 1
+        msg = f"Validation failed for '{merged.get('conference_name', '?')}': {validation.get('warnings')}"
+        logger.warning(msg)
+        if not summary["error_details"]:
+            summary["error_details"] = msg
+        if cx is not None and existing:
+            cx.mark(existing["id"], "failed", None, seen=False)
+            cx.failed_ids.add(existing["id"])
+        return "invalid"
+
+    cleaned = validation["data"]
+    payload = dict(cleaned) if cx is not None else None      # the extracted payload, before derived fields
+    tiers = cleaned.pop("pricing_tiers", []) or []
+    tiers_rejected = False
+    if tiers and not tiers_have_provenance(tiers):
+        # write boundary: a batch without own_page/strong evidence is never written,
+        # and the stored tiers are left alone (no delete either)
+        tiers_rejected = True
+        logger.warning(f"  provenance_rejected: {cleaned.get('conference_name', '?')[:50]!r} "
+                       f"{len(tiers)} tier(s) carry no evidence_url/identity - dropped, stored tiers kept")
+        tiers = []
+    # course_sessions is a sidecar payload, not a conferences column
+    sessions = cleaned.pop("sessions", None)
+    today_iso = date.today().isoformat()
+    future_sessions: list = []
+    unarchive_note = None
+    location_forced: set = set()      # derived location keys that overwrite stored values
+    if sessions is not None:
+        # Course sessions are the schedule of record: the parent spans the future
+        # sessions, and only a future session un-archives it (the validator's
+        # archived=False default must not un-archive a finished course).
+        future_sessions = _future_sessions(sessions, today_iso)
+        cleaned.update(_session_parent_fields(future_sessions))
+        if future_sessions:
+            loc_fields = _place_summary(session_places(future_sessions))
+            cleaned.update(loc_fields)
+            location_forced |= set(loc_fields)
+            if not cleaned.get("schedule_type"):
+                cleaned["schedule_type"] = "sessions"
+                location_forced.add("schedule_type")
+            cleaned["archived"] = False
+            if existing and existing.get("archived"):
+                unarchive_note = (f"un-archived course {existing['id']}: "
+                                  f"{len(future_sessions)} future sessions")
+        elif existing:
+            cleaned["archived"] = bool(existing.get("archived"))
+    elif always_redetail and existing and existing.get("archived"):
+        # Course hub row without a session list: the page's own date decides (the validator's
+        # archived=False default must not un-archive a past row, nor leave a re-dated one archived).
+        key = "start_date" if cleaned.get("is_on_demand", existing.get("is_on_demand")) else "end_date"
+        dated = (cleaned.get(key) or cleaned.get("start_date")
+                 or existing.get(key) or existing.get("start_date"))
+        if dated and str(dated) >= today_iso:
+            cleaned["archived"] = False
+            unarchive_note = f"un-archived {existing['id']}: page now dates it {dated}"
+        else:
+            cleaned["archived"] = True
+
+    if sessions is not None and tiers:
+        # A per-session tier whose session was dropped (past, or list not stored) must not
+        # fall through as a course-level tier: that would duplicate the fee.
+        kept_idx = {x["_idx"] for x in future_sessions if "_idx" in x}
+        tiers = [t for t in tiers
+                 if t.get("_session_idx") is None or t["_session_idx"] in kept_idx]
+
+    # Course hub that keeps its stored sessions (empty unconfirmed list, sessions omitted after an
+    # incomplete walk, or a page that yielded no soft fields): the stored schedule stays the
+    # truth, so the parent row's dates come from it and the write is non-destructive.
+    keep_stored = False
+    stored_future: list = []
+    if always_redetail and existing:
+        no_list = sessions is None or (not sessions and not sessions_confirmed_empty)
+        stored_future = _stored_future_sessions(existing["id"]) if no_list else []
+        if stored_future:
+            keep_stored = True
+            cleaned.update(_session_parent_fields(stored_future))
+            loc_fields = _place_summary([{"city": x.get("city"), "region": x.get("region")}
+                                         for x in stored_future])
+            cleaned.update(loc_fields)
+            location_forced |= set(loc_fields)
+            cleaned["archived"] = False
+            evidence |= {"start_date", "end_date"}
+            if existing.get("archived"):
+                unarchive_note = (f"un-archived course {existing['id']}: "
+                                  f"{len(stored_future)} stored future sessions")
+        elif sessions is not None and no_list:
+            keep_stored = True
+        elif not detail_succeeded or walk_incomplete:
+            keep_stored = True
+
+    # Sessions have run out (any source, hub or not): the multi-location summary and the 'sessions'
+    # schedule type describe sessions that no longer exist. local_centres / none_published rows
+    # (schedule set elsewhere, not by sessions) are never touched here.
+    if existing and sessions is not None and not future_sessions and not stored_future:
+        eff_type = cleaned["schedule_type"] if "schedule_type" in cleaned else existing.get("schedule_type")
+        if eff_type == "sessions":
+            stale = {k: None for k in LOCATION_SUMMARY_KEYS}
+            stale["schedule_type"] = None
+            cleaned.update(stale)
+            location_forced |= set(stale)
+
+    # Local-centre courses (dates set by centres): centres from a COMPLETE non-empty walk replace the
+    # stored ones; a partial or empty read keeps what is stored (never wipes) and the summary is
+    # derived from the stored rows.
+    centres_to_store: list = []
+    if centres_in is not None:
+        incoming = _clean_centres(centres_in)
+        if centres_complete and incoming:
+            centres_to_store = incoming
+            summary_src = incoming
+        elif existing:
+            summary_src = _clean_centres(get_course_centres(existing["id"]))
+        else:
+            summary_src = []
+        loc_fields = _centre_summary(summary_src)
+        cleaned.update(loc_fields)
+        location_forced |= set(loc_fields)
+
+    if location_authoritative:
+        evidence |= {k for k in _STRUCTURAL_KEYS if k in cleaned}
+    if specialty_authoritative and "specialty" in cleaned:
+        evidence.add("specialty")
+    evidence |= location_forced
+
+    ctx = None
+    dh = None
+    future = None
+    if cx is not None:
+        payload["sessions"] = future_sessions if sessions is not None else None
+        dh = detail_hash(payload)
+        future = _future_found(cleaned, future_sessions, stored_future, today_iso)
+        cleaned.pop("last_detail_at", None)          # bookkeeping: database.mark_detail_read stamps it
+        authoritative = set()
+        if location_authoritative:
+            authoritative |= {k for k in _STRUCTURAL_KEYS if k in cleaned}
+        if specialty_authoritative:
+            authoritative.add("specialty")
+        ctx = cx.ctx(corpus=_evidence_corpus(page_html, page_url, booking_url, disc_texts, ev_texts),
+                     authoritative=authoritative,
+                     sessions=(future_sessions if sessions is not None else (stored_future or None)))
+        if existing:
+            was_archived = bool(existing.get("archived"))
+            no_write = None
+            dup = cx.duplicate_of(existing, cleaned) if was_archived and future else None
+            if was_archived and not future:
+                no_write = "archived_no_future"   # an archived row whose page shows nothing ahead: nothing to write
+            elif dup:
+                # the page is ahead, but another live row already IS this event: un-archiving would duplicate it
+                no_write = "archived_duplicate"
+                cx.dup_skipped.append(existing["id"])
+                logger.warning(f"  {title}: archived {existing['id']} not un-archived: "
+                               + (f"same event as live {dup}" if dup > 0 else "live rows unknown (fail closed)"))
+            elif (not was_archived and existing.get("detail_hash") == dh
+                    and existing["id"] not in cx.mismatch_ids):
+                no_write = "unchanged"
+            if no_write:
+                new_lh = cleaned.get("listing_hash")
+                if on_listing and new_lh and new_lh != existing.get("listing_hash"):
+                    # bookkeeping only: without it a changed listing card would re-trigger this read every night
+                    try:
+                        update_conference(existing["id"], {"listing_hash": new_lh}, ctx=ctx,
+                                          existing=_existing_row(existing))
+                    except Exception as e:  # noqa: BLE001
+                        logger.warning(f"  listing_hash update failed for id={existing['id']}: {e}")
+                cx.mark(existing["id"], "ok", dh if no_write == "unchanged" else None,
+                        seen=True if no_write == "unchanged" else on_listing)
+                cx.done_ids.add(existing["id"])
+                cnt.skipped_unchanged += 1            # a successful read with nothing to write
+                if no_write == "unchanged":
+                    cx.unchanged += 1
+                    description_scrape.on_detail(    # never raises; stores the page text (own fingerprint decides)
+                        existing["id"], cleaned=cleaned, existing=existing, html=page_html, url=page_url,
+                        source=source, prices=description_scrape.prices_from_tiers(tiers), stats=desc_stats)
+                return no_write
+            if ai_deferred:
+                # AI budget spent: this re-read keeps the stored soft fields (never nulls or replaces them
+                # with a no-AI guess); a deterministic specialty (v2 / extractor-authoritative) still lands.
+                cleaned.pop("description", None)
+                if not (specialty_authoritative or specialty_v2):
+                    cleaned.pop("specialty", None)
+
+    try:
+        if existing:
+            # Update only changed fields (cheaper, less log noise)
+            if keep_stored or (refresh_days and (via_hook or evidence_aware)) or (cx is not None and freshness_only):
+                # A hook-only re-detail (listing unchanged), or an extractor that
+                # reports its own evidence (ESMO), must never erase stored
+                # location/type data when the page yields nothing. Any other
+                # re-detail (the listing changed, self-heal) keeps plain semantics,
+                # so a real move in-person -> online or a cleared deadline lands.
+                # (Data contract: a freshness-only re-read is held to the same rule.)
+                changes = _non_destructive_changes(existing, cleaned, evidence)
+                if keep_stored:
+                    # a page that yielded nothing must not flip stored True flags to the validator's False defaults
+                    for k in ("cpd_accredited", "is_on_demand", "is_flagship", "is_sold_out"):
+                        if existing.get(k) is True and changes.get(k) is False:
+                            changes.pop(k)
+            elif cx is not None:
+                changes = _contract_changes(existing, cleaned, allow_null=evidence)
+            else:
+                changes = {k: v for k, v in cleaned.items() if existing.get(k) != v}
+            if cx is not None and existing.get("archived") and changes.get("archived") is False:
+                changes.pop("archived")                  # un-archived below, through the contract (logged)
+            if changes:
+                if cx is not None:
+                    update_conference(existing["id"], changes, ctx=ctx, existing=_existing_row(existing))
+                else:
+                    update_conference(existing["id"], changes)
+            conference_id = existing["id"]
+            summary["conferences_updated"] += 1
+        else:
+            if cx is not None:
+                conference_id = insert_conference(cleaned, ctx=ctx)
+                if conference_id is None:
+                    cx.rejected += 1
+                    cx.outcomes["rejected"] = cx.outcomes.get("rejected", 0) + 1
+                    logger.warning(f"  {title}: new row refused by the data contract (quarantined)")
+                    return "rejected"
+            else:
+                conference_id = insert_conference(cleaned)
+            summary["conferences_inserted"] += 1
+        conf_row = None
+        if cx is not None:
+            conf_row = {**_existing_row(existing), **cleaned, "id": conference_id}
+
+        # ---- Sessions (course_sessions) ----
+        # For course rows: delete-and-reinsert sessions every detail
+        # re-fetch so the table mirrors the source page. Then map any
+        # per-session pricing tiers to the new session UUIDs.
+        idx_to_session_id: Dict[int, str] = {}
+        if (sessions is not None and not sessions and not sessions_confirmed_empty
+                and (always_redetail or (via_hook and existing))):
+            # Course hubs (re-read nightly) and hook-only re-details: an empty list is not
+            # proof the page has no sessions (parse miss, layout change), so keep what is
+            # stored unless the extractor confirmed it. Other re-details mirror the list.
+            logger.warning(f"  {cleaned.get('conference_name', '?')[:50]}: no sessions parsed and "
+                           f"not confirmed empty; kept stored sessions (delete skipped)")
+        elif sessions is not None:
+            if cx is not None:
+                delete_course_sessions(conference_id, ctx=ctx, reason="replaced")
+                inserted = insert_course_sessions(conference_id, future_sessions, ctx=ctx, conf=conf_row)
+            else:
+                delete_course_sessions(conference_id)
+                inserted = insert_course_sessions(conference_id, future_sessions)
+            # Pair returned rows with input order (insert preserves order
+            # in PostgREST) — gives us per-row UUIDs to wire into pricing.
+            for src, dst in zip(future_sessions, inserted):
+                if "_idx" in src and dst.get("id"):
+                    idx_to_session_id[src["_idx"]] = dst["id"]
+        if centres_to_store:
+            n = replace_course_centres(conference_id, centres_to_store)
+            logger.info(f"  {cleaned.get('conference_name', '?')[:50]}: {n} course centres stored")
+        elif centres_in is not None:
+            logger.warning(f"  {cleaned.get('conference_name', '?')[:50]}: centre walk "
+                           f"{'complete but empty' if centres_complete else 'incomplete'}; "
+                           f"kept stored centres")
+        if unarchive_note and cx is None:
+            logger.info(f"  {unarchive_note}")
+
+        # ---- Pricing tiers (with optional session_id wiring) ----
+        if not tiers and refresh_days and existing and existing.get("pricing_tiers"):
+            logger.info(f"  {cleaned.get('conference_name', '?')[:50]}: no tiers parsed; "
+                        f"kept {len(existing['pricing_tiers'])} stored tier(s) (delete skipped)")
+        if (tiers or not (refresh_days or keep_stored)) and not tiers_rejected:
+            # opted-in sources never wipe stored fees on an empty parse
+            if cx is not None:
+                delete_pricing_tiers(conference_id, ctx=ctx, reason="replaced")
+            else:
+                delete_pricing_tiers(conference_id)
+        if tiers:
+            for t in tiers:
+                sidx = t.pop("_session_idx", None)
+                if sidx is not None and sidx in idx_to_session_id:
+                    t["session_id"] = idx_to_session_id[sidx]
+            if cx is not None:
+                insert_pricing_tiers(conference_id, tiers, ctx=ctx, conf=conf_row)
+            else:
+                insert_pricing_tiers(conference_id, tiers)
+        if cx is not None:
+            if existing and existing.get("archived") and future:
+                reason = unarchive_note or f"re-read of {existing['id']}: {future}"
+                try:
+                    if _db("unarchive_conference")(existing["id"], reason, ctx):
+                        cx.unarchived.append(existing["id"])
+                        logger.info(f"  un-archived {existing['id']} ({reason})")
+                except Exception as e:  # noqa: BLE001
+                    logger.warning(f"  unarchive failed for id={existing['id']}: {type(e).__name__}: {e}")
+            cx.mark(conference_id, "ok", None if ai_deferred else dh, seen=True)
+            if existing:
+                cx.done_ids.add(existing["id"])
+        description_scrape.on_detail(    # never raises; stores the page text, flag-gated description
+            conference_id, cleaned=cleaned, existing=existing, html=page_html, url=page_url,
+            source=source, prices=description_scrape.prices_from_tiers(tiers), stats=desc_stats)
+    except Exception as db_error:
+        summary["errors_encountered"] += 1
+        msg = f"DB error for '{cleaned.get('conference_name', '?')}': {db_error}"
+        logger.warning(msg)
+        if not summary["error_details"]:
+            summary["error_details"] = msg
+        return "db_error"
+    return "written"
+
+
+def _shell_decision(source, shell, existing_cache, refresh_days, hook_allowed_ids, always_redetail):
+    """(booking_url, new_hash, existing, via_hook, listing_trigger): the pre-Brief-F skip-or-extract rule."""
+    booking_url = shell.get("booking_url") or _synthesise_source_url(source, shell)
+    new_hash = _compute_listing_hash(shell)
+
+    if refresh_days and booking_url in existing_cache:
+        existing = existing_cache[booking_url]
+    else:
+        try:
+            existing = get_conference_by_source_url(booking_url)
+        except Exception as e:
+            logger.warning(f"  Lookup failed for {booking_url[:60]}: {e}")
+            existing = None
+
+    # Fast path: nothing changed at the listing level → just confirm
+    # presence. BUT: the listing hash is computed from listing-card
+    # fields only, so when a source later publishes details on the
+    # event detail page (e.g. RCGP filling in the Primary venue
+    # closer to the event date), the hash stays the same and the row
+    # would never get re-extracted. To make incremental scrapes
+    # SELF-HEALING for late-published detail data, force a re-fetch
+    # whenever key detail-page fields are still pending:
+    #   - event_format unknown (couldn't determine in-person vs online)
+    #   - in-person event but venue or city not yet known
+    # Online events with venue/city deliberately null fast-skip as
+    # before — those nulls are correct, not pending.
+    fmt = (existing or {}).get("event_format") if existing else None
+    needs_refresh_for_pending_fields = bool(existing) and (
+        fmt is None
+        or (fmt == "in_person" and not (existing.get("venue_name") and existing.get("city")))
+    )
+    # Opt-in hook (see pre-pass above): a capped, oldest-first set of
+    # stale tier-less rows is re-detailed even when the hash matches.
+    # `via_hook`: this re-detail exists ONLY because of the hook (listing
+    # unchanged, no self-heal need), so it is held to the non-destructive rule.
+    via_hook = False
+    if existing and refresh_days and not needs_refresh_for_pending_fields and not always_redetail:
+        needs_refresh_for_pending_fields = existing["id"] in hook_allowed_ids
+        via_hook = needs_refresh_for_pending_fields and existing.get("listing_hash") == new_hash
+    listing_trigger = not (existing and existing.get("listing_hash") == new_hash
+                           and not needs_refresh_for_pending_fields and not always_redetail)
+    return booking_url, new_hash, existing, via_hook, listing_trigger
+
+
+def scrape_source(source: Dict[str, Any], recheck_all: bool = False) -> Dict[str, Any]:
     """
     Phase-6 multi-page incremental scrape for a single source.
 
     Returns a summary dict for logging.
+
+    Data-contract sources (data_contract.contract_on(source id), Brief F) also get the freshness schedule
+    (due rows re-read even when the listing is unchanged, due rows off today's listing re-read from their
+    stored URL), the detail hash, the AI budget, contract-checked writes with their evidence corpus, and
+    seen / un-archive on re-read. `recheck_all=True` (main.py --recheck-all, contract sources only): every
+    live row and every row archived in the last 90 days is due, with no budgets.
     """
     summary = {
         "source_id": source["id"],
@@ -263,13 +1119,22 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
         "error_details": None,
     }
     # Tracked locally for visibility — not stored in scraper_logs schema
-    skipped_unchanged = 0
-    seen_bumped = 0
-    skipped_error_pages = 0
+    cnt = _Counters()
     desc_stats = description_scrape.new_stats()     # description counters (logged at the end, never in `summary`)
+    contract = data_contract.contract_on(source["id"])
+    rec = ShapeRecorder(source["id"])                # F6 shape fingerprint, every source (stored by finish_shape)
+    rec.source_label = f"{source.get('source_name') or ''} ({source.get('base_url') or ''})".strip()
+    SHAPES[source["id"]] = rec
+    if recheck_all and not contract:
+        summary["status"] = "failed"
+        summary["error_details"] = "--recheck-all refused: the data contract is off for this source"
+        summary["run_ended_at"] = datetime.utcnow().isoformat()
+        logger.error(f"Source {source['id']}: {summary['error_details']}")
+        return summary
 
     http_fetch.reset_blocks()
     agent = AgentLoop(source)
+    cx: Optional[_ContractRun] = None
 
     try:
         agent.open_browser()
@@ -278,6 +1143,7 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
         shells = agent.list_shells()
         agent.shells = shells            # lets discovery recognise pages shared by several shells
         summary["conferences_found"] = len(shells)
+        rec.add_shells(len(shells))
 
         if not shells:
             fp = http_fetch.last_fetch_problem
@@ -312,6 +1178,7 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
                 why = agent.extractor.verified_empty
                 summary["status"] = "success"
                 summary["error_details"] = f"listing verified empty: {why}"
+                rec.set_stat("verified_empty", True)
                 logger.warning(f"Source {source['id']} ({source.get('source_name')}): "
                                f"listing verified EMPTY ({why}); 0 events is the site's answer")
             else:
@@ -333,7 +1200,6 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
         # Course hubs (ALWAYS_REDETAIL is True): shells carry no dates, so the listing hash
         # never moves while the session tables do -> re-detail every shell every run.
         always_redetail = getattr(_ext, "ALWAYS_REDETAIL", False) is True
-        redetailed = 0
         if always_redetail:
             logger.info(f"Source {source['id']}: course hub: re-detailing all {len(shells)} shells")
         existing_cache: Dict[str, Any] = {}
@@ -356,323 +1222,35 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
             logger.info(f"Source {source['id']}: {len(stale_rows)} tier-less stale rows; "
                         f"re-detailing {len(hook_allowed_ids)} this run (cap {hook_cap})")
 
-        for i, shell in enumerate(shells, start=1):
-            if i % 25 == 0:
-                logger.info(f"  Progress: {i}/{len(shells)} (skipped unchanged: {skipped_unchanged}, "
-                            f"inserted: {summary['conferences_inserted']}, updated: {summary['conferences_updated']})")
-
-            booking_url = shell.get("booking_url") or _synthesise_source_url(source, shell)
-            new_hash = _compute_listing_hash(shell)
-
-            if refresh_days and booking_url in existing_cache:
-                existing = existing_cache[booking_url]
-            else:
-                try:
-                    existing = get_conference_by_source_url(booking_url)
-                except Exception as e:
-                    logger.warning(f"  Lookup failed for {booking_url[:60]}: {e}")
-                    existing = None
-
-            # Fast path: nothing changed at the listing level → just confirm
-            # presence. BUT: the listing hash is computed from listing-card
-            # fields only, so when a source later publishes details on the
-            # event detail page (e.g. RCGP filling in the Primary venue
-            # closer to the event date), the hash stays the same and the row
-            # would never get re-extracted. To make incremental scrapes
-            # SELF-HEALING for late-published detail data, force a re-fetch
-            # whenever key detail-page fields are still pending:
-            #   - event_format unknown (couldn't determine in-person vs online)
-            #   - in-person event but venue or city not yet known
-            # Online events with venue/city deliberately null fast-skip as
-            # before — those nulls are correct, not pending.
-            fmt = (existing or {}).get("event_format") if existing else None
-            needs_refresh_for_pending_fields = bool(existing) and (
-                fmt is None
-                or (fmt == "in_person" and not (existing.get("venue_name") and existing.get("city")))
-            )
-            # Opt-in hook (see pre-pass above): a capped, oldest-first set of
-            # stale tier-less rows is re-detailed even when the hash matches.
-            # `via_hook`: this re-detail exists ONLY because of the hook (listing
-            # unchanged, no self-heal need), so it is held to the non-destructive rule.
-            via_hook = False
-            if existing and refresh_days and not needs_refresh_for_pending_fields and not always_redetail:
-                needs_refresh_for_pending_fields = existing["id"] in hook_allowed_ids
-                via_hook = needs_refresh_for_pending_fields and existing.get("listing_hash") == new_hash
-            if (existing and existing.get("listing_hash") == new_hash
-                    and not needs_refresh_for_pending_fields and not always_redetail):
-                try:
-                    bump_last_seen(existing["id"])
-                    seen_bumped += 1
-                    skipped_unchanged += 1
-                    desc_stats.fast_skipped += 1
-                except Exception as e:
-                    logger.warning(f"  bump_last_seen failed for id={existing['id']}: {e}")
-                continue
-
-            # Slow path: new event OR listing changed → fetch detail page and re-extract
-            merged = agent.extract_detail_for_shell(shell)
-            redetailed += 1
-            page_html = merged.pop("_page_html", None)      # the page the browser already held (description_scrape)
-            page_url = merged.pop("_page_url", None)
-            sessions_confirmed_empty = merged.pop("_sessions_confirmed_empty", False) is True
-            detail_failed = merged.pop("_detail_failed", False) is True
-            if merged.pop("_detail_error_page", False) is True and not existing:
-                # The event page is the site's own error page: the shell alone is not worth a row.
-                skipped_error_pages += 1
-                logger.warning(f"  {shell.get('title', '?')[:50]}: skipped: event page is an error page "
-                               f"({booking_url})")
-                continue
-            if detail_failed and always_redetail and existing:
-                # Course hub: a failed/challenged detail fetch carries only shell data. Writing it
-                # would null dates/city/format and reset event_type; just record that we saw the row.
-                logger.warning(f"  {shell.get('title', '?')[:50]}: detail fetch failed; stored row kept "
-                               f"(last_seen bumped only)")
-                try:
-                    bump_last_seen(existing["id"])
-                    seen_bumped += 1
-                except Exception as e:
-                    logger.warning(f"  bump_last_seen failed for id={existing['id']}: {e}")
-                continue
-            location_authoritative = (merged.pop("_location_authoritative", False) is True
-                                      or merged.get("schedule_type") is not None)
-            specialty_authoritative = merged.pop("_specialty_authoritative", False) is True
-            merged.pop("_invitation_only", None)      # display-only hint, not a column
-            walk_incomplete = merged.pop("_walk_incomplete", False) is True
-            centres_in = merged.pop("_centres", None)
-            centres_complete = merged.pop("_centres_complete", False) is True
-            evidence = set(merged.pop("_evidence", None) or [])
-            evidence_aware = bool(merged.pop("_evidence_aware", False))
-            disc = merged.pop("_discovery_evidence", None)
-            if disc and (disc.get("filled") or disc.get("deferred") or disc.get("evidence")):
-                logger.info(f"  discovery_evidence {merged.get('conference_name', '?')[:50]!r}: "
-                            f"{json.dumps(disc, default=str)[:1500]}")
-
-            # Detect whether the SOFT (LLM-dependent) fields succeeded. We use
-            # these as the proxy for "the LLM call worked" — they're the parts
-            # most likely to fail under rate-limit pressure. If they're both
-            # null, leave listing_hash NULL so the next scrape retries. Other
-            # fields like pricing/format come from deterministic HTML parsing
-            # and don't tell us anything about LLM health.
-            detail_succeeded = bool(
-                merged.get("description")
-                or merged.get("specialty")
-            )
-
-            # Stamp the row with source_id, hash (only if detail succeeded),
-            # timestamps, and a canonical source_url
-            merged["source_id"] = source["id"]
-            merged["listing_hash"] = new_hash if detail_succeeded else None
-            now_iso = datetime.utcnow().isoformat()
-            merged["last_seen_at"] = now_iso
-            merged["last_detail_at"] = now_iso if detail_succeeded else None
-            if not merged.get("source_url"):
-                merged["source_url"] = booking_url
-
-            # Validate before insert/update
-            validation = validate_conference(merged)
-            if not validation["valid"]:
-                summary["errors_encountered"] += 1
-                msg = f"Validation failed for '{merged.get('conference_name', '?')}': {validation.get('warnings')}"
-                logger.warning(msg)
-                if not summary["error_details"]:
-                    summary["error_details"] = msg
-                continue
-
-            cleaned = validation["data"]
-            tiers = cleaned.pop("pricing_tiers", []) or []
-            tiers_rejected = False
-            if tiers and not tiers_have_provenance(tiers):
-                # write boundary: a batch without own_page/strong evidence is never written,
-                # and the stored tiers are left alone (no delete either)
-                tiers_rejected = True
-                logger.warning(f"  provenance_rejected: {cleaned.get('conference_name', '?')[:50]!r} "
-                               f"{len(tiers)} tier(s) carry no evidence_url/identity - dropped, stored tiers kept")
-                tiers = []
-            # course_sessions is a sidecar payload, not a conferences column
-            sessions = cleaned.pop("sessions", None)
-            today_iso = date.today().isoformat()
-            future_sessions: list = []
-            unarchive_note = None
-            location_forced: set = set()      # derived location keys that overwrite stored values
-            if sessions is not None:
-                # Course sessions are the schedule of record: the parent spans the future
-                # sessions, and only a future session un-archives it (the validator's
-                # archived=False default must not un-archive a finished course).
-                future_sessions = _future_sessions(sessions, today_iso)
-                cleaned.update(_session_parent_fields(future_sessions))
-                if future_sessions:
-                    loc_fields = _place_summary(session_places(future_sessions))
-                    cleaned.update(loc_fields)
-                    location_forced |= set(loc_fields)
-                    if not cleaned.get("schedule_type"):
-                        cleaned["schedule_type"] = "sessions"
-                        location_forced.add("schedule_type")
-                    cleaned["archived"] = False
-                    if existing and existing.get("archived"):
-                        unarchive_note = (f"un-archived course {existing['id']}: "
-                                          f"{len(future_sessions)} future sessions")
-                elif existing:
-                    cleaned["archived"] = bool(existing.get("archived"))
-            elif always_redetail and existing and existing.get("archived"):
-                # Course hub row without a session list: the page's own date decides (the validator's
-                # archived=False default must not un-archive a past row, nor leave a re-dated one archived).
-                key = "start_date" if cleaned.get("is_on_demand", existing.get("is_on_demand")) else "end_date"
-                dated = (cleaned.get(key) or cleaned.get("start_date")
-                         or existing.get(key) or existing.get("start_date"))
-                if dated and str(dated) >= today_iso:
-                    cleaned["archived"] = False
-                    unarchive_note = f"un-archived {existing['id']}: page now dates it {dated}"
-                else:
-                    cleaned["archived"] = True
-
-            if sessions is not None and tiers:
-                # A per-session tier whose session was dropped (past, or list not stored) must not
-                # fall through as a course-level tier: that would duplicate the fee.
-                kept_idx = {x["_idx"] for x in future_sessions if "_idx" in x}
-                tiers = [t for t in tiers
-                         if t.get("_session_idx") is None or t["_session_idx"] in kept_idx]
-
-            # Course hub that keeps its stored sessions (empty unconfirmed list, sessions omitted after an
-            # incomplete walk, or a page that yielded no soft fields): the stored schedule stays the
-            # truth, so the parent row's dates come from it and the write is non-destructive.
-            keep_stored = False
-            stored_future: list = []
-            if always_redetail and existing:
-                no_list = sessions is None or (not sessions and not sessions_confirmed_empty)
-                stored_future = _stored_future_sessions(existing["id"]) if no_list else []
-                if stored_future:
-                    keep_stored = True
-                    cleaned.update(_session_parent_fields(stored_future))
-                    loc_fields = _place_summary([{"city": x.get("city"), "region": x.get("region")}
-                                                 for x in stored_future])
-                    cleaned.update(loc_fields)
-                    location_forced |= set(loc_fields)
-                    cleaned["archived"] = False
-                    evidence |= {"start_date", "end_date"}
-                    if existing.get("archived"):
-                        unarchive_note = (f"un-archived course {existing['id']}: "
-                                          f"{len(stored_future)} stored future sessions")
-                elif sessions is not None and no_list:
-                    keep_stored = True
-                elif not detail_succeeded or walk_incomplete:
-                    keep_stored = True
-
-            # Sessions have run out (any source, hub or not): the multi-location summary and the 'sessions'
-            # schedule type describe sessions that no longer exist. local_centres / none_published rows
-            # (schedule set elsewhere, not by sessions) are never touched here.
-            if existing and sessions is not None and not future_sessions and not stored_future:
-                eff_type = cleaned["schedule_type"] if "schedule_type" in cleaned else existing.get("schedule_type")
-                if eff_type == "sessions":
-                    stale = {k: None for k in LOCATION_SUMMARY_KEYS}
-                    stale["schedule_type"] = None
-                    cleaned.update(stale)
-                    location_forced |= set(stale)
-
-            # Local-centre courses (dates set by centres): centres from a COMPLETE non-empty walk replace the
-            # stored ones; a partial or empty read keeps what is stored (never wipes) and the summary is
-            # derived from the stored rows.
-            centres_to_store: list = []
-            if centres_in is not None:
-                incoming = _clean_centres(centres_in)
-                if centres_complete and incoming:
-                    centres_to_store = incoming
-                    summary_src = incoming
-                elif existing:
-                    summary_src = _clean_centres(get_course_centres(existing["id"]))
-                else:
-                    summary_src = []
-                loc_fields = _centre_summary(summary_src)
-                cleaned.update(loc_fields)
-                location_forced |= set(loc_fields)
-
-            if location_authoritative:
-                evidence |= {k for k in _STRUCTURAL_KEYS if k in cleaned}
-            if specialty_authoritative and "specialty" in cleaned:
-                evidence.add("specialty")
-            evidence |= location_forced
-
+        common = dict(refresh_days=refresh_days, always_redetail=always_redetail, summary=summary, cnt=cnt,
+                      desc_stats=desc_stats, rec=rec)
+        if contract:
+            cx = _ContractRun(source, agent, recheck_all=recheck_all)
             try:
-                if existing:
-                    # Update only changed fields (cheaper, less log noise)
-                    if keep_stored or (refresh_days and (via_hook or evidence_aware)):
-                        # A hook-only re-detail (listing unchanged), or an extractor that
-                        # reports its own evidence (ESMO), must never erase stored
-                        # location/type data when the page yields nothing. Any other
-                        # re-detail (the listing changed, self-heal) keeps plain semantics,
-                        # so a real move in-person -> online or a cleared deadline lands.
-                        changes = _non_destructive_changes(existing, cleaned, evidence)
-                        if keep_stored:
-                            # a page that yielded nothing must not flip stored True flags to the validator's False defaults
-                            for k in ("cpd_accredited", "is_on_demand", "is_flagship", "is_sold_out"):
-                                if existing.get(k) is True and changes.get(k) is False:
-                                    changes.pop(k)
-                    else:
-                        changes = {k: v for k, v in cleaned.items() if existing.get(k) != v}
-                    if changes:
-                        update_conference(existing["id"], changes)
-                    conference_id = existing["id"]
-                    summary["conferences_updated"] += 1
-                else:
-                    conference_id = insert_conference(cleaned)
-                    summary["conferences_inserted"] += 1
-
-                # ---- Sessions (course_sessions) ----
-                # For course rows: delete-and-reinsert sessions every detail
-                # re-fetch so the table mirrors the source page. Then map any
-                # per-session pricing tiers to the new session UUIDs.
-                idx_to_session_id: Dict[int, str] = {}
-                if (sessions is not None and not sessions and not sessions_confirmed_empty
-                        and (always_redetail or (via_hook and existing))):
-                    # Course hubs (re-read nightly) and hook-only re-details: an empty list is not
-                    # proof the page has no sessions (parse miss, layout change), so keep what is
-                    # stored unless the extractor confirmed it. Other re-details mirror the list.
-                    logger.warning(f"  {cleaned.get('conference_name', '?')[:50]}: no sessions parsed and "
-                                   f"not confirmed empty; kept stored sessions (delete skipped)")
-                elif sessions is not None:
-                    delete_course_sessions(conference_id)
-                    inserted = insert_course_sessions(conference_id, future_sessions)
-                    # Pair returned rows with input order (insert preserves order
-                    # in PostgREST) — gives us per-row UUIDs to wire into pricing.
-                    for src, dst in zip(future_sessions, inserted):
-                        if "_idx" in src and dst.get("id"):
-                            idx_to_session_id[src["_idx"]] = dst["id"]
-                if centres_to_store:
-                    n = replace_course_centres(conference_id, centres_to_store)
-                    logger.info(f"  {cleaned.get('conference_name', '?')[:50]}: {n} course centres stored")
-                elif centres_in is not None:
-                    logger.warning(f"  {cleaned.get('conference_name', '?')[:50]}: centre walk "
-                                   f"{'complete but empty' if centres_complete else 'incomplete'}; "
-                                   f"kept stored centres")
-                if unarchive_note:
-                    logger.info(f"  {unarchive_note}")
-
-                # ---- Pricing tiers (with optional session_id wiring) ----
-                if not tiers and refresh_days and existing and existing.get("pricing_tiers"):
-                    logger.info(f"  {cleaned.get('conference_name', '?')[:50]}: no tiers parsed; "
-                                f"kept {len(existing['pricing_tiers'])} stored tier(s) (delete skipped)")
-                if (tiers or not (refresh_days or keep_stored)) and not tiers_rejected:
-                    # opted-in sources never wipe stored fees on an empty parse
-                    delete_pricing_tiers(conference_id)
-                if tiers:
-                    for t in tiers:
-                        sidx = t.pop("_session_idx", None)
-                        if sidx is not None and sidx in idx_to_session_id:
-                            t["session_id"] = idx_to_session_id[sidx]
-                    insert_pricing_tiers(conference_id, tiers)
-                description_scrape.on_detail(    # never raises; stores the page text, flag-gated description
-                    conference_id, cleaned=cleaned, existing=existing, html=page_html, url=page_url,
-                    source=source, prices=description_scrape.prices_from_tiers(tiers), stats=desc_stats)
-            except Exception as db_error:
-                summary["errors_encountered"] += 1
-                msg = f"DB error for '{cleaned.get('conference_name', '?')}': {db_error}"
-                logger.warning(msg)
-                if not summary["error_details"]:
-                    summary["error_details"] = msg
+                cx.build_plan()
+            except Exception as e:  # noqa: BLE001 - no plan tonight: listing triggers only, never a lost scrape
+                logger.error(f"Source {source['id']}: freshness plan failed ({type(e).__name__}: {e}); "
+                             f"only listing-triggered reads tonight")
+                rec.set_stat("freshness_plan_error", f"{type(e).__name__}: {e}"[:200])
+            _contract_loop(agent, source, shells, cx, existing_cache, hook_allowed_ids, common)
+        else:
+            for i, shell in enumerate(shells, start=1):
+                if i % 25 == 0:
+                    logger.info(f"  Progress: {i}/{len(shells)} (skipped unchanged: {cnt.skipped_unchanged}, "
+                                f"inserted: {summary['conferences_inserted']}, updated: {summary['conferences_updated']})")
+                booking_url, new_hash, existing, via_hook, listing_trigger = _shell_decision(
+                    source, shell, existing_cache, refresh_days, hook_allowed_ids, always_redetail)
+                if not listing_trigger:
+                    _fast_path(existing, cnt, desc_stats)
+                    continue
+                # Slow path: new event OR listing changed → fetch detail page and re-extract
+                _detail_and_write(agent, source, shell, booking_url, new_hash, existing, via_hook=via_hook,
+                                  **common)
 
         # Status determination
         produced = (summary["conferences_inserted"]
                     + summary["conferences_updated"]
-                    + skipped_unchanged)
+                    + cnt.skipped_unchanged)
         if produced > 0:
             summary["status"] = "success" if summary["errors_encountered"] == 0 else "partial"
         else:
@@ -681,10 +1259,20 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
         logger.info(
             f"Source {source['id']}: status={summary['status']}, found={summary['conferences_found']}, "
             f"inserted={summary['conferences_inserted']}, updated={summary['conferences_updated']}, "
-            f"skipped (unchanged)={skipped_unchanged}, errors={summary['errors_encountered']}"
-            + (f", re-detailed={redetailed} (course hub)" if always_redetail else "")
-            + (f", skipped (error page)={skipped_error_pages}" if skipped_error_pages else "")
+            f"skipped (unchanged)={cnt.skipped_unchanged}, errors={summary['errors_encountered']}"
+            + (f", re-detailed={cnt.redetailed} (course hub)" if always_redetail else "")
+            + (f", skipped (error page)={cnt.skipped_error_pages}" if cnt.skipped_error_pages else "")
         )
+        if cx is not None:
+            st = cx.stats()
+            logger.info(
+                f"Source {source['id']}: freshness due={st['freshness_due']} done={st['freshness_done']} "
+                f"failed={st['freshness_failed']} deferred={st['freshness_deferred']} "
+                f"(wall clock {st['freshness_deferred_wall']}, off-listing cap {st['freshness_offlist_capped']}, "
+                f"unreadable {st['freshness_unreadable']}); ai_due={st['ai_due']} ai_done={st['ai_done']} "
+                f"ai_deferred={st['ai_deferred']} (calls {st['ai_calls']}/{st['ai_limit']}); "
+                f"unchanged={st['detail_unchanged']} contract_rejected={st['contract_rejected']} "
+                f"un-archived={st['unarchived']} {cx.unarchived[:20]}")
 
     except Exception as e:
         summary["status"] = "failed"
@@ -694,7 +1282,121 @@ def scrape_source(source: Dict[str, Any]) -> Dict[str, Any]:
     finally:
         agent.close_browser()
         description_scrape.report(desc_stats, source["id"])
+        if cx is not None:
+            for k, v in cx.stats().items():
+                rec.set_stat(k, v)
 
     summary["run_ended_at"] = datetime.utcnow().isoformat()
     return summary
 
+
+def _contract_loop(agent, source, shells, cx: _ContractRun, existing_cache, hook_allowed_ids, common) -> None:
+    """Phase B for a data-contract source: today's listing triggers + the freshness plan, processed in queue
+    order (new -> near-term -> rest) so the AI budget serves them first; due rows that are not on today's
+    listing are re-read from their stored URL (capped)."""
+    cnt: _Counters = common["cnt"]
+    summary = common["summary"]
+    refresh_days, always_redetail = common["refresh_days"], common["always_redetail"]
+    items: List[dict] = []
+    listed: set = set()
+    for idx, shell in enumerate(shells):
+        booking_url, new_hash, existing, via_hook, listing_trigger = _shell_decision(
+            source, shell, existing_cache, refresh_days, hook_allowed_ids, always_redetail)
+        listed.add(booking_url)
+        due = bool(existing) and cx.planned(existing.get("id"))
+        if not listing_trigger and not due:
+            _fast_path(existing, cnt, common["desc_stats"])
+            continue
+        items.append({"prio": cx.priority(existing), "idx": idx, "shell": shell, "booking_url": booking_url,
+                      "new_hash": new_hash, "existing": existing, "via_hook": via_hook, "on_listing": True,
+                      "freshness_only": not listing_trigger})
+    k = 0
+    for row in cx.plan_rows:
+        if row.get("source_url") in listed:
+            continue
+        url = _readable_url(row)
+        if not url:
+            cx.unreadable += 1
+            continue
+        if cx.offlist_max is not None and k >= cx.offlist_max:
+            cx.offlist_capped += 1
+            continue
+        k += 1
+        try:
+            existing = get_conference_by_source_url(row["source_url"]) or row
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"  Lookup failed for {url[:60]}: {e}")
+            existing = row
+        for key in ("next_session_date", "next_early_bird_deadline"):
+            if row.get(key) and key not in existing:
+                existing[key] = row[key]
+        shell = {"title": row.get("conference_name") or "", "booking_url": url}
+        items.append({"prio": cx.priority(existing), "idx": len(shells) + k, "shell": shell, "booking_url": url,
+                      "new_hash": None, "existing": existing, "via_hook": False, "on_listing": False,
+                      "freshness_only": True})
+    items.sort(key=lambda it: (it["prio"], it["idx"]))
+    logger.info(f"Source {cx.sid}: {len(items)} detail reads queued ("
+                f"{sum(1 for it in items if not it['existing'])} new, "
+                f"{sum(1 for it in items if it['freshness_only'] and it['on_listing'])} due on the listing, "
+                f"{sum(1 for it in items if not it['on_listing'])} due off the listing)")
+    fresh_seconds = 0.0
+    for n, it in enumerate(items, start=1):
+        if n % 25 == 0:
+            logger.info(f"  Progress: {n}/{len(items)} (skipped unchanged: {cnt.skipped_unchanged}, "
+                        f"inserted: {summary['conferences_inserted']}, updated: {summary['conferences_updated']})")
+        existing = it["existing"]
+        if it["freshness_only"] and cx.wall_limit is not None and fresh_seconds >= cx.wall_limit:
+            cx.deferred_wall += 1
+            if it["on_listing"] and existing:
+                _fast_path(existing, cnt, common["desc_stats"])
+            continue
+        t0 = time.monotonic()
+        _detail_and_write(agent, source, it["shell"], it["booking_url"], it["new_hash"], existing,
+                          via_hook=it["via_hook"], cx=cx, on_listing=it["on_listing"],
+                          freshness_only=it["freshness_only"], **common)
+        if it["freshness_only"]:
+            fresh_seconds += time.monotonic() - t0
+
+
+# ---------------------------------------------------------------- shape fingerprints (Brief F6)
+
+def _shape_run_id() -> str:
+    global _SHAPE_RUN_ID
+    if _SHAPE_RUN_ID is None:
+        gh = os.environ.get("GITHUB_RUN_ID")
+        if gh:
+            _SHAPE_RUN_ID = f"scrape-gh{gh}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
+        else:
+            _SHAPE_RUN_ID = "scrape-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return _SHAPE_RUN_ID
+
+
+def finish_shape(summary: Dict[str, Any], *, client=None, history=None, run_id: Optional[str] = None) -> Dict[str, Any]:
+    """Store this run's shape fingerprint for `summary["source_id"]` (once per source per run) and apply its
+    alarms: always logged as ERROR naming the source and its listing; for a data-contract source an alarm on a
+    run that read its listing (status success / partial, not 'verified empty') turns the run 'failed' with the
+    alarm text in error_details (the group goes red). Blocked / unreachable / verified-empty runs are stored but
+    never turned red by a shape alarm (they have their own rules). Never raises; returns `summary`."""
+    sid = summary.get("source_id")
+    rec = SHAPES.pop(sid, None)
+    if rec is None:
+        return summary
+    try:
+        rec.set_stat("status", summary.get("status"))
+        if client is None and history is None:
+            from database import supabase as client
+        alarms = rec.store(run_id or _shape_run_id(), client, history=history)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"Source {sid}: shape fingerprint not stored ({type(e).__name__}: {e})")
+        return summary
+    if not alarms:
+        return summary
+    where = getattr(rec, "source_label", "") or f"source {sid}"
+    text = "; ".join(alarms)
+    logger.error(f"Source {sid} {where}: SHAPE ALARM (possible website layout change): {text}")
+    verified_empty = "verified empty" in str(summary.get("error_details") or "")
+    if data_contract.contract_on(sid) and summary.get("status") in ("success", "partial") and not verified_empty:
+        old = summary.get("error_details")
+        summary["status"] = "failed"
+        summary["error_details"] = f"shape alarm: {text}" + (f" | {old}" if old else "")
+    return summary

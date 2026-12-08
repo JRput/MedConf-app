@@ -1,6 +1,7 @@
 # extractors/base.py
 """Base class for per-source detail-page extractors."""
 
+import re  # noqa: F401  (type annotation of specialty_or_default)
 from abc import ABC, abstractmethod
 from types import MappingProxyType
 from typing import Dict, Any, Mapping, Optional, List, Callable, TYPE_CHECKING
@@ -8,6 +9,12 @@ from playwright.sync_api import Page
 
 if TYPE_CHECKING:  # pragma: no cover
     from extractors.discovery import DiscoveryHints
+
+
+# A title that is about cancer: an oncology society's event stays Oncology whatever organ or population it names.
+ONCOLOGY_TERMS_RX = re.compile(
+    r"(?i)oncolog|cancer|carcinom|tumou?r|sarcoma|neoplas|malignan|leuk[a]?emia|lymphoma|myeloma|melanoma|glioma|metasta|"
+    r"chemotherap|radiotherap|immunotherap|nsclc|sclc|\bonco|\bbtog\b|\besmo\b|\baacr\b")
 
 
 class BaseExtractor(ABC):
@@ -48,6 +55,14 @@ class BaseExtractor(ABC):
     label boundary, case-insensitive). Currently enforced for the call-for-papers
     link followed by llm_agent._ensure_submission_info.
 
+    `SPECIALTY_V2` (default False): opt this source into the v2 specialty classifier (specialty_classifier.SPECIALTY_RULES_V2:
+    title-first, menu-proof body, life-support -> Emergency Medicine, ICM carve-out). The switch is per source because v2
+    relabels many rows (the 2026-12-08 dry run moved 151 of 547 live rows of the trial sources) and is not a strict
+    improvement for single-specialty societies. Extractors read it through `classify_specialty_for_source` (a free-text
+    title/body classification) or `specialty_or_default` (a society whose events are one specialty), never by calling
+    classify_specialty with a hard-coded v2 flag. Sources on it: BTOG 14, ESMO 17, RCGP 1, Resus 29, AACR 18, RCSEng courses 5,
+    SAM 74, EANM 51, ACEP 59, Advance HE 53 (set in advance_he.py by its own ticket).
+
     `ALWAYS_REDETAIL` (default False): set True on a course-hub source, where the
     listing shells carry only title + url (no dates) so the listing hash never
     changes while the course pages' session tables do. scraper.py then re-details
@@ -63,6 +78,7 @@ class BaseExtractor(ABC):
     DISCOVERY_HINTS: Optional["DiscoveryHints"] = None
     FORBIDDEN_HOSTS: tuple = ()
     ALWAYS_REDETAIL: bool = False
+    SPECIALTY_V2: bool = False
 
     # How this source lists its events (Brief F1/F10; test_source_type.py fails CI when any
     # extractor used by a source does not resolve to one of these). The type sets the default
@@ -136,6 +152,25 @@ class BaseExtractor(ABC):
           abstract_open, abstract_deadline, pricing_tiers
         """
         ...
+
+    def classify_specialty_for_source(self, title: Optional[str], description: Optional[str] = None) -> Optional[str]:
+        """classify_specialty with this source's version switch (SPECIALTY_V2)."""
+        from .specialty_classifier import classify_specialty
+        return classify_specialty(title, description, v2=self.SPECIALTY_V2)
+
+    def specialty_or_default(self, title: Optional[str], default: str, own_terms: "re.Pattern") -> str:
+        """The specialty of a society whose events are ONE specialty (BTOG / ESMO / AACR: Oncology; SAM: Acute Medicine).
+
+        The fixed `default` stays unless this source is on SPECIALTY_V2 AND the title names some OTHER specialty AND says nothing
+        in `own_terms` (the society's own field: cancer, tumour, ... / acute medicine). Title only, never the body. So
+        "ESMO Gynaecological Cancers Congress" and "AACR Pediatric Cancer Conference" stay Oncology (own term present; v2 alone
+        would say Women's Health / Paediatrics), while a title with no cancer word that names another field takes that
+        field. Level 2 choice (Brief F item 10): the hard-coded default is kept, v2 can only override it from the title."""
+        if not self.SPECIALTY_V2 or not title or own_terms.search(title):
+            return default
+        from .specialty_classifier import classify_specialty
+        got = classify_specialty(title, None, v2=self.SPECIALTY_V2)
+        return got or default
 
     @staticmethod
     def parse_gbp(price_text: str) -> Optional[float]:

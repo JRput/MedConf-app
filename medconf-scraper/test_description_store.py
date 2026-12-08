@@ -437,7 +437,8 @@ def test_fve2_f3_a_forced_failure_is_remembered_as_forced_and_the_flag_is_sticky
     assert c.rows[7]["desc_outcome"] == "left:timeout:forced"
     sp = S._select(c, [7])[7]
     assert S.failed(sp) and S.was_forced(sp)
-    assert S.retry_state(sp, fp, NOW + timedelta(days=3)) == "due_cooldown"      # still the ordinary retry states
+    # the code stamps desc_decided_at with the real clock, so the retry clock is measured from now, not from the pinned NOW
+    assert S.retry_state(sp, fp, datetime.now(timezone.utc) + timedelta(days=3)) == "due_cooldown"      # still the ordinary retry states
     S.record_failure(c, 7, fingerprint=fp, code="llm_error")                     # an unforced caller cannot drop the flag
     assert c.rows[7]["desc_outcome"] == "left:llm_error:forced" and c.rows[7]["desc_attempts"] == 2
 

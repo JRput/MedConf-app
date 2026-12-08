@@ -97,3 +97,136 @@ def test_wfns_organiser_url_rejects(bad):
 
 def test_wfns_organiser_url_accepts_http():
     assert _wfns_detail("https://example.org/reg")["organiser_url"] == "https://example.org/reg"
+
+
+# ---------------------------------------------------------------- Brief F item 7: the public RSS route (EANS 159 / ABN 160)
+from pathlib import Path
+
+EANS_RSS = (Path(__file__).parent / "test_fixtures" / "eans_events_rss_2026-12-08.xml").read_text()
+ABN_RSS = (Path(__file__).parent / "test_fixtures" / "abn_events_rss_2026-12-08.xml").read_text()
+TODAY = "2026-12-08"
+
+
+def test_parse_rss_eans():
+    rows = cc.parse_rss(EANS_RSS, "https://www.eans.org")
+    assert len(rows) == 7
+    r = {x["id"]: x for x in rows}
+    assert r["2044570"]["start_date"] == "2026-12-06" and r["2087870"]["start_date"] == "2027-04-08"
+    assert r["2087870"]["url"] == "https://www.eans.org/events/EventDetails.aspx?id=2087870"      # the calendar's own url form
+    assert r["2087870"]["title"] == "Mistakes on the Lake 2027 – A Course on Complications in Neurosurgery"
+    assert "Lugano" in r["2087870"]["description_html"]
+
+
+def test_parse_rss_abn_and_junk():
+    rows = cc.parse_rss(ABN_RSS, "https://www.theabn.org")
+    assert [(x["title"], x["start_date"]) for x in rows] == [("ABN Annual Meeting 2027, Belfast", "2027-05-04"),
+                                                              ("ABN Annual Meeting 2028, Wales", "2028-05-02")]
+    assert cc.parse_rss("not xml", "https://x") == [] and cc.parse_rss("", "https://x") == []
+    bad = "<rss><channel><item><title>T</title><link>https://x/y</link><pubDate>Mon, 26 Jan 2026 05:00:00 GMT</pubDate></item></channel></rss>"
+    assert cc.parse_rss(bad, "https://x") == []                                                   # no event id
+
+
+def _rss_extractor(monkeypatch, cls, feed, *, allowed=True, challenged=True):
+    import robots_gate
+    seen = []
+
+    def fake_fetch(url, **kw):
+        seen.append((url, kw))
+        if url.endswith("/resource/rss/events.rss"):
+            return feed
+        return None if challenged else page("<tr><th colspan='2'>Upcoming Events</th></tr>")
+
+    monkeypatch.setattr(cc, "fetch_html", fake_fetch)
+    monkeypatch.setattr(cc.time, "sleep", lambda *_: None)
+    monkeypatch.setattr(robots_gate, "allowed", lambda u: allowed)
+    e = cls({"id": 0, "source_name": "t"})
+    e.browser = object()
+    e.extra_shells = lambda: []
+    return e, seen
+
+
+def test_challenged_calendar_falls_back_to_the_rss_feed(monkeypatch):
+    e, seen = _rss_extractor(monkeypatch, EansExtractor, EANS_RSS)
+    shells = e._rss_shells(TODAY)
+    assert [s["title"] for s in shells][0] == "SBNS100"
+    assert len(shells) == 5                                       # the two courses that started before 8 Dec 2026 are dropped
+    assert all(s["_rss"] and s["booking_url"].startswith("https://www.eans.org/events/EventDetails.aspx?id=") for s in shells)
+    feed_calls = [kw for u, kw in seen if u.endswith("/resource/rss/events.rss")]
+    assert feed_calls and all(kw.get("browser") is None for kw in feed_calls)     # the default fetcher, no browser, no workaround
+
+
+def test_list_shells_uses_the_feed_only_when_the_calendar_page_fails(monkeypatch):
+    e, seen = _rss_extractor(monkeypatch, TheabnExtractor, ABN_RSS, challenged=True)
+    shells = e.list_shells_override()
+    assert shells and all(s.get("_rss") for s in shells)
+    assert [u for u, _ in seen][0].endswith("/events/event_list.asp")          # the calendar is always tried first
+    e2, seen2 = _rss_extractor(monkeypatch, TheabnExtractor, ABN_RSS, challenged=False)
+    shells2 = e2.list_shells_override()
+    assert not any(u.endswith("/resource/rss/events.rss") for u, _ in seen2)  # a readable calendar never touches the feed
+    assert shells2 == []
+
+
+def test_robots_refusal_means_no_rss_route(monkeypatch):
+    e, seen = _rss_extractor(monkeypatch, TheabnExtractor, ABN_RSS, allowed=False)
+    assert e._rss_shells(TODAY) == []
+    assert not any(u.endswith("/resource/rss/events.rss") for u, _ in seen)
+
+
+def test_robots_is_asked_about_the_feed_and_its_cdn_copy(monkeypatch):
+    import robots_gate
+    asked = []
+    e, _ = _rss_extractor(monkeypatch, TheabnExtractor, ABN_RSS)
+    monkeypatch.setattr(robots_gate, "allowed", lambda u: asked.append(u) or True)
+    e._rss_shells(TODAY)
+    assert asked == ["https://www.theabn.org/resource/rss/events.rss", "https://cdn.ymaws.com/www.theabn.org/resource/rss/events.rss"]
+
+
+def test_feed_failure_is_an_empty_listing(monkeypatch):
+    e, _ = _rss_extractor(monkeypatch, TheabnExtractor, None)
+    assert e._rss_shells(TODAY) == []
+
+
+def test_feed_shell_detail_comes_from_the_feed_item_when_the_page_is_challenged(monkeypatch):
+    e, _ = _rss_extractor(monkeypatch, TheabnExtractor, ABN_RSS)
+
+    class Page:
+        def content(self):
+            return "<html><title>Just a moment...</title></html>"
+
+    shells = e._rss_shells(TODAY)
+    out = e.extract_detail(Page(), shells[0], lambda p: None)
+    assert out["conference_name"] == "ABN Annual Meeting 2027, Belfast"
+    assert out["start_date"] == "2027-05-04" and out["city"] == "Belfast" and out["specialty"] == "Neurology"
+    assert out["society"] == "ABN" and "pricing_tiers" not in out
+    assert "organiser_name" not in out                              # nothing in the feed names an organiser: the society is not assumed
+    eans, _ = _rss_extractor(monkeypatch, EansExtractor, EANS_RSS)
+    sbns = next(s for s in eans._rss_shells(TODAY) if s["title"] == "SBNS100")
+    d = eans.extract_detail(Page(), sbns, lambda p: None)
+    assert d["organiser_url"] == "https://www.sbns.org.uk/event-calendar/sbns-100.html"
+    mistakes = next(s for s in eans._rss_shells(TODAY) if s["title"].startswith("Mistakes"))
+    assert eans.extract_detail(Page(), mistakes, lambda p: None)["organiser_url"] == "https://www.mistakeonthelake.it/"
+
+
+def test_normal_detail_names_the_organiser_only_when_the_body_does(monkeypatch):
+    body = ('<td id="SpTitleBar">Course</td><b>13/12/2099</b><table><tr><td colspan="3"><a>Go to Upcoming Event List</a></td></tr>'
+            '<tr><td colspan="3"><p>Organised by: Orsi Academy. A hands-on course on endoscopic skull base surgery in Aalst.</p>'
+            '<a href="https://www.orsi-academy.com/x">Register</a></td></tr></table>')
+    html = f'<html><body><table id="SpContent">{body}</table></body></html>'
+    monkeypatch.setattr(cc, "fetch_html", lambda *a, **k: html)
+
+    class Page:
+        def content(self):
+            return html
+
+    e = TheabnExtractor({"id": 0, "source_name": "t"})
+    out = e.extract_detail(Page(), {"title": "Course", "booking_url": "https://www.theabn.org/events/EventDetails.aspx?id=1"}, lambda p: None)
+    assert out.get("organiser_name") == "Orsi Academy"
+    html2 = html.replace("Organised by: Orsi Academy. ", "")
+    monkeypatch.setattr(cc, "fetch_html", lambda *a, **k: html2)
+
+    class Page2:
+        def content(self):
+            return html2
+
+    out2 = e.extract_detail(Page2(), {"title": "Course", "booking_url": "https://www.theabn.org/events/EventDetails.aspx?id=1"}, lambda p: None)
+    assert "organiser_name" not in out2

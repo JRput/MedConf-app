@@ -6,7 +6,7 @@ nulls the cities the row data does not corroborate.
 
 Dry-run (default): prints a decision table and totals. Never writes.
 --apply: PATCH {"city": null, "remediation_attempted_at": null} for "null" decisions,
-        only where city still equals the value read (compare-and-swap).
+        only where city still equals the value read (compare-and-swap); the write goes through database.py (Brief F3).
 
 This tool only nulls cities; if a repair tool deletes rows, specialty-alert notifications naming them are covered by the website's hide-if-none-live rule (conference_ids).
 
@@ -20,7 +20,6 @@ import os
 import re
 import sys
 from pathlib import Path
-from urllib.parse import quote
 
 import httpx
 
@@ -89,21 +88,20 @@ def fetch_rows(ids: list[int]) -> list[dict]:
     return rows
 
 
-def apply_null(client, url: str, hdr: dict, row: dict) -> bool:
-    """Null the city of one row, compare-and-swap on the city that was read.
+def apply_null(row: dict) -> bool:
+    """Null the city of one row, compare-and-swap on the city that was read, through database.py (the one writer of
+    conferences; contract-on sources get the contract judgement and a data_quarantine copy of the old city).
 
-    True = patched; False = row changed since read (skipped, not an error).
-    Non-2xx raises.
+    True = patched; False = row changed since read (skipped, not an error). A write error propagates.
     """
-    hdr = {**hdr, "Content-Type": "application/json", "Prefer": "return=representation"}
-    target = f"{url}/rest/v1/conferences?id=eq.{row['id']}&city=eq.{quote(row['city'], safe='')}"
-    resp = client.patch(target, headers=hdr, timeout=60,
-                        json={"city": None, "remediation_attempted_at": None})
-    resp.raise_for_status()
-    if not resp.json():
+    import database          # lazy: importing it opens the Supabase client
+    landed = database.patch_conference(
+        row["id"], {"city": None, "remediation_attempted_at": None}, expected={"city": row["city"]},
+        ctx=database.tool_context("repair_heuristic_city", row.get("source_id")))
+    if not landed:
         print(f"row {row['id']} changed since read, skipped")
         return False
-    print(f"patched {row['id']} -> {resp.status_code}")
+    print(f"patched {row['id']}")
     return True
 
 
@@ -138,10 +136,9 @@ def main(argv=None) -> int:
         return 0
     if not cands:
         sys.exit("refusing to apply: 0 candidates")
-    url, hdr = _env()
     applied = skipped = 0
     for r, _, _ in nulls:
-        if apply_null(httpx, url, hdr, r):
+        if apply_null(r):
             applied += 1
         else:
             skipped += 1

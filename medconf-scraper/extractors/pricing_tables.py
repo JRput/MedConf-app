@@ -268,7 +268,7 @@ def parse_pricing_tables(
     if not html:
         return []
     tiers: List[Dict[str, Any]] = []
-    for m in re.finditer(r"<table[^>]*>(.*?)</table>", html, re.DOTALL):
+    for table_no, m in enumerate(re.finditer(r"<table[^>]*>(.*?)</table>", html, re.DOTALL), 1):
         table_html = m.group(1)
         heading = _preceding_heading(html, m.start())
         if not heading and not _table_has_fee_header_row(table_html):
@@ -303,6 +303,12 @@ def parse_pricing_tables(
         # early-bird flag + deadline from the column text. A table with a
         # single price column keeps the old last-cell behaviour.
         columns = _fee_columns(row_cells)
+        if columns and not _header_aligned(row_cells):
+            logger.warning(
+                f"pricing_tables: fee grid under {heading!r} has a header of {len(row_cells[0])} cells over body rows of "
+                f"{_modal_body_len(row_cells)} (colspan / rowspan): columns cannot be aligned - table skipped")
+            continue
+        grid_id = f"table-{table_no}"
         # "Dates | DEADLINE 15 DEC 2026 | ..." row: the early column's deadline.
         if columns:
             for cells in row_cells[1:]:
@@ -340,12 +346,18 @@ def parse_pricing_tables(
                     p = _price(cells[k]) if cells[k] else None
                     if p is None:
                         continue
+                    tier_label = f"{section} · {col['name']}"[:120]
                     tiers.append({
-                        "tier_label": f"{section} · {col['name']}"[:120],
+                        "tier_label": tier_label,
                         "price_gbp": p,
                         "currency": currency,
                         "is_early_bird": col["early"] or bool(re.search(r"(?i)early[- ]?bird|super early", label)),
                         "early_bird_deadline": col["deadline"],
+                        # grid metadata (fee_rules.check_grid): finalised after the dedupe below
+                        "_grid_id": grid_id,
+                        "_grid_cols": len(columns),
+                        "_grid_row_label": label if _norm(label) in _norm(tier_label) else tier_label,
+                        "_grid_col_label": col["name"],
                     })
                 continue
             # Try LAST cell first (typical price column), then walk left
@@ -382,7 +394,47 @@ def parse_pricing_tables(
             continue
         seen.add(key)
         out.append(t)
+    _finish_grids(out)
     return out
+
+
+def _norm(label: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", (label or "").lower())).strip()
+
+
+def _modal_body_len(row_cells: List[List[str]]) -> int:
+    """The most common cell count among the body rows that carry a price (0 when none)."""
+    counts: Dict[int, int] = {}
+    for cells in row_cells[1:]:
+        if len(cells) >= 2 and any(_parse_price(c) is not None for c in cells[1:] if c):
+            counts[len(cells)] = counts.get(len(cells), 0) + 1
+    return max(counts, key=lambda n: (counts[n], n)) if counts else 0
+
+
+def _header_aligned(row_cells: List[List[str]]) -> bool:
+    """A grid's column indexes are read off the header row; a header whose cell count differs from the body rows'
+    (colspan / rowspan) shifts every column, so such a table is not read (Brief F item 2: the ESMO label shift)."""
+    modal = _modal_body_len(row_cells)
+    return modal == 0 or len(row_cells[0]) == modal
+
+
+def _finish_grids(tiers: List[Dict[str, Any]]) -> None:
+    """Set `_grid_rows` / `_grid_row` on every grid tier: rows are the distinct row labels that survived the dedupe, in
+    page order (so a duplicated row can never make the declared count disagree with the labels)."""
+    order: Dict[str, List[str]] = {}
+    for t in tiers:
+        gid = t.get("_grid_id")
+        if not gid:
+            continue
+        labels = order.setdefault(gid, [])
+        key = _norm(t["_grid_row_label"])
+        if key not in labels:
+            labels.append(key)
+    for t in tiers:
+        gid = t.get("_grid_id")
+        if gid:
+            t["_grid_rows"] = len(order[gid])
+            t["_grid_row"] = order[gid].index(_norm(t["_grid_row_label"]))
 
 
 def html_has_pricing_tables(html: str) -> bool:

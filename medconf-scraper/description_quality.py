@@ -353,7 +353,24 @@ welcome welcoming look forward returning returns return once again mark third an
 details follow soon further more information thank everyone participated""".split())
 
 
-def _uninformative(t: str, title: str, city, venue_name, min_words: int = MIN_WORDS, max_left: int = 4) -> bool:
+# Row 1654 (data contract ON only): "The course takes place at Bedruthan Hotel & Spa in Mawgan Porth, Cornwall, on 12 and 13
+# January 2027." The WHOLE "takes place at X in Y, Z, on <dates>" clause is filler - not just the words a gazetteer knows.
+_PLACE_CLAUSE_RX = re.compile(
+    r"(?i)\b(?:(?:will\s+)?(?:take|takes|taking)\s+place|(?:will\s+be\s+|is\s+|being\s+)?held|hosted|located|based)\s+"
+    r"(?:at|in|near|outside)\b[^.!?]*")
+
+
+def _contract_on_for_row(row) -> bool:
+    """True when the data contract is ON for the row's source (env DATA_CONTRACT_SOURCES). Never raises."""
+    try:
+        import data_contract
+        return bool(data_contract.contract_on((row or {}).get("source_id")))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _uninformative(t: str, title: str, city, venue_name, min_words: int = MIN_WORDS, max_left: int = 4,
+                   strip_place_clause: bool = False) -> bool:
     """Round C: dates and places are allowed in a description, but a short text that ONLY says when and where the event
     happens, or invites to it ("The ESMO ... Congress 2027 will take place from 16 to 18 June 2027 in Vienna, Austria.",
     "Join us on 16 March at the studio, Birmingham, for the BSG ... event") describes nothing. True when the text is
@@ -372,7 +389,8 @@ def _uninformative(t: str, title: str, city, venue_name, min_words: int = MIN_WO
     except Exception:  # noqa: BLE001
         known = lambda w: False  # noqa: E731
     dated = re.search(r"\b" + _MON + r"\b|\b(?:mon|tues?|wednes|thurs?|fri|satur|sun)day\b|\b20\d\d\b", t, re.I) is not None
-    s = re.sub(r"\b\d{1,4}(?:st|nd|rd|th)?\b|\b" + _MON + r"\b|\b(?:mon|tues?|wednes|thurs?|fri|satur|sun)day\b", " ", t.lower())
+    t_words = _PLACE_CLAUSE_RX.sub(" ", t) if strip_place_clause else t
+    s = re.sub(r"\b\d{1,4}(?:st|nd|rd|th)?\b|\b" + _MON + r"\b|\b(?:mon|tues?|wednes|thurs?|fri|satur|sun)day\b", " ", t_words.lower())
     left, placed = 0, False
     for w in re.findall(r"[a-z]{3,}", s):
         if w in _STOP or w in _FILLER_WORDS or w in _DATEPLACE_FILLER or w in skip or w in pskip or known(w):
@@ -1513,7 +1531,8 @@ def describes_event(text: str, row: dict) -> DescribesResult:
         hit = _about_something_else(sent, sent)
         if hit:
             return DescribesResult(False, hit[0], hit[1][:80])
-    if _uninformative(t, title, row.get("city"), row.get("venue_name"), min_words=1, max_left=2):
+    strict = _contract_on_for_row(row)               # row-1654 rule: only for a source the data contract is ON for
+    if _uninformative(t, title, row.get("city"), row.get("venue_name"), min_words=1, max_left=2, strip_place_clause=strict):
         return DescribesResult(False, "venue_or_date_only", "states only when / where the event is")
     first_sentence = (_split_sentences(t) or [t])[0]
     if CONTINUATION_RX.match(first_sentence) and not _names_subject(first_sentence, title):
@@ -1524,9 +1543,37 @@ def describes_event(text: str, row: dict) -> DescribesResult:
         first = (_split_sentences(t) or [t])[0]
         if not (INTRO_RX.search(first) or _IMPERATIVE_RX.match(first)) or CONTINUATION_RX.match(first):
             return DescribesResult(False, "not_about_event", "names neither the event nor its subject")
-    if _ORGANISED_BY_ONLY_RX.match(t) or not (_KIND_RX.search(t) or _COVERS_RX.search(t)):
+    core = _without_takes_place(t) if strict else t   # strict: the deictic subject of a "takes place at ..." sentence is not a kind
+    if _ORGANISED_BY_ONLY_RX.match(t) or not (_KIND_RX.search(core) or _COVERS_RX.search(core)):
+        if strict and core != t and (_KIND_RX.search(t) or _COVERS_RX.search(t)):
+            return DescribesResult(False, "venue_or_date_only", "says only where / when the event takes place")
         return DescribesResult(False, "no_event_kind", "does not say what the event is or covers")
     return DescribesResult(True)
+
+
+def _without_takes_place(t: str) -> str:
+    """`t` without its "<subject> takes place / will be held ..." clauses: the clause is cut at its verb, and a sentence whose
+    remaining head is only a short subject ("The course", "This two-day course") is dropped altogether."""
+    out = []
+    for sent in _split_sentences(t):
+        m = _TAKE_PLACE_RX.search(sent)
+        if not m:
+            out.append(sent)
+            continue
+        head = sent[:m.start()].strip(" ,;")
+        if len(_words(head)) <= 5 and not _COVERS_RX.search(head):
+            continue
+        out.append(head)
+    return " ".join(out)
+
+
+def describes_event_gated(text: str, row: dict) -> DescribesResult:
+    """describes_event; for a row whose source the data contract is ON for, data_contract.describes_event_strict (the same
+    rule plus a sentence that only says when / where). The call every publishing / scanning path uses."""
+    if _contract_on_for_row(row):
+        import data_contract
+        return data_contract.describes_event_strict(text, row)
+    return describes_event(text, row)
 
 
 # ---- trim
@@ -1688,7 +1735,7 @@ def trim_for_publish(text: str, row: dict, prices=None) -> TrimResult:
         sentence_tags = [x for x in removed if x != "postcode"]
         return TrimResult(None, removed, (sentence_tags or removed or ["empty"])[0])
     out = " ".join(kept)
-    res = describes_event(out, row)
+    res = describes_event_gated(out, row)
     if not res.ok:
         return TrimResult(None, removed, res.reason)
     return TrimResult(out, removed, None)

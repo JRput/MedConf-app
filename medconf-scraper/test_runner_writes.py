@@ -10,7 +10,12 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from remediator import runner
+from test_support_remediator_db import remediator_db_bridge  # noqa: F401  (F4: writes go through database.py)
+
+pytestmark = pytest.mark.usefixtures("remediator_db_bridge")
 
 SRC = "https://e.org/x"
 
@@ -308,13 +313,15 @@ def test_abstract_status_side_finding_happy_path(monkeypatch):
     assert "abstract_status" in {p["field"] for p in applied}
 
 
-def test_rpc_non_int_result_is_not_success(caplog):
+def test_rpc_non_int_result_is_not_success(caplog, monkeypatch):
     class _SBStub:
         def rpc(self, name, params):
             return SimpleNamespace(execute=lambda: SimpleNamespace(data=[{"x": 1}]))
 
+    stub = _SBStub()
+    monkeypatch.setattr(runner, "_get_supabase", lambda: stub)
     with caplog.at_level(logging.WARNING):
-        ok = runner._patch_row(_SBStub(), 1, "pricing",
+        ok = runner._patch_row(stub, 1, "pricing",
                                [{"tier_label": "M", "price_gbp": 1}])
     assert ok is False
     assert "unexpected tier rpc result" in caplog.text
@@ -328,8 +335,9 @@ def _loc_sb(**extra):
     return _SB({"conferences": [row]}), row
 
 
-def test_city_patch_writes_region_and_country_together():
+def test_city_patch_writes_region_and_country_together(monkeypatch):
     sb, row = _loc_sb()
+    monkeypatch.setattr(runner, "_get_supabase", lambda: sb)
     ok = runner._patch_row(sb, 1, "city", "Leeds", expected=None, evidence=(SRC, "own_page"), row=dict(row))
     assert ok
     (table, op, payload), = sb.writes
@@ -338,8 +346,9 @@ def test_city_patch_writes_region_and_country_together():
     assert sb.tables["conferences"][0]["region"] == "Yorkshire and the Humber"
 
 
-def test_city_patch_is_skipped_when_region_changed_since_read():
+def test_city_patch_is_skipped_when_region_changed_since_read(monkeypatch):
     sb, row = _loc_sb()
+    monkeypatch.setattr(runner, "_get_supabase", lambda: sb)
     read = dict(row)
     sb.tables["conferences"][0]["region"] = "Scotland"        # a moderator edit between read and write
     ok = runner._patch_row(sb, 1, "city", "Leeds", expected=None, evidence=(SRC, "own_page"), row=read)
@@ -347,16 +356,18 @@ def test_city_patch_is_skipped_when_region_changed_since_read():
     assert sb.tables["conferences"][0]["city"] is None
 
 
-def test_city_patch_without_a_row_is_the_plain_patch():
+def test_city_patch_without_a_row_is_the_plain_patch(monkeypatch):
     sb, _row = _loc_sb()
+    monkeypatch.setattr(runner, "_get_supabase", lambda: sb)
     assert runner._patch_row(sb, 1, "city", "Leeds", expected=None, evidence=(SRC, "own_page"))
     (_t, _o, payload), = sb.writes
     assert "region" not in payload and "country" not in payload
 
 
-def test_country_is_not_written_when_the_row_has_no_country_column():
+def test_country_is_not_written_when_the_row_has_no_country_column(monkeypatch):
     row = _conf(city=None, region=None, event_format="in_person")
     sb = _SB({"conferences": [row]})
+    monkeypatch.setattr(runner, "_get_supabase", lambda: sb)
     assert runner._patch_row(sb, 1, "city", "Leeds", expected=None, evidence=(SRC, "own_page"), row=dict(row))
     (_t, _o, payload), = sb.writes
     assert "country" not in payload and payload["region"] == "Yorkshire and the Humber"

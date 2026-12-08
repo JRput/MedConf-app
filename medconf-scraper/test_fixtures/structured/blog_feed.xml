@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Example Blog</title><link>https://blog.example.org/</link>
+<item><title>News post</title><link>https://blog.example.org/news-post/</link><pubDate>Mon, 07 Dec 2026 09:00:00 +0000</pubDate><description>Plain news item.</description></item>
+</channel></rss>

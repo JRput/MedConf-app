@@ -186,6 +186,7 @@ class EanmExtractor(BaseExtractor):
     """European Association of Nuclear Medicine — Calendar of Events (Stec REST API)."""
 
     SOURCE_TYPE = "api_feed"
+    SPECIALTY_V2 = True
 
     # ------------------------------------------------------------------ #
     # Phase A — walk the REST API
@@ -697,7 +698,7 @@ Respond with valid JSON only, no markdown, no extra text:
         if not specialty and re.search(r"(?i)neuroscience|neurolog", title):
             specialty = "Neurology"
         if not specialty:
-            specialty = classify_specialty(title)
+            specialty = self.classify_specialty_for_source(title)
 
         if description and len(description) >= 40:
             result["description"] = cut_at_sentence(description, 700)

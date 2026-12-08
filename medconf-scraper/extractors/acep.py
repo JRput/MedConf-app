@@ -57,6 +57,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 from .description_text import cut_at_sentence
+from .organiser import clean_organiser_name
 from logger import logger
 
 SITE = "https://www.acep.org"
@@ -114,10 +115,23 @@ def _organiser_url(website: Optional[str]) -> Optional[str]:
     if w.startswith("/"):
         return SITE + w
     if re.match(r"(?i)^https?://", w):
-        return w
+        # a real http(s) URL: a dotted host, no whitespace ("http://OHIO CHAPTER ACEP" is free text, not a link)
+        if re.fullmatch(r"(?i)https?://(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?", w):
+            return w
+        return None
     if re.match(r"(?i)^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?$", w):
         return "https://" + w
     return None  # free text such as "OHIO CHAPTER ACEP"
+
+
+def organiser_name_from_sponsor(sponsor: Optional[str]) -> Optional[str]:
+    """The API `Sponsor` field is the organising body ("Hospital Procedures Consultants", "OHIO CHAPTER ACEP", "GCEP").
+    Used only when it names a body (organiser.clean_organiser_name: not a person, not a placeholder). The bare "ACEP" is
+    spelled out. Level 2: a chapter keeps the name it gave itself."""
+    name = clean_organiser_name(sponsor)
+    if name and name.upper() == "ACEP":
+        return "American College of Emergency Physicians"
+    return name
 
 
 _HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; MedConf/1.0)"}
@@ -277,6 +291,30 @@ def _state_forms(region: Optional[str]) -> Optional[List[str]]:
     return None
 
 
+_ROAD_END_RX = re.compile(
+    r"(?i)\b(?:drive|dr|street|st|road|rd|avenue|ave|boulevard|blvd|way|lane|ln|parkway|pkwy|highway|hwy|court|ct|circle|"
+    r"trail)\.?$")
+
+
+def _bad_venue(venue: Optional[str], city: Optional[str] = None) -> bool:
+    """True when a 'venue' is not a venue: a street ("West Buena Vista Drive", "1970 West Broad St."), a US state
+    ("Maryland", "OH"), a "City, State" string ("Irving, Texas") or just the city again (Brief F item 1)."""
+    v = re.sub(r"\s+", " ", (venue or "")).strip(" ,.")
+    if not v:
+        return False
+    low = v.lower()
+    if re.match(r"\d", v) or _ROAD_END_RX.search(v):
+        return True
+    if low in _STATES or v.upper() in _ABBR_TO_STATE or low in ("united states", "usa", "us"):
+        return True
+    m = re.fullmatch(r"[^,]+,\s*([A-Za-z .]+)", v)
+    if m:
+        tail = m.group(1).strip(" .")
+        if tail.lower() in _STATES or tail.upper() in _ABBR_TO_STATE or tail.lower() in ("united states", "usa"):
+            return True
+    return bool(city and low == city.strip().lower())
+
+
 _MULTIWORD_CITIES = ("lake buena vista", "salt lake city", "kansas city", "oklahoma city", "palm springs",
                      "baton rouge", "grand rapids", "new orleans", "san antonio", "san diego",
                      "san francisco", "las vegas", "los angeles", "fort worth", "st. louis",
@@ -326,12 +364,14 @@ def _find_location(text: str, region: Optional[str]) -> Dict[str, Optional[str]]
     # Street address with zip: "<Venue> 1970 West Broad St. Columbus, OH 43223"
     m = re.search(rf"((?:[A-Z][\w'’&.\-]*\s){{1,5}}(?:{_VENUE_KW}))\s+\d+ [^,]{{3,40}}?,?\s+"
                   rf"([A-Z][a-z]+(?: [A-Z][a-z]+)?),\s*(?:{st})\s+\d{{5}}", t)
-    if m:
+    if m and not _bad_venue(m.group(1), m.group(2)):
         return {"venue_name": m.group(1).strip(), "city": m.group(2).strip()}
     tok = r"[A-Z][A-Za-z.'’&\-]*"
     for m in re.finditer(rf"((?:{tok} ){{0,7}}{tok}),\s*(?:{st})\b", t):
         chunk = m.group(1)
         venue, city = _split_venue_city(chunk)
+        if venue and _bad_venue(venue, city):
+            venue = None                       # a street / state / "City, State" is not a venue
         if city and re.fullmatch(rf"{tok}(?: {tok}){{0,2}}", city) and \
                 city.lower() not in ("the", "in", "at", "join", "hotel", "event", "location"):
             return {"venue_name": venue, "city": city}
@@ -382,6 +422,7 @@ class AcepExtractor(BaseExtractor):
     """ACEP master calendar — JSON API listing + server-rendered detail pages."""
 
     SOURCE_TYPE = "api_feed"
+    SPECIALTY_V2 = True
 
     # ------------------------------------------------------------------ #
     # Phase A — one API call, 3-try retry.
@@ -547,6 +588,11 @@ class AcepExtractor(BaseExtractor):
                   "cpd_points", "cpd_accredited", "organiser_url"):
             if shell.get(k) is not None:
                 result[k] = shell[k]
+        if result.get("venue_name") and _bad_venue(result["venue_name"], result.get("city")):
+            result.pop("venue_name")          # a street / state / "City, State" from the API is not a venue
+        name = organiser_name_from_sponsor(shell.get("sponsor"))
+        if name:
+            result["organiser_name"] = name
 
         mch = self._grab(html, "mcEvent-title") or None
         if mch and not title:
@@ -567,6 +613,10 @@ class AcepExtractor(BaseExtractor):
         self._follow_registration(result, shell)
         self._fill_location(result, shell, html)
         result.pop("_same_edition", None)
+        # Evidence (Brief F item 1): venue/city kept in `result` were read from the API or a page this run. Declaring them
+        # makes scraper.py re-detail non-destructive (`_evidence_aware`): an organiser page that answers 403 for one night
+        # can no longer null a stored venue, while a value found now still replaces a wrong stored one.
+        result["_evidence"] = [k for k in ("venue_name", "city") if result.get(k)] + ["event_format", "event_type"]
 
         if "cpd_points" not in result:
             m = re.search(r"(?is)mcEvent-cme-hours[^>]*>\s*([\d.]+)", html)
@@ -686,8 +736,9 @@ class AcepExtractor(BaseExtractor):
             if kind in ("microsite", "travel") and result.get("_same_edition") is False:
                 found.pop("venue_name", None)   # microsite names another edition's venue
             elif kind in ("microsite", "travel") and not result.get("venue_name"):
+                # the microsite's own "Join us at <Venue>" sentence wins over a venue guessed from the address block
                 v = _microsite_venue(text)
-                if v and not found.get("venue_name"):
+                if v and not _bad_venue(v, found.get("city") or result.get("city")):
                     found["venue_name"] = v
             if found.get("city") and not result.get("city"):
                 result["city"] = found["city"]
@@ -755,7 +806,7 @@ Respond with valid JSON only, no markdown:
                     except Exception as e:
                         logger.warning(f"ACEP soft-fields JSON parse failed: {e}")
         if not out.get("specialty"):
-            out["specialty"] = classify_specialty(title, text) or "Emergency Medicine"
+            out["specialty"] = self.classify_specialty_for_source(title, text) or "Emergency Medicine"
         if not out.get("description"):
             for line in re.split(r"\n+", body or ""):
                 line = line.strip()

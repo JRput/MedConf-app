@@ -7,6 +7,14 @@ Listing `/events/event_list.asp` (page N = `?DGPCrSrt=&DGPCrPg=N`, 15 rows a pag
 "Go to Upcoming Event List" link. Fees are not published in the calendar: the body links out (organiser site, or the society's own
 `/page/...` microsite page) and the shared discovery engine follows that link (`organiser_url`) behind its identity gate.
 
+RSS route (Brief F item 7). Behind a bot challenge the calendar HTML (listing and detail pages) answers 403 "Just a moment", but every
+YourMembership site publishes its public events feed at `<ROOT>/resource/rss/events.rss` (it 301s to the static copy on
+cdn.ymaws.com, which answers a plain GET). When the listing page cannot be fetched, `list_shells_override` reads that feed instead: one
+`<item>` per event (title, `eventdetails.aspx?id=` link, HTML description, `pubDate` = the start date). It goes through the default
+fetcher (no browser, no workaround of any kind) and robots.txt is consulted for the feed URL and the CDN URL it redirects to. A
+feed shell has no end date, place or fees; its detail comes from the feed item itself (`rss_detail`) when the event page cannot be
+read, and from the page as usual when it can. The existing calendar path is unchanged and is always tried first.
+
 A subclass sets ROOT / SOCIETY / DEFAULT_SPECIALTY and may override `extra_shells()` (events the calendar does not list). Every dropped
 title is logged at INFO. No LLM calls: description is the first real body paragraph, specialty the society's own field (DEFAULT_SPECIALTY).
 """
@@ -23,6 +31,7 @@ from logger import logger
 from .abstract_classifier import classify_submission
 from .base import BaseExtractor
 from .http_fetch import fetch_html
+from .organiser import clean_organiser_name, find_organiser
 from .pricing_tables import parse_pricing_tables
 from .tribe_events import html_to_lines
 from .description_text import cut_at_sentence
@@ -141,6 +150,66 @@ def parse_detail(html: str, root: str) -> Dict[str, Any]:
     out["body_lines"] = html_to_lines(re.sub(r"\s*\n\s*", " ", body))      # source line wraps are not paragraph breaks
     out["links"] = [(_clean(m.group(2)), html_lib.unescape(m.group(1)))
                     for m in re.finditer(r"""(?is)<a\b[^>]*href=["']([^"'#][^"']*)["'][^>]*>(.*?)</a>""", body)]
+    return out
+
+
+RSS_PATH = "/resource/rss/events.rss"
+_RSS_DATE_RE = re.compile(r"(?i)^\s*(?:[a-z]{3},\s*)?(\d{1,2})\s+([a-z]{3})[a-z]*\s+(\d{4})\b")
+_MON3 = {m: i + 1 for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
+
+
+def parse_rss(xml: str, root: str) -> List[Dict[str, Any]]:
+    """YourMembership events RSS -> [{id, title, url, start_date, description_html}] in feed order (past rows included).
+    `pubDate` is the event's start date (the date part as the site prints it); the feed has no end date, place or fee.
+    The booking url is normalised to the calendar's own `/events/EventDetails.aspx?id=<id>` form so a row found through the feed and
+    the same row found through the calendar share one source_url. Items without id, title or a readable date are skipped. Pure."""
+    import xml.etree.ElementTree as ET
+    try:
+        tree = ET.fromstring((xml or "").strip().encode("utf-8") if isinstance(xml, str) else xml)
+    except ET.ParseError:
+        return []
+    out: List[Dict[str, Any]] = []
+    for it in tree.iter("item"):
+        title = _clean(it.findtext("title") or "")
+        link = (it.findtext("link") or "").strip()
+        im = re.search(r"(?i)eventdetails\.aspx\?id=(\d+)", link)
+        dm = _RSS_DATE_RE.match(it.findtext("pubDate") or "")
+        if not title or not im or not dm or dm.group(2).lower() not in _MON3:
+            continue
+        start = _iso(dm.group(1), f"{_MON3[dm.group(2).lower()]:02d}", dm.group(3))
+        if not start:
+            continue
+        out.append({"id": im.group(1), "title": title, "url": f"{root}/events/EventDetails.aspx?id={im.group(1)}",
+                    "start_date": start, "description_html": it.findtext("description") or ""})
+    return out
+
+
+def rss_detail(shell: Dict[str, Any], society: str, default_specialty: str, root: str) -> Dict[str, Any]:
+    """Detail for a feed-listed event whose page could not be read: title, start date, the first real paragraph of the feed
+    description, the first outbound link as organiser_url, a place only when the title names a city after the year. Pure."""
+    out: Dict[str, Any] = {"society": society, "conference_name": shell["title"], "start_date": shell["start_date"],
+                           "specialty": default_specialty}
+    lines = html_to_lines(re.sub(r"\s*\n\s*", " ", shell.get("description_html") or ""))
+    desc = next((l for l in lines if len(l) >= 60 and re.match(r"[A-Za-z\"'(0-9]", l)
+                 and not re.match(r"(?i)^(website|register|info|click|please click)\b", l)), None)
+    if desc:
+        if len(desc) > 400:
+            cut = desc[:400]
+            idx = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+            desc = cut[:idx + 1] if idx >= 150 else cut_at_sentence(desc, 400)
+        out["description"] = re.sub(r"\s+([.,;:!?])", r"\1", desc)
+    links = [(_clean(m.group(2)), html_lib.unescape(m.group(1)))
+             for m in re.finditer(r"""(?is)<a\b[^>]*href=["']([^"'#][^"']*)["'][^>]*>(.*?)</a>""", shell.get("description_html") or "")]
+    org = pick_organiser(links, shell["booking_url"], root)
+    if org and org != shell["booking_url"]:
+        out["organiser_url"] = org
+    if _ONLINE_RE.search(shell["title"]):
+        out["event_format"] = "online"
+    elif city_from_title(shell["title"]):
+        out["city"] = city_from_title(shell["title"])
+    name = find_organiser(shell.get("description_html") or "", {}, society)
+    if name:
+        out["organiser_name"] = name
     return out
 
 
@@ -264,8 +333,8 @@ class CommunityCalendarExtractor(BaseExtractor):
             html = fetch_html(url, browser=getattr(self, "browser", None), expect_selector="#SpContent")
             if not html:
                 if page_no == 1:
-                    logger.warning(f"{self.SOCIETY} calendar: listing fetch failed")
-                    return []
+                    logger.warning(f"{self.SOCIETY} calendar: listing fetch failed; trying the public events RSS feed")
+                    return self._rss_shells(today)
                 break
             if page_no == 1:
                 first_page_empty = empty_signal(html)
@@ -297,6 +366,38 @@ class CommunityCalendarExtractor(BaseExtractor):
                            f"not recorded as verified empty")
         return shells
 
+    def _rss_shells(self, today: str) -> List[Dict[str, Any]]:
+        """Upcoming events from the site's public RSS feed ([] when it cannot be read; never a challenge workaround): the
+        default fetcher without a browser, robots.txt checked for the feed URL and for the CDN URL it redirects to."""
+        feed = self.ROOT + RSS_PATH
+        cdn = f"https://cdn.ymaws.com/{urlparse(self.ROOT).netloc}{RSS_PATH}"
+        for u in (feed, cdn):
+            if not robots_gate.allowed(u):
+                logger.info(f"{self.SOCIETY} calendar: robots.txt disallows {u}; RSS route not used")
+                return []
+        xml = fetch_html(feed, browser=None, headers={"Accept": "application/rss+xml, application/xml;q=0.9, */*;q=0.8"})
+        if not xml:
+            logger.warning(f"{self.SOCIETY} calendar: RSS feed fetch failed; no listing route")
+            return []
+        rows = parse_rss(xml, self.ROOT)
+        shells: List[Dict[str, Any]] = []
+        dropped: List[str] = []
+        for r in rows:
+            if r["start_date"] < today:
+                dropped.append(f"{r['title']} (started {r['start_date']})")
+            elif not is_relevant(r["title"]):
+                dropped.append(f"{r['title']} (administrative)")
+            else:
+                shells.append({"title": r["title"], "booking_url": r["url"], "start_date": r["start_date"],
+                               "description_html": r["description_html"], "_rss": True})
+        for t in dropped:
+            logger.info(f"{self.SOCIETY} calendar (rss): dropped {t!r}")
+        extras = self.extra_shells()
+        have = {s["booking_url"] for s in shells}
+        shells.extend(s for s in extras if s["booking_url"] not in have)
+        logger.info(f"{self.SOCIETY} calendar (rss): {len(shells)} kept of {len(rows)} listed ({len(dropped)} dropped, {len(extras)} extra)")
+        return shells
+
     def extract_detail(self, page, shell: Dict[str, Any], llm_call: Callable[[str], Optional[str]]) -> Dict[str, Any]:
         url = shell.get("booking_url") or ""
         if shell.get("_extra"):
@@ -308,6 +409,8 @@ class CommunityCalendarExtractor(BaseExtractor):
             html = ""
         if "SpTitleBar" not in html:
             html = fetch_html(url, browser=getattr(self, "browser", None), loaded_page=page) or html
+        if shell.get("_rss") and "SpTitleBar" not in (html or ""):
+            return rss_detail(shell, self.SOCIETY, self.DEFAULT_SPECIALTY, self.ROOT)      # event page unreadable: the feed item is the page
         d = parse_detail(html, self.ROOT)
         title = shell.get("title") or d.get("title") or ""
         out: Dict[str, Any] = {"society": self.SOCIETY}
@@ -357,6 +460,9 @@ class CommunityCalendarExtractor(BaseExtractor):
         if cm:
             out["cpd_points"], out["cpd_accredited"] = float(cm.group(1)), True
         out["specialty"] = self.DEFAULT_SPECIALTY      # single-specialty society calendar: the shared classifier mis-tags spine courses as MSK
+        org = find_organiser(d.get("body_html") or "", {}, self.SOCIETY)
+        if org:
+            out["organiser_name"] = org            # only when the event body names one ("Organised by: ...")
         return out
 
     def _fetch_checked(self, url: str, expect: str) -> Optional[str]:

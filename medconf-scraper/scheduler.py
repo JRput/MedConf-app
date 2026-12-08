@@ -10,7 +10,7 @@ from database import (
     close_passed_abstract_deadlines,
     update_source_last_full_walk,
 )
-from scraper import scrape_source
+from scraper import scrape_source, finish_shape
 from logger import log_scrape_run, logger
 
 
@@ -23,7 +23,7 @@ def run_all_sources() -> None:
 
     for source in sources:
         logger.info(f"Starting scrape for source {source['id']}: {source['source_name']}")
-        summary = scrape_source(source)
+        summary = finish_shape(scrape_source(source))   # Brief F6 shape fingerprint (+ red on an alarm, contract sources)
         log_scrape_run(summary)
         if summary["status"] in ("success", "partial"):
             try:

@@ -73,34 +73,54 @@ def test_explicit_list_parsing_and_decision():
     assert R.decide_tiers_explicit([])[0] == "none"
 
 
-# ---- FV1c
-class _Resp:
-    def __init__(self, data): self._d = data
-    def raise_for_status(self): pass
-    def json(self): return self._d
+# ---- FV1c (writes go through database.py; fake Supabase client)
+def _db(monkeypatch, tiers, rows=()):
+    import database
+    from test_database_fake import FakeSB
+    sb = FakeSB({"pricing_tiers": tiers, "conferences": list(rows)})
+    monkeypatch.setattr(database, "supabase", sb)
+    monkeypatch.delenv("DATA_CONTRACT_SOURCES", raising=False)
+    return sb
 
 
-class _Client:
-    def __init__(self): self.calls = []
-    def delete(self, url, **kw):
-        self.calls.append(url)
-        return _Resp([{"id": 1}, {"id": 2}])
-
-
-def test_delete_decided_tiers_skips_when_ids_changed():
-    c = _Client()
+def test_delete_decided_tiers_skips_when_ids_changed(monkeypatch):
+    sb = _db(monkeypatch, [{"id": i, "conference_id": 7, "tier_label": l} for i, l in ((1, "a"), (2, "b"), (3, "c"))])
     decided = [{"id": 1, "tier_label": "a"}, {"id": 2, "tier_label": "b"}]
-    fetcher = lambda ids: {7: [{"id": 1, "tier_label": "a"}, {"id": 2, "tier_label": "b"}, {"id": 3, "tier_label": "c"}]}
-    assert R.delete_decided_tiers(c, "http://x", {}, 7, decided, fetcher) == 0
-    assert c.calls == []
+    fetcher = lambda ids: {7: [dict(t) for t in sb.tables["pricing_tiers"]]}
+    assert R.delete_decided_tiers(7, decided, fetcher) == 0
+    assert len(sb.tables["pricing_tiers"]) == 3
 
 
-def test_delete_decided_tiers_deletes_exact_ids():
-    c = _Client()
+def test_delete_decided_tiers_deletes_exact_ids(monkeypatch):
+    sb = _db(monkeypatch, [{"id": i, "conference_id": 7, "tier_label": l} for i, l in ((1, "a"), (2, "b"))])
     decided = [{"id": 1, "tier_label": "a"}, {"id": 2, "tier_label": "b"}]
-    fetcher = lambda ids: {7: list(decided)}
-    assert R.delete_decided_tiers(c, "http://x", {}, 7, decided, fetcher) == 2
-    assert c.calls == ["http://x/rest/v1/pricing_tiers?conference_id=eq.7&id=in.(1,2)"]
+    fetcher = lambda ids: {7: [dict(t) for t in sb.tables["pricing_tiers"]]}
+    assert R.delete_decided_tiers(7, decided, fetcher) == 2
+    assert sb.tables["pricing_tiers"] == []
+
+
+def test_contract_on_the_deleted_tiers_are_copied_first(monkeypatch):
+    sb = _db(monkeypatch, [{"id": 1, "conference_id": 7, "tier_label": "a"}], rows=[{"id": 7, "source_id": 5}])
+    monkeypatch.setenv("DATA_CONTRACT_SOURCES", "5")
+    decided = [{"id": 1, "tier_label": "a"}]
+    assert R.delete_decided_tiers(7, decided, lambda ids: {7: [dict(t) for t in sb.tables["pricing_tiers"]]}, source_id=5) == 1
+    assert [c["old_value"]["tier_label"] for c in sb.tables["data_quarantine"]] == ["a"]
+    assert sb.tables["data_quarantine"][0]["reason_code"] == "document_pricing"
+
+
+def test_apply_row_link_reset_is_cas_and_never_touches_an_archived_row(monkeypatch):
+    row = {"id": 5, "source_id": 3, "source_url": "https://x/event", "booking_url": "https://a/b.pdf", "archived": False}
+    sb = _db(monkeypatch, [], rows=[dict(row, listing_hash="h", remediation_attempted_at="t")])
+    res = R.apply_row(row, "none", [], {"booking_url": "reset", "organiser_url": "ok"})
+    c = sb.tables["conferences"][0]
+    assert res == {"tiers": 0, "links": 1, "skipped": 0}
+    assert c["booking_url"] == "https://x/event" and c["listing_hash"] is None and c["remediation_attempted_at"] is None
+    # edited since the read: skipped
+    sb2 = _db(monkeypatch, [], rows=[dict(row, booking_url="https://other/now")])
+    assert R.apply_row(row, "none", [], {"booking_url": "reset"}) == {"tiers": 0, "links": 0, "skipped": 1}
+    # archived since the read: skipped
+    sb3 = _db(monkeypatch, [], rows=[dict(row, archived=True)])
+    assert R.apply_row(row, "none", [], {"booking_url": "reset"})["links"] == 0 and sb3.tables["conferences"][0]["booking_url"] == "https://a/b.pdf"
 
 
 def test_labels_match_strict():
@@ -125,11 +145,3 @@ def test_year_rule_uses_title_years():
     assert not R.document_is_bad("fees-2026-2027.pdf", 2027)[0]
     assert R.document_is_bad("aaos-2026-reg-rates.pdf", 2027)[0]
     assert R.document_is_bad("rates-2024.pdf", 2027, "Meeting 2027")[0]
-
-
-def test_patch_urls_include_archived_guard():
-    row = {"id": 5, "booking_url": "https://a/b c.pdf"}
-    u = R.link_patch_url("http://x", row, "booking_url")
-    assert u == "http://x/rest/v1/conferences?id=eq.5&archived=eq.false&booking_url=eq.https%3A//a/b%20c.pdf" \
-        or ("archived=eq.false" in u and "booking_url=eq." in u)
-    assert "archived=eq.false" in R.stamp_patch_url("http://x", 5)

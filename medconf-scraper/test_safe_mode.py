@@ -18,6 +18,7 @@ import safe_fetch
 from extractors import abstract_classifier, http_fetch
 from remediator import explorer, fetcher, pdf_text, runner
 import vision
+from test_support_remediator_db import remediator_db_bridge  # noqa: F401  (F4: writes go through database.py)
 
 _RealClient = httpx.Client
 
@@ -540,7 +541,7 @@ def test_source_1000_never_gets_url_patches(monkeypatch, found):
     assert _run(monkeypatch, 1000, found) == []
 
 
-def test_other_sources_still_get_url_patches(monkeypatch):
+def test_other_sources_still_get_url_patches(monkeypatch, remediator_db_bridge):
     urls = _run(monkeypatch, 5, True)
     assert {k for w in urls for k in w[2]} == {"organiser_url", "booking_url"}
     assert _run(monkeypatch, 5, False)  # no-fees path records organiser_url

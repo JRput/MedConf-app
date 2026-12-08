@@ -71,7 +71,7 @@ def failing_rows(rows):
         if not isinstance(text, str) or not text.strip() or r.get("description_quality") in PROTECTED:
             continue
         try:
-            v = Q.describes_event(text, r)
+            v = Q.describes_event_gated(text, r)         # strict (data_contract) for a source the contract is ON for
         except Exception:  # noqa: BLE001
             errors.append(r.get("id"))
             continue
@@ -92,7 +92,7 @@ def plan_for(row, verdict, prices=None) -> Plan:
     why = f"not_description:{verdict.reason}"
     if tr is not None and tr.text and not store_mod.same_text(tr.text, old):
         try:
-            ok = Q.describes_event(tr.text, row).ok
+            ok = Q.describes_event_gated(tr.text, row).ok
         except Exception:  # noqa: BLE001
             ok = False
         if ok:

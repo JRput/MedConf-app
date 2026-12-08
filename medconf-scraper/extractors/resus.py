@@ -209,6 +209,7 @@ def _organiser(row_html: str) -> Optional[str]:
 class ResusExtractor(BaseExtractor):
 
     SOURCE_TYPE = "course_hub"
+    SPECIALTY_V2 = True          # the title-first / menu-proof classifier (it was the only v2 caller before the per-source switch)
 
     # Binding refusal (Brief F3): centre-run courses have NO public candidate fee; the GBP 31.57 per
     # candidate is what RCUK charges the CENTRE (centre_charge.py) and must never become a tier,
@@ -294,7 +295,7 @@ class ResusExtractor(BaseExtractor):
         specialty = specialty_from_title(course_name)
         specialty_authoritative = specialty is not None
         if specialty is None:
-            specialty = classify_specialty(course_name, self._main_content(page)[:5000], v2=True)
+            specialty = classify_specialty(course_name, self._main_content(page)[:5000], v2=self.SPECIALTY_V2)
 
         # 7. Parent fields from sessions: start = earliest FUTURE session,
         #    end = latest session end (the course spans its whole schedule).

@@ -1,0 +1,10 @@
+{"post":{"name":"Posts","slug":"post","rest_base":"posts"},
+ "page":{"name":"Pages","slug":"page","rest_base":"pages"},
+ "attachment":{"name":"Media","slug":"attachment","rest_base":"media"},
+ "wp_font_face":{"name":"Font Faces","slug":"wp_font_face","rest_base":"font-families/(?P<font_family_id>[\\d]+)/font-faces"},
+ "award-holders":{"name":"Award Holders","slug":"award-holders","rest_base":"award-holders"},
+ "events":{"name":"Events","slug":"events","rest_base":"events"},
+ "profiles":{"name":"Profiles","slug":"profiles","rest_base":"profiles"},
+ "event-speakers":{"name":"Event Speakers","slug":"event-speakers","rest_base":"event-speakers"},
+ "training-courses":{"name":"Training Courses","slug":"training-courses","rest_base":"courses"},
+ "knowledge-hub-items":{"name":"Knowledge Hub Items","slug":"knowledge-hub-items","rest_base":"knowledge-hub-items"}}

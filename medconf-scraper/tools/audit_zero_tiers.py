@@ -326,13 +326,13 @@ def apply(path: Path, day: str):
         sys.exit(f"refusing: --from must be today's dry-run file zero_tiers_{day}.json")
     data = json.loads(path.read_text())
     ids = [r["id"] for r in data["results"] if r["verdict"] == "WRONG_FREE"]
-    url, hdr = _env()
+    source_of = {r["id"]: r.get("source_id") for r in data["results"]}
+    import database          # the one writer of pricing_tiers / conferences (Brief F3); lazy: importing it opens the client
     for i in ids:
-        r1 = httpx.delete(f"{url}/rest/v1/pricing_tiers?conference_id=eq.{i}", headers=hdr, timeout=60)
-        r2 = httpx.patch(f"{url}/rest/v1/conferences?id=eq.{i}", headers=hdr, timeout=60,
-                         json={"listing_hash": None, "remediation_attempted_at": None})
-        print(f"apply id={i} tiers_delete={r1.status_code} conf_patch={r2.status_code}")
-        r1.raise_for_status(); r2.raise_for_status()
+        ctx = database.tool_context("audit_zero_tiers", source_of.get(i))
+        database.delete_pricing_tiers(i, ctx=ctx, reason="wrong_free")
+        landed = database.patch_conference(i, {"listing_hash": None, "remediation_attempted_at": None}, ctx=ctx)
+        print(f"apply id={i} tiers_deleted conf_patch={'ok' if landed else 'no row'}")
     print(f"applied to {len(ids)} conferences: {ids}")
 
 

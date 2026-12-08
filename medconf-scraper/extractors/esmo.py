@@ -23,7 +23,7 @@ from typing import Dict, Any, Optional, Callable, List
 import httpx
 from playwright.sync_api import Page
 
-from .base import BaseExtractor
+from .base import BaseExtractor, ONCOLOGY_TERMS_RX
 import money
 from description_boilerplate import is_boilerplate
 from logger import logger
@@ -217,99 +217,6 @@ def _is_esmo_flagship(title: str, meeting_type_kontent: list) -> bool:
     return any(p in tl for p in flagship_patterns)
 
 
-def _pricing_from_esmo_fee_table(decoded_html: str) -> List[dict]:
-    """Extract fee tiers from ESMO's decoded fee table.
-
-    Two layouts:
-    - Simple: "Early registration ... €70 ... €350" (member | non-member)
-    - Multi-column: category rows with 2-4 prices per row (Early | Late | Full)
-
-    We detect the column layout by finding a header row that lists two or
-    three registration-timing keywords, then decompose each category row.
-    """
-    tiers: List[dict] = []
-    seen: set = set()
-
-    txt = re.sub(r"<[^>]+>", " ", decoded_html)
-    txt = _html.unescape(txt); txt = re.sub(r"\s+", " ", txt)
-
-    hdr_m = re.search(
-        r"(Early\s+registration).{0,150}?(Late\s+registration).{0,150}?"
-        r"(Full\s+registration|Standard\s+registration|Onsite)",
-        txt, re.I,
-    )
-    col_labels = ["Early registration", "Late registration",
-                  "Full registration"] if hdr_m else None
-
-    row_label_re = re.compile(
-        r"(ESMO\s+Member(?:\s+Developing\s+Countries\*?)?(?:\s+in\s+Training\*{0,3})?|"
-        r"Members?\s+affiliated\s+to\s+[A-Z]+(?:[/\-\s]+[A-Z]+)*\*{0,3}|"
-        r"Non\s+ESMO\s+Members?|Non-Member|"
-        r"Standard\s+rate|Regular\s+rate|"
-        r"Patient\s+Advocates?|Course\s+fee|Registration\s+fee|Onsite)",
-        re.I,
-    )
-
-    for lm in row_label_re.finditer(txt):
-        label = re.sub(r"\s+", " ", lm.group(1)).strip()
-        window = txt[lm.end(): lm.end() + 250]
-        prices_in_window = re.findall(r"€\s?(\d+(?:\.\d{1,2})?)", window)
-        if not prices_in_window:
-            continue
-        for idx, p in enumerate(prices_in_window[:4]):
-            try:
-                price = float(p)
-            except ValueError:
-                continue
-            if not (10 <= price <= 20000):
-                continue
-            if col_labels and idx < len(col_labels):
-                full_label = f"{col_labels[idx]} · {label}"
-            else:
-                full_label = label
-            full_label = full_label.strip()[:200]
-            key = (full_label.lower(), price)
-            if key in seen:
-                continue
-            seen.add(key)
-            tiers.append({
-                "tier_label": full_label, "price_gbp": price,
-                "currency": "EUR",
-                "is_early_bird": "early" in full_label.lower(),
-                "early_bird_deadline": None,
-            })
-
-    if not tiers:
-        # Old-style two-column table fallback
-        tier_label_re = re.compile(
-            r"(Early\s+registration(?:\s+extended)?|Late\s+registration|Onsite|"
-            r"Standard\s+registration|Course\s+fee|Registration\s+fee)",
-            re.I,
-        )
-        for m in re.finditer(r"€\s?(\d+(?:\.\d{1,2})?)", txt):
-            price = float(m.group(1))
-            if not (10 <= price <= 20000):
-                continue
-            window = txt[max(0, m.start() - 250):m.start()]
-            matches = list(tier_label_re.finditer(window))
-            if not matches:
-                continue
-            label = re.sub(r"\s+", " ", matches[-1].group(0)).strip()
-            between = txt[matches[-1].end():m.start()]
-            label = f"{label} · {'non-member' if between.count('€') >= 1 else 'member'}"
-            key = (label.lower(), price)
-            if key in seen:
-                continue
-            seen.add(key)
-            tiers.append({
-                "tier_label": label[:200], "price_gbp": price,
-                "currency": "EUR",
-                "is_early_bird": "early" in label.lower(),
-                "early_bird_deadline": None,
-            })
-    return tiers
-
-
 def _unescape_json_html(s: str) -> str:
     return re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), s)
 
@@ -382,7 +289,7 @@ def _currency_code(sym: str) -> str:
     return money.normalize_currency(sym) or sym
 
 
-def _pricing_from_registration_text(text: str) -> List[dict]:
+def _pricing_from_registration_text(text: str, grid_id: str = "esmo-registration") -> List[dict]:
     """Table-driven parse of an ESMO /registration sub-page (innerText).
 
     Header block (may span lines, tab-separated):
@@ -472,6 +379,7 @@ def _pricing_from_registration_text(text: str) -> List[dict]:
     seen: set = set()
     currency = None
     misses = 0
+    row_index: Dict[str, int] = {}          # grid metadata (fee_rules.check_grid): one index per price-bearing row
     for ln in lines[start:]:
         if not ln.strip():
             break  # blank line ends the table once rows exist
@@ -522,8 +430,58 @@ def _pricing_from_registration_text(text: str) -> List[dict]:
                 "currency": currency,
                 "is_early_bird": early,
                 "early_bird_deadline": col["deadline"] if early else None,
+                "_grid_id": grid_id,
+                "_grid_cols": len(cols) or 1,
+                "_grid_row": row_index.setdefault(label, len(row_index)),
+                "_grid_row_label": label,
+                "_grid_col_label": col["name"] if col else None,
             })
+    for t in tiers:
+        t["_grid_rows"] = len(row_index)
     return tiers
+
+
+# ---- the registration table inside the Nuxt payload (no browser) -------------------------------------------------
+_TABLE_RE = re.compile(r"(?is)<table\b.*?</table>")
+_ROW_HTML_RE = re.compile(r"(?is)<tr\b[^>]*>(.*?)</tr>")
+_CELL_HTML_RE = re.compile(r"(?is)<t[dh]\b[^>]*>(.*?)</t[dh]>")
+
+
+def _cell_lines(cell_html: str) -> str:
+    """One table cell as innerText renders it: <br> is a line break, tags go, entities decode, the payload's literal
+    backslash escapes (\\n, \\", \\/) are removed."""
+    h = cell_html.replace("\\n", " ").replace("\\t", " ").replace('\\"', '"').replace("\\/", "/")
+    h = re.sub(r"(?i)<br\s*/?>", "\n", h)
+    h = re.sub(r"(?s)<[^>]+>", " ", h)
+    h = _html.unescape(h).replace("\u00a0", " ")
+    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in h.split("\n")]
+    return "\n".join(ln for ln in lines if ln)
+
+
+def registration_tables_text(decoded: str) -> List[str]:
+    """Every <table> of an ESMO page payload (after _unescape_json_html) as tab-joined innerText: cells joined by a TAB,
+    rows by a newline - the shape `_pricing_from_registration_text` reads. Pure."""
+    out: List[str] = []
+    for tm in _TABLE_RE.finditer(decoded or ""):
+        rows = []
+        for rm in _ROW_HTML_RE.finditer(tm.group(0)):
+            cells = [_cell_lines(c) for c in _CELL_HTML_RE.findall(rm.group(1))]
+            if any(cells):
+                rows.append("\t".join(cells))
+        if rows:
+            out.append("\n".join(rows))
+    return out
+
+
+def _pricing_from_registration_payload(decoded: str, grid_id: str = "esmo-registration") -> List[dict]:
+    """Tiers from the registration table carried by an event page's Nuxt payload, parsed by the table-driven
+    `_pricing_from_registration_text` (never the flattened-text regex that shifted ESMO IO 2026's labels by one
+    column). The first table that yields tiers wins; the "Other registration fees" table yields none. Pure."""
+    for text in registration_tables_text(decoded):
+        tiers = _pricing_from_registration_text(text, grid_id=grid_id)
+        if tiers:
+            return tiers
+    return []
 
 
 _ONLINE_WORDS = re.compile(r"\b(webinar|e-?learning|webcast|online|virtual)\b", re.I)
@@ -766,6 +724,7 @@ class ESMOExtractor(BaseExtractor):
     """European Society for Medical Oncology meeting calendar."""
 
     SOURCE_TYPE = "listing"
+    SPECIALTY_V2 = True
 
     # Opt-in self-heal (scraper.py): re-detail a row with NO pricing tiers
     # whose last detail scrape is older than this many days, even when its
@@ -983,6 +942,23 @@ class ESMOExtractor(BaseExtractor):
             logger.warning(f"ESMO detail fetch failed for {url}: {e}")
             raw = ""
 
+        # Registration table from the Nuxt payload, no browser (Brief F item 2): the /registration sub-page first (the
+        # authoritative table), the event page's own payload as the fallback. Read by the table-driven parser only.
+        payload_tiers: List[dict] = []
+        reg_url = url.rstrip("/") + "/registration"
+        try:
+            with httpx.Client(timeout=30, follow_redirects=True,
+                              headers={"User-Agent": USER_AGENT}) as c:
+                rr = c.get(reg_url)
+            if rr.status_code == 200:
+                payload_tiers = _pricing_from_registration_payload(_unescape_json_html(rr.text))
+        except Exception as e:
+            logger.info(f"ESMO registration payload fetch failed for {reg_url}: {e}")
+        if not payload_tiers and raw:
+            payload_tiers = _pricing_from_registration_payload(_unescape_json_html(raw))
+        if payload_tiers:
+            out["pricing_tiers"] = payload_tiers
+
         # Playwright-rendered body text — contains the visible description
         # AND any /venue sub-page link. Reuses scraper's shared browser.
         rendered_text = ""
@@ -1036,7 +1012,8 @@ class ESMOExtractor(BaseExtractor):
         # inline fees table.
         if br is not None and br.page is not None and 'registration_subpage_url' in dir():
             pass  # variable exists
-        if br is not None and br.page is not None and locals().get("registration_subpage_url"):
+        if (br is not None and br.page is not None and locals().get("registration_subpage_url")
+                and not payload_tiers):
             try:
                 br.navigate(locals()["registration_subpage_url"])
                 br.page.wait_for_timeout(8000)
@@ -1131,13 +1108,6 @@ class ESMOExtractor(BaseExtractor):
 
         if raw:
             decoded = _unescape_json_html(raw)
-            # Registration sub-page tiers win; the main-page Nuxt payload
-            # is only a fallback when the sub-page yielded nothing.
-            if not out.get("pricing_tiers"):
-                tiers = _pricing_from_esmo_fee_table(decoded)
-                if tiers:
-                    out["pricing_tiers"] = tiers
-
             # Venue fallback — Kontent's venue is often empty. Look for
             # "The course/meeting will be held at [Name] of/in [City]"
             # or "hosted at the [Name]" in decoded HTML.
@@ -1254,6 +1224,7 @@ class ESMOExtractor(BaseExtractor):
 
         # 4. Static classification
         out["society"] = "ESMO"
-        out["specialty"] = "Oncology"
+        out["specialty"] = self.specialty_or_default(
+            out.get("conference_name") or shell.get("title") or "", "Oncology", ONCOLOGY_TERMS_RX)
 
         return out

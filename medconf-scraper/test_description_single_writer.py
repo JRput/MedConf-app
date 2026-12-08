@@ -1,7 +1,9 @@
 """Only the description writer publishes a description (TICKET_DESCRIPTIONS owner update 3, 2026-12-06, item 2).
 
 Extractors, the remediator, the community path and every tool store what they find as SOURCE TEXT (input); the only code that
-writes `conferences.description` is description_backup.py (write_with_backup + restore), and write_with_backup refuses a text
+writes `conferences.description` is database.publish_description (Brief F3 "one gate": database.py is the only module that writes
+the conferences table; description_backup.py decides whether a text may be published and calls it - write_with_backup + restore),
+and write_with_backup refuses a text
 that does not positively describe the event (description_quality.describes_event).
 
   * a static scan (AST) of every non-test module under medconf-scraper fails on any other writer: a payload sent to
@@ -26,7 +28,8 @@ import description_store
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(ROOT)
-WRITER_MODULE = "description_backup.py"
+WRITER_MODULE = "database.py"                  # the one module that writes conferences ...
+WRITER_FUNCTION = "publish_description"        # ... and the one function in it that may carry a description (description_backup calls it)
 SKIP_DIRS = {".venv", "test_fixtures", "__pycache__", "node_modules", ".git", "reports"}
 WRITE_METHODS = {"update", "insert", "upsert"}
 REST_METHODS = {"patch", "post", "put"}
@@ -201,11 +204,18 @@ def scan_tree(extra=None):
         files += source_files(extra)
     offenders = []
     for f in files:
-        if os.path.relpath(f, ROOT) == WRITER_MODULE:
-            continue                                # the one writer
         with open(f, encoding="utf-8") as fh:
-            offenders += scan_source(fh.read(), os.path.relpath(f, ROOT) if f.startswith(ROOT) else f)
+            src = fh.read()
+        if os.path.relpath(f, ROOT) == WRITER_MODULE:
+            src = _without_function(src, WRITER_FUNCTION)      # every OTHER function of database.py is scanned like any module
+        offenders += scan_source(src, os.path.relpath(f, ROOT) if f.startswith(ROOT) else f)
     return files, offenders
+
+
+def _without_function(src: str, name: str) -> str:
+    tree = ast.parse(src)
+    tree.body = [n for n in tree.body if not (isinstance(n, ast.FunctionDef) and n.name == name)]
+    return ast.unparse(tree)
 
 
 # ------------------------------------------------------------------------------------------------ the tree test
@@ -217,10 +227,12 @@ def test_no_module_but_the_description_writer_writes_conferences_description():
 
 
 def test_the_scanner_sees_the_real_writer():
-    """description_backup.py is exempt from the tree scan; the scanner must still recognise its writes (a blind scanner is useless)."""
+    """publish_description is exempt from the tree scan; the scanner must still recognise its write (a blind scanner is useless)."""
     with open(os.path.join(ROOT, WRITER_MODULE), encoding="utf-8") as fh:
         found = scan_source(fh.read(), WRITER_MODULE)
-    assert len(found) >= 2          # write_with_backup's update and restore's update
+    assert len(found) >= 1          # publish_description's update
+    with open(os.path.join(ROOT, "description_backup.py"), encoding="utf-8") as fh:
+        assert scan_source(fh.read(), "description_backup.py") == []      # the description writer no longer writes the table itself
 
 
 # ------------------------------------------------------------------------------------------------ scanner self-tests

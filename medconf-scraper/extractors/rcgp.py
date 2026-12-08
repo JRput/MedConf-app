@@ -186,6 +186,7 @@ def parse_rcgp_fee_text(text: str, start_iso: Optional[str] = None) -> List[Dict
 class RCGPExtractor(BaseExtractor):
 
     SOURCE_TYPE = "listing"
+    SPECIALTY_V2 = True
 
     def extract_detail(
         self,
@@ -623,7 +624,7 @@ Respond with valid JSON only, no markdown, no extra text:
         # (common when cloud workers hit NVIDIA rate limits). Title + listing
         # description usually contain enough signal to classify deterministically.
         if not parsed.get("specialty"):
-            heuristic = classify_specialty(shell.get("title"), text_for_llm)
+            heuristic = self.classify_specialty_for_source(shell.get("title"), text_for_llm)
             if heuristic:
                 parsed["specialty"] = heuristic
 

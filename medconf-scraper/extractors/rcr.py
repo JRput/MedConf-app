@@ -35,6 +35,36 @@ from .description_text import cut_at_sentence, prose_summary, strip_json_ld_and_
 from logger import logger
 
 
+_RCR_HQ_RX = re.compile(r"(?i)\b63\s+lincoln|lincoln['’]?s\s+inn")
+
+
+def _own_location(block: str) -> Optional[Dict[str, Any]]:
+    """venue / city / region from the event page's own "Location of the event" value (first line of `block`), else None.
+
+    "We The Curious, 1 Millennium Square, One Millennium Square, Anchor Rd, Bristol BS1 5DB" -> venue "We The Curious",
+    city Bristol. A line that names the College's own address (Lincoln's Inn Fields) is the College's venue. Online /
+    TBC lines and an empty block give None. City and region come from the shared normaliser (postcode / gazetteer);
+    nothing is guessed when it finds none. Pure."""
+    line = next((re.sub(r"\s+", " ", l).strip() for l in (block or "").splitlines() if l.strip()), "")
+    if not line or re.fullmatch(r"(?i)(?:tbc|tba|tbd|to be (?:confirmed|announced)|online|virtual|n/?a)\W*", line):
+        return None
+    if _RCR_HQ_RX.search(line):
+        return {"venue_name": "Royal College of Radiologists, 63 Lincoln's Inn Fields", "city": "London", "region": "London"}
+    venue = line.split(",")[0].strip()
+    if len(venue) < 3 or len(venue) > 150 or re.match(r"\d", venue):
+        venue = ""                      # an address starts with a number: no venue name on the line
+    import location
+    res = location.normalise(venue_name=venue or None, address_text=line, event_format="in_person")
+    out: Dict[str, Any] = {}
+    if venue:
+        out["venue_name"] = venue
+    if res.city:
+        out["city"] = res.city
+    if res.region:
+        out["region"] = res.region
+    return out or None
+
+
 class RCRAIConferenceExtractor(BaseExtractor):
     """RCR Global AI Conference 2026 — flagship subsite."""
 
@@ -571,15 +601,18 @@ class RCREventsPortalExtractor(BaseExtractor):
         elif any(k in et_lower for k in ("in-person", "in person", "face-to-face")):
             result["event_format"] = "in_person"
 
-        # Venue — if "Royal College of Radiologists, 63 Lincoln's Inn Fields"
-        # appears after the description it's the venue address
-        if "lincoln" in body.lower() or "63 lincoln" in body.lower():
-            if result.get("event_format") != "online":
-                result["venue_name"] = "Royal College of Radiologists, 63 Lincoln's Inn Fields"
-                result["city"] = "London"
-                result["region"] = "London"
-                if "event_format" not in result:
-                    result["event_format"] = "in_person"
+        # Venue — the page's OWN "Location of the event" line. The College's address ("63 Lincoln's Inn Fields") is also
+        # in the footer of every portal page, so it is never a venue by itself: the old body-wide "lincoln" test stamped it
+        # on every in-person event (ATOM 2027 in Bristol, three more in other London venues - Brief F item 4).
+        if result.get("event_format") != "online":
+            place = _own_location(self._between(body, "Location of the event", "Event description")
+                                  or self._between(body, "Location of the event", "Are you going?"))
+            if place:
+                result.update(place)
+                result.setdefault("event_format", "in_person")
+        # Evidence-aware re-read: a portal page that prints no Location line must not null a stored venue; a place found
+        # now replaces a wrong stored one (scraper._non_destructive_changes).
+        result["_evidence"] = [k for k in ("venue_name", "city", "region") if result.get(k)]
 
         # Sold-out / waiting list / register state
         if re.search(r"\b(sold out|waiting list|fully booked|registration closed)\b", body, re.I):

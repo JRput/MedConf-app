@@ -117,6 +117,55 @@ Do not invent. Do not return navigation menu items. If unsure, return null."""
     return candidate, "llm_strict"
 
 
+# ----------------------------------------------------------------------------- main content (F4)
+# Navigation, breadcrumb and footer lines of a rendered page ("Useful Information ASM Liverpool 2026",
+# "Home Events <title>", "(c) 2026 ... ALL RIGHTS RESERVED") are not statements about the event.
+_FOOTER_LINE_RE = re.compile(r"(?i)^(?:\u00a9|\(c\)|copyright\b|back to\b|all rights reserved|designed\b|"
+                             r"privacy|terms\b|cookies?\b|follow us|visit\b)")
+_LOCATION_LABEL_RE = re.compile(r"(?i)\b(?:venue|location|address|held at|taking place|takes place|hosted at|where)\b")
+_BREADCRUMB_RE = re.compile(r"(?i)^home\b.*\b(?:events?|courses?|conferences?)\b")
+MIN_PROSE_WORDS = 7
+
+
+def main_content(page_text: str) -> str:
+    """The event's own prose: lines of >= MIN_PROSE_WORDS words (sentences) and lines that carry a location
+    label (Venue / Location / Address / taking place ...), minus footer / breadcrumb lines. Short menu items
+    never qualify, so a menu entry naming another meeting's city cannot reach the LLM."""
+    out = []
+    for raw in (page_text or "").splitlines():
+        line = raw.strip()
+        if not line or _FOOTER_LINE_RE.match(line) or _BREADCRUMB_RE.match(line):
+            continue
+        words = len(line.split())
+        if words >= MIN_PROSE_WORDS or _LOCATION_LABEL_RE.search(line):
+            out.append(line)
+    return "\n".join(out)
+
+
+_CITY_CUE_RE = re.compile(r"(?i)\b(?:in|at|near|venue|location|address|held|hosted|takes?\s+place|taking\s+place|"
+                          r"located|based|to)\b[\s:,|\-\u2013]*(?:the\s+)?(?:[\w.'\u2019-]+\s+){0,4}$")
+_POSTCODE_TAIL_RE = re.compile(r"^\s+[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b")
+_COMMA_TAIL_RE = re.compile(r"^\s*,\s*[A-Z][\w .'-]{2,40}")
+
+
+def city_in_location_context(city: str, text: str) -> bool:
+    """True when `city` occurs in `text` (a) shortly after a location cue on the same line ("in Leipzig",
+    "Venue: Bristol", "taking place in") or (b) directly before a UK postcode, or before a ", Country" tail
+    on a line that carries a location label."""
+    if not city or not text:
+        return False
+    rx = re.compile(r"(?<![\w-])" + re.escape(city) + r"(?![\w-])", re.I)
+    for line in text.splitlines():
+        for m in rx.finditer(line):
+            before = line[:m.start()]
+            if _CITY_CUE_RE.search(before[-80:]):
+                return True
+            tail = line[m.end():]
+            if _POSTCODE_TAIL_RE.match(tail) or (_COMMA_TAIL_RE.match(tail) and _LOCATION_LABEL_RE.search(line)):
+                return True
+    return False
+
+
 _PREFIX_RE = re.compile("|".join(_VENUE_PREFIXES), re.I)
 _PREFIX_WINDOW = 160
 _POSTCODE_AREA_CITY = {
@@ -274,11 +323,17 @@ def fix_city(
     if place and place.get("city"):
         return place["city"], f"html_{place['method']}"
 
-    # LLM
+    # LLM. Brief F4 (LINC 3319, 2026-12-08): the model used to read the page head, menu included, and took
+    # "Liverpool" from the nav item "Useful Information ASM Liverpool 2026". It now sees ONLY the event's
+    # main content (menu / breadcrumb / footer lines removed) and its answer must sit in a location context
+    # there ("taking place ... in Leipzig", "Venue: ...", a postcode / country follows).
+    main = main_content(page_text)
+    if len(main) < 40:
+        return None, None
     prompt = f"""From this event page, extract the CITY only (no street address).
 
 PAGE TEXT (excerpt):
-{page_text[:2500]}
+{main[:2500]}
 
 Respond with ONLY the city name (e.g. "London", "Cambridge"). If not stated, respond: null"""
     raw = llm_call(prompt)
@@ -286,5 +341,7 @@ Respond with ONLY the city name (e.g. "London", "Cambridge"). If not stated, res
         return None, None
     candidate = raw.strip().strip("`\"'").strip()
     if len(candidate) < 2 or len(candidate) > 60 or not candidate[0].isalpha():
+        return None, None
+    if not city_in_location_context(candidate, main):
         return None, None
     return candidate, "llm_strict"

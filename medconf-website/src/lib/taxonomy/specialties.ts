@@ -263,6 +263,86 @@ export const RAW_TO_CANONICAL: Record<string, string> = {
 
   // Other / unclassified
   'None': 'other',
+  'NULL': 'other',
+  'Multi-specialty': 'other', // NHS England / society calendars that span every field: no single parent
+  'History of Medicine': 'other',
+}
+
+// Brief F item 10 (2026-12-08): 148 live rows showed "Other" because their raw label was not a key above (142 raw
+// labels + 6 NULL). The scraper's raw labels are real specialties, so the one-file fix is the map, not the classifier.
+// Level 2 notes: (1) quality-improvement / patient-safety / health-policy labels go to public-health, NOT
+// leadership-management - every leadership-management raw value also drives the non-clinical rule
+// (extractors/non_clinical_rule.py LEADERSHIP_RAW_VALUES, SQL is_non_clinical), which would hide IHI's quality-improvement
+// courses by default; the owner can move them with a migration of that rule. (2) Nephrology has no parent of its own and
+// goes to General & Internal Medicine. (3) Hepatology / liver disease sit under Gastroenterology.
+const BRIEF_F_LABELS: Record<string, string> = {
+  // Radiology & Imaging
+  'Nuclear Medicine': 'radiology-imaging',
+  // Public health, quality, safety, policy
+  'Quality Improvement & Patient Safety': 'public-health',
+  'Quality Improvement': 'public-health',
+  'Patient Safety': 'public-health',
+  'Human Factors': 'public-health',
+  'Health Policy': 'public-health',
+  'Healthcare Management': 'public-health',
+  // Surgery
+  'Breast Surgery': 'surgery-general',
+  'Plastic Surgery': 'surgery-general',
+  'Surgical': 'surgery-general',
+  'Surgical Course': 'surgery-general',
+  'Surgical Education': 'surgery-general',
+  'Surgical Research': 'surgery-general',
+  'Vascular': 'surgery-general',
+  'Vascular Science': 'surgery-general',
+  'Hand Surgery': 'msk-trauma-orthopaedics',
+  'Trauma Surgery': 'msk-trauma-orthopaedics',
+  'Paediatric orthopaedics': 'paediatrics',
+  'Urological Surgery': 'urology',
+  // Medicine
+  'Nephrology': 'medicine-general',
+  'Renal Medicine': 'medicine-general',
+  'Hepatology': 'gastroenterology',
+  'Liver Disease': 'gastroenterology',
+  'Vascular Medicine': 'cardiology',
+  'Arrhythmias and Device Therapy': 'cardiology',
+  'Cardiology / Transplantation / Endocrinology': 'cardiology',
+  'Hematology': 'haematology',
+  'Transfusion Medicine': 'haematology',
+  'Endocrinology and Diabetes': 'endocrinology-diabetes',
+  'Infectious Diseases': 'infectious-disease-immunology',
+  'Primary Care': 'general-practice',
+  // Oncology
+  'Breast Oncology': 'oncology',
+  'Radiation Oncology': 'oncology',
+  // Paediatrics
+  'Neonatology': 'paediatrics',
+  'Paediatric Emergency Medicine': 'paediatrics',
+  'Paediatric Endocrinology': 'paediatrics',
+  'Paediatrics and Child Health': 'paediatrics',
+  // Women's health
+  'Obstetrics': 'obgyn-womens-health',
+  'Women': 'obgyn-womens-health',
+  // Mental health
+  'Old Age Psychiatry': 'psychiatry-mental-health',
+  'Medical Psychotherapy': 'psychiatry-mental-health',
+  // Anaesthetics, emergency
+  'Anaesthesia': 'anaesthetics-critical-care',
+  'Anesthesia': 'anaesthetics-critical-care',
+  'Pain Medicine': 'anaesthetics-critical-care',
+  'Pre-Hospital Care': 'emergency-medicine',
+  'Toxicology': 'emergency-medicine',
+  // Dentistry, dermatology
+  'General Dentistry': 'dentistry-oral-maxillofacial',
+  'Special Care Dentistry': 'dentistry-oral-maxillofacial',
+  'Aesthetic Medicine': 'dermatology',
+  // Education, research
+  'Medical Examiner': 'medical-education',
+  'Medical Education and Leadership': 'medical-education',
+  'Biomedical Research': 'research-digital-health',
+  'Clinical Research': 'research-digital-health',
+}
+for (const [raw, parent] of Object.entries(BRIEF_F_LABELS)) {
+  if (!(raw in RAW_TO_CANONICAL)) RAW_TO_CANONICAL[raw] = parent
 }
 
 // G1 (community contributions): the submit wizard stores the parent LABEL in

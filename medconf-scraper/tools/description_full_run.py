@@ -152,7 +152,8 @@ def _fmt(d) -> str:
 
 def positive_scan(client=None, rows=None):
     """([(row, verdict)], errors): every live description failing describes_event (the same function as the writer, the safety net
-    and the health page). `rows` None: read the live rows from the database now."""
+    and the health page; description_quality.describes_event_gated, i.e. data_contract.describes_event_strict for a row whose
+    source the contract is ON for). `rows` None: read the live rows from the database now."""
     import description_safety_net as net
     if rows is None:
         rows, _ = net.load_live(client)

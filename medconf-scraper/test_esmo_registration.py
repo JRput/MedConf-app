@@ -5,7 +5,6 @@ from datetime import datetime, timedelta
 from extractors import esmo
 from extractors.esmo import (
     ESMOExtractor,
-    _pricing_from_esmo_fee_table,
     _pricing_from_registration_text,
 )
 from scraper import _stale_without_pricing
@@ -87,22 +86,8 @@ def test_no_fees_gives_nothing():
     assert _pricing_from_registration_text(_load("esmo_elcc2027_main.txt")) == []
 
 
-def test_main_page_two_column_fallback_uses_middot():
-    html = "<p>Early registration</p><p>€70</p><p>€350</p>"
-    tiers = _pricing_from_esmo_fee_table(html)
-    assert tiers and all("—" not in t["tier_label"] for t in tiers)
-    assert {t["price_gbp"] for t in tiers} >= {70.0, 350.0}
-    assert [t["tier_label"] for t in tiers] == [
-        "Early registration · member", "Early registration · non-member"]
-
-
-def test_main_page_multi_column_uses_middot():
-    html = ("Early registration Late registration Full registration "
-            "ESMO Member €100 €200 €300")
-    tiers = _pricing_from_esmo_fee_table(html)
-    assert [t["tier_label"] for t in tiers] == [
-        "Early registration · ESMO Member", "Late registration · ESMO Member",
-        "Full registration · ESMO Member"]
+# The legacy flattened-text parser (_pricing_from_esmo_fee_table) was deleted in Brief F item 2: it shifted ESMO IO 2026's
+# row labels by one column. The payload route and its grid tests live in test_esmo_grid.py.
 
 
 def test_kontent_failure_warns_once(monkeypatch):

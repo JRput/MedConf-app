@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from centre_charge import is_centre_charge_text as is_cc
+from test_support_remediator_db import remediator_db_bridge  # noqa: F401  (F4: writes go through database.py)
 
 REAL = [
     "Course fees are decided locally by the Course Centre; Resuscitation Council UK only charges the Course Centre",
@@ -95,7 +96,7 @@ def test_remediator_pricing_sweep_drops_it():
     assert [t["tier_label"] for t in F._text_pricing_sweep("Members £120\n")] == ["Members"]
 
 
-def test_runner_write_boundary_drops_it():
+def test_runner_write_boundary_drops_it(monkeypatch, remediator_db_bridge):
     from remediator import runner
     calls = []
 
@@ -104,8 +105,10 @@ def test_runner_write_boundary_drops_it():
             calls.append(params)
             return SimpleNamespace(execute=lambda: SimpleNamespace(data=len(params["p_tiers"])))
 
+    sb = SB()
+    monkeypatch.setattr(runner, "_get_supabase", lambda: sb)
     only = [{"tier_label": REAL[0], "price_gbp": 31.57, "currency": "GBP"}]
-    assert runner._patch_row(SB(), 1, "pricing", only) is False and calls == []
+    assert runner._patch_row(sb, 1, "pricing", only) is False and calls == []
     mixed = only + [{"tier_label": "Members", "price_gbp": 120, "currency": "GBP"}]
-    runner._patch_row(SB(), 1, "pricing", mixed)
+    runner._patch_row(sb, 1, "pricing", mixed)
     assert [t["tier_label"] for t in calls[0]["p_tiers"]] == ["Members"]

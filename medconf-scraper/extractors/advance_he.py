@@ -3,25 +3,36 @@
 Advance HE (UK higher-education leadership / teaching / governance body) —
 event extractor. Source 53.
 
-Platform: WordPress block theme, server-rendered, no bot protection.
+Brief F7 ("structured data first"): every event is read from the site's own public WordPress
+REST API, not from HTML pages. advance-he.ac.uk answers a Cloudflare "Just a moment" challenge
+(HTTP 403) to a plain request on /events/ and on every event page, while /wp-json answers 200
+with robots.txt `Disallow:` empty. This extractor therefore needs no browser, no ALT_PROFILE
+rotation and no challenge workaround: the old listing walk (`?query-10-page=N`, 6 per page) and the
+per-page HTML detail read are gone.
 
-Listing  https://advance-he.ac.uk/events/?query-10-page=N   (6 items/page,
-         ~20 pages, ~115 events, ascending by start date). Each <li> carries:
-             h2.event-teaser__event-title   -> title
-             span.event-teaser__date[data-date]  -> start epoch (UTC)
-             a.event-teaser__event-link[href]    -> detail URL
-         The last page is the first one whose <li> list is empty / short.
-
-Detail   Sparse "event-details" block, identical on every page:
+Listing  GET /wp-json/wp/v2/events?per_page=100&page=N   (paged; stop on an empty page / HTTP 400,
+         which WordPress answers for a page past the end). Each item carries `title`, `link` (the
+         event's own page = source_url = booking_url) and `content.rendered`, whose
+         "event-details" block holds, exactly as the page's own block does:
              "Event type"   -> Conference / Aurora / Member Benefit Event ...
-             "Event times"  -> one `.event-details__schedule-datetime` row per
-                               session ("Wed 2 Dec 2026 – Wed 2 Dec 2026"),
-                               plus data-session JSON {start,end,loc} (epoch)
-                               on most pages (absent on some programmes)
+             "Event times"  -> one `.event-details__schedule-datetime` row per session
+                               ("Wed 2 Dec 2026 – Wed 2 Dec 2026") plus data-session JSON
+                               {start,end,loc} (epoch seconds) on most items
              "Event prices" -> <table><tr><td>product</td><td>ticket</td><td>£N</td>
-             a.event-details__booking-link -> my.advance-he.ac.uk booking portal
-         Rich pages (conferences) also carry intro paragraphs; most pages
-         have no description and no venue at all, so those stay None.
+             "Event summary" (programmes), then the page body prose.
+         The API has NO structured date field (`acf` is empty): dates are read from the block's
+         text rows with the extractor's own helpers (Europe/London).
+
+Programme pages (/programmes-events/, /programme-events/) are ordinary WordPress pages whose banner
+carries the page H1 and the "<date>, <venue>" line; the `events` item for them holds only the
+block. The matching record is read from /wp-json/wp/v2/pages?slug=... (same host, same API, no
+challenge) for the H1 (CMS item titles are internal: "GCPD ... 2027", "Strategic Leadership
+Programme 22") and for the venue / city line. If that record cannot be read the event is left OUT of
+the nightly listing (its stored row is untouched; correct beats complete) rather than stored with a
+CMS title and a default "online" format.
+
+Not in the API (so NULL, never guessed): a venue / city for /events/ webinars, the booking
+portal price outside the block. Past events (the API lists them all) are dropped here.
 
 Many events are not medical (governance, surveys, leadership). They are kept:
 the provider is on the masterlist for healthcare educators. Specialty is
@@ -32,35 +43,37 @@ one only when the shared classifier finds it in the title).
 import re
 import json
 import html as _htmlmod
-import time
 from datetime import date, datetime, timezone
-from typing import Dict, Any, Optional, Callable, List
+from typing import Dict, Any, Optional, Callable, List, Tuple
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 from playwright.sync_api import Page
 
+import fee_rules
 from .base import BaseExtractor
-from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 from .description_text import cut_at_sentence
+from .structured import Fetcher, normalise_wp_item, html_to_text
 from logger import logger
 
 
-LISTING_URL = "https://advance-he.ac.uk/events/"
-MAX_PAGES = 30           # hard ceiling; observed 20 pages
-REQUEST_DELAY_S = 1.1    # <= ~1 req/s
+API_ORIGIN = "https://advance-he.ac.uk"
+EVENTS_API_URL = API_ORIGIN + "/wp-json/wp/v2/events"
+PAGES_API_URL = API_ORIGIN + "/wp-json/wp/v2/pages"
+API_PER_PAGE = 100       # WordPress maximum
+API_MAX_PAGES = 8        # rationale: 141 items today (2 pages); 800 is a runaway, not growth
+PAGE_BATCH = 8           # slugs per pages request: a programme page record is ~100 KB of block markup
+_EVENT_FIELDS = "id,date,modified,modified_gmt,status,slug,link,title,content"
+_PAGE_FIELDS = "slug,link,title,content"
+_PROGRAMME_ROOTS = ("programmes-events", "programme-events")
 _LONDON = ZoneInfo("Europe/London")
 
-_LI_RE = re.compile(r'<li class="wp-block-post[^"]*events[^"]*">(.*?)</li>', re.DOTALL)
-_TITLE_RE = re.compile(r'event-teaser__event-title">\s*(.*?)\s*</h2>', re.DOTALL)
-_DATE_RE = re.compile(r'data-date="(\d+)"')
-_HREF_RE = re.compile(r'href="([^"]+)"[^>]*class="event-teaser__event-link"')
-
+_H1_FIRST_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.DOTALL)
 _DT_ROW_RE = re.compile(r'class="event-details__schedule-datetime">(.*?)</p>', re.DOTALL)
 _SESSION_RE = re.compile(r'data-session="([^"]+)"')
 _TYPE_RE = re.compile(r'Event type</h2>\s*<p>(.*?)</p>', re.DOTALL)
 _PRICE_TABLE_RE = re.compile(r'Event prices</h2>.*?<table>(.*?)</table>', re.DOTALL)
-_H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.DOTALL)
 
 _MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
@@ -123,68 +136,167 @@ def _parse_txt_date(txt: str) -> Optional[str]:
 
 class AdvanceHeExtractor(BaseExtractor):
 
-    SOURCE_TYPE = "listing"
+    SOURCE_TYPE = "api_feed"
+    # Specialty rules v2 (title-first, menu-proof); read by the pipeline's specialty step.
+    SPECIALTY_V2 = True
 
     # ------------------------------------------------------------------ #
-    # Listing override — server-rendered paginated WordPress query loop
+    # Network: the project's structured fetcher (default headers only, no agent of our own,
+    # robots.txt per hop, <= 1 request/second/host, explicit timeout). A challenge / 403 is
+    # reported as blocked and is neither retried nor bypassed.
+    # ------------------------------------------------------------------ #
+    def _fetch(self) -> Fetcher:
+        f = getattr(self, "_fetcher", None)
+        if f is None:
+            f = self._fetcher = Fetcher()
+        return f
+
+    def _get_json(self, url: str):
+        """(parsed JSON | None, status text). None for any non-200 / non-JSON answer."""
+        r = self._fetch().get(url, "application/json, */*;q=0.5")
+        if r.refused:
+            return None, f"refused:{r.refused}"
+        if r.blocked:
+            return None, f"blocked:{r.status}"
+        if r.status != 200 or not r.text:
+            return None, f"http:{r.status or r.error}"
+        try:
+            return json.loads(r.text), "ok"
+        except ValueError:
+            return None, "not-json"
+
+    def _read_events(self) -> Optional[List[Dict[str, Any]]]:
+        """Every event item of /wp-json/wp/v2/events, normalised (structured.normalise_wp_item). None when
+        the API could not be read at all (blocked / refused / error on page 1)."""
+        out: List[Dict[str, Any]] = []
+        seen: set = set()
+        for page_no in range(1, API_MAX_PAGES + 1):
+            url = (f"{EVENTS_API_URL}?per_page={API_PER_PAGE}&page={page_no}&orderby=date&order=desc"
+                   f"&_fields={_EVENT_FIELDS}")
+            data, why = self._get_json(url)
+            if not isinstance(data, list):
+                if page_no == 1:
+                    logger.warning(f"AdvanceHE: events API unreadable ({why}); no listing this run")
+                    return None
+                # WordPress answers HTTP 400 rest_post_invalid_page_number past the last page
+                break
+            if not data:
+                break
+            for item in data:
+                if not isinstance(item, dict) or not item.get("link"):
+                    continue
+                ev = normalise_wp_item(item, "events")
+                if ev["url"] in seen:
+                    continue
+                seen.add(ev["url"])
+                out.append(ev)
+            if len(data) < API_PER_PAGE:
+                break
+        return out
+
+    @staticmethod
+    def _programme_path(link: str) -> Optional[List[str]]:
+        u = urlparse(link or "")
+        if u.netloc != urlparse(API_ORIGIN).netloc:
+            return None
+        path = u.path.strip("/").split("/")
+        return path if len(path) >= 2 and path[0] in _PROGRAMME_ROOTS else None
+
+    def _read_page_records(self, links: List[str]) -> Tuple[Dict[str, Dict[str, Any]], set]:
+        """({event link: pages-API record}, {links whose batch could not be read}) for programme-page items.
+        A slug is only unique within its parent, so a record is matched on its full path. An event whose page
+        has no record maps to nothing (and is NOT in the unreadable set); an unreadable batch puts all of its
+        events in the set (the caller leaves them out of this run)."""
+        want: Dict[str, str] = {}                    # path -> link
+        by_slug: Dict[str, List[str]] = {}
+        for link in links:
+            path = self._programme_path(link)
+            if path:
+                want["/".join(path)] = link
+                by_slug.setdefault(path[-1], []).append(link)
+        slugs = list(by_slug)
+        recs: Dict[str, Dict[str, Any]] = {}
+        unreadable: set = set()
+        for i in range(0, len(slugs), PAGE_BATCH):
+            batch = slugs[i:i + PAGE_BATCH]
+            url = (f"{PAGES_API_URL}?slug={','.join(batch)}&per_page=100&_fields={_PAGE_FIELDS}")
+            data, why = self._get_json(url)
+            if not isinstance(data, list):
+                logger.warning(f"AdvanceHE: pages API batch unreadable ({why}); {len(batch)} programme pages skipped")
+                for sl in batch:
+                    unreadable.update(by_slug[sl])
+                continue
+            for d in data:
+                if not isinstance(d, dict):
+                    continue
+                key = urlparse(str(d.get("link") or "")).path.strip("/")
+                if key in want:
+                    recs[want[key]] = d
+        return recs, unreadable
+
+    @staticmethod
+    def _first_h1(page_html: str) -> str:
+        for m in _H1_FIRST_RE.finditer(page_html or ""):
+            t = _clean(m.group(1))
+            if t and t.lower() != "home":
+                return t
+        return ""
+
+    # ------------------------------------------------------------------ #
+    # Listing: the events API (past events are dropped here)
     # ------------------------------------------------------------------ #
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
-        browser = getattr(self, "browser", None)
-        today = date.today()
+        today = date.today().isoformat()
+        events = self._read_events()
+        if events is None:
+            return []                       # unreadable API: nothing this run (never the challenged HTML walker)
+        parsed = []
+        for ev in events:
+            content = (ev.get("extra") or {}).get("content_html") or ""
+            adv_type, spans, epochs = self._parse_block(content)
+            upcoming = [sp for sp in spans if sp[0] >= today]
+            if not upcoming:
+                continue                    # past, or no session row at all (nothing to date it by)
+            parsed.append((ev, content, adv_type, sorted(upcoming), epochs))
+
+        recs, unreadable = self._read_page_records([p[0]["url"] for p in parsed]) if parsed else ({}, set())
         shells: List[Dict[str, Any]] = []
-        seen: set = set()
-        pages_ok = 0
-
-        for n in range(1, MAX_PAGES + 1):
-            url = LISTING_URL if n == 1 else f"{LISTING_URL}?query-10-page={n}"
-            html = None
-            for attempt in range(3):
-                html = fetch_html(url, browser=browser)
-                if html and "wp-block-post" in html:
-                    break
-                time.sleep(2 * (attempt + 1))
-            if not html:
-                logger.warning(f"AdvanceHE: listing page {n} unavailable after 3 tries")
-                break
-            lis = _LI_RE.findall(html)
-            if not lis:
-                break  # ran past the last page
-            pages_ok += 1
-            new_on_page = 0
-            for li in lis:
-                t = _TITLE_RE.search(li)
-                h = _HREF_RE.search(li)
-                if not t or not h:
-                    continue
-                href = _htmlmod.unescape(h.group(1))
-                if href in seen:
-                    continue
-                seen.add(href)
-                new_on_page += 1
-                start_iso = None
-                d = _DATE_RE.search(li)
-                if d:
-                    start_iso = _london(int(d.group(1))).date().isoformat()
-                # Past events (start already gone) are not upcoming. Programmes
-                # that started earlier but run on are rare on this site.
-                if start_iso and date.fromisoformat(start_iso) < today:
-                    continue
-                shells.append({
-                    "title": _clean(t.group(1)),
-                    "booking_url": href,
-                    "start_date": start_iso,
-                    "start_time": None,
-                    "is_sold_out": False,
-                    "page_index": n,
-                })
-            if new_on_page == 0:
-                break  # page repeated -> past the end
-            time.sleep(REQUEST_DELAY_S)
-
-        if not shells:
-            logger.warning("AdvanceHE listing override found 0 shells; falling back to DOM walker")
-            return None
-        logger.info(f"AdvanceHE: {len(shells)} upcoming shells over {pages_ok} listing pages")
+        skipped = 0
+        for ev, content, adv_type, upcoming, epochs in parsed:
+            link = ev["url"]
+            title = ev["title"] or ""
+            rec = recs.get(link)
+            programme = self._programme_path(link) is not None
+            page_html = ""
+            if programme:
+                if link in unreadable:
+                    skipped += 1
+                    continue                # pages API unreadable: leave this event's stored row alone
+                if rec:
+                    page_html = (rec.get("content") or {}).get("rendered") or ""
+                    title = self._first_h1(page_html) or title
+            if not title:
+                continue
+            start_iso, end_iso = upcoming[0][0], max(sp[1] or sp[0] for sp in upcoming)
+            start_time = None
+            if epochs:
+                first = _london(sorted(epochs)[0][0])
+                if first.date().isoformat() == start_iso and (first.hour or first.minute):
+                    start_time = first.strftime("%H:%M")
+            shells.append({
+                "title": title,
+                "booking_url": link,
+                "source_url": link,
+                "start_date": start_iso,
+                "end_date": end_iso,
+                "start_time": start_time,
+                "is_sold_out": False,
+                "_api": {"id": ev.get("id"), "modified": ev.get("modified"), "event_type": adv_type,
+                         "spans": upcoming, "content_html": content, "page_html": page_html,
+                         "programme": programme, "page_record": bool(rec), "cms_title": ev["title"] or ""},
+            })
+        logger.info(f"AdvanceHE: {len(shells)} upcoming events from the REST API "
+                    f"({len(events)} items, {skipped} programme pages unreadable)")
         return shells
 
     # ------------------------------------------------------------------ #
@@ -240,100 +352,105 @@ class AdvanceHeExtractor(BaseExtractor):
         return text
 
     # ------------------------------------------------------------------ #
-    # Detail
+    # Detail: everything comes from the API item the listing already read (no page load)
     # ------------------------------------------------------------------ #
-    def extract_detail(
-        self,
-        page: Page,
-        shell: Dict[str, Any],
-        llm_call: Callable[[str], Optional[str]],
-    ) -> Dict[str, Any]:
-        result: Dict[str, Any] = {}
-        url = shell.get("booking_url") or ""
-        try:
-            html = page.content() or ""
-        except Exception:
-            html = ""
-        if "event-details" not in html:
-            html = fetch_html(url, browser=getattr(self, "browser", None), loaded_page=page) or html
-
-        h1 = _H1_RE.search(html)
-        title = _clean(h1.group(1)) if h1 else ""
-        result["conference_name"] = title or shell.get("title")
-
-        etype_m = _TYPE_RE.search(html)
+    @staticmethod
+    def _parse_block(html: str) -> Tuple[str, List[Tuple[str, str]], List[Tuple[int, int, str]]]:
+        """(Advance HE event type, [(start_iso, end_iso)] sorted, [(start_epoch, end_epoch, loc)]) of the
+        event-details block in `html` (an API item's content.rendered)."""
+        etype_m = _TYPE_RE.search(html or "")
         adv_type = _clean(etype_m.group(1)) if etype_m else ""
-
-        # ---- dates / sessions (deterministic) ----
-        rows = [_clean(r) for r in _DT_ROW_RE.findall(html)]
+        rows = [_clean(r) for r in _DT_ROW_RE.findall(html or "")]
         epochs = []
-        for raw in _SESSION_RE.findall(html):
+        for raw in _SESSION_RE.findall(html or ""):
             try:
                 j = json.loads(_htmlmod.unescape(raw))
                 epochs.append((int(j["start"]), int(j.get("end") or j["start"]), j.get("loc") or ""))
             except Exception:
                 continue
-
-        spans = []  # (start_iso, end_iso)
+        spans: List[Tuple[str, str]] = []
         for r in rows:
-            found = _DATE_TXT_RE.findall(r)
-            if not found:
+            if not _DATE_TXT_RE.findall(r):
                 continue
             s_iso = _parse_txt_date(r)
             rest = r.split("–", 1)[1] if "–" in r else (r.split("-", 1)[1] if " - " in r else "")
             e_iso = _parse_txt_date(rest) or s_iso
             if s_iso:
                 spans.append((s_iso, e_iso))
+        return adv_type, sorted(set(spans)), epochs
 
-        today = date.today().isoformat()
-        if spans:
-            spans = [sp for sp in spans if (sp[1] or sp[0]) >= today]
-        elif "event-details" not in html and shell.get("start_date"):
-            # Programme / member-benefit templates (/programmes-events/...,
-            # advance-he.org/eu/...) have no event-details block. The listing
-            # date is authoritative; the rest comes from the page prose.
-            sd = shell["start_date"]
-            if sd >= today:
-                spans = [(sd, shell.get("end_date") or sd)]
+    @staticmethod
+    def _evidence_plain(html: str) -> str:
+        """Plain text of an API content block for the data-contract corpus, with every table row on ONE line
+        ('<product> <ticket> £N'): fee_rules reads a fee row as a line."""
+        def row(m):
+            cells = [_clean(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", m.group(1), re.DOTALL)]
+            return "<p>" + " ".join(c for c in cells if c) + "</p>"
+        return html_to_text(re.sub(r"<tr[^>]*>(.*?)</tr>", row, html or "", flags=re.DOTALL))
+
+    def extract_detail(
+        self,
+        page: Page,
+        shell: Dict[str, Any],
+        llm_call: Callable[[str], Optional[str]],
+    ) -> Dict[str, Any]:
+        """Built from `shell["_api"]` (the /events item and, for programme pages, the pages-API record).
+        `page` is not read: the event's own page sits behind a Cloudflare challenge and nothing here needs it."""
+        result: Dict[str, Any] = {}
+        api = shell.get("_api") or {}
+        content = api.get("content_html") or ""
+        title = shell.get("title") or ""
+        result["conference_name"] = title
+        # `_evidence`: the keys this item positively backs (scraper.py then re-details a stored row non-destructively:
+        # a value the API does not carry never erases a stored one, e.g. a city the remediator read off the page).
+        evidence = {"conference_name"}
+        if not content:
+            return result
+        link = shell.get("booking_url") or ""
+        spans = api.get("spans") or []
         if not spans:
-            return result  # past or undated — leave dates null
-
-        spans.sort()
+            return result
+        adv_type = api.get("event_type") or ""
         result["start_date"] = spans[0][0]
-        result["end_date"] = max(sp[1] for sp in spans)
+        result["end_date"] = max((sp[1] or sp[0]) for sp in spans)
+        evidence.update(("start_date", "end_date"))
         if len(spans) >= 2:
             result["sessions"] = [{
                 "start_date": s, "end_date": e if e != s else None, "start_time": None,
                 "duration_text": None, "availability_status": "unknown",
                 "spots_left": None, "booking_url": None, "notes": None,
             } for s, e in spans]
-
-        # start time from the first data-session (skip pure-midnight = date only)
-        venue_loc = ""
-        if epochs:
-            epochs.sort()
-            first = _london(epochs[0][0])
-            if first.date().isoformat() == result["start_date"] and (first.hour or first.minute):
-                result["start_time"] = first.strftime("%H:%M")
-            venue_loc = next((l for _, _, l in epochs if l), "")
+        if shell.get("start_time"):
+            result["start_time"] = shell["start_time"]
+            evidence.add("start_time")
 
         # ---- text blobs ----
-        body_text = self._main_text(html)
-        result["event_type"] = self._event_type(adv_type, result["conference_name"], len(spans))
+        page_html = api.get("page_html") or ""
+        _t, _s, epochs = self._parse_block(content)
+        venue_loc = next((l for _, _, l in sorted(epochs) if l), "")
+        body_text = self._main_text(page_html or content)
+        result["event_type"] = self._event_type(adv_type, title, len(spans))
+        main_html = re.split(r"Related events", ((page_html + "\n") if page_html else "") + content)[0]
+        result.update(self._soft_fields(title, main_html, llm_call))
 
-        mm = re.search(r"<main.*?</main>", html, re.DOTALL)
-        main_html = re.split(r"Related events", mm.group(0))[0] if mm else ""
-        result.update(self._soft_fields(result["conference_name"], main_html, llm_call))
         # ---- format / venue / city ----
-        result.update(self._where(
-            result["conference_name"], adv_type, _clean(venue_loc), body_text,
-            result.get("description") or "",
-        ))
+        # A programme page whose record was not found has no banner text: nothing is asserted about the place
+        # (the "nothing stated = online" default is for pages whose text we hold).
+        if api.get("programme") and not api.get("page_record"):
+            logger.info(f"AdvanceHE: no pages-API record for {link}: place left unset")
+        else:
+            where = self._where(title, adv_type, _clean(venue_loc), body_text, result.get("description") or "")
+            basis = where.pop("_basis", "default")
+            result.update(where)
+            if basis in ("line", "prose"):
+                evidence.add("event_format")
+            if basis == "line":
+                # region is not listed: location.py derives the canonical region from the city on every write
+                evidence.update(k for k in ("city", "venue_name") if where.get(k))
 
-        # No summary on the page -> no description (no template filler).
-
-        # ---- pricing ----
-        result["pricing_tiers"] = self._pricing(html) or self._pricing_prose(body_text)
+        # ---- pricing: the block's price table (ticket rows only), else labelled prose ----
+        conf = {"conference_name": title, "start_date": result["start_date"], "end_date": result["end_date"]}
+        result["pricing_tiers"] = self._pricing(content, title=title, conf=conf) or self._pricing_prose(body_text, conf=conf)
 
         # ---- sold out ----
         result["is_sold_out"] = bool(_SOLD_OUT_RE.search(body_text))
@@ -344,6 +461,12 @@ class AdvanceHeExtractor(BaseExtractor):
             result["cpd_points"] = float(cm.group(1))
             result["cpd_accredited"] = True
 
+        # ---- evidence for the data contract (the API item IS the event's own data) ----
+        texts = [(link, "own_page", "structured", f"{title}\n{self._evidence_plain(content)}")]
+        if page_html:
+            texts.append((link, "own_page", "structured", self._evidence_plain(page_html.split("Related events")[0])[:20000]))
+        result["_evidence_texts"] = texts
+        result["_evidence"] = sorted(evidence)
         return result
 
     # ------------------------------------------------------------------ #
@@ -363,7 +486,7 @@ class AdvanceHeExtractor(BaseExtractor):
     # requirement: every row needs an event_format). Only a stated in-person
     # signal flips a row to in_person/hybrid.
     _LINE_RE = re.compile(
-        r"20\d{2}\s*,\s*(.{2,90}?)\s+(?:Book now|Book your|Call for|Register|Read the)")
+        r"20\d{2}\s*,\s*(.{2,90}?)\s+(?:Book now|Book your|Call for|Register|Read the|View the|Apply now)")
     _ONLINE_PROSE_RE = re.compile(
         r"fully online|delivered online|online (?:programme|course|event|workshop|session|conference|webinar)s?"
         r"|virtual (?:programme|course|event|workshop|session|conference)s?|via zoom|on zoom|microsoft teams"
@@ -402,6 +525,7 @@ class AdvanceHeExtractor(BaseExtractor):
                 in_person_label = True
                 kind = lm.group(1).lower()
                 where = lm.group(2).strip()
+                out["_basis"] = "line"
                 if kind == "hybrid":
                     out["event_format"] = "hybrid"
                 if not where:
@@ -411,6 +535,7 @@ class AdvanceHeExtractor(BaseExtractor):
         if where:
             if re.search(r"\b(virtual|online|zoom|teams|webinar)\b", where, re.I):
                 out["event_format"] = "online"
+                out["_basis"] = "line"
                 return out
             where = where.strip(" .,")
             parts = [p.strip() for p in where.split(",") if p.strip()]
@@ -426,6 +551,7 @@ class AdvanceHeExtractor(BaseExtractor):
             elif len(parts) > 1:
                 city, venue = parts[-1], ", ".join(parts[:-1])
             if city and len(city) <= 40:
+                out["_basis"] = "line"
                 out["city"] = city
                 reg = _infer_region(city)
                 if reg:
@@ -441,17 +567,20 @@ class AdvanceHeExtractor(BaseExtractor):
         text = f"{title} {desc} {flat}"
         online = bool(self._ONLINE_PROSE_RE.search(text))
         inperson = bool(self._INPERSON_PROSE_RE.search(text))
+        out["_basis"] = "prose"
         if re.search(r"\bhybrid\b", text, re.I) or (online and inperson):
             out["event_format"] = "hybrid"
         elif inperson:
+            # "In-person modules will take place in the North of England": a macro-region is not one of the
+            # canonical UK regions (location.py), so it is NOT stored as `region`.
             out["event_format"] = "in_person"
-            # "In-person modules will take place in the North of England" -> region only
-            rm = re.search(r"(?:take place|held|delivered|located) in (?:the )?([A-Z][A-Za-z ]{3,30}?)(?:\.|,| Event)", flat)
-            if rm:
-                out["region"] = rm.group(1).strip()
-        else:
-            # Nothing stated anywhere (or only online signals): default online.
+        elif online:
             out["event_format"] = "online"
+        else:
+            # Nothing stated anywhere: the sector's sparse member webinars / briefings default to online
+            # (audit-gate requirement), but that default is not evidence.
+            out["event_format"] = "online"
+            out["_basis"] = "default"
         return out
 
     @staticmethod
@@ -483,9 +612,42 @@ class AdvanceHeExtractor(BaseExtractor):
             return "course"
         return "conference"
 
+    # The category phrase at the end of a product name ("... 26/27 – Non-Member Ticket"): removed before products are
+    # compared, so a two-row Member / Non-Member table is ONE product and keeps the short labels.
+    _CAT_TAIL_RE = re.compile(r"[\s\-–:]*\b(?:non[\s-]*)?member(?:s)?(?:\s+ticket)?\s*$", re.I)
+    _EARLY_RE = re.compile(r"\(?\s*early[\s-]*(?:bird|booking)\s*\)?|\bEB\b", re.I)
+
+    @classmethod
+    def _product_core(cls, product: str) -> str:
+        """The product name without its early-booking words and category tail."""
+        p = cls._EARLY_RE.sub(" ", product or "")
+        p = cls._CAT_TAIL_RE.sub("", re.sub(r"\s+", " ", p).strip())
+        return re.sub(r"\s+", " ", p).strip(" -–:")
+
     @staticmethod
-    def _pricing(html: str) -> List[Dict[str, Any]]:
-        m = _PRICE_TABLE_RE.search(html)
+    def _ticket_row_ok(product: str, cat: str, price: float, title: str, conf: Optional[dict]) -> Tuple[bool, str]:
+        """Ticket prices only (fee_rules): the row's label must name a ticket and not a dinner / meal / membership /
+        exam / grant / side charge, and a positive amount must survive fee_rules.scan_ticket_amounts. The event's own
+        title words are removed from the product first ('Awards Ceremony 2026 (paid tickets)' is a ticket, not an award)."""
+        prod = product
+        if title:
+            stems = {w.rstrip("s") for w in re.findall(r"[a-z0-9&]{3,}", title.lower())}
+            prod = " ".join(w for w in prod.split() if re.sub(r"[^a-z0-9&]", "", w.lower()).rstrip("s") not in stems)
+        prod = re.sub(r"\s+", " ", prod).strip(" -–:()")
+        label = f"{prod} · {cat}" if prod else cat
+        years = fee_rules.event_years_of(conf or {"conference_name": title})
+        ok, code, detail = fee_rules.label_verdict(label, event_years=years, in_fee_table=True)
+        if not ok:
+            return False, f"{code}: {detail}"
+        if price >= fee_rules.SWEEP_MIN_AMOUNT:
+            kept, rej = fee_rules.scan_ticket_amounts(f"Event prices\n{label} £{price:g}", conf=conf or {"conference_name": title})
+            if not kept:
+                return False, (rej[0][1] + ": " + rej[0][2]) if rej else "scan: not a ticket line"
+        return True, ""
+
+    @classmethod
+    def _pricing(cls, html: str, title: str = "", conf: Optional[dict] = None) -> List[Dict[str, Any]]:
+        m = _PRICE_TABLE_RE.search(html or "")
         if not m:
             return []
         rows = []
@@ -498,31 +660,43 @@ class AdvanceHeExtractor(BaseExtractor):
                 continue
             rows.append((cells[0] if len(cells) >= 3 else "", cells[-2] if len(cells) >= 3 else cells[0],
                          float(pm.group(1).replace(",", ""))))
-        if not rows:
-            return []
-        tiers, seen = [], set()
+        kept_rows = []
         for product, cat, price in rows:
-            early = bool(re.search(r"early[\s-]*bird|\bEB\b", cat + " " + product, re.I))
-            cat_clean = re.sub(r"\(?\s*early[\s-]*bird\s*\)?", "", cat, flags=re.I).strip(" -–")
+            ok, why = cls._ticket_row_ok(product, cat, price, title, conf)
+            if ok:
+                kept_rows.append((product, cat, price))
+            else:
+                logger.info(f"AdvanceHE: fee row dropped ({why}): {product[:60]!r} / {cat!r} / {price:g}")
+        if not kept_rows:
+            return []
+        # Products compared WITHOUT their category tail: one product -> short labels ("Registration · Member"); several
+        # products (per-day / per-date rows) -> every label names its product, the first row included.
+        residuals = {cls._product_core(p).lower() for p, _c, _x in kept_rows}
+        multi = len(residuals) > 1
+        tiers, seen = [], set()
+        for product, cat, price in kept_rows:
+            early = bool(cls._EARLY_RE.search(cat + " " + product))
+            cat_clean = cls._EARLY_RE.sub("", cat).strip(" -–")
             cat_clean = re.sub(r"\bticket\b", "", cat_clean, flags=re.I).strip(" -–") or cat
             cat_clean = re.sub(r"\s+", " ", cat_clean)
             if re.match(r"non[\s-]*member", cat_clean, re.I):
                 cat_clean = "Non-Member"
             elif re.match(r"member", cat_clean, re.I) and len(cat_clean) <= 8:
                 cat_clean = "Member"
-            parts = ["Registration", cat_clean] + (["Early Bird"] if early else [])
-            label = " · ".join(parts)
+            prod_part = cls._product_core(product)
+            early_part = ["Early Bird"] if early else []
+            label = " · ".join((["Registration", prod_part, cat_clean] if (multi and prod_part)
+                                else ["Registration", cat_clean]) + early_part)
             if label in seen:
-                # Same category sold under several products (e.g. per-date or
-                # per-cohort rows): disambiguate with the product name.
-                label = " · ".join(["Registration", product or cat_clean, cat_clean]
-                                   + (["Early Bird"] if early else []))
+                # Same category sold under several products (per-date / per-cohort rows): name the product.
+                label = " · ".join(["Registration", prod_part or product or cat_clean, cat_clean] + early_part)
                 if label in seen:
                     continue
             seen.add(label)
             tiers.append({
                 "tier_label": label, "price_gbp": price, "currency": "GBP",
                 "is_early_bird": early, "early_bird_deadline": None,
+                "evidence_text": re.sub(r"\s+", " ", f"{product} {cat} £{price:g}").strip()[:200],
             })
         return tiers
 
@@ -531,10 +705,10 @@ class AdvanceHeExtractor(BaseExtractor):
         r"£\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)", re.I)
 
     @classmethod
-    def _pricing_prose(cls, body_text: str) -> List[Dict[str, Any]]:
+    def _pricing_prose(cls, body_text: str, conf: Optional[dict] = None) -> List[Dict[str, Any]]:
         """Programme pages state fees in prose: 'Member Ticket: £6190
         Non-Member Ticket: £8235'. Only labelled Member/Non-Member style
-        amounts are taken, never a bare £ in free text."""
+        amounts are taken, never a bare £ in free text; each must also pass the ticket-price rules."""
         flat = re.sub(r"\s+", " ", body_text or "")
         tiers, seen = [], set()
         for early, cat, amt in cls._PROSE_FEE_RE.findall(flat):
@@ -542,9 +716,15 @@ class AdvanceHeExtractor(BaseExtractor):
             label = " · ".join(["Registration", cat] + (["Early Bird"] if early else []))
             if label in seen:
                 continue
+            price = float(amt.replace(",", ""))
+            ok, why = cls._ticket_row_ok("", cat + " Ticket", price, "", conf)
+            if not ok:
+                logger.info(f"AdvanceHE: prose fee dropped ({why}): {cat!r} {price:g}")
+                continue
             seen.add(label)
-            tiers.append({"tier_label": label, "price_gbp": float(amt.replace(",", "")),
-                          "currency": "GBP", "is_early_bird": bool(early), "early_bird_deadline": None})
+            tiers.append({"tier_label": label, "price_gbp": price, "currency": "GBP",
+                          "is_early_bird": bool(early), "early_bird_deadline": None,
+                          "evidence_text": f"{cat} ticket: £{amt}"})
         return tiers
 
     def _soft_fields(
@@ -601,4 +781,4 @@ PAGE TEXT:
         tl = (title or "").lower()
         if any(k in tl for k in _LEADERSHIP_KW):
             return "Leadership & Management"
-        return classify_specialty(title, None)
+        return classify_specialty(title, None, v2=True)

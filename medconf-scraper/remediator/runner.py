@@ -7,6 +7,11 @@ For one source:
   4. Validate the proposed value
   5. Patch DB if valid; otherwise record as couldn't-fix
   6. Write report
+
+Writes (Brief F4): every write goes through database.py (`remediator_patch`, `remediator_insert_tiers`,
+`remediator_replace_tiers`); this module only reads Supabase. For a source with data_contract.contract_on(id) the
+remediator fills only NULL / contract-flagged fields, from the event's own page or a STRONG sub-page, with a
+ContractContext(writer='remediator') built per write (see `_build_ctx`); vision / LLM values carry that method.
 """
 
 from __future__ import annotations
@@ -31,6 +36,8 @@ from .learned_patterns import (
 )
 import re
 import money
+import data_contract
+from evidence import EvidenceText
 from urllib.parse import urldefrag, urlsplit, urlunsplit
 
 logger = logging.getLogger(__name__)
@@ -44,8 +51,17 @@ SOURCE_BUDGET_S = float(os.environ.get("REMEDIATOR_SOURCE_BUDGET_S", "600"))
 
 
 def _get_supabase():
+    """The Supabase client, for READS only. Every write goes through database.py (Brief F4)."""
     from database import supabase
     return supabase
+
+
+def _database():
+    """database.py (lazy: importing it creates the client). The ONE writer of conferences /
+    pricing_tiers / course_sessions: remediator_patch / remediator_insert_tiers /
+    remediator_replace_tiers / replace_rpc_available (docs/brief_f_db_api.md)."""
+    import database
+    return database
 
 
 def _llm_call_factory():
@@ -276,28 +292,119 @@ def _with_currency(value: list, method: Optional[str], row: dict, page_text: Opt
     return out or None
 
 
-REPLACE_TIERS_RPC = "remediator_replace_tiers_if_zero_or_generic"
-_RPC_ABSENT_CODES = ("PGRST202", "42883")
+REPLACE_TIERS_RPC = "remediator_replace_tiers_if_zero_or_generic"   # the DB function database.py calls
 
 
-def replace_rpc_available(supabase) -> bool:
-    """True when the replace-tiers DB function exists. Probed with a no-op call
-    (conference id 0 does not exist: the function returns 0 and changes nothing).
-    Only a PostgREST "function not found" (PGRST202) / Postgres undefined_function
-    (42883) means absent; any other error is also treated as unavailable for this
-    run (we cannot tell), with its own log line."""
+def replace_rpc_available(supabase=None) -> bool:
+    """True when the replace-tiers DB function exists (database.replace_rpc_available probes it with a
+    no-op call). `supabase` is accepted for call-site compatibility and ignored."""
+    return bool(_database().replace_rpc_available())
+
+
+# ----------------------------------------------------------------------------- Brief F4: the data contract
+# With data_contract.contract_on(source_id) the remediator fills only a field that is NULL or that the contract
+# flagged, only from the event's own page or a STRONG sub-page, only through database.py; it never overwrites an
+# accepted extractor value. With the switch off nothing below changes what is written.
+
+# gap field -> the conferences columns it would write
+_GAP_COLUMNS = {
+    "venue_name": ("venue_name",),
+    "city": ("city",),
+    "event_format": ("event_format",),
+    "cpd_points": ("cpd_points",),
+    "specialty": ("specialty",),
+    "abstract_status": ("abstract_open", "abstract_deadline", "abstract_deadline_note"),
+}
+_PRICING_FLAG_NAMES = ("pricing", "pricing_tiers", "tiers")
+
+
+def _filled(v) -> bool:
+    return v not in (None, "")
+
+
+def _db_row(row: Optional[dict]) -> Optional[dict]:
+    """The row as read, without the runner's private `_...` working keys (`_page_html` ...)."""
+    if row is None:
+        return None
+    return {k: v for k, v in row.items() if not str(k).startswith("_")}
+
+
+def _method_tag(method: Optional[str]) -> str:
+    """field_evidence method for a fixer / explorer method string: 'vision' and 'llm' values are the lower-confidence
+    ones (the nightly accuracy sample always includes them); everything else is 'remediator'."""
+    m = (method or "").lower()
+    if "vision" in m:
+        return "vision"
+    if re.search(r"(?:^|[^a-z])llm(?:[^a-z]|$)", m):
+        return "llm"
+    return "remediator"
+
+
+def _skip_overwrite(row: dict, field: str) -> None:
+    logger.info("remediator_overwrite_skipped: %s.%s already holds a value the contract has not flagged",
+                row.get("id"), field)
+
+
+def _field_attemptable(row: dict, field: str, flagged: set, tiers: Optional[list] = None) -> bool:
+    """Contract-on gate: may the remediator write `field` at all? Only when the column is NULL or flagged.
+    abstract_status counts when any of its three columns is NULL / flagged (the value is trimmed again at the
+    write); pricing when the row has no tiers or the contract flagged the tiers."""
+    if field == "pricing":
+        return not tiers or any(f in flagged for f in _PRICING_FLAG_NAMES)
+    cols = _GAP_COLUMNS.get(field)
+    if cols is None:
+        return False                      # description and anything else: never the remediator's to write
+    return any((not _filled(row.get(c))) or c in flagged for c in cols)
+
+
+def _trim_abstract_value(row: dict, value: dict, flagged: set) -> dict:
+    """The abstract_status value limited to keys whose column is NULL or flagged (and keys that change nothing)."""
+    out = {}
+    for k, v in value.items():
+        cur = row.get(k)
+        if _filled(cur) and cur != v and k not in flagged:
+            _skip_overwrite(row, k)
+            continue
+        out[k] = v
+    return out
+
+
+def _field_policy(source_id) -> dict:
+    """The source's extractor FIELD_POLICY (binding for every writer)."""
+    from extractors import EXTRACTOR_REGISTRY
+    cls = EXTRACTOR_REGISTRY.get(int(source_id))
+    return dict(getattr(cls, "FIELD_POLICY", None) or {})
+
+
+def _strong_text(url: str, cache) -> Optional[str]:
+    """Text of a STRONG sub-page the value was read from: the explorer's fetch cache first, then the page cache."""
     try:
-        supabase.rpc(REPLACE_TIERS_RPC, {"p_conference_id": 0, "p_tiers": []}).execute()
-        return True
-    except Exception as e:
-        text = f"{getattr(e, 'code', '')} {e}"
-        if any(c in text for c in _RPC_ABSENT_CODES) or "Could not find the function" in text:
-            logger.warning("remediator: %s is not installed yet (migration 20261027000001 pending): "
-                           "skipping zero/partial pricing rows this run", REPLACE_TIERS_RPC)
-        else:
-            logger.warning("remediator: %s probe failed (%s): skipping zero/partial pricing rows "
-                           "this run", REPLACE_TIERS_RPC, str(e)[:120])
-        return False
+        from .explorer import FETCH_CACHE
+        got = FETCH_CACHE.get(url)
+        if got and got[0]:
+            return got[0]
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        return cache.get(url)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _build_ctx(source_id, row: dict, *, flagged: set, field_policy: dict, facts: dict,
+               own_url: Optional[str] = None, own_text: Optional[str] = None,
+               strong: Iterable = (), methods: Optional[dict] = None):
+    """ContractContext(writer='remediator'): the evidence corpus is the event's own page text plus the STRONG
+    sub-page texts the value was read from (nothing else counts as evidence)."""
+    corpus = []
+    if own_text:
+        corpus.append(EvidenceText(own_url or row.get("source_url") or "", "own_page", "page", own_text))
+    for url, text in strong:
+        if text:
+            corpus.append(EvidenceText(url, "strong", "subpage", text))
+    return data_contract.ContractContext(
+        source_id, "remediator", corpus=corpus, flagged=set(flagged), field_policy=dict(field_policy),
+        source_facts=dict(facts), is_on_demand=row.get("is_on_demand"), methods=dict(methods or {}))
 
 
 def _skip_changed(conference_id: int, field: str) -> bool:
@@ -327,45 +434,17 @@ def _evidence_columns(field: str, ev: tuple) -> dict:
     return {f"{prefix}_evidence_url": ev[0], f"{prefix}_evidence_identity": ev[1]}
 
 
-def _location_companions(row: Optional[dict], field: str, value: Any) -> dict:
-    """{col: (new, read)} for the location columns that must be written WITH a city / venue_name patch.
-
-    The scraper's hash fast-skip never re-normalises a row, so a city written alone leaves region / country stale.
-    `row` is the conferences row as read. Returns {} when the normaliser cannot run (the plain patch is then used)."""
-    if not row:
-        return {}
-    try:
-        import location
-        merged = {**row, field: value}
-        include_country = "country" in row
-        res = location.normalise(merged.get("venue_name"), merged.get("city"), merged.get("region"),
-                                 merged.get("address_text"), merged.get("event_format"), merged.get("conference_name"),
-                                 prior_country=row.get("country"))
-    except Exception as e:  # noqa: BLE001 - never lose a fix over the normaliser
-        logger.warning(f"remediator: location normaliser failed ({type(e).__name__}: {e}); plain {field} patch")
-        return {}
-    out = {}
-    cols = ("city", "region") + (("country",) if include_country else ())
-    for col in cols:
-        new = getattr(res, col)
-        if col == field:
-            new = new or value
-        if col != field and (new or None) == (row.get(col) or None):
-            continue
-        out[col] = (new, row.get(col))
-    return out
-
-
 def _patch_row(supabase, conference_id: int, field: str, value: Any,
-               expected: Any = None, replace: bool = False, evidence=None, row: Optional[dict] = None) -> bool:
-    """Apply one patch to the conferences row. Returns True only if it landed.
+               expected: Any = None, replace: bool = False, evidence=None, row: Optional[dict] = None,
+               ctx=None, method: str = "remediator") -> bool:
+    """Apply one patch to the conferences row (or its tiers). Returns True only if it landed.
 
-    Compare-and-swap (2026-10-24): the remediator fills gaps, so every write is
-    conditional on the stored value still being what it read (`expected`; None
-    means the column was NULL). A moderator edit between read and write makes
-    the update match zero rows and the patch is skipped. postgrest returns the
-    updated rows (update() defaults to return=representation), so an empty
-    `data` means nothing was written.
+    Every write goes through database.py (Brief F4; `supabase` is accepted for call-site compatibility and
+    ignored): `remediator_patch` (compare-and-swap on the value read, `expected`; None = the column was NULL;
+    the location normaliser's region / country companions; the data contract when the source is switched on),
+    `remediator_insert_tiers` / `remediator_replace_tiers` (the atomic tier RPCs behind `check_tiers`).
+    `ctx` is the ContractContext (required by database.py for a contract-on source, None otherwise);
+    `method` is the field_evidence method ('remediator' | 'llm' | 'vision').
     """
     if field == "description":
         # Only the description writer publishes conferences.description (description_backup.write_with_backup; owner update 3,
@@ -378,11 +457,12 @@ def _patch_row(supabase, conference_id: int, field: str, value: Any,
         logger.warning(f"remediator: provenance_rejected {conference_id}.{field}: no evidence")
         return False
     try:
+        db = _database()
+        existing = _db_row(row)
         if field == "pricing":
-            # Atomic: the DB function inserts only if the conference has no
-            # tiers at that instant. Never deletes. With replace=True (row's pricing
-            # gap is all-zero / one generic tier) the replace function swaps the tiers
-            # under its own rules instead (all-zero or one generic label only).
+            # Atomic: the DB function inserts only if the conference has no tiers at that instant. Never
+            # deletes. With replace=True (row's pricing gap is all-zero / one generic tier) the replace function
+            # swaps the tiers under its own rules instead (all-zero or one generic label only).
             rows = []
             from centre_charge import is_centre_charge_text
             for t in value:
@@ -401,52 +481,19 @@ def _patch_row(supabase, conference_id: int, field: str, value: Any,
                                     written_by="remediator")
             if not rows:
                 return False
-            res = supabase.rpc(
-                REPLACE_TIERS_RPC if replace else "remediator_insert_tiers_if_empty",
-                {"p_conference_id": conference_id, "p_tiers": rows},
-            ).execute()
-            n = res.data
+            write = db.remediator_replace_tiers if replace else db.remediator_insert_tiers
+            n = write(conference_id, rows, ctx, existing or {"id": conference_id})
             if not (isinstance(n, int) and not isinstance(n, bool) and n > 0):
-                if n != 0:
-                    logger.warning(
-                        f"remediator: unexpected tier rpc result for {conference_id}: "
-                        f"{repr(n)[:80]}")
                 return _skip_changed(conference_id, field)
             return True
-        if field == "abstract_status":
-            # value is a dict of field updates; `expected` is the row as read.
-            # All three columns the patch may touch must still hold the values
-            # read (None -> IS NULL, bool -> true/false text for PostgREST).
-            q = supabase.table("conferences").update({**value, **_evidence_columns(field, ev)}) \
-                .eq("id", conference_id)
-            src = expected if isinstance(expected, dict) else {}
-            for col in ("abstract_open", "abstract_deadline", "abstract_deadline_note"):
-                v = src.get(col)
-                if v is None:
-                    q = q.is_(col, "null")
-                else:
-                    q = q.eq(col, str(v).lower() if isinstance(v, bool) else v)
-            res = q.execute()
-        else:
-            payload = {field: value}
-            companions = {}
-            if field in ("venue_name", "city"):
-                payload.update(_evidence_columns(field, ev))
-                # city / region / country move together, under one compare-and-swap on all the values read
-                companions = _location_companions(row, field, value)
-                for col, (new, _read) in companions.items():
-                    payload[col] = new
-            q = supabase.table("conferences").update(payload).eq("id", conference_id)
-            if expected is None:
-                q = q.is_(field, "null")
-            else:
-                q = q.eq(field, expected)
-            for col, (_new, read) in companions.items():
-                if col == field:
-                    continue
-                q = q.is_(col, "null") if read is None else q.eq(col, read)
-            res = q.execute()
-        if not res.data:
+        # value is a dict of field updates for abstract_status (`expected` is then the row as read: all three
+        # columns the patch may touch must still hold the values read); a single column value otherwise.
+        evidence_cols = _evidence_columns(field, ev) if field in ("venue_name", "city", "abstract_status") else None
+        landed = db.remediator_patch(
+            conference_id, field, value,
+            _db_row(expected) if field == "abstract_status" and isinstance(expected, dict) else expected,
+            ctx, evidence_cols=evidence_cols, existing=existing, method=method)
+        if not landed:
             return _skip_changed(conference_id, field)
         return True
     except Exception as e:
@@ -539,6 +586,53 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
         f"{events_with_gaps}/{len(conferences)} rows have gaps"
     )
 
+    # Brief F4: the data contract for this source (off = today's behaviour, byte for byte)
+    contract = data_contract.contract_on(source_id)
+    field_policy: dict = {}
+    facts: dict = {}
+    contract_ready = True
+    flagged_cache: dict = {}
+    if contract:
+        try:
+            field_policy = _field_policy(source_id)
+            facts = _database().source_facts(source_id) or {}
+        except Exception as e:  # noqa: BLE001 - fail closed: no write without the rules
+            logger.error(f"remediator source {source_id}: contract setup failed ({type(e).__name__}: {e}); "
+                         f"no writes this run")
+            contract_ready = False
+        logger.info(f"remediator source {source_id}: data contract ON (writer=remediator)")
+
+    def flagged_for(cid) -> set:
+        """Fields the contract refused earlier on this row (database.flagged_fields), looked up once per row and
+        only when a gap field already holds a value. A failed lookup is an empty set (fail closed: nothing is
+        overwritten)."""
+        if cid not in flagged_cache:
+            try:
+                flagged_cache[cid] = set(_database().flagged_fields(cid) or ())
+            except Exception as e:  # noqa: BLE001
+                logger.warning(f"remediator: flagged_fields({cid}) failed ({type(e).__name__}: {e}); "
+                               f"treating nothing as flagged")
+                flagged_cache[cid] = set()
+        return flagged_cache[cid]
+
+    def link_may_write(row: dict, col: str) -> bool:
+        """organiser_url / booking_url: today a placeholder (empty or the listing page itself) may be replaced;
+        under the contract only a NULL column or one the contract flagged may be written."""
+        cur = row.get(col)
+        if not contract:
+            return cur in (None, "", row.get("source_url"))
+        if cur in (None, ""):
+            return True
+        if col in flagged_for(row["id"]) and cur == row.get("source_url"):
+            return True
+        _skip_overwrite(row, col)
+        return False
+
+    def link_ctx(row: dict, own_url, own_text):
+        return (_build_ctx(source_id, row, flagged=flagged_cache.get(row["id"], set()), field_policy=field_policy,
+                           facts=facts, own_url=own_url, own_text=own_text)
+                if contract else None)
+
     shared_bases = _shared_bases(conferences)
     logger.info(f"remediator source {source_id}: {len(shared_bases)} shared page URL(s); "
                 f"learned patterns file: {patterns_path()}")
@@ -564,11 +658,34 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                 continue
             attempted += 1
             try:
-                sb.table("conferences").update(
-                    {"remediation_attempted_at": datetime.now(timezone.utc).isoformat()}
-                ).eq("id", row["id"]).execute()
+                # bookkeeping through database.py like every other write (compare-and-swap on the value read)
+                _database().remediator_patch(
+                    row["id"], "remediation_attempted_at", datetime.now(timezone.utc).isoformat(),
+                    row.get("remediation_attempted_at"),
+                    _build_ctx(source_id, row, flagged=set(), field_policy=field_policy, facts=facts)
+                    if contract else None,
+                    existing=_db_row(row))
             except Exception as e:
                 logger.warning(f"remediator: attempt stamp failed for {row['id']}: {e}")
+            flagged: set = set()
+            if contract:
+                # fill NULL / flagged fields only; skipped BEFORE any page is fetched
+                if not contract_ready:
+                    gaps = []
+                else:
+                    row_tiers = pricing_by_conf.get(row["id"]) or []
+                    if any(g != "description" and not _field_attemptable(row, g, set(), row_tiers)
+                           for g in gaps):
+                        flagged = flagged_for(row["id"])
+                    kept = []
+                    for g in gaps:
+                        if g != "description" and _field_attemptable(row, g, flagged, row_tiers):
+                            kept.append(g)
+                        elif g != "description":
+                            _skip_overwrite(row, g)
+                    gaps = kept
+                if not gaps:
+                    continue
             url = row.get("source_url")
             shared = _base_url(url) in shared_bases
             fetch_url = urldefrag(url)[0] if (url and shared) else url
@@ -577,10 +694,11 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
             unfixed = []
             row = {**row, "_detail_is_multipage": bool(source.get("detail_is_multipage")),
                    "_page_html": page_html or ""}
-            gaps = _gaps_with_page_amounts(
-                row, gaps, pricing_by_conf.get(row["id"]) or [], page_text, shared,
-                [c.get("conference_name") or "" for c in conferences
-                 if c["id"] != row["id"] and _base_url(c.get("source_url")) == _base_url(url)])
+            if not contract:
+                gaps = _gaps_with_page_amounts(
+                    row, gaps, pricing_by_conf.get(row["id"]) or [], page_text, shared,
+                    [c.get("conference_name") or "" for c in conferences
+                     if c["id"] != row["id"] and _base_url(c.get("source_url")) == _base_url(url)])
             if row.get("_pricing_gap_kind") in ("zero", "partial") and "pricing" in gaps \
                     and not replace_ok():
                 gaps = [x for x in gaps if x != "pricing"]   # nothing could be written
@@ -613,6 +731,7 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                 trail_dict: Optional[dict] = None
                 result = None
                 ev: Optional[tuple] = None       # (evidence_url, identity) of `value`
+                strong_texts: dict = {}          # STRONG sub-page url -> text the value was read from (contract corpus)
 
                 # TIER 1 — quick fixer
                 if fixer:
@@ -667,6 +786,7 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                                         value = v
                                         method = f"promoted:{p['method']}:{sub}"
                                         ev = (sub_url, "strong")   # replay_gate: page_identity STRONG
+                                        strong_texts[sub_url] = sub_text
                                         break
                                 except Exception:
                                     pass
@@ -709,8 +829,19 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                                            f"(nav side finding): no evidence")
                         elif _ab and field == "pricing" and "abstract_status" in gaps \
                                 and validate("abstract_status", _ab):
-                            if _patch_row(sb, row["id"], "abstract_status", _ab,
-                                      expected=row, evidence=_abev):
+                            if contract:     # fill NULL / flagged keys only
+                                _ab = _trim_abstract_value(row, _ab, flagged) if isinstance(_ab, dict) else {}
+                            _ab_tag = _method_tag(f"explorer:nav_abstract:{result.method}")
+                            _ab_strong = ({_abev[0]: _strong_text(_abev[0], cache)}
+                                          if contract and _abev[1] == "strong" else {})
+                            _ab_ctx = (_build_ctx(source_id, row, flagged=flagged, field_policy=field_policy,
+                                                  facts=facts, own_url=fetch_url or url, own_text=f_text,
+                                                  strong=_ab_strong.items(),
+                                                  methods={c: _ab_tag for c in _GAP_COLUMNS["abstract_status"]})
+                                       if contract else None)
+                            if _ab and _patch_row(sb, row["id"], "abstract_status", _ab,
+                                                  expected=row, evidence=_abev, row=row,
+                                                  method=_ab_tag, ctx=_ab_ctx):
                                 done_fields.add("abstract_status")
                                 patches_applied.append({
                                     "conference_id": row["id"],
@@ -725,6 +856,8 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                             method = f"explorer:{result.method}"
                             ev = _clean_evidence((getattr(result, "evidence_url", None),
                                                   getattr(result, "evidence_identity", None)))
+                            if contract and ev and ev[1] == "strong":
+                                strong_texts[ev[0]] = _strong_text(ev[0], cache)
                             # Record for learning loop
                             try:
                                 subpath = None
@@ -753,9 +886,10 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                     if _ext and _is_document_url(_ext):
                         logger.info("link_follow skipped: document url %s", _ext)
                         _ext = None
-                    if _ext and not shared and _url_patches_allowed(row, source_id) and row.get("organiser_url") in (None, "", row.get("source_url")):
+                    if _ext and not shared and _url_patches_allowed(row, source_id) and link_may_write(row, "organiser_url"):
                         if _patch_row(sb, row["id"], "organiser_url", _ext,
-                                      expected=row.get("organiser_url")):
+                                      expected=row.get("organiser_url"), row=row,
+                                      ctx=link_ctx(row, fetch_url or url, f_text)):
                             patches_applied.append({
                                 "conference_id": row["id"],
                                 "conference_name": (row.get("conference_name") or "")[:60],
@@ -786,11 +920,24 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                     })
                     unfixed.append(field)
                     continue
+                if contract and field == "abstract_status":
+                    # the contract: only NULL / flagged columns are written
+                    value = _trim_abstract_value(row, value, flagged) if isinstance(value, dict) else {}
+                    if not value:
+                        unfixed.append(field)
+                        continue
+                tag = _method_tag(method)
+                ctx = (_build_ctx(source_id, row, flagged=flagged, field_policy=field_policy, facts=facts,
+                                  own_url=fetch_url or url, own_text=f_text, strong=strong_texts.items(),
+                                  methods={c: tag for c in _GAP_COLUMNS.get(field, (field,))})
+                       if contract else None)
                 if _patch_row(sb, row["id"], field, value,
                               expected=row if field == "abstract_status" else row.get(field),
                               replace=(field == "pricing"
                                        and row.get("_pricing_gap_kind") in ("zero", "partial")),
-                              evidence=ev, row=row):
+                              evidence=ev, row=row, ctx=ctx, method=tag):
+                    if contract and field not in ("pricing", "abstract_status"):
+                        row[field] = value      # later fields of this row are judged against what was just written
                     patches_applied.append({
                         "conference_id": row["id"],
                         "conference_name": (row.get("conference_name") or "")[:60],
@@ -808,12 +955,13 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                         ext = None
                     if ext and not shared and _url_patches_allowed(row, source_id):
                         link_patches = {}
-                        if row.get("organiser_url") in (None, "", row.get("source_url")):
+                        if link_may_write(row, "organiser_url"):
                             link_patches["organiser_url"] = ext
-                        if row.get("booking_url") in (None, "", row.get("source_url")):
+                        if link_may_write(row, "booking_url"):
                             link_patches["booking_url"] = ext
                         for lf, lv in link_patches.items():
-                            if _patch_row(sb, row["id"], lf, lv, expected=row.get(lf)):
+                            if _patch_row(sb, row["id"], lf, lv, expected=row.get(lf), row=row,
+                                          ctx=link_ctx(row, fetch_url or url, f_text)):
                                 patches_applied.append({
                                     "conference_id": row["id"],
                                     "conference_name": (row.get("conference_name") or "")[:60],

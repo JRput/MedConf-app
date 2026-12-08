@@ -1,0 +1,26 @@
+
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Community Calendar</title>
+<link>https://www.theabn.org/events/event_list.asp</link>
+<description><![CDATA[Here you can find out about upcoming events and view photo galleries of past events. Some events may allow for online registration and the ticket purchase. Click the event name to view more details.]]></description>
+<lastBuildDate>Tue, 8 Dec 2026 10:00:26 GMT</lastBuildDate>
+<pubDate>Tue, 2 May 2028 05:00:00 GMT</pubDate>
+<copyright>Copyright &#xA9; 2028 Association of British Neurologists</copyright>
+<atom:link href="http://www.theabn.org/resource/rss/events.rss" rel="self" type="application/rss+xml"></atom:link>
+<item>
+<title>ABN Annual Meeting 2027, Belfast</title>
+<link>https://www.theabn.org/events/eventdetails.aspx?id=1927986</link>
+<guid>https://www.theabn.org/events/eventdetails.aspx?id=1927986</guid>
+<description></description>
+<pubDate>Tue, 4 May 2027 05:00:00 GMT</pubDate>
+</item>
+<item>
+<title>ABN Annual Meeting 2028, Wales</title>
+<link>https://www.theabn.org/events/eventdetails.aspx?id=1975766</link>
+<guid>https://www.theabn.org/events/eventdetails.aspx?id=1975766</guid>
+<description></description>
+<pubDate>Tue, 2 May 2028 05:00:00 GMT</pubDate>
+</item>
+</channel>
+</rss>

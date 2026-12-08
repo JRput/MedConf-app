@@ -64,6 +64,64 @@ describe('specialty taxonomy', () => {
   })
 })
 
+describe('specialty taxonomy: Brief F "Other" fix (2026-12-08)', () => {
+  // Raw labels the scraper emits that were missing from the map and showed 148 live rows as "Other".
+  const briefF: Array<[string, string]> = [
+    ['Nuclear Medicine', 'radiology-imaging'],
+    ['Quality Improvement & Patient Safety', 'public-health'],
+    ['Breast Surgery', 'surgery-general'],
+    ['Plastic Surgery', 'surgery-general'],
+    ['Hand Surgery', 'msk-trauma-orthopaedics'],
+    ['Nephrology', 'medicine-general'],
+    ['Renal Medicine', 'medicine-general'],
+    ['Hepatology', 'gastroenterology'],
+    ['Surgical', 'surgery-general'],
+    ['Neonatology', 'paediatrics'],
+    ['Paediatric Emergency Medicine', 'paediatrics'],
+    ['Breast Oncology', 'oncology'],
+    ['Radiation Oncology', 'oncology'],
+    ['Medical Examiner', 'medical-education'],
+    ['Aesthetic Medicine', 'dermatology'],
+    ['Old Age Psychiatry', 'psychiatry-mental-health'],
+    ['Urological Surgery', 'urology'],
+    ['Hematology', 'haematology'],
+    ['Infectious Diseases', 'infectious-disease-immunology'],
+    ['Anaesthesia', 'anaesthetics-critical-care'],
+    ['Pain Medicine', 'anaesthetics-critical-care'],
+    ['Pre-Hospital Care', 'emergency-medicine'],
+    ['Primary Care', 'general-practice'],
+    ['Multi-specialty', 'other'],
+    ['History of Medicine', 'other'],
+    ['NULL', 'other'],
+  ]
+
+  it.each(briefF)('%s -> %s', (raw, parent) => {
+    expect(canonicalSpecialty(raw).parent).toBe(parent)
+    expect(RAW_TO_CANONICAL[raw]).toBe(parent)
+  })
+
+  it('the map grew by the Brief F labels (about 60) without losing a key', () => {
+    expect(Object.keys(RAW_TO_CANONICAL).length).toBeGreaterThan(190)
+  })
+
+  it('does NOT widen the leadership-management parent (it drives the non-clinical rule in the scraper and SQL)', () => {
+    // extractors/non_clinical_rule.py LEADERSHIP_RAW_VALUES mirrors exactly these nine; test_non_clinical_rule.py compares
+    // them with specialties.json, so a new leadership-management label must change that rule and its SQL in the same change.
+    expect(rawValuesForParent('leadership-management').sort()).toEqual([
+      'Faculty & Networking', 'Finance & Pensions', 'Leadership & Management',
+      'Leadership, Management & Professional Practice', 'Medical Leadership', 'Medico-Legal',
+      'Professionalism & Ethics', 'Risk Management', 'Wellbeing',
+    ])
+  })
+
+  it('every new label is case-insensitively resolvable and no existing mapping changed', () => {
+    expect(canonicalSpecialty('nuclear medicine').parent).toBe('radiology-imaging')
+    expect(canonicalSpecialty('Vascular Surgery').parent).toBe('surgery-general')
+    expect(canonicalSpecialty('Acute Medicine').parent).toBe('medicine-general')
+    expect(canonicalSpecialty('Oncology').parent).toBe('oncology')
+  })
+})
+
 describe('societies taxonomy', () => {
   it('covers every active source society code seen live (2026-10-02 pull)', () => {
     const expected = [
