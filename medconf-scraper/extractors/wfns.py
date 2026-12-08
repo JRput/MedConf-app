@@ -195,6 +195,8 @@ def abstract_fields(lines: List[str], start_iso: Optional[str]) -> Dict[str, Any
 
 class WfnsExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         html = fetch_html(LISTING_URL, browser=getattr(self, "browser", None), expect_selector=".events_container")
         if not html:

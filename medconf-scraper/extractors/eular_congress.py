@@ -23,6 +23,8 @@ _EUR_RE = re.compile(r"^EUR (\d[\d,]*)$")
 
 
 class EularCongressExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://congress.eular.org/"
     SOCIETY = "EULAR"
     EVENT_NAME = "EULAR Congress"

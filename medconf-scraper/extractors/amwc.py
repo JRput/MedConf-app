@@ -21,6 +21,8 @@ _EUR_RE = re.compile(r"^€\s?(\d[\d,]*)$")
 
 
 class AmwcExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.amwc-conference.com/"
     SOCIETY = "AMWC"
     EVENT_NAME = "AMWC"

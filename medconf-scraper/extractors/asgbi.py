@@ -208,6 +208,8 @@ def _parse_listing(html: str, event_type_label: str) -> List[Dict[str, Any]]:
 
 class ASGBIExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing phase — both event-type pages are static server-rendered
     # HTML; nothing here needs a browser, so fetch_html's httpx path

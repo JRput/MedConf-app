@@ -401,6 +401,8 @@ class ASCOMeetingsExtractor(BaseExtractor):
     Multidisciplinary Head & Neck Symposium.)
     """
 
+    SOURCE_TYPE = "listing"
+
     _EVENT_URLS = [
         {
             "title": "ASCO Breakthrough",
@@ -682,6 +684,8 @@ class ASCOAnnualExtractor(BaseExtractor):
     is upcoming (currently 2027). No listing walk — the URL itself IS the
     event's page.
     """
+
+    SOURCE_TYPE = "single_congress"
 
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         # Return exactly one shell — the event page itself

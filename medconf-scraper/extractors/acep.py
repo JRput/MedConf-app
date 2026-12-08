@@ -381,6 +381,8 @@ def _microsite_venue(text: str) -> Optional[str]:
 class AcepExtractor(BaseExtractor):
     """ACEP master calendar — JSON API listing + server-rendered detail pages."""
 
+    SOURCE_TYPE = "api_feed"
+
     # ------------------------------------------------------------------ #
     # Phase A — one API call, 3-try retry.
     # ------------------------------------------------------------------ #

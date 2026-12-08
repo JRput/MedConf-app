@@ -34,6 +34,8 @@ _LD_CREDITS_RE = re.compile(r'"numberOfCredits":\s*(\d+(?:\.\d+)?)')
 
 
 class DermamedicalExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _ROOT + "/all-courses/"
     SOCIETY = "Derma Medical"
     DEFAULT_SPECIALTY = "Aesthetic & Cosmetic Medicine"

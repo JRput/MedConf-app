@@ -29,6 +29,8 @@ _VENUE_STOP_RE = re.compile(r"contact number|\+\d|faculty|course fees|registrati
 
 
 class EusemExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://eusem.org/"
     SOCIETY = "EUSEM"
     DEFAULT_SPECIALTY = "Emergency Medicine"

@@ -111,6 +111,8 @@ _MONTHS = {
 
 class RCPExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     def extract_detail(
         self,
         page: Page,

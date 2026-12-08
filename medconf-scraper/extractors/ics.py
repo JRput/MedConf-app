@@ -43,6 +43,8 @@ def parse_soa_deadlines(text: str) -> Dict[str, Optional[str]]:
 
 
 class IcsExtractor(EmsCalendarExtractor):
+    SOURCE_TYPE = "api_feed"
+
     ROOT = "https://ics.ac.uk"
     CALENDAR_PATH = "/events/calendar.html"
     LISTING_URL = ROOT + CALENDAR_PATH

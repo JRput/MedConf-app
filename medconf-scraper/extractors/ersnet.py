@@ -5,6 +5,8 @@ from .wordpress_generic import _COUNTRIES, WordPressGenericExtractor
 
 
 class ErsnetExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.ersnet.org/events/"
     SOCIETY = "ERS"
     DEFAULT_SPECIALTY = "Respiratory Medicine"

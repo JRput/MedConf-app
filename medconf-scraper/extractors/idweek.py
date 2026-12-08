@@ -66,6 +66,8 @@ def _flatten(fragment: str) -> str:
 
 class IdweekExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "single_congress"
+
     def _fetch(self, url: str) -> Optional[str]:
         for attempt in range(3):
             html = fetch_html(url, browser=getattr(self, "browser", None))

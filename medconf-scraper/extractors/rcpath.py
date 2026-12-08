@@ -160,6 +160,8 @@ def _http_get(url: str) -> Optional[str]:
 
 class RCPathExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing phase — bypass the shared DOM walker so we can exploit the
     # site's own past/upcoming year-block split.

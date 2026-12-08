@@ -20,6 +20,8 @@ _ENGLISH = {"birmingham", "london", "manchester", "leeds", "liverpool", "bristol
 
 
 class BpnaExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://bpna.org.uk/conference/2027/"
     SOCIETY = "BPNA"
     EVENT_NAME = "BPNA Conference"

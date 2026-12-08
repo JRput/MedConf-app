@@ -3,6 +3,8 @@ from .single_congress import SingleCongressExtractor
 
 
 class EscmidExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.escmid.org/congress-events/escmid-global/"
     SOCIETY = "ESCMID"
     EVENT_NAME = "ESCMID Global"

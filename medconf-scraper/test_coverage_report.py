@@ -407,3 +407,90 @@ def test_a_checker_crash_never_turns_the_gate_red(monkeypatch):
     monkeypatch.setattr(description_quality, "describes_event", lambda t, r: (_ for _ in ()).throw(RuntimeError("boom")))
     cur = cr.compute_coverage([{"id": 1}], [dconf(1, 1, LOGIN_DESC)], set())
     assert cur["totals"]["description_failing_positive_check"] == 0 and cr.evaluate(None, cur, [], None)[0] == []
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Freshness (Brief F1, 2026-12-08): freshness_age_days + the red rule, enforced only through DATA_CONTRACT_SOURCES
+# ---------------------------------------------------------------------------------------------------------------
+from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+
+FNOW = _dt(2026, 12, 8, 12, 0, tzinfo=_tz.utc)
+
+
+def _ago(days):
+    return (FNOW - _td(days=days)).isoformat()
+
+
+def fconf(i, sid, days=None, created_days=100, **kw):
+    return conf(i, sid, last_detail_at=_ago(days) if days is not None else None, created_at=_ago(created_days), **kw)
+
+
+def test_contract_setting_reader():
+    assert cr.contract_setting({}) == ("off", frozenset())
+    assert cr.contract_setting({"DATA_CONTRACT_SOURCES": ""}) == ("off", frozenset())
+    assert cr.contract_setting({"DATA_CONTRACT_SOURCES": "all"}) == ("all", frozenset())
+    assert cr.contract_setting({"DATA_CONTRACT_SOURCES": " ALL "})[0] == "all"
+    assert cr.contract_setting({"DATA_CONTRACT_SOURCES": "14, 51,x"}) == ("ids", frozenset({14, 51}))
+    assert cr.contract_setting({"DATA_CONTRACT_SOURCES": "junk"})[0] == "off"          # fail closed: not enforced
+    assert cr.contract_on(14, {"DATA_CONTRACT_SOURCES": "14,51"}) and not cr.contract_on(15, {"DATA_CONTRACT_SOURCES": "14,51"})
+    assert cr.contract_on(15, {"DATA_CONTRACT_SOURCES": "all"}) and not cr.contract_on(15, {})
+    assert not cr.contract_on(None, {"DATA_CONTRACT_SOURCES": "14"})
+
+
+def test_freshness_age_days_median_max_and_oldest():
+    confs = [fconf(1, 1, days=1), fconf(2, 1, days=3), fconf(3, 1, days=20), fconf(4, 1, days=None, created_days=40)]
+    f = cr.compute_coverage([{"id": 1}], confs, set(), FNOW)["sources"]["1"]["freshness_age_days"]
+    assert f["n"] == 4 and f["max"] == 40.0 and f["oldest_id"] == 4 and f["stale_n"] == 2
+    assert f["median"] == 11.5                                                   # (3 + 20) / 2
+    t = cr.compute_coverage([{"id": 1}], confs, set(), FNOW)["totals"]["freshness_age_days"]
+    assert t["max"] == 40.0
+
+
+def test_freshness_is_none_without_the_columns_and_existing_metrics_are_unchanged():
+    cur = cr.compute_coverage([{"id": 1}], [conf(1, 1)], {1})                    # no last_detail_at / created_at keys
+    assert cur["sources"]["1"]["freshness_age_days"] is None and cur["totals"]["freshness_age_days"] is None
+    assert cur["sources"]["1"]["fees_pct"] == 100.0
+
+
+def _fresh_cur(stale_days=15, sid=1):
+    return cr.compute_coverage([{"id": sid, "source_name": "S"}], [fconf(1, sid, days=1), fconf(2, sid, days=stale_days)], set(), FNOW)
+
+
+def test_freshness_red_only_for_enforced_sources():
+    cur = _fresh_cur()
+    probs, adv = cr.evaluate(None, cur, [], None, enforced=lambda sid: True)
+    assert len(probs) == 1 and "not re-read for > 10 days" in probs[0] and "oldest event 2" in probs[0]
+    probs, adv = cr.evaluate(None, cur, [], None, enforced=lambda sid: False)
+    assert probs == [] and len(adv) == 1 and "not enforced" in adv[0]
+
+
+def test_freshness_default_enforcement_follows_the_env(monkeypatch):
+    cur = _fresh_cur(sid=7)
+    monkeypatch.delenv("DATA_CONTRACT_SOURCES", raising=False)
+    assert cr.evaluate(None, cur, [], None)[0] == []
+    monkeypatch.setenv("DATA_CONTRACT_SOURCES", "7")
+    assert len(cr.evaluate(None, cur, [], None)[0]) == 1
+    monkeypatch.setenv("DATA_CONTRACT_SOURCES", "8")
+    assert cr.evaluate(None, cur, [], None)[0] == []
+    monkeypatch.setenv("DATA_CONTRACT_SOURCES", "all")
+    assert len(cr.evaluate(None, cur, [], None)[0]) == 1
+
+
+def test_freshness_boundary_is_ten_days_and_fresh_rows_are_green():
+    assert cr.evaluate(None, _fresh_cur(stale_days=10), [], None, enforced=lambda s: True)[0] == []
+    assert len(cr.evaluate(None, _fresh_cur(stale_days=10.5), [], None, enforced=lambda s: True)[0]) == 1
+
+
+def test_freshness_blocked_and_unreachable_sources_are_excluded():
+    cur = _fresh_cur()
+    for status in ("blocked", "unreachable"):
+        assert cr.evaluate(None, cur, [], None, latest_status={1: status}, enforced=lambda s: True)[0] == []
+    assert len(cr.evaluate(None, cur, [], None, latest_status={1: "success"}, enforced=lambda s: True)[0]) == 1
+    assert len(cr.evaluate(None, cur, [], None, latest_status={1: "failed"}, enforced=lambda s: True)[0]) == 1
+
+
+def test_freshness_markdown_column_and_summary_line():
+    cur = _fresh_cur()
+    md = cr.render_markdown(cur, [], "2026-12-08")
+    assert "freshness med/max d" in md and "Freshness (days since last successful re-read)" in md
+    assert "8.0/15.0" in md

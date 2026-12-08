@@ -148,6 +148,8 @@ def _div_block(html: str, start_at: int) -> str:
 class FICMExtractor(BaseExtractor):
     """Browser-first extractor; see the module docstring for the Cloudflare note."""
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Fetching — a fresh ALT_PROFILE context per page load
     # ------------------------------------------------------------------ #

@@ -14,6 +14,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { DEFAULT_FILTERS, queryDirectory, queryFacets, type DirectoryFacets, type DirectoryFilters, type DirectoryPage } from './directory-query'
+import { headlinesByEvent } from './headline-prices'
 import { queryDirectoryFixture, queryFacetsFixture, FIXTURE_EVENTS } from './__fixtures__/directory'
 
 /**
@@ -50,10 +51,42 @@ export function emptyDirectory(filters: Partial<DirectoryFilters>, wantFacets: b
   return { page: { rows: [], total: 0, page, pageSize } as DirectoryPage, facets, usedFixture: false }
 }
 
+/** PostgREST's default row cap; a result this long may have been cut off mid-event. */
+const TIER_ROW_CAP = 1000
+
+/**
+ * Brief F headline prices: ONE extra authenticated query for the tiers of the events on this page, then
+ * `headline` set on each row that maps cleanly. Never throws and never blocks the directory: any error
+ * (column or table problem, network) leaves the rows without a summary.
+ */
+export async function attachHeadlines(supabase: SupabaseClient, page: DirectoryPage): Promise<DirectoryPage> {
+  const rows = page.rows.filter((r) => r.scheduleType !== 'local_centres')
+  const ids = [...new Set(rows.map((r) => r.id))]
+  if (ids.length === 0) return page
+  try {
+    const { data, error } = await supabase
+      .from('pricing_tiers')
+      .select('conference_id, session_id, tier_label, price_gbp, currency, is_early_bird, early_bird_deadline')
+      .in('conference_id', ids)
+      .order('conference_id', { ascending: true })
+      .order('id', { ascending: true })
+      .range(0, TIER_ROW_CAP - 1)
+    if (error || !Array.isArray(data)) return page
+    const tierRows = data as Parameters<typeof headlinesByEvent>[0]
+    // Hit the cap: the last event's tiers may be incomplete, and a partial set must never give a summary.
+    const truncated = tierRows.length >= TIER_ROW_CAP ? tierRows[tierRows.length - 1].conference_id : null
+    const byEvent = headlinesByEvent(tierRows, { truncatedConferenceId: truncated })
+    return { ...page, rows: page.rows.map((r) => (byEvent.has(r.id) ? { ...r, headline: byEvent.get(r.id)! } : r)) }
+  } catch (err) {
+    console.warn('[directory-source] headline prices unavailable', err instanceof Error ? err.message : err)
+    return page
+  }
+}
+
 export async function resolveDirectory(
   supabase: SupabaseClient,
   filters: Partial<DirectoryFilters>,
-  opts: { fixture: boolean; wantFacets: boolean }
+  opts: { fixture: boolean; wantFacets: boolean; withHeadlines?: boolean }
 ): Promise<{ page: DirectoryPage; facets: DirectoryFacets | null; usedFixture: boolean }> {
   if (opts.fixture) {
     return {
@@ -68,7 +101,7 @@ export async function resolveDirectory(
       queryDirectory(supabase, filters),
       opts.wantFacets ? queryFacets(supabase, filters) : Promise.resolve(null),
     ])
-    return { page, facets, usedFixture: false }
+    return { page: opts.withHeadlines ? await attachHeadlines(supabase, page) : page, facets, usedFixture: false }
   } catch (err) {
     // The migration may not be applied yet in this environment (PGRST205
     // "directory_events not found") — degrade to the fixture rather than

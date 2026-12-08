@@ -28,6 +28,8 @@ def _text(fragment):
 
 
 class ApmExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://apmonline.org/events/"
     SOCIETY = "APM"
     DEFAULT_SPECIALTY = "Palliative Medicine"

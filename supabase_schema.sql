@@ -86,6 +86,12 @@ CREATE TABLE IF NOT EXISTS conferences (
     venue_evidence_identity TEXT CONSTRAINT conferences_venue_evidence_identity_check CHECK (venue_evidence_identity IN ('own_page','strong','legacy')),
     abstract_evidence_url TEXT,
     abstract_evidence_identity TEXT CONSTRAINT conferences_abstract_evidence_identity_check CHECK (abstract_evidence_identity IN ('own_page','strong','legacy')),
+    -- Brief F data accuracy (2026-12-08, migration 20261208000000); all NULL = unknown, never backfilled.
+    detail_hash TEXT,                    -- sha256 of the extracted detail payload + CONTRACT_VERSION (unchanged => skip the write, bump last_detail_at)
+    last_detail_attempt_at TIMESTAMPTZ,  -- last re-read attempt, successful or not (last_detail_at = last successful read)
+    last_detail_outcome TEXT CONSTRAINT conferences_last_detail_outcome_check CHECK (last_detail_outcome IS NULL OR last_detail_outcome IN ('ok','failed','blocked','error_page')),
+    field_evidence JSONB,                -- {field: {text (<=200 chars), url, identity (own_page|strong), method (extractor|structured|discovery|remediator|vision|llm), at}}
+    organiser_name TEXT,                 -- the event's real organiser as named on its own page (not the listing source)
     -- Remediator round-robin stamp (when the last remediation attempt started)
     remediation_attempted_at TIMESTAMPTZ,
     organiser_url TEXT,
@@ -197,7 +203,9 @@ CREATE TABLE IF NOT EXISTS pricing_tiers (
     evidence_url TEXT,
     evidence_identity TEXT CONSTRAINT pricing_tiers_evidence_identity_check CHECK (evidence_identity IN ('own_page','strong','legacy')),
     written_by TEXT,
-    written_at TIMESTAMPTZ DEFAULT now()   -- migration adds it default-less then SET DEFAULT, so pre-provenance rows stay NULL
+    written_at TIMESTAMPTZ DEFAULT now(),  -- migration adds it default-less then SET DEFAULT, so pre-provenance rows stay NULL
+    -- Brief F (2026-12-08, migration 20261208000000): the exact page text the price was read from; NULL = unknown.
+    evidence_text TEXT CONSTRAINT pricing_tiers_evidence_text_check CHECK (evidence_text IS NULL OR char_length(evidence_text) <= 400)
 );
 CREATE INDEX IF NOT EXISTS idx_pricing_tiers_session ON pricing_tiers(session_id);
 CREATE INDEX IF NOT EXISTS idx_conferences_event_type ON conferences(event_type);
@@ -303,7 +311,8 @@ CREATE TABLE IF NOT EXISTS notifications (
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     -- 'contribution_update' = to a submitter about their community contribution;
     -- 'moderation' = daily pending-count digest to admins.
-    type TEXT NOT NULL CHECK (type IN ('reminder','new_in_specialty','conference_change','system','contribution_update','moderation')),
+    -- 'source_health' = weekly admin digest of red/amber sources (2026-12-08, migration 20261208000000; constraint notifications_type_check).
+    type TEXT NOT NULL CONSTRAINT notifications_type_check CHECK (type IN ('reminder','new_in_specialty','conference_change','system','contribution_update','moderation','source_health')),
     title TEXT NOT NULL,
     body TEXT,
     conference_id INTEGER REFERENCES conferences(id) ON DELETE CASCADE,
@@ -666,7 +675,7 @@ CREATE TRIGGER update_notification_preferences_updated_at
 
 
 -- ============================================
--- Remediator conditional tier insert (2026-10-24)
+-- Remediator conditional tier insert (2026-10-24; stores evidence_text since 20261208000000)
 -- Inserts tiers only when none exist; serialised only against writers that take
 -- the same conferences row lock (moderate_contribution does, database.py does not).
 -- ============================================
@@ -695,12 +704,13 @@ BEGIN
       CONTINUE;
     END IF;
     INSERT INTO pricing_tiers (conference_id, tier_label, price_gbp, currency, is_early_bird, early_bird_deadline,
-                               evidence_url, evidence_identity, written_by)
+                               evidence_url, evidence_identity, written_by, evidence_text)
     VALUES (p_conference_id, t ->> 'tier_label', (t ->> 'price_gbp')::numeric,
             COALESCE(NULLIF(t ->> 'currency', ''), 'GBP'),
             COALESCE((t ->> 'is_early_bird')::boolean, FALSE),
             NULLIF(t ->> 'early_bird_deadline', '')::date,
-            NULLIF(t ->> 'evidence_url', ''), t ->> 'evidence_identity', NULLIF(t ->> 'written_by', ''));
+            NULLIF(t ->> 'evidence_url', ''), t ->> 'evidence_identity', NULLIF(t ->> 'written_by', ''),
+            left(NULLIF(t ->> 'evidence_text', ''), 400));   -- 20261208000000: also stores evidence_text (cut at 400)
     n := n + 1;
   END LOOP;
   RETURN n;
@@ -959,7 +969,8 @@ BEGIN
              'l', btrim(t ->> 'tier_label'), 'p', price, 'c', cur,
              'e', COALESCE((t ->> 'is_early_bird')::boolean, FALSE), 'd', dl,
              'u', NULLIF(t ->> 'evidence_url', ''), 'i', t ->> 'evidence_identity',
-             'w', NULLIF(t ->> 'written_by', '')));
+             'w', NULLIF(t ->> 'written_by', ''),
+             'x', left(NULLIF(t ->> 'evidence_text', ''), 400)));   -- 20261208000000
     EXCEPTION WHEN others THEN
       CONTINUE;   -- bad boolean: skip this tier only (a bad date only nulls the deadline)
     END;
@@ -969,9 +980,9 @@ BEGIN
   DELETE FROM pricing_tiers WHERE conference_id = p_conference_id;
   FOR t IN SELECT * FROM jsonb_array_elements(v) LOOP
     INSERT INTO pricing_tiers (conference_id, tier_label, price_gbp, currency, is_early_bird, early_bird_deadline,
-                               evidence_url, evidence_identity, written_by)
+                               evidence_url, evidence_identity, written_by, evidence_text)
     VALUES (p_conference_id, t ->> 'l', (t ->> 'p')::numeric, t ->> 'c', (t ->> 'e')::boolean,
-            NULLIF(t ->> 'd', 'null')::date, t ->> 'u', t ->> 'i', t ->> 'w');
+            NULLIF(t ->> 'd', 'null')::date, t ->> 'u', t ->> 'i', t ->> 'w', t ->> 'x');
     n := n + 1;
   END LOOP;
   RETURN n;
@@ -1827,3 +1838,127 @@ CREATE INDEX IF NOT EXISTS idx_event_page_text_desc_outcome ON public.event_page
 ALTER TABLE public.event_page_text ENABLE ROW LEVEL SECURITY;   -- no policy: clients see nothing
 REVOKE ALL ON TABLE public.event_page_text FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.event_page_text TO service_role;
+
+-- ============================================
+-- Brief F data accuracy (2026-12-08, migration 20261208000000) — measurement + safety-net tables, all service role only
+-- (RLS on, NO policy, no grant to PUBLIC/anon/authenticated; website reads source_health only through admin_source_health()).
+-- Also in this migration: conferences.{detail_hash,last_detail_attempt_at,last_detail_outcome,field_evidence,organiser_name},
+-- pricing_tiers.evidence_text and the two tier RPCs above (evidence_text), notifications_type_check + 'source_health'.
+-- ============================================
+-- Table: data_quarantine — every value the data contract removed or replaced, kept 30 days; tools/restore_quarantine.py restores per source / reason / run.
+CREATE TABLE IF NOT EXISTS public.data_quarantine (
+  id            bigserial PRIMARY KEY,
+  run_id        text NOT NULL,
+  source_id     integer,
+  table_name    text NOT NULL CHECK (table_name IN ('conferences','pricing_tiers','course_sessions')),
+  row_id        bigint,
+  conference_id integer,
+  field         text,
+  old_value     jsonb,
+  new_value     jsonb,
+  reason_code   text NOT NULL,
+  writer        text,
+  removed_at    timestamptz NOT NULL DEFAULT now(),
+  expires_at    timestamptz NOT NULL DEFAULT now() + interval '30 days',
+  restored_at   timestamptz
+);
+CREATE INDEX IF NOT EXISTS idx_data_quarantine_source_removed ON public.data_quarantine (source_id, removed_at);
+CREATE INDEX IF NOT EXISTS idx_data_quarantine_reason ON public.data_quarantine (reason_code);
+CREATE INDEX IF NOT EXISTS idx_data_quarantine_run ON public.data_quarantine (run_id);
+CREATE INDEX IF NOT EXISTS idx_data_quarantine_conference ON public.data_quarantine (conference_id);
+
+-- Table: field_checks — nightly accuracy sample: one verdict per checked field per event.
+CREATE TABLE IF NOT EXISTS public.field_checks (
+  id            bigserial PRIMARY KEY,
+  run_id        text NOT NULL,
+  checked_at    timestamptz NOT NULL DEFAULT now(),
+  conference_id integer,
+  source_id     integer,
+  field         text NOT NULL,
+  verdict       text NOT NULL CHECK (verdict IN ('match','mismatch','unverifiable')),
+  stored_value  text,
+  page_value    text,
+  detail        text,
+  method        text
+);
+CREATE INDEX IF NOT EXISTS idx_field_checks_source_checked ON public.field_checks (source_id, checked_at);
+CREATE INDEX IF NOT EXISTS idx_field_checks_conference_checked ON public.field_checks (conference_id, checked_at);
+
+-- Table: contradiction_runs — nightly whole-DB contradiction scan, one row per reason code (and source) with the row ids.
+CREATE TABLE IF NOT EXISTS public.contradiction_runs (
+  id          bigserial PRIMARY KEY,
+  run_id      text NOT NULL,
+  run_at      timestamptz NOT NULL DEFAULT now(),
+  reason_code text NOT NULL,
+  source_id   integer,
+  count       integer NOT NULL,
+  row_ids     integer[]
+);
+CREATE INDEX IF NOT EXISTS idx_contradiction_runs_run_at ON public.contradiction_runs (run_at);
+CREATE INDEX IF NOT EXISTS idx_contradiction_runs_reason_source ON public.contradiction_runs (reason_code, source_id);
+
+-- Table: source_shape_runs — per source per run website shape fingerprint (shells, details, sessions, header signatures, alarms).
+CREATE TABLE IF NOT EXISTS public.source_shape_runs (
+  id                bigserial PRIMARY KEY,
+  run_id            text NOT NULL,
+  run_at            timestamptz NOT NULL DEFAULT now(),
+  source_id         integer NOT NULL,
+  shells            integer,
+  details_parsed    integer,
+  details_failed    integer,
+  sessions_parsed   integer,
+  header_signatures text[],
+  fields_filled     jsonb,
+  stats             jsonb,
+  alarms            text[]
+);
+CREATE INDEX IF NOT EXISTS idx_source_shape_runs_source_run ON public.source_shape_runs (source_id, run_at);
+
+-- Table: source_health — one row per source per day, red/amber/green/grey + payload for the owner's /admin/sources page.
+CREATE TABLE IF NOT EXISTS public.source_health (
+  source_id  integer NOT NULL,
+  run_date   date NOT NULL,
+  rag        text NOT NULL CHECK (rag IN ('red','amber','green','grey')),
+  payload    jsonb NOT NULL,
+  updated_at timestamptz DEFAULT now(),
+  PRIMARY KEY (source_id, run_date)
+);
+
+ALTER TABLE public.data_quarantine    ENABLE ROW LEVEL SECURITY;   -- no policy: clients see nothing
+ALTER TABLE public.field_checks       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.contradiction_runs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.source_shape_runs  ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.source_health      ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.data_quarantine, public.field_checks, public.contradiction_runs,
+                    public.source_shape_runs, public.source_health FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON SEQUENCE public.data_quarantine_id_seq, public.field_checks_id_seq, public.contradiction_runs_id_seq,
+                       public.source_shape_runs_id_seq FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.data_quarantine, public.field_checks, public.contradiction_runs,
+                   public.source_shape_runs, public.source_health TO service_role;
+GRANT ALL ON SEQUENCE public.data_quarantine_id_seq, public.field_checks_id_seq, public.contradiction_runs_id_seq,
+                      public.source_shape_runs_id_seq TO service_role;
+
+-- Function: admin_source_health() — the website's only read path of source_health (admin-only, SECURITY DEFINER).
+-- Latest source_health row per scraper_sources row; a source with no health row yet shows NULLs.
+CREATE OR REPLACE FUNCTION public.admin_source_health()
+RETURNS TABLE (source_id integer, source_name text, society text, is_active boolean,
+               run_date date, rag text, payload jsonb)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'admin only' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  RETURN QUERY
+    SELECT s.id, s.source_name, s.society, s.active, h.run_date, h.rag, h.payload
+    FROM public.scraper_sources s
+    LEFT JOIN LATERAL (
+      SELECT sh.run_date, sh.rag, sh.payload
+      FROM public.source_health sh
+      WHERE sh.source_id = s.id
+      ORDER BY sh.run_date DESC
+      LIMIT 1
+    ) h ON TRUE
+    ORDER BY s.id;
+END $$;
+REVOKE EXECUTE ON FUNCTION public.admin_source_health() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_source_health() TO authenticated;

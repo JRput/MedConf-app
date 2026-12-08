@@ -100,6 +100,8 @@ def parse_listing(html: str) -> List[Dict[str, Any]]:
 
 
 class BmfmsExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _ROOT + "/professionals/events"
     SOCIETY = "BMFMS"
     DEFAULT_SPECIALTY = "Obstetrics & Gynaecology"

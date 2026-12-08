@@ -158,6 +158,8 @@ def abstract_fields(lines: List[str], start_iso: Optional[str]) -> Dict[str, Any
 
 class EseHormonesExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "api_feed"
+
     def _search(self, page, n: int) -> Optional[Dict[str, Any]]:
         try:
             txt = page.evaluate(_JS_SEARCH, [n, PAGE_SIZE])

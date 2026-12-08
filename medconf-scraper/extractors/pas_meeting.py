@@ -5,6 +5,8 @@ from .single_congress import SingleCongressExtractor
 
 
 class PasExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.pas-meeting.org/"
     SOCIETY = "PAS"
     EVENT_NAME = "PAS"

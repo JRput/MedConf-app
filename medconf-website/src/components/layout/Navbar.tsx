@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { Menu, X, Calendar, CalendarDays, Bookmark, Settings, LogOut, LayoutDashboard, Building2, PlusCircle, ShieldCheck } from 'lucide-react'
+import { Menu, X, Calendar, CalendarDays, Bookmark, Settings, LogOut, LayoutDashboard, Building2, PlusCircle, ShieldCheck, Activity } from 'lucide-react'
 import { NotificationBell } from './NotificationBell'
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
 import { Button } from '@/components/ui/button'
@@ -136,6 +136,14 @@ export function Navbar() {
                       <ShieldCheck className="size-4" aria-hidden />
                       Moderation
                       <PendingBadge count={pendingCount} />
+                    </span>
+                  </MobileNavLink>
+                )}
+                {isAdmin === true && (
+                  <MobileNavLink href="/admin/sources" onClick={() => setIsMenuOpen(false)}>
+                    <span className="flex items-center gap-2">
+                      <Activity className="size-4" aria-hidden />
+                      Source health
                     </span>
                   </MobileNavLink>
                 )}

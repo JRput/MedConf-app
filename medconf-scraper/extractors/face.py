@@ -8,6 +8,8 @@ from .single_congress import SingleCongressExtractor
 
 
 class FaceExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.faceconference.com/"
     SOCIETY = "FACE"
     EVENT_NAME = "The Aesthetic Show UK"

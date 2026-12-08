@@ -253,6 +253,8 @@ def _extract_og_image(html: str) -> Optional[str]:
 class BTOGExtractor(BaseExtractor):
     """British Thoracic Oncology Group."""
 
+    SOURCE_TYPE = "listing"
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         # BTOG's WordPress host was intermittently slow (30-60s to
         # respond) during 2026-08-10 and 2026-08-14 scrape windows,

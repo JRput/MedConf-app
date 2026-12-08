@@ -33,6 +33,8 @@ def _cpd(text: str) -> Optional[float]:
 
 
 class InterfaceAestheticsExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://interfaceaesthetics.co.uk/courses/"
     SOCIETY = "Interface Aesthetics"
     DEFAULT_SPECIALTY = "Aesthetic & Cosmetic Medicine"

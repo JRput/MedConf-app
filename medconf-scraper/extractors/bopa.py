@@ -147,6 +147,8 @@ def _suffix(n: int) -> str:
 class BOPAExtractor(BaseExtractor):
     """British Oncology Pharmacy Association."""
 
+    SOURCE_TYPE = "api_feed"
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         today = date.today()
         # Ask from 30 days back: Tribe's start_date filter is on the START, so an

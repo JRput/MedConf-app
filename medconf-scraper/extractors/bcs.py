@@ -236,6 +236,8 @@ def _description(lines: List[str], title: str) -> Optional[str]:
 
 class BcsExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     def _fetch(self, url: str) -> Optional[str]:
         if url.startswith(ROOT):
             _own_site_wait()

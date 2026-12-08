@@ -286,6 +286,8 @@ def external_fee_tiers(html: str) -> List[Dict[str, Any]]:
 
 
 class CnsExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     DEFAULT_SPECIALTY = "Neurosurgery"
 
     # ---- Phase A -----------------------------------------------------------

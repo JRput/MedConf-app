@@ -13,6 +13,7 @@ import { SocietyChip } from './SocietyChip'
 import { EventStatus } from './EventStatus'
 import { SaveToggle } from './SaveToggle'
 import { EarlyBirdLabel } from './EarlyBirdLabel'
+import { HeadlineLine } from './HeadlineLine'
 
 /**
  * The mobile unit. Same five facts as EventRow, restacked for a 390px viewport:
@@ -92,6 +93,8 @@ export function EventCardCompact({
         <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} />
         <EarlyBirdLabel deadline={event.nextEarlyBirdDeadline} />
       </div>
+
+      <HeadlineLine items={event.headline} className="mt-2" />
 
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-border-subtle pt-2.5">
         <PriceLabel min={event.priceMin} max={event.priceMax} currency={event.currency} href={event.organiserUrl} approxGbp={event.priceFromGbp} approxVisible size="md" />

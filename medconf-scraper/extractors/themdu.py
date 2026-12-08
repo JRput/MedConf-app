@@ -200,6 +200,8 @@ def _location_to_format(location_text: str) -> Dict[str, Any]:
 class MDUExtractor(BaseExtractor):
     """Medical Defence Union — Learn & Develop dated courses (event_type='course')."""
 
+    SOURCE_TYPE = "api_feed"
+
     # ------------------------------------------------------------------ #
     # Listing — the search-widget's own JSON API, filtered to dated Courses
     # ------------------------------------------------------------------ #

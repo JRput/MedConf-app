@@ -1,0 +1,1042 @@
+"""MedConf data contract - the ONE rule set every writer of `conferences`, `pricing_tiers` and
+`course_sessions` runs (Brief F3; board MISSION_BOARD_DATA_ACCURACY.md "Fixed design" 1-3).
+
+Pure: standard library + money / evidence / fee_rules / location / description_quality /
+description_boilerplate / centre_charge and the two SQL-mirrored rule files under extractors/ (loaded by
+path, so importing this module never imports the extractor package, the database client or the network).
+Nothing here reads or writes the database. "Correct beats complete": every rule removes or refuses a
+value; none invents one (the only values it SETS are the recomputed classification, `abstract_open=False`
+after its deadline is refused, `event_format='online'` from location.py's shared marker rule, and the
+evidence fields of kept tiers).
+
+=====================================================================================================
+API (stable - wave 2 wires database.py / scraper / remediator / tools to exactly this)
+=====================================================================================================
+
+CONTRACT_VERSION: str            bumped on ANY rule change; T4b folds it into `detail_hash`, so a rule
+                                 change re-checks every row once.
+contract_on(source_id) -> bool   THE switch (board design 1). Reads env DATA_CONTRACT_SOURCES on every
+                                 call: unset / "" -> False; "all" -> True; else comma-separated ints.
+
+ContractContext(source_id, writer, today=date.today(), corpus=[], field_policy={}, authoritative=set(),
+                source_facts={}, is_on_demand=None, sessions=None, flagged=set(), methods={})
+    writer        'scraper' | 'remediator' | 'refresh' | 'description_writer' | 'tool:<name>' (else ValueError)
+    corpus        [evidence.EvidenceText(url, identity 'own_page'|'strong', kind 'page'|'subpage'|'structured',
+                  text)] - the event's own page text, STRONG sub-page texts, extractor-supplied structured
+                  text. Dicts with the same keys are accepted. Other identities are ignored.
+    field_policy  the extractor's FIELD_POLICY (e.g. Resus {"pricing": "centre_set_no_candidate_fee"}):
+                  binding for EVERY writer. "pricing": any value except "" / "allowed" / "default" -> every
+                  tier rejected.
+                  Any conference column with "none" / "not_published" / "never" -> that column is NULL.
+    authoritative fields the source's extractor owns: only writer 'scraper' may change them.
+    source_facts  {"abstract_deadline_counts": {"YYYY-MM-DD": n live events of this source carrying it}}
+                  (computed by the caller from the DB; the count may include this row).
+    is_on_demand  overrides the row's flag (on-demand rows: start_date = access deadline).
+    sessions      the course_sessions as they will be stored (course rules: multi-city parent, online
+                  format with in-person sessions, finished-on-insert).
+    flagged       fields the contract refused earlier on this row: the remediator may write (fill, change
+                  OR null) only fields that are NULL or flagged (F4); every other remediator write to a non-NULL
+                  column is REMEDIATOR_OVERWRITE (bookkeeping columns - evidence, timestamps, region / country,
+                  location_* - are exempt).
+    methods       {field: method} for field_evidence ('extractor'|'structured'|'discovery'|'remediator'|
+                  'vision'|'llm'); default from writer / corpus kind.
+    .page_read    True when the corpus holds an own_page text: only then are KEPT (unchanged) evidence
+                  fields re-judged; NEW values always need evidence.
+
+check_conference(patch, existing, ctx) -> ConferenceVerdict
+    Judges the row AS IT WILL BE STORED ({**existing, **patch}).
+    .row          the patch to write. A rejected field is either REMOVED from the patch (the existing value
+                  stays: used when the existing value passes the same rule, and for writer-discipline
+                  rules) or SET TO None. Per rule below: "keep-old" = removed if the old value passes,
+                  else None; "null" = None; "removed" = old value always stays.
+                  Also carries is_non_clinical (and event_type 'degree') recomputed every write.
+    .rejections   [Rejection(field, reason_code, old_value, new_value, detail)]
+    .reject_row / .reject_reason   True + code when the whole row must not be written.
+    .evidence     {field: {text, url, identity, method, at}} for conferences.field_evidence
+                  (venue_name, city, abstract_deadline, cpd_points when evidenced this write).
+    .classification {"is_non_clinical": bool, "is_degree": bool}
+
+check_tiers(tiers, conf, ctx) -> TierVerdict
+    .kept         tiers to store; each a copy with currency normalised, `evidence_text` (<= 200 chars) set
+                  and evidence_url / evidence_identity filled from the evidence when the tier had none.
+    .rejected     [(tier, reason_code, detail)]
+    .field_rejections  [(tier_label, field, reason_code, detail)] (an early-bird deadline set to None on a
+                  kept tier).
+    `conf` is the conference row as stored (title, dates, source_url ...). Pricing is all-or-nothing per
+    grid: see fee_rules.check_grid.
+
+check_sessions(sessions, conf, ctx) -> SessionVerdict(.kept, .rejected=[(session, reason_code, detail)])
+
+describes_event_strict(text, row) -> description_quality.DescribesResult
+    describes_event + the row-1654 gap: a sentence that only says when / where the event is (dates,
+    venue, place names, an event-kind word) does NOT describe the event ('venue_or_date_only').
+    WIRING (wave 2, not done here): description_backup._describes() must call this instead of
+    description_quality.describes_event; tools/description_safety_net.py (Q.describes_event, line ~74),
+    tools/description_full_run.py and description_quality.trim_for_publish's final check should too.
+
+title_is_navigation(title) -> bool;  url_problem(url, row) -> reason_code | None;
+edition_years(title) -> set[int];  ALL_REASON_CODES (tuple of every code below and in fee_rules).
+
+=====================================================================================================
+Reason codes, by rule (value-handling in brackets)
+=====================================================================================================
+Writer discipline:  DESCRIPTION_WRONG_WRITER (removed: a non-NULL description from any writer but
+                    'description_writer'; callers keep passing page text to the writer as source text),
+                    REMEDIATOR_OVERWRITE (removed; F4),
+                    AUTHORITATIVE_FIELD (removed), FIELD_POLICY (null), FEE_POLICY (tier rejected).
+Titles / URLs:      TITLE_NAVIGATION (reject_row), URL_NOT_HTTP / URL_DOCUMENT / URL_OTHER_EDITION
+                    (keep-old) on booking_url, organiser_url.
+Dates:              DATE_NOT_ISO, DATE_OUT_OF_WINDOW (-1..+4 years of today), DATE_START_AFTER_END
+                    (end_date), DATE_TITLE_YEAR_MISMATCH (start_date + end_date) (all keep-old);
+                    DATE_FINISHED_ON_INSERT (reject_row; never for on-demand).
+Sessions:           SESSION_DATE_NOT_ISO, SESSION_START_AFTER_END, SESSION_OUT_OF_WINDOW, SESSION_FINISHED,
+                    SESSION_OUTSIDE_COURSE_WINDOW, COURSE_CARRY_IN, URL_* on a session booking_url (session
+                    rejected / its booking_url set to None).
+Location / format:  LOCATION_FORMAT_FROM_TEXT (event_format set 'online' by location.normalise's shared
+                    marker rule), LOCATION_MARKER_VENUE (venue/city that is only an online marker such as
+                    "Location Online": null), LOCATION_ONLINE_WITH_VENUE ('online' + a physical place: when the
+                    place is on an own_page / strong text and the format is not this write's new value, the
+                    format goes (keep-old); otherwise the venue / city go (null)), COURSE_CARRY_IN (local_centres / none_published course:
+                    dates, venue, city null; 'online' null unless its own page says online),
+                    COURSE_MULTI_CITY_PARENT (future sessions in > 1 city: parent venue/city null),
+                    COURSE_ONLINE_WITH_SESSIONS (in-person sessions: 'online' keep-old).
+Evidence:           NO_EVIDENCE (venue_name, city, abstract_deadline, cpd_points; keep-old; fees use
+                    FEE_NO_EVIDENCE). Setting NULL never needs evidence.
+Abstracts:          ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE (same date on >= SITEWIDE_DEADLINE_MIN events of
+                    the source and not on this event's own page) (keep-old; abstract_open -> False).
+CPD:                CPD_OUT_OF_RANGE (0 < points <= CPD_MAX_PER_DAY x days; keep-old).
+Descriptions:       DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY (description_quality harmful reason),
+                    DESCRIPTION_NOT_DESCRIBING (describes_event_strict) (keep-old).
+Classification:     CLASSIFICATION_RECOMPUTED (event_type set from the degree rule).
+Fees (check_tiers): FEE_NO_CURRENCY, FEE_AMOUNT_IMPLAUSIBLE, FEE_NO_PROVENANCE, FEE_NO_EVIDENCE,
+                    EARLY_BIRD_NO_EVIDENCE / EARLY_BIRD_AFTER_START (deadline set to None) + fee_rules codes
+                    (fee_label_not_ticket, fee_hotel, fee_social, fee_refund_admin, fee_deposit, fee_sponsor,
+                    fee_membership, fee_exam, fee_centre_charge, fee_travel_grant, fee_per_day_extra,
+                    fee_side_charge, fee_other_edition, fee_not_ticket_section, grid_label_conflict,
+                    grid_row_count_mismatch, grid_label_not_own_row).
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import os
+import re
+import sys
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
+from urllib.parse import urlsplit
+
+import evidence as _evidence
+import fee_rules
+import money
+from evidence import EvidenceText
+
+CONTRACT_VERSION = "2026-12-08.1"
+
+__all__ = [
+    "CONTRACT_VERSION", "contract_on", "ContractContext", "Rejection", "ConferenceVerdict", "TierVerdict",
+    "SessionVerdict", "check_conference", "check_tiers", "check_sessions", "describes_event_strict",
+    "title_is_navigation", "url_problem", "edition_years", "ALL_REASON_CODES", "EvidenceText",
+    "CPD_MAX_PER_DAY", "SITEWIDE_DEADLINE_MIN", "WINDOW_YEARS_BACK", "WINDOW_YEARS_AHEAD", "WRITERS",
+]
+
+# ---------------------------------------------------------------- constants (Level 2, see the T2 report)
+CPD_MAX_PER_DAY = 10            # owner default (brief F3 "configurable")
+SITEWIDE_DEADLINE_MIN = 5       # brief F3: the same abstract deadline on >= 5 events of one source
+WINDOW_YEARS_BACK = 1           # brief F3: event within -1 ... +4 years of today
+WINDOW_YEARS_AHEAD = 4
+WRITERS = ("scraper", "remediator", "refresh", "description_writer")
+ENV_SWITCH = "DATA_CONTRACT_SOURCES"
+NO_VALUE_POLICIES = frozenset({"none", "not_published", "never"})
+EVIDENCE_FIELDS = ("venue_name", "city", "abstract_deadline", "cpd_points")
+# columns a remediator / non-owner may write without them counting as "a value the extractor wrote"
+_BOOKKEEPING = frozenset({
+    "remediation_attempted_at", "updated_at", "last_seen_at", "last_detail_at", "last_detail_attempt_at",
+    "last_detail_outcome", "detail_hash", "field_evidence", "venue_evidence_url", "venue_evidence_identity",
+    "abstract_evidence_url", "abstract_evidence_identity", "description_quality", "description_checked_at",
+    "listing_hash", "is_non_clinical", "region", "country", "location_count", "location_regions",
+    "location_sample", "location_region_counts", "archived",
+})
+
+# ---------------------------------------------------------------- reason codes
+# writer discipline / policy
+DESCRIPTION_WRONG_WRITER = "description_wrong_writer"
+REMEDIATOR_OVERWRITE = "remediator_overwrite"
+AUTHORITATIVE_FIELD = "authoritative_field"
+FIELD_POLICY = "field_policy"
+FEE_POLICY = "fee_policy"
+# titles / urls
+TITLE_NAVIGATION = "title_navigation"
+URL_NOT_HTTP = "url_not_http"
+URL_DOCUMENT = "url_document"
+URL_OTHER_EDITION = "url_other_edition"
+# dates
+DATE_NOT_ISO = "date_not_iso"
+DATE_OUT_OF_WINDOW = "date_out_of_window"
+DATE_START_AFTER_END = "date_start_after_end"
+DATE_TITLE_YEAR_MISMATCH = "date_title_year_mismatch"
+DATE_FINISHED_ON_INSERT = "date_finished_on_insert"
+# sessions
+SESSION_DATE_NOT_ISO = "session_date_not_iso"
+SESSION_START_AFTER_END = "session_start_after_end"
+SESSION_OUT_OF_WINDOW = "session_out_of_window"
+SESSION_FINISHED = "session_finished"
+SESSION_OUTSIDE_COURSE_WINDOW = "session_outside_course_window"
+# location / format / course carry-ins
+LOCATION_FORMAT_FROM_TEXT = "location_format_from_text"
+LOCATION_MARKER_VENUE = "location_marker_venue"
+LOCATION_ONLINE_WITH_VENUE = "location_online_with_venue"
+COURSE_CARRY_IN = "course_carry_in"
+COURSE_MULTI_CITY_PARENT = "course_multi_city_parent"
+COURSE_ONLINE_WITH_SESSIONS = "course_online_with_sessions"
+# evidence
+NO_EVIDENCE = "no_evidence"
+# abstracts
+ABSTRACT_AFTER_START = "abstract_after_start"
+ABSTRACT_SITEWIDE = "abstract_sitewide"
+# cpd
+CPD_OUT_OF_RANGE = "cpd_out_of_range"
+# descriptions
+DESCRIPTION_BOILERPLATE = "description_boilerplate"
+DESCRIPTION_QUALITY = "description_quality"
+DESCRIPTION_NOT_DESCRIBING = "description_not_describing"
+# classification
+CLASSIFICATION_RECOMPUTED = "classification_recomputed"
+# fees (check_tiers; the label / section / grid codes live in fee_rules)
+FEE_NO_CURRENCY = "fee_no_currency"
+FEE_AMOUNT_IMPLAUSIBLE = "fee_amount_implausible"
+FEE_NO_PROVENANCE = "fee_no_provenance"
+FEE_NO_EVIDENCE = "fee_no_evidence"
+EARLY_BIRD_NO_EVIDENCE = "early_bird_no_evidence"
+EARLY_BIRD_AFTER_START = "early_bird_after_start"
+
+CONTRACT_REASON_CODES = (
+    DESCRIPTION_WRONG_WRITER, REMEDIATOR_OVERWRITE, AUTHORITATIVE_FIELD, FIELD_POLICY, FEE_POLICY,
+    TITLE_NAVIGATION, URL_NOT_HTTP, URL_DOCUMENT, URL_OTHER_EDITION,
+    DATE_NOT_ISO, DATE_OUT_OF_WINDOW, DATE_START_AFTER_END, DATE_TITLE_YEAR_MISMATCH, DATE_FINISHED_ON_INSERT,
+    SESSION_DATE_NOT_ISO, SESSION_START_AFTER_END, SESSION_OUT_OF_WINDOW, SESSION_FINISHED,
+    SESSION_OUTSIDE_COURSE_WINDOW,
+    LOCATION_FORMAT_FROM_TEXT, LOCATION_MARKER_VENUE, LOCATION_ONLINE_WITH_VENUE, COURSE_CARRY_IN,
+    COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS,
+    NO_EVIDENCE, ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE, CPD_OUT_OF_RANGE,
+    DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY, DESCRIPTION_NOT_DESCRIBING, CLASSIFICATION_RECOMPUTED,
+    FEE_NO_CURRENCY, FEE_AMOUNT_IMPLAUSIBLE, FEE_NO_PROVENANCE, FEE_NO_EVIDENCE, EARLY_BIRD_NO_EVIDENCE,
+    EARLY_BIRD_AFTER_START,
+)
+ALL_REASON_CODES = CONTRACT_REASON_CODES + fee_rules.FEE_REASON_CODES
+
+
+# ---------------------------------------------------------------- the switch
+
+def contract_on(source_id) -> bool:
+    """THE switch (board design 1): env DATA_CONTRACT_SOURCES, read on every call.
+    unset / "" -> False; "all" -> True; else a comma-separated list of source ids."""
+    raw = (os.environ.get(ENV_SWITCH) or "").strip()
+    if not raw:
+        return False
+    if raw.lower() == "all":
+        return True
+    try:
+        sid = int(source_id)
+    except (TypeError, ValueError):
+        return False
+    ids = set()
+    for part in raw.split(","):
+        part = part.strip()
+        if part.isdigit():
+            ids.add(int(part))
+    return sid in ids
+
+
+# ---------------------------------------------------------------- helpers: rule modules loaded by path
+
+def _rule_module(name: str):
+    """extractors/<name>.py WITHOUT importing the extractors package (its __init__ imports every extractor
+    and, through logger.py, the database client). Reuses the package module when it is already loaded."""
+    full = f"extractors.{name}"
+    if full in sys.modules:
+        return sys.modules[full]
+    key = f"_data_contract_rule_{name}"
+    if key in sys.modules:
+        return sys.modules[key]
+    path = Path(__file__).resolve().parent / "extractors" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(key, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[key] = mod
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    return mod
+
+
+# ---------------------------------------------------------------- data classes
+
+@dataclass
+class ContractContext:
+    source_id: Optional[int]
+    writer: str
+    today: date = field(default_factory=date.today)
+    corpus: List[EvidenceText] = field(default_factory=list)
+    field_policy: Dict[str, str] = field(default_factory=dict)
+    authoritative: Set[str] = field(default_factory=set)
+    source_facts: Dict[str, Any] = field(default_factory=dict)
+    is_on_demand: Optional[bool] = None
+    sessions: Optional[List[dict]] = None
+    flagged: Set[str] = field(default_factory=set)
+    methods: Dict[str, str] = field(default_factory=dict)
+
+    def __post_init__(self):
+        w = str(self.writer or "")
+        if w not in WRITERS and not (w.startswith("tool:") and len(w) > 5):
+            raise ValueError(f"data_contract: unknown writer {self.writer!r} (one of {WRITERS} or 'tool:<name>')")
+        if isinstance(self.today, str):
+            self.today = date.fromisoformat(self.today[:10])
+        corpus = []
+        for e in self.corpus or []:
+            if isinstance(e, dict):
+                e = EvidenceText(e.get("url") or "", e.get("identity") or "", e.get("kind") or "page", e.get("text") or "")
+            corpus.append(e)
+        self.corpus = corpus
+        self.field_policy = dict(self.field_policy or {})
+        self.authoritative = set(self.authoritative or ())
+        self.flagged = set(self.flagged or ())
+        self.source_facts = dict(self.source_facts or {})
+        self.methods = dict(self.methods or {})
+
+    @property
+    def page_read(self) -> bool:
+        return any(e.identity == "own_page" and (e.text or "").strip() for e in self.corpus)
+
+    def own_page(self) -> List[EvidenceText]:
+        return [e for e in self.corpus if e.identity == "own_page"]
+
+
+@dataclass(frozen=True)
+class Rejection:
+    field: str
+    reason_code: str
+    old_value: Any
+    new_value: Any
+    detail: str = ""
+
+
+@dataclass
+class ConferenceVerdict:
+    row: Dict[str, Any]
+    rejections: List[Rejection] = field(default_factory=list)
+    reject_row: bool = False
+    reject_reason: Optional[str] = None
+    evidence: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    classification: Dict[str, bool] = field(default_factory=dict)
+    contract_version: str = CONTRACT_VERSION
+
+    @property
+    def rejected_fields(self) -> Set[str]:
+        return {r.field for r in self.rejections}
+
+    def codes(self) -> List[str]:
+        return [r.reason_code for r in self.rejections] + ([self.reject_reason] if self.reject_reason else [])
+
+
+@dataclass
+class TierVerdict:
+    kept: List[Dict[str, Any]] = field(default_factory=list)
+    rejected: List[Tuple[Dict[str, Any], str, str]] = field(default_factory=list)
+    field_rejections: List[Tuple[str, str, str, str]] = field(default_factory=list)
+    contract_version: str = CONTRACT_VERSION
+
+
+@dataclass
+class SessionVerdict:
+    kept: List[Dict[str, Any]] = field(default_factory=list)
+    rejected: List[Tuple[Dict[str, Any], str, str]] = field(default_factory=list)
+    contract_version: str = CONTRACT_VERSION
+
+
+# ---------------------------------------------------------------- small pure rules
+
+def _date(v) -> Optional[date]:
+    if isinstance(v, date):
+        return v
+    s = str(v or "").strip()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s[:10]) or (len(s) > 10 and s[10] not in "T "):
+        return None
+    try:
+        return date.fromisoformat(s[:10])
+    except ValueError:
+        return None
+
+
+def _shift_years(d: date, n: int) -> date:
+    try:
+        return d.replace(year=d.year + n)
+    except ValueError:                      # 29 February
+        return d.replace(year=d.year + n, day=28)
+
+
+def _in_window(d: date, today: date) -> bool:
+    return _shift_years(today, -WINDOW_YEARS_BACK) <= d <= _shift_years(today, WINDOW_YEARS_AHEAD)
+
+
+_NAV_EXACT = {
+    "events", "event", "upcoming events", "past events", "previous events", "event calendar", "events calendar",
+    "calendar", "search", "search events", "search results", "results", "view all events", "all events", "load more",
+    "show more", "read more", "find out more", "more info", "book now", "register now", "register", "page not found",
+    "not found", "404", "error", "access denied", "skip to content", "skip to main content", "home", "menu",
+    "navigation", "filter", "filters", "list view", "month view", "day view", "no events found", "events list",
+    "event listing", "event list", "courses", "our courses", "training courses", "just a moment", "attention required",
+    "sign in", "log in", "login", "cookie settings", "cookies", "news", "news and events", "news events",
+    "events search", "upcoming", "whats on", "what s on",
+}
+_NAV_RX = re.compile(
+    r"\b(?:search\s+and\s+views?\s+navigation|views?\s+navigation|events?\s+navigation|"
+    r"there\s+(?:are|were)\s+no\s+(?:upcoming\s+)?events|no\s+(?:upcoming\s+)?events\s+(?:found|scheduled)|"
+    r"page\s+not\s+found|skip\s+to\s+(?:main\s+)?content|(?:previous|next)\s+events?\s*$)", re.I)
+
+
+def title_is_navigation(title) -> bool:
+    """A listing / navigation / error string stored as an event title ("Events Search and Views Navigation",
+    BOPA 13, 60 rows deleted 2026-11-20)."""
+    t = re.sub(r"\s+", " ", str(title or "")).strip()
+    if not t:
+        return True
+    k = re.sub(r"[^a-z0-9 ]", " ", t.lower())
+    k = re.sub(r"\s+", " ", k).strip()
+    if k in _NAV_EXACT:
+        return True
+    if re.fullmatch(r"(?:page|results?)\s*\d+(?:\s+of\s+\d+)?", k):
+        return True
+    return bool(_NAV_RX.search(t))
+
+
+_TITLE_YEAR_RX = re.compile(r"(?<![0-9])(20\d\d)(?:\s*[/\-–]\s*(20\d\d|\d\d))?(?![0-9])")
+_YEAR_NOT_EDITION_BEFORE = re.compile(
+    r"(?:\bfor|\bexams?|\bexaminations?|\bsittings?|\bdiet|\bintake|\bcohort|\bacademic\s+year|\bsince|\best\.?|"
+    r"\bfounded|\bguidelines?|\bupdate\s+on|\bnice|\bpost|\bpre)\s*[:(]?\s*$", re.I)
+_YEAR_NOT_EDITION_AFTER = re.compile(r"^\s*\)?\s*(?:exams?|examinations?|sittings?|intake|cohort|entry|guidelines?|diet)\b", re.I)
+
+
+def edition_years(title) -> Set[int]:
+    """Edition years the title states ("ESOC 2027", "UKITE 2026", "Winter Meeting 2026/27" -> {2026, 2027});
+    a year that names an exam sitting / guideline / founding date is not an edition year."""
+    t = str(title or "")
+    out: Set[int] = set()
+    for m in _TITLE_YEAR_RX.finditer(t):
+        if _YEAR_NOT_EDITION_BEFORE.search(t[max(0, m.start() - 20):m.start()]) or _YEAR_NOT_EDITION_AFTER.search(t[m.end():]):
+            continue
+        y1 = int(m.group(1))
+        out.add(y1)
+        if m.group(2):
+            y2 = int(m.group(2)) if len(m.group(2)) == 4 else (y1 // 100) * 100 + int(m.group(2))
+            if 0 < y2 - y1 <= 1:
+                out.add(y2)
+    return out
+
+
+_DOC_SUFFIXES = (".pdf", ".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt", ".odt", ".rtf")   # = remediator/runner.py
+_ARCHIVE_SEGMENTS = frozenset({"past", "previous", "archive", "archives", "history"})          # = discovery.ARCHIVE_SEGMENTS
+_YEAR_RX = re.compile(r"(?<![0-9])(20\d\d)(?![0-9])")
+
+
+def _path_tokens(path: str) -> Set[str]:
+    out: Set[str] = set()
+    for seg in (x for x in path.split("/") if x):
+        out.add(seg)
+        out.update(t for t in re.split(r"[-_.]+", seg) if t)
+    return out
+
+
+def url_problem(url, row: Optional[dict] = None) -> Optional[str]:
+    """Reason code when a booking / organiser URL must not be stored: not http(s) (URL_NOT_HTTP); a document
+    (URL_DOCUMENT, same suffixes as remediator/runner._is_document_url); another edition's page
+    (URL_OTHER_EDITION: a 20xx year in the path / query that is not the event's - start / end / title year or a
+    year in its own source_url - or a past / previous / archive / history path segment, as
+    discovery.url_edition_reason)."""
+    s = str(url or "").strip()
+    try:
+        p = urlsplit(s)
+    except ValueError:
+        return URL_NOT_HTTP
+    if p.scheme.lower() not in ("http", "https") or not p.netloc or re.search(r"\s", s):
+        return URL_NOT_HTTP
+    path = p.path.lower()
+    if path.endswith(_DOC_SUFFIXES):
+        return URL_DOCUMENT
+    row = row or {}
+    own = urlsplit(str(row.get("source_url") or ""))
+    allowed = fee_rules.event_years_of(row) | set(_YEAR_RX.findall(own.path.lower() + "?" + own.query.lower()))
+    if allowed and any(y not in allowed for y in _YEAR_RX.findall(path + "?" + p.query.lower())):
+        return URL_OTHER_EDITION
+    own_tokens = _path_tokens(own.path.lower())
+    if any(t in _ARCHIVE_SEGMENTS and t not in own_tokens for t in _path_tokens(path)):
+        return URL_OTHER_EDITION
+    return None
+
+
+# ---------------------------------------------------------------- descriptions
+
+def _dq():
+    import description_quality
+    return description_quality
+
+
+_PLACE_PHRASE_RX = re.compile(
+    r"\b(?:at|in|near|outside|from)\s+((?:the\s+)?[A-Z][\w'’&.-]*(?:(?:\s*,\s*|\s+)(?:(?:of|and|the|on|upon|de|du|&)\s+)?[A-Z][\w'’&.-]*)*)")
+_FALLBACK_FILLER = set("""take takes taking place held will be from with also on at in the a an and of to for is are
+this that our run runs running hosted event""".split())
+
+
+def _only_when_where(text: str, row: dict) -> bool:
+    """True when, once dates, numbers, the title's words, the venue / city, place-name phrases ("at X", "in Y, Z"),
+    event-kind words and filler are removed, NO topical word is left - and the text does state a date or a place.
+    Row 1654: "The course takes place at Bedruthan Hotel & Spa in Mawgan Porth, Cornwall, on 12 and 13 January 2027."""
+    dq = _dq()
+    t = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not t:
+        return False
+    spans = [(s, e) for (_y, _m, _d, s, e) in _evidence.scan_dates(t)]
+    dated = bool(spans)
+    placed = False
+    for m in _PLACE_PHRASE_RX.finditer(t):
+        spans.append((m.start(1), m.end(1)))
+        placed = True
+    chars = list(t)
+    for s, e in spans:
+        for i in range(s, min(e, len(chars))):
+            chars[i] = " "
+    rest = "".join(chars)
+    skip = set()
+    for v in (row.get("conference_name"), row.get("venue_name"), row.get("city")):
+        skip |= set(_evidence.fold(str(v or "")).split())
+    if row.get("venue_name") and _evidence.fold(row["venue_name"]).strip() in _evidence.fold(t):
+        placed = True
+    filler = set(getattr(dq, "_STOP", set())) | set(getattr(dq, "_FILLER_WORDS", set())) | \
+        set(getattr(dq, "_DATEPLACE_FILLER", set())) | _FALLBACK_FILLER
+    kind_rx = getattr(dq, "_KIND_RX", None)
+    months = r"(?i)^(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|(?:mon|tues|wednes|thurs|fri|satur|sun)day)$"
+    topical = 0
+    for w in re.findall(r"[A-Za-z][A-Za-z'’-]+", rest):
+        lw = _evidence.fold(w).strip()
+        if len(lw) < 3 or lw in filler or lw in skip or re.match(months, w):
+            continue
+        if kind_rx is not None and kind_rx.fullmatch(w):
+            continue
+        if w[0].isupper() and w.lower() not in {"the", "this", "our"} and not t.startswith(w):
+            continue                                   # a proper noun outside a place phrase: a name, not a topic
+        topical += 1
+    return topical == 0 and (dated or placed)
+
+
+def describes_event_strict(text, row: Optional[dict] = None):
+    """description_quality.describes_event plus the row-1654 rule (see module docstring)."""
+    dq = _dq()
+    row = row or {}
+    res = dq.describes_event(text, row)
+    if not res.ok:
+        return res
+    if _only_when_where(text, row):
+        return dq.DescribesResult(False, "venue_or_date_only", "says only where / when the event takes place")
+    return res
+
+
+def _description_problem(text, row: dict) -> Optional[Tuple[str, str]]:
+    from description_boilerplate import is_boilerplate
+    dq = _dq()
+    if is_boilerplate(text):
+        return DESCRIPTION_BOILERPLATE, "site-wide boilerplate text"
+    q = dq.check_description(text, title=row.get("conference_name") or "", start_date=row.get("start_date"),
+                             end_date=row.get("end_date"), city=row.get("city"), venue_name=row.get("venue_name"),
+                             strict_style=False, min_words=1)
+    if not q.ok and q.reason in dq.NULL_ON_NO_GOOD:
+        return DESCRIPTION_QUALITY, f"{q.reason}: {q.detail or ''}"[:160]
+    s = describes_event_strict(text, row)
+    if not s.ok:
+        return DESCRIPTION_NOT_DESCRIBING, f"{s.reason}: {s.detail or ''}"[:160]
+    return None
+
+
+# ---------------------------------------------------------------- check_conference
+
+def _method(ctx: ContractContext, fieldname: str, ev) -> str:
+    if fieldname in ctx.methods:
+        return ctx.methods[fieldname]
+    if ev is not None and ev.kind == "structured":
+        return "structured"
+    if ctx.writer == "remediator":
+        return "remediator"
+    if ctx.writer == "description_writer":
+        return "llm"
+    if ev is not None and ev.kind == "subpage":
+        return "discovery"
+    return "extractor"
+
+
+# a local-centres course is 'online' only when its own page says the COURSE is online and nothing face-to-face
+_COURSE_ONLINE_RX = re.compile(r"\b(?:fully\s+online|delivered\s+(?:entirely\s+|wholly\s+)?online|online\s+(?:course|programme|only|"
+                               r"instructor\s+programme)|virtual\s+(?:course|classroom)|e-?learning\s+(?:course|only)|webinars?)\b", re.I)
+_FACE_TO_FACE_RX = re.compile(r"\bface[- ]to[- ]face\b|\bin[- ]person\b|\bcourse\s+centres?\b|\bhands[- ]on\b", re.I)
+
+
+def _page_says_online(ctx: "ContractContext") -> bool:
+    texts = [e.text or "" for e in ctx.own_page()]
+    return any(_COURSE_ONLINE_RX.search(t) for t in texts) and not any(_FACE_TO_FACE_RX.search(t) for t in texts)
+
+
+class _Work:
+    """Mutable state of one check_conference call: the output patch, the old row, rejections, evidence."""
+
+    def __init__(self, patch: Dict[str, Any], old: Dict[str, Any], ctx: ContractContext):
+        self.patch, self.old, self.ctx = patch, old, ctx
+        self.row: Dict[str, Any] = dict(patch)
+        self.rej: List[Rejection] = []
+        self.evid: Dict[str, Dict[str, Any]] = {}
+
+    def cur(self, f):
+        return self.row[f] if f in self.row else self.old.get(f)
+
+    def merged(self) -> Dict[str, Any]:
+        return {**self.old, **self.row}
+
+    def is_new(self, f) -> bool:
+        return f in self.patch and f in self.row and self.patch.get(f) != self.old.get(f)
+
+    def note(self, f: str, code: str, old_value, new_value, detail: str = "") -> None:
+        self.rej.append(Rejection(f, code, old_value, new_value, detail))
+
+    def reject(self, f: str, code: str, detail: str = "", old_ok: Optional[Callable[[Any], bool]] = None,
+               mode: str = "keep_old") -> None:
+        """mode 'keep_old': drop the field from the patch when the existing value passes `old_ok`, else NULL;
+        'null': NULL; 'removed': drop from the patch (the existing value stays, whatever it is)."""
+        new, o = self.cur(f), self.old.get(f)
+        if mode == "removed" or (mode == "keep_old" and f in self.row and o not in (None, "") and o != new
+                                 and old_ok is not None and _safe(old_ok, o)):
+            self.row.pop(f, None)
+        else:
+            self.row[f] = None
+        self.note(f, code, o, new, detail)
+
+    def rejected(self, f: str) -> List[Rejection]:
+        return [r for r in self.rej if r.field == f]
+
+
+def check_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], ctx: ContractContext) -> ConferenceVerdict:
+    """See the module docstring. Order: writer discipline -> title -> dates -> URLs -> location / course
+    carry-ins -> evidence fields (venue, city, abstract deadline, CPD) -> description -> classification."""
+    if not isinstance(ctx, ContractContext):
+        raise TypeError("data_contract.check_conference needs a ContractContext (fail closed)")
+    w = _Work(dict(patch or {}), dict(existing or {}), ctx)
+    is_insert = existing is None
+
+    # ---- 1. writer discipline (F3 descriptions, F4 remediator, FIELD_POLICY, authoritative fields)
+    if w.patch.get("description") not in (None, "") and ctx.writer != "description_writer":
+        w.reject("description", DESCRIPTION_WRONG_WRITER, f"writer {ctx.writer} may not publish descriptions", mode="removed")
+    for f in list(w.patch):
+        if f in _BOOKKEEPING or f not in w.row:
+            continue
+        o = w.old.get(f)
+        if ctx.writer == "remediator" and o not in (None, "") and w.patch[f] != o and f not in ctx.flagged:
+            w.reject(f, REMEDIATOR_OVERWRITE, "the remediator fills only NULL or contract-flagged fields", mode="removed")
+        elif f in ctx.authoritative and ctx.writer != "scraper" and w.patch[f] != o:
+            w.reject(f, AUTHORITATIVE_FIELD, "the source's extractor owns this field", mode="removed")
+    for f, pol in ctx.field_policy.items():
+        if f != "pricing" and str(pol).lower() in NO_VALUE_POLICIES and w.cur(f) not in (None, ""):
+            w.reject(f, FIELD_POLICY, f"FIELD_POLICY {f}={pol}", mode="null")
+
+    title = w.merged().get("conference_name")
+    on_demand = bool(ctx.is_on_demand if ctx.is_on_demand is not None else w.merged().get("is_on_demand"))
+
+    # ---- 2. title
+    if title_is_navigation(title):
+        return _verdict(w, True, TITLE_NAVIGATION)
+
+    # ---- 3. dates
+    _date_rules(w, title, on_demand)
+    if is_insert and not on_demand:
+        last = _last_date(w.cur("start_date"), w.cur("end_date"), ctx.sessions)
+        if last is not None and last < ctx.today:
+            return _verdict(w, True, DATE_FINISHED_ON_INSERT)
+
+    # ---- 4. URLs
+    merged = w.merged()
+    for f in ("booking_url", "organiser_url"):
+        v = w.cur(f)
+        if v in (None, ""):
+            continue
+        code = url_problem(v, merged)
+        if code:
+            w.reject(f, code, str(v)[:120], old_ok=lambda o: url_problem(o, merged) is None)
+
+    # ---- 5. location / format / course carry-ins
+    _location_rules(w)
+
+    # ---- 6. evidence fields
+    _evidence_rules(w)
+
+    # ---- 7. description (only the description writer gets here with a new text)
+    if ctx.writer == "description_writer" and w.patch.get("description") not in (None, ""):
+        prob = _description_problem(w.patch["description"], w.merged())
+        if prob:
+            w.reject("description", prob[0], prob[1], old_ok=lambda o: _description_problem(o, w.merged()) is None)
+
+    return _verdict(w, False, None)
+
+
+def _safe(fn, v) -> bool:
+    try:
+        return bool(fn(v))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _last_date(start, end, sessions) -> Optional[date]:
+    ds = [d for d in (_date(start), _date(end)) if d]
+    for s in sessions or []:
+        ds += [d for d in (_date(s.get("start_date")), _date(s.get("end_date"))) if d]
+    return max(ds) if ds else None
+
+
+def _date_rules(w: _Work, title, on_demand: bool) -> None:
+    today = w.ctx.today
+    for f in ("start_date", "end_date"):
+        v = w.cur(f)
+        if v in (None, ""):
+            continue
+        d = _date(v)
+        if d is None:
+            w.reject(f, DATE_NOT_ISO, f"{v!r} is not YYYY-MM-DD", old_ok=lambda o: _date(o) is not None)
+        elif not _in_window(d, today):
+            w.reject(f, DATE_OUT_OF_WINDOW, f"{d} outside -{WINDOW_YEARS_BACK}..+{WINDOW_YEARS_AHEAD} years of {today}",
+                     old_ok=lambda o: _date(o) is not None and _in_window(_date(o), today))
+    sd, ed = _date(w.cur("start_date")), _date(w.cur("end_date"))
+    if sd and ed and ed < sd:
+        w.reject("end_date", DATE_START_AFTER_END, f"end {ed} before start {sd}",
+                 old_ok=lambda o: _date(o) is not None and _date(o) >= sd)
+    ys = edition_years(title)
+    sd = _date(w.cur("start_date"))
+    if ys and sd and sd.year not in ys and not on_demand:
+        detail = f"title year(s) {sorted(ys)} vs start {sd}"
+        w.reject("start_date", DATE_TITLE_YEAR_MISMATCH, detail, old_ok=lambda o: _date(o) is not None and _date(o).year in ys)
+        if w.cur("end_date") is not None:
+            kept_start = _date(w.cur("start_date"))
+            w.reject("end_date", DATE_TITLE_YEAR_MISMATCH, detail,
+                     old_ok=lambda o: kept_start is not None and _date(o) is not None and _date(o) >= kept_start)
+
+
+def _is_marker(text) -> bool:
+    if not text:
+        return False
+    try:
+        import location
+        return bool(location._is_marker(str(text)))
+    except Exception:  # noqa: BLE001
+        return bool(re.fullmatch(r"(?i)\s*(?:(?:location|venue|format)\s*[:\-\u2013]?\s*)?(?:online|virtual|webinar|zoom|teams)\s*", str(text)))
+
+
+def _location_rules(w: _Work) -> None:
+    ctx = w.ctx
+    merged = w.merged()
+    # (a) location.py's shared rule decides 'online' from marker venues / titles ("Location Online", "webinar")
+    try:
+        import location
+        res = location.normalise(merged.get("venue_name"), merged.get("city"), merged.get("region"), None,
+                                 merged.get("event_format"), merged.get("conference_name"),
+                                 prior_country=merged.get("country"))
+        why = [r for r in res.reasons if r.startswith("format_online")]
+        if res.event_format == "online" and merged.get("event_format") != "online" and why:
+            w.row["event_format"] = "online"
+            w.note("event_format", LOCATION_FORMAT_FROM_TEXT, w.old.get("event_format"), merged.get("event_format"), ",".join(why))
+    except Exception:  # noqa: BLE001
+        pass
+    # (b) a venue / city that is only an online marker is not a place
+    for f in ("venue_name", "city"):
+        if _is_marker(w.cur(f)):
+            w.reject(f, LOCATION_MARKER_VENUE, f"{w.cur(f)!r} is an online marker, not a place", mode="null")
+    is_course = str(w.cur("event_type") or "") == "course"
+    sched = str(w.cur("schedule_type") or "")
+    # (c) a local-centres / no-dates course carries no date, place or 'online' it did not publish
+    if is_course and sched in ("local_centres", "none_published"):
+        for f in ("start_date", "end_date", "venue_name", "city"):
+            if w.cur(f) not in (None, ""):
+                w.reject(f, COURSE_CARRY_IN, f"{sched} course publishes no {f}", mode="null")
+        if w.cur("event_format") == "online" and not _page_says_online(ctx):
+            w.reject("event_format", COURSE_CARRY_IN, f"{sched} course: 'online' not on its own page", mode="null")
+    # (d) course with future sessions: > 1 city -> no parent place; in-person sessions -> not 'online'
+    future = [s for s in (ctx.sessions or [])
+              if (_date(s.get("end_date")) or _date(s.get("start_date")) or date.min) >= ctx.today]
+    if future:
+        cities = {_evidence.fold(str(s.get("city"))).strip() for s in future if s.get("city") and not _is_marker(s.get("city"))}
+        if len(cities) > 1:
+            for f in ("venue_name", "city"):
+                if w.cur(f) not in (None, ""):
+                    w.reject(f, COURSE_MULTI_CITY_PARENT, f"future sessions in {len(cities)} cities", mode="null")
+        in_person = any((s.get("venue_name") and not _is_marker(s.get("venue_name"))) or
+                        (s.get("city") and not _is_marker(s.get("city"))) for s in future)
+        if in_person and w.cur("event_format") == "online":
+            w.reject("event_format", COURSE_ONLINE_WITH_SESSIONS, "sessions are held at physical venues",
+                     old_ok=lambda o: o != "online")
+    # (e) online with a physical place: keep the side that is new / evidenced on the event's own page
+    if w.cur("event_format") == "online" and (w.cur("venue_name") or w.cur("city")):
+        fmt_new = w.is_new("event_format")
+        place_new = any(w.is_new(f) and w.row.get(f) for f in ("venue_name", "city"))
+        dates = [w.cur("start_date"), w.cur("end_date")]
+        place_ev = any(_evidence.find(f, w.cur(f), ctx.corpus, event_dates=dates)
+                       for f in ("venue_name", "city") if w.cur(f))
+        if place_ev and not fmt_new:
+            w.reject("event_format", LOCATION_ONLINE_WITH_VENUE, "a physical venue / city is on the event's page",
+                     old_ok=lambda o: o != "online")
+        else:
+            for f in ("venue_name", "city"):
+                if w.cur(f):
+                    w.reject(f, LOCATION_ONLINE_WITH_VENUE, "event is online: no physical venue / city", mode="null")
+
+
+def _evidence_rules(w: _Work) -> None:
+    ctx = w.ctx
+    start, end = w.cur("start_date"), w.cur("end_date")
+    dates = [d for d in (start, end) if d]
+    own = ctx.own_page()
+
+    def judged(f) -> bool:
+        return w.cur(f) not in (None, "") and (w.is_new(f) or ctx.page_read)
+
+    # abstracts: ISO, deadline <= start, a site-wide deadline only from the event's own page
+    if w.cur("abstract_deadline") not in (None, ""):
+        ad, sdt = _date(w.cur("abstract_deadline")), _date(start)
+        if ad is None:
+            w.reject("abstract_deadline", DATE_NOT_ISO, f"{w.cur('abstract_deadline')!r}", old_ok=lambda o: _date(o) is not None)
+        elif sdt and ad > sdt:
+            w.reject("abstract_deadline", ABSTRACT_AFTER_START, f"deadline {ad} after start {sdt}",
+                     old_ok=lambda o: _date(o) is not None and _date(o) <= sdt)
+        elif judged("abstract_deadline"):
+            n = int((ctx.source_facts.get("abstract_deadline_counts") or {}).get(ad.isoformat(), 0) or 0)
+            if n >= SITEWIDE_DEADLINE_MIN:
+                ev = _evidence.find("abstract_deadline", ad.isoformat(), own)
+                if ev is None:
+                    w.reject("abstract_deadline", ABSTRACT_SITEWIDE,
+                             f"{ad} is on {n} events of this source and not on this event's own page")
+                else:
+                    w.evid["abstract_deadline"] = ev.as_field_evidence(_method(ctx, "abstract_deadline", ev), ctx.today.isoformat())
+    # CPD range
+    if w.cur("cpd_points") not in (None, ""):
+        days = 1
+        sdt, edt = _date(start), _date(end)
+        if sdt and edt and edt >= sdt:
+            days = (edt - sdt).days + 1
+        if not _safe(lambda x: 0 < float(x) <= CPD_MAX_PER_DAY * days, w.cur("cpd_points")):
+            w.reject("cpd_points", CPD_OUT_OF_RANGE, f"{w.cur('cpd_points')} points for {days} day(s)",
+                     old_ok=lambda o: _safe(lambda x: 0 < float(x) <= CPD_MAX_PER_DAY * days, o))
+    # evidence: venue first (a city may lean on its evidenced venue), then city, abstract deadline, CPD
+    for f in EVIDENCE_FIELDS:
+        if f in w.evid or not judged(f):
+            continue
+        opts: Dict[str, Any] = {}
+        texts = ctx.corpus
+        if f in ("venue_name", "city"):
+            opts["event_dates"] = dates
+            if f == "city" and "venue_name" in w.evid and w.cur("venue_name"):
+                opts["near"] = [w.cur("venue_name")]
+        if f == "cpd_points":
+            texts = own                                   # brief F3: CPD points only from the event's own page
+        ev = _evidence.find(f, w.cur(f), texts, **opts)
+        if ev is not None:
+            w.evid[f] = ev.as_field_evidence(_method(ctx, f, ev), ctx.today.isoformat())
+            continue
+        w.reject(f, NO_EVIDENCE, f"{w.cur(f)!r} not found next to its label on an own_page / strong text",
+                 old_ok=lambda o, f=f, texts=texts, opts=opts: _evidence.find(f, o, texts, **opts) is not None)
+    # a refused abstract deadline cannot keep the call 'open' on its strength
+    ab = w.rejected("abstract_deadline")
+    if ab and w.cur("abstract_deadline") in (None, "") and w.cur("abstract_open") and not w.cur("abstract_deadline_note"):
+        w.row["abstract_open"] = False
+        w.note("abstract_open", ab[0].reason_code, w.old.get("abstract_open"), True, "abstract deadline refused")
+
+
+def _verdict(w: _Work, reject_row: bool, reason: Optional[str]) -> ConferenceVerdict:
+    merged = w.merged()
+    cls = _classify(merged)
+    if merged.get("conference_name") is not None:
+        w.row["is_non_clinical"] = cls["is_non_clinical"]
+        et = merged.get("event_type")
+        if cls["is_degree"] and et != "degree":
+            w.row["event_type"] = "degree"
+            w.note("event_type", CLASSIFICATION_RECOMPUTED, et, "degree", "degree title rule")
+        elif not cls["is_degree"] and et == "degree":
+            w.row["event_type"] = "course"
+            w.note("event_type", CLASSIFICATION_RECOMPUTED, et, "course", "title is not a degree programme")
+    return ConferenceVerdict(row=w.row, rejections=w.rej, reject_row=reject_row, reject_reason=reason,
+                             evidence=w.evid, classification=cls)
+
+
+def _classify(merged: dict) -> Dict[str, bool]:
+    title = merged.get("conference_name")
+    try:
+        nc = bool(_rule_module("non_clinical_rule").is_non_clinical(title, merged.get("specialty"), merged.get("event_type")))
+    except Exception:  # noqa: BLE001
+        nc = bool(merged.get("is_non_clinical"))
+    try:
+        deg = bool(_rule_module("degree_rule").is_degree_title(title))
+    except Exception:  # noqa: BLE001
+        deg = merged.get("event_type") == "degree"
+    return {"is_non_clinical": nc, "is_degree": deg}
+
+
+# ---------------------------------------------------------------- check_tiers
+
+_PRICING_ALLOWED = {"", "allowed", "default"}
+
+
+def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]], ctx: ContractContext) -> TierVerdict:
+    """See the module docstring. Per tier: FIELD_POLICY pricing -> currency -> amount sanity -> provenance ->
+    label (deny-list, other year, ticket category) -> evidence next to its label in the registration / fee
+    section of an own_page / strong text. Then the set-level grid alignment rule on what is left."""
+    if not isinstance(ctx, ContractContext):
+        raise TypeError("data_contract.check_tiers needs a ContractContext (fail closed)")
+    conf = dict(conf or {})
+    tiers = [dict(t) for t in (tiers or [])]
+    out = TierVerdict()
+    pol = str(ctx.field_policy.get("pricing") or "").lower()
+    if pol not in _PRICING_ALLOWED:
+        out.rejected = [(t, FEE_POLICY, f"FIELD_POLICY pricing={ctx.field_policy.get('pricing')}") for t in tiers]
+        return out
+    years = fee_rules.event_years_of(conf)
+    social = fee_rules._is_social(conf)
+    start = _date(conf.get("start_date"))
+    for t in tiers:
+        label = re.sub(r"\s+", " ", str(t.get("tier_label") or "")).strip()
+        cur = money.normalize_currency(t.get("currency"))
+        if cur is None:
+            out.rejected.append((t, FEE_NO_CURRENCY, f"currency {t.get('currency')!r}"))
+            continue
+        try:
+            price = float(t.get("price_gbp"))
+        except (TypeError, ValueError):
+            out.rejected.append((t, FEE_AMOUNT_IMPLAUSIBLE, f"price {t.get('price_gbp')!r}"))
+            continue
+        if not (price == 0 or (price >= 1 and money.plausible(price, cur))):
+            out.rejected.append((t, FEE_AMOUNT_IMPLAUSIBLE, f"{price} {cur}"))
+            continue
+        ident = t.get("evidence_identity")
+        if ident not in (None, "", "own_page", "strong"):
+            out.rejected.append((t, FEE_NO_PROVENANCE, f"evidence_identity {ident!r}"))
+            continue
+        ok, code, detail = fee_rules.label_verdict(label, social_event=social, event_years=years, in_fee_table=False)
+        if not ok and code != fee_rules.FEE_LABEL_NOT_TICKET:
+            out.rejected.append((t, code, detail))
+            continue
+        in_table = bool(t.get(fee_rules.GRID_ID))
+        ev, why = _ticket_evidence(t, label, price, cur, ctx, years, social)
+        if ev is None:
+            out.rejected.append((t, why[0], why[1]))
+            continue
+        if not ok:
+            sec = "fee" if ev.kind == "structured" else fee_rules.section_of(ev.source_text, ev.pos)[0]
+            ok2, code2, detail2 = fee_rules.label_verdict(label, social_event=social, event_years=years,
+                                                          in_fee_table=(sec == "fee" or in_table))
+            if not ok2:
+                out.rejected.append((t, code2, detail2))
+                continue
+        k = dict(t)
+        k["currency"] = cur
+        k["tier_label"] = label
+        k["evidence_text"] = ev.snippet
+        if not k.get("evidence_url"):
+            k["evidence_url"] = ev.url
+        if not k.get("evidence_identity"):
+            k["evidence_identity"] = ev.identity
+        eb = k.get("early_bird_deadline")
+        if eb not in (None, ""):
+            d = _date(eb)
+            if d is None or (start and d > start):
+                k["early_bird_deadline"] = None
+                out.field_rejections.append((label, "early_bird_deadline", EARLY_BIRD_AFTER_START if d else DATE_NOT_ISO,
+                                             f"{eb} vs start {start}"))
+            elif _evidence.find("early_bird_deadline", d.isoformat(), ctx.corpus) is None:
+                k["early_bird_deadline"] = None
+                out.field_rejections.append((label, "early_bird_deadline", EARLY_BIRD_NO_EVIDENCE, f"{eb} not on the page"))
+        out.kept.append(k)
+    bad = fee_rules.check_grid(out.kept)
+    if bad:
+        ids = {id(x[0]) for x in bad}
+        out.rejected.extend(bad)
+        out.kept = [k for k in out.kept if id(k) not in ids]
+    return out
+
+
+def _ticket_evidence(t, label, price, cur, ctx: ContractContext, years, social):
+    """(Evidence, None) for the first labelled occurrence of the amount that sits in a fee section and is not
+    a denied side charge; else (None, (reason_code, detail))."""
+    cands = _evidence.find_all("fee", price, ctx.corpus, label_hint=label, currency=cur)
+    if not cands:
+        return None, (FEE_NO_EVIDENCE, f"{price} {cur} not next to '{label[:40]}' on an own_page / strong text")
+    why = None
+    for ev in cands:
+        if ev.kind == "structured":
+            return ev, None
+        text, pos = ev.source_text, ev.pos
+        ls = text.rfind("\n", 0, pos) + 1
+        le = text.find("\n", pos)
+        line = text[ls: len(text) if le < 0 else le]
+        before = text[ls:pos]
+        n_amounts = len([m for m in money.find_amounts(line, context=line) if m.currency])
+        d = fee_rules.deny_reason(before, social_event=social) if n_amounts <= 1 else None
+        if d:
+            why = why or (d[0], f"'{d[1]}' next to the amount")
+            continue
+        sec, heading = fee_rules.section_of(text, pos)
+        if sec == "other":
+            why = why or (fee_rules.FEE_NOT_TICKET_SECTION, f"under heading '{heading}'")
+            continue
+        if sec is None and not (fee_rules.FEE_NOUN_RX.search(line) or fee_rules.FEE_NOUN_RX.search(label)
+                                or fee_rules.CATEGORY_RX.search(label)):
+            why = why or (fee_rules.FEE_NOT_TICKET_SECTION, "no registration / fee heading or fee word")
+            continue
+        y = fee_rules._other_year(heading or "", years)
+        if y:
+            why = why or (fee_rules.FEE_OTHER_EDITION, f"section '{heading}' names {y}")
+            continue
+        return ev, None
+    return None, why or (FEE_NO_EVIDENCE, "no usable occurrence")
+
+
+# ---------------------------------------------------------------- check_sessions
+
+def check_sessions(sessions: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]], ctx: ContractContext) -> SessionVerdict:
+    """Per session: ISO dates, start <= end, -1..+4 years window, not finished, booking_url http(s) / not a
+    document (a bad URL is set to None, the session kept); none at all for a local_centres / none_published
+    course (COURSE_CARRY_IN); inside the parent's dates when those are the event's own (schedule_type NULL
+    and not a course)."""
+    if not isinstance(ctx, ContractContext):
+        raise TypeError("data_contract.check_sessions needs a ContractContext (fail closed)")
+    conf = dict(conf or {})
+    out = SessionVerdict()
+    sched = str(conf.get("schedule_type") or "")
+    win_start, win_end = _date(conf.get("start_date")), _date(conf.get("end_date"))
+    parent_window = (not sched and str(conf.get("event_type") or "") != "course" and win_start and win_end)
+    for s in sessions or []:
+        s = dict(s)
+        sd = _date(s.get("start_date"))
+        ed_raw = s.get("end_date")
+        ed = _date(ed_raw) if ed_raw not in (None, "") else None
+        if sd is None or (ed_raw not in (None, "") and ed is None):
+            out.rejected.append((s, SESSION_DATE_NOT_ISO, f"{s.get('start_date')!r} / {ed_raw!r}"))
+            continue
+        if ed and ed < sd:
+            out.rejected.append((s, SESSION_START_AFTER_END, f"{sd} > {ed}"))
+            continue
+        if not _in_window(sd, ctx.today):
+            out.rejected.append((s, SESSION_OUT_OF_WINDOW, str(sd)))
+            continue
+        if (ed or sd) < ctx.today:
+            out.rejected.append((s, SESSION_FINISHED, str(ed or sd)))
+            continue
+        if sched in ("local_centres", "none_published"):
+            out.rejected.append((s, COURSE_CARRY_IN, f"{sched} course publishes no sessions"))
+            continue
+        if parent_window and not (win_start <= sd <= win_end):
+            out.rejected.append((s, SESSION_OUTSIDE_COURSE_WINDOW, f"{sd} outside {win_start}..{win_end}"))
+            continue
+        if s.get("booking_url"):
+            code = url_problem(s["booking_url"], conf)
+            if code in (URL_NOT_HTTP, URL_DOCUMENT):
+                s["booking_url"] = None
+        out.kept.append(s)
+    return out

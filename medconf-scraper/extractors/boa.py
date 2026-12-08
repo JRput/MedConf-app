@@ -59,6 +59,8 @@ def parse_future_congress(html: str, today: Optional[date] = None) -> Optional[D
 
 
 class BoaExtractor(EmsCalendarExtractor):
+    SOURCE_TYPE = "api_feed"
+
     ROOT = "https://www.boa.ac.uk"
     CALENDAR_PATH = "/learning-and-events/ems-event-calendar.html"
     LISTING_URL = ROOT + CALENDAR_PATH

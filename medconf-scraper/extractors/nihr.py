@@ -12,6 +12,8 @@ from .wordpress_generic import WordPressGenericExtractor
 
 
 class NihrExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.nihr.ac.uk/events"
     SOCIETY = "NIHR"
     DEFAULT_SPECIALTY = "Research"

@@ -16,6 +16,8 @@ from .tribe_events import TribeEventsExtractor, city_country_after_year
 
 
 class AaglExtractor(TribeEventsExtractor):
+    SOURCE_TYPE = "api_feed"
+
     API_URL = "https://aagl.org/wp-json/tribe/events/v1/events"
     SOCIETY = "AAGL"
     DEFAULT_SPECIALTY = "Women's Health"

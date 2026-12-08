@@ -46,6 +46,8 @@ def _fmt(d: date) -> str:
 class EhaCongressExtractor(SingleCongressExtractor):
     """Fetches with the honest MedConfBot user agent, on the owner's explicit authorisation of 2026-11-14 for this
     source only; no other source may copy this without the owner's say-so."""
+
+    SOURCE_TYPE = "single_congress"
     HOME_URL = "https://ehaweb.org/connect-network/eha2027-congress"
     SOCIETY = "EHA"
     EVENT_NAME = "EHA Congress"

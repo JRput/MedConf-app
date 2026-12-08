@@ -171,6 +171,8 @@ def _parse_time_text(text: str) -> Optional[str]:
 
 class FPHExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing phase
     # ------------------------------------------------------------------ #

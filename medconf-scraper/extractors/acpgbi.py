@@ -422,6 +422,8 @@ def _parse_listing(html: str) -> List[Dict[str, Any]]:
 
 class ACPGBIExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing phase — year-scoped calendar, no in-year pagination. Walk
     # forward year by year (starting at the current year) until a year

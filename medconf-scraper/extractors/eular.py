@@ -247,6 +247,8 @@ def moodle_cost(html: str) -> Optional[Dict[str, Any]]:
 
 
 class EularExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     SOCIETY = "EULAR"
     DEFAULT_SPECIALTY = "Rheumatology"
     MAX_PAGES = 6

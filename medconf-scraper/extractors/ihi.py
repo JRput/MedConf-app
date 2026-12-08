@@ -108,6 +108,8 @@ def _ld_events(html: str) -> List[Dict[str, Any]]:
 
 class IhiExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     def _get(self, url: str) -> Optional[str]:
         """Listing fetch with a small retry (fetch_html itself never raises)."""
         browser = getattr(self, "browser", None)

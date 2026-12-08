@@ -22,6 +22,8 @@ _PLACE_RE = re.compile(r"will take place in ([A-Z][\wÀ-ſ' -]+?),\s*([A-Z][a-z]
 
 
 class EsskaCongressExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://esska-congress.org/"
     SOCIETY = "ESSKA"
     EVENT_NAME = "ESSKA Congress"

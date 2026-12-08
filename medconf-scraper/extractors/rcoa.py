@@ -441,6 +441,8 @@ _IMAGE_TO_DATA_URL_JS = """
 class RCoAExtractor(BaseExtractor):
     """Royal College of Anaesthetists — /events (Drupal, Cloudflare-challenged)."""
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Navigation — always via BrowserController, which handles the challenge
     # ------------------------------------------------------------------ #

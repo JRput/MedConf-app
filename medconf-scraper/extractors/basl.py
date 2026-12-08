@@ -687,6 +687,8 @@ _TOKEN_RE = re.compile(
 
 class BASLExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing — one page, month headings + collapsed write-ups
     # ------------------------------------------------------------------ #

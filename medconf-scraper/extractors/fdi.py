@@ -9,6 +9,8 @@ from .wordpress_generic import WordPressGenericExtractor
 
 
 class FdiExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.fdiworlddental.org/all-events"
     SOCIETY = "FDI"
     DEFAULT_SPECIALTY = "Dentistry"

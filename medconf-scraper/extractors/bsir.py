@@ -186,6 +186,8 @@ def clean_tiers(tiers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 class BsirExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _ROOT + "/events/"
     SOCIETY = "BSIR"
     DEFAULT_SPECIALTY = "Radiology"

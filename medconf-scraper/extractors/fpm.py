@@ -219,6 +219,8 @@ def _parse_dates_and_time(clean_text: str) -> tuple[Optional[str], Optional[str]
 
 class FPMExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing phase
     # ------------------------------------------------------------------ #

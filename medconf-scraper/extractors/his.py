@@ -702,6 +702,8 @@ def says_free(text: str) -> bool:
 
 class HISExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing
     # ------------------------------------------------------------------ #

@@ -537,6 +537,8 @@ def _venue_from_body(lines: List[str]) -> Optional[str]:
 
 
 class SingleCongressExtractor(BaseExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL: str = ""
     FREE_PATTERN: Optional["re.Pattern[str]"] = None       # edition page text that means attendance is free ("free-to-attend") -> one 0 tier
     ACCEPT_PLACE_RE: Optional["re.Pattern[str]"] = None   # adjacent-to-date lines that are a place even without a comma ("Excel London")

@@ -1,0 +1,596 @@
+"""Evidence finder for the data contract (Brief F3 "show the evidence").
+
+A key fact (a ticket price, an abstract deadline, an early-bird / registration deadline, a venue, a
+city, a CPD value) may be stored only when its exact text - the amount, the date or the place - is
+on the event's own page (or a STRONG-identity sub-page, or the site's own structured data) NEXT TO
+ITS LABEL. This module finds that text and returns a short snippet to store with the value.
+
+Pure: standard library + `money` (the shared amount parser). No network, no database.
+
+API (stable; data_contract.py and wave-2 callers use exactly this):
+
+    EvidenceText(url, identity, kind="page", text="")
+        One text of the evidence corpus. identity: 'own_page' | 'strong' (anything else is ignored);
+        kind: 'page' (the event's own page) | 'subpage' (a STRONG registration / abstract / venue
+        sub-page) | 'structured' (the site's API / feed / JSON-LD rendered as text). `text` is plain
+        text with line breaks (use `text_from_html` for HTML).
+
+    find(field, value, corpus, label_hint=None, **opts) -> Evidence | None
+        field  'fee' / 'price' / 'price_gbp' (value: number, or a tier dict, or (amount, currency));
+               'abstract_deadline' / 'early_bird_deadline' / 'registration_deadline' / 'start_date' /
+               'end_date' (value: ISO 'YYYY-MM-DD' or a date);
+               'venue_name' / 'city' (value: the place text);
+               'cpd_points' (value: number).
+        label_hint  the value's own label (a tier label, ...). None -> the field's default label words.
+        opts   currency=ISO (money), identities=('own_page','strong'), event_dates=[date,...] (a place
+               next to the event's own date counts as labelled: the "title / dates / venue" header
+               block), near=[text,...] (extra label strings, e.g. the evidenced venue for a city).
+        Returns the FIRST labelled occurrence (corpus order), or None. A NULL value never needs
+        evidence: `find(..., None, ...)` returns None and callers must not ask.
+
+    find_all(field, value, corpus, label_hint=None, **opts) -> [Evidence]   every labelled occurrence.
+
+    Evidence(field, value, snippet, url, identity, kind, match, label, pos, source_text)
+        snippet <= 200 chars of the page text around the match (whitespace collapsed).
+        match: 'amount' | 'free' | 'date' | 'place' | 'number'.  label: the label text that was found.
+        pos / source_text: where the match sits in the (cleaned) corpus text - for section checks, never stored.
+        .as_field_evidence(method, at) -> the `conferences.field_evidence` entry
+        {text, url, identity, method, at}.
+
+    scan_dates(text) -> [(year|None, month, day, start, end)]   every date the text writes, in the
+        formats real pages use: 12 January 2027 / 12 Jan 2027 / 12th January / January 12, 2027 /
+        Jan. 12 2027 / 12/01/2027 (and 01/12/2027: both orders) / 12.01.27 / 2027-01-12 /
+        12-Jan-2027 / ranges 12-13 January 2027, 3rd to 5th March 2027, 12 January - 14 February
+        2027, February 28-March 3, 2027 (a range's missing year is taken from its other end).
+    text_from_html(html) -> plain text with one line per block element (script/style dropped).
+    fold(text) -> lower-case, accent-free, punctuation-as-space copy of the SAME length (spans map 1:1).
+
+"Next to its label" (Level 2 choices, recorded in the T2 report):
+  * amounts: a label token (the label_hint's words, plural-insensitive) on the amount's own line
+    before it, or on one of the 3 lines above; on a GRID ROW (a line with >= 2 amounts) a label
+    token must be on the amount's own line (its row header) - this is what catches a price stored
+    under the previous row's label.
+  * dates: the field's label words within 200 characters before / 80 after the date.
+  * places: a location word (venue, location, address, held at/in, takes place, where, ...) within
+    200 characters before / 100 after, OR one of the event's own dates in that window (header
+    block), OR a `near` string (for a city: its evidenced venue). A bare footer address has none.
+  * CPD: a CPD / credit / point / hour unit on the SAME line within 60 characters.
+  * 'structured' texts carry their own keys: presence of the value is enough there.
+"""
+
+from __future__ import annotations
+
+import html as _html
+import re
+import unicodedata
+from dataclasses import dataclass
+from functools import lru_cache
+from datetime import date
+from typing import Iterable, List, Optional, Sequence, Tuple
+
+import money
+
+__all__ = [
+    "EvidenceText", "Evidence", "find", "find_all", "scan_dates", "label_tokens", "text_from_html", "fold", "IDENTITIES_OK",
+    "MONEY_FIELDS", "DATE_FIELDS", "PLACE_FIELDS", "NUMBER_FIELDS", "SNIPPET_MAX",
+]
+
+IDENTITIES_OK = ("own_page", "strong")
+KINDS = ("page", "subpage", "structured")
+SNIPPET_MAX = 200
+
+MONEY_FIELDS = frozenset({"fee", "price", "price_gbp", "tier"})
+DATE_FIELDS = frozenset({"abstract_deadline", "early_bird_deadline", "registration_deadline", "start_date",
+                         "end_date", "session_start", "session_end"})
+PLACE_FIELDS = frozenset({"venue_name", "city"})
+NUMBER_FIELDS = frozenset({"cpd_points"})
+
+
+@dataclass(frozen=True)
+class EvidenceText:
+    url: str
+    identity: str
+    kind: str = "page"
+    text: str = ""
+
+
+@dataclass(frozen=True)
+class Evidence:
+    field: str
+    value: object
+    snippet: str
+    url: str
+    identity: str
+    kind: str
+    match: str
+    label: Optional[str] = None
+    pos: int = -1                 # offset of the match in the (cleaned) corpus text it came from
+    source_text: str = ""         # that text (kept for section checks; never stored)
+
+    def __repr__(self) -> str:   # the source text is long: keep reprs readable in test output
+        return (f"Evidence(field={self.field!r}, value={self.value!r}, match={self.match!r}, label={self.label!r}, "
+                f"url={self.url!r}, identity={self.identity!r}, snippet={self.snippet!r})")
+
+    def as_field_evidence(self, method: str, at: Optional[str] = None) -> dict:
+        """The `conferences.field_evidence` entry (migration 20261208000000 COMMENT)."""
+        out = {"text": self.snippet[:SNIPPET_MAX], "url": self.url, "identity": self.identity, "method": method}
+        if at:
+            out["at"] = at
+        return out
+
+
+# ---------------------------------------------------------------- text helpers
+
+_SPACES = {" ": " ", " ": " ", " ": " ", " ": " ", " ": " ", " ": " ",
+           "​": " ", "‘": "'", "’": "'", "“": '"', "”": '"'}
+_SPACE_TR = str.maketrans(_SPACES)
+
+
+def _clean(text: str) -> str:
+    """Same-length cleanup: exotic spaces -> ' ', curly quotes -> straight."""
+    return (text or "").translate(_SPACE_TR)
+
+
+def fold(text: str) -> str:
+    """Lower-case, accent-free copy of `text` in which every non-alphanumeric character is a space.
+    Exactly the same length as the input, so a span found in the folded copy is the span in the input."""
+    out = []
+    for ch in text or "":
+        if ch.isalnum():
+            base = "".join(c for c in unicodedata.normalize("NFKD", ch) if not unicodedata.combining(c))
+            out.append((base[:1] or ch).lower())
+        else:
+            out.append(" ")
+    return "".join(out)
+
+
+def text_from_html(html: str) -> str:
+    """Plain text, one line per block element (p, div, li, h1-h6, tr, td/th as tab), script/style dropped."""
+    t = re.sub(r"(?is)<(script|style|noscript|template)\b.*?</\1\s*>", " ", html or "")
+    t = re.sub(r"(?is)<!--.*?-->", " ", t)
+    t = re.sub(r"(?i)</t[dh]\s*>", "\t", t)
+    t = re.sub(r"(?i)<br\s*/?>|</(?:p|div|li|h[1-6]|tr|section|article|header|footer|dd|dt|table|ul|ol)\s*>", "\n", t)
+    t = _html.unescape(re.sub(r"<[^>]+>", " ", t))
+    lines = [re.sub(r" *\t[ \t]*", "\t", re.sub(r"[ \u00a0]+", " ", ln)).strip(" \t") for ln in t.split("\n")]
+    return "\n".join(ln for ln in lines if ln.strip())
+
+
+def _snippet(text: str, start: int, end: int, limit: int = SNIPPET_MAX) -> str:
+    """<= `limit` characters around [start, end), whitespace collapsed, the match kept whole."""
+    span = end - start
+    room = max(0, limit - span)
+    a = max(0, start - room * 2 // 3)
+    b = min(len(text), end + room - (start - a))
+    s = re.sub(r"\s+", " ", text[a:b]).strip()
+    if len(s) > limit:
+        s = s[:limit].rstrip()
+    return s
+
+
+def _line_bounds(text: str, pos: int) -> Tuple[int, int]:
+    a = text.rfind("\n", 0, pos) + 1
+    b = text.find("\n", pos)
+    return a, (len(text) if b < 0 else b)
+
+
+def _prev_lines(text: str, line_start: int, n: int) -> List[Tuple[int, int]]:
+    out = []
+    end = line_start - 1
+    while n > 0 and end > 0:
+        a = text.rfind("\n", 0, end) + 1
+        out.append((a, end))
+        end = a - 1
+        n -= 1
+    return out
+
+
+def _usable(corpus: Iterable[EvidenceText], identities: Sequence[str]) -> List[EvidenceText]:
+    out = []
+    for e in corpus or ():
+        if isinstance(e, dict):
+            e = EvidenceText(e.get("url") or "", e.get("identity") or "", e.get("kind") or "page", e.get("text") or "")
+        if e.identity in identities and e.text:
+            out.append(e)
+    return out
+
+
+# ---------------------------------------------------------------- labels
+
+_STOP = {"the", "and", "of", "for", "to", "a", "an", "in", "on", "at", "with", "per", "or", "by", "from", "all", "only"}
+# Words that every fee label shares; they cannot tell one table row from another.
+GENERIC_LABEL_WORDS = frozenset({
+    "registration", "fee", "fees", "rate", "rates", "price", "prices", "early", "late", "full", "standard", "regular",
+    "bird", "earlybird", "onsite", "site", "advance", "ticket", "tickets", "cost", "costs", "until", "from", "before",
+    "after", "deadline", "incl", "excl", "vat", "eur", "gbp", "usd", "chf", "day", "days",
+})
+
+
+def _stem(w: str) -> str:
+    w = w.lower()
+    for suf in ("ies", "es", "s"):
+        if len(w) > 4 and w.endswith(suf):
+            return w[: -len(suf)] + ("y" if suf == "ies" else "")
+    return w
+
+
+def label_tokens(label: str) -> Tuple[List[str], List[str]]:
+    """(distinctive tokens, generic tokens) of a label, stemmed, >= 3 letters, no stop words / years."""
+    toks = [t for t in re.findall(r"[a-z][a-z'-]{2,}", fold(label or "")) if t not in _STOP]
+    dist = [_stem(t) for t in toks if t not in GENERIC_LABEL_WORDS]
+    gen = [_stem(t) for t in toks if t in GENERIC_LABEL_WORDS]
+    return list(dict.fromkeys(dist)), list(dict.fromkeys(gen))
+
+
+def _tokens_in(segment: str, toks: Sequence[str]) -> Optional[str]:
+    if not toks:
+        return None
+    have = {_stem(w) for w in re.findall(r"[a-z][a-z'-]{2,}", fold(segment))}
+    for t in toks:
+        if t in have:
+            return t
+    return None
+
+
+_DEFAULT_LABEL_RX = {
+    "abstract_deadline": r"\babstracts?\b|\bsubmissions?\b|\bsubmit\b|\bcall for\b|\bposters?\b|\bpapers\b|\blate[- ]breaking\b",
+    "early_bird_deadline": r"\bearly\b|\bbird\b|\badvance\b|\bregistration\b|\bbook(?:ing)?\b|\breduced\b|\bdiscount\w*\b|\bdeadline\b|\brates?\b|\bfees?\b",
+    "registration_deadline": r"\bregistration\b|\bregister\b|\bbook(?:ing)?\b|\bdeadline\b|\bcloses?\b|\badvance\b",
+    "start_date": r".",
+    "end_date": r".",
+    "session_start": r".",
+    "session_end": r".",
+}
+_PLACE_LABEL_RX = re.compile(
+    r"\b(?:venues?|location|locations|address|held\s+(?:at|in)|tak(?:es|ing)\s+place|will\s+take\s+place|where|"
+    r"in[- ]person\s+at|hosted\s+(?:at|in)|join\s+us\s+(?:at|in)|located|venue\s+details|conference\s+centre)\b", re.I)
+_CPD_UNIT_RX = re.compile(r"\b(?:cpd|cme|credits?|points?|hours?|hrs|ects|ebac|ecmec\w*|ama\s+pra|category\s+1|ceus?|ce\s+credits?)\b", re.I)
+_FEE_DEFAULT_RX = re.compile(r"\b(?:fees?|rates?|prices?|registration|costs?|tickets?|delegates?|members?|students?|trainees?|"
+                             r"charged|payable|to\s+attend)\b", re.I)
+
+
+# ---------------------------------------------------------------- dates
+
+_MON_NAMES = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "oct": 10,
+              "nov": 11, "dec": 12}
+_MON = r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+_WD = r"(?:(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?\.?,?\s+)"
+_DAY = r"\d{1,2}(?!\d)(?:st|nd|rd|th)?"
+_DSEP = r"\s*(?:-|–|—|to|and|&|,|until|through|thru)\s*"
+_DAYLIST = _DAY + r"(?:" + _DSEP + _WD + r"?" + _DAY + r")*"
+_DAY_FIRST = re.compile(r"(?<![\d/.:-])(" + _DAYLIST + r")\s*(?:of\s+)?" + _MON + r"\b\.?(?:,?\s*(\d{4})(?!\d))?", re.I)
+_MON_FIRST = re.compile(r"\b" + _MON + r"\b\.?\s+(" + _DAYLIST + r")(?:\s*,?\s*(\d{4})(?!\d))?", re.I)
+_NUMERIC = re.compile(r"(?<![\d/.:-])(\d{1,2})([/.\-])(\d{1,2})\2(\d{4}|\d{2})(?![\d/.]|-\d)")
+_ISO = re.compile(r"(?<![\d/.-])(\d{4})([-/.])(\d{1,2})\2(\d{1,2})(?![\d/.-])")
+_DMY_ABBR = re.compile(r"(?<![\d/.-])(\d{1,2})-" + _MON + r"-(\d{2,4})(?!\d)", re.I)
+
+
+def _mon(name: str) -> Optional[int]:
+    return _MON_NAMES.get((name or "").lower()[:3])
+
+
+def _valid(y: Optional[int], m: int, d: int) -> bool:
+    try:
+        date(y or 2000, m, d)
+        return True
+    except (ValueError, TypeError):
+        return False
+
+
+def _year(raw: Optional[str]) -> Optional[int]:
+    if not raw:
+        return None
+    y = int(raw)
+    return y + 2000 if y < 100 else y
+
+
+def scan_dates(text: str) -> List[Tuple[Optional[int], int, int, int, int]]:
+    """Every date written in `text`: (year or None, month, day, start, end) - see module docstring."""
+    t = _clean(text or "")
+    hits: List[Tuple[Optional[int], int, int, int, int]] = []
+    named: List[Tuple[int, int, Optional[int], List[Tuple[int, int]]]] = []   # (start, end, year, [(m, d)])
+    for rx, day_first in ((_DAY_FIRST, True), (_MON_FIRST, False)):
+        for m in rx.finditer(t):
+            days_raw = m.group(1) if day_first else m.group(2)
+            mon = _mon(m.group(2) if day_first else m.group(1))
+            if mon is None:
+                continue
+            y = _year(m.group(3))
+            days = [int(x) for x in re.findall(r"\d{1,2}", re.sub(r"(?i)st|nd|rd|th", " ", days_raw))]
+            named.append((m.start(), m.end(), y, [(mon, d) for d in days if 1 <= d <= 31]))
+    named.sort()
+    # a yearless part of a range takes the year of the part that follows it ("12 January - 14 February 2027",
+    # "February 28-March 3, 2027"), or of the part before it ("3 March 2027 to 5 March")
+    for i, (s, e, y, md) in enumerate(named):
+        if y is None:
+            for j in (i + 1, i - 1):
+                if 0 <= j < len(named) and named[j][2] is not None:
+                    a, b = (e, named[j][0]) if j > i else (named[j][1], s)
+                    if 0 <= b - a <= 8 and re.fullmatch(r"\s*(?:-|–|—|to|until|through|and|&)?\s*", t[a:b] if a <= b else ""):
+                        y = named[j][2]
+                        break
+        for mon, d in md:
+            if _valid(y, mon, d):
+                hits.append((y, mon, d, s, e))
+    for m in _NUMERIC.finditer(t):
+        a, b, y = int(m.group(1)), int(m.group(3)), _year(m.group(4))
+        for mon, d in ((b, a), (a, b)):
+            if 1 <= mon <= 12 and _valid(y, mon, d):
+                hits.append((y, mon, d, m.start(), m.end()))
+    for m in _ISO.finditer(t):
+        y, mon, d = int(m.group(1)), int(m.group(3)), int(m.group(4))
+        if 1900 < y < 2100 and _valid(y, mon, d):
+            hits.append((y, mon, d, m.start(), m.end()))
+    for m in _DMY_ABBR.finditer(t):
+        mon = _mon(m.group(2))
+        if mon and _valid(_year(m.group(3)), mon, int(m.group(1))):
+            hits.append((_year(m.group(3)), mon, int(m.group(1)), m.start(), m.end()))
+    return sorted(set(hits), key=lambda h: (h[3], h[4]))
+
+
+def _as_date(value) -> Optional[date]:
+    if isinstance(value, date):
+        return value
+    m = re.match(r"^\s*(\d{4})-(\d{2})-(\d{2})", str(value or ""))
+    if not m:
+        return None
+    try:
+        return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+
+
+@lru_cache(maxsize=256)
+def _scan_cached(text: str) -> Tuple[Tuple[Optional[int], int, int, int, int], ...]:
+    return tuple(scan_dates(text))
+
+
+def _date_hits(text: str, d: date) -> List[Tuple[int, int]]:
+    return [(s, e) for (y, mo, dd, s, e) in _scan_cached(text) if mo == d.month and dd == d.day and (y is None or y == d.year)]
+
+
+# ---------------------------------------------------------------- finders
+
+def _amount_of(value, currency):
+    if isinstance(value, dict):
+        return value.get("price_gbp"), money.normalize_currency(value.get("currency")) or currency, value.get("tier_label")
+    if isinstance(value, (tuple, list)) and len(value) == 2:
+        return value[0], money.normalize_currency(value[1]) or currency, None
+    return value, currency, None
+
+
+_FREE_RX = re.compile(r"\bfree(?:\s+of\s+charge)?\b|\bno\s+charge\b|\bcomplimentary\b|\bno\s+fee\b|\bfoc\b", re.I)
+
+
+def _money_label(text: str, start: int, end: int, label: Optional[str], grid_row: bool,
+                 structured: bool) -> Tuple[bool, Optional[str]]:
+    if structured:
+        return True, label
+    ls, le = _line_bounds(text, start)
+    own_before = text[ls:start]
+    own_line = text[ls:le]
+    if label:
+        dist, gen = label_tokens(label)
+        if grid_row:
+            hit = _tokens_in(own_line, dist) if dist else _tokens_in(own_line, gen)
+            return (hit is not None), hit
+        segments = [own_before] + [text[a:b] for a, b in _prev_lines(text, ls, 3)] + [text[end:le]]
+        toks = dist or gen                 # a distinctive word must match when the label has one
+        for seg in segments:
+            hit = _tokens_in(seg, toks)
+            if hit:
+                return True, hit
+        if not dist:                       # "Standard" / "Registration fee": a generic label is "the price"
+            for seg in segments[:-1]:
+                m = _FEE_DEFAULT_RX.search(seg)
+                if m:
+                    return True, m.group(0)
+        return False, None
+    segs = [own_line] + [text[a:b] for a, b in _prev_lines(text, ls, 3)]
+    for seg in segs:
+        m = _FEE_DEFAULT_RX.search(seg)
+        if m:
+            return True, m.group(0)
+    return False, None
+
+
+def _ev(field, value, text, s, en, e: EvidenceText, match: str, label) -> Evidence:
+    return Evidence(field, value, _snippet(text, s, en), e.url, e.identity, e.kind, match, label, s, text)
+
+
+@lru_cache(maxsize=64)
+def _line_amounts(text: str, structured: bool) -> Tuple[Tuple[int, str, tuple], ...]:
+    """(line start, line, amounts) for every line of a cleaned corpus text - parsed once per text, since
+    check_tiers asks for every tier of an event against the same pages."""
+    head = text[:4000]
+    out = []
+    pos = 0
+    for line in text.split("\n"):
+        lstart = pos
+        pos += len(line) + 1
+        try:
+            found = money.find_amounts(line, context=head) if re.search(r"\d", line) else []
+        except Exception:  # noqa: BLE001
+            found = []
+        if not found and structured and re.search(r"\d", line):
+            found = money.find_amounts(line, context=head, require_currency=False)
+        out.append((lstart, line, tuple(found)))
+    return tuple(out)
+
+
+def _iter_money(field, value, corpus, label_hint, currency):
+    amount, cur, own_label = _amount_of(value, currency)
+    label = label_hint if label_hint is not None else own_label
+    try:
+        amount = float(amount)
+    except (TypeError, ValueError):
+        return
+    for e in corpus:
+        text = _clean(e.text)
+        head = text[:4000]
+        structured = e.kind == "structured"
+        for lstart, line, found in _line_amounts(text, structured):
+            if amount == 0:
+                for m in _FREE_RX.finditer(line):
+                    s, en = lstart + m.start(), lstart + m.end()
+                    ok, hit = _money_label(text, s, en, label, False, structured)
+                    if ok:
+                        yield _ev(field, value, text, s, en, e, "free", hit)
+                continue
+            if not any(abs(m.amount - amount) <= 0.005 for m in found):
+                continue
+            grid_row = len([f for f in found if f.currency]) >= 2
+            for mny in found:
+                if abs(mny.amount - amount) > 0.005 or mny.high is not None:
+                    continue
+                mcur = mny.currency or (money.detect_currency(line + " " + head) if structured else None)
+                if cur and mcur != cur:
+                    continue
+                s, en = lstart + mny.span[0], lstart + mny.span[1]
+                ok, hit = _money_label(text, s, en, label, grid_row, structured)
+                if ok:
+                    yield _ev(field, value, text, s, en, e, "amount", hit)
+
+
+def _iter_date(field, value, corpus, label_hint):
+    d = _as_date(value)
+    if d is None:
+        return
+    toks: List[str] = []
+    rx = None
+    if label_hint:
+        dist, gen = label_tokens(label_hint)
+        toks = dist or gen
+    else:
+        rx = re.compile(_DEFAULT_LABEL_RX.get(field, r"."), re.I)
+    for e in corpus:
+        text = _clean(e.text)
+        for s, en in _date_hits(text, d):
+            if e.kind == "structured":
+                yield _ev(field, d.isoformat(), text, s, en, e, "date", None)
+                continue
+            win = text[max(0, s - 200): min(len(text), en + 80)]
+            if toks:
+                hit = _tokens_in(win, toks)
+            else:
+                m = rx.search(win)
+                hit = m.group(0) if m else None
+            if hit:
+                yield _ev(field, d.isoformat(), text, s, en, e, "date", hit)
+
+
+def _place_patterns(place: str) -> List["re.Pattern[str]"]:
+    out = []
+    for cand in [place] + ([place.split(",")[0]] if "," in place else []):
+        toks = fold(cand).split()
+        if not toks:
+            continue
+        out.append(re.compile(r"(?<![a-z0-9])" + r"\s+".join(re.escape(t) for t in toks) + r"(?![a-z0-9])"))
+    return out
+
+
+def _place_label(text: str, ftext: str, s: int, en: int, dates, near_pats) -> Optional[str]:
+    a, b = max(0, s - 200), min(len(text), en + 100)
+    win = text[a:b]
+    lab = _PLACE_LABEL_RX.search(win)
+    if lab:
+        return lab.group(0)
+    for d in dates:
+        if _date_hits(win, d):
+            return d.isoformat()
+    fwin = ftext[a:b]
+    for np in near_pats:
+        for nm in np.finditer(fwin):
+            if not (a + nm.start() <= s < a + nm.end()) and not (s <= a + nm.start() < en):
+                return nm.group(0)
+    return None
+
+
+def _iter_place(field, value, corpus, event_dates, near):
+    place = re.sub(r"\s+", " ", str(value or "")).strip()
+    if not place:
+        return
+    pats = _place_patterns(place)
+    near_pats = [p for n in (near or ()) if n for p in _place_patterns(str(n))[:1]]
+    dates = [d for d in (_as_date(x) for x in (event_dates or ())) if d]
+    for e in corpus:
+        text = _clean(e.text)
+        ftext = fold(text)
+        for rx in pats:
+            for m in rx.finditer(ftext):
+                s, en = m.start(), m.end()
+                if e.kind == "structured":
+                    yield _ev(field, place, text, s, en, e, "place", None)
+                    continue
+                lab = _place_label(text, ftext, s, en, dates, near_pats)
+                if lab:
+                    yield _ev(field, place, text, s, en, e, "place", lab)
+
+
+_NUM_RX = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,]\d{1,2})?)(?![\d])")
+
+
+def _iter_number(field, value, corpus):
+    try:
+        n = float(value)
+    except (TypeError, ValueError):
+        return
+    for e in corpus:
+        text = _clean(e.text)
+        pos = 0
+        for line in text.split("\n"):
+            lstart = pos
+            pos += len(line) + 1
+            for m in _NUM_RX.finditer(line):
+                try:
+                    if abs(float(m.group(1).replace(",", ".")) - n) > 0.001:
+                        continue
+                except ValueError:
+                    continue
+                s = lstart + m.start()
+                if e.kind == "structured":
+                    yield _ev(field, value, text, s, s + len(m.group(1)), e, "number", None)
+                    continue
+                u = _CPD_UNIT_RX.search(line[max(0, m.start() - 60): m.end() + 60])
+                if u:
+                    yield _ev(field, value, text, s, s + len(m.group(1)), e, "number", u.group(0))
+
+
+def find_all(field: str, value, corpus: Iterable[EvidenceText], label_hint: Optional[str] = None, **opts) -> List[Evidence]:
+    """Every labelled occurrence (corpus order). Same arguments as `find`."""
+    if value is None or value == "":
+        return []
+    usable = _usable(corpus, tuple(opts.get("identities") or IDENTITIES_OK))
+    if not usable:
+        return []
+    if field in MONEY_FIELDS:
+        it = _iter_money(field, value, usable, label_hint, money.normalize_currency(opts.get("currency")))
+    elif field in DATE_FIELDS:
+        it = _iter_date(field, value, usable, label_hint)
+    elif field in PLACE_FIELDS:
+        it = _iter_place(field, value, usable, opts.get("event_dates"), opts.get("near"))
+    elif field in NUMBER_FIELDS:
+        it = _iter_number(field, value, usable)
+    else:
+        return []
+    return list(it)
+
+
+def find(field: str, value, corpus: Iterable[EvidenceText], label_hint: Optional[str] = None, **opts) -> Optional[Evidence]:
+    """See the module docstring. None when the value is NULL, the field is unknown, or no labelled
+    occurrence exists in an own_page / strong text of `corpus`."""
+    if value is None or value == "":
+        return None
+    usable = _usable(corpus, tuple(opts.get("identities") or IDENTITIES_OK))
+    if not usable:
+        return None
+    if field in MONEY_FIELDS:
+        it = _iter_money(field, value, usable, label_hint, money.normalize_currency(opts.get("currency")))
+    elif field in DATE_FIELDS:
+        it = _iter_date(field, value, usable, label_hint)
+    elif field in PLACE_FIELDS:
+        it = _iter_place(field, value, usable, opts.get("event_dates"), opts.get("near"))
+    elif field in NUMBER_FIELDS:
+        it = _iter_number(field, value, usable)
+    else:
+        return None
+    return next(iter(it), None)

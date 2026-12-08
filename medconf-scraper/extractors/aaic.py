@@ -5,6 +5,8 @@ from .single_congress import SingleCongressExtractor
 
 
 class AaicExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://aaic.alz.org/overview.asp"
     SOCIETY = "AAIC"
     EVENT_NAME = "AAIC"

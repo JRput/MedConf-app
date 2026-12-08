@@ -253,6 +253,8 @@ def event_type_for(title: str) -> str:
 
 class OrsExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     def _fetch(self, url: str) -> Optional[str]:
         return fetch_html(url, browser=getattr(self, "browser", None))
 

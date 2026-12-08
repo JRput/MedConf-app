@@ -3,6 +3,8 @@ from .single_congress import SingleCongressExtractor
 
 
 class EapsExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://eaps.kenes.com/"
     SOCIETY = "EAPS"
     EVENT_NAME = "EAPS"

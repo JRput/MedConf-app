@@ -58,6 +58,8 @@ def partner_venue(html: str, place: str) -> Optional[str]:
 
 
 class EadvExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     # Bare host on purpose: since 2026-11-14 www.eadv.org answers 403 to every request
     # (robots.txt included) from the runner and from a laptop alike, while eadv.org, the
     # canonical host the own pages above already use, serves the calendar normally.

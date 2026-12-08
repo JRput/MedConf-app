@@ -27,6 +27,8 @@ def _parse_date(s: str, year: int) -> Optional[date]:
 
 
 class AsnOnlineExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.asn-online.org/education/kidneyweek/"
     SOCIETY = "ASN"
     EVENT_NAME = "ASN Kidney Week"

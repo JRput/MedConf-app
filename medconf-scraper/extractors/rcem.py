@@ -78,6 +78,8 @@ _ON_DEMAND_NOTICE_RE = re.compile(r"\bnot\s+a\s+live\s+event\b|\bis\s+an\s+on[-\
 
 
 class RCEMExtractor(BaseExtractor):
+    SOURCE_TYPE = "course_hub"
+
     # Course-hub audit 2026-12-05 (reports/course_hub_audit.md): the listing hash
     # cannot see date changes for this source -> re-detail every shell every run.
     # RCEM: shells carry title+URL only; reused URLs and on-demand deadlines move without a hash change.

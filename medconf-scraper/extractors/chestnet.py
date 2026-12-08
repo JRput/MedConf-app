@@ -22,6 +22,8 @@ def _d(y: int, mon: str, day: str) -> Optional[date]:
 
 
 class ChestnetExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.chestnet.org/learning-and-events/events/chest-annual-meeting"
     SOCIETY = "CHEST"
     EVENT_NAME = "CHEST Annual Meeting"

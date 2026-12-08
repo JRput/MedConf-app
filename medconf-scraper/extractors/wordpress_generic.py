@@ -721,6 +721,8 @@ def header_zone(lines: List[str], title: str, n: int = 30) -> List[str]:
 
 
 class WordPressGenericExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL: str = ""
     SOCIETY: str = ""
     DEFAULT_SPECIALTY: Optional[str] = None

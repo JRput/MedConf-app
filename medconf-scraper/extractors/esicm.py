@@ -25,6 +25,8 @@ def _cells(row_html):
 
 
 class EsicmExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.esicm.org/congresses-events/"
     SOCIETY = "ESICM"
     DEFAULT_SPECIALTY = "Intensive Care Medicine"

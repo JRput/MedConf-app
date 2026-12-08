@@ -22,6 +22,8 @@ def _txt(frag: str) -> str:
 
 
 class AccExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = _B + "/"
     SOCIETY = "ACC"
     EVENT_NAME = "ACC Scientific Session"

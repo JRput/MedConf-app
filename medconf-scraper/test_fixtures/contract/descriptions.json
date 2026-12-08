@@ -1,0 +1,45 @@
+{
+ "_note": "Stored production description texts of the named incidents (copied from test_fixtures/descriptions/real_rows.json, read 2026-12-05) plus the ESMO site-wide marketing sentence (description_boilerplate.py, row 881). Public text, no personal data.",
+ "ukite_3195": {
+  "id": 3195,
+  "conference_name": "UKITE 2026",
+  "description": "UKITE is an online mock examination that allows trainees to practice for section 1 of the FRCS Tr and Orth. UKITE 2025 will take place online from 5th - 12th December 2025.",
+  "start_date": "2026-12-04",
+  "end_date": "2026-12-11",
+  "city": null,
+  "venue_name": null,
+  "source_id": 131,
+  "society": "BOA"
+ },
+ "esoc_biasp_2814": {
+  "id": 2814,
+  "conference_name": "ESOC 2027",
+  "description": "The BIASP Trainees’ Teaching Weekend held on 21–22 March 2021 attracted over 200 attendees, received exceptional feedback, and featured masterclasses and workshops on stroke care topics, while BIASP endorsed ESO’s statement calling for an end to violence in Ukraine and a peaceful resolution.",
+  "start_date": "2027-05-19",
+  "end_date": "2027-05-21",
+  "city": "Vienna",
+  "venue_name": null,
+  "source_id": 72,
+  "society": "BIASP"
+ },
+ "bia_ics_vat_4111": {
+  "id": 4111,
+  "conference_name": "BIA/ICS Joint Study Day",
+  "description": "All prices are VAT exempt. Members benefit from significantly reduced rates.",
+  "start_date": "2027-03-03",
+  "end_date": "2027-03-03",
+  "city": null,
+  "venue_name": null,
+  "source_id": 133,
+  "society": "ICS"
+ },
+ "esmo_marketing_881": {
+  "id": 881,
+  "conference_name": "ESMO Asia Congress 2026",
+  "start_date": "2026-12-04",
+  "end_date": "2026-12-06",
+  "city": "Singapore",
+  "venue_name": null,
+  "description": "Follow live reporting, highlights, critical insights on data presented at ESMO congresses, as well as expert opinions."
+ }
+}

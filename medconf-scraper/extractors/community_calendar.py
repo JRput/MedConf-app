@@ -241,6 +241,8 @@ def nav_page_for(html: str, title: str, root: str) -> Optional[str]:
 
 
 class CommunityCalendarExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     ROOT = ""
     SOCIETY = ""
     DEFAULT_SPECIALTY = "Multi-specialty"

@@ -32,6 +32,8 @@ def _norm(name: str) -> str:
 
 
 class TheUltrasoundSiteExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://theultrasoundsite.co.uk/shop/"
     SOCIETY = "The Ultrasound Site"
     DEFAULT_SPECIALTY = "Radiology"

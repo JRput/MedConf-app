@@ -52,6 +52,8 @@ def _kind(rec: Dict[str, Any]) -> str:
 
 
 class EsaicExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "api_feed"
+
     LISTING_URL = "https://esaic.org/events/"
     SOCIETY = "ESAIC"
     DEFAULT_SPECIALTY = "Anaesthetics"

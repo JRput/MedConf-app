@@ -130,6 +130,8 @@ def eventsair_tiers(html: str) -> List[Dict[str, Any]]:
 
 
 class BapmExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _ROOT + "/pages/190-meetings-and-events"
     SOCIETY = "BAPM"
     DEFAULT_SPECIALTY = "Neonatology"

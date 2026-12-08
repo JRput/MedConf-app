@@ -112,6 +112,8 @@ def split_place(raw: str) -> Dict[str, Any]:
 
 
 class ImcasExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     # robots.txt disallows `/*/registration` and the shared discovery engine follows registration pages without checking robots
     # (observed 2026-11-09: it fetched .../registration and a badge page). Opt out of discovery; abstract deadlines still come from
     # the pipeline's own call-for-papers follow (`_ensure_submission_info` finds the congress's /submit-abstract link).

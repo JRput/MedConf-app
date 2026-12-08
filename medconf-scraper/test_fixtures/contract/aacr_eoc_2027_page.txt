@@ -1,0 +1,10 @@
+# Source: https://www.aacr.org/meeting/early-onset-cancers/
+# Fetched 2026-12-08 with the production fetch path (rendered innerText), trimmed to the
+# sections the contract tests need; e-mail addresses / phone numbers removed. Public organiser page.
+ANNOUNCEMENTS: OTHER ORGANIZATIONS
+EARLY ONSET CANCERS
+
+December 5-8, 2027
+Sheraton Grand Los Angeles
+Los Angeles, California
+

@@ -39,6 +39,8 @@ def _fmt(d: date) -> str:
 
 
 class EsgeDaysExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.esgedays.org/"
     SOCIETY = "ESGE"
     EVENT_NAME = "ESGE Days"

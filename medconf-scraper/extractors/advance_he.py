@@ -123,6 +123,8 @@ def _parse_txt_date(txt: str) -> Optional[str]:
 
 class AdvanceHeExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing override — server-rendered paginated WordPress query loop
     # ------------------------------------------------------------------ #

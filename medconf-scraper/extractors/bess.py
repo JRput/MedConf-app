@@ -75,6 +75,8 @@ def parse_slides(html: str) -> List[Dict[str, Any]]:
 
 
 class BessExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _LISTING
     SOCIETY = "BESS"
     DEFAULT_SPECIALTY = "Orthopaedics"

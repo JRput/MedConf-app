@@ -17,6 +17,8 @@ _NATION = {"Liverpool": "England", "Manchester": "England", "Birmingham": "Engla
 
 
 class BadAnnualExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://badannualmeeting.co.uk/"
     SOCIETY = "BAD"
     EVENT_NAME = "BAD Annual Meeting"

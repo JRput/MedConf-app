@@ -232,6 +232,8 @@ def parse_congress(page_html: str) -> Optional[Dict[str, Any]]:
 class SccmExtractor(BaseExtractor):
     """SCCM — one calendar page + the flagship Congress page."""
 
+    SOURCE_TYPE = "listing"
+
     # ---- Description rewrite --------------------------------------------- #
     @classmethod
     def description_page_text(cls, row: Dict[str, Any], tools: Any) -> Optional[str]:

@@ -18,6 +18,8 @@ _ABOUT = "https://site.thoracic.org/conference/about"
 
 
 class AtsExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://site.thoracic.org/conference"
     SOCIETY = "ATS"
     EVENT_NAME = "ATS International Conference"

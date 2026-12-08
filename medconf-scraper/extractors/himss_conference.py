@@ -40,6 +40,8 @@ def _fmt(d: date) -> str:
 
 
 class HimssConferenceExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.himssconference.com/"
     SOCIETY = "HIMSS"
     EVENT_NAME = "HIMSS Global Health Conference & Exhibition"

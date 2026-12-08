@@ -6,6 +6,8 @@ from .wordpress_generic import _meta
 
 
 class AuanetExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.auanet.org/AUA2027"
     SOCIETY = "AUA"
     EVENT_NAME = "AUA Annual Meeting"

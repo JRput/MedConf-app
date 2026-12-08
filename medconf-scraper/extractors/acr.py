@@ -30,6 +30,8 @@ def _usd(s: str) -> Optional[float]:
 
 
 class AcrExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://rheumatology.org/meetings/acr-convergence/"
     SOCIETY = "ACR"
     EVENT_NAME = "ACR Convergence"

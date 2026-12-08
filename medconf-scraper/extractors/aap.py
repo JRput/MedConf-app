@@ -19,6 +19,8 @@ from .single_congress import SingleCongressExtractor, find_edition, html_lines
 
 
 class AapExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://aapexperience.org/future-dates/"
     SOCIETY = "AAP"
     EVENT_NAME = "AAP National Conference"

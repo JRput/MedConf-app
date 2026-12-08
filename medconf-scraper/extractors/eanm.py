@@ -185,6 +185,8 @@ def _api_get(url: str) -> Tuple[bool, Optional[str]]:
 class EanmExtractor(BaseExtractor):
     """European Association of Nuclear Medicine — Calendar of Events (Stec REST API)."""
 
+    SOURCE_TYPE = "api_feed"
+
     # ------------------------------------------------------------------ #
     # Phase A — walk the REST API
     # ------------------------------------------------------------------ #

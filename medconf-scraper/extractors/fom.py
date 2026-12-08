@@ -98,6 +98,8 @@ def _strip_tags(fragment: str) -> str:
 
 class FOMExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing phase — plain regex over the fetched listing HTML; the
     # shared browser card-walker has nothing to hook onto here (no

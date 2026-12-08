@@ -83,6 +83,8 @@ def event_type_for(title: str) -> str:
 
 
 class BaapsExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = BASE + "/about/events/date/{year}/"
 
     def _get(self, url: str) -> Optional[str]:

@@ -39,6 +39,8 @@ def _txt(frag: str) -> str:
 
 
 class BdiapExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://bdiap.org/events/future_bdiap_meetings.aspx"
     SOCIETY = "BDIAP"
     DEFAULT_SPECIALTY = "Pathology"

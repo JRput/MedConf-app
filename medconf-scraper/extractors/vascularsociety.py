@@ -737,6 +737,8 @@ _ROW_SPLIT_RE = re.compile(r'<div class="date_row([^"]*)">')
 
 class VascularSocietyExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing — current year + following years
     # ------------------------------------------------------------------ #

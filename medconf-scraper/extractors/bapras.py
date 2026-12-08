@@ -26,6 +26,8 @@ _REG_LINK_TEXT_RE = re.compile(r"(?i)find out more|register|book|click here|more
 
 
 class BaprasExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events"
     SOCIETY = "BAPRAS"
     DEFAULT_SPECIALTY = "Plastic Surgery"

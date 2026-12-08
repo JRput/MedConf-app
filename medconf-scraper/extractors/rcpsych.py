@@ -151,6 +151,8 @@ def _http_get(url: str) -> Optional[str]:
 
 class RCPsychExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing phase — bypass the shared (CloudFront-blocked) browser walk.
     # ------------------------------------------------------------------ #

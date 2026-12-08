@@ -16,6 +16,8 @@ _RANGE_RE = re.compile(r"^([A-Z][a-z]{2,4})\.?\s+(\d{1,2})\s*[-–]\s*(?:([A-Z][
 
 
 class AaoExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.aao.org/annual-meeting/past-and-future-meetings"
     SOCIETY = "AAO"
     EVENT_NAME = "AAO Annual Meeting"

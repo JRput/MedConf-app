@@ -14,6 +14,7 @@ import { SocietyChip } from './SocietyChip'
 import { EventStatus } from './EventStatus'
 import { SaveToggle } from './SaveToggle'
 import { EarlyBirdLabel } from './EarlyBirdLabel'
+import { HeadlineLine } from './HeadlineLine'
 
 /**
  * The dense row — the directory's default unit from W2 onwards, rendered
@@ -113,6 +114,7 @@ export function EventRow({
             <PriceLabel min={event.priceMin} max={event.priceMax} currency={event.currency} href={event.organiserUrl} approxGbp={event.priceFromGbp} approxVisible />
             <EventStatus event={event} />
           </div>
+          <HeadlineLine items={event.headline} className="mt-1" />
         </div>
       </div>
 
@@ -158,6 +160,7 @@ export function EventRow({
               )}
             </span>
           </div>
+          <HeadlineLine items={event.headline} className="mt-1" />
         </div>
 
         <div className="flex items-center justify-end gap-3 sm:gap-4">

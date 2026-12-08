@@ -69,6 +69,8 @@ def parse_schedule(html: str) -> List[Dict[str, Any]]:
 
 
 class EuretinaExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _LISTING
     SOCIETY = "EURETINA"
     DEFAULT_SPECIALTY = "Ophthalmology"

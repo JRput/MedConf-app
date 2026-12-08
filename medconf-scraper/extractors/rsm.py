@@ -71,6 +71,8 @@ _UK_VENUE_CITIES = {
 
 class RSMExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     def extract_detail(
         self,
         page: Page,

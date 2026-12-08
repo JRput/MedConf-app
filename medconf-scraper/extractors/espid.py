@@ -3,6 +3,8 @@ from .single_congress import SingleCongressExtractor
 
 
 class EspidExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://espidmeeting.org/welcome-to-espid-2027/"
     SOCIETY = "ESPID"
     EVENT_NAME = "ESPID"

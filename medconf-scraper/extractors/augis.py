@@ -131,6 +131,8 @@ def _region_for(*texts: Optional[str]) -> Optional[str]:
 
 
 class AugisExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     DEFAULT_SPECIALTY = "Surgery (General)"
 
     # ---- Phase A -----------------------------------------------------------

@@ -79,6 +79,8 @@ def _is_site_test_page(slug: str) -> bool:
     return bool(_TEST_PAGE_RX.search(slug or ""))
 
 class RCSEngCoursesExtractor(BaseExtractor):
+    SOURCE_TYPE = "course_hub"
+
     # Course-hub audit 2026-12-05 (reports/course_hub_audit.md): the listing hash
     # cannot see date changes for this source -> re-detail every shell every run.
     # RCSEng courses: shells carry title+URL only and each course page lists many sessions; 14 courses archived on 2026-12-05 still show future dates.

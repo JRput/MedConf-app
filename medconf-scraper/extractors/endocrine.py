@@ -36,6 +36,8 @@ def _clean(s: str) -> str:
 
 
 class EndocrineExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _ROOT + "/meetings-and-events"
     SOCIETY = "Endocrine Society"
     DEFAULT_SPECIALTY = "Endocrinology"

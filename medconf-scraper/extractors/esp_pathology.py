@@ -10,6 +10,8 @@ from .tribe_events import TribeEventsExtractor, city_country_after_year
 
 
 class EspPathologyExtractor(TribeEventsExtractor):
+    SOURCE_TYPE = "api_feed"
+
     API_URL = "https://www.esp-pathology.org/wp-json/tribe/events/v1/events"
     SOCIETY = "ESP"
     DEFAULT_SPECIALTY = "Pathology"

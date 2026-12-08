@@ -220,6 +220,8 @@ def _split_widget_lines(widget_html: str) -> List[str]:
 class EmsCalendarExtractor(WordPressGenericExtractor):
     """Base for Eventfolio calendars. Subclasses set ROOT, CALENDAR_PATH, SOCIETY and the specialty defaults."""
 
+    SOURCE_TYPE = "api_feed"
+
     ROOT: str = ""
     CALENDAR_PATH: str = ""
     PAGE_SIZE: int = 50

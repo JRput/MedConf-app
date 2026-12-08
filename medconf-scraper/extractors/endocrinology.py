@@ -16,6 +16,8 @@ from .wordpress_generic import WordPressGenericExtractor
 
 
 class EndocrinologyExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.endocrinology.org/events/"
     SOCIETY = "Society for Endocrinology"
     DEFAULT_SPECIALTY = "Diabetes & Endocrinology"

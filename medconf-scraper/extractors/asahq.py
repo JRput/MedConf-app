@@ -13,6 +13,8 @@ _LINE_RE = re.compile(r"^ANESTHESIOLOGY (20\d\d)\s*\|\s*([A-Z][a-z]+ \d{1,2})\s*
 
 
 class AsahqExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.asahq.org/annualmeeting"
     SOCIETY = "ASA"
     EVENT_NAME = "ANESTHESIOLOGY Annual Meeting"

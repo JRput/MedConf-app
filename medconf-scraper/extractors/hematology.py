@@ -292,6 +292,8 @@ def _month_day_re(start: str, end: str) -> "re.Pattern[str]":
 class HematologyExtractor(BaseExtractor):
     """ASH Annual Meeting + Highlights of ASH regional programmes (hematology.org/meetings)."""
 
+    SOURCE_TYPE = "listing"
+
     DEFAULT_SPECIALTY = "Haematology"
 
     def __init__(self, source: Dict[str, Any]):

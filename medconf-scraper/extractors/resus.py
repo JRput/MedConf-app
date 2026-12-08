@@ -75,6 +75,7 @@ the caller's page) when httpx is blocked.
 import html
 import re
 from datetime import date
+from types import MappingProxyType
 from typing import Dict, Any, Optional, Callable, List, Tuple
 from playwright.sync_api import Page
 
@@ -206,6 +207,13 @@ def _organiser(row_html: str) -> Optional[str]:
 
 
 class ResusExtractor(BaseExtractor):
+
+    SOURCE_TYPE = "course_hub"
+
+    # Binding refusal (Brief F3): centre-run courses have NO public candidate fee; the GBP 31.57 per
+    # candidate is what RCUK charges the CENTRE (centre_charge.py) and must never become a tier,
+    # whichever writer (remediator, refresh hook, tool) is touching the row.
+    FIELD_POLICY = MappingProxyType({"pricing": "centre_set_no_candidate_fee"})
 
     # Course hub: shells carry no dates, so every course page is re-read nightly.
     ALWAYS_REDETAIL = True

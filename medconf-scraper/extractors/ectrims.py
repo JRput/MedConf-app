@@ -3,6 +3,8 @@ from .single_congress import SingleCongressExtractor
 
 
 class EctrimsExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://ectrims.eu/events-ectrims-congress"
     SOCIETY = "ECTRIMS"
     EVENT_NAME = "ECTRIMS"

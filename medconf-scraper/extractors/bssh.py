@@ -686,6 +686,8 @@ _ROW_SPLIT_RE = re.compile(r'<div class="date_row([^"]*)">')
 
 class BSSHExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing — year views
     # ------------------------------------------------------------------ #

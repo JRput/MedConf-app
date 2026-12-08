@@ -75,6 +75,8 @@ def _parse_dates(txt: str, today: date) -> Optional[tuple]:
 
 
 class BiaspExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     SOCIETY = "BIASP"
 
     def __init__(self, source: Dict[str, Any]):

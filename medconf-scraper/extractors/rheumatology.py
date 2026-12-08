@@ -146,6 +146,8 @@ def tab_tiers(html: str) -> List[Dict[str, Any]]:
 
 
 class RheumatologyExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _ROOT + "/events-learning/conferences"
     SOCIETY = "BSR"
     DEFAULT_SPECIALTY = "Rheumatology"

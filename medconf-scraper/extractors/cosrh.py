@@ -135,6 +135,8 @@ def _clean(html_frag: str) -> str:
 
 class CoSRHExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing — client-side iMIS iPart, browser-first (recon: js_required)
     # ------------------------------------------------------------------ #

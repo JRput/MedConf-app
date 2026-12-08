@@ -219,6 +219,8 @@ def _parse_congress_pricing(html: str) -> List[Dict[str, Any]]:
 class ESGOCongressExtractor(BaseExtractor):
     """Source 21: ESGO Annual Congress (congress.esgo.org)."""
 
+    SOURCE_TYPE = "single_congress"
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         return [{
             "title": "ESGO Congress",
@@ -502,6 +504,8 @@ def _parse_course_pricing_tables(html: str) -> List[Dict[str, Any]]:
 
 class ESGOCoursesExtractor(BaseExtractor):
     """Source 22: ESGO course listing (BEM cards, ~38 courses)."""
+
+    SOURCE_TYPE = "course_hub"
     # Course-hub audit 2026-12-05 (reports/course_hub_audit.md): the listing hash
     # cannot see date changes for this source -> re-detail every shell every run.
     # ESGO courses: shells carry date_raw (not start_date), so the hash never sees a reschedule.

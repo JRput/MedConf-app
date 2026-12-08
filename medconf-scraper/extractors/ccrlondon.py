@@ -9,6 +9,8 @@ from .single_congress import SingleCongressExtractor
 
 
 class CcrLondonExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.ccrlondon.com/"
     SOCIETY = "CCR London"
     EVENT_NAME = "CCR London"

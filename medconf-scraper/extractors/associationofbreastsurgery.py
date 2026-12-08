@@ -688,6 +688,8 @@ _CARD_SPLIT_RE = re.compile(r'<a href="(?=/courses-events/abs-courses-events-cal
 
 class AssociationOfBreastSurgeryExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     def __init__(self, source: Dict[str, Any]):
         super().__init__(source)
         self._html_cache: Dict[str, str] = {}

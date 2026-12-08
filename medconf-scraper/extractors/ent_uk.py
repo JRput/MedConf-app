@@ -443,6 +443,8 @@ def usable_loaded_page(page) -> Optional[Any]:
 
 class EntUkExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     def _get(self, url: str) -> Optional[str]:
         """robots-checked, paced fetch of an entuk.org page; None when disallowed or unreachable."""
         if not robots_gate.allowed(url):

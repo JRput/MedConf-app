@@ -40,6 +40,8 @@ def _clean(s: str) -> str:
 
 
 class AtaccExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _CATEGORY
     SOCIETY = "ATACC Group"
     DEFAULT_SPECIALTY = "Emergency Medicine"

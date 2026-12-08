@@ -25,6 +25,8 @@ _PROSE_VENUE_RES = [
 
 
 class BiaExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.britishinfection.org/education-events/infection-events"
     SOCIETY = "BIA"
     DEFAULT_SPECIALTY = "Infectious Disease"

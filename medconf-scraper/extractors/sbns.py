@@ -162,6 +162,8 @@ def _start_time(text: str) -> Optional[str]:
 
 
 class SbnsExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _ROOT + "/event-calendar.html"
     SOCIETY = "SBNS"
     DEFAULT_SPECIALTY = "Neurosurgery"

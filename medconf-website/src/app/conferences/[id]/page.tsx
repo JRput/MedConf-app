@@ -34,6 +34,10 @@ import { FormatBadge } from '@/components/domain/FormatBadge'
 import { SocietyChip } from '@/components/domain/SocietyChip'
 import { NoSummary, isBlankDescription, summaryLinkUrl } from '@/components/event/NoSummary'
 import { PricingTable } from '@/components/conferences/PricingTable'
+import { HeadlineSummary } from '@/components/event/HeadlineSummary'
+import { CheckedLine, FieldCheckedNote } from '@/components/event/CheckedLine'
+import { headlinePrices } from '@/lib/headline-prices'
+import { feesCheckedDate } from '@/lib/checked-on'
 import { SessionsTable } from '@/components/conferences/SessionsTable'
 import { isMultiLocation, multiLocationLine, parseRegionParam, scheduleNotice as buildScheduleNotice } from '@/lib/courses/schedule'
 import { ReminderPanel } from '@/components/conferences/ReminderPanel'
@@ -257,6 +261,10 @@ export default async function ConferenceDetailPage({
   const related = await fetchRelatedEvents(c, supabase)
   const notice = buildScheduleNotice(c, sessions.length > 0, selectedRegions)
   const locationOverride = isMultiLocation(c) && c.location_count ? multiLocationLine(c.location_count, c.location_sample) : null
+  // Brief F: headline prices from the scraped tiers only (community-reported fees are unconfirmed, so no summary for them).
+  const scrapedOnly = tiers.length > 0 && tiers.every((t) => !('fromCommunity' in t && t.fromCommunity))
+  const headline = scrapedOnly && notice?.kind !== 'local_centres' ? headlinePrices(tiers) : []
+  const feesChecked = scrapedOnly ? feesCheckedDate(c, tiers) : null
   const abstractsMissing = !hasAbstractInfo(c) && !isCourseLike(c.event_type) && !c.is_on_demand
 
   return (
@@ -276,6 +284,7 @@ export default async function ConferenceDetailPage({
                 {society && <SocietyChip name={society} />}
               </div>
               <h1 className="type-h1 text-fg-strong">{c.conference_name}</h1>
+              <CheckedLine conference={c} />
             </header>
 
             {isBlankDescription(c.description) ? (
@@ -306,12 +315,14 @@ export default async function ConferenceDetailPage({
             ) : (
               <section className="space-y-3">
                 <h2 className="type-h3 text-fg-strong">Fees</h2>
+                <HeadlineSummary items={headline} />
                 <PricingTable
                   tiers={tiers}
                   organiserUrl={c.organiser_url ?? c.booking_url}
                   conference={c}
                   localCentresHref={notice?.kind === 'local_centres' ? (notice.cta?.href ?? null) : undefined}
                 />
+                <FieldCheckedNote label="Fees" date={feesChecked} />
               </section>
             )}
 

@@ -68,6 +68,8 @@ def _clean_ws(text: Optional[str]) -> str:
 
 
 class RCPSGExtractor(BaseExtractor):
+    SOURCE_TYPE = "course_hub"
+
     # Course-hub audit 2026-12-05 (reports/course_hub_audit.md): the listing hash
     # cannot see date changes for this source -> re-detail every shell every run.
     # RCPSG: shells carry title+URL+description only; 23 of 35 archived rows show future dates on the page.

@@ -38,6 +38,8 @@ from logger import logger
 class RCRAIConferenceExtractor(BaseExtractor):
     """RCR Global AI Conference 2026 — flagship subsite."""
 
+    SOURCE_TYPE = "single_congress"
+
     SOURCE_ID = 11
 
     BASE = "https://rcraiconference.com/2026"
@@ -367,6 +369,8 @@ def _parse_rcr_datetime(text: str) -> tuple[Optional[str], Optional[str]]:
 
 class RCREventsPortalExtractor(BaseExtractor):
     """my.rcr.ac.uk events portal — Salesforce LWC scrape."""
+
+    SOURCE_TYPE = "listing"
 
     SOURCE_ID = 12
     LISTING_URL = "https://my.rcr.ac.uk/event/acem__Event__c/Default?sort=Asc"

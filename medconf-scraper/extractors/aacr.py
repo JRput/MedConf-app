@@ -533,6 +533,8 @@ def _parse_key_dates(html: str) -> Dict[str, Any]:
 class AACRExtractor(BaseExtractor):
     """Source 18: AACR meetings & workshops calendar (WordPress, paginated)."""
 
+    SOURCE_TYPE = "listing"
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         shells = _walk_listing_pages()
         if not shells:

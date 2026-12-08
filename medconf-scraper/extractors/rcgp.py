@@ -185,6 +185,8 @@ def parse_rcgp_fee_text(text: str, start_iso: Optional[str] = None) -> List[Dict
 
 class RCGPExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     def extract_detail(
         self,
         page: Page,

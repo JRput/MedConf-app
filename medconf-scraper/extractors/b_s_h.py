@@ -163,6 +163,8 @@ def _parse_time(text: str) -> Optional[str]:
 
 class BSHExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing
     # ------------------------------------------------------------------ #

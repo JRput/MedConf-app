@@ -50,6 +50,8 @@ def parse_future_congresses(html: str, today: Optional[date] = None) -> List[Dic
 
 
 class EansExtractor(CommunityCalendarExtractor):
+    SOURCE_TYPE = "listing"
+
     ROOT = "https://www.eans.org"
     SOCIETY = "EANS"
     DEFAULT_SPECIALTY = "Neurosurgery"

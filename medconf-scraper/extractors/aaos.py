@@ -28,6 +28,8 @@ _TXT = lambda s: re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", s or
 
 
 class AaosExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _ROOT + "/education/courses/"
     SOCIETY = "AAOS"
     DEFAULT_SPECIALTY = "Orthopaedics"

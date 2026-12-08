@@ -34,6 +34,8 @@ def _cell(row: str, cls: str) -> str:
 
 
 class ArrsExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.arrs.org/ARRSLIVE/ARRSLIVE/Education/upcoming_events.aspx"
     SOCIETY = "ARRS"
     DEFAULT_SPECIALTY = "Radiology"

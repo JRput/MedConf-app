@@ -37,6 +37,8 @@ def _text(frag: str) -> str:
 
 
 class CrfExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.crf.org/crf/news-and-events/events-calendar"
     SOCIETY = "CRF"
     DEFAULT_SPECIALTY = "Cardiology"

@@ -19,6 +19,8 @@ _EXT_TEXT_RE = re.compile(r"^(?:register now|visit website|visit the website|reg
 
 
 class EaslExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://easl.eu/what-we-do/events/"
     SOCIETY = "EASL"
     DEFAULT_SPECIALTY = "Gastroenterology & Hepatology"

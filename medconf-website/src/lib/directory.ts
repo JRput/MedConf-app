@@ -7,6 +7,7 @@
 import type { Conference, PricingTier } from './types'
 import { isAbstractEffectivelyOpen } from './conference-helpers'
 import { eventLinkRegions, isMultiLocation, type ScheduleType } from './courses/schedule'
+import type { HeadlinePrice } from './headline-prices'
 
 export interface DirectoryEvent {
   id: number
@@ -48,6 +49,11 @@ export interface DirectoryEvent {
   scheduleType?: ScheduleType | null
   locationCount?: number | null
   locationSample?: string[] | null
+  /**
+   * Up to three headline prices chosen from the event's tiers for today's booking phase
+   * (lib/headline-prices.ts); absent or empty = no summary. Added by resolveDirectory's one extra tiers query.
+   */
+  headline?: HeadlinePrice[] | null
 }
 
 /**

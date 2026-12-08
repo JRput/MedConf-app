@@ -765,6 +765,8 @@ def _extract_description_from_paragraphs(
 class ESMOExtractor(BaseExtractor):
     """European Society for Medical Oncology meeting calendar."""
 
+    SOURCE_TYPE = "listing"
+
     # Opt-in self-heal (scraper.py): re-detail a row with NO pricing tiers
     # whose last detail scrape is older than this many days, even when its
     # listing hash is unchanged (fees are published late on /registration).

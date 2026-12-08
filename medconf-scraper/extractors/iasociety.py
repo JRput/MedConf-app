@@ -133,6 +133,8 @@ def _parse_date_range(text: str) -> Tuple[Optional[date], Optional[date]]:
 
 class IASExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Phase A — the homepage's "Conferences" mega-menu stands in for a
     # listing page. No pagination; a handful of entries at most.

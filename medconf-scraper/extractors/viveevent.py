@@ -14,6 +14,8 @@ def _txt(frag: str) -> str:
 
 
 class ViveExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://hlth.com/events/vive/"
     SOCIETY = "ViVE"
     EVENT_NAME = "ViVE"

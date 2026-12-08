@@ -28,6 +28,8 @@ def _gbp(s: str):
 
 
 class RewiredExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://digitalhealthrewired.com/"
     SOCIETY = "Digital Health Rewired"
     EVENT_NAME = "Digital Health Rewired"

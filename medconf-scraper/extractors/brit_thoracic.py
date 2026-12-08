@@ -168,6 +168,8 @@ def parse_other_courses(html: str) -> List[Dict[str, Any]]:
 
 
 class BritThoracicExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _HUB
     SOCIETY = "BTS"
     DEFAULT_SPECIALTY = "Respiratory"

@@ -44,6 +44,16 @@ export interface Conference {
   // "Conferences" directory chip into Major + Regional.
   is_flagship: boolean
   archived: boolean
+  // Brief F data-accuracy fields. All optional: absent until the Brief F migration is applied
+  // (code treats a missing column as null and never relies on it).
+  /** When the event's own page was last read successfully-or-not by the scraper (TIMESTAMPTZ). */
+  last_detail_at?: string | null
+  /** Outcome of that read: 'ok' | 'unchanged' | 'failed' | 'blocked' | 'error_page' | ... Only the last three hide the 'Checked' line. */
+  last_detail_outcome?: string | null
+  /** Per-field evidence, e.g. { abstract_deadline: { at: '2026-12-07T01:41:00Z', text: '...' } }. */
+  field_evidence?: Record<string, FieldEvidence | null> | null
+  /** The event's real organiser as named on its own page (may differ from the listing society). */
+  organiser_name?: string | null
   // Course-hub display fields (migration 20261205000004). Optional: absent before the migration is applied.
   /** 'sessions' (dated runs), 'local_centres' (dates set by local centres), 'none_published', or null (ordinary event). */
   schedule_type?: 'sessions' | 'local_centres' | 'none_published' | null
@@ -55,6 +65,14 @@ export interface Conference {
   location_region_counts?: Record<string, number> | null
   created_at: string
   updated_at: string
+}
+
+/** One entry of conferences.field_evidence. */
+export interface FieldEvidence {
+  /** When this value was last confirmed on the organiser's page. */
+  at?: string | null
+  text?: string | null
+  url?: string | null
 }
 
 export type AvailabilityStatus = 'available' | 'limited' | 'sold_out' | 'unknown'
@@ -94,6 +112,9 @@ export interface PricingTier {
   // Provenance (nullable; absent until the migration is applied / on old rows).
   evidence_url?: string | null
   evidence_identity?: string | null
+  // Brief F: the snippet of the organiser's page the price came from, and when the tier row was written.
+  evidence_text?: string | null
+  written_at?: string | null
 }
 
 export interface UserProfile {

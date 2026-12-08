@@ -12,6 +12,8 @@ from .description_text import cut_at_sentence
 
 
 class UegExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://ueg.eu/week"
     SOCIETY = "UEG"
     EVENT_NAME = "UEG Week"

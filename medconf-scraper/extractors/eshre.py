@@ -192,6 +192,8 @@ def venue_from_page(html: str) -> Optional[str]:
 
 
 class EshreExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     SOCIETY = "ESHRE"
     DEFAULT_SPECIALTY = "Obstetrics & Gynaecology"
     REQUEST_GAP_S = 1.0

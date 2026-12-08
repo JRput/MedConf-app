@@ -224,6 +224,8 @@ def prose_fees(lines: List[str], default_currency: str = "GBP") -> List[Dict[str
 
 
 class BsgExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _LISTING
     SOCIETY = "British Society of Gastroenterology"
     DEFAULT_SPECIALTY = "Gastroenterology & Hepatology"

@@ -4,6 +4,8 @@ from .description_text import cut_at_sentence
 
 
 class EanExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.ean.org/congress2027"
     SOCIETY = "EAN"
     EVENT_NAME = "EAN Congress"

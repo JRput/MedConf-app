@@ -182,6 +182,8 @@ def _infer_uk_region(city: Optional[str]) -> Optional[str]:
 
 class RCOphthExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing phase
     # ------------------------------------------------------------------ #

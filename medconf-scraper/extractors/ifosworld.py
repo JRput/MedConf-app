@@ -198,6 +198,8 @@ def _richness(s: Dict[str, Any]) -> tuple:
 class IfosworldExtractor(BaseExtractor):
     """IFOS — curated ORL congress calendar (Tribe Events API)."""
 
+    SOURCE_TYPE = "api_feed"
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         today = date.today()
         end = today + timedelta(days=365 * 5)

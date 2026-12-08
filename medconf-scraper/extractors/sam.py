@@ -60,6 +60,8 @@ def _row_tiers(row: str) -> List[Dict[str, Any]]:
 
 
 class SamExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _ROOT + "/sam-events/"
     SOCIETY = "SAM"
     DEFAULT_SPECIALTY = "Acute Medicine"

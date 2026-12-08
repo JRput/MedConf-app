@@ -18,6 +18,8 @@ def _tier(label: str, amount: str) -> Dict[str, Any]:
 
 
 class RsnaExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.rsna.org/annual-meeting"
     SOCIETY = "RSNA"
     EVENT_NAME = "RSNA Annual Meeting"

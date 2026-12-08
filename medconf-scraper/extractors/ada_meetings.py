@@ -275,6 +275,8 @@ def _describe(title: str, start: Optional[str], end: Optional[str], place: Dict[
 
 class AdaMeetingsExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     def _get(self, url: str, loaded_page: Any = None) -> Optional[str]:
         if not robots_gate.allowed(url):
             logger.info(f"ADA: robots disallows {url}: not fetched")

@@ -195,6 +195,8 @@ def _is_sold_out(html: str) -> bool:
 
 class NhsEnglandEventsExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         shells: List[Dict[str, Any]] = []
         seen = set()

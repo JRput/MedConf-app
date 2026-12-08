@@ -1,6 +1,17 @@
 import { Building2, ExternalLink } from 'lucide-react'
 import { SocietyChip } from '@/components/domain/SocietyChip'
+import { societyInfo } from '@/lib/taxonomy/societies'
 import type { Conference, SourceSummary } from '@/lib/types'
+
+const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+
+/** True when the organiser named on the page is the listing society (by code or full name). */
+function sameBody(organiser: string, society: string): boolean {
+  const o = norm(organiser)
+  const s = norm(society)
+  const full = norm(societyInfo(society)?.name ?? '')
+  return o === s || (full !== '' && o === full)
+}
 
 /** The society/organiser attribution + a link out — kept separate from the
  *  sidebar's booking CTA, since "who published this" and "where do I book"
@@ -12,7 +23,10 @@ export function OrganiserBlock({
   conference: Conference
   society: SourceSummary['society']
 }) {
-  if (!society && !conference.organiser_url) return null
+  const organiserName = conference.organiser_name?.trim() || null
+  if (!organiserName && !society && !conference.organiser_url) return null
+  // The society that listed the event is only the source when the page names a different organiser.
+  const listedVia = organiserName && society && !sameBody(organiserName, society) ? society : null
 
   return (
     <section className="space-y-2">
@@ -21,7 +35,16 @@ export function OrganiserBlock({
         Organiser
       </h2>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted px-4 py-3">
-        {society ? (
+        {organiserName ? (
+          <div className="min-w-0">
+            <span className="type-body font-medium text-fg-strong" data-testid="organiser-name">{organiserName}</span>
+            {listedVia && (
+              <span className="block type-caption text-fg-subtle">
+                Listed via <SocietyChip name={listedVia} className="type-caption" />
+              </span>
+            )}
+          </div>
+        ) : society ? (
           <SocietyChip name={society} className="type-body" />
         ) : (
           <span className="type-small text-fg-subtle">Independent organiser</span>

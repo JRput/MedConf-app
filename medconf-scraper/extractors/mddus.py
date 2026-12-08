@@ -157,6 +157,8 @@ def _resolve_date(url: str, structured_text: Optional[str], free_text: str) -> O
 class MDDUSExtractor(BaseExtractor):
     """Browser-first (Cloudflare); see module docstring."""
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Phase A — listing
     # ------------------------------------------------------------------ #

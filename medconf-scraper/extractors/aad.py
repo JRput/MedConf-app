@@ -215,6 +215,8 @@ def parse_hands_on(html: str) -> Dict[str, Any]:
 
 
 class AadExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     DEFAULT_SPECIALTY = "Dermatology"
 
     # ---- Phase A -----------------------------------------------------------

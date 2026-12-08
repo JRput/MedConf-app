@@ -57,7 +57,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const { page, facets, usedFixture } = await resolveDirectory(supabase, filters, { fixture, wantFacets })
+    const { page, facets, usedFixture } = await resolveDirectory(supabase, filters, { fixture, wantFacets, withHeadlines: true })
 
     return finish(NextResponse.json(
       { ...page, facets, usedFixture },

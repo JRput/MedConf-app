@@ -186,6 +186,8 @@ def parse_registration(html: str, congress_year: int) -> List[Dict[str, Any]]:
 
 
 class SiuUrologyExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     SOCIETY = "SIU"
     DEFAULT_SPECIALTY = "Urology"
     REQUEST_GAP_S = 1.0

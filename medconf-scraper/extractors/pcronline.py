@@ -231,6 +231,8 @@ def event_type_for(title: str, start: Optional[str], end: Optional[str]) -> str:
 
 
 class PcronlineExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     SOCIETY = "PCR"
     DEFAULT_SPECIALTY = "Cardiology"
     REQUEST_GAP_S = 1.0

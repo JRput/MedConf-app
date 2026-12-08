@@ -133,6 +133,8 @@ def parse_tickets(html: str) -> List[Dict[str, Any]]:
 
 
 class EscrsExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = _LISTING
     SOCIETY = "ESCRS"
     DEFAULT_SPECIALTY = "Ophthalmology"

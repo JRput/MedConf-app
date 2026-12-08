@@ -176,6 +176,8 @@ def _parse_field_date(raw_field_html: str) -> Optional[date]:
 
 class RCPCHExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing phase — paginated card grid, plain httpx fetch.
     # ------------------------------------------------------------------ #

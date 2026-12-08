@@ -2,7 +2,8 @@
 """Base class for per-source detail-page extractors."""
 
 from abc import ABC, abstractmethod
-from typing import Dict, Any, Optional, List, Callable, TYPE_CHECKING
+from types import MappingProxyType
+from typing import Dict, Any, Mapping, Optional, List, Callable, TYPE_CHECKING
 from playwright.sync_api import Page
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -62,6 +63,18 @@ class BaseExtractor(ABC):
     DISCOVERY_HINTS: Optional["DiscoveryHints"] = None
     FORBIDDEN_HOSTS: tuple = ()
     ALWAYS_REDETAIL: bool = False
+
+    # How this source lists its events (Brief F1/F10; test_source_type.py fails CI when any
+    # extractor used by a source does not resolve to one of these). The type sets the default
+    # refresh policy; a source may tighten it, never loosen it below the floor.
+    #   'listing'         events with dates on a listing page (the default shape)
+    #   'course_hub'      one page per course with a session table (every ALWAYS_REDETAIL class)
+    #   'single_congress' a one-event congress site (the single_congress family and flagship microsites)
+    #   'api_feed'        events read from a site API / JSON feed (Tribe, WP REST, Eventfolio, ...)
+    SOURCE_TYPE: Optional[str] = None
+    # Per-field refusals the extractor makes binding on every other writer (Brief F3), e.g.
+    # {"pricing": "centre_set_no_candidate_fee"}. Empty and immutable by default.
+    FIELD_POLICY: Mapping[str, str] = MappingProxyType({})
 
     def __init__(self, source: Dict[str, Any]):
         self.source = source

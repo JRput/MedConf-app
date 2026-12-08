@@ -24,6 +24,8 @@ _MULTIPAGE_BLOCKLIST = ["cookie", "privacy", "terms", "accessibility",
 
 class FallbackExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     def extract_detail(
         self,
         page: Page,

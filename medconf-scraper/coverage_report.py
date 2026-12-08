@@ -34,6 +34,12 @@ nightly safety net (tools/description_safety_net.py) and the description writer 
 (`evaluate`, independent of the baseline); a checker crash on one row counts that row as passing (a checker bug must not turn
 the gate red). `description_ok_pct` is unchanged.
 
+Freshness (Brief F1, 2026-12-08): `freshness_age_days` per source = {median, max, stale_n, oldest_id, n} of the days since each LIVE
+row's last successful re-read (conferences.last_detail_at; created_at when it was never re-read). RED when any live row of a source
+is > FRESHNESS_RED_DAYS (10) days old, ONLY for sources where DATA_CONTRACT_SOURCES enforcement is on (env: unset/"" = off, "all",
+or comma separated ids; `contract_on`) and whose latest scrape status is not blocked/unreachable. Every other source reports the
+metric without gating. Rows without the columns (before the migration) give None.
+
 Course-hub safety nets (Resus course-hub mission, 2026-12-05). Course hubs = sources with
 scraper_sources.default_event_type = 'course' plus any source whose extractor sets
 ALWAYS_REDETAIL. Per hub source: courses_live and sessions_future (course_sessions with
@@ -67,6 +73,8 @@ PROVENANCE_SINCE = "2026-10-31"
 SESSION_DROP_FRAC = 0.40   # course hubs: sessions_future drop that counts ...
 SESSION_DROP_MIN = 10      # ... when it is also at least this many sessions
 
+FRESHNESS_RED_DAYS = 10    # F1: a live row not successfully re-read for longer than this is red (enforced sources only)
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 COVERAGE_DIR = REPO_ROOT / "reports" / "coverage"
 BASELINE = COVERAGE_DIR / "baseline.json"
@@ -92,6 +100,56 @@ def is_placeholder_place(text) -> bool:
         return False
     rest = re.sub(r"[^a-z0-9 ]+", " ", low[:m.start()] + " " + low[m.end():]).split()
     return all(w in _FILLER for w in rest)
+
+
+def contract_setting(env: dict | None = None) -> tuple[str, frozenset]:
+    """Local reader of DATA_CONTRACT_SOURCES (a parallel ticket provides data_contract.contract_on; this tiny copy lets the
+    coverage gate run without it): unset / "" -> ("off", {}), "all" -> ("all", {}), "1,2,3" -> ("ids", {1,2,3}).
+    Unparseable tokens are ignored (fail closed = not enforced)."""
+    raw = ((env if env is not None else os.environ).get("DATA_CONTRACT_SOURCES") or "").strip().lower()
+    if not raw:
+        return "off", frozenset()
+    if raw == "all":
+        return "all", frozenset()
+    ids = set()
+    for tok in re.split(r"[,\s]+", raw):
+        if tok.isdigit():
+            ids.add(int(tok))
+    return ("ids", frozenset(ids)) if ids else ("off", frozenset())
+
+
+def contract_on(source_id, env: dict | None = None) -> bool:
+    mode, ids = contract_setting(env)
+    if mode == "all":
+        return True
+    try:
+        return mode == "ids" and int(source_id) in ids
+    except (TypeError, ValueError):
+        return False
+
+
+def _parse_ts(v):
+    if isinstance(v, datetime):
+        return v if v.tzinfo else v.replace(tzinfo=timezone.utc)
+    if isinstance(v, str) and v:
+        try:
+            d = datetime.fromisoformat(v.replace("Z", "+00:00"))
+            return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+        except ValueError:
+            return None
+    return None
+
+
+def freshness_age_days(ages: list[tuple[int, float]]) -> dict | None:
+    """ages = [(conference_id, days)] of one source's live rows -> {median, max, stale_n, oldest_id, n} (None when empty)."""
+    if not ages:
+        return None
+    days = sorted(a for _, a in ages)
+    mid = len(days) // 2
+    med = days[mid] if len(days) % 2 else (days[mid - 1] + days[mid]) / 2
+    oldest = max(ages, key=lambda x: x[1])
+    return {"median": round(med, 1), "max": round(oldest[1], 1), "stale_n": sum(1 for d in days if d > FRESHNESS_RED_DAYS),
+            "oldest_id": oldest[0], "n": len(days)}
 
 
 def _pct(n: int, d: int):
@@ -123,8 +181,9 @@ def description_fails_positive_check(c: dict) -> bool:
 POSITIVE_FAIL_IDS_MAX = 200
 
 
-def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set) -> dict:
-    """Pure function. sources = active scraper_sources rows; confs = non-archived rows."""
+def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set, now: datetime | None = None) -> dict:
+    """Pure function. sources = active scraper_sources rows; confs = non-archived rows. `now` (default: current UTC time)
+    only feeds freshness_age_days, which needs conferences.last_detail_at / created_at in confs (absent -> None)."""
     acc: dict[int, dict] = {}
     for s in sources:
         acc[s["id"]] = {"name": s.get("source_name"), "society": s.get("society"),
@@ -141,6 +200,9 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
     # `contains_logistics` counts OK; NULL / empty is `empty` = not OK). Computed from the text, not from the
     # stored code, so it works before every row has been re-checked. n/a when `description` was not fetched.
     has_desc = any("description" in c for c in confs)
+    now = now or datetime.now(timezone.utc)
+    has_fresh = any("last_detail_at" in c or "created_at" in c for c in confs)
+    ages: dict[int, list] = {}
     failing_ids: list[int] = []
     failing_n = 0
     failing_by_source: dict[str, int] = {}
@@ -153,6 +215,10 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
         a = acc.get(c.get("source_id"))
         if a is None:
             continue
+        if has_fresh:
+            ref = _parse_ts(c.get("last_detail_at")) or _parse_ts(c.get("created_at"))
+            if ref is not None:
+                ages.setdefault(c.get("source_id"), []).append((c["id"], max(0.0, (now - ref).total_seconds() / 86400.0)))
         desc_ok = has_desc and description_ok(c)
         for t in (a, tot):
             t["events"] += 1
@@ -223,8 +289,10 @@ def compute_coverage(sources: list[dict], confs: list[dict], tier_conf_ids: set)
     for sid, a in acc.items():
         row = fmt(a)
         row["name"], row["society"] = a["name"], a["society"]
+        row["freshness_age_days"] = freshness_age_days(ages.get(sid, [])) if has_fresh else None
         out[str(sid)] = row
     totals = fmt(tot)
+    totals["freshness_age_days"] = freshness_age_days([x for v in ages.values() for x in v]) if has_fresh else None
     totals["description_failing_positive_check"] = failing_n if has_desc else None
     return {"sources": out, "totals": totals, "description_failing_ids": failing_ids,
             "description_failing_by_source": failing_by_source}
@@ -286,11 +354,37 @@ def _drops(baseline: dict | None, current: dict, min_events: int | None, max_eve
     return out
 
 
+def evaluate_freshness(current: dict, latest_status: dict | None = None, enforced=None) -> tuple[list[str], list[str]]:
+    """(problems, advisories) for freshness_age_days. RED: a source whose enforcement is on (`enforced(source_id)`,
+    default `contract_on`, i.e. DATA_CONTRACT_SOURCES) has a live row older than FRESHNESS_RED_DAYS and its latest scrape status
+    is not blocked/unreachable (those sources already have their own alarms). Everything else is reported, never red; the
+    advisory is ONE summary line, not one per source."""
+    enforced = enforced or contract_on
+    latest_status = latest_status or {}
+    problems: list[str] = []
+    unenforced = 0
+    for sid, e in sorted((current or {}).get("sources", {}).items(), key=lambda kv: int(kv[0])):
+        f = e.get("freshness_age_days")
+        if not f or not f.get("stale_n"):
+            continue
+        if latest_status.get(int(sid)) in ("blocked", "unreachable"):
+            continue
+        if enforced(int(sid)):
+            problems.append(f"source {sid} ({e.get('name')}): {f['stale_n']} live row(s) not re-read for > {FRESHNESS_RED_DAYS} days "
+                            f"(max {f['max']:.1f} d, oldest event {f['oldest_id']})")
+        else:
+            unenforced += 1
+    adv = ([f"freshness: {unenforced} source(s) have live rows older than {FRESHNESS_RED_DAYS} days "
+            f"(not enforced: DATA_CONTRACT_SOURCES does not name them)"] if unenforced else [])
+    return problems, adv
+
+
 def evaluate(baseline: dict | None, current: dict, recent_ids: list[int],
-             previous: dict | None = None) -> tuple[list[str], list[str]]:
+             previous: dict | None = None, latest_status: dict | None = None, enforced=None) -> tuple[list[str], list[str]]:
     """(regressions, advisories). A regression needs the same drop vs the baseline on
     today's report AND the previous one; a single-day dip, or no previous report,
-    is advisory. Small sources (< MIN_EVENTS) are always advisory."""
+    is advisory. Small sources (< MIN_EVENTS) are always advisory. Freshness (F1) is red per
+    `evaluate_freshness` (`latest_status` = {source_id: latest scrape status}, `enforced` = predicate)."""
     problems: list[str] = []
     advisories: list[str] = []
     cur = current["sources"]
@@ -310,6 +404,8 @@ def evaluate(baseline: dict | None, current: dict, recent_ids: list[int],
         advisories.append(f"source {sid} ({name}): {m} fell {bv:.1f}% -> {nv:.1f}% "
                           f"(-{bv - nv:.1f} pp, only {n} events: advisory)")
     hp, ha = evaluate_course_hubs(baseline, current, previous)
+    fp, fa = evaluate_freshness(current, latest_status, enforced)
+    hp, ha = hp + fp, ha + fa
     n_fail = (current.get("totals") or {}).get("description_failing_positive_check")
     if n_fail:                  # RED while any live description fails the positive check (no baseline, no second report needed)
         problems.append(f"live descriptions failing the positive check: {n_fail}")
@@ -467,6 +563,10 @@ def provenance_check(client, since: str = PROVENANCE_SINCE) -> tuple[str, int]:
         return f"provenance check skipped ({type(e).__name__}: {str(e)[:120]})", 0
 
 
+def _fresh_cell(f) -> str:
+    return "-" if not f else f"{f['median']:.1f}/{f['max']:.1f}"
+
+
 def render_markdown(current: dict, problems: list[str], day: str, advisories: list[str] | None = None,
                     provenance: str | None = None) -> str:
     def f(v):
@@ -477,6 +577,10 @@ def render_markdown(current: dict, problems: list[str], day: str, advisories: li
              f"| venue {f(t['venue_pct'])} | city {f(t['city_pct'])} | country {f(t.get('country_pct'))} "
              f"| UK region {f(t.get('region_pct'))} | descriptions ok {f(t.get('description_ok_pct'))}",
              f"Location pending (TBC): {t.get('location_pending_n', 0)} events"]
+    tf = t.get("freshness_age_days")
+    if tf:
+        lines.append(f"Freshness (days since last successful re-read): median {tf['median']:.1f}, max {tf['max']:.1f}, "
+                     f"{tf['stale_n']} live row(s) over {FRESHNESS_RED_DAYS} days (gate enforced only where DATA_CONTRACT_SOURCES applies)")
     nf = t.get("description_failing_positive_check")
     lines.append("Live descriptions failing the positive check: " + ("n/a" if nf is None else str(nf)) + " (must be 0)")
     ids = current.get("description_failing_ids") or []
@@ -497,14 +601,14 @@ def render_markdown(current: dict, problems: list[str], day: str, advisories: li
         for sid, rows in sorted(stale.items(), key=lambda kv: int(kv[0])):
             tag = "hub" if int(sid) in (current.get("course_hub_ids") or []) else "advisory"
             lines.append(f"- source {sid} ({tag}): " + ", ".join(f"{r['id']} ({r['shape']})" for r in rows))
-    lines += ["", "| id | source | events | fees | abstracts | venue | city | country | UK region | descriptions ok | location pending (TBC) | courses live | future sessions |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    lines += ["", "| id | source | events | fees | abstracts | venue | city | country | UK region | descriptions ok | location pending (TBC) | courses live | future sessions | freshness med/max d |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for sid, e in sorted(current["sources"].items(), key=lambda kv: int(kv[0])):
         lines.append(f"| {sid} | {e.get('name') or ''} | {e['events']} | {f(e['fees_pct'])} | "
                      f"{f(e['abstracts_pct'])} | {f(e['venue_pct'])} | {f(e['city_pct'])} | "
                      f"{f(e.get('country_pct'))} | {f(e.get('region_pct'))} | {f(e.get('description_ok_pct'))} | "
                      f"{e.get('location_pending_n', 0)} | "
-                     f"{e.get('courses_live', '-')} | {e.get('sessions_future', '-')} |")
+                     f"{e.get('courses_live', '-')} | {e.get('sessions_future', '-')} | {_fresh_cell(e.get('freshness_age_days'))} |")
     return "\n".join(lines) + "\n"
 
 
@@ -569,6 +673,11 @@ def main() -> int:
                 c.setdefault("description", None)
         except Exception:  # noqa: BLE001
             pass
+        try:  # freshness inputs (F1); any failure = metric n/a, never red
+            fr = {r["id"]: r for r in _fetch_all(cl, "conferences", "id,last_detail_at,created_at", archived=False)}
+            confs = [{**c, **{k: v for k, v in fr.get(c["id"], {}).items() if k != "id"}} for c in confs]
+        except Exception:  # noqa: BLE001
+            pass
         tiers = {r["conference_id"] for r in _fetch_all(cl, "pricing_tiers", "id,conference_id")}
         today = date.today().isoformat()
         hub_ids = course_hub_ids(sources)
@@ -599,7 +708,10 @@ def main() -> int:
     previous = load_previous(Path(args.out_dir), day)
     recent = recent_source_ids(sources, now)
     recent = needs_coverage(recent, latest_log_status(cl, recent))
-    problems, advisories = evaluate(baseline, current, recent, previous)
+    stale_ids = [int(sid) for sid, e in current["sources"].items()
+                 if (e.get("freshness_age_days") or {}).get("stale_n") and contract_on(int(sid))]
+    problems, advisories = evaluate(baseline, current, recent, previous,
+                                    latest_status=latest_log_status(cl, stale_ids) if stale_ids else None)
     if prov_n > 0:
         problems.append(prov_line)      # red, same mechanism as a regression
     if baseline is None:

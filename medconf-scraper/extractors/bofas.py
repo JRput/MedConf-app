@@ -28,6 +28,8 @@ _ROW_RE = re.compile(r"([A-Za-z][A-Za-z ,\-–*/]+?)\s+£(\d[\d,]*)\s+£(\d[\d,]
 
 
 class BofasExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = _BASE + "/annual-meeting"
     SOCIETY = "BOFAS"
     EVENT_NAME = "BOFAS Annual Scientific Meeting"

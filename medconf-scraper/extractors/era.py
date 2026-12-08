@@ -34,6 +34,8 @@ def _text(fragment):
 
 
 class EraExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.era-online.org/events/other-events/"
     SOCIETY = "ERA"
     DEFAULT_SPECIALTY = "Nephrology"

@@ -150,6 +150,8 @@ def _infer_uk_region(city: str) -> Optional[str]:
 
 
 class RCSEdExtractor(BaseExtractor):
+    SOURCE_TYPE = "course_hub"
+
     # Course-hub audit 2026-12-05 (reports/course_hub_audit.md): the listing hash
     # cannot see date changes for this source -> re-detail every shell every run.
     # RCSEd: listing card has no date; 7 of 25 archived rows show later dates.

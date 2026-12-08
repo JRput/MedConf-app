@@ -1,0 +1,74 @@
+'use client'
+
+import Link from 'next/link'
+import { AlertTriangle } from 'lucide-react'
+import { AccountContainer, AccountEmptyState, AccountPageHeader } from '@/components/account/AccountPageHeader'
+import { SourceHealthTable } from '@/components/admin/SourceHealthTable'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useIsAdmin } from '@/hooks/useIsAdmin'
+import { useSourceHealth } from '@/hooks/useSourceHealth'
+
+// Admin-only, gated exactly like /admin/moderation: middleware sends signed-out visitors to login and
+// non-admins to /dashboard (everything under /admin); this page re-checks with useIsAdmin as a UI
+// gate, and the data function itself refuses non-admins.
+export default function SourceHealthPage() {
+  const isAdmin = useIsAdmin()
+
+  if (isAdmin === null) {
+    return (
+      <AccountContainer>
+        <Skeleton className="h-10 w-64" />
+      </AccountContainer>
+    )
+  }
+  if (!isAdmin) {
+    return (
+      <AccountContainer className="max-w-[640px]">
+        <AccountEmptyState title="Admins only" description="This area is for MedConf moderators. If you should have access, ask the site owner to flag your account." />
+      </AccountContainer>
+    )
+  }
+  return <Sources />
+}
+
+function Sources() {
+  const { rows, loading, error, refresh } = useSourceHealth(true)
+
+  return (
+    <AccountContainer>
+      <AccountPageHeader
+        title="Source health"
+        subtitle="How each source is doing after the latest nightly run: red needs attention today."
+        action={
+          <div className="flex shrink-0 items-center gap-2">
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/admin/moderation" prefetch={false}>Moderation</Link>
+            </Button>
+            <Button variant="outline" size="sm" onClick={refresh} disabled={loading}>
+              Refresh
+            </Button>
+          </div>
+        }
+      />
+      {error ? (
+        <div role="alert" className="flex items-start gap-3 rounded-lg border border-danger-border bg-danger-subtle px-4 py-3 type-small text-danger-text">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <p>{error}</p>
+        </div>
+      ) : loading && rows.length === 0 ? (
+        <div className="space-y-2" aria-busy aria-label="Loading source health">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <Skeleton key={i} className="h-12 w-full" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <AccountEmptyState title="No health data yet" description="The nightly run writes one row per source. Check back after the next run." />
+      ) : (
+        <div className={loading ? 'opacity-60 transition-opacity duration-150' : 'transition-opacity duration-150'}>
+          <SourceHealthTable rows={rows} />
+        </div>
+      )}
+    </AccountContainer>
+  )
+}

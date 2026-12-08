@@ -71,6 +71,8 @@ def split_place(place: Optional[str]) -> Dict[str, Any]:
 
 
 class AanExtractor(BaseExtractor):
+    SOURCE_TYPE = "listing"
+
     DEFAULT_SPECIALTY = "Neurology"
 
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:

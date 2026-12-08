@@ -148,6 +148,8 @@ def us_location(raw: Optional[str], title: str = "") -> Optional[Dict[str, str]]
 
 
 class AasldExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "api_feed"
+
     LISTING_URL = _LISTING
     SOCIETY = "AASLD"
     DEFAULT_SPECIALTY = "Gastroenterology & Hepatology"

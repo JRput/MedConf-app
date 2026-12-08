@@ -147,6 +147,8 @@ def _flatten(fragment: str) -> str:
 class ARVOExtractor(BaseExtractor):
     """Browser-first extractor for arvo.org's Annual Meeting microsite."""
 
+    SOURCE_TYPE = "single_congress"
+
     # ------------------------------------------------------------------ #
     # Fetch helper — navigate, then read content IMMEDIATELY. Never keep
     # a Page reference across a subsequent navigate() (wave 1d addendum:

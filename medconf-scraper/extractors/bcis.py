@@ -4,6 +4,8 @@ import re
 
 
 class BcisExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.bcis.org.uk/event/"
     SOCIETY = "BCIS"
     DEFAULT_SPECIALTY = "Cardiology"

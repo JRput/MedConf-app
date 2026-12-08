@@ -236,6 +236,8 @@ def _parse_registration_tables(html: str) -> List[Dict[str, Any]]:
 class SABCSExtractor(BaseExtractor):
     """Source 20: San Antonio Breast Cancer Symposium — flagship WordPress site."""
 
+    SOURCE_TYPE = "single_congress"
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         return [{
             "title": "San Antonio Breast Cancer Symposium",

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { AccountContainer, AccountEmptyState, AccountPageHeader } from '@/components/account/AccountPageHeader'
 import { QueueTable } from '@/components/moderation/QueueTable'
@@ -40,9 +41,14 @@ function Queue() {
         title="Moderation"
         subtitle="Review community submissions before they appear on MedConf."
         action={
-          <Button variant="outline" size="sm" onClick={refresh} disabled={loading}>
-            Refresh
-          </Button>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/admin/sources" prefetch={false}>Source health</Link>
+            </Button>
+            <Button variant="outline" size="sm" onClick={refresh} disabled={loading}>
+              Refresh
+            </Button>
+          </div>
         }
       />
       <div className="space-y-4">

@@ -3,7 +3,7 @@ import { MAX_NEXT_LENGTH, logGetUserError, isGatedPath, isProfileGatedPath, logi
 
 describe('isGatedPath', () => {
   it.each([
-    '/saved', '/settings', '/dashboard', '/onboarding', '/calendar', '/submit', '/admin', '/admin/moderation',
+    '/saved', '/settings', '/dashboard', '/onboarding', '/calendar', '/submit', '/admin', '/admin/moderation', '/admin/sources',
     '/conferences', '/conferences/', '/societies', '/societies/', '/societies/RCGP',
   ])('gates %s', (p) => expect(isGatedPath(p)).toBe(true))
 
@@ -52,6 +52,7 @@ describe('isProfileGatedPath', () => {
   it('profile-gates personal pages', () => {
     expect(isProfileGatedPath('/dashboard')).toBe(true)
     expect(isProfileGatedPath('/admin/moderation')).toBe(true)
+    expect(isProfileGatedPath('/admin/sources')).toBe(true)
   })
 })
 

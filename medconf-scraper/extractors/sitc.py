@@ -119,6 +119,8 @@ def _parse_abstract_dates(html: str) -> Dict[str, Any]:
 class SITCExtractor(BaseExtractor):
     """Source 23: SITC 41st Annual Meeting flagship."""
 
+    SOURCE_TYPE = "single_congress"
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         return [{
             "title": "SITC 41st Annual Meeting",

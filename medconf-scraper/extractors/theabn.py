@@ -8,6 +8,8 @@ from .community_calendar import CommunityCalendarExtractor
 
 
 class TheabnExtractor(CommunityCalendarExtractor):
+    SOURCE_TYPE = "listing"
+
     ROOT = "https://www.theabn.org"
     SOCIETY = "ABN"
     DEFAULT_SPECIALTY = "Neurology"

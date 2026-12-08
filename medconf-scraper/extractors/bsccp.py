@@ -20,6 +20,8 @@ _STALE_DESC_RE = re.compile(r"(?i)currently finalising arrangements|^save the da
 
 
 class BsccpExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.bsccp.org.uk/events"
     SOCIETY = "BSCCP"
     DEFAULT_SPECIALTY = "Obstetrics & Gynaecology"

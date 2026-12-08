@@ -51,7 +51,7 @@ export default async function ConferencesPage({
   logGetUserError('conferences', userError)
   if (!user) redirect(loginHrefFor('/conferences', rawParams))
 
-  const { page, facets, usedFixture } = await resolveDirectory(supabase, filters, { fixture, wantFacets: true })
+  const { page, facets, usedFixture } = await resolveDirectory(supabase, filters, { fixture, wantFacets: true, withHeadlines: true })
 
   return (
     <DirectoryClient

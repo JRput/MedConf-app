@@ -160,6 +160,8 @@ def _clean(text: Optional[str]) -> str:
 
 class UrowebExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Phase A — listing from the server-rendered Nuxt payload, ?page=N
     # ------------------------------------------------------------------ #

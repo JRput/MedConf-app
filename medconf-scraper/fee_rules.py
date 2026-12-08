@@ -1,0 +1,530 @@
+"""Ticket-prices-only fee rules (Brief F3 "Fees - ticket prices only", owner 2026-12-05).
+
+A price is stored only when it is an EVENT TICKET / REGISTRATION price:
+  1. its label names a ticket category (delegate, consultant / standard / full rate, trainee / resident /
+     registrar / concession, student, nurse / AHP, member / non-member, full / day / virtual registration,
+     early / late / standard rate, ... - CATEGORY_RX) or is a row of the event's own registration table
+     (a label carrying a fee noun - fee / rate / price / ticket / pass / registration - inside a fee
+     section, or a pricing-table grid row), AND
+  2. it is not on the deny-list (the second net, DENY_RULES): hotels / accommodation / "minute walk from
+     the venue", dinners / gala / social tickets (unless the event itself is social), refund /
+     administration / cancellation charges, deposits, sponsor / exhibitor / badge packages, membership /
+     subscriptions, exam fees, charges to course centres (centre_charge.py), travel grants / bursaries /
+     awards, per-day add-ons that are extras, side charges (parking, manuals, ...), other years' prices, AND
+  3. its amount sits in the registration / fees section of an own_page / STRONG text (section_of).
+
+Pure: standard library + money.py + centre_charge.py. No network, no database.
+
+API (stable; data_contract.check_tiers and wave-2 callers):
+
+    deny_reason(text, *, social_event=False) -> (code, matched_text) | None
+    label_verdict(label, *, social_event=False, event_years=None) -> (ok, code|None, detail)
+        The label rules (1) + (2) + other-year. ok=True means "a ticket category, nothing denied".
+    section_of(text, pos) -> ('fee' | 'other' | None, heading_line | None)
+        The nearest heading-like line above `pos` (<= 40 lines up) that is a fee heading or a non-fee
+        heading ("Hotels", "Sponsorship", "Registration Cancellation Policy", "Other registration fees").
+        None = no heading found; callers then need a fee word on the amount's own line.
+    ticket_tiers_from_text(lines_text, *, conf=None, event_years=None, social_event=None,
+                           include_evidence=True) -> List[dict]
+        THE REPLACEMENT for extractors/discovery.py `_money_sweep(lines_text)`: same input (the page
+        as text lines) and the same tier dict shape ({tier_label, price_gbp, currency, is_early_bird,
+        early_bird_deadline}), but only ticket prices per the rule above. Extra keys:
+        `evidence_text` (<= 200 chars, the line the amount was read from; omitted when
+        include_evidence=False) and the grid metadata below on rows of a multi-price grid. Keys that
+        start with "_" are contract metadata: writers must not send them to the database
+        (database.insert_pricing_tiers already builds an explicit column dict).
+    scan_ticket_amounts(lines_text, ...) -> (kept, rejected)  same scan, also returning
+        [(tier_like_dict, reason_code, detail)] for every amount that was refused (for reports).
+    check_grid(tiers) -> [(tier, reason_code, detail)]  the grid label-alignment rule (set level).
+
+Grid metadata (the keys a grid parser - pricing_tables.py after its T9 fix, ESMO, this module - puts on
+every tier read from one multi-price table; the contract checks alignment only when they are present,
+plus the always-on "one label, two prices for the same timeframe" rule):
+    GRID_ID        "_grid_id"        str, identifies one parsed table (e.g. "<url>#table-2")
+    GRID_ROWS      "_grid_rows"      int, number of price-bearing category rows the parser saw in that table
+    GRID_COLS      "_grid_cols"      int, number of price columns
+    GRID_ROW       "_grid_row"       int, 0-based index of this tier's row among the price rows
+    GRID_ROW_LABEL "_grid_row_label" str, the row header cell text of this tier's row
+    GRID_COL_LABEL "_grid_col_label" str, the column header text of this tier's column
+Alignment verdicts (whole grid rejected): GRID_LABEL_CONFLICT (one label -> two prices in the same
+timeframe), GRID_ROW_COUNT_MISMATCH (distinct row labels != _grid_rows, or more tiers than
+_grid_rows x _grid_cols), GRID_LABEL_NOT_OWN_ROW (a tier_label that does not carry its own
+_grid_row_label - the ESMO IO 2026 row-883 shift).
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import date
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+
+import money
+from centre_charge import is_centre_charge_text
+
+__all__ = [
+    "FEE_REASON_CODES", "CATEGORY_RX", "FEE_NOUN_RX", "DENY_RULES", "deny_reason", "label_verdict",
+    "section_of", "ticket_tiers_from_text", "scan_ticket_amounts", "check_grid", "event_years_of",
+    "GRID_ID", "GRID_ROWS", "GRID_COLS", "GRID_ROW", "GRID_ROW_LABEL", "GRID_COL_LABEL", "SWEEP_MIN_AMOUNT",
+]
+
+# ---------------------------------------------------------------- reason codes (rule: F3 fees)
+FEE_LABEL_NOT_TICKET = "fee_label_not_ticket"        # label names no ticket category / no fee noun
+FEE_HOTEL = "fee_hotel"                              # hotel / accommodation / "minute walk from the venue"
+FEE_SOCIAL = "fee_social"                            # dinner / gala / social ticket (event not social)
+FEE_REFUND_ADMIN = "fee_refund_admin"                # refund / administration / cancellation charges
+FEE_DEPOSIT = "fee_deposit"                          # deposits
+FEE_SPONSOR = "fee_sponsor"                          # sponsor / exhibitor / badge / agency packages
+FEE_MEMBERSHIP = "fee_membership"                    # membership / subscription
+FEE_EXAM = "fee_exam"                                # exam / assessment / application fees
+FEE_CENTRE_CHARGE = "fee_centre_charge"              # charge to course centres (centre_charge.py)
+FEE_TRAVEL_GRANT = "fee_travel_grant"                # grants / bursaries / scholarships / awards
+FEE_PER_DAY_EXTRA = "fee_per_day_extra"              # per-day add-ons that are extras
+FEE_SIDE_CHARGE = "fee_side_charge"                  # parking / manuals / postage / visa / insurance
+FEE_OTHER_EDITION = "fee_other_edition"              # label / section names another year
+FEE_NOT_TICKET_SECTION = "fee_not_ticket_section"    # amount sits under a non-fee heading / no fee context
+FEE_GRID_COLUMNS_UNKNOWN = "fee_grid_columns_unknown"  # multi-price row whose column names cannot be read
+GRID_LABEL_CONFLICT = "grid_label_conflict"
+GRID_ROW_COUNT_MISMATCH = "grid_row_count_mismatch"
+GRID_LABEL_NOT_OWN_ROW = "grid_label_not_own_row"
+
+FEE_REASON_CODES = (
+    FEE_LABEL_NOT_TICKET, FEE_HOTEL, FEE_SOCIAL, FEE_REFUND_ADMIN, FEE_DEPOSIT, FEE_SPONSOR, FEE_MEMBERSHIP,
+    FEE_EXAM, FEE_CENTRE_CHARGE, FEE_TRAVEL_GRANT, FEE_PER_DAY_EXTRA, FEE_SIDE_CHARGE, FEE_OTHER_EDITION,
+    FEE_NOT_TICKET_SECTION, FEE_GRID_COLUMNS_UNKNOWN, GRID_LABEL_CONFLICT, GRID_ROW_COUNT_MISMATCH,
+    GRID_LABEL_NOT_OWN_ROW,
+)
+
+GRID_ID, GRID_ROWS, GRID_COLS = "_grid_id", "_grid_rows", "_grid_cols"
+GRID_ROW, GRID_ROW_LABEL, GRID_COL_LABEL = "_grid_row", "_grid_row_label", "_grid_col_label"
+
+SWEEP_MIN_AMOUNT = 5.0          # same floor as discovery's sweep: "£1" footnotes / codes are no fee
+SECTION_LOOKBACK_LINES = 40     # Level 2: how far above an amount its section heading may sit
+LABEL_MAX = 200
+
+# ---------------------------------------------------------------- allow-list
+CATEGORY_RX = re.compile(
+    r"\b(?:delegates?|attendees?|participants?|consultants?|standard|regular|full[- ]?(?:rate|fee|price|registration|delegate|"
+    r"conference|congress|meeting|course|ticket|pass|programme|package|attendance)|trainees?|residents?|registrars?|"
+    r"concession(?:s|ary|al)?|students?|undergraduates?|postgraduates?|nurses?|nursing|ahps?|allied\s+health|midwi(?:fe|ves)|"
+    r"pharmacists?|physio(?:therapist)?s?|members?|non[- ]?members?|fellows?|associates?|doctors?|physicians?|surgeons?|"
+    r"gps?|general\s+practitioners?|sas|specialists?|juniors?|foundation|fy[12]|core\s+trainees?|st\d|ct\d|retired|emeritus|"
+    r"early[- ]?(?:bird|career|registration|rate|fee|booking)|late\s+(?:registration|rate|fee|booking)|on[- ]?site|"
+    r"advance(?:d)?\s+(?:registration|rate|booking)|day\s+(?:rate|registration|ticket|pass|delegate|attendance)|"
+    r"(?:one|two|three|half|full|single|\d)[- ]day|virtual|online|in[- ]person|hybrid|on[- ]demand|livestream|"
+    r"non[- ]?profit|academic|academia|industry|commercial|patient\s+(?:advocates?|representatives?|groups?)|lmic|"
+    r"developing\s+countr(?:y|ies)|healthcare\s+professionals?|hcps?|scientists?|researchers?|clinicians?|dentists?|"
+    r"psychologists?|radiographers?|sonographers?|paramedics?|technicians?|practitioners?|pre[- ]cct|post[- ]cct|"
+    r"(?:course|conference|congress|meeting|delegate|workshop|symposium|registration|attendance)\s+(?:fees?|rates?|prices?)|"
+    r"study\s+day|individual|group\s+(?:rate|booking|registration))\b", re.I)
+FEE_NOUN_RX = re.compile(r"\b(?:fees?|rates?|prices?|tickets?|pass(?:es)?|packages?|registration|costs?|tariffs?)\b", re.I)
+
+# ---------------------------------------------------------------- deny-list (second net), in priority order
+DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
+    (FEE_HOTEL, re.compile(
+        r"\b(?:hotels?|accommodation|b\s?&\s?b|bed\s+and\s+breakfast|per\s+night|nights?|room\s+rates?|"
+        r"(?:single|double|twin)\s+(?:room|occupancy)|\d+\s*minutes?\s+walk|minute\s+walk|walk\s+from\s+the\s+(?:conference|venue)|"
+        r"check[- ]in|check[- ]out)\b", re.I)),
+    (FEE_REFUND_ADMIN, re.compile(
+        r"\b(?:refunds?|refundable|cancell?ations?|cancel|administration\s+(?:charges?|fees?)|admin(?:istrative)?\s+(?:charges?|fees?)|"
+        r"handling\s+(?:charges?|fees?)|transfer\s+fees?|substitutions?|name\s+changes?|change\s+fees?|no[- ]shows?|"
+        r"non[- ]attendance|late\s+payment|penalt\w+|processing\s+fees?|booking\s+fees?)\b", re.I)),
+    (FEE_DEPOSIT, re.compile(r"\bdeposits?\b", re.I)),
+    (FEE_SPONSOR, re.compile(
+        r"\b(?:sponsors?|sponsorship|sponsored|exhibit(?:s|or|ors|ion|ions|ing)?|booths?|stands?|stand\s+space|advertis\w*|"
+        r"satellite\s+symposi\w*|badges?|partner(?:ship)?\s+packages?|industry\s+symposi\w*|agenc(?:y|ies))\b", re.I)),
+    (FEE_MEMBERSHIP, re.compile(
+        r"\b(?:membership(?:\s+(?:fees?|rates?|subscriptions?|dues|categories))?|subscriptions?|annual\s+dues|joining\s+fees?|"
+        r"renew(?:al|als)?)\b", re.I)),
+    (FEE_EXAM, re.compile(
+        r"\b(?:exam(?:ination)?s?\s+(?:fees?|entry|charges?)|re-?sits?|entry\s+fees?|assessment\s+fees?|application\s+fees?)\b", re.I)),
+    (FEE_TRAVEL_GRANT, re.compile(
+        r"\b(?:grants?|bursar(?:y|ies)|scholarships?|stipends?|travel\s+awards?|awards?|prizes?|honorari(?:um|a)|salary)\b", re.I)),
+    (FEE_PER_DAY_EXTRA, re.compile(
+        r"^\W*per[- ]day\b|\bper[- ]day\s+(?:charges?|supplements?|add[- ]?ons?|extras?|fees?)\b|\badd[- ]?ons?\b|"
+        r"\bsupplements?\b|\badditional\s+(?:days?|nights?|workshops?|sessions?)\b|\bextra\s+(?:days?|nights?)\b|"
+        r"\boptional\s+(?:workshops?|sessions?|extras?)\b", re.I)),
+    (FEE_SIDE_CHARGE, re.compile(
+        r"\b(?:parking|car\s+park|postage|shipping|visas?|insurance|manuals?|textbooks?|certificate\s+fees?|shuttles?|"
+        r"transport)\b", re.I)),
+    (FEE_SOCIAL, re.compile(
+        r"\b(?:dinners?|gala|banquet|social\s+(?:events?|programme|tickets?|evening)|drinks\s+reception|reception\s+tickets?|"
+        r"(?<!third )party|ball|lunch(?:eon)?\s+tickets?|accompanying\s+(?:persons?|guests?)|guest\s+tickets?|meals?|excursions?|tours?)\b",
+        re.I)),
+]
+# "Delegate (includes lunch and dinner)" / "incl. conference dinner": an inclusion note is not the item priced.
+_INCLUDES_RX = re.compile(
+    r"\((?:[^)]*?\b(?:incl\.?|includes?|including|inclusive|with)\b[^)]*)\)|\b(?:incl\.?|includes?|including|inclusive\s+of)\b[^·;|\n]*",
+    re.I)
+_YEAR_RX = re.compile(r"(?<![0-9])(20\d\d)(?![0-9])")
+# "Prices in brackets include VAT)", "All fees are shown in EUR": a note about the prices, not a ticket category
+_NOTE_RX = re.compile(r"^\W*(?:all\s+)?(?:prices?|fees?|rates?|costs?|amounts?)\b[^\u00b7|]*\b(?:include|includes|including|"
+                      r"exclude|excludes|excluding|are|is|shown|quoted|subject|apply|applies)\b", re.I)
+
+
+def _strip_includes(text: str) -> str:
+    return _INCLUDES_RX.sub(" ", text or "")
+
+
+def deny_reason(text: str, *, social_event: bool = False) -> Optional[Tuple[str, str]]:
+    """(reason code, matched words) when `text` (a label, or a label plus its line) is a non-ticket
+    charge on the deny-list; None otherwise. Centre charges first (centre_charge.py, the Resus rule)."""
+    if not text:
+        return None
+    if is_centre_charge_text(text):
+        return FEE_CENTRE_CHARGE, "charge to the course centre"
+    t = _strip_includes(text)
+    for code, rx in DENY_RULES:
+        if code == FEE_SOCIAL and social_event:
+            continue
+        m = rx.search(t)
+        if m:
+            return code, m.group(0)
+    return None
+
+
+def event_years_of(conf: Optional[dict]) -> Set[str]:
+    """Years that belong to the event: start / end year + any 20xx year in its own title."""
+    out: Set[str] = set()
+    conf = conf or {}
+    for k in ("start_date", "end_date"):
+        y = str(conf.get(k) or "")[:4]
+        if y.isdigit():
+            out.add(y)
+    out.update(_YEAR_RX.findall(str(conf.get("conference_name") or "")))
+    return out
+
+
+def _other_year(text: str, years: Optional[Iterable[str]]) -> Optional[str]:
+    ys = set(years or ())
+    if not ys:
+        return None
+    for y in _YEAR_RX.findall(text or ""):
+        if y not in ys:
+            return y
+    return None
+
+
+def label_verdict(label: str, *, social_event: bool = False, event_years: Optional[Iterable[str]] = None,
+                  in_fee_table: bool = False) -> Tuple[bool, Optional[str], str]:
+    """(ok, reason code, detail) for one tier label. Order: deny-list, other year, ticket category.
+    `in_fee_table`: the label is a row of a registration table (grid metadata / fee section) - a label
+    that only carries a fee noun ("Non-profit and patient group rate") is then the event's own category."""
+    lab = re.sub(r"\s+", " ", str(label or "")).strip()
+    if len(re.findall(r"[A-Za-z]", lab)) < 3:
+        return False, FEE_LABEL_NOT_TICKET, "label has no words"
+    d = deny_reason(lab, social_event=social_event)
+    if d:
+        return False, d[0], f"label names '{d[1]}'"
+    y = _other_year(lab, event_years)
+    if y:
+        return False, FEE_OTHER_EDITION, f"label names {y}"
+    core = _strip_includes(lab)
+    if _NOTE_RX.search(lab):
+        return False, FEE_LABEL_NOT_TICKET, f"'{lab[:60]}' is a note about prices, not a category"
+    if CATEGORY_RX.search(core):
+        return True, None, ""
+    if FEE_NOUN_RX.search(core):
+        return True, None, ""
+    if in_fee_table and len(re.findall(r"[A-Za-z]", core)) >= 3 and not re.search(r"\b(?:the|this|our)\s+\w+\s*$", core, re.I):
+        return True, None, ""
+    return False, FEE_LABEL_NOT_TICKET, f"'{lab[:60]}' names no ticket category"
+
+
+# ---------------------------------------------------------------- sections
+_FEE_HEAD_RX = re.compile(r"\b(?:registration|fees?|rates?|pricing|prices?|tickets?|costs?|booking|delegates?|tariffs?)\b", re.I)
+_OTHER_HEAD_RX = re.compile(
+    r"^\W*(?:hotels?|accommodation)\b|\b(?:hotels|accommodation|where\s+to\s+stay|travel|sponsor\w*|exhibit\w*|dinners?|"
+    r"social|gala|cancell?ations?|refunds?|polic(?:y|ies)|terms|membership|grants?|bursar\w*|scholarship\w*|awards?|"
+    r"parking|visas?|insurance|funding|press|media|badges?|other\s+registration\s+fees)\b", re.I)
+
+
+def _is_heading(line: str) -> bool:
+    s = line.strip()
+    if not s or len(s) > 70 or len(s.split()) > 9 or not re.search(r"[A-Za-z]{3}", s):
+        return False
+    if s.endswith((".", "?", "!")):
+        return False
+    try:
+        if money.find_amounts(s, context=s):
+            return False
+    except Exception:  # noqa: BLE001
+        return False
+    return True
+
+
+def _section_from_lines(lines: Sequence[str], i: int) -> Tuple[Optional[str], Optional[str]]:
+    for j in range(i - 1, max(-1, i - 1 - SECTION_LOOKBACK_LINES), -1):
+        ln = lines[j]
+        if not _is_heading(ln):
+            continue
+        if _OTHER_HEAD_RX.search(ln):
+            return "other", ln.strip()
+        if _FEE_HEAD_RX.search(ln):
+            return "fee", ln.strip()
+    return None, None
+
+
+def section_of(text: str, pos: int) -> Tuple[Optional[str], Optional[str]]:
+    """See module docstring. `pos` is a character offset into `text`."""
+    t = text or ""
+    i = t.count("\n", 0, max(0, pos))
+    return _section_from_lines(t.split("\n"), i)
+
+
+# ---------------------------------------------------------------- the sweep
+_COL_RX = re.compile(
+    r"(?<![A-Za-z])((?:super[\s-]+)?(?:early|late|full|standard|regular|on-?site|advance|final|reduced)(?:[\s-]*bird)?"
+    r"(?:\s+(?:registration|rate|fee|price|booking))?|(?:non[- ]?)?members?)(?![A-Za-z])", re.I)
+_UNTIL_RX = re.compile(r"\b(?:until|by|before|up\s+to|ends?|deadline)\b", re.I)
+_TIDY_RX = re.compile(r"^[\s\-–—:|,/*()\t]+|[\s\-–—:|,/*(\t]+$")
+
+
+def _tidy(s: str) -> str:
+    s = re.sub(r"\*+", "", s or "")
+    s = re.sub(r"[ \t]+", " ", s)
+    return _TIDY_RX.sub("", s).strip()
+
+
+def _amounts(line: str, head: str) -> list:
+    try:
+        return [m for m in money.find_amounts(line, context=head)]
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _first_date(text: str) -> Optional[str]:
+    try:
+        import evidence
+        for y, mo, d, _s, _e in evidence.scan_dates(text):
+            if y:
+                return date(y, mo, d).isoformat()
+    except Exception:  # noqa: BLE001
+        return None
+    return None
+
+
+def _columns(lines: Sequence[str], i: int, head: str, k: int) -> Optional[List[Tuple[str, Optional[str]]]]:
+    """Column names (+ early deadline) of the grid row lines[i] with k amounts: the header text between the
+    section heading and the first data row above. None when exactly k names cannot be read."""
+    hdr: List[str] = []
+    for j in range(i - 1, max(-1, i - 1 - 12), -1):
+        ln = lines[j]
+        if _amounts(ln, head):
+            if hdr:
+                break
+            continue                       # an earlier data row of the same grid
+        if _is_heading(ln) and _FEE_HEAD_RX.search(ln) and not _COL_RX.search(re.sub(r"(?i)registration\s+fees?", "", ln)):
+            break
+        hdr.insert(0, ln)
+    text = "\n".join(hdr)
+    ms = [m for m in _COL_RX.finditer(text)]
+    if len(ms) != k:
+        return None
+    out = []
+    for n, m in enumerate(ms):
+        tail = text[m.end(): ms[n + 1].start() if n + 1 < len(ms) else len(text)]
+        name = _tidy(m.group(1))
+        early = re.search(r"(?i)early|advance|super", name) is not None
+        dl = _first_date(tail) if (early and _UNTIL_RX.search(tail)) else None
+        out.append((name, dl))
+    return out
+
+
+def _label_before(line: str, start: int) -> str:
+    return _tidy(line[:start])
+
+
+def scan_ticket_amounts(lines_text: str, *, conf: Optional[dict] = None, event_years: Optional[Iterable[str]] = None,
+                        social_event: Optional[bool] = None, include_evidence: bool = True
+                        ) -> Tuple[List[Dict[str, Any]], List[Tuple[Dict[str, Any], str, str]]]:
+    """(kept tiers, [(tier-like, reason code, detail)]) - see ticket_tiers_from_text."""
+    raw_lines = [re.sub(r"[  ]+", " ", ln).strip() for ln in (lines_text or "").split("\n")]
+    lines = [ln for ln in raw_lines if ln]
+    head = (lines_text or "")[:4000]
+    years = set(event_years) if event_years is not None else event_years_of(conf)
+    if social_event is None:
+        social_event = _is_social(conf)
+    kept: List[Dict[str, Any]] = []
+    rejected: List[Tuple[Dict[str, Any], str, str]] = []
+    grid_rows: Dict[str, int] = {}
+    prev_label = ""
+    for i, line in enumerate(lines):
+        found = [m for m in _amounts(line, head) if m.currency and m.high is None and m.amount >= SWEEP_MIN_AMOUNT]
+        if not found:
+            prev_label = ""
+            continue
+        sec, heading = _section_from_lines(lines, i)
+        before_first = _label_before(line, found[0].span[0])
+        row_label = before_first
+        if len(re.findall(r"[A-Za-z]", row_label)) < 3:
+            # a continuation row ("£275 +VAT per day" under "Sponsor industry rate   £770 +VAT"), else the short
+            # amount-free line just above ("Course fee" / "£150")
+            if prev_label:
+                row_label = prev_label
+            elif i > 0 and len(lines[i - 1]) <= LABEL_MAX and not _amounts(lines[i - 1], head):
+                row_label = _tidy(lines[i - 1])
+        cols = None
+        if len(found) >= 2:
+            cols = _columns(lines, i, head, len(found))
+        for n, mny in enumerate(found):
+            ev_text = line[:LABEL_MAX]
+            if len(found) >= 2:
+                if cols is None:
+                    d0 = deny_reason(line[:mny.span[0]], social_event=bool(social_event))
+                    if d0:
+                        rejected.append(({"tier_label": _tidy(row_label)[:LABEL_MAX], "price_gbp": mny.amount,
+                                          "currency": mny.currency}, d0[0], f"'{d0[1]}'"))
+                        continue
+                    rejected.append(({"tier_label": row_label, "price_gbp": mny.amount, "currency": mny.currency},
+                                     FEE_GRID_COLUMNS_UNKNOWN, f"{len(found)} prices on one line, column names unreadable"))
+                    continue
+                col, deadline = cols[n]
+                label = f"{row_label} · {col}" if row_label else col
+            else:
+                col, deadline = None, None
+                label = row_label
+                if len(re.findall(r"[A-Za-z]", label)) < 3:
+                    after = _tidy(line[mny.span[1]:])
+                    label = after if len(re.findall(r"[A-Za-z]", after)) >= 3 else label
+            label = _tidy(label)[:LABEL_MAX]
+            tier = {"tier_label": label, "price_gbp": mny.amount, "currency": mny.currency,
+                    "is_early_bird": bool(re.search(r"(?i)\bearly|\badvance|super\s+early", label)),
+                    "early_bird_deadline": deadline}
+            # deny-list on the label and on the text between the label and the amount (side-charge prose)
+            context = line[:mny.span[0]] if len(found) == 1 else row_label
+            d = deny_reason(context, social_event=bool(social_event)) or deny_reason(label, social_event=bool(social_event))
+            if d:
+                rejected.append((tier, d[0], f"'{d[1]}'"))
+                continue
+            if sec == "other":
+                rejected.append((tier, FEE_NOT_TICKET_SECTION, f"under heading '{heading}'"))
+                continue
+            if sec is None and not (_FEE_HEAD_RX.search(line) or FEE_NOUN_RX.search(label)):
+                rejected.append((tier, FEE_NOT_TICKET_SECTION, "no registration / fee heading or fee word"))
+                continue
+            y = _other_year(heading or "", years)
+            if y:
+                rejected.append((tier, FEE_OTHER_EDITION, f"section '{heading}' names {y}"))
+                continue
+            ok, code, detail = label_verdict(label, social_event=bool(social_event), event_years=years,
+                                             in_fee_table=(sec == "fee"))
+            if not ok:
+                rejected.append((tier, code, detail))
+                continue
+            if include_evidence:
+                tier["evidence_text"] = re.sub(r"\s+", " ", ev_text).strip()
+            if len(found) >= 2:
+                gid = f"sweep:{heading or ''}"
+                tier.update({GRID_ID: gid, GRID_ROW_LABEL: row_label, GRID_COL_LABEL: col, GRID_COLS: len(found)})
+                if n == 0:
+                    grid_rows[gid] = grid_rows.get(gid, 0) + 1
+                tier[GRID_ROW] = grid_rows[gid] - 1
+            kept.append(tier)
+        prev_label = row_label if len(re.findall(r"[A-Za-z]", before_first)) >= 3 else prev_label
+    for t in kept:
+        if GRID_ID in t:
+            t[GRID_ROWS] = grid_rows.get(t[GRID_ID], 0)
+    kept, dropped = _drop_conflicts(kept)
+    rejected.extend(dropped)
+    return _dedupe(kept), rejected
+
+
+def ticket_tiers_from_text(lines_text: str, *, conf: Optional[dict] = None, event_years: Optional[Iterable[str]] = None,
+                           social_event: Optional[bool] = None, include_evidence: bool = True) -> List[Dict[str, Any]]:
+    """Replacement for discovery `_money_sweep` (see module docstring)."""
+    return scan_ticket_amounts(lines_text, conf=conf, event_years=event_years, social_event=social_event,
+                               include_evidence=include_evidence)[0]
+
+
+def _norm_label(label: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", (label or "").lower())).strip()
+
+
+def _timeframe(t: dict) -> str:
+    return str(t.get("early_bird_deadline") or "")
+
+
+def _drop_conflicts(tiers: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Tuple[Dict[str, Any], str, str]]]:
+    """Same label (+ timeframe) at two prices: the page lists several editions / grids we cannot tell apart -
+    keep none of those tiers (discovery `_drop_conflicts`, per label)."""
+    prices: Dict[Tuple[str, str, str], set] = {}
+    for t in tiers:
+        prices.setdefault((_norm_label(t["tier_label"]), _timeframe(t), str(t.get("currency"))), set()).add(float(t["price_gbp"]))
+    keep, out = [], []
+    for t in tiers:
+        k = (_norm_label(t["tier_label"]), _timeframe(t), str(t.get("currency")))
+        if len(prices[k]) > 1:
+            out.append((t, GRID_LABEL_CONFLICT, f"'{t['tier_label'][:60]}' has {len(prices[k])} prices"))
+        else:
+            keep.append(t)
+    return keep, out
+
+
+def _dedupe(tiers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    seen, out = set(), []
+    for t in tiers:
+        k = (_norm_label(t["tier_label"]), float(t["price_gbp"]), t.get("currency"))
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append(t)
+    return out
+
+
+def _is_social(conf: Optional[dict]) -> bool:
+    """The event itself is a social event (a dinner / gala / reception): its dinner tickets ARE its tickets."""
+    title = str((conf or {}).get("conference_name") or "")
+    if not re.search(r"\b(?:dinner|gala|ball|reception|social|party|lunch|celebration|banquet|drinks)\b", title, re.I):
+        return False
+    try:
+        from data_contract import _rule_module
+        return bool(_rule_module("non_clinical_rule").is_non_clinical_title(title))
+    except Exception:  # noqa: BLE001
+        return True
+
+
+# ---------------------------------------------------------------- grid alignment (set level)
+
+def check_grid(tiers: Sequence[Dict[str, Any]]) -> List[Tuple[Dict[str, Any], str, str]]:
+    """Grid label-alignment verdicts for a tier SET (rejections; empty list = aligned).
+    Always: one label mapping to two different prices for the same timeframe rejects EVERY tier of the
+    set (the labels cannot be trusted - ESMO IO row 883). With grid metadata, per _grid_id: distinct
+    _grid_row_label count != _grid_rows, more tiers than rows x cols, or a tier_label that does not carry
+    its own _grid_row_label rejects every tier of that grid."""
+    tiers = list(tiers or [])
+    out: List[Tuple[Dict[str, Any], str, str]] = []
+    prices: Dict[Tuple[str, str, str], set] = {}
+    for t in tiers:
+        try:
+            p = float(t.get("price_gbp"))
+        except (TypeError, ValueError):
+            continue
+        prices.setdefault((_norm_label(t.get("tier_label")), _timeframe(t), str(t.get("currency"))), set()).add(p)
+    clash = [k for k, v in prices.items() if len(v) > 1]
+    if clash:
+        detail = f"label '{clash[0][0][:50]}' has prices {sorted(prices[clash[0]])}"
+        return [(t, GRID_LABEL_CONFLICT, detail) for t in tiers]
+    grids: Dict[str, List[Dict[str, Any]]] = {}
+    for t in tiers:
+        if t.get(GRID_ID):
+            grids.setdefault(str(t[GRID_ID]), []).append(t)
+    for gid, ts in grids.items():
+        reason = None
+        rows_meta = {t.get(GRID_ROWS) for t in ts if t.get(GRID_ROWS) is not None}
+        cols_meta = {t.get(GRID_COLS) for t in ts if t.get(GRID_COLS) is not None}
+        row_labels = {_norm_label(t.get(GRID_ROW_LABEL)) for t in ts if t.get(GRID_ROW_LABEL)}
+        if len(rows_meta) > 1:
+            reason = (GRID_ROW_COUNT_MISMATCH, f"grid {gid}: inconsistent _grid_rows {sorted(rows_meta)}")
+        elif rows_meta and row_labels and len(row_labels) != next(iter(rows_meta)):
+            reason = (GRID_ROW_COUNT_MISMATCH, f"grid {gid}: {len(row_labels)} row labels for {next(iter(rows_meta))} rows")
+        elif rows_meta and cols_meta and len(ts) > next(iter(rows_meta)) * max(cols_meta):
+            reason = (GRID_ROW_COUNT_MISMATCH, f"grid {gid}: {len(ts)} prices for {next(iter(rows_meta))}x{max(cols_meta)} cells")
+        else:
+            for t in ts:
+                rl = _norm_label(t.get(GRID_ROW_LABEL))
+                if rl and rl not in _norm_label(t.get("tier_label")):
+                    reason = (GRID_LABEL_NOT_OWN_ROW, f"'{t.get('tier_label')}' is not row '{t.get(GRID_ROW_LABEL)}'")
+                    break
+        if reason:
+            out.extend((t, reason[0], reason[1]) for t in ts)
+    return out

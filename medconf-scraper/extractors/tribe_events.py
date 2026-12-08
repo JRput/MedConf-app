@@ -310,6 +310,8 @@ def infer_format_from_text(text: str) -> Optional[str]:
 
 
 class TribeEventsExtractor(BaseExtractor):
+    SOURCE_TYPE = "api_feed"
+
     API_URL: str = ""                # full URL of /wp-json/tribe/events/v1/events
     SOCIETY: str = ""
     DEFAULT_SPECIALTY: Optional[str] = None

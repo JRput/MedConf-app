@@ -4,6 +4,8 @@ import { hasAbstractInfo, isAbstractEffectivelyOpen } from '@/lib/conference-hel
 import type { Conference } from '@/lib/types'
 import type { FactField } from '@/lib/community/types'
 import { CommunityTag } from '@/components/community/CommunityTag'
+import { FieldCheckedNote } from '@/components/event/CheckedLine'
+import { abstractCheckedDate } from '@/lib/checked-on'
 
 /** Abstract submission status — only renders when there's something to say. */
 export function AbstractsBlock({
@@ -36,6 +38,7 @@ export function AbstractsBlock({
           <span className="type-small text-fg-muted">{conference.abstract_deadline_note}</span>
         )}
       </div>
+      {!fromCommunity && <FieldCheckedNote label="Abstract deadline" date={abstractCheckedDate(conference)} />}
     </section>
   )
 }

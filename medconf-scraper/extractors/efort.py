@@ -5,6 +5,8 @@ from .single_congress import SingleCongressExtractor
 
 
 class EfortExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://congress.efort.org/"
     SOCIETY = "EFORT"
     EVENT_NAME = "EFORT"

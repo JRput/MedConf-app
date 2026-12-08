@@ -16,6 +16,8 @@ _NATION = {"Bristol": "England", "Sheffield": "England", "Manchester": "England"
 
 
 class BspedExtractor(SingleCongressExtractor):
+    SOURCE_TYPE = "single_congress"
+
     HOME_URL = "https://www.bsped.org.uk/meetings/forthcoming-meetings/"
     SOCIETY = "BSPED"
     EVENT_NAME = "BSPED Annual Meeting"

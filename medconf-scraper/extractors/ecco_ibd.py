@@ -11,6 +11,8 @@ from .wordpress_generic import WordPressGenericExtractor
 
 
 class EccoIbdExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://ecco-ibd.eu/congress-events/event-calendar"
     SOCIETY = "ECCO"
     DEFAULT_SPECIALTY = "Gastroenterology"

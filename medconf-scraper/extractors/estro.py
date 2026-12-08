@@ -340,6 +340,8 @@ def _published_congresses_via_api() -> Optional[List[Dict[str, Any]]]:
 class ESTROExtractor(BaseExtractor):
     """Source 19: ESTRO congresses (Power Pages portal; HTML cards when published)."""
 
+    SOURCE_TYPE = "api_feed"
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         self.verified_empty = None
         shells = _walk_listing()

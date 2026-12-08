@@ -234,6 +234,8 @@ def _strip_emu_boilerplate(text: str) -> str:
 
 class RCPEExtractor(BaseExtractor):
 
+    SOURCE_TYPE = "listing"
+
     # ------------------------------------------------------------------ #
     # Listing override — plain server-rendered Drupal Views markup, no
     # browser needed (recon: platform=static_html, js_required=false).

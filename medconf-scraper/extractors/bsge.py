@@ -3,6 +3,8 @@ from .wordpress_generic import WordPressGenericExtractor
 
 
 class BsgeExtractor(WordPressGenericExtractor):
+    SOURCE_TYPE = "listing"
+
     LISTING_URL = "https://www.bsge.org.uk/event/"
     SOCIETY = "BSGE"
     DEFAULT_SPECIALTY = "Obstetrics & Gynaecology"

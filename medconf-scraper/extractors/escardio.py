@@ -293,6 +293,8 @@ def _parse_registration_pricing(html_doc: str) -> List[Dict[str, Any]]:
 class ESCExtractor(BaseExtractor):
     """Source 36: ESC congress calendar (escardio.org)."""
 
+    SOURCE_TYPE = "listing"
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         html_doc = fetch_html(LISTING_URL, browser=getattr(self, "browser", None))
         if not html_doc:
