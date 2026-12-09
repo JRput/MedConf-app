@@ -93,14 +93,18 @@ def fix_venue(
     if place and place.get("venue_name"):
         return place["venue_name"], f"html_{place['method']}"
 
-    # LLM with strict prompt
+    # LLM with strict prompt. Brief F wave-1 fix 6: like the city step it sees ONLY the event's main content (menu /
+    # breadcrumb / footer lines removed), never the page head with its navigation.
+    main = main_content(page_text)
+    if len(main) < 40:
+        return None, None
     title = row.get("conference_name") or ""
     prompt = f"""You are reading a medical event detail page. What is the VENUE?
 
 EVENT TITLE: {title}
 
 PAGE TEXT (excerpt):
-{page_text[:3000]}
+{main[:3000]}
 
 Respond with ONLY the venue text (e.g. "Royal College of Physicians, London"
 or "Pembury Hospital Education Centre"). If the venue is NOT explicitly stated

@@ -63,6 +63,13 @@ class BaseExtractor(ABC):
     classify_specialty with a hard-coded v2 flag. Sources on it: BTOG 14, ESMO 17, RCGP 1, Resus 29, AACR 18, RCSEng courses 5,
     SAM 74, EANM 51, ACEP 59, Advance HE 53 (set in advance_he.py by its own ticket).
 
+    `DETAIL_NAVIGATION` (default True): False for an extractor whose detail is built ENTIRELY from an API feed it
+    already read (Advance HE: the WordPress REST API; the event pages sit behind a challenge). llm_agent then never
+    navigates the browser to the event page, takes no page snapshot (so no `_page_html`; the data-contract corpus is the
+    extractor's own `_evidence_texts` only) and skips the steps that read the browser's held page (nav-venue guard,
+    call-for-papers fallback, sub-page discovery). scraper.py judges the read by the extractor's result, never by the
+    browser's challenge counter. Every extractor that leaves it True behaves exactly as before.
+
     `ALWAYS_REDETAIL` (default False): set True on a course-hub source, where the
     listing shells carry only title + url (no dates) so the listing hash never
     changes while the course pages' session tables do. scraper.py then re-details
@@ -78,6 +85,7 @@ class BaseExtractor(ABC):
     DISCOVERY_HINTS: Optional["DiscoveryHints"] = None
     FORBIDDEN_HOSTS: tuple = ()
     ALWAYS_REDETAIL: bool = False
+    DETAIL_NAVIGATION: bool = True
     SPECIALTY_V2: bool = False
 
     # How this source lists its events (Brief F1/F10; test_source_type.py fails CI when any

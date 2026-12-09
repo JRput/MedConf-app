@@ -27,11 +27,11 @@ import { Breadcrumb } from '@/components/event/Breadcrumb'
 import { EventSidebar } from '@/components/event/EventSidebar'
 import { AbstractsBlock } from '@/components/event/AbstractsBlock'
 import { OrganiserBlock } from '@/components/event/OrganiserBlock'
+import { HeaderAttribution } from '@/components/event/HeaderAttribution'
 import { RelatedEvents } from '@/components/event/RelatedEvents'
 import { EventJsonLd } from '@/components/event/EventJsonLd'
 import { EventTypeBadge } from '@/components/domain/EventTypeBadge'
 import { FormatBadge } from '@/components/domain/FormatBadge'
-import { SocietyChip } from '@/components/domain/SocietyChip'
 import { NoSummary, isBlankDescription, summaryLinkUrl } from '@/components/event/NoSummary'
 import { PricingTable } from '@/components/conferences/PricingTable'
 import { HeadlineSummary } from '@/components/event/HeadlineSummary'
@@ -281,7 +281,7 @@ export default async function ConferenceDetailPage({
               <div className="flex flex-wrap items-center gap-2">
                 <EventTypeBadge type={c.event_type} isFlagship={c.is_flagship} isOnDemand={c.is_on_demand} />
                 {c.event_format && <FormatBadge format={c.event_format} />}
-                {society && <SocietyChip name={society} />}
+                <HeaderAttribution organiserName={c.organiser_name} society={society} />
               </div>
               <h1 className="type-h1 text-fg-strong">{c.conference_name}</h1>
               <CheckedLine conference={c} />

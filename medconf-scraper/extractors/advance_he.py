@@ -139,6 +139,7 @@ class AdvanceHeExtractor(BaseExtractor):
     SOURCE_TYPE = "api_feed"
     # Specialty rules v2 (title-first, menu-proof); read by the pipeline's specialty step.
     SPECIALTY_V2 = True
+    DETAIL_NAVIGATION = False      # detail comes from the WP REST item the listing read: the (challenged) page is never loaded
 
     # ------------------------------------------------------------------ #
     # Network: the project's structured fetcher (default headers only, no agent of our own,

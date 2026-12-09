@@ -192,7 +192,7 @@ def test_round_trip_tiers_deleted_then_reinserted(monkeypatch, on):
     assert sb.tables["pricing_tiers"] == []
     cps = sb.tables["data_quarantine"]
     assert len(cps) == 2 and {c["old_value"]["tier_label"] for c in cps} == {"Delegate", "Trainee"}
-    assert all(c["table_name"] == "pricing_tiers" and c["reason_code"] == "replaced" and c["row_id"] in (10, 11) for c in cps)
+    assert all(c["table_name"] == "pricing_tiers" and c["reason_code"] == "replaced" and c["row_id"] in ("10", "11") for c in cps)
     res = R.restore(database, sb, Q.fetch(sb, source_id=14), apply=True)
     assert res["counts"] == {"restored": 2}
     back = sorted((t["tier_label"], t["price_gbp"]) for t in sb.tables["pricing_tiers"])

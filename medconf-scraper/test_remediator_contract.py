@@ -29,6 +29,10 @@ class _DB:
         self.flagged, self.facts, self.patch_ok, self.tiers_n = set(flagged), facts or {"abstract_deadline_counts": {}}, patch_ok, tiers_n
         self.patches, self.inserts, self.replaces = [], [], []
         self.flag_calls, self.fact_calls = [], []
+        self.stamps = []
+
+    def stamp_remediation_attempt(self, conference_id):
+        self.stamps.append(conference_id)
 
     def remediator_patch(self, conference_id, field, value, expected, ctx, evidence_cols=None, existing=None,
                          method="remediator"):
@@ -75,7 +79,7 @@ class _Cache:
 def _install(monkeypatch, db):
     import database
     for name in ("remediator_patch", "remediator_insert_tiers", "remediator_replace_tiers", "replace_rpc_available",
-                 "flagged_fields", "source_facts"):
+                 "flagged_fields", "source_facts", "stamp_remediation_attempt"):
         monkeypatch.setattr(database, name, getattr(db, name), raising=False)
 
 
@@ -140,8 +144,8 @@ def test_off_switch_for_a_source_not_in_the_list(monkeypatch):
 def test_off_switch_stamps_attempt_through_database(monkeypatch):
     db = _DB()
     _run(monkeypatch, db, contract=None, fixers={"venue_name": _venue_fixer()})
-    stamp = db.writes("remediation_attempted_at")[0]
-    assert stamp.expected is None and stamp.ctx is None and re.match(r"\d{4}-\d\d-\d\dT", stamp.value)
+    assert db.stamps == [1]                                              # unconditional: no ctx, no compare-and-swap
+    assert db.writes("remediation_attempted_at") == []                   # no longer a remediator_patch (wave-1 fix 5)
 
 
 # ---------------------------------------------------------------------------------------------- contract ON: context
@@ -158,8 +162,7 @@ def test_on_fills_a_null_field_with_a_remediator_context(monkeypatch):
     assert ctx.methods == {"venue_name": "remediator"} and p.method == "remediator"
     assert p.existing["id"] == 1 and not any(k.startswith("_") for k in p.existing)
     assert db.flag_calls == []                                   # nothing filled -> no lookup
-    stamp = db.writes("remediation_attempted_at")[0]
-    assert stamp.ctx is not None and stamp.ctx.writer == "remediator"
+    assert db.stamps == [1] and db.writes("remediation_attempted_at") == []
 
 
 def test_on_field_policy_of_the_extractor_is_in_the_context(monkeypatch):
@@ -221,7 +224,7 @@ def test_on_a_filled_unflagged_field_is_not_attempted_and_no_page_is_fetched(mon
     assert db.writes("venue_name") == []
     assert "remediator_overwrite_skipped: 1.venue_name" in caplog.text
     assert db.flag_calls == [1]
-    assert db.writes("remediation_attempted_at")                                  # the rotation stamp still lands
+    assert db.stamps == [1]                                                       # the rotation stamp still lands
 
 
 def test_on_a_flagged_field_may_be_replaced(monkeypatch):
@@ -304,7 +307,7 @@ def test_on_setup_failure_writes_nothing(monkeypatch, caplog):
     with caplog.at_level(logging.ERROR):
         applied = _run(monkeypatch, db, fixers={"venue_name": _venue_fixer(calls=calls)})
     assert applied == [] and calls == [] and "contract setup failed" in caplog.text
-    assert [p.field for p in db.patches] == ["remediation_attempted_at"]          # only the rotation stamp
+    assert db.patches == [] and db.stamps == [1]                                  # only the rotation stamp
 
 
 def test_a_refused_write_is_not_counted(monkeypatch, caplog):

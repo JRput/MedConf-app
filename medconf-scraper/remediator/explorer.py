@@ -567,6 +567,7 @@ def source_time_up() -> bool:
 def reset_fetch_state() -> None:
     _ROOT_MICROSITE_CACHE.clear()
     FETCH_CACHE.clear()
+    DOCUMENT_TEXTS.clear()
     EVENT_MATCH_CACHE.clear()
     RENDER_CACHE.clear()
     _host_slow_hits.clear()
@@ -843,6 +844,21 @@ PDF_MAX_TIERS = 40
 # not 1350 (no currency marker on the line).
 _PLAIN_FEE_LINE_RE = re.compile(r"^(?P<label>[A-Za-z][^\d$£€|]{2,100}?)[\s.:|\-]*(?P<price>\d{1,3}(?:[',.]\d{3})+(?:[.,]\d{1,2})?|\d{2,5}(?:[.,]\d{1,2})?)\s*$")
 PDF_CACHE: dict = {}
+# Brief F wave-1 fix 6: text of the documents (PDFs) that passed document_gate + document_text_gate AND produced the fee
+# tiers of a result. The runner hands them to the data contract as STRONG sub-page evidence (kind 'subpage'); a document
+# that was refused by either gate, or from which no tier was read, never lands here.
+DOCUMENT_TEXTS: dict = {}
+_PDF_TIERS_NOTE_RE = re.compile(r"^pdf_tiers: \d+ from (\S+)")
+
+
+def documents_used(trail: "AuditTrail") -> dict:
+    """{url: text} of the gated documents whose text the value of this explore result was read from."""
+    out = {}
+    for n in getattr(trail, "notes", None) or []:
+        m = _PDF_TIERS_NOTE_RE.match(str(n))
+        if m and m.group(1) in DOCUMENT_TEXTS:
+            out[m.group(1)] = DOCUMENT_TEXTS[m.group(1)]
+    return out
 
 
 def _fetch_document_text(url: str, trail: "AuditTrail") -> Optional[str]:
@@ -959,6 +975,7 @@ def _follow_fee_document(html: Optional[str], base_url: str, budget: "ExploreBud
             from urllib.parse import unquote
             name = unquote(urlparse(url).path.rsplit("/", 1)[-1])
             trail.notes.append(f"pdf_tiers: {len(tiers)} from {url}")
+            DOCUMENT_TEXTS[url] = text
             return _found(tiers, url, f"pdf:{name}", base_url, html)
         return None  # one document per event
     return None

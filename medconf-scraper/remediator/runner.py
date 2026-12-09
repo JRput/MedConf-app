@@ -29,7 +29,7 @@ from .validators import validate
 from .report import write_report
 from .explorer import (
     EXPLORERS, set_source_deadline, get_source_deadline, source_time_up,
-    reset_fetch_state, fetch_stats, close_render_browser,
+    reset_fetch_state, fetch_stats, close_render_browser, documents_used,
 )
 from .learned_patterns import (
     record_success, get_promoted_patterns, resolve_subpage, patterns_path, record_failure,
@@ -354,7 +354,7 @@ def _field_attemptable(row: dict, field: str, flagged: set, tiers: Optional[list
     cols = _GAP_COLUMNS.get(field)
     if cols is None:
         return False                      # description and anything else: never the remediator's to write
-    return any((not _filled(row.get(c))) or c in flagged for c in cols)
+    return any(data_contract.remediator_value_unset(c, row) or c in flagged for c in cols)
 
 
 def _trim_abstract_value(row: dict, value: dict, flagged: set) -> dict:
@@ -362,7 +362,7 @@ def _trim_abstract_value(row: dict, value: dict, flagged: set) -> dict:
     out = {}
     for k, v in value.items():
         cur = row.get(k)
-        if _filled(cur) and cur != v and k not in flagged:
+        if not data_contract.remediator_value_unset(k, row) and cur != v and k not in flagged:
             _skip_overwrite(row, k)
             continue
         out[k] = v
@@ -658,13 +658,8 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                 continue
             attempted += 1
             try:
-                # bookkeeping through database.py like every other write (compare-and-swap on the value read)
-                _database().remediator_patch(
-                    row["id"], "remediation_attempted_at", datetime.now(timezone.utc).isoformat(),
-                    row.get("remediation_attempted_at"),
-                    _build_ctx(source_id, row, flagged=set(), field_policy=field_policy, facts=facts)
-                    if contract else None,
-                    existing=_db_row(row))
+                # rotation bookkeeping through database.py: an unconditional timestamp (no contract, no compare-and-swap)
+                _database().stamp_remediation_attempt(row["id"])
             except Exception as e:
                 logger.warning(f"remediator: attempt stamp failed for {row['id']}: {e}")
             flagged: set = set()
@@ -858,6 +853,10 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                                                   getattr(result, "evidence_identity", None)))
                             if contract and ev and ev[1] == "strong":
                                 strong_texts[ev[0]] = _strong_text(ev[0], cache)
+                            if contract:
+                                # a document that passed document_gate + document_text_gate and gave the value:
+                                # evidence like any STRONG sub-page (kind 'subpage'), so PDF-only fees are judged
+                                strong_texts.update(documents_used(result.audit_trail))
                             # Record for learning loop
                             try:
                                 subpath = None

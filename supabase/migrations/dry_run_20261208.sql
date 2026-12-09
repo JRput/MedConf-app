@@ -177,7 +177,7 @@ CREATE TABLE IF NOT EXISTS public.data_quarantine (
   run_id        text NOT NULL,
   source_id     integer,
   table_name    text NOT NULL CHECK (table_name IN ('conferences','pricing_tiers','course_sessions')),
-  row_id        bigint,
+  row_id        text,                -- conferences / pricing_tiers: the id as text; course_sessions: the session's UUID
   conference_id integer,
   field         text,
   old_value     jsonb,
@@ -396,7 +396,9 @@ DECLARE who text; t text; caught boolean; n integer; q record;
 BEGIN
   SET LOCAL ROLE service_role;
   INSERT INTO public.data_quarantine (run_id, source_id, table_name, row_id, conference_id, field, old_value, new_value, reason_code, writer)
-    VALUES ('dry', 14, 'pricing_tiers', 1, 1, 'tier', '{"label":"a"}'::jsonb, NULL, 'deny_list', 'dry_run') RETURNING * INTO q;
+    VALUES ('dry', 14, 'pricing_tiers', '1', 1, 'tier', '{"label":"a"}'::jsonb, NULL, 'deny_list', 'dry_run') RETURNING * INTO q;
+  INSERT INTO public.data_quarantine (run_id, source_id, table_name, row_id, conference_id, field, old_value, reason_code, writer)
+    VALUES ('dry', 14, 'course_sessions', '3f2b8c1e-9d4a-4c6e-8a51-0b7d2e9f4a10', 1, NULL, '{"start_date":"2027-01-01"}'::jsonb, 'replaced', 'dry_run');
   IF q.expires_at < now() + interval '29 days' OR q.expires_at > now() + interval '31 days' OR q.removed_at IS NULL OR q.restored_at IS NOT NULL THEN
     RAISE EXCEPTION 'data_quarantine defaults wrong'; END IF;
   INSERT INTO public.field_checks (run_id, conference_id, source_id, field, verdict, stored_value, page_value, detail, method)
@@ -409,7 +411,8 @@ BEGIN
   UPDATE public.source_health SET rag = 'amber' WHERE source_id = 14 AND run_date = current_date;
   SELECT count(*) INTO n FROM public.data_quarantine WHERE run_id = 'dry';
   RESET ROLE;
-  IF n <> 1 THEN RAISE EXCEPTION 'service_role insert/select failed (%)', n; END IF;
+  IF n <> 2 THEN RAISE EXCEPTION 'service_role insert/select failed (%)', n; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.data_quarantine WHERE run_id='dry' AND table_name='course_sessions' AND row_id = '3f2b8c1e-9d4a-4c6e-8a51-0b7d2e9f4a10') THEN RAISE EXCEPTION 'data_quarantine.row_id does not hold a session uuid'; END IF;
   IF (SELECT count(DISTINCT id) FROM public.field_checks WHERE run_id='dry') <> 3 THEN RAISE EXCEPTION 'field_checks ids'; END IF;
   IF (SELECT checked_at FROM public.field_checks WHERE run_id='dry' AND field='venue_name') IS NULL THEN RAISE EXCEPTION 'field_checks.checked_at default missing'; END IF;
   caught := FALSE;

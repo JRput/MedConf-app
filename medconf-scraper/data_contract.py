@@ -35,7 +35,8 @@ ContractContext(source_id, writer, today=date.today(), corpus=[], field_policy={
     sessions      the course_sessions as they will be stored (course rules: multi-city parent, online
                   format with in-person sessions, finished-on-insert).
     flagged       fields the contract refused earlier on this row: the remediator may write (fill, change
-                  OR null) only fields that are NULL or flagged (F4); every other remediator write to a non-NULL
+                  OR null) only fields that are NULL or flagged (F4; `abstract_open` False with no abstract deadline / note
+                  counts as NULL - `remediator_value_unset`); every other remediator write to a non-NULL
                   column is REMEDIATOR_OVERWRITE (bookkeeping columns - evidence, timestamps, region / country,
                   location_* - are exempt).
     methods       {field: method} for field_evidence ('extractor'|'structured'|'discovery'|'remediator'|
@@ -133,13 +134,13 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-08.1"
+CONTRACT_VERSION = "2026-12-08.2"
 
 __all__ = [
     "CONTRACT_VERSION", "contract_on", "ContractContext", "Rejection", "ConferenceVerdict", "TierVerdict",
     "SessionVerdict", "check_conference", "check_tiers", "check_sessions", "describes_event_strict",
     "title_is_navigation", "url_problem", "edition_years", "ALL_REASON_CODES", "EvidenceText",
-    "CPD_MAX_PER_DAY", "SITEWIDE_DEADLINE_MIN", "WINDOW_YEARS_BACK", "WINDOW_YEARS_AHEAD", "WRITERS",
+    "remediator_value_unset", "CPD_MAX_PER_DAY", "SITEWIDE_DEADLINE_MIN", "WINDOW_YEARS_BACK", "WINDOW_YEARS_AHEAD", "WRITERS",
 ]
 
 # ---------------------------------------------------------------- constants (Level 2, see the T2 report)
@@ -619,6 +620,18 @@ class _Work:
         return [r for r in self.rej if r.field == f]
 
 
+def remediator_value_unset(field: str, row: Optional[Dict[str, Any]]) -> bool:
+    """True when `field` of the stored `row` holds nothing the remediator would be overwriting: NULL / "" - and, for
+    `abstract_open`, a False with no abstract_deadline and no abstract_deadline_note (the default of an empty row: there is
+    no abstract information that False could be an answer about). A True, or a False beside a deadline / note, is a value."""
+    row = row or {}
+    v = row.get(field)
+    if v in (None, ""):
+        return True
+    return (field == "abstract_open" and v is False
+            and row.get("abstract_deadline") in (None, "") and row.get("abstract_deadline_note") in (None, ""))
+
+
 def check_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], ctx: ContractContext) -> ConferenceVerdict:
     """See the module docstring. Order: writer discipline -> title -> dates -> URLs -> location / course
     carry-ins -> evidence fields (venue, city, abstract deadline, CPD) -> description -> classification."""
@@ -634,7 +647,8 @@ def check_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], 
         if f in _BOOKKEEPING or f not in w.row:
             continue
         o = w.old.get(f)
-        if ctx.writer == "remediator" and o not in (None, "") and w.patch[f] != o and f not in ctx.flagged:
+        if (ctx.writer == "remediator" and not remediator_value_unset(f, w.old) and w.patch[f] != o
+                and f not in ctx.flagged):
             w.reject(f, REMEDIATOR_OVERWRITE, "the remediator fills only NULL or contract-flagged fields", mode="removed")
         elif f in ctx.authoritative and ctx.writer != "scraper" and w.patch[f] != o:
             w.reject(f, AUTHORITATIVE_FIELD, "the source's extractor owns this field", mode="removed")

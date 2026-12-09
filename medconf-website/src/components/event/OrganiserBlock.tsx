@@ -6,7 +6,7 @@ import type { Conference, SourceSummary } from '@/lib/types'
 const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
 /** True when the organiser named on the page is the listing society (by code or full name). */
-function sameBody(organiser: string, society: string): boolean {
+export function sameBody(organiser: string, society: string): boolean {
   const o = norm(organiser)
   const s = norm(society)
   const full = norm(societyInfo(society)?.name ?? '')

@@ -48,6 +48,14 @@ def _written(row: Dict[str, Any]) -> Any:
 _UNKNOWN = object()
 
 
+def _as_int(v: Any) -> Any:
+    """data_quarantine.row_id is text: the integer id of a conference / tier, else the value as it is."""
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return v
+
+
 def _same(a: Any, b: Any) -> bool:
     if a == b:
         return True
@@ -58,7 +66,7 @@ def _same(a: Any, b: Any) -> bool:
 
 
 def _restore_conference_field(db, client, row: Dict[str, Any], apply: bool) -> str:
-    field, cid = row.get("field"), row.get("conference_id") or row.get("row_id")
+    field, cid = row.get("field"), row.get("conference_id") or _as_int(row.get("row_id"))
     old, written = row.get("old_value"), _written(row)
     if not field or cid is None or old is None or written is _UNKNOWN or _same(old, written):
         return "noop"
@@ -79,7 +87,7 @@ def _restore_tier(db, client, row: Dict[str, Any], apply: bool, empty_at_start: 
     old, cid = row.get("old_value"), row.get("conference_id")
     if not isinstance(old, dict) or cid is None:
         return "noop"
-    tid = row.get("row_id") or old.get("id")
+    tid = old.get("id") or _as_int(row.get("row_id"))
     if tid is not None and (client.table("pricing_tiers").select("id").eq("id", tid).limit(1).execute().data or []):
         return "present"
     if cid not in empty_at_start:     # decided once per conference, BEFORE this call re-inserts its first tier

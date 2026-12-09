@@ -205,6 +205,9 @@ jobs:
           # most 40 AI rows and 300 s of description work, so a group of 11 sources stays inside the 120-minute job limit.
           DESCRIPTION_AT_SCRAPE: '1'
           DESCRIPTION_SCRAPE_MAX_SECONDS: '300'
+          # Brief F: the ONE data-contract switch, a repository variable (Settings > Variables). Unset = off. The foreman sets it
+          # (a comma list of source ids, or the agreed value) at release; the same variable feeds the remediator workflow.
+          DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
         run: python main.py --run-now --sources "${{ matrix.source_ids }}"
 
       - name: Upload scraper logs as build artifact
@@ -273,3 +276,143 @@ jobs:
           path: reports/coverage/*.*
           if-no-files-found: warn
           retention-days: 30
+
+  # Brief F nightly accuracy checks (added 2026-12-08; MISSION_BOARD_DATA_ACCURACY.md). Each job needs the scrape groups and
+  # runs even when a group failed, like coverage-check. Secrets: the two Supabase ones only (no AI keys, no write to the repo).
+  # GATE: accuracy and contradiction jobs go red on a red source only when the repository variable ACCURACY_GATE is 'on';
+  # otherwise they run with --no-fail (advisory) so the foreman can read the baseline night first and then turn the gate on.
+  # Reports hold event ids, titles and field values from public organiser pages only (active sources; no user data), and the
+  # repo is public, so artifacts are kept 3 days.
+  accuracy-sample:
+    name: Accuracy sample (shard ${{ matrix.shard }}/2)
+    needs: scrape
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install Python dependencies
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Re-read a sample of live events and compare every stored field
+        working-directory: medconf-scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          ACCURACY_GATE: ${{ vars.ACCURACY_GATE }}
+        run: |
+          NOFAIL=""
+          if [ "$ACCURACY_GATE" != "on" ]; then NOFAIL="--no-fail"; fi
+          python accuracy_report.py --sources all --shard ${{ matrix.shard }}/2 --budget-seconds 2700 --run-id acc-gh${{ github.run_id }}-${{ github.run_attempt }} $NOFAIL
+
+      - name: Upload accuracy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accuracy-report-shard-${{ matrix.shard }}-${{ github.run_id }}
+          path: reports/accuracy/**
+          if-no-files-found: ignore
+          retention-days: 3
+
+  contradiction-scan:
+    name: Contradiction scan
+    needs: scrape
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install Python dependencies
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Scan stored rows for contradictions
+        working-directory: medconf-scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          ACCURACY_GATE: ${{ vars.ACCURACY_GATE }}
+        run: |
+          NOFAIL=""
+          if [ "$ACCURACY_GATE" != "on" ]; then NOFAIL="--no-fail"; fi
+          python contradiction_scan.py --run-id con-gh${{ github.run_id }}-${{ github.run_attempt }} $NOFAIL
+
+      - name: Upload contradiction report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contradiction-report-${{ github.run_id }}
+          path: reports/accuracy/**
+          if-no-files-found: ignore
+          retention-days: 3
+
+  # Reports, never gates: nightly per-source health rows (+ the Monday admin notification), then the expiry purge of the
+  # quarantine holding table. Both steps must not turn the run red on their own.
+  source-health:
+    name: Source health and quarantine purge
+    needs: [accuracy-sample, contradiction-scan]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install Python dependencies
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build the per-source health rows
+        working-directory: medconf-scraper
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python source_health_report.py
+
+      - name: Purge expired quarantine rows
+        working-directory: medconf-scraper
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python tools/purge_quarantine.py --apply

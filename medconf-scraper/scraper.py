@@ -591,7 +591,11 @@ class _ContractRun:
     # ---- per-row helpers
     def challenges(self) -> int:
         fp = http_fetch.last_fetch_problem
-        return int(getattr(getattr(self.agent, "browser", None), "challenged_count", 0) or 0) + int(fp.get("blocked") or 0)
+        # An extractor that never navigates the browser (DETAIL_NAVIGATION False, API-fed detail) is judged on its own
+        # result: the browser's counter belongs to whatever page an earlier step left there, not to this read.
+        navigates = getattr(getattr(self.agent, "extractor", None), "DETAIL_NAVIGATION", True) is not False
+        browser_n = int(getattr(getattr(self.agent, "browser", None), "challenged_count", 0) or 0) if navigates else 0
+        return browser_n + int(fp.get("blocked") or 0)
 
     def mark(self, conference_id, outcome: str, dh: Optional[str] = None, seen: bool = True) -> None:
         self.outcomes[outcome] = self.outcomes.get(outcome, 0) + 1

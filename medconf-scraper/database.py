@@ -28,7 +28,7 @@ import description_boilerplate
 import data_contract
 import quarantine
 from config import SUPABASE_URL, SUPABASE_KEY
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 from typing import Optional, List, Dict, Any, Set
 
 logger = logging.getLogger(__name__)
@@ -351,6 +351,40 @@ def _description_quality_column_exists() -> bool:
     return _DESC_QUALITY_COLUMN["conferences"]
 
 
+_ORGANISER_COLUMN: Dict[str, bool] = {}
+
+
+def _organiser_column_exists() -> bool:
+    """True when conferences.organiser_name exists (migration 20261208000000 applied); probed once per process."""
+    if "conferences" in _ORGANISER_COLUMN:
+        return _ORGANISER_COLUMN["conferences"]
+    try:
+        supabase.table("conferences").select("organiser_name").limit(1).execute()
+        _ORGANISER_COLUMN["conferences"] = True
+    except Exception as e:  # noqa: BLE001
+        text = f"{getattr(e, 'code', '')} {e}"
+        if any(m in text for m in ("42703", "PGRST204", "does not exist")):
+            _ORGANISER_COLUMN["conferences"] = False
+            logger.warning("conferences.organiser_name column not found; the organiser will not be written this run")
+        else:
+            logger.warning(f"organiser_name probe failed ({type(e).__name__}); skipping the organiser this call")
+            return False
+    return _ORGANISER_COLUMN["conferences"]
+
+
+def _guard_organiser_name(data: Dict[str, Any]) -> None:
+    """`organiser_name` is a plain new column an extractor may emit (BSGE 2705 -> RCOG). It is written only when it has
+    a value (a read that names no organiser never changes the row, contract on or off) and only once the column exists
+    (until the data-accuracy migration lands a source that emits it must not break its own insert). Mutates `data`."""
+    if "organiser_name" not in data:
+        return
+    v = data["organiser_name"]
+    if not (isinstance(v, str) and v.strip()) or not _organiser_column_exists():
+        data.pop("organiser_name", None)
+    else:
+        data["organiser_name"] = v.strip()
+
+
 _SOCIETY_BY_SOURCE: Dict[Any, Optional[str]] = {}
 
 
@@ -406,6 +440,7 @@ def insert_conference(data: Dict[str, Any], ctx=None) -> Optional[int]:
     label = f"new {str(data.get('conference_name', ''))[:40]!r}"
     on, source_id = _contract_on_for(None, data, ctx=ctx)
     data.pop("_desc_blanked", None)
+    _guard_organiser_name(data)
     source_text = _source_text_of(data.pop("description", None), label)     # never sent to the table
     try:
         data.update(_normalise_location(data, "conferences", label))
@@ -450,6 +485,10 @@ def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existi
     nothing. OFF: `ctx` / `existing` are ignored, behaviour as before."""
     on, source_id = _contract_on_for(conference_id, existing, data, ctx=ctx)
     data.pop("_desc_blanked", None)
+    had_changes = bool(data)
+    _guard_organiser_name(data)
+    if had_changes and not data:
+        return                          # the change set held only an empty / not-yet-storable organiser_name
     if "description" in data:                                                # never sent to the table
         _store_source_text(conference_id, _source_text_of(data.pop("description"), f"id={conference_id}"))
         if not data:
@@ -592,9 +631,9 @@ def delete_course_sessions(course_id: int, ctx=None, reason: str = "replaced") -
         ctx = _need_ctx(ctx, f"delete_course_sessions course={course_id}", source_id)
         quarantine.require(supabase)
         stored = supabase.table("course_sessions").select("*").eq("course_id", course_id).execute().data or []
-        # row_id stays NULL: data_quarantine.row_id is a bigint and course_sessions ids are UUIDs (kept inside old_value)
-        quarantine.record(supabase, [_qrow(ctx, source_id, "course_sessions", reason, conference_id=course_id, old=r)
-                                     for r in stored])
+        # data_quarantine.row_id is text: the session's UUID goes in it (and stays inside old_value as well)
+        quarantine.record(supabase, [_qrow(ctx, source_id, "course_sessions", reason, row_id=r.get("id"),
+                                           conference_id=course_id, old=r) for r in stored])
     supabase.table("course_sessions").delete().eq("course_id", course_id).execute()
 
 
@@ -1089,6 +1128,14 @@ def mark_detail_read(conference_id: int, outcome: str, detail_hash: Optional[str
     supabase.table("conferences").update(patch).eq("id", conference_id).execute()
 
 
+def stamp_remediation_attempt(conference_id: int) -> None:
+    """The remediator's row-rotation bookkeeping: set `remediation_attempted_at` = now (UTC). Unconditional: no data
+    contract, no compare-and-swap, no quarantine - it is a timestamp about the remediator's own visit, never a value about
+    the event. Raises nothing the caller must handle beyond the client's own errors (the runner logs and goes on)."""
+    supabase.table("conferences").update(
+        {"remediation_attempted_at": datetime.now(timezone.utc).isoformat()}).eq("id", conference_id).execute()
+
+
 def unarchive_conference(conference_id: int, reason: str, ctx=None) -> bool:
     """A re-read that finds future dates un-archives the row (F2). Logs the change; contract ON copies the old
     `archived = true` to data_quarantine first (and needs `ctx`). Compare-and-swap on archived = true. True when it landed."""
@@ -1438,13 +1485,13 @@ def patch_course_session(session_id: Any, patch: Dict[str, Any], *, expected: Op
         copies = []
         for _s, code, detail in verdict.rejected:
             _log_rejection(ctx, source_id, f"course={course_id} session={session_id}", "course_sessions", None, code, detail)
-            copies.append(_qrow(ctx, source_id, "course_sessions", code, conference_id=course_id,
+            copies.append(_qrow(ctx, source_id, "course_sessions", code, row_id=session_id, conference_id=course_id,
                                 new={"session_id": session_id, "proposed": patch}))
         quarantine.record(supabase, copies)
         return False
     row = {k: v for k, v in verdict.kept[0].items() if k in patch}
     quarantine.record(supabase, [
-        _qrow(ctx, source_id, "course_sessions", "repaired", conference_id=course_id, field=k, old=ex.get(k),
+        _qrow(ctx, source_id, "course_sessions", "repaired", row_id=session_id, conference_id=course_id, field=k, old=ex.get(k),
               new={"session_id": session_id, "proposed": patch[k], "written": row.get(k)})
         for k in row if ex.get(k) not in (None, "") and ex.get(k) != row.get(k)])
     if not row:

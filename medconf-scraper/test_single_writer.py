@@ -13,17 +13,11 @@ non-test module under medconf-scraper fails on any other module that
 
 Test files are not scanned. database.py (the gate) and quarantine.py (writes only `data_quarantine`) are exempt.
 
-PENDING_REMEDIATOR: remediator/runner.py still writes the tables directly until the remediator ticket (T4c) switches its callers to
-database.remediator_patch / remediator_insert_tiers / remediator_replace_tiers. Those known offenders - and only those - are
-allow-listed here, REPORTED as a warning on every run, and an allow-list entry that no longer offends FAILS the test, so the
-foreman deletes the constant when T4c is merged.
-
 SINGLE_WRITER_SCAN_EXTRA=<dir> adds one more directory to the scan (used to show the test red on the pre-change tools).
 """
 import ast
 import os
 import re
-import warnings
 
 import pytest
 
@@ -35,13 +29,6 @@ WRITE_METHODS = frozenset({"insert", "update", "upsert", "delete"})
 TIER_RPCS = frozenset({"remediator_insert_tiers_if_empty", "remediator_replace_tiers_if_zero_or_generic"})
 REST_WRITE_METHODS = frozenset({"patch", "post", "put", "delete", "request"})
 REST_RX = re.compile(r"rest/v1/(?:conferences|pricing_tiers|course_sessions)\b")
-
-# Known remediator offenders, allow-listed until the remediator ticket (T4c) has merged; the foreman deletes this constant
-# (and the two allow-list tests) after the merge. Paths relative to medconf-scraper/.
-# 2026-12-08 23:30: remediator/runner.py in this worktree already writes through database.remediator_* (T4c landed there), so no
-# entry is needed any more; the mechanism stays (an entry that no longer offends fails the test) until the foreman removes it.
-PENDING_REMEDIATOR = ()
-
 
 # ------------------------------------------------------------------------------------------------ scanner
 
@@ -215,32 +202,22 @@ def scan_tree(extra=None):
     return files, offenders
 
 
-def _split(offenders):
-    pending = [o for o in offenders if o[0] in PENDING_REMEDIATOR]
-    return pending, [o for o in offenders if o[0] not in PENDING_REMEDIATOR]
-
-
 # ------------------------------------------------------------------------------------------------ the tree tests
 
 def test_no_module_but_database_writes_conferences_pricing_tiers_or_course_sessions():
     files, offenders = scan_tree(os.environ.get("SINGLE_WRITER_SCAN_EXTRA"))
     assert len(files) > 150, "the scan found almost no modules (cwd-relative glob?)"
-    pending, real = _split(offenders)
-    if pending:
-        warnings.warn(f"PENDING_REMEDIATOR: {len(pending)} known remediator write(s) still allow-listed "
-                      f"(remove the constant after the remediator ticket T4c merges): "
-                      + "; ".join(f"{f}:{ln}" for f, ln, _ in pending), UserWarning)
-    assert real == [], "\n" + "\n".join(f"{f}:{ln}  {why}" for f, ln, why in real)
+    assert offenders == [], "\n" + "\n".join(f"{f}:{ln}  {why}" for f, ln, why in offenders)
 
 
-def test_pending_remediator_allowlist_is_exactly_the_remediator_offenders():
-    """Reports the allow-list; fails when an entry no longer offends (T4c landed: delete PENDING_REMEDIATOR)."""
-    _files, offenders = scan_tree()
-    offending_files = {o[0] for o in offenders}
-    stale = [p for p in PENDING_REMEDIATOR if p not in offending_files]
-    assert not stale, f"PENDING_REMEDIATOR entries that no longer write the tables - remove them: {stale}"
-    assert all(p.startswith("remediator/") for p in PENDING_REMEDIATOR), "only remediator offenders may be allow-listed"
-    print("PENDING_REMEDIATOR (known, allow-listed):", ", ".join(f"{f}:{ln}" for f, ln, _ in _split(offenders)[0]))
+def test_a_planted_offender_fails_the_tree_scan(tmp_path):
+    """The scan is red on a module outside database.py that writes a protected table (the remediator no longer has an
+    allow-list: every direct write is an offender)."""
+    (tmp_path / "planted.py").write_text(
+        'def f(sb):\n    sb.table("conferences").update({"city": None}).eq("id", 1).execute()\n', encoding="utf-8")
+    _files, offenders = scan_tree(str(tmp_path))
+    assert [(o[1], o[2]) for o in offenders] == [(2, ".table() on a protected table then .update()")]
+    assert offenders[0][0].endswith("planted.py")
 
 
 def test_the_gate_itself_is_seen_writing():

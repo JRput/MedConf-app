@@ -268,13 +268,14 @@ _FORWARDED_DETAIL_KEYS = (
     "_centres", "_centres_complete",
     "_specialty_authoritative", "_location_authoritative",
     "_invitation_only", "_sessions_confirmed_empty", "_walk_incomplete",
+    "organiser_name",     # Brief F: the real organiser an extractor read (a plain column; database.py writes it when non-NULL)
 )
 
 
 # Brief F: shape header signatures an extractor may report (measured for every source; popped by scraper.py).
 _SHAPE_DETAIL_KEYS = ("_header_signatures",)
-# Brief F, data-contract sources only: extractor-supplied evidence texts and the real organiser name.
-_CONTRACT_DETAIL_KEYS = ("_evidence_texts", "organiser_name")
+# Brief F, data-contract sources only: extractor-supplied evidence texts (organiser_name travels for every source).
+_CONTRACT_DETAIL_KEYS = ("_evidence_texts",)
 
 
 def _forwarded_detail_keys(detail: Dict[str, Any], contract: bool = False) -> Dict[str, Any]:
@@ -431,33 +432,46 @@ class AgentLoop:
         if not booking_url:
             logger.warning(f"  No booking_url for '{title_short}' — using listing data only")
             return self._merge_shell_only(shell)
+        # Brief F wave-1 fix 1: an extractor that builds its detail entirely from an API feed (Advance HE) sets
+        # DETAIL_NAVIGATION False: the browser is never pointed at the event's own page (which may sit behind a
+        # challenge), the contract corpus is the extractor's `_evidence_texts` only, and nothing below reads the
+        # browser's held page (it still holds whatever an earlier event left there). Default True = unchanged.
+        navigates = getattr(self.extractor, "DETAIL_NAVIGATION", True) is not False
         try:
-            self.browser.navigate(booking_url)
-            # Let a client-side page draw before it is snapshotted (bounded, adaptive: ~1 s for a page that is
-            # already complete). The snapshot is the description reader's source text.
-            try:
-                from description_pages import wait_for_content
-                wait_for_content(self.browser.page)
-            except Exception as e:  # noqa: BLE001
-                logger.debug(f"  content wait skipped: {e}")
-            # Snapshot the event's OWN page right after navigating, BEFORE the extractor runs: several extractors
-            # (ESMO, RCOG, RCR, RCEM, SAM, SITC ...) walk the shared browser to registration / venue / abstract
-            # sub-pages and never come back (FV-B H1).
-            pre_html, pre_url = self._held_page()
-            guard = _LeaveGuard(self.browser, (booking_url, pre_url))
-            guard.install()
-            try:
+            if navigates:
+                self.browser.navigate(booking_url)
+                # Let a client-side page draw before it is snapshotted (bounded, adaptive: ~1 s for a page that is
+                # already complete). The snapshot is the description reader's source text.
+                try:
+                    from description_pages import wait_for_content
+                    wait_for_content(self.browser.page)
+                except Exception as e:  # noqa: BLE001
+                    logger.debug(f"  content wait skipped: {e}")
+                # Snapshot the event's OWN page right after navigating, BEFORE the extractor runs: several extractors
+                # (ESMO, RCOG, RCR, RCEM, SAM, SITC ...) walk the shared browser to registration / venue / abstract
+                # sub-pages and never come back (FV-B H1).
+                pre_html, pre_url = self._held_page()
+                guard = _LeaveGuard(self.browser, (booking_url, pre_url))
+                guard.install()
+                try:
+                    detail = self.extractor.extract_detail(
+                        page=self.browser.page,
+                        shell=shell,
+                        llm_call=self._llm_call,
+                    )
+                finally:
+                    guard.restore()
+                # scraper.py hands this page to description_scrape (stored main text + fingerprint). Popped there
+                # before validation. The post-extractor snapshot is used only when the browser is still on the event's
+                # own page (booking URL, or the URL it landed on after navigating); otherwise the pre-extractor one.
+                page_html, page_url = self._own_page_after(booking_url, pre_html, pre_url, (guard.html, guard.url))
+            else:
                 detail = self.extractor.extract_detail(
-                    page=self.browser.page,
+                    page=getattr(self.browser, "page", None),
                     shell=shell,
                     llm_call=self._llm_call,
                 )
-            finally:
-                guard.restore()
-            # scraper.py hands this page to description_scrape (stored main text + fingerprint). Popped there
-            # before validation. The post-extractor snapshot is used only when the browser is still on the event's
-            # own page (booking URL, or the URL it landed on after navigating); otherwise the pre-extractor one.
-            page_html, page_url = self._own_page_after(booking_url, pre_html, pre_url, (guard.html, guard.url))
+                page_html = page_url = None
             merged = self._merge_shell_and_detail(shell, detail)
             if page_html:
                 merged["_page_html"], merged["_page_url"] = page_html, page_url
@@ -468,11 +482,13 @@ class AgentLoop:
             # all (ESMO). Both popped by scraper.py.
             merged["_evidence"] = sorted(set(merged.get("_evidence") or []) | set(detail.get("_evidence") or []))
             merged["_evidence_aware"] = "_evidence" in detail
-            self._drop_nav_venue(merged)
+            if navigates:
+                self._drop_nav_venue(merged)
             self._stamp_own_page_tiers(merged, booking_url)
             self._stamp_own_page_fields(merged, booking_url)
-            self._ensure_submission_info(merged, booking_url)
-            self._discover_missing(merged, booking_url)
+            if navigates:      # both read the browser's held page: nothing of this event when it was never loaded
+                self._ensure_submission_info(merged, booking_url)
+                self._discover_missing(merged, booking_url)
             return merged
         except Exception as e:
             logger.warning(f"  Detail extraction failed for '{title_short}': {e}")
@@ -487,16 +503,19 @@ class AgentLoop:
 
     def _contract_soft_fields(self, merged: Dict[str, Any], detail: Dict[str, Any], page_html: Optional[str]) -> None:
         """Data-contract sources only (Brief F, item 10). Specialty v2 on the title + the page's MAIN content
-        (never menus / related blocks) unless the extractor marked `_specialty_authoritative`; a v2 miss keeps the
-        extractor's value. organiser_name: the extractor's own key wins; else extractors.organiser.find_organiser
-        when that module exists. Never raises."""
+        (never menus / related blocks), but ONLY for an extractor class that opts in (`SPECIALTY_V2 = True`) AND
+        returned no specialty of its own: extractors decide v2 themselves through `classify_specialty_for_source` /
+        `specialty_or_default`, so a fixed-label society (BTOG / ESMO / AACR / SAM) keeps its label (the 2026-12-08
+        dry run flipped BTOG 1628 Oncology -> General Practice here). `_specialty_authoritative` is still honoured.
+        organiser_name: the extractor's own key wins; else extractors.organiser.find_organiser when that module
+        exists. Never raises."""
         try:
-            if not merged.get("_specialty_authoritative"):
+            opted_in = getattr(getattr(self, "extractor", None), "SPECIALTY_V2", False) is True
+            if opted_in and not merged.get("specialty") and not merged.get("_specialty_authoritative"):
                 from extractors.specialty_classifier import classify_specialty
                 v2 = classify_specialty(merged.get("conference_name"), _main_content_text(page_html), v2=True)
                 if v2:
-                    if v2 != merged.get("specialty"):
-                        logger.info(f"  specialty v2: {merged.get('specialty')!r} -> {v2!r}")
+                    logger.info(f"  specialty v2: None -> {v2!r}")
                     merged["specialty"] = v2
                     merged["_specialty_v2"] = True     # deterministic: kept even when the AI budget is spent
         except Exception as e:  # noqa: BLE001

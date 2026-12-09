@@ -10,6 +10,7 @@ FAIL CLOSED: a contract-on write must not run without its copy. `record()` / `re
 table is absent (migration not applied) or the insert fails; database.py lets that propagate, so nothing is written.
 
 ROW SHAPE (one row per removed / replaced / refused value; Level-2 granularity, recorded in the board log):
+  * `row_id` is TEXT (a course_sessions id is a UUID): always stored as a string - the id of the removed row.
   * conferences, one field:  table_name 'conferences', row_id = conference id, field = column,
         old_value = the stored value that was there (NULL when there was none),
         new_value = {"proposed": <what the writer tried to store>, "written": <what the contract stored>}
@@ -19,7 +20,7 @@ ROW SHAPE (one row per removed / replaced / refused value; Level-2 granularity, 
   * pricing_tiers: one row per tier, field NULL.
         replaced / deleted stored tier: row_id = tier id, old_value = the tier row as stored, new_value NULL
         (restore re-inserts it); refused proposal: row_id NULL, old_value NULL, new_value = the tier as proposed.
-  * course_sessions: same, one row per session (old_value = the session row as stored).
+  * course_sessions: same, one row per session (row_id = the session's UUID, old_value = the session row as stored).
   * conferences.archived (un-archive): field 'archived', old_value true, new_value {"proposed": false, "written": false}.
 """
 from __future__ import annotations
@@ -87,14 +88,14 @@ def require(client) -> None:
 
 
 def make_row(*, run_id: str, source_id: Optional[int], table_name: str, reason_code: str, writer: Optional[str],
-             row_id: Optional[int] = None, conference_id: Optional[int] = None, field: Optional[str] = None,
+             row_id: Any = None, conference_id: Optional[int] = None, field: Optional[str] = None,
              old_value: Any = None, new_value: Any = None) -> Dict[str, Any]:
     """One data_quarantine row (JSON-safe)."""
     if table_name not in ("conferences", "pricing_tiers", "course_sessions"):
         raise ValueError(f"data_quarantine.table_name {table_name!r} is not allowed")
     return {
         "run_id": str(run_id), "source_id": source_id, "table_name": table_name,
-        "row_id": row_id, "conference_id": conference_id, "field": field,
+        "row_id": None if row_id is None else str(row_id), "conference_id": conference_id, "field": field,
         "old_value": json_safe(old_value), "new_value": json_safe(new_value),
         "reason_code": str(reason_code), "writer": writer,
     }
@@ -120,10 +121,11 @@ def record(client, rows: Iterable[Dict[str, Any]]) -> List[int]:
     return ids
 
 
-def attach(client, ids: Iterable[int], *, conference_id: Optional[int] = None, row_id: Optional[int] = None) -> None:
+def attach(client, ids: Iterable[int], *, conference_id: Optional[int] = None, row_id: Any = None) -> None:
     """Best effort: after an insert gave the new row its id, stamp it on the copies made for that row."""
     ids = list(ids)
-    patch = {k: v for k, v in (("conference_id", conference_id), ("row_id", row_id)) if v is not None}
+    patch = {k: v for k, v in (("conference_id", conference_id),
+                               ("row_id", None if row_id is None else str(row_id))) if v is not None}
     if not ids or not patch:
         return
     try:
@@ -182,6 +184,41 @@ def fetch(client, *, source_id: Optional[int] = None, reason: Optional[str] = No
         if len(batch) < PAGE:
             return out
         offset += PAGE
+
+
+RESTORED_KEEP_DAYS = 30
+
+
+def _paged(make_query) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    offset = 0
+    while True:
+        batch = make_query().order("id").range(offset, offset + PAGE - 1).execute().data or []
+        out += batch
+        if len(batch) < PAGE:
+            return out
+        offset += PAGE
+
+
+def expired(client, now: Optional[_dt.datetime] = None, restored_keep_days: int = RESTORED_KEEP_DAYS) -> List[Dict[str, Any]]:
+    """Copies that may be deleted: past `expires_at` (30 days after removal), and copies restored more than
+    `restored_keep_days` days ago. Oldest first, no duplicates. Wave-1 fix 7(b): the retention of the holding table."""
+    now = now or _dt.datetime.now(_dt.timezone.utc)
+    cutoff = (now - _dt.timedelta(days=restored_keep_days)).isoformat()
+    by_id: Dict[Any, Dict[str, Any]] = {}
+    for r in _paged(lambda: client.table(TABLE).select("*").lt("expires_at", now.isoformat())):
+        by_id[r["id"]] = r
+    for r in _paged(lambda: client.table(TABLE).select("*").not_.is_("restored_at", "null").lt("restored_at", cutoff)):
+        by_id[r["id"]] = r
+    return [by_id[k] for k in sorted(by_id)]
+
+
+def delete_ids(client, ids: Iterable[int]) -> int:
+    """Delete the copies with these ids (the retention purge). Raises on failure: a purge that did not happen is not silent."""
+    ids = list(ids)
+    for i in range(0, len(ids), 200):
+        client.table(TABLE).delete().in_("id", ids[i:i + 200]).execute()
+    return len(ids)
 
 
 def flagged_fields(client, conference_id: int, days: int = 30) -> Set[str]:

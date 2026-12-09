@@ -718,11 +718,12 @@ def test_merge_forwards_contract_keys_only_when_on():
               "_header_signatures": ["a | b"]}
     off = _bare_agent(False)._merge_shell_and_detail(shell, detail)
     on_ = _bare_agent(True)._merge_shell_and_detail(shell, detail)
-    assert "organiser_name" not in off and "_evidence_texts" not in off
-    assert on_["organiser_name"] == "BSGE" and on_["_evidence_texts"]
+    assert "_evidence_texts" not in off
+    assert off["organiser_name"] == on_["organiser_name"] == "BSGE"      # a plain column: forwarded with the switch off too (fix wave 1)
+    assert on_["_evidence_texts"]
     assert off["_header_signatures"] == ["a | b"]                    # measurement key, popped by scraper.py
     base = _bare_agent(False)._merge_shell_and_detail(shell, {})
-    assert set(off) - set(base) == {"_header_signatures"}
+    assert set(off) - set(base) == {"_header_signatures", "organiser_name"}
 
 
 def test_llm_call_refused_when_the_ai_budget_is_spent(monkeypatch):
@@ -743,20 +744,24 @@ def test_llm_call_refused_when_the_ai_budget_is_spent(monkeypatch):
 
 
 def test_specialty_v2_on_main_content_unless_authoritative(monkeypatch):
+    """Fix wave 1: v2 runs here only for an extractor class with SPECIALTY_V2 = True that returned no specialty."""
     html = ("<html><body><nav><a>Cardiology</a><a>Dermatology</a></nav><main><h1>Annual meeting</h1>"
             "<p>The programme covers lung cancer screening and thoracic oncology for every delegate.</p>"
             "</main></body></html>")
     a = _bare_agent(True)
-    merged = {"conference_name": "Annual meeting 2027", "specialty": "General Practice"}
+    a.extractor = type("Opted", (), {"SPECIALTY_V2": True})()
+    merged = {"conference_name": "Annual meeting 2027", "specialty": None}
     a._contract_soft_fields(merged, {}, html)
     from extractors.specialty_classifier import classify_specialty
     expected = classify_specialty("Annual meeting 2027", llm_agent._main_content_text(html), v2=True)
-    assert merged["specialty"] == (expected or "General Practice")
+    assert merged["specialty"] == expected
     assert "cardiology" not in llm_agent._main_content_text(html).lower()   # menus never reach the classifier
-    merged = {"conference_name": "Annual meeting 2027", "specialty": "Resuscitation",
-              "_specialty_authoritative": True}
+    merged = {"conference_name": "Annual meeting 2027", "specialty": "Resuscitation"}      # extractor decided
     a._contract_soft_fields(merged, {}, html)
     assert merged["specialty"] == "Resuscitation"
+    merged = {"conference_name": "Annual meeting 2027", "specialty": None, "_specialty_authoritative": True}
+    a._contract_soft_fields(merged, {}, html)
+    assert merged["specialty"] is None
 
 
 def test_organiser_hook_only_when_the_extractor_did_not_name_one(monkeypatch):

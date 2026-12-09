@@ -122,6 +122,8 @@ jobs:
           KIMI_VISION_MODEL_CHAIN: "nvidia/nemotron-3.5-super-vl-120b-a12b,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,mistralai/mistral-large-4-1t-a52b"
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          # Brief F: the same repository variable as scrape-daily.yml (unset = off). Never a literal here.
+          DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
         run: python -m remediator --sources "${{ matrix.source_ids }}"
 
       - name: Save learned patterns
@@ -274,6 +276,7 @@ jobs:
           KIMI_VISION_MODEL_CHAIN: "nvidia/nemotron-3.5-super-vl-120b-a12b,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,mistralai/mistral-large-4-1t-a52b"
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
         run: python -m remediator --source 1000
 
   # Code-only description fact check (round C, 2026-12-06): compares the dates / venue / city a description states with the event's

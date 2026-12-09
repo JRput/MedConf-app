@@ -23,3 +23,9 @@ All gating via data_contract.contract_on(source_id). When the contract is ON for
 - remediator_replace_tiers(conference_id: int, tiers: list, ctx, conf: dict) -> int   # RPC remediator_replace_tiers_if_zero_or_generic after check_tiers (+ quarantine of the replaced tiers)
 - replace_rpc_available() -> bool
 - publish_description(conference_id: int, new_description, expected_old, quality: str, extra: Optional[dict]=None) -> bool   # the description writer's CAS update (moved from description_backup.py); only callable by description_backup
+- stamp_remediation_attempt(conference_id: int) -> None   # fix wave 1: the remediator's row-rotation bookkeeping; sets `remediation_attempted_at` = now (UTC), unconditionally: no contract, no ctx, no compare-and-swap, no quarantine (a timestamp about the remediator's visit, never a value about the event). remediator/runner.py uses it instead of `remediator_patch(..., "remediation_attempted_at", ...)`.
+
+## Fix wave 1 additions (no change to the signatures above)
+- insert_conference / update_conference: `organiser_name` (new plain column) is written only when it is a non-empty string and the column exists (probed once per process, like `country`); a NULL / empty / not-yet-storable value is dropped from the write, contract on or off, so a read that names no organiser never changes a row.
+- data_quarantine.row_id is TEXT: conference / tier ids are stored as their decimal string, a course_sessions row by its UUID (`quarantine.make_row` stringifies). `quarantine.expired(client)` / `quarantine.delete_ids(client, ids)` are the retention purge (`tools/purge_quarantine.py`, dry run by default): copies past `expires_at`, and copies restored more than 30 days ago.
+- data_contract.remediator_value_unset(field, row): for writer='remediator' a stored `abstract_open = False` with no abstract_deadline and no abstract_deadline_note counts as unset (CONTRACT_VERSION 2026-12-08.2).

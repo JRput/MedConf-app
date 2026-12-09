@@ -148,7 +148,7 @@ CREATE TABLE IF NOT EXISTS public.data_quarantine (
   run_id        text NOT NULL,
   source_id     integer,
   table_name    text NOT NULL CHECK (table_name IN ('conferences','pricing_tiers','course_sessions')),
-  row_id        bigint,
+  row_id        text,                -- conferences / pricing_tiers: the id as text; course_sessions: the session's UUID
   conference_id integer,
   field         text,
   old_value     jsonb,

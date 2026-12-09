@@ -145,7 +145,7 @@ def test_insert_on_stores_the_verdict_with_evidence_and_copies_the_refused_value
     cp = sb.tables["data_quarantine"]
     assert [(c["field"], c["reason_code"], c["old_value"]) for c in cp] == [("venue_name", dc.NO_EVIDENCE, None)]
     assert cp[0]["new_value"] == {"proposed": "Imaginary Palace", "written": None}
-    assert cp[0]["conference_id"] == new_id and cp[0]["row_id"] == new_id          # attached after the insert
+    assert cp[0]["conference_id"] == new_id and cp[0]["row_id"] == str(new_id)          # attached after the insert (row_id is text)
     order = [w[1] for w in sb.log if w[0] == "insert"]
     assert order.index("data_quarantine") < order.index("conferences")
     assert database.contract_stats() == {14: {dc.NO_EVIDENCE: 1}}
@@ -269,7 +269,7 @@ def test_delete_tiers_and_sessions_on_copy_the_stored_rows_first(monkeypatch, on
     database.delete_pricing_tiers(1, ctx=ctx(), reason="redetail")
     database.delete_course_sessions(1, ctx=ctx())
     cp = sb.tables["data_quarantine"]
-    assert [(c["table_name"], c["reason_code"], c["row_id"]) for c in cp] == [("pricing_tiers", "redetail", 5), ("course_sessions", "replaced", None)]
+    assert [(c["table_name"], c["reason_code"], c["row_id"]) for c in cp] == [("pricing_tiers", "redetail", "5"), ("course_sessions", "replaced", "u-1")]
     assert cp[1]["old_value"]["id"] == "u-1"
     order = [(w[0], w[1]) for w in sb.log if w[0] in ("insert", "delete")]
     assert order == [("insert", "data_quarantine"), ("delete", "pricing_tiers"), ("insert", "data_quarantine"), ("delete", "course_sessions")]
@@ -382,7 +382,7 @@ def test_remediator_tiers_on_check_first_and_quarantine_replaced_tiers(monkeypat
     sent = sb.rpc_log[0][1]["p_tiers"]
     assert [t["tier_label"] for t in sent] == ["Delegate"] and sent[0]["evidence_text"] and "conference_id" not in sent[0]
     cp = sb.tables["data_quarantine"]
-    assert {(c["reason_code"], c["row_id"]) for c in cp} == {("fee_hotel", None), ("replaced", 5)}
+    assert {(c["reason_code"], c["row_id"]) for c in cp} == {("fee_hotel", None), ("replaced", "5")}
 
 
 def test_remediator_replace_that_changes_nothing_drops_its_copies(monkeypatch, on):
