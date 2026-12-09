@@ -461,6 +461,15 @@ class EanmExtractor(BaseExtractor):
 
         # Fees: nothing published; "free" only if the text says so.
         out["pricing_tiers"] = self._pricing(body_flat)
+        # FW10: a UCG Conferences event publishes its passes on its own site's /registration page, one tab per price
+        # phase (Earlybird / Final / Virtual). Read every tab there; discovery's sweep of the homepage summary list (no
+        # tab names: the in-person label appears twice) could only keep the Virtual rows.
+        if not out["pricing_tiers"] and not own:
+            ucg = self._ucg_pricing(title, ext_url)
+            if ucg:
+                out["pricing_tiers"], ev = ucg
+                if ev:
+                    out["_evidence_texts"] = ev
 
         # Soft fields.
         out.update(self._soft_fields(title, body, ext_url, own, llm_call, shell, society,
@@ -610,6 +619,177 @@ class EanmExtractor(BaseExtractor):
                 "early_bird_deadline": None,
             }]
         return []
+
+    # ------------------------------------------------------------------ #
+    # FW10: UCG Conferences registration page (third-party events)
+    # ------------------------------------------------------------------ #
+    _UCG_HOSTS = ("ucgconferences.com", "utilitarianconferences.com")
+    _UCG_PASS_HEAD = re.compile(r"(?i)^\s*1\s*·\s*choose your pass")
+    _UCG_PASS_END = re.compile(r"(?i)^\s*(?:2\s*·\s*add-?ons|order summary|continue to your details)")
+    _UCG_PRICE = re.compile(r"^\s*([$€£])\s?([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*$")
+    _UCG_ENDS = re.compile(r"(?i)^\s*ends\s+\w+")
+    _UCG_NOISE = re.compile(r"^\s*(?:[−+-]|\d{1,2})\s*$")
+    # Level 2 (FW10): mandatory side items, add-on credits and trade packages are not tickets; a CME/CPD pass that
+    # includes attendance is ("30 CME/CPD Credits + Attendance").
+    _UCG_SIDE = re.compile(r"(?i)\bcertificate\b|\babstract\b|\breview fee\b|\bpublication\b|\bvisa\b|\bexhibit|"
+                           r"\bsponsor|\bsubtotal\b|\btotal\b|\bvoucher\b")
+    _UCG_CREDITS_ONLY = re.compile(r"(?i)\bcredits?\b")
+
+    @classmethod
+    def ucg_registration_url(cls, ext_url: str) -> Optional[str]:
+        """https://<event>.ucgconferences.com/registration for a UCG event subdomain, else None."""
+        host = (urlparse(ext_url or "").netloc or "").lower().split(":")[0]
+        for h in cls._UCG_HOSTS:
+            if host.endswith("." + h):
+                sub = host[: -len(h) - 1]
+                if sub and sub not in ("www", "register", "api"):
+                    return f"https://{host}/registration"
+        return None
+
+    @classmethod
+    def ucg_tab_names(cls, text: str) -> List[str]:
+        """The price-phase tab names of the pass picker: the lines right above an "ends <date>" line, between the
+        "1 · Choose your pass" heading and the first ticket."""
+        lines = [ln.strip() for ln in (text or "").split("\n") if ln.strip()]
+        start = next((i for i, ln in enumerate(lines) if cls._UCG_PASS_HEAD.match(ln)), None)
+        if start is None:
+            return []
+        names: List[str] = []
+        for i in range(start + 1, min(len(lines) - 1, start + 16)):
+            if cls._UCG_ENDS.match(lines[i + 1]) and not cls._UCG_PRICE.match(lines[i]) and len(lines[i]) <= 30:
+                names.append(lines[i])
+        return names
+
+    @classmethod
+    def ucg_pass_tiers(cls, tab: str, text: str) -> List[Dict[str, Any]]:
+        """Tickets of one tab of the pass picker (the tab's rendered page text): each '<name> / [(note)] / $N' card under
+        "1 · Choose your pass", up to "2 · Add-ons" (visa letter, paper publication, co-author, rooms, breakfast) or the
+        order summary (subtotal / total) - those are never read. Labels (Level 2): "In person · <tab> · <ticket>" for a
+        price-phase tab, "Virtual · <ticket>" for the Virtual tab (its tickets already say Virtual; the word is not
+        repeated)."""
+        lines = [ln.strip() for ln in (text or "").split("\n") if ln.strip()]
+        start = next((i for i, ln in enumerate(lines) if cls._UCG_PASS_HEAD.match(ln)), None)
+        if start is None:
+            return []
+        virtual = bool(re.search(r"(?i)\bvirtual\b|\bonline\b", tab))
+        tab_names = set(cls.ucg_tab_names(text))
+        tiers: List[Dict[str, Any]] = []
+        buf: List[str] = []          # the text lines of the card being read: name, then note / description lines
+        for ln in lines[start + 1:]:
+            if cls._UCG_PASS_END.match(ln):
+                break
+            if cls._UCG_ENDS.match(ln) or cls._UCG_NOISE.match(ln) or ln in tab_names:
+                continue
+            m = cls._UCG_PRICE.match(ln)
+            if not m:
+                buf.append(ln)
+                continue
+            card, buf = buf, []
+            if not card:
+                continue
+            note = next((x for x in card[1:] if x.startswith("(") and x.endswith(")")), "")
+            ticket = f"{card[0]} {note}".strip()
+            if cls._UCG_SIDE.search(ticket):
+                continue
+            if cls._UCG_CREDITS_ONLY.search(ticket) and not re.search(r"(?i)\battendance\b", ticket):
+                continue
+            label = ("Virtual · " + re.sub(r"(?i)^virtual\s+", "", ticket)) if virtual else f"In person · {tab} · {ticket}"
+            tiers.append({"tier_label": label, "price_gbp": float(m.group(2).replace(",", "")),
+                          "currency": {"$": "USD", "€": "EUR", "£": "GBP"}[m.group(1)],
+                          "is_early_bird": bool(re.search(r"(?i)\bearly", tab)) and not virtual,
+                          "early_bird_deadline": None})
+        return tiers
+
+    @staticmethod
+    def _names_event(title: str, text: str) -> bool:
+        norm = lambda s: re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()  # noqa: E731
+        t = norm(title)
+        return len(t) >= 12 and t in norm(text)
+
+    @classmethod
+    def ucg_tiers_from_tabs(cls, title: str, url: str, tabs: Dict[str, str]) -> Tuple[List[Dict[str, Any]], List[dict]]:
+        """(tiers, evidence texts) from {tab name: that tab's page text}. Fail closed: nothing when a tab's text does not
+        name the event or when two tabs show the same pass list (the click did not switch the phase)."""
+        tiers: List[Dict[str, Any]] = []
+        ev: List[dict] = []
+        seen_lists = []
+        for tab, text in tabs.items():
+            if not cls._names_event(title, text):
+                logger.info(f"EANM/UCG: {url} tab {tab!r} does not name {title[:60]!r}; fees not read")
+                return [], []
+            lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
+            s = next((i for i, ln in enumerate(lines) if cls._UCG_PASS_HEAD.match(ln)), None)
+            e = next((i for i, ln in enumerate(lines) if s is not None and i > s and cls._UCG_PASS_END.match(ln)), None)
+            block = tuple(lines[s:e]) if s is not None else ()
+            if not block or block in seen_lists:
+                logger.info(f"EANM/UCG: {url} tab {tab!r} shows no pass list of its own; fees not read")
+                return [], []
+            seen_lists.append(block)
+            got = cls.ucg_pass_tiers(tab, text)
+            for t in got:
+                t["evidence_url"] = url
+                t["evidence_identity"] = "strong"
+            tiers.extend(got)
+            # the evidence is the tab's pass picker itself ("1 · Choose your pass" up to the add-ons): the page header
+            # above it (the event name "... Conference & Exhibition" reads as an exhibitor heading to fee_rules) and the
+            # add-ons / order summary below it are not where a ticket price is read
+            ev.append({"url": url, "identity": "strong", "kind": "subpage", "text": "\n".join(block)})
+        return tiers, ev
+
+    def _ucg_pricing(self, title: str, ext_url: str) -> Optional[Tuple[List[Dict[str, Any]], List[dict]]]:
+        """FW10: read the UCG registration page's pass tabs in the run's browser (a fresh tab, closed after). robots.txt
+        is respected; nothing but tab clicks (no form, no checkout). None when the page cannot be read."""
+        url = self.ucg_registration_url(ext_url)
+        if not url:
+            return None
+        cache = self.__dict__.setdefault("_ucg_cache", {})
+        if url in cache:
+            return cache[url]
+        cache[url] = None
+        try:
+            import robots_gate
+            if not robots_gate.allowed(url):
+                return None
+        except Exception:  # noqa: BLE001
+            return None
+        held = getattr(getattr(self, "browser", None), "page", None)
+        if held is None:
+            return None
+        tabs: Dict[str, str] = {}
+        p = ctx = None
+        try:
+            # the production fetch path's fresh context and its DEFAULT agent (http_fetch._fetch_via_browser): the held
+            # page comes from Browser.new_page(), whose context refuses a second page
+            ctx = held.context.browser.new_context(user_agent=_http_fetch.DEFAULT_USER_AGENT)
+            p = ctx.new_page()
+            p.goto(url, wait_until="load", timeout=30000)
+            p.get_by_text("Choose your pass").first.wait_for(timeout=15000)   # the picker renders client-side
+            first = p.evaluate("() => document.body.innerText") or ""
+            for name in self.ucg_tab_names(first)[:4]:
+                p.get_by_text(name, exact=True).first.click(timeout=5000)
+                p.wait_for_timeout(1200)
+                tabs[name] = (p.evaluate("() => document.body.innerText") or "")[:60000]
+        except Exception as e:  # noqa: BLE001
+            logger.info(f"EANM/UCG: {url} not read ({type(e).__name__}: {str(e)[:160]})")
+            return None
+        finally:
+            for obj in (p, ctx):
+                try:
+                    if obj is not None:
+                        obj.close()
+                except Exception:  # noqa: BLE001
+                    pass
+        if not tabs:
+            return None
+        tiers, ev = self.ucg_tiers_from_tabs(title, url, tabs)
+        try:
+            import evidence
+            if not evidence.capturing():
+                ev = []
+        except Exception:  # noqa: BLE001
+            ev = []
+        cache[url] = (tiers, ev) if tiers else None
+        return cache[url]
 
     @staticmethod
     def _first_paragraph(body: str) -> Optional[str]:

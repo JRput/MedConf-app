@@ -341,3 +341,104 @@ def test_foreman_prefw8_booking_url_stamp_stays_on_an_incomplete_walk(monkeypatc
     stored = [_st("Delegate", 250, 7, evidence_url=BOOK)]
     sb, _res = _run(monkeypatch, stored, proposals=[tier("Delegate", 275)], conf=row(booking_url=BOOK), partial_read=True)
     assert unchanged(sb, stored) and flags() == 1
+
+
+# ============================================================================================ FW10 safety net
+# Owner rule 2026-12-09 acceptance "no genuine ticket price lost on any source": a read judged complete must not drop a stored
+# price tonight's pages still show next to its label (dry run on 4e0978c: BTOG #1628, RCSEng #534 / #542, EANM #2250 / #2261).
+# The correct replacements of that run must still go through (ESMO #883 relabel, RCGP #2044 early bird ended, BTOG junk).
+# Each test marked "red on 4e0978c" failed on the code before FW10 (red run recorded in the FW10-T1 report).
+STILL = "stored_price_still_on_page"          # = database.STORED_PRICE_STILL_ON_PAGE (literal: the red run imports old code)
+
+
+def _page(*lines, head="Registration fees"):
+    return E(URL, "own_page", "page", "AKI Course 2027\n" + ABOUT + "\nVenue: Hotel Bedruthan, Leeds\n" + head + "\n"
+             + "\n".join(lines))
+
+
+def test_fw10_btog_stored_rate_still_on_the_page_keeps_the_set_and_flags(monkeypatch, on, caplog):
+    """red on 4e0978c: BTOG #1628 - the page still prints 'Non-sponsors industry rate £360'; tonight's parse missed it and
+    the complete-looking read replaced the stored set without it. Now nothing changes and the conference is flagged."""
+    stored = [_st("Full rate", 600, 7), _st("Non-sponsors industry rate", 360, 8)]
+    page = _page("Full rate for Drs with CCT: £600", "Non-sponsors industry rate: £360")
+    with caplog.at_level(logging.INFO, logger="database"):
+        sb, res = _run(monkeypatch, stored, proposals=[tier("Full rate for Drs with CCT", 600)], corpus=[page])
+    assert unchanged(sb, stored) and res["unconfirmed"] == 1 and res["removed"] == 0 and flags() == 1
+    (line,) = [m for m in caplog.messages if FLAG in m]
+    assert f"conditions={STILL}" in line and f"{STILL}=1" in line and "Non-sponsors industry rate 360" in line
+
+
+def test_fw10_condition_code_is_the_database_constant():
+    assert database.STORED_PRICE_STILL_ON_PAGE == STILL
+
+
+def test_fw10_rcseng_member_rate_still_on_the_page_keeps_the_set(monkeypatch, on):
+    """red on 4e0978c: RCSEng #534 - stored 'Member £135' still on the course page; tonight kept only the non-member rate."""
+    stored = [_st("Member", 135, 7), _st("Non-member", 180, 8)]
+    page = _page("Member: £135", "Non-member: £180", head="Course fees")
+    sb, res = _run(monkeypatch, stored, proposals=[tier("Non-member", 180)], corpus=[page])
+    assert unchanged(sb, stored) and res["unconfirmed"] == 1 and flags() == 1
+
+
+def test_fw10_rcgp_early_bird_prices_gone_from_the_page_are_replaced(monkeypatch, on):
+    """guard: RCGP #2044 - the early bird ended, the page shows only the standard rates; the early-bird amounts are no longer
+    on the page, so the complete read replaces them (replaced_by_contract)."""
+    stored = [_st("Early bird · Member", 159, 7, is_early_bird=True), _st("Early bird · Non-member", 199, 8, is_early_bird=True)]
+    page = _page("Member: £212", "Non-member: £265")
+    sb, res = _run(monkeypatch, stored, proposals=[tier("Member", 212), tier("Non-member", 265)], corpus=[page])
+    assert now(sb) == [("Member", 212.0), ("Non-member", 265.0)]
+    assert set(removed(sb).values()) == {database.REPLACED_BY_CONTRACT} and flags() == 0 and res["removed"] == 2
+
+
+def test_fw10_esmo_relabel_with_the_same_amounts_is_replaced(monkeypatch, on):
+    """guard: ESMO #883 - the old mislabelled grid is replaced by the correct one; the amounts reappear under new labels, so
+    the stored labels still being findable does not block the relabel."""
+    stored = [_st("Member", 500, 7, "EUR"), _st("Non-member", 700, 8, "EUR")]
+    page = _page("Member: €500", "Non-member: €700", "ESMO Member · Early: €500", "Non-Member · Early: €700")
+    sb, res = _run(monkeypatch, stored, corpus=[page],
+                   proposals=[tier("ESMO Member · Early", 500, "EUR"), tier("Non-Member · Early", 700, "EUR")])
+    assert now(sb) == [("ESMO Member · Early", 500.0), ("Non-Member · Early", 700.0)]
+    assert flags() == 0 and res["removed"] == 2
+
+
+def test_fw10_stored_hotel_row_still_on_the_page_is_replaced(monkeypatch, on):
+    """guard: BTOG junk - a stored hotel row the page still prints fails a static rule; a complete read drops it."""
+    stored = [_st("Full rate", 600, 7), _st("Hotel room per night", 120, 8)]
+    page = _page("Full rate: £600", "Hotel room per night: £120")
+    sb, _ = _run(monkeypatch, stored, proposals=[tier("Full rate", 600)], corpus=[page])
+    assert now(sb) == [("Full rate", 600.0)]
+    assert removed(sb) == {"Full rate": database.REPLACED_BY_CONTRACT, "Hotel room per night": fee_rules.FEE_HOTEL}
+    assert flags() == 0
+
+
+def test_fw10_stored_amount_refused_tonight_as_sponsor_is_replaced(monkeypatch, on):
+    """guard: the stored 'Industry rate £770' is the amount tonight's read refused as a sponsor package -> not a ticket, the
+    complete read drops it. Without that refusal the same night keeps the set (the page still shows it)."""
+    stored = [_st("Full rate", 600, 7), _st("Industry rate", 770, 8)]
+    page = _page("Full rate: £600", "Industry rate: £770")
+    sponsor = tier("Sponsor industry package", 770)
+    assert not dc.check_tiers([sponsor], row(), ctx(14, corpus=[page])).kept      # refused tonight (label deny-list)
+    sb, _ = _run(monkeypatch, stored, proposals=[tier("Full rate", 600), sponsor], corpus=[page])
+    assert now(sb) == [("Full rate", 600.0)] and flags() == 0
+    assert removed(sb) == {"Full rate": database.REPLACED_BY_CONTRACT, "Industry rate": database.REPLACED_BY_CONTRACT}
+    sb, _ = _run(monkeypatch, stored, proposals=[tier("Full rate", 600)], corpus=[page])
+    assert unchanged(sb, stored) and flags() == 1
+
+
+def test_fw10_preflight_shows_the_condition_and_the_labels(world):
+    """red on 4e0978c: the pre-flight's kept-unconfirmed block names the new condition and the stored labels still shown."""
+    import scraper
+    hooks = cp.RunHooks(world.rec_client, None, None)
+    hooks.install(scraper, database)
+    try:
+        database._log_rejection(tcp.ctx(), 14, "conference=1 stored tiers=2", "pricing_tiers", None,
+                                database.STORED_TIERS_KEPT_UNCONFIRMED,
+                                f"conditions={STILL}; stored=2; new_not_written=1; {STILL}=1; {STILL}_labels=Member 135 GBP")
+    finally:
+        hooks.uninstall()
+    report = {"source_id": 14, "source_name": "Test Society", "status": "success", "seconds": 1.0}
+    cp.analyse(report, world.rec, hooks, cp.read_baseline(world.rec.base, 14), database.contract_stats().get(14, {}))
+    ku = report["stored_tiers_kept_unconfirmed"]
+    assert ku["conditions"] == {STILL: 1} and ku["examples"][0]["still_on_page"] == "Member 135 GBP"
+    md = "\n".join(cp._render_source(report))
+    assert STILL in md and "still on the page: Member 135 GBP" in md

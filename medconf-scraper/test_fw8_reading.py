@@ -40,7 +40,7 @@ def ctx(sid, corpus=(), **kw):
 
 
 def test_contract_version_bumped():
-    assert dc.CONTRACT_VERSION == "2026-12-09.6"          # FW9
+    assert dc.CONTRACT_VERSION >= "2026-12-09.6"          # FW9 (FW10 bumped it to .7; test_fw10_reading.py pins it)
 
 
 # ============================================================================================ 1. provenance
@@ -151,8 +151,11 @@ def test_rcseng_summary_price_not_the_discount_note(pw_page):
     £49.00 (summary highlights)."""
     tiers, v = _rcseng(pw_page, "rcseng_influencing_2026-12-09.html",
                        "Influencing: How to make a positive impact in leadership", INFL)
-    assert [(t["tier_label"], t["price_gbp"]) for t in tiers] == [("Course fee", 49.0)]
-    assert [(k["tier_label"], k["price_gbp"]) for k in v.kept] == [("Course fee", 49.0)]
+    # FW10: the page's "Course bundle options" prices are read too (test_fw10_reading.py); this test keeps its point -
+    # the summary £49, never the £40 discount note
+    assert [(t["tier_label"], t["price_gbp"]) for t in tiers if "·" not in t["tier_label"]] == [("Course fee", 49.0)]
+    assert ("Course fee", 49.0) in [(k["tier_label"], k["price_gbp"]) for k in v.kept]
+    assert 40.0 not in [t["price_gbp"] for t in tiers]
 
 
 def test_rcseng_price_notes_parser():

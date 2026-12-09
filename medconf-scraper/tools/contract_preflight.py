@@ -59,6 +59,9 @@ EXAMPLES = 10
 # FW8 (owner rule 2026-12-09): database.STORED_TIERS_KEPT_UNCONFIRMED - the stored tiers of a conference were kept unchanged
 # because tonight's read was not complete / the check was unsure (detail "conditions=a,b; stored=N; new_not_written=M; ...")
 KEPT_UNCONFIRMED = "stored_tiers_kept_unconfirmed"
+# FW10: database.STORED_PRICE_STILL_ON_PAGE - one of the conditions: a read that looked complete would have dropped a stored
+# price tonight's pages still show (detail "...; stored_price_still_on_page=N; stored_price_still_on_page_labels=a | b")
+STILL_ON_PAGE = "stored_price_still_on_page"
 BOOKKEEPING = frozenset({"updated_at", "last_seen_at", "last_detail_at", "last_detail_attempt_at", "last_detail_outcome",
                          "detail_hash", "listing_hash", "remediation_attempted_at", "description_checked_at", "field_evidence"})
 DESCRIPTION_COLUMNS = frozenset({"description", "description_quality"})
@@ -946,7 +949,9 @@ def analyse(report: Dict[str, Any], rec: Recorder, hooks: RunHooks, baseline: Di
         d = _flag_detail(r_["detail"])
         kept_unconfirmed.append({"conference_id": r_["conference_id"], "title": rec.title_of(r_["conference_id"]),
                                  "stored": d.get("stored"), "new_not_written": d.get("new_not_written"),
-                                 "conditions": d.get("conditions", []), "detail": r_["detail"]})
+                                 "conditions": d.get("conditions", []), "detail": r_["detail"],
+                                 # FW10: the stored prices tonight's pages still show but the kept set dropped
+                                 "still_on_page": d.get(STILL_ON_PAGE + "_labels") or ""})
     report["stored_tiers_kept_unconfirmed"] = {
         "conferences": len(kept_unconfirmed), "stored_tiers": sum(int(k["stored"] or 0) for k in kept_unconfirmed),
         "conditions": dict(Counter(c for k in kept_unconfirmed for c in k["conditions"]).most_common()),
@@ -1106,7 +1111,9 @@ def _render_source(s: Dict[str, Any]) -> List[str]:
     if ku.get("conferences"):
         L.append(f"Conditions: {ku['conditions']}")
         L += [f"- #{x['conference_id']} {_md_cell(x['title'], 50)}: {x['stored']} kept, {x['new_not_written']} new not written "
-              f"({', '.join(x['conditions'])})" for x in ku["examples"]]
+              f"({', '.join(x['conditions'])})"
+              + (f"; still on the page: {_md_cell(x['still_on_page'], 200)}" if x.get("still_on_page") else "")
+              for x in ku["examples"]]
     L.append("")
     sp = s["specialty_changes"]
     L.append(f"### Specialty from -> to ({sp['count']})")

@@ -105,6 +105,11 @@ def _html_to_lines_text(html: str) -> str:
     """The page as text lines (blocks on their own lines, table cells TAB-separated) - the shape fee_rules scans.
     The flattened single-space text the rest of this extractor uses has no line structure to read a fee table from."""
     h = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>", " ", html or "")
+    # FW10: the SOURCE newlines are layout only - btog.org writes "<td>label</td>\n<td>£360 ...</td>", and splitting on
+    # them put every price on its own line, so the label-only "Sponsor industry rate" row looked like a heading and cut
+    # the table before the £360 non-sponsor row (the saved rendered-text fixture had TAB cells and passed). Lines come
+    # from block ends only.
+    h = re.sub(r"\s+", " ", h)
     h = re.sub(r"(?i)</t[dh]\s*>", "\t", h)
     h = re.sub(r"(?i)<br\s*/?>|</(?:p|div|li|tr|h[1-6]|section|table|ul|ol)\s*>", "\n", h)
     h = re.sub(r"<[^>]+>", " ", h)

@@ -263,9 +263,19 @@ class RCSEngCoursesExtractor(BaseExtractor):
             # its session_id slot so the scraper layer can wire it through.
             # We use the synthetic session __index__ key for now; the scraper
             # remaps after sessions get UUIDs assigned on insert.
-            "pricing_tiers": (self._build_pricing_tiers(sessions)
-                              or self._body_price_fallback(self._summary_price_text(page) or body_text)),
+            # FW10: plus the course-wide "Course bundle options" prices (Professional Passport) the page prints.
+            "pricing_tiers": ((self._build_pricing_tiers(sessions)
+                               or self._body_price_fallback(self._summary_price_text(page) or body_text))
+                              + self._bundle_options(self._page_html(page))),
         }
+
+    @staticmethod
+    def _page_html(page: Page) -> str:
+        try:
+            h = page.content()
+        except Exception:
+            return ""
+        return h if isinstance(h, str) else ""
 
     # ------------------------------------------------------------------ #
     # Session extraction
@@ -294,9 +304,12 @@ class RCSEngCoursesExtractor(BaseExtractor):
                         price_text: pick(r, '.optionPrice'),
                         // FW8: the row's own "Pricing notes:" panel ("Full price: £760.00") - the label the page
                         // prints next to each session's price
+                        // FW10: the panel's HTML, not innerText - the panel is collapsed (display:none) on the live
+                        // page, where innerText falls back to textContent and runs "Full price: £225.00Affiliate:
+                        // £135.00 (40% Discount)Member: ..." into one line; _price_note_lines splits on the <br>s
                         price_notes: (() => {
                             const p = r.querySelector('.pricePanel');
-                            return p ? (p.innerText || p.textContent || '').slice(0, 600) : null;
+                            return p ? (p.innerHTML || '').slice(0, 4000) : null;
                         })(),
                         // Full textual content of the row — used to recover prices
                         // when .optionPrice is just a "View" toggle (happens on
@@ -369,7 +382,7 @@ class RCSEngCoursesExtractor(BaseExtractor):
                 # carry the price through so we can build a pricing tier per session
                 "_price_gbp": price,
                 # FW8: [(label, amount)] from the row's "Pricing notes:" panel, in page order
-                "_price_notes": self._price_notes(raw.get("price_notes")),
+                "_price_notes": self._price_note_lines(raw.get("price_notes")),
             })
 
         return sessions
@@ -385,10 +398,10 @@ class RCSEngCoursesExtractor(BaseExtractor):
                 # FW8: each price under the label the page prints next to it in this session's "Pricing notes:" panel
                 # ("Full price: £760.00"), never a label the page does not show next to it ("Course fee" sat below it as
                 # a policy heading, so the contract could not find £760 next to it - ATLS #501)
-                for label, amount in notes:
+                for label, amount, cur in notes:
                     tiers.append({
                         "tier_label": label,
-                        "price_gbp": amount, "currency": "GBP",
+                        "price_gbp": amount, "currency": cur,
                         "is_early_bird": bool(re.search(r"(?i)\bearly", label)),
                         "early_bird_deadline": None,
                         "_session_idx": s["_idx"],
@@ -407,26 +420,107 @@ class RCSEngCoursesExtractor(BaseExtractor):
             })
         return tiers
 
-    # FW8: "Full price: £760.00", "Member price: £684.00" - a short label, a colon, a GBP amount, on one line
-    _NOTE_LINE_RX = re.compile(r"^\s*([A-Za-z][A-Za-z0-9 '()/&+-]{1,48}?)\s*:\s*£\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)\s*$")
+    # FW8: "Full price: £760.00", "Member price: £684.00" - a short label, a colon, an amount, on one line.
+    # FW10: the member grades carry their discount note ("Member: £135.00 (40% Discount)") and the international
+    # courses print their own currency ("Full price: ₹5,500.00", START #544) - both are the page's own priced lines.
+    _NOTE_LINE_RX = re.compile(
+        r"^\s*([A-Za-z][A-Za-z0-9 '()/&+-]{1,48}?)\s*:\s*(£|₹|€|GBP|INR|EUR)\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)"
+        r"\s*(?:\(\s*[0-9]{1,3}(?:\.[0-9]+)?\s*%\s*discount\s*\))?\s*$", re.I)
+    _NOTE_CUR = {"£": "GBP", "₹": "INR", "€": "EUR", "GBP": "GBP", "INR": "INR", "EUR": "EUR"}
+
+    @staticmethod
+    def _html_lines(text: Optional[str]) -> List[str]:
+        """FW10: a fragment as lines - <br> and block ends are line breaks; the source's own newlines are layout only.
+        Plain text (no tag) is split on its newlines as before."""
+        t = text or ""
+        if "<" in t:
+            t = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>", " ", t)
+            t = re.sub(r"\s+", " ", t)
+            t = re.sub(r"(?i)<br\s*/?>|</(?:p|div|li|h[1-6]|tr|ul|ol|section)\s*>|<(?:p|div|li|h[1-6]|ul|ol)\b[^>]*>",
+                       "\n", t)
+            t = re.sub(r"<[^>]+>", " ", t)
+            import html as _html
+            t = _html.unescape(t)
+        t = t.replace("\xa0", " ")
+        return [re.sub(r"[ \t]+", " ", ln).strip() for ln in re.split(r"[\r\n]+", t) if ln.strip()]
 
     @classmethod
     def _price_notes(cls, text: Optional[str]) -> List[tuple]:
-        """[(label, amount)] of a session row's "Pricing notes:" panel (FW8). Empty when the panel has no labelled GBP line
-        (the caller then keeps the row's .optionPrice under "Course fee")."""
+        """[(label, amount)] of a session row's GBP "Pricing notes:" lines (FW8 shape; see _price_note_lines)."""
+        return [(lab, amt) for lab, amt, cur in cls._price_note_lines(text) if cur == "GBP"]
+
+    @classmethod
+    def _price_note_lines(cls, text: Optional[str]) -> List[tuple]:
+        """[(label, amount, currency)] of a session row's "Pricing notes:" panel (FW8; FW10: the panel's HTML, discount
+        notes, the course's own currency). Empty when the panel has no labelled priced line (the caller then keeps the
+        row's .optionPrice under "Course fee")."""
         out: List[tuple] = []
-        for line in re.split(r"[\r\n]+", text or ""):
-            m = cls._NOTE_LINE_RX.match(line.replace("\xa0", " "))
+        for line in cls._html_lines(text):
+            m = cls._NOTE_LINE_RX.match(line)
+            if not m:
+                continue
+            try:
+                amount = float(m.group(3).replace(",", ""))
+            except ValueError:
+                continue
+            label = re.sub(r"\s+", " ", m.group(1)).strip()
+            cur = cls._NOTE_CUR.get(m.group(2).upper() if m.group(2).isalpha() else m.group(2))
+            if cur and (label, amount, cur) not in out:
+                out.append((label, amount, cur))
+        return out
+
+    # FW10: Professional Passport pages print a "Course bundle options" block - "1. Single course enrolment:" /
+    # "Non-Members: £49 per course" / "Members: £19.60 per course (60% discount)" / "2. Full package:" / "Enrol in the
+    # entire program and gain access to all eight courses." / "Non-Members: £199 for all eight courses" / "Members: £79.60
+    # (60% discount)". Each price is read under its option and audience; the package is labelled as a bundle.
+    _BUNDLE_HEAD_RX = re.compile(r"(?i)^course bundle options?$")
+    _BUNDLE_OPTION_RX = re.compile(r"^\s*\d{1,2}\s*[.)]\s*([A-Za-z][A-Za-z '&/-]{2,48}?)\s*:\s*$")
+    _BUNDLE_PRICE_RX = re.compile(
+        r"(?i)^\s*(non[- ]?members?|members?)\s*:\s*£\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)\s*(.{0,80})$")
+    _BUNDLE_END_RX = re.compile(r"(?i)^(?:how to (?:enrol|book|register)|booking options|suitability|faculty|faqs?)\b")
+
+    @classmethod
+    def _bundle_options(cls, html: Optional[str]) -> List[Dict[str, Any]]:
+        """FW10: the page's "Course bundle options" prices (course-wide, no session). [] when the page has no such block.
+        Labels (Level 2): "<option> · Members" / "<option> · Non-members"; an option that is not a single-course
+        enrolment is a bundle - "Full package (bundle of all eight courses) · Members" when the block names the courses
+        it covers, else "<option> (bundle) · Members"."""
+        lines = cls._html_lines(html)
+        start = next((i for i, ln in enumerate(lines) if cls._BUNDLE_HEAD_RX.match(ln)), None)
+        if start is None:
+            return []
+        tiers: List[Dict[str, Any]] = []
+        option, scope, seen = None, None, set()
+        for ln in lines[start + 1: start + 80]:
+            if cls._BUNDLE_END_RX.match(ln):
+                break
+            m = cls._BUNDLE_OPTION_RX.match(ln)
+            if m:
+                option, scope = m.group(1).strip(), None
+                continue
+            if option is None:
+                continue
+            s = re.search(r"(?i)\ball\s+(\w+)\s+courses\b", ln)
+            if s and scope is None:
+                scope = s.group(1).lower()
+            m = cls._BUNDLE_PRICE_RX.match(ln)
             if not m:
                 continue
             try:
                 amount = float(m.group(2).replace(",", ""))
             except ValueError:
                 continue
-            label = re.sub(r"\s+", " ", m.group(1)).strip()
-            if (label, amount) not in out:
-                out.append((label, amount))
-        return out
+            who = "Non-members" if re.match(r"(?i)non", m.group(1)) else "Members"
+            name = option
+            if not re.search(r"(?i)\bsingle\b", option):
+                name = f"{option} (bundle of all {scope} courses)" if scope else f"{option} (bundle)"
+            label = f"{name} · {who}"
+            if (label, amount) in seen:
+                continue
+            seen.add((label, amount))
+            tiers.append({"tier_label": label, "price_gbp": amount, "currency": "GBP",
+                          "is_early_bird": False, "early_bird_deadline": None})
+        return tiers
 
     @staticmethod
     def _summary_price_text(page: Page) -> str:

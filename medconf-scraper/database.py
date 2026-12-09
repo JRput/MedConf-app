@@ -33,6 +33,7 @@ import centre_charge
 import location
 import description_boilerplate
 import data_contract
+import fee_rules
 import quarantine
 from config import SUPABASE_URL, SUPABASE_KEY
 from datetime import datetime, date, timedelta, timezone
@@ -1151,16 +1152,93 @@ STORED_TIERS_KEPT_UNCONFIRMED = "stored_tiers_kept_unconfirmed"
 _UNSURE_REFUSAL_CODES = frozenset(data_contract.EVIDENCE_MISS_CODES | {data_contract.FEE_NO_PROVENANCE})
 
 
+# FW10 (owner rule 2026-12-09, "no genuine ticket price lost"): the safety net of a COMPLETE read. A stored tier whose amount is
+# absent from tonight's kept set but still printed next to its label on tonight's own_page / STRONG pages means the read
+# missed a price it should have kept -> the read is not complete (condition below, stored set unchanged, flagged).
+STORED_PRICE_STILL_ON_PAGE = "stored_price_still_on_page"
+# FW10 Level 2: a proposal refused tonight with one of these codes is proof the AMOUNT is not a ticket (hotel, sponsor, social,
+# admin, ...). Not included (reader gaps, never proof): the unsure codes, fee_label_not_ticket and the grid-shape codes.
+_JUNK_REFUSAL_CODES = frozenset({
+    fee_rules.FEE_HOTEL, fee_rules.FEE_SOCIAL, fee_rules.FEE_REFUND_ADMIN, fee_rules.FEE_DEPOSIT, fee_rules.FEE_SPONSOR,
+    fee_rules.FEE_MEMBERSHIP, fee_rules.FEE_EXAM, fee_rules.FEE_CENTRE_CHARGE, fee_rules.FEE_TRAVEL_GRANT,
+    fee_rules.FEE_PER_DAY_EXTRA, fee_rules.FEE_SIDE_CHARGE, fee_rules.FEE_OTHER_EDITION,
+})
+_LABEL_STOPWORDS = frozenset({"the", "and", "for", "per", "with", "from", "rate", "rates", "fee", "fees", "price", "prices",
+                              "cost", "costs", "ticket", "tickets", "registration", "all", "only", "incl", "including"})
+
+
+def _amount_key(t: Dict[str, Any]) -> Optional[tuple]:
+    """FW10 Level 2: 'same amount' = (price rounded to 2 dp, money.normalize_currency(currency)); None when unreadable."""
+    try:
+        price = round(float(t.get("price_gbp")), 2)
+    except (TypeError, ValueError):
+        return None
+    cur = money.normalize_currency(t.get("currency")) or str(t.get("currency") or "").strip().upper() or None
+    return price, cur
+
+
+def _label_words(label: Any) -> Set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", str(label or "").lower()) if len(w) >= 3 and w not in _LABEL_STOPWORDS}
+
+
+def _refused_as_junk(t: Dict[str, Any], rejected) -> bool:
+    """FW10 Level 2: tonight refused a proposal with the SAME amount under a junk code (_JUNK_REFUSAL_CODES) whose label
+    shares a significant word with the stored label (or either label has none) - the stored tier is that junk item."""
+    key = _amount_key(t)
+    if key is None:
+        return False
+    words = _label_words(t.get("tier_label"))
+    for p, code, _d in rejected or []:
+        if code not in _JUNK_REFUSAL_CODES or _amount_key(p) != key:
+            continue
+        pw = _label_words(p.get("tier_label"))
+        if not words or not pw or words & pw:
+            return True
+    return False
+
+
+def _stored_tier_still_on_page(t: Dict[str, Any], conf: Dict[str, Any], ctx) -> bool:
+    """FW10: data_contract.check_tiers keeps the stored tier on tonight's corpus = its amount sits next to its label in a fee
+    section of tonight's own_page / STRONG texts. A tier that cannot be judged counts as still shown (fail closed: keep)."""
+    probe = {k: v for k, v in t.items()
+             if k not in _ROW_BOOKKEEPING_COLUMNS and k not in ("evidence_text", "written_by", "written_at", "conference_id")}
+    try:
+        return bool(data_contract.check_tiers([probe], conf, ctx).kept)
+    except Exception:  # noqa: BLE001 - uncertainty keeps the stored price (owner rule)
+        logger.warning(f"stored tier {str(t.get('tier_label'))[:40]!r} could not be judged; kept", exc_info=True)
+        return True
+
+
+def _stored_prices_still_on_page(old: List[Dict[str, Any]], kept: List[Dict[str, Any]], rejected, conf: Dict[str, Any],
+                                 ctx) -> List[Dict[str, Any]]:
+    """FW10: the stored / carried tiers a complete-looking read would drop although tonight's pages still show them: amount
+    (_amount_key) absent from the kept set, no static rule fails (tier_static_reason / centre charge), not the twin of a
+    proposal refused tonight as junk (_refused_as_junk), and still evidenced on tonight's pages (_stored_tier_still_on_page)."""
+    kept_amounts = {k for k in map(_amount_key, kept) if k is not None}
+    out = []
+    for x in old:
+        if _amount_key(x) in kept_amounts:
+            continue                                         # the amount is kept tonight (possibly under a new label)
+        if data_contract.tier_static_reason(x, conf, ctx) is not None or _is_centre_charge_tier(x):
+            continue                                         # static junk: a complete read may drop it
+        if _refused_as_junk(x, rejected):
+            continue
+        if _stored_tier_still_on_page(x, conf, ctx):
+            out.append(x)
+    return out
+
+
 def _stored_tiers_unconfirmed(old: List[Dict[str, Any]], kept: List[Dict[str, Any]], rejected, conf: Dict[str, Any], ctx,
-                              purge_only: bool, partial_read: bool) -> Tuple[List[str], Dict[str, int]]:
+                              purge_only: bool, partial_read: bool) -> Tuple[List[str], Dict[str, Any]]:
     """FW8: the conditions under which tonight's read may NOT replace the stored tiers `old` (stored + carried).
     ([], {}) = a COMPLETE, successful read: the event's own page read and not degraded, the page identifies the event, the
     fee walk complete (`partial_read` False), every stored tier's page read tonight (_evidence_page_read), >= 1 tier kept and
-    no proposal refused as unsure (_UNSURE_REFUSAL_CODES). Condition codes (stable, parsed by the pre-flight report):
-    purge_only, empty_kept_set, evidence_miss_refusal, partial_read, page_not_read, event_not_identified,
-    evidence_page_not_read."""
+    no proposal refused as unsure (_UNSURE_REFUSAL_CODES), and (FW10, checked only when every other condition holds) no stored
+    tier dropped while tonight's pages still show it (_stored_prices_still_on_page). Condition codes (stable, parsed by the
+    pre-flight report): purge_only, empty_kept_set, evidence_miss_refusal, partial_read, page_not_read, event_not_identified,
+    evidence_page_not_read, stored_price_still_on_page (+ `stored_price_still_on_page_labels`, the tier labels)."""
     why: List[str] = []
-    n: Dict[str, int] = {}
+    n: Dict[str, Any] = {}
     if purge_only:
         why.append("purge_only")
     elif not kept:
@@ -1179,6 +1257,14 @@ def _stored_tiers_unconfirmed(old: List[Dict[str, Any]], kept: List[Dict[str, An
     if unread:
         why.append("evidence_page_not_read")
         n["evidence_page_not_read"] = unread
+    if not why:
+        shown = _stored_prices_still_on_page(old, kept, rejected, conf, ctx)
+        if shown:
+            why.append(STORED_PRICE_STILL_ON_PAGE)
+            n[STORED_PRICE_STILL_ON_PAGE] = len(shown)
+            labels = " | ".join(f"{' '.join(str(x.get('tier_label') or '').split())[:60]} {x.get('price_gbp')} "
+                                f"{x.get('currency') or ''}".strip() for x in shown[:10])
+            n[STORED_PRICE_STILL_ON_PAGE + "_labels"] = re.sub(r"[;=]", ",", labels) + (" | ..." if len(shown) > 10 else "")
     return why, n
 
 
@@ -1191,13 +1277,16 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
       (a) nothing stored (no stored tiers, nothing carried): tonight's contract-kept proposals are inserted.
       (b) stored tiers exist and the read is COMPLETE (_stored_tiers_unconfirmed == []: own page read, not degraded, the
           page identifies the event, fee walk complete, every stored tier's page read tonight, >= 1 tier kept, no proposal
-          refused as unsure): the kept set REPLACES the stored set - each removed stored tier is copied first with
+          refused as unsure, FW10: no stored price dropped that tonight's pages still show next to its label - an amount
+          kept under a new label, an amount gone from the page, static junk and an amount refused tonight as junk do not
+          count): the kept set REPLACES the stored set - each removed stored tier is copied first with
           `replaced_by_contract` (or the static rule it fails: data_contract.tier_static_reason / centre charge). This is how
           real price changes (early bird ending, new rates, withdrawn categories) reach the site. A result identical to the
           stored set (label / price / currency / early bird / session) copies nothing; no write at all when the evidence
           columns are equal too; same prices with new evidence swap the rows without a copy.
       (c) every other case (purge_only, empty kept set, partial_read, own page not read / degraded / event not identified, a
-          stored tier whose page was not read tonight, a proposal refused as unsure): the stored tiers stay UNCHANGED (no
+          stored tier whose page was not read tonight, a proposal refused as unsure, FW10: a stored price tonight's pages
+          still show but the kept set drops - `stored_price_still_on_page`): the stored tiers stay UNCHANGED (no
           static purge either - old junk goes in the separate one-off clean-up), nothing is deleted, tonight's kept proposals
           are NOT written beside them, and one `stored_tiers_kept_unconfirmed` flag per conference is counted and logged
           with its conditions (skipped when tonight's kept set equals the stored set: every stored price was re-found).
