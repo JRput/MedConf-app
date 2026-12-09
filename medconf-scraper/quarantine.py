@@ -40,6 +40,9 @@ PAGE = 1000
 DEFAULT_DAYS = 30
 TRIAL_DAYS = 90
 TRIAL_PREFIX = "trial-"
+# FW8-T3: the writer stamped on every copy made by tools/cleanup_stored_junk.py. Such a copy is a SUBSET removed from a
+# still-live price list, so tools/restore_quarantine.py puts it back next to the surviving tiers (additive restore).
+CLEANUP_WRITER = "tool:cleanup_stored_junk"
 
 
 def retention_days(run_id: Optional[str] = None) -> int:

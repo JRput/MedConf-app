@@ -490,7 +490,11 @@ class AgentLoop:
             merged["_evidence_aware"] = "_evidence" in detail
             if navigates:
                 self._drop_nav_venue(merged)
-            self._stamp_own_page_tiers(merged, booking_url)
+            if getattr(self, "contract", False):
+                # FW8 (V5 HIGH-1): contract sources record the page each tier was READ on, never the booking URL for all
+                self._stamp_tier_pages(merged, booking_url, page_html, page_url, captured)
+            else:
+                self._stamp_own_page_tiers(merged, booking_url)
             self._stamp_own_page_fields(merged, booking_url)
             if navigates:      # both read the browser's held page: nothing of this event when it was never loaded
                 self._ensure_submission_info(merged, booking_url)
@@ -640,6 +644,47 @@ class AgentLoop:
             if isinstance(t, dict) and not (t.get("evidence_url") or t.get("evidence_identity")):
                 t["evidence_url"] = url
                 t["evidence_identity"] = "own_page"
+
+    @staticmethod
+    def _stamp_tier_pages(merged: Dict[str, Any], url: str, page_html: Optional[str], page_url: Optional[str],
+                          captured) -> None:
+        """FW8 (V5 HIGH-1; data-contract sources only - contract OFF keeps `_stamp_own_page_tiers`). Each extractor tier
+        gets the page it was read on: an extractor-declared evidence_url stays; otherwise the first page of this read -
+        the event's own page, then every page the extractor fetched itself (evidence.capture_pages) - that shows the
+        amount next to the tier's label. Only a tier found on no page keeps the own page as a provisional value (the
+        write boundary needs one); data_contract.check_tiers then records the page its evidence is FOUND on, or refuses
+        the tier (fail closed), so the booking URL is never stored for a price read on a fee sub-page. Never raises."""
+        tiers = [t for t in (merged.get("pricing_tiers") or []) if isinstance(t, dict)]
+        if not tiers:
+            return
+        own = page_url or url
+        pages = []
+        try:
+            import evidence as _ev
+            if page_html:
+                pages.append(_ev.EvidenceText(own, "own_page", "page", _ev.text_from_html(page_html)))
+            for c in captured or []:
+                cu, ct = getattr(c, "url", None), getattr(c, "text", None)
+                if cu and ct:
+                    same = _same_page(cu, url) or _same_page(cu, own)
+                    pages.append(_ev.EvidenceText(cu, "own_page" if same else "strong",
+                                                  "structured" if getattr(c, "kind", "") == "structured" else "page", ct))
+        except Exception as e:  # noqa: BLE001
+            logger.debug(f"  tier page attribution skipped: {e}")
+            pages = []
+        for t in tiers:
+            if t.get("evidence_url") or t.get("evidence_identity"):
+                if t.get("evidence_url") and not t.get("evidence_identity"):
+                    t["evidence_identity"] = "own_page" if _same_page(t["evidence_url"], url) else "strong"
+                continue
+            hit = None
+            try:
+                import evidence as _ev
+                hit = _ev.find("fee", t.get("price_gbp"), pages, label_hint=t.get("tier_label") or "",
+                               currency=t.get("currency")) if pages else None
+            except Exception as e:  # noqa: BLE001
+                logger.debug(f"  tier page attribution failed: {e}")
+            t["evidence_url"], t["evidence_identity"] = (hit.url, hit.identity) if hit else (own, "own_page")
 
     @staticmethod
     def _stamp_own_page_fields(merged: Dict[str, Any], url: str) -> None:

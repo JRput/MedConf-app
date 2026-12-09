@@ -5,6 +5,8 @@ The reviewer's probes are reproduced literally (place evidence: "12, Harley Stre
 a London head office on a Leeds event) and the real rows' shapes are rebuilt from the saved fixtures (SAM registered office
 footer: test_fixtures/brief_f_fw3/sam_4295_page.html, the same site-wide footer as SAM #2829 / #3135). Nothing here touches
 the network or a real database.
+FW8 owner rule 2026-12-09 supersedes the H-3 stored-tier expectations here (stored tiers are never removed because a run could
+not confirm them; no nightly static purge): those tests now assert the new rule (comments "FW8").
 """
 from __future__ import annotations
 
@@ -261,7 +263,9 @@ def test_h2_esmo_browser_pages_are_recorded_under_the_landed_url():
 # ============================================================================================ H-3 stored tiers
 def test_h3_acep_4199_stored_tiers_of_another_course_go_when_the_page_identifies_the_event(monkeypatch, on):
     """ACEP #4199 'The Nuts and Bolts of Physician Reimbursement': 30 stored 'Coding Course ONLY · ...' tiers; tonight's
-    proposals are refused (not on the page). The page identifies the event, so the unevidenced stored tiers go (HEAD: kept)."""
+    proposals are refused (not on the page). FW8 owner rule 2026-12-09: a proposal refused for an evidence miss means the
+    check was unsure - the 30 stored tiers stay unchanged and are flagged (was: removed as stored_tier_unevidenced). Wrong
+    stored tiers are a reader fix or the one-off clean-up."""
     r = row(id=4199, source_id=59, conference_name="The Nuts and Bolts of Physician Reimbursement",
             source_url="https://www.acep.org/master-calendar/nuts-and-bolts")
     stored = [dict(tier(f"Coding Course ONLY · Category {n}", 900 + n, "USD", evidence_url=r["source_url"]),
@@ -271,9 +275,9 @@ def test_h3_acep_4199_stored_tiers_of_another_course_go_when_the_page_identifies
              "The Nuts and Bolts of Physician Reimbursement\nA one-day reimbursement course for emergency physicians. " + ABOUT)
     proposals = [tier("Reimbursement & Coding · ACEP Member", 1670, "USD")]
     database.replace_pricing_tiers(4199, proposals, ctx=ctx(59, corpus=[page]), conf=r)
-    assert sb.tables["pricing_tiers"] == []
-    gone = [q for q in sb.tables["data_quarantine"] if q["old_value"]]
-    assert len(gone) == 30 and {q["reason_code"] for q in gone} == {database.STORED_TIER_UNEVIDENCED}
+    assert sorted(t["id"] for t in sb.tables["pricing_tiers"]) == [100 + n for n in range(30)]
+    assert not [q for q in sb.tables["data_quarantine"] if q["old_value"]]
+    assert database.contract_stats()[59][database.STORED_TIERS_KEPT_UNCONFIRMED] == 1
 
 
 def test_h3_stored_tier_without_provenance_is_not_protected(monkeypatch, on):
@@ -284,12 +288,16 @@ def test_h3_stored_tier_without_provenance_is_not_protected(monkeypatch, on):
     # with no evidence_url needs that) but does not name the event, so a tier without provenance is not protected
     other = evidence.EvidenceText(URL, "own_page", "page", "Members' area\nPlease log in to see this content.\n" + ABOUT)
     database.replace_pricing_tiers(1, [tier("Delegate", 260)], ctx=ctx(corpus=[other]), conf=r)
-    assert sb.tables["pricing_tiers"] == []
+    # FW8 owner rule 2026-12-09: a page that does not identify the event is not a complete read - the legacy tier stays and
+    # the new proposal is not written beside it (was: removed)
+    assert [(t["id"], t["price_gbp"]) for t in sb.tables["pricing_tiers"]] == [(7, 250)]
 
 
 def test_h3_btog_2606_static_purge_runs_on_an_empty_parse(monkeypatch, on):
     """BTOG #2606 kept 'Industry (non-sponsor) £750' because an empty parse on a non-destructive source never called the tier
-    write (HEAD). Now the scraper always runs the static purge; the genuine delegate rate stays."""
+    write (HEAD). Now the scraper always calls the tier write (purge_only). FW8 owner rule 2026-12-09: that empty parse no
+    longer purges - both stored rows stay, flagged (was: 'Industry (non-sponsor)' removed with fee_sponsor; whether that
+    label is a ticket is fee_rules' call, FW8-T2)."""
     url = "https://btog.org/a"
     det = _detail(url, conference_name="BTOG", pricing_tiers=[])
     w, _, _ = _one(on, row=_stored(last_detail_at=stamp(-9), listing_hash="old"), detail=det)
@@ -304,9 +312,8 @@ def test_h3_btog_2606_static_purge_runs_on_an_empty_parse(monkeypatch, on):
     # tier the page does not show - test_fw6_review_fixes.py; the static purge is what this test pins)
     page = E(URL, "own_page", "page", "BTOG Annual Conference 2027\n" + ABOUT + "\nRegistration fees\nDelegate: £600")
     purge(2606, r, ctx(corpus=[page]))
-    assert [t["tier_label"] for t in sb.tables["pricing_tiers"]] == ["Delegate"]
-    (cp,) = [q for q in sb.tables["data_quarantine"] if q["old_value"]]
-    assert cp["reason_code"] == fee_rules.FEE_SPONSOR
+    assert sorted(t["tier_label"] for t in sb.tables["pricing_tiers"]) == ["Delegate", "Industry (non-sponsor)"]
+    assert not [q for q in sb.tables["data_quarantine"] if q["old_value"]]
 
 
 @pytest.mark.parametrize("label,code", [
@@ -316,12 +323,15 @@ def test_h3_btog_2606_static_purge_runs_on_an_empty_parse(monkeypatch, on):
     ("Hilton Columbus Room Rate", fee_rules.FEE_HOTEL),         # ACEP
 ])
 def test_h3_trial_static_failures_go_on_every_write_path(monkeypatch, on, label, code):
+    """FW8 owner rule 2026-12-09: the nightly empty parse (nothing read) keeps the stored row (was: removed with `code`); the
+    static rule that the one-off clean-up uses still names it."""
     r = row()
-    sb = install(monkeypatch, conferences=[r], data_quarantine=[],
-                 pricing_tiers=[dict(tier(label, 150, "EUR"), id=9, conference_id=1)])
+    stored = [dict(tier(label, 150, "EUR"), id=9, conference_id=1)]
+    sb = install(monkeypatch, conferences=[r], data_quarantine=[], pricing_tiers=copy.deepcopy(stored))
     purge(1, r, ctx(corpus=[]))
-    assert sb.tables["pricing_tiers"] == []
-    assert [q["reason_code"] for q in sb.tables["data_quarantine"] if q["old_value"]] == [code]
+    assert [t["id"] for t in sb.tables["pricing_tiers"]] == [9]
+    assert not [q for q in sb.tables["data_quarantine"] if q["old_value"]]
+    assert dc.tier_static_reason(stored[0], r, ctx())[0] == code
 
 
 # ============================================================================================ M-1 partial render

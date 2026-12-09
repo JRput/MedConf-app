@@ -1324,6 +1324,21 @@ def missing_fields(row: dict) -> List[str]:
 FEES_READ_INCOMPLETE = "fees_read_incomplete"
 
 
+_EMPTY_PAGE_CHARS = 40     # Level 2 (FW8): visible non-space characters below which a fetched page delivered nothing
+
+
+def _challenge_or_empty(body: str) -> bool:
+    """FW8 (MEDIUM-1): a fetched fee candidate that is a bot-check / cookie-wall page (evidence's challenge wording) or
+    carries no text at all (< _EMPTY_PAGE_CHARS visible characters: a JS shell whose table never rendered). Never a page
+    that merely lacks fees (most candidates do), nor a short page that shows them. Pure."""
+    try:
+        import evidence
+        text = _to_text(body) or ""
+        return bool(evidence._CHALLENGE_TEXT_RX.search(text[:5000])) or len("".join(text.split())) < _EMPTY_PAGE_CHARS
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def fees_read_incomplete(disc) -> bool:
     """FW7: True when a discovery result (its `_discovery_evidence` dict, its evidence list, or a DiscoveryResult) records
     a fee / registration candidate it could not read."""
@@ -1680,6 +1695,12 @@ def _discover(run: _Run, html: str, text: str, base_url: str, skip: set) -> None
             run.log(step, cand["url"], ["fetch_failed"], t)
             if cand["field"] == FIELD_FEES:
                 run.fees_incomplete(cand["url"], "fee candidate fetch failed or timed out")
+            continue
+        if run.contract and cand["field"] == FIELD_FEES and _challenge_or_empty(body):
+            # FW8 (MEDIUM-1): a fee page that answered (200) with a bot check or an empty shell was not read either
+            # (data-contract rows only: a contract-OFF run is unchanged)
+            run.log(step, cand["url"], ["challenge_or_empty"], t)
+            run.fees_incomplete(cand["url"], "fee candidate answered with a challenge / empty page")
             continue
         accepted = run.parse(body, _to_text(body), _to_lines(body), cand["url"], external=cand["external"],
                              step=step, t_start=t, verify=True, via_hint=cand["why"] == "hint")

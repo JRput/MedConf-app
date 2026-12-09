@@ -6,6 +6,8 @@ read missed the evidence". Now a stored tier is judged unevidenced only when the
 ESMO / AACR / ACEP and discovery also say when their fee page was not read (`_walk_incomplete` -> static purge only).
 Each test failed on f9670b2 (the run against a tree rebuilt from the dated backups is recorded in the FW7 report), except the
 guards marked "guard" that pin behaviour which must not move. Nothing here touches the network or a real database.
+FW8 owner rule 2026-12-09 supersedes the stored-tier expectations here (stored tiers are never removed because a run could not
+confirm them; only a COMPLETE read replaces them): the tests that asserted a removal now assert the new rule (comments "FW8").
 """
 from __future__ import annotations
 
@@ -56,19 +58,23 @@ def test_h1_probe_fee_subpage_not_read_tonight_keeps_the_stored_tiers(monkeypatc
 
 
 def test_h1_probe_fee_subpage_read_without_the_tiers_removes_them(monkeypatch, on):
-    """guard: /registration WAS read tonight and no longer shows those prices -> both go (fail closed is not weakened)."""
+    """FW8 owner rule 2026-12-09: /registration WAS read tonight and no longer shows those prices, but the parse proposed
+    nothing (purge_only) -> nothing is replaced: both stay, flagged `stored_tiers_kept_unconfirmed` (was: both removed as
+    stored_tier_unevidenced). A complete read WITH tonight's rates replaces them (test_h1_url_match_* below)."""
     kept, gone = _run(monkeypatch, [E(EV, "own_page", "page", EVENT_PAGE), E(REG, "strong", "subpage", REG_PAGE_OTHER)])
-    assert kept == []
-    assert gone == {"ESMO Member · Early registration": database.STORED_TIER_UNEVIDENCED,
-                    "Non-member · Early registration": database.STORED_TIER_UNEVIDENCED}
+    assert kept == ["ESMO Member · Early registration", "Non-member · Early registration"] and gone == {}
+    assert database.contract_stats()[17][database.STORED_TIERS_KEPT_UNCONFIRMED] == 1
 
 
 @pytest.mark.parametrize("read_url", [REG + "/", "http://esmo.org/meeting-calendar/ESMO-Breast-Cancer-2027/registration#fees"])
 def test_h1_url_match_ignores_www_scheme_trailing_slash_case_and_fragment(monkeypatch, on, read_url):
     """guard: the same page under another spelling (landed URL with/without www., a trailing slash, a #fragment) counts as
-    read, so its absent tiers still go."""
-    kept, gone = _run(monkeypatch, [E(EV, "own_page", "page", EVENT_PAGE), E(read_url, "strong", "subpage", REG_PAGE_OTHER)])
-    assert kept == [] and set(gone.values()) == {database.STORED_TIER_UNEVIDENCED}
+    read. FW8 owner rule 2026-12-09: so the read is COMPLETE and tonight's rates from it replace the stored ones
+    (replaced_by_contract; was: an empty parse removed them as stored_tier_unevidenced)."""
+    fresh = [tier("ESMO Member", 550, "EUR", evidence_url=read_url, evidence_identity="strong")]
+    kept, gone = _run(monkeypatch, [E(EV, "own_page", "page", EVENT_PAGE), E(read_url, "strong", "subpage", REG_PAGE_OTHER)],
+                      proposals=fresh, purge_only=False)
+    assert kept == ["ESMO Member"] and set(gone.values()) == {database.REPLACED_BY_CONTRACT}
 
 
 def test_h1_a_different_query_is_a_different_page(monkeypatch, on):
@@ -84,8 +90,12 @@ def test_h1_own_page_tier_is_judged_under_the_landed_url(monkeypatch, on):
     it landed on (redirect): the page does not show it -> it goes."""
     stored = [dict(tier("Delegate", 450, "EUR", evidence_url=EV), id=1, conference_id=2082)]
     landed = "https://www.esmo.org/meeting-calendar/esmo-breast-cancer-congress-2027"
-    kept, gone = _run(monkeypatch, [E(landed, "own_page", "page", EVENT_PAGE)], stored=stored)
-    assert kept == [] and gone == {"Delegate": database.STORED_TIER_UNEVIDENCED}
+    # FW8 owner rule 2026-12-09: the landed read counts as the stored tier's page, so a complete read with tonight's rate
+    # replaces it (replaced_by_contract; was: an empty parse removed it as stored_tier_unevidenced)
+    page = EVENT_PAGE + "\nRegistration fees\nDelegate: €480"
+    kept, gone = _run(monkeypatch, [E(landed, "own_page", "page", page)], stored=stored,
+                      proposals=[tier("Delegate", 480, "EUR", evidence_url=landed)], purge_only=False)
+    assert kept == ["Delegate"] and gone == {"Delegate": database.REPLACED_BY_CONTRACT}
 
 
 def test_h1_a_dropped_or_weak_page_is_not_a_read(monkeypatch, on):
@@ -100,12 +110,15 @@ LEGACY = [{"id": 7, "conference_id": 2082, "tier_label": "Delegate", "price_gbp"
 
 
 def test_h1_legacy_tier_is_judged_only_with_the_own_page_read_and_a_complete_fee_walk(monkeypatch, on):
-    """guard: a legacy tier (no evidence_url) is still judged when the own page was read and the fee walk was complete."""
-    own = [E(EV, "own_page", "page", EVENT_PAGE)]
-    kept, gone = _run(monkeypatch, own, stored=LEGACY)                                  # read + complete -> judged, goes
-    assert kept == [] and gone == {"Delegate": database.STORED_TIER_UNEVIDENCED}
-    kept, gone = _run(monkeypatch, own, stored=LEGACY, partial_read=True)               # fee walk incomplete -> kept
-    assert kept == ["Delegate"] and gone == {}
+    """guard: a legacy tier (no evidence_url) counts as read when the own page was read and the fee walk was complete.
+    FW8 owner rule 2026-12-09: read + complete + tonight's rate -> replaced (was: an empty parse removed it as
+    stored_tier_unevidenced); the same read with an incomplete fee walk keeps it and writes nothing new."""
+    own = [E(EV, "own_page", "page", EVENT_PAGE + "\nRegistration fees\nDelegate: €260")]
+    fresh = [tier("Delegate", 260, "EUR", evidence_url=EV)]
+    kept, gone = _run(monkeypatch, own, stored=LEGACY, proposals=fresh, purge_only=False)          # complete -> replaced
+    assert kept == ["Delegate"] and gone == {"Delegate": database.REPLACED_BY_CONTRACT}
+    kept, gone = _run(monkeypatch, own, stored=LEGACY, proposals=fresh, purge_only=False, partial_read=True)
+    assert kept == ["Delegate"] and gone == {}                                                     # incomplete -> kept
 
 
 def test_h1_legacy_tier_with_nothing_read_tonight_stays(monkeypatch, on):
@@ -124,42 +137,49 @@ def test_h1_twin_of_an_evidence_miss_proposal_stays_when_its_page_was_not_read(m
                  tier("ESMO Member · Early registration", 500, "EUR", evidence_url=EV)]
     page = EVENT_PAGE + "\nRegistration fees\nTrainee: €120"
     kept, gone = _run(monkeypatch, [E(EV, "own_page", "page", page)], stored=stored, proposals=proposals, purge_only=False)
-    assert kept == ["ESMO Member · Early registration", "Trainee"] and gone == {}
+    # FW8 owner rule 2026-12-09: an evidence-miss refusal (the check was unsure) keeps the stored set UNCHANGED and the new
+    # Trainee tier is not written beside it (was: kept == ["ESMO Member · Early registration", "Trainee"])
+    assert kept == ["ESMO Member · Early registration"] and gone == {}
 
 
 def test_h1_fresh_parse_still_replaces_the_stored_set(monkeypatch, on):
-    """guard: a non-empty parse replaces stored tiers it does not propose (replaced_by_contract), as before FW7."""
+    """guard: a non-empty parse replaces stored tiers it does not propose (replaced_by_contract), as before FW7.
+    FW8 owner rule 2026-12-09: only on a COMPLETE read - the stored tiers' /registration page is read tonight too (was: the
+    own page alone replaced tiers whose page was not read)."""
     page = EVENT_PAGE + "\nRegistration fees\nTrainee: €120"
-    kept, gone = _run(monkeypatch, [E(EV, "own_page", "page", page)], proposals=[tier("Trainee", 120, "EUR", evidence_url=EV)],
-                      purge_only=False)
+    kept, gone = _run(monkeypatch, [E(EV, "own_page", "page", page), E(REG, "strong", "subpage", REG_PAGE_OTHER)],
+                      proposals=[tier("Trainee", 120, "EUR", evidence_url=EV)], purge_only=False)
     assert kept == ["Trainee"] and set(gone.values()) == {database.REPLACED_BY_CONTRACT}
 
 
 # -------------------------------------------------------------------------------------------- named rows (guards)
 def test_h1_static_purge_still_runs_when_the_page_was_not_read(monkeypatch, on):
-    """guard: ACEP #4037 sponsor level, ESMO km band, BTOG #2606 'Industry (non-sponsor)' (deny-list) all go even when their
-    evidence page was not read tonight; the genuine ticket on that unread page stays."""
+    """FW8 owner rule 2026-12-09: the nightly path no longer purges stored junk on an incomplete read - ACEP #4037 sponsor
+    level, ESMO km band, BTOG #2606 'Industry (non-sponsor)' stay with the genuine ticket (was: the three went with their
+    static rule). Old junk goes in the separate one-off reported clean-up (tools/cleanup_stored_junk.py), which finds the
+    sponsor level and the km band by the same static rules."""
     unread = "https://www.acep.org/oem/pricing"
     stored = [dict(tier("Gold Level Price", 7500, "USD", evidence_url=unread, evidence_identity="strong"), id=1, conference_id=2082),
               dict(tier("Up to 100 km", 150, "EUR", evidence_url=unread, evidence_identity="strong"), id=2, conference_id=2082),
               dict(tier("Industry (non-sponsor)", 750, "GBP", evidence_url=unread, evidence_identity="strong"), id=3, conference_id=2082),
               dict(tier("ACEP Member Physician", 595, "USD", evidence_url=unread, evidence_identity="strong"), id=4, conference_id=2082)]
     kept, gone = _run(monkeypatch, [E(EV, "own_page", "page", EVENT_PAGE)], stored=stored)
-    assert kept == ["ACEP Member Physician"]
-    assert gone == {"Gold Level Price": fee_rules.FEE_SPONSOR, "Up to 100 km": fee_rules.FEE_TRAVEL_GRANT,
-                    "Industry (non-sponsor)": fee_rules.FEE_SPONSOR}
+    assert kept == sorted(t["tier_label"] for t in stored) and gone == {}
+    assert [dc.tier_static_reason(t, ESMO_ROW, ctx(17))[0] for t in stored[:2]] == [fee_rules.FEE_SPONSOR,
+                                                                                     fee_rules.FEE_TRAVEL_GRANT]
 
 
 def test_h1_acep_4199_junk_on_a_page_read_tonight_still_goes(monkeypatch, on):
-    """guard: ACEP #4199 - stored tiers with provenance on the event's own page, which WAS read tonight and identifies the
-    event, are removed (stored_tier_unevidenced)."""
+    """FW8 owner rule 2026-12-09: ACEP #4199 - stored tiers with provenance on the event's own page, which WAS read tonight
+    and identifies the event, but tonight's parse proposed nothing: they stay, flagged (was: removed as
+    stored_tier_unevidenced). Wrong tiers on such pages are a reader fix or the one-off clean-up, never a nightly removal."""
     src = "https://www.acep.org/master-calendar/nuts-and-bolts"
     conf = dict(id=4199, source_id=59, conference_name="The Nuts and Bolts of Physician Reimbursement", source_url=src)
     stored = [dict(tier(f"Coding Course ONLY · Category {n}", 900 + n, "USD", evidence_url=src), id=100 + n, conference_id=4199)
               for n in range(3)]
     page = E(src, "own_page", "page", "The Nuts and Bolts of Physician Reimbursement\nA one-day course. " + ABOUT)
     kept, gone = _run(monkeypatch, [page], stored=stored, conf=conf)
-    assert kept == [] and set(gone.values()) == {database.STORED_TIER_UNEVIDENCED} and len(gone) == 3
+    assert len(kept) == 3 and gone == {}
 
 
 # ============================================================================================ NEW-H1: extractor signals
@@ -205,10 +225,11 @@ def test_h1_esmo_unread_registration_page_marks_the_walk_incomplete(monkeypatch,
 
 
 def test_h1_esmo_read_registration_page_is_a_complete_walk(monkeypatch):
-    """guard: a 200 registration page with content (fees or not) is a read."""
+    """FW8 MEDIUM-1 (2026-12-09): a 200 registration page whose fee table did not parse is NOT a complete walk (was: a
+    guard that any 200 page with content is a read)."""
     out = _esmo_detail(monkeypatch, _esmo_client(status=200, text="<html><body>Registration opens soon</body></html>"),
                        capture=True)
-    assert "_walk_incomplete" not in out
+    assert out.get("_walk_incomplete")
 
 
 AACR_EV = "https://www.aacr.org/meeting/aacr-annual-meeting-2027/"
@@ -236,10 +257,10 @@ def test_h1_aacr_unread_registration_page_marks_the_walk_incomplete(monkeypatch,
 
 
 def test_h1_aacr_read_registration_page_is_a_complete_walk(monkeypatch):
-    """guard: a registration page with content is a read (fees or not)."""
+    """FW8 MEDIUM-1 (2026-12-09): a registration page with no fee table is NOT a complete walk (was: a read, fees or not)."""
     out = _aacr_detail(monkeypatch, "<html><body><h1>Registration</h1><p>Fees will be posted soon.</p></body></html>",
                        capture=True)
-    assert "_walk_incomplete" not in out
+    assert out.get("_walk_incomplete")
 
 
 def _acep_follow(monkeypatch, pages, capture):
@@ -372,37 +393,38 @@ def test_fee_rules_sweep_keeps_a_delegate_symposium_ticket():
 
 # ============================================================================================ contract version
 def test_contract_version_bumped_for_fw7():
-    assert dc.CONTRACT_VERSION == "2026-12-09.4"
+    assert dc.CONTRACT_VERSION >= "2026-12-09.4"            # FW8 bumped it to .5
 
 
 # ------------------------------------------------------------------ FW7b: a non-empty parse on an INCOMPLETE fee walk
 def test_fw7b_partial_walk_keeps_stored_tiers_whose_page_was_not_read(monkeypatch, on):
     """the fee walk was incomplete (partial_read): tonight's own page gives one fresh tier; the stored /registration tiers
-    were not read tonight -> they stay beside the fresh one (f9670b2 + FW7: removed as replaced_by_contract)."""
+    were not read tonight -> they stay (f9670b2 + FW7: removed as replaced_by_contract). FW8 owner rule 2026-12-09: the
+    fresh tier is NOT written beside them until a complete read (was: kept == [... 'Trainee'])."""
     page = EVENT_PAGE + "\nRegistration fees\nTrainee: €120"
     kept, gone = _run(monkeypatch, [E(EV, "own_page", "page", page)], proposals=[tier("Trainee", 120, "EUR", evidence_url=EV)],
                       purge_only=False, partial_read=True)
-    assert kept == ["ESMO Member · Early registration", "Non-member · Early registration", "Trainee"] and gone == {}
+    assert kept == ["ESMO Member · Early registration", "Non-member · Early registration"] and gone == {}
 
 
 def test_fw7b_partial_walk_still_replaces_tiers_whose_page_was_read(monkeypatch, on):
-    """guard: /registration WAS read tonight (another fee page failed) and no longer shows the stored prices -> they are
-    replaced by tonight's set, as on a complete walk."""
+    """/registration WAS read tonight but another fee page failed (partial_read). FW8 owner rule 2026-12-09: an incomplete
+    walk never replaces - the stored set stays unchanged and nothing new is written (was: replaced by tonight's set)."""
     page = EVENT_PAGE + "\nRegistration fees\nTrainee: €120"
     kept, gone = _run(monkeypatch, [E(EV, "own_page", "page", page), E(REG, "strong", "subpage", REG_PAGE_OTHER)],
                       proposals=[tier("Trainee", 120, "EUR", evidence_url=EV)], purge_only=False, partial_read=True)
-    assert kept == ["Trainee"] and set(gone.values()) == {database.REPLACED_BY_CONTRACT}
+    assert kept == ["ESMO Member · Early registration", "Non-member · Early registration"] and gone == {}
 
 
 def test_fw7b_partial_walk_static_purge_still_runs(monkeypatch, on):
-    """guard: a stored sponsor package from an unread page is still refused by the static rules on a partial walk."""
+    """FW8 owner rule 2026-12-09: no static purge on a partial walk - the stored sponsor package stays for the one-off
+    clean-up (was: removed with its static rule) and the fresh tier is not written."""
     stored = _esmo_stored() + [dict(tier("Gold Sponsor Package", 10000, "EUR", evidence_url=REG, evidence_identity="strong"),
                                     id=3, conference_id=2082)]
     page = EVENT_PAGE + "\nRegistration fees\nTrainee: €120"
     kept, gone = _run(monkeypatch, [E(EV, "own_page", "page", page)], stored=stored,
                       proposals=[tier("Trainee", 120, "EUR", evidence_url=EV)], purge_only=False, partial_read=True)
-    assert "Gold Sponsor Package" not in kept and gone.get("Gold Sponsor Package") not in (None, database.REPLACED_BY_CONTRACT)
-    assert {"ESMO Member · Early registration", "Non-member · Early registration", "Trainee"} <= set(kept)
+    assert kept == sorted(t["tier_label"] for t in stored) and gone == {}
 
 
 def test_fw7b_scraper_passes_the_walk_state_on_a_non_empty_parse(on):

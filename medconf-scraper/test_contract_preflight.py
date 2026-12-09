@@ -192,11 +192,14 @@ def test_the_report_counts_fields_reasons_tiers_and_specialty(world):
 
 def test_a_source_that_would_lose_more_than_30_percent_of_its_prices_is_flagged(world):
     world.sb.tables["pricing_tiers"] = [tier(5, "Hotel room", 99), tier(7, "Dinner", 40)]          # both are removable rows
-    database.replace_pricing_tiers(1, [], ctx=ctx(), conf=conf_row())
+    # FW8 owner rule 2026-12-09: only a COMPLETE read with a kept set replaces stored tiers (an empty parse keeps them): the
+    # page shows Delegate £250, so the two stored rows are replaced by one
+    database.replace_pricing_tiers(1, [{"tier_label": "Delegate", "price_gbp": 250, "currency": "GBP", "evidence_url": URL,
+                                        "evidence_identity": "own_page"}], ctx=ctx(), conf=conf_row())
     report, _ = build_report(world)
     assert world.sb.writes() == []
-    assert report["tiers"]["stored_total"] == 2 and report["tiers"]["after_total"] == 0
-    assert any("prices" in f and "100%" in f for f in report["flags"])
+    assert report["tiers"]["stored_total"] == 2 and report["tiers"]["after_total"] == 1
+    assert any("prices" in f and "50%" in f for f in report["flags"])
 
 
 def test_a_description_blanked_is_counted_and_flagged(world):

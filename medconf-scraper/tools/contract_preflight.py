@@ -56,6 +56,9 @@ if str(ROOT) not in sys.path:
 
 LOSS_FLAG = 0.30                       # a source that would lose more than this share of prices / events / descriptions
 EXAMPLES = 10
+# FW8 (owner rule 2026-12-09): database.STORED_TIERS_KEPT_UNCONFIRMED - the stored tiers of a conference were kept unchanged
+# because tonight's read was not complete / the check was unsure (detail "conditions=a,b; stored=N; new_not_written=M; ...")
+KEPT_UNCONFIRMED = "stored_tiers_kept_unconfirmed"
 BOOKKEEPING = frozenset({"updated_at", "last_seen_at", "last_detail_at", "last_detail_attempt_at", "last_detail_outcome",
                          "detail_hash", "listing_hash", "remediation_attempted_at", "description_checked_at", "field_evidence"})
 DESCRIPTION_COLUMNS = frozenset({"description", "description_quality"})
@@ -697,6 +700,20 @@ def _detail_for(hooks: RunHooks, cid, table: str, field, code: str, label_hint: 
     return ""
 
 
+def _flag_detail(detail: str) -> Dict[str, Any]:
+    """FW8: parse a stored_tiers_kept_unconfirmed detail ("conditions=a,b; stored=N; new_not_written=M; k=v")."""
+    out: Dict[str, Any] = {}
+    for part in str(detail or "").split(";"):
+        k, sep, v = part.strip().partition("=")
+        if not sep:
+            continue
+        if k == "conditions":
+            out[k] = [c for c in v.split(",") if c]
+        else:
+            out[k] = int(v) if v.isdigit() else v
+    return out
+
+
 def _add_example(bucket: List[dict], ex: dict) -> None:
     if len(bucket) < EXAMPLES:
         bucket.append(ex)
@@ -902,7 +919,14 @@ def analyse(report: Dict[str, Any], rec: Recorder, hooks: RunHooks, baseline: Di
             continue
         events.append({"conference_id": cid, "title": rec.title_of(cid), "before": [_tier_view(t) for t in before],
                        "after": [_tier_view(t) for t in after],
-                       "removed_reasons": sorted({tier_reason.get(str(t.get("id")), "?") for t in removed_ids.get(cid, [])})})
+                       "removed_reasons": sorted({tier_reason.get(str(t.get("id")), "?") for t in removed_ids.get(cid, [])}),
+                       "removed": [dict(_tier_view(t), reason=tier_reason.get(str(t.get("id")), "?"))
+                                   for t in removed_ids.get(cid, [])]})
+    # FW8: every removed or replaced stored price with its reason (JSON; the JSONL carries the quarantine copies too). A delete
+    # without a copy is the same-prices / new-evidence swap of database.replace_pricing_tiers (nothing a reader sees changes)
+    removed_prices = [dict(_tier_view(t), conference_id=cid, title=rec.title_of(cid), tier_id=t.get("id"),
+                           reason=tier_reason.get(str(t.get("id")), "no_copy_same_prices_new_evidence"))
+                      for cid, ts in sorted(removed_ids.items(), key=lambda kv: (kv[0] is None, kv[0])) for t in ts]
     stored = baseline["stored_tiers"]
     net_after = stored - sum(len(v) for k, v in removed_ids.items() if k in base_tiers) \
         + sum(len(v) for k, v in added.items() if k in base_tiers)
@@ -911,6 +935,22 @@ def analyse(report: Dict[str, Any], rec: Recorder, hooks: RunHooks, baseline: Di
         "touched_before": before_touched, "touched_after": after_touched,
         "removed_rows": sum(len(v) for v in removed_ids.values()), "added_rows": sum(len(v) for v in added.values()),
         "events_changed": len(events), "examples": events[:EXAMPLES], "all": events,
+        "removed_prices": removed_prices,
+    }
+
+    # ---- FW8: stored tiers kept unconfirmed (flags, nothing removed: re-read next run)
+    kept_unconfirmed = []
+    for r_ in hooks.rejections:
+        if r_["code"] != KEPT_UNCONFIRMED:
+            continue
+        d = _flag_detail(r_["detail"])
+        kept_unconfirmed.append({"conference_id": r_["conference_id"], "title": rec.title_of(r_["conference_id"]),
+                                 "stored": d.get("stored"), "new_not_written": d.get("new_not_written"),
+                                 "conditions": d.get("conditions", []), "detail": r_["detail"]})
+    report["stored_tiers_kept_unconfirmed"] = {
+        "conferences": len(kept_unconfirmed), "stored_tiers": sum(int(k["stored"] or 0) for k in kept_unconfirmed),
+        "conditions": dict(Counter(c for k in kept_unconfirmed for c in k["conditions"]).most_common()),
+        "examples": kept_unconfirmed[:EXAMPLES], "all": kept_unconfirmed,
     }
 
     # ---- course sessions
@@ -1053,6 +1093,21 @@ def _render_source(s: Dict[str, Any]) -> List[str]:
         L.append(f"- #{e['conference_id']} {_md_cell(e['title'], 50)}: {len(e['before'])} -> {len(e['after'])} "
                  f"(removed because {e['removed_reasons']}) before {_md_cell(before, 160)} after {_md_cell(after, 160)}")
     L.append("")
+    if t.get("removed_prices"):
+        L.append(f"Every removed / replaced stored price ({len(t['removed_prices'])}; all of them in the .json, the copies in the .jsonl):")
+        L += [f"- #{x['conference_id']} {_md_cell(x['title'], 50)}: {_md_cell(x['label'], 60)} {x['price']} {x['currency']} "
+              f"- {x['reason']}" for x in t["removed_prices"][:50]]
+        if len(t["removed_prices"]) > 50:
+            L.append(f"- ... {len(t['removed_prices']) - 50} more in the .json")
+        L.append("")
+    ku = s.get("stored_tiers_kept_unconfirmed") or {}
+    L.append(f"### Stored tiers kept unconfirmed (FW8: nothing removed, re-read next run): {ku.get('conferences', 0)} events, "
+             f"{ku.get('stored_tiers', 0)} stored tiers")
+    if ku.get("conferences"):
+        L.append(f"Conditions: {ku['conditions']}")
+        L += [f"- #{x['conference_id']} {_md_cell(x['title'], 50)}: {x['stored']} kept, {x['new_not_written']} new not written "
+              f"({', '.join(x['conditions'])})" for x in ku["examples"]]
+    L.append("")
     sp = s["specialty_changes"]
     L.append(f"### Specialty from -> to ({sp['count']})")
     L += [f"- {p}: {n}" for p, n in sp["pairs"][:10]]
@@ -1110,6 +1165,9 @@ def console_summary(result: Dict[str, Any]) -> str:
                        f"descriptions: {s['descriptions']['published']} published / {s['descriptions']['blanked']} blanked; "
                        f"un-archive {s['unarchive_candidates']['count']}; organiser_name {s['organiser_name_set']['count']}; "
                        f"specialty changes {s['specialty_changes']['count']}")
+            ku = s.get("stored_tiers_kept_unconfirmed") or {}
+            out.append(f"  stored tiers kept unconfirmed: {ku.get('conferences', 0)} events / {ku.get('stored_tiers', 0)} tiers "
+                       f"{ku.get('conditions') or ''}")
             out.append(f"  would-be writes: {s['would_write']}")
             out.append(f"  reasons: { {k: v for k, v in (s.get('contract_stats') or {}).items()} }")
         for f in s.get("flags") or []:

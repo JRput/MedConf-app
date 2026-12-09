@@ -777,11 +777,12 @@ class AACRExtractor(BaseExtractor):
         # 9. Fetch registration sub-page for pricing
         reg_html = _fetch(url.rstrip("/") + "/registration/",
                           require_path_prefix=event_slug or None)
-        if reg_html:
-            tiers = _parse_registration_tables(reg_html)
-            if tiers:
-                out["pricing_tiers"] = tiers[:40]  # cap to avoid DB bloat
-        if not (reg_html or "").strip():
+        tiers = _parse_registration_tables(reg_html) if reg_html else []
+        if tiers:
+            out["pricing_tiers"] = tiers[:40]  # cap to avoid DB bloat
+        if not tiers:
+            # FW8 (MEDIUM-1): a /registration/ page that loaded (200) without a fee table (a challenge / an empty shell /
+            # fees not yet published) is not a read of the fees either: the stored tiers stay, flagged, re-read next run
             _mark_fee_walk_incomplete(out)
 
         # 10a. Venue banner on the event's own page (header-meta spans)

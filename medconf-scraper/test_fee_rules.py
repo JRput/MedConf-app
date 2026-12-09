@@ -27,12 +27,12 @@ ESMO_IO = CONF[883]
 def test_btog_1628_sweep_keeps_only_the_three_ticket_prices():
     kept, rejected = fr.scan_ticket_amounts(text("btog_1628_page.txt"), conf=BTOG)
     assert sorted((t["price_gbp"], t["tier_label"].split()[0]) for t in kept) == [
-        (330.0, "Concessionary"), (330.0, "Non-profit"), (600.0, "Full")]
+        (330.0, "Concessionary"), (330.0, "Non-profit"), (360.0, "Non-sponsors"), (600.0, "Full")]   # FW8: industry ticket
     assert all(t["currency"] == "GBP" and t["evidence_text"] for t in kept)
     codes = {(t["price_gbp"], c) for t, c, _d in rejected}
     assert (220.0, fr.FEE_PER_DAY_EXTRA) in codes            # "Per day charge for concessionary and full rate"
     assert (85.0, fr.FEE_SOCIAL) in codes                    # Conference Dinner (all)
-    assert (770.0, fr.FEE_SPONSOR) in codes and (360.0, fr.FEE_SPONSOR) in codes
+    assert (770.0, fr.FEE_SPONSOR) in codes and (360.0, fr.FEE_SPONSOR) not in codes   # FW8: non-sponsor rate kept
     assert (25.0, fr.FEE_REFUND_ADMIN) in codes              # "minus a £25 administration charge"
     assert (300.0, fr.FEE_TRAVEL_GRANT) in codes             # scholarship covering a fee
     hotel = {p for p, c in codes if c == fr.FEE_HOTEL}

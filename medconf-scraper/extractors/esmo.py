@@ -989,15 +989,16 @@ class ESMOExtractor(BaseExtractor):
         # authoritative table), the event page's own payload as the fallback. Read by the table-driven parser only.
         payload_tiers: List[dict] = []
         reg_url = url.rstrip("/") + "/registration"
-        reg_read = False          # FW7: the registration page was read tonight (any route)
+        reg_read = False          # FW7: the registration page was read tonight (any route); FW8 (MEDIUM-1): READ = its fee
+        #                           table parsed - a 200 with an empty Nuxt payload / a challenge page is not a read
         try:
             with httpx.Client(timeout=30, follow_redirects=True,
                               headers={"User-Agent": USER_AGENT}) as c:
                 rr = c.get(reg_url)
-            reg_read = rr.status_code == 200 and bool((rr.text or "").strip())
             if rr.status_code == 200:
                 reg_decoded = _unescape_json_html(rr.text)
                 payload_tiers = _pricing_from_registration_payload(reg_decoded)
+                reg_read = bool(payload_tiers)
                 if payload_tiers:
                     _record_page(str(rr.url), rr.text, text=registration_evidence_text(reg_decoded))
         except Exception as e:
@@ -1074,9 +1075,9 @@ class ESMOExtractor(BaseExtractor):
                 reg_text = br.page.evaluate(
                     "() => document.body.innerText || ''"
                 ) or ""
-                reg_read = reg_read or bool(reg_text.strip())
                 _record_page(_landed_url(br, locals()["registration_subpage_url"]), text=reg_text)
                 reg_tiers = _pricing_from_registration_text(reg_text)
+                reg_read = reg_read or bool(reg_tiers)          # FW8 (MEDIUM-1): a rendered page without a fee table is no read
                 if reg_tiers:
                     out["pricing_tiers"] = reg_tiers
             except Exception as e:

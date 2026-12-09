@@ -18,6 +18,13 @@ What "restore" means (Level-2 rules, recorded in MISSION_BOARD_DATA_ACCURACY.md)
     latest wipe); a tier copied by an older run is `skipped_older_generation` (never two generations mixed). Stored tiers a
     contract write removed carry the reason that removed them (`replaced_by_contract`, or the static rule they failed), so
     `--reason replaced_by_contract` / `--reason fee_policy` finds them.
+  * FW8-T3: a tier copied by tools/cleanup_stored_junk.py (writer quarantine.CLEANUP_WRITER) was one junk row taken out of a
+    list that is still live, so it is re-inserted NEXT TO the surviving tiers (never when a tier with the same label, price
+    and currency is already there: `present`).
+  * FW8-T3 (reminders): after pricing tiers of a conference are restored, `public.auto_reminders_for_save(user, conference)`
+    runs once for every user who currently saves that conference, so the automatic reminders a removal cancelled (early-bird
+    end) come back (the SQL function only ever touches `source='auto'` rows - a manual reminder is never changed). Dry run:
+    counts and 8-character user id prefixes only. A failed call is reported, never raised.
   * course_sessions: a session is re-inserted unless the course already has a session starting that day.
   * a per-session tier (session_id set; `session_replaced` copies) is re-attached to its own session when it still exists,
     else to the course's current session matching the quarantined copy of the old one (start date, and end date / city /
@@ -109,6 +116,13 @@ def _session_for_tier(client, cid: Any, old_session_id: Any, old_sessions: Dict[
     return None
 
 
+def _same_tier_present(client, cid: Any, old: Dict[str, Any]) -> bool:
+    """A tier with the same label, price and currency is already stored for the conference."""
+    cur = client.table("pricing_tiers").select("id,tier_label,price_gbp,currency").eq("conference_id", cid).execute().data or []
+    return any(str(t.get("tier_label") or "") == str(old.get("tier_label") or "") and _same(t.get("price_gbp"), old.get("price_gbp"))
+               and str(t.get("currency") or "") == str(old.get("currency") or "") for t in cur)
+
+
 def _restore_tier(db, client, row: Dict[str, Any], apply: bool, empty_at_start: Dict[Any, bool],
                   generation: Optional[Dict[Any, Any]] = None, old_sessions: Optional[Dict[str, Dict[str, Any]]] = None) -> str:
     old, cid = row.get("old_value"), row.get("conference_id")
@@ -121,8 +135,11 @@ def _restore_tier(db, client, row: Dict[str, Any], apply: bool, empty_at_start: 
         return "present"
     if cid not in empty_at_start:     # decided once per conference, BEFORE this call re-inserts its first tier
         empty_at_start[cid] = not client.table("pricing_tiers").select("id").eq("conference_id", cid).limit(1).execute().data
-    if not empty_at_start[cid]:
+    additive = row.get("writer") == quarantine.CLEANUP_WRITER
+    if not empty_at_start[cid] and not additive:
         return "skipped_changed"
+    if additive and _same_tier_present(client, cid, old):
+        return "present"
     if not (client.table("conferences").select("id").eq("id", cid).limit(1).execute().data or []):
         return "skipped_missing"
     if old.get("session_id") not in (None, ""):
@@ -168,11 +185,74 @@ def _tier_generations(rows: List[Dict[str, Any]]) -> Dict[Any, Any]:
     return {cid: v[1] for cid, v in best.items()}
 
 
+REMINDER_RPC = "auto_reminders_for_save"
+
+
+def _savers(client, cid: Any) -> List[str]:
+    """User ids that currently save the conference (saved_conferences), de-duplicated, paged past the 1000-row cap."""
+    out: List[str] = []
+    offset = 0
+    while True:
+        batch = (client.table("saved_conferences").select("user_id").eq("conference_id", cid)
+                 .order("user_id").range(offset, offset + 999).execute().data or [])
+        out += [str(r["user_id"]) for r in batch if r.get("user_id")]
+        if len(batch) < 1000:
+            return sorted(set(out))
+        offset += 1000
+
+
+def revive_auto_reminders(client, conference_ids, apply: bool = False) -> Dict[str, Any]:
+    """FW8-T3: after pricing tiers came back, re-create the AUTOMATIC reminders a removal cancelled. Calls the service-role SQL
+    function public.auto_reminders_for_save(p_user, p_conference) once per user who CURRENTLY saves each conference (never for a
+    user who unsaved it). The function only touches rows with source='auto' (insert / re-target / cancelled -> scheduled); a
+    'manual' row, a 'sent' row and a switched-off one (switch-off writes source='manual') are never changed.
+    Dry run: no call; reports the savers and how many cancelled auto reminders they hold (an upper bound: a reminder is only
+    revived when its target date still exists). Logs carry 8-character user id prefixes only (the repo is public)."""
+    per: Dict[Any, Dict[str, Any]] = {}
+    total = {"conferences": 0, "savers": 0, "revived": 0, "errors": 0}
+    for cid in sorted({c for c in conference_ids if c is not None}, key=str):
+        try:
+            users = _savers(client, cid)
+        except Exception as e:  # noqa: BLE001
+            total["errors"] += 1
+            per[cid] = {"savers": [], "error": type(e).__name__}
+            print(f"  reminders conf={cid}: could not read saved_conferences ({type(e).__name__})")
+            continue
+        info: Dict[str, Any] = {"savers": [u[:8] for u in users], "revived": 0, "cancelled_auto": 0, "errors": 0}
+        per[cid] = info
+        total["conferences"] += 1
+        total["savers"] += len(users)
+        if not users:
+            continue
+        if not apply:
+            try:
+                cur = (client.table("user_reminders").select("user_id,status,source").eq("conference_id", cid)
+                       .eq("source", "auto").eq("status", "cancelled").execute().data or [])
+                info["cancelled_auto"] = sum(1 for r in cur if str(r.get("user_id")) in users)
+            except Exception as e:  # noqa: BLE001
+                info["cancelled_auto"] = None
+                print(f"  reminders conf={cid}: could not read user_reminders ({type(e).__name__})")
+            continue
+        for u in users:
+            try:
+                data = client.rpc(REMINDER_RPC, {"p_user": u, "p_conference": cid}).execute().data
+                n = int(data) if isinstance(data, (int, float)) else 0
+                info["revived"] += n
+                total["revived"] += n
+            except Exception as e:  # noqa: BLE001 - a reminder that could not be revived never undoes the restore
+                info["errors"] += 1
+                total["errors"] += 1
+                print(f"  reminders conf={cid} user={u[:8]}: {type(e).__name__}: {str(e)[:120]}")
+    return {"apply": apply, **total, "per_conference": per}
+
+
 def restore(db, client, rows: List[Dict[str, Any]], apply: bool = False) -> Dict[str, Any]:
     """Restore `rows` (data_quarantine rows, oldest first). `db` = the database module (the only writer), `client` = a
     reader/Supabase client. Returns {'apply', 'counts', 'rows': [{id, table, field, status}]}; with apply, copies in a final
-    state ('restored', 'already_restored', 'present', 'noop') get restored_at."""
+    state ('restored', 'already_restored', 'present', 'noop') get restored_at. FW8-T3: 'reminders' = revive_auto_reminders for
+    every conference whose pricing tiers were restored (apply) / would be (dry run)."""
     out_rows, counts, to_mark, empty_at_start = [], Counter(), [], {}
+    tier_conferences: List[Any] = []
     generation = _tier_generations(rows)
     old_sessions = {str(r["old_value"].get("id")): r["old_value"] for r in rows
                     if r.get("table_name") == "course_sessions" and isinstance(r.get("old_value"), dict)
@@ -196,9 +276,12 @@ def restore(db, client, rows: List[Dict[str, Any]], apply: bool = False) -> Dict
                          "field": row.get("field"), "reason": row.get("reason_code"), "status": status})
         if apply and status in _DONE and row.get("id") is not None:
             to_mark.append(row["id"])
+        if t == "pricing_tiers" and status == ("restored" if apply else "would_restore"):
+            tier_conferences.append(row.get("conference_id"))
     if apply and to_mark:
         quarantine.mark_restored(client, to_mark)
-    return {"apply": apply, "counts": dict(counts), "rows": out_rows}
+    reminders = revive_auto_reminders(client, tier_conferences, apply=apply) if tier_conferences else None
+    return {"apply": apply, "counts": dict(counts), "rows": out_rows, "reminders": reminders}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -221,6 +304,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         if r["status"] not in ("noop",):
             print(f"  #{r['id']} {r['table']}{'.' + r['field'] if r['field'] else ''} "
                   f"conf={r['conference_id']} [{r['reason']}] -> {r['status']}")
+    rem = res.get("reminders")
+    if rem:
+        print(f"automatic reminders: {rem['conferences']} conference(s) with "
+              f"{'restored' if args.apply else 'restorable'} tiers, {rem['savers']} current saver(s)"
+              + (f", {rem['revived']} reminder row(s) created/revived, {rem['errors']} error(s)" if args.apply
+                 else " (dry run: no function call made)"))
+        for cid, info in rem["per_conference"].items():
+            if info.get("savers"):
+                print(f"  conf={cid}: savers {','.join(info['savers'])}; "
+                      + (f"revived {info['revived']}" if args.apply else f"cancelled auto reminders held {info['cancelled_auto']}"))
     print("summary:", res["counts"], "" if args.apply else " (dry run, nothing written)")
     return 0
 

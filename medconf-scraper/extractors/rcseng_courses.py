@@ -263,7 +263,8 @@ class RCSEngCoursesExtractor(BaseExtractor):
             # its session_id slot so the scraper layer can wire it through.
             # We use the synthetic session __index__ key for now; the scraper
             # remaps after sessions get UUIDs assigned on insert.
-            "pricing_tiers": self._build_pricing_tiers(sessions) or self._body_price_fallback(body_text),
+            "pricing_tiers": (self._build_pricing_tiers(sessions)
+                              or self._body_price_fallback(self._summary_price_text(page) or body_text)),
         }
 
     # ------------------------------------------------------------------ #
@@ -291,6 +292,12 @@ class RCSEngCoursesExtractor(BaseExtractor):
                         from: pickDate(r.querySelector('.durationFrom')),
                         to:   pickDate(r.querySelector('.durationTo')),
                         price_text: pick(r, '.optionPrice'),
+                        // FW8: the row's own "Pricing notes:" panel ("Full price: £760.00") - the label the page
+                        // prints next to each session's price
+                        price_notes: (() => {
+                            const p = r.querySelector('.pricePanel');
+                            return p ? (p.innerText || p.textContent || '').slice(0, 600) : null;
+                        })(),
                         // Full textual content of the row — used to recover prices
                         // when .optionPrice is just a "View" toggle (happens on
                         // free courses) or only contains a non-GBP figure (e.g.
@@ -361,6 +368,8 @@ class RCSEngCoursesExtractor(BaseExtractor):
                 "notes": (raw.get("contact_text") or None),
                 # carry the price through so we can build a pricing tier per session
                 "_price_gbp": price,
+                # FW8: [(label, amount)] from the row's "Pricing notes:" panel, in page order
+                "_price_notes": self._price_notes(raw.get("price_notes")),
             })
 
         return sessions
@@ -371,6 +380,20 @@ class RCSEngCoursesExtractor(BaseExtractor):
     def _build_pricing_tiers(self, sessions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         tiers: List[Dict[str, Any]] = []
         for s in sessions:
+            notes = s.get("_price_notes") or []
+            if notes:
+                # FW8: each price under the label the page prints next to it in this session's "Pricing notes:" panel
+                # ("Full price: £760.00"), never a label the page does not show next to it ("Course fee" sat below it as
+                # a policy heading, so the contract could not find £760 next to it - ATLS #501)
+                for label, amount in notes:
+                    tiers.append({
+                        "tier_label": label,
+                        "price_gbp": amount, "currency": "GBP",
+                        "is_early_bird": bool(re.search(r"(?i)\bearly", label)),
+                        "early_bird_deadline": None,
+                        "_session_idx": s["_idx"],
+                    })
+                continue
             price = s.get("_price_gbp")
             if price is None:
                 continue
@@ -383,6 +406,43 @@ class RCSEngCoursesExtractor(BaseExtractor):
                 "_session_idx": s["_idx"],
             })
         return tiers
+
+    # FW8: "Full price: £760.00", "Member price: £684.00" - a short label, a colon, a GBP amount, on one line
+    _NOTE_LINE_RX = re.compile(r"^\s*([A-Za-z][A-Za-z0-9 '()/&+-]{1,48}?)\s*:\s*£\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)\s*$")
+
+    @classmethod
+    def _price_notes(cls, text: Optional[str]) -> List[tuple]:
+        """[(label, amount)] of a session row's "Pricing notes:" panel (FW8). Empty when the panel has no labelled GBP line
+        (the caller then keeps the row's .optionPrice under "Course fee")."""
+        out: List[tuple] = []
+        for line in re.split(r"[\r\n]+", text or ""):
+            m = cls._NOTE_LINE_RX.match(line.replace("\xa0", " "))
+            if not m:
+                continue
+            try:
+                amount = float(m.group(2).replace(",", ""))
+            except ValueError:
+                continue
+            label = re.sub(r"\s+", " ", m.group(1)).strip()
+            if (label, amount) not in out:
+                out.append((label, amount))
+        return out
+
+    @staticmethod
+    def _summary_price_text(page: Page) -> str:
+        """FW8: the course's own price in the summary highlights (`.itemDetailsInfo-highlights`, the £ item beside the
+        days / CPD items). The first £ of the whole body could be a discount note ("members receive a 40% discount worth
+        £40" - Influencing #523), which the contract rightly refused. "" when the page has no such block."""
+        try:
+            txt = page.evaluate("""() => {
+                const box = document.querySelector('.itemDetailsInfo-highlights');
+                if (!box) return '';
+                const li = Array.from(box.querySelectorAll('li')).find(x => x.querySelector('.fa-gbp'));
+                return li ? (li.textContent || '') : '';
+            }""")
+        except Exception:
+            return ""
+        return txt if isinstance(txt, str) else ""
 
     def _body_price_fallback(self, body_text: str) -> List[Dict[str, Any]]:
         """

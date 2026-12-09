@@ -5,6 +5,8 @@ MEDIUM-1, MEDIUM-3 and LOW 1-5). Each test failed on 6b51b52 and passes after th
 The real rows are rebuilt in memory: ACEP #4037 (2027 Oncologic Emergency Medicine Conference: sponsor levels $2,500-$10,000
 and a $15,000 lunch symposium stored as tiers) and EANM #2280 (Paper Publication $300, Certificate (Mandatory) $50, CME
 credits, basket lines). Nothing here touches the network or a real database.
+FW8 owner rule 2026-12-09 supersedes the empty-parse expectations here (no nightly removal of stored tiers on an empty parse,
+no nightly static purge; old junk goes in the one-off clean-up): those tests now assert the new rule (comments "FW8").
 """
 from __future__ import annotations
 
@@ -116,12 +118,15 @@ def _acep_stored():
 
 def test_high1_acep_4037_empty_parse_keeps_only_the_real_tickets(monkeypatch, on):
     """V3 HIGH-1: no tiers parsed tonight -> purge_only; on 6b51b52 the sponsor levels and the $15,000 lunch symposium passed
-    every static rule and stayed."""
+    every static rule and stayed. FW8 owner rule 2026-12-09: an empty parse never removes stored tiers (no nightly static
+    purge either) - all eight stay, flagged; the sponsor rows are found by the same static rules in the separate one-off
+    clean-up (was: the five sponsor rows removed with fee_sponsor)."""
     r = row(**ACEP_ROW)
     sb = install(monkeypatch, conferences=[r], pricing_tiers=_acep_stored(), data_quarantine=[])
     purge(4037, r, ctx(59, corpus=[E(ACEP_URL, "own_page", "page", ACEP_PAGE)]))
-    assert labels(sb) == sorted(lab for lab, _p in ACEP_TICKETS)
-    assert removed(sb) == {lab: fee_rules.FEE_SPONSOR for lab, _p in ACEP_4037_SPONSOR}
+    assert labels(sb) == sorted(lab for lab, _p in ACEP_TICKETS + ACEP_4037_SPONSOR) and removed(sb) == {}
+    assert database.contract_stats()[59][database.STORED_TIERS_KEPT_UNCONFIRMED] == 1
+    assert {dc.tier_static_reason(t, r, ctx(59))[0] for t in _acep_stored()[3:]} == {fee_rules.FEE_SPONSOR}
 
 
 EANM_URL = "https://www.eanm.org/events/pathology-2027"
@@ -138,26 +143,29 @@ def test_high1_eanm_2280_loses_paper_publication_and_certificate(monkeypatch, on
     page = (EANM_ROW["conference_name"] + "\n" + ABOUT + "\nRegistration\n" +
             "\n".join(f"{lab} ${p}" for lab, p in EANM_TICKETS + EANM_2280_JUNK))
     purge(2280, r, ctx(51, corpus=[E(EANM_URL, "own_page", "page", page)]))
-    assert labels(sb) == sorted(lab for lab, _p in EANM_TICKETS)
-    gone = removed(sb)
-    assert gone["Paper Publication"] == fee_rules.FEE_SIDE_CHARGE and gone["Certificate (Mandatory)"] == fee_rules.FEE_SIDE_CHARGE
-    assert set(gone) == {lab for lab, _p in EANM_2280_JUNK}
+    # FW8 owner rule 2026-12-09: the empty parse keeps every stored row (was: the six junk rows removed); the static rules
+    # still name them for the one-off clean-up
+    assert labels(sb) == sorted(lab for lab, _p in EANM_TICKETS + EANM_2280_JUNK) and removed(sb) == {}
+    junk = {t["tier_label"]: dc.tier_static_reason(t, r, ctx(51)) for t in stored if t["tier_label"] in dict(EANM_2280_JUNK)}
+    assert junk["Paper Publication"][0] == fee_rules.FEE_SIDE_CHARGE and junk["Certificate (Mandatory)"][0] == fee_rules.FEE_SIDE_CHARGE
+    assert all(junk.values())
 
 
 def test_high1_empty_parse_on_an_identifying_page_removes_an_unevidenced_stored_tier(monkeypatch, on):
-    """The empty-parse path is no weaker than the parse path: the page names the event and shows no such price."""
+    """FW8 owner rule 2026-12-09: the page names the event and shows no such price, but tonight's parse proposed nothing:
+    the stored tier stays, flagged (was: removed as stored_tier_unevidenced)."""
     r = row(**ACEP_ROW)
     sb = install(monkeypatch, conferences=[r], data_quarantine=[],
                  pricing_tiers=[dict(tier("Coding Course ONLY · Member", 900, "USD", evidence_url=ACEP_URL), id=5,
                                      conference_id=4037)] + [dict(t, id=6 + n) for n, t in enumerate(_acep_stored()[:3])])
     purge(4037, r, ctx(59, corpus=[E(ACEP_URL, "own_page", "page", ACEP_PAGE)]))
-    assert labels(sb) == sorted(lab for lab, _p in ACEP_TICKETS)
-    assert removed(sb) == {"Coding Course ONLY · Member": database.STORED_TIER_UNEVIDENCED}
+    assert labels(sb) == sorted(["Coding Course ONLY · Member"] + [lab for lab, _p in ACEP_TICKETS]) and removed(sb) == {}
 
 
 def test_high1_empty_parse_without_identification_or_on_a_partial_walk_runs_only_the_static_purge(monkeypatch, on):
     """When tonight's page does not identify the event (no own page), or the extractor said its walk was incomplete, a stored
-    tier tonight's pages do not show is kept; only the static rules remove (here: the sponsor level)."""
+    tier tonight's pages do not show is kept. FW8 owner rule 2026-12-09: the sponsor level is kept too (no nightly static
+    purge; was: removed with fee_sponsor)."""
     r = row(**ACEP_ROW)
     stored = [dict(tier("Delegate", 600, "USD", evidence_url=ACEP_URL), id=1, conference_id=4037),
               dict(tier("Gold Level Price", 7500, "USD", evidence_url=ACEP_URL), id=2, conference_id=4037)]
@@ -166,8 +174,7 @@ def test_high1_empty_parse_without_identification_or_on_a_partial_walk_runs_only
             pytest.fail("replace_pricing_tiers has no partial_read: an incomplete walk cannot keep the stored tiers")
         sb = install(monkeypatch, conferences=[r], pricing_tiers=copy.deepcopy(stored), data_quarantine=[])
         purge(4037, r, ctx(59, corpus=corpus), **kw)
-        assert labels(sb) == ["Delegate"]
-        assert removed(sb) == {"Gold Level Price": fee_rules.FEE_SPONSOR}
+        assert labels(sb) == ["Delegate", "Gold Level Price"] and removed(sb) == {}
 
 
 def test_high1_scraper_tells_the_tier_write_whether_the_walk_was_complete(on):
@@ -360,6 +367,8 @@ def test_low4_eanm_cached_page_is_recorded_under_the_landed_url(monkeypatch):
 
 # ============================================================================================ LOW 5 truthful detail
 def test_low5_unevidenced_tier_detail_says_why_when_the_page_does_not_identify_the_event(monkeypatch, on, caplog):
+    """FW8 owner rule 2026-12-09: the stored tier is no longer removed on a page that does not identify the event; the
+    truthful detail is now the flag's condition list (was: a 'no provenance' removal line for the stored tier)."""
     r = row()
     install(monkeypatch, conferences=[r], data_quarantine=[],
             pricing_tiers=[{"id": 7, "conference_id": 1, "tier_label": "Delegate", "price_gbp": 250, "currency": "GBP"}])
@@ -367,9 +376,9 @@ def test_low5_unevidenced_tier_detail_says_why_when_the_page_does_not_identify_t
         # FW7 (NEW-H1): the own page WAS read tonight (a legacy tier is judged only then) but does not name the event
         other = E(URL, "own_page", "page", "Members' area\nPlease log in to see this content.\n" + ABOUT)
         database.replace_pricing_tiers(1, [tier("Delegate", 260)], ctx=ctx(corpus=[other]), conf=r)
-    lines = [m for m in caplog.messages if "stored tier='Delegate'" in m]
-    assert lines and all("identifies the event" not in m for m in lines)
-    assert any("no provenance" in m for m in lines)
+    assert not [m for m in caplog.messages if "stored tier='Delegate'" in m]                 # nothing stored was removed
+    (line,) = [m for m in caplog.messages if database.STORED_TIERS_KEPT_UNCONFIRMED in m]
+    assert "event_not_identified" in line and "page_not_read" not in line
 
 
 # ============================================================================================ contract version

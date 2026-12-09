@@ -214,6 +214,11 @@ class ResusExtractor(BaseExtractor):
     # Binding refusal (Brief F3): centre-run courses have NO public candidate fee; the GBP 31.57 per
     # candidate is what RCUK charges the CENTRE (centre_charge.py) and must never become a tier,
     # whichever writer (remediator, refresh hook, tool) is touching the row.
+    # FW8 (owner 2026-12-09): the policy covers what it says - CENTRE-RUN courses. data_contract scopes it per row
+    # (ROW_SCOPED_PRICING): a row with a centre schedule (local_centres / sessions / none_published) never carries a
+    # tier; an RCUK-sold product with no centre schedule (Anaphylaxis Essentials £35, BLSi £80 - `_direct_price`) keeps
+    # its price when the evidence next to it is RCUK's own purchase wording. The £31.57 centre charge stays refused
+    # everywhere (centre_charge.py).
     FIELD_POLICY = MappingProxyType({"pricing": "centre_set_no_candidate_fee"})
 
     # Course hub: shells carry no dates, so every course page is re-read nightly.

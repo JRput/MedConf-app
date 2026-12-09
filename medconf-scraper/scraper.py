@@ -1305,23 +1305,24 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
             logger.info(f"  {cleaned.get('conference_name', '?')[:50]}: no tiers parsed; "
                         f"kept {len(existing['pricing_tiers'])} stored tier(s) (delete skipped)")
         if cx is not None:
-            # fix wave 3 (C2b / H2): check_tiers BEFORE any delete; stored tiers our read could not evidence stay; a
-            # per-session tier whose session was not stored is dropped (never a course-level duplicate)
+            # fix wave 3 (C2b / H2): check_tiers BEFORE any delete; a per-session tier whose session was not stored is
+            # dropped (never a course-level duplicate). FW8 owner rule 2026-12-09: stored tiers are replaced only after a
+            # COMPLETE read (database.replace_pricing_tiers), so every call passes the walk state as `partial_read`
             tiers = [t for t in tiers if t.get("_session_idx") is None or t["_session_idx"] in idx_to_session_id]
             for t in tiers:
                 sidx = t.pop("_session_idx", None)
                 if sidx is not None:
                     t["session_id"] = idx_to_session_id[sidx]
             if not tiers_rejected and (tiers or carried or not (refresh_days or keep_stored)):
-                # FW7b: an incomplete fee walk keeps stored tiers whose evidence page was not read tonight
+                # FW8: an incomplete fee walk (extractor `_walk_incomplete` / a failed discovery fee fetch) keeps the stored
+                # tiers unchanged and flagged; tonight's kept tiers wait for a complete read
                 replace_pricing_tiers(conference_id, tiers, ctx=ctx, conf=conf_row, carried=carried,
                                       partial_read=walk_incomplete or fee_read_incomplete)
             elif existing or carried:
-                # FW5 (H-3): no tiers to judge tonight (empty parse on a non-destructive source / a batch without
-                # provenance): the static purge still runs on the stored tiers (deny-list, not a ticket, other edition,
-                # centre charge, FIELD_POLICY). FW6: when tonight's own page identifies the event and the walk was
-                # complete, each stored tier must also be evidenced on tonight's own_page / STRONG texts, exactly as on
-                # the parse path (database.replace_pricing_tiers)
+                # no tiers to judge tonight (empty parse on a non-destructive source / a batch without provenance).
+                # FW8 owner rule 2026-12-09 (supersedes FW5 / FW6 here): purge_only never removes a stored tier - the
+                # stored set stays unchanged and is flagged `stored_tiers_kept_unconfirmed`; carried session tiers are
+                # re-inserted. Old junk goes in the one-off clean-up (tools/cleanup_stored_junk.py), not nightly
                 replace_pricing_tiers(conference_id, [], ctx=ctx, conf=conf_row, carried=carried, purge_only=True,
                                       partial_read=walk_incomplete or fee_read_incomplete)
             tiers_written = True

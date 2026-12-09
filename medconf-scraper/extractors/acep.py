@@ -49,7 +49,7 @@ import json
 import re
 import time
 from datetime import date, datetime, timedelta
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from playwright.sync_api import Page
 
@@ -265,6 +265,60 @@ def _parse_cr_tables(html: str, event_label: str = "") -> List[Dict[str, Any]]:
             seen.add(k)
             out.append(t)
     return out
+
+
+# FW8: words every ACEP pricing link / event title shares - they cannot tell one Accelerate programme from another
+_PRICING_STOP = {"pricing", "price", "prices", "acep", "conference", "conferences", "course", "courses", "assembly", "the",
+                 "and", "for", "with", "emergency", "medicine", "accelerate", "program", "programme", "event", "events"}
+
+
+def _pricing_tokens(text: str) -> set:
+    return {w for w in re.findall(r"[a-z]{3,}", html_lib.unescape(text or "").lower()) if w not in _PRICING_STOP}
+
+
+def pricing_links_for(title: str, links: List[tuple]) -> Tuple[List[tuple], bool]:
+    """FW8: the pricing pages of a multi-programme microsite (ACEP Accelerate: ED Directors Academy, Pediatric EM Assembly,
+    Reimbursement & Coding, Observation Medicine, Teaching Fellowship, EM Biz) that belong to THIS event: the links whose
+    name shares a distinctive word with the event title ("Observation Medicine Pricing" for "Observation Medicine Science
+    and Solutions 2027"). None matches (the umbrella event "ACEP Accelerate", a one-programme site) -> every link, as
+    before. Returns (links, matched): matched True when the links were chosen by name. Pure."""
+    tt = _pricing_tokens(title)
+    hit = [lk for lk in links if tt & _pricing_tokens(lk[1])]
+    return (hit, True) if hit else (list(links), False)
+
+
+def _programme_page_evidence(result: Dict[str, Any], url: str, page: str, start: Optional[str]) -> None:
+    """FW8: a programme pricing page chosen BY NAME for this event ("Observation Medicine Pricing" for "Observation Medicine
+    Science and Solutions 2027") that also prints the event's own start date ("Dates: January 23-24, 2027") is this
+    event's fee page: it enters the data-contract corpus as a STRONG sub-page. discovery.page_identity alone rates it WEAK
+    (its heading is the programme name + "Pricing", the event title is longer) and the declared microsite root
+    (/accelerate/observation-medicine) does not contain /accelerate/pricing/. No date match -> nothing added (fail
+    closed: the tiers then need another STRONG page). Contract detail extractions only."""
+    try:
+        import evidence
+        if not (evidence.capturing() and page and start):
+            return
+        text = evidence.text_from_html(page)
+        y, m, d = (int(x) for x in start[:10].split("-"))
+        if not any((yy in (y, None)) and mm == m and dd == d for yy, mm, dd, _s, _e in evidence.scan_dates(text)):
+            return
+        result.setdefault("_evidence_texts", []).append({"url": url, "identity": "strong", "kind": "subpage",
+                                                         "text": text})
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _declare_page(tiers: List[Dict[str, Any]], url: str) -> List[Dict[str, Any]]:
+    """FW8 (V5 HIGH-1): inside a data-contract detail extraction each tier carries the page it was read on (the pricing
+    page's final URL), so check_tiers searches that page first and the stored tier names it. Contract OFF: unchanged."""
+    try:
+        import evidence
+        if url and evidence.capturing():
+            for t in tiers:
+                t.setdefault("evidence_url", url)
+    except Exception:  # noqa: BLE001
+        pass
+    return tiers
 
 
 def _register_link(html: str, base: str) -> Optional[str]:
@@ -681,7 +735,8 @@ class AcepExtractor(BaseExtractor):
             # FW5 (M-2): the calendar API is ACEP's own structured record of this event: its CME hours, city and dates enter
             # the data-contract corpus (own_page, structured) under the event's own page URL. Forwarded only for
             # data-contract sources (llm_agent._CONTRACT_DETAIL_KEYS); never stored.
-            result["_evidence_texts"] = [{"url": url, "identity": "own_page", "kind": "structured", "text": api}]
+            result.setdefault("_evidence_texts", []).append(
+                {"url": url, "identity": "own_page", "kind": "structured", "text": api})
         return result
 
     # ------------------------------------------------------------------ #
@@ -727,6 +782,7 @@ class AcepExtractor(BaseExtractor):
                               "currency": "USD", "is_early_bird": False,
                               "early_bird_deadline": None})
             tiers += _parse_cr_tables(page)
+            _declare_page(tiers, final)
             if not tiers:
                 links = []
                 for h in re.findall(r'(?is)<a[^>]+href="([^"]*pricing[^"]*)"[^>]*>(.*?)</a>', page):
@@ -737,15 +793,19 @@ class AcepExtractor(BaseExtractor):
                         href = f"{SITE}{href}"
                     if href not in [x[0] for x in links] and _ACEP_HOST.match(href):
                         links.append((href, _txt(h[1])))
-                for href, name in links[:8]:
-                    _, ph = _get(href)
+                # FW8: only this event's own programme pricing page(s) on a multi-programme microsite
+                chosen, by_name = pricing_links_for(title, links[:8])
+                for href, name in chosen:
+                    pf, ph = _get(href)
                     if not ph:
                         _mark_fee_walk_incomplete(result)
                         continue
                     if year and year not in ph and not tok:
                         continue
                     one = _parse_cr_tables(ph, "" if len(links) == 1 else name)
-                    tiers += one
+                    if one and by_name and len(links) > 1:
+                        _programme_page_evidence(result, pf, ph, shell.get("start_date"))
+                    tiers += _declare_page(one, pf)
             if tiers:
                 result["pricing_tiers"] = tiers[:120]
             return

@@ -276,10 +276,14 @@ def test_c2_aacr_registration_fees_and_key_dates_deadline_are_evidenced():
     tiers = [dict(t, evidence_url=own, evidence_identity="own_page")
              for t in aacr._parse_registration_tables(fx("aacr_am2027_registration.html"))]
     v = dc.check_tiers(tiers, AACR_ROW, c)
-    # every fee is now evidenced; the set is still refused, but only by the grid rule: aacr._parse_registration_tables labels
-    # the in-person Early / Advance / After columns with the virtual table's "Upper / Middle / Lower Income" headers, so one
-    # label carries two prices (a parser defect the contract catches - reported, not fixed here)
-    assert len(tiers) == 66 and {r[1] for r in v.rejected} == {fee_rules.GRID_LABEL_CONFLICT}
+    # FW8-T2 (owner-approved update): this line used to pin a defect - the grid-label conflict of the old AACR parser (since
+    # fixed: every price carries its own table's row / column / mode) - and it never looked at WHERE a kept fee was recorded.
+    # The tiers above arrive pre-stamped with the event's own page (the llm_agent stamp V5 HIGH-1 named); the fees are not
+    # on that page but on /registration/. Correct behaviour: all 66 fees kept, none refused, and every kept tier records
+    # the page its evidence was FOUND on - the /registration/ sub-page - never the booking URL it was stamped with, so a
+    # later run judges it against the page it really came from.
+    assert len(tiers) == 66 and len(v.kept) == 66 and not v.rejected
+    assert {(k["evidence_url"], k["evidence_identity"]) for k in v.kept} == {(own + "registration/", "strong")}
     first_table = tiers[:33]
     assert len({t["tier_label"] for t in first_table}) == 33
     assert len(dc.check_tiers(first_table, AACR_ROW, c).kept) == 33
@@ -360,12 +364,14 @@ def test_c2b_refused_new_set_never_wipes_stored_tiers_and_restore_by_reason_is_a
     rows = Q.fetch(sb, source_id=14, reason="fee_no_evidence")
     res = RQ.restore(database, sb, rows, apply=True)
     assert res["counts"] == {"noop": 1} and not any(q["restored_at"] for q in sb.tables["data_quarantine"])
-    # the event's own page, identifying the event, without the price: the stored tier goes and comes back by its reason
+    # FW8 owner rule 2026-12-09: the event's own page, identifying the event, without the price: the proposal is refused
+    # for an evidence miss (the check is unsure), so the stored tier stays unchanged and is flagged (was: removed as
+    # stored_tier_unevidenced and restored by that reason)
     c2 = ctx(corpus=[E(URL, "own_page", "page", f"AKI Course 2027\nAbout\nVenue: Hotel Bedruthan, Leeds\n{ABOUT}")])
     database.replace_pricing_tiers(1, [tier("Delegate", 250)], ctx=c2, conf=row())
-    assert sb.tables["pricing_tiers"] == []
-    res = RQ.restore(database, sb, Q.fetch(sb, source_id=14, reason=database.STORED_TIER_UNEVIDENCED), apply=True)
-    assert res["counts"] == {"restored": 1} and [x["tier_label"] for x in sb.tables["pricing_tiers"]] == ["Delegate"]
+    assert [x["id"] for x in sb.tables["pricing_tiers"]] == [7]
+    assert not [q for q in sb.tables["data_quarantine"] if q["old_value"]]
+    assert database.contract_stats()[14][database.STORED_TIERS_KEPT_UNCONFIRMED] == 2
 
 
 def test_c2b_stored_tiers_failing_a_static_rule_are_removed_with_that_reason(monkeypatch, on):
@@ -375,9 +381,11 @@ def test_c2b_stored_tiers_failing_a_static_rule_are_removed_with_that_reason(mon
               {"id": 8, "conference_id": 1, "tier_label": "Hotel room per night", "price_gbp": 120, "currency": "GBP", **prov}]
     sb = install(monkeypatch, conferences=[row()], pricing_tiers=copy.deepcopy(stored), data_quarantine=[])
     database.replace_pricing_tiers(1, [], ctx=ctx(corpus=[]), conf=row())
-    assert [x["id"] for x in sb.tables["pricing_tiers"]] == [7]
-    (cp,) = [q for q in sb.tables["data_quarantine"] if q["old_value"]]
-    assert cp["reason_code"] == fee_rules.FEE_HOTEL and cp["row_id"] == "8"
+    # FW8 owner rule 2026-12-09: no nightly static purge on an empty read - the hotel row stays for the one-off clean-up
+    # (was: removed with fee_hotel); the static rule still names it
+    assert [x["id"] for x in sb.tables["pricing_tiers"]] == [7, 8]
+    assert not [q for q in sb.tables["data_quarantine"] if q["old_value"]]
+    assert dc.tier_static_reason(stored[1], row(), ctx())[0] == fee_rules.FEE_HOTEL
 
 
 def test_c2b_identical_re_read_writes_and_copies_nothing(monkeypatch, on):
@@ -401,18 +409,19 @@ def test_c2b_a_kept_set_replaces_stored_but_keeps_what_the_read_only_failed_to_e
     database.replace_pricing_tiers(1, [tier("Delegate", 275), tier("Trainee", 150)], ctx=ctx(corpus=[E(URL, "own_page", "page", page)]),
                                    conf=row())
     got = sorted((x["tier_label"], x["price_gbp"]) for x in sb.tables["pricing_tiers"])
-    # FW5 (H-3): the page identifies the event and does not show the trainee price: the stored twin of the refused proposal
-    # goes too (it is not protected: tonight's own page identifies the event)
-    assert got == [("Delegate", 275)]
-    removed = sorted((q["row_id"], q["reason_code"]) for q in sb.tables["data_quarantine"] if q["old_value"])
-    assert removed == [("7", database.REPLACED_BY_CONTRACT), ("8", database.STORED_TIER_UNEVIDENCED),
-                       ("9", database.REPLACED_BY_CONTRACT)]
+    # FW8 owner rule 2026-12-09: the trainee proposal is refused for an evidence miss (the check is unsure), so the stored
+    # set stays UNCHANGED and the new Delegate rate waits for a complete read (was: [("Delegate", 275)], 7 / 9
+    # replaced_by_contract, 8 stored_tier_unevidenced)
+    assert got == [("Delegate", 250), ("Old rate", 99), ("Trainee", 150)]
+    assert not [q for q in sb.tables["data_quarantine"] if q["old_value"]]
     # the same stored trainee tier with its own provenance, on a read whose own page does not identify the event, stays
     stored[1].update(evidence_url=URL, evidence_identity="own_page")
     sb = install(monkeypatch, conferences=[row()], pricing_tiers=copy.deepcopy(stored), data_quarantine=[])
     sub = E(URL + "/fees", "strong", "subpage", "Registration fees\nDelegate: £275")
     database.replace_pricing_tiers(1, [tier("Delegate", 275), tier("Trainee", 150)], ctx=ctx(corpus=[sub]), conf=row())
-    assert sorted((x["tier_label"], x["price_gbp"]) for x in sb.tables["pricing_tiers"]) == [("Delegate", 275), ("Trainee", 150)]
+    # FW8: own page not read tonight -> not a complete read: the stored set stays unchanged (was: Delegate 275 + Trainee 150)
+    assert sorted((x["tier_label"], x["price_gbp"]) for x in sb.tables["pricing_tiers"]) == \
+        [("Delegate", 250), ("Old rate", 99), ("Trainee", 150)]
 
 
 def test_c2b_m1_field_policy_wipe_round_trips_by_reason(monkeypatch, on):
@@ -424,12 +433,14 @@ def test_c2b_m1_field_policy_wipe_round_trips_by_reason(monkeypatch, on):
     sb = install(monkeypatch, conferences=[r], pricing_tiers=copy.deepcopy(stored), data_quarantine=[])
     c = ctx(29, corpus=[], field_policy={"pricing": "centre_set_no_candidate_fee"})
     database.replace_pricing_tiers(1, [tier("Course fee", 600)], ctx=c, conf=r)
-    assert sb.tables["pricing_tiers"] == []
-    reasons = {q["reason_code"] for q in sb.tables["data_quarantine"] if q["old_value"]}
-    assert reasons == {dc.FEE_POLICY}
-    res = RQ.restore(database, sb, Q.fetch(sb, source_id=29, reason=dc.FEE_POLICY), apply=True)
-    assert res["counts"] == {"restored": 2, "noop": 1}                 # the refused proposal itself has nothing to restore
+    # FW8 owner rule 2026-12-09: the new proposal is refused by the policy (copied fee_policy, not saved), but the nightly
+    # path never removes stored tiers on a read with nothing kept - they stay for the one-off clean-up, which removes
+    # them by the policy's reason (was: both removed fee_policy and restored by that reason)
     assert sorted(x["tier_label"] for x in sb.tables["pricing_tiers"]) == ["Candidate fee", "Course fee"]
+    assert not [q for q in sb.tables["data_quarantine"] if q["old_value"]]
+    assert {q["reason_code"] for q in sb.tables["data_quarantine"]} == {dc.FEE_POLICY}
+    res = RQ.restore(database, sb, Q.fetch(sb, source_id=29, reason=dc.FEE_POLICY), apply=True)
+    assert res["counts"] == {"noop": 1}                                 # the refused proposal itself has nothing to restore
 
 
 def test_c2b_tiers_of_replaced_sessions_are_carried_not_lost(monkeypatch, on):
@@ -602,7 +613,7 @@ def test_m1_restore_never_mixes_two_generations_of_tiers(monkeypatch, on):
     ("Early booking fee", True), ("Late booking fee", True), ("Standard booking fee", True), ("Super early-bird booking fee", True),
     ("Delegate (meals included)", True), ("Full delegate rate with dinner", True), ("Full delegate rate with lunch", True),
     ("Delegate with lunch and dinner", True),
-    ("Booking fee", False), ("Non-sponsors industry rate", False), ("Industry (non-sponsor)", False), ("Gala dinner", False),
+    ("Booking fee", False), ("Non-sponsors industry rate", True), ("Industry (non-sponsor)", True), ("Gala dinner", False),
     ("Conference dinner ticket", False), ("Accompanying person with dinner", False),
 ])
 def test_m4_ticket_labels(label, ok):

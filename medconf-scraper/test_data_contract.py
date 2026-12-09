@@ -222,12 +222,14 @@ def _btog_ctx(**kw):
 
 def test_btog_1628_only_genuine_fees_survive():
     """Brief worked example: 3 genuine prices + 9 non-fee rows (hotels £105-£123, dinner £85, £25 refund/admin,
-    sponsor rates, per-day charge)."""
+    sponsor rates, per-day charge). FW8 (2026-12-09): "Non-sponsors industry rate £360 +VAT per day" is an industry
+    delegate ticket and is kept; the sponsor rate stays refused (owner question in the trial report)."""
     stored = [t for t in TIERS if t["conference_id"] == 1628]
     assert len(stored) == 12
     v = dc.check_tiers(stored, ROW[1628], _btog_ctx())
     assert sorted((k["tier_label"], k["price_gbp"]) for k in v.kept) == [
-        ("Full rate", 600.0), ("Non-profit and patient group rate", 330.0), ("Student", 330.0)]
+        ("Full rate", 600.0), ("Non-profit and patient group rate", 330.0), ("Non-sponsors industry rate", 360.0),
+        ("Student", 330.0)]
     for k in v.kept:
         assert k["evidence_text"] and len(k["evidence_text"]) <= 200
         assert k["evidence_url"] == ROW[1628]["source_url"] and k["evidence_identity"] == "own_page"

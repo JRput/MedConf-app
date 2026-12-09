@@ -36,7 +36,7 @@ import data_contract
 import quarantine
 from config import SUPABASE_URL, SUPABASE_KEY
 from datetime import datetime, date, timedelta, timezone
-from typing import Optional, List, Dict, Any, Set
+from typing import Optional, List, Dict, Any, Set, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -962,7 +962,7 @@ def _insert_pricing_tiers_contract(conference_id: int, tiers: List[Dict[str, Any
 _TIER_CORE = ("tier_label", "price_gbp", "currency", "is_early_bird", "early_bird_deadline", "session_id")
 _TIER_EVIDENCE = ("evidence_url", "evidence_identity", "evidence_text")
 REPLACED_BY_CONTRACT = "replaced_by_contract"
-STORED_TIER_UNEVIDENCED = "stored_tier_unevidenced"     # FW5 (H-3)
+STORED_TIER_UNEVIDENCED = "stored_tier_unevidenced"     # FW5 (H-3); FW8: no longer written (legacy copies stay restorable)
 
 
 def _norm_value(v: Any) -> Any:
@@ -1094,12 +1094,6 @@ def replace_course_sessions(course_id: int, sessions: List[Dict[str, Any]], ctx=
     return aligned, carried
 
 
-def _protected_stored_tier(t: Dict[str, Any], identified: bool) -> bool:
-    """FW5 (H-3): a stored tier our read could not evidence stays only when it carries its OWN provenance (evidence_url +
-    own_page / strong identity) AND tonight's page does not identify the event (so the miss may be the read's)."""
-    return (not identified) and bool(t.get("evidence_url")) and t.get("evidence_identity") in PROVENANCE_IDENTITIES
-
-
 def _page_key(u) -> Optional[str]:
     """FW7 (NEW-H1): the page a URL names, for "was this page read tonight": host (lower-case, without www.) + path (no
     trailing slash, lower-case) + query; the scheme and the #fragment are ignored (a fragment is the same fetched document;
@@ -1124,14 +1118,16 @@ def _pages_read_tonight(ctx) -> set:
 
 
 def _evidence_page_read(t: Dict[str, Any], conf: Dict[str, Any], ctx, partial_read: bool) -> bool:
-    """FW7 (NEW-H1): may tonight's read judge stored tier `t` as unevidenced? Only when the page the tier was evidenced on
-    was actually read tonight - a value we did not re-read is unread, not uncertain, and stays (replace_pricing_tiers'
-    "never tier-less because our read missed the evidence"):
+    """FW7 (NEW-H1), FW8: was the page stored tier `t` came from read tonight? (one of the conditions of a COMPLETE read,
+    see replace_pricing_tiers):
       * evidence_url set: its page key is among tonight's read pages, or it is the event's own page (the row's source_url)
         and tonight's own page was read under whatever URL it landed on;
       * no evidence_url (legacy): tonight's read holds the event's own page AND the extractor's fee walk was complete
         (`partial_read` False: no `_walk_incomplete`, no failed discovery fee fetch).
-    Level 2 (recorded in FW7)."""
+      * FW8: evidence_url = the row's booking_url as own_page, not read tonight - the pre-FW8 stamp (llm_agent
+        `_stamp_own_page_tiers` wrote the booking URL on every extractor tier, wherever it was read) records no real page,
+        so it is judged as legacy; otherwise those prices could never be replaced by a complete read.
+    Level 2 (recorded in FW7 / FW8)."""
     ev = t.get("evidence_url")
     if not ev:
         return bool(ctx.page_read) and not partial_read
@@ -1140,53 +1136,75 @@ def _evidence_page_read(t: Dict[str, Any], conf: Dict[str, Any], ctx, partial_re
         return False
     if k in _pages_read_tonight(ctx):
         return True
-    return bool(ctx.page_read) and k == _page_key((conf or {}).get("source_url"))
+    if bool(ctx.page_read) and k == _page_key((conf or {}).get("source_url")):
+        return True
+    return (t.get("evidence_identity") == "own_page" and k == _page_key((conf or {}).get("booking_url"))
+            and bool(ctx.page_read) and not partial_read)
 
 
-def _stored_tier_evidenced(t: Dict[str, Any], conf: Dict[str, Any], ctx) -> bool:
-    """FW5 (H-3): the stored tier's amount sits next to its label in a fee section of tonight's own_page / STRONG texts."""
-    probe = {k: v for k, v in t.items() if k not in _ROW_BOOKKEEPING_COLUMNS and k != "evidence_text"}
-    try:
-        return bool(data_contract.check_tiers([probe], conf, ctx).kept)
-    except Exception:  # noqa: BLE001 - a tier that cannot be judged is not evidenced
-        return False
+# FW8 (owner rule 2026-12-09): stored tiers are never removed because a run could not confirm them; they are flagged with
+# this code (counted in contract_stats, logged, listed by tools/contract_preflight.py) and re-read next run
+STORED_TIERS_KEPT_UNCONFIRMED = "stored_tiers_kept_unconfirmed"
+# FW8: a proposal refused with one of these codes means the check was UNSURE (our read did not find / place the amount, or
+# the extractor did not say which page it came from) - never proof that the stored price is wrong. Level 2: FEE_NO_PROVENANCE
+# counts as unsure too (a tier without its page is a reader gap, not a withdrawn price).
+_UNSURE_REFUSAL_CODES = frozenset(data_contract.EVIDENCE_MISS_CODES | {data_contract.FEE_NO_PROVENANCE})
+
+
+def _stored_tiers_unconfirmed(old: List[Dict[str, Any]], kept: List[Dict[str, Any]], rejected, conf: Dict[str, Any], ctx,
+                              purge_only: bool, partial_read: bool) -> Tuple[List[str], Dict[str, int]]:
+    """FW8: the conditions under which tonight's read may NOT replace the stored tiers `old` (stored + carried).
+    ([], {}) = a COMPLETE, successful read: the event's own page read and not degraded, the page identifies the event, the
+    fee walk complete (`partial_read` False), every stored tier's page read tonight (_evidence_page_read), >= 1 tier kept and
+    no proposal refused as unsure (_UNSURE_REFUSAL_CODES). Condition codes (stable, parsed by the pre-flight report):
+    purge_only, empty_kept_set, evidence_miss_refusal, partial_read, page_not_read, event_not_identified,
+    evidence_page_not_read."""
+    why: List[str] = []
+    n: Dict[str, int] = {}
+    if purge_only:
+        why.append("purge_only")
+    elif not kept:
+        why.append("empty_kept_set")
+    miss = [code for _t, code, _d in rejected if code in _UNSURE_REFUSAL_CODES]
+    if miss:
+        why.append("evidence_miss_refusal")
+        n["evidence_miss_refusal"] = len(miss)
+    if partial_read:
+        why.append("partial_read")
+    if not ctx.page_read:
+        why.append("page_not_read")
+    elif not ctx.identifies_event(conf.get("conference_name")):
+        why.append("event_not_identified")
+    unread = sum(1 for x in old if not _evidence_page_read(x, conf, ctx, partial_read))
+    if unread:
+        why.append("evidence_page_not_read")
+        n["evidence_page_not_read"] = unread
+    return why, n
 
 
 def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=None, conf: Optional[Dict[str, Any]] = None,
                           carried: Optional[List[Dict[str, Any]]] = None, purge_only: bool = False,
                           partial_read: bool = False) -> Dict[str, int]:
-    """Contract-on tier write of the scraper (C2b). check_tiers runs BEFORE anything is deleted:
-      * the new set keeps >= 1 tier: it replaces the stored tiers, except a stored tier identical to a proposal refused only
-        for an evidence miss (EVIDENCE_MISS_CODES: our read did not find it) - that one stays. Removed stored tiers are
-        copied with reason `replaced_by_contract` (or the static rule they fail, M1).
-      * the new set keeps nothing (empty parse, every proposal refused): the stored tiers STAY, minus those that fail a
-        rule needing no page (data_contract.tier_static_reason: deny-list, not-a-ticket label, other edition, centre charge,
-        FIELD_POLICY), copied with that reason. Never tier-less because our read missed the evidence.
-      * the result equals the stored set (label / price / currency / early bird / session): no copy; no write at all when
-        the evidence columns are equal too (identical nightly re-reads are silent).
-    `carried`: stored tiers of replaced course sessions (replace_course_sessions); they count as stored and are re-inserted
-    when they stay. Refused proposals are copied as before (old_value NULL). Deletes only the copied ids (S-M5).
-    FW5 (H-3) - which stored tiers our read could not evidence still stay:
-      * a stored tier stays only when it is evidenced on tonight's own_page / STRONG texts (check_tiers on the stored tier),
-        or it is PROTECTED: it carries its own provenance (evidence_url + own_page / strong) AND tonight's page does NOT
-        identify the event (ctx.identifies_event). When the page identifies the event, an unevidenced stored tier goes
-        (copied `stored_tier_unevidenced`) - also the twin of a proposal refused for an evidence miss.
-      * `purge_only=True` (the scraper read no tiers to judge: an empty parse on a non-destructive source, a batch without
-        provenance). FW6 (H-3): when tonight's own page IDENTIFIES the event (ctx.identifies_event: an own_page text naming
-        this event, not degraded) and the read is complete (`partial_read` False), every stored tier is judged exactly as
-        on the empty-set path above: the static purge, then check_tiers on tonight's own_page / STRONG texts (the label
-        verdict / deny-list / fee section the live path uses); a stored tier with no evidence there goes, copied
-        `stored_tier_unevidenced` - the empty-parse path is never weaker than the parse path. When the page does not identify
-        the event, or `partial_read` (the extractor said its walk was incomplete), only the static purge runs (FW5).
-      * FW7 (NEW-H1): a stored tier is judged unevidenced ONLY when the page it was evidenced on was read tonight
-        (_evidence_page_read: its evidence_url among tonight's own_page / strong texts, or the row's own page read under its
-        landed URL; a legacy tier with no evidence_url only when the own page was read and the fee walk was complete). A
-        tier whose page was not re-read tonight stays (static purge only) - on the empty-set path, the purge_only path and
-        for the twin of a proposal refused for an evidence miss. A fresh non-empty parse still REPLACES the stored set
-        (replaced_by_contract) when the fee walk was complete; FW7b: when it was incomplete (`partial_read`), a stored tier
-        whose evidence page was not read tonight stays beside the kept set.
-      * the static purge (tier_static_reason) runs on every stored tier in every case.
-    Returns counts {kept, kept_stored, removed, refused, identical}. OFF: the old delete + insert."""
+    """Contract-on tier write of the scraper. FW8 owner rule 2026-12-09 (supersedes the FW5 / FW6 / FW7 / FW7b stored-tier
+    rules): NEW values are saved only when they pass the contract; STORED values are never removed because a run could not
+    confirm them. check_tiers runs BEFORE anything is deleted; refused proposals are always copied (old_value NULL).
+      (a) nothing stored (no stored tiers, nothing carried): tonight's contract-kept proposals are inserted.
+      (b) stored tiers exist and the read is COMPLETE (_stored_tiers_unconfirmed == []: own page read, not degraded, the
+          page identifies the event, fee walk complete, every stored tier's page read tonight, >= 1 tier kept, no proposal
+          refused as unsure): the kept set REPLACES the stored set - each removed stored tier is copied first with
+          `replaced_by_contract` (or the static rule it fails: data_contract.tier_static_reason / centre charge). This is how
+          real price changes (early bird ending, new rates, withdrawn categories) reach the site. A result identical to the
+          stored set (label / price / currency / early bird / session) copies nothing; no write at all when the evidence
+          columns are equal too; same prices with new evidence swap the rows without a copy.
+      (c) every other case (purge_only, empty kept set, partial_read, own page not read / degraded / event not identified, a
+          stored tier whose page was not read tonight, a proposal refused as unsure): the stored tiers stay UNCHANGED (no
+          static purge either - old junk goes in the separate one-off clean-up), nothing is deleted, tonight's kept proposals
+          are NOT written beside them, and one `stored_tiers_kept_unconfirmed` flag per conference is counted and logged
+          with its conditions (skipped when tonight's kept set equals the stored set: every stored price was re-found).
+    `carried`: stored tiers of replaced course sessions (replace_course_sessions; already copied `session_replaced` and
+    gone with their session by the cascade). They count as stored: on (c) they are re-inserted unchanged on their new
+    session; on (b) they are replaced. Deletes only the copied ids (S-M5).
+    Returns counts {kept, kept_stored, removed, refused, identical, unconfirmed}. OFF: the old delete + insert."""
     tiers = list(tiers or [])
     carried = list(carried or [])
     on, source_id = _contract_on_for(conference_id, conf, ctx=ctx)
@@ -1202,94 +1220,62 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
     if purge_only:
         tiers = []
     kept, rejected, field_rejections = _check_tiers_boundary(tiers, conf, ctx) if tiers else ([], [], [])
-    identified = bool(ctx.identifies_event(conf.get("conference_name")))
-    unevidenced: Dict[int, bool] = {}
-    static_bad = {}
-    for t in stored + carried:
-        why = data_contract.tier_static_reason(t, conf, ctx)
-        if why is None and _is_centre_charge_tier(t):
-            why = ("fee_centre_charge", "charge to training centres")
-        if why:
-            static_bad[id(t)] = why
-    stay_db: List[Dict[str, Any]] = []
-    stay_carried: List[Dict[str, Any]] = []
-    if kept:
-        kept_cores = {_tier_core(k) for k in kept}
-        taken = set()
-        for t, code, _detail in rejected:
-            if code not in data_contract.EVIDENCE_MISS_CODES:
-                continue
-            for x in stored + carried:
-                if id(x) in taken or id(x) in static_bad or _tier_core(x) != _tier_core(t) or _tier_core(x) in kept_cores:
-                    continue
-                taken.add(id(x))
-                if _protected_stored_tier(x, identified) or not _evidence_page_read(x, conf, ctx, partial_read):
-                    (stay_db if any(x is y for y in stored) else stay_carried).append(x)
-                else:
-                    unevidenced[id(x)] = True
-                break
-        if partial_read:
-            # FW7b (NEW-H1, non-empty parse): the fee walk was incomplete, so a stored tier whose evidence page was not
-            # read tonight is unread, not replaced - it stays beside tonight's kept set (unless a kept tier already carries
-            # the same price, or a static rule refuses it). A complete walk still replaces the stored set.
-            for x in stored + carried:
-                if (id(x) in taken or id(x) in static_bad or _tier_core(x) in kept_cores
-                        or _evidence_page_read(x, conf, ctx, partial_read)):
-                    continue
-                taken.add(id(x))
-                (stay_db if any(x is y for y in stored) else stay_carried).append(x)
-    elif purge_only and (partial_read or not identified):
-        # FW6: tonight's read cannot vouch against a stored tier (not this event / degraded / incomplete walk): static only
-        stay_db = [x for x in stored if id(x) not in static_bad]
-        stay_carried = [x for x in carried if id(x) not in static_bad]
-    else:
-        for x in stored + carried:
-            if id(x) in static_bad:
-                continue
-            # FW7 (NEW-H1): only a tier whose evidence page was read tonight can be judged unevidenced
-            if (_protected_stored_tier(x, identified) or not _evidence_page_read(x, conf, ctx, partial_read)
-                    or _stored_tier_evidenced(x, conf, ctx)):
-                (stay_db if any(x is y for y in stored) else stay_carried).append(x)
-            else:
-                unevidenced[id(x)] = True
-    remove = [x for x in stored if not any(x is y for y in stay_db)]
-    result_cores = sorted(map(_tier_core, kept + stay_db + stay_carried), key=repr)
-    identical = (not carried and bool(stored) and result_cores == sorted(map(_tier_core, stored), key=repr))
+    writer = "remediator" if ctx.writer == "remediator" else "scraper"
     copies = _refusal_copies(conference_id, rejected, field_rejections, ctx, source_id)
+    old = stored + carried
+    if not old:
+        # (a) nothing stored: tonight's kept proposals are new values that passed the contract
+        quarantine.record(supabase, copies)
+        rows = _tier_rows_contract(conference_id, kept, writer)
+        if rows:
+            supabase.table("pricing_tiers").insert(rows).execute()
+        return {"kept": len(kept), "kept_stored": 0, "removed": 0, "refused": len(rejected), "identical": 0,
+                "unconfirmed": 0}
+    why, counts = _stored_tiers_unconfirmed(old, kept, rejected, conf, ctx, purge_only, partial_read)
+    if why:
+        # (c) the read was not complete or the check was unsure: the stored tiers stay exactly as they are
+        quarantine.record(supabase, copies)
+        same = not carried and sorted(map(_tier_core, kept), key=repr) == sorted(map(_tier_core, stored), key=repr)
+        if not same:
+            detail = (f"conditions={','.join(why)}; stored={len(old)}; new_not_written={len(kept)}"
+                      + "".join(f"; {k}={v}" for k, v in sorted(counts.items())))
+            _log_rejection(ctx, source_id, f"conference={conference_id} stored tiers={len(old)}", "pricing_tiers", None,
+                           STORED_TIERS_KEPT_UNCONFIRMED, detail)
+        if carried:
+            supabase.table("pricing_tiers").insert([_stored_row_for_insert(x, conference_id) for x in carried]).execute()
+        return {"kept": 0, "kept_stored": len(old), "removed": 0, "refused": len(rejected), "identical": int(same),
+                "unconfirmed": int(not same)}
+    # (b) a COMPLETE read with >= 1 kept tier and no unsure refusal: the kept set replaces the stored set
+    identical = not carried and sorted(map(_tier_core, kept), key=repr) == sorted(map(_tier_core, stored), key=repr)
     if identical:
         quarantine.record(supabase, copies)
-        same_evidence = sorted(map(_tier_evidence, kept + stay_db), key=repr) == sorted(map(_tier_evidence, stored), key=repr)
-        if not same_evidence and kept:
+        same_evidence = sorted(map(_tier_evidence, kept), key=repr) == sorted(map(_tier_evidence, stored), key=repr)
+        if not same_evidence:
             # same prices, new evidence: swap the rows without copying (nothing a reader sees is removed)
-            ids = [x.get("id") for x in remove if x.get("id") is not None]
+            ids = [x.get("id") for x in stored if x.get("id") is not None]
             if ids:
                 supabase.table("pricing_tiers").delete().eq("conference_id", conference_id).in_("id", ids).execute()
-            supabase.table("pricing_tiers").insert(
-                _tier_rows_contract(conference_id, kept, "remediator" if ctx.writer == "remediator" else "scraper")).execute()
-        return {"kept": len(kept), "kept_stored": len(stay_db), "removed": 0, "refused": len(rejected), "identical": 1}
-    for x in remove:
-        why = static_bad.get(id(x))
-        if why is None and unevidenced.get(id(x)):
-            # FW6 (LOW 5): the detail says which rule removed it - the page identifying the event, or a tier with no
-            # provenance of its own that tonight's pages do not show
-            why = (STORED_TIER_UNEVIDENCED,
-                   "the page identifies the event and does not show this price next to its label" if identified else
-                   "the tier carries no provenance of its own (evidence_url + own_page / strong) and tonight's own_page / "
-                   "strong pages do not show this price next to its label")
-        code = why[0] if why else REPLACED_BY_CONTRACT
+            supabase.table("pricing_tiers").insert(_tier_rows_contract(conference_id, kept, writer)).execute()
+        return {"kept": len(kept), "kept_stored": 0, "removed": 0, "refused": len(rejected), "identical": 1,
+                "unconfirmed": 0}
+    for x in stored:
+        why_x = data_contract.tier_static_reason(x, conf, ctx)
+        if why_x is None and _is_centre_charge_tier(x):
+            why_x = ("fee_centre_charge", "charge to training centres")
+        code = why_x[0] if why_x else REPLACED_BY_CONTRACT
         _log_rejection(ctx, source_id, f"conference={conference_id} stored tier={str(x.get('tier_label'))[:40]!r}",
-                       "pricing_tiers", None, code, why[1] if why else "replaced by the new contract-kept set")
+                       "pricing_tiers", None, code,
+                       why_x[1] if why_x else "replaced by the new contract-kept set (complete read)")
         copies.append(_qrow(ctx, source_id, "pricing_tiers", code, row_id=x.get("id"), conference_id=conference_id, old=x))
     quarantine.record(supabase, copies)                     # every copy BEFORE the delete (fail closed)
-    ids = [x.get("id") for x in remove if x.get("id") is not None]
+    ids = [x.get("id") for x in stored if x.get("id") is not None]
     if ids:
         supabase.table("pricing_tiers").delete().eq("conference_id", conference_id).in_("id", ids).execute()
-    rows = _tier_rows_contract(conference_id, kept, "remediator" if ctx.writer == "remediator" else "scraper")
-    rows += [_stored_row_for_insert(x, conference_id) for x in stay_carried]
+    rows = _tier_rows_contract(conference_id, kept, writer)
     if rows:
         supabase.table("pricing_tiers").insert(rows).execute()
-    return {"kept": len(kept), "kept_stored": len(stay_db) + len(stay_carried), "removed": len(remove),
-            "refused": len(rejected), "identical": 0}
+    return {"kept": len(kept), "kept_stored": 0, "removed": len(stored), "refused": len(rejected), "identical": 0,
+            "unconfirmed": 0}
 
 
 def _sessions_contract(course_id: int, sessions: List[Dict[str, Any]], ctx, conf, source_id) -> List[Dict[str, Any]]:

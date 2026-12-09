@@ -28,7 +28,10 @@ ContractContext(source_id, writer, today=date.today(), corpus=[], field_policy={
                   text. Dicts with the same keys are accepted. Other identities are ignored.
     field_policy  the extractor's FIELD_POLICY (e.g. Resus {"pricing": "centre_set_no_candidate_fee"}):
                   binding for EVERY writer. "pricing": any value except "" / "allowed" / "default" -> every
-                  tier rejected.
+                  tier rejected - except a ROW-SCOPED policy (FW8, ROW_SCOPED_PRICING): "centre_set_no_candidate_fee"
+                  covers a centre-run row (schedule_type local_centres / sessions / none_published) whole; on any
+                  other row a tier passes it only when its evidence shows the society's own direct-sale wording
+                  (RCUK Learning Portal purchase / "course costs £35") - Resus Anaphylaxis Essentials £35, BLSi £80.
                   Any conference column with "none" / "not_published" / "never" -> that column is NULL.
     authoritative fields the source's extractor owns: only writer 'scraper' may change them.
     source_facts  {"abstract_deadline_counts": {"YYYY-MM-DD": n live events of this source carrying it}}
@@ -68,7 +71,9 @@ check_conference(patch, existing, ctx) -> ConferenceVerdict
 
 check_tiers(tiers, conf, ctx) -> TierVerdict
     .kept         tiers to store; each a copy with currency normalised, `evidence_text` (<= 200 chars) set
-                  and evidence_url / evidence_identity filled from the evidence when the tier had none.
+                  and evidence_url / evidence_identity = the page the evidence was FOUND on (FW8: always - a pre-set
+                  value is only a hint: candidates on that page are tried first, so a tier read on a fee sub-page is
+                  recorded with that sub-page, never with the booking URL it may have been stamped with).
     .rejected     [(tier, reason_code, detail)]
     .field_rejections  [(tier_label, field, reason_code, detail)] (an early-bird deadline set to None on a
                   kept tier).
@@ -155,7 +160,8 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-09.4"   # FW7: stored tiers judged only when their evidence page was read tonight; fee-rule ticket exemptions (breakfast seminar, delegate symposium, level/package access)
+CONTRACT_VERSION = "2026-12-09.5"   # FW8-T2: tier evidence_url = the page the evidence was found on; row-scoped Resus pricing policy; sponsor negation / bundle wording
+# 2026-12-09.4 FW7: stored tiers judged only when their evidence page was read tonight; fee-rule ticket exemptions (breakfast seminar, delegate symposium, level/package access)
 # 2026-12-09.3 FW6: fee deny additions (sponsor levels, slots, publication, certificates, CME add-ons, basket lines), empty-parse stored-tier evidence, main-content chrome rule
 
 __all__ = [
@@ -1064,6 +1070,38 @@ def _classify(merged: dict) -> Dict[str, bool]:
 
 _PRICING_ALLOWED = {"", "allowed", "default"}
 
+# FW8 (Level 2): a ROW-SCOPED source pricing policy. The source's FIELD_POLICY stays one value for every writer (scraper,
+# remediator, refresh, tools - all read it from the extractor class); the contract judges its scope per row from the row
+# as stored and per tier from the tier's own evidence text, so no per-row column is needed:
+#   centre_set_no_candidate_fee (Resus 29): candidate fees of centre-run courses are set by the course centres, so a row
+#     whose schedule is the centres' (CENTRE_SCHEDULES) never carries a tier. Any other row (RCUK's own products with no
+#     centre schedule: Anaphylaxis Essentials, BLSi) may keep a tier only when the text it is evidenced by - the snippet
+#     around the amount, stored as evidence_text - shows RCUK's direct-sale wording (_DIRECT_SALE_RX, the same wording
+#     extractors/resus.py `_direct_price` reads) and is not a charge to centres (centre_charge.py, still refused everywhere).
+#     Anything else (no evidence, a centre's own fee, a stored tier without that evidence text) -> FEE_POLICY, as before.
+CENTRE_SCHEDULES = frozenset({"local_centres", "sessions", "none_published"})
+ROW_SCOPED_PRICING = frozenset({"centre_set_no_candidate_fee"})
+_DIRECT_SALE_RX = re.compile(
+    r"\b(?:purchase|buy)\b[^.\n]{0,120}\blearning\s+portal\b|\blearning\s+portal\b[^\n]{0,160}?\bcosts?\s*£\s?\d|"
+    r"\bcourse\s+costs\s*£\s?\d|\bcost\s+of\s+the\s+e-?learning\s+course\s+is\s*£\s?\d", re.I)
+
+
+def _pricing_policy(ctx: "ContractContext", conf: Dict[str, Any]) -> Tuple[Optional[str], bool]:
+    """(policy, row_wide): policy None = no pricing policy; row_wide True = every tier of this row is refused; False = a
+    ROW_SCOPED_PRICING policy that each tier must pass on its own evidence text (`_direct_sale_text`)."""
+    pol = str(ctx.field_policy.get("pricing") or "").lower()
+    if pol in _PRICING_ALLOWED:
+        return None, False
+    if pol in ROW_SCOPED_PRICING and str(conf.get("schedule_type") or "") not in CENTRE_SCHEDULES:
+        return pol, False
+    return pol, True
+
+
+def _direct_sale_text(text) -> bool:
+    """FW8: the society's own direct-sale wording, not a charge to centres (see ROW_SCOPED_PRICING)."""
+    return (isinstance(text, str) and _DIRECT_SALE_RX.search(re.sub(r"\s+", " ", text)) is not None
+            and not fee_rules.is_centre_charge_text(text))
+
 
 def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]], ctx: ContractContext) -> TierVerdict:
     """See the module docstring. Per tier: FIELD_POLICY pricing -> currency -> amount sanity -> provenance ->
@@ -1074,8 +1112,8 @@ def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]],
     conf = dict(conf or {})
     tiers = [dict(t) for t in (tiers or [])]
     out = TierVerdict()
-    pol = str(ctx.field_policy.get("pricing") or "").lower()
-    if pol not in _PRICING_ALLOWED:
+    pol, row_wide = _pricing_policy(ctx, conf)
+    if pol and row_wide:
         out.rejected = [(t, FEE_POLICY, f"FIELD_POLICY pricing={ctx.field_policy.get('pricing')}") for t in tiers]
         return out
     years = fee_rules.event_years_of(conf)
@@ -1105,6 +1143,11 @@ def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]],
             continue
         in_table = bool(t.get(fee_rules.GRID_ID))
         ev, why = _ticket_evidence(t, label, price, cur, ctx, years, social)
+        if pol and (ev is None or not _direct_sale_text(ev.snippet)):
+            # FW8: a row-scoped policy (Resus) keeps a tier only on the society's own direct-sale evidence
+            out.rejected.append((t, FEE_POLICY, f"FIELD_POLICY pricing={ctx.field_policy.get('pricing')}: no direct-sale "
+                                                f"wording next to the price"))
+            continue
         if ev is None:
             out.rejected.append((t, why[0], why[1]))
             continue
@@ -1119,10 +1162,10 @@ def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]],
         k["currency"] = cur
         k["tier_label"] = label
         k["evidence_text"] = ev.snippet
-        if not k.get("evidence_url"):
-            k["evidence_url"] = ev.url
-        if not k.get("evidence_identity"):
-            k["evidence_identity"] = ev.identity
+        # FW8 (V5 HIGH-1): the page the evidence was FOUND on, always - never a pre-stamped booking URL, so a later run
+        # judges the tier against the page it really came from (database._evidence_page_read)
+        k["evidence_url"] = ev.url
+        k["evidence_identity"] = ev.identity
         eb = k.get("early_bird_deadline")
         if eb not in (None, ""):
             d = _date(eb)
@@ -1148,8 +1191,8 @@ EVIDENCE_MISS_CODES = frozenset({FEE_NO_EVIDENCE, fee_rules.FEE_NOT_TICKET_SECTI
 def tier_static_reason(t: Dict[str, Any], conf: Optional[Dict[str, Any]], ctx: ContractContext) -> Optional[Tuple[str, str]]:
     """See the module docstring (C2b). (reason_code, detail) when a stored tier fails a rule that needs no page."""
     conf = dict(conf or {})
-    pol = str(ctx.field_policy.get("pricing") or "").lower()
-    if pol not in _PRICING_ALLOWED:
+    pol, row_wide = _pricing_policy(ctx, conf)
+    if pol and (row_wide or not _direct_sale_text(t.get("evidence_text"))):
         return FEE_POLICY, f"FIELD_POLICY pricing={ctx.field_policy.get('pricing')}"
     if money.normalize_currency(t.get("currency")) is None:
         return FEE_NO_CURRENCY, f"currency {t.get('currency')!r}"
@@ -1174,7 +1217,11 @@ def tier_static_reason(t: Dict[str, Any], conf: Optional[Dict[str, Any]], ctx: C
 def _ticket_evidence(t, label, price, cur, ctx: ContractContext, years, social):
     """(Evidence, None) for the first labelled occurrence of the amount that sits in a fee section and is not
     a denied side charge; else (None, (reason_code, detail))."""
-    cands = _evidence.find_all("fee", price, ctx.corpus, label_hint=label, currency=cur)
+    # FW8: the tier's own page (an extractor-declared fee sub-page) is searched first; the evidence found decides the
+    # recorded page either way
+    declared = t.get("evidence_url")
+    corpus = sorted(ctx.corpus, key=lambda e: 0 if declared and _same_url(e.url, declared) else 1) if declared else ctx.corpus
+    cands = _evidence.find_all("fee", price, corpus, label_hint=label, currency=cur)
     if not cands:
         return None, (FEE_NO_EVIDENCE, f"{price} {cur} not next to '{label[:40]}' on an own_page / strong text")
     why = None

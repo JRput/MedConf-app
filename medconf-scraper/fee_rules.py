@@ -46,8 +46,12 @@ API (stable; data_contract.check_tiers and wave-2 callers):
 
 Sponsor / industry rates (owner, BTOG worked example in Brief F3: "3 genuine prices" on a page that also lists
 "Non-sponsors industry rate" and sponsor packages): a label naming a sponsor / exhibitor / sponsorship is refused
-(FEE_SPONSOR), so BTOG's and ACEP's "Industry (non-sponsor)" rates are never stored. A plain category word such as
-"Industry" in a delegate grid ("Member Industry") is a ticket category and is kept.
+(FEE_SPONSOR). FW8 (foreman, 2026-12-09): a NEGATED form ("Non-sponsors industry rate", "Industry (non-sponsor)", "not a
+sponsor") names a delegate who is NOT a sponsor - a genuine industry ticket, kept ("Sponsor industry rate" stays refused).
+A plain category word such as "Industry" in a delegate grid ("Member Industry") is a ticket category and is kept.
+FW8 (LOW-1): a level package that BUNDLES passes or sponsor benefits ("Silver Package: 2 conference passes, logo on
+website", "Gold level - 4 complimentary registrations") and a meeting / seminar SLOT ("Breakfast meeting slot") are sponsor
+products, refused.
 
 Grid metadata (the keys a grid parser - pricing_tables.py after its T9 fix, ESMO, this module - puts on
 every tier read from one multi-price table; the contract checks alignment only when they are present,
@@ -154,6 +158,9 @@ DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
         # may be the event itself, a workshop slot may be a delegate's choice - neither is denied here
         r"\b(?:lunch(?:time|eon)?|breakfast)\s+symposi\w*|"
         r"\b(?:symposi(?:um|a)|speaking|presentation|product\s+theat(?:re|er)|industry\s+(?:session|workshop))\s+slots?\b|"
+        # FW8 (LOW-1): a meeting / seminar / briefing SLOT sold to industry ("Breakfast meeting slot"); a breakfast meeting
+        # TICKET stays a ticket (FW7)
+        r"\b(?:meetings?|seminars?|briefings?|lectures?|talks?)\s+slots?\b|"
         r"\bproduct\s+theat(?:re|er)s?\b|"
         r"\b(?:bag\s+inserts?|delegate\s+bag\s+\w+|lanyards?|tote\s+bags?|charging\s+stations?|branding\s+(?:package|opportunit\w*))\b",
         re.I)),
@@ -211,6 +218,19 @@ _TICKET_WORDING_RX = re.compile(r"\b(?:delegates?|attendees?|participants?|regis
                                 r"entry)\b", re.I)
 _ACCESS_WORDING_RX = re.compile(r"\b(?:delegates?|attendees?|participants?|registrations?|tickets?|pass(?:es)?|admission|"
                                 r"(?:full\s+)?(?:congress|conference|meeting|course)(?:\s+access)?|access)\b", re.I)
+# FW8 (LOW-1): what a sponsor package bundles - a COUNT of passes / registrations ("2 conference passes", "4 complimentary
+# registrations"), complimentary registrations, logo / website / branding benefits. A delegate's package names its access
+# without a count ("Gold package (full congress + workshop)", kept).
+_SPONSOR_BUNDLE_RX = re.compile(
+    r"\b\d+\s*x?\s*(?:complimentary\s+|free\s+|full\s+)?(?:(?:conference|congress|meeting|course|delegate|exhibitor|staff)\s+)?"
+    r"(?:pass(?:es)?|registrations?|delegates?|tickets?|places?|badges?|seats?)\b|"
+    r"\bcomplimentary\s+(?:(?:conference|congress|meeting|delegate|full)\s+)?(?:pass(?:es)?|registrations?|tickets?|places?|delegates?)\b|"
+    r"\blogos?\b|\b(?:on|website)\s+(?:the\s+)?(?:website|listing)\b|\bwebsite\s+listing\b|\backnowledg\w*|"
+    r"\brecognition\b|\bsignage\b|\bbanners?\b",
+    re.I)
+# FW8 (foreman): "non-sponsor(s)", "non sponsor", "not a sponsor", "no sponsor" negate the sponsor word that follows
+_NEGATED_RX = re.compile(r"(?:\bnon[\s-]?|\bnot\s+(?:an?\s+)?|\bno\s+)$", re.I)
+_NEGATABLE_RX = re.compile(r"^(?:sponsors?|sponsorship|sponsored|exhibit(?:s|or|ors|ing)?)$", re.I)
 _SPONSOR_SLOT_WORDING_RX = re.compile(r"\b(?:slots?|sponsor\w*|exhibit\w*|stands?|booths?|industry|satellite|partner\w*|"
                                       r"supporters?|advertis\w*|compan(?:y|ies)|corporate|branding)\b",
                                       re.I)
@@ -219,7 +239,7 @@ _SPONSOR_SLOT_WORDING_RX = re.compile(r"\b(?:slots?|sponsor\w*|exhibit\w*|stands
 def _sponsor_match_is_ticket(match: str, text: str) -> bool:
     """FW7: the FEE_SPONSOR match `match` (in the stripped label `text`) is a delegate's ticket, not a sponsor product."""
     m = " ".join(match.split())
-    if _SPONSOR_SLOT_WORDING_RX.search(text):
+    if _SPONSOR_SLOT_WORDING_RX.search(text) or _SPONSOR_BUNDLE_RX.search(text):
         return False
     if _MEAL_SYMPOSIUM_RX.match(m):
         return bool(_TICKET_WORDING_RX.search(text))
@@ -272,6 +292,8 @@ def deny_reason(text: str, *, social_event: bool = False) -> Optional[Tuple[str,
             continue
         if code == FEE_SPONSOR:
             for m in rx.finditer(t):
+                if _NEGATABLE_RX.match(m.group(0)) and _NEGATED_RX.search(t[max(0, m.start() - 12):m.start()]):
+                    continue                 # FW8: "non-sponsor" / "not a sponsor" is the delegate who is NOT a sponsor
                 if not _sponsor_match_is_ticket(m.group(0), t):
                     return code, m.group(0)
             continue
