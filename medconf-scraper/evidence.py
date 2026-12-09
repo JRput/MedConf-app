@@ -87,6 +87,7 @@ Page capture (fix wave 3, C2): every page an extractor fetches and parses values
 
 from __future__ import annotations
 
+import bisect as _bisect
 import html as _html
 import re
 import unicodedata
@@ -566,45 +567,87 @@ def _place_patterns(place: str) -> List["re.Pattern[str]"]:
     return out
 
 
-def _sentence_bounds(text: str, ls: int, le: int, s: int, en: int) -> Tuple[int, int]:
-    """The sentence of [s, en) inside its line [ls, le): a '.', '!' or '?' followed by a space and a capital / digit ends a
-    sentence, unless it closes a short abbreviation (St. / Dr. / Rd. / No.)."""
-    a, b = ls, le
+def _sentence_ends(text: str, ls: int, le: int) -> List[Tuple[int, int]]:
+    """The sentence ends of the line [ls, le) as (start, end) spans: a '.', '!' or '?' followed by a space and a capital /
+    digit, not closing a short abbreviation (St. / Dr. / Rd. / No.)."""
+    out = []
     for m in _SENTENCE_END_RX.finditer(text, ls, le):
         if re.search(r"(?:^|\s)[A-Z][a-z]{0,2}$", text[max(ls, m.start() - 4):m.start()]):
             continue
-        if m.end() <= s:
-            a = m.end()
-        elif m.start() >= en and b == le:
-            b = m.start()
+        out.append((m.start(), m.end()))
+    return out
+
+
+def _sentence_bounds(text: str, ls: int, le: int, s: int, en: int, ends: Optional[List[Tuple[int, int]]] = None
+                     ) -> Tuple[int, int]:
+    """The sentence of [s, en) inside its line [ls, le): a '.', '!' or '?' followed by a space and a capital / digit ends a
+    sentence, unless it closes a short abbreviation (St. / Dr. / Rd. / No.). FW6 (LOW 2): `ends` = _sentence_ends of the line
+    (computed once per line by the caller); the sentence is found by bisection, not by rescanning the line per match."""
+    if ends is None:
+        ends = _sentence_ends(text, ls, le)
+    a, b = ls, le
+    k = _bisect.bisect_right(ends, (s, -1)) - 1      # last end starting before s
+    while k >= 0 and ends[k][1] > s:
+        k -= 1
+    if k >= 0:
+        a = ends[k][1]
+    j = _bisect.bisect_left(ends, (en, -1))          # first end starting at / after en
+    if j < len(ends):
+        b = ends[j][0]
     return a, b
 
 
-def _place_label(text: str, ftext: str, s: int, en: int, dates, near_pats) -> Optional[str]:
+def _place_label(text: str, ftext: str, s: int, en: int, dates, near_pats, cache: Optional[dict] = None) -> Optional[str]:
     """FW5 (H-1, Level 2): a location word in the SAME sentence of the same line, or a label-only line right above; one of
     the event's own dates on the same line or the line above / below (the title / dates / venue header block); or the
-    evidenced venue (a city's `near`) on the same line or up to 3 lines above (an address block)."""
-    ls, le = _line_bounds(text, s)
-    sa, sb = _sentence_bounds(text, ls, le, s, en)
-    lab = _PLACE_LABEL_RX.search(text[sa:sb])
-    if lab:
-        return lab.group(0)
-    prev = _prev_lines(text, ls, 3)
+    evidenced venue (a city's `near`) on the same line or up to 3 lines above (an address block).
+    FW6 (LOW 2): `cache` (one dict per text, made by _iter_place) memoises every per-line computation, so many matches on one
+    long line cost one scan of that line, not one per match."""
+    if cache is None:
+        cache = {}
+    lb = cache.get("line")
+    if lb is not None and lb[0] <= s < lb[1]:
+        ls, le = lb
+    else:
+        ls, le = _line_bounds(text, s)
+        cache["line"] = (ls, le)
+    key = ("ends", ls)
+    ends = cache.get(key)
+    if ends is None:
+        ends = cache[key] = _sentence_ends(text, ls, le)
+    sa, sb = _sentence_bounds(text, ls, le, s, en, ends)
+    key = ("lab", sa, sb)
+    if key not in cache:
+        lab = _PLACE_LABEL_RX.search(text[sa:sb])
+        cache[key] = lab.group(0) if lab else None
+    if cache[key]:
+        return cache[key]
+    key = ("prev", ls)
+    prev = cache.get(key)
+    if prev is None:
+        prev = cache[key] = _prev_lines(text, ls, 3)
     if prev:
         pa, pb = prev[0]
         if _PLACE_LABEL_LINE_RX.match(text[pa:pb].strip() or "-"):
             return text[pa:pb].strip()
-    nb = text.find("\n", le + 1)
+    nb = text.find("\n", le + 1) if le < len(text) else -1
     block = [(ls, le)] + prev[:1] + ([(le + 1, len(text) if nb < 0 else nb)] if le < len(text) else [])
     for d in dates:
         for a, b in block:
-            if _date_hits(text[a:b], d):
+            key = ("date", a, b, d)
+            if key not in cache:
+                cache[key] = bool(_date_hits(text[a:b], d))
+            if cache[key]:
                 return d.isoformat()
     na = prev[-1][0] if prev else ls
-    for np in near_pats:
-        for nm in np.finditer(ftext, na, le):
-            if not (nm.start() <= s < nm.end()) and not (s <= nm.start() < en):
-                return nm.group(0)
+    for i, np in enumerate(near_pats):
+        key = ("near", i, na, le)
+        spans = cache.get(key)
+        if spans is None:
+            spans = cache[key] = [(nm.start(), nm.end(), nm.group(0)) for nm in np.finditer(ftext, na, le)]
+        for a, b, g in spans:
+            if not (a <= s < b) and not (s <= a < en):
+                return g
     return None
 
 
@@ -618,13 +661,14 @@ def _iter_place(field, value, corpus, event_dates, near):
     for e in corpus:
         text = _clean(e.text) if e.kind == "structured" else _place_text(e)
         ftext = fold(text)
+        cache: dict = {}
         for rx in pats:
             for m in rx.finditer(ftext):
                 s, en = m.start(), m.end()
                 if e.kind == "structured":
                     yield _ev(field, place, text, s, en, e, "place", None)
                     continue
-                lab = _place_label(text, ftext, s, en, dates, near_pats)
+                lab = _place_label(text, ftext, s, en, dates, near_pats, cache)
                 if lab:
                     yield _ev(field, place, text, s, en, e, "place", lab)
 
@@ -717,8 +761,8 @@ def main_headings(html: str) -> Tuple[str, ...]:
     as `norm_heading` keys. () when the page has none."""
     if not html:
         return ()
-    h = re.sub(r"(?is)<(script|style|noscript|template)\b.*?</\1\s*>", " ", html)
-    h = _CHROME_RX.sub(" ", h)
+    h = strip_raw_blocks(html, ("script", "style", "noscript", "template"))
+    h = strip_chrome(h, everywhere=True)            # FW6 (LOW 2): linear; same blocks as _CHROME_RX
     out = []
     for _lvl, inner in _HEADING_RX.findall(h):
         t = norm_heading(_html.unescape(re.sub(r"<[^>]+>", " ", inner)))
@@ -864,24 +908,188 @@ def degraded_reason(text: str, title, *, main_text: Optional[str] = None, ignore
     return None
 
 
-_SITE_CHROME_LINKS = 6     # FW5 (H-1, Level 2): a <header> with a <nav> or this many links is the site's chrome
+_SITE_CHROME_LINKS = 6     # FW5 (H-1, Level 2): a site header outside the content with this many links is the site's chrome
+_SITE_MENU_LINKS = 3       # FW6 (M-1, Level 2): ... or a link list (<ul> / <ol> / <menu>) holding this many links
+
+_RAW_OPEN_RX = re.compile(r"<(head|title|script|style|noscript|template)\b", re.I)
+_STRUCT_TAG_RX = re.compile(r"<(/?)(main|article|header|footer|aside|nav)\b[^>]*>", re.I)
+_A_OPEN_RX = re.compile(r"<a\b", re.I)
+_LIST_OPEN_RX = re.compile(r"<(?:ul|ol|menu)\b", re.I)
+_NAV_OPEN_RX = re.compile(r"<nav\b|\brole\s*=\s*[\"']?navigation\b", re.I)
+_H1_TAG_RX = re.compile(r"<(/?)h1\b[^>]*>", re.I)
+_ALT_RX = re.compile(r"""\b(?:alt|title|aria-label)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", re.I)
+
+
+def strip_raw_blocks(html: str, names: Sequence[str]) -> str:
+    """`html` with every <name ...> ... </name> block (raw-text / non-nesting elements: head, title, script, style, ...) replaced
+    by a space - the same blocks as re.sub(r"(?is)<(names)\b.*?</\1\s*>", " ", html) gives, in one linear pass (FW6 LOW 2: an
+    unclosed tag repeated over a megabyte made the regex quadratic). An open tag with no close after it stays as text."""
+    if not html:
+        return ""
+    wanted = {n.lower() for n in names}
+    out, pos, at = [], 0, 0
+    no_close = set()
+    closers = {}
+    while True:
+        m = _RAW_OPEN_RX.search(html, at)
+        if m is None:
+            break
+        name = m.group(1).lower()
+        if name not in wanted or name in no_close:
+            at = m.end()
+            continue
+        rx = closers.setdefault(name, re.compile(r"</" + name + r"\s*>", re.I))
+        c = rx.search(html, m.end())
+        if c is None:
+            no_close.add(name)
+            at = m.end()
+            continue
+        out.append(html[pos:m.start()])
+        out.append(" ")
+        pos = at = c.end()
+    out.append(html[pos:])
+    return "".join(out)
+
+
+def _count_in(positions: List[int], a: int, b: int) -> int:
+    return _bisect.bisect_left(positions, b) - _bisect.bisect_left(positions, a)
+
+
+def _h1_spans(h: str) -> List[Tuple[int, int, int, int]]:
+    """(open start, open end, close start, close end) of every closed <h1>, in one pass."""
+    out, pending = [], None
+    for m in _H1_TAG_RX.finditer(h):
+        if m.group(1):
+            if pending is not None:
+                out.append((pending.start(), pending.end(), m.start(), m.end()))
+                pending = None
+        elif pending is None:
+            pending = m
+    return out
+
+
+def strip_chrome(h: str, everywhere: bool = False) -> str:
+    """`h` (script / style already removed) with the site chrome removed, in one linear pass over its structural tags.
+    everywhere=True: every <nav>, <header>, <footer>, <aside> block (main_headings' rule, unchanged).
+    Default - FW6 (M-1, Level 2) - the main-content rule:
+      * <nav> (and any block with role="navigation") is always chrome;
+      * <footer> / <aside> are chrome only OUTSIDE <main> / <article> (an article footer, an "Event details" sidebar
+        inside the content stay: they hold the event's own venue and dates);
+      * a <header> is chrome when it holds a <nav> / role="navigation", or when it sits OUTSIDE <main> / <article>, holds
+        no <h1> with text (an event's own header carries the event title) and holds a nav-like link list
+        (>= _SITE_MENU_LINKS links with a <ul> / <ol> / <menu>, or >= _SITE_CHROME_LINKS links). A link-rich event header
+        inside the content, or one carrying its own <h1>, is kept.
+    An element whose close tag never comes is left in place (as the regexes did)."""
+    if not h:
+        return ""
+    a_pos = [m.start() for m in _A_OPEN_RX.finditer(h)]
+    nav_pos = [m.start() for m in _NAV_OPEN_RX.finditer(h)]
+    list_pos = [m.start() for m in _LIST_OPEN_RX.finditer(h)]
+    h1s = None
+    h1_starts: List[int] = []
+    stack: List[Tuple[str, int, int]] = []
+    counts = {"main": 0, "article": 0, "header": 0, "footer": 0, "aside": 0, "nav": 0}
+    spans: List[Tuple[int, int]] = []
+    for m in _STRUCT_TAG_RX.finditer(h):
+        name = m.group(2).lower()
+        if not m.group(1):
+            stack.append((name, m.start(), m.end()))
+            counts[name] += 1
+            continue
+        if not counts[name]:
+            continue
+        while True:                                   # unclosed elements above the match are dropped (never removed)
+            e = stack.pop()
+            counts[e[0]] -= 1
+            if e[0] == name:
+                break
+        start, inner_a, inner_b, end = e[1], e[2], m.start(), m.end()
+        if everywhere:
+            if name != "main" and name != "article":
+                spans.append((start, end))
+            continue
+        inside = counts["main"] + counts["article"] > 0
+        if name == "nav":
+            spans.append((start, end))
+        elif name in ("footer", "aside"):
+            if not inside:
+                spans.append((start, end))
+        elif name == "header":
+            if _count_in(nav_pos, start, inner_b):    # a <nav> inside, or role="navigation" on / inside the header
+                spans.append((start, end))
+                continue
+            if inside:
+                continue
+            links = _count_in(a_pos, inner_a, inner_b)
+            menu = links >= _SITE_CHROME_LINKS or (links >= _SITE_MENU_LINKS and _count_in(list_pos, inner_a, inner_b) > 0)
+            if not menu:
+                continue
+            if h1s is None:
+                h1s = _h1_spans(h)
+                h1_starts = [x[0] for x in h1s]
+            k = _bisect.bisect_left(h1_starts, inner_a)
+            own_title = False
+            while k < len(h1s) and h1s[k][0] < inner_b:
+                a1, b1, c1, d1 = h1s[k]
+                if d1 <= inner_b and text_from_html(h[b1:c1]).strip():
+                    own_title = True
+                    break
+                k += 1
+            if own_title:
+                continue                              # the event's own header (its title is here)
+            spans.append((start, end))
+    if not spans:
+        return h
+    spans.sort()
+    out, pos = [], 0
+    for a, b in spans:
+        if b <= pos:
+            continue                                  # nested in a block already removed
+        a = max(a, pos)
+        out.append(h[pos:a])
+        out.append(" ")
+        pos = b
+    out.append(h[pos:])
+    return "".join(out)
+
+
+def main_html(html: str) -> str:
+    """The page's main-content HTML: <head>, <title>, script / style and the site chrome (strip_chrome) removed."""
+    if not html:
+        return ""
+    h = strip_raw_blocks(html, ("head",))
+    h = strip_raw_blocks(h, ("script", "style", "noscript", "template", "title"))
+    return strip_chrome(h)
 
 
 def main_text(html: str) -> str:
-    """FW5 (H-1 / M-1): the visible text of the page's MAIN content: <head>, script / style, <nav>, <footer>, <aside> and the
-    site-chrome <header> (one holding a <nav> or >= _SITE_CHROME_LINKS links) removed. An event's own <header> (title, dates,
-    venue - SAM's event pages) is kept."""
+    """FW5 (H-1 / M-1): the visible text of the page's MAIN content: <head>, script / style and the site chrome removed.
+    FW6 (M-1): see strip_chrome - <nav> always; <footer> / <aside> only outside <main> / <article>; a <header> only when it
+    holds a <nav>, or is a site header (outside the content, no <h1> with text, a nav-like link list). Linear in the page
+    size (LOW 2)."""
     if not html:
         return ""
-    h = re.sub(r"(?is)<head\b.*?</head\s*>", " ", html)
-    h = re.sub(r"(?is)<(script|style|noscript|template|title)\b.*?</\1\s*>", " ", h)
+    return text_from_html(main_html(html))
 
-    def _hdr(m):
-        blk = m.group(0)
-        return " " if (re.search(r"(?i)<nav\b", blk) or len(re.findall(r"(?i)<a\b", blk)) >= _SITE_CHROME_LINKS) else blk
-    h = re.sub(r"(?is)<header\b.*?</header\s*>", _hdr, h)
-    h = re.sub(r"(?is)<(nav|footer|aside)\b.*?</\1\s*>", " ", h)
-    return text_from_html(h)
+
+def h1_texts(html: str, main: bool = True) -> List[str]:
+    """The texts of the page's <h1> elements in order (of the main content when `main`). FW6 (LOW 1): an <h1> without text
+    (a logo image) gives its image's alt / title / aria-label (or its own title / aria-label)."""
+    h = main_html(html) if main else (html or "")
+    out = []
+    for a, b, c, _d in _h1_spans(h):
+        t = " ".join(text_from_html(h[b:c]).split())
+        if not t:
+            alts = []
+            for m in _ALT_RX.finditer(h[a:c]):
+                v = next((g for g in m.groups() if g), "")
+                v = " ".join(_html.unescape(v).split())
+                if v and v not in alts:
+                    alts.append(v)
+            t = " ".join(alts)
+        if t:
+            out.append(t)
+    return out
 
 
 # ---------------------------------------------------------------- page capture (fix wave 3, C2)

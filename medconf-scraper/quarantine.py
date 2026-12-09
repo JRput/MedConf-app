@@ -123,12 +123,103 @@ def make_row(*, run_id: str, source_id: Optional[int], table_name: str, reason_c
     }
 
 
-def record(client, rows: Iterable[Dict[str, Any]]) -> List[int]:
-    """Insert the copies. Returns their ids ([] for no rows). Raises QuarantineUnavailable on any failure (fail closed)."""
+def removes_stored(r: Dict[str, Any]) -> bool:
+    """FW6 (M-3): the copy holds a STORED value the write removes / replaces (a tier / session row as stored, a conference
+    value that changes). Such a copy is ALWAYS inserted - no copy, no write. A refused proposal (old_value NULL) or a
+    conference copy whose stored value stays (written == old) removes nothing."""
+    old = r.get("old_value")
+    if old is None:
+        return False
+    if r.get("table_name") == "conferences":
+        nv = r.get("new_value")
+        if isinstance(nv, dict) and "written" in nv and _canon(nv.get("written")) == _canon(old):
+            return False
+    return True
+
+
+def _canon_value(v: Any) -> Any:
+    """JSON value with integral floats as ints (jsonb hands 300.0 back as 300) and dict keys sorted by json.dumps."""
+    if isinstance(v, bool) or v is None:
+        return v
+    if isinstance(v, float) and v.is_integer():
+        return int(v)
+    if isinstance(v, dict):
+        return {str(k): _canon_value(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_canon_value(x) for x in v]
+    return v
+
+
+def _canon(v: Any) -> str:
+    import json
+    return json.dumps(_canon_value(json_safe(v)), sort_keys=True, default=str)
+
+
+def _dedupe_key(r: Dict[str, Any]) -> tuple:
+    cid = r.get("conference_id")
+    return (r.get("table_name"), None if r.get("row_id") is None else str(r.get("row_id")),
+            None if cid is None else str(cid), r.get("field"), r.get("reason_code"), r.get("writer"),
+            _canon(r.get("old_value")), _canon(r.get("new_value")))
+
+
+_DEDUPE_COLUMNS = "id,table_name,row_id,conference_id,field,reason_code,writer,old_value,new_value"
+
+
+def _existing_copy_keys(client, conference_ids: List[Any]) -> Set[tuple]:
+    """Keys of the un-restored, unexpired copies already held for these conferences (FW6 M-3)."""
+    now = _dt.datetime.now(_dt.timezone.utc).isoformat()
+    keys: Set[tuple] = set()
+    ids = sorted({c for c in conference_ids if c is not None}, key=str)
+    for i in range(0, len(ids), 100):
+        chunk = ids[i:i + 100]
+        for r in _paged(lambda chunk=chunk: client.table(TABLE).select(_DEDUPE_COLUMNS).is_("restored_at", "null")
+                        .gt("expires_at", now).in_("conference_id", chunk)):
+            keys.add(_dedupe_key(r))
+    return keys
+
+
+def _drop_duplicates(client, rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """FW6 (M-3, Level 2): a copy that removes nothing (removes_stored False: a refused proposal, a stored value that stays)
+    is skipped when an identical un-restored, unexpired copy (same table, row / conference, field, reason, writer, old and
+    new value) is already held, or appears earlier in this batch - an extractor re-proposing the same refused tiers every
+    night must not grow the table without bound. A copy of a removed STORED value is never skipped. A failed lookup skips
+    nothing (every copy is inserted)."""
+    cands = [r for r in rows if not removes_stored(r) and r.get("conference_id") is not None]
+    if not cands:
+        return rows
+    try:
+        held = _existing_copy_keys(client, [r.get("conference_id") for r in cands])
+    except Exception as e:  # noqa: BLE001 - more copies, never fewer
+        logger.warning("data_quarantine: duplicate lookup failed (%s); every copy is inserted", str(e)[:160])
+        return rows
+    out, seen, skipped = [], set(), 0
+    for r in rows:
+        if removes_stored(r) or r.get("conference_id") is None:
+            out.append(r)
+            continue
+        k = _dedupe_key(r)
+        if k in held or k in seen:
+            skipped += 1
+            continue
+        seen.add(k)
+        out.append(r)
+    if skipped:
+        logger.info("data_quarantine: %d identical refused-value copies already held; not copied again", skipped)
+    return out
+
+
+def record(client, rows: Iterable[Dict[str, Any]], dedupe: bool = True) -> List[int]:
+    """Insert the copies. Returns the ids of the copies INSERTED ([] for no rows). Raises QuarantineUnavailable on any failure
+    (fail closed). FW6 (M-3): `dedupe` (default) skips a copy that removes nothing when an identical un-restored copy is
+    already held (_drop_duplicates); a copy of a removed stored value is always inserted."""
     rows = list(rows)
     if not rows:
         return []
     require(client)
+    if dedupe:
+        rows = _drop_duplicates(client, rows)
+        if not rows:
+            return []
     ids: List[int] = []
     try:
         for i in range(0, len(rows), 200):

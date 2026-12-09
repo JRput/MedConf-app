@@ -143,7 +143,19 @@ DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
     (FEE_DEPOSIT, re.compile(r"\bdeposits?\b", re.I)),
     (FEE_SPONSOR, re.compile(
         r"\b(?:sponsors?|sponsorship|sponsored|exhibit(?:s|or|ors|ion|ions|ing)?|booths?|stands?|stand\s+space|advertis\w*|"
-        r"satellite\s+symposi\w*|badges?|partner(?:ship)?\s+packages?|industry\s+symposi\w*|agenc(?:y|ies))\b", re.I)),
+        r"satellite\s+symposi\w*|badges?|partner(?:ship)?\s+packages?|industry\s+symposi\w*|agenc(?:y|ies))\b|"
+        # FW6 (H-3): sponsor / exhibitor levels ("Bronze Level Price", "Gold Package", "Platinum Sponsor") - a metal / gem
+        # LEVEL word followed by a level / package / sponsor noun; "Gold member" / "Silver early-bird" stay tickets
+        r"\b(?:bronze|silver|gold|platinum|diamond|titanium|emerald|ruby|sapphire|copper|pewter|crystal)\s+"
+        r"(?:level|package|tier|sponsor\w*|partner\w*|supporter|exhibit\w*|status)s?\b"
+        r"(?!\s+(?:members?|delegates?|attendees?|registrations?|rates?|tickets?|pass(?:es)?)\b)|"
+        # symposium SLOTS sold to industry ("Lunch Symposium Price" $15,000; "Breakfast symposium"); an evening symposium
+        # may be the event itself, a workshop slot may be a delegate's choice - neither is denied here
+        r"\b(?:lunch(?:time|eon)?|breakfast)\s+symposi\w*|"
+        r"\b(?:symposi(?:um|a)|speaking|presentation|product\s+theat(?:re|er)|industry\s+(?:session|workshop))\s+slots?\b|"
+        r"\bproduct\s+theat(?:re|er)s?\b|"
+        r"\b(?:bag\s+inserts?|delegate\s+bag\s+\w+|lanyards?|tote\s+bags?|charging\s+stations?|branding\s+(?:package|opportunit\w*))\b",
+        re.I)),
     (FEE_MEMBERSHIP, re.compile(
         r"\b(?:membership(?:\s+(?:fees?|rates?|subscriptions?|dues|categories))?|subscriptions?|annual\s+dues|joining\s+fees?|"
         r"renew(?:al|als)?)\b", re.I)),
@@ -160,10 +172,27 @@ DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
         r"\boptional\s+(?:workshops?|sessions?|extras?)\b", re.I)),
     (FEE_SIDE_CHARGE, re.compile(
         r"\b(?:parking|car\s+park|postage|shipping|visas?|insurance|manuals?|textbooks?|certificate\s+fees?|shuttles?|"
-        r"transport)\b", re.I)),
+        r"transport)\b|"
+        # FW6 (H-3): publication / paper / article charges ("Paper Publication" $300, "Article processing charge")
+        r"\b(?:paper|article|manuscript|abstract|poster|journal)\s+(?:publications?|processing|printing|submission\s+(?:fees?|charges?))\b|"
+        r"\bpublication\s+(?:fees?|charges?|costs?|packages?)\b|\b(?:article|author)\s+processing\s+charges?\b|"
+        # a certificate sold on its own ("Certificate (Mandatory)", "Printed certificate", "CME certificate"): never a
+        # certificate COURSE / programme ("Certificate course fee", "Certificate in Medical Education")
+        r"^\W*(?:(?:cme|cpd|attendance|participation|hard[- ]?copy|printed|paper|e-?|digital|additional)\s+)?certificates?\b"
+        r"(?!\s*(?:course|programme|program|in\b|of\s+(?:higher|advanced|postgraduate)))|"
+        r"\b(?:cme|cpd|attendance|participation|printed|hard[- ]?copy)\s+certificates?\b(?!\s*(?:course|programme|program|in\b))|"
+        # CME / CPD credits sold as an add-on: the whole label ("30 CME/CPD Credits" $300) or a credit FEE ("CME Credit Fee ·
+        # Member-in-Training", ARVO); a ticket that names its credits ("Package A (30 CME Credits)", "CPD points Delegate
+        # fees") is still a ticket
+        r"^\W*(?:\d+(?:\.\d+)?\s*)?(?:cme|cpd|cne|ce|moc)(?:\s*/\s*(?:cme|cpd|cne|ce|moc))*\s+(?:credits?|points?|hours?|units?|"
+        r"accreditation|certificates?)(?:\s+(?:fees?|charges?|prices?|costs?|add[- ]?ons?|options?))?\W*$|"
+        r"\b(?:cme|cpd|cne|moc)\s+(?:credits?|points?|hours?|accreditation)\s+(?:fees?|charges?|add[- ]?ons?|options?|supplements?)\b",
+        re.I)),
     (FEE_SOCIAL, re.compile(
         r"\b(?:dinners?|gala|banquet|social\s+(?:events?|programme|tickets?|evening)|drinks\s+reception|reception\s+tickets?|"
-        r"(?<!third )party|ball|lunch(?:eon)?\s+tickets?|accompanying\s+(?:persons?|guests?)|guest\s+tickets?|meals?|excursions?|tours?)\b",
+        r"(?<!third )party|ball|lunch(?:eon)?\s+tickets?|accompanying\s+(?:persons?|guests?)|guest\s+tickets?|meals?|excursions?|tours?|"
+        # FW6: a breakfast sold on its own ("Breakfast ( - Per Day)"); "Delegate (breakfast included)" is an inclusion
+        r"breakfasts?)\b",
         re.I)),
 ]
 # "Delegate (includes lunch and dinner)" / "incl. conference dinner" / "Delegate (meals included)" / "Full delegate rate
@@ -185,6 +214,10 @@ _WINDOW_BOOKING_RX = re.compile(
     r"\b(?:super[\s-]+)?(?:early|late|standard|regular|advance|normal|full|on[\s-]?site|final)[\s-]+(?:bird[\s-]+)?booking\s+(fees?)\b",
     re.I)
 _YEAR_RX = re.compile(r"(?<![0-9])(20\d\d)(?![0-9])")
+# FW6 (H-3): a basket line, not a ticket category ("Subtotal", "Total", "VAT", "Discount", "Amount due")
+_BASKET_LINE_RX = re.compile(
+    r"^\W*(?:sub[- ]?total|grand\s+total|total(?:\s+(?:amount|price|cost|due|payable|to\s+pay))?|tax(?:es)?|vat|"
+    r"(?:sales\s+)?tax\s+amount|discount|coupon|voucher|amount\s+(?:due|payable|paid)|balance(?:\s+due)?)\W*$", re.I)
 # "Prices in brackets include VAT)", "All fees are shown in EUR": a note about the prices, not a ticket category
 _NOTE_RX = re.compile(r"^\W*(?:all\s+)?(?:prices?|fees?|rates?|costs?|amounts?)\b[^\u00b7|]*\b(?:include|includes|including|"
                       r"exclude|excludes|excluding|are|is|shown|quoted|subject|apply|applies)\b", re.I)
@@ -245,6 +278,8 @@ def label_verdict(label: str, *, social_event: bool = False, event_years: Option
     d = deny_reason(lab, social_event=social_event)
     if d:
         return False, d[0], f"label names '{d[1]}'"
+    if _BASKET_LINE_RX.search(lab):
+        return False, FEE_LABEL_NOT_TICKET, f"'{lab[:60]}' is a basket line, not a ticket category"
     y = _other_year(lab, event_years)
     if y:
         return False, FEE_OTHER_EDITION, f"label names {y}"

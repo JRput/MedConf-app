@@ -155,7 +155,7 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-09.2"   # FW5: place evidence on main content, identity tokens, stored-tier evidence, notes, listing URLs
+CONTRACT_VERSION = "2026-12-09.3"   # FW6: fee deny additions (sponsor levels, slots, publication, certificates, CME add-ons, basket lines), empty-parse stored-tier evidence, main-content chrome rule
 
 __all__ = [
     "CONTRACT_VERSION", "contract_on", "ContractContext", "Rejection", "ConferenceVerdict", "TierVerdict",

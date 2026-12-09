@@ -391,17 +391,13 @@ def _degraded_read(page_html: Optional[str], titles, own_texts=(), ignore=()) ->
 
 
 def _main_h1(html: str) -> str:
-    """FW5 (H-2): the first non-empty <h1> of the page's main content (site chrome removed); '' when there is none."""
+    """FW5 (H-2): the first non-empty <h1> of the page's main content (site chrome removed); '' when there is none.
+    FW6: the chrome rule is evidence.strip_chrome (a <header> is chrome when it holds a <nav> or is a site header outside
+    the content; footers / asides inside <main> / <article> stay), in one linear pass (LOW 2); an <h1> that is only a logo
+    image gives its alt / title text (LOW 1: a declared congress site whose h1 is its logo)."""
     if not html:
         return ""
-    h = re.sub(r"(?is)<head\b.*?</head\s*>", " ", html)
-    h = re.sub(r"(?is)<(script|style|noscript|template)\b.*?</\1\s*>", " ", h)
-    h = re.sub(r"(?is)<header\b.*?</header\s*>",
-               lambda m: " " if (re.search(r"(?i)<nav\b", m.group(0)) or len(re.findall(r"(?i)<a\b", m.group(0))) >= 6)
-               else m.group(0), h)
-    h = re.sub(r"(?is)<(nav|footer|aside)\b.*?</\1\s*>", " ", h)
-    for m in re.finditer(r"(?is)<h1\b[^>]*>(.*?)</h1\s*>", h):
-        t = " ".join(evidence_mod.text_from_html(m.group(1)).split())
+    for t in evidence_mod.h1_texts(html):
         if t:
             return t
     return ""
@@ -1309,8 +1305,11 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
             elif existing or carried:
                 # FW5 (H-3): no tiers to judge tonight (empty parse on a non-destructive source / a batch without
                 # provenance): the static purge still runs on the stored tiers (deny-list, not a ticket, other edition,
-                # centre charge, FIELD_POLICY); every other stored tier stays
-                replace_pricing_tiers(conference_id, [], ctx=ctx, conf=conf_row, carried=carried, purge_only=True)
+                # centre charge, FIELD_POLICY). FW6: when tonight's own page identifies the event and the walk was
+                # complete, each stored tier must also be evidenced on tonight's own_page / STRONG texts, exactly as on
+                # the parse path (database.replace_pricing_tiers)
+                replace_pricing_tiers(conference_id, [], ctx=ctx, conf=conf_row, carried=carried, purge_only=True,
+                                      partial_read=walk_incomplete)
             tiers_written = True
         else:
             tiers_written = False

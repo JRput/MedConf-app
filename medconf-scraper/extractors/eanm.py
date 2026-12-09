@@ -59,6 +59,7 @@ from playwright.sync_api import Page
 
 from .base import BaseExtractor
 from .http_fetch import fetch_html
+from . import http_fetch as _http_fetch
 from .specialty_classifier import classify_specialty
 from .description_text import cut_at_sentence
 from location import is_known_place, normalise as location_normalise
@@ -180,6 +181,17 @@ def _api_get(url: str) -> Tuple[bool, Optional[str]]:
     if r.status_code == 200:
         return False, r.text
     return False, None
+
+
+def _landed_url(url: str) -> str:
+    """FW6 (LOW 4): the URL the last fetch_html landed on - the same URL http_fetch recorded the page under (browser landing
+    page, else the httpx redirect target, else the requested URL)."""
+    try:
+        att = getattr(_http_fetch, "_attempt", {}) or {}
+        u = att.get("landed_url") or att.get("final_url")
+        return u if isinstance(u, str) and u.startswith(("http://", "https://")) else url
+    except Exception:  # noqa: BLE001
+        return url
 
 
 class EanmExtractor(BaseExtractor):
@@ -611,12 +623,16 @@ class EanmExtractor(BaseExtractor):
     def _page(self, url: str) -> str:
         """Organiser/microsite HTML, fetched once per URL per run."""
         cache = self.__dict__.setdefault("_page_cache", {})
+        landed = self.__dict__.setdefault("_page_landed", {})
         if url not in cache:
             cache[url] = fetch_html(url, browser=getattr(self, "browser", None)) or ""
+            landed[url] = _landed_url(url)
         elif cache[url]:
             try:                     # fix wave 3 (C2): a cached page parsed again for this event is evidence again
                 import evidence
-                evidence.record_page(url, cache[url])
+                # FW6 (LOW 4): under the URL the fetch LANDED on (as http_fetch recorded it the first time), never the
+                # requested one - a redirect to the society homepage must not become the requested event page
+                evidence.record_page(landed.get(url) or url, cache[url])
             except Exception:  # noqa: BLE001
                 pass
         return cache[url]

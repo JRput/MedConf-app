@@ -297,7 +297,9 @@ def test_h3_btog_2606_static_purge_runs_on_an_empty_parse(monkeypatch, on):
     stored = [dict(tier("Industry (non-sponsor)", 750), id=1, conference_id=2606),
               dict(tier("Delegate", 600), id=2, conference_id=2606)]
     sb = install(monkeypatch, conferences=[r], pricing_tiers=copy.deepcopy(stored), data_quarantine=[])
-    page = E(URL, "own_page", "page", "BTOG Annual Conference 2027\n" + ABOUT)          # identifies the event, no fees
+    # identifies the event and shows the delegate rate (FW6: on an identifying page an empty parse no longer keeps a stored
+    # tier the page does not show - test_fw6_review_fixes.py; the static purge is what this test pins)
+    page = E(URL, "own_page", "page", "BTOG Annual Conference 2027\n" + ABOUT + "\nRegistration fees\nDelegate: £600")
     purge(2606, r, ctx(corpus=[page]))
     assert [t["tier_label"] for t in sb.tables["pricing_tiers"]] == ["Delegate"]
     (cp,) = [q for q in sb.tables["data_quarantine"] if q["old_value"]]
