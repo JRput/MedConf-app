@@ -1,0 +1,5 @@
+[
+  {"domain": "www.advance-he.ac.uk", "candidate_urls": ["https://www.advance-he.ac.uk/wp-json/wp/v2/events?per_page=5", "https://www.advance-he.ac.uk/wp-json/wp/v2/pages?per_page=1"], "notes": "Brief F (2026-12-08): Advance HE 53 now reads its public WP REST API; the HTML pages are Cloudflare-challenged. Probe that the API answers on the runner."},
+  {"domain": "www.eans.org", "candidate_urls": ["https://www.eans.org/resource/rss/events.rss"], "notes": "Brief F: EANS 159 public YourMembership RSS route (redirects to cdn.ymaws.com)."},
+  {"domain": "www.theabn.org", "candidate_urls": ["https://www.theabn.org/resource/rss/events.rss"], "notes": "Brief F: ABN 160 public YourMembership RSS route (redirects to cdn.ymaws.com)."}
+]

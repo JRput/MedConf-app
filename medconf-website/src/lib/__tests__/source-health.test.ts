@@ -3,6 +3,8 @@ import {
   count, days, parseSourceHealth, parseSourceRow, pct, ragCounts, sortSources, sourceEventsHref, sourceHealthErrorMessage, normaliseRag,
 } from '../admin/source-health'
 
+// The payload shape of source_health_report.build_payloads (see lib/admin/source-health.ts); fixture.test.tsx proves it against the
+// real Python output.
 const raw = (id: number, over: Record<string, unknown> = {}, payload: Record<string, unknown> = {}) => ({
   source_id: id,
   source_name: `Source ${id}`,
@@ -11,9 +13,16 @@ const raw = (id: number, over: Record<string, unknown> = {}, payload: Record<str
   run_date: '2026-12-08',
   rag: 'green',
   payload: {
-    last_run_status: 'success', live_events: 10, sessions: 0, freshness_median_days: 2, freshness_max_days: 5,
-    oldest_unchecked_id: 77, accuracy_pct_7d: 96.5, field_accuracy: { fees: 100, venue: 90 }, open_contradictions: 0,
-    coverage: { fees: 80, venue: 70 }, last_structural_alarm: null, desc_good_pct: 88, ai_due: 4, ai_done: 20, ai_deferred: 1,
+    last_run: { status: 'success', at: '2026-12-08T01:00:00+00:00', found: 10, errors: 0, detail: '' },
+    live_events: 10, sessions: 0, future_sessions: 0,
+    freshness: { median: 2, max: 5, stale_n: 0, oldest_id: 77, n: 10 },
+    accuracy: { accuracy: 96.5, decisive: 40, reports: 3, fields: { fees: { accuracy: 100, decisive: 20 }, venue: { accuracy: 90, decisive: 20 } } },
+    contradictions: { open: 0, by_code: {}, stale_detail: 0 },
+    coverage: { fees_pct: 80, abstracts_pct: null, venue_pct: 70, city_pct: 60, country_pct: 50 },
+    shape: { last_run_at: '2026-12-08T01:00:00+00:00', last_alarm: null, alarm_recent: false },
+    ai: { due: 4, done: 20, deferred: 1 },
+    descriptions: { good_pct: 88, n_checked: 10, n_ok: 9, previous_good_pct: null },
+    rag: 'green', rag_reasons: [],
     ...payload,
   },
   ...over,
@@ -25,19 +34,21 @@ describe('parseSourceRow', () => {
     expect(r).toMatchObject({
       sourceId: 7, name: 'Source 7', society: 'S7', isActive: true, rag: 'green', lastRunStatus: 'success', liveEvents: 10,
       freshnessMedianDays: 2, freshnessMaxDays: 5, oldestUncheckedId: 77, accuracyPct7d: 96.5, openContradictions: 0,
-      descGoodPct: 88, aiDue: 4, aiDone: 20, aiDeferred: 1, coveragePct: null,
+      descGoodPct: 88, aiDue: 4, aiDone: 20, aiDeferred: 1,
     })
     expect(r.fieldAccuracy).toEqual({ fees: 100, venue: 90 })
-    expect(r.coverage).toEqual({ fees: 80, venue: 70 })
+    expect(r.coverage).toEqual({ fees_pct: 80, venue_pct: 70, city_pct: 60, country_pct: 50 })
   })
   it('survives a missing / malformed payload and odd types', () => {
     const r = parseSourceRow({ source_id: '9', rag: 'purple', payload: null })!
     expect(r).toMatchObject({ sourceId: 9, name: 'Source 9', rag: 'grey', liveEvents: null, accuracyPct7d: null, fieldAccuracy: {} })
     expect(parseSourceRow({ source_name: 'no id' })).toBeNull()
     expect(parseSourceRow(null)).toBeNull()
-    expect(parseSourceRow(raw(1, {}, { live_events: '12', coverage: 83.2, last_structural_alarm: { at: '2026-12-01', text: 'layout changed' } }))).toMatchObject({
-      liveEvents: 12, coveragePct: 83.2, coverage: {}, lastStructuralAlarm: '2026-12-01 · layout changed',
+    expect(parseSourceRow(raw(1, {}, { live_events: '12', coverage: 83.2, shape: { last_alarm: { at: '2026-12-01T01:00:00+00:00', alarms: ['sessions_zero:120', 'x'] } } }))).toMatchObject({
+      liveEvents: 12, coverage: {}, lastStructuralAlarm: '2026-12-01 · sessions_zero:120; x',
     })
+    // a source with no health row yet (payload null) and a payload with null sections
+    expect(parseSourceRow({ source_id: 5, source_name: 'New', rag: null, payload: null })).toMatchObject({ rag: 'grey', freshnessMaxDays: null, accuracyPct7d: null, aiDue: null, lastStructuralAlarm: null })
   })
   it('normalises rag', () => {
     expect(normaliseRag('RED')).toBe('red')
@@ -57,10 +68,10 @@ describe('parseSourceHealth', () => {
 
 describe('sortSources', () => {
   const rows = parseSourceHealth([
-    raw(1, { rag: 'green', source_name: 'Bravo' }, { accuracy_pct_7d: 99, freshness_max_days: 3 }),
-    raw(2, { rag: 'red', source_name: 'Alpha' }, { accuracy_pct_7d: 40, freshness_max_days: 30 }),
-    raw(3, { rag: 'amber', source_name: 'Charlie' }, { accuracy_pct_7d: null, freshness_max_days: null }),
-    raw(4, { rag: null, source_name: 'Delta' }, { accuracy_pct_7d: 70, freshness_max_days: 12 }),
+    raw(1, { rag: 'green', source_name: 'Bravo' }, { accuracy: { accuracy: 99 }, freshness: { max: 3 } }),
+    raw(2, { rag: 'red', source_name: 'Alpha' }, { accuracy: { accuracy: 40 }, freshness: { max: 30 } }),
+    raw(3, { rag: 'amber', source_name: 'Charlie' }, { accuracy: { accuracy: null }, freshness: null }),
+    raw(4, { rag: null, source_name: 'Delta' }, { accuracy: { accuracy: 70 }, freshness: { max: 12 } }),
   ])
   const ids = (x: typeof rows) => x.map((r) => r.sourceId)
   it('worst health first by default order', () => expect(ids(sortSources(rows, 'rag', 'asc'))).toEqual([2, 3, 1, 4]))

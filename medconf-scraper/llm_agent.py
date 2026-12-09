@@ -437,6 +437,12 @@ class AgentLoop:
         # challenge), the contract corpus is the extractor's `_evidence_texts` only, and nothing below reads the
         # browser's held page (it still holds whatever an earlier event left there). Default True = unchanged.
         navigates = getattr(self.extractor, "DETAIL_NAVIGATION", True) is not False
+        # Fix wave 3 (C2): data-contract sources capture every page the extractor fetches itself (shared fetchers +
+        # extractor helpers call evidence.record_page) so the contract can judge its values against those pages.
+        import evidence as _ev
+        from contextlib import nullcontext
+        capture_cm = _ev.capture_pages() if getattr(self, "contract", False) else nullcontext([])
+        captured = capture_cm.__enter__()
         try:
             if navigates:
                 self.browser.navigate(booking_url)
@@ -489,6 +495,8 @@ class AgentLoop:
             if navigates:      # both read the browser's held page: nothing of this event when it was never loaded
                 self._ensure_submission_info(merged, booking_url)
                 self._discover_missing(merged, booking_url)
+            if captured:       # contract sources only (popped by scraper.py; classified there by page identity)
+                merged["_captured_pages"] = list(captured)
             return merged
         except Exception as e:
             logger.warning(f"  Detail extraction failed for '{title_short}': {e}")
@@ -500,6 +508,8 @@ class AgentLoop:
                 # the page itself is a "not found" template (RCSEd): scraper.py inserts nothing for it
                 merged["_detail_error_page"] = True
             return merged
+        finally:
+            capture_cm.__exit__(None, None, None)
 
     def _contract_soft_fields(self, merged: Dict[str, Any], detail: Dict[str, Any], page_html: Optional[str]) -> None:
         """Data-contract sources only (Brief F, item 10). Specialty v2 on the title + the page's MAIN content
@@ -780,7 +790,7 @@ class AgentLoop:
                 d.pop("_evidence", None)  # scraper.py-only hint
                 d.pop("_evidence_aware", None)
                 d.pop("_discovery_evidence", None)
-                for k in ("_discovery_texts", "_evidence_texts", "_header_signatures", "_layout_unknown"):
+                for k in ("_discovery_texts", "_evidence_texts", "_header_signatures", "_layout_unknown", "_captured_pages"):
                     d.pop(k, None)
                 self.extracted_data.append(d)
             return {

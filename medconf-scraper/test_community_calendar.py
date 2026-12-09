@@ -127,18 +127,25 @@ def test_parse_rss_abn_and_junk():
 
 
 def _rss_extractor(monkeypatch, cls, feed, *, allowed=True, challenged=True):
-    import robots_gate
+    """The calendar page goes through `cc.fetch_html`; the RSS feed through the shared `structured.Fetcher` (security review V1b
+    L5), faked here at its `get`. `allowed=False` answers like the real fetcher does for a robots refusal."""
     seen = []
 
     def fake_fetch(url, **kw):
         seen.append((url, kw))
-        if url.endswith("/resource/rss/events.rss"):
-            return feed
         return None if challenged else page("<tr><th colspan='2'>Upcoming Events</th></tr>")
 
+    def fake_get(self, url, accept=""):
+        seen.append((url, {"fetcher": True, "accept": accept}))
+        if not allowed:
+            return cc.structured.Resp(url=url, refused="robots")
+        if feed is None:
+            return cc.structured.Resp(url=url, status=404)
+        return cc.structured.Resp(url=url, status=200, text=feed)
+
     monkeypatch.setattr(cc, "fetch_html", fake_fetch)
+    monkeypatch.setattr(cc.structured.Fetcher, "get", fake_get)
     monkeypatch.setattr(cc.time, "sleep", lambda *_: None)
-    monkeypatch.setattr(robots_gate, "allowed", lambda u: allowed)
     e = cls({"id": 0, "source_name": "t"})
     e.browser = object()
     e.extra_shells = lambda: []
@@ -152,7 +159,7 @@ def test_challenged_calendar_falls_back_to_the_rss_feed(monkeypatch):
     assert len(shells) == 5                                       # the two courses that started before 8 Dec 2026 are dropped
     assert all(s["_rss"] and s["booking_url"].startswith("https://www.eans.org/events/EventDetails.aspx?id=") for s in shells)
     feed_calls = [kw for u, kw in seen if u.endswith("/resource/rss/events.rss")]
-    assert feed_calls and all(kw.get("browser") is None for kw in feed_calls)     # the default fetcher, no browser, no workaround
+    assert feed_calls and all(kw.get("fetcher") and "browser" not in kw for kw in feed_calls)   # the shared fetcher, no browser, no workaround
 
 
 def test_list_shells_uses_the_feed_only_when_the_calendar_page_fails(monkeypatch):
@@ -169,16 +176,71 @@ def test_list_shells_uses_the_feed_only_when_the_calendar_page_fails(monkeypatch
 def test_robots_refusal_means_no_rss_route(monkeypatch):
     e, seen = _rss_extractor(monkeypatch, TheabnExtractor, ABN_RSS, allowed=False)
     assert e._rss_shells(TODAY) == []
-    assert not any(u.endswith("/resource/rss/events.rss") for u, _ in seen)
+    assert not any(u.endswith("/resource/rss/events.rss") and "fetcher" not in kw for u, kw in seen)   # never fetched by anything else
 
 
-def test_robots_is_asked_about_the_feed_and_its_cdn_copy(monkeypatch):
+def _fake_http(monkeypatch, hops):
+    """The REAL structured.Fetcher over a fake httpx: `hops` = {url: (status, location_or_body)}; records every request."""
+    hit = []
+
+    class Stream:
+        def __init__(self, status, payload):
+            self.status_code, self.encoding = status, "utf-8"
+            self.headers = {"location": payload} if status in (301, 302) else {}
+            self._body = b"" if status in (301, 302) else payload.encode()
+
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def iter_bytes(self): yield self._body
+
+    class Client:
+        def __init__(self, **kw): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def stream(self, method, url): hit.append(url); return Stream(*hops[url])
+
+    monkeypatch.setattr(cc.structured.httpx, "Client", Client)
+    monkeypatch.setattr(cc.structured.safe_fetch, "enabled", lambda: False)
+    monkeypatch.setattr(cc.structured, "MIN_INTERVAL", 0.0)
+    return hit
+
+
+def test_robots_is_asked_about_the_redirect_the_feed_really_takes(monkeypatch):
+    """Security review V1b L5: the old code asked robots about a CDN URL it had GUESSED (cdn.ymaws.com/<host>/...) and then fetched
+    whatever the redirect said. Now the real Fetcher gates each real hop: here the feed 301s to a different host."""
     import robots_gate
     asked = []
-    e, _ = _rss_extractor(monkeypatch, TheabnExtractor, ABN_RSS)
     monkeypatch.setattr(robots_gate, "allowed", lambda u: asked.append(u) or True)
-    e._rss_shells(TODAY)
-    assert asked == ["https://www.theabn.org/resource/rss/events.rss", "https://cdn.ymaws.com/www.theabn.org/resource/rss/events.rss"]
+    feed = "https://www.theabn.org/resource/rss/events.rss"
+    real = "https://static.example-cdn.net/abn/events.rss"
+    hit = _fake_http(monkeypatch, {feed: (301, real), real: (200, ABN_RSS)})
+    e = TheabnExtractor({"id": 0, "source_name": "t"})
+    e.extra_shells = lambda: []
+    shells = e._rss_shells(TODAY)
+    assert shells and asked == [feed, real] and hit == [feed, real]
+    assert "cdn.ymaws.com" not in " ".join(asked)                       # nothing guessed
+
+
+def test_a_robots_disallow_on_the_real_redirect_target_stops_the_feed(monkeypatch):
+    import robots_gate
+    feed = "https://www.theabn.org/resource/rss/events.rss"
+    real = "https://static.example-cdn.net/abn/events.rss"
+    monkeypatch.setattr(robots_gate, "allowed", lambda u: not u.startswith("https://static.example-cdn.net"))
+    hit = _fake_http(monkeypatch, {feed: (301, real), real: (200, ABN_RSS)})
+    e = TheabnExtractor({"id": 0, "source_name": "t"})
+    e.extra_shells = lambda: []
+    assert e._rss_shells(TODAY) == [] and hit == [feed]                 # the second hop was never requested
+
+
+def test_hostile_doctype_feed_is_refused(monkeypatch):
+    """Security review V1b L3: community_calendar.parse_rss used a bare ET.fromstring; it now shares structured._safe_xml."""
+    hostile = (Path(__file__).parent / "test_fixtures" / "structured" / "hostile_doctype.xml").read_text()
+    assert cc.parse_rss(hostile, "https://www.theabn.org") == []
+    # a valid feed under a DOCTYPE that sits behind a long comment (beyond any fixed-size look-ahead) is refused as well
+    padded = ("<?xml version='1.0'?><!-- " + "x" * 30000 + " --><!DOCTYPE rss [<!ENTITY a 'b'>]>"
+              + ABN_RSS[ABN_RSS.index("<rss"):])
+    assert cc.parse_rss(padded, "https://www.theabn.org") == []
+    assert len(cc.parse_rss(ABN_RSS, "https://www.theabn.org")) == 2     # the real feed still parses
 
 
 def test_feed_failure_is_an_empty_listing(monkeypatch):

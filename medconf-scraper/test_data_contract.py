@@ -41,7 +41,7 @@ def codes(v):
 
 @pytest.mark.parametrize("env,sid,expected", [
     (None, 14, False), ("", 14, False), ("all", 14, True), ("ALL", 999, True), ("14, 17,1", 17, True),
-    ("14,17", 18, False), ("14,17", "14", True), ("14", None, False), ("x,14", 14, True),
+    ("14,17", 18, False), ("14,17", "14", True), ("14", None, False), ("14,", 14, True),
 ])
 def test_contract_on(monkeypatch, env, sid, expected):
     if env is None:
@@ -49,6 +49,17 @@ def test_contract_on(monkeypatch, env, sid, expected):
     else:
         monkeypatch.setenv(dc.ENV_SWITCH, env)
     assert dc.contract_on(sid) is expected
+
+
+@pytest.mark.parametrize("env", ["x,14", "14;17", "14 17", "trial", ","])
+def test_contract_on_malformed_switch_is_loud(monkeypatch, env):
+    """Fix wave 3 LOW d: a malformed switch raises (and validate_switch fails the run) instead of silently meaning off.
+    Before the fix "14;17" was simply off for every source and "x,14" was silently 14 only."""
+    monkeypatch.setenv(dc.ENV_SWITCH, env)
+    with pytest.raises(dc.SwitchMalformed):
+        dc.contract_on(14)
+    with pytest.raises(dc.SwitchMalformed):
+        dc.validate_switch()
 
 
 def test_contract_on_reads_env_every_call(monkeypatch):

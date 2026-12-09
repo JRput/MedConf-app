@@ -1,0 +1,218 @@
+[
+  {
+    "is_active": true,
+    "payload": {
+      "accuracy": {
+        "accuracy": 75.0,
+        "decisive": 12,
+        "fields": {
+          "city": {
+            "accuracy": 83.3,
+            "decisive": 6
+          },
+          "fees": {
+            "accuracy": 66.7,
+            "decisive": 6
+          }
+        },
+        "reports": 1
+      },
+      "ai": {
+        "deferred": 3,
+        "done": 30,
+        "due": 12
+      },
+      "contradictions": {
+        "by_code": {
+          "past_live": 2,
+          "start_after_end": 1
+        },
+        "open": 3,
+        "stale_detail": 4
+      },
+      "coverage": {
+        "abstracts_pct": 50.0,
+        "city_pct": 66.7,
+        "country_pct": 100.0,
+        "fees_pct": 33.3,
+        "venue_pct": 100.0
+      },
+      "descriptions": {
+        "good_pct": 66.7,
+        "n_checked": 3,
+        "n_ok": 2,
+        "previous_good_pct": 90.0
+      },
+      "freshness": {
+        "max": 18.5,
+        "median": 1.5,
+        "n": 3,
+        "oldest_id": 1,
+        "stale_n": 1
+      },
+      "future_sessions": 1,
+      "last_run": {
+        "at": "2026-12-08T01:00:00+00:00",
+        "detail": "one detail page timed out",
+        "errors": 1,
+        "found": 3,
+        "status": "partial"
+      },
+      "live_events": 3,
+      "rag": "red",
+      "rag_reasons": [
+        "structural alarm: sessions_zero:120",
+        "accuracy 75.0% < 90%",
+        "field fees 67% < 80%",
+        "1 live row(s) not re-read for > 10 days (max 18.5 d)",
+        "good descriptions fell 90% -> 67%",
+        "last run partial",
+        "3 open contradiction(s)"
+      ],
+      "sessions": 2,
+      "shape": {
+        "alarm_recent": true,
+        "last_alarm": {
+          "alarms": [
+            "sessions_zero:120"
+          ],
+          "at": "2026-12-08T01:00:00+00:00"
+        },
+        "last_run_at": "2026-12-08T01:00:00+00:00"
+      },
+      "society": "S",
+      "source_name": "Alpha Society Congress"
+    },
+    "rag": "red",
+    "run_date": "2026-12-08",
+    "society": "S",
+    "source_id": 1,
+    "source_name": "Alpha Society Congress"
+  },
+  {
+    "is_active": true,
+    "payload": {
+      "accuracy": {
+        "accuracy": 100.0,
+        "decisive": 8,
+        "fields": {
+          "venue": {
+            "accuracy": 100.0,
+            "decisive": 8
+          }
+        },
+        "reports": 1
+      },
+      "ai": null,
+      "contradictions": {
+        "by_code": {},
+        "open": 0,
+        "stale_detail": 0
+      },
+      "coverage": {
+        "abstracts_pct": 0.0,
+        "city_pct": 100.0,
+        "country_pct": 100.0,
+        "fees_pct": 50.0,
+        "venue_pct": 100.0
+      },
+      "descriptions": {
+        "good_pct": 100.0,
+        "n_checked": 2,
+        "n_ok": 2,
+        "previous_good_pct": null
+      },
+      "freshness": {
+        "max": 1.5,
+        "median": 1.5,
+        "n": 2,
+        "oldest_id": 10,
+        "stale_n": 0
+      },
+      "future_sessions": 0,
+      "last_run": {
+        "at": "2026-12-08T01:05:00+00:00",
+        "detail": "",
+        "errors": 0,
+        "found": 2,
+        "status": "success"
+      },
+      "live_events": 2,
+      "rag": "green",
+      "rag_reasons": [],
+      "sessions": 0,
+      "shape": {
+        "alarm_recent": false,
+        "last_alarm": null,
+        "last_run_at": "2026-12-08T01:05:00+00:00"
+      },
+      "society": "S",
+      "source_name": "Beta College Events"
+    },
+    "rag": "green",
+    "run_date": "2026-12-08",
+    "society": "S",
+    "source_id": 2,
+    "source_name": "Beta College Events"
+  },
+  {
+    "is_active": true,
+    "payload": {
+      "accuracy": {
+        "accuracy": null,
+        "decisive": 0,
+        "fields": {},
+        "reports": 0
+      },
+      "ai": null,
+      "contradictions": {
+        "by_code": {},
+        "open": 0,
+        "stale_detail": 0
+      },
+      "coverage": {
+        "abstracts_pct": null,
+        "city_pct": null,
+        "country_pct": null,
+        "fees_pct": null,
+        "venue_pct": null
+      },
+      "descriptions": {
+        "good_pct": null,
+        "n_checked": 0,
+        "n_ok": 0,
+        "previous_good_pct": null
+      },
+      "freshness": null,
+      "future_sessions": 0,
+      "last_run": null,
+      "live_events": 0,
+      "rag": "grey",
+      "rag_reasons": [
+        "no live events"
+      ],
+      "sessions": 0,
+      "shape": {
+        "alarm_recent": false,
+        "last_alarm": null,
+        "last_run_at": null
+      },
+      "society": "S",
+      "source_name": "Gamma Quiet Source"
+    },
+    "rag": "grey",
+    "run_date": "2026-12-08",
+    "society": "S",
+    "source_id": 3,
+    "source_name": "Gamma Quiet Source"
+  },
+  {
+    "is_active": false,
+    "payload": null,
+    "rag": null,
+    "run_date": null,
+    "society": null,
+    "source_id": 4,
+    "source_name": "Delta No Health Row"
+  }
+]

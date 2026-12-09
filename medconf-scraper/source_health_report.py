@@ -67,6 +67,39 @@ CONF_COLS = ("id,source_id,event_type,event_format,venue_name,city,region,countr
              "created_at,description_quality")
 
 
+# The payload keys, defined ONCE (security review V1b M2). `build_payloads` produces exactly this shape; the website reader
+# (medconf-website/src/lib/admin/source-health.ts `parseSourceRow`) reads exactly these keys, proven by ONE fixture generated
+# from the builder (medconf-website/src/lib/__tests__/fixtures/source_health_payload.json, test_source_health_report.py
+# `test_the_shared_fixture_is_what_the_builder_produces`). Change a key here and that test fails until the fixture is
+# regenerated (REGEN_SOURCE_HEALTH_FIXTURE=1) and the website reader follows.
+#   None = the value itself may be null; a tuple = the keys of a nested object (null object allowed where noted).
+PAYLOAD_SCHEMA: dict = {
+    "source_name": None, "society": None,
+    "last_run": ("status", "at", "found", "errors", "detail"),                      # null when the source has no log
+    "live_events": None, "sessions": None, "future_sessions": None,
+    "freshness": ("median", "max", "stale_n", "oldest_id", "n"),                    # null when no live row
+    "accuracy": ("accuracy", "decisive", "reports", "fields"),                      # fields = {name: {accuracy, decisive}}
+    "contradictions": ("open", "by_code", "stale_detail"),
+    "coverage": ("fees_pct", "abstracts_pct", "venue_pct", "city_pct", "country_pct"),
+    "shape": ("last_run_at", "last_alarm", "alarm_recent"),                         # last_alarm = {at, alarms[]} or null
+    "ai": ("due", "done", "deferred"),                                              # null when no AI stats
+    "descriptions": ("good_pct", "n_checked", "n_ok", "previous_good_pct"),
+    "rag": None, "rag_reasons": None,
+}
+
+
+def payload_schema_violations(p: dict) -> list[str]:
+    """Differences between a payload and PAYLOAD_SCHEMA (empty list = conforms). Nested objects may be null."""
+    out = []
+    if set(p) != set(PAYLOAD_SCHEMA):
+        out.append(f"top-level keys differ: {sorted(set(p) ^ set(PAYLOAD_SCHEMA))}")
+    for k, keys in PAYLOAD_SCHEMA.items():
+        v = p.get(k)
+        if keys is not None and v is not None and set(v) != set(keys):
+            out.append(f"{k} keys differ: {sorted(set(v) ^ set(keys))}")
+    return out
+
+
 # --------------------------------------------------------------------- pure pieces
 
 def _ts(v) -> Optional[datetime]:
@@ -297,7 +330,10 @@ def send_weekly(client, payloads: dict, today: date, dry_run: bool) -> dict:
             notified += 1
         except Exception as e:  # noqa: BLE001
             if acc.is_missing_schema(e) or "check" in str(e).lower():
-                logger.warning("notification not sent (type 'source_health' not allowed yet?): %s", str(e)[:120])
+                # Class name and PostgREST/Postgres code only (security review V1b L1): the message of a failed insert can quote
+                # the row, i.e. part of an admin's user id.
+                logger.warning("notification not sent (type 'source_health' not allowed yet?): %s %s",
+                               type(e).__name__, getattr(e, "code", "") or "")
                 break
             raise
     return {"notified": notified, "skipped": skipped, "title": title}
@@ -369,7 +405,8 @@ def main(argv=None) -> int:
     try:
         res = run(client, dry_run=args.dry_run, weekly=args.weekly, out_dir=Path(args.out_dir), source_ids=ids, run_date=rd)
     except Exception as e:  # noqa: BLE001 - a transient DB error must not turn the night red
-        print(f"source health skipped: {type(e).__name__}: {str(e)[:200]}")
+        print(f"source health skipped: {type(e).__name__} {getattr(e, 'code', '') or ''}".rstrip())
+        logger.error("source health report FAILED (%s); nothing was stored", type(e).__name__)
         return 0
     print(res["markdown"])
     return 0

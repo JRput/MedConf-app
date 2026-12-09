@@ -166,7 +166,7 @@ export interface UserReminder {
   updated_at: string
 }
 
-export type NotificationType = 'reminder' | 'new_in_specialty' | 'conference_change' | 'system' | 'contribution_update' | 'moderation'
+export type NotificationType = 'reminder' | 'new_in_specialty' | 'conference_change' | 'system' | 'contribution_update' | 'moderation' | 'source_health'
 
 export interface NotificationItem {
   id: string

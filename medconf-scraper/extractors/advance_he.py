@@ -772,14 +772,16 @@ PAGE TEXT:
         out["description"] = desc
         # Deterministic title rules win (keeps labels consistent across the
         # catalogue); the LLM only fills in when the title gives no signal.
-        det = self._title_specialty(title)
+        det = self._title_specialty(title, v2=self.specialty_v2_active())
         spec = det or spec or "Medical Education"
         out["specialty"] = spec
         return out
 
     @staticmethod
-    def _title_specialty(title: str) -> Optional[str]:
+    def _title_specialty(title: str, v2: bool = False) -> Optional[str]:
         tl = (title or "").lower()
         if any(k in tl for k in _LEADERSHIP_KW):
             return "Leadership & Management"
-        return classify_specialty(title, None, v2=True)
+        # fix wave 3 (M2): v2 only while the data contract is on for Advance HE (the caller passes specialty_v2_active());
+        # contract off = the pre-Brief-F v1 call
+        return classify_specialty(title, None, v2=v2)

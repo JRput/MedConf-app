@@ -45,6 +45,27 @@ API (stable; data_contract.py and wave-2 callers use exactly this):
     text_from_html(html) -> plain text with one line per block element (script/style dropped).
     fold(text) -> lower-case, accent-free, punctuation-as-space copy of the SAME length (spans map 1:1).
 
+    EvidenceText.headings (fix wave 3, H1): the page's REAL headings (h1-h6 of its main content, nav / header / footer /
+    aside stripped - `main_headings(html)`), when the corpus text was built from HTML. fee_rules.section_of then accepts
+    only those lines as section headings; () = unknown (a heading-shaped line that is not part of a menu run counts).
+
+Page identity of the own page (fix wave 3, C1; pure, shared by scraper.py and data_contract.py):
+    body_text(html) -> the visible text of the page BODY (<head> / <title> dropped: a JS shell's <title> names the
+        event while its body shows nothing).
+    title_tokens(title) -> the distinctive words of an event title (>= 4 letters, or a 3+ capital acronym; event-kind
+        words, months and years left out; all >= 4-letter words when nothing distinctive is left).
+    identifies_event(text, title) -> True / False / None (None = the title has no usable word: cannot judge).
+        True when at least half (min 1) of the title tokens are words of `text` (plural-insensitive).
+    degraded_reason(text, title) -> None | 'challenge' | 'thin_page' | 'not_this_event'
+        a bot-check / cookie-wall text that does not name the event, a text under MIN_PAGE_TEXT_CHARS, or a text that
+        does not identify the event. None = a usable read of THIS event's page.
+
+Page capture (fix wave 3, C2): every page an extractor fetches and parses values from enters the corpus.
+    with capture_pages() as pages: ...      (llm_agent wraps one detail extraction)
+    record_page(url, html=None, *, text=None, kind='page')   called by the shared fetchers (extractors/http_fetch.py
+        fetch_html, browser.BrowserController.navigate) and by extractors that fetch with their own client; a no-op
+        outside capture_pages(). pages: [CapturedPage(url, text, html, kind)], de-duplicated on (url, text).
+
 "Next to its label" (Level 2 choices, recorded in the T2 report):
   * amounts: a label token (the label_hint's words, plural-insensitive) on the amount's own line
     before it, or on one of the 3 lines above; on a GRID ROW (a line with >= 2 amounts) a label
@@ -73,6 +94,8 @@ import money
 __all__ = [
     "EvidenceText", "Evidence", "find", "find_all", "scan_dates", "label_tokens", "text_from_html", "fold", "IDENTITIES_OK",
     "MONEY_FIELDS", "DATE_FIELDS", "PLACE_FIELDS", "NUMBER_FIELDS", "SNIPPET_MAX",
+    "main_headings", "norm_heading", "body_text", "title_tokens", "identifies_event", "degraded_reason",
+    "MIN_PAGE_TEXT_CHARS", "CapturedPage", "capture_pages", "capturing", "record_page",
 ]
 
 IDENTITIES_OK = ("own_page", "strong")
@@ -92,6 +115,7 @@ class EvidenceText:
     identity: str
     kind: str = "page"
     text: str = ""
+    headings: Tuple[str, ...] = ()        # the page's real (main-content) headings; () = unknown
 
 
 @dataclass(frozen=True)
@@ -106,6 +130,7 @@ class Evidence:
     label: Optional[str] = None
     pos: int = -1                 # offset of the match in the (cleaned) corpus text it came from
     source_text: str = ""         # that text (kept for section checks; never stored)
+    headings: Tuple[str, ...] = ()  # the real headings of that text (EvidenceText.headings)
 
     def __repr__(self) -> str:   # the source text is long: keep reprs readable in test output
         return (f"Evidence(field={self.field!r}, value={self.value!r}, match={self.match!r}, label={self.label!r}, "
@@ -188,7 +213,8 @@ def _usable(corpus: Iterable[EvidenceText], identities: Sequence[str]) -> List[E
     out = []
     for e in corpus or ():
         if isinstance(e, dict):
-            e = EvidenceText(e.get("url") or "", e.get("identity") or "", e.get("kind") or "page", e.get("text") or "")
+            e = EvidenceText(e.get("url") or "", e.get("identity") or "", e.get("kind") or "page", e.get("text") or "",
+                             tuple(e.get("headings") or ()))
         if e.identity in identities and e.text:
             out.append(e)
     return out
@@ -394,7 +420,8 @@ def _money_label(text: str, start: int, end: int, label: Optional[str], grid_row
 
 
 def _ev(field, value, text, s, en, e: EvidenceText, match: str, label) -> Evidence:
-    return Evidence(field, value, _snippet(text, s, en), e.url, e.identity, e.kind, match, label, s, text)
+    return Evidence(field, value, _snippet(text, s, en), e.url, e.identity, e.kind, match, label, s, text,
+                    tuple(getattr(e, "headings", ()) or ()))
 
 
 @lru_cache(maxsize=64)
@@ -435,7 +462,8 @@ def _iter_money(field, value, corpus, label_hint, currency):
                     ok, hit = _money_label(text, s, en, label, False, structured)
                     if ok:
                         yield _ev(field, value, text, s, en, e, "free", hit)
-                continue
+                # fix wave 3: a literal zero amount ("$0", "£0.00") next to its label is evidence too (AACR Patient
+                # Advocate Member rows); fall through to the amount match below
             if not any(abs(m.amount - amount) <= 0.005 for m in found):
                 continue
             grid_row = len([f for f in found if f.currency]) >= 2
@@ -594,3 +622,144 @@ def find(field: str, value, corpus: Iterable[EvidenceText], label_hint: Optional
     else:
         return None
     return next(iter(it), None)
+
+
+# ---------------------------------------------------------------- real headings (fix wave 3, H1)
+
+_CHROME_RX = re.compile(r"(?is)<(nav|header|footer|aside)\b.*?</\1\s*>")
+_HEADING_RX = re.compile(r"(?is)<h([1-6])\b[^>]*>(.*?)</h\1\s*>")
+
+
+def norm_heading(text: str) -> str:
+    """The comparison key of a heading line: folded, single-spaced."""
+    return " ".join(fold(text or "").split())
+
+
+def main_headings(html: str) -> Tuple[str, ...]:
+    """The h1-h6 texts of the page's main content (script / style and nav / header / footer / aside blocks removed),
+    as `norm_heading` keys. () when the page has none."""
+    if not html:
+        return ()
+    h = re.sub(r"(?is)<(script|style|noscript|template)\b.*?</\1\s*>", " ", html)
+    h = _CHROME_RX.sub(" ", h)
+    out = []
+    for _lvl, inner in _HEADING_RX.findall(h):
+        t = norm_heading(_html.unescape(re.sub(r"<[^>]+>", " ", inner)))
+        if t and t not in out:
+            out.append(t)
+    return tuple(out)
+
+
+# ---------------------------------------------------------------- page identity of the own page (fix wave 3, C1)
+
+MIN_PAGE_TEXT_CHARS = 300      # Level 2: a real event page's visible text is never this short; a challenge page is
+_CHALLENGE_TEXT_RX = re.compile(
+    r"\bjust a moment\b|\bchecking (?:if the site connection is secure|your browser)|\bverify(?:ing)? (?:that )?you are "
+    r"(?:a )?human\b|\benable javascript and cookies to continue\b|\battention required\b|\baccess denied\b|"
+    r"\bddos protection by\b|\bplease wait while we (?:verify|check)\b|\bsecurity check to access\b|"
+    r"\byou have been blocked\b|\brequest unsuccessful\b", re.I)
+_EVENT_WORDS = frozenset("""
+annual conference conferences congress congresses meeting meetings course courses workshop workshops symposium symposia
+webinar webinars seminar seminars summit forum forums study days event events update updates programme program series
+international national european world global virtual online live session sessions masterclass masterclasses training
+part edition hybrid scientific clinical medical medicine society college royal day
+""".split())
+_MONTH_WORDS = frozenset("""january february march april may june july august september october november december
+jan feb mar apr jun jul aug sep sept oct nov dec""".split())
+
+
+def body_text(html: str) -> str:
+    """Visible text of the page body (see the module docstring)."""
+    if not html:
+        return ""
+    h = re.sub(r"(?is)<head\b.*?</head\s*>", " ", html)
+    h = re.sub(r"(?is)<title\b.*?</title\s*>", " ", h)
+    return text_from_html(h)
+
+
+def title_tokens(title) -> List[str]:
+    """See the module docstring."""
+    t = str(title or "")
+    acr = [a.lower() for a in re.findall(r"\b[A-Z][A-Z0-9]{2,}\b", t) if not a.isdigit()]
+    words = [w for w in re.findall(r"[a-z][a-z'-]{3,}", fold(t))]
+    dist = [_stem(w) for w in words if w not in _EVENT_WORDS and w not in _MONTH_WORDS and w not in _STOP]
+    toks = list(dict.fromkeys([_stem(a) for a in acr] + dist))
+    if not toks:
+        toks = list(dict.fromkeys(_stem(w) for w in words if w not in _MONTH_WORDS))
+    return toks
+
+
+def identifies_event(text: str, title) -> Optional[bool]:
+    """See the module docstring."""
+    toks = title_tokens(title)
+    if not toks:
+        return None
+    have = {_stem(w) for w in re.findall(r"[a-z0-9][a-z0-9'-]{2,}", fold(text or ""))}
+    need = max(1, -(-len(toks) // 2))
+    return sum(1 for t in toks if t in have) >= need
+
+
+def degraded_reason(text: str, title) -> Optional[str]:
+    """See the module docstring."""
+    t = (text or "").strip()
+    ident = identifies_event(t, title)
+    if _CHALLENGE_TEXT_RX.search(t[:5000]) and ident is not True:
+        return "challenge"
+    if len(t) < MIN_PAGE_TEXT_CHARS:
+        return "thin_page"
+    if ident is False:
+        return "not_this_event"
+    return None
+
+
+# ---------------------------------------------------------------- page capture (fix wave 3, C2)
+import contextvars as _contextvars
+from contextlib import contextmanager as _contextmanager
+
+CAPTURE_MAX_TEXT = 400_000
+CAPTURE_MAX_HTML = 2_000_000
+
+
+@dataclass(frozen=True)
+class CapturedPage:
+    url: str
+    text: str
+    html: str = ""
+    kind: str = "page"            # 'page' (an HTML page) | 'structured' (an API payload / table rendered as text)
+
+
+_CAPTURE: "_contextvars.ContextVar[Optional[list]]" = _contextvars.ContextVar("evidence_capture", default=None)
+
+
+@_contextmanager
+def capture_pages():
+    """Collect every page recorded by `record_page` inside this block (one detail extraction). Yields the list."""
+    pages: List[CapturedPage] = []
+    token = _CAPTURE.set(pages)
+    try:
+        yield pages
+    finally:
+        _CAPTURE.reset(token)
+
+
+def capturing() -> bool:
+    return _CAPTURE.get() is not None
+
+
+def record_page(url, html=None, *, text=None, kind: str = "page") -> None:
+    """Record one fetched page (see the module docstring). Never raises; a no-op when nothing is capturing."""
+    pages = _CAPTURE.get()
+    if pages is None or not url:
+        return
+    try:
+        h = html if isinstance(html, str) else ""
+        t = text if isinstance(text, str) else (text_from_html(h) if h else "")
+        t = t[:CAPTURE_MAX_TEXT]
+        if not t.strip():
+            return
+        u = str(url)
+        if any(p.url == u and p.text == t for p in pages):
+            return
+        pages.append(CapturedPage(u, t, h[:CAPTURE_MAX_HTML], kind if kind in ("page", "structured") else "page"))
+    except Exception:  # noqa: BLE001 - capture is evidence bookkeeping; it must never break a scrape
+        return

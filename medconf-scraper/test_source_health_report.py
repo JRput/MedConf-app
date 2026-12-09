@@ -1,5 +1,8 @@
 """Tests for source_health_report.py (Brief F9 data side): payload fields, RAG rules, upsert, weekly admin notification."""
+import json
+import os
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -234,3 +237,88 @@ def test_week_marker_and_text():
     ps = {1: {"rag": "red", "source_name": "A"}, 2: {"rag": "amber"}, 3: {"rag": "amber"}, 4: {"rag": "green"}}
     title, body = sh.notification_text(ps, TODAY)
     assert title == "1 source red, 2 amber" and "A (1)" in body and body.endswith("/admin/sources")
+
+
+# ---- security review V1b L1: no admin id in a log line
+
+def test_notification_failure_logs_class_and_code_never_the_message(tmp_path, caplog):
+    uid = "3f2a9c1e-77aa-4b1c-9d3e-0123456789ab"
+    cl = FakeClient(_db([conf(1)], admins=(uid,)))
+    orig = cl.table
+
+    def table(name):
+        q = orig(name)
+        if name == "notifications":
+            real = q.execute
+
+            def boom():
+                if q.op == "insert":
+                    raise RuntimeError(f'Key (user_id)=({uid}) violates check constraint "notifications_type_check"')
+                return real()
+            q.execute = boom
+        return q
+    cl.table = table
+    with caplog.at_level("WARNING"):
+        sh.run(cl, dry_run=False, weekly=True, out_dir=tmp_path, run_date=TODAY)
+    text = " ".join(r.getMessage() for r in caplog.records)
+    assert "RuntimeError" in text and uid not in text and uid[:8] not in text and "violates" not in text
+
+
+# ---- security review V1b M2: ONE payload shape, shared with the website reader through a generated fixture
+
+FIXTURE = Path(__file__).resolve().parent.parent / "medconf-website" / "src" / "lib" / "__tests__" / "fixtures" / "source_health_payload.json"
+
+
+def fixture_rows() -> list[dict]:
+    """The RPC rows admin_source_health() returns, with payloads built by the REAL builder from a synthetic scenario:
+    source 1 red and fully populated (every column of /admin/sources has a value), 2 green, 3 grey (no live events), 4 has no
+    health row yet (LEFT JOIN nulls)."""
+    confs = ([conf(1, 1, last_detail_at="2026-11-20T00:00:00+00:00", description_quality="ok", abstract_deadline="2027-01-15"),
+              conf(2, 1, event_type="course", description_quality="rewritten"), conf(3, 1, description_quality="blanked", city=None)]
+             + [conf(10, 2), conf(11, 2)])
+    sessions = [{"course_id": 2, "start_date": "2027-02-01"}, {"course_id": 2, "start_date": "2026-01-01"}]
+    logs = [{"source_id": 1, "run_started_at": "2026-12-08T01:00:00+00:00", "status": "partial", "conferences_found": 3,
+             "errors_encountered": 1, "error_details": "one detail page timed out"},
+            {"source_id": 2, "run_started_at": "2026-12-08T01:05:00+00:00", "status": "success", "conferences_found": 2,
+             "errors_encountered": 0, "error_details": None}]
+    checks = ([chk(i, "city", "match", 1) for i in range(1, 6)] + [chk(6, "city", "mismatch", 1)]
+              + [chk(i, "fees", "match", 1) for i in range(1, 5)] + [chk(9, "fees", "mismatch", 1), chk(8, "fees", "mismatch", 1)]
+              + [chk(i, "venue", "match", 2) for i in range(10, 18)])
+    contra = [{"reason_code": "past_live", "source_id": 1, "count": 2}, {"reason_code": "start_after_end", "source_id": 1, "count": 1},
+              {"reason_code": "stale_detail", "source_id": 1, "count": 4}]
+    shapes = [{"source_id": 1, "run_at": "2026-12-08T01:00:00+00:00", "alarms": ["sessions_zero:120"],
+               "stats": {"ai_due": 12, "ai_done": 30, "ai_deferred": 3}},
+              {"source_id": 2, "run_at": "2026-12-08T01:05:00+00:00", "alarms": [], "stats": {}}]
+    previous = {1: {"descriptions": {"good_pct": 90.0}}}
+    sources = [src(1, "Alpha Society Congress"), src(2, "Beta College Events"), src(3, "Gamma Quiet Source")]
+    pay = sh.build_payloads(sources, confs, sessions, {1, 10}, logs, checks, contra, shapes, previous, TODAY, NOW,
+                            enforced=lambda sid: sid == 1)
+    rows = [{"source_id": sid, "source_name": p["source_name"], "society": p["society"], "is_active": True,
+             "run_date": TODAY.isoformat(), "rag": p["rag"], "payload": p} for sid, p in sorted(pay.items())]
+    rows.append({"source_id": 4, "source_name": "Delta No Health Row", "society": None, "is_active": False,
+                 "run_date": None, "rag": None, "payload": None})
+    return json.loads(json.dumps(rows, default=str, sort_keys=True))
+
+
+def test_payload_schema_is_what_the_builder_produces():
+    rows = fixture_rows()
+    for r in rows[:3]:
+        assert sh.payload_schema_violations(r["payload"]) == [], r["source_id"]
+    assert sh.payload_schema_violations({"live_events": 1}) != []                       # the check itself bites
+
+
+def test_the_shared_fixture_is_what_the_builder_produces():
+    """Fails when the builder's keys or values drift from the committed fixture the website test parses. After an intended
+    change run: REGEN_SOURCE_HEALTH_FIXTURE=1 pytest test_source_health_report.py -k shared_fixture  (then update the reader)."""
+    want = fixture_rows()
+    if os.environ.get("REGEN_SOURCE_HEALTH_FIXTURE") == "1":
+        FIXTURE.parent.mkdir(parents=True, exist_ok=True)
+        FIXTURE.write_text(json.dumps(want, indent=2, sort_keys=True) + "\n")
+    have = json.loads(FIXTURE.read_text())
+    assert have == want, "source_health payload drifted from medconf-website/src/lib/__tests__/fixtures/source_health_payload.json"
+    rich = want[0]["payload"]                                                            # the fixture really exercises every column
+    assert rich["rag"] == "red" and rich["last_run"]["status"] == "partial" and rich["freshness"]["stale_n"] >= 1
+    assert rich["accuracy"]["accuracy"] is not None and set(rich["accuracy"]["fields"]) == {"city", "fees"}
+    assert rich["contradictions"]["open"] == 3 and rich["shape"]["last_alarm"]["alarms"] == ["sessions_zero:120"]
+    assert rich["ai"] == {"due": 12, "done": 30, "deferred": 3} and rich["descriptions"]["good_pct"] is not None
+    assert all(rich["coverage"][k] is not None for k in ("fees_pct", "venue_pct", "city_pct"))

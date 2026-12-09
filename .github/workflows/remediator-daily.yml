@@ -313,6 +313,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
         run: python tools/description_fact_check.py --apply --examples 0
 
   # Code-only description safety net (owner update 3, ticket E4, 2026-12-06): every live description is checked with the same positive
@@ -351,4 +352,5 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
         run: python tools/description_safety_net.py --apply

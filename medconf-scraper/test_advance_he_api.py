@@ -112,8 +112,12 @@ def test_specialty_rule_is_called_with_v2(monkeypatch):
         seen["v2"] = v2
         return None
     monkeypatch.setattr(ahe, "classify_specialty", fake)
-    assert A._title_specialty("Lifelong Learning Symposium") is None
+    assert A._title_specialty("Lifelong Learning Symposium", v2=True) is None
     assert seen == {"v2": True}
+    # fix wave 3 (M2): v2 only when the caller says so (specialty_v2_active: SPECIALTY_V2 AND the contract on); the
+    # default is the pre-Brief-F v1 call
+    assert A._title_specialty("Lifelong Learning Symposium") is None
+    assert seen == {"v2": False}
 
 
 # ---------------------------------------------------------------------------------------------------------

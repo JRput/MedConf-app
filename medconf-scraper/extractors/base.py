@@ -62,6 +62,10 @@ class BaseExtractor(ABC):
     title/body classification) or `specialty_or_default` (a society whose events are one specialty), never by calling
     classify_specialty with a hard-coded v2 flag. Sources on it: BTOG 14, ESMO 17, RCGP 1, Resus 29, AACR 18, RCSEng courses 5,
     SAM 74, EANM 51, ACEP 59, Advance HE 53 (set in advance_he.py by its own ticket).
+    Fix wave 3 (M2): the flag takes effect only while the data contract is on for the source
+    (`specialty_v2_active()` = SPECIALTY_V2 AND data_contract.contract_on(source_id)); with the contract off every helper
+    is exactly the pre-Brief-F v1 classifier. Resus is the one exception it does not touch: its own call
+    (resus.py, `v2=self.SPECIALTY_V2`) predates Brief F (UX Resus display, 2026-12-05) and stays v2 either way.
 
     `DETAIL_NAVIGATION` (default True): False for an extractor whose detail is built ENTIRELY from an API feed it
     already read (Advance HE: the WordPress REST API; the event pages sit behind a challenge). llm_agent then never
@@ -161,10 +165,17 @@ class BaseExtractor(ABC):
         """
         ...
 
+    def specialty_v2_active(self) -> bool:
+        """M2: SPECIALTY_V2 is effective only when the class opts in AND the data contract is on for this source."""
+        if self.SPECIALTY_V2 is not True:
+            return False
+        import data_contract
+        return bool(data_contract.contract_on(getattr(self, "source_id", None)))
+
     def classify_specialty_for_source(self, title: Optional[str], description: Optional[str] = None) -> Optional[str]:
-        """classify_specialty with this source's version switch (SPECIALTY_V2)."""
+        """classify_specialty with this source's version switch (SPECIALTY_V2, effective only with the contract on)."""
         from .specialty_classifier import classify_specialty
-        return classify_specialty(title, description, v2=self.SPECIALTY_V2)
+        return classify_specialty(title, description, v2=self.specialty_v2_active())
 
     def specialty_or_default(self, title: Optional[str], default: str, own_terms: "re.Pattern") -> str:
         """The specialty of a society whose events are ONE specialty (BTOG / ESMO / AACR: Oncology; SAM: Acute Medicine).
@@ -174,10 +185,10 @@ class BaseExtractor(ABC):
         "ESMO Gynaecological Cancers Congress" and "AACR Pediatric Cancer Conference" stay Oncology (own term present; v2 alone
         would say Women's Health / Paediatrics), while a title with no cancer word that names another field takes that
         field. Level 2 choice (Brief F item 10): the hard-coded default is kept, v2 can only override it from the title."""
-        if not self.SPECIALTY_V2 or not title or own_terms.search(title):
+        if not self.specialty_v2_active() or not title or own_terms.search(title):
             return default
         from .specialty_classifier import classify_specialty
-        got = classify_specialty(title, None, v2=self.SPECIALTY_V2)
+        got = classify_specialty(title, None, v2=self.specialty_v2_active())
         return got or default
 
     @staticmethod

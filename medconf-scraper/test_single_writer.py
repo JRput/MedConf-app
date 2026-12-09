@@ -11,6 +11,10 @@ non-test module under medconf-scraper fails on any other module that
     conditional expression);
   * writes through the REST API: a module that names `rest/v1/<protected table>` and calls .patch / .post / .put / .delete.
 
+Fix wave 3 (LOW a): `.from_(...)` (supabase-py's alias of .table), a bound method (`t = sb.table; t("conferences")...`),
+getattr chains (`getattr(sb, "table")(...)`, `getattr(q, "update")(...)`) and table names held in a module-level
+dict / list / tuple (`T = {"c": "conferences"}; sb.table(T["c"])`) are caught too.
+
 Test files are not scanned. database.py (the gate) and quarantine.py (writes only `data_quarantine`) are exempt.
 
 SINGLE_WRITER_SCAN_EXTRA=<dir> adds one more directory to the scan (used to show the test red on the pre-change tools).
@@ -29,6 +33,7 @@ WRITE_METHODS = frozenset({"insert", "update", "upsert", "delete"})
 TIER_RPCS = frozenset({"remediator_insert_tiers_if_empty", "remediator_replace_tiers_if_zero_or_generic"})
 REST_WRITE_METHODS = frozenset({"patch", "post", "put", "delete", "request"})
 REST_RX = re.compile(r"rest/v1/(?:conferences|pricing_tiers|course_sessions)\b")
+TABLE_ATTRS = frozenset({"table", "from_"})
 
 # ------------------------------------------------------------------------------------------------ scanner
 
@@ -48,20 +53,74 @@ def _scope_of(node, parents, tree):
     return tree
 
 
+def _strings_in(node):
+    return {n.value for n in ast.walk(node) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+
+
 def _module_constants(tree):
-    return {t.id: n.value.value for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant)
-            and isinstance(n.value.value, str) for t in n.targets if isinstance(t, ast.Name)}
+    """{name: {strings}} for module-level names bound to a string, or to a dict / list / tuple / set literal of strings
+    (a dict-held table name, LOW a)."""
+    out = {}
+    for n in tree.body:
+        if not isinstance(n, ast.Assign):
+            continue
+        v = n.value
+        if isinstance(v, ast.Constant) and isinstance(v.value, str):
+            vals = {v.value}
+        elif isinstance(v, (ast.Dict, ast.List, ast.Tuple, ast.Set)):
+            vals = _strings_in(v)
+            if not vals:
+                continue
+        else:
+            continue
+        for t in n.targets:
+            if isinstance(t, ast.Name):
+                out[t.id] = vals
+    return out
 
 
 def _const_strings(node, consts):
-    """Every string a (conditional) expression can evaluate to, through module constants."""
+    """Every string a (conditional / subscripted) expression can evaluate to, through module constants."""
     out = set()
     for n in ast.walk(node):
         if isinstance(n, ast.Constant) and isinstance(n.value, str):
             out.add(n.value)
         elif isinstance(n, ast.Name) and n.id in consts:
-            out.add(consts[n.id])
+            out |= consts[n.id]
     return out
+
+
+def _getattr_name(call, consts):
+    """'x' for `getattr(obj, "x")` (a constant attribute name), else None."""
+    if (isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == "getattr"
+            and len(call.args) >= 2):
+        vals = _const_strings(call.args[1], consts)
+        if len(vals) == 1:
+            return next(iter(vals))
+    return None
+
+
+def _method_aliases(tree, consts):
+    """Names bound to a table accessor: `t = sb.table`, `t = getattr(sb, "from_")`."""
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Assign):
+            v = n.value
+            if (isinstance(v, ast.Attribute) and v.attr in TABLE_ATTRS) or _getattr_name(v, consts) in TABLE_ATTRS:
+                out |= {t.id for t in n.targets if isinstance(t, ast.Name)}
+    return out
+
+
+def _is_table_call(n, consts, aliases):
+    """A call that selects a table: `.table(x)`, `.from_(x)`, `alias(x)`, `getattr(obj, "table")(x)`."""
+    if not isinstance(n, ast.Call) or not n.args:
+        return False
+    f = n.func
+    if isinstance(f, ast.Attribute) and f.attr in TABLE_ATTRS:
+        return True
+    if isinstance(f, ast.Name) and f.id in aliases:
+        return True
+    return _getattr_name(f, consts) in TABLE_ATTRS
 
 
 def _enclosing_function(node, parents):
@@ -108,8 +167,9 @@ def _table_call_verdict(call, consts, scope, tree, parents):
     return None
 
 
-def _chain(call, parents):
-    """(methods called on the result, outermost node of the chain)."""
+def _chain(call, parents, consts=None):
+    """(methods called on the result, outermost node of the chain). `getattr(<chain>, "update")(...)` counts as a call of
+    .update (LOW a)."""
     methods, cur = [], call
     while True:
         p = parents.get(cur)
@@ -117,6 +177,13 @@ def _chain(call, parents):
             pp = parents.get(p)
             if isinstance(pp, ast.Call) and pp.func is p:
                 methods.append(p.attr)
+                cur = pp
+                continue
+        if isinstance(p, ast.Call) and p.args and p.args[0] is cur:
+            name = _getattr_name(p, consts or {})
+            pp = parents.get(p)
+            if name and isinstance(pp, ast.Call) and pp.func is p:
+                methods.append(name)
                 cur = pp
                 continue
         return methods, cur
@@ -141,12 +208,13 @@ def scan_source(src: str, label: str = "<src>"):
     # chains bound to a name, per scope: name -> True
     bound = {}
     table_calls = []
+    aliases = _method_aliases(tree, consts)
     for n in ast.walk(tree):
-        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "table" and n.args:
+        if _is_table_call(n, consts, aliases):
             scope = _scope_of(n, parents, tree)
             verdict = _table_call_verdict(n, consts, scope, tree, parents)
             if verdict:
-                methods, top = _chain(n, parents)
+                methods, top = _chain(n, parents, consts)
                 table_calls.append((n, verdict, methods, top, scope))
                 p = parents.get(top)
                 if isinstance(p, ast.Assign):
@@ -157,15 +225,20 @@ def scan_source(src: str, label: str = "<src>"):
         w = [m for m in methods if m in WRITE_METHODS]
         if w:
             out.append((label, n.lineno, f".table() on a {verdict} table then .{w[0]}()"))
-    # writes through a name the chain was bound to (`q = sb.table("conferences")` ... `q.update(...)`)
+    # writes through a name the chain was bound to (`q = sb.table("conferences")` ... `q.update(...)` / getattr(q, "update"))
     for n in ast.walk(tree):
-        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in WRITE_METHODS:
-            scope = _scope_of(n, parents, tree)
-            root = _root_name(n.func.value)
-            if root and root in bound.get(id(scope), {}) and not (isinstance(n.func.value, ast.Call) and
-                                                                  isinstance(n.func.value.func, ast.Attribute) and
-                                                                  n.func.value.func.attr == "table"):
-                out.append((label, n.lineno, f".{n.func.attr}() on `{root}`, bound to a protected table at line {bound[id(scope)][root][1]}"))
+        if not isinstance(n, ast.Call):
+            continue
+        if isinstance(n.func, ast.Attribute) and n.func.attr in WRITE_METHODS:
+            meth, target = n.func.attr, n.func.value
+        elif _getattr_name(n.func, consts) in WRITE_METHODS:
+            meth, target = _getattr_name(n.func, consts), n.func.args[0]
+        else:
+            continue
+        scope = _scope_of(n, parents, tree)
+        root = _root_name(target)
+        if root and root in bound.get(id(scope), {}) and not _is_table_call(target, consts, aliases):
+            out.append((label, n.lineno, f".{meth}() on `{root}`, bound to a protected table at line {bound[id(scope)][root][1]}"))
     # tier RPCs
     for n in ast.walk(tree):
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "rpc" and n.args:
@@ -208,6 +281,22 @@ def test_no_module_but_database_writes_conferences_pricing_tiers_or_course_sessi
     files, offenders = scan_tree(os.environ.get("SINGLE_WRITER_SCAN_EXTRA"))
     assert len(files) > 150, "the scan found almost no modules (cwd-relative glob?)"
     assert offenders == [], "\n" + "\n".join(f"{f}:{ln}  {why}" for f, ln, why in offenders)
+
+
+@pytest.mark.parametrize("src,line", [
+    ('def f(sb):\n    sb.from_("conferences").update({"city": None}).eq("id", 1).execute()\n', 2),
+    ('def f(sb):\n    t = sb.table\n    t("pricing_tiers").delete().eq("id", 1).execute()\n', 3),
+    ('def f(sb):\n    getattr(sb, "table")("course_sessions").insert({}).execute()\n', 2),
+    ('def f(sb):\n    getattr(sb.table("conferences"), "update")({}).eq("id", 1).execute()\n', 2),
+    ('def f(sb):\n    q = sb.table("conferences")\n    getattr(q, "delete")().eq("id", 1).execute()\n', 3),
+    ('T = {"c": "conferences", "n": "notifications"}\ndef f(sb):\n    sb.table(T["c"]).update({}).execute()\n', 3),
+    ('NAMES = ("pricing_tiers",)\ndef f(sb):\n    sb.table(NAMES[0]).delete().execute()\n', 3),
+])
+def test_fix_wave_3_planted_offenders_fail_the_tree_scan(tmp_path, src, line):
+    """LOW a: each of these write paths was invisible to the scan before fix wave 3 (a planted copy passed the tree test)."""
+    (tmp_path / "planted_fw3.py").write_text(src, encoding="utf-8")
+    _files, offenders = scan_tree(str(tmp_path))
+    assert offenders and offenders[0][0].endswith("planted_fw3.py") and offenders[0][1] == line, offenders
 
 
 def test_a_planted_offender_fails_the_tree_scan(tmp_path):

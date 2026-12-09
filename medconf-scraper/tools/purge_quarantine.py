@@ -1,7 +1,8 @@
 """Delete expired rows from the data contract's holding table (`data_quarantine`; Brief F3 "kept 30 days").
 
-A copy is deleted when it is past its `expires_at` (30 days after it was made) or when it was restored more than 30 days ago.
-Copies still inside their 30 days - restored or not - are never touched.
+A copy is deleted only when it is past its own `expires_at` (set when the copy is made: 30 days, QUARANTINE_DAYS when set,
+90 days for a `trial-` run - quarantine.retention_days). Copies still inside their retention - restored or not - are never
+touched (fix wave 3 LOW f: the restored-30-days rule is gone, so the owner's trial review is never pre-empted).
 
 DRY RUN by default: prints what would be deleted (counts by reason and source) and deletes nothing. --apply deletes. Goes
 through quarantine.py (data_quarantine is not one of the protected conference tables; database.py is not involved).

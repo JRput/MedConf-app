@@ -1,19 +1,23 @@
 """Put values back from the data contract's holding table (`data_quarantine`; Brief F3 "Nothing is lost").
 
 Select what to restore with at least one of --source N, --reason CODE, --run-id ID, --conference-id N (they combine as AND).
-Only rows not yet restored are considered (`restored_at IS NULL`); a copy is kept 30 days.
+Only rows not yet restored are considered (`restored_at IS NULL`); a copy is kept until its expires_at (30 days; a `trial-`
+run's copies 90 days - quarantine.retention_days).
 
 DRY RUN by default: prints what would be restored and writes nothing. --apply writes, through database.py, and stamps
-`restored_at` on every copy it dealt with.
+`restored_at` only on copies whose value is back ('restored', 'already_restored'); a no-op is never stamped (fix wave 3, M1).
 
 What "restore" means (Level-2 rules, recorded in MISSION_BOARD_DATA_ACCURACY.md):
   * conferences, one field: the old value goes back ONLY while the column still holds the value the contract wrote
     (compare-and-swap; NULL -> IS NULL). A row edited / rewritten since is left alone and reported `skipped_changed`.
     A copy that never changed the stored value (a refused proposal; old value NULL; value kept) has nothing to restore:
-    `noop`; with --apply it is stamped restored too (the owner has reviewed the source's refusals).
+    `noop`, never stamped.
   * pricing_tiers: a tier row that was replaced / deleted is re-inserted ONLY when the conference currently has no tiers at
     all (restoring next to a newer set would mix two price lists); otherwise `skipped_changed`. A tier id that still
-    exists is `present`.
+    exists is `present`. Per conference only ONE run's tiers come back - the latest run among the selected copies (the
+    latest wipe); a tier copied by an older run is `skipped_older_generation` (never two generations mixed). Stored tiers a
+    contract write removed carry the reason that removed them (`replaced_by_contract`, or the static rule they failed), so
+    `--reason replaced_by_contract` / `--reason fee_policy` finds them.
   * course_sessions: a session is re-inserted unless the course already has a session starting that day.
   * rows that only record a refused proposal (no old value) and whole-row refusals are `noop`.
 The restore bypasses the contract on purpose (the owner ordered the old value back); the next scrape judges it again, so a
@@ -83,10 +87,13 @@ def _restore_conference_field(db, client, row: Dict[str, Any], apply: bool) -> s
     return "restored" if db.restore_conference_values(cid, {field: old}, {field: written}) else "skipped_changed"
 
 
-def _restore_tier(db, client, row: Dict[str, Any], apply: bool, empty_at_start: Dict[Any, bool]) -> str:
+def _restore_tier(db, client, row: Dict[str, Any], apply: bool, empty_at_start: Dict[Any, bool],
+                  generation: Optional[Dict[Any, Any]] = None) -> str:
     old, cid = row.get("old_value"), row.get("conference_id")
     if not isinstance(old, dict) or cid is None:
         return "noop"
+    if generation is not None and generation.get(cid) not in (None, row.get("run_id")):
+        return "skipped_older_generation"
     tid = old.get("id") or _as_int(row.get("row_id"))
     if tid is not None and (client.table("pricing_tiers").select("id").eq("id", tid).limit(1).execute().data or []):
         return "present"
@@ -118,7 +125,20 @@ def _restore_session(db, client, row: Dict[str, Any], apply: bool) -> str:
     return "restored" if db.restore_course_session(cid, old) else "skipped_changed"
 
 
-_DONE = {"restored", "already_restored", "present", "noop"}
+_DONE = {"restored", "already_restored"}          # M1: only copies whose value is back are stamped; never a no-op
+
+
+def _tier_generations(rows: List[Dict[str, Any]]) -> Dict[Any, Any]:
+    """{conference_id: run_id of the LATEST selected stored-tier copy} (latest = highest copy id)."""
+    best: Dict[Any, tuple] = {}
+    for r in rows:
+        if r.get("table_name") != "pricing_tiers" or not isinstance(r.get("old_value"), dict):
+            continue
+        cid = r.get("conference_id")
+        key = (r.get("id") or 0)
+        if cid is not None and (cid not in best or key > best[cid][0]):
+            best[cid] = (key, r.get("run_id"))
+    return {cid: v[1] for cid, v in best.items()}
 
 
 def restore(db, client, rows: List[Dict[str, Any]], apply: bool = False) -> Dict[str, Any]:
@@ -126,13 +146,14 @@ def restore(db, client, rows: List[Dict[str, Any]], apply: bool = False) -> Dict
     reader/Supabase client. Returns {'apply', 'counts', 'rows': [{id, table, field, status}]}; with apply, copies in a final
     state ('restored', 'already_restored', 'present', 'noop') get restored_at."""
     out_rows, counts, to_mark, empty_at_start = [], Counter(), [], {}
+    generation = _tier_generations(rows)
     for row in sorted(rows, key=lambda r: r.get("id") or 0):
         t = row.get("table_name")
         try:
             if t == "conferences":
                 status = _restore_conference_field(db, client, row, apply)
             elif t == "pricing_tiers":
-                status = _restore_tier(db, client, row, apply, empty_at_start)
+                status = _restore_tier(db, client, row, apply, empty_at_start, generation)
             elif t == "course_sessions":
                 status = _restore_session(db, client, row, apply)
             else:

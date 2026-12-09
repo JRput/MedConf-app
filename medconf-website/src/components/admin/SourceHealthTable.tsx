@@ -302,7 +302,7 @@ function MetricMap({ title, values }: { title: string; values: Record<string, nu
         <ul className="mt-1 space-y-0.5 type-small">
           {entries.map(([k, v]) => (
             <li key={k} className="flex justify-between gap-3">
-              <span className="min-w-0 truncate text-fg-muted">{k.replace(/_/g, ' ')}</span>
+              <span className="min-w-0 truncate text-fg-muted">{k.replace(/_pct$/, '').replace(/_/g, ' ')}</span>
               <span className="type-numeric text-fg">{pct(v)}</span>
             </li>
           ))}
@@ -312,19 +312,12 @@ function MetricMap({ title, values }: { title: string; values: Record<string, nu
   )
 }
 
-function DetailBody({ row }: { row: SourceHealthRow }) {
+export function DetailBody({ row }: { row: SourceHealthRow }) {
   const eventsHref = sourceEventsHref(row)
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <MetricMap title="Accuracy by field" values={row.fieldAccuracy} />
-      {row.coveragePct !== null ? (
-        <div>
-          <p className="type-mono-label text-fg-subtle">Coverage</p>
-          <p className="type-numeric type-small text-fg">{pct(row.coveragePct)}</p>
-        </div>
-      ) : (
-        <MetricMap title="Coverage" values={row.coverage} />
-      )}
+      <MetricMap title="Coverage" values={row.coverage} />
       <div className="min-w-0 space-y-1 type-small">
         <p className="type-mono-label text-fg-subtle">Reads and alarms</p>
         <p className="text-fg-muted">Median / oldest read: <span className="type-numeric text-fg">{days(row.freshnessMedianDays)} / {days(row.freshnessMaxDays)}</span></p>
@@ -338,6 +331,7 @@ function DetailBody({ row }: { row: SourceHealthRow }) {
         </p>
         <p className="text-fg-muted">Last structural alarm: <span className="text-fg">{row.lastStructuralAlarm ?? 'none'}</span></p>
         <p className="text-fg-muted">Sessions: <span className="type-numeric text-fg">{count(row.sessions)}</span></p>
+        {row.ragReasons.length > 0 && <p className="text-fg-muted">Why: <span className="text-fg">{row.ragReasons.slice(0, 3).join('; ')}</span></p>}
       </div>
       <div className="min-w-0 space-y-1 type-small">
         <p className="type-mono-label text-fg-subtle">Descriptions (AI)</p>

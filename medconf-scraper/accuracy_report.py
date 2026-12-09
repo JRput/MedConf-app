@@ -746,8 +746,11 @@ class PageFetcher:
             if not robots_gate.allowed(url):
                 return "", None, "robots_disallowed"
             robots_gate.pace(url)
-        except Exception as e:  # noqa: BLE001 - a robots helper bug must not turn into a fetch without the check
-            logger.debug("robots gate error for %s: %s", url, e)
+        except Exception as e:  # noqa: BLE001
+            # A robots helper bug must NOT become a fetch without the check (security review V1b L7): no request is made, the row
+            # is recorded unreadable ('robots_error'), and the error is a WARNING with the class name only.
+            logger.warning("robots gate error (%s): row %s not fetched", type(e).__name__, row.get("id"))
+            return "", None, "robots_error"
         try:
             from remediator import audit
             with audit._wallclock(self.row_budget, f"row {row.get('id')}"):
@@ -763,6 +766,23 @@ class PageFetcher:
             except Exception:  # noqa: BLE001
                 pass
             return "", None, f"budget_or_error:{type(e).__name__}"
+
+
+_TIER_COLS = "id,conference_id,tier_label,price_gbp,currency,evidence_url"
+
+
+def load_tiers(client, conference_ids: list) -> list[dict]:
+    """The tiers of the sampled events, WITH `evidence_text` when the column exists (security review V1b L8: it was never selected,
+    so check_pricing_tiers' evidence-text match path was dead and every tier fell back to amount matching alone). Feature-detected:
+    before migration 20261208 the column is missing, the read raises a missing-schema error and the old column set is used."""
+    flt = [("in", "conference_id", list(conference_ids))]
+    try:
+        return acc.fetch_all(client, "pricing_tiers", _TIER_COLS + ",evidence_text", filters=flt, missing_ok=False)
+    except Exception as e:  # noqa: BLE001
+        if not acc.is_missing_schema(e):
+            raise
+        logger.info("pricing_tiers.evidence_text not available yet; matching tiers by amount only")
+        return acc.fetch_all(client, "pricing_tiers", _TIER_COLS, filters=flt)
 
 
 def check_source(client_rows: list[dict], tiers_by_conf: dict, source: dict, fetch: Callable[[dict], tuple],
@@ -855,8 +875,7 @@ def run(client, *, source_ids: list[int], run_id: str, dry_run: bool, out_dir: P
             if not sample:
                 continue
             ids = [r["id"] for r in sample]
-            tiers = acc.fetch_all(client, "pricing_tiers", "id,conference_id,tier_label,price_gbp,currency,evidence_url",
-                                  filters=[("in", "conference_id", ids)])
+            tiers = load_tiers(client, ids)
             tbc: dict = defaultdict(list)
             for t in tiers:
                 tbc[t["conference_id"]].append(t)

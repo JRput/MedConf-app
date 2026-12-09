@@ -16,6 +16,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import time
 from datetime import datetime, timezone, date, timedelta
 from typing import Dict, Any, List, Optional
@@ -36,6 +37,8 @@ from database import (
     session_places,
     get_course_centres,
     replace_course_centres,
+    replace_course_sessions,
+    replace_pricing_tiers,
 )
 from logger import logger
 import description_scrape
@@ -303,13 +306,156 @@ def _db(name: str):
     return getattr(database, name)
 
 
-def detail_hash(payload: Dict[str, Any]) -> str:
+def detail_hash(payload: Dict[str, Any], fingerprint: Optional[Any] = None) -> str:
     """sha256(CONTRACT_VERSION + canonical JSON of the extracted payload incl. tiers and sessions), with the
-    volatile keys and every `_`-prefixed top-level key left out. A contract rule change re-checks every row."""
+    volatile keys and every `_`-prefixed top-level key left out. A contract rule change re-checks every row.
+    `fingerprint` (fix wave 3, C1): the contract's verdict on tonight's evidence corpus (`_verdict_fingerprint`) - a
+    page that changes what the contract can evidence changes the hash, so the row is re-judged even when the
+    extracted values are the same."""
     body = {k: v for k, v in (payload or {}).items()
             if k not in DETAIL_HASH_VOLATILE and not str(k).startswith("_")}
     canon = json.dumps(body, sort_keys=True, default=str, separators=(",", ":"), ensure_ascii=False)
+    if fingerprint is not None:
+        canon += "\n" + json.dumps(fingerprint, sort_keys=True, default=str, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256((data_contract.CONTRACT_VERSION + "\n" + canon).encode("utf-8")).hexdigest()
+
+
+def _verdict_fingerprint(cleaned: dict, existing: Optional[dict], tiers: list, ctx) -> list:
+    """The contract's rejection set for this read: [(field, code)] of check_conference + [(label, price, currency, code)]
+    of check_tiers + the evidenced fields. Pure and deterministic (codes, never details or dates)."""
+    out: list = []
+    try:
+        v = data_contract.check_conference(dict(cleaned), dict(existing) if existing else None, ctx)
+        out += sorted([r.field, r.reason_code] for r in v.rejections)
+        out.append(sorted(v.evidence))
+    except Exception as e:  # noqa: BLE001 - a fingerprint that cannot be made only costs a re-judge
+        out.append(f"conference:{type(e).__name__}")
+    try:
+        conf = {**(existing or {}), **cleaned}
+        tv = data_contract.check_tiers([dict(t) for t in tiers or []], conf, ctx)
+        out += sorted([str(t.get("tier_label")), str(t.get("price_gbp")), str(t.get("currency")), code]
+                      for t, code, _d in tv.rejected)
+        out.append(len(tv.kept))
+    except Exception as e:  # noqa: BLE001
+        out.append(f"tiers:{type(e).__name__}")
+    return out
+
+
+def _degraded_read(page_html: Optional[str], titles, own_texts=()) -> Optional[str]:
+    """Fix wave 3 (C1): why the event's own page as read tonight is not a usable read of THIS event, or None.
+    'challenge' (a bot-check / interstitial: browser.looks_like_challenge on the HTML, or challenge text that does not
+    name the event), 'thin_page' (visible body text under evidence.MIN_PAGE_TEXT_CHARS), 'not_this_event' (the body names
+    none of the title's distinctive words: a cookie wall, a JS shell, another event's page). Judged on the BODY (the
+    <title> of a JS shell names the event while its body is empty). `own_texts`: other texts of the event's OWN page the
+    extractor read this run (captured fetches of the own URL, e.g. the rendered innerText): one usable own-page text is
+    enough. No own-page text at all (an API-fed extractor) -> None: the contract itself then refuses no kept value
+    (ContractContext.identifies_event)."""
+    titles = [t for t in titles if t]
+
+    def judge(text: str) -> Optional[str]:
+        reasons = [evidence_mod.degraded_reason(text, t) for t in titles]
+        if not reasons:
+            return "thin_page" if len(text.strip()) < evidence_mod.MIN_PAGE_TEXT_CHARS else None
+        if any(r is None for r in reasons):
+            return None
+        return "challenge" if "challenge" in reasons else reasons[0]
+
+    found = []
+    if page_html:
+        try:
+            from browser import looks_like_challenge
+            challenged = looks_like_challenge(page_html)
+        except Exception:  # noqa: BLE001
+            challenged = False
+        r = "challenge" if challenged else judge(evidence_mod.body_text(page_html))
+        if r is None:
+            return None
+        found.append(r)
+    for t in own_texts or ():
+        r = judge(t or "")
+        if r is None:
+            return None
+        found.append(r)
+    if not found:
+        return None
+    return "challenge" if "challenge" in found else found[0]
+
+
+def _captured_corpus(captured, row: dict, own_urls, declared_urls=()) -> list:
+    """Fix wave 3 (C2): the pages the extractor fetched itself (evidence.capture_pages), each with its identity:
+      own_page  the URL is the event's own page (shell booking URL, the page the browser landed on, the stored source_url);
+      strong    extractors/discovery.page_identity is STRONG for the row, or the URL sits strictly under the event's own
+                page path (<event>/registration, /key-dates, /abstracts, /venue) and page_identity did not REJECT it, or
+                it is the event site the extractor read from the own page (`declared_urls`: organiser_url / booking_url
+                the extractor emitted) - or a page under that site's path - whose page names the event and is not
+                rejected (ACEP microsite, EANM congress site);
+      dropped   everything else (a REJECTED page: another edition / another event; a WEAK page).
+    Level 2 (recorded in the fix-wave-3 report)."""
+    if not captured:
+        return []
+    try:
+        from extractors import discovery
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"  evidence: captured pages ignored (discovery unavailable: {type(e).__name__})")
+        return []
+    own_keys = {_url_key(u) for u in own_urls if u}
+    own_paths = [p for p in (discovery._own_path(u) for u in own_urls if u) if p]
+    declared = [u for u in declared_urls if u and _url_key(u) not in own_keys]
+    declared_keys = {_url_key(u) for u in declared}
+    title = row.get("conference_name")
+
+    def fields(c):
+        if isinstance(c, dict):
+            return c.get("url"), c.get("text"), c.get("html") or "", c.get("kind") or "page"
+        return getattr(c, "url", None), getattr(c, "text", None), getattr(c, "html", "") or "", getattr(c, "kind", "page") or "page"
+
+    def names_event(html, text):
+        # a declared site page must name the event in its own headings / <title> (not merely somewhere in the body:
+        # a congress site mentions every course of its society)
+        tm = re.search(r"(?is)<title[^>]*>(.*?)</title>", html or "")
+        heads = " ".join(evidence_mod.main_headings(html)) + " " + (tm.group(1) if tm else "")
+        return bool(heads.strip()) and evidence_mod.identifies_event(heads, title) is True
+
+    # declared roots (the event site the extractor read from the own page) that name the event: their sub-pages inherit
+    roots = []
+    for c in captured:
+        url, text, html, _k = fields(c)
+        if url and text and _url_key(url) in declared_keys and names_event(html, text):
+            p = discovery._own_path(url)
+            roots.append(p if p else (discovery._host(url), ""))
+    out = []
+    for c in captured:
+        url, text, html, kind = fields(c)
+        if not url or not text:
+            continue
+        heads = evidence_mod.main_headings(html) if html else ()
+        if _url_key(url) in own_keys:
+            out.append(evidence_mod.EvidenceText(url, "own_page", "structured" if kind == "structured" else "page", text,
+                                                 heads))
+            continue
+        try:
+            verdict, why = discovery.page_identity(row, url, html, text, own=own_paths)
+        except Exception as e:  # noqa: BLE001
+            verdict, why = discovery.REJECTED, f"identity error {type(e).__name__}"
+        if verdict == discovery.REJECTED:
+            logger.info(f"  evidence: captured {url} dropped ({why})")
+            continue
+        strong = verdict == discovery.STRONG or discovery._under_own_path(url, own_paths)
+        if not strong:
+            if _url_key(url) in declared_keys:
+                strong = names_event(html, text)
+            elif any(discovery._host(url) == h and (not p or discovery._under_own_path(url, [(h, p)])) for h, p in roots):
+                strong = True
+            elif any(discovery._under_own_path(url, [p]) for p in
+                     (discovery._own_path(u) for u in declared) if p):
+                strong = names_event(html, text)
+            why = "declared_event_site" if strong else why
+        if not strong:
+            logger.info(f"  evidence: captured {url} dropped ({why})")
+            continue
+        out.append(evidence_mod.EvidenceText(url, "strong", "structured" if kind == "structured" else "subpage", text,
+                                             heads))
+    return out
 
 
 def _empty(v) -> bool:
@@ -347,7 +493,8 @@ def _evidence_corpus(page_html, page_url, booking_url, disc_texts, ev_texts) -> 
             logger.warning(f"  evidence: own page text failed ({type(e).__name__})")
             text = ""
         if text.strip():
-            corpus.append(evidence_mod.EvidenceText(page_url or booking_url or "", "own_page", "page", text))
+            corpus.append(evidence_mod.EvidenceText(page_url or booking_url or "", "own_page", "page", text,
+                                                    evidence_mod.main_headings(page_html)))
     for t in disc_texts or []:
         if isinstance(t, dict) and t.get("text"):
             corpus.append(evidence_mod.EvidenceText(t.get("url") or "", t.get("identity") or "strong",
@@ -597,10 +744,21 @@ class _ContractRun:
         browser_n = int(getattr(getattr(self.agent, "browser", None), "challenged_count", 0) or 0) if navigates else 0
         return browser_n + int(fp.get("blocked") or 0)
 
-    def mark(self, conference_id, outcome: str, dh: Optional[str] = None, seen: bool = True) -> None:
+    def nav_challenges(self) -> int:
+        """Challenges met by the browser's own navigations (BrowserController.nav_challenged_count) - C1: a rise during
+        one read means a page of that read was an interstitial. 0 for an extractor that never navigates."""
+        navigates = getattr(getattr(self.agent, "extractor", None), "DETAIL_NAVIGATION", True) is not False
+        if not navigates:
+            return 0
+        return int(getattr(getattr(self.agent, "browser", None), "nav_challenged_count", 0) or 0)
+
+    def mark(self, conference_id, outcome: str, dh: Optional[str] = None, seen: bool = True, fresh: bool = True) -> None:
         self.outcomes[outcome] = self.outcomes.get(outcome, 0) + 1
         try:
-            _db("mark_detail_read")(conference_id, outcome, dh, seen=seen)
+            if fresh:
+                _db("mark_detail_read")(conference_id, outcome, dh, seen=seen)
+            else:   # LOW e: an AI-deferred read keeps its old last_detail_at, so it is read first next night
+                _db("mark_detail_read")(conference_id, outcome, dh, seen=seen, fresh=False)
         except Exception as e:  # noqa: BLE001
             logger.warning(f"  mark_detail_read failed for id={conference_id}: {type(e).__name__}: {e}")
 
@@ -645,6 +803,7 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
     if cx is not None:
         cx.ai.start_row()
         chal0 = cx.challenges()
+        nav0 = cx.nav_challenges()
     try:
         merged = agent.extract_detail_for_shell(shell)
     except LayoutUnknown as e:          # a parser met an unknown layout and nothing caught it: count it, keep going
@@ -676,6 +835,7 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
 
     page_html = merged.pop("_page_html", None)      # the page the browser already held (description_scrape)
     page_url = merged.pop("_page_url", None)
+    captured = merged.pop("_captured_pages", None) or []     # pages the extractor fetched itself (contract sources)
     sessions_confirmed_empty = merged.pop("_sessions_confirmed_empty", False) is True
     detail_failed = merged.pop("_detail_failed", False) is True
     error_page = merged.pop("_detail_error_page", False) is True
@@ -693,6 +853,30 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
             except Exception as e:
                 logger.warning(f"  bump_last_seen failed for id={existing['id']}: {e}")
         return outcome
+    if cx is not None and existing:
+        # Fix wave 3 (C1): a read that did not raise but is not a read of THIS event (challenge / cookie wall / partial
+        # render / another page) is treated like a failed one: nothing is written, nothing deleted, the row is kept.
+        titles = [existing.get("conference_name"), merged.get("conference_name"), shell.get("title")]
+        own_keys = {_url_key(u) for u in (booking_url, page_url, existing.get("source_url")) if u}
+        own_texts = [getattr(c, "text", "") for c in captured
+                     if not isinstance(c, dict) and _url_key(getattr(c, "url", None)) in own_keys]
+        degraded = _degraded_read(page_html, titles, own_texts)
+        if degraded is None and cx.nav_challenges() > nav0:
+            degraded = "challenge_during_read"
+        if degraded:
+            outcome = "blocked" if degraded.startswith("challenge") else "failed"
+            cx.mark(existing["id"], outcome, None, seen=False)
+            cx.failed_ids.add(existing["id"])
+            cx.outcomes["degraded_" + degraded] = cx.outcomes.get("degraded_" + degraded, 0) + 1
+            logger.warning(f"  {title}: own page not usable ({degraded}); read counted {outcome}, stored row kept "
+                           f"({booking_url})")
+            if on_listing and outcome == "failed":
+                try:
+                    bump_last_seen(existing["id"])          # still on today's listing: seen
+                    cnt.seen_bumped += 1
+                except Exception as e:
+                    logger.warning(f"  bump_last_seen failed for id={existing['id']}: {e}")
+            return outcome
     if error_page and not existing:
         # The event page is the site's own error page: the shell alone is not worth a row.
         cnt.skipped_error_pages += 1
@@ -881,7 +1065,6 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
     future = None
     if cx is not None:
         payload["sessions"] = future_sessions if sessions is not None else None
-        dh = detail_hash(payload)
         future = _future_found(cleaned, future_sessions, stored_future, today_iso)
         cleaned.pop("last_detail_at", None)          # bookkeeping: database.mark_detail_read stamps it
         authoritative = set()
@@ -889,9 +1072,16 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
             authoritative |= {k for k in _STRUCTURAL_KEYS if k in cleaned}
         if specialty_authoritative:
             authoritative.add("specialty")
-        ctx = cx.ctx(corpus=_evidence_corpus(page_html, page_url, booking_url, disc_texts, ev_texts),
-                     authoritative=authoritative,
+        id_row = {**_existing_row(existing), **{k: v for k, v in cleaned.items() if v not in (None, "")}}
+        corpus = _evidence_corpus(page_html, page_url, booking_url, disc_texts, ev_texts)
+        corpus += _captured_corpus(
+            captured, id_row,
+            own_urls=[booking_url, page_url, (existing or {}).get("source_url"), cleaned.get("source_url")],
+            declared_urls=[cleaned.get("organiser_url"), cleaned.get("booking_url")])
+        ctx = cx.ctx(corpus=corpus, authoritative=authoritative,
                      sessions=(future_sessions if sessions is not None else (stored_future or None)))
+        dh = detail_hash(payload, _verdict_fingerprint(cleaned, _existing_row(existing) if existing else None,
+                                                       tiers, ctx))
         if existing:
             was_archived = bool(existing.get("archived"))
             no_write = None
@@ -982,6 +1172,7 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
         # re-fetch so the table mirrors the source page. Then map any
         # per-session pricing tiers to the new session UUIDs.
         idx_to_session_id: Dict[int, str] = {}
+        carried: list = []
         if (sessions is not None and not sessions and not sessions_confirmed_empty
                 and (always_redetail or (via_hook and existing))):
             # Course hubs (re-read nightly) and hook-only re-details: an empty list is not
@@ -991,15 +1182,16 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                            f"not confirmed empty; kept stored sessions (delete skipped)")
         elif sessions is not None:
             if cx is not None:
-                delete_course_sessions(conference_id, ctx=ctx, reason="replaced")
-                inserted = insert_course_sessions(conference_id, future_sessions, ctx=ctx, conf=conf_row)
+                # fix wave 3: judged first; an identical schedule writes nothing; the result is aligned with the input
+                # (None = refused), and the tiers of replaced sessions come back as `carried` (they cascade on delete)
+                inserted, carried = replace_course_sessions(conference_id, future_sessions, ctx=ctx, conf=conf_row)
             else:
                 delete_course_sessions(conference_id)
                 inserted = insert_course_sessions(conference_id, future_sessions)
             # Pair returned rows with input order (insert preserves order
             # in PostgREST) — gives us per-row UUIDs to wire into pricing.
             for src, dst in zip(future_sessions, inserted):
-                if "_idx" in src and dst.get("id"):
+                if "_idx" in src and dst and dst.get("id"):
                     idx_to_session_id[src["_idx"]] = dst["id"]
         if centres_to_store:
             n = replace_course_centres(conference_id, centres_to_store)
@@ -1015,21 +1207,30 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
         if not tiers and refresh_days and existing and existing.get("pricing_tiers"):
             logger.info(f"  {cleaned.get('conference_name', '?')[:50]}: no tiers parsed; "
                         f"kept {len(existing['pricing_tiers'])} stored tier(s) (delete skipped)")
-        if (tiers or not (refresh_days or keep_stored)) and not tiers_rejected:
+        if cx is not None:
+            # fix wave 3 (C2b / H2): check_tiers BEFORE any delete; stored tiers our read could not evidence stay; a
+            # per-session tier whose session was not stored is dropped (never a course-level duplicate)
+            tiers = [t for t in tiers if t.get("_session_idx") is None or t["_session_idx"] in idx_to_session_id]
+            for t in tiers:
+                sidx = t.pop("_session_idx", None)
+                if sidx is not None:
+                    t["session_id"] = idx_to_session_id[sidx]
+            if not tiers_rejected and (tiers or carried or not (refresh_days or keep_stored)):
+                replace_pricing_tiers(conference_id, tiers, ctx=ctx, conf=conf_row, carried=carried)
+            elif carried:
+                replace_pricing_tiers(conference_id, [], ctx=ctx, conf=conf_row, carried=carried)
+            tiers_written = True
+        else:
+            tiers_written = False
+        if not tiers_written and (tiers or not (refresh_days or keep_stored)) and not tiers_rejected:
             # opted-in sources never wipe stored fees on an empty parse
-            if cx is not None:
-                delete_pricing_tiers(conference_id, ctx=ctx, reason="replaced")
-            else:
-                delete_pricing_tiers(conference_id)
-        if tiers:
+            delete_pricing_tiers(conference_id)
+        if tiers and not tiers_written:
             for t in tiers:
                 sidx = t.pop("_session_idx", None)
                 if sidx is not None and sidx in idx_to_session_id:
                     t["session_id"] = idx_to_session_id[sidx]
-            if cx is not None:
-                insert_pricing_tiers(conference_id, tiers, ctx=ctx, conf=conf_row)
-            else:
-                insert_pricing_tiers(conference_id, tiers)
+            insert_pricing_tiers(conference_id, tiers)
         if cx is not None:
             if existing and existing.get("archived") and future:
                 reason = unarchive_note or f"re-read of {existing['id']}: {future}"
@@ -1039,7 +1240,7 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                         logger.info(f"  un-archived {existing['id']} ({reason})")
                 except Exception as e:  # noqa: BLE001
                     logger.warning(f"  unarchive failed for id={existing['id']}: {type(e).__name__}: {e}")
-            cx.mark(conference_id, "ok", None if ai_deferred else dh, seen=True)
+            cx.mark(conference_id, "ok", None if ai_deferred else dh, seen=True, fresh=not ai_deferred)
             if existing:
                 cx.done_ids.add(existing["id"])
         description_scrape.on_detail(    # never raises; stores the page text, flag-gated description

@@ -65,6 +65,8 @@ REQUEST_TIMEOUT = 20.0       # rationale: one slow API must not hold a nightly s
 MIN_INTERVAL = 1.0           # rationale: <= 1 request per second per host (project politeness rule)
 MAX_BODY_BYTES = 6_000_000   # rationale: a 100-item WP page with block markup is ~2 MB; 6 MB is a runaway
 MAX_REDIRECTS = 4
+TOTAL_TIMEOUT = 30.0         # rationale: the per-read timeout alone lets a host that trickles one byte every 19 s hold a fetch for minutes;
+                             # 30 s is the whole budget of one fetch (all redirect hops + the body)
 WP_PER_PAGE = 100
 WP_MAX_PAGES = 3             # rationale: 300 newest items per type is plenty to judge / read an events type
 TRIBE_PER_PAGE = 50
@@ -99,7 +101,7 @@ class Resp:
     headers: Dict[str, str] = field(default_factory=dict)
     url: str = ""
     blocked: bool = False          # the site refused / challenged us (not "empty")
-    refused: str = ""              # why we did not ask: 'robots' | 'forbidden_host' | 'bad_url'
+    refused: str = ""              # why we did not ask: 'robots' | 'forbidden_host' | 'bad_url' | 'private_host'
     error: str = ""                # transport error text
 
 
@@ -144,14 +146,25 @@ def _space(url: str) -> None:
     _last_hit[h] = time.monotonic()
 
 
+def _private_host(url: str) -> bool:
+    """True when the host is localhost, an IP literal or resolves to a non-public address (loopback, RFC 1918, link-local, ...).
+    Applied to EVERY hop, including URLs the site itself supplied (next_rest_url, rest_root, feed alternates, redirects) - a
+    hostile page must not point the nightly runner at its own network (security review V1b L4). A host that does not resolve at
+    all is let through: the fetch then fails on its own and nothing was reached."""
+    ok, why = safe_fetch.check_url_safe(url)
+    return (not ok) and why not in ("unresolvable host", "scheme not http/https", "no hostname", "no url", "unparseable url")
+
+
 class Fetcher:
-    """GET with the project's default headers, robots gate, spacing, redirects checked hop by hop."""
+    """GET with the project's default headers, robots gate, spacing, private-address refusal and redirects checked hop by hop,
+    all inside one wall-clock deadline (`total_timeout`)."""
 
     def __init__(self, forbidden_hosts: Tuple[str, ...] = (), check_robots: bool = True,
-                 timeout: float = REQUEST_TIMEOUT):
+                 timeout: float = REQUEST_TIMEOUT, total_timeout: float = TOTAL_TIMEOUT):
         self.forbidden_hosts = tuple(forbidden_hosts)
         self.check_robots = check_robots
         self.timeout = timeout
+        self.total_timeout = total_timeout
 
     def _refuse(self, url: str) -> str:
         p = urlparse(url)
@@ -159,6 +172,8 @@ class Fetcher:
             return "bad_url"
         if _is_forbidden(url, self.forbidden_hosts):
             return "forbidden_host"
+        if _private_host(url):
+            return "private_host"
         if self.check_robots and not robots_gate.allowed(url):
             return "robots"
         return ""
@@ -166,11 +181,14 @@ class Fetcher:
     def get(self, url: str, accept: str = _ACCEPT_HTML) -> Resp:
         headers = {**DEFAULT_HEADERS, "Accept": accept}      # default agent; only Accept differs
         cur = url
+        deadline = time.monotonic() + self.total_timeout
         for _hop in range(MAX_REDIRECTS + 1):
             why = self._refuse(cur)
             if why:
                 logger.info(f"structured: not fetching {cur} ({why})")
                 return Resp(url=cur, refused=why)
+            if time.monotonic() >= deadline:
+                return Resp(url=cur, error="deadline")
             _space(cur)
             try:
                 if safe_fetch.enabled():
@@ -187,6 +205,9 @@ class Fetcher:
                             size += len(ch)
                             if size > MAX_BODY_BYTES:
                                 return Resp(status=r.status_code, url=cur, error="body too large")
+                            if time.monotonic() >= deadline:
+                                logger.warning(f"structured: GET {cur} exceeded the {self.total_timeout:.0f} s deadline")
+                                return Resp(status=r.status_code, url=cur, error="deadline")
                             chunks.append(ch)
                         enc = r.encoding or "utf-8"
                         text = b"".join(chunks).decode(enc, errors="replace")
@@ -610,10 +631,39 @@ def parse_tribe(data: Any) -> Tuple[List[dict], Optional[int], Optional[str]]:
 
 # ── RSS / Atom ──────────────────────────────────────────────────────────────
 
+def _xml_prolog_has_doctype(text: str) -> bool:
+    """True when the prolog (everything before the first element) holds a DOCTYPE / any other `<!` declaration, or is not
+    well-formed enough to tell. Walks the prolog token by token (XML declaration, processing instructions, comments,
+    whitespace) instead of looking at the first N characters, so a long comment cannot push a DOCTYPE out of sight
+    (security review V1b L3)."""
+    pos, n = 0, len(text)
+    while pos < n:
+        ch = text[pos]
+        if ch in " \t\r\n\ufeff":
+            pos += 1
+        elif text.startswith("<?", pos):
+            end = text.find("?>", pos + 2)
+            if end < 0:
+                return True
+            pos = end + 2
+        elif text.startswith("<!--", pos):
+            end = text.find("-->", pos + 4)
+            if end < 0:
+                return True
+            pos = end + 3
+        elif text.startswith("<!", pos):
+            return True                                  # DOCTYPE (or ENTITY / anything else declared up front)
+        elif ch == "<":
+            return False                                 # the first element: the prolog is clean
+        else:
+            return True                                  # text before the root element: not XML
+    return True
+
+
 def _safe_xml(text: str) -> Optional[ET.Element]:
-    """Parse untrusted XML; refuse DOCTYPE / ENTITY declarations (billion-laughs, XXE)."""
-    head = (text or "").lstrip("﻿ \t\r\n")
-    if not head or re.search(r"<!\s*(DOCTYPE|ENTITY)", head[:20000], re.I):
+    """Parse untrusted XML; refuse DOCTYPE / ENTITY declarations (billion-laughs, XXE) anywhere in the prolog."""
+    head = (text or "").lstrip("\ufeff \t\r\n")
+    if not head or _xml_prolog_has_doctype(head):
         return None
     try:
         return ET.fromstring(head)

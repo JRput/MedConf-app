@@ -172,6 +172,13 @@ def main() -> int:
     except EnvironmentError as e:
         logger.error(f"Configuration error: {e}")
         return 1
+    try:
+        # Fix wave 3 (LOW d): a malformed DATA_CONTRACT_SOURCES ("14;17") fails the run loudly before anything is read or
+        # written - it never silently means "off"
+        data_contract.validate_switch()
+    except data_contract.SwitchMalformed as e:
+        logger.error(f"Configuration error: {e}")
+        return 1
 
     if args.recheck_all:
         if not args.run_now or (args.source is None and not args.sources):

@@ -613,6 +613,12 @@ class EanmExtractor(BaseExtractor):
         cache = self.__dict__.setdefault("_page_cache", {})
         if url not in cache:
             cache[url] = fetch_html(url, browser=getattr(self, "browser", None)) or ""
+        elif cache[url]:
+            try:                     # fix wave 3 (C2): a cached page parsed again for this event is evidence again
+                import evidence
+                evidence.record_page(url, cache[url])
+            except Exception:  # noqa: BLE001
+                pass
         return cache[url]
 
     def _page_meta(self, url: str) -> Optional[str]:

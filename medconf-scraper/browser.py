@@ -82,6 +82,9 @@ class BrowserController:
         # challenged after every browser profile has been tried.
         self.challenged_count = 0
         self.last_challenge_url: Optional[str] = None
+        # Fix wave 3 (C1): challenges met by navigate() itself (never bumped by extractors.http_fetch). scraper.py treats a
+        # rise during one detail read as a degraded read (nothing written).
+        self.nav_challenged_count = 0
 
     def launch(self) -> None:
         """Launch a headless Chromium browser and open a blank page."""
@@ -121,7 +124,20 @@ class BrowserController:
             self._switch_to_alt_profile(url)
 
         time.sleep(SCRAPER_DELAY_SECS)  # Respectful delay
+        self._capture_for_evidence(url)
         return self.get_page_text()
+
+    def _capture_for_evidence(self, url: str) -> None:
+        """Fix wave 3 (C2): while a data-contract detail extraction is capturing (evidence.capture_pages), record the page
+        this navigation landed on (its final URL + HTML) so the contract can use it as evidence. Never raises; nothing
+        is recorded for a page that is still challenged or when nothing is capturing."""
+        try:
+            import evidence
+            if not evidence.capturing() or self._is_challenged():
+                return
+            evidence.record_page(getattr(self.page, "url", None) or url, self.page.content())
+        except Exception:  # noqa: BLE001
+            return
 
     # --- Cloudflare challenge handling ---------------------------------
     def _is_challenged(self) -> bool:
@@ -163,6 +179,7 @@ class BrowserController:
                 self.page = old_page
                 self._alt_context = prev_context
                 self.challenged_count += 1
+                self.nav_challenged_count += 1
                 self.last_challenge_url = url
                 logger.warning(f"Cloudflare challenge on {url} not cleared by either browser profile")
                 return

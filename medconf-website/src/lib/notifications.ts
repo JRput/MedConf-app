@@ -32,6 +32,7 @@ export function resolveSpecialtySlug(text: string): string | null {
 export function notificationHref(item: Pick<NotificationItem, 'type' | 'conference_id' | 'title'>): string {
   if (item.type === 'contribution_update') return '/dashboard/contributions'
   if (item.type === 'moderation') return '/admin/moderation'
+  if (item.type === 'source_health') return '/admin/sources'
   if (item.conference_id) return `/conferences/${item.conference_id}`
   if (item.type === 'new_in_specialty') {
     const slug = resolveSpecialtySlug(specialtyFromAlertTitle(item.title))

@@ -191,6 +191,7 @@ const TYPE_STYLE = {
   system: { icon: Info, color: 'text-fg-muted' },
   contribution_update: { icon: MessageSquareText, color: 'text-brand-text' },
   moderation: { icon: ShieldCheck, color: 'text-warn-text' },
+  source_health: { icon: ShieldCheck, color: 'text-warn-text' },
 } as const
 
 function NotificationRow({ item, liveEvents, onClick }: { item: DisplayNotification; liveEvents: Map<number, LiveEvent>; onClick: () => void }) {

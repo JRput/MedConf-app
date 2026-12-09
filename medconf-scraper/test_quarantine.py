@@ -15,6 +15,9 @@ from tools import restore_quarantine as R
 
 TODAY = date(2026, 12, 8)
 PAGE = "AKI Course 2027\nDate: 10 and 11 March 2027\nVenue: Hotel Bedruthan, Leeds\n"
+# fix wave 3 (C1): a page must be a real read of THIS event (>= evidence.MIN_PAGE_TEXT_CHARS, title words) before a stored
+# value may be refused against it
+PAGE += "About this course\nThe AKI Course is a two-day programme on acute kidney injury for trainees and consultants, covering recognition, assessment and management, with case discussions and small-group workshops led by the course faculty and visiting speakers.\n"
 
 
 def ctx(source_id=14, writer="scraper", **kw):
@@ -87,6 +90,9 @@ def test_flagged_fields_ignores_writer_discipline_restored_and_other_tables():
     sb = FakeSB()
     mk = lambda reason, field, table="conferences", cid=7: Q.make_row(  # noqa: E731
         run_id="r", source_id=1, table_name=table, reason_code=reason, writer="scraper", conference_id=cid, field=field)
+    def mk(reason, field, table="conferences", cid=7, old="Old", written=None, writer="scraper"):
+        return Q.make_row(run_id="r", source_id=1, table_name=table, reason_code=reason, writer=writer, conference_id=cid,
+                          field=field, old_value=old, new_value={"proposed": "x", "written": written})
     ids = Q.record(sb, [mk("no_evidence", "venue_name"), mk("remediator_overwrite", "city"), mk("cpd_out_of_range", "cpd_points"),
                         mk("no_evidence", "city", cid=8), mk("fee_hotel", None, table="pricing_tiers")])
     Q.mark_restored(sb, [ids[2]])
@@ -220,7 +226,7 @@ def test_round_trip_sessions(monkeypatch, on):
     assert [(s["course_id"], s["start_date"], s["city"]) for s in sb.tables["course_sessions"]] == [(1, "2027-03-10", "Leeds")]
 
 
-def test_noop_rows_are_stamped_not_restored(monkeypatch, on):
+def test_noop_rows_are_neither_stamped_nor_restored(monkeypatch, on):
     sb = install(monkeypatch, _seed())
     sb.tables["conferences"][0]["venue_name"] = "Hotel Bedruthan"            # on the page: kept
     # a refused proposal for an empty field: nothing was stored before, nothing to give back
@@ -230,7 +236,8 @@ def test_noop_rows_are_stamped_not_restored(monkeypatch, on):
     assert rows and all(r["old_value"] is None for r in rows if r["field"] == "cpd_points")
     res = R.restore(database, sb, rows, apply=True)
     assert set(res["counts"]) == {"noop"} and sb.tables["conferences"][0]["cpd_points"] is None
-    assert all(r["restored_at"] for r in sb.tables["data_quarantine"])
+    # fix wave 3 (M1): a no-op is never stamped restored (it stays visible for the owner's review)
+    assert not any(r["restored_at"] for r in sb.tables["data_quarantine"])
 
 
 def test_restore_cli_requires_a_selector(capsys):

@@ -1,7 +1,10 @@
 """The holding table of the data contract (Brief F3 "Nothing is lost"; board MISSION_BOARD_DATA_ACCURACY.md design 3).
 
 `public.data_quarantine` (migration 20261208000000): every value the contract removes or replaces, and every value it
-refuses to store, is copied here BEFORE the write, kept 30 days (expires_at), restorable with tools/restore_quarantine.py.
+refuses to store, is copied here BEFORE the write, kept `retention_days(run_id)` days (expires_at, set on every copy: env
+QUARANTINE_DAYS, default 30; a run whose id starts with "trial-" keeps its copies TRIAL_DAYS = 90 days so the owner's review
+of the trial is never pre-empted), restorable with tools/restore_quarantine.py. tools/purge_quarantine.py deletes only copies
+past their own expires_at.
 
 This module holds the helpers database.py uses; it never touches `conferences`, `pricing_tiers` or `course_sessions`
 (only database.py writes those). The table is service-only (RLS on, no policy).
@@ -34,6 +37,24 @@ logger = logging.getLogger(__name__)
 
 TABLE = "data_quarantine"
 PAGE = 1000
+DEFAULT_DAYS = 30
+TRIAL_DAYS = 90
+TRIAL_PREFIX = "trial-"
+
+
+def retention_days(run_id: Optional[str] = None) -> int:
+    """Days a copy is kept: env QUARANTINE_DAYS (a positive int) when set, else TRIAL_DAYS for a `trial-` run, else 30."""
+    import os
+    raw = (os.environ.get("QUARANTINE_DAYS") or "").strip()
+    if raw:
+        try:
+            n = int(raw)
+            if n > 0:
+                return n
+        except ValueError:
+            pass
+        logger.error("QUARANTINE_DAYS=%r is not a positive integer; using the default", raw)
+    return TRIAL_DAYS if str(run_id or "").startswith(TRIAL_PREFIX) else DEFAULT_DAYS
 
 # reasons that say "this writer may not write this field" - the stored value was never judged wrong, so they never
 # mark a field as "flagged" for the remediator (F4)
@@ -90,11 +111,12 @@ def require(client) -> None:
 def make_row(*, run_id: str, source_id: Optional[int], table_name: str, reason_code: str, writer: Optional[str],
              row_id: Any = None, conference_id: Optional[int] = None, field: Optional[str] = None,
              old_value: Any = None, new_value: Any = None) -> Dict[str, Any]:
-    """One data_quarantine row (JSON-safe)."""
+    """One data_quarantine row (JSON-safe). expires_at = now + retention_days(run_id)."""
     if table_name not in ("conferences", "pricing_tiers", "course_sessions"):
         raise ValueError(f"data_quarantine.table_name {table_name!r} is not allowed")
+    expires = _dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(days=retention_days(run_id))
     return {
-        "run_id": str(run_id), "source_id": source_id, "table_name": table_name,
+        "run_id": str(run_id), "source_id": source_id, "table_name": table_name, "expires_at": expires.isoformat(),
         "row_id": None if row_id is None else str(row_id), "conference_id": conference_id, "field": field,
         "old_value": json_safe(old_value), "new_value": json_safe(new_value),
         "reason_code": str(reason_code), "writer": writer,
@@ -200,15 +222,12 @@ def _paged(make_query) -> List[Dict[str, Any]]:
         offset += PAGE
 
 
-def expired(client, now: Optional[_dt.datetime] = None, restored_keep_days: int = RESTORED_KEEP_DAYS) -> List[Dict[str, Any]]:
-    """Copies that may be deleted: past `expires_at` (30 days after removal), and copies restored more than
-    `restored_keep_days` days ago. Oldest first, no duplicates. Wave-1 fix 7(b): the retention of the holding table."""
+def expired(client, now: Optional[_dt.datetime] = None) -> List[Dict[str, Any]]:
+    """Copies that may be deleted: past their own `expires_at` - and nothing else (fix wave 3 LOW f: a restored copy is kept
+    to its expiry too, so a 90-day trial copy is never purged early). Oldest first, no duplicates."""
     now = now or _dt.datetime.now(_dt.timezone.utc)
-    cutoff = (now - _dt.timedelta(days=restored_keep_days)).isoformat()
     by_id: Dict[Any, Dict[str, Any]] = {}
     for r in _paged(lambda: client.table(TABLE).select("*").lt("expires_at", now.isoformat())):
-        by_id[r["id"]] = r
-    for r in _paged(lambda: client.table(TABLE).select("*").not_.is_("restored_at", "null").lt("restored_at", cutoff)):
         by_id[r["id"]] = r
     return [by_id[k] for k in sorted(by_id)]
 
@@ -221,13 +240,43 @@ def delete_ids(client, ids: Iterable[int]) -> int:
     return len(ids)
 
 
+def _flag_codes() -> Set[str]:
+    """Reason codes that mean "the contract judged the stored value wrong and removed it": every data_contract refusal code
+    except writer discipline and the codes where the contract itself SETS a value (classification, online format)."""
+    import data_contract
+    return (set(data_contract.CONTRACT_REASON_CODES) - set(WRITER_DISCIPLINE_CODES)
+            - {data_contract.CLASSIFICATION_RECOMPUTED, data_contract.LOCATION_FORMAT_FROM_TEXT})
+
+
+def _removed_value(r: Dict[str, Any]) -> bool:
+    """The copy records a stored value that the write actually removed / changed (not a refused proposal next to a value
+    that stayed)."""
+    old = r.get("old_value")
+    if old in (None, ""):
+        return False
+    nv = r.get("new_value")
+    if not (isinstance(nv, dict) and "written" in nv):
+        return False
+    written = nv.get("written")
+    if written == old:
+        return False
+    try:
+        return not (float(written) == float(old) and not isinstance(old, bool) and not isinstance(written, bool))
+    except (TypeError, ValueError):
+        return True
+
+
 def flagged_fields(client, conference_id: int, days: int = 30) -> Set[str]:
-    """Conference columns the contract refused for this row in the last `days` days and that were not restored
-    (data_quarantine, table 'conferences'). Writer-discipline refusals (a field a writer may not touch) do not count: the
-    stored value was not judged wrong. The remediator (F4) may write a NON-NULL field only when it is in this set."""
+    """Conference columns the CONTRACT removed from this row in the last `days` days (not restored). H3 (fix wave 3): only
+    the contract's own refusals of a value that was actually stored and then removed count - never the `replaced` /
+    `nulled` bookkeeping copies of an ordinary update (a specialty v2 relabel), never a refused proposal that left the
+    stored value in place, never a copy made by the remediator itself (its checked-but-not-written values), never
+    writer-discipline codes. The remediator (F4) may write a NON-NULL field only when it is in this set."""
     try:
         rows = fetch(client, conference_id=conference_id, table_name="conferences", days=days)
     except Exception as e:  # noqa: BLE001
         logger.warning("flagged_fields(%s): data_quarantine unreadable (%s); no field is flagged", conference_id, e)
         return set()
-    return {r["field"] for r in rows if r.get("field") and r.get("reason_code") not in WRITER_DISCIPLINE_CODES}
+    codes = _flag_codes()
+    return {r["field"] for r in rows if r.get("field") and r.get("reason_code") in codes
+            and r.get("writer") != "remediator" and _removed_value(r)}

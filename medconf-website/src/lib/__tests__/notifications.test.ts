@@ -37,6 +37,10 @@ describe('notificationHref', () => {
     expect(notificationHref({ ...base, type: 'contribution_update' })).toBe('/dashboard/contributions')
     expect(notificationHref({ ...base, type: 'moderation', conference_id: 42 })).toBe('/admin/moderation')
   })
+  it('routes the weekly source_health notice to /admin/sources (security review V1b L10)', () => {
+    expect(notificationHref({ ...base, type: 'source_health' })).toBe('/admin/sources')
+    expect(notificationHref({ ...base, type: 'source_health', conference_id: 7 })).toBe('/admin/sources')
+  })
   it('routes items with a conference_id to the conference', () => {
     expect(notificationHref({ ...base, type: 'reminder', conference_id: 42 })).toBe('/conferences/42')
     expect(

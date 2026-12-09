@@ -302,3 +302,85 @@ def test_redirect_hops_are_robots_checked(monkeypatch):
 def test_json_body_is_never_a_challenge():
     assert not st.Fetcher._finish("u", 200, '{"events": []}', {}).blocked
     assert st.Fetcher._finish("u", 403, "", {}).blocked
+
+
+# ── security review V1b L3 / L4 / L6 ────────────────────────────────────────
+
+def test_doctype_behind_a_long_prolog_is_refused():
+    """L3: _safe_xml used to look at the first 20,000 characters only."""
+    padded = "<?xml version='1.0'?><!-- " + "x" * 30000 + " --><!DOCTYPE rss [<!ENTITY a 'b'>]><rss><channel><item><title>&a;</title></item></channel></rss>"
+    assert st._safe_xml(padded) is None and st.parse_rss(padded) == []
+    assert st._safe_xml("<!-- <b> --><!DOCTYPE x><x/>") is None                       # a '<b' inside a comment does not end the prolog
+    assert st._safe_xml("<?xml version='1.0'?>\n<!-- c -->\n<rss><channel/></rss>") is not None
+    assert st._safe_xml("﻿<rss/>") is not None and st._safe_xml("junk <rss/>") is None
+
+
+@pytest.mark.parametrize("url", ["http://127.0.0.1/wp-json/", "http://localhost/feed", "http://169.254.169.254/latest/meta-data/",
+                                 "http://[::1]/x", "http://10.0.0.5/calendar.ics", "http://192.168.1.1/feed"])
+def test_private_and_loopback_urls_are_refused_before_any_request(url, monkeypatch):
+    """L4: a site-supplied next_rest_url / rest_root / feed alternate / redirect must not reach the runner's own network."""
+    hits = []
+    monkeypatch.setattr(st.httpx, "Client", lambda **kw: hits.append(kw))
+    r = st.Fetcher().get(url)
+    assert r.refused == "private_host" and hits == []
+
+
+def test_a_hostname_that_resolves_to_a_private_address_is_refused(monkeypatch):
+    monkeypatch.setattr(st.safe_fetch.socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("10.1.2.3", 443))])
+    assert st.Fetcher().get("https://innocent.example.org/wp-json/").refused == "private_host"
+    monkeypatch.setattr(st.safe_fetch.socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+    assert st._private_host("https://innocent.example.org/wp-json/") is False
+
+
+def test_site_supplied_hops_are_checked_too(monkeypatch):
+    """L4: a public URL that redirects to the metadata address, and a wp rest_root / tribe next URL pointing inward."""
+    monkeypatch.setattr(st.safe_fetch.socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+    hits = []
+
+    class S301:
+        status_code, headers, encoding = 302, {"location": "http://169.254.169.254/latest/meta-data/"}, "utf-8"
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def iter_bytes(self): return iter(())
+
+    class FakeClient:
+        def __init__(self, **kw): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def stream(self, method, url): hits.append(url); return S301()
+
+    monkeypatch.setattr(st.httpx, "Client", FakeClient)
+    monkeypatch.setattr(st.safe_fetch, "enabled", lambda: False)
+    r = st.Fetcher().get("https://public.example.org/feed")
+    assert r.refused == "private_host" and hits == ["https://public.example.org/feed"]
+    ff = FakeFetcher({"": (200, "[]")})
+    evs, info = st.read_wp_rest("https://public.example.org", ff, [], rest_root="http://127.0.0.1:8080/wp-json/")
+    assert evs == [] and ff.asked == []                                                # the hostile rest_root was never fetched
+
+
+def test_total_deadline_stops_a_slow_trickle(monkeypatch):
+    """L6: each read is fast (so the per-read timeout never fires) but the body never ends."""
+    clock = {"t": 1000.0}
+    monkeypatch.setattr(st.time, "monotonic", lambda: clock["t"])
+    monkeypatch.setattr(st.time, "sleep", lambda s: None)
+
+    class Slow:
+        status_code, headers, encoding = 200, {}, "utf-8"
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def iter_bytes(self):
+            for _ in range(10_000):
+                clock["t"] += 5.0                      # 5 s per chunk, forever
+                yield b"x" * 10
+
+    class FakeClient:
+        def __init__(self, **kw): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def stream(self, method, url): return Slow()
+
+    monkeypatch.setattr(st.httpx, "Client", FakeClient)
+    monkeypatch.setattr(st.safe_fetch, "enabled", lambda: False)
+    r = st.Fetcher().get("https://slow.example.org/feed")
+    assert r.error == "deadline" and clock["t"] - 1000.0 <= st.TOTAL_TIMEOUT + 5.0 + 1e-6
+    assert st.Fetcher(total_timeout=1.0).get("https://slow.example.org/feed").error == "deadline"

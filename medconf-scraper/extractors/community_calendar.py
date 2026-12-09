@@ -11,7 +11,7 @@ RSS route (Brief F item 7). Behind a bot challenge the calendar HTML (listing an
 YourMembership site publishes its public events feed at `<ROOT>/resource/rss/events.rss` (it 301s to the static copy on
 cdn.ymaws.com, which answers a plain GET). When the listing page cannot be fetched, `list_shells_override` reads that feed instead: one
 `<item>` per event (title, `eventdetails.aspx?id=` link, HTML description, `pubDate` = the start date). It goes through the default
-fetcher (no browser, no workaround of any kind) and robots.txt is consulted for the feed URL and the CDN URL it redirects to. A
+fetcher (`structured.Fetcher`: no browser, no workaround of any kind) and robots.txt is consulted on every hop, i.e. for the feed URL and for the address its redirect really points at. A
 feed shell has no end date, place or fees; its detail comes from the feed item itself (`rss_detail`) when the event page cannot be
 read, and from the page as usual when it can. The existing calendar path is unchanged and is always tried first.
 
@@ -28,6 +28,7 @@ from urllib.parse import urljoin, urlparse
 import robots_gate
 from logger import logger
 
+from . import structured
 from .abstract_classifier import classify_submission
 from .base import BaseExtractor
 from .http_fetch import fetch_html
@@ -163,10 +164,11 @@ def parse_rss(xml: str, root: str) -> List[Dict[str, Any]]:
     `pubDate` is the event's start date (the date part as the site prints it); the feed has no end date, place or fee.
     The booking url is normalised to the calendar's own `/events/EventDetails.aspx?id=<id>` form so a row found through the feed and
     the same row found through the calendar share one source_url. Items without id, title or a readable date are skipped. Pure."""
-    import xml.etree.ElementTree as ET
-    try:
-        tree = ET.fromstring((xml or "").strip().encode("utf-8") if isinstance(xml, str) else xml)
-    except ET.ParseError:
+    # The shared hardened parser (DOCTYPE / ENTITY refused anywhere in the prolog; security review V1b L3), not a bare ET.fromstring.
+    if isinstance(xml, (bytes, bytearray)):
+        xml = bytes(xml).decode("utf-8", errors="replace")
+    tree = structured._safe_xml(xml or "")
+    if tree is None:
         return []
     out: List[Dict[str, Any]] = []
     for it in tree.iter("item"):
@@ -367,15 +369,15 @@ class CommunityCalendarExtractor(BaseExtractor):
         return shells
 
     def _rss_shells(self, today: str) -> List[Dict[str, Any]]:
-        """Upcoming events from the site's public RSS feed ([] when it cannot be read; never a challenge workaround): the
-        default fetcher without a browser, robots.txt checked for the feed URL and for the CDN URL it redirects to."""
+        """Upcoming events from the site's public RSS feed ([] when it cannot be read; never a challenge workaround): the shared
+        `structured.Fetcher` (default agent, no browser), which checks robots.txt, forbidden and private hosts on EVERY hop - for the
+        feed URL and for the address its redirect really points at (cdn.ymaws.com today), not on a URL guessed in advance."""
         feed = self.ROOT + RSS_PATH
-        cdn = f"https://cdn.ymaws.com/{urlparse(self.ROOT).netloc}{RSS_PATH}"
-        for u in (feed, cdn):
-            if not robots_gate.allowed(u):
-                logger.info(f"{self.SOCIETY} calendar: robots.txt disallows {u}; RSS route not used")
-                return []
-        xml = fetch_html(feed, browser=None, headers={"Accept": "application/rss+xml, application/xml;q=0.9, */*;q=0.8"})
+        r = structured.Fetcher().get(feed, structured._ACCEPT_XML)
+        if r.refused:
+            logger.info(f"{self.SOCIETY} calendar: not fetching {r.url} ({r.refused}); RSS route not used")
+            return []
+        xml = r.text if r.status == 200 else ""
         if not xml:
             logger.warning(f"{self.SOCIETY} calendar: RSS feed fetch failed; no listing route")
             return []

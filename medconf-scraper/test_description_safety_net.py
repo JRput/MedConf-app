@@ -201,7 +201,9 @@ def test_the_workflow_job_is_modelled_on_the_fact_check_job():
     assert job["permissions"] == {"contents": "read"}
     run = [s for s in job["steps"] if "description_safety_net.py" in str(s.get("run", ""))]
     assert len(run) == 1 and run[0]["run"].strip() == "python tools/description_safety_net.py --apply"
-    assert set(run[0]["env"]) == {"SUPABASE_URL", "SUPABASE_KEY"}     # no AI keys: code only
+    # no AI keys: code only; the one contract switch is passed from the repository variable (security review V1b M3)
+    assert set(run[0]["env"]) == {"SUPABASE_URL", "SUPABASE_KEY", "DATA_CONTRACT_SOURCES"}
+    assert run[0]["env"]["DATA_CONTRACT_SOURCES"] == "${{ vars.DATA_CONTRACT_SOURCES }}"
 
 
 def test_no_workflow_switches_the_rewrite_on_and_the_scrape_hook_only_in_the_scrape_step():

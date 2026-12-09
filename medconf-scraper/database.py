@@ -16,6 +16,12 @@ merged into conferences.field_evidence, and each rejection is logged with its re
 Beyond docs/brief_f_db_api.md (all optional / additive, Level 1): patch_conference, patch_course_session,
 delete_pricing_tiers_where, tool_context, contract_stats, reset_contract_stats, reset_source_facts_cache, and the keyword-only
 `client` / `guard_protected` of publish_description (the description writer injects its own client; restore keeps its guard).
+
+Fix wave 3 (docs/brief_f_db_api.md "Fix wave 3"): replace_course_sessions / replace_pricing_tiers (the contract-on scraper's
+session + tier write: judge BEFORE any delete, keep stored tiers our read could not evidence, identical sets write nothing),
+copy-then-delete removes only the copied ids, a failed tier RPC keeps its copies unless the tiers are provably untouched,
+remediator_patch records only the requested field, tool_context carries the source's FIELD_POLICY, mark_detail_read(fresh=),
+QUARANTINE_RUN_ID / quarantine retention by run.
 """
 
 import logging
@@ -167,7 +173,10 @@ def set_run_id(run_id: str) -> None:
 
 
 def current_run_id() -> str:
-    return _RUN_ID or f"{_LAST_WRITER}-{date.today().strftime('%Y%m%d')}"
+    """set_run_id() > env QUARANTINE_RUN_ID (e.g. 'trial-20261210': quarantine.retention_days keeps a trial-* run's copies
+    90 days) > `<writer>-<YYYYMMDD>`."""
+    return (_RUN_ID or (os.environ.get("QUARANTINE_RUN_ID") or "").strip()
+            or f"{_LAST_WRITER}-{date.today().strftime('%Y%m%d')}")
 
 
 def _run_id_for(ctx) -> str:
@@ -246,9 +255,29 @@ def _need_ctx(ctx, what: str, source_id: Any):
     return ctx
 
 
+_FIELD_POLICIES: Dict[Any, Dict[str, str]] = {}
+
+
+def source_field_policy(source_id: Any) -> Dict[str, str]:
+    """The FIELD_POLICY of the source's registered extractor ({} when it has none). Cached per process. An import failure
+    propagates: a tool must not write a policy-bound source (Resus pricing) without its policy."""
+    try:
+        key = int(source_id)
+    except (TypeError, ValueError):
+        return {}
+    if key not in _FIELD_POLICIES:
+        from extractors import EXTRACTOR_REGISTRY      # lazy: the extractor package is heavy and imports this module
+        cls = EXTRACTOR_REGISTRY.get(key)
+        _FIELD_POLICIES[key] = dict(getattr(cls, "FIELD_POLICY", None) or {}) if cls is not None else {}
+    return dict(_FIELD_POLICIES[key])
+
+
 def tool_context(name: str, source_id: Any = None, **kw) -> "data_contract.ContractContext":
     """A ContractContext for a repair / audit script (writer 'tool:<name>'): no page corpus, so a value that needs evidence
-    cannot be written by it; NULLing never needs any."""
+    cannot be written by it; NULLing never needs any. Carries the source's FIELD_POLICY (LOW c) unless the caller passes
+    one: a tool is bound by Resus's "no candidate fee" exactly as the scraper is."""
+    if "field_policy" not in kw and source_id is not None:
+        kw["field_policy"] = source_field_policy(source_id)
     return data_contract.ContractContext(source_id=source_id, writer=f"tool:{name}", **kw)
 
 
@@ -271,12 +300,17 @@ def _qrow(ctx, source_id, table, reason, *, row_id=None, conference_id=None, fie
 _NO_COPY_COLUMNS = frozenset(data_contract._BOOKKEEPING) | {"description", "id", "created_at", "field_evidence"}
 
 
-def _conference_quarantine_rows(ctx, source_id, conference_id, existing, verdict) -> List[Dict[str, Any]]:
+def _conference_quarantine_rows(ctx, source_id, conference_id, existing, verdict,
+                                only_fields: Optional[Set[str]] = None) -> List[Dict[str, Any]]:
     """One copy per contract rejection of a conference verdict: the stored value (old), what the writer tried (proposed)
-    and what the contract stored (written; the stored value itself when the field was dropped from the patch)."""
+    and what the contract stored (written; the stored value itself when the field was dropped from the patch).
+    `only_fields` (remediator_patch, H3): copy only the rejections / replacements of these fields - the rest of the
+    verdict is never written by that call, so it removed nothing."""
     old_row = existing or {}
     out = []
     for r in verdict.rejections:
+        if only_fields is not None and r.field not in only_fields:
+            continue
         old = old_row.get(r.field)
         written = verdict.row[r.field] if r.field in verdict.row else old
         out.append(_qrow(ctx, source_id, "conferences", r.reason_code, row_id=conference_id, conference_id=conference_id,
@@ -292,6 +326,8 @@ def _conference_quarantine_rows(ctx, source_id, conference_id, existing, verdict
         for f, new in verdict.row.items():
             old = old_row.get(f)
             if f in seen or f in _NO_COPY_COLUMNS or old in (None, "") or old == new:
+                continue
+            if only_fields is not None and f not in only_fields:
                 continue
             out.append(_qrow(ctx, source_id, "conferences", "nulled" if new in (None, "") else "replaced", row_id=conference_id,
                              conference_id=conference_id, field=f, old=old, new={"proposed": new, "written": new}))
@@ -312,19 +348,23 @@ def _merge_field_evidence(existing: Optional[Dict[str, Any]], verdict) -> Option
     return new if new != cur else None
 
 
-def _note_conference_rejections(ctx, source_id, label, verdict) -> None:
+def _note_conference_rejections(ctx, source_id, label, verdict, only_fields: Optional[Set[str]] = None) -> None:
     for r in verdict.rejections:
+        if only_fields is not None and r.field not in only_fields:
+            continue
         _log_rejection(ctx, source_id, label, "conferences", r.field, r.reason_code, r.detail)
     if verdict.reject_row:
         _log_rejection(ctx, source_id, label, "conferences", None, verdict.reject_reason or "reject_row")
 
 
 def _judge_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], ctx, source_id, label: str,
-                      conference_id: Optional[int]):
-    """check_conference + log/count + quarantine of every rejection, BEFORE any write. Returns (verdict, quarantine ids)."""
+                      conference_id: Optional[int], only_fields: Optional[Set[str]] = None):
+    """check_conference + log/count + quarantine of every rejection, BEFORE any write. Returns (verdict, quarantine ids).
+    `only_fields`: log / copy only those fields (remediator_patch writes nothing else)."""
     verdict = data_contract.check_conference(patch, existing, ctx)
-    _note_conference_rejections(ctx, source_id, label, verdict)
-    ids = quarantine.record(supabase, _conference_quarantine_rows(ctx, source_id, conference_id, existing, verdict))
+    _note_conference_rejections(ctx, source_id, label, verdict, only_fields)
+    ids = quarantine.record(supabase, _conference_quarantine_rows(ctx, source_id, conference_id, existing, verdict,
+                                                                  only_fields))
     return verdict, ids
 
 
@@ -629,12 +669,27 @@ def delete_course_sessions(course_id: int, ctx=None, reason: str = "replaced") -
     on, source_id = _contract_on_for(course_id, ctx=ctx)
     if on:
         ctx = _need_ctx(ctx, f"delete_course_sessions course={course_id}", source_id)
-        quarantine.require(supabase)
-        stored = supabase.table("course_sessions").select("*").eq("course_id", course_id).execute().data or []
-        # data_quarantine.row_id is text: the session's UUID goes in it (and stays inside old_value as well)
-        quarantine.record(supabase, [_qrow(ctx, source_id, "course_sessions", reason, row_id=r.get("id"),
-                                           conference_id=course_id, old=r) for r in stored])
+        ids = _quarantine_stored_sessions(ctx, source_id, course_id, reason)
+        if ids:                                   # S-M5: only what was copied; a session added since is never deleted uncopied
+            supabase.table("course_sessions").delete().eq("course_id", course_id).in_("id", ids).execute()
+        return
     supabase.table("course_sessions").delete().eq("course_id", course_id).execute()
+
+
+def _quarantine_stored_sessions(ctx, source_id, course_id: int, reason: str) -> List[Any]:
+    """Copy the course's stored sessions AND the tiers that hang on them (pricing_tiers.session_id is ON DELETE CASCADE:
+    deleting a session silently deletes its tiers) into data_quarantine. Returns the copied session ids."""
+    quarantine.require(supabase)
+    stored = supabase.table("course_sessions").select("*").eq("course_id", course_id).execute().data or []
+    ids = [r.get("id") for r in stored if r.get("id") is not None]
+    tiers = (supabase.table("pricing_tiers").select("*").eq("conference_id", course_id).in_("session_id", ids)
+             .execute().data or []) if ids else []
+    # data_quarantine.row_id is text: the session's UUID goes in it (and stays inside old_value as well)
+    quarantine.record(supabase, [_qrow(ctx, source_id, "course_sessions", reason, row_id=r.get("id"),
+                                       conference_id=course_id, old=r) for r in stored]
+                      + [_qrow(ctx, source_id, "pricing_tiers", "session_replaced", row_id=t.get("id"),
+                               conference_id=course_id, old=t) for t in tiers])
+    return ids
 
 
 def insert_course_sessions(course_id: int, sessions: List[Dict[str, Any]], ctx=None,
@@ -656,6 +711,13 @@ def insert_course_sessions(course_id: int, sessions: List[Dict[str, Any]], ctx=N
         sessions = _sessions_contract(course_id, sessions, ctx, conf, source_id)
         if not sessions:
             return []
+    rows = _session_rows(course_id, sessions)
+    response = supabase.table("course_sessions").insert(rows).execute()
+    return response.data or []
+
+
+def _session_rows(course_id: int, sessions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The course_sessions insert rows of `sessions` (location normalised, session gaps filled), input order."""
     rows = []
     for s in sessions:
         loc = {"city": s.get("city"), "region": s.get("region"), "venue_name": s.get("venue_name")}
@@ -680,8 +742,7 @@ def insert_course_sessions(course_id: int, sessions: List[Dict[str, Any]], ctx=N
             "region": loc.get("region"),
             "notes": s.get("notes"),
         })
-    response = supabase.table("course_sessions").insert(rows).execute()
-    return response.data or []
+    return rows
 
 
 def _fill_session_gaps(loc: Dict[str, Any], what: str) -> Dict[str, Any]:
@@ -757,19 +818,24 @@ def delete_pricing_tiers(conference_id: int, ctx=None, reason: str = "replaced")
     on, source_id = _contract_on_for(conference_id, ctx=ctx)
     if on:
         ctx = _need_ctx(ctx, f"delete_pricing_tiers conference={conference_id}", source_id)
-        _quarantine_stored_tiers(ctx, source_id, conference_id, reason)
+        _copies, tier_ids = _quarantine_stored_tiers(ctx, source_id, conference_id, reason)
+        if tier_ids:                              # S-M5: only the copied tiers; one inserted since is never deleted uncopied
+            supabase.table("pricing_tiers").delete().eq("conference_id", conference_id).in_("id", tier_ids).execute()
+        return
     supabase.table("pricing_tiers").delete().eq("conference_id", conference_id).execute()
 
 
-def _quarantine_stored_tiers(ctx, source_id, conference_id: int, reason: str, ids: Optional[List[Any]] = None) -> List[int]:
-    """Copy the stored tiers of a conference (all, or those with `ids`) into data_quarantine. Returns the copy ids."""
+def _quarantine_stored_tiers(ctx, source_id, conference_id: int, reason: str, ids: Optional[List[Any]] = None):
+    """Copy the stored tiers of a conference (all, or those with `ids`) into data_quarantine. Returns (copy ids, the ids of
+    the tiers that were copied)."""
     quarantine.require(supabase)
     q = supabase.table("pricing_tiers").select("*").eq("conference_id", conference_id)
     if ids is not None:
         q = q.in_("id", list(ids))
     stored = q.execute().data or []
-    return quarantine.record(supabase, [_qrow(ctx, source_id, "pricing_tiers", reason, row_id=t.get("id"),
-                                              conference_id=conference_id, old=t) for t in stored])
+    copies = quarantine.record(supabase, [_qrow(ctx, source_id, "pricing_tiers", reason, row_id=t.get("id"),
+                                                conference_id=conference_id, old=t) for t in stored])
+    return copies, [t.get("id") for t in stored if t.get("id") is not None]
 
 
 def delete_pricing_tiers_where(conference_id: int, tier_ids: List[Any], ctx=None, reason: str = "repair",
@@ -783,7 +849,10 @@ def delete_pricing_tiers_where(conference_id: int, tier_ids: List[Any], ctx=None
     on, source_id = _contract_on_for(conference_id, ctx=ctx)
     if on:
         ctx = _need_ctx(ctx, f"delete_pricing_tiers_where conference={conference_id}", source_id)
-        _quarantine_stored_tiers(ctx, source_id, conference_id, reason, ids)
+        _copies, copied = _quarantine_stored_tiers(ctx, source_id, conference_id, reason, ids)
+        ids = [i for i in ids if i in set(copied)]      # S-M5: a tier that was not copied is not deleted
+        if not ids:
+            return 0
     if expected_labels is not None:
         n = 0
         for tid in ids:
@@ -818,9 +887,8 @@ def _tier_rows_contract(conference_id: int, kept: List[Dict[str, Any]], written_
     return rows
 
 
-def _judge_tiers(conference_id: int, tiers: List[Dict[str, Any]], conf: Dict[str, Any], ctx, source_id) -> List[Dict[str, Any]]:
-    """check_tiers + the write-boundary rules (provenance, centre charge) + log / count / quarantine of every refusal.
-    Returns the tiers to store. Raises QuarantineUnavailable (nothing stored) when the copies cannot be made."""
+def _check_tiers_boundary(tiers: List[Dict[str, Any]], conf: Dict[str, Any], ctx):
+    """check_tiers + the write-boundary rules (provenance, centre charge). Pure: (kept, rejected, field_rejections)."""
     verdict = data_contract.check_tiers(tiers, conf, ctx)
     kept: List[Dict[str, Any]] = []
     rejected = list(verdict.rejected)
@@ -831,16 +899,28 @@ def _judge_tiers(conference_id: int, tiers: List[Dict[str, Any]], conf: Dict[str
             rejected.append((t, data_contract.FEE_NO_PROVENANCE, "no evidence_url / own_page|strong identity"))
         else:
             kept.append(t)
+    return kept, rejected, list(verdict.field_rejections)
+
+
+def _refusal_copies(conference_id: int, rejected, field_rejections, ctx, source_id) -> List[Dict[str, Any]]:
+    """Log / count every refused proposal and build its data_quarantine copy (old_value NULL: nothing stored was removed)."""
     copies = []
     for t, code, detail in rejected:
         _log_rejection(ctx, source_id, f"conference={conference_id} tier={str(t.get('tier_label'))[:40]!r}",
                        "pricing_tiers", None, code, detail)
         copies.append(_qrow(ctx, source_id, "pricing_tiers", code, conference_id=conference_id, new=t))
-    for label, fld, code, detail in verdict.field_rejections:
+    for label, fld, code, detail in field_rejections:
         _log_rejection(ctx, source_id, f"conference={conference_id} tier={str(label)[:40]!r}", "pricing_tiers", fld, code, detail)
         copies.append(_qrow(ctx, source_id, "pricing_tiers", code, conference_id=conference_id, field=fld,
                             new={"tier_label": label, "detail": detail}))
-    quarantine.record(supabase, copies)
+    return copies
+
+
+def _judge_tiers(conference_id: int, tiers: List[Dict[str, Any]], conf: Dict[str, Any], ctx, source_id) -> List[Dict[str, Any]]:
+    """check_tiers + the write-boundary rules (provenance, centre charge) + log / count / quarantine of every refusal.
+    Returns the tiers to store. Raises QuarantineUnavailable (nothing stored) when the copies cannot be made."""
+    kept, rejected, field_rejections = _check_tiers_boundary(tiers, conf, ctx)
+    quarantine.record(supabase, _refusal_copies(conference_id, rejected, field_rejections, ctx, source_id))
     return kept
 
 
@@ -854,6 +934,203 @@ def _insert_pricing_tiers_contract(conference_id: int, tiers: List[Dict[str, Any
     rows = _tier_rows_contract(conference_id, kept, "remediator" if ctx.writer == "remediator" else "scraper")
     if rows:
         supabase.table("pricing_tiers").insert(rows).execute()
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Fix wave 3 (C2b / H2 / M1 / S-M5): the contract-on scraper's session + tier write. Judge first, delete after, and only
+# what was copied; a set identical to the stored one writes nothing (no nightly quarantine noise).
+# ---------------------------------------------------------------------------------------------------------------------
+_TIER_CORE = ("tier_label", "price_gbp", "currency", "is_early_bird", "early_bird_deadline", "session_id")
+_TIER_EVIDENCE = ("evidence_url", "evidence_identity", "evidence_text")
+REPLACED_BY_CONTRACT = "replaced_by_contract"
+
+
+def _norm_value(v: Any) -> Any:
+    if isinstance(v, bool) or v is None:
+        return v
+    if isinstance(v, (int, float)):
+        return round(float(v), 2)
+    try:
+        return round(float(v), 2) if isinstance(v, str) and v.replace(".", "", 1).isdigit() else str(v)
+    except ValueError:
+        return str(v)
+
+
+def _tier_core(t: Dict[str, Any]) -> tuple:
+    out = []
+    for k in _TIER_CORE:
+        v = t.get(k)
+        if k == "tier_label":
+            v = " ".join(str(v or "").split()).lower()
+        elif k == "is_early_bird":
+            v = bool(v)
+        elif k == "currency":
+            v = money.normalize_currency(v) or v
+        elif k in ("early_bird_deadline", "session_id"):
+            v = None if v in (None, "") else str(v)[:36]
+        else:
+            v = _norm_value(v)
+        out.append(v)
+    return tuple(out)
+
+
+def _tier_evidence(t: Dict[str, Any]) -> tuple:
+    return tuple(t.get(k) or None for k in _TIER_EVIDENCE)
+
+
+def _stored_row_for_insert(t: Dict[str, Any], conference_id: int) -> Dict[str, Any]:
+    row = {k: v for k, v in t.items() if k not in _ROW_BOOKKEEPING_COLUMNS and k not in ("written_at",)}
+    row["conference_id"] = conference_id
+    return row
+
+
+def _session_core(r: Dict[str, Any], keys) -> tuple:
+    return tuple(None if r.get(k) in (None, "") else str(r.get(k)) for k in keys)
+
+
+def replace_course_sessions(course_id: int, sessions: List[Dict[str, Any]], ctx=None,
+                            conf: Optional[Dict[str, Any]] = None):
+    """Contract-on: store the course's sessions as `sessions` says. Returns (aligned, carried):
+    `aligned[i]` = the stored row (with its id) of sessions[i], None when the contract refused it;
+    `carried` = the stored tiers that hung on a REPLACED session whose twin (same start / end date, city, venue) is in the
+    new set, with session_id moved to the twin (pricing_tiers.session_id cascades on delete, so replace_pricing_tiers must
+    see them as stored tiers: our read missing a fee must not delete it).
+    Identical set (every stored column equal): nothing is written or copied and the stored ids are returned.
+    Otherwise every stored session and its tiers are copied to data_quarantine first, then exactly those session ids are
+    deleted (S-M5) and the kept sessions inserted. OFF: the old delete + insert (`carried` = [])."""
+    sessions = list(sessions or [])
+    on, source_id = _contract_on_for(course_id, conf, ctx=ctx)
+    if not on:
+        delete_course_sessions(course_id)
+        rows = insert_course_sessions(course_id, sessions)
+        return list(rows) + [None] * (len(sessions) - len(rows)), []
+    ctx = _need_ctx(ctx, f"replace_course_sessions course={course_id}", source_id)
+    quarantine.require(supabase)
+    conf = conf if conf is not None else (_read_conference(course_id) or {})
+    tagged = [dict(x, _fw3_pos=i) for i, x in enumerate(sessions)]
+    kept = _sessions_contract(course_id, tagged, ctx, conf, source_id)
+    positions = [k.pop("_fw3_pos") for k in kept]
+    new_rows = _session_rows(course_id, kept)
+    stored = supabase.table("course_sessions").select("*").eq("course_id", course_id).execute().data or []
+    aligned: List[Optional[Dict[str, Any]]] = [None] * len(sessions)
+    keys = sorted({k for r in new_rows for k in r} - {"course_id"})
+    if stored and len(stored) == len(new_rows):
+        pool = list(stored)
+        matched = []
+        for r in new_rows:
+            hit = next((x for x in pool if _session_core(x, keys) == _session_core(r, keys)), None)
+            if hit is None:
+                break
+            pool.remove(hit)
+            matched.append(hit)
+        if len(matched) == len(new_rows):
+            for pos, row in zip(positions, matched):
+                aligned[pos] = row
+            return aligned, []
+    ids = _quarantine_stored_sessions(ctx, source_id, course_id, "replaced")
+    cascaded = (supabase.table("pricing_tiers").select("*").eq("conference_id", course_id).in_("session_id", ids)
+                .execute().data or []) if ids else []
+    if ids:
+        supabase.table("course_sessions").delete().eq("course_id", course_id).in_("id", ids).execute()
+    inserted = (supabase.table("course_sessions").insert(new_rows).execute().data or []) if new_rows else []
+    for pos, row in zip(positions, inserted):
+        aligned[pos] = row
+    twin_keys = ("start_date", "end_date", "city", "venue_name")
+    by_core: Dict[tuple, Any] = {}
+    for row in inserted:
+        by_core.setdefault(_session_core(row, twin_keys), row.get("id"))
+    moved = {}
+    for old in stored:
+        nid = by_core.get(_session_core(old, twin_keys))
+        if nid is not None:
+            moved[str(old.get("id"))] = nid
+    carried = [dict(t, session_id=moved[str(t.get("session_id"))]) for t in cascaded
+               if str(t.get("session_id")) in moved]
+    return aligned, carried
+
+
+def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=None, conf: Optional[Dict[str, Any]] = None,
+                          carried: Optional[List[Dict[str, Any]]] = None) -> Dict[str, int]:
+    """Contract-on tier write of the scraper (C2b). check_tiers runs BEFORE anything is deleted:
+      * the new set keeps >= 1 tier: it replaces the stored tiers, except a stored tier identical to a proposal refused only
+        for an evidence miss (EVIDENCE_MISS_CODES: our read did not find it) - that one stays. Removed stored tiers are
+        copied with reason `replaced_by_contract` (or the static rule they fail, M1).
+      * the new set keeps nothing (empty parse, every proposal refused): the stored tiers STAY, minus those that fail a
+        rule needing no page (data_contract.tier_static_reason: deny-list, not-a-ticket label, other edition, centre charge,
+        FIELD_POLICY), copied with that reason. Never tier-less because our read missed the evidence.
+      * the result equals the stored set (label / price / currency / early bird / session): no copy; no write at all when
+        the evidence columns are equal too (identical nightly re-reads are silent).
+    `carried`: stored tiers of replaced course sessions (replace_course_sessions); they count as stored and are re-inserted
+    when they stay. Refused proposals are copied as before (old_value NULL). Deletes only the copied ids (S-M5).
+    Returns counts {kept, kept_stored, removed, refused, identical}. OFF: the old delete + insert."""
+    tiers = list(tiers or [])
+    carried = list(carried or [])
+    on, source_id = _contract_on_for(conference_id, conf, ctx=ctx)
+    if not on:
+        delete_pricing_tiers(conference_id)
+        if tiers:
+            insert_pricing_tiers(conference_id, tiers)
+        return {"kept": len(tiers), "kept_stored": 0, "removed": 0, "refused": 0, "identical": 0}
+    ctx = _need_ctx(ctx, f"replace_pricing_tiers conference={conference_id}", source_id)
+    quarantine.require(supabase)
+    conf = conf if conf is not None else (_read_conference(conference_id) or {})
+    stored = supabase.table("pricing_tiers").select("*").eq("conference_id", conference_id).execute().data or []
+    kept, rejected, field_rejections = _check_tiers_boundary(tiers, conf, ctx) if tiers else ([], [], [])
+    static_bad = {}
+    for t in stored + carried:
+        why = data_contract.tier_static_reason(t, conf, ctx)
+        if why is None and _is_centre_charge_tier(t):
+            why = ("fee_centre_charge", "charge to training centres")
+        if why:
+            static_bad[id(t)] = why
+    stay_db: List[Dict[str, Any]] = []
+    stay_carried: List[Dict[str, Any]] = []
+    if kept:
+        kept_cores = {_tier_core(k) for k in kept}
+        taken = set()
+        for t, code, _detail in rejected:
+            if code not in data_contract.EVIDENCE_MISS_CODES:
+                continue
+            for x in stored + carried:
+                if id(x) in taken or id(x) in static_bad or _tier_core(x) != _tier_core(t) or _tier_core(x) in kept_cores:
+                    continue
+                taken.add(id(x))
+                (stay_db if any(x is y for y in stored) else stay_carried).append(x)
+                break
+    else:
+        stay_db = [x for x in stored if id(x) not in static_bad]
+        stay_carried = [x for x in carried if id(x) not in static_bad]
+    remove = [x for x in stored if not any(x is y for y in stay_db)]
+    result_cores = sorted(map(_tier_core, kept + stay_db + stay_carried), key=repr)
+    identical = (not carried and bool(stored) and result_cores == sorted(map(_tier_core, stored), key=repr))
+    copies = _refusal_copies(conference_id, rejected, field_rejections, ctx, source_id)
+    if identical:
+        quarantine.record(supabase, copies)
+        same_evidence = sorted(map(_tier_evidence, kept + stay_db), key=repr) == sorted(map(_tier_evidence, stored), key=repr)
+        if not same_evidence and kept:
+            # same prices, new evidence: swap the rows without copying (nothing a reader sees is removed)
+            ids = [x.get("id") for x in remove if x.get("id") is not None]
+            if ids:
+                supabase.table("pricing_tiers").delete().eq("conference_id", conference_id).in_("id", ids).execute()
+            supabase.table("pricing_tiers").insert(
+                _tier_rows_contract(conference_id, kept, "remediator" if ctx.writer == "remediator" else "scraper")).execute()
+        return {"kept": len(kept), "kept_stored": len(stay_db), "removed": 0, "refused": len(rejected), "identical": 1}
+    for x in remove:
+        why = static_bad.get(id(x))
+        code = why[0] if why else REPLACED_BY_CONTRACT
+        _log_rejection(ctx, source_id, f"conference={conference_id} stored tier={str(x.get('tier_label'))[:40]!r}",
+                       "pricing_tiers", None, code, why[1] if why else "replaced by the new contract-kept set")
+        copies.append(_qrow(ctx, source_id, "pricing_tiers", code, row_id=x.get("id"), conference_id=conference_id, old=x))
+    quarantine.record(supabase, copies)                     # every copy BEFORE the delete (fail closed)
+    ids = [x.get("id") for x in remove if x.get("id") is not None]
+    if ids:
+        supabase.table("pricing_tiers").delete().eq("conference_id", conference_id).in_("id", ids).execute()
+    rows = _tier_rows_contract(conference_id, kept, "remediator" if ctx.writer == "remediator" else "scraper")
+    rows += [_stored_row_for_insert(x, conference_id) for x in stay_carried]
+    if rows:
+        supabase.table("pricing_tiers").insert(rows).execute()
+    return {"kept": len(kept), "kept_stored": len(stay_db) + len(stay_carried), "removed": len(remove),
+            "refused": len(rejected), "identical": 0}
 
 
 def _sessions_contract(course_id: int, sessions: List[Dict[str, Any]], ctx, conf, source_id) -> List[Dict[str, Any]]:
@@ -1105,12 +1382,17 @@ def _detail_columns_exist() -> bool:
     return _DETAIL_COLUMNS["conferences"]
 
 
-def mark_detail_read(conference_id: int, outcome: str, detail_hash: Optional[str] = None, seen: bool = True) -> None:
+def mark_detail_read(conference_id: int, outcome: str, detail_hash: Optional[str] = None, seen: bool = True,
+                     fresh: bool = True) -> None:
     """Record one re-read of an event's own page. Bookkeeping only: no contract, no quarantine.
 
     Always sets last_detail_attempt_at = now and last_detail_outcome; outcome 'ok' also sets last_detail_at = now (the last
     SUCCESSFUL read), last_seen_at = now when `seen`, and detail_hash when given. Until migration 20261208000000 is applied
-    only the pre-existing columns (last_detail_at / last_seen_at) are written."""
+    only the pre-existing columns (last_detail_at / last_seen_at) are written.
+
+    `fresh=False` (LOW e, an AI-deferred read): the read is recorded (attempt / outcome / seen) but last_detail_at and
+    detail_hash are NOT moved, so the freshness plan still sees the row as old and reads it FIRST the next night (its bucket
+    sorts by last_detail_at, oldest first) instead of last."""
     if outcome not in DETAIL_OUTCOMES:
         raise ValueError(f"mark_detail_read: outcome {outcome!r} is not one of {DETAIL_OUTCOMES}")
     now = datetime.utcnow().isoformat()
@@ -1118,10 +1400,11 @@ def mark_detail_read(conference_id: int, outcome: str, detail_hash: Optional[str
     if _detail_columns_exist():
         patch.update({"last_detail_attempt_at": now, "last_detail_outcome": outcome})
     if outcome == "ok":
-        patch["last_detail_at"] = now
+        if fresh:
+            patch["last_detail_at"] = now
         if seen:
             patch["last_seen_at"] = now
-        if detail_hash is not None and _detail_columns_exist():
+        if fresh and detail_hash is not None and _detail_columns_exist():
             patch["detail_hash"] = detail_hash
     if not patch:
         return
@@ -1307,7 +1590,10 @@ def remediator_patch(conference_id: int, field: str, value: Any, expected: Any, 
             ex = existing if existing is not None else _read_conference(conference_id)
             if ex is None:
                 return _skip_changed(conference_id, field)
-            verdict, _ids = _judge_conference(payload, ex, rctx, source_id, f"id={conference_id}", conference_id)
+            # H3: the remediator writes only the requested field (+ companions); only its refusal / replacement is copied,
+            # so nothing it never wrote can later count as "flagged"
+            verdict, _ids = _judge_conference(payload, ex, rctx, source_id, f"id={conference_id}", conference_id,
+                                              only_fields=set(requested))
             if verdict.reject_row or (set(requested) & verdict.rejected_fields):
                 return False
             fe = _merge_field_evidence(ex, verdict)
@@ -1349,6 +1635,7 @@ def _remediator_tier_rows(tiers: List[Dict[str, Any]], conference_id: int) -> Li
 def _remediator_tier_rpc(rpc: str, conference_id: int, tiers: List[Dict[str, Any]], ctx, conf: Optional[dict]) -> int:
     on, source_id = _contract_on_for(conference_id, conf, ctx=ctx)
     copies: List[int] = []
+    copied_ids: List[Any] = []
     if on:
         ctx = _need_ctx(ctx, f"{rpc} conference={conference_id}", source_id)
         rctx = _remediator_ctx(ctx, "remediator")
@@ -1358,7 +1645,8 @@ def _remediator_tier_rpc(rpc: str, conference_id: int, tiers: List[Dict[str, Any
         if not kept:
             return 0
         if rpc == REPLACE_TIERS_RPC:                  # the tiers about to be replaced, copied BEFORE the RPC runs
-            copies = _quarantine_stored_tiers(rctx, source_id, conference_id, "replaced")
+            # M1: the reason that removes them (restore --reason replaced_by_contract finds every contract-judged replacement)
+            copies, copied_ids = _quarantine_stored_tiers(rctx, source_id, conference_id, REPLACED_BY_CONTRACT)
         rows = [{k: v for k, v in r.items() if k != "conference_id"}
                 for r in _tier_rows_contract(conference_id, kept, "remediator")]
     else:
@@ -1368,16 +1656,38 @@ def _remediator_tier_rpc(rpc: str, conference_id: int, tiers: List[Dict[str, Any
     try:
         n = supabase.rpc(rpc, {"p_conference_id": conference_id, "p_tiers": rows}).execute().data
     except Exception as e:  # noqa: BLE001
+        # S-M4: the call may have committed before the error reached us (a timeout after the replace): the copies are
+        # dropped only when the copied tiers are provably still there, else kept (restorable)
         logger.warning(f"remediator: patch failed for {conference_id}.pricing: {e}")
-        quarantine.discard(supabase, copies)
+        _discard_if_untouched(conference_id, copies, copied_ids)
         return 0
     if not (isinstance(n, int) and not isinstance(n, bool) and n > 0):
         if n != 0:
             logger.warning(f"remediator: unexpected tier rpc result for {conference_id}: {repr(n)[:80]}")
+            _skip_changed(conference_id, "pricing")
+            _discard_if_untouched(conference_id, copies, copied_ids)
+            return 0
         _skip_changed(conference_id, "pricing")
-        quarantine.discard(supabase, copies)          # nothing was replaced: nothing to restore
+        quarantine.discard(supabase, copies)          # a clean 0: nothing was replaced, nothing to restore
         return 0
     return n
+
+
+def _discard_if_untouched(conference_id: int, copies: List[int], copied_ids: List[Any]) -> None:
+    """Drop the copies only when every copied tier id is still stored (the RPC changed nothing); otherwise - or when that
+    cannot be read - keep them."""
+    if not copies:
+        return
+    try:
+        have = {r.get("id") for r in (supabase.table("pricing_tiers").select("id").eq("conference_id", conference_id)
+                                      .execute().data or [])}
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"remediator: tiers of {conference_id} unreadable after a failed rpc ({e}); quarantine copies kept")
+        return
+    if copied_ids and all(i in have for i in copied_ids):
+        quarantine.discard(supabase, copies)
+    else:
+        logger.warning(f"remediator: tiers of {conference_id} changed around a failed rpc; {len(copies)} quarantine copies kept")
 
 
 def remediator_insert_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx, conf: Optional[dict] = None) -> int:

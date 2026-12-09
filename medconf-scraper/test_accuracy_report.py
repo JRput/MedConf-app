@@ -1,5 +1,6 @@
 """Tests for accuracy_report.py / accuracy_store.py (Brief F5). No network, no real database: a small in-memory fake
 Supabase client (also imported by the other measurement tests) and a fake page fetcher."""
+import logging
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -623,3 +624,91 @@ def test_main_exit_codes(tmp_path, monkeypatch):
     assert ar.main(base) == 1
     assert ar.main(base + ["--no-fail"]) == 0
     assert ar.main(["--sources", "1", "--shard", "5/2", "--dry-run", "--out-dir", str(tmp_path)]) == 2
+
+
+# ---- security review V1b L7 / L8
+
+def test_robots_helper_error_means_no_fetch_and_a_warning(monkeypatch, caplog):
+    """L7: a bug inside robots_gate used to be logged at DEBUG and the page was fetched WITHOUT the robots check."""
+    import robots_gate
+    calls = []
+
+    class SpyCache:
+        def get(self, url): calls.append(("get", url)); return "page text"
+        def get_html(self, url): calls.append(("html", url)); return "<html></html>"
+
+    def boom(url):
+        raise RuntimeError("robots parser broke")
+
+    monkeypatch.setattr(robots_gate, "allowed", boom)
+    f = ar.PageFetcher()
+    f._cache = SpyCache()
+    with caplog.at_level("WARNING"):
+        text, html, note = f.get({"id": 7, "source_url": "https://example.org/event"})
+    assert (text, html, note) == ("", None, "robots_error") and calls == []
+    assert any(r.levelno == logging.WARNING and "RuntimeError" in r.getMessage() for r in caplog.records)
+    assert "robots parser broke" not in caplog.text
+
+
+def test_robots_disallow_still_means_no_fetch(monkeypatch):
+    import robots_gate
+    monkeypatch.setattr(robots_gate, "allowed", lambda u: False)
+    f = ar.PageFetcher()
+    f._cache = None
+    assert f.get({"id": 7, "source_url": "https://example.org/event"}) == ("", None, "robots_disallowed")
+
+
+def test_tiers_are_read_with_evidence_text_so_the_evidence_match_path_works():
+    """L8: evidence_text was never in the select list, so `t.get('evidence_text')` was always None."""
+    asked = []
+
+    class Spy(FakeClient):
+        def table(self, name):
+            q = super().table(name)
+            orig = q.select
+            q.select = lambda cols="*", **kw: (asked.append((name, cols)), orig(cols, **kw))[1]
+            return q
+
+    cl = Spy({"pricing_tiers": [{"id": 1, "conference_id": 5, "tier_label": "Delegate", "price_gbp": 300, "currency": "GBP",
+                                 "evidence_url": None, "evidence_text": "Delegate rate 300"}]})
+    rows = ar.load_tiers(cl, [5])
+    assert asked and "evidence_text" in asked[0][1] and rows[0]["evidence_text"] == "Delegate rate 300"
+    # and that text is what check_pricing_tiers can match on, with no matching number in the amounts list
+    res = ar.check_pricing_tiers({"source_url": "https://e.org/x"}, [dict(rows[0], price_gbp=299.5)], "no figures here", "delegate rate 300 some more")
+    assert res.verdict == "match"
+
+
+def test_tiers_fall_back_when_the_column_does_not_exist_yet():
+    class NoCol(FakeClient):
+        def table(self, name):
+            q = super().table(name)
+            orig = q.execute
+
+            def ex():
+                if name == "pricing_tiers" and "evidence_text" in q.cols:
+                    raise FakeAPIError("42703", "column pricing_tiers.evidence_text does not exist")
+                return orig()
+            q.execute = ex
+            return q
+
+    cl = NoCol({"pricing_tiers": [{"id": 1, "conference_id": 5, "tier_label": "Delegate", "price_gbp": 300}]})
+    assert [t["id"] for t in ar.load_tiers(cl, [5])] == [1]
+
+
+def test_run_selects_evidence_text_for_the_sampled_tiers(tmp_path, monkeypatch):
+    """L8 end to end: the nightly run asks for pricing_tiers.evidence_text (a spy on the select list)."""
+    monkeypatch.setattr(ar, "_audit_results", lambda *a: {})
+    asked = []
+    cl = FakeClient(_db())
+    orig_table = cl.table
+
+    def table(name):
+        q = orig_table(name)
+        orig_select = q.select
+        q.select = lambda cols="*", **kw: (asked.append((name, cols)), orig_select(cols, **kw))[1]
+        return q
+    cl.table = table
+    ar.run(cl, source_ids=[1], run_id="acc-t9", dry_run=True, out_dir=tmp_path, sample_pct=100, min_n=3,
+           fetcher_factory=lambda: FakeFetcher({i: PAGE for i in range(1, 7)}), today=date(2026, 12, 8))
+    tier_selects = [c for n, c in asked if n == "pricing_tiers"]
+    assert tier_selects and all("evidence_text" in c for c in tier_selects)

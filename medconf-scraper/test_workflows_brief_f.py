@@ -39,6 +39,23 @@ def test_every_remediator_run_step_takes_the_switch_from_the_repository_variable
         assert s["env"].get("DATA_CONTRACT_SOURCES") == SWITCH, s.get("name")
 
 
+def test_every_measurement_and_description_step_that_reads_the_contract_takes_the_switch():
+    """Security review V1b M3: without the variable the freshness gate (coverage-check), the source-health payload and the two
+    description jobs saw the contract as OFF while the scrape and the remediator ran it."""
+    wanted = [(SCRAPE, "coverage-check", "coverage_report.py"), (SCRAPE, "source-health", "source_health_report.py"),
+              (REMEDIATOR, "description-fact-check", "description_fact_check.py"),
+              (REMEDIATOR, "description-safety-net", "description_safety_net.py")]
+    for wf, job, needle in wanted:
+        step = _step(wf["jobs"][job], needle)
+        assert step["env"].get("DATA_CONTRACT_SOURCES") == SWITCH, (job, needle)
+
+
+def test_source_health_job_is_serialised():
+    """Security review V1b L2: two overlapping runs must not both insert the Monday notification."""
+    conc = SCRAPE["jobs"]["source-health"].get("concurrency")
+    assert conc and conc.get("group") and conc.get("cancel-in-progress") is False, conc
+
+
 def test_the_switch_is_never_a_literal_anywhere():
     for p in WORKFLOWS.glob("*.yml"):
         for line in p.read_text().splitlines():
@@ -91,8 +108,8 @@ def test_source_health_job_reports_and_never_gates():
     assert purge["run"].strip() == "python tools/purge_quarantine.py --apply"
     assert health.get("continue-on-error") is True and purge.get("continue-on-error") is True
     assert job["steps"].index(health) < job["steps"].index(purge)
-    for s in (health, purge):
-        assert set(s["env"]) == {"SUPABASE_URL", "SUPABASE_KEY"}
+    assert set(health["env"]) == {"SUPABASE_URL", "SUPABASE_KEY", "DATA_CONTRACT_SOURCES"}
+    assert set(purge["env"]) == {"SUPABASE_URL", "SUPABASE_KEY"}
 
 
 def test_new_jobs_use_no_secret_beyond_supabase():

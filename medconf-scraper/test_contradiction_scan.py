@@ -224,3 +224,44 @@ def test_main_exit_codes(tmp_path, monkeypatch):
     cl.tables["conferences"].append(dict(row(2, start_date=d(9), end_date=d(8)), archived=False))
     assert cs.main(["--out-dir", str(tmp_path), "--run-id", "c2", "--dry-run"]) == 1   # red
     assert cs.main(["--out-dir", str(tmp_path), "--run-id", "c3", "--dry-run", "--no-fail"]) == 0
+
+
+# ---- security review V1b M1: the scan fails closed
+
+def _stored_runs(cl):
+    return cl.tables.get("contradiction_runs", [])
+
+
+def test_main_gate_on_a_failed_read_exits_nonzero_and_stores_nothing(tmp_path, monkeypatch, caplog):
+    """A missing/renamed table or column used to read as [] (missing_ok) and the scan stored a clean baseline, or an exception
+    was swallowed with exit 0. With the gate on (no --no-fail) the job must go red; nothing is stored."""
+    cl = FakeClient(_db([row(1)]), missing={"course_sessions"})
+    monkeypatch.setattr(acc, "get_client", lambda: cl)
+    with caplog.at_level("ERROR"):
+        assert cs.main(["--out-dir", str(tmp_path), "--run-id", "c1"]) == 1
+    assert _stored_runs(cl) == [] and cl.writes == []
+    assert any(r.levelname == "ERROR" for r in caplog.records)
+
+
+def test_main_advisory_a_failed_read_exits_zero_but_logs_error(tmp_path, monkeypatch, caplog):
+    cl = FakeClient(_db([row(1)]), missing={"pricing_tiers"})
+    monkeypatch.setattr(acc, "get_client", lambda: cl)
+    with caplog.at_level("ERROR"):
+        assert cs.main(["--out-dir", str(tmp_path), "--run-id", "c1", "--no-fail"]) == 0
+    assert cl.writes == [] and any(r.levelname == "ERROR" and "FAILED" in r.getMessage() for r in caplog.records)
+
+
+def test_zero_live_rows_is_a_failed_read_not_a_clean_baseline(tmp_path, monkeypatch):
+    cl = FakeClient(_db([]))
+    with pytest.raises(Exception):
+        cs.run(cl, run_id="c1", dry_run=False, out_dir=tmp_path, today=TODAY)
+    assert cl.writes == []
+    monkeypatch.setattr(acc, "get_client", lambda: cl)
+    assert cs.main(["--out-dir", str(tmp_path), "--run-id", "c1"]) == 1
+    assert cs.main(["--out-dir", str(tmp_path), "--run-id", "c2", "--no-fail"]) == 0
+    assert cl.writes == []
+
+
+def test_load_data_reads_are_strict():
+    with pytest.raises(Exception):
+        cs.load_data(FakeClient(_db([row(1)]), missing={"scraper_sources"}))

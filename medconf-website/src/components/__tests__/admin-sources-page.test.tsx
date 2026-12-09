@@ -20,7 +20,7 @@ import SourceHealthPage from '@/app/admin/sources/page'
 
 const row = (id: number, rag: string, over: Record<string, unknown> = {}) => ({
   source_id: id, source_name: `Source ${id}`, society: `SOC${id}`, is_active: true, run_date: '2026-12-08', rag,
-  payload: { last_run_status: 'success', live_events: 12, freshness_max_days: 4, freshness_median_days: 1, accuracy_pct_7d: 91, open_contradictions: 2, desc_good_pct: 80, ai_due: 3, ai_done: 9, ai_deferred: 0 },
+  payload: { last_run: { status: 'success' }, live_events: 12, freshness: { median: 1, max: 4, oldest_id: 5 }, accuracy: { accuracy: 91, fields: {} }, contradictions: { open: 2 }, descriptions: { good_pct: 80 }, ai: { due: 3, done: 9, deferred: 0 } },
   ...over,
 })
 

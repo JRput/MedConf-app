@@ -16,6 +16,8 @@ TODAY = date(2026, 12, 8)
 URL = "https://x.org/aki"
 PAGE = ("AKI Course 2027\nDate: 10 and 11 March 2027\nVenue: Hotel Bedruthan, Leeds\n"
         "Registration fees\nDelegate: £250\nTrainee: £150\n")
+# fix wave 3 (C1): long enough to be a real read of THIS event (evidence.MIN_PAGE_TEXT_CHARS)
+PAGE += "About this course\nThe AKI Course is a two-day programme on acute kidney injury for trainees and consultants, covering recognition, assessment and management, with case discussions and small-group workshops led by the course faculty and visiting speakers.\n"
 
 
 def own(text=PAGE, url=URL):
@@ -357,7 +359,9 @@ def test_remediator_may_only_fill_null_or_flagged_fields(monkeypatch, on):
     assert sb.tables["data_quarantine"][0]["reason_code"] == dc.REMEDIATOR_OVERWRITE
     assert database.flagged_fields(1) == set()                       # a writer-discipline refusal does not flag the field
     sb.tables["data_quarantine"].append({"id": 99, "run_id": "r", "table_name": "conferences", "conference_id": 1, "field": "venue_name",
-                                         "reason_code": dc.NO_EVIDENCE, "removed_at": sb.now.isoformat(), "restored_at": None})
+                                         "reason_code": dc.NO_EVIDENCE, "removed_at": sb.now.isoformat(), "restored_at": None,
+                                         "writer": "scraper", "old_value": "Hotel Bedruthan",
+                                         "new_value": {"proposed": "Hotel X", "written": None}})
     assert database.flagged_fields(1) == {"venue_name"}
 
 
@@ -382,7 +386,7 @@ def test_remediator_tiers_on_check_first_and_quarantine_replaced_tiers(monkeypat
     sent = sb.rpc_log[0][1]["p_tiers"]
     assert [t["tier_label"] for t in sent] == ["Delegate"] and sent[0]["evidence_text"] and "conference_id" not in sent[0]
     cp = sb.tables["data_quarantine"]
-    assert {(c["reason_code"], c["row_id"]) for c in cp} == {("fee_hotel", None), ("replaced", "5")}
+    assert {(c["reason_code"], c["row_id"]) for c in cp} == {("fee_hotel", None), (database.REPLACED_BY_CONTRACT, "5")}
 
 
 def test_remediator_replace_that_changes_nothing_drops_its_copies(monkeypatch, on):

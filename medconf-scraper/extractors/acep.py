@@ -154,7 +154,19 @@ def refused_count() -> int:
 def _get(url: str, timeout: float = 25.0):
     """(final_url, html) following redirects; (url, '') on failure or when robots.txt refuses it.
     Cached per process. EVERY fetch of this extractor (organiser root, travel pages, registration hop) goes
-    through robots_gate; a refused URL is skipped and counted, never fetched."""
+    through robots_gate; a refused URL is skipped and counted, never fetched. Every page handed back (cached or not) is
+    recorded for the data-contract evidence corpus (fix wave 3, C2; a no-op outside a contract detail extraction)."""
+    out = _get_cached(url, timeout)
+    if out[1]:
+        try:
+            import evidence
+            evidence.record_page(out[0], out[1])
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
+def _get_cached(url: str, timeout: float = 25.0):
     if url in _CACHE:
         return _CACHE[url]
     import robots_gate

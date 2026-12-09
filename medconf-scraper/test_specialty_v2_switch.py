@@ -28,6 +28,45 @@ def _ex(cls):
     return cls.__new__(cls)
 
 
+@pytest.fixture(autouse=True)
+def _contract_on(monkeypatch):
+    """Fix wave 3 (M2): SPECIALTY_V2 takes effect only with the data contract on for the source; these tests describe the
+    trial behaviour, so the switch is on ("all": the bare instances below carry no source id)."""
+    monkeypatch.setenv("DATA_CONTRACT_SOURCES", "all")
+
+
+@pytest.mark.parametrize("cls,sid", [(EanmExtractor, 51), (BTOGExtractor, 14), (SamExtractor, 74), (AACRExtractor, 18)])
+def test_m2_switch_off_is_exactly_the_old_v1_path(monkeypatch, cls, sid):
+    """Fix wave 3 (M2): the class flag alone does not turn v2 on - with DATA_CONTRACT_SOURCES off (or naming another source)
+    every helper is the pre-Brief-F v1 classifier. Before the fix the class flag alone switched v2 on."""
+    ex = cls({"id": sid, "source_name": "t"})
+    for env in (None, "999"):
+        if env is None:
+            monkeypatch.delenv("DATA_CONTRACT_SOURCES", raising=False)
+        else:
+            monkeypatch.setenv("DATA_CONTRACT_SOURCES", env)
+        assert ex.specialty_v2_active() is False
+        for title in ("Advanced Life Support Course", "ECMO for respiratory failure", "Paediatric lung cancer update"):
+            assert ex.classify_specialty_for_source(title) == classify_specialty(title)
+        assert ex.specialty_or_default("Cardiac ultrasound course", "Oncology", ONCOLOGY_TERMS_RX) == "Oncology"
+    monkeypatch.setenv("DATA_CONTRACT_SOURCES", str(sid))
+    assert ex.specialty_v2_active() is True
+    assert ex.classify_specialty_for_source("Advanced Life Support Course") == classify_specialty(
+        "Advanced Life Support Course", None, v2=True)
+
+
+def test_m2_advance_he_title_specialty_follows_the_switch(monkeypatch):
+    from extractors.advance_he import AdvanceHeExtractor as A
+    t = "Advanced Life Support Course"
+    assert A._title_specialty(t) == classify_specialty(t)                  # the default call is the old v1 path
+    assert A._title_specialty(t, v2=True) == classify_specialty(t, None, v2=True)
+    ex = A({"id": 53, "source_name": "Advance HE"})
+    monkeypatch.delenv("DATA_CONTRACT_SOURCES", raising=False)
+    assert ex.specialty_v2_active() is False
+    monkeypatch.setenv("DATA_CONTRACT_SOURCES", "53")
+    assert ex.specialty_v2_active() is True
+
+
 def test_base_default_is_off_and_trial_sources_are_on():
     assert BaseExtractor.SPECIALTY_V2 is False
     for cls in TRIAL:

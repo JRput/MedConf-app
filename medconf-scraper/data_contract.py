@@ -16,7 +16,9 @@ API (stable - wave 2 wires database.py / scraper / remediator / tools to exactly
 CONTRACT_VERSION: str            bumped on ANY rule change; T4b folds it into `detail_hash`, so a rule
                                  change re-checks every row once.
 contract_on(source_id) -> bool   THE switch (board design 1). Reads env DATA_CONTRACT_SOURCES on every
-                                 call: unset / "" -> False; "all" -> True; else comma-separated ints.
+                                 call: unset / "" -> False; "all" -> True; else comma-separated ints. A malformed
+                                 value ("14;17", "14,x") raises SwitchMalformed (logged once): never silently off.
+validate_switch() -> None        the same check, for main.py to fail a run before it starts.
 
 ContractContext(source_id, writer, today=date.today(), corpus=[], field_policy={}, authoritative=set(),
                 source_facts={}, is_on_demand=None, sessions=None, flagged=set(), methods={})
@@ -41,8 +43,12 @@ ContractContext(source_id, writer, today=date.today(), corpus=[], field_policy={
                   location_* - are exempt).
     methods       {field: method} for field_evidence ('extractor'|'structured'|'discovery'|'remediator'|
                   'vision'|'llm'); default from writer / corpus kind.
-    .page_read    True when the corpus holds an own_page text: only then are KEPT (unchanged) evidence
-                  fields re-judged; NEW values always need evidence.
+    .page_read    True when the corpus holds an own_page text.
+    .identifies_event(title)  fix wave 3 (C1): True when an own_page text identifies THIS event and is not degraded
+                  (evidence.degraded_reason is None: no bot-check / cookie wall, at least MIN_PAGE_TEXT_CHARS, at least
+                  half of the title's distinctive words). Only then are KEPT (unchanged) evidence fields re-judged, and
+                  only then may a stored value be nulled because the page lacks it ("a page that clearly identifies the
+                  event and lacks the value"); otherwise the stored value is kept. NEW values always need evidence.
 
 check_conference(patch, existing, ctx) -> ConferenceVerdict
     Judges the row AS IT WILL BE STORED ({**existing, **patch}).
@@ -66,6 +72,12 @@ check_tiers(tiers, conf, ctx) -> TierVerdict
     `conf` is the conference row as stored (title, dates, source_url ...). Pricing is all-or-nothing per
     grid: see fee_rules.check_grid.
 
+tier_static_reason(tier, conf, ctx) -> (reason_code, detail) | None   fix wave 3 (C2b): the rules a STORED tier must
+    pass with no page evidence at all - FIELD_POLICY pricing, currency, amount sanity, centre charge, label deny-list /
+    other edition / a label that is no ticket even as a table row. database.replace_pricing_tiers removes a stored tier
+    only for one of these (or when a kept new set replaces it), never because tonight's read missed its evidence.
+EVIDENCE_MISS_CODES      the tier codes that only say "our read did not find it" (FEE_NO_EVIDENCE, FEE_NOT_TICKET_SECTION).
+
 check_sessions(sessions, conf, ctx) -> SessionVerdict(.kept, .rejected=[(session, reason_code, detail)])
 
 describes_event_strict(text, row) -> description_quality.DescribesResult
@@ -88,7 +100,10 @@ Writer discipline:  DESCRIPTION_WRONG_WRITER (removed: a non-NULL description fr
 Titles / URLs:      TITLE_NAVIGATION (reject_row), URL_NOT_HTTP / URL_DOCUMENT / URL_OTHER_EDITION
                     (keep-old) on booking_url, organiser_url.
 Dates:              DATE_NOT_ISO, DATE_OUT_OF_WINDOW (-1..+4 years of today), DATE_START_AFTER_END
-                    (end_date), DATE_TITLE_YEAR_MISMATCH (start_date + end_date) (all keep-old);
+                    (end_date) (all keep-old), DATE_TITLE_YEAR_MISMATCH (start_date + end_date; refuses only a NEW /
+                    CHANGED date - a stored date always stays ('removed'); never for a course or a webinar / webcast,
+                    whose title year names a cohort / programme year: Advance HE 2364 "Advance HE surveys 2027 -
+                    December webinar" on 2026-12-15);
                     DATE_FINISHED_ON_INSERT (reject_row; never for on-demand).
 Sessions:           SESSION_DATE_NOT_ISO, SESSION_START_AFTER_END, SESSION_OUT_OF_WINDOW, SESSION_FINISHED,
                     SESSION_OUTSIDE_COURSE_WINDOW, COURSE_CARRY_IN, URL_* on a session booking_url (session
@@ -134,13 +149,14 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-08.2"
+CONTRACT_VERSION = "2026-12-09.1"   # fix wave 3: C1 page identity, H1 headings, H2 sessions, M4 labels, title year
 
 __all__ = [
     "CONTRACT_VERSION", "contract_on", "ContractContext", "Rejection", "ConferenceVerdict", "TierVerdict",
     "SessionVerdict", "check_conference", "check_tiers", "check_sessions", "describes_event_strict",
     "title_is_navigation", "url_problem", "edition_years", "ALL_REASON_CODES", "EvidenceText",
-    "remediator_value_unset", "CPD_MAX_PER_DAY", "SITEWIDE_DEADLINE_MIN", "WINDOW_YEARS_BACK", "WINDOW_YEARS_AHEAD", "WRITERS",
+    "remediator_value_unset", "tier_static_reason", "EVIDENCE_MISS_CODES", "validate_switch", "SwitchMalformed",
+    "CPD_MAX_PER_DAY", "SITEWIDE_DEADLINE_MIN", "WINDOW_YEARS_BACK", "WINDOW_YEARS_AHEAD", "WRITERS",
 ]
 
 # ---------------------------------------------------------------- constants (Level 2, see the T2 report)
@@ -231,23 +247,56 @@ ALL_REASON_CODES = CONTRACT_REASON_CODES + fee_rules.FEE_REASON_CODES
 
 # ---------------------------------------------------------------- the switch
 
+class SwitchMalformed(ValueError):
+    """DATA_CONTRACT_SOURCES holds something that is not "", "all" or comma-separated source ids (LOW d: loud, never
+    silently off)."""
+
+
+_SWITCH_LOGGED: Set[str] = set()
+
+
+def _switch_ids(raw: str) -> Set[int]:
+    ids: Set[int] = set()
+    bad = []
+    for part in raw.split(","):
+        part = part.strip()
+        if not part:
+            continue                                  # "14," / "14, 17" are fine
+        if part.isdigit():
+            ids.add(int(part))
+        else:
+            bad.append(part)
+    if bad or not ids:
+        msg = (f"{ENV_SWITCH}={raw!r} is malformed (expected '', 'all' or comma-separated source ids; "
+               f"bad part(s): {bad or [raw]})")
+        if raw not in _SWITCH_LOGGED:
+            _SWITCH_LOGGED.add(raw)
+            import logging
+            logging.getLogger("medconf-scraper").error(msg)
+        raise SwitchMalformed(msg)
+    return ids
+
+
+def validate_switch() -> None:
+    """Raise SwitchMalformed when DATA_CONTRACT_SOURCES is malformed (main.py calls this before a run)."""
+    raw = (os.environ.get(ENV_SWITCH) or "").strip()
+    if raw and raw.lower() != "all":
+        _switch_ids(raw)
+
+
 def contract_on(source_id) -> bool:
     """THE switch (board design 1): env DATA_CONTRACT_SOURCES, read on every call.
-    unset / "" -> False; "all" -> True; else a comma-separated list of source ids."""
+    unset / "" -> False; "all" -> True; else a comma-separated list of source ids. Malformed -> SwitchMalformed."""
     raw = (os.environ.get(ENV_SWITCH) or "").strip()
     if not raw:
         return False
     if raw.lower() == "all":
         return True
+    ids = _switch_ids(raw)
     try:
         sid = int(source_id)
     except (TypeError, ValueError):
         return False
-    ids = set()
-    for part in raw.split(","):
-        part = part.strip()
-        if part.isdigit():
-            ids.add(int(part))
     return sid in ids
 
 
@@ -295,7 +344,8 @@ class ContractContext:
         corpus = []
         for e in self.corpus or []:
             if isinstance(e, dict):
-                e = EvidenceText(e.get("url") or "", e.get("identity") or "", e.get("kind") or "page", e.get("text") or "")
+                e = EvidenceText(e.get("url") or "", e.get("identity") or "", e.get("kind") or "page", e.get("text") or "",
+                                 tuple(e.get("headings") or ()))
             corpus.append(e)
         self.corpus = corpus
         self.field_policy = dict(self.field_policy or {})
@@ -307,6 +357,15 @@ class ContractContext:
     @property
     def page_read(self) -> bool:
         return any(e.identity == "own_page" and (e.text or "").strip() for e in self.corpus)
+
+    def identifies_event(self, title) -> bool:
+        """C1: an own_page text that names THIS event and is not degraded (see the module docstring)."""
+        cache = self.__dict__.setdefault("_identifies", {})
+        key = str(title or "")
+        if key not in cache:
+            cache[key] = any(e.identity == "own_page" and (e.text or "").strip()
+                             and _evidence.degraded_reason(e.text, title) is None for e in self.corpus)
+        return cache[key]
 
     def own_page(self) -> List[EvidenceText]:
         return [e for e in self.corpus if e.identity == "own_page"]
@@ -725,15 +784,18 @@ def _date_rules(w: _Work, title, on_demand: bool) -> None:
     if sd and ed and ed < sd:
         w.reject("end_date", DATE_START_AFTER_END, f"end {ed} before start {sd}",
                  old_ok=lambda o: _date(o) is not None and _date(o) >= sd)
+    # LOW b (fix wave 3): the title's edition year refuses only a NEW / CHANGED date (the stored date always stays), and
+    # never on a course or a webinar / webcast (a programme / survey / cohort year in the title is not the date).
     ys = edition_years(title)
     sd = _date(w.cur("start_date"))
-    if ys and sd and sd.year not in ys and not on_demand:
+    changed = w.is_new("start_date") or w.is_new("end_date")
+    exempt = (str(w.cur("event_type") or "") == "course"
+              or bool(re.search(r"\b(?:webinars?|webcasts?|e-?learning)\b", str(title or ""), re.I)))
+    if ys and sd and sd.year not in ys and not on_demand and changed and not exempt:
         detail = f"title year(s) {sorted(ys)} vs start {sd}"
-        w.reject("start_date", DATE_TITLE_YEAR_MISMATCH, detail, old_ok=lambda o: _date(o) is not None and _date(o).year in ys)
-        if w.cur("end_date") is not None:
-            kept_start = _date(w.cur("start_date"))
-            w.reject("end_date", DATE_TITLE_YEAR_MISMATCH, detail,
-                     old_ok=lambda o: kept_start is not None and _date(o) is not None and _date(o) >= kept_start)
+        for f in ("start_date", "end_date"):
+            if w.is_new(f):
+                w.reject(f, DATE_TITLE_YEAR_MISMATCH, detail, mode="removed")
 
 
 def _is_marker(text) -> bool:
@@ -810,8 +872,16 @@ def _evidence_rules(w: _Work) -> None:
     dates = [d for d in (start, end) if d]
     own = ctx.own_page()
 
+    title = w.merged().get("conference_name")
+    identified = ctx.identifies_event(title)
+
     def judged(f) -> bool:
         return w.cur(f) not in (None, "") and (w.is_new(f) or ctx.page_read)
+
+    def may_refuse(f) -> bool:
+        # C1: a KEPT (unchanged) value is refused only on a page that identifies this event and is not degraded; on any
+        # other page it stays (its evidence is still recorded when the page shows it)
+        return w.is_new(f) or identified
 
     # abstracts: ISO, deadline <= start, a site-wide deadline only from the event's own page
     if w.cur("abstract_deadline") not in (None, ""):
@@ -825,10 +895,10 @@ def _evidence_rules(w: _Work) -> None:
             n = int((ctx.source_facts.get("abstract_deadline_counts") or {}).get(ad.isoformat(), 0) or 0)
             if n >= SITEWIDE_DEADLINE_MIN:
                 ev = _evidence.find("abstract_deadline", ad.isoformat(), own)
-                if ev is None:
+                if ev is None and may_refuse("abstract_deadline"):
                     w.reject("abstract_deadline", ABSTRACT_SITEWIDE,
                              f"{ad} is on {n} events of this source and not on this event's own page")
-                else:
+                elif ev is not None:
                     w.evid["abstract_deadline"] = ev.as_field_evidence(_method(ctx, "abstract_deadline", ev), ctx.today.isoformat())
     # CPD range
     if w.cur("cpd_points") not in (None, ""):
@@ -855,8 +925,12 @@ def _evidence_rules(w: _Work) -> None:
         if ev is not None:
             w.evid[f] = ev.as_field_evidence(_method(ctx, f, ev), ctx.today.isoformat())
             continue
+        if not may_refuse(f):
+            continue
+        # C1: the stored value goes only when the page identifies the event and lacks it too; a poor read keeps it
         w.reject(f, NO_EVIDENCE, f"{w.cur(f)!r} not found next to its label on an own_page / strong text",
-                 old_ok=lambda o, f=f, texts=texts, opts=opts: _evidence.find(f, o, texts, **opts) is not None)
+                 old_ok=lambda o, f=f, texts=texts, opts=opts: (not identified)
+                 or _evidence.find(f, o, texts, **opts) is not None)
     # a refused abstract deadline cannot keep the call 'open' on its strength
     ab = w.rejected("abstract_deadline")
     if ab and w.cur("abstract_deadline") in (None, "") and w.cur("abstract_open") and not w.cur("abstract_deadline_note"):
@@ -942,7 +1016,7 @@ def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]],
             out.rejected.append((t, why[0], why[1]))
             continue
         if not ok:
-            sec = "fee" if ev.kind == "structured" else fee_rules.section_of(ev.source_text, ev.pos)[0]
+            sec = "fee" if ev.kind == "structured" else fee_rules.section_of(ev.source_text, ev.pos, ev.headings)[0]
             ok2, code2, detail2 = fee_rules.label_verdict(label, social_event=social, event_years=years,
                                                           in_fee_table=(sec == "fee" or in_table))
             if not ok2:
@@ -975,6 +1049,35 @@ def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]],
     return out
 
 
+EVIDENCE_MISS_CODES = frozenset({FEE_NO_EVIDENCE, fee_rules.FEE_NOT_TICKET_SECTION})
+
+
+def tier_static_reason(t: Dict[str, Any], conf: Optional[Dict[str, Any]], ctx: ContractContext) -> Optional[Tuple[str, str]]:
+    """See the module docstring (C2b). (reason_code, detail) when a stored tier fails a rule that needs no page."""
+    conf = dict(conf or {})
+    pol = str(ctx.field_policy.get("pricing") or "").lower()
+    if pol not in _PRICING_ALLOWED:
+        return FEE_POLICY, f"FIELD_POLICY pricing={ctx.field_policy.get('pricing')}"
+    if money.normalize_currency(t.get("currency")) is None:
+        return FEE_NO_CURRENCY, f"currency {t.get('currency')!r}"
+    try:
+        price = float(t.get("price_gbp"))
+    except (TypeError, ValueError):
+        return FEE_AMOUNT_IMPLAUSIBLE, f"price {t.get('price_gbp')!r}"
+    if not (price == 0 or (price >= 1 and money.plausible(price, money.normalize_currency(t.get("currency"))))):
+        return FEE_AMOUNT_IMPLAUSIBLE, f"{price} {t.get('currency')}"
+    label = re.sub(r"\s+", " ", str(t.get("tier_label") or "")).strip()
+    for k in ("tier_label", "notes", "evidence_text"):
+        v = t.get(k)
+        if isinstance(v, str) and fee_rules.is_centre_charge_text(v):
+            return fee_rules.FEE_CENTRE_CHARGE, "charge to training centres"
+    ok, code, detail = fee_rules.label_verdict(label, social_event=fee_rules._is_social(conf),
+                                               event_years=fee_rules.event_years_of(conf), in_fee_table=True)
+    if not ok:
+        return code, detail
+    return None
+
+
 def _ticket_evidence(t, label, price, cur, ctx: ContractContext, years, social):
     """(Evidence, None) for the first labelled occurrence of the amount that sits in a fee section and is not
     a denied side charge; else (None, (reason_code, detail))."""
@@ -995,7 +1098,7 @@ def _ticket_evidence(t, label, price, cur, ctx: ContractContext, years, social):
         if d:
             why = why or (d[0], f"'{d[1]}' next to the amount")
             continue
-        sec, heading = fee_rules.section_of(text, pos)
+        sec, heading = fee_rules.section_of(text, pos, ev.headings)
         if sec == "other":
             why = why or (fee_rules.FEE_NOT_TICKET_SECTION, f"under heading '{heading}'")
             continue

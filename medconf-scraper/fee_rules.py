@@ -20,9 +20,14 @@ API (stable; data_contract.check_tiers and wave-2 callers):
     deny_reason(text, *, social_event=False) -> (code, matched_text) | None
     label_verdict(label, *, social_event=False, event_years=None) -> (ok, code|None, detail)
         The label rules (1) + (2) + other-year. ok=True means "a ticket category, nothing denied".
-    section_of(text, pos) -> ('fee' | 'other' | None, heading_line | None)
-        The nearest heading-like line above `pos` (<= 40 lines up) that is a fee heading or a non-fee
+    section_of(text, pos, headings=()) -> ('fee' | 'other' | None, heading_line | None)
+        The nearest REAL heading above `pos` (<= 40 lines up) that is a fee heading or a non-fee
         heading ("Hotels", "Sponsorship", "Registration Cancellation Policy", "Other registration fees").
+        Fix wave 3 (H1): a line is a real heading only when it is one of `headings` (the page's main-content
+        h1-h6, evidence.main_headings) or - headings unknown - a heading-shaped line that is NOT part of a menu run
+        (MENU_RUN_MIN consecutive short heading-shaped lines: "Membership / Awards / Press / Travel grants" is site
+        navigation, not a section). A fee word on the amount's OWN line ("Cost: £200 per course", "Fee:",
+        "Price:", "Registration:") wins over any heading: the line itself says what the amount is.
         None = no heading found; callers then need a fee word on the amount's own line.
     ticket_tiers_from_text(lines_text, *, conf=None, event_years=None, social_event=None,
                            include_evidence=True) -> List[dict]
@@ -35,7 +40,14 @@ API (stable; data_contract.check_tiers and wave-2 callers):
         (database.insert_pricing_tiers already builds an explicit column dict).
     scan_ticket_amounts(lines_text, ...) -> (kept, rejected)  same scan, also returning
         [(tier_like_dict, reason_code, detail)] for every amount that was refused (for reports).
-    check_grid(tiers) -> [(tier, reason_code, detail)]  the grid label-alignment rule (set level).
+    check_grid(tiers) -> [(tier, reason_code, detail)]  the grid label-alignment rule (set level). Session-aware
+        (fix wave 3, H2): tiers of DIFFERENT course sessions (`session_id`, else `_session_idx`) never conflict - an
+        RCSEng course charges "Course fee" £799 in Harrogate and £760 in Eastbourne.
+
+Sponsor / industry rates (owner, BTOG worked example in Brief F3: "3 genuine prices" on a page that also lists
+"Non-sponsors industry rate" and sponsor packages): a label naming a sponsor / exhibitor / sponsorship is refused
+(FEE_SPONSOR), so BTOG's and ACEP's "Industry (non-sponsor)" rates are never stored. A plain category word such as
+"Industry" in a delegate grid ("Member Industry") is a ticket category and is kept.
 
 Grid metadata (the keys a grid parser - pricing_tables.py after its T9 fix, ESMO, this module - puts on
 every tier read from one multi-price table; the contract checks alignment only when they are present,
@@ -151,9 +163,20 @@ DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
         r"(?<!third )party|ball|lunch(?:eon)?\s+tickets?|accompanying\s+(?:persons?|guests?)|guest\s+tickets?|meals?|excursions?|tours?)\b",
         re.I)),
 ]
-# "Delegate (includes lunch and dinner)" / "incl. conference dinner": an inclusion note is not the item priced.
+# "Delegate (includes lunch and dinner)" / "incl. conference dinner" / "Delegate (meals included)" / "Full delegate rate
+# with dinner": an inclusion note is not the item priced (fix wave 3, M4: 'included' and a trailing "with <meal>" too).
+_MEAL_WORDS = r"(?:(?:the\s+)?(?:conference\s+|congress\s+|course\s+|gala\s+|networking\s+|welcome\s+)?(?:dinners?|lunch(?:es)?|meals?|" \
+              r"refreshments|catering|breakfasts?|buffet))"
 _INCLUDES_RX = re.compile(
-    r"\((?:[^)]*?\b(?:incl\.?|includes?|including|inclusive|with)\b[^)]*)\)|\b(?:incl\.?|includes?|including|inclusive\s+of)\b[^·;|\n]*",
+    r"\((?:[^)]*?\b(?:incl\.?|includes?|included|including|inclusive|with)\b[^)]*)\)|"
+    r"\b(?:incl\.?|includes?|including|inclusive\s+of)\b[^·;|\n]*|"
+    r"(?<=\w)\s+(?:and|with|\+|&)\s+" + _MEAL_WORDS + r"(?:\s+(?:and|&|,)\s+" + _MEAL_WORDS + r")*(?:\s+included)?\b|"
+    r"\b" + _MEAL_WORDS + r"\s+(?:is\s+|are\s+)?included\b",
+    re.I)
+# "Early / Late / Standard booking fee" is the ticket price of that booking window (fix wave 3, M4), not an
+# administration charge; a bare "booking fee" still is.
+_WINDOW_BOOKING_RX = re.compile(
+    r"\b(?:super[\s-]+)?(?:early|late|standard|regular|advance|normal|full|on[\s-]?site|final)[\s-]+(?:bird[\s-]+)?booking\s+(fees?)\b",
     re.I)
 _YEAR_RX = re.compile(r"(?<![0-9])(20\d\d)(?![0-9])")
 # "Prices in brackets include VAT)", "All fees are shown in EUR": a note about the prices, not a ticket category
@@ -172,7 +195,8 @@ def deny_reason(text: str, *, social_event: bool = False) -> Optional[Tuple[str,
         return None
     if is_centre_charge_text(text):
         return FEE_CENTRE_CHARGE, "charge to the course centre"
-    t = _strip_includes(text)
+    t = _WINDOW_BOOKING_RX.sub(lambda m: m.group(0)[: m.start(1) - m.start(0)] + "rate", text)   # "Early booking rate"
+    t = _strip_includes(t)
     for code, rx in DENY_RULES:
         if code == FEE_SOCIAL and social_event:
             continue
@@ -238,6 +262,20 @@ _OTHER_HEAD_RX = re.compile(
     r"parking|visas?|insurance|funding|press|media|badges?|other\s+registration\s+fees)\b", re.I)
 
 
+MENU_RUN_MIN = 3                # Level 2 (H1): this many consecutive short heading-shaped lines are a menu, not sections
+_MENU_ITEM_MAX_WORDS = 4
+# a fee word right before the amount on its own line: the line says what the amount is (H1)
+_OWN_LINE_FEE_RX = re.compile(
+    r"\b(?:costs?|fees?|prices?|pricing|registration|tickets?|rates?|charges?)\b\s*(?:\([^)]{0,40}\))?\s*[:\-\u2013\u2014]?\s*"
+    r"(?:[A-Z]{3}\s*)?$", re.I)
+
+
+def own_line_fee_word(before: str) -> bool:
+    """True when the text on the amount's own line, right before it, ends in a fee word ("Cost:", "Course fee",
+    "Registration -")."""
+    return bool(_OWN_LINE_FEE_RX.search(before or ""))
+
+
 def _is_heading(line: str) -> bool:
     s = line.strip()
     if not s or len(s) > 70 or len(s.split()) > 9 or not re.search(r"[A-Za-z]{3}", s):
@@ -252,10 +290,46 @@ def _is_heading(line: str) -> bool:
     return True
 
 
-def _section_from_lines(lines: Sequence[str], i: int) -> Tuple[Optional[str], Optional[str]]:
+def _menu_item(line: str) -> bool:
+    return _is_heading(line) and len(line.split()) <= _MENU_ITEM_MAX_WORDS
+
+
+def _in_menu_run(lines: Sequence[str], j: int) -> bool:
+    """lines[j] sits in a run of >= MENU_RUN_MIN consecutive short heading-shaped lines (site navigation)."""
+    if not _menu_item(lines[j]):
+        return False
+    a = j
+    while a - 1 >= 0 and _menu_item(lines[a - 1]):
+        a -= 1
+    b = j
+    while b + 1 < len(lines) and _menu_item(lines[b + 1]):
+        b += 1
+    return b - a + 1 >= MENU_RUN_MIN
+
+
+def _norm_heading(text: str) -> str:
+    try:
+        import evidence
+        return evidence.norm_heading(text)
+    except Exception:  # noqa: BLE001
+        return " ".join(re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).split())
+
+
+def _real_heading(lines: Sequence[str], j: int, headings: Optional[set]) -> bool:
+    ln = lines[j]
+    if not _is_heading(ln):
+        return False
+    if headings:
+        return _norm_heading(ln) in headings
+    return not _in_menu_run(lines, j)
+
+
+def _section_from_lines(lines: Sequence[str], i: int, headings: Optional[Iterable[str]] = None
+                        ) -> Tuple[Optional[str], Optional[str]]:
+    hs = {h for h in (headings or ()) if h} or None
     for j in range(i - 1, max(-1, i - 1 - SECTION_LOOKBACK_LINES), -1):
         ln = lines[j]
-        if not _is_heading(ln):
+        if not _real_heading(lines, j, hs):
             continue
         if _OTHER_HEAD_RX.search(ln):
             return "other", ln.strip()
@@ -264,11 +338,16 @@ def _section_from_lines(lines: Sequence[str], i: int) -> Tuple[Optional[str], Op
     return None, None
 
 
-def section_of(text: str, pos: int) -> Tuple[Optional[str], Optional[str]]:
-    """See module docstring. `pos` is a character offset into `text`."""
+def section_of(text: str, pos: int, headings: Optional[Iterable[str]] = None) -> Tuple[Optional[str], Optional[str]]:
+    """See module docstring. `pos` is a character offset into `text`; `headings` the page's real headings
+    (evidence.main_headings keys) when known."""
     t = text or ""
     i = t.count("\n", 0, max(0, pos))
-    return _section_from_lines(t.split("\n"), i)
+    lines = t.split("\n")
+    ls = t.rfind("\n", 0, max(0, pos)) + 1
+    if own_line_fee_word(t[ls:max(0, pos)]):
+        return "fee", lines[i].strip() if i < len(lines) else None
+    return _section_from_lines(lines, i, headings)
 
 
 # ---------------------------------------------------------------- the sweep
@@ -354,6 +433,8 @@ def scan_ticket_amounts(lines_text: str, *, conf: Optional[dict] = None, event_y
             prev_label = ""
             continue
         sec, heading = _section_from_lines(lines, i)
+        if own_line_fee_word(line[:found[0].span[0]]):
+            sec, heading = "fee", line            # H1: the amount's own line names it a fee
         before_first = _label_before(line, found[0].span[0])
         row_label = before_first
         if len(re.findall(r"[A-Za-z]", row_label)) < 3:
@@ -444,6 +525,14 @@ def _timeframe(t: dict) -> str:
     return str(t.get("early_bird_deadline") or "")
 
 
+def _session(t: dict) -> str:
+    """The course session a tier belongs to ('' = the whole event). H2: tiers of different sessions never clash."""
+    v = t.get("session_id")
+    if v in (None, ""):
+        v = t.get("_session_idx")
+    return "" if v in (None, "") else str(v)
+
+
 def _drop_conflicts(tiers: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Tuple[Dict[str, Any], str, str]]]:
     """Same label (+ timeframe) at two prices: the page lists several editions / grids we cannot tell apart -
     keep none of those tiers (discovery `_drop_conflicts`, per label)."""
@@ -499,16 +588,19 @@ def check_grid(tiers: Sequence[Dict[str, Any]]) -> List[Tuple[Dict[str, Any], st
             p = float(t.get("price_gbp"))
         except (TypeError, ValueError):
             continue
-        prices.setdefault((_norm_label(t.get("tier_label")), _timeframe(t), str(t.get("currency"))), set()).add(p)
+        prices.setdefault((_norm_label(t.get("tier_label")), _timeframe(t), str(t.get("currency")), _session(t)),
+                          set()).add(p)
     clash = [k for k, v in prices.items() if len(v) > 1]
     if clash:
         detail = f"label '{clash[0][0][:50]}' has prices {sorted(prices[clash[0]])}"
-        return [(t, GRID_LABEL_CONFLICT, detail) for t in tiers]
-    grids: Dict[str, List[Dict[str, Any]]] = {}
+        sess = {k[3] for k in clash}
+        # only the session(s) whose labels clash lose their tiers; another session's grid is not evidence against them
+        return [(t, GRID_LABEL_CONFLICT, detail) for t in tiers if _session(t) in sess]
+    grids: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
     for t in tiers:
         if t.get(GRID_ID):
-            grids.setdefault(str(t[GRID_ID]), []).append(t)
-    for gid, ts in grids.items():
+            grids.setdefault((str(t[GRID_ID]), _session(t)), []).append(t)
+    for (gid, _sess), ts in grids.items():
         reason = None
         rows_meta = {t.get(GRID_ROWS) for t in ts if t.get(GRID_ROWS) is not None}
         cols_meta = {t.get(GRID_COLS) for t in ts if t.get(GRID_COLS) is not None}

@@ -320,21 +320,39 @@ LIVE_COLS = ("id,source_id,conference_name,event_type,event_format,start_date,en
              "abstract_deadline,description,is_on_demand,last_detail_at,created_at")
 
 
+class ScanReadError(RuntimeError):
+    """The scan's input is not trustworthy (a read failed, or the database claims to have no live rows)."""
+
+
 def load_data(client) -> dict:
-    live = acc.fetch_all(client, "conferences", LIVE_COLS, filters=[("eq", "archived", False)])
-    sessions = acc.fetch_all(client, "course_sessions", "id,course_id,start_date,end_date")
+    """Read the whole input. Every read is strict (missing_ok=False): a missing/renamed column or a transient error raises
+    instead of becoming an empty list, which the scan would treat as 'zero contradictions' and store as the new baseline
+    (security review V1b M1). Zero live rows is a failed read, not a clean database."""
+    live = acc.fetch_all(client, "conferences", LIVE_COLS, filters=[("eq", "archived", False)], missing_ok=False)
+    sessions = acc.fetch_all(client, "course_sessions", "id,course_id,start_date,end_date", missing_ok=False)
     live_ids = {r["id"] for r in live}
-    tiers = [t for t in acc.fetch_all(client, "pricing_tiers", "id,conference_id,tier_label") if t.get("conference_id") in live_ids]
+    tiers = [t for t in acc.fetch_all(client, "pricing_tiers", "id,conference_id,tier_label", missing_ok=False)
+             if t.get("conference_id") in live_ids]
     archived = acc.fetch_all(client, "conferences", "id,source_id,event_type,archived",
-                             filters=[("eq", "archived", True), ("eq", "event_type", "course")])
-    sources = acc.fetch_all(client, "scraper_sources", "id,source_name,active")
-    return {"live": live, "sessions": sessions, "tiers": tiers, "archived_courses": archived, "sources": sources}
+                             filters=[("eq", "archived", True), ("eq", "event_type", "course")], missing_ok=False)
+    sources = acc.fetch_all(client, "scraper_sources", "id,source_name,active", missing_ok=False)
+    data = {"live": live, "sessions": sessions, "tiers": tiers, "archived_courses": archived, "sources": sources}
+    check_data(data)
+    return data
+
+
+def check_data(data: dict) -> None:
+    """Refuse an input no real database produces (the production site always has live events)."""
+    if not data.get("live"):
+        raise ScanReadError("zero live conference rows read: not scanning, not storing a baseline")
 
 
 def run(client, *, run_id: str, dry_run: bool, out_dir: Path, today: Optional[date] = None,
         data: Optional[dict] = None) -> dict:
     today = today or date.today()
-    data = data or load_data(client)
+    if data is None:
+        data = load_data(client)
+    check_data(data)
     current = scan(data["live"], data["sessions"], data["tiers"], data["archived_courses"], today)
     _, prev_rows = acc.latest_contradiction_run(client, before_run_id=run_id)
     increases = compare(current, prev_rows)
@@ -380,9 +398,14 @@ def main(argv=None) -> int:
     run_id = args.run_id or acc.new_run_id("contra")
     try:
         res = run(client, run_id=run_id, dry_run=args.dry_run, out_dir=Path(args.out_dir))
-    except Exception as e:  # noqa: BLE001 - a transient DB/network error says nothing about contradictions
-        print(f"contradiction scan skipped: {type(e).__name__}: {str(e)[:200]}")
-        return 0
+    except Exception as e:  # noqa: BLE001
+        # A failed scan says nothing about contradictions, but it must not look like a clean night either (security review
+        # V1b M1): with the gate on (no --no-fail) the job goes red; in advisory mode it still exits 0 but logs an ERROR.
+        # Class name and PostgREST code only: an exception text can carry request details.
+        detail = f"{type(e).__name__} {getattr(e, 'code', '') or ''}".strip()
+        logger.error("contradiction scan FAILED (%s); nothing was stored for this run", detail)
+        print(f"ERROR: contradiction scan failed: {detail}")
+        return 0 if args.no_fail else 1
     print(res["markdown"])
     if res["red"]:
         for i in res["increases"]:

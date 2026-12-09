@@ -55,8 +55,20 @@ _MIN_PLAUSIBLE_BODY_LEN = 500
 #   unreachable - no HTTP response at all on any attempt (timeout, DNS, reset)
 last_fetch_problem: dict = {"blocked": 0, "unreachable": 0, "url": {}}
 
-# Per-call scratch: what the browser fallback saw.
-_attempt: dict = {"nav_error": False, "saw_body": False}
+# Per-call scratch: what the browser fallback saw (+ the final URL of the httpx answer, after redirects).
+_attempt: dict = {"nav_error": False, "saw_body": False, "final_url": None}
+
+
+def _capture(url: str, body: Optional[str]) -> Optional[str]:
+    """Fix wave 3 (C2): hand a page this call returns to the evidence capture of a data-contract detail extraction
+    (evidence.record_page; a no-op when nothing is capturing). Returns `body` unchanged."""
+    if body:
+        try:
+            import evidence
+            evidence.record_page(url, body)
+        except Exception:  # noqa: BLE001
+            pass
+    return body
 
 
 def reset_blocks() -> None:
@@ -110,6 +122,10 @@ def _fetch_httpx(url: str, headers: dict, timeout: float):
         _Client = safe_fetch.SafeClient if safe_fetch.enabled() else httpx.Client
         with _Client(timeout=timeout, follow_redirects=True, headers=headers) as c:
             resp = c.get(url)
+            try:
+                _attempt["final_url"] = str(resp.url)
+            except Exception:  # noqa: BLE001
+                _attempt["final_url"] = None
             return resp.status_code, resp.text
     except Exception as e:
         logger.warning(f"http_fetch: httpx GET {url} failed: {e!r}")
@@ -240,14 +256,14 @@ def fetch_html(
     req_headers = {**DEFAULT_HEADERS, **(headers or {})}
 
     httpx_blocked = False
-    _attempt.update(nav_error=False, saw_body=False)
+    _attempt.update(nav_error=False, saw_body=False, final_url=None)
     status, body = _fetch_httpx(url, req_headers, timeout)
     if safe_fetch.enabled():
         # Safe mode: hop-validated httpx only. No Playwright fallback of any
         # kind (loaded_page / reuse_page / new page): a block or failure is None.
         if status is None or status >= 400 or _looks_blocked(status, body):
             return None
-        return body
+        return _capture(_attempt.get("final_url") or url, body)
     if status is not None:
         reason = _looks_blocked(status, body)
         if reason is None:
@@ -256,7 +272,7 @@ def fetch_html(
                 # retry won't help. Don't hand an error page to the parser.
                 logger.warning(f"http_fetch: {url} returned status {status}")
                 return None
-            return body
+            return _capture(_attempt.get("final_url") or url, body)
         logger.warning(f"http_fetch: {url} looks blocked via httpx ({reason})")
         httpx_blocked = True
     else:
@@ -267,7 +283,7 @@ def fetch_html(
         result = _poll_stable_body(loaded_page, url, 20.0, expect_selector)
         if result is None:
             _finish_failed(url, browser, httpx_blocked)
-        return result
+        return _capture(getattr(loaded_page, "url", None) or url, result)
 
     page = getattr(browser, "page", browser) if browser is not None else None
     if page is not None and reuse_page:
@@ -275,7 +291,7 @@ def fetch_html(
         result = _fetch_via_own_page(url, page, expect_selector=expect_selector)
         if result is None:
             _finish_failed(url, browser, httpx_blocked)
-        return result
+        return _capture(url, result)
     if page is None:
         logger.warning(f"http_fetch: no browser available for {url}; giving up")
         _finish_failed(url, browser, httpx_blocked)
@@ -286,4 +302,4 @@ def fetch_html(
                                 user_agent=req_headers.get("User-Agent", DEFAULT_USER_AGENT))
     if result is None:
         _finish_failed(url, browser, httpx_blocked)
-    return result
+    return _capture(url, result)

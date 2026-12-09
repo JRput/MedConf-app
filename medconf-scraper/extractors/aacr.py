@@ -170,6 +170,17 @@ def _pick_body_description(html: str, title: str) -> Optional[str]:
     return None
 
 
+def _record_page(url: str, html: str) -> None:
+    """Brief F fix wave 3 (C2): a page this extractor parses values from enters the data-contract evidence corpus
+    (evidence.record_page; a no-op outside a contract detail extraction). Final URL after redirects, so a sub-page that
+    redirected to another meeting is judged as that page."""
+    try:
+        import evidence
+        evidence.record_page(url, html)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _fetch(url: str, timeout: float = 25,
            require_path_prefix: Optional[str] = None) -> Optional[str]:
     """Fetch a page. If require_path_prefix is set and the final URL
@@ -189,6 +200,7 @@ def _fetch(url: str, timeout: float = 25,
                     f"(missing {require_path_prefix!r}) — skipped"
                 )
                 return None
+            _record_page(str(r.url), r.text)
             return r.text
     except Exception as e:
         logger.debug(f"AACR fetch failed for {url}: {e}")

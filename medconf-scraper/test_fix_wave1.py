@@ -423,11 +423,12 @@ def test_purge_quarantine_dry_run_then_apply():
     now = dt.datetime(2026, 12, 8, 12, 0, tzinfo=dt.timezone.utc)
     sb = FakeSB({"data_quarantine": _qrows()})
     res = P.purge(sb, apply=False, now=now)
-    assert res["selected"] == 3 and res["deleted"] == 0 and res["by_reason"] == {"no_evidence": 1, "replaced": 2}
+    # fix wave 3 (LOW f): only copies past their own expires_at go - a copy restored 37 days ago (id 3) waits for its expiry
+    assert res["selected"] == 2 and res["deleted"] == 0 and res["by_reason"] == {"no_evidence": 1, "replaced": 1}
     assert [r["id"] for r in sb.tables["data_quarantine"]] == [1, 2, 3, 4, 5] and not sb.writes()      # dry run: nothing written
     res = P.purge(sb, apply=True, now=now)
-    assert res["deleted"] == 3
-    assert [r["id"] for r in sb.tables["data_quarantine"]] == [2, 4]                                    # the fresh ones stay
+    assert res["deleted"] == 2
+    assert [r["id"] for r in sb.tables["data_quarantine"]] == [2, 3, 4]                                 # the unexpired ones stay
     assert {w[1] for w in sb.writes()} == {"data_quarantine"} and {w[0] for w in sb.writes()} == {"delete"}
     assert P.purge(sb, apply=True, now=now)["selected"] == 0
 

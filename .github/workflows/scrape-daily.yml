@@ -259,6 +259,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
         run: python coverage_report.py
 
       - name: Save coverage reports
@@ -384,6 +385,11 @@ jobs:
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # One run at a time (security review L2): two overlapping runs (a manual dispatch during the nightly) must not both read
+    # 'no notice yet' and each insert the Monday admin notification. A queued run waits; nothing is cancelled.
+    concurrency:
+      group: source-health-report
+      cancel-in-progress: false
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -407,6 +413,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
         run: python source_health_report.py
 
       - name: Purge expired quarantine rows

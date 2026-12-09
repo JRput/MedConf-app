@@ -152,6 +152,14 @@ class World:
         monkeypatch.setattr(mod, "insert_pricing_tiers", tiers_ins)
         monkeypatch.setattr(mod, "delete_course_sessions", lambda i, **k: rec("delete_course_sessions", i, **k))
         monkeypatch.setattr(mod, "insert_course_sessions", sess_ins)
+        if hasattr(mod, "replace_pricing_tiers"):        # the fix-wave-3 contract-on writes (the frozen old module has none)
+            monkeypatch.setattr(mod, "replace_pricing_tiers",
+                                lambda i, t, **k: rec("replace_pricing_tiers", i, t, **k) or {})
+
+            def sess_replace(i, s, **k):
+                rec("replace_course_sessions", i, s, **k)
+                return [{"id": f"u{n}"} for n, _ in enumerate(s)], []
+            monkeypatch.setattr(mod, "replace_course_sessions", sess_replace)
         monkeypatch.setattr(mod, "session_places", lambda s: [{"city": x.get("city"), "region": None} for x in s])
         monkeypatch.setattr(mod, "get_course_centres", lambda i: self.centres.get(i, []))
         monkeypatch.setattr(mod, "replace_course_centres", lambda i, cs: rec("replace_course_centres", i, cs) or len(cs))
@@ -159,9 +167,9 @@ class World:
         monkeypatch.setattr(mod.http_fetch, "reset_blocks", lambda: None)
         monkeypatch.setattr(mod, "description_scrape", FakeDesc(c))
         if contract_api:
-            monkeypatch.setattr(database, "mark_detail_read",
-                                lambda i, outcome, dh=None, seen=True: rec("mark_detail_read", i, outcome, dh, seen=seen),
-                                raising=False)
+            def mark(i, outcome, dh=None, seen=True, **kw):
+                rec("mark_detail_read", i, outcome, dh, seen=seen, **kw)
+            monkeypatch.setattr(database, "mark_detail_read", mark, raising=False)
             monkeypatch.setattr(database, "unarchive_conference",
                                 lambda i, reason, ctx: rec("unarchive_conference", i, reason, ctx=ctx) or True,
                                 raising=False)
@@ -195,7 +203,17 @@ def _summary_view(s):
 EV = {"evidence_url": "https://s/x", "evidence_identity": "own_page"}
 
 
+# fix wave 3 (C1): the own page must be a real read of THIS event (body >= evidence.MIN_PAGE_TEXT_CHARS that names the
+# event) or the read is degraded and nothing is written
+_ABOUT = ("<p>About this event: a two-day meeting for clinicians and researchers with plenary lectures, case-based "
+          "workshops, poster sessions and networking, organised by the society's education committee for members, "
+          "trainees and allied health professionals from across the region.</p>")
+
+
 def _detail(url, **over):
+    name = over.get("conference_name", f"Event {url[-1]}")
+    over.setdefault("_page_html", f"<html><body><h1>{name or 'Event'}</h1><p>BTOG {name}</p><p>Venue: Hall, Leeds</p>"
+                                  f"<p>{url}</p>{_ABOUT}</body></html>")
     d = {"conference_name": over.pop("conference_name", f"Event {url[-1]}"), "event_type": "conference",
          "start_date": iso(40), "end_date": iso(41), "description": "d" * 80, "specialty": "Oncology",
          "venue_name": "Hall", "city": "Leeds", "event_format": "in_person", "organiser_url": url,
@@ -382,6 +400,7 @@ def test_unchanged_detail_hash_only_marks_the_read(on):
     w2, _, s2 = _one(on, row=_stored(last_detail_at=stamp(-9), detail_hash=dh), detail=det)
     assert "update_conference" not in w2.names()
     assert "insert_pricing_tiers" not in w2.names() and "delete_pricing_tiers" not in w2.names()
+    assert "replace_pricing_tiers" not in w2.names()
     assert w2.of("mark_detail_read") == [("mark_detail_read", (1628, "ok", dh), {"seen": True})]
     assert s2["status"] == "success"
 
@@ -438,7 +457,8 @@ def test_every_write_carries_the_contract_context(on):
                   _evidence_texts=[(url + "/api", "own_page", "structured", "venue: EICC")])
     w, _, _ = _one(on, row=_stored(listing_hash="old"), detail=det,
                    ext={"FIELD_POLICY": {"pricing": "allowed"}})
-    for name in ("update_conference", "delete_pricing_tiers", "insert_pricing_tiers"):
+    assert "delete_pricing_tiers" not in w.names() and "insert_pricing_tiers" not in w.names()   # fix wave 3: one judged write
+    for name in ("update_conference", "replace_pricing_tiers"):
         (_, a, kw), = w.of(name)
         ctx = kw["ctx"]
         assert ctx["writer"] == "scraper" and ctx["source_id"] == 14
@@ -450,9 +470,8 @@ def test_every_write_carries_the_contract_context(on):
     (_, a, kw), = w.of("update_conference")
     assert kw["existing"]["id"] == 1628 and "pricing_tiers" not in kw["existing"]
     assert "last_detail_at" not in a[1]               # stamped by mark_detail_read, not the row write
-    (_, a, kw), = w.of("insert_pricing_tiers")
-    assert kw["conf"]["id"] == 1628 and kw["conf"]["venue_name"] == "Hall"
-    assert w.of("delete_pricing_tiers")[0][2]["reason"] == "replaced"
+    (_, a, kw), = w.of("replace_pricing_tiers")
+    assert kw["conf"]["id"] == 1628 and kw["conf"]["venue_name"] == "Hall" and kw["carried"] == []
 
 
 def test_new_row_rejected_by_the_contract_is_counted(on):
@@ -582,6 +601,8 @@ def test_ai_budget_spent_keeps_stored_soft_fields(on):
     assert "specialty" not in ups[1] and "description" not in ups[1]      # deferred: stored soft fields kept
     marks = {c[1][0]: c[1][2] for c in world.of("mark_detail_read")}
     assert marks[2] and marks[1] is None                                    # no hash stored for a deferred read
+    fresh = {c[1][0]: c[2].get("fresh", True) for c in world.of("mark_detail_read")}
+    assert fresh == {2: True, 1: False}             # LOW e: the deferred read keeps its old last_detail_at -> first next night
     st = new_mod.SHAPES[14].stats
     assert (st["ai_due"], st["ai_done"], st["ai_deferred"]) == (2, 1, 1)
 

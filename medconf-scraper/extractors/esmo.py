@@ -473,6 +473,24 @@ def registration_tables_text(decoded: str) -> List[str]:
     return out
 
 
+def _record_page(url: Optional[str], html: Optional[str] = None, text: Optional[str] = None) -> None:
+    """Brief F fix wave 3 (C2): a page this extractor parses values from enters the data-contract evidence corpus
+    (evidence.record_page; a no-op outside a contract detail extraction)."""
+    if not url:
+        return
+    try:
+        import evidence
+        evidence.record_page(url, html, text=text)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def registration_evidence_text(decoded: str) -> str:
+    """The registration tables of a payload as the evidence text (one row per line, cells tab-joined): the exact text
+    `_pricing_from_registration_text` reads its tiers from."""
+    return "\n\n".join(registration_tables_text(decoded))
+
+
 def _pricing_from_registration_payload(decoded: str, grid_id: str = "esmo-registration") -> List[dict]:
     """Tiers from the registration table carried by an event page's Nuxt payload, parsed by the table-driven
     `_pricing_from_registration_text` (never the flattened-text regex that shifted ESMO IO 2026's labels by one
@@ -951,11 +969,16 @@ class ESMOExtractor(BaseExtractor):
                               headers={"User-Agent": USER_AGENT}) as c:
                 rr = c.get(reg_url)
             if rr.status_code == 200:
-                payload_tiers = _pricing_from_registration_payload(_unescape_json_html(rr.text))
+                reg_decoded = _unescape_json_html(rr.text)
+                payload_tiers = _pricing_from_registration_payload(reg_decoded)
+                if payload_tiers:
+                    _record_page(str(rr.url), rr.text, text=registration_evidence_text(reg_decoded))
         except Exception as e:
             logger.info(f"ESMO registration payload fetch failed for {reg_url}: {e}")
         if not payload_tiers and raw:
             payload_tiers = _pricing_from_registration_payload(_unescape_json_html(raw))
+            if payload_tiers:
+                _record_page(url, raw, text=registration_evidence_text(_unescape_json_html(raw)))
         if payload_tiers:
             out["pricing_tiers"] = payload_tiers
 
@@ -974,6 +997,7 @@ class ESMOExtractor(BaseExtractor):
                 rendered_text = br.page.evaluate(
                     "() => document.body.innerText || ''"
                 ) or ""
+                _record_page(url, text=rendered_text)
                 # Look for known sub-page links on this event (venue,
                 # registration, abstracts). ESMO's larger congresses expose
                 # each of these as a dedicated /base/<slug> page. Smaller
@@ -1023,6 +1047,7 @@ class ESMOExtractor(BaseExtractor):
                 reg_text = br.page.evaluate(
                     "() => document.body.innerText || ''"
                 ) or ""
+                _record_page(locals()["registration_subpage_url"], text=reg_text)
                 reg_tiers = _pricing_from_registration_text(reg_text)
                 if reg_tiers:
                     out["pricing_tiers"] = reg_tiers
@@ -1042,6 +1067,7 @@ class ESMOExtractor(BaseExtractor):
                 abs_text = br.page.evaluate(
                     "() => document.body.innerText || ''"
                 ) or ""
+                _record_page(locals()["abstracts_subpage_url"], text=abs_text)
                 # Look for "Submission Deadline: <date>" or similar
                 m = re.search(
                     r"(?:submission\s+deadline|deadline\s+for\s+(?:abstract\s+)?submission|"
@@ -1089,6 +1115,7 @@ class ESMOExtractor(BaseExtractor):
                     venue_text = br.page.evaluate(
                         "() => document.body.innerText || ''"
                     ) or ""
+                    _record_page(venue_subpage_url, text=venue_text)
                     v = _extract_venue_from_paragraphs(venue_text)
                     if v:
                         out["venue_name"] = v
