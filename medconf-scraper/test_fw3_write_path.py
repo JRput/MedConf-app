@@ -347,22 +347,32 @@ def test_c2_eanm_congress_microsite_city_is_evidenced():
 # ============================================================================================ C2b tier write order
 def test_c2b_refused_new_set_never_wipes_stored_tiers_and_restore_by_reason_is_a_noop(monkeypatch, on):
     """Probe 2: fees live on a sub-page the read did not have; on HEAD the stored tier was deleted first, then the new batch
-    refused - the event went tier-less, and `restore --reason fee_no_evidence` restored nothing."""
+    refused - the event went tier-less, and `restore --reason fee_no_evidence` restored nothing.
+    FW5 (H-3): the stored tier (own provenance) stays while tonight's own page does NOT identify the event (here: no own page
+    text at all); a page that identifies the event and lacks the price removes it (stored_tier_unevidenced), restorable."""
     t = {"id": 7, "conference_id": 1, "tier_label": "Delegate", "price_gbp": 250, "currency": "GBP", "is_early_bird": False,
          "early_bird_deadline": None, "evidence_url": URL, "evidence_identity": "own_page"}
     sb = install(monkeypatch, conferences=[row()], pricing_tiers=[dict(t)], data_quarantine=[])
-    c = ctx(corpus=[E(URL, "own_page", "page", f"AKI Course 2027\nAbout\nVenue: Hotel Bedruthan, Leeds\n{ABOUT}")])
+    c = ctx(corpus=[E(URL + "/registration", "strong", "subpage", "AKI Course 2027 registration opens soon")])
     database.replace_pricing_tiers(1, [tier("Delegate", 250)], ctx=c, conf=row())
     assert [x["id"] for x in sb.tables["pricing_tiers"]] == [7]
     assert not [q for q in sb.tables["data_quarantine"] if q["old_value"]]                # nothing stored was removed
     rows = Q.fetch(sb, source_id=14, reason="fee_no_evidence")
     res = RQ.restore(database, sb, rows, apply=True)
     assert res["counts"] == {"noop": 1} and not any(q["restored_at"] for q in sb.tables["data_quarantine"])
+    # the event's own page, identifying the event, without the price: the stored tier goes and comes back by its reason
+    c2 = ctx(corpus=[E(URL, "own_page", "page", f"AKI Course 2027\nAbout\nVenue: Hotel Bedruthan, Leeds\n{ABOUT}")])
+    database.replace_pricing_tiers(1, [tier("Delegate", 250)], ctx=c2, conf=row())
+    assert sb.tables["pricing_tiers"] == []
+    res = RQ.restore(database, sb, Q.fetch(sb, source_id=14, reason=database.STORED_TIER_UNEVIDENCED), apply=True)
+    assert res["counts"] == {"restored": 1} and [x["tier_label"] for x in sb.tables["pricing_tiers"]] == ["Delegate"]
 
 
 def test_c2b_stored_tiers_failing_a_static_rule_are_removed_with_that_reason(monkeypatch, on):
-    stored = [{"id": 7, "conference_id": 1, "tier_label": "Delegate", "price_gbp": 250, "currency": "GBP"},
-              {"id": 8, "conference_id": 1, "tier_label": "Hotel room per night", "price_gbp": 120, "currency": "GBP"}]
+    # FW5 (H-3): stored tiers carry their own provenance (the protected case: no own page tonight)
+    prov = {"evidence_url": URL, "evidence_identity": "own_page"}
+    stored = [{"id": 7, "conference_id": 1, "tier_label": "Delegate", "price_gbp": 250, "currency": "GBP", **prov},
+              {"id": 8, "conference_id": 1, "tier_label": "Hotel room per night", "price_gbp": 120, "currency": "GBP", **prov}]
     sb = install(monkeypatch, conferences=[row()], pricing_tiers=copy.deepcopy(stored), data_quarantine=[])
     database.replace_pricing_tiers(1, [], ctx=ctx(corpus=[]), conf=row())
     assert [x["id"] for x in sb.tables["pricing_tiers"]] == [7]
@@ -391,9 +401,18 @@ def test_c2b_a_kept_set_replaces_stored_but_keeps_what_the_read_only_failed_to_e
     database.replace_pricing_tiers(1, [tier("Delegate", 275), tier("Trainee", 150)], ctx=ctx(corpus=[E(URL, "own_page", "page", page)]),
                                    conf=row())
     got = sorted((x["tier_label"], x["price_gbp"]) for x in sb.tables["pricing_tiers"])
-    assert got == [("Delegate", 275), ("Trainee", 150)]
+    # FW5 (H-3): the page identifies the event and does not show the trainee price: the stored twin of the refused proposal
+    # goes too (it is not protected: tonight's own page identifies the event)
+    assert got == [("Delegate", 275)]
     removed = sorted((q["row_id"], q["reason_code"]) for q in sb.tables["data_quarantine"] if q["old_value"])
-    assert removed == [("7", database.REPLACED_BY_CONTRACT), ("9", database.REPLACED_BY_CONTRACT)]
+    assert removed == [("7", database.REPLACED_BY_CONTRACT), ("8", database.STORED_TIER_UNEVIDENCED),
+                       ("9", database.REPLACED_BY_CONTRACT)]
+    # the same stored trainee tier with its own provenance, on a read whose own page does not identify the event, stays
+    stored[1].update(evidence_url=URL, evidence_identity="own_page")
+    sb = install(monkeypatch, conferences=[row()], pricing_tiers=copy.deepcopy(stored), data_quarantine=[])
+    sub = E(URL + "/fees", "strong", "subpage", "Registration fees\nDelegate: £275")
+    database.replace_pricing_tiers(1, [tier("Delegate", 275), tier("Trainee", 150)], ctx=ctx(corpus=[sub]), conf=row())
+    assert sorted((x["tier_label"], x["price_gbp"]) for x in sb.tables["pricing_tiers"]) == [("Delegate", 275), ("Trainee", 150)]
 
 
 def test_c2b_m1_field_policy_wipe_round_trips_by_reason(monkeypatch, on):
@@ -418,8 +437,11 @@ def test_c2b_tiers_of_replaced_sessions_are_carried_not_lost(monkeypatch, on):
     r = row(source_id=5, event_type="course", schedule_type="sessions")
     sessions = [{"id": "s1", "course_id": 1, "start_date": "2027-02-09", "end_date": "2027-02-10", "city": "Harrogate"},
                 {"id": "s2", "course_id": 1, "start_date": "2027-06-07", "end_date": "2027-06-08", "city": "Eastbourne"}]
-    stored_tiers = [{"id": 7, "conference_id": 1, "session_id": "s1", "tier_label": "Course fee", "price_gbp": 799, "currency": "GBP"},
-                    {"id": 8, "conference_id": 1, "session_id": "s2", "tier_label": "Course fee", "price_gbp": 760, "currency": "GBP"}]
+    prov = {"evidence_url": URL, "evidence_identity": "own_page"}      # FW5 (H-3): protected stored tiers carry provenance
+    stored_tiers = [{"id": 7, "conference_id": 1, "session_id": "s1", "tier_label": "Course fee", "price_gbp": 799, "currency": "GBP",
+                     **prov},
+                    {"id": 8, "conference_id": 1, "session_id": "s2", "tier_label": "Course fee", "price_gbp": 760, "currency": "GBP",
+                     **prov}]
     sb = install(monkeypatch, conferences=[r], course_sessions=copy.deepcopy(sessions), pricing_tiers=copy.deepcopy(stored_tiers),
                  data_quarantine=[])
     c = ctx(5, corpus=[])

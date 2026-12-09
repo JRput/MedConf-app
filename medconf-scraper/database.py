@@ -24,6 +24,7 @@ remediator_patch records only the requested field, tool_context carries the sour
 QUARANTINE_RUN_ID / quarantine retention by run.
 """
 
+import re
 import logging
 import os
 from supabase import create_client
@@ -550,6 +551,20 @@ def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existi
     supabase.table("conferences").update(data).eq("id", conference_id).execute()
 
 
+_TIME_COLUMNS = ("start_time", "end_time")
+
+
+def _norm_time(v: Any) -> Optional[str]:
+    """'09:00', '09:00:00', '9:00' -> '09:00' (seconds dropped only when zero); anything else as text."""
+    if v in (None, ""):
+        return None
+    m = re.fullmatch(r"\s*(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?\s*", str(v))
+    if not m:
+        return str(v)
+    hh, mm, ss = int(m.group(1)), m.group(2), m.group(3)
+    return f"{hh:02d}:{mm}" + (f":{ss}" if ss and ss != "00" else "")
+
+
 def _update_conference_contract(conference_id: int, data: Dict[str, Any], ctx, existing: Optional[Dict[str, Any]],
                                 source_id: Any) -> None:
     label = f"id={conference_id}"
@@ -560,6 +575,10 @@ def _update_conference_contract(conference_id: int, data: Dict[str, Any], ctx, e
     if existing is None:
         logger.warning(f"update_conference {label}: row not found; nothing written")
         return
+    for k in _TIME_COLUMNS:
+        # FW5 (LOW a): "09:00" read tonight is the stored "09:00:00" - no write, no nightly `replaced` copy
+        if k in data and data[k] not in (None, "") and _norm_time(data[k]) == _norm_time(existing.get(k)):
+            data.pop(k)
     if any(k in data for k in _LOCATION_KEYS):
         try:
             data.update(_normalise_location(data, "conferences", label, base=existing))
@@ -943,6 +962,7 @@ def _insert_pricing_tiers_contract(conference_id: int, tiers: List[Dict[str, Any
 _TIER_CORE = ("tier_label", "price_gbp", "currency", "is_early_bird", "early_bird_deadline", "session_id")
 _TIER_EVIDENCE = ("evidence_url", "evidence_identity", "evidence_text")
 REPLACED_BY_CONTRACT = "replaced_by_contract"
+STORED_TIER_UNEVIDENCED = "stored_tier_unevidenced"     # FW5 (H-3)
 
 
 def _norm_value(v: Any) -> Any:
@@ -1035,22 +1055,46 @@ def replace_course_sessions(course_id: int, sessions: List[Dict[str, Any]], ctx=
     inserted = (supabase.table("course_sessions").insert(new_rows).execute().data or []) if new_rows else []
     for pos, row in zip(positions, inserted):
         aligned[pos] = row
+    # FW5 (LOW f): one-to-one. An identical session (every column) first; then twins sharing date / city / venue are
+    # paired in stored session id order with the inserted rows in their order - never every twin's fees onto the first.
     twin_keys = ("start_date", "end_date", "city", "venue_name")
-    by_core: Dict[tuple, Any] = {}
-    for row in inserted:
-        by_core.setdefault(_session_core(row, twin_keys), row.get("id"))
+    free = [r for r in inserted if r.get("id") is not None]
     moved = {}
-    for old in stored:
-        nid = by_core.get(_session_core(old, twin_keys))
-        if nid is not None:
-            moved[str(old.get("id"))] = nid
+    pending = []
+    for old in sorted(stored, key=lambda r: str(r.get("id"))):
+        hit = next((r for r in free if _session_core(r, keys) == _session_core(old, keys)), None)
+        if hit is None:
+            pending.append(old)
+            continue
+        free.remove(hit)
+        moved[str(old.get("id"))] = hit.get("id")
+    for old in pending:
+        hit = next((r for r in free if _session_core(r, twin_keys) == _session_core(old, twin_keys)), None)
+        if hit is not None:
+            free.remove(hit)
+            moved[str(old.get("id"))] = hit.get("id")
     carried = [dict(t, session_id=moved[str(t.get("session_id"))]) for t in cascaded
                if str(t.get("session_id")) in moved]
     return aligned, carried
 
 
+def _protected_stored_tier(t: Dict[str, Any], identified: bool) -> bool:
+    """FW5 (H-3): a stored tier our read could not evidence stays only when it carries its OWN provenance (evidence_url +
+    own_page / strong identity) AND tonight's page does not identify the event (so the miss may be the read's)."""
+    return (not identified) and bool(t.get("evidence_url")) and t.get("evidence_identity") in PROVENANCE_IDENTITIES
+
+
+def _stored_tier_evidenced(t: Dict[str, Any], conf: Dict[str, Any], ctx) -> bool:
+    """FW5 (H-3): the stored tier's amount sits next to its label in a fee section of tonight's own_page / STRONG texts."""
+    probe = {k: v for k, v in t.items() if k not in _ROW_BOOKKEEPING_COLUMNS and k != "evidence_text"}
+    try:
+        return bool(data_contract.check_tiers([probe], conf, ctx).kept)
+    except Exception:  # noqa: BLE001 - a tier that cannot be judged is not evidenced
+        return False
+
+
 def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=None, conf: Optional[Dict[str, Any]] = None,
-                          carried: Optional[List[Dict[str, Any]]] = None) -> Dict[str, int]:
+                          carried: Optional[List[Dict[str, Any]]] = None, purge_only: bool = False) -> Dict[str, int]:
     """Contract-on tier write of the scraper (C2b). check_tiers runs BEFORE anything is deleted:
       * the new set keeps >= 1 tier: it replaces the stored tiers, except a stored tier identical to a proposal refused only
         for an evidence miss (EVIDENCE_MISS_CODES: our read did not find it) - that one stays. Removed stored tiers are
@@ -1062,6 +1106,14 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
         the evidence columns are equal too (identical nightly re-reads are silent).
     `carried`: stored tiers of replaced course sessions (replace_course_sessions); they count as stored and are re-inserted
     when they stay. Refused proposals are copied as before (old_value NULL). Deletes only the copied ids (S-M5).
+    FW5 (H-3) - which stored tiers our read could not evidence still stay:
+      * a stored tier stays only when it is evidenced on tonight's own_page / STRONG texts (check_tiers on the stored tier),
+        or it is PROTECTED: it carries its own provenance (evidence_url + own_page / strong) AND tonight's page does NOT
+        identify the event (ctx.identifies_event). When the page identifies the event, an unevidenced stored tier goes
+        (copied `stored_tier_unevidenced`) - also the twin of a proposal refused for an evidence miss.
+      * `purge_only=True` (the scraper read no tiers to judge: an empty parse on a non-destructive source, a batch without
+        provenance): the static purge only - stored tiers failing tier_static_reason go, every other stays.
+      * the static purge (tier_static_reason) runs on every stored tier in every case.
     Returns counts {kept, kept_stored, removed, refused, identical}. OFF: the old delete + insert."""
     tiers = list(tiers or [])
     carried = list(carried or [])
@@ -1075,7 +1127,11 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
     quarantine.require(supabase)
     conf = conf if conf is not None else (_read_conference(conference_id) or {})
     stored = supabase.table("pricing_tiers").select("*").eq("conference_id", conference_id).execute().data or []
+    if purge_only:
+        tiers = []
     kept, rejected, field_rejections = _check_tiers_boundary(tiers, conf, ctx) if tiers else ([], [], [])
+    identified = bool(ctx.identifies_event(conf.get("conference_name")))
+    unevidenced: Dict[int, bool] = {}
     static_bad = {}
     for t in stored + carried:
         why = data_contract.tier_static_reason(t, conf, ctx)
@@ -1095,11 +1151,22 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
                 if id(x) in taken or id(x) in static_bad or _tier_core(x) != _tier_core(t) or _tier_core(x) in kept_cores:
                     continue
                 taken.add(id(x))
-                (stay_db if any(x is y for y in stored) else stay_carried).append(x)
+                if _protected_stored_tier(x, identified):
+                    (stay_db if any(x is y for y in stored) else stay_carried).append(x)
+                else:
+                    unevidenced[id(x)] = True
                 break
-    else:
+    elif purge_only:
         stay_db = [x for x in stored if id(x) not in static_bad]
         stay_carried = [x for x in carried if id(x) not in static_bad]
+    else:
+        for x in stored + carried:
+            if id(x) in static_bad:
+                continue
+            if _protected_stored_tier(x, identified) or _stored_tier_evidenced(x, conf, ctx):
+                (stay_db if any(x is y for y in stored) else stay_carried).append(x)
+            else:
+                unevidenced[id(x)] = True
     remove = [x for x in stored if not any(x is y for y in stay_db)]
     result_cores = sorted(map(_tier_core, kept + stay_db + stay_carried), key=repr)
     identical = (not carried and bool(stored) and result_cores == sorted(map(_tier_core, stored), key=repr))
@@ -1117,6 +1184,8 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
         return {"kept": len(kept), "kept_stored": len(stay_db), "removed": 0, "refused": len(rejected), "identical": 1}
     for x in remove:
         why = static_bad.get(id(x))
+        if why is None and unevidenced.get(id(x)):
+            why = (STORED_TIER_UNEVIDENCED, "the page identifies the event and does not show this price next to its label")
         code = why[0] if why else REPLACED_BY_CONTRACT
         _log_rejection(ctx, source_id, f"conference={conference_id} stored tier={str(x.get('tier_label'))[:40]!r}",
                        "pricing_tiers", None, code, why[1] if why else "replaced by the new contract-kept set")

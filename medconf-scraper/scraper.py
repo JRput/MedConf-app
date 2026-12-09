@@ -341,7 +341,7 @@ def _verdict_fingerprint(cleaned: dict, existing: Optional[dict], tiers: list, c
     return out
 
 
-def _degraded_read(page_html: Optional[str], titles, own_texts=()) -> Optional[str]:
+def _degraded_read(page_html: Optional[str], titles, own_texts=(), ignore=()) -> Optional[str]:
     """Fix wave 3 (C1): why the event's own page as read tonight is not a usable read of THIS event, or None.
     'challenge' (a bot-check / interstitial: browser.looks_like_challenge on the HTML, or challenge text that does not
     name the event), 'thin_page' (visible body text under evidence.MIN_PAGE_TEXT_CHARS), 'not_this_event' (the body names
@@ -349,13 +349,18 @@ def _degraded_read(page_html: Optional[str], titles, own_texts=()) -> Optional[s
     <title> of a JS shell names the event while its body is empty). `own_texts`: other texts of the event's OWN page the
     extractor read this run (captured fetches of the own URL, e.g. the rendered innerText): one usable own-page text is
     enough. No own-page text at all (an API-fed extractor) -> None: the contract itself then refuses no kept value
-    (ContractContext.identifies_event)."""
+    (ContractContext.identifies_event).
+    FW5: `titles` are the stored title and the listing title only (M-3: never the name the extractor read off the page);
+    `ignore` the source's society tokens (a society name alone never identifies); the MAIN content (evidence.main_text: nav /
+    footer / site header removed) is judged (M-1: a title + "Loading..." + menu render is 'thin_page'). `own_texts` items may
+    be (text, html) pairs."""
     titles = [t for t in titles if t]
 
-    def judge(text: str) -> Optional[str]:
-        reasons = [evidence_mod.degraded_reason(text, t) for t in titles]
+    def judge(text: str, main: Optional[str] = None) -> Optional[str]:
+        reasons = [evidence_mod.degraded_reason(text, t, main_text=main, ignore=ignore) for t in titles]
         if not reasons:
-            return "thin_page" if len(text.strip()) < evidence_mod.MIN_PAGE_TEXT_CHARS else None
+            base = main if main is not None else text
+            return "thin_page" if len(base.strip()) < evidence_mod.MIN_PAGE_TEXT_CHARS else None
         if any(r is None for r in reasons):
             return None
         return "challenge" if "challenge" in reasons else reasons[0]
@@ -367,12 +372,16 @@ def _degraded_read(page_html: Optional[str], titles, own_texts=()) -> Optional[s
             challenged = looks_like_challenge(page_html)
         except Exception:  # noqa: BLE001
             challenged = False
-        r = "challenge" if challenged else judge(evidence_mod.body_text(page_html))
+        r = "challenge" if challenged else judge(evidence_mod.body_text(page_html), evidence_mod.main_text(page_html))
         if r is None:
             return None
         found.append(r)
     for t in own_texts or ():
-        r = judge(t or "")
+        if isinstance(t, (tuple, list)):
+            text, html = (t[0] or ""), (t[1] if len(t) > 1 else "")
+            r = judge(text, evidence_mod.main_text(html) if html else None)
+        else:
+            r = judge(t or "")
         if r is None:
             return None
         found.append(r)
@@ -381,7 +390,25 @@ def _degraded_read(page_html: Optional[str], titles, own_texts=()) -> Optional[s
     return "challenge" if "challenge" in found else found[0]
 
 
-def _captured_corpus(captured, row: dict, own_urls, declared_urls=()) -> list:
+def _main_h1(html: str) -> str:
+    """FW5 (H-2): the first non-empty <h1> of the page's main content (site chrome removed); '' when there is none."""
+    if not html:
+        return ""
+    h = re.sub(r"(?is)<head\b.*?</head\s*>", " ", html)
+    h = re.sub(r"(?is)<(script|style|noscript|template)\b.*?</\1\s*>", " ", h)
+    h = re.sub(r"(?is)<header\b.*?</header\s*>",
+               lambda m: " " if (re.search(r"(?i)<nav\b", m.group(0)) or len(re.findall(r"(?i)<a\b", m.group(0))) >= 6)
+               else m.group(0), h)
+    h = re.sub(r"(?is)<(nav|footer|aside)\b.*?</\1\s*>", " ", h)
+    for m in re.finditer(r"(?is)<h1\b[^>]*>(.*?)</h1\s*>", h):
+        t = " ".join(evidence_mod.text_from_html(m.group(1)).split())
+        if t:
+            return t
+    return ""
+
+
+def _captured_corpus(captured, row: dict, own_urls, declared_urls=(), *, shell_titles=(), shared_urls=(),
+                     ignore=()) -> list:
     """Fix wave 3 (C2): the pages the extractor fetched itself (evidence.capture_pages), each with its identity:
       own_page  the URL is the event's own page (shell booking URL, the page the browser landed on, the stored source_url);
       strong    extractors/discovery.page_identity is STRONG for the row, or the URL sits strictly under the event's own
@@ -390,7 +417,12 @@ def _captured_corpus(captured, row: dict, own_urls, declared_urls=()) -> list:
                 the extractor emitted) - or a page under that site's path - whose page names the event and is not
                 rejected (ACEP microsite, EANM congress site);
       dropped   everything else (a REJECTED page: another edition / another event; a WEAK page).
-    Level 2 (recorded in the fix-wave-3 report)."""
+    Level 2 (recorded in the fix-wave-3 report).
+    FW5 (H-2): a declared page counts only when its MAIN <h1> names the event (a heading / <title> elsewhere does not) with
+    at least one distinctive token (society tokens `ignore` alone never do); a bare-host declared URL (a homepage) may count
+    itself but never roots its whole host; a URL shared by >= 2 live rows of the source (`shared_urls`: url keys) is never a
+    declared event site and roots nothing; page_identity gets the source's other titles (`shell_titles`), so a page naming another event of the source is
+    REJECTED. Each text carries its main content (evidence.main_text) for place evidence (H-1)."""
     if not captured:
         return []
     try:
@@ -400,9 +432,11 @@ def _captured_corpus(captured, row: dict, own_urls, declared_urls=()) -> list:
         return []
     own_keys = {_url_key(u) for u in own_urls if u}
     own_paths = [p for p in (discovery._own_path(u) for u in own_urls if u) if p]
-    declared = [u for u in declared_urls if u and _url_key(u) not in own_keys]
+    shared = {k for k in (shared_urls or ()) if k}
+    declared = [u for u in declared_urls if u and _url_key(u) not in own_keys and _url_key(u) not in shared]
     declared_keys = {_url_key(u) for u in declared}
     title = row.get("conference_name")
+    others = [t for t in (shell_titles or ()) if t]
 
     def fields(c):
         if isinstance(c, dict):
@@ -410,41 +444,48 @@ def _captured_corpus(captured, row: dict, own_urls, declared_urls=()) -> list:
         return getattr(c, "url", None), getattr(c, "text", None), getattr(c, "html", "") or "", getattr(c, "kind", "page") or "page"
 
     def names_event(html, text):
-        # a declared site page must name the event in its own headings / <title> (not merely somewhere in the body:
-        # a congress site mentions every course of its society)
-        tm = re.search(r"(?is)<title[^>]*>(.*?)</title>", html or "")
-        heads = " ".join(evidence_mod.main_headings(html)) + " " + (tm.group(1) if tm else "")
-        return bool(heads.strip()) and evidence_mod.identifies_event(heads, title) is True
+        # FW5 (H-2): a declared site page must name the event in its MAIN <h1> (a congress / society site mentions every
+        # course of its society in menus, side headings and its <title>)
+        h1 = _main_h1(html)
+        return bool(h1) and evidence_mod.identifies_event(h1, title, ignore) is True
 
-    # declared roots (the event site the extractor read from the own page) that name the event: their sub-pages inherit
+    # declared roots (the event site the extractor read from the own page) that name the event: their sub-pages inherit.
+    # FW5: never a whole host - a bare-host declared URL roots nothing.
     roots = []
     for c in captured:
         url, text, html, _k = fields(c)
         if url and text and _url_key(url) in declared_keys and names_event(html, text):
             p = discovery._own_path(url)
-            roots.append(p if p else (discovery._host(url), ""))
+            if p:
+                roots.append(p)
     out = []
     for c in captured:
         url, text, html, kind = fields(c)
         if not url or not text:
             continue
         heads = evidence_mod.main_headings(html) if html else ()
+        main = evidence_mod.main_text(html) if html else None
         if _url_key(url) in own_keys:
             out.append(evidence_mod.EvidenceText(url, "own_page", "structured" if kind == "structured" else "page", text,
-                                                 heads))
+                                                 heads, main))
             continue
         try:
-            verdict, why = discovery.page_identity(row, url, html, text, own=own_paths)
+            verdict, why = discovery.page_identity(row, url, html, text, own=own_paths, shell_titles=others)
         except Exception as e:  # noqa: BLE001
             verdict, why = discovery.REJECTED, f"identity error {type(e).__name__}"
         if verdict == discovery.REJECTED:
             logger.info(f"  evidence: captured {url} dropped ({why})")
             continue
         strong = verdict == discovery.STRONG or discovery._under_own_path(url, own_paths)
-        if not strong:
+        if _url_key(url) in shared and not discovery._under_own_path(url, own_paths):
+            # FW5 (H-2): a URL several rows of the source declare (a society / school homepage) is never STRONG for one
+            strong, why = False, "shared_declared_url"
+        elif not strong and why == "other_shell_in_body":
+            pass                    # FW5 (H-2): the page names another event of this source: never a declared event site
+        elif not strong:
             if _url_key(url) in declared_keys:
                 strong = names_event(html, text)
-            elif any(discovery._host(url) == h and (not p or discovery._under_own_path(url, [(h, p)])) for h, p in roots):
+            elif any(discovery._under_own_path(url, [(h, p)]) for h, p in roots):
                 strong = True
             elif any(discovery._under_own_path(url, [p]) for p in
                      (discovery._own_path(u) for u in declared) if p):
@@ -454,7 +495,7 @@ def _captured_corpus(captured, row: dict, own_urls, declared_urls=()) -> list:
             logger.info(f"  evidence: captured {url} dropped ({why})")
             continue
         out.append(evidence_mod.EvidenceText(url, "strong", "structured" if kind == "structured" else "subpage", text,
-                                             heads))
+                                             heads, main))
     return out
 
 
@@ -494,7 +535,8 @@ def _evidence_corpus(page_html, page_url, booking_url, disc_texts, ev_texts) -> 
             text = ""
         if text.strip():
             corpus.append(evidence_mod.EvidenceText(page_url or booking_url or "", "own_page", "page", text,
-                                                    evidence_mod.main_headings(page_html)))
+                                                    evidence_mod.main_headings(page_html),
+                                                    evidence_mod.main_text(page_html)))
     for t in disc_texts or []:
         if isinstance(t, dict) and t.get("text"):
             corpus.append(evidence_mod.EvidenceText(t.get("url") or "", t.get("identity") or "strong",
@@ -540,6 +582,14 @@ def _url_key(u) -> Optional[str]:
         return None
     host = (p.hostname or "").lower().removeprefix("www.")
     return f"{host}{p.path.rstrip('/').lower()}" if host else None
+
+
+def _host_of(u) -> str:
+    from urllib.parse import urlsplit
+    try:
+        return (urlsplit(str(u or "").strip()).hostname or "").lower().removeprefix("www.")
+    except ValueError:
+        return ""
 
 
 def _name_key(name) -> str:
@@ -642,10 +692,37 @@ class _ContractRun:
         self.dup_skipped: List[int] = []
         self.outcomes: Dict[str, int] = {}
         self.live_index: Optional[Dict[Any, int]] = None   # None = unknown: un-archiving refused (fail closed)
+        # FW5 (M-3 / H-2 / LOW e): the source's society tokens, listing host, every event title it lists (live rows + tonight's
+        # shells) and which declared (organiser / booking) URLs several of its rows share
+        self.society = evidence_mod.society_tokens(source.get("society"), source.get("source_name"), source.get("name"))
+        self.listing_hosts = {h for h in (_host_of(source.get("base_url")),) if h}
+        self.titles: List[str] = []
+        self._declared: Dict[str, set] = {}
+
+    def note_declared(self, key, url) -> None:
+        """Count one row / shell (`key`) declaring `url` as its organiser / booking site (FW5 H-2)."""
+        k = _url_key(url)
+        if k and key is not None:
+            self._declared.setdefault(k, set()).add(str(key))
+
+    def note_titles(self, titles) -> None:
+        for t in titles or ():
+            if t and t not in self.titles:
+                self.titles.append(t)
+
+    def shared_urls(self, row_key) -> set:
+        """Declared URL keys that at least one OTHER row / shell of the source declares too (FW5 H-2: >= 2 rows)."""
+        me = str(row_key)
+        return {k for k, ids in self._declared.items() if ids - {me}}
 
     def index_live(self, live: List[dict]) -> None:
         idx: Dict[Any, int] = {}
+        self.note_titles([r.get("conference_name") for r in live])
         for r in live:
+            key = _url_key(r.get("source_url")) or r.get("id")
+            for u in {r.get("organiser_url"), r.get("booking_url")}:
+                if u and _url_key(u) != _url_key(r.get("source_url")):
+                    self.note_declared(key, u)
             k = _url_key(r.get("source_url"))
             if k:
                 idx[("url", k)] = r["id"]
@@ -762,11 +839,13 @@ class _ContractRun:
         except Exception as e:  # noqa: BLE001
             logger.warning(f"  mark_detail_read failed for id={conference_id}: {type(e).__name__}: {e}")
 
-    def ctx(self, *, corpus, authoritative, sessions):
+    def ctx(self, *, corpus, authoritative, sessions, identity_titles=()):
         return data_contract.ContractContext(
             source_id=self.sid, writer="scraper", today=self.today, corpus=corpus,
             field_policy=self.field_policy, authoritative=set(authoritative or ()),
-            source_facts=self.source_facts, sessions=sessions)
+            source_facts=self.source_facts, sessions=sessions,
+            identity_titles=[t for t in identity_titles if t], society_tokens=set(self.society),
+            listing_hosts=set(self.listing_hosts))
 
     def stats(self) -> Dict[str, Any]:
         due = len(self.due_ids)
@@ -856,11 +935,12 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
     if cx is not None and existing:
         # Fix wave 3 (C1): a read that did not raise but is not a read of THIS event (challenge / cookie wall / partial
         # render / another page) is treated like a failed one: nothing is written, nothing deleted, the row is kept.
-        titles = [existing.get("conference_name"), merged.get("conference_name"), shell.get("title")]
+        # FW5 (M-3): the stored title and the listing title only - never the name the extractor read off this page
+        titles = [existing.get("conference_name"), shell.get("title")]
         own_keys = {_url_key(u) for u in (booking_url, page_url, existing.get("source_url")) if u}
-        own_texts = [getattr(c, "text", "") for c in captured
+        own_texts = [(getattr(c, "text", ""), getattr(c, "html", "") or "") for c in captured
                      if not isinstance(c, dict) and _url_key(getattr(c, "url", None)) in own_keys]
-        degraded = _degraded_read(page_html, titles, own_texts)
+        degraded = _degraded_read(page_html, titles, own_texts, ignore=cx.society)
         if degraded is None and cx.nav_challenges() > nav0:
             degraded = "challenge_during_read"
         if degraded:
@@ -1074,12 +1154,21 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
             authoritative.add("specialty")
         id_row = {**_existing_row(existing), **{k: v for k, v in cleaned.items() if v not in (None, "")}}
         corpus = _evidence_corpus(page_html, page_url, booking_url, disc_texts, ev_texts)
+        row_key = _url_key((existing or {}).get("source_url") or booking_url)
+        for u in {cleaned.get("organiser_url"), cleaned.get("booking_url")}:
+            if u and _url_key(u) not in (row_key, _url_key(booking_url)):
+                cx.note_declared(row_key, u)
         corpus += _captured_corpus(
             captured, id_row,
             own_urls=[booking_url, page_url, (existing or {}).get("source_url"), cleaned.get("source_url")],
-            declared_urls=[cleaned.get("organiser_url"), cleaned.get("booking_url")])
+            declared_urls=[cleaned.get("organiser_url"), cleaned.get("booking_url")],
+            shell_titles=[t for t in cx.titles if _name_key(t) not in
+                          {_name_key((existing or {}).get("conference_name")), _name_key(shell.get("title")),
+                           _name_key(cleaned.get("conference_name"))}],
+            shared_urls=cx.shared_urls(row_key), ignore=cx.society)
         ctx = cx.ctx(corpus=corpus, authoritative=authoritative,
-                     sessions=(future_sessions if sessions is not None else (stored_future or None)))
+                     sessions=(future_sessions if sessions is not None else (stored_future or None)),
+                     identity_titles=([existing.get("conference_name"), shell.get("title")] if existing else []))
         dh = detail_hash(payload, _verdict_fingerprint(cleaned, _existing_row(existing) if existing else None,
                                                        tiers, ctx))
         if existing:
@@ -1217,8 +1306,11 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                     t["session_id"] = idx_to_session_id[sidx]
             if not tiers_rejected and (tiers or carried or not (refresh_days or keep_stored)):
                 replace_pricing_tiers(conference_id, tiers, ctx=ctx, conf=conf_row, carried=carried)
-            elif carried:
-                replace_pricing_tiers(conference_id, [], ctx=ctx, conf=conf_row, carried=carried)
+            elif existing or carried:
+                # FW5 (H-3): no tiers to judge tonight (empty parse on a non-destructive source / a batch without
+                # provenance): the static purge still runs on the stored tiers (deny-list, not a ticket, other edition,
+                # centre charge, FIELD_POLICY); every other stored tier stays
+                replace_pricing_tiers(conference_id, [], ctx=ctx, conf=conf_row, carried=carried, purge_only=True)
             tiers_written = True
         else:
             tiers_written = False
@@ -1504,6 +1596,12 @@ def _contract_loop(agent, source, shells, cx: _ContractRun, existing_cache, hook
     refresh_days, always_redetail = common["refresh_days"], common["always_redetail"]
     items: List[dict] = []
     listed: set = set()
+    cx.note_titles([sh.get("title") for sh in shells])
+    for sh in shells:
+        key = _url_key(sh.get("booking_url"))
+        for u in {sh.get("organiser_url")}:
+            if u and key and _url_key(u) != key:
+                cx.note_declared(key, u)
     for idx, shell in enumerate(shells):
         booking_url, new_hash, existing, via_hook, listing_trigger = _shell_decision(
             source, shell, existing_cache, refresh_days, hook_allowed_ids, always_redetail)

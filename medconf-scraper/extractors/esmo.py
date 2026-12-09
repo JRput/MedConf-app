@@ -473,9 +473,22 @@ def registration_tables_text(decoded: str) -> List[str]:
     return out
 
 
+def _landed_url(br: Any, requested: Optional[str]) -> Optional[str]:
+    """FW5 (H-2): the URL the shared browser actually landed on after `br.navigate(requested)` (redirects / JS routing),
+    else the requested one."""
+    try:
+        u = getattr(getattr(br, "page", None), "url", None)
+        if isinstance(u, str) and u.startswith(("http://", "https://")):
+            return u
+    except Exception:  # noqa: BLE001
+        pass
+    return requested
+
+
 def _record_page(url: Optional[str], html: Optional[str] = None, text: Optional[str] = None) -> None:
     """Brief F fix wave 3 (C2): a page this extractor parses values from enters the data-contract evidence corpus
-    (evidence.record_page; a no-op outside a contract detail extraction)."""
+    (evidence.record_page; a no-op outside a contract detail extraction). Browser pages are recorded under the URL the
+    browser LANDED on (_landed_url, FW5 H-2)."""
     if not url:
         return
     try:
@@ -997,7 +1010,7 @@ class ESMOExtractor(BaseExtractor):
                 rendered_text = br.page.evaluate(
                     "() => document.body.innerText || ''"
                 ) or ""
-                _record_page(url, text=rendered_text)
+                _record_page(_landed_url(br, url), text=rendered_text)
                 # Look for known sub-page links on this event (venue,
                 # registration, abstracts). ESMO's larger congresses expose
                 # each of these as a dedicated /base/<slug> page. Smaller
@@ -1047,7 +1060,7 @@ class ESMOExtractor(BaseExtractor):
                 reg_text = br.page.evaluate(
                     "() => document.body.innerText || ''"
                 ) or ""
-                _record_page(locals()["registration_subpage_url"], text=reg_text)
+                _record_page(_landed_url(br, locals()["registration_subpage_url"]), text=reg_text)
                 reg_tiers = _pricing_from_registration_text(reg_text)
                 if reg_tiers:
                     out["pricing_tiers"] = reg_tiers
@@ -1067,7 +1080,7 @@ class ESMOExtractor(BaseExtractor):
                 abs_text = br.page.evaluate(
                     "() => document.body.innerText || ''"
                 ) or ""
-                _record_page(locals()["abstracts_subpage_url"], text=abs_text)
+                _record_page(_landed_url(br, locals()["abstracts_subpage_url"]), text=abs_text)
                 # Look for "Submission Deadline: <date>" or similar
                 m = re.search(
                     r"(?:submission\s+deadline|deadline\s+for\s+(?:abstract\s+)?submission|"
@@ -1115,7 +1128,7 @@ class ESMOExtractor(BaseExtractor):
                     venue_text = br.page.evaluate(
                         "() => document.body.innerText || ''"
                     ) or ""
-                    _record_page(venue_subpage_url, text=venue_text)
+                    _record_page(_landed_url(br, venue_subpage_url), text=venue_text)
                     v = _extract_venue_from_paragraphs(venue_text)
                     if v:
                         out["venue_name"] = v

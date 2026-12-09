@@ -430,6 +430,30 @@ def _microsite_venue(text: str) -> Optional[str]:
     return m.group(1).strip() if m else None
 
 
+def api_evidence_text(shell: Dict[str, Any]) -> str:
+    """FW5 (M-2): the values this event's shell took from the calendar API (api/events/currentevents), one keyed line each.
+    Only what the API itself states: start / end date, CME hours, city (or the venue the API put in its City field),
+    state / country region, format. The API's street Address is NOT included (a street is never a venue: investigations
+    item 1), so a stored street-as-venue can never be evidenced by it."""
+    lines = [f"ACEP calendar listing ({API_URL})"]
+    if shell.get("start_date"):
+        lines.append(f"Start date: {shell['start_date']}")
+    if shell.get("end_date"):
+        lines.append(f"End date: {shell['end_date']}")
+    if shell.get("cpd_points") is not None:
+        hrs = shell["cpd_points"]
+        lines.append(f"CME hours: {int(hrs) if float(hrs).is_integer() else hrs}")
+    if shell.get("venue_name") and not _bad_venue(shell["venue_name"], shell.get("city")):
+        lines.append(f"Venue: {shell['venue_name']}")
+    if shell.get("city"):
+        lines.append(f"City: {shell['city']}")
+    if shell.get("region"):
+        lines.append(f"Region: {shell['region']}")
+    if shell.get("event_format"):
+        lines.append(f"Format: {shell['event_format']}")
+    return "\n".join(lines) if len(lines) > 1 else ""
+
+
 class AcepExtractor(BaseExtractor):
     """ACEP master calendar — JSON API listing + server-rendered detail pages."""
 
@@ -639,6 +663,12 @@ class AcepExtractor(BaseExtractor):
         dm = re.search(r'(?is)<div[^>]*class="[^"]*mcEvent-description[^"]*"[^>]*>(.*?)</div>', html)
         body = _flatten(dm.group(1)) if dm else (shell.get("description_hint") or "")
         result.update(self._soft_fields(title, body, shell, llm_call))
+        api = api_evidence_text(shell)
+        if api:
+            # FW5 (M-2): the calendar API is ACEP's own structured record of this event: its CME hours, city and dates enter
+            # the data-contract corpus (own_page, structured) under the event's own page URL. Forwarded only for
+            # data-contract sources (llm_agent._CONTRACT_DETAIL_KEYS); never stored.
+            result["_evidence_texts"] = [{"url": url, "identity": "own_page", "kind": "structured", "text": api}]
         return result
 
     # ------------------------------------------------------------------ #

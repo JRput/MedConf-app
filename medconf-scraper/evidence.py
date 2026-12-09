@@ -54,8 +54,10 @@ Page identity of the own page (fix wave 3, C1; pure, shared by scraper.py and da
         event while its body shows nothing).
     title_tokens(title) -> the distinctive words of an event title (>= 4 letters, or a 3+ capital acronym; event-kind
         words, months and years left out; all >= 4-letter words when nothing distinctive is left).
-    identifies_event(text, title) -> True / False / None (None = the title has no usable word: cannot judge).
-        True when at least half (min 1) of the title tokens are words of `text` (plural-insensitive).
+    identifies_event(text, title, ignore=()) -> True / False / None (None = the title has no usable word: cannot judge).
+        True when at least half (min 1) of the title tokens are words of `text` (plural-insensitive) AND - when the title
+        has a distinctive token (not a society token in `ignore`, not GENERIC_TITLE_WORDS) - one of those is (FW5, M-3).
+    main_text(html) / content_chars(text, titles) / society_tokens(*names): FW5 helpers (see each).
     degraded_reason(text, title) -> None | 'challenge' | 'thin_page' | 'not_this_event'
         a bot-check / cookie-wall text that does not name the event, a text under MIN_PAGE_TEXT_CHARS, or a text that
         does not identify the event. None = a usable read of THIS event's page.
@@ -72,11 +74,15 @@ Page capture (fix wave 3, C2): every page an extractor fetches and parses values
     token must be on the amount's own line (its row header) - this is what catches a price stored
     under the previous row's label.
   * dates: the field's label words within 200 characters before / 80 after the date.
-  * places: a location word (venue, location, address, held at/in, takes place, where, ...) within
-    200 characters before / 100 after, OR one of the event's own dates in that window (header
-    block), OR a `near` string (for a city: its evidenced venue). A bare footer address has none.
-  * CPD: a CPD / credit / point / hour unit on the SAME line within 60 characters.
-  * 'structured' texts carry their own keys: presence of the value is enough there.
+  * places (FW5, H-1): judged on the text's MAIN content (EvidenceText.main) when known; lines naming a registered
+    office / company or charity number / head office / copyright are blanked (and the address line under a label-only
+    "Registered Office Address :"). A location word (venue, location, address, held at/in, takes place, where, ...) in
+    the SAME sentence of the place's line, or a label-only line ("Venue", "Location of the event") right above it; OR
+    one of the event's own dates on the place's line or the line above / below (header block); OR a `near` string (a
+    city's evidenced venue) on the line or up to 3 lines above. A numeric-only first comma segment ("75, ...") never
+    matches alone.
+  * CPD: a CPD / credit / point / hour unit on the SAME line within 60 characters (structured texts too, FW5 M-2).
+  * 'structured' texts carry their own keys: presence of the value is enough there (CPD: with its key on the line).
 """
 
 from __future__ import annotations
@@ -96,6 +102,7 @@ __all__ = [
     "MONEY_FIELDS", "DATE_FIELDS", "PLACE_FIELDS", "NUMBER_FIELDS", "SNIPPET_MAX",
     "main_headings", "norm_heading", "body_text", "title_tokens", "identifies_event", "degraded_reason",
     "MIN_PAGE_TEXT_CHARS", "CapturedPage", "capture_pages", "capturing", "record_page",
+    "main_text", "content_chars", "society_tokens", "GENERIC_TITLE_WORDS", "MIN_CONTENT_CHARS", "MIN_MAIN_TEXT_CHARS",
 ]
 
 IDENTITIES_OK = ("own_page", "strong")
@@ -116,6 +123,8 @@ class EvidenceText:
     kind: str = "page"
     text: str = ""
     headings: Tuple[str, ...] = ()        # the page's real (main-content) headings; () = unknown
+    main: Optional[str] = None            # FW5 (H-1): the page's MAIN content as text (main_text: nav / footer / aside /
+                                          # site-chrome header removed); None = unknown (built from text only)
 
 
 @dataclass(frozen=True)
@@ -214,7 +223,7 @@ def _usable(corpus: Iterable[EvidenceText], identities: Sequence[str]) -> List[E
     for e in corpus or ():
         if isinstance(e, dict):
             e = EvidenceText(e.get("url") or "", e.get("identity") or "", e.get("kind") or "page", e.get("text") or "",
-                             tuple(e.get("headings") or ()))
+                             tuple(e.get("headings") or ()), e.get("main"))
         if e.identity in identities and e.text:
             out.append(e)
     return out
@@ -506,29 +515,95 @@ def _iter_date(field, value, corpus, label_hint):
                 yield _ev(field, d.isoformat(), text, s, en, e, "date", hit)
 
 
+# FW5 (H-1, Level 2): a place is evidenced only by the event's MAIN content, never by a company footer. Lines naming a
+# registered office / company or charity number / head office / copyright are blanked before matching (and the line after a
+# label-only "Registered Office Address :" line, which holds the address itself).
+_EXCLUDED_PLACE_LINE_RX = re.compile(
+    r"\bregistered\s+(?:office|address|in\s+(?:england|scotland|wales|ireland)|charity|company|no\b|number)|"
+    r"\bcompany\s+(?:no\b|number|registration|reg\b|name)|\bregistration\s+(?:no\b|number)|\bcountry\s+of\s+registration\b|"
+    r"\bcharity\s+(?:no\b|number|reg)|\bhead\s+office\b|\bheadquarters\b|\u00a9|\bcopyright\b|"
+    r"\ball\s+rights\s+reserved\b|\bvat\s+(?:no\b|number|reg)", re.I)
+# a line that only names a place label ("Venue", "Location:", "Primary venue", "Address") labels the line under it
+_PLACE_LABEL_LINE_RX = re.compile(
+    r"^\W*(?:(?:primary|event|course|conference|meeting|congress)\s+)?(?:venues?|location|address|where|venue\s+details|"
+    r"venue\s+(?:and|&)\s+travel|held\s+at|(?:venue|location)\s+(?:of|for)\s+the\s+(?:event|course|conference|meeting|"
+    r"congress|day))\W*$", re.I)
+_SENTENCE_END_RX = re.compile(r"[.!?](?=\s+[A-Z0-9])")
+
+
+def _place_text(e: "EvidenceText") -> str:
+    """The text a place is judged on (H-1): the main content when known, every excluded line blanked (same length)."""
+    text = _clean(e.main if e.main is not None else e.text)
+    lines = text.split("\n")
+    out, blank_next = [], False
+    for ln in lines:
+        if blank_next or _EXCLUDED_PLACE_LINE_RX.search(ln):
+            label_only = bool(_EXCLUDED_PLACE_LINE_RX.search(ln)) and (
+                ln.rstrip().endswith(":") or len(re.findall(r"[A-Za-z0-9]+", _EXCLUDED_PLACE_LINE_RX.sub(" ", ln))) <= 2)
+            blank_next = label_only and not blank_next
+            out.append(" " * len(ln))
+            continue
+        out.append(ln)
+    return "\n".join(out)
+
+
 def _place_patterns(place: str) -> List["re.Pattern[str]"]:
+    """The full place, plus its first comma segment when that segment has letters (H-1: never a numeric-only first segment -
+    "75, Bournemouth Road" must not match on "75"; then the first two segments are the short form)."""
     out = []
-    for cand in [place] + ([place.split(",")[0]] if "," in place else []):
+    segs = [x.strip() for x in place.split(",") if x.strip()]
+    cands = [place]
+    if len(segs) > 1:
+        if len(re.findall(r"[A-Za-z]", segs[0])) >= 3:
+            cands.append(segs[0])
+        elif len(segs) > 2 and len(re.findall(r"[A-Za-z]", segs[1])) >= 3:
+            cands.append(segs[0] + " " + segs[1])
+    for cand in cands:
         toks = fold(cand).split()
-        if not toks:
+        if not toks or not re.search(r"[a-z]{2}", " ".join(toks)):
             continue
         out.append(re.compile(r"(?<![a-z0-9])" + r"\s+".join(re.escape(t) for t in toks) + r"(?![a-z0-9])"))
     return out
 
 
+def _sentence_bounds(text: str, ls: int, le: int, s: int, en: int) -> Tuple[int, int]:
+    """The sentence of [s, en) inside its line [ls, le): a '.', '!' or '?' followed by a space and a capital / digit ends a
+    sentence, unless it closes a short abbreviation (St. / Dr. / Rd. / No.)."""
+    a, b = ls, le
+    for m in _SENTENCE_END_RX.finditer(text, ls, le):
+        if re.search(r"(?:^|\s)[A-Z][a-z]{0,2}$", text[max(ls, m.start() - 4):m.start()]):
+            continue
+        if m.end() <= s:
+            a = m.end()
+        elif m.start() >= en and b == le:
+            b = m.start()
+    return a, b
+
+
 def _place_label(text: str, ftext: str, s: int, en: int, dates, near_pats) -> Optional[str]:
-    a, b = max(0, s - 200), min(len(text), en + 100)
-    win = text[a:b]
-    lab = _PLACE_LABEL_RX.search(win)
+    """FW5 (H-1, Level 2): a location word in the SAME sentence of the same line, or a label-only line right above; one of
+    the event's own dates on the same line or the line above / below (the title / dates / venue header block); or the
+    evidenced venue (a city's `near`) on the same line or up to 3 lines above (an address block)."""
+    ls, le = _line_bounds(text, s)
+    sa, sb = _sentence_bounds(text, ls, le, s, en)
+    lab = _PLACE_LABEL_RX.search(text[sa:sb])
     if lab:
         return lab.group(0)
+    prev = _prev_lines(text, ls, 3)
+    if prev:
+        pa, pb = prev[0]
+        if _PLACE_LABEL_LINE_RX.match(text[pa:pb].strip() or "-"):
+            return text[pa:pb].strip()
+    nb = text.find("\n", le + 1)
+    block = [(ls, le)] + prev[:1] + ([(le + 1, len(text) if nb < 0 else nb)] if le < len(text) else [])
     for d in dates:
-        if _date_hits(win, d):
-            return d.isoformat()
-    fwin = ftext[a:b]
+        for a, b in block:
+            if _date_hits(text[a:b], d):
+                return d.isoformat()
+    na = prev[-1][0] if prev else ls
     for np in near_pats:
-        for nm in np.finditer(fwin):
-            if not (a + nm.start() <= s < a + nm.end()) and not (s <= a + nm.start() < en):
+        for nm in np.finditer(ftext, na, le):
+            if not (nm.start() <= s < nm.end()) and not (s <= nm.start() < en):
                 return nm.group(0)
     return None
 
@@ -541,7 +616,7 @@ def _iter_place(field, value, corpus, event_dates, near):
     near_pats = [p for n in (near or ()) if n for p in _place_patterns(str(n))[:1]]
     dates = [d for d in (_as_date(x) for x in (event_dates or ())) if d]
     for e in corpus:
-        text = _clean(e.text)
+        text = _clean(e.text) if e.kind == "structured" else _place_text(e)
         ftext = fold(text)
         for rx in pats:
             for m in rx.finditer(ftext):
@@ -570,14 +645,16 @@ def _iter_number(field, value, corpus):
             pos += len(line) + 1
             for m in _NUM_RX.finditer(line):
                 try:
-                    if abs(float(m.group(1).replace(",", ".")) - n) > 0.001:
+                    x = float(m.group(1).replace(",", "."))
+                    # FW5 (M-2): conferences.cpd_points is INTEGER - the validator stores 23.25 CME hours as 23 (half up);
+                    # the page's / API's decimal is the evidence of that stored integer
+                    if abs(x - n) > 0.001 and not (n.is_integer() and not x.is_integer() and int(x + 0.5) == int(n)):
                         continue
                 except ValueError:
                     continue
                 s = lstart + m.start()
-                if e.kind == "structured":
-                    yield _ev(field, value, text, s, s + len(m.group(1)), e, "number", None)
-                    continue
+                # FW5 (M-2): a structured text needs its CPD key on the line too ("CME hours: 23"); a bare number there
+                # (the day of an ISO date "2027-01-23") is no CPD evidence
                 u = _CPD_UNIT_RX.search(line[max(0, m.start() - 60): m.end() + 60])
                 if u:
                     yield _ev(field, value, text, s, s + len(m.group(1)), e, "number", u.group(0))
@@ -689,27 +766,122 @@ def title_tokens(title) -> List[str]:
     return toks
 
 
-def identifies_event(text: str, title) -> Optional[bool]:
-    """See the module docstring."""
+# FW5 (M-3, Level 2): words that every page of an oncology / society site carries - they never tell one event from another
+GENERIC_TITLE_WORDS = frozenset(_stem(w) for w in """
+cancer cancers oncology tumour tumours tumor tumors congress congresses annual conference meeting summit symposium
+international european world global national society college association academy federation institute research update
+clinical medical medicine health healthcare science sciences scientific education educational professional professionals
+physician physicians doctors network course courses event events programme program
+""".split())
+
+
+def society_tokens(*names) -> frozenset:
+    """FW5 (M-3): the identity tokens of a source's society code / name / listing name (scraper_sources.society, .name ...):
+    a title word that is one of these names the society, not the event."""
+    out = set()
+    for n in names:
+        if not n:
+            continue
+        out.update(_stem(a.lower()) for a in re.findall(r"\b[A-Z][A-Z0-9]{2,}\b", str(n)) if not a.isdigit())
+        out.update(_stem(w) for w in re.findall(r"[a-z][a-z'-]{2,}", fold(str(n))) if w not in _STOP)
+    return frozenset(out)
+
+
+def identifies_event(text: str, title, ignore=()) -> Optional[bool]:
+    """See the module docstring. FW5 (M-3): when the title has a DISTINCTIVE token (not a society token from `ignore`, not a
+    GENERIC_TITLE_WORDS word), at least one of those must be a word of `text` too ("ESMO Breast Cancer Annual Congress 2027"
+    is not identified by an ESMO gynaecological cancers page that shares only "ESMO" and "cancer")."""
     toks = title_tokens(title)
     if not toks:
         return None
     have = {_stem(w) for w in re.findall(r"[a-z0-9][a-z0-9'-]{2,}", fold(text or ""))}
     need = max(1, -(-len(toks) // 2))
-    return sum(1 for t in toks if t in have) >= need
+    if sum(1 for t in toks if t in have) < need:
+        return False
+    skip = set(ignore or ()) | GENERIC_TITLE_WORDS
+    distinct = [t for t in toks if t not in skip]
+    return (not distinct) or any(t in have for t in distinct)
 
 
-def degraded_reason(text: str, title) -> Optional[str]:
-    """See the module docstring."""
+MIN_MAIN_TEXT_CHARS = 150      # FW5 (M-1, Level 2): the main content (chrome removed) of a real page; SAM's sparsest real
+                               # pages have ~300, a "title + Loading..." render ~40
+MIN_CONTENT_CHARS = 20         # FW5 (M-1, Level 2): "no content beyond the title + nav" - a real but sparse page (SAM's
+                               # "12 December 2026 / Venue: Naas Hospital, Ireland" strip) keeps far more than this
+# a cookie / consent / "enable JavaScript" / newsletter banner line is page chrome, not event content
+_BANNER_LINE_RX = re.compile(r"\b(?:cookies?|consent|javascript|your\s+browser|privacy\s+(?:policy|settings)|accept\s+all|"
+                             r"newsletter|subscribe|sign\s+in|log\s*in|loading)\b", re.I)
+
+
+def _menu_line(ln: str) -> bool:
+    """A short navigation-shaped line. A line with a digit, a 'Label:' colon or a currency sign is data ("12 December 2026",
+    "Venue: Naas Hospital", "Cost £250"), never a menu item."""
+    s = ln.strip()
+    return (bool(s) and len(s.split()) <= 4 and len(s) <= 40 and not s.endswith((".", "?", "!"))
+            and not re.search(r"\d|:|[£$€¥]", s))
+
+
+def content_chars(text: str, titles=()) -> int:
+    """FW5 (M-1): characters of `text` that are real content - not a menu run (>= 3 consecutive short lines), not a line of
+    one or two words ("Loading...", "Register", "Share"), not a cookie / consent / JavaScript / newsletter banner line, not a
+    line that only repeats the event title."""
+    lines = [ln.strip() for ln in (text or "").split("\n")]
+    tset = [set(fold(str(t)).split()) for t in titles if t]
+    n, i = 0, 0
+    while i < len(lines):
+        j = i
+        while j < len(lines) and _menu_line(lines[j]):
+            j += 1
+        if j - i >= 3:
+            i = j
+            continue
+        ln = lines[i]
+        i += 1
+        words = fold(ln).split()
+        if len(words) <= 2 or _BANNER_LINE_RX.search(ln):
+            continue
+        if any(ws and set(words) <= ws | {w for w in words if w.isdigit()} for ws in tset):
+            continue
+        n += len(ln)
+    return n
+
+
+def degraded_reason(text: str, title, *, main_text: Optional[str] = None, ignore=()) -> Optional[str]:
+    """See the module docstring. FW5 (M-1): `main_text` (main_text(html), nav / footer / site header removed) under
+    MIN_MAIN_TEXT_CHARS, or a page with fewer than MIN_CONTENT_CHARS of content beyond the title / menus / one-word lines,
+    is 'thin_page' even when it names the event (a "Loading..." shell with its menu). `ignore`: society tokens (M-3)."""
     t = (text or "").strip()
-    ident = identifies_event(t, title)
+    ident = identifies_event(t, title, ignore)
     if _CHALLENGE_TEXT_RX.search(t[:5000]) and ident is not True:
         return "challenge"
     if len(t) < MIN_PAGE_TEXT_CHARS:
         return "thin_page"
+    if main_text is not None and len(main_text.strip()) < MIN_MAIN_TEXT_CHARS:
+        return "thin_page"
+    if content_chars(main_text if main_text is not None else t, [title]) < MIN_CONTENT_CHARS:
+        return "thin_page"
     if ident is False:
         return "not_this_event"
     return None
+
+
+_SITE_CHROME_LINKS = 6     # FW5 (H-1, Level 2): a <header> with a <nav> or this many links is the site's chrome
+
+
+def main_text(html: str) -> str:
+    """FW5 (H-1 / M-1): the visible text of the page's MAIN content: <head>, script / style, <nav>, <footer>, <aside> and the
+    site-chrome <header> (one holding a <nav> or >= _SITE_CHROME_LINKS links) removed. An event's own <header> (title, dates,
+    venue - SAM's event pages) is kept."""
+    if not html:
+        return ""
+    h = re.sub(r"(?is)<head\b.*?</head\s*>", " ", html)
+    h = re.sub(r"(?is)<(script|style|noscript|template|title)\b.*?</\1\s*>", " ", h)
+
+    def _hdr(m):
+        blk = m.group(0)
+        return " " if (re.search(r"(?i)<nav\b", blk) or len(re.findall(r"(?i)<a\b", blk)) >= _SITE_CHROME_LINKS) else blk
+    h = re.sub(r"(?is)<header\b.*?</header\s*>", _hdr, h)
+    h = re.sub(r"(?is)<(nav|footer|aside)\b.*?</\1\s*>", " ", h)
+    return text_from_html(h)
 
 
 # ---------------------------------------------------------------- page capture (fix wave 3, C2)

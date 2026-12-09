@@ -150,7 +150,10 @@ DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
     (FEE_EXAM, re.compile(
         r"\b(?:exam(?:ination)?s?\s+(?:fees?|entry|charges?)|re-?sits?|entry\s+fees?|assessment\s+fees?|application\s+fees?)\b", re.I)),
     (FEE_TRAVEL_GRANT, re.compile(
-        r"\b(?:grants?|bursar(?:y|ies)|scholarships?|stipends?|travel\s+awards?|awards?|prizes?|honorari(?:um|a)|salary)\b", re.I)),
+        r"\b(?:grants?|bursar(?:y|ies)|scholarships?|stipends?|travel\s+awards?|awards?|prizes?|honorari(?:um|a)|salary)\b|"
+        # FW5 (H-3): a travel-distance band ("Up to 100 km", "101 > 399 km", "over 400 miles") is a travel grant / allowance
+        # row (ESMO preceptorship travel-support table), never a ticket
+        r"\b\d+\s*(?:km|kms|kilomet(?:re|er)s?|miles?)\b", re.I)),
     (FEE_PER_DAY_EXTRA, re.compile(
         r"^\W*per[- ]day\b|\bper[- ]day\s+(?:charges?|supplements?|add[- ]?ons?|extras?|fees?)\b|\badd[- ]?ons?\b|"
         r"\bsupplements?\b|\badditional\s+(?:days?|nights?|workshops?|sessions?)\b|\bextra\s+(?:days?|nights?)\b|"
@@ -171,7 +174,10 @@ _INCLUDES_RX = re.compile(
     r"\((?:[^)]*?\b(?:incl\.?|includes?|included|including|inclusive|with)\b[^)]*)\)|"
     r"\b(?:incl\.?|includes?|including|inclusive\s+of)\b[^·;|\n]*|"
     r"(?<=\w)\s+(?:and|with|\+|&)\s+" + _MEAL_WORDS + r"(?:\s+(?:and|&|,)\s+" + _MEAL_WORDS + r")*(?:\s+included)?\b|"
-    r"\b" + _MEAL_WORDS + r"\s+(?:is\s+|are\s+)?included\b",
+    r"\b" + _MEAL_WORDS + r"\s+(?:is\s+|are\s+)?included\b|"
+    # FW5 (LOW c): "Trainee - accommodation included" / "Delegate, hotel included": an inclusion, the ticket is priced
+    r"\b(?:accommodation|hotel(?:\s+(?:stay|room|nights?))?|lodging|(?:\d+\s+)?nights?(?:'|\s+of)?\s+accommodation)\s+"
+    r"(?:is\s+|are\s+)?included\b",
     re.I)
 # "Early / Late / Standard booking fee" is the ticket price of that booking window (fix wave 3, M4), not an
 # administration charge; a bare "booking fee" still is.

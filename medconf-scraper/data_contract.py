@@ -43,6 +43,9 @@ ContractContext(source_id, writer, today=date.today(), corpus=[], field_policy={
                   location_* - are exempt).
     methods       {field: method} for field_evidence ('extractor'|'structured'|'discovery'|'remediator'|
                   'vision'|'llm'); default from writer / corpus kind.
+    identity_titles / society_tokens / listing_hosts   FW5 (M-3, LOW e): the stored + listing titles identity is judged on
+                  (never the page-derived name), the source's society tokens (never enough to identify an event) and the
+                  source's listing host(s) (url_listing_page).
     .page_read    True when the corpus holds an own_page text.
     .identifies_event(title)  fix wave 3 (C1): True when an own_page text identifies THIS event and is not degraded
                   (evidence.degraded_reason is None: no bot-check / cookie wall, at least MIN_PAGE_TEXT_CHARS, at least
@@ -98,7 +101,8 @@ Writer discipline:  DESCRIPTION_WRONG_WRITER (removed: a non-NULL description fr
                     REMEDIATOR_OVERWRITE (removed; F4),
                     AUTHORITATIVE_FIELD (removed), FIELD_POLICY (null), FEE_POLICY (tier rejected).
 Titles / URLs:      TITLE_NAVIGATION (reject_row), URL_NOT_HTTP / URL_DOCUMENT / URL_OTHER_EDITION
-                    (keep-old) on booking_url, organiser_url.
+                    (keep-old) on booking_url, organiser_url; URL_LISTING_PAGE (removed: the source's listing page never
+                    replaces a stored link to the event's own page / site on another host - FW5 LOW e).
 Dates:              DATE_NOT_ISO, DATE_OUT_OF_WINDOW (-1..+4 years of today), DATE_START_AFTER_END
                     (end_date) (all keep-old), DATE_TITLE_YEAR_MISMATCH (start_date + end_date; refuses only a NEW /
                     CHANGED date - a stored date always stays ('removed'); never for a course or a webinar / webcast,
@@ -119,7 +123,9 @@ Location / format:  LOCATION_FORMAT_FROM_TEXT (event_format set 'online' by loca
 Evidence:           NO_EVIDENCE (venue_name, city, abstract_deadline, cpd_points; keep-old; fees use
                     FEE_NO_EVIDENCE). Setting NULL never needs evidence.
 Abstracts:          ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE (same date on >= SITEWIDE_DEADLINE_MIN events of
-                    the source and not on this event's own page) (keep-old; abstract_open -> False).
+                    the source and not on this event's own page) (keep-old; abstract_open -> False - FW5 LOW b: also when
+                    only an abstract_deadline_note is left, unless an own_page / STRONG text shows an open call; a new note
+                    of that write is then refused).
 CPD:                CPD_OUT_OF_RANGE (0 < points <= CPD_MAX_PER_DAY x days; keep-old).
 Descriptions:       DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY (description_quality harmful reason),
                     DESCRIPTION_NOT_DESCRIBING (describes_event_strict) (keep-old).
@@ -149,7 +155,7 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-09.1"   # fix wave 3: C1 page identity, H1 headings, H2 sessions, M4 labels, title year
+CONTRACT_VERSION = "2026-12-09.2"   # FW5: place evidence on main content, identity tokens, stored-tier evidence, notes, listing URLs
 
 __all__ = [
     "CONTRACT_VERSION", "contract_on", "ContractContext", "Rejection", "ConferenceVerdict", "TierVerdict",
@@ -189,6 +195,7 @@ TITLE_NAVIGATION = "title_navigation"
 URL_NOT_HTTP = "url_not_http"
 URL_DOCUMENT = "url_document"
 URL_OTHER_EDITION = "url_other_edition"
+URL_LISTING_PAGE = "url_listing_page"
 # dates
 DATE_NOT_ISO = "date_not_iso"
 DATE_OUT_OF_WINDOW = "date_out_of_window"
@@ -231,7 +238,7 @@ EARLY_BIRD_AFTER_START = "early_bird_after_start"
 
 CONTRACT_REASON_CODES = (
     DESCRIPTION_WRONG_WRITER, REMEDIATOR_OVERWRITE, AUTHORITATIVE_FIELD, FIELD_POLICY, FEE_POLICY,
-    TITLE_NAVIGATION, URL_NOT_HTTP, URL_DOCUMENT, URL_OTHER_EDITION,
+    TITLE_NAVIGATION, URL_NOT_HTTP, URL_DOCUMENT, URL_OTHER_EDITION, URL_LISTING_PAGE,
     DATE_NOT_ISO, DATE_OUT_OF_WINDOW, DATE_START_AFTER_END, DATE_TITLE_YEAR_MISMATCH, DATE_FINISHED_ON_INSERT,
     SESSION_DATE_NOT_ISO, SESSION_START_AFTER_END, SESSION_OUT_OF_WINDOW, SESSION_FINISHED,
     SESSION_OUTSIDE_COURSE_WINDOW,
@@ -334,6 +341,9 @@ class ContractContext:
     sessions: Optional[List[dict]] = None
     flagged: Set[str] = field(default_factory=set)
     methods: Dict[str, str] = field(default_factory=dict)
+    identity_titles: List[str] = field(default_factory=list)   # FW5 (M-3): stored title + listing title (never the page's)
+    society_tokens: Set[str] = field(default_factory=set)      # FW5 (M-3): evidence.society_tokens of the source
+    listing_hosts: Set[str] = field(default_factory=set)       # FW5 (LOW e): host(s) of the source's own listing site
 
     def __post_init__(self):
         w = str(self.writer or "")
@@ -345,7 +355,7 @@ class ContractContext:
         for e in self.corpus or []:
             if isinstance(e, dict):
                 e = EvidenceText(e.get("url") or "", e.get("identity") or "", e.get("kind") or "page", e.get("text") or "",
-                                 tuple(e.get("headings") or ()))
+                                 tuple(e.get("headings") or ()), e.get("main"))
             corpus.append(e)
         self.corpus = corpus
         self.field_policy = dict(self.field_policy or {})
@@ -353,18 +363,25 @@ class ContractContext:
         self.flagged = set(self.flagged or ())
         self.source_facts = dict(self.source_facts or {})
         self.methods = dict(self.methods or {})
+        self.identity_titles = [str(t) for t in (self.identity_titles or []) if t]
+        self.society_tokens = set(self.society_tokens or ())
+        self.listing_hosts = {str(h).lower().removeprefix("www.") for h in (self.listing_hosts or ()) if h}
 
     @property
     def page_read(self) -> bool:
         return any(e.identity == "own_page" and (e.text or "").strip() for e in self.corpus)
 
-    def identifies_event(self, title) -> bool:
-        """C1: an own_page text that names THIS event and is not degraded (see the module docstring)."""
+    def identifies_event(self, title=None) -> bool:
+        """C1: an own_page text that names THIS event and is not degraded (see the module docstring). FW5 (M-3): judged
+        against `identity_titles` (the stored title and the listing title) when the caller set them - never the name the
+        extractor read off the page - else `title`; society tokens alone never identify; the main content (M-1) counts."""
+        titles = list(self.identity_titles) or [title]
         cache = self.__dict__.setdefault("_identifies", {})
-        key = str(title or "")
+        key = "\x00".join(str(t or "") for t in titles)
         if key not in cache:
             cache[key] = any(e.identity == "own_page" and (e.text or "").strip()
-                             and _evidence.degraded_reason(e.text, title) is None for e in self.corpus)
+                             and _evidence.degraded_reason(e.text, t, main_text=e.main, ignore=self.society_tokens) is None
+                             for e in self.corpus for t in titles)
         return cache[key]
 
     def own_page(self) -> List[EvidenceText]:
@@ -531,6 +548,45 @@ def url_problem(url, row: Optional[dict] = None) -> Optional[str]:
     if any(t in _ARCHIVE_SEGMENTS and t not in own_tokens for t in _path_tokens(path)):
         return URL_OTHER_EDITION
     return None
+
+
+def _host_of(u) -> str:
+    try:
+        return (urlsplit(str(u or "")).hostname or "").lower().removeprefix("www.")
+    except ValueError:
+        return ""
+
+
+def _site_of(host: str) -> str:
+    """The registrable site of a host: the last two labels, three under a two-letter country second level (org.uk, ac.uk)."""
+    labels = [x for x in (host or "").split(".") if x]
+    if len(labels) >= 3 and len(labels[-1]) == 2 and labels[-2] in ("co", "org", "ac", "gov", "nhs", "com", "net", "edu"):
+        return ".".join(labels[-3:])
+    return ".".join(labels[-2:])
+
+
+def _same_url(a, b) -> bool:
+    try:
+        pa, pb = urlsplit(str(a or "")), urlsplit(str(b or ""))
+    except ValueError:
+        return False
+    return (_host_of(a) and _host_of(a) == _host_of(b)
+            and pa.path.rstrip("/").lower() == pb.path.rstrip("/").lower())
+
+
+def _listing_url_over_event_site(old, new, row: dict, ctx: "ContractContext") -> bool:
+    """FW5 (LOW e): True when `new` is the source's listing page for this event (the row's source_url, or a page on the
+    source's own listing host) and `old` is a usable http(s) link on ANOTHER host (the event's own page / site)."""
+    if old in (None, "") or new in (None, ""):
+        return False
+    if url_problem(old, row) is not None:
+        return False
+    ho, hn = _host_of(old), _host_of(new)
+    if not ho or not hn or ho == hn or _site_of(ho) == _site_of(hn):
+        return False                      # same site (webapps.acep.org -> www.acep.org/indyclass): not "the event's own site"
+    listing = set(ctx.listing_hosts) | {_host_of(row.get("source_url"))}
+    listing.discard("")
+    return (_same_url(new, row.get("source_url")) or hn in listing) and ho not in listing
 
 
 # ---------------------------------------------------------------- descriptions
@@ -738,6 +794,11 @@ def check_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], 
         code = url_problem(v, merged)
         if code:
             w.reject(f, code, str(v)[:120], old_ok=lambda o: url_problem(o, merged) is None)
+        elif w.is_new(f) and _listing_url_over_event_site(w.old.get(f), v, merged, ctx):
+            # FW5 (LOW e): the event's own page / site stays the booking (organiser) link; the source's listing page is
+            # not a better one (SAM #2829 amcccon.accpfb.com -> the SAM page; EANM UCG #2250 -> eanm.org/stec_event/...)
+            w.reject(f, URL_LISTING_PAGE, f"{str(v)[:80]} is the listing's page; {str(w.old.get(f))[:80]} is the event's own",
+                     mode="removed")
 
     # ---- 5. location / format / course carry-ins
     _location_rules(w)
@@ -872,7 +933,8 @@ def _evidence_rules(w: _Work) -> None:
     dates = [d for d in (start, end) if d]
     own = ctx.own_page()
 
-    title = w.merged().get("conference_name")
+    # FW5 (M-3): the stored title (the listing / existing row), never the name the extractor read off tonight's page
+    title = w.old.get("conference_name") or w.merged().get("conference_name")
     identified = ctx.identifies_event(title)
 
     def judged(f) -> bool:
@@ -931,11 +993,41 @@ def _evidence_rules(w: _Work) -> None:
         w.reject(f, NO_EVIDENCE, f"{w.cur(f)!r} not found next to its label on an own_page / strong text",
                  old_ok=lambda o, f=f, texts=texts, opts=opts: (not identified)
                  or _evidence.find(f, o, texts, **opts) is not None)
-    # a refused abstract deadline cannot keep the call 'open' on its strength
+    # a refused abstract deadline cannot keep the call 'open' on its strength. FW5 (LOW b): nor on the strength of an
+    # abstract_deadline_note alone - the note needs its own evidence: an open call written on the event's own page / a STRONG
+    # page. Without it abstract_open goes False and a NEW / changed note of this write is refused (the stored note stays).
     ab = w.rejected("abstract_deadline")
-    if ab and w.cur("abstract_deadline") in (None, "") and w.cur("abstract_open") and not w.cur("abstract_deadline_note"):
-        w.row["abstract_open"] = False
-        w.note("abstract_open", ab[0].reason_code, w.old.get("abstract_open"), True, "abstract deadline refused")
+    if ab and w.cur("abstract_deadline") in (None, "") and w.cur("abstract_open"):
+        if (not w.cur("abstract_deadline_note") or ab[0].reason_code == ABSTRACT_AFTER_START
+                or not _open_call_on_page(ctx)):
+            w.row["abstract_open"] = False
+            w.note("abstract_open", ab[0].reason_code, w.old.get("abstract_open"), True, "abstract deadline refused")
+            if w.cur("abstract_deadline_note") and w.is_new("abstract_deadline_note"):
+                w.reject("abstract_deadline_note", ab[0].reason_code, "abstract deadline refused; no open call on the page",
+                         mode="removed")
+
+
+_OPEN_CALL_RX = re.compile(
+    r"\bcall\s+for\s+(?:abstracts|papers|posters|submissions|proposals)\b|\babstract\s+submissions?\s+(?:is\s+|are\s+)?"
+    r"(?:now\s+)?open\b|\bsubmit\s+(?:your|an)\s+abstracts?\b|\babstracts?\s+(?:are\s+|is\s+)?(?:now\s+)?"
+    r"(?:open|invited|welcome|being\s+accepted)\b|\bsubmission\s+(?:portal|site)\s+(?:is\s+)?(?:now\s+)?open\b", re.I)
+_CALL_CLOSED_RX = re.compile(r"\b(?:closed|has\s+closed|now\s+closed|ended|no\s+longer)\b", re.I)
+
+
+def _open_call_on_page(ctx: "ContractContext") -> bool:
+    """FW5 (LOW b): an own_page / STRONG text says the call for abstracts is open: a line of the MAIN content (when known) of
+    at least four words naming a call / submission that does not say it is closed and is not a question (an FAQ "How can I
+    submit an abstract?"). A menu item or button ("Call for Papers", "Submit Abstract") is not such a statement. A deadline refused as after the event start never leaves the call
+    open (the call text belongs to that deadline)."""
+    for e in ctx.corpus:
+        if e.identity not in _evidence.IDENTITIES_OK:
+            continue
+        text = e.main if getattr(e, "main", None) is not None else (e.text or "")
+        for ln in text.split("\n"):
+            if (len(ln.split()) >= 4 and not ln.rstrip().endswith("?") and _OPEN_CALL_RX.search(ln)
+                    and not _CALL_CLOSED_RX.search(ln)):
+                return True
+    return False
 
 
 def _verdict(w: _Work, reject_row: bool, reason: Optional[str]) -> ConferenceVerdict:

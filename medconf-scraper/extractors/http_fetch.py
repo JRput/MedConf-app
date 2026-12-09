@@ -56,7 +56,7 @@ _MIN_PLAUSIBLE_BODY_LEN = 500
 last_fetch_problem: dict = {"blocked": 0, "unreachable": 0, "url": {}}
 
 # Per-call scratch: what the browser fallback saw (+ the final URL of the httpx answer, after redirects).
-_attempt: dict = {"nav_error": False, "saw_body": False, "final_url": None}
+_attempt: dict = {"nav_error": False, "saw_body": False, "final_url": None, "landed_url": None}
 
 
 def _capture(url: str, body: Optional[str]) -> Optional[str]:
@@ -143,6 +143,15 @@ def _has_expected_content(page: Any, body: str, expect_selector: Optional[str]) 
     return has_content_shape(body)
 
 
+def _landed(page: Any) -> None:
+    """FW5 (H-2): remember the URL the browser actually LANDED on (after redirects / JS navigation), for the evidence capture."""
+    try:
+        u = getattr(page, "url", None)
+        _attempt["landed_url"] = u if isinstance(u, str) and u.startswith(("http://", "https://")) else None
+    except Exception:  # noqa: BLE001
+        _attempt["landed_url"] = None
+
+
 def _poll_stable_body(page: Any, url: str, wait_s: float, expect_selector: Optional[str] = None) -> Optional[str]:
     """Poll `page` until it shows a stable, challenge-free body.
 
@@ -159,6 +168,7 @@ def _poll_stable_body(page: Any, url: str, wait_s: float, expect_selector: Optio
         except Exception:
             body = None
         if body and not looks_like_challenge(body) and _has_expected_content(page, body, expect_selector):
+            _landed(page)
             return body
         if time.time() >= deadline:
             break
@@ -256,7 +266,7 @@ def fetch_html(
     req_headers = {**DEFAULT_HEADERS, **(headers or {})}
 
     httpx_blocked = False
-    _attempt.update(nav_error=False, saw_body=False, final_url=None)
+    _attempt.update(nav_error=False, saw_body=False, final_url=None, landed_url=None)
     status, body = _fetch_httpx(url, req_headers, timeout)
     if safe_fetch.enabled():
         # Safe mode: hop-validated httpx only. No Playwright fallback of any
@@ -283,7 +293,7 @@ def fetch_html(
         result = _poll_stable_body(loaded_page, url, 20.0, expect_selector)
         if result is None:
             _finish_failed(url, browser, httpx_blocked)
-        return _capture(getattr(loaded_page, "url", None) or url, result)
+        return _capture(_attempt.get("landed_url") or getattr(loaded_page, "url", None) or url, result)
 
     page = getattr(browser, "page", browser) if browser is not None else None
     if page is not None and reuse_page:
@@ -291,7 +301,7 @@ def fetch_html(
         result = _fetch_via_own_page(url, page, expect_selector=expect_selector)
         if result is None:
             _finish_failed(url, browser, httpx_blocked)
-        return _capture(url, result)
+        return _capture(_attempt.get("landed_url") or url, result)
     if page is None:
         logger.warning(f"http_fetch: no browser available for {url}; giving up")
         _finish_failed(url, browser, httpx_blocked)
@@ -302,4 +312,4 @@ def fetch_html(
                                 user_agent=req_headers.get("User-Agent", DEFAULT_USER_AGENT))
     if result is None:
         _finish_failed(url, browser, httpx_blocked)
-    return _capture(url, result)
+    return _capture(_attempt.get("landed_url") or url, result)

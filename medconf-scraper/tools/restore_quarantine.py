@@ -19,6 +19,9 @@ What "restore" means (Level-2 rules, recorded in MISSION_BOARD_DATA_ACCURACY.md)
     contract write removed carry the reason that removed them (`replaced_by_contract`, or the static rule they failed), so
     `--reason replaced_by_contract` / `--reason fee_policy` finds them.
   * course_sessions: a session is re-inserted unless the course already has a session starting that day.
+  * a per-session tier (session_id set; `session_replaced` copies) is re-attached to its own session when it still exists,
+    else to the course's current session matching the quarantined copy of the old one (start date, and end date / city /
+    venue); with none it is reported `skipped_no_session` and nothing is written (FW5 LOW d: never an FK error).
   * rows that only record a refused proposal (no old value) and whole-row refusals are `noop`.
 The restore bypasses the contract on purpose (the owner ordered the old value back); the next scrape judges it again, so a
 value the contract refuses for a good reason will be removed again unless the rule is changed first.
@@ -87,8 +90,27 @@ def _restore_conference_field(db, client, row: Dict[str, Any], apply: bool) -> s
     return "restored" if db.restore_conference_values(cid, {field: old}, {field: written}) else "skipped_changed"
 
 
+_SESSION_MATCH_KEYS = ("start_date", "end_date", "city", "venue_name")
+
+
+def _session_for_tier(client, cid: Any, old_session_id: Any, old_sessions: Dict[str, Dict[str, Any]]) -> Any:
+    """FW5 (LOW d): the session a restored per-session tier hangs on. Its own session when that row still exists; else the
+    course's current session matching the quarantined copy of the old one (same start date, and end date / city / venue
+    where the copy has them); else None (the tier cannot be re-attached: `skipped_no_session`)."""
+    if client.table("course_sessions").select("id").eq("id", old_session_id).limit(1).execute().data or []:
+        return old_session_id
+    was = old_sessions.get(str(old_session_id))
+    if not was or not was.get("start_date"):
+        return None
+    cur = client.table("course_sessions").select("*").eq("course_id", cid).eq("start_date", was["start_date"]).execute().data or []
+    for s in cur:
+        if all(was.get(k) in (None, "") or str(s.get(k) or "") == str(was.get(k)) for k in _SESSION_MATCH_KEYS):
+            return s.get("id")
+    return None
+
+
 def _restore_tier(db, client, row: Dict[str, Any], apply: bool, empty_at_start: Dict[Any, bool],
-                  generation: Optional[Dict[Any, Any]] = None) -> str:
+                  generation: Optional[Dict[Any, Any]] = None, old_sessions: Optional[Dict[str, Dict[str, Any]]] = None) -> str:
     old, cid = row.get("old_value"), row.get("conference_id")
     if not isinstance(old, dict) or cid is None:
         return "noop"
@@ -103,6 +125,11 @@ def _restore_tier(db, client, row: Dict[str, Any], apply: bool, empty_at_start: 
         return "skipped_changed"
     if not (client.table("conferences").select("id").eq("id", cid).limit(1).execute().data or []):
         return "skipped_missing"
+    if old.get("session_id") not in (None, ""):
+        sid = _session_for_tier(client, cid, old["session_id"], old_sessions or {})
+        if sid is None:
+            return "skipped_no_session"
+        old = dict(old, session_id=sid)
     if not apply:
         return "would_restore"
     return "restored" if db.restore_pricing_tier(cid, old) else "skipped_changed"
@@ -147,13 +174,16 @@ def restore(db, client, rows: List[Dict[str, Any]], apply: bool = False) -> Dict
     state ('restored', 'already_restored', 'present', 'noop') get restored_at."""
     out_rows, counts, to_mark, empty_at_start = [], Counter(), [], {}
     generation = _tier_generations(rows)
+    old_sessions = {str(r["old_value"].get("id")): r["old_value"] for r in rows
+                    if r.get("table_name") == "course_sessions" and isinstance(r.get("old_value"), dict)
+                    and r["old_value"].get("id") is not None}
     for row in sorted(rows, key=lambda r: r.get("id") or 0):
         t = row.get("table_name")
         try:
             if t == "conferences":
                 status = _restore_conference_field(db, client, row, apply)
             elif t == "pricing_tiers":
-                status = _restore_tier(db, client, row, apply, empty_at_start, generation)
+                status = _restore_tier(db, client, row, apply, empty_at_start, generation, old_sessions)
             elif t == "course_sessions":
                 status = _restore_session(db, client, row, apply)
             else:
