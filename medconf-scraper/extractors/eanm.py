@@ -61,7 +61,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 from .description_text import cut_at_sentence
-from location import is_known_place
+from location import is_known_place, normalise as location_normalise
 from logger import logger
 
 API_URL = "https://eanm.org/wp-json/stec/v5/events"
@@ -633,15 +633,47 @@ class EanmExtractor(BaseExtractor):
         text = _flat(html_lib.unescape(m.group(1)))
         return None if re.search(r"(?i)just a moment|access denied|coming soon", text) else text
 
+    # "The EANM'27 Congress will take place from October 9 to 13, 2027, at the Congress Center Hamburg in Hamburg,
+    # Germany." - the date clause and the venue clause are both optional; the sentence is the only thing read.
+    _TAKE_PLACE_RX = re.compile(
+        r"will take place (?:from [^.]{3,60}?\s*,?\s*)?"
+        r"(?:at (?:the )?(?P<venue>[A-Z][\w .'\u2019&-]{2,70}?) )?"
+        r"in (?P<city>[A-Z][\w .'\u2019-]{1,40}?)"
+        r"(?:\s*,\s*(?P<country>[A-Z][\w .'\u2019-]{2,30}?))?\s*\.(?:\s|$)")
+
     def _microsite_location(self, url: str) -> Dict[str, Any]:
-        """EANM-run microsite (the Congress site) states 'It will take place
-        in Vienna (Austria) on ...'."""
+        """EANM-run microsite (the Congress site) states 'It will take place in Vienna (Austria) on ...' or
+        'will take place from <dates>, at the <venue> in <city>, <country>.' Only that sentence is read (never
+        menus or footers) and the city must be a gazetteer place that location.normalise keeps as the city."""
         host = (urlparse(url or "").netloc or "").lower()
         if not host.endswith("eanm.org") or host in ("esmit.eanm.org", "www.eanm.org", "eanm.org"):
             return {}
-        text = _flat(_strip_html(self._page(url)))
+        return self._location_from_microsite_text(_flat(_strip_html(self._page(url))))
+
+    @classmethod
+    def _location_from_microsite_text(cls, text: str) -> Dict[str, Any]:
         m = re.search(r"take place in ([A-Z][\w .'-]{2,40}?) \(([A-Z][\w .'-]{2,30})\)", text)
-        return {"city": m.group(1).strip(), "region": m.group(2).strip()} if m else {}
+        if m:
+            return {"city": m.group(1).strip(), "region": m.group(2).strip()}
+        m = cls._TAKE_PLACE_RX.search(text)
+        if not m:
+            return {}
+        city, country = m.group("city").strip(), (m.group("country") or "").strip() or None
+        venue = (m.group("venue") or "").strip() or None
+        if not is_known_place(city):
+            return {}
+        res = location_normalise(venue, city, country)
+        if not res.city or res.city.lower() != city.lower() or not res.country:
+            return {}
+        if country and country.lower() not in _COUNTRIES:
+            country = None
+        out: Dict[str, Any] = {"city": res.city}
+        if country:
+            out["region"] = country
+        if venue and re.search(r"(?i)\b(?:center|centre|hall|hotel|congress|convention|forum|messe|palais|palace|arena|"
+                               r"university|museum|theat(?:er|re))\b", venue):
+            out["venue_name"] = venue[:200]
+        return out
 
     def _soft_fields(self, title: str, body: str, ext_url: str, own: bool,
                      llm_call: Callable[[str], Optional[str]],

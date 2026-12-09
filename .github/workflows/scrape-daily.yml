@@ -208,6 +208,8 @@ jobs:
           # Brief F: the ONE data-contract switch, a repository variable (Settings > Variables). Unset = off. The foreman sets it
           # (a comma list of source ids, or the agreed value) at release; the same variable feeds the remediator workflow.
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
+          # Holding-table (data_quarantine) copies made during the trial period are kept 90 days, so they outlive the owner's review.
+          QUARANTINE_DAYS: '90'
         run: python main.py --run-now --sources "${{ matrix.source_ids }}"
 
       - name: Upload scraper logs as build artifact

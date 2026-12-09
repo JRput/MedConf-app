@@ -39,6 +39,16 @@ def test_every_remediator_run_step_takes_the_switch_from_the_repository_variable
         assert s["env"].get("DATA_CONTRACT_SOURCES") == SWITCH, s.get("name")
 
 
+def test_trial_quarantine_copies_are_kept_90_days_in_every_writer_step():
+    """FW4: the holding-table copies made during the trial must outlive the owner's review (default is 30 days)."""
+    steps = [_step(SCRAPE["jobs"]["scrape"], "main.py --run-now")]
+    steps += [s for name in ("remediate", "remediate-community") for s in REMEDIATOR["jobs"][name]["steps"]
+              if "python -m remediator" in str(s.get("run", ""))]
+    assert len(steps) == 3
+    for s in steps:
+        assert str(s["env"].get("QUARANTINE_DAYS")) == "90", s.get("name")
+
+
 def test_every_measurement_and_description_step_that_reads_the_contract_takes_the_switch():
     """Security review V1b M3: without the variable the freshness gate (coverage-check), the source-health payload and the two
     description jobs saw the contract as OFF while the scrape and the remediator ran it."""

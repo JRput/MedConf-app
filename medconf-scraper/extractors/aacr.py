@@ -379,30 +379,39 @@ def _extract_dollar_price(text: str) -> Optional[float]:
         return None
 
 
-_INCOME_HEADERS = ("Upper Income", "Middle Income", "Lower/Middle Low Income")
+_MODE_LABELS = (("virtual", "Virtual"), ("in-person", "In-Person"), ("in person", "In-Person"))
+
+
+def _attendance_mode(cells: List[str]) -> Optional[str]:
+    """'In-Person' / 'Virtual' from a table's banner row ('MEMBER RATES 1 | In-Person | In-Person | ...')."""
+    words = " ".join(cells[1:]).lower()
+    for needle, label in _MODE_LABELS:
+        if needle in words:
+            return label
+    return None
 
 
 def _parse_registration_tables(html: str) -> List[Dict[str, Any]]:
-    """Parse pricing tables. AACR uses one table per member/nonmember
-    with 3 price columns per row: Upper / Middle / Lower-Middle Low
-    income economies (World Bank classification).
-
-    Emit ONE tier per (row × column) so users can see all rates for
-    their income tier. Composite label:
-        "Member · Active Member · Upper Income"
-    PricingTable.tsx splits on ' · ' for tabs + sub-filters, so users
-    get Member/Nonmember as top-level tabs and Income Tier as sub-filter.
-    """
+    """Parse the registration pricing tables. AACR publishes four, each with its OWN banner and column headers:
+        MEMBER RATES / NONMEMBER RATES x In-Person (Early: By <date> | Advance: By <date> | After <date>)
+                                        x Virtual Only (Upper Income | Middle Income | Lower/Middle Low Income)
+    Every price carries the row, column and attendance mode of the table it sits in (never another table's
+    headers - the in-person columns used to be labelled with the virtual income tiers, so one label held two
+    prices). Composite label `[Section] · [Row] · [Mode] · [Column]`; PricingTable.tsx splits on ' · '.
+    Grid metadata (fee_rules.check_grid) is emitted per table: _grid_id, _grid_rows, _grid_cols, _grid_row,
+    _grid_row_label, _grid_col_label. A table whose price columns have no readable header yields no tiers."""
     tiers: List[Dict[str, Any]] = []
     tables = re.findall(r"<table[^>]*>(.*?)</table>", html, re.DOTALL)
-    for t in tables:
+    for n, t in enumerate(tables, 1):
         rows = re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.DOTALL)
         if not rows:
             continue
-        section = None
-        # Column labels — filled in when we hit the "Regular Meeting Sessions
-        # ... Upper Income Middle Income Lower/Middle Low Income" row.
-        col_labels: List[str] = list(_INCOME_HEADERS)
+        section: Optional[str] = None
+        mode: Optional[str] = None
+        col_labels: List[str] = []
+        grid_id = f"aacr-registration#table-{n}"
+        table_tiers: List[Dict[str, Any]] = []
+        n_rows = 0
         for row in rows:
             cells = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.DOTALL)
             if not cells:
@@ -411,36 +420,49 @@ def _parse_registration_tables(html: str) -> List[Dict[str, Any]]:
             first = cell_texts[0]
             if not first:
                 continue
-            # Header row: "MEMBER RATES1" / "NONMEMBER RATES2"
+            # Banner row: "MEMBER RATES1" / "NONMEMBER RATES2" + the attendance mode of THIS table
             if re.search(r"(member|nonmember)\s+rates?", first, re.I):
                 section = "Nonmember" if "nonmember" in first.lower() else "Member"
+                mode = _attendance_mode(cell_texts)
                 continue
-            # Column-header row: try to read actual income-tier labels
-            if "income" in " ".join(cell_texts[1:]).lower():
-                actual = [_clean_text(c) for c in cell_texts[1:] if _clean_text(c)]
-                if actual:
+            # Column-header row: this table's own price-column names (no prices in it)
+            if "meeting sessions" in first.lower() or "income" in " ".join(cell_texts[1:]).lower():
+                actual = [c for c in cell_texts[1:] if c]
+                if actual and not any(_extract_dollar_price(c) is not None for c in actual):
                     col_labels = actual
                 continue
-            if "meeting sessions" in first.lower():
-                continue
             # Data row: label + N price columns
+            if not col_labels:
+                continue
             row_label = first
-            for idx, cell in enumerate(cell_texts[1:]):
-                price = _extract_dollar_price(cell)
-                if price is None:
-                    continue
-                income = (
-                    col_labels[idx] if idx < len(col_labels) else f"Column {idx+1}"
-                )
-                sec = section or "Member"
-                tier_label = f"{sec} · {row_label} · {income}"[:120]
-                tiers.append({
+            priced = [(i, _extract_dollar_price(c)) for i, c in enumerate(cell_texts[1:])]
+            priced = [(i, p) for i, p in priced if p is not None and i < len(col_labels)]
+            if not priced:
+                continue
+            row_index = n_rows
+            n_rows += 1
+            for idx, price in priced:
+                col = col_labels[idx]
+                parts = [section or "Member", row_label] + ([mode] if mode else []) + [col]
+                tier_label = " · ".join(parts)
+                if len(tier_label) > 120:             # keep the row label whole; shorten the column ('Early: By ...' -> 'Early')
+                    parts[-1] = col.split(":")[0].strip()
+                    tier_label = " · ".join(parts)[:200]
+                table_tiers.append({
                     "tier_label": tier_label,
                     "price_gbp": price,
                     "currency": "USD",
                     "is_early_bird": False,
                     "early_bird_deadline": None,
+                    "_grid_id": grid_id,
+                    "_grid_cols": len(col_labels),
+                    "_grid_row": row_index,
+                    "_grid_row_label": row_label,
+                    "_grid_col_label": col,
                 })
+        for tier in table_tiers:
+            tier["_grid_rows"] = n_rows
+        tiers.extend(table_tiers)
     return tiers
 
 
