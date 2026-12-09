@@ -991,11 +991,13 @@ class ESMOExtractor(BaseExtractor):
         reg_url = url.rstrip("/") + "/registration"
         reg_read = False          # FW7: the registration page was read tonight (any route); FW8 (MEDIUM-1): READ = its fee
         #                           table parsed - a 200 with an empty Nuxt payload / a challenge page is not a read
+        reg_answered = False      # FW9: /registration answered 200 (its payload read, table or not)
         try:
             with httpx.Client(timeout=30, follow_redirects=True,
                               headers={"User-Agent": USER_AGENT}) as c:
                 rr = c.get(reg_url)
             if rr.status_code == 200:
+                reg_answered = True
                 reg_decoded = _unescape_json_html(rr.text)
                 payload_tiers = _pricing_from_registration_payload(reg_decoded)
                 reg_read = bool(payload_tiers)
@@ -1007,6 +1009,15 @@ class ESMOExtractor(BaseExtractor):
             payload_tiers = _pricing_from_registration_payload(_unescape_json_html(raw))
             if payload_tiers:
                 _record_page(url, raw, text=registration_evidence_text(_unescape_json_html(raw)))
+                # FW9 (review finding): the tiers came from the event page's own payload, read in full tonight. When
+                # /registration answered 200 without a table, that payload IS the fee table: a complete read of the page
+                # the tiers came from (was: `_walk_incomplete` every night, so the stored set could never be replaced).
+                # Each tier names that page as its evidence. Level 2: a FAILED /registration (non-200 / transport error)
+                # may hold the authoritative table, so the walk stays incomplete there (MEDIUM-1 unchanged).
+                for t in payload_tiers:
+                    t.setdefault("evidence_url", url)
+                    t.setdefault("evidence_identity", "own_page")
+                reg_read = reg_answered
         if payload_tiers:
             out["pricing_tiers"] = payload_tiers
 

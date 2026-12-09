@@ -16,6 +16,11 @@
 //    data says which one is current, that slot is left out.
 //  - No standard price = no summary at all (a lone "Student £50" would mislead).
 //  - Virtual-labelled tiers are ignored when in-person or unlabelled tiers exist.
+//  - FW9 (BTOG #1628, owner ruling 2026-12-09): "<Full | Standard | Concessionary | Reduced> rate for <who>" is read
+//    as that category with an eligibility list. Every word of the list must still be understood; a full / standard rate
+//    must name doctors (consultants, Drs ...) and no nurse / AHP group, a concession must name doctors or trainees.
+//    "Concessionary rate for ... Drs before CCT completion including Medical Students" -> trainee / concession slot;
+//    "Full rate for Drs with CCT - Consultants, ..." -> standard. Day rates and industry rates stay unmapped.
 // Output shows nothing (an empty array) whenever the tiers cannot be mapped.
 
 import { formatMoney, parseIsoDate } from './format'
@@ -97,6 +102,32 @@ const NEUTRAL_WORDS = new Set([
   'delegate', 'delegates', 'attendee', 'attendees', 'participant', 'participants', 'general', 'standard', 'regular',
   'full', 'basic', 'medical', 'the', 'a', 'an', 'for', 'and', 'or', 'of', 'in', 'at', 'event', 'conference', 'congress',
 ])
+// FW9: "<category> rate for <eligibility list>" (see the header). The list may also use these words.
+const ELIGIBILITY_HEAD_RE = /^\s*(full|standard|concession(?:s|ary|al)?|reduced)\s+(?:rate|fee|price|registration)s?\s+for\s+(.+)$/
+const ELIGIBILITY_WORDS = new Set([
+  'all', 'other', 'senior', 'academic', 'professor', 'professors', 'personnel', 'staff', 'cct', 'before', 'after', 'with',
+  'completion', 'including', 'screening', 'clinical', 'trial', 'trials', 'nurse', 'nurses', 'ahp', 'ahps', 'allied', 'health',
+])
+const DOCTOR_WORDS = new Set([...STANDARD_WORDS, 'dr', 'drs'])
+const NON_DOCTOR_WORDS = new Set(['nurse', 'nurses', 'ahp', 'ahps', 'allied'])
+
+/** FW9: the audience of an eligibility-list label, or null when any word is not understood. */
+function eligibilityAudience(head: string, list: string): Audience | null {
+  const concession = head !== 'full' && head !== 'standard'
+  let doctor = false
+  let trainee = false
+  let nonDoctor = false
+  for (const w of list.split(/[^a-z0-9]+/).filter(Boolean)) {
+    if (TRAINEE_WORDS.has(w) || STUDENT_WORDS.has(w)) trainee = true
+    else if (DOCTOR_WORDS.has(w)) doctor = true
+    else if (NON_DOCTOR_WORDS.has(w)) nonDoctor = true
+    else if (NEUTRAL_WORDS.has(w) || ELIGIBILITY_WORDS.has(w)) continue
+    else return null // unknown word (incl. early / late / virtual / member markers): never guess
+  }
+  if (concession) return doctor || trainee ? 'trainee' : null
+  return doctor && !trainee && !nonDoctor ? 'standard' : null
+}
+
 // Society acronyms sitting before "member" ("ESMO Member") carry no information, except these.
 const KEEP_ACRONYMS = new Set(['gp', 'ecr', 'spr', 'ahp', 'nhs', 'st', 'ct', 'fy'])
 
@@ -134,6 +165,12 @@ export function parseTierLabel(label: string): Parsed | null {
     .replace(/on[\s-]?site|at the door|on the door|walk[\s-]?in|\blate\b|\bfinal\b/g, ' late ')
     .replace(/non[\s-]members?/g, ' nonmember ')
     .replace(/[-–—]/g, ' ')
+
+  const eh = ELIGIBILITY_HEAD_RE.exec(text)
+  if (eh) {
+    const audience = eligibilityAudience(eh[1], eh[2])
+    return audience ? { audience, membership: null, phase: 'regular', until, from, virtual: false } : null
+  }
 
   const words = text.split(/[^a-z0-9£€$]+/).filter(Boolean)
   let early = false

@@ -224,7 +224,7 @@ def test_h1_esmo_unread_registration_page_marks_the_walk_incomplete(monkeypatch,
     assert "_walk_incomplete" not in _esmo_detail(monkeypatch, client, capture=False)     # contract OFF: inert
 
 
-def test_h1_esmo_read_registration_page_is_a_complete_walk(monkeypatch):
+def test_h1_esmo_registration_page_without_a_fee_table_is_an_incomplete_walk(monkeypatch):
     """FW8 MEDIUM-1 (2026-12-09): a 200 registration page whose fee table did not parse is NOT a complete walk (was: a
     guard that any 200 page with content is a read)."""
     out = _esmo_detail(monkeypatch, _esmo_client(status=200, text="<html><body>Registration opens soon</body></html>"),
@@ -256,7 +256,7 @@ def test_h1_aacr_unread_registration_page_marks_the_walk_incomplete(monkeypatch,
     assert "_walk_incomplete" not in _aacr_detail(monkeypatch, body, capture=False)        # contract OFF: inert
 
 
-def test_h1_aacr_read_registration_page_is_a_complete_walk(monkeypatch):
+def test_h1_aacr_registration_page_without_a_fee_table_is_an_incomplete_walk(monkeypatch):
     """FW8 MEDIUM-1 (2026-12-09): a registration page with no fee table is NOT a complete walk (was: a read, fees or not)."""
     out = _aacr_detail(monkeypatch, "<html><body><h1>Registration</h1><p>Fees will be posted soon.</p></body></html>",
                        capture=True)

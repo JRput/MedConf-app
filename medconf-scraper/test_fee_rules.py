@@ -24,19 +24,26 @@ ESMO_IO = CONF[883]
 
 # ---- the sweep that replaces discovery._money_sweep ------------------------------------------
 
-def test_btog_1628_sweep_keeps_only_the_three_ticket_prices():
+def test_btog_1628_sweep_keeps_the_owners_five_ticket_prices():
+    """Owner ruling 2026-12-09: BTOG's ticket set is £600 full, £330 concession, £330 non-profit / patient group, £220 per
+    day (a day registration is a ticket) and £360 +VAT per day industry (non-sponsor); hotels, the £85 dinner, the £25
+    refund / admin charge and the £770 sponsor rate are not tickets."""
     kept, rejected = fr.scan_ticket_amounts(text("btog_1628_page.txt"), conf=BTOG)
     assert sorted((t["price_gbp"], t["tier_label"].split()[0]) for t in kept) == [
-        (330.0, "Concessionary"), (330.0, "Non-profit"), (360.0, "Non-sponsors"), (600.0, "Full")]   # FW8: industry ticket
+        (220.0, "Per"), (330.0, "Concessionary"), (330.0, "Non-profit"), (360.0, "Non-sponsors"), (600.0, "Full")]
     assert all(t["currency"] == "GBP" and t["evidence_text"] for t in kept)
+    by = {t["price_gbp"]: t for t in kept}
+    assert by[220.0]["tier_label"] == "Per day charge for concessionary and full rate"
+    assert "£220 per day" in by[220.0]["evidence_text"] and "£360 +VAT per day" in by[360.0]["evidence_text"]
     codes = {(t["price_gbp"], c) for t, c, _d in rejected}
-    assert (220.0, fr.FEE_PER_DAY_EXTRA) in codes            # "Per day charge for concessionary and full rate"
     assert (85.0, fr.FEE_SOCIAL) in codes                    # Conference Dinner (all)
-    assert (770.0, fr.FEE_SPONSOR) in codes and (360.0, fr.FEE_SPONSOR) not in codes   # FW8: non-sponsor rate kept
+    assert (770.0, fr.FEE_SPONSOR) in codes and (360.0, fr.FEE_SPONSOR) not in codes   # sponsor rate refused, non-sponsor kept
+    assert (275.0, fr.FEE_SPONSOR) in codes                  # the sponsor / agency per-day continuation rows
     assert (25.0, fr.FEE_REFUND_ADMIN) in codes              # "minus a £25 administration charge"
     assert (300.0, fr.FEE_TRAVEL_GRANT) in codes             # scholarship covering a fee
     hotel = {p for p, c in codes if c == fr.FEE_HOTEL}
     assert {120.0, 123.0, 105.0} <= hotel                    # "6 minute walk from the conference venue"
+    assert not {p for p, _c in codes} & {220.0, 330.0, 600.0}
 
 
 def test_btog_sweep_shape_matches_money_sweep():
@@ -111,7 +118,7 @@ def test_sweep_social_event_keeps_its_dinner_tickets():
     ("Course fees are decided locally by the course centre; Resuscitation Council UK only charges the course centre "
      "GBP 31.57 per candidate registration", fr.FEE_CENTRE_CHARGE),                    # Resus, 10 live courses
     ("Travel grant", fr.FEE_TRAVEL_GRANT),
-    ("Per day charge", fr.FEE_PER_DAY_EXTRA),                                          # BTOG 1628
+    ("Workshop per day", fr.FEE_PER_DAY_EXTRA),                                        # owner 2026-12-09: an extra
     ("Optional workshop add-on", fr.FEE_PER_DAY_EXTRA),
     ("Car parking", fr.FEE_SIDE_CHARGE),
     ("Delegate rate 2025", fr.FEE_OTHER_EDITION),
@@ -133,6 +140,63 @@ def test_label_rejections(label, code):
 def test_ticket_labels_allowed(label):
     ok, code, detail = fr.label_verdict(label, event_years={"2026", "2027"})
     assert ok, (label, code, detail)
+
+
+# ---- per-day amounts (owner ruling 2026-12-09): a day registration is a ticket; only extras charged per day are not -----
+
+@pytest.mark.parametrize("label", [
+    "Per day charge",                                                    # BTOG 1628 as stored
+    "Per day charge for concessionary and full rate",                    # BTOG 1628 page row
+    "Non-sponsors industry rate", "Day registration (per day)", "Day rate", "Day pass", "Delegate rate per day",
+    "Concessionary rate per day", "Full rate - per day", "Member per day", "Non-member · per day", "Industry rate per day",
+    "Trainee per day", "Student - per day", "Per day registration", "Per day rate",
+])
+def test_per_day_registration_categories_are_tickets(label):
+    for in_table in (False, True):
+        ok, code, detail = fr.label_verdict(label, event_years={"2027"}, in_fee_table=in_table)
+        assert ok, (label, in_table, code, detail)
+
+
+@pytest.mark.parametrize("label", [
+    "Workshop per day", "Per day workshop", "Optional workshop add-on", "Per day add-on", "Per day supplement",
+    "Additional day", "Extra night", "Extra day (optional)", "Optional lunch (per day)", "Member · All categories · Optional lunch (per day)",
+    "Lunch per day", "Per day lunch", "Catering per day", "Conference dinner per day", "Car parking per day",
+    "Accommodation per day", "Hotel per night", "Masterclass per day",
+])
+def test_per_day_extras_stay_refused(label):
+    for in_table in (False, True):
+        ok, code, detail = fr.label_verdict(label, event_years={"2027"}, in_fee_table=in_table)
+        assert not ok and code in (fr.FEE_PER_DAY_EXTRA, fr.FEE_SOCIAL, fr.FEE_SIDE_CHARGE, fr.FEE_HOTEL), (label, code)
+
+
+# ---- a booking-deadline year is not another edition (FW9, review finding) ----------------------------------------
+
+@pytest.mark.parametrize("label", [
+    "Early bird (until 31 December 2026)", "Early bird · until 31 Dec 2026 · Member", "Early registration (ends 15 November 2026)",
+    "Early bird - deadline 30/11/2026", "Early rate before 1 December 2026", "Early booking by 31st December 2026",
+    "Super early bird (book by December 2026)",
+])
+def test_early_bird_deadline_year_is_not_another_edition(label):
+    ok, code, detail = fr.label_verdict(label, event_years={"2027"})
+    assert ok, (label, code, detail)
+
+
+@pytest.mark.parametrize("label,years", [
+    ("2025 registration rates", {"2026"}), ("Delegate rate 2025", {"2027"}), ("Registration fees 2026 · Member", {"2027"}),
+    ("Early bird 2026 (until 31 December 2026)", {"2027"}),           # the edition year itself is named outside the deadline
+    ("Early bird (until 31 December 2024)", {"2027"}),                 # a deadline two years before the event: another edition
+])
+def test_genuine_other_edition_labels_still_refused(label, years):
+    ok, code, detail = fr.label_verdict(label, event_years=years)
+    assert not ok and code == fr.FEE_OTHER_EDITION, (label, code, detail)
+
+
+def test_sweep_deadline_year_in_the_fee_heading_is_not_another_edition():
+    conf = {"conference_name": "X Congress 2027", "start_date": "2027-05-01"}
+    kept, rej = fr.scan_ticket_amounts("Early bird registration until 31 December 2026\nDelegate\t£300", conf=conf)
+    assert [t["price_gbp"] for t in kept] == [300.0], rej
+    _k, rej = fr.scan_ticket_amounts("Registration fees 2026\nDelegate\t£300", conf=conf)
+    assert [c for _t, c, _d in rej] == [fr.FEE_OTHER_EDITION]
 
 
 def test_table_row_category_allowed_only_inside_a_fee_table():

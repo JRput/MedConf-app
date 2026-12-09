@@ -126,6 +126,8 @@ CATEGORY_RX = re.compile(
     r"gps?|general\s+practitioners?|sas|specialists?|juniors?|foundation|fy[12]|core\s+trainees?|st\d|ct\d|retired|emeritus|"
     r"early[- ]?(?:bird|career|registration|rate|fee|booking)|late\s+(?:registration|rate|fee|booking)|on[- ]?site|"
     r"advance(?:d)?\s+(?:registration|rate|booking)|day\s+(?:rate|registration|ticket|pass|delegate|attendance)|"
+    # FW9 (owner ruling 2026-12-09): a day registration written "per day" first ("Per day charge", BTOG 1628) is a ticket
+    r"per[- ]day\s+(?:charges?|rates?|fees?|registrations?|delegates?|tickets?|pass(?:es)?|attendance)|"
     r"(?:one|two|three|half|full|single|\d)[- ]day|virtual|online|in[- ]person|hybrid|on[- ]demand|livestream|"
     r"non[- ]?profit|academic|academia|industry|commercial|patient\s+(?:advocates?|representatives?|groups?)|lmic|"
     r"developing\s+countr(?:y|ies)|healthcare\s+professionals?|hcps?|scientists?|researchers?|clinicians?|dentists?|"
@@ -174,10 +176,18 @@ DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
         # FW5 (H-3): a travel-distance band ("Up to 100 km", "101 > 399 km", "over 400 miles") is a travel grant / allowance
         # row (ESMO preceptorship travel-support table), never a ticket
         r"\b\d+\s*(?:km|kms|kilomet(?:re|er)s?|miles?)\b", re.I)),
+    # FW9 (owner ruling 2026-12-09): a per-day amount for a registration category is a day TICKET ("Per day charge for
+    # concessionary and full rate" £220, "Non-sponsors industry rate £360 +VAT per day", "Day registration", "Member per
+    # day"); only an optional EXTRA charged per day is refused here: an add-on / supplement, an additional / extra day or
+    # night, an optional workshop / session / lunch, or a workshop / masterclass / lunch / catering item priced per day
+    # (the item heads its label segment or follows "per day"). Dinners, parking, accommodation per day are refused by
+    # FEE_SOCIAL / FEE_SIDE_CHARGE / FEE_HOTEL. A bare leading "Per day ..." label is no longer refused on its own.
     (FEE_PER_DAY_EXTRA, re.compile(
-        r"^\W*per[- ]day\b|\bper[- ]day\s+(?:charges?|supplements?|add[- ]?ons?|extras?|fees?)\b|\badd[- ]?ons?\b|"
+        r"\bper[- ]day\s+(?:supplements?|add[- ]?ons?|extras?)\b|\badd[- ]?ons?\b|"
         r"\bsupplements?\b|\badditional\s+(?:days?|nights?|workshops?|sessions?)\b|\bextra\s+(?:days?|nights?)\b|"
-        r"\boptional\s+(?:workshops?|sessions?|extras?)\b", re.I)),
+        r"\boptional\s+(?:workshops?|sessions?|extras?|lunch(?:es)?|catering|refreshments|masterclass(?:es)?)\b|"
+        r"(?:^|[\u00b7|])\W*(?:workshops?|masterclass(?:es)?|lunch(?:es)?|catering|refreshments)\b[^\u00b7|\n]{0,40}?\bper[- ]day\b|"
+        r"\bper[- ]day\s+(?:workshops?|masterclass(?:es)?|lunch(?:es)?|catering|refreshments)\b", re.I)),
     (FEE_SIDE_CHARGE, re.compile(
         r"\b(?:parking|car\s+park|postage|shipping|visas?|insurance|manuals?|textbooks?|certificate\s+fees?|shuttles?|"
         r"transport)\b|"
@@ -315,11 +325,28 @@ def event_years_of(conf: Optional[dict]) -> Set[str]:
     return out
 
 
+# FW9 (review finding): a year that is part of a booking deadline ("Early bird (until 31 December 2026)" on a 2027 event,
+# "ends 15 Nov 2026", "deadline 30/11/2026", "book by December 2026") dates the booking window, not another edition.
+_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+_DEADLINE_YEAR_RX = re.compile(
+    r"\b(?:until|till|by|before|ends?|ending|closes?|closing|deadlines?|expires?|up\s+to)\b[\s:]*"
+    r"(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?(?:the\s+)?"
+    r"(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?" + _MONTH + r",?\s+|" + _MONTH + r"\s+(?:\d{1,2}(?:st|nd|rd|th)?,?\s+)?|"
+    r"\d{1,2}[/.\-]\d{1,2}[/.\-])?(20\d\d)(?![0-9])", re.I)
+
+
 def _other_year(text: str, years: Optional[Iterable[str]]) -> Optional[str]:
     ys = set(years or ())
     if not ys:
         return None
-    for y in _YEAR_RX.findall(text or ""):
+    text = text or ""
+    nums = sorted(int(y) for y in ys if str(y).isdigit())
+    if nums:
+        # Level 2 (FW9): a deadline year counts as the event's own booking window only from the year before the event's
+        # first year up to its last year ("until 31 December 2024" on a 2027 event is still another edition)
+        lo, hi = nums[0] - 1, nums[-1]
+        text = _DEADLINE_YEAR_RX.sub(lambda m: " " if lo <= int(m.group(1)) <= hi else m.group(0), text)
+    for y in _YEAR_RX.findall(text):
         if y not in ys:
             return y
     return None

@@ -160,7 +160,7 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-09.5"   # FW8-T2: tier evidence_url = the page the evidence was found on; row-scoped Resus pricing policy; sponsor negation / bundle wording
+CONTRACT_VERSION = "2026-12-09.6"   # FW9: per-day registration is a ticket (owner ruling 2026-12-09); booking-deadline year is not another edition
 # 2026-12-09.4 FW7: stored tiers judged only when their evidence page was read tonight; fee-rule ticket exemptions (breakfast seminar, delegate symposium, level/package access)
 # 2026-12-09.3 FW6: fee deny additions (sponsor levels, slots, publication, certificates, CME add-ons, basket lines), empty-parse stored-tier evidence, main-content chrome rule
 

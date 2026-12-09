@@ -98,6 +98,9 @@ _REG_END_RX = re.compile(
     r"exhibitors?|travel|venue)\b")
 
 
+_PRICED_ROW_RX = re.compile(r"\t|[£$€]\s?\d")
+
+
 def _html_to_lines_text(html: str) -> str:
     """The page as text lines (blocks on their own lines, table cells TAB-separated) - the shape fee_rules scans.
     The flattened single-space text the rest of this extractor uses has no line structure to read a fee table from."""
@@ -118,7 +121,9 @@ def _registration_slice(lines_text: str) -> str:
         if len(ln) <= 40 and _REG_START_RX.match(ln) and re.search(r"(?i)registration", ln):
             end = len(lines)
             for j in range(i + 1, len(lines)):
-                if len(lines[j]) <= 60 and _REG_END_RX.match(lines[j]):
+                # FW9 (owner ruling 2026-12-09): only a HEADING ends the section - a priced table row ("Sponsor industry
+                # rate *outside sponsor level  £770 +VAT") is still the table; the non-sponsor industry ticket sits below it
+                if len(lines[j]) <= 60 and _REG_END_RX.match(lines[j]) and not _PRICED_ROW_RX.search(lines[j]):
                     end = j
                     break
             return "\n".join(lines[i:end])
@@ -131,10 +136,13 @@ def _extract_pricing(page: str, conf: Optional[dict] = None) -> List[dict]:
     BTOG puts fees in one 'Registration Rates' table; the same page carries hotel rates ('6 minute walk from the
     venue'), the conference dinner, a refund administration charge and sponsor / industry rates. The old regex read
     EVERY word-run before a pound sign as a tier (12 tiers for row 1628, 6 of them not tickets). Now only
-    fee_rules.scan_ticket_amounts on the registration slice decides: concessionary, full and non-profit delegate rates
-    are kept; per-day add-ons, the dinner, sponsor / industry / agency rates and everything outside the section are not
-    (Level 2: the contract's deny-list also drops BTOG's per-day £220 and the two industry rates - kept consistent with
-    fee_rules, no BTOG-specific allow rule). `page` is the page HTML (or its line text)."""
+    fee_rules.scan_ticket_amounts on the registration slice decides. Owner ruling 2026-12-09: BTOG's tickets are the
+    £600 full, £330 concessionary, £330 non-profit / patient group, £220 per-day registration and £360 +VAT per day
+    non-sponsor industry rates. The slice runs to the next HEADING (a priced row such as "Sponsor industry rate" does not
+    end it); Level 2 (FW9): inside the table the sponsor / agency rows (£770, £275) and the £85 conference dinner are
+    refused by the fee rules' deny-list (FEE_SPONSOR / FEE_SOCIAL), not by the slice; hotels, the £25 administration
+    charge and the scholarship lie outside the slice. No BTOG-specific allow rule. `page` is the page HTML (or its line
+    text)."""
     import fee_rules
     text = _html_to_lines_text(page) if "<" in (page or "") else (page or "")
     section = _registration_slice(text)

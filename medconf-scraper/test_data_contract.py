@@ -220,29 +220,46 @@ def _btog_ctx(**kw):
     return ctx(14, corpus=[own("btog_1628_page.txt", ROW[1628]["source_url"])], **kw)
 
 
-def test_btog_1628_only_genuine_fees_survive():
-    """Brief worked example: 3 genuine prices + 9 non-fee rows (hotels £105-£123, dinner £85, £25 refund/admin,
-    sponsor rates, per-day charge). FW8 (2026-12-09): "Non-sponsors industry rate £360 +VAT per day" is an industry
-    delegate ticket and is kept; the sponsor rate stays refused (owner question in the trial report)."""
+def test_btog_1628_owner_ruling_keeps_the_five_ticket_prices():
+    """Owner ruling 2026-12-09: the stored set keeps £600 full, £330 concession ('Student' as stored), £330 non-profit /
+    patient group, £220 per day (a day registration is a ticket) and £360 +VAT per day industry (non-sponsor); the
+    hotels, the £85 dinner (stored as 'per day Conference'), the £25 refund / admin charge and the £770 sponsor rate
+    are refused."""
     stored = [t for t in TIERS if t["conference_id"] == 1628]
     assert len(stored) == 12
     v = dc.check_tiers(stored, ROW[1628], _btog_ctx())
     assert sorted((k["tier_label"], k["price_gbp"]) for k in v.kept) == [
         ("Full rate", 600.0), ("Non-profit and patient group rate", 330.0), ("Non-sponsors industry rate", 360.0),
-        ("Student", 330.0)]
+        ("Per day charge", 220.0), ("Student", 330.0)]
     for k in v.kept:
         assert k["evidence_text"] and len(k["evidence_text"]) <= 200
         assert k["evidence_url"] == ROW[1628]["source_url"] and k["evidence_identity"] == "own_page"
         assert re.search(r"£\s?%d" % k["price_gbp"], k["evidence_text"])
     rej = {(t["tier_label"], t["price_gbp"]): c for t, c, _d in v.rejected}
     assert rej[("minute walk from the conference", 120.0)] == fr.FEE_HOTEL
+    assert rej[("minute walk from the conference", 123.0)] == fr.FEE_HOTEL
     assert rej[("minute walk from the conference", 105.0)] == fr.FEE_HOTEL
     assert rej[("administration charge", 25.0)] == fr.FEE_REFUND_ADMIN
     assert rej[("Sponsor industry rate", 770.0)] == fr.FEE_SPONSOR
-    assert rej[("Per day charge", 220.0)] == fr.FEE_PER_DAY_EXTRA
-    assert rej[("per day Conference", 85.0)] in (fr.FEE_PER_DAY_EXTRA, fr.FEE_SOCIAL)      # the £85 dinner
+    assert rej[("per day Conference", 85.0)] == fr.FEE_SOCIAL             # the page says "Conference Dinner (all) £85"
     assert rej[("the annual conference", 25.0)] in (fr.FEE_NOT_TICKET_SECTION, fr.FEE_LABEL_NOT_TICKET,
                                                     fr.FEE_REFUND_ADMIN)
+    assert len(v.rejected) == 7
+
+
+def test_btog_1628_static_rule_keeps_the_per_day_ticket():
+    """Owner ruling 2026-12-09 on the one-off clean-up (stored labels only, no page): 'Per day charge' £220 is BTOG's day
+    registration and stays. Level 2: 'per day Conference' £85 (the dinner, mislabelled by the old parser) cannot be told
+    apart from a day-conference ticket by its label alone, so the static rule keeps it; the next complete read replaces
+    it (the page says 'Conference Dinner (all) £85', refused above). Junk with a telling label still goes statically."""
+    stored = {(t["tier_label"], t["price_gbp"]): t for t in TIERS if t["conference_id"] == 1628}
+    static = {k: dc.tier_static_reason(t, ROW[1628], ctx(14)) for k, t in stored.items()}
+    for k in (("Per day charge", 220.0), ("Full rate", 600.0), ("Student", 330.0), ("Non-profit and patient group rate", 330.0),
+              ("Non-sponsors industry rate", 360.0), ("per day Conference", 85.0)):
+        assert static[k] is None, (k, static[k])
+    assert static[("Sponsor industry rate", 770.0)][0] == fr.FEE_SPONSOR
+    assert static[("administration charge", 25.0)][0] == fr.FEE_REFUND_ADMIN
+    assert static[("minute walk from the conference", 120.0)][0] == fr.FEE_HOTEL
 
 
 def test_esmo_io_883_grid_kept_with_correct_labels():

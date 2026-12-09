@@ -149,6 +149,38 @@ describe('headlinePrices', () => {
   })
 })
 
+describe('BTOG #1628 (owner ruling 2026-12-09)', () => {
+  // The five kept tickets: £600 full, £330 concession, £330 non-profit / patient group, £220 per day, £360 +VAT per day
+  // industry (non-sponsor). The headline shows only the doctor-relevant prices: £600 and £330.
+  const doctorOnly = (tiers: HeadlineTier[]) => {
+    const r = headlinePrices(tiers, { today: '2026-12-09' })
+    expect(r.map((h) => h.amount)).toEqual([600, 330])
+    const text = headlineSummaryText(r)
+    expect(text).not.toMatch(/220|360/)
+    return r
+  }
+  it('labels as the scraper stores them from the page (fee_rules sweep)', () => {
+    const r = doctorOnly([
+      tier('Concessionary rate for All Nurses, AHPs, Screening and Clinical Trial Personnel and All Drs before CCT completion including Medical Students', 330),
+      tier('Full rate for Drs with CCT - Consultants, Academic Professors and other senior personnel', 600),
+      tier('Per day charge for concessionary and full rate', 220),
+      tier('Non-profit and patient group rate', 330),
+      tier('Non-sponsors industry rate', 360),
+    ])
+    expect(view(r)).toEqual(['Standard £600', 'Trainee £330'])
+  })
+  it('an eligibility list is still read word by word (guards)', () => {
+    for (const l of ['Standard rate for nurses', 'Full rate for students', 'Concessionary rate for nurses and AHPs',
+      'Full rate for consultants and trainees', 'Full rate for Drs with CCT - industry', 'Concessionary rate for early career members']) {
+      expect(parseTierLabel(l), l).toBeNull()
+    }
+  })
+  it('labels as stored today (legacy parser)', () => {
+    doctorOnly([tier('Student', 330), tier('Full rate', 600), tier('Per day charge', 220),
+      tier('Non-profit and patient group rate', 330), tier('Non-sponsors industry rate', 360)])
+  })
+})
+
 describe('headlinesByEvent', () => {
   it('groups rows per event and omits events with no mappable tiers', () => {
     const rows = [

@@ -40,7 +40,7 @@ def ctx(sid, corpus=(), **kw):
 
 
 def test_contract_version_bumped():
-    assert dc.CONTRACT_VERSION == "2026-12-09.5"
+    assert dc.CONTRACT_VERSION == "2026-12-09.6"          # FW9
 
 
 # ============================================================================================ 1. provenance
@@ -301,6 +301,52 @@ def test_guard_esmo_registration_page_with_its_table_is_a_complete_walk(monkeypa
     raw = (FIX / "esmo_io_2026_registration_payload_2026-12-08.html").read_text(encoding="utf-8")
     out = _esmo_detail(monkeypatch, _esmo_client(status=200, text=raw), capture=True)
     assert out.get("pricing_tiers") and "_walk_incomplete" not in out
+
+
+def _esmo_split_client(reg_status, reg_text, event_text):
+    """/registration answers `reg_status` / `reg_text`; the event page answers 200 with `event_text`."""
+    from test_fw7_review_fixes import _Resp
+
+    class Client:
+        def __init__(self, *a, **k): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+        def get(self, url, *a, **k):
+            if url.rstrip("/").endswith("/registration"):
+                return _Resp(reg_status, reg_text, url)
+            return _Resp(200, event_text, url)
+    return Client
+
+
+def test_esmo_event_page_payload_fallback_is_a_complete_read_of_that_page(monkeypatch):
+    """FW9 (review finding): /registration answers 200 with no fee table, the event page's own payload carries the table.
+    The tiers came from the event page, read in full tonight: a complete walk (was: `_walk_incomplete` every night, so the
+    stored set could never be replaced), and every tier names the event page as its evidence."""
+    from test_fw7_review_fixes import EV
+    raw = (FIX / "esmo_io_2026_registration_payload_2026-12-08.html").read_text(encoding="utf-8")
+    out = _esmo_detail(monkeypatch, _esmo_split_client(200, "<html><body>Registration opens soon</body></html>", raw),
+                       capture=True)
+    assert out.get("pricing_tiers") and "_walk_incomplete" not in out
+    assert {t.get("evidence_url") for t in out["pricing_tiers"]} == {EV}
+    assert {t.get("evidence_identity") for t in out["pricing_tiers"]} == {"own_page"}
+
+
+@pytest.mark.parametrize("reg_status,reg_text", [(200, "<html><body>Registration opens soon</body></html>"),
+                                                 (503, "busy")])
+def test_guard_esmo_no_table_anywhere_is_still_an_incomplete_walk(monkeypatch, reg_status, reg_text):
+    """MEDIUM-1 stays: a /registration page that fails or has no table AND no payload tiers on the event page."""
+    out = _esmo_detail(monkeypatch, _esmo_split_client(reg_status, reg_text, "<html><body>ESMO event</body></html>"),
+                       capture=True)
+    assert not out.get("pricing_tiers") and out.get("_walk_incomplete") is True
+
+
+def test_guard_esmo_failed_registration_page_with_payload_fallback_stays_incomplete(monkeypatch):
+    """FW9 Level 2: the fallback counts as complete only when /registration was READ (200) and holds no table; a failed
+    /registration (non-200 / transport error) may hold the authoritative table, so the walk stays incomplete."""
+    raw = (FIX / "esmo_io_2026_registration_payload_2026-12-08.html").read_text(encoding="utf-8")
+    out = _esmo_detail(monkeypatch, _esmo_split_client(503, "busy", raw), capture=True)
+    assert out.get("pricing_tiers") and out.get("_walk_incomplete") is True
 
 
 def test_aacr_registration_page_200_without_a_fee_table_marks_the_walk_incomplete(monkeypatch):

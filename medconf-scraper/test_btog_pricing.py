@@ -14,18 +14,30 @@ TEXT = (Path(__file__).parent / "test_fixtures" / "contract" / "btog_1628_page.t
 CONF = {"conference_name": "25th BTOG Annual Conference 2027", "start_date": "2027-03-03", "end_date": "2027-03-05"}
 
 
-def test_exactly_the_three_genuine_delegate_prices():
+def test_exactly_the_owners_five_ticket_prices():
+    """Owner ruling 2026-12-09: £600 full, £330 concession, £330 non-profit / patient group, £220 per day (a day
+    registration is a ticket) and £360 +VAT per day industry (non-sponsor)."""
     tiers = _extract_pricing(TEXT, CONF)
     got = sorted((t["price_gbp"], t["tier_label"].split()[0]) for t in tiers)
-    assert got == [(330.0, "Concessionary"), (330.0, "Non-profit"), (600.0, "Full")]
+    assert got == [(220.0, "Per"), (330.0, "Concessionary"), (330.0, "Non-profit"), (360.0, "Non-sponsors"), (600.0, "Full")]
     assert {t["currency"] for t in tiers} == {"GBP"}
     labels = " | ".join(t["tier_label"] for t in tiers)
     assert "Medical Students" in labels                                  # the concessionary row keeps its audience
 
 
-@pytest.mark.parametrize("price", [220.0, 85.0, 770.0, 275.0, 360.0, 25.0, 120.0, 123.0, 105.0, 300.0])
+def test_non_sponsor_industry_ticket_is_read_by_the_extractor():
+    """Owner ruling 2026-12-09: the £360 +VAT per day non-sponsor industry rate sits below the sponsor rows of the same
+    'Registration Rates' table; the slice must reach it (was: cut at the 'Sponsor industry rate' row)."""
+    by = {t["price_gbp"]: t for t in _extract_pricing(TEXT, CONF)}
+    assert 360.0 in by and by[360.0]["tier_label"] == "Non-sponsors industry rate"
+    assert "£360 +VAT per day" in by[360.0]["evidence_text"]
+    assert "Non-sponsors industry rate" in _registration_slice(TEXT)
+
+
+@pytest.mark.parametrize("price", [85.0, 770.0, 275.0, 25.0, 120.0, 123.0, 105.0, 300.0])
 def test_non_ticket_amounts_are_not_stored(price):
-    """per-day add-on 220, dinner 85, sponsor / industry 770 / 275 / 360, refund admin 25, hotels 120 / 123 / 105, scholarship 300."""
+    """Owner ruling 2026-12-09: dinner 85, sponsor / agency 770 / 275, refund admin 25, hotels 120 / 123 / 105, scholarship
+    300 (the £220 per-day registration and the £360 non-sponsor industry rate are tickets, above)."""
     assert price not in [t["price_gbp"] for t in _extract_pricing(TEXT, CONF)]
 
 
@@ -39,6 +51,7 @@ def test_slice_is_the_registration_section_only():
     s = _registration_slice(TEXT)
     assert s.startswith("Registration Rates") and "Concessionary" in s
     assert "Cancellation" not in s and "Leonardo" not in s and "Scholarship" not in s
+    assert "Sponsor industry rate" in s and "Non-sponsors industry rate" in s   # same table; the fee rules refuse the sponsor rows
 
 
 def test_page_without_a_registration_section_stores_nothing():
