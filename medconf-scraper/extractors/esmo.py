@@ -498,6 +498,18 @@ def _record_page(url: Optional[str], html: Optional[str] = None, text: Optional[
         pass
 
 
+def _mark_fee_walk_incomplete(out: Dict[str, Any]) -> None:
+    """FW7 (NEW-H1): the registration (fee) page was not read tonight (fetch failed / non-200 / empty body and no browser
+    read of it either): `_walk_incomplete` tells scraper.py to run only the static purge on the stored tiers. Set only
+    inside a data-contract detail extraction (evidence.capturing()), so a contract-OFF source is byte-identical."""
+    try:
+        import evidence
+        if evidence.capturing():
+            out["_walk_incomplete"] = True
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def registration_evidence_text(decoded: str) -> str:
     """The registration tables of a payload as the evidence text (one row per line, cells tab-joined): the exact text
     `_pricing_from_registration_text` reads its tiers from."""
@@ -977,10 +989,12 @@ class ESMOExtractor(BaseExtractor):
         # authoritative table), the event page's own payload as the fallback. Read by the table-driven parser only.
         payload_tiers: List[dict] = []
         reg_url = url.rstrip("/") + "/registration"
+        reg_read = False          # FW7: the registration page was read tonight (any route)
         try:
             with httpx.Client(timeout=30, follow_redirects=True,
                               headers={"User-Agent": USER_AGENT}) as c:
                 rr = c.get(reg_url)
+            reg_read = rr.status_code == 200 and bool((rr.text or "").strip())
             if rr.status_code == 200:
                 reg_decoded = _unescape_json_html(rr.text)
                 payload_tiers = _pricing_from_registration_payload(reg_decoded)
@@ -1060,6 +1074,7 @@ class ESMOExtractor(BaseExtractor):
                 reg_text = br.page.evaluate(
                     "() => document.body.innerText || ''"
                 ) or ""
+                reg_read = reg_read or bool(reg_text.strip())
                 _record_page(_landed_url(br, locals()["registration_subpage_url"]), text=reg_text)
                 reg_tiers = _pricing_from_registration_text(reg_text)
                 if reg_tiers:
@@ -1266,5 +1281,7 @@ class ESMOExtractor(BaseExtractor):
         out["society"] = "ESMO"
         out["specialty"] = self.specialty_or_default(
             out.get("conference_name") or shell.get("title") or "", "Oncology", ONCOLOGY_TERMS_RX)
+        if not reg_read:
+            _mark_fee_walk_incomplete(out)
 
         return out

@@ -1100,6 +1100,49 @@ def _protected_stored_tier(t: Dict[str, Any], identified: bool) -> bool:
     return (not identified) and bool(t.get("evidence_url")) and t.get("evidence_identity") in PROVENANCE_IDENTITIES
 
 
+def _page_key(u) -> Optional[str]:
+    """FW7 (NEW-H1): the page a URL names, for "was this page read tonight": host (lower-case, without www.) + path (no
+    trailing slash, lower-case) + query; the scheme and the #fragment are ignored (a fragment is the same fetched document;
+    a different query may be a different page - "?tab=fees" is not the event page). Level 2 (recorded in FW7)."""
+    from urllib.parse import urlsplit
+    try:
+        p = urlsplit(str(u or "").strip())
+    except ValueError:
+        return None
+    host = (p.hostname or "").lower().removeprefix("www.")
+    if not host:
+        return None
+    return f"{host}{p.path.rstrip('/').lower()}" + (f"?{p.query}" if p.query else "")
+
+
+def _pages_read_tonight(ctx) -> set:
+    """FW7: keys of the pages tonight's read actually holds - every own_page / strong corpus text with text (the event's own
+    page under the URL it was recorded at, incl. the landed URL; STRONG sub-pages; discovery sub-pages). A captured page the
+    identity gate dropped (weak / another edition) is not in the corpus and counts as NOT read."""
+    return {k for k in (_page_key(e.url) for e in (ctx.corpus or [])
+                        if e.identity in PROVENANCE_IDENTITIES and (e.text or "").strip()) if k}
+
+
+def _evidence_page_read(t: Dict[str, Any], conf: Dict[str, Any], ctx, partial_read: bool) -> bool:
+    """FW7 (NEW-H1): may tonight's read judge stored tier `t` as unevidenced? Only when the page the tier was evidenced on
+    was actually read tonight - a value we did not re-read is unread, not uncertain, and stays (replace_pricing_tiers'
+    "never tier-less because our read missed the evidence"):
+      * evidence_url set: its page key is among tonight's read pages, or it is the event's own page (the row's source_url)
+        and tonight's own page was read under whatever URL it landed on;
+      * no evidence_url (legacy): tonight's read holds the event's own page AND the extractor's fee walk was complete
+        (`partial_read` False: no `_walk_incomplete`, no failed discovery fee fetch).
+    Level 2 (recorded in FW7)."""
+    ev = t.get("evidence_url")
+    if not ev:
+        return bool(ctx.page_read) and not partial_read
+    k = _page_key(ev)
+    if not k:
+        return False
+    if k in _pages_read_tonight(ctx):
+        return True
+    return bool(ctx.page_read) and k == _page_key((conf or {}).get("source_url"))
+
+
 def _stored_tier_evidenced(t: Dict[str, Any], conf: Dict[str, Any], ctx) -> bool:
     """FW5 (H-3): the stored tier's amount sits next to its label in a fee section of tonight's own_page / STRONG texts."""
     probe = {k: v for k, v in t.items() if k not in _ROW_BOOKKEEPING_COLUMNS and k != "evidence_text"}
@@ -1135,6 +1178,13 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
         verdict / deny-list / fee section the live path uses); a stored tier with no evidence there goes, copied
         `stored_tier_unevidenced` - the empty-parse path is never weaker than the parse path. When the page does not identify
         the event, or `partial_read` (the extractor said its walk was incomplete), only the static purge runs (FW5).
+      * FW7 (NEW-H1): a stored tier is judged unevidenced ONLY when the page it was evidenced on was read tonight
+        (_evidence_page_read: its evidence_url among tonight's own_page / strong texts, or the row's own page read under its
+        landed URL; a legacy tier with no evidence_url only when the own page was read and the fee walk was complete). A
+        tier whose page was not re-read tonight stays (static purge only) - on the empty-set path, the purge_only path and
+        for the twin of a proposal refused for an evidence miss. A fresh non-empty parse still REPLACES the stored set
+        (replaced_by_contract) when the fee walk was complete; FW7b: when it was incomplete (`partial_read`), a stored tier
+        whose evidence page was not read tonight stays beside the kept set.
       * the static purge (tier_static_reason) runs on every stored tier in every case.
     Returns counts {kept, kept_stored, removed, refused, identical}. OFF: the old delete + insert."""
     tiers = list(tiers or [])
@@ -1173,11 +1223,21 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
                 if id(x) in taken or id(x) in static_bad or _tier_core(x) != _tier_core(t) or _tier_core(x) in kept_cores:
                     continue
                 taken.add(id(x))
-                if _protected_stored_tier(x, identified):
+                if _protected_stored_tier(x, identified) or not _evidence_page_read(x, conf, ctx, partial_read):
                     (stay_db if any(x is y for y in stored) else stay_carried).append(x)
                 else:
                     unevidenced[id(x)] = True
                 break
+        if partial_read:
+            # FW7b (NEW-H1, non-empty parse): the fee walk was incomplete, so a stored tier whose evidence page was not
+            # read tonight is unread, not replaced - it stays beside tonight's kept set (unless a kept tier already carries
+            # the same price, or a static rule refuses it). A complete walk still replaces the stored set.
+            for x in stored + carried:
+                if (id(x) in taken or id(x) in static_bad or _tier_core(x) in kept_cores
+                        or _evidence_page_read(x, conf, ctx, partial_read)):
+                    continue
+                taken.add(id(x))
+                (stay_db if any(x is y for y in stored) else stay_carried).append(x)
     elif purge_only and (partial_read or not identified):
         # FW6: tonight's read cannot vouch against a stored tier (not this event / degraded / incomplete walk): static only
         stay_db = [x for x in stored if id(x) not in static_bad]
@@ -1186,7 +1246,9 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
         for x in stored + carried:
             if id(x) in static_bad:
                 continue
-            if _protected_stored_tier(x, identified) or _stored_tier_evidenced(x, conf, ctx):
+            # FW7 (NEW-H1): only a tier whose evidence page was read tonight can be judged unevidenced
+            if (_protected_stored_tier(x, identified) or not _evidence_page_read(x, conf, ctx, partial_read)
+                    or _stored_tier_evidenced(x, conf, ctx)):
                 (stay_db if any(x is y for y in stored) else stay_carried).append(x)
             else:
                 unevidenced[id(x)] = True

@@ -166,6 +166,19 @@ def _get(url: str, timeout: float = 25.0):
     return out
 
 
+def _mark_fee_walk_incomplete(result: Dict[str, Any]) -> None:
+    """FW7 (NEW-H1): an ACEP microsite / pricing page holding the fees was not read tonight (fetch failed, robots refused,
+    empty body - incl. the per-process cached "" of a microsite that failed earlier in the run): `_walk_incomplete` tells
+    scraper.py to run only the static purge on the stored tiers. Set only inside a data-contract detail extraction
+    (evidence.capturing()), so a contract-OFF source is byte-identical."""
+    try:
+        import evidence
+        if evidence.capturing():
+            result["_walk_incomplete"] = True
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _get_cached(url: str, timeout: float = 25.0):
     if url in _CACHE:
         return _CACHE[url]
@@ -686,6 +699,7 @@ class AcepExtractor(BaseExtractor):
         if _ACEP_HOST.match(ou) and "/master-calendar" not in ou:
             final, page = _get(ou)
             if not page:
+                _mark_fee_walk_incomplete(result)
                 return
             if "/learn.acep" in final or "learn.acep.org" in final:
                 return
@@ -725,7 +739,10 @@ class AcepExtractor(BaseExtractor):
                         links.append((href, _txt(h[1])))
                 for href, name in links[:8]:
                     _, ph = _get(href)
-                    if not ph or (year and year not in ph and not tok):
+                    if not ph:
+                        _mark_fee_walk_incomplete(result)
+                        continue
+                    if year and year not in ph and not tok:
                         continue
                     one = _parse_cr_tables(ph, "" if len(links) == 1 else name)
                     tiers += one

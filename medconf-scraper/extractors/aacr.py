@@ -181,6 +181,18 @@ def _record_page(url: str, html: str) -> None:
         pass
 
 
+def _mark_fee_walk_incomplete(out: Dict[str, Any]) -> None:
+    """FW7 (NEW-H1): the event's /registration/ (fee) page was not read tonight (fetch failed, non-200, redirected away
+    from the event, empty body): `_walk_incomplete` tells scraper.py to run only the static purge on the stored tiers.
+    Set only inside a data-contract detail extraction (evidence.capturing()): a contract-OFF source is byte-identical."""
+    try:
+        import evidence
+        if evidence.capturing():
+            out["_walk_incomplete"] = True
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _fetch(url: str, timeout: float = 25,
            require_path_prefix: Optional[str] = None) -> Optional[str]:
     """Fetch a page. If require_path_prefix is set and the final URL
@@ -769,6 +781,8 @@ class AACRExtractor(BaseExtractor):
             tiers = _parse_registration_tables(reg_html)
             if tiers:
                 out["pricing_tiers"] = tiers[:40]  # cap to avoid DB bloat
+        if not (reg_html or "").strip():
+            _mark_fee_walk_incomplete(out)
 
         # 10a. Venue banner on the event's own page (header-meta spans)
         mp_html = _fetch(url, require_path_prefix=None)

@@ -495,6 +495,15 @@ def _captured_corpus(captured, row: dict, own_urls, declared_urls=(), *, shell_t
     return out
 
 
+def _fees_read_incomplete(disc) -> bool:
+    """FW7: discovery's evidence trail records a fee / registration candidate it could not read (contract rows only)."""
+    try:
+        from extractors import discovery
+        return discovery.fees_read_incomplete(disc)
+    except Exception:  # noqa: BLE001 - an unreadable trail says nothing
+        return False
+
+
 def _empty(v) -> bool:
     return v is None or v == "" or v == [] or v == {}
 
@@ -980,6 +989,9 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
     evidence = set(merged.pop("_evidence", None) or [])
     evidence_aware = bool(merged.pop("_evidence_aware", False))
     disc = merged.pop("_discovery_evidence", None)
+    # FW7 (NEW-H1): discovery could not read a fee / registration candidate tonight (fetch failed / timed out). Used ONLY as
+    # the contract tier write's `partial_read` below (never the ALWAYS_REDETAIL keep-stored rule above it)
+    fee_read_incomplete = _fees_read_incomplete(disc)
     if disc and (disc.get("filled") or disc.get("deferred") or disc.get("evidence")):
         logger.info(f"  discovery_evidence {merged.get('conference_name', '?')[:50]!r}: "
                     f"{json.dumps(disc, default=str)[:1500]}")
@@ -1301,7 +1313,9 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                 if sidx is not None:
                     t["session_id"] = idx_to_session_id[sidx]
             if not tiers_rejected and (tiers or carried or not (refresh_days or keep_stored)):
-                replace_pricing_tiers(conference_id, tiers, ctx=ctx, conf=conf_row, carried=carried)
+                # FW7b: an incomplete fee walk keeps stored tiers whose evidence page was not read tonight
+                replace_pricing_tiers(conference_id, tiers, ctx=ctx, conf=conf_row, carried=carried,
+                                      partial_read=walk_incomplete or fee_read_incomplete)
             elif existing or carried:
                 # FW5 (H-3): no tiers to judge tonight (empty parse on a non-destructive source / a batch without
                 # provenance): the static purge still runs on the stored tiers (deny-list, not a ticket, other edition,
@@ -1309,7 +1323,7 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                 # complete, each stored tier must also be evidenced on tonight's own_page / STRONG texts, exactly as on
                 # the parse path (database.replace_pricing_tiers)
                 replace_pricing_tiers(conference_id, [], ctx=ctx, conf=conf_row, carried=carried, purge_only=True,
-                                      partial_read=walk_incomplete)
+                                      partial_read=walk_incomplete or fee_read_incomplete)
             tiers_written = True
         else:
             tiers_written = False

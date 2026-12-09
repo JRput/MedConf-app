@@ -148,7 +148,8 @@ DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
         # LEVEL word followed by a level / package / sponsor noun; "Gold member" / "Silver early-bird" stay tickets
         r"\b(?:bronze|silver|gold|platinum|diamond|titanium|emerald|ruby|sapphire|copper|pewter|crystal)\s+"
         r"(?:level|package|tier|sponsor\w*|partner\w*|supporter|exhibit\w*|status)s?\b"
-        r"(?!\s+(?:members?|delegates?|attendees?|registrations?|rates?|tickets?|pass(?:es)?)\b)|"
+        # FW7: the lookahead sees past a composite-label separator ("Silver Level \u00b7 Member" is a member ticket)
+        r"(?!\s*(?:[\u00b7|:/,\-\u2013\u2014]\s*)?(?:members?|delegates?|attendees?|registrations?|rates?|tickets?|pass(?:es)?)\b)|"
         # symposium SLOTS sold to industry ("Lunch Symposium Price" $15,000; "Breakfast symposium"); an evening symposium
         # may be the event itself, a workshop slot may be a delegate's choice - neither is denied here
         r"\b(?:lunch(?:time|eon)?|breakfast)\s+symposi\w*|"
@@ -192,9 +193,39 @@ DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
         r"\b(?:dinners?|gala|banquet|social\s+(?:events?|programme|tickets?|evening)|drinks\s+reception|reception\s+tickets?|"
         r"(?<!third )party|ball|lunch(?:eon)?\s+tickets?|accompanying\s+(?:persons?|guests?)|guest\s+tickets?|meals?|excursions?|tours?|"
         # FW6: a breakfast sold on its own ("Breakfast ( - Per Day)"); "Delegate (breakfast included)" is an inclusion
-        r"breakfasts?)\b",
+        # FW7: a breakfast SEMINAR / meeting / session is an event a ticket admits to ("Delegate - Breakfast Seminar",
+        # "Breakfast meeting ticket"), not a meal
+        r"breakfasts?(?!\s+(?:seminars?|meetings?|sessions?|lectures?|briefings?|talks?|clubs?|workshops?|masterclass\w*|"
+        r"symposi\w*|forums?|courses?|webinars?|updates?)\b))\b",
         re.I)),
 ]
+# FW7: a lunch / breakfast symposium or a metal-level package is a sponsor product UNLESS the label says it is a
+# delegate's ticket ("Lunch symposium delegate", "Lunchtime symposium registration", "Gold package (full congress +
+# workshop)") and carries no sponsor / slot wording ("Lunch symposium slot", "Lunch Symposium Price", "Gold Package \u00b7
+# Exhibitor" stay refused). Checked on the label after inclusion notes are stripped, so "Platinum Package (includes stand
+# + 2 delegate passes)" is still a sponsor package.
+_MEAL_SYMPOSIUM_RX = re.compile(r"^(?:lunch(?:time|eon)?|breakfast)\s+symposi\w*$", re.I)
+_LEVEL_PACKAGE_RX = re.compile(r"^(?:bronze|silver|gold|platinum|diamond|titanium|emerald|ruby|sapphire|copper|pewter|crystal)"
+                               r"\s+(?:package|tier|level)s?$", re.I)
+_TICKET_WORDING_RX = re.compile(r"\b(?:delegates?|attendees?|participants?|registrations?|tickets?|pass(?:es)?|admission|"
+                                r"entry)\b", re.I)
+_ACCESS_WORDING_RX = re.compile(r"\b(?:delegates?|attendees?|participants?|registrations?|tickets?|pass(?:es)?|admission|"
+                                r"(?:full\s+)?(?:congress|conference|meeting|course)(?:\s+access)?|access)\b", re.I)
+_SPONSOR_SLOT_WORDING_RX = re.compile(r"\b(?:slots?|sponsor\w*|exhibit\w*|stands?|booths?|industry|satellite|partner\w*|"
+                                      r"supporters?|advertis\w*|compan(?:y|ies)|corporate|branding)\b",
+                                      re.I)
+
+
+def _sponsor_match_is_ticket(match: str, text: str) -> bool:
+    """FW7: the FEE_SPONSOR match `match` (in the stripped label `text`) is a delegate's ticket, not a sponsor product."""
+    m = " ".join(match.split())
+    if _SPONSOR_SLOT_WORDING_RX.search(text):
+        return False
+    if _MEAL_SYMPOSIUM_RX.match(m):
+        return bool(_TICKET_WORDING_RX.search(text))
+    if _LEVEL_PACKAGE_RX.match(m):
+        return bool(_ACCESS_WORDING_RX.search(text))
+    return False
 # "Delegate (includes lunch and dinner)" / "incl. conference dinner" / "Delegate (meals included)" / "Full delegate rate
 # with dinner": an inclusion note is not the item priced (fix wave 3, M4: 'included' and a trailing "with <meal>" too).
 _MEAL_WORDS = r"(?:(?:the\s+)?(?:conference\s+|congress\s+|course\s+|gala\s+|networking\s+|welcome\s+)?(?:dinners?|lunch(?:es)?|meals?|" \
@@ -238,6 +269,11 @@ def deny_reason(text: str, *, social_event: bool = False) -> Optional[Tuple[str,
     t = _strip_includes(t)
     for code, rx in DENY_RULES:
         if code == FEE_SOCIAL and social_event:
+            continue
+        if code == FEE_SPONSOR:
+            for m in rx.finditer(t):
+                if not _sponsor_match_is_ticket(m.group(0), t):
+                    return code, m.group(0)
             continue
         m = rx.search(t)
         if m:
@@ -604,7 +640,7 @@ def _dedupe(tiers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 def _is_social(conf: Optional[dict]) -> bool:
     """The event itself is a social event (a dinner / gala / reception): its dinner tickets ARE its tickets."""
     title = str((conf or {}).get("conference_name") or "")
-    if not re.search(r"\b(?:dinner|gala|ball|reception|social|party|lunch|celebration|banquet|drinks)\b", title, re.I):
+    if not re.search(r"\b(?:dinner|gala|ball|reception|social|party|lunch|breakfast|celebration|banquet|drinks)\b", title, re.I):
         return False
     try:
         from data_contract import _rule_module

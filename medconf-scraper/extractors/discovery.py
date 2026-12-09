@@ -1316,6 +1316,28 @@ def missing_fields(row: dict) -> List[str]:
     return out
 
 
+# FW7 (NEW-H1): a fee / registration candidate this run could not read (fetch failed or timed out, the wall clock ran out
+# with fee candidates still untried, fee images left for lack of vision budget). Rides on the result's evidence trail
+# (llm_agent forwards it as `_discovery_evidence`); scraper.py then runs only the static purge on the stored tiers of a
+# data-contract row (fees_read_incomplete). Level 2 (recorded in FW7): a page never tried because the 2-fetch cap went to
+# other fee candidates is NOT incomplete (the same pages are tried every night: deterministic, not a flap).
+FEES_READ_INCOMPLETE = "fees_read_incomplete"
+
+
+def fees_read_incomplete(disc) -> bool:
+    """FW7: True when a discovery result (its `_discovery_evidence` dict, its evidence list, or a DiscoveryResult) records
+    a fee / registration candidate it could not read."""
+    if disc is None:
+        return False
+    ev = getattr(disc, "evidence", None)
+    if ev is None:
+        ev = disc.get("evidence") if isinstance(disc, dict) else disc
+    try:
+        return any(isinstance(e, dict) and e.get("reason") == FEES_READ_INCOMPLETE for e in (ev or ()))
+    except TypeError:
+        return False
+
+
 class _Run:
     def __init__(self, row, budget, hints, own=(), shell_titles=(), contract: bool = False):
         self.row, self.budget, self.hints = row, budget, hints
@@ -1353,6 +1375,14 @@ class _Run:
         """Record which page produced `fieldname` (only own_page / strong are recordable)."""
         if identity in ("own_page", STRONG) and url:
             self.res.field_evidence[fieldname] = {"url": url, "identity": identity}
+
+    def fees_incomplete(self, url: str, why: str) -> None:
+        """FW7: record (once) that a fee / registration candidate could not be read this run. Data-contract rows only (a
+        contract-OFF run's evidence trail is unchanged)."""
+        if not self.contract or fees_read_incomplete(self.res.evidence):
+            return
+        self.res.evidence.append({"step": "fees", "url": url or "", "found": [FEES_READ_INCOMPLETE],
+                                  "reason": FEES_READ_INCOMPLETE, "detail": why, "elapsed_ms": 0})
 
     def log(self, step: str, url: str, found: List[str], t_start: float) -> None:
         self.res.evidence.append({"step": step, "url": url, "found": found,
@@ -1648,6 +1678,8 @@ def _discover(run: _Run, html: str, text: str, base_url: str, skip: set) -> None
         step = f"fetch:{cand['field']}:{cand['why']}" + (":external" if cand["external"] else "")
         if not body:
             run.log(step, cand["url"], ["fetch_failed"], t)
+            if cand["field"] == FIELD_FEES:
+                run.fees_incomplete(cand["url"], "fee candidate fetch failed or timed out")
             continue
         accepted = run.parse(body, _to_text(body), _to_lines(body), cand["url"], external=cand["external"],
                              step=step, t_start=t, verify=True, via_hint=cand["why"] == "hint")
@@ -1661,6 +1693,10 @@ def _discover(run: _Run, html: str, text: str, base_url: str, skip: set) -> None
                           for c in _candidates(f, body, cand["url"], run.row, hints, tried)
                           if c["why"] not in ("organiser_url", "linked_event_site")]
                 pools[f] = deeper + pools.get(f, [])
+
+    if run.need(FIELD_FEES) and fetched < b.max_html and run.left() <= 1.0 and any(
+            _page_key(c["url"]) not in tried for c in pools.get(FIELD_FEES, [])):
+        run.fees_incomplete("", "wall clock ran out with fee candidates untried")
 
     # 3. ONE PDF for whatever is still missing
     if run.any_needed() and run.pdfs and b.max_pdf > 0 and run.left() > PDF_MIN_FETCH + PDF_MIN_PARSE:
@@ -1732,6 +1768,7 @@ def _read_images(run: _Run) -> None:
         if led.images_left() <= 0 or led.seconds_left() < 5.0 or run.left() < 5.0:
             res.deferred.append("fee_image_pending")
             run.log("vision", "", ["budget_exhausted"], b.clock())
+            run.fees_incomplete(src if not src.startswith("data:") else "", "fee image left unread (vision budget)")
             return
         t = b.clock()
         limit = min(led.seconds_left(), run.left(), 60.0)

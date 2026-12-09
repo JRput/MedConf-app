@@ -280,7 +280,10 @@ def test_h3_stored_tier_without_provenance_is_not_protected(monkeypatch, on):
     r = row()
     sb = install(monkeypatch, conferences=[r], data_quarantine=[],
                  pricing_tiers=[{"id": 7, "conference_id": 1, "tier_label": "Delegate", "price_gbp": 250, "currency": "GBP"}])
-    database.replace_pricing_tiers(1, [tier("Delegate", 260)], ctx=ctx(corpus=[]), conf=r)   # no own page tonight
+    # FW7 (NEW-H1): a stored tier is judged only when its page was read tonight - here the own page was read (a legacy tier
+    # with no evidence_url needs that) but does not name the event, so a tier without provenance is not protected
+    other = evidence.EvidenceText(URL, "own_page", "page", "Members' area\nPlease log in to see this content.\n" + ABOUT)
+    database.replace_pricing_tiers(1, [tier("Delegate", 260)], ctx=ctx(corpus=[other]), conf=r)
     assert sb.tables["pricing_tiers"] == []
 
 

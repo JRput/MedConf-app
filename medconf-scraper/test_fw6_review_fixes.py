@@ -364,7 +364,9 @@ def test_low5_unevidenced_tier_detail_says_why_when_the_page_does_not_identify_t
     install(monkeypatch, conferences=[r], data_quarantine=[],
             pricing_tiers=[{"id": 7, "conference_id": 1, "tier_label": "Delegate", "price_gbp": 250, "currency": "GBP"}])
     with caplog.at_level(logging.INFO, logger="database"):
-        database.replace_pricing_tiers(1, [tier("Delegate", 260)], ctx=ctx(corpus=[]), conf=r)   # no own page tonight
+        # FW7 (NEW-H1): the own page WAS read tonight (a legacy tier is judged only then) but does not name the event
+        other = E(URL, "own_page", "page", "Members' area\nPlease log in to see this content.\n" + ABOUT)
+        database.replace_pricing_tiers(1, [tier("Delegate", 260)], ctx=ctx(corpus=[other]), conf=r)
     lines = [m for m in caplog.messages if "stored tier='Delegate'" in m]
     assert lines and all("identifies the event" not in m for m in lines)
     assert any("no provenance" in m for m in lines)
@@ -372,4 +374,4 @@ def test_low5_unevidenced_tier_detail_says_why_when_the_page_does_not_identify_t
 
 # ============================================================================================ contract version
 def test_contract_version_bumped_for_fw6():
-    assert dc.CONTRACT_VERSION == "2026-12-09.3"
+    assert dc.CONTRACT_VERSION != "2026-12-09.2"      # FW7 bumped it again (test_fw7_review_fixes.py pins the value)
