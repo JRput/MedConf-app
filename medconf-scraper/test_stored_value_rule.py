@@ -139,7 +139,7 @@ def test_specific_rule_codes_are_one_named_set_without_missing_evidence():
             dc.DATE_TITLE_YEAR_MISMATCH, dc.URL_DOCUMENT, dc.URL_OTHER_EDITION, dc.CPD_OUT_OF_RANGE,
             dc.LOCATION_FOOTER_ADDRESS} <= s
     assert s <= set(dc.CONTRACT_REASON_CODES) and KEPT in dc.ALL_REASON_CODES
-    assert dc.CONTRACT_VERSION == "2026-12-10.3"
+    assert dc.CONTRACT_VERSION == "2026-12-10.4"
 
 
 def test_a_non_specific_code_can_never_null_a_stored_value():
@@ -672,3 +672,21 @@ def test_fw3_sold_out_and_cpd_flags_need_the_page_to_drop_the_wording():
     v = dc.check_conference({"is_flagship": False, "is_on_demand": False}, row(is_flagship=True, is_on_demand=True),
                             ctx(corpus=[OWN]))
     assert "is_flagship" not in v.row and "is_on_demand" not in v.row
+
+
+# ============================================================================================ 7. OR-FW4: closed-call identity
+def test_red_fw4_an_unidentified_own_page_saying_closed_never_closes_the_call():
+    """red on 95a82f1 (review repro): the own URL redirected to the society's generic abstracts page, which says
+    "Abstract submission is now closed" and does not name the event -> the stored True stays, flagged."""
+    generic = E(URL, "own_page", "page", "ESMO abstracts\nAbstract submission is now closed.\n" + "General information. " * 30)
+    v = dc.check_conference({"abstract_open": False}, row(**ESMO_ROW), ctx(17, corpus=[generic]))
+    assert "abstract_open" not in v.row and "abstract_open" in flags(v)
+
+
+def test_red_fw4_a_closed_line_of_another_edition_year_does_not_close_this_call():
+    v = dc.check_conference({"abstract_open": False}, row(**ESMO_ROW),
+                            ctx(17, corpus=[_esmo_page("\nThe 2026 call for abstracts has closed.")]))
+    assert "abstract_open" not in v.row and "abstract_open" in flags(v)
+    v = dc.check_conference({"abstract_open": False}, row(**ESMO_ROW),
+                            ctx(17, corpus=[_esmo_page("\nThe 2027 call for abstracts has closed.")]))
+    assert v.row["abstract_open"] is False

@@ -183,7 +183,8 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-10.3"   # OR-FW3: a normaliser-refused proposal / a default False never replaces a stored value
+CONTRACT_VERSION = "2026-12-10.4"   # OR-FW4: a closed-call line counts only on an identified own page / for this edition
+# 2026-12-10.3 OR-FW3: a normaliser-refused proposal / a default False never replaces a stored value
 # 2026-12-10.2 OR-FW1: CPD cap never removes a stored value; footer rule needs a different labelled city
 # 2026-12-10.1 OR-TA: stored-value rule on every field, session evidence, course CPD length, footer-address rule
 # 2026-12-09.7 FW10: readers fixed (BTOG cell lines, RCSEng member / bundle prices, EANM UCG pass tabs) - extracted payloads change
@@ -1325,18 +1326,32 @@ def _page_lines(ctx: "ContractContext", identities=("own_page", "strong")):
             yield ln
 
 
-def _closed_call_on_page(ctx: "ContractContext") -> bool:
-    """An own_page / STRONG line (main content when known) of >= 3 words that names the call and says it is closed
-    ("Abstract submission is now closed", "The call for abstracts has closed"); a question (FAQ) does not count."""
-    return any(len(ln.split()) >= 3 and not ln.rstrip().endswith("?") and _CALL_WORD_RX.search(ln)
-               and _CALL_CLOSED_RX.search(ln) for ln in _page_lines(ctx))
+def _closed_call_on_page(ctx: "ContractContext", title=None, event_years: Optional[Set[int]] = None) -> bool:
+    """A line (main content when known) of >= 3 words that names the call and says it is closed ("Abstract submission is now
+    closed", "The call for abstracts has closed"); a question (FAQ) does not count. OR-FW4: own_page lines count only when
+    the own page identifies THIS event (ctx.identifies_event - a redirect to the society's generic abstracts page does not);
+    STRONG lines are identity-gated already. A line naming an edition year that is not the event's ("The 2026 call has
+    closed" on a 2027 event) is another edition's call."""
+    identities = ("own_page", "strong") if ctx.identifies_event(title) else ("strong",)
+    years = set(event_years or ())
+    for ln in _page_lines(ctx, identities):
+        if len(ln.split()) < 3 or ln.rstrip().endswith("?") or not _CALL_WORD_RX.search(ln) \
+                or not _CALL_CLOSED_RX.search(ln):
+            continue
+        named = {int(y) for y in _YEAR_RX.findall(ln)}
+        if named and years and not (named & years):
+            continue
+        return True
+    return False
 
 
 def _true_to_false_reason(w: _Work, f: str) -> Optional[str]:
     """Why the stored True of `f` may become False in this write, or None (then it stays)."""
     ctx = w.ctx
     if f == "abstract_open":
-        if _closed_call_on_page(ctx):
+        title = w.old.get("conference_name") or w.merged().get("conference_name")
+        years = {d.year for d in (_date(w.cur("start_date")), _date(w.cur("end_date"))) if d} | edition_years(title)
+        if _closed_call_on_page(ctx, title, years):
             return "the page says the call is closed"
         if any(r.field == "abstract_deadline" and r.reason_code in (ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE) for r in w.rej):
             return "the abstract deadline was refused by a specific rule"
