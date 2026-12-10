@@ -65,6 +65,14 @@ describe('/admin/sources page gate and states', () => {
     expect(html).toContain('No health data yet')
   })
 
+  it('admin: the table has a flagged-values column and highlights sources with values flagged 7+ days', () => {
+    h.health = { ...h.health, rows: parseSourceHealth([row(1, 'amber', { payload: { live_events: 3, flags: { open: 2, over_7d: 1, examples: [], note: null } } }), row(2, 'green')]) }
+    const html = renderToStaticMarkup(<SourceHealthPage />)
+    expect(html).toContain('Flagged 7 d+ / open')
+    expect(html).toContain('1 / 2')
+    expect(html).toContain('text-warn-text')
+  })
+
   it('admin: table with badges, worst first, and a directory link per source', () => {
     h.health = { ...h.health, rows: parseSourceHealth([row(1, 'green'), row(2, 'red'), row(3, 'amber'), row(4, null as unknown as string, { is_active: false })]) }
     const html = renderToStaticMarkup(<SourceHealthPage />)

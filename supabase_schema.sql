@@ -1962,3 +1962,26 @@ BEGIN
 END $$;
 REVOKE EXECUTE ON FUNCTION public.admin_source_health() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_source_health() TO authenticated;
+
+-- ============================================
+-- Brief F, ticket OR-TD (2026-12-10, migration 20261210000000) — persistent "kept unconfirmed" flags.
+-- Written by database.py (ticket OR-TA) when the data contract keeps a stored value it could not confirm; the row is deleted when a
+-- later read confirms the value. source_health_report.py counts rows flagged for 7+ days (admin health page + admin notice).
+-- Service role only: RLS on, NO policy, no grant to PUBLIC/anon/authenticated.
+-- ============================================
+CREATE TABLE IF NOT EXISTS public.contract_flags (
+  conference_id   integer NOT NULL REFERENCES public.conferences(id) ON DELETE CASCADE,
+  field           text NOT NULL,                       -- 'tiers' for prices, else the conference column / evidence field name
+  source_id       integer NOT NULL,
+  reason_code     text NOT NULL,                       -- e.g. stored_tiers_kept_unconfirmed, stored_value_kept_unconfirmed
+  detail          text,
+  stored_value    text,                                -- the value that was kept (service role only; never copied into the health payload)
+  first_flagged_on date NOT NULL,                      -- unchanged while the flag stays open: the 7-night alarm counts from here
+  last_flagged_on  date NOT NULL,
+  updated_at      timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (conference_id, field)
+);
+CREATE INDEX IF NOT EXISTS idx_contract_flags_source ON public.contract_flags (source_id);
+ALTER TABLE public.contract_flags ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.contract_flags FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.contract_flags TO service_role;

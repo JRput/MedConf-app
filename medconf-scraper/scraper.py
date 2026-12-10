@@ -158,7 +158,7 @@ def _stored_future_sessions(course_id) -> list:
     ([] on any read error)."""
     try:
         from database import supabase
-        r = (supabase.table("course_sessions").select("start_date,end_date,city,region")
+        r = (supabase.table("course_sessions").select("start_date,end_date,city,region,venue_name")
              .eq("course_id", course_id).gte("start_date", date.today().isoformat()).execute())
         return list(r.data or [])
     except Exception as e:  # noqa: BLE001
@@ -192,16 +192,18 @@ def _ranked(values) -> list:
     return [v for v, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
 
 
-def _place_summary(places: list) -> Dict[str, Any]:
-    """Multi-location rule over future-session places [{city, region}]: more than one distinct
-    city -> parent venue/city/region NULL + the four location_* columns; one city -> keep the
-    parent place, location_count 1 (+ its region when known); none -> {} (leave unchanged)."""
-    def norm(c):
-        return " ".join(c.split()).casefold() if isinstance(c, str) and c.strip() else None
+def _norm_place(c):
+    return " ".join(c.split()).casefold() if isinstance(c, str) and c.strip() else None
+
+
+def _session_cities(places: list) -> tuple:
+    """({folded city: {label, n, regions}}, sorted session regions, any city named at all) over future-session places
+    [{city, region}]. A city counts as a location only when the gazetteer gave it a canonical region or it recurs on
+    >= 2 sessions: one junk "city" ('Venue TBC') must not turn a one-town course into '2 locations'."""
     cities: Dict[str, Dict[str, Any]] = {}
     session_regions = []
     for p in places:
-        k = norm(p.get("city"))
+        k = _norm_place(p.get("city"))
         if p.get("region"):
             session_regions.append(p["region"])
         if k:
@@ -209,12 +211,49 @@ def _place_summary(places: list) -> Dict[str, Any]:
             c["n"] += 1
             if p.get("region"):
                 c["regions"].append(p["region"])
-    if not cities:
-        return {}
-    regions = sorted(set(session_regions))
-    # A city counts as a location only when the gazetteer gave it a canonical region or it recurs on
-    # >= 2 sessions: one junk "city" ('Venue TBC') must not turn a one-town course into '2 locations'.
+    named = bool(cities)
     cities = {k: c for k, c in cities.items() if c["regions"] or c["n"] >= 2}
+    return cities, sorted(set(session_regions)), named
+
+
+def _session_parent_place(places: list, venues: list) -> Dict[str, Any]:
+    """OR-TA (owner Q1, 2026-12-10): the parent place of a course derived from its future sessions when they name exactly
+    ONE city (after _session_cities' junk filter): {city, region (when the gazetteer knows it)} plus `venue_name` when every
+    future session that names a venue names the same one (never invented). {} otherwise. The data contract evidences the
+    result from the same sessions (data_contract.session_evidence) - a city a junk session contradicts is not evidenced."""
+    cities, _regions, _named = _session_cities(places)
+    named = [v for v in venues if isinstance(v, str) and v.strip()]
+    vs = [data_contract.session_place_value(v) for v in named]
+    if len(cities) != 1 or None in vs:
+        return {}                                   # several cities, or a session held online: no parent place from them
+    c = next(iter(cities.values()))
+    out: Dict[str, Any] = {"city": c["label"]}
+    region = (_ranked(c["regions"]) or [None])[0]
+    if region:
+        out["region"] = region
+    if vs and len({v.casefold() for v in vs}) == 1:
+        out["venue_name"] = vs[0]
+    return out
+
+
+def _derive_session_place(cleaned: dict, existing: Optional[dict], places: list, venues: list) -> Dict[str, Any]:
+    """_session_parent_place for a course row, never over a specific rule's null: not for an online course, nor for a
+    local-centres / no-dates course (their parent place is NULL by rule), nor when the sessions span several cities."""
+    eff = lambda k: cleaned.get(k) if k in cleaned else (existing or {}).get(k)   # noqa: E731
+    if eff("event_type") != "course" or eff("event_format") == "online":
+        return {}
+    if eff("schedule_type") in ("local_centres", "none_published"):
+        return {}
+    return _session_parent_place(places, venues)
+
+
+def _place_summary(places: list) -> Dict[str, Any]:
+    """Multi-location rule over future-session places [{city, region}]: more than one distinct
+    city -> parent venue/city/region NULL + the four location_* columns; one city -> keep the
+    parent place, location_count 1 (+ its region when known); none -> {} (leave unchanged)."""
+    cities, regions, named = _session_cities(places)
+    if not named:
+        return {}
     if len(cities) <= 1:
         return {"location_count": 1, "location_regions": regions or None,
                 "location_sample": None, "location_region_counts": None}
@@ -1058,9 +1097,14 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
         future_sessions = _future_sessions(sessions, today_iso)
         cleaned.update(_session_parent_fields(future_sessions))
         if future_sessions:
-            loc_fields = _place_summary(session_places(future_sessions))
+            places = session_places(future_sessions)
+            loc_fields = _place_summary(places)
             cleaned.update(loc_fields)
             location_forced |= set(loc_fields)
+            if cx is not None:
+                # OR-TA (contract-on sources only): one session city -> the parent's city (+ its one venue)
+                cleaned.update(_derive_session_place(cleaned, existing, places,
+                                                     [x.get("venue_name") for x in future_sessions]))
             if not cleaned.get("schedule_type"):
                 cleaned["schedule_type"] = "sessions"
                 location_forced.add("schedule_type")
@@ -1100,10 +1144,13 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
         if stored_future:
             keep_stored = True
             cleaned.update(_session_parent_fields(stored_future))
-            loc_fields = _place_summary([{"city": x.get("city"), "region": x.get("region")}
-                                         for x in stored_future])
+            places = [{"city": x.get("city"), "region": x.get("region")} for x in stored_future]
+            loc_fields = _place_summary(places)
             cleaned.update(loc_fields)
             location_forced |= set(loc_fields)
+            if cx is not None:
+                cleaned.update(_derive_session_place(cleaned, existing, places,
+                                                     [x.get("venue_name") for x in stored_future]))
             cleaned["archived"] = False
             evidence |= {"start_date", "end_date"}
             if existing.get("archived"):

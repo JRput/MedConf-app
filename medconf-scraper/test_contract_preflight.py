@@ -146,8 +146,8 @@ def test_an_update_whose_compare_and_swap_fails_matches_nothing(world):
 
 def run_real_writes(world):
     """The same database.py calls the scraper makes for one re-read: a refused venue, a tier replace, an un-archive."""
-    database.update_conference(1, {"venue_name": "Hotel Nowhere", "specialty": "Cardiology"}, ctx=ctx(),
-                               existing=conf_row(venue_name="Old Hotel"))
+    database.update_conference(1, {"venue_name": "Location Online", "specialty": "Cardiology"}, ctx=ctx(),
+                               existing=conf_row(venue_name="Old Hotel"))       # OR-TA: a specific-rule removal (online marker)
     database.replace_pricing_tiers(1, [{"tier_label": "Delegate", "price_gbp": 250, "currency": "GBP", "evidence_url": URL,
                                         "evidence_identity": "own_page"}], ctx=ctx(), conf=conf_row(venue_name="Old Hotel"))
 
@@ -156,12 +156,23 @@ def test_the_recorder_runs_the_real_contract_and_records_a_removal(world):
     run_real_writes(world)
     assert world.sb.writes() == []                                          # NOTHING reached the (fake) production client
     ups = [o for o in world.rec.ops if o["table"] == "conferences" and o["op"] == "update" and not o["bookkeeping_only"]]
-    assert ups and ups[0]["payload"]["venue_name"] is None                  # the contract nulled the unevidenced venue
+    assert ups and ups[0]["payload"]["venue_name"] is None                  # the contract nulled the marker 'venue'
     reasons = {(q["table_name"], q["field"], q["reason_code"]) for q in world.rec.quarantine.values()}
-    assert ("conferences", "venue_name", dc.NO_EVIDENCE) in reasons         # ... and copied it first, in memory only
+    assert ("conferences", "venue_name", dc.LOCATION_MARKER_VENUE) in reasons   # ... and copied it first, in memory only
     assert any(q["table_name"] == "pricing_tiers" and q["old_value"] and q["old_value"]["id"] == 5
                for q in world.rec.quarantine.values())                      # the stored hotel tier is removed with its reason
-    assert database.contract_stats()[14][dc.NO_EVIDENCE] >= 1
+    assert database.contract_stats()[14][dc.LOCATION_MARKER_VENUE] >= 1
+
+
+def test_an_unevidenced_proposal_keeps_the_stored_venue_and_records_the_flag(world):
+    """OR-TA (owner rule 2026-12-10): 'Hotel Nowhere' (not on the page) over stored 'Old Hotel' is refused; 'Old Hotel'
+    stays and the kept-unconfirmed flag is recorded (a would-be contract_flags write), never a removal."""
+    database.update_conference(1, {"venue_name": "Hotel Nowhere"}, ctx=ctx(), existing=conf_row(venue_name="Old Hotel"))
+    assert world.sb.writes() == []
+    ups = [o for o in world.rec.ops if o["table"] == "conferences" and o["op"] == "update" and not o["bookkeeping_only"]]
+    assert all("venue_name" not in o["payload"] for o in ups)
+    assert any(o["table"] == "contract_flags" for o in world.rec.ops)
+    assert database.contract_stats()[14][dc.STORED_VALUE_KEPT_UNCONFIRMED] >= 1
 
 
 def build_report(world, **kw):
@@ -178,8 +189,8 @@ def test_the_report_counts_fields_reasons_tiers_and_specialty(world):
     report, _ = build_report(world)
     assert report["fields"]["venue_name"]["removed"] == 1
     assert report["specialty_changes"]["count"] == 0 or report["fields"].get("specialty")           # specialty is recomputed by the contract
-    assert dc.NO_EVIDENCE in report["reasons"]
-    ex = report["reasons"][dc.NO_EVIDENCE]["examples"][0]
+    assert dc.LOCATION_MARKER_VENUE in report["reasons"]
+    ex = report["reasons"][dc.LOCATION_MARKER_VENUE]["examples"][0]
     assert ex["conference_id"] == 1 and ex["field"] == "venue_name" and ex["old"] == "Old Hotel" and ex["new"] is None
     assert ex["category"] == "removed" and ex["title"] == "AKI Course 2027"
     t = report["tiers"]
@@ -237,7 +248,7 @@ class StubScraper:
 
     def _detail_and_write(self, agent, source, shell, booking_url, new_hash, existing, **kw):
         self.calls.append(existing["id"])
-        database.update_conference(existing["id"], {"venue_name": "Hotel Nowhere"}, ctx=ctx(), existing=existing)
+        database.update_conference(existing["id"], {"venue_name": "Location Online"}, ctx=ctx(), existing=existing)   # OR-TA
         return "written"
 
     def scrape_source(self, source, recheck_all=False):
@@ -300,7 +311,7 @@ def test_report_rendering_markdown_json_and_jsonl(world, tmp_path):
     result = full_result(world)
     md = cp.render_markdown(result)
     for needle in ("# Contract pre-flight", "Nothing was written to production", "### Per field", "### Per reason code",
-                   dc.NO_EVIDENCE, "### Tiers", "### Specialty from -> to", "### organiser_name set", "### Un-archive candidates",
+                   dc.LOCATION_MARKER_VENUE, "### Tiers", "### Specialty from -> to", "### organiser_name set", "### Un-archive candidates",
                    "### Descriptions", "AKI Course 2027"):
         assert needle in md
     paths = cp.write_reports(result, tmp_path / "preflight_x")
@@ -308,7 +319,7 @@ def test_report_rendering_markdown_json_and_jsonl(world, tmp_path):
     assert data["sources"][0]["source_id"] == 14 and "ops" not in data["sources"][0]
     lines = [json.loads(x) for x in open(paths["jsonl"]).read().splitlines()]
     assert {x["kind"] for x in lines} == {"write", "quarantine"}
-    assert any(x["kind"] == "quarantine" and x["reason_code"] == dc.NO_EVIDENCE for x in lines)
+    assert any(x["kind"] == "quarantine" and x["reason_code"] == dc.LOCATION_MARKER_VENUE for x in lines)
     assert "source 14" in cp.console_summary(result)
 
 

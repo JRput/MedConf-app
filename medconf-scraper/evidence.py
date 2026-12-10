@@ -91,6 +91,7 @@ import bisect as _bisect
 import html as _html
 import re
 import unicodedata
+import dataclasses
 from dataclasses import dataclass
 from functools import lru_cache
 from datetime import date
@@ -277,7 +278,7 @@ _DEFAULT_LABEL_RX = {
     "session_end": r".",
 }
 _PLACE_LABEL_RX = re.compile(
-    r"\b(?:venues?|location|locations|address|held\s+(?:at|in)|tak(?:es|ing)\s+place|will\s+take\s+place|where|"
+    r"\b(?:venues?|location|locations|address|held\s+(?:[\w-]+\s+){0,4}?(?:at|in)|tak(?:es|ing)\s+place|will\s+take\s+place|where|"
     r"in[- ]person\s+at|hosted\s+(?:at|in)|join\s+us\s+(?:at|in)|located|venue\s+details|conference\s+centre)\b", re.I)
 _CPD_UNIT_RX = re.compile(r"\b(?:cpd|cme|credits?|points?|hours?|hrs|ects|ebac|ecmec\w*|ama\s+pra|category\s+1|ceus?|ce\s+credits?)\b", re.I)
 _FEE_DEFAULT_RX = re.compile(r"\b(?:fees?|rates?|prices?|registration|costs?|tickets?|delegates?|members?|students?|trainees?|"
@@ -676,11 +677,128 @@ def _iter_place(field, value, corpus, event_dates, near):
 _NUM_RX = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,]\d{1,2})?)(?![\d])")
 
 
-def _iter_number(field, value, corpus):
+_CELL_SPLIT_RX = re.compile(r"\t|\s\|\s")
+_CAND_COL_RX = re.compile(r"\b(?:candidates?|delegates?|participants?|attendees?|trainees?|learners?|students?|per\s+person)\b", re.I)
+_LEAD_NUM_RX = re.compile(r"^\s*(\d{1,3}(?:[.,]\d{1,2})?)(?![\d])")
+_TABLE_HEADER_LOOKBACK = 8
+
+
+def _cells(line: str) -> List[str]:
+    return [c.strip() for c in _CELL_SPLIT_RX.split(line) if c.strip()]
+
+
+def _row_label_variants(label: str) -> List[str]:
+    """Folded variants of a row header: parentheticals dropped, split on '/' ("NLS / OH-NLS / NLS recertification")."""
+    out = []
+    for v in re.sub(r"\([^)]*\)", " ", label or "").split("/"):
+        f = " ".join(fold(v).split())
+        toks = f.split()
+        if len(f) >= 3 and any(_stem(t) not in GENERIC_TITLE_WORDS and t not in _STOP for t in toks):
+            out.append(f)
+    return out
+
+
+def _table_blocks(lines: List[str]):
+    """(first line index, [cells per line]) for every run of consecutive lines with >= 2 cells (a flattened table:
+    <td>/<th> become tabs in text_from_html; text tables use ' | ')."""
+    i, n = 0, len(lines)
+    while i < n:
+        c = _cells(lines[i])
+        if len(c) < 2:
+            i += 1
+            continue
+        j, rows = i, []
+        while j < n:
+            c = _cells(lines[j])
+            if len(c) < 2:
+                break
+            rows.append(c)
+            j += 1
+        yield i, rows
+        i = j
+
+
+def _iter_table_number(field, value, corpus, title, n: float):
+    """OR-TB: a CPD value in a TABLE ROW. The row must name THIS event (its first cell - split on '/', parentheticals
+    dropped - is a whole-word run of the event title; the LONGEST such label wins, so 'e-ALS' beats 'ALS' and a row of
+    another course never counts), the table must be a CPD table (a CPD / credit / point / hour unit in its header row or
+    on one of the 8 lines above it), and the value is the leading number of the row's CANDIDATE column (the column whose
+    header says candidate / delegate / participant ...; else the column headed by the CPD unit; else the first value
+    column) - a faculty / instructor column or a "(max 10 in any one year)" remark is no evidence."""
+    for e in corpus:
+        ttl = title or (e.headings[0] if getattr(e, "headings", None) else None)
+        if not ttl:
+            continue
+        ftitle = " " + " ".join(fold(str(ttl)).split()) + " "
+        text = _clean(e.text)
+        lines = text.split("\n")
+        starts, pos = [], 0
+        for ln in lines:
+            starts.append(pos)
+            pos += len(ln) + 1
+        for first, rows in _table_blocks(lines):
+            ncol = max(len(r) for r in rows)
+            # header names: a header row inside the block (no digit-led cell) or the single-cell lines right above it
+            names: List[str] = []
+            data_rows = []
+            for r in rows:
+                if not names and not any(_LEAD_NUM_RX.match(c) for c in r[1:]) and len(r) == ncol and not data_rows:
+                    names = r
+                else:
+                    data_rows.append(r)
+            above = [lines[k] for k in range(max(0, first - _TABLE_HEADER_LOOKBACK), first)]
+            if not names:
+                singles = [a.strip() for a in above if len(_cells(a)) < 2 and a.strip() and len(a) < 60]
+                names = singles[-ncol:] if len(singles) >= ncol else []
+            if not (any(_CPD_UNIT_RX.search(a) for a in above) or any(_CPD_UNIT_RX.search(c) for c in names)):
+                continue
+            col = None
+            if len(names) == ncol:
+                col = next((i for i, c in enumerate(names) if i and _CAND_COL_RX.search(c)), None)
+                if col is None:
+                    col = next((i for i, c in enumerate(names) if i and _CPD_UNIT_RX.search(c)), None)
+            if col is None:
+                col = 1
+            best, best_len = [], 0
+            for off, r in enumerate(rows):
+                if r is names or len(r) <= col:
+                    continue
+                for v in _row_label_variants(r[0]):
+                    if (" " + v + " ") in ftitle:
+                        if len(v) > best_len:
+                            best, best_len = [off], len(v)
+                        elif len(v) == best_len and off not in best:
+                            best.append(off)
+            for off in best:
+                r = rows[off]
+                m = _LEAD_NUM_RX.match(r[col])
+                if not m:
+                    continue
+                try:
+                    x = float(m.group(1).replace(",", "."))
+                except ValueError:
+                    continue
+                if abs(x - n) > 0.001 and not (n.is_integer() and not x.is_integer() and int(x + 0.5) == int(n)):
+                    continue
+                ls = starts[first + off]
+                le = ls + len(lines[first + off])
+                s = ls + lines[first + off].find(r[col])
+                ev = _ev(field, value, text, s, s + len(m.group(1)), e, "number", names[col] if len(names) == ncol else "CPD table")
+                # the snippet is the matched ROW (whitespace collapsed), not the 200 characters around a flattened table
+                yield dataclasses.replace(ev, snippet=re.sub(r"\s+", " ", text[ls:le]).strip()[:SNIPPET_MAX])
+
+
+def _iter_number(field, value, corpus, title=None):
     try:
         n = float(value)
     except (TypeError, ValueError):
         return
+    corpus = list(corpus)
+    yield from _iter_line_number(field, value, corpus, n)
+    yield from _iter_table_number(field, value, corpus, title, n)
+
+
+def _iter_line_number(field, value, corpus, n):
     for e in corpus:
         text = _clean(e.text)
         pos = 0
@@ -718,7 +836,7 @@ def find_all(field: str, value, corpus: Iterable[EvidenceText], label_hint: Opti
     elif field in PLACE_FIELDS:
         it = _iter_place(field, value, usable, opts.get("event_dates"), opts.get("near"))
     elif field in NUMBER_FIELDS:
-        it = _iter_number(field, value, usable)
+        it = _iter_number(field, value, usable, opts.get("title"))
     else:
         return []
     return list(it)
@@ -739,7 +857,7 @@ def find(field: str, value, corpus: Iterable[EvidenceText], label_hint: Optional
     elif field in PLACE_FIELDS:
         it = _iter_place(field, value, usable, opts.get("event_dates"), opts.get("near"))
     elif field in NUMBER_FIELDS:
-        it = _iter_number(field, value, usable)
+        it = _iter_number(field, value, usable, opts.get("title"))
     else:
         return None
     return next(iter(it), None)

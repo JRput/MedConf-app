@@ -1,0 +1,18 @@
+{
+ "row": {
+  "id": 2281,
+  "source_id": 53,
+  "conference_name": "Leading with Financial Literacy",
+  "event_type": "workshop",
+  "event_format": "online",
+  "start_date": "2027-02-23",
+  "end_date": "2027-02-23",
+  "venue_name": null,
+  "city": null,
+  "description": "The practical workshop covers higher education finance, budgeting, cost management and sustainability, delivered in partnership with BUFDG.",
+  "source_url": "https://advance-he.ac.uk/programmes-events/leadership-skills-workshops-he/leading-financial-literacy/"
+ },
+ "source": {
+  "society": "Advance HE"
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "row": {
+  "id": 3080,
+  "source_id": 59,
+  "conference_name": "Certifying Exam Preparation Course",
+  "event_type": "course",
+  "event_format": "in_person",
+  "start_date": "2027-03-09",
+  "end_date": "2027-03-09",
+  "venue_name": null,
+  "city": null,
+  "description": "The Certifying Exam Preparation Course is an immersive one-day programme designed to prepare participants for the new Certifying Exam. The course develops critical competencies in troubleshooting, conflict management and decision-making under pressure.",
+  "source_url": "https://www.acep.org/master-calendar/certifying-exam-preparation-course"
+ },
+ "source": {
+  "society": "ACEP"
+ }
+}

@@ -149,9 +149,10 @@ class RCSEngExtractor(BaseExtractor):
     def _extract_cpd(self, page: Page) -> tuple[Optional[int], bool]:
         """Look for 'N CPD Point(s)' / 'N CPD Credit(s)' anywhere on the page."""
         text = page.evaluate("() => document.body.textContent || ''")
-        m = re.search(r"\b(\d+)\s*(?:CPD|cpd)\s*(?:Point|Credit)s?\b", text)
+        # OR-TB: the number may carry decimals ("15.25 CPD points") - a bare \d+ read the fraction ("25")
+        m = re.search(r"(?<![\d.,])(\d+(?:\.\d+)?)\s*(?:CPD|cpd)\s*(?:Point|Credit)s?\b", text)
         if m:
-            return int(m.group(1)), True
+            return int(float(m.group(1)) + 0.5), True
         # Implicit accreditation
         if re.search(r"\bCPD[- ]accredited|CPD[- ]approved\b", text, re.I):
             return None, True

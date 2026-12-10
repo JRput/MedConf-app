@@ -108,12 +108,14 @@ def test_c1_degraded_page_never_nulls_unchanged_stored_values(monkeypatch, on, p
 
 
 def test_c1_a_page_that_identifies_the_event_and_lacks_the_value_still_removes_it(monkeypatch, on):
-    """The principle's other half: positive absence (the page is clearly this event's and has no venue) still nulls."""
+    """OR-TA (owner rule 2026-12-10) supersedes C1's "positive absence nulls": a page that is clearly this event's and lacks
+    the venue no longer removes the stored venue - it stays, flagged stored_value_kept_unconfirmed."""
     sb = install(monkeypatch, conferences=[row(cpd_points=None, abstract_deadline=None)], data_quarantine=[])
     page = f"AKI Course 2027\nDate: 10 and 11 March 2027\n{ABOUT}"
     database.update_conference(1, {"last_seen_at": "x"}, ctx=ctx(corpus=[E(URL, "own_page", "page", page)]),
                                existing=row(cpd_points=None, abstract_deadline=None))
-    assert sb.tables["conferences"][0]["venue_name"] is None
+    assert sb.tables["conferences"][0]["venue_name"] == "Hotel Bedruthan"
+    assert database.contract_stats()[14][dc.STORED_VALUE_KEPT_UNCONFIRMED] >= 1
 
 
 def test_c1_a_changed_value_on_a_degraded_page_keeps_the_stored_one(monkeypatch, on):
@@ -590,8 +592,9 @@ def test_h3_a_contract_removal_by_the_scraper_is_flagged(monkeypatch, on):
     page = f"AKI Course 2027\n{ABOUT}"
     sb = install(monkeypatch, conferences=[row()], data_quarantine=[])
     database.update_conference(1, {"last_seen_at": "x"}, ctx=ctx(corpus=[E(URL, "own_page", "page", page)]), existing=row())
-    assert sb.tables["conferences"][0]["venue_name"] is None
-    assert "venue_name" in database.flagged_fields(1)
+    # OR-TA: the stored venue the page lacks is no longer removed; it is kept and its flag persisted (contract_flags)
+    assert sb.tables["conferences"][0]["venue_name"] == "Hotel Bedruthan"
+    assert {(f["conference_id"], f["field"]) for f in sb.tables["contract_flags"]} >= {(1, "venue_name")}
 
 
 # ============================================================================================ M1 restore

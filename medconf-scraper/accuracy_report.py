@@ -30,7 +30,10 @@ fields, so it never becomes `match` by itself: `match` needs the stored value to
                                            programme) - except length-only description findings -> unverifiable
   audit MISSING          -> unverifiable  detail 'missing: ...' (completeness is coverage_report's job, not accuracy)
   audit OK / ABSENT / NA -> the local value-vs-page comparison decides (below); nothing to compare -> unverifiable/skip
-  start_date / end_date  match if the stored date is a page date (ISO, '12 March 2027', 'March 12, 2027', '12-14 March
+  start_date / end_date  (dates are read from the event's own part of the page: text after a 'Related Events' / 'You may
+                         also like' / dated 'Upcoming events' block is ignored; 3/9/2027 is month-first when the page has
+                         an unambiguous month-first date such as 4/22/2029; 'A and B' is two dates, not a range)
+                         match if the stored date is a page date (ISO, '12 March 2027', 'March 12, 2027', '12-14 March
                          2027', 12/03/2027); mismatch if absent but the page has other dates in the same month, or
                          the page range that begins at the stored start ends on another day; else unverifiable
   venue_name / city      match if the name (all/most words) is on the page; mismatch if absent but a labelled
@@ -46,8 +49,10 @@ fields, so it never becomes `match` by itself: `match` needs the stored value to
   pricing_tiers          tiers read from the event's own page are matched by amount (or stored evidence_text); >= half
                          found -> match, fewer -> mismatch (only when the page shows amounts); tiers read from other
                          pages, or a page with no amounts -> unverifiable; 'stored free' guard from the audit
-  description            audit SUSPECT -> mismatch; >= 60 % of its distinctive words on the page -> match; else
-                         unverifiable
+  description            audit SUSPECT (nav-leak) -> mismatch; length-only and title-word-overlap findings -> unverifiable;
+                         >= 60 % of its distinctive words on the page, or every content word supported by the page
+                         (description_rewrite.unsupported_content_words) -> match; most words absent from a long page
+                         -> mismatch; else unverifiable
   specialty / is_flagship / event_type are classifications with no page truth: not measured here.
 """
 from __future__ import annotations
@@ -141,8 +146,30 @@ def _mon(s: str) -> int:
     return _MONTHS.get(k) or _MONTHS[k[:3]]
 
 
-def extract_dates(text: str) -> tuple[set, list]:
-    """(all dates named on the page, [(range_start, range_end)] for explicit ranges). Pure."""
+_LIST_SEP_RX = re.compile(r"(?i)\b(?:and)\b|&")
+
+
+def numeric_convention(text: str) -> Optional[str]:
+    """'mdy' / 'dmy' when the page's all-numeric dates (3/9/2027) settle which way round they are written, else None. One
+    unambiguous date (the day > 12: 4/22/2029) decides for the whole page; both kinds present = no convention. Pure."""
+    us = uk = 0
+    for m in _RX_NUM.finditer(text or ""):
+        a, b = int(m.group(1)), int(m.group(2))
+        if a <= 12 < b:
+            us += 1
+        elif b <= 12 < a:
+            uk += 1
+    if us and not uk:
+        return "mdy"
+    if uk and not us:
+        return "dmy"
+    return None
+
+
+def extract_dates(text: str, numeric: Optional[str] = None) -> tuple[set, list]:
+    """(all dates named on the page, [(range_start, range_end)] for explicit ranges). Pure. `numeric` ('mdy' | 'dmy' | None) says how
+    all-numeric dates are written; None keeps day/month first and also reads an unambiguous month/day. 'A and B' / 'A & B' name two
+    dates (sessions of a series), never a range."""
     t = text or ""
     dates: set = set()
     ranges: list = []
@@ -152,42 +179,68 @@ def extract_dates(text: str) -> tuple[set, list]:
             if d:
                 dates.add(d)
 
+    def add_range(m, a, b):
+        add(a, b)
+        if a and b and not _LIST_SEP_RX.search(m.group(0)):
+            ranges.append((a, b))
+
     for m in _RX_ISO.finditer(t):
         add(_mk(int(m.group(1)), int(m.group(2)), int(m.group(3))))
     for m in _RX_DMY_RANGE_XMONTH.finditer(t):
         y = int(m.group(5))
-        a, b = _mk(y, _mon(m.group(2)), int(m.group(1))), _mk(y, _mon(m.group(4)), int(m.group(3)))
-        add(a, b)
-        if a and b:
-            ranges.append((a, b))
+        add_range(m, _mk(y, _mon(m.group(2)), int(m.group(1))), _mk(y, _mon(m.group(4)), int(m.group(3))))
     for m in _RX_DMY_RANGE.finditer(t):
         y, mo = int(m.group(4)), _mon(m.group(3))
-        a, b = _mk(y, mo, int(m.group(1))), _mk(y, mo, int(m.group(2)))
-        add(a, b)
-        if a and b:
-            ranges.append((a, b))
+        add_range(m, _mk(y, mo, int(m.group(1))), _mk(y, mo, int(m.group(2))))
     for m in _RX_DMY.finditer(t):
         add(_mk(int(m.group(3)), _mon(m.group(2)), int(m.group(1))))
     for m in _RX_MDY_RANGE_XMONTH.finditer(t):
         y = int(m.group(5))
-        a, b = _mk(y, _mon(m.group(1)), int(m.group(2))), _mk(y, _mon(m.group(3)), int(m.group(4)))
-        add(a, b)
-        if a and b:
-            ranges.append((a, b))
+        add_range(m, _mk(y, _mon(m.group(1)), int(m.group(2))), _mk(y, _mon(m.group(3)), int(m.group(4))))
     for m in _RX_MDY_RANGE.finditer(t):
         y, mo = int(m.group(4)), _mon(m.group(1))
-        a, b = _mk(y, mo, int(m.group(2))), _mk(y, mo, int(m.group(3)))
-        add(a, b)
-        if a and b:
-            ranges.append((a, b))
+        add_range(m, _mk(y, mo, int(m.group(2))), _mk(y, mo, int(m.group(3))))
     for m in _RX_MDY.finditer(t):
         add(_mk(int(m.group(3)), _mon(m.group(1)), int(m.group(2))))
     for m in _RX_NUM.finditer(t):
         a, b, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if numeric == "mdy":
+            add(_mk(y, a, b))
+            continue
         add(_mk(y, b, a))                 # UK day/month
-        if a <= 12 and b > 12:
+        if numeric != "dmy" and a <= 12 and b > 12:
             add(_mk(y, a, b))             # unambiguous US month/day
     return dates, ranges
+
+
+# ---- the event's own part of the page ---------------------------------------------------------------
+# A page also lists OTHER events (a "Related Events" sidebar, "You may also like", "Upcoming events"): their dates are not the
+# event's. ACEP 3080 / 4037 were flagged red because a sidebar date fell in the stored month.
+MAIN_MIN_BEFORE = 300
+MAIN_LOOKAHEAD = 500
+_RELATED_RX = re.compile(
+    r"(?i)\b(?:related\s+(?:events?|courses?|conferences?|meetings?|content|posts?|articles?)|"
+    r"you\s+(?:may|might)\s+also\s+(?:like|be\s+interested(?:\s+in)?)|similar\s+events?|more\s+events?\s+like\s+this|"
+    r"events?\s+you\s+(?:may|might)\s+(?:also\s+)?like)\b")
+_LISTING_RX = re.compile(r"(?i)\b(?:upcoming|other|more|forthcoming|latest|featured|next)\s+(?:upcoming\s+)?events?\b")
+
+
+def main_content(text: str) -> str:
+    """The page text up to the first related / other-events block that lists dates. The cut exists only to keep other events'
+    dates out, so a marker with no date within MAIN_LOOKAHEAD characters after it (a navigation menu entry such as "Related
+    Events | Contact Us") is not a block and cuts nothing; a marker earlier than MAIN_MIN_BEFORE characters is navigation
+    too. Pure."""
+    t = text or ""
+    cut = len(t)
+    for rx in (_RELATED_RX, _LISTING_RX):
+        for m in rx.finditer(t):
+            if m.start() < MAIN_MIN_BEFORE or m.start() >= cut:
+                continue
+            if not extract_dates(t[m.end():m.end() + MAIN_LOOKAHEAD])[0]:
+                continue
+            cut = m.start()
+            break
+    return t[:cut]
 
 
 def _d(v) -> Optional[date]:
@@ -365,14 +418,14 @@ def check_cpd(row: dict, page_text: str) -> Optional[FieldResult]:
 _ABS_KEY_RX = re.compile(r"(?i)abstract|submission|call for (?:papers|abstracts|posters)|poster|deadline|close[sd]?\b")
 
 
-def check_abstract_deadline(row: dict, page_text: str, dates: set) -> Optional[FieldResult]:
+def check_abstract_deadline(row: dict, page_text: str, dates: set, numeric: Optional[str] = None) -> Optional[FieldResult]:
     d = _d(row.get("abstract_deadline"))
     if d is None:
         return None
     win_dates: set = set()
     for m in re.finditer(r"(?i)abstract|call for (?:papers|abstracts|posters)|submission", page_text or ""):
         w = page_text[max(0, m.start() - 160): m.end() + 260]
-        wd, _ = extract_dates(w)
+        wd, _ = extract_dates(w, numeric)
         win_dates |= wd
     if d in win_dates:
         return FieldResult("abstract_deadline", "match", d.isoformat(), d.isoformat(), "date next to an abstract/submission mention")
@@ -419,7 +472,33 @@ def _num(v) -> Optional[float]:
         return None
 
 
-def check_description(row: dict, page_norm: str) -> Optional[FieldResult]:
+DESC_OFF_PAGE_MIN_WORDS = 6      # unsupported content words needed before a description counts as "not about this page"
+DESC_OFF_PAGE_RATIO = 0.6
+DESC_OFF_PAGE_MIN_PAGE = 1500    # a thin page proves nothing about a description
+
+
+def _description_grounding(row: dict, page_text: str) -> Optional[tuple[str, str]]:
+    """(verdict, detail) from the content-word support rule the description writer uses (description_rewrite
+    .unsupported_content_words: every content word of a sentence must occur, stem-matched, on the event's page, apart from
+    function / generic-event / paraphrase words, the title's words and the row's own city / venue). None when it cannot run."""
+    try:
+        import description_rewrite as dr
+        desc = (row.get("description") or "").strip()
+        title = row.get("conference_name") or ""
+        words = {w for w in re.findall(r"[a-z]{4,}", desc.lower())}
+        bad = dr.unsupported_content_words(desc, page_text, title, dr._row_words(row))
+    except Exception as e:  # noqa: BLE001 - a helper bug must not turn a description red
+        logger.debug("description grounding unavailable: %s", e)
+        return None
+    if not bad:
+        return "match", "every content word of the description is supported by the event's page"
+    if len(bad) >= DESC_OFF_PAGE_MIN_WORDS and words and len(bad) / len(words) >= DESC_OFF_PAGE_RATIO \
+            and len(page_text or "") >= DESC_OFF_PAGE_MIN_PAGE:
+        return "mismatch", f"{len(bad)} of its {len(words)} words are not on the event's page (e.g. {', '.join(bad[:4])})"
+    return "unverifiable", f"{len(bad)} content word(s) not on the page ({', '.join(bad[:3])}); may be rewritten"
+
+
+def check_description(row: dict, page_norm: str, page_text: Optional[str] = None) -> Optional[FieldResult]:
     desc = (row.get("description") or "").strip()
     if not desc:
         return None
@@ -429,6 +508,10 @@ def check_description(row: dict, page_norm: str) -> Optional[FieldResult]:
     ratio = sum(1 for w in toks if w in set(page_norm.split())) / len(toks)
     if ratio >= 0.6:
         return FieldResult("description", "match", desc[:120], None, f"{ratio:.0%} of its words are on the page")
+    if page_text:
+        g = _description_grounding(row, page_text)
+        if g:
+            return FieldResult("description", g[0], desc[:120], None, g[1])
     return FieldResult("description", "unverifiable", desc[:120], None, f"only {ratio:.0%} of its words on the page (may be rewritten)")
 
 
@@ -466,7 +549,10 @@ def map_audit(field: str, fv) -> Optional[FieldResult]:
     stored = getattr(fv, "db_value", None)
     ev = getattr(fv, "page_evidence", None)
     if status == "SUSPECT":
-        if field == "description" and re.search(r"^(?:Too (?:short|long))", reason):
+        if field == "description" and re.search(r"^(?:Too (?:short|long)|Description shares no distinctive token)", reason):
+            # length-only findings, and the audit's title-word-overlap heuristic: a genuine programme text ("ALS has been
+            # developed ...") often shares no word with a title like "Recertification (Advanced Life Support)". That is no
+            # evidence the text is wrong; the page-based check in check_description decides.
             return FieldResult(field, "unverifiable", stored, ev, "audit: " + reason, "audit")
         return FieldResult(field, "mismatch", stored, ev, "audit: " + reason, "audit")
     if status == "MISSING":
@@ -480,14 +566,17 @@ def check_row(row: dict, tiers: list, page_text: str, page_html: Optional[str], 
     text = page_text or ""
     if len(text) < MIN_PAGE_CHARS or re.search(r"(?i)just a moment|access denied|enable javascript and cookies|verify you are human", text[:600]):
         return [FieldResult(PAGE_MARKER, "unverifiable", None, None, "page unreadable or challenged", "fetch")]
-    dates, ranges = extract_dates(text)
+    # dates come from the event's own part of the page, read in the page's own numeric convention (ACEP writes 3/9/2027 = 9 March)
+    own_text = main_content(text)
+    numeric = numeric_convention(text)
+    dates, ranges = extract_dates(own_text, numeric)
     pn = _norm(text)
     results: dict[str, FieldResult] = {}
     for fn in (lambda: check_start_date(row, dates, ranges), lambda: check_end_date(row, dates, ranges),
                lambda: check_place(row, "venue_name", text, pn), lambda: check_place(row, "city", text, pn),
                lambda: check_event_format(row, text), lambda: check_cpd(row, text),
-               lambda: check_abstract_deadline(row, text, dates),
-               lambda: check_pricing_tiers(row, tiers, text, pn), lambda: check_description(row, pn)):
+               lambda: check_abstract_deadline(row, own_text, dates, numeric),
+               lambda: check_pricing_tiers(row, tiers, text, pn), lambda: check_description(row, pn, text)):
         try:
             r = fn()
         except Exception as e:  # noqa: BLE001 - one comparator must never lose the row

@@ -1,0 +1,18 @@
+{
+ "row": {
+  "id": 1537,
+  "source_id": 29,
+  "conference_name": "ALS: Recertification (Advanced Life Support) Course",
+  "event_type": "course",
+  "event_format": "in_person",
+  "start_date": "2026-12-15",
+  "end_date": "2027-12-02",
+  "venue_name": null,
+  "city": null,
+  "description": "ALS has been developed using our evidence-based Guidelines and decades of experience in delivering effective resuscitation courses for healthcare professionals. The ALS course aims to help candidates build the confidence needed to take the lead in an emergency.",
+  "source_url": "https://www.resus.org.uk/training-courses/adult-life-support/als-recertification-advanced-life-support"
+ },
+ "source": {
+  "society": "Resus Council UK"
+ }
+}

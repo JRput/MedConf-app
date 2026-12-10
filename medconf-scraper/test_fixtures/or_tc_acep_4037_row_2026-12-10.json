@@ -1,0 +1,18 @@
+{
+ "row": {
+  "id": 4037,
+  "source_id": 59,
+  "conference_name": "2027 Oncologic Emergency Medicine Conference",
+  "event_type": "conference",
+  "event_format": "in_person",
+  "start_date": "2027-02-05",
+  "end_date": "2027-02-06",
+  "venue_name": null,
+  "city": "Houston",
+  "description": "The 2027 Oncologic Emergency Medicine Conference aims to fill the knowledge gap in Oncologic Emergency Medicine. The conference provides information in an interactive forum for healthcare providers working in an acute care setting.",
+  "source_url": "https://www.acep.org/master-calendar/2027-oncologic-emergency-medicine-conference"
+ },
+ "source": {
+  "society": "ACEP"
+ }
+}

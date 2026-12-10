@@ -11,6 +11,8 @@ import {
   SORT_LABEL,
   count,
   days,
+  flagSince,
+  flagsText,
   pct,
   ragCounts,
   sortSources,
@@ -49,6 +51,7 @@ const COLUMNS: Col[] = [
   { key: 'freshness', label: 'Oldest read', align: 'right' },
   { key: 'accuracy', label: 'Accuracy 7 d', align: 'right' },
   { key: 'contradictions', label: 'Contradictions', align: 'right' },
+  { key: 'flags', label: 'Flagged 7 d+ / open', align: 'right' },
   { key: 'descriptions', label: 'Good descriptions', align: 'right' },
   { key: 'ai', label: 'AI due / done / deferred', align: 'right' },
 ]
@@ -141,6 +144,7 @@ export function SourceHealthTable({ rows }: { rows: SourceHealthRow[] }) {
               <Stat label="Oldest read" value={days(r.freshnessMaxDays)} />
               <Stat label="Accuracy 7 d" value={pct(r.accuracyPct7d)} />
               <Stat label="Contradictions" value={count(r.openContradictions)} />
+              <Stat label="Flagged 7 d+ / open" value={flagsText(r)} />
               <Stat label="Good descriptions" value={pct(r.descGoodPct)} />
               <Stat label="AI due / done / deferred" value={aiText(r)} wide />
             </dl>
@@ -151,7 +155,7 @@ export function SourceHealthTable({ rows }: { rows: SourceHealthRow[] }) {
 
       {/* md+: table, scrolls inside its own container only */}
       <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface md:block">
-        <table className="w-full min-w-[60rem] type-small">
+        <table className="w-full min-w-[66rem] type-small">
           <thead className="bg-surface-muted">
             <tr>
               <th scope="col" aria-sort={ariaSort(sortKey === 'name', dir)} className="px-3 py-2.5 text-left">
@@ -185,6 +189,7 @@ export function SourceHealthTable({ rows }: { rows: SourceHealthRow[] }) {
                     </td>
                     <td className="px-3 py-2.5 text-right type-numeric">{pct(r.accuracyPct7d)}</td>
                     <td className="px-3 py-2.5 text-right type-numeric">{count(r.openContradictions)}</td>
+                    <td className={cn('px-3 py-2.5 text-right type-numeric', (r.flagsOver7d ?? 0) > 0 && 'font-semibold text-warn-text')}>{flagsText(r)}</td>
                     <td className="px-3 py-2.5 text-right type-numeric">{pct(r.descGoodPct)}</td>
                     <td className="px-3 py-2.5 text-right type-numeric">{aiText(r)}</td>
                     <td className="px-3 py-2.5">
@@ -340,6 +345,37 @@ export function DetailBody({ row }: { row: SourceHealthRow }) {
           <Link href={eventsHref} prefetch={false} className="inline-block font-medium text-brand-text hover:underline">See this source&apos;s events →</Link>
         )}
       </div>
+      <FlagList row={row} />
+    </div>
+  )
+}
+
+/** Stored values kept unconfirmed: the oldest few, each linking to its event. Spans the full detail width. */
+function FlagList({ row }: { row: SourceHealthRow }) {
+  if (row.flagsNote === null && (row.flagsOpen ?? 0) === 0) return null
+  return (
+    <div className="min-w-0 space-y-1 type-small sm:col-span-2 lg:col-span-4" data-testid="flag-list">
+      <p className="type-mono-label text-fg-subtle">Values kept unconfirmed</p>
+      <p className="text-fg-muted">
+        <span className="type-numeric text-fg">{count(row.flagsOver7d ?? 0)}</span> flagged for 7+ days,{' '}
+        <span className="type-numeric text-fg">{count(row.flagsOpen ?? 0)}</span> open
+        {row.flagsNote && <span className="text-fg-subtle"> · {row.flagsNote}</span>}
+      </p>
+      {row.flagExamples.length > 0 && (
+        <ul className="space-y-0.5">
+          {row.flagExamples.map((f) => (
+            <li key={`${f.conferenceId}-${f.field}`} className="flex flex-wrap items-baseline gap-x-2 text-fg-muted">
+              <Link href={`/conferences/${f.conferenceId}`} prefetch={false} className="type-numeric text-brand-text hover:underline">#{f.conferenceId}</Link>
+              <span className="text-fg">{f.field}</span>
+              {f.reasonCode && <span className="type-caption text-fg-subtle">{f.reasonCode.replace(/_/g, ' ')}</span>}
+              <span className="type-caption text-fg-subtle">since {flagSince(f.since)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {(row.flagsOpen ?? 0) > row.flagExamples.length && (
+        <p className="type-caption text-fg-subtle">Showing the oldest {row.flagExamples.length} of {count(row.flagsOpen)}.</p>
+      )}
     </div>
   )
 }

@@ -287,6 +287,24 @@ _NOTE_RX = re.compile(r"^\W*(?:all\s+)?(?:prices?|fees?|rates?|costs?|amounts?)\
 def _strip_includes(text: str) -> str:
     return _INCLUDES_RX.sub(" ", text or "")
 
+# OR-TC (owner Q4, 2026-12-10): "Conference & Exhibition" / "Congress and Exhibition" is an event TITLE (the event has an
+# exhibition alongside it), not an exhibitor section; it must not turn the ticket rows under that title into sponsor /
+# exhibitor charges. The phrase is read as a title only when no exhibitor-product word follows it ("Conference &
+# Exhibition stands", "... packages", "... space", "... booking" stay refused); sponsor / exhibitor / stand / booth words
+# elsewhere in the label or heading still refuse as before ("Exhibitor packages", "Exhibition stand", "Sponsorship").
+_EVENT_NOUN = r"(?:conferences?|congress(?:es)?|meetings?|symposi(?:um|a)|summit|forum|convention|expo|show)"
+_TITLE_EXHIBITION_RX = re.compile(
+    r"\b" + _EVENT_NOUN + r"\s*(?:&|&amp;|and|\+|/)\s*(?:the\s+)?(?:trade\s+)?exhibitions?\b"
+    r"(?!\s*(?:stands?|space|spaces|packages?|opportunit\w*|prospectus|booking|booths?|floor|plan|sales|sponsor\w*|"
+    r"exhibitors?)\b)|"
+    r"\b(?:trade\s+)?exhibitions?\s*(?:&|&amp;|and|\+|/)\s*" + _EVENT_NOUN + r"\b"
+    r"(?!\s*(?:sponsor\w*|packages?|stands?|space|booking)\b)", re.I)
+
+
+def _strip_title_exhibition(text: str) -> str:
+    return _TITLE_EXHIBITION_RX.sub(" ", text or "")
+
+
 
 def deny_reason(text: str, *, social_event: bool = False) -> Optional[Tuple[str, str]]:
     """(reason code, matched words) when `text` (a label, or a label plus its line) is a non-ticket
@@ -297,6 +315,7 @@ def deny_reason(text: str, *, social_event: bool = False) -> Optional[Tuple[str,
         return FEE_CENTRE_CHARGE, "charge to the course centre"
     t = _WINDOW_BOOKING_RX.sub(lambda m: m.group(0)[: m.start(1) - m.start(0)] + "rate", text)   # "Early booking rate"
     t = _strip_includes(t)
+    t = _strip_title_exhibition(t)
     for code, rx in DENY_RULES:
         if code == FEE_SOCIAL and social_event:
             continue
@@ -457,7 +476,7 @@ def _section_from_lines(lines: Sequence[str], i: int, headings: Optional[Iterabl
         ln = lines[j]
         if not _real_heading(lines, j, hs):
             continue
-        if _OTHER_HEAD_RX.search(ln):
+        if _OTHER_HEAD_RX.search(_strip_title_exhibition(ln)):
             return "other", ln.strip()
         if _FEE_HEAD_RX.search(ln):
             return "fee", ln.strip()

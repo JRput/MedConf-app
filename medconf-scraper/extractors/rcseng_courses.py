@@ -636,10 +636,11 @@ PAGE BODY:
     def _extract_cpd(text: str) -> tuple[Optional[int], bool]:
         if not text:
             return None, False
-        m = re.search(r"\b(\d+)\s*(?:CPD\s*)?(?:point|credit)s?\b", text, re.I)
+        # OR-TB: "15.25 CPD points" is 15 (the validator's half-up integer), not 25 - the bare \b(\d+) took the fraction
+        m = re.search(r"(?<![\d.,])(\d+(?:\.\d+)?)\s*(?:CPD\s*)?(?:point|credit)s?\b", text, re.I)
         if m:
             try:
-                return int(m.group(1)), True
+                return int(float(m.group(1)) + 0.5), True
             except ValueError:
                 pass
         if re.search(r"\bCPD[- ]accredited|CPD[- ]approved\b", text, re.I):

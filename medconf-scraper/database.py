@@ -22,6 +22,12 @@ session + tier write: judge BEFORE any delete, keep stored tiers our read could 
 copy-then-delete removes only the copied ids, a failed tier RPC keeps its copies unless the tiers are provably untouched,
 remediator_patch records only the requested field, tool_context carries the source's FIELD_POLICY, mark_detail_read(fresh=),
 QUARANTINE_RUN_ID / quarantine retention by run.
+
+OR-TA (owner rule 2026-12-10, "NEW values vs STORED values" on every field): update_conference's null guard (an extractor
+None / "" over a stored value lands only when a data_contract.SPECIFIC_RULE_CODES rule nulls that field in the same write;
+otherwise the stored value stays, flagged); kept-unconfirmed flags persisted in public.contract_flags
+(record_contract_flag / clear_contract_flag, fail soft); the remediator's replace-tiers RPC obeys the stored-tier rule of
+replace_pricing_tiers (_remediator_may_replace).
 """
 
 import re
@@ -37,7 +43,7 @@ import fee_rules
 import quarantine
 from config import SUPABASE_URL, SUPABASE_KEY
 from datetime import datetime, date, timedelta, timezone
-from typing import Optional, List, Dict, Any, Set, Tuple
+from typing import Optional, List, Dict, Any, Set, Tuple, Iterable
 
 logger = logging.getLogger(__name__)
 
@@ -580,6 +586,16 @@ def _update_conference_contract(conference_id: int, data: Dict[str, Any], ctx, e
         # FW5 (LOW a): "09:00" read tonight is the stored "09:00:00" - no write, no nightly `replaced` copy
         if k in data and data[k] not in (None, "") and _norm_time(data[k]) == _norm_time(existing.get(k)):
             data.pop(k)
+    # OR-TA null guard (owner rule 2026-12-10): an extractor None / "" over a stored value is not proof the value is gone. The
+    # key is taken out BEFORE the normaliser and the contract, so both judge the stored value; it is nulled only when a
+    # specific rule (data_contract.SPECIFIC_RULE_CODES: multi-city course parent, local-centres carry-in, online with a venue,
+    # footer address ...) nulls it in this write - and the quarantine copy then names that rule, not the generic 'nulled'.
+    # Otherwise the stored value stays, flagged stored_value_kept_unconfirmed ("extractor returned no value").
+    pending = {k: existing.get(k) for k, v in data.items()
+               if v in (None, "") and existing.get(k) not in (None, "") and k not in data_contract._BOOKKEEPING
+               and k not in data_contract.NULL_GUARD_EXEMPT}
+    for k in pending:
+        data.pop(k)
     if any(k in data for k in _LOCATION_KEYS):
         try:
             data.update(_normalise_location(data, "conferences", label, base=existing))
@@ -589,6 +605,23 @@ def _update_conference_contract(conference_id: int, data: Dict[str, Any], ctx, e
     if verdict.reject_row:
         return
     row = dict(verdict.row)
+    extra = []
+    for k, stored in pending.items():
+        if k in row and row[k] in (None, "") and any(r.field == k and r.reason_code in data_contract.SPECIFIC_RULE_CODES
+                                                     for r in verdict.rejections):
+            continue                                   # a specific rule removed it (its code is on the quarantine copy)
+        row.pop(k, None)
+        extra.append((k, stored, "extractor returned no value"))
+    if any(row.get(k, "-") in (None, "") and existing.get(k) not in (None, "") for k in ("city", "venue_name")):
+        # the place went (a specific rule): region / country follow the place that is actually stored
+        try:
+            merged = {**existing, **row}
+            loc = _normalise_location({"city": merged.get("city"), "venue_name": merged.get("venue_name"), "region": None},
+                                      "conferences", label, base=existing)
+            row.update({c: loc[c] for c in ("region", "country") if c in loc})
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"location normaliser failed after the contract on {label} ({type(e).__name__}: {e})")
+    _conference_flags_after_judge(ctx, source_id, conference_id, existing, verdict, extra)
     fe = _merge_field_evidence(existing, verdict)
     if fe is not None:
         row["field_evidence"] = fe
@@ -1365,11 +1398,16 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
                       + "".join(f"; {k}={v}" for k, v in sorted(counts.items())))
             _log_rejection(ctx, source_id, f"conference={conference_id} stored tiers={len(old)}", "pricing_tiers", None,
                            STORED_TIERS_KEPT_UNCONFIRMED, detail)
+            record_contract_flag(ctx, conference_id, PRICING_FLAG_FIELD, STORED_TIERS_KEPT_UNCONFIRMED, detail,
+                                 _tiers_summary(old), source_id)
+        else:
+            clear_contract_flag(conference_id, PRICING_FLAG_FIELD, source_id)     # every stored price re-found tonight
         if carried:
             supabase.table("pricing_tiers").insert([_stored_row_for_insert(x, conference_id) for x in carried]).execute()
         return {"kept": 0, "kept_stored": len(old), "removed": 0, "refused": len(rejected), "identical": int(same),
                 "unconfirmed": int(not same)}
     # (b) a COMPLETE read with >= 1 kept tier and no unsure refusal: the kept set replaces the stored set
+    clear_contract_flag(conference_id, PRICING_FLAG_FIELD, source_id)
     identical = not carried and sorted(map(_tier_core, kept), key=repr) == sorted(map(_tier_core, stored), key=repr)
     if identical:
         quarantine.record(supabase, copies)
@@ -1736,6 +1774,146 @@ def flagged_fields(conference_id: int, days: int = 30) -> Set[str]:
 
 
 # ======================================================================================================================
+# OR-TA: persisted "kept unconfirmed" flags (public.contract_flags, migration by ticket OR-TD). One row per (conference, field):
+# a stored value the contract kept although tonight's write could not confirm it (stored_value_kept_unconfirmed), or stored
+# tiers kept after an incomplete read (stored_tiers_kept_unconfirmed, field 'pricing_tiers'). Cleared when a later write
+# evidences the field / a complete tier read replaces or re-finds the tiers. Fail soft: a missing table (PGRST205 / 42P01)
+# is ONE warning per process and the scrape goes on; any other failure is a warning per call. Never raises.
+# ======================================================================================================================
+CONTRACT_FLAGS_TABLE = "contract_flags"
+PRICING_FLAG_FIELD = "pricing_tiers"
+_FLAGS_MISSING_CODES = ("PGRST205", "42P01")
+# both caches are per client (id(supabase)): a test / pre-flight that swaps the client starts clean
+_FLAGS_MISSING: Set[int] = set()                         # clients whose contract_flags table is missing (warned once)
+_OPEN_FLAGS: Dict[tuple, Optional[Set[tuple]]] = {}      # (client, source id) -> {(conference_id, field)} (None = unknown)
+
+
+def _flags_table_missing(e: Exception) -> bool:
+    text = f"{getattr(e, 'code', '')} {e}"
+    return any(c in text for c in _FLAGS_MISSING_CODES) or "Could not find the table" in text
+
+
+def _flags_unavailable(e: Exception, what: str) -> None:
+    if _flags_table_missing(e):
+        if id(supabase) not in _FLAGS_MISSING:
+            logger.warning(f"{CONTRACT_FLAGS_TABLE} table not found (migration OR-TD not applied); kept-unconfirmed flags are "
+                           f"counted and logged but not persisted this run")
+        _FLAGS_MISSING.add(id(supabase))
+    else:
+        logger.warning(f"{CONTRACT_FLAGS_TABLE} {what} failed ({type(e).__name__}: {str(e)[:160]}); flag not persisted")
+
+
+def reset_contract_flags_cache() -> None:
+    _FLAGS_MISSING.clear()
+    _OPEN_FLAGS.clear()
+
+
+def _open_flags(source_id: Any) -> Optional[Set[tuple]]:
+    """{(conference_id, field)} of the source's open flags, read once per process (None = could not be read: clears are then
+    sent unconditionally)."""
+    key = (id(supabase), source_id)
+    if key in _OPEN_FLAGS:
+        return _OPEN_FLAGS[key]
+    out: Optional[Set[tuple]] = set()
+    try:
+        offset, page = 0, 1000
+        while True:
+            batch = (supabase.table(CONTRACT_FLAGS_TABLE).select("conference_id,field").eq("source_id", source_id)
+                     .range(offset, offset + page - 1).execute().data or [])
+            out |= {(r.get("conference_id"), r.get("field")) for r in batch}
+            if len(batch) < page:
+                break
+            offset += page
+    except Exception as e:  # noqa: BLE001
+        out = set() if _flags_table_missing(e) else None     # no table: nothing to clear
+    _OPEN_FLAGS[key] = out
+    return out
+
+
+def record_contract_flag(ctx, conference_id: Any, field: str, reason_code: str, detail: str = "",
+                         stored_value: Any = None, source_id: Any = None) -> bool:
+    """Upsert the flag (conference_id, field): a new row starts first_flagged_on = last_flagged_on = ctx.today; an open one
+    moves last_flagged_on / reason_code / detail / stored_value (first_flagged_on kept). `stored_value` = str() of the kept
+    value, <= 200 chars (public event facts only). True when written. Fail soft (see the block comment)."""
+    if id(supabase) in _FLAGS_MISSING or conference_id is None or not field:
+        return False
+    sid = source_id if source_id is not None else getattr(ctx, "source_id", None)
+    if sid is None:
+        return False
+    today = getattr(ctx, "today", None) or date.today()
+    today = today.isoformat() if hasattr(today, "isoformat") else str(today)[:10]
+    upd = {"source_id": sid, "reason_code": reason_code, "detail": (str(detail or "")[:500] or None),
+           "stored_value": None if stored_value in (None, "") else str(stored_value)[:200],
+           "last_flagged_on": today, "updated_at": datetime.utcnow().isoformat()}
+    try:
+        res = (supabase.table(CONTRACT_FLAGS_TABLE).update(upd).eq("conference_id", conference_id).eq("field", field)
+               .execute())
+        if not res.data:
+            try:
+                supabase.table(CONTRACT_FLAGS_TABLE).insert(
+                    {"conference_id": conference_id, "field": field, **upd, "first_flagged_on": today}).execute()
+            except Exception as e:  # noqa: BLE001 - another writer inserted it first: move its dates instead
+                if "23505" not in f"{getattr(e, 'code', '')} {e}":
+                    raise
+                (supabase.table(CONTRACT_FLAGS_TABLE).update(upd).eq("conference_id", conference_id).eq("field", field)
+                 .execute())
+    except Exception as e:  # noqa: BLE001
+        _flags_unavailable(e, "write")
+        return False
+    known = _OPEN_FLAGS.get((id(supabase), sid))
+    if known is not None:
+        known.add((conference_id, field))
+    return True
+
+
+def clear_contract_flag(conference_id: Any, field: str, source_id: Any = None) -> bool:
+    """Delete the flag (conference_id, field) - the field was evidenced / its tiers confirmed. A source whose open flags are
+    known sends no delete for a flag it does not have. True when a delete was sent. Fail soft."""
+    if id(supabase) in _FLAGS_MISSING or conference_id is None or not field:
+        return False
+    known = _open_flags(source_id) if source_id is not None else None
+    if known is not None and (conference_id, field) not in known:
+        return False
+    try:
+        supabase.table(CONTRACT_FLAGS_TABLE).delete().eq("conference_id", conference_id).eq("field", field).execute()
+    except Exception as e:  # noqa: BLE001
+        _flags_unavailable(e, "clear")
+        return False
+    if known is not None:
+        known.discard((conference_id, field))
+    return True
+
+
+def _conference_flags_after_judge(ctx, source_id, conference_id, existing: Optional[Dict[str, Any]], verdict,
+                                  extra: Iterable = (), only_fields: Optional[Set[str]] = None) -> None:
+    """Log / count and persist the verdict's kept-unconfirmed flags (+ `extra` (field, stored, detail) of the update path's
+    null guard); clear the flag of every field this write evidenced or that a specific rule removed."""
+    flagged: Dict[str, tuple] = {}
+    for r in getattr(verdict, "flags", None) or []:
+        flagged[r.field] = (r.old_value, r.detail)
+    for f, stored, detail in extra:
+        prev = flagged.get(f)
+        flagged[f] = (stored, f"{detail}; {prev[1]}" if prev and prev[1] else detail)
+    for f, (stored, detail) in flagged.items():
+        if only_fields is not None and f not in only_fields:
+            continue
+        _log_rejection(ctx, source_id, f"id={conference_id}", "conferences", f, data_contract.STORED_VALUE_KEPT_UNCONFIRMED,
+                       detail)
+        record_contract_flag(ctx, conference_id, f, data_contract.STORED_VALUE_KEPT_UNCONFIRMED, detail, stored, source_id)
+    done = set(verdict.evidence or {})
+    done |= {f for f, v in (verdict.row or {}).items()
+             if v in (None, "") and (existing or {}).get(f) not in (None, "")}
+    for f in done - set(flagged):
+        if only_fields is None or f in only_fields:
+            clear_contract_flag(conference_id, f, source_id)
+
+
+def _tiers_summary(tiers: List[Dict[str, Any]]) -> str:
+    return " | ".join(f"{' '.join(str(t.get('tier_label') or '').split())[:40]} {t.get('price_gbp')} {t.get('currency') or ''}"
+                      .strip() for t in tiers)[:200]
+
+
+# ======================================================================================================================
 # Remediator write paths (moved from remediator/runner.py: _patch_row and the two tier RPC wrappers)
 # ======================================================================================================================
 REPLACE_TIERS_RPC = "remediator_replace_tiers_if_zero_or_generic"
@@ -1863,6 +2041,8 @@ def remediator_patch(conference_id: int, field: str, value: Any, expected: Any, 
             # so nothing it never wrote can later count as "flagged"
             verdict, _ids = _judge_conference(payload, ex, rctx, source_id, f"id={conference_id}", conference_id,
                                               only_fields=set(requested))
+            if not verdict.reject_row:
+                _conference_flags_after_judge(rctx, source_id, conference_id, ex, verdict, only_fields=set(requested))
             if verdict.reject_row or (set(requested) & verdict.rejected_fields):
                 return False
             fe = _merge_field_evidence(ex, verdict)
@@ -1901,7 +2081,8 @@ def _remediator_tier_rows(tiers: List[Dict[str, Any]], conference_id: int) -> Li
     return rows
 
 
-def _remediator_tier_rpc(rpc: str, conference_id: int, tiers: List[Dict[str, Any]], ctx, conf: Optional[dict]) -> int:
+def _remediator_tier_rpc(rpc: str, conference_id: int, tiers: List[Dict[str, Any]], ctx, conf: Optional[dict],
+                         partial_read: bool = False) -> int:
     on, source_id = _contract_on_for(conference_id, conf, ctx=ctx)
     copies: List[int] = []
     copied_ids: List[Any] = []
@@ -1910,8 +2091,12 @@ def _remediator_tier_rpc(rpc: str, conference_id: int, tiers: List[Dict[str, Any
         rctx = _remediator_ctx(ctx, "remediator")
         quarantine.require(supabase)
         c = conf if conf is not None else (_read_conference(conference_id) or {})
-        kept = _judge_tiers(conference_id, tiers or [], c, rctx, source_id)
+        kept, rejected, field_rejections = _check_tiers_boundary(tiers or [], c, rctx)
+        quarantine.record(supabase, _refusal_copies(conference_id, rejected, field_rejections, rctx, source_id))
         if not kept:
+            return 0
+        if rpc == REPLACE_TIERS_RPC and not _remediator_may_replace(conference_id, kept, rejected, c, rctx, source_id,
+                                                                    partial_read):
             return 0
         if rpc == REPLACE_TIERS_RPC:                  # the tiers about to be replaced, copied BEFORE the RPC runs
             # M1: the reason that removes them (restore --reason replaced_by_contract finds every contract-judged replacement)
@@ -1942,6 +2127,32 @@ def _remediator_tier_rpc(rpc: str, conference_id: int, tiers: List[Dict[str, Any
     return n
 
 
+def _remediator_may_replace(conference_id: int, kept: List[Dict[str, Any]], rejected, conf: Dict[str, Any], rctx,
+                            source_id: Any, partial_read: bool) -> bool:
+    """OR-TA (owner Q5, 2026-12-10): the remediator's replace RPC is under the same stored-tier rule as
+    replace_pricing_tiers - the stored tiers (a lone GBP 0 'Free' tier or a single generic tier ARE stored values) are
+    replaced only after a COMPLETE read of every page they came from (_stored_tiers_unconfirmed == []); otherwise nothing is
+    replaced, the stored tiers stay and one stored_tiers_kept_unconfirmed flag is counted, logged and persisted. Nothing stored
+    (the RPC then inserts) is always allowed."""
+    stored = supabase.table("pricing_tiers").select("*").eq("conference_id", conference_id).execute().data or []
+    if not stored:
+        return True
+    why, counts = _stored_tiers_unconfirmed(stored, kept, rejected, conf, rctx, False, partial_read)
+    if not why:
+        clear_contract_flag(conference_id, PRICING_FLAG_FIELD, source_id)
+        return True
+    if sorted(map(_tier_core, kept), key=repr) == sorted(map(_tier_core, stored), key=repr):
+        clear_contract_flag(conference_id, PRICING_FLAG_FIELD, source_id)          # every stored price re-found
+        return False
+    detail = (f"remediator replace refused: conditions={','.join(why)}; stored={len(stored)}; new_not_written={len(kept)}"
+              + "".join(f"; {k}={v}" for k, v in sorted(counts.items())))
+    _log_rejection(rctx, source_id, f"conference={conference_id} stored tiers={len(stored)}", "pricing_tiers", None,
+                   STORED_TIERS_KEPT_UNCONFIRMED, detail)
+    record_contract_flag(rctx, conference_id, PRICING_FLAG_FIELD, STORED_TIERS_KEPT_UNCONFIRMED, detail,
+                         _tiers_summary(stored), source_id)
+    return False
+
+
 def _discard_if_untouched(conference_id: int, copies: List[int], copied_ids: List[Any]) -> None:
     """Drop the copies only when every copied tier id is still stored (the RPC changed nothing); otherwise - or when that
     cannot be read - keep them."""
@@ -1967,11 +2178,15 @@ def remediator_insert_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx
     return _remediator_tier_rpc(INSERT_TIERS_RPC, conference_id, tiers, ctx, conf)
 
 
-def remediator_replace_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx, conf: Optional[dict] = None) -> int:
+def remediator_replace_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx, conf: Optional[dict] = None,
+                             partial_read: bool = False) -> int:
     """Replace an all-zero / single generic tier set through RPC remediator_replace_tiers_if_zero_or_generic. Contract ON:
-    as remediator_insert_tiers, and the tiers that get replaced are copied to data_quarantine BEFORE the RPC (the copies
-    are dropped again when the RPC changed nothing). Returns the number inserted."""
-    return _remediator_tier_rpc(REPLACE_TIERS_RPC, conference_id, tiers, ctx, conf)
+    as remediator_insert_tiers; OR-TA: the stored tiers are replaced only after a COMPLETE read of every page they came from
+    (the stored-tier rule of replace_pricing_tiers, _remediator_may_replace; `partial_read` True = the remediator's fee walk
+    was incomplete) - else nothing is replaced and the row is flagged stored_tiers_kept_unconfirmed; the tiers that get
+    replaced are copied to data_quarantine BEFORE the RPC (the copies are dropped again when the RPC changed nothing).
+    Returns the number inserted."""
+    return _remediator_tier_rpc(REPLACE_TIERS_RPC, conference_id, tiers, ctx, conf, partial_read)
 
 
 # ======================================================================================================================
@@ -2030,6 +2245,7 @@ def patch_conference(conference_id: int, patch: Dict[str, Any], *, expected: Opt
     verdict, _ids = _judge_conference(dict(patch), ex, ctx, source_id, f"id={conference_id}", conference_id)
     if verdict.reject_row:
         return False
+    _conference_flags_after_judge(ctx, source_id, conference_id, ex, verdict, only_fields=set(patch))
     row = dict(verdict.row)
     fe = _merge_field_evidence(ex, verdict)
     if fe is not None:

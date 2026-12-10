@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  count, days, parseSourceHealth, parseSourceRow, pct, ragCounts, sortSources, sourceEventsHref, sourceHealthErrorMessage, normaliseRag,
+  count, days, flagSince, flagsText, parseSourceHealth, parseSourceRow, pct, ragCounts, sortSources, sourceEventsHref, sourceHealthErrorMessage, normaliseRag,
 } from '../admin/source-health'
 
 // The payload shape of source_health_report.build_payloads (see lib/admin/source-health.ts); fixture.test.tsx proves it against the
@@ -22,10 +22,44 @@ const raw = (id: number, over: Record<string, unknown> = {}, payload: Record<str
     shape: { last_run_at: '2026-12-08T01:00:00+00:00', last_alarm: null, alarm_recent: false },
     ai: { due: 4, done: 20, deferred: 1 },
     descriptions: { good_pct: 88, n_checked: 10, n_ok: 9, previous_good_pct: null },
+    flags: { open: 4, over_7d: 2, examples: [{ conference_id: 12, field: 'tiers', reason_code: 'stored_tiers_kept_unconfirmed', first_flagged_on: '2026-11-30' }], note: null },
     rag: 'green', rag_reasons: [],
     ...payload,
   },
   ...over,
+})
+
+describe('flags (ticket OR-TD)', () => {
+  it('parses open / over-7-day counts and examples', () => {
+    expect(parseSourceRow(raw(7))).toMatchObject({
+      flagsOpen: 4, flagsOver7d: 2, flagsNote: null,
+      flagExamples: [{ conferenceId: 12, field: 'tiers', reasonCode: 'stored_tiers_kept_unconfirmed', since: '2026-11-30' }],
+    })
+  })
+  it('an older payload without flags parses to nulls and an empty list', () => {
+    const r = parseSourceRow(raw(7, {}, { flags: undefined }))!
+    expect(r).toMatchObject({ flagsOpen: null, flagsOver7d: null, flagExamples: [], flagsNote: null })
+    expect(flagsText(r)).toBe('—')
+  })
+  it('drops malformed examples, keeps the table-missing note, tolerates wrong types', () => {
+    const r = parseSourceRow(raw(7, {}, { flags: { open: '3', over_7d: 0, note: 'contract_flags table missing', examples: [{ conference_id: 'x', field: 'a' }, { conference_id: 5 }, null, { conference_id: '9', field: 'city', first_flagged_on: '2026-12-01T10:00:00Z' }] } }))!
+    expect(r.flagsOpen).toBe(3)
+    expect(r.flagsNote).toBe('contract_flags table missing')
+    expect(r.flagExamples).toEqual([{ conferenceId: 9, field: 'city', reasonCode: null, since: '2026-12-01' }])
+    expect(parseSourceRow(raw(7, {}, { flags: 'nope' }))).toMatchObject({ flagsOpen: null, flagExamples: [] })
+  })
+  it('formats the counts and the since date', () => {
+    expect(flagsText({ flagsOpen: 5, flagsOver7d: 2 })).toBe('2 / 5')
+    expect(flagsText({ flagsOpen: 0, flagsOver7d: 0 })).toBe('0 / 0')
+    expect(flagSince('2026-11-25')).toBe('25 Nov 2026')
+    expect(flagSince(null)).toBe('date unknown')
+    expect(flagSince('soon')).toBe('soon')
+  })
+  it('sorts by values flagged 7+ days, most first, rows without data last', () => {
+    const rows = [1, 2, 3].map((id) => parseSourceRow(raw(id, {}, { flags: id === 3 ? undefined : { open: id, over_7d: id, examples: [], note: null } }))!)
+    expect(sortSources(rows, 'flags', 'desc').map((r) => r.sourceId)).toEqual([2, 1, 3])
+    expect(sortSources(rows, 'flags', 'asc').map((r) => r.sourceId)).toEqual([1, 2, 3])
+  })
 })
 
 describe('parseSourceRow', () => {

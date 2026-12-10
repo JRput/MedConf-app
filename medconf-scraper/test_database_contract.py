@@ -200,13 +200,17 @@ def test_update_on_copies_replaced_and_nulled_values_but_not_bookkeeping(monkeyp
     sb = install(monkeypatch, conferences=[conf_row(city="Leeds", booking_url="https://x.org/book", last_seen_at="2026-12-01")])
     database.update_conference(1, {"city": None, "booking_url": "https://x.org/book2", "last_seen_at": "2026-12-08"}, ctx=ctx())
     got = {(c["field"], c["reason_code"], c["old_value"]) for c in sb.tables["data_quarantine"]}
-    assert got == {("city", "nulled", "Leeds"), ("booking_url", "replaced", "https://x.org/book")}
+    # OR-TA null guard: an extractor None over a stored city is not applied (kept, flagged); a replacement is still copied
+    assert got == {("booking_url", "replaced", "https://x.org/book")}
+    assert sb.tables["conferences"][0]["city"] == "Leeds"
 
 
 def test_update_on_nulling_a_field_drops_its_stale_evidence(monkeypatch, on):
     fe = {"venue_name": {"text": "x"}, "city": {"text": "y"}}
     sb = install(monkeypatch, conferences=[conf_row(venue_name="Old Hotel", field_evidence=fe)])
-    database.update_conference(1, {"venue_name": "Hotel Nowhere"}, ctx=ctx(), existing=conf_row(venue_name="Old Hotel", field_evidence=fe))
+    # OR-TA: an unevidenced NEW venue no longer nulls the stored one, so the nulling comes from a specific rule (an online
+    # marker is not a place) - the evidence of the removed value goes with it
+    database.update_conference(1, {"venue_name": "Location Online"}, ctx=ctx(), existing=conf_row(venue_name="Old Hotel", field_evidence=fe))
     row = sb.tables["conferences"][0]
     assert row["venue_name"] is None and "venue_name" not in row["field_evidence"] and "city" in row["field_evidence"]
 

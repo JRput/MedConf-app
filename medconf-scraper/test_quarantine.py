@@ -141,17 +141,23 @@ def _seed():
 
 def test_round_trip_update_quarantines_then_restore_puts_the_old_value_back(monkeypatch, on):
     sb = install(monkeypatch, _seed())
+    # OR-TA (owner rule 2026-12-10): missing evidence no longer removes a stored value - an unevidenced proposal leaves
+    # 'Old Hotel' in place. The removal this round trip restores comes from a specific rule (an online marker is no place).
     database.update_conference(1, {"venue_name": "Hotel Nowhere"}, ctx=ctx(corpus=[own()]))
-    # the contract refused the venue (not on the page; the old one is not on it either): NULL, the old value copied first
+    assert sb.tables["conferences"][0]["venue_name"] == "Old Hotel"
+    database.reset_contract_stats()
+    sb = install(monkeypatch, _seed())
+    database.update_conference(1, {"venue_name": "Location Online"}, ctx=ctx(corpus=[own()]))
+    # the contract refused the venue (an online marker, not a place): NULL, the old value copied first
     assert sb.tables["conferences"][0]["venue_name"] is None
     cp = [r for r in sb.tables["data_quarantine"] if r["field"] == "venue_name"]
-    assert len(cp) == 1 and cp[0]["old_value"] == "Old Hotel" and cp[0]["reason_code"] == dc.NO_EVIDENCE
-    assert cp[0]["new_value"] == {"proposed": "Hotel Nowhere", "written": None}
+    assert len(cp) == 1 and cp[0]["old_value"] == "Old Hotel" and cp[0]["reason_code"] == dc.LOCATION_MARKER_VENUE
+    assert cp[0]["new_value"] == {"proposed": "Location Online", "written": None}
     assert cp[0]["run_id"] == "test-run" and cp[0]["source_id"] == 14 and cp[0]["writer"] == "scraper"
     assert cp[0]["conference_id"] == 1 and cp[0]["table_name"] == "conferences"
     order = [(w[0], w[1]) for w in sb.log if w[0] in ("insert", "update")]
     assert order.index(("insert", "data_quarantine")) < order.index(("update", "conferences"))   # copy BEFORE the write
-    assert database.contract_stats() == {14: {dc.NO_EVIDENCE: 1}}
+    assert database.contract_stats() == {14: {dc.LOCATION_MARKER_VENUE: 1}}
 
     # dry run changes nothing
     rows = Q.fetch(sb, source_id=14)
@@ -168,7 +174,7 @@ def test_round_trip_update_quarantines_then_restore_puts_the_old_value_back(monk
 
 def test_restore_leaves_a_row_that_changed_since(monkeypatch, on):
     sb = install(monkeypatch, _seed())
-    database.update_conference(1, {"venue_name": "Hotel Nowhere"}, ctx=ctx(corpus=[own()]))
+    database.update_conference(1, {"venue_name": "Location Online"}, ctx=ctx(corpus=[own()]))     # OR-TA: a specific-rule removal
     sb.tables["conferences"][0]["venue_name"] = "Hotel Bedruthan"            # someone fixed it by hand afterwards
     res = R.restore(database, sb, Q.fetch(sb, conference_id=1), apply=True)
     assert res["counts"] == {"skipped_changed": 1}
@@ -178,7 +184,7 @@ def test_restore_leaves_a_row_that_changed_since(monkeypatch, on):
 
 def test_restore_cas_loses_a_race(monkeypatch, on):
     sb = install(monkeypatch, _seed())
-    database.update_conference(1, {"venue_name": "Hotel Nowhere"}, ctx=ctx(corpus=[own()]))
+    database.update_conference(1, {"venue_name": "Location Online"}, ctx=ctx(corpus=[own()]))     # OR-TA: a specific-rule removal
     rows = Q.fetch(sb, conference_id=1)
     real = database.restore_conference_values
     monkeypatch.setattr(database, "restore_conference_values",

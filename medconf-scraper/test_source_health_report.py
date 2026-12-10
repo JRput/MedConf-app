@@ -291,8 +291,12 @@ def fixture_rows() -> list[dict]:
               {"source_id": 2, "run_at": "2026-12-08T01:05:00+00:00", "alarms": [], "stats": {}}]
     previous = {1: {"descriptions": {"good_pct": 90.0}}}
     sources = [src(1, "Alpha Society Congress"), src(2, "Beta College Events"), src(3, "Gamma Quiet Source")]
+    flags = [{"conference_id": 1, "field": "tiers", "source_id": 1, "reason_code": "stored_tiers_kept_unconfirmed",
+              "first_flagged_on": "2026-11-25", "last_flagged_on": "2026-12-08"},
+             {"conference_id": 3, "field": "city", "source_id": 1, "reason_code": "stored_value_kept_unconfirmed",
+              "first_flagged_on": "2026-12-06", "last_flagged_on": "2026-12-08"}]
     pay = sh.build_payloads(sources, confs, sessions, {1, 10}, logs, checks, contra, shapes, previous, TODAY, NOW,
-                            enforced=lambda sid: sid == 1)
+                            enforced=lambda sid: sid == 1, flags=flags)
     rows = [{"source_id": sid, "source_name": p["source_name"], "society": p["society"], "is_active": True,
              "run_date": TODAY.isoformat(), "rag": p["rag"], "payload": p} for sid, p in sorted(pay.items())]
     rows.append({"source_id": 4, "source_name": "Delta No Health Row", "society": None, "is_active": False,
@@ -322,3 +326,5 @@ def test_the_shared_fixture_is_what_the_builder_produces():
     assert rich["contradictions"]["open"] == 3 and rich["shape"]["last_alarm"]["alarms"] == ["sessions_zero:120"]
     assert rich["ai"] == {"due": 12, "done": 30, "deferred": 3} and rich["descriptions"]["good_pct"] is not None
     assert all(rich["coverage"][k] is not None for k in ("fees_pct", "venue_pct", "city_pct"))
+    assert rich["flags"]["open"] == 2 and rich["flags"]["over_7d"] == 1 and rich["flags"]["examples"][0]["field"] == "tiers"
+    assert want[1]["payload"]["flags"] == {"open": 0, "over_7d": 0, "examples": [], "note": None}

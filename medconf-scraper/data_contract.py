@@ -66,8 +66,19 @@ check_conference(patch, existing, ctx) -> ConferenceVerdict
     .rejections   [Rejection(field, reason_code, old_value, new_value, detail)]
     .reject_row / .reject_reason   True + code when the whole row must not be written.
     .evidence     {field: {text, url, identity, method, at}} for conferences.field_evidence
-                  (venue_name, city, abstract_deadline, cpd_points when evidenced this write).
+                  (venue_name, city, abstract_deadline, cpd_points when evidenced this write; method 'sessions' = a
+                  course's parent venue / city named by every future session that names one - session_evidence).
     .classification {"is_non_clinical": bool, "is_degree": bool}
+    .flags        OR-TA: [Rejection(field, STORED_VALUE_KEPT_UNCONFIRMED, stored, proposed, why)] - stored values KEPT
+                  although this write could not confirm them (nothing changes: no quarantine copy; database.py logs,
+                  counts and persists them in public.contract_flags).
+
+OR-TA - NEW values vs STORED values on EVERY field (owner rule 2026-12-10, BRIEF_F_DATA_ACCURACY.md): a stored value changes
+only when (a) this write brings a different value WITH evidence, or (b) a specific rule (SPECIFIC_RULE_CODES) shows it is
+wrong. Missing evidence alone never removes it: a kept value without evidence -> flag; a new unevidenced value beside a
+stored one -> the new value is refused (copied, old_value = the stored one), the stored one stays, flagged; with nothing
+stored a new unevidenced value is refused as before. _Work.reject enforces it centrally: a code outside SPECIFIC_RULE_CODES
+never NULLs a stored value. database.update_conference adds the null guard (an extractor None over a stored value).
 
 check_tiers(tiers, conf, ctx) -> TierVerdict
     .kept         tiers to store; each a copy with currency normalised, `evidence_text` (<= 200 chars) set
@@ -124,14 +135,21 @@ Location / format:  LOCATION_FORMAT_FROM_TEXT (event_format set 'online' by loca
                     format goes (keep-old); otherwise the venue / city go (null)), COURSE_CARRY_IN (local_centres / none_published course:
                     dates, venue, city null; 'online' null unless its own page says online),
                     COURSE_MULTI_CITY_PARENT (future sessions in > 1 city: parent venue/city null),
-                    COURSE_ONLINE_WITH_SESSIONS (in-person sessions: 'online' keep-old).
-Evidence:           NO_EVIDENCE (venue_name, city, abstract_deadline, cpd_points; keep-old; fees use
-                    FEE_NO_EVIDENCE). Setting NULL never needs evidence.
+                    COURSE_ONLINE_WITH_SESSIONS (in-person sessions: 'online' keep-old),
+                    LOCATION_FOOTER_ADDRESS (OR-TA: the stored venue / city is printed on the event's own page only in its
+                    footer / registered-office lines AND the page states another place under a place label: null).
+                    A null an extractor writes is attributed to the rule that justifies it (COURSE_CARRY_IN /
+                    COURSE_MULTI_CITY_PARENT), never the generic 'nulled'.
+Evidence:           NO_EVIDENCE (venue_name, city, abstract_deadline, cpd_points; refuses a NEW value - OR-TA: a stored value is
+                    never removed for it, it is flagged STORED_VALUE_KEPT_UNCONFIRMED; fees use FEE_NO_EVIDENCE). Setting
+                    NULL never needs evidence. A course's own future sessions evidence its parent venue / city.
 Abstracts:          ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE (same date on >= SITEWIDE_DEADLINE_MIN events of
                     the source and not on this event's own page) (keep-old; abstract_open -> False - FW5 LOW b: also when
                     only an abstract_deadline_note is left, unless an own_page / STRONG text shows an open call; a new note
                     of that write is then refused).
-CPD:                CPD_OUT_OF_RANGE (0 < points <= CPD_MAX_PER_DAY x days; keep-old).
+CPD:                CPD_OUT_OF_RANGE (0 < points <= CPD_MAX_PER_DAY x days; keep-old). OR-TA: days of a course with future
+                    sessions = its longest single future session (end - start + 1); an unknown length (no dates, sessions
+                    without an end) allows more than one day's cap only when the value is on the own page next to its label.
 Descriptions:       DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY (description_quality harmful reason),
                     DESCRIPTION_NOT_DESCRIBING (describes_event_strict) (keep-old).
 Classification:     CLASSIFICATION_RECOMPUTED (event_type set from the degree rule).
@@ -160,7 +178,8 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-09.7"   # FW10: readers fixed (BTOG cell lines, RCSEng member / bundle prices, EANM UCG pass tabs) - extracted payloads change
+CONTRACT_VERSION = "2026-12-10.1"   # OR-TA: stored-value rule on every field, session evidence, course CPD length, footer-address rule
+# 2026-12-09.7 FW10: readers fixed (BTOG cell lines, RCSEng member / bundle prices, EANM UCG pass tabs) - extracted payloads change
 # 2026-12-09.4 FW7: stored tiers judged only when their evidence page was read tonight; fee-rule ticket exemptions (breakfast seminar, delegate symposium, level/package access)
 # 2026-12-09.3 FW6: fee deny additions (sponsor levels, slots, publication, certificates, CME add-ons, basket lines), empty-parse stored-tier evidence, main-content chrome rule
 
@@ -169,6 +188,7 @@ __all__ = [
     "SessionVerdict", "check_conference", "check_tiers", "check_sessions", "describes_event_strict",
     "title_is_navigation", "url_problem", "edition_years", "ALL_REASON_CODES", "EvidenceText",
     "remediator_value_unset", "tier_static_reason", "EVIDENCE_MISS_CODES", "validate_switch", "SwitchMalformed",
+    "SPECIFIC_RULE_CODES", "STORED_VALUE_KEPT_UNCONFIRMED", "NULL_GUARD_EXEMPT", "session_evidence", "session_place_value",
     "CPD_MAX_PER_DAY", "SITEWIDE_DEADLINE_MIN", "WINDOW_YEARS_BACK", "WINDOW_YEARS_AHEAD", "WRITERS",
 ]
 
@@ -222,8 +242,12 @@ LOCATION_ONLINE_WITH_VENUE = "location_online_with_venue"
 COURSE_CARRY_IN = "course_carry_in"
 COURSE_MULTI_CITY_PARENT = "course_multi_city_parent"
 COURSE_ONLINE_WITH_SESSIONS = "course_online_with_sessions"
+LOCATION_FOOTER_ADDRESS = "location_footer_address"
 # evidence
 NO_EVIDENCE = "no_evidence"
+# OR-TA (owner rule 2026-12-10): a stored value this write could not confirm stays unchanged and is flagged with this code
+# (ConferenceVerdict.flags; database.record_contract_flag persists it in public.contract_flags). Never a removal.
+STORED_VALUE_KEPT_UNCONFIRMED = "stored_value_kept_unconfirmed"
 # abstracts
 ABSTRACT_AFTER_START = "abstract_after_start"
 ABSTRACT_SITEWIDE = "abstract_sitewide"
@@ -250,13 +274,35 @@ CONTRACT_REASON_CODES = (
     SESSION_DATE_NOT_ISO, SESSION_START_AFTER_END, SESSION_OUT_OF_WINDOW, SESSION_FINISHED,
     SESSION_OUTSIDE_COURSE_WINDOW,
     LOCATION_FORMAT_FROM_TEXT, LOCATION_MARKER_VENUE, LOCATION_ONLINE_WITH_VENUE, COURSE_CARRY_IN,
-    COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS,
+    COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS, LOCATION_FOOTER_ADDRESS,
     NO_EVIDENCE, ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE, CPD_OUT_OF_RANGE,
     DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY, DESCRIPTION_NOT_DESCRIBING, CLASSIFICATION_RECOMPUTED,
     FEE_NO_CURRENCY, FEE_AMOUNT_IMPLAUSIBLE, FEE_NO_PROVENANCE, FEE_NO_EVIDENCE, EARLY_BIRD_NO_EVIDENCE,
-    EARLY_BIRD_AFTER_START,
+    EARLY_BIRD_AFTER_START, STORED_VALUE_KEPT_UNCONFIRMED,
 )
 ALL_REASON_CODES = CONTRACT_REASON_CODES + fee_rules.FEE_REASON_CODES
+
+# OR-TA (owner rule 2026-12-10, BRIEF_F "NEW values vs STORED values"): the ONLY codes that may remove or change a STORED
+# conference value - each is a specific rule showing the stored value is wrong (an online marker used as a place, a course
+# carry-in, a multi-city course parent, online-with-venue, a registered-office / footer address, a site-wide or after-start
+# abstract deadline, a malformed / out-of-window / title-year date, a document / listing / other-edition URL, an impossible CPD
+# value, the source's FIELD_POLICY, the recomputed classification). Missing evidence (NO_EVIDENCE) is NOT here: it flags a
+# stored value (STORED_VALUE_KEPT_UNCONFIRMED), it never removes one. Used by _Work.reject (a non-member code never nulls a
+# stored value) and by database.update_conference (an extractor None over a stored value lands only when one of these codes
+# nulled that field in the same write). Writer-discipline codes never remove anything (mode 'removed'), so they are not here.
+SPECIFIC_RULE_CODES = frozenset({
+    LOCATION_MARKER_VENUE, LOCATION_ONLINE_WITH_VENUE, LOCATION_FOOTER_ADDRESS, LOCATION_FORMAT_FROM_TEXT,
+    COURSE_CARRY_IN, COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS,
+    ABSTRACT_SITEWIDE, ABSTRACT_AFTER_START,
+    DATE_NOT_ISO, DATE_OUT_OF_WINDOW, DATE_START_AFTER_END, DATE_TITLE_YEAR_MISMATCH,
+    URL_NOT_HTTP, URL_DOCUMENT, URL_OTHER_EDITION, URL_LISTING_PAGE,
+    CPD_OUT_OF_RANGE, FIELD_POLICY, CLASSIFICATION_RECOMPUTED,
+    DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY, DESCRIPTION_NOT_DESCRIBING,
+})
+# OR-TA Level 2: non-bookkeeping columns a scraper write may still clear with an explicit None (database.update_conference's
+# null guard skips them): `schedule_type` is derived from the session list itself ('sessions' with no session left describes
+# nothing), not a fact read off the page.
+NULL_GUARD_EXEMPT = frozenset({"schedule_type"})
 
 
 # ---------------------------------------------------------------- the switch
@@ -413,6 +459,10 @@ class ConferenceVerdict:
     evidence: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     classification: Dict[str, bool] = field(default_factory=dict)
     contract_version: str = CONTRACT_VERSION
+    # OR-TA: stored values kept although this write could not confirm them - Rejection(field, STORED_VALUE_KEPT_UNCONFIRMED,
+    # stored value, proposed value (the stored one when the write did not propose another), why). Nothing changes, so no
+    # quarantine copy; database.py logs / counts and persists them (contract_flags). At most one per field.
+    flags: List[Rejection] = field(default_factory=list)
 
     @property
     def rejected_fields(self) -> Set[str]:
@@ -713,6 +763,7 @@ class _Work:
         self.row: Dict[str, Any] = dict(patch)
         self.rej: List[Rejection] = []
         self.evid: Dict[str, Dict[str, Any]] = {}
+        self.flags: Dict[str, Rejection] = {}
 
     def cur(self, f):
         return self.row[f] if f in self.row else self.old.get(f)
@@ -726,14 +777,29 @@ class _Work:
     def note(self, f: str, code: str, old_value, new_value, detail: str = "") -> None:
         self.rej.append(Rejection(f, code, old_value, new_value, detail))
 
+    def flag(self, f: str, detail: str, proposed=None) -> None:
+        """OR-TA: the stored value of `f` stays although this write could not confirm it (one flag per field; details join)."""
+        o = self.old.get(f)
+        prev = self.flags.get(f)
+        if prev is not None:
+            if detail and detail not in prev.detail:
+                self.flags[f] = Rejection(f, STORED_VALUE_KEPT_UNCONFIRMED, o, prev.new_value, f"{prev.detail}; {detail}"[:300])
+            return
+        self.flags[f] = Rejection(f, STORED_VALUE_KEPT_UNCONFIRMED, o, o if proposed is None else proposed, detail[:300])
+
     def reject(self, f: str, code: str, detail: str = "", old_ok: Optional[Callable[[Any], bool]] = None,
                mode: str = "keep_old") -> None:
         """mode 'keep_old': drop the field from the patch when the existing value passes `old_ok`, else NULL;
-        'null': NULL; 'removed': drop from the patch (the existing value stays, whatever it is)."""
+        'null': NULL; 'removed': drop from the patch (the existing value stays, whatever it is).
+        OR-TA (owner rule 2026-12-10): only a SPECIFIC_RULE_CODES code may NULL a stored (non-empty) value; any other code
+        refuses the new value and keeps the stored one (dropped from the patch), flagged STORED_VALUE_KEPT_UNCONFIRMED."""
         new, o = self.cur(f), self.old.get(f)
         if mode == "removed" or (mode == "keep_old" and f in self.row and o not in (None, "") and o != new
                                  and old_ok is not None and _safe(old_ok, o)):
             self.row.pop(f, None)
+        elif o not in (None, "") and code not in SPECIFIC_RULE_CODES:
+            self.row.pop(f, None)
+            self.flag(f, f"{code}: {detail}" if detail else code, new)
         else:
             self.row[f] = None
         self.note(f, code, o, new, detail)
@@ -876,6 +942,121 @@ def _is_marker(text) -> bool:
         return bool(re.fullmatch(r"(?i)\s*(?:(?:location|venue|format)\s*[:\-\u2013]?\s*)?(?:online|virtual|webinar|zoom|teams)\s*", str(text)))
 
 
+def _cpd_days(w: "_Work") -> Tuple[int, bool]:
+    """(days, known) of the CPD per-day cap (OR-TA). A course with future sessions: the longest single future session among
+    those with both dates; none with an end date -> (1, False). Otherwise start..end; a start alone is one day; no start ->
+    (1, False)."""
+    if str(w.cur("event_type") or "") == "course":
+        future = _future_sessions(w.ctx)
+        if future:
+            lengths = [max(1, (ed - sd).days + 1) for sd, ed in
+                       ((_date(s.get("start_date")), _date(s.get("end_date"))) for s in future) if sd and ed]
+            return (max(lengths), True) if lengths else (1, False)
+    sdt, edt = _date(w.cur("start_date")), _date(w.cur("end_date"))
+    if sdt and edt and edt >= sdt:
+        return (edt - sdt).days + 1, True
+    return 1, sdt is not None
+
+
+def _patch_nulls_stored(w: _Work, f: str) -> bool:
+    """OR-TA: this write sets a stored (non-empty) `f` to None / "" - the rule that justifies it is recorded against it (the
+    quarantine copy then names that rule, not the generic 'nulled')."""
+    return f in w.row and w.row[f] in (None, "") and w.old.get(f) not in (None, "")
+
+
+def _future_sessions(ctx: "ContractContext") -> List[dict]:
+    return [s for s in (ctx.sessions or [])
+            if (_date(s.get("end_date")) or _date(s.get("start_date")) or date.min) >= ctx.today]
+
+
+def _fold_value(v) -> str:
+    return " ".join(_evidence.fold(str(v or "")).split())
+
+
+_ONLINE_PLACE_RX = re.compile(r"\b(?:virtual|online|zoom|ms\s+teams|microsoft\s+teams|webinars?|webcasts?|livestream)\b", re.I)
+
+
+def session_place_value(v) -> Optional[str]:
+    """OR-TA: a session's venue / city as a PLACE, or None - an online marker ("Online", "Location Online") or a value naming
+    an online meeting ("Virtual - online meeting London") is not a place a parent can take from its sessions."""
+    if not isinstance(v, str) or not v.strip() or _is_marker(v) or _ONLINE_PLACE_RX.search(v):
+        return None
+    return " ".join(v.split())
+
+
+def session_evidence(field: str, value, sessions: Optional[List[dict]], today: date) -> Optional[Dict[str, Any]]:
+    """OR-TA: a course's own session data evidences its parent venue_name / city when EVERY future session that names one
+    (an online marker is not a place) names this value (fold-compared, as evidence.py compares: case, accents and punctuation
+    ignored) and at least one does. Returns the snippet text ("<n> future sessions: <value>") or None. Sessions carry no
+    cpd_points column (supabase_schema.sql course_sessions), so CPD has no session evidence."""
+    if field not in ("venue_name", "city") or value in (None, ""):
+        return None
+    want = _fold_value(value)
+    if not want:
+        return None
+    future = [s for s in (sessions or [])
+              if (_date(s.get("end_date")) or _date(s.get("start_date")) or date.min) >= today]
+    named = [s.get(field) for s in future if s.get(field) not in (None, "")]
+    if any(session_place_value(v) is None for v in named + [s.get("venue_name") for s in future
+                                                            if s.get("venue_name") not in (None, "")]):
+        return None                                  # a session held online / at a marker 'place' evidences no parent place
+    named = [session_place_value(v) for v in named]
+    if not named or any(_fold_value(v) != want for v in named):
+        return None
+    return {"text": f"{len(named)} future session(s): {str(value)[:150]}"}
+
+
+_INLINE_PLACE_LABEL_RX = re.compile(r"^\W*(?:(?:event|course|conference|meeting|congress)\s+)?(?:venue|location|address|where)"
+                                    r"\s*[:\-\u2013]\s*(\S.*)$", re.I)
+
+
+def _labelled_places(ctx: "ContractContext") -> List[str]:
+    """The places the event's own page states under a place label, on the text places are judged on (evidence._place_text:
+    main content, registered-office lines blanked): the line under a label-only line ("Location of the event" / "Venue")
+    and the rest of a "Venue: ..." / "Location - ..." line."""
+    out: List[str] = []
+    for e in ctx.own_page():
+        lines = [ln.strip() for ln in _evidence._place_text(e).split("\n")]
+        for i, ln in enumerate(lines):
+            if not ln:
+                continue
+            m = _INLINE_PLACE_LABEL_RX.match(ln)
+            if m:
+                out.append(m.group(1))
+            elif _evidence._PLACE_LABEL_LINE_RX.match(ln):
+                nxt = next((x for x in lines[i + 1:i + 4] if x), "")
+                if nxt:
+                    out.append(nxt)
+    return [p for p in out if len(re.findall(r"[A-Za-z]", p)) >= 3]
+
+
+def _footer_only_place(value, ctx: "ContractContext") -> bool:
+    """OR-TA specific rule (owner: "footer or registered-office address"): the event's own page (1) prints the stored place
+    only where a place cannot be evidenced - on registered-office / company-number / head-office / copyright lines
+    (evidence._EXCLUDED_PLACE_LINE_RX) or, when the page's main content is known, outside it (site footer / nav chrome) -
+    and (2) states ANOTHER place under a place label in its main content that does not contain the stored one (ATOM #1934:
+    RCR's footer address + London; "Location of the event: We The Curious ... Bristol"). Both are positive evidence that the
+    stored value is the footer's, not the event's. A place the page does not print at all, or a footer place on a page that
+    states no other place, is NOT this rule (missing evidence: kept, flagged)."""
+    want = _fold_value(value)
+    if len(want) < 3:
+        return False
+    rx = re.compile(r"(?<![a-z0-9])" + r"\s+".join(map(re.escape, want.split())) + r"(?![a-z0-9])")
+    seen = False
+    try:
+        for e in ctx.own_page():
+            if rx.search(_evidence.fold(_evidence._place_text(e))):
+                return False                         # printed where a place counts: not a footer value
+            if rx.search(_evidence.fold(e.text or "")):
+                seen = True
+        if not seen:
+            return False
+        others = _labelled_places(ctx)
+        return bool(others) and not any(rx.search(_evidence.fold(p)) for p in others)
+    except Exception:  # noqa: BLE001 - uncertainty keeps the stored value
+        return False
+
+
 def _location_rules(w: _Work) -> None:
     ctx = w.ctx
     merged = w.merged()
@@ -900,18 +1081,17 @@ def _location_rules(w: _Work) -> None:
     # (c) a local-centres / no-dates course carries no date, place or 'online' it did not publish
     if is_course and sched in ("local_centres", "none_published"):
         for f in ("start_date", "end_date", "venue_name", "city"):
-            if w.cur(f) not in (None, ""):
+            if w.cur(f) not in (None, "") or _patch_nulls_stored(w, f):
                 w.reject(f, COURSE_CARRY_IN, f"{sched} course publishes no {f}", mode="null")
         if w.cur("event_format") == "online" and not _page_says_online(ctx):
             w.reject("event_format", COURSE_CARRY_IN, f"{sched} course: 'online' not on its own page", mode="null")
     # (d) course with future sessions: > 1 city -> no parent place; in-person sessions -> not 'online'
-    future = [s for s in (ctx.sessions or [])
-              if (_date(s.get("end_date")) or _date(s.get("start_date")) or date.min) >= ctx.today]
+    future = _future_sessions(ctx)
     if future:
         cities = {_evidence.fold(str(s.get("city"))).strip() for s in future if s.get("city") and not _is_marker(s.get("city"))}
         if len(cities) > 1:
             for f in ("venue_name", "city"):
-                if w.cur(f) not in (None, ""):
+                if w.cur(f) not in (None, "") or _patch_nulls_stored(w, f):
                     w.reject(f, COURSE_MULTI_CITY_PARENT, f"future sessions in {len(cities)} cities", mode="null")
         in_person = any((s.get("venue_name") and not _is_marker(s.get("venue_name"))) or
                         (s.get("city") and not _is_marker(s.get("city"))) for s in future)
@@ -961,24 +1141,39 @@ def _evidence_rules(w: _Work) -> None:
             w.reject("abstract_deadline", ABSTRACT_AFTER_START, f"deadline {ad} after start {sdt}",
                      old_ok=lambda o: _date(o) is not None and _date(o) <= sdt)
         elif judged("abstract_deadline"):
-            n = int((ctx.source_facts.get("abstract_deadline_counts") or {}).get(ad.isoformat(), 0) or 0)
+            counts = ctx.source_facts.get("abstract_deadline_counts") or {}
+            n = int(counts.get(ad.isoformat(), 0) or 0)
             if n >= SITEWIDE_DEADLINE_MIN:
                 ev = _evidence.find("abstract_deadline", ad.isoformat(), own)
                 if ev is None and may_refuse("abstract_deadline"):
+                    # OR-TA: a NEW site-wide date never takes a different stored deadline with it (the stored one stays
+                    # unless it is itself site-wide and off this page)
                     w.reject("abstract_deadline", ABSTRACT_SITEWIDE,
-                             f"{ad} is on {n} events of this source and not on this event's own page")
+                             f"{ad} is on {n} events of this source and not on this event's own page",
+                             old_ok=lambda o: _date(o) is not None and (
+                                 int(counts.get(_date(o).isoformat(), 0) or 0) < SITEWIDE_DEADLINE_MIN
+                                 or _evidence.find("abstract_deadline", _date(o).isoformat(), own) is not None))
                 elif ev is not None:
                     w.evid["abstract_deadline"] = ev.as_field_evidence(_method(ctx, "abstract_deadline", ev), ctx.today.isoformat())
-    # CPD range
+    # CPD range. OR-TA: a course's start / end are its NEXT and LAST session (the span of the whole schedule, not a length), so
+    # a course with future sessions is judged on its LONGEST single future session (end - start + 1, min 1). A length that
+    # cannot be known (no dates; sessions without an end date) keeps the per-day cap unless the value is printed next to its
+    # CPD label on the event's own page (Resus GIC #1547 "can claim 15 CPD points", undated). 0 / negative is always out.
     if w.cur("cpd_points") not in (None, ""):
-        days = 1
-        sdt, edt = _date(start), _date(end)
-        if sdt and edt and edt >= sdt:
-            days = (edt - sdt).days + 1
-        if not _safe(lambda x: 0 < float(x) <= CPD_MAX_PER_DAY * days, w.cur("cpd_points")):
-            w.reject("cpd_points", CPD_OUT_OF_RANGE, f"{w.cur('cpd_points')} points for {days} day(s)",
-                     old_ok=lambda o: _safe(lambda x: 0 < float(x) <= CPD_MAX_PER_DAY * days, o))
+        days, known = _cpd_days(w)
+
+        def cpd_ok(v) -> bool:
+            if not _safe(lambda x: float(x) > 0, v):
+                return False
+            if _safe(lambda x: float(x) <= CPD_MAX_PER_DAY * days, v):
+                return True
+            return not known and _safe(lambda x: _evidence.find("cpd_points", x, own, title=title) is not None, v)
+
+        if not cpd_ok(w.cur("cpd_points")):
+            w.reject("cpd_points", CPD_OUT_OF_RANGE,
+                     f"{w.cur('cpd_points')} points for {days if known else 'an unknown number of'} day(s)", old_ok=cpd_ok)
     # evidence: venue first (a city may lean on its evidenced venue), then city, abstract deadline, CPD
+    is_course = str(w.cur("event_type") or "") == "course"
     for f in EVIDENCE_FIELDS:
         if f in w.evid or not judged(f):
             continue
@@ -990,16 +1185,34 @@ def _evidence_rules(w: _Work) -> None:
                 opts["near"] = [w.cur("venue_name")]
         if f == "cpd_points":
             texts = own                                   # brief F3: CPD points only from the event's own page
+            opts["title"] = title                         # OR-TB: a CPD table row must name THIS event (stored title)
         ev = _evidence.find(f, w.cur(f), texts, **opts)
         if ev is not None:
             w.evid[f] = ev.as_field_evidence(_method(ctx, f, ev), ctx.today.isoformat())
             continue
-        if not may_refuse(f):
+        # OR-TA (owner Q1): a course's own future sessions evidence its parent venue / city
+        sess = session_evidence(f, w.cur(f), ctx.sessions, ctx.today) if is_course else None
+        if sess is not None:
+            w.evid[f] = {**sess, "url": str(w.merged().get("source_url") or ""), "identity": "own_page",
+                         "method": "sessions", "at": ctx.today.isoformat()}
             continue
-        # C1: the stored value goes only when the page identifies the event and lacks it too; a poor read keeps it
-        w.reject(f, NO_EVIDENCE, f"{w.cur(f)!r} not found next to its label on an own_page / strong text",
-                 old_ok=lambda o, f=f, texts=texts, opts=opts: (not identified)
-                 or _evidence.find(f, o, texts, **opts) is not None)
+        stored = w.old.get(f)
+        # a specific rule, not missing evidence: the page prints the stored place only in its footer / registered-office
+        # lines and states another place under a place label (_footer_only_place)
+        footer = (f in ("venue_name", "city") and stored not in (None, "") and identified
+                  and _footer_only_place(stored, ctx))
+        if footer:
+            w.reject(f, LOCATION_FOOTER_ADDRESS, f"{stored!r} is printed only in the page footer / a registered-office line",
+                     mode="null")
+            continue
+        if not w.is_new(f):
+            # OR-TA (owner rule 2026-12-10): a stored value is never removed because this read could not confirm it
+            w.flag(f, (f"{NO_EVIDENCE}: {stored!r} not found next to its label on an own_page / strong text"
+                       + ("" if f != "cpd_points" else " (CPD: own page only)")) if identified
+                   else f"{NO_EVIDENCE}: the page read does not identify the event (degraded / another page)")
+            continue
+        # a NEW value without evidence is refused; a stored value beside it stays, flagged (_Work.reject)
+        w.reject(f, NO_EVIDENCE, f"{w.cur(f)!r} not found next to its label on an own_page / strong text")
     # a refused abstract deadline cannot keep the call 'open' on its strength. FW5 (LOW b): nor on the strength of an
     # abstract_deadline_note alone - the note needs its own evidence: an open call written on the event's own page / a STRONG
     # page. Without it abstract_open goes False and a NEW / changed note of this write is refused (the stored note stays).
@@ -1049,8 +1262,11 @@ def _verdict(w: _Work, reject_row: bool, reason: Optional[str]) -> ConferenceVer
         elif not cls["is_degree"] and et == "degree":
             w.row["event_type"] = "course"
             w.note("event_type", CLASSIFICATION_RECOMPUTED, et, "course", "title is not a degree programme")
+    # OR-TA: a flag stands only while the stored value is what stays (a later specific rule may have nulled it, evidence found)
+    flags = [r for f, r in w.flags.items()
+             if (f not in w.row or w.row[f] == w.old.get(f)) and f not in w.evid and w.old.get(f) not in (None, "")]
     return ConferenceVerdict(row=w.row, rejections=w.rej, reject_row=reject_row, reject_reason=reason,
-                             evidence=w.evid, classification=cls)
+                             evidence=w.evid, classification=cls, flags=flags)
 
 
 def _classify(merged: dict) -> Dict[str, bool]:

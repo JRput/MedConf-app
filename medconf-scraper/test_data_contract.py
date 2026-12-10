@@ -346,12 +346,21 @@ def test_fee_in_non_fee_section_and_after_start_deadline():
 
 def test_atom_1934_footer_place_and_unlabelled_cpd_rejected():
     """ATOM 2027 (row 1934): stored RCR address / London come from the page footer; the event is in Bristol.
-    cpd_points 10 has no CPD figure on the page (the '10' is the date)."""
+    cpd_points 10 has no CPD figure on the page (the '10' is the date).
+    OR-TA (owner rule 2026-12-10): missing evidence alone no longer removes a stored value - the unlabelled CPD stays, flagged.
+    The footer address goes by the footer rule (LOCATION_FOOTER_ADDRESS) once the page's main content is known (production
+    builds it from the HTML); from this plain-text fixture (main unknown) it cannot be told from the page, so it stays flagged."""
     old = dict(ROW[1934])
     c = ctx(12, corpus=[own("atom_1934_page.txt", old["source_url"])])
     v = dc.check_conference({}, old, c)
-    assert {("venue_name", dc.NO_EVIDENCE), ("city", dc.NO_EVIDENCE), ("cpd_points", dc.NO_EVIDENCE)} <= codes(v)
-    assert v.row["venue_name"] is None and v.row["city"] is None and v.row["cpd_points"] is None
+    assert not ({("venue_name", dc.NO_EVIDENCE), ("city", dc.NO_EVIDENCE), ("cpd_points", dc.NO_EVIDENCE)} & codes(v))
+    assert not {"venue_name", "city", "cpd_points"} & set(v.row)                      # stored values stay unchanged
+    assert {r.field for r in v.flags} == {"venue_name", "city", "cpd_points"}
+    e = c.corpus[0]
+    main = e.text[:e.text.index("Log in to Register")]                               # the footer address block is chrome
+    v = dc.check_conference({}, old, ctx(12, corpus=[E(e.url, e.identity, e.kind, e.text, e.headings, main)]))
+    assert {("venue_name", dc.LOCATION_FOOTER_ADDRESS), ("city", dc.LOCATION_FOOTER_ADDRESS)} <= codes(v)
+    assert v.row["venue_name"] is None and v.row["city"] is None and "cpd_points" not in v.row
     v = dc.check_conference({"city": "Bristol"}, old, c)
     assert "city" in v.evidence and v.row["city"] == "Bristol"
     assert set(v.evidence["city"]) == {"text", "url", "identity", "method", "at"}

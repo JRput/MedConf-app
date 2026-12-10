@@ -42,7 +42,7 @@ def ctx(sid, corpus=(), **kw):
 
 
 def test_contract_version_bumped():
-    assert dc.CONTRACT_VERSION == "2026-12-09.7"          # FW10
+    assert dc.CONTRACT_VERSION >= "2026-12-09.7"          # FW10 (OR-TA bumped it to 2026-12-10.1)
 
 
 # ============================================================================================ 1. BTOG #1628

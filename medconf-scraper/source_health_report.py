@@ -15,6 +15,9 @@ accuracy_store; the website reads it only via admin_source_health()):
   coverage        fees / abstracts / venue / city / country % (coverage_report.compute_coverage)
   shape           last structural alarm (source_shape_runs.alarms) with its time; latest run time
   descriptions    share of live events with a good description (description_quality 'ok' or 'rewritten'), n checked
+  flags           stored values the data contract kept but could not confirm (public.contract_flags, ticket OR-TD): open,
+                  over_7d (today - first_flagged_on >= 7), up to 10 examples (conference_id, field, reason_code,
+                  first_flagged_on; never the stored value), note (set when the table is missing/unreadable: zeros)
   ai              ai_due / ai_done / ai_deferred from the latest shape run's stats
   rag, rag_reasons
 
@@ -22,13 +25,19 @@ RAG (Level 2 decisions, recorded): live_events = 0 -> grey. RED: last run failed
 7-night accuracy < 90 % (>= 5 decisive verdicts) or any field < 80 % (>= 5 verdicts); freshness max > 10 days when the
 source is enforced (DATA_CONTRACT_SOURCES) and not blocked/unreachable; good-description share dropped > 10 points vs the
 previous health row. AMBER: last run blocked/unreachable/partial; accuracy < 95 %; any open gating contradiction;
-freshness max > 10 days on a non-enforced source; good-description share < 50 %. GREEN otherwise.
+freshness max > 10 days on a non-enforced source; good-description share < 50 %; any flag kept unconfirmed for 7+ days
+(OR-TD: amber, never red). GREEN otherwise.
 
 Weekly (Monday UTC, or --weekly): one in-app notification (type 'source_health') to every admin (user_profiles.is_admin):
 "N sources red, M amber" with the path /admin/sources in the body. Idempotent per ISO week: the body starts with a
 [YYYY-Www] marker and an admin who already has that marker's notification is skipped. Older unread source_health notices
 of that admin are removed first, like fire_moderation_digest.py. If the notifications CHECK does not yet allow
 'source_health' (migration not applied) the insert fails soft with a log line.
+
+Flag alarm (OR-TD, owner Q6): on a full run (all active sources) where at least one stored value has been flagged for 7+ days
+(sum of flags.over_7d > 0), one more in-app 'source_health' notification per admin: "N stored values flagged for 7+ days on
+M sources", marker [YYYY-MM-DD flags], path /admin/sources. Idempotent per calendar date and admin; it replaces that admin's
+older UNREAD flag notices only (the weekly notice and the weekly cleanup never touch each other). Same soft failure as above.
 
 `--dry-run` writes nothing to the database (no source_health rows, no notifications) and prints what it would do; the
 report is still written under reports/accuracy/. Row ids and counts only: no personal data.
@@ -61,6 +70,9 @@ SHAPE_ALARM_DAYS = 2
 DESC_OK_AMBER = 50.0
 DESC_DROP_RED = 10.0
 FRESH_DAYS = cov.FRESHNESS_RED_DAYS
+FLAG_ALARM_DAYS = 7          # owner Q6 (2026-12-10): alarm once a value has stayed flagged this many days
+FLAG_EXAMPLES = 10
+FLAG_COLS = "conference_id,field,source_id,reason_code,first_flagged_on,last_flagged_on"
 
 CONF_COLS = ("id,source_id,event_type,event_format,venue_name,city,region,country,abstract_deadline,abstract_deadline_note,"
              "is_on_demand,conference_name,start_date,end_date,description,schedule_type,location_count,last_detail_at,"
@@ -84,6 +96,7 @@ PAYLOAD_SCHEMA: dict = {
     "shape": ("last_run_at", "last_alarm", "alarm_recent"),                         # last_alarm = {at, alarms[]} or null
     "ai": ("due", "done", "deferred"),                                              # null when no AI stats
     "descriptions": ("good_pct", "n_checked", "n_ok", "previous_good_pct"),
+    "flags": ("open", "over_7d", "examples", "note"),                              # examples = [{conference_id, field, reason_code, first_flagged_on}]
     "rag": None, "rag_reasons": None,
 }
 
@@ -138,6 +151,25 @@ def contradiction_summary(rows: list[dict], source_id: int) -> dict:
     return {"open": sum(gating.values()), "by_code": gating, "stale_detail": (by.get("stale_detail") or {}).get("count", 0)}
 
 
+def _flag_date(v) -> Optional[date]:
+    try:
+        return date.fromisoformat(str(v)[:10])
+    except ValueError:
+        return None
+
+
+def flags_summary(rows: list[dict], today: date, note: Optional[str] = None) -> dict:
+    """rows = ONE source's contract_flags rows (live events only). {open, over_7d, examples, note}: over_7d counts rows with
+    today - first_flagged_on >= FLAG_ALARM_DAYS (a row with an unreadable date is open but never over); examples = the oldest
+    FLAG_EXAMPLES (oldest first_flagged_on, then conference_id, field), WITHOUT the stored value."""
+    dated = [(r, _flag_date(r.get("first_flagged_on"))) for r in rows]
+    over = sum(1 for _, d in dated if d is not None and (today - d).days >= FLAG_ALARM_DAYS)
+    dated.sort(key=lambda x: (x[1] or date.max, x[0].get("conference_id") or 0, str(x[0].get("field") or "")))
+    ex = [{"conference_id": r.get("conference_id"), "field": r.get("field"), "reason_code": r.get("reason_code"),
+           "first_flagged_on": str(r.get("first_flagged_on") or "")[:10] or None} for r, _ in dated[:FLAG_EXAMPLES]]
+    return {"open": len(rows), "over_7d": over, "examples": ex, "note": note}
+
+
 def shape_summary(rows: list[dict], now: datetime) -> dict:
     """rows = one source's source_shape_runs rows (any order)."""
     if not rows:
@@ -188,6 +220,9 @@ def rag_for(p: dict, *, enforced: bool) -> tuple[str, list[str]]:
             red.append(f"good descriptions fell {prev:.0f}% -> {d['good_pct']:.0f}%")
         elif d["good_pct"] < DESC_OK_AMBER:
             amber.append(f"good descriptions {d['good_pct']:.0f}% < {DESC_OK_AMBER:.0f}%")
+    fl = p.get("flags") or {}
+    if fl.get("over_7d"):
+        amber.append(f"{fl['over_7d']} stored value(s) kept unconfirmed for {FLAG_ALARM_DAYS}+ days")
     if red:
         return "red", red + amber
     if amber:
@@ -207,8 +242,10 @@ def accuracy_summary(rows: list[dict]) -> dict:
 
 def build_payloads(sources: list[dict], confs: list[dict], sessions: list[dict], tier_conf_ids: set, logs: list[dict],
                    checks: list[dict], contra_rows: list[dict], shapes: list[dict], previous_health: dict, today: date,
-                   now: datetime, enforced: Callable[[int], bool] = cov.contract_on) -> dict[int, dict]:
-    """Pure assembly of {source_id: payload}; rag and rag_reasons included."""
+                   now: datetime, enforced: Callable[[int], bool] = cov.contract_on, flags: Optional[list[dict]] = None,
+                   flags_note: Optional[str] = None) -> dict[int, dict]:
+    """Pure assembly of {source_id: payload}; rag and rag_reasons included. `flags` = contract_flags rows (None = table
+    missing/unread: every source gets zeros plus `flags_note`); flags of events that are not live are ignored."""
     coverage = cov.compute_coverage(sources, confs, tier_conf_ids, now)["sources"]
     by_source: dict = defaultdict(list)
     for c in confs:
@@ -223,6 +260,10 @@ def build_payloads(sources: list[dict], confs: list[dict], sessions: list[dict],
         sess_total[sid] += 1
         if str(s.get("start_date") or "") >= today.isoformat():
             sess_future[sid] += 1
+    flags_by: dict = defaultdict(list)
+    for f in flags or []:
+        if f.get("conference_id") in conf_source:
+            flags_by[f.get("source_id")].append(f)
     last_log = latest_per_source(logs, "run_started_at")
     checks_by: dict = defaultdict(list)
     for r in checks:
@@ -249,6 +290,7 @@ def build_payloads(sources: list[dict], confs: list[dict], sessions: list[dict],
             "shape": {k: v for k, v in shape_summary(shapes_by.get(sid, []), now).items() if k != "ai"},
             "ai": shape_summary(shapes_by.get(sid, []), now)["ai"],
             "descriptions": {**description_share(rows), "previous_good_pct": prev.get("good_pct")},
+            "flags": flags_summary(flags_by.get(sid, []), today, flags_note),
         }
         p["rag"], p["rag_reasons"] = rag_for(p, enforced=enforced(sid))
         out[sid] = p
@@ -272,6 +314,18 @@ def notification_text(payloads: dict, today: date) -> tuple[str, str]:
 
 
 # --------------------------------------------------------------------- IO
+
+def load_flags(client) -> tuple[Optional[list[dict]], Optional[str]]:
+    """(rows, note). Fails soft: a missing table (migration 20261210000000 not applied yet) or any read error gives
+    (None, note) so every payload carries zeros plus the note; the nightly job never stops here."""
+    try:
+        return acc.fetch_all(client, "contract_flags", FLAG_COLS, order="conference_id", missing_ok=False), None
+    except Exception as e:  # noqa: BLE001
+        if acc.is_missing_schema(e):
+            return None, "contract_flags table missing (migration 20261210000000 not applied)"
+        logger.warning("contract_flags read failed: %s %s", type(e).__name__, getattr(e, "code", "") or "")
+        return None, f"contract_flags unreadable ({type(e).__name__})"
+
 
 def load_inputs(client, source_ids: Optional[list[int]], today: date) -> dict:
     sources = acc.fetch_all(client, "scraper_sources", "id,source_name,society,active", filters=[("eq", "active", True)])
@@ -300,14 +354,26 @@ def load_inputs(client, source_ids: Optional[list[int]], today: date) -> dict:
     previous: dict = {}
     for r in sorted(prev_rows, key=lambda r: r["run_date"]):
         previous[r["source_id"]] = r.get("payload") or {}
+    flags, flags_note = load_flags(client)
     return {"sources": sources, "confs": confs, "sessions": sessions, "tiers": tiers, "logs": logs, "checks": checks,
-            "contra": contra, "shapes": shapes, "previous": previous}
+            "contra": contra, "shapes": shapes, "previous": previous, "flags": flags, "flags_note": flags_note}
 
 
-def send_weekly(client, payloads: dict, today: date, dry_run: bool) -> dict:
-    """In-app notification to every admin, once per ISO week. Returns {"notified", "skipped", "title"}."""
-    title, body = notification_text(payloads, today)
-    marker = week_marker(today)
+FLAG_MARKER_RE = re.compile(r"^\[\d{4}-\d{2}-\d{2} flags\]")
+
+
+def flags_marker(d: date) -> str:
+    return f"[{d.isoformat()} flags]"
+
+
+def _is_flag_notice(body: Optional[str]) -> bool:
+    return bool(FLAG_MARKER_RE.match(body or ""))
+
+
+def _notify_admins(client, *, marker: str, title: str, body: str, dry_run: bool, mine: Callable[[Optional[str]], bool]) -> dict:
+    """One 'source_health' notification per admin, idempotent on `marker` (an admin whose notices already include one that
+    starts with it is skipped). Older UNREAD notices of that admin for which `mine(body)` is true are removed first, so the
+    weekly notice and the flag notice never replace each other. Returns {"notified", "skipped", "title"}."""
     admins = acc.fetch_all(client, "user_profiles", "id", order="id", filters=[("eq", "is_admin", True)])
     notified = skipped = 0
     for a in admins:
@@ -323,7 +389,7 @@ def send_weekly(client, payloads: dict, today: date, dry_run: bool) -> dict:
             continue
         try:
             for e in existing:
-                if not e.get("read_at"):
+                if not e.get("read_at") and mine(e.get("body")):
                     client.table("notifications").delete().eq("id", e["id"]).execute()
             client.table("notifications").insert({"user_id": uid, "type": "source_health", "title": title, "body": body,
                                                   "conference_id": None}).execute()
@@ -339,7 +405,39 @@ def send_weekly(client, payloads: dict, today: date, dry_run: bool) -> dict:
     return {"notified": notified, "skipped": skipped, "title": title}
 
 
-def render_markdown(day: str, payloads: dict, dry_run: bool, stored: str, weekly: Optional[dict]) -> str:
+def send_weekly(client, payloads: dict, today: date, dry_run: bool) -> dict:
+    """In-app notification to every admin, once per ISO week. Returns {"notified", "skipped", "title"}."""
+    title, body = notification_text(payloads, today)
+    return _notify_admins(client, marker=week_marker(today), title=title, body=body, dry_run=dry_run,
+                          mine=lambda b: not _is_flag_notice(b))
+
+
+def flag_totals(payloads: dict) -> tuple[int, int]:
+    """(stored values flagged for 7+ days, number of sources with at least one)."""
+    over = [(p.get("flags") or {}).get("over_7d") or 0 for p in payloads.values()]
+    return sum(over), sum(1 for n in over if n)
+
+
+def flag_notification_text(payloads: dict, today: date) -> Optional[tuple[str, str]]:
+    n, m = flag_totals(payloads)
+    if not n:
+        return None
+    title = f"{n} stored value{'s' if n != 1 else ''} flagged for {FLAG_ALARM_DAYS}+ days on {m} source{'s' if m != 1 else ''}"
+    return title, f"{flags_marker(today)} {title}. Open {ADMIN_PATH}"
+
+
+def send_flag_alarm(client, payloads: dict, today: date, dry_run: bool) -> Optional[dict]:
+    """Daily admin notice while any value stays flagged 7+ days (owner Q6); None when nothing is over the limit.
+    Idempotent per calendar date and admin."""
+    text = flag_notification_text(payloads, today)
+    if text is None:
+        return None
+    title, body = text
+    return _notify_admins(client, marker=flags_marker(today), title=title, body=body, dry_run=dry_run, mine=_is_flag_notice)
+
+
+def render_markdown(day: str, payloads: dict, dry_run: bool, stored: str, weekly: Optional[dict],
+                    flag_alarm: Optional[dict] = None) -> str:
     def f(v, suffix="%"):
         return "n/a" if v is None else f"{v:.0f}{suffix}"
     n = {k: sum(1 for p in payloads.values() if p["rag"] == k) for k in acc.RAGS}
@@ -347,14 +445,21 @@ def render_markdown(day: str, payloads: dict, dry_run: bool, stored: str, weekly
              f"**{n['red']} red, {n['amber']} amber, {n['green']} green, {n['grey']} grey** of {len(payloads)} active sources", ""]
     if weekly:
         lines += [f"Weekly notification: {weekly['title']} - sent to {weekly['notified']} admin(s), {weekly['skipped']} already had this week's", ""]
-    lines += ["| id | source | rag | live | sessions | fresh med/max d | accuracy 7n | open contradictions | desc ok | last run | reasons |",
-              "|---|---|---|---|---|---|---|---|---|---|---|"]
+    n_over, n_src = flag_totals(payloads)
+    notes = sorted({(p.get("flags") or {}).get("note") for p in payloads.values()} - {None})
+    lines += [f"Flags kept unconfirmed for {FLAG_ALARM_DAYS}+ days: {n_over} on {n_src} source(s)"
+              + (f" ({'; '.join(notes)})" if notes else ""), ""]
+    if flag_alarm:
+        lines += [f"Flag alarm: {flag_alarm['title']} - sent to {flag_alarm['notified']} admin(s), {flag_alarm['skipped']} already had today's", ""]
+    lines += ["| id | source | rag | live | sessions | fresh med/max d | accuracy 7n | open contradictions | flags 7d+/open | desc ok | last run | reasons |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     order = {"red": 0, "amber": 1, "green": 2, "grey": 3}
     for sid, p in sorted(payloads.items(), key=lambda kv: (order[kv[1]["rag"]], kv[0])):
         fr = p.get("freshness")
         lines.append(f"| {sid} | {p.get('source_name') or ''} | {p['rag']} | {p['live_events']} | {p['sessions']} | "
                      f"{cov._fresh_cell(fr)} | {f((p['accuracy'] or {}).get('accuracy'))} | "
-                     f"{(p['contradictions'] or {}).get('open', 0)} | {f((p['descriptions'] or {}).get('good_pct'))} | "
+                     f"{(p['contradictions'] or {}).get('open', 0)} | "
+                     f"{(p.get('flags') or {}).get('over_7d', 0)}/{(p.get('flags') or {}).get('open', 0)} | {f((p['descriptions'] or {}).get('good_pct'))} | "
                      f"{((p.get('last_run') or {}).get('status')) or '-'} | {'; '.join(p['rag_reasons'])[:120]} |")
     return "\n".join(lines) + "\n"
 
@@ -365,7 +470,7 @@ def run(client, *, dry_run: bool, weekly: bool, out_dir: Path, source_ids: Optio
     now = datetime.now(timezone.utc)
     d = inputs or load_inputs(client, source_ids, today)
     payloads = build_payloads(d["sources"], d["confs"], d["sessions"], d["tiers"], d["logs"], d["checks"], d["contra"],
-                              d["shapes"], d["previous"], today, now)
+                              d["shapes"], d["previous"], today, now, flags=d.get("flags"), flags_note=d.get("flags_note"))
     store = acc.Store(client, dry_run=dry_run)
     store.upsert_source_health([store.health_row(sid, today, p["rag"], p, now) for sid, p in payloads.items()])
     if dry_run:
@@ -377,13 +482,15 @@ def run(client, *, dry_run: bool, weekly: bool, out_dir: Path, source_ids: Optio
     weekly_res = None
     if weekly or today.weekday() == 0:
         weekly_res = send_weekly(client, payloads, today, dry_run)
-    md = render_markdown(today.isoformat(), payloads, dry_run, stored, weekly_res)
+    # The flag alarm needs the whole picture: a partial --sources run must not send (and thereby use up) today's notice.
+    flag_res = send_flag_alarm(client, payloads, today, dry_run) if source_ids is None else None
+    md = render_markdown(today.isoformat(), payloads, dry_run, stored, weekly_res, flag_res)
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = f"source_health-{today.isoformat()}" + ("-dryrun" if dry_run else "")
     (out_dir / f"{stem}.md").write_text(md)
-    (out_dir / f"{stem}.json").write_text(json.dumps({"date": today.isoformat(), "dry_run": dry_run, "weekly": weekly_res,
+    (out_dir / f"{stem}.json").write_text(json.dumps({"date": today.isoformat(), "dry_run": dry_run, "weekly": weekly_res, "flag_alarm": flag_res,
                                                       "sources": {str(k): v for k, v in payloads.items()}}, indent=2, default=str))
-    return {"payloads": payloads, "markdown": md, "weekly": weekly_res, "stored": stored, "report_path": str(out_dir / f"{stem}.md")}
+    return {"payloads": payloads, "markdown": md, "weekly": weekly_res, "flag_alarm": flag_res, "stored": stored, "report_path": str(out_dir / f"{stem}.md")}
 
 
 def main(argv=None) -> int:

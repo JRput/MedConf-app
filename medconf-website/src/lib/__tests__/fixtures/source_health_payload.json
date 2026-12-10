@@ -43,6 +43,25 @@
         "n_ok": 2,
         "previous_good_pct": 90.0
       },
+      "flags": {
+        "examples": [
+          {
+            "conference_id": 1,
+            "field": "tiers",
+            "first_flagged_on": "2026-11-25",
+            "reason_code": "stored_tiers_kept_unconfirmed"
+          },
+          {
+            "conference_id": 3,
+            "field": "city",
+            "first_flagged_on": "2026-12-06",
+            "reason_code": "stored_value_kept_unconfirmed"
+          }
+        ],
+        "note": null,
+        "open": 2,
+        "over_7d": 1
+      },
       "freshness": {
         "max": 18.5,
         "median": 1.5,
@@ -67,7 +86,8 @@
         "1 live row(s) not re-read for > 10 days (max 18.5 d)",
         "good descriptions fell 90% -> 67%",
         "last run partial",
-        "3 open contradiction(s)"
+        "3 open contradiction(s)",
+        "1 stored value(s) kept unconfirmed for 7+ days"
       ],
       "sessions": 2,
       "shape": {
@@ -121,6 +141,12 @@
         "n_checked": 2,
         "n_ok": 2,
         "previous_good_pct": null
+      },
+      "flags": {
+        "examples": [],
+        "note": null,
+        "open": 0,
+        "over_7d": 0
       },
       "freshness": {
         "max": 1.5,
@@ -182,6 +208,12 @@
         "n_checked": 0,
         "n_ok": 0,
         "previous_good_pct": null
+      },
+      "flags": {
+        "examples": [],
+        "note": null,
+        "open": 0,
+        "over_7d": 0
       },
       "freshness": null,
       "future_sessions": 0,
