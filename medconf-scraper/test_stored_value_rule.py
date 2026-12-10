@@ -569,3 +569,37 @@ def test_red_scraper_course_write_carries_the_session_city(monkeypatch):
     (_, (cid, changes), kw), = w.of("update_conference")
     assert changes["city"] == "London" and changes["venue_name"] == "RCS"
     assert [s["city"] for s in kw["ctx"]["sessions"]] == ["London", "London"]
+
+
+# ============================================================================================ 5. OR-FW2: no-write re-reads
+def test_fw2_a_re_read_that_writes_nothing_clears_reconfirmed_non_evidence_flags(monkeypatch):
+    """red on the OR-FW1 code: a re-read whose detail hash is unchanged writes nothing, so an open flag on a value the read
+    returned equal to the stored row was never cleared (the 7-day alarm fired on a re-confirmed value). Now it is cleared
+    from the source's open-flag cache - except evidence fields / pricing_tiers, which clear only when evidence is found."""
+    from test_scraper_contract import _detail, _one, _stored, stamp
+    monkeypatch.setenv("DATA_CONTRACT_SOURCES", "14")
+    for k in ("FRESHNESS_MAX_SECONDS", "AI_CALLS_PER_SOURCE", "FRESHNESS_MAX_ROWS"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(scraper_mod, "_mismatch_ids", lambda sid: set())
+    scraper_mod.SHAPES.clear()
+    url = "https://btog.org/a"
+    det = _detail(url)
+    w1, _, _ = _one(monkeypatch, row=_stored(last_detail_at=stamp(-9)), detail=det)
+    dh = w1.of("mark_detail_read")[-1][1][2]
+    flags_ = [dict(_flag("event_format", stored_value="in_person"), conference_id=1628),
+              dict(_flag("venue_name", stored_value="EICC"), conference_id=1628),
+              dict(_flag("pricing_tiers"), conference_id=1628)]
+    sb = install(monkeypatch, contract_flags=flags_)
+    database.reset_contract_flags_cache()
+    database._open_flags(14)                                    # warmed by database.source_facts in a real run
+    w2, _, _ = _one(monkeypatch, row=_stored(last_detail_at=stamp(-9), detail_hash=dh), detail=det)
+    assert "update_conference" not in w2.names()                  # nothing written
+    assert sorted(f["field"] for f in sb.tables["contract_flags"]) == ["pricing_tiers", "venue_name"]
+    # no cache -> no read, nothing cleared; contract off -> nothing
+    database.reset_contract_flags_cache()
+    n_log = len(sb.log)
+    assert database.clear_confirmed_flags(1628, 14, ["event_format"]) == 0
+    assert sb.log[n_log:] == []                                   # no read, no write
+    monkeypatch.delenv("DATA_CONTRACT_SOURCES")
+    database._OPEN_FLAGS[(id(database.supabase), 14)] = {(1628, "venue_name")}
+    assert database.clear_confirmed_flags(1628, 14, ["venue_name"]) == 0

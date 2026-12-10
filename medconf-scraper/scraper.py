@@ -39,6 +39,7 @@ from database import (
     replace_course_centres,
     replace_course_sessions,
     replace_pricing_tiers,
+    clear_confirmed_flags,
 )
 from logger import logger
 import description_scrape
@@ -1254,6 +1255,9 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                 cnt.skipped_unchanged += 1            # a successful read with nothing to write
                 if no_write == "unchanged":
                     cx.unchanged += 1
+                    # OR-FW2: a re-read that writes nothing still re-confirms the values it returned equal to the stored row
+                    clear_confirmed_flags(existing["id"], source["id"],
+                                          [k for k, v in cleaned.items() if not _empty(v) and existing.get(k) == v])
                     description_scrape.on_detail(    # never raises; stores the page text (own fingerprint decides)
                         existing["id"], cleaned=cleaned, existing=existing, html=page_html, url=page_url,
                         source=source, prices=description_scrape.prices_from_tiers(tiers), stats=desc_stats)
@@ -1287,15 +1291,18 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                 changes = {k: v for k, v in cleaned.items() if existing.get(k) != v}
             if cx is not None and existing.get("archived") and changes.get("archived") is False:
                 changes.pop("archived")                  # un-archived below, through the contract (logged)
+            # OR-FW1 (N1): the values tonight's read returned unchanged re-confirm (clear) their kept-unconfirmed flags
+            confirmed = (sorted(k for k, v in cleaned.items()
+                                if k not in changes and not _empty(v) and existing.get(k) == v) if cx is not None else [])
             if changes:
                 if cx is not None:
-                    # OR-FW1 (N1): the values tonight's read returned unchanged re-confirm (clear) their kept-unconfirmed flags
-                    confirmed = sorted(k for k, v in cleaned.items()
-                                       if k not in changes and not _empty(v) and existing.get(k) == v)
                     update_conference(existing["id"], changes, ctx=ctx, existing=_existing_row(existing),
                                       confirmed=confirmed)
                 else:
                     update_conference(existing["id"], changes)
+            elif cx is not None and confirmed:
+                # OR-FW2: nothing to write - still clear the open flags of re-confirmed non-evidence fields (cache only)
+                clear_confirmed_flags(existing["id"], source["id"], confirmed)
             conference_id = existing["id"]
             summary["conferences_updated"] += 1
         else:

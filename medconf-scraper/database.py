@@ -1781,6 +1781,7 @@ def source_facts(source_id: int) -> Dict[str, Any]:
             break
         offset += page
     _SOURCE_FACTS[source_id] = {"abstract_deadline_counts": counts}
+    _open_flags(source_id)        # OR-FW2: warm the source's open-flag cache once per run (fail soft) for clear_confirmed_flags
     return _SOURCE_FACTS[source_id]
 
 
@@ -1899,6 +1900,32 @@ def clear_contract_flag(conference_id: Any, field: str, source_id: Any = None) -
     if known is not None:
         known.discard((conference_id, field))
     return True
+
+
+# OR-FW2: fields whose flag only EVIDENCE clears (a value read again without its evidence is still unconfirmed)
+EVIDENCE_ONLY_FLAG_FIELDS = frozenset(data_contract.EVIDENCE_FIELDS) | {PRICING_FLAG_FIELD}
+
+
+def clear_confirmed_flags(conference_id: Any, source_id: Any, fields: Iterable[str]) -> int:
+    """OR-FW2: a contract-on re-read that writes nothing (every value equal to the stored row) still re-confirms the values it
+    returned: their open kept-unconfirmed flags are cleared - except EVIDENCE_ONLY_FLAG_FIELDS (venue_name, city, cpd_points,
+    abstract_deadline, pricing_tiers), which clear only when a write finds their evidence. Uses ONLY the source's open-flag
+    cache (warmed by source_facts at the start of the run; nothing cached -> nothing cleared, no extra read). Returns the
+    number of flags cleared. Contract off / any failure -> 0 (fail soft)."""
+    try:
+        if conference_id is None or not _contract_env_active() or not data_contract.contract_on(source_id):
+            return 0
+        known = _OPEN_FLAGS.get((id(supabase), source_id))
+        if not known:
+            return 0
+        n = 0
+        for f in sorted(set(fields or ()) - EVIDENCE_ONLY_FLAG_FIELDS):
+            if (conference_id, f) in known and clear_contract_flag(conference_id, f, source_id):
+                n += 1
+        return n
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"clear_confirmed_flags {conference_id}: {type(e).__name__}: {e}")
+        return 0
 
 
 def _conference_flags_after_judge(ctx, source_id, conference_id, existing: Optional[Dict[str, Any]], verdict,
