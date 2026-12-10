@@ -518,6 +518,46 @@ def insert_conference(data: Dict[str, Any], ctx=None) -> Optional[int]:
     return conference_id
 
 
+# OR-FW3: the place / format columns a cleaner (the location normaliser) may empty. Its None over a STORED value is a refusal
+# of the NEW value (ESMO #1683: a Kontent dict proposed as venue -> venue_dict_string -> None), never proof the stored one
+# is wrong: the stored value stays; a stored value only goes under a data_contract.SPECIFIC_RULE_CODES rule.
+_CLEANED_KEYS = ("venue_name", "city", "event_format")
+
+
+def _normaliser_refusals(data: Dict[str, Any], raw: Dict[str, Any], existing: Dict[str, Any], ctx, source_id: Any,
+                         conference_id: int, label: str) -> List[tuple]:
+    """OR-FW3 (update path, contract ON): every _CLEANED_KEYS column the normaliser emptied while a value is stored is taken
+    out of `data` (the stored value stays and the contract judges IT - its own specific rules may still null it, under their
+    code). A refused PROPOSAL (a non-empty value the writer sent) is logged / counted NORMALISER_REFUSED and copied to
+    data_quarantine (old = the stored value, proposed = the refused one, written = the stored one). When a key goes, the
+    companions (region / country) are normalised again from what stays. Returns the (field, stored, detail) flags."""
+    gone = [k for k in _CLEANED_KEYS
+            if k in data and data[k] in (None, "") and existing.get(k) not in (None, "")]
+    if not gone:
+        return []
+    flags, copies = [], []
+    for k in gone:
+        data.pop(k)
+        proposed = raw.get(k)
+        if proposed not in (None, ""):
+            detail = f"the location normaliser refused the proposed {k} {str(proposed)[:80]!r}; stored value kept"
+            _log_rejection(ctx, source_id, label, "conferences", k, data_contract.NORMALISER_REFUSED, detail)
+            copies.append(_qrow(ctx, source_id, "conferences", data_contract.NORMALISER_REFUSED, row_id=conference_id,
+                                conference_id=conference_id, field=k, old=existing.get(k),
+                                new={"proposed": proposed, "written": existing.get(k)}))
+        else:
+            detail = f"the location normaliser would empty the stored {k}; no specific rule - kept"
+        flags.append((k, existing.get(k), detail))
+    quarantine.record(supabase, copies)                     # the copy BEFORE any write (fail closed)
+    try:
+        again = _normalise_location({c: v for c, v in data.items() if c in _LOCATION_KEYS}, "conferences", label,
+                                    base=existing)
+        data.update({c: v for c, v in again.items() if c in ("region", "country")})
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"location normaliser failed on the second pass {label} ({type(e).__name__}: {e})")
+    return flags
+
+
 def _place_companions_follow(row: Dict[str, Any], proposed: Dict[str, Any], existing: Optional[Dict[str, Any]],
                              label: str) -> None:
     """OR-TA / OR-FW1 (N2): region / country follow the place that is actually STORED. The normaliser derived them from the
@@ -621,16 +661,17 @@ def _update_conference_contract(conference_id: int, data: Dict[str, Any], ctx, e
                and k not in data_contract.NULL_GUARD_EXEMPT}
     for k in pending:
         data.pop(k)
+    raw = dict(data)
     if any(k in data for k in _LOCATION_KEYS):
         try:
             data.update(_normalise_location(data, "conferences", label, base=existing))
         except Exception as e:  # noqa: BLE001
             logger.warning(f"location normaliser failed on update {label} ({type(e).__name__}: {e}); judged as extracted")
+    extra = _normaliser_refusals(data, raw, existing, ctx, source_id, conference_id, label)
     verdict, _ids = _judge_conference(data, existing, ctx, source_id, label, conference_id)
     if verdict.reject_row:
         return
     row = dict(verdict.row)
-    extra = []
     for k, stored in pending.items():
         if k in row and row[k] in (None, "") and any(r.field == k and r.reason_code in data_contract.SPECIFIC_RULE_CODES
                                                      for r in verdict.rejections):

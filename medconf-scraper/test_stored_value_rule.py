@@ -139,7 +139,7 @@ def test_specific_rule_codes_are_one_named_set_without_missing_evidence():
             dc.DATE_TITLE_YEAR_MISMATCH, dc.URL_DOCUMENT, dc.URL_OTHER_EDITION, dc.CPD_OUT_OF_RANGE,
             dc.LOCATION_FOOTER_ADDRESS} <= s
     assert s <= set(dc.CONTRACT_REASON_CODES) and KEPT in dc.ALL_REASON_CODES
-    assert dc.CONTRACT_VERSION == "2026-12-10.2"
+    assert dc.CONTRACT_VERSION == "2026-12-10.3"
 
 
 def test_a_non_specific_code_can_never_null_a_stored_value():
@@ -603,3 +603,72 @@ def test_fw2_a_re_read_that_writes_nothing_clears_reconfirmed_non_evidence_flags
     monkeypatch.delenv("DATA_CONTRACT_SOURCES")
     database._OPEN_FLAGS[(id(database.supabase), 14)] = {(1628, "venue_name")}
     assert database.clear_confirmed_flags(1628, 14, ["venue_name"]) == 0
+
+
+# ============================================================================================ 6. OR-FW3: live ESMO findings
+KONTENT_DICT = "{'images': [], 'linkedItemCodenames': [], 'modularContent': [], 'name': 'venue', 'type': 'rich_text'}"
+
+
+def test_red_fw3_esmo_1683_a_normaliser_refused_proposal_never_empties_the_stored_venue(monkeypatch, on):
+    """red on ee83109 (run or-confirm-20261210): ESMO Congress 2028 #1683 stored venue 'Milan, Italy'; the extractor proposed a
+    Kontent dict string, location.normalise emptied it (venue_dict_string) and that None replaced the stored venue as
+    'nulled'. Now the proposal is refused (copied as normaliser_refused), the stored venue stays, flagged."""
+    existing = row(id=1683, source_id=17, conference_name="ESMO Congress 2028", venue_name="Milan, Italy", city="Milan",
+                   start_date="2028-10-20", end_date="2028-10-24")
+    page = E(URL, "own_page", "page", "ESMO Congress 2028\n" + ABOUT)
+    sb = install(monkeypatch, conferences=[existing], data_quarantine=[])
+    database.update_conference(1683, {"venue_name": KONTENT_DICT, "last_seen_at": "x"}, ctx=ctx(17, corpus=[page]),
+                               existing=copy.deepcopy(existing))
+    stored = sb.tables["conferences"][0]
+    assert stored["venue_name"] == "Milan, Italy" and stored["last_seen_at"] == "x"
+    cps = [(q["field"], q["reason_code"], q["old_value"]) for q in sb.tables["data_quarantine"]]
+    assert ("venue_name", dc.NORMALISER_REFUSED, "Milan, Italy") in cps and not [c for c in cps if c[1] == "nulled"]
+    (q,) = [q for q in sb.tables["data_quarantine"] if q["reason_code"] == dc.NORMALISER_REFUSED]
+    assert q["new_value"] == {"proposed": KONTENT_DICT, "written": "Milan, Italy"}
+    assert {f["field"] for f in sb.tables["contract_flags"]} >= {"venue_name"}
+    assert dc.NORMALISER_REFUSED not in dc.SPECIFIC_RULE_CODES
+
+
+ESMO_ROW = dict(id=890, source_id=17, conference_name="ESMO Breast Cancer Annual Congress 2027", start_date="2027-05-12",
+                end_date="2027-05-14", abstract_open=True, abstract_deadline="2027-01-13")
+
+
+def _esmo_page(extra=""):
+    return E(URL, "own_page", "page", "ESMO Breast Cancer Annual Congress 2027\n" + ABOUT + extra)
+
+
+def test_red_fw3_esmo_890_a_default_false_never_closes_a_stored_open_call():
+    """red on ee83109: #890 / #1138 stored abstract_open True (deadline 2027-01-13 stays stored); the page publishes no
+    abstract information and the validator's default False replaced it. Now True stays, flagged; nothing is copied."""
+    v = dc.check_conference({"abstract_open": False}, row(**ESMO_ROW), ctx(17, corpus=[_esmo_page()]))
+    assert "abstract_open" not in v.row and not [r for r in v.rejections if r.field == "abstract_open"]
+    assert "abstract_open" in flags(v)
+
+
+@pytest.mark.parametrize("extra,old", [
+    ("\nAbstract submission is now closed.", {}),                                   # (a) the page says closed
+    ("", {"abstract_deadline": "2026-11-30"}),                                      # (b) the stored deadline has passed
+])
+def test_fw3_a_closed_call_or_a_past_deadline_closes_it(extra, old):
+    v = dc.check_conference({"abstract_open": False}, row(**dict(ESMO_ROW, **old)), ctx(17, corpus=[_esmo_page(extra)]))
+    assert v.row["abstract_open"] is False and "abstract_open" not in flags(v)
+
+
+def test_fw3_an_faq_question_is_not_a_closed_call():
+    v = dc.check_conference({"abstract_open": False}, row(**ESMO_ROW),
+                            ctx(17, corpus=[_esmo_page("\nWhat happens if the abstract submission has closed?")]))
+    assert "abstract_open" not in v.row
+
+
+def test_fw3_sold_out_and_cpd_flags_need_the_page_to_drop_the_wording():
+    v = dc.check_conference({"is_sold_out": False}, row(is_sold_out=True), ctx(corpus=[OWN]))
+    assert v.row["is_sold_out"] is False                                             # identified page, no sold-out text
+    v = dc.check_conference({"is_sold_out": False}, row(is_sold_out=True),
+                            ctx(corpus=[E(URL, "own_page", "page", PAGE + "\nThis course is now fully booked")]))
+    assert "is_sold_out" not in v.row and "is_sold_out" in flags(v)
+    v = dc.check_conference({"cpd_accredited": False}, row(cpd_accredited=True),
+                            ctx(corpus=[E(URL, "own_page", "page", PAGE + "\nCPD accredited by the RCP")]))
+    assert "cpd_accredited" not in v.row
+    v = dc.check_conference({"is_flagship": False, "is_on_demand": False}, row(is_flagship=True, is_on_demand=True),
+                            ctx(corpus=[OWN]))
+    assert "is_flagship" not in v.row and "is_on_demand" not in v.row

@@ -78,7 +78,11 @@ only when (a) this write brings a different value WITH evidence, or (b) a specif
 wrong. Missing evidence alone never removes it: a kept value without evidence -> flag; a new unevidenced value beside a
 stored one -> the new value is refused (copied, old_value = the stored one), the stored one stays, flagged; with nothing
 stored a new unevidenced value is refused as before. _Work.reject enforces it centrally: a code outside SPECIFIC_RULE_CODES
-never NULLs a stored value. database.update_conference adds the null guard (an extractor None over a stored value).
+never NULLs a stored value. database.update_conference adds the null guard (an extractor None over a stored value) and,
+OR-FW3, refuses a proposal its location normaliser empties (NORMALISER_REFUSED; the stored value stays). OR-FW3: a stored True
+of STORED_TRUE_FIELDS becomes False only on positive evidence (abstract_open: a closed call on the page, a past deadline, a
+deadline refused by a specific rule; is_sold_out / cpd_accredited: an identified page without the wording; is_on_demand /
+is_flagship: an authoritative extractor) - else kept, flagged.
 
 check_tiers(tiers, conf, ctx) -> TierVerdict
     .kept         tiers to store; each a copy with currency normalised, `evidence_text` (<= 200 chars) set
@@ -179,7 +183,8 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-10.2"   # OR-FW1: CPD cap never removes a stored value; footer rule needs a different labelled city
+CONTRACT_VERSION = "2026-12-10.3"   # OR-FW3: a normaliser-refused proposal / a default False never replaces a stored value
+# 2026-12-10.2 OR-FW1: CPD cap never removes a stored value; footer rule needs a different labelled city
 # 2026-12-10.1 OR-TA: stored-value rule on every field, session evidence, course CPD length, footer-address rule
 # 2026-12-09.7 FW10: readers fixed (BTOG cell lines, RCSEng member / bundle prices, EANM UCG pass tabs) - extracted payloads change
 # 2026-12-09.4 FW7: stored tiers judged only when their evidence page was read tonight; fee-rule ticket exemptions (breakfast seminar, delegate symposium, level/package access)
@@ -250,6 +255,9 @@ NO_EVIDENCE = "no_evidence"
 # OR-TA (owner rule 2026-12-10): a stored value this write could not confirm stays unchanged and is flagged with this code
 # (ConferenceVerdict.flags; database.record_contract_flag persists it in public.contract_flags). Never a removal.
 STORED_VALUE_KEPT_UNCONFIRMED = "stored_value_kept_unconfirmed"
+# OR-FW3: database.update_conference's location normaliser emptied a NEW value (a Kontent dict as a venue ...): the proposal
+# is refused and copied, the stored value stays (flagged). Not a specific rule.
+NORMALISER_REFUSED = "normaliser_refused"
 # abstracts
 ABSTRACT_AFTER_START = "abstract_after_start"
 ABSTRACT_SITEWIDE = "abstract_sitewide"
@@ -280,7 +288,7 @@ CONTRACT_REASON_CODES = (
     NO_EVIDENCE, ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE, CPD_OUT_OF_RANGE,
     DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY, DESCRIPTION_NOT_DESCRIBING, CLASSIFICATION_RECOMPUTED,
     FEE_NO_CURRENCY, FEE_AMOUNT_IMPLAUSIBLE, FEE_NO_PROVENANCE, FEE_NO_EVIDENCE, EARLY_BIRD_NO_EVIDENCE,
-    EARLY_BIRD_AFTER_START, STORED_VALUE_KEPT_UNCONFIRMED,
+    EARLY_BIRD_AFTER_START, STORED_VALUE_KEPT_UNCONFIRMED, NORMALISER_REFUSED,
 )
 ALL_REASON_CODES = CONTRACT_REASON_CODES + fee_rules.FEE_REASON_CODES
 
@@ -887,6 +895,9 @@ def check_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], 
         if prob:
             w.reject("description", prob[0], prob[1], old_ok=lambda o: _description_problem(o, w.merged()) is None)
 
+    # ---- 8. OR-FW3: a stored True is not overwritten by a "no information" False
+    _stored_true_rules(w)
+
     return _verdict(w, False, None)
 
 
@@ -1293,6 +1304,65 @@ def _open_call_on_page(ctx: "ContractContext") -> bool:
                     and not _CALL_CLOSED_RX.search(ln)):
                 return True
     return False
+
+
+# OR-FW3 (live: ESMO #890 / #1138 abstract_open True -> False with no abstract information on the page). validator.py turns a
+# missing boolean into False, so a read that says nothing would flip a stored True. A stored True becomes False only on
+# positive evidence (_true_to_false_reason); otherwise it stays, flagged stored_value_kept_unconfirmed.
+STORED_TRUE_FIELDS = ("abstract_open", "is_sold_out", "cpd_accredited", "is_on_demand", "is_flagship")
+_SOLD_OUT_RX = re.compile(r"\bsold[\s-]*out\b|\bfully[\s-]+booked\b|\bwait(?:ing)?[\s-]*list\b|\bno\s+(?:places|spaces|tickets)\s+"
+                          r"(?:left|remaining|available)\b", re.I)
+_CPD_WORD_RX = re.compile(r"\b(?:cpd|cme|credits?|ects|ebac|accredit\w*|ama\s+pra)\b", re.I)
+_CALL_WORD_RX = re.compile(r"\b(?:abstracts?|call\s+for|submissions?|posters?|papers)\b", re.I)
+
+
+def _page_lines(ctx: "ContractContext", identities=("own_page", "strong")):
+    for e in ctx.corpus:
+        if e.identity not in identities:
+            continue
+        text = e.main if getattr(e, "main", None) is not None else (e.text or "")
+        for ln in text.split("\n"):
+            yield ln
+
+
+def _closed_call_on_page(ctx: "ContractContext") -> bool:
+    """An own_page / STRONG line (main content when known) of >= 3 words that names the call and says it is closed
+    ("Abstract submission is now closed", "The call for abstracts has closed"); a question (FAQ) does not count."""
+    return any(len(ln.split()) >= 3 and not ln.rstrip().endswith("?") and _CALL_WORD_RX.search(ln)
+               and _CALL_CLOSED_RX.search(ln) for ln in _page_lines(ctx))
+
+
+def _true_to_false_reason(w: _Work, f: str) -> Optional[str]:
+    """Why the stored True of `f` may become False in this write, or None (then it stays)."""
+    ctx = w.ctx
+    if f == "abstract_open":
+        if _closed_call_on_page(ctx):
+            return "the page says the call is closed"
+        if any(r.field == "abstract_deadline" and r.reason_code in (ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE) for r in w.rej):
+            return "the abstract deadline was refused by a specific rule"
+        ad = _date(w.cur("abstract_deadline"))
+        if ad is not None and ad < ctx.today:
+            return f"the abstract deadline {ad} has passed"
+        return None
+    if f in ctx.authoritative:
+        return "the source's extractor owns this field"
+    identified = ctx.identifies_event(w.old.get("conference_name") or w.merged().get("conference_name"))
+    if f == "is_sold_out" and identified and not any(_SOLD_OUT_RX.search(ln) for ln in _page_lines(ctx)):
+        return "the event's page no longer says sold out"
+    if f == "cpd_accredited" and identified and not any(_CPD_WORD_RX.search(ln) for ln in _page_lines(ctx, ("own_page",))):
+        return "the event's page names no CPD / credits"
+    return None
+
+
+def _stored_true_rules(w: _Work) -> None:
+    for f in STORED_TRUE_FIELDS:
+        if w.old.get(f) is not True or f not in w.row or w.row[f] is not False:
+            continue
+        if _true_to_false_reason(w, f) is not None:
+            continue
+        w.row.pop(f)                                 # the stored True stays
+        w.rej = [r for r in w.rej if r.field != f]   # nothing about it changes: no copy
+        w.flag(f, f"{f}: this read gave False without evidence (a 'no information' default); stored True kept", False)
 
 
 def _verdict(w: _Work, reject_row: bool, reason: Optional[str]) -> ConferenceVerdict:
