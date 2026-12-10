@@ -139,7 +139,7 @@ def test_specific_rule_codes_are_one_named_set_without_missing_evidence():
             dc.DATE_TITLE_YEAR_MISMATCH, dc.URL_DOCUMENT, dc.URL_OTHER_EDITION, dc.CPD_OUT_OF_RANGE,
             dc.LOCATION_FOOTER_ADDRESS} <= s
     assert s <= set(dc.CONTRACT_REASON_CODES) and KEPT in dc.ALL_REASON_CODES
-    assert dc.CONTRACT_VERSION == "2026-12-10.1"
+    assert dc.CONTRACT_VERSION == "2026-12-10.2"
 
 
 def test_a_non_specific_code_can_never_null_a_stored_value():
@@ -178,6 +178,34 @@ def test_registered_office_line_is_footer_even_without_main_content():
     assert ("venue_name", dc.LOCATION_FOOTER_ADDRESS) in codes(v) and ("city", dc.LOCATION_FOOTER_ADDRESS) in codes(v)
 
 
+def _footer_page(main_place: str, footer: str, title="AKI Course 2027"):
+    main = f"{title}\n{ABOUT}\nVenue\n{main_place}\n"
+    return E(URL, "own_page", "page", main + "Contact us\n" + footer + "\n", (), main)
+
+
+def test_red_fw1_rcgp_event_at_the_organisers_own_building_keeps_london():
+    """red on e1b8a34 (blind review B2): main "Venue / RCGP, 30 Euston Square", footer "30 Euston Square, London NW1 2FB" -
+    the footer line holds the event's own venue, so the stored London is the event's city: kept (flagged), never removed."""
+    old = row(venue_name="RCGP", city="London")
+    v = dc.check_conference({}, old, ctx(corpus=[_footer_page("RCGP, 30 Euston Square", "30 Euston Square, London NW1 2FB")]))
+    assert ("city", dc.LOCATION_FOOTER_ADDRESS) not in codes(v) and "city" not in v.row
+
+
+def test_fw1_footer_london_with_a_manchester_venue_is_removed():
+    old = row(venue_name="Manchester Central", city="London")
+    page = _footer_page("Manchester Central, Manchester", "The Society, 1 Example Street, London WC2A 3JW")
+    v = dc.check_conference({}, old, ctx(corpus=[page]))
+    assert ("city", dc.LOCATION_FOOTER_ADDRESS) in codes(v) and v.row["city"] is None
+
+
+def test_red_fw1_footer_rule_needs_a_labelled_place_that_resolves_to_another_city():
+    """a labelled place the gazetteer cannot place ("Lecture Theatre 3, Main Building") proves nothing about London"""
+    old = row(venue_name="Lecture Theatre 3", city="London")
+    page = _footer_page("Lecture Theatre 3, Main Building", "The Society, 1 Example Street, London WC2A 3JW")
+    v = dc.check_conference({}, old, ctx(corpus=[page]))
+    assert ("city", dc.LOCATION_FOOTER_ADDRESS) not in codes(v)
+
+
 # ---- abstracts
 def test_a_new_sitewide_deadline_never_takes_a_good_stored_one_with_it():
     facts = {"abstract_deadline_counts": {"2027-01-15": 9, "2027-01-20": 1}}
@@ -186,16 +214,61 @@ def test_a_new_sitewide_deadline_never_takes_a_good_stored_one_with_it():
     assert ("abstract_deadline", dc.ABSTRACT_SITEWIDE) in codes(v) and "abstract_deadline" not in v.row
 
 
-# ---- CPD range (course length)
-def test_red_course_cpd_uses_the_longest_session_not_the_schedule_span():
-    """red on 9155ccd: a 2-day session course with 15 points over a 1-day row window passes; one-day sessions spanning
-    months do not make 30 points plausible (start..end of a course is its schedule, not a length)."""
-    two_day = course(start_date=d(10), end_date=d(10), cpd_points=15)
-    v = dc.check_conference({}, two_day, ctx(sessions=[sess(10, days=2), sess(60, days=2)]))
-    assert ("cpd_points", dc.CPD_OUT_OF_RANGE) not in codes(v)
-    span = course(start_date=d(10), end_date=d(200), cpd_points=30)
-    v = dc.check_conference({}, span, ctx(sessions=[sess(10), sess(200)]))
+# ---- CPD range. OR-FW1 (blind review B1): a cap cannot prove a value wrong
+ATLS = "Advanced Trauma Life Support (ATLS) Provider course"
+ATLS_PAGE = E(URL, "own_page", "page", f"{ATLS}\n{ABOUT}\nCPD: 34 CPD points")
+ATLS_BARE = E(URL, "own_page", "page", f"{ATLS}\n{ABOUT}")
+
+
+def atls(**kw):
+    return course(conference_name=ATLS, start_date=d(10), end_date=d(120), **kw)
+
+
+def test_red_fw1_atls_502_3_day_sessions_34_points_on_the_page_are_kept():
+    """red on e1b8a34: #502 shape - 3-day sessions (cap 30), "34 CPD points" on the own page -> kept and evidenced."""
+    v = dc.check_conference({}, atls(cpd_points=34), ctx(5, corpus=[ATLS_PAGE], sessions=[sess(10, days=3), sess(120, days=3)]))
+    assert ("cpd_points", dc.CPD_OUT_OF_RANGE) not in codes(v) and "cpd_points" not in v.row
+    assert v.evidence.get("cpd_points") is not None and "cpd_points" not in flags(v)
+
+
+def test_red_fw1_stored_34_over_the_cap_without_evidence_is_kept_and_flagged():
+    v = dc.check_conference({}, atls(cpd_points=34), ctx(5, corpus=[ATLS_BARE], sessions=[sess(10, days=3)]))
+    assert ("cpd_points", dc.CPD_OUT_OF_RANGE) not in codes(v) and "cpd_points" not in v.row
+    (f,) = [r for r in v.flags if r.field == "cpd_points"]
+    assert "over 10 per day" in f.detail and f.old_value == 34
+
+
+def test_red_fw1_rcseng_515_2_day_sessions_22_points_on_the_page_are_kept():
+    page = E(URL, "own_page", "page", f"{ATLS}\n{ABOUT}\nThis course is worth 22 CPD points")
+    v = dc.check_conference({}, atls(cpd_points=22), ctx(5, corpus=[page], sessions=[sess(10, days=2), sess(60, days=2)]))
+    assert ("cpd_points", dc.CPD_OUT_OF_RANGE) not in codes(v) and "cpd_points" not in v.row
+
+
+def test_fw1_resus_ilsi_1548_undated_15_points_on_the_page_are_kept():
+    page = E(URL, "own_page", "page", "ILS Instructor course (ILSi)\n" + ABOUT + "\nCandidates can claim 15 CPD points.")
+    old = row(conference_name="ILS Instructor course (ILSi)", event_type="course", start_date=None, end_date=None,
+              venue_name=None, city=None, cpd_points=15)
+    v = dc.check_conference({}, old, ctx(29, corpus=[page]))
+    assert ("cpd_points", dc.CPD_OUT_OF_RANGE) not in codes(v) and "cpd_points" not in v.row
+
+
+def test_guard_fw1_new_unevidenced_value_over_the_cap_is_refused_and_zero_removes():
+    v = dc.check_conference({"cpd_points": 75}, atls(cpd_points=None), ctx(5, corpus=[ATLS_BARE], sessions=[sess(10, days=3)]))
     assert ("cpd_points", dc.CPD_OUT_OF_RANGE) in codes(v) and v.row["cpd_points"] is None
+    v = dc.check_conference({"cpd_points": 75}, atls(cpd_points=34), ctx(5, corpus=[ATLS_PAGE], sessions=[sess(10, days=3)]))
+    assert ("cpd_points", dc.CPD_OUT_OF_RANGE) in codes(v) and "cpd_points" not in v.row      # the stored 34 stays
+    v = dc.check_conference({}, atls(cpd_points=0), ctx(5, corpus=[ATLS_BARE], sessions=[sess(10, days=3)]))
+    assert ("cpd_points", dc.CPD_OUT_OF_RANGE) in codes(v) and v.row["cpd_points"] is None
+
+
+def test_course_length_is_the_longest_session_not_the_schedule_span():
+    """one-day sessions spanning months: the cap is 10, so 30 unevidenced NEW points are refused; evidenced they land"""
+    span = course(start_date=d(10), end_date=d(200), cpd_points=None)
+    v = dc.check_conference({"cpd_points": 30}, span, ctx(corpus=[OWN], sessions=[sess(10), sess(200)]))
+    assert ("cpd_points", dc.CPD_OUT_OF_RANGE) in codes(v)
+    page = E(URL, "own_page", "page", PAGE + "\nThis course carries 30 CPD points")
+    v = dc.check_conference({"cpd_points": 30}, span, ctx(corpus=[page], sessions=[sess(10), sess(200)]))
+    assert v.row["cpd_points"] == 30 and ("cpd_points", dc.CPD_OUT_OF_RANGE) not in codes(v)
 
 
 GIC_PAGE = ("GIC (Generic Instructor Course)\n" + ABOUT + "\nIs this course eligible for CPD points? Yes. Candidates attending "
@@ -211,13 +284,16 @@ def test_red_resus_gic_1547_genuine_15_points_on_an_undated_course_are_kept():
     assert v.evidence.get("cpd_points") is not None
 
 
-def test_guard_rcseng_523_misread_75_points_still_out_of_range():
-    """the page prints '8.75 CPD Points'; 75 is a misread (reader fix), never evidenced -> removed by the specific rule"""
+def test_rcseng_523_misread_75_points_stored_is_kept_flagged_a_new_one_refused():
+    """the page prints '8.75 CPD Points'; 75 is a misread (reader fix). OR-FW1: the cap cannot prove the STORED 75 wrong
+    (kept, flagged 'over 10 per day'); a NEW unevidenced 75 is refused."""
     page = E(URL, "own_page", "page", "Influencing: How to make a positive impact in leadership\n" + ABOUT +
              "\n£49.00 4 days 8.75 CPD Points")
     old = row(conference_name="Influencing: How to make a positive impact in leadership", event_type="course",
               start_date=None, end_date=None, cpd_points=75)
     v = dc.check_conference({}, old, ctx(5, corpus=[page]))
+    assert "cpd_points" not in v.row and any(r.field == "cpd_points" and "over 10 per day" in r.detail for r in v.flags)
+    v = dc.check_conference({"cpd_points": 75}, dict(old, cpd_points=None), ctx(5, corpus=[page]))
     assert ("cpd_points", dc.CPD_OUT_OF_RANGE) in codes(v) and v.row["cpd_points"] is None
 
 
@@ -324,6 +400,72 @@ def test_the_preflight_recording_client_records_a_flag_write(monkeypatch, on):
         patches.undo()
 
 
+def _flag(field, **kw):
+    return dict({"conference_id": 1, "field": field, "source_id": 14, "reason_code": KEPT, "detail": "x",
+                 "stored_value": "v", "first_flagged_on": "2026-12-01", "last_flagged_on": "2026-12-01"}, **kw)
+
+
+def test_red_fw1_n1_a_value_the_read_returns_again_clears_its_null_guard_flag(monkeypatch, on):
+    """red on e1b8a34 (N1): the 'extractor returned no value' flag on event_format was never cleared; the next read that
+    returns the stored value again (scraper: `confirmed`) clears it, so the 7-day alarm does not fire on it."""
+    sb = _upd(monkeypatch, row(event_format="in_person"), {"last_seen_at": "x"}, ctx(corpus=[OWN]),
+              contract_flags=[_flag("event_format")])
+    assert [f for f in sb.tables["contract_flags"] if f["field"] == "event_format"]      # nothing re-confirmed it
+    database.reset_contract_flags_cache()
+    database.update_conference(1, {"last_seen_at": "y"}, ctx=ctx(corpus=[OWN]), existing=row(event_format="in_person"),
+                               confirmed=["event_format"])
+    assert not [f for f in sb.tables["contract_flags"] if f["field"] == "event_format"]
+
+
+def test_fw1_n1_a_different_value_landing_clears_the_flag_but_an_unevidenced_return_does_not(monkeypatch, on):
+    sb = _upd(monkeypatch, row(), {"specialty": "Nephrology", "last_seen_at": "x"}, ctx(corpus=[OWN]),
+              contract_flags=[_flag("specialty"), _flag("venue_name", stored_value="Hotel Bedruthan")])
+    fields = {f["field"]: f for f in sb.tables["contract_flags"]}
+    assert "specialty" not in fields                                   # a different value landed
+    assert fields["venue_name"]["last_flagged_on"] == TODAY.isoformat()  # returned again, still not on the page: flagged
+
+
+def test_red_fw1_n2_a_refused_session_city_takes_no_region_with_it(monkeypatch, on):
+    """red on e1b8a34 (N2): sessions London, London + one junk 'Venue TBC' -> the scraper derives London, but the sessions do
+    not all agree, the page lacks it and nothing is stored: the contract refuses the city - and its region must not land."""
+    existing = row(event_type="course", city=None, venue_name=None, region=None)
+    sessions = [sess(10, venue=None), sess(20, venue=None), sess(30, city="Venue TBC", venue=None)]
+    sb = _upd(monkeypatch, existing, {"city": "London", "region": "London", "last_seen_at": "x"},
+              ctx(corpus=[OWN], sessions=sessions))
+    stored = sb.tables["conferences"][0]
+    assert stored["city"] is None and stored.get("region") is None
+
+
+def test_fw1_n2_an_evidenced_session_city_lands_with_its_region(monkeypatch, on):
+    existing = row(event_type="course", city=None, venue_name=None, region=None)
+    sb = _upd(monkeypatch, existing, {"city": "London", "last_seen_at": "x"},
+              ctx(corpus=[OWN], sessions=[sess(10, venue=None), sess(20, venue=None)]))
+    stored = sb.tables["conferences"][0]
+    assert stored["city"] == "London" and stored["region"] == "London"
+
+
+def test_fw1_n3_an_incomplete_explorer_walk_is_a_partial_read():
+    from types import SimpleNamespace as NS
+    from remediator import runner
+    trail = lambda *notes: NS(audit_trail=NS(notes=list(notes)))          # noqa: E731
+    assert runner._fee_walk_incomplete(trail("subpage_followed: x", "explore_budget_exhausted: stopped nav-page walk"))
+    assert runner._fee_walk_incomplete(trail("pdf_fetch_failed: https://x.org/fees.pdf (403)"))
+    assert runner._fee_walk_incomplete(trail("external_fetch_failed: https://y.org"))
+    assert not runner._fee_walk_incomplete(trail("subpage_followed: x", "subpage_rejected: y (weak)"))
+    assert not runner._fee_walk_incomplete(None)
+
+
+def test_fw1_n3_the_runner_passes_partial_read_to_the_replace_rpc(monkeypatch):
+    from remediator import runner
+    seen = {}
+    fake_db = type("DB", (), {"remediator_replace_tiers": staticmethod(
+        lambda cid, rows, ctx, conf, partial_read=False: seen.update(partial_read=partial_read) or 1)})
+    monkeypatch.setattr(runner, "_database", lambda: fake_db)
+    t = [{"tier_label": "Delegate", "price_gbp": 275, "currency": "GBP"}]
+    assert runner._patch_row(None, 1, "pricing", t, replace=True, evidence=(URL, "own_page"), partial_read=True)
+    assert seen == {"partial_read": True}
+
+
 # ============================================================================================ 3. tiers: flags + remediator RPC
 def _st(label, price, i, **kw):
     return dict(tier(label, price, **kw), id=i, conference_id=1)
@@ -384,12 +526,12 @@ def test_guard_remediator_insert_rpc_with_nothing_stored_is_unchanged(monkeypatc
 
 
 # ============================================================================================ 4. scraper: parent place from sessions
-def test_one_session_city_becomes_the_parent_city_with_its_one_venue_and_region():
+def test_one_session_city_becomes_the_parent_city_with_its_one_venue():
     places = [{"city": "London", "region": "London"}, {"city": "London", "region": "London"}]
-    assert scraper_mod._session_parent_place(places, ["RCS", "RCS"]) == {"city": "London", "region": "London",
-                                                                         "venue_name": "RCS"}
-    assert scraper_mod._session_parent_place(places, ["RCS", "Other hall"]) == {"city": "London", "region": "London"}
-    assert scraper_mod._session_parent_place(places, [None, None]) == {"city": "London", "region": "London"}
+    # OR-FW1 (N2): no region - it is derived from the city that actually lands
+    assert scraper_mod._session_parent_place(places, ["RCS", "RCS"]) == {"city": "London", "venue_name": "RCS"}
+    assert scraper_mod._session_parent_place(places, ["RCS", "Other hall"]) == {"city": "London"}
+    assert scraper_mod._session_parent_place(places, [None, None]) == {"city": "London"}
 
 
 def test_no_parent_place_from_several_cities_or_an_online_session():

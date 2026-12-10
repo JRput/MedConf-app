@@ -8,7 +8,7 @@ SET LOCAL lock_timeout = '10s';
 
 CREATE TABLE IF NOT EXISTS public.contract_flags (
   conference_id   integer NOT NULL REFERENCES public.conferences(id) ON DELETE CASCADE,
-  field           text NOT NULL,                       -- 'tiers' for prices, else the conference column / evidence field name
+  field           text NOT NULL,                       -- 'pricing_tiers' for prices (database.PRICING_FLAG_FIELD), else the conference column name
   source_id       integer NOT NULL,
   reason_code     text NOT NULL,                       -- e.g. stored_tiers_kept_unconfirmed, stored_value_kept_unconfirmed
   detail          text,

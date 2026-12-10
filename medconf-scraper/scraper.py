@@ -218,9 +218,10 @@ def _session_cities(places: list) -> tuple:
 
 def _session_parent_place(places: list, venues: list) -> Dict[str, Any]:
     """OR-TA (owner Q1, 2026-12-10): the parent place of a course derived from its future sessions when they name exactly
-    ONE city (after _session_cities' junk filter): {city, region (when the gazetteer knows it)} plus `venue_name` when every
-    future session that names a venue names the same one (never invented). {} otherwise. The data contract evidences the
-    result from the same sessions (data_contract.session_evidence) - a city a junk session contradicts is not evidenced."""
+    ONE city (after _session_cities' junk filter): {city} plus `venue_name` when every future session that names a venue names
+    the same one (never invented). {} otherwise. No region (OR-FW1 N2): database.py's normaliser derives it from the city
+    that actually lands (a city the contract refuses takes no region with it). The data contract evidences the result from
+    the same sessions (data_contract.session_evidence) - a city a junk session contradicts is not evidenced."""
     cities, _regions, _named = _session_cities(places)
     named = [v for v in venues if isinstance(v, str) and v.strip()]
     vs = [data_contract.session_place_value(v) for v in named]
@@ -228,9 +229,6 @@ def _session_parent_place(places: list, venues: list) -> Dict[str, Any]:
         return {}                                   # several cities, or a session held online: no parent place from them
     c = next(iter(cities.values()))
     out: Dict[str, Any] = {"city": c["label"]}
-    region = (_ranked(c["regions"]) or [None])[0]
-    if region:
-        out["region"] = region
     if vs and len({v.casefold() for v in vs}) == 1:
         out["venue_name"] = vs[0]
     return out
@@ -1291,7 +1289,11 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                 changes.pop("archived")                  # un-archived below, through the contract (logged)
             if changes:
                 if cx is not None:
-                    update_conference(existing["id"], changes, ctx=ctx, existing=_existing_row(existing))
+                    # OR-FW1 (N1): the values tonight's read returned unchanged re-confirm (clear) their kept-unconfirmed flags
+                    confirmed = sorted(k for k, v in cleaned.items()
+                                       if k not in changes and not _empty(v) and existing.get(k) == v)
+                    update_conference(existing["id"], changes, ctx=ctx, existing=_existing_row(existing),
+                                      confirmed=confirmed)
                 else:
                     update_conference(existing["id"], changes)
             conference_id = existing["id"]

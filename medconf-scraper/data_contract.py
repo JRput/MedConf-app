@@ -147,9 +147,10 @@ Abstracts:          ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE (same date on >= SIT
                     the source and not on this event's own page) (keep-old; abstract_open -> False - FW5 LOW b: also when
                     only an abstract_deadline_note is left, unless an own_page / STRONG text shows an open call; a new note
                     of that write is then refused).
-CPD:                CPD_OUT_OF_RANGE (0 < points <= CPD_MAX_PER_DAY x days; keep-old). OR-TA: days of a course with future
-                    sessions = its longest single future session (end - start + 1); an unknown length (no dates, sessions
-                    without an end) allows more than one day's cap only when the value is on the own page next to its label.
+CPD:                CPD_OUT_OF_RANGE - OR-FW1: a value <= 0 / not a number (a specific rule: keep-old). Over CPD_MAX_PER_DAY x
+                    days (a course with future sessions: its longest single future session) the value needs its CPD label on
+                    the own page: evidenced -> kept; unevidenced NEW -> refused (CPD_OUT_OF_RANGE, keep-old); unevidenced
+                    STORED -> kept, flagged 'over N per day' (a cap cannot prove a value wrong).
 Descriptions:       DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY (description_quality harmful reason),
                     DESCRIPTION_NOT_DESCRIBING (describes_event_strict) (keep-old).
 Classification:     CLASSIFICATION_RECOMPUTED (event_type set from the degree rule).
@@ -178,7 +179,8 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-10.1"   # OR-TA: stored-value rule on every field, session evidence, course CPD length, footer-address rule
+CONTRACT_VERSION = "2026-12-10.2"   # OR-FW1: CPD cap never removes a stored value; footer rule needs a different labelled city
+# 2026-12-10.1 OR-TA: stored-value rule on every field, session evidence, course CPD length, footer-address rule
 # 2026-12-09.7 FW10: readers fixed (BTOG cell lines, RCSEng member / bundle prices, EANM UCG pass tabs) - extracted payloads change
 # 2026-12-09.4 FW7: stored tiers judged only when their evidence page was read tonight; fee-rule ticket exemptions (breakfast seminar, delegate symposium, level/package access)
 # 2026-12-09.3 FW6: fee deny additions (sponsor levels, slots, publication, certificates, CME add-ons, basket lines), empty-parse stored-tier evidence, main-content chrome rule
@@ -1030,29 +1032,69 @@ def _labelled_places(ctx: "ContractContext") -> List[str]:
     return [p for p in out if len(re.findall(r"[A-Za-z]", p)) >= 3]
 
 
-def _footer_only_place(value, ctx: "ContractContext") -> bool:
-    """OR-TA specific rule (owner: "footer or registered-office address"): the event's own page (1) prints the stored place
-    only where a place cannot be evidenced - on registered-office / company-number / head-office / copyright lines
-    (evidence._EXCLUDED_PLACE_LINE_RX) or, when the page's main content is known, outside it (site footer / nav chrome) -
-    and (2) states ANOTHER place under a place label in its main content that does not contain the stored one (ATOM #1934:
-    RCR's footer address + London; "Location of the event: We The Curious ... Bristol"). Both are positive evidence that the
-    stored value is the footer's, not the event's. A place the page does not print at all, or a footer place on a page that
-    states no other place, is NOT this rule (missing evidence: kept, flagged)."""
+def _city_of(text) -> Optional[str]:
+    """The city location.normalise resolves `text` (a venue / address line) to, folded; None when it resolves none."""
+    try:
+        import location
+        res = location.normalise(text, None, None, text, None, None)
+        return _fold_value(res.city) or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _segments(place: str) -> List[str]:
+    """The folded place and its comma segments with >= 5 characters and a letter (the venue / street parts of a label)."""
+    out = [_fold_value(place)] + [_fold_value(x) for x in str(place or "").split(",")]
+    return [x for x in out if len(x) >= 5 and re.search(r"[a-z]", x)]
+
+
+def _footer_only_place(value, ctx: "ContractContext", stored_city=None, venue_text=None, field: str = "city") -> bool:
+    """OR-TA specific rule (owner: "footer or registered-office address"), narrowed by OR-FW1. True only when ALL hold:
+    (1) the event's own page prints the stored place, but never where a place can be evidenced - every occurrence sits on a
+        registered-office / company-number / head-office / copyright line (evidence._EXCLUDED_PLACE_LINE_RX) or, when the
+        page's main content is known, outside it (site footer / nav chrome);
+    (2) the page's main content states a place under a place label (_labelled_places), every one of which resolves
+        (location.normalise / its gazetteer) to a city DIFFERENT from the stored one - for a city the stored city; for a
+        venue the city the stored venue / its footer lines resolve to, else the stored city (SAM #2829: a registered office
+        in Eastleigh stored as the venue of a Middlesbrough course whose city is right);
+    (3) no footer line that prints the stored place also holds the labelled venue / street text or the row's own venue
+        (`venue_text`) - an event at the organiser's own building (RCGP: "Venue / RCGP, 30 Euston Square"; footer
+        "30 Euston Square, London NW1 2FB") keeps its London.
+    ATOM #1934: footer "The Royal College of Radiologists / 63 Lincoln's Inn Fields / London WC2A 3JW", "Location of the
+    event: We The Curious ... Bristol BS1 5DB" -> the stored London / RCR address go. Anything else is not this rule (a
+    stored value the page does not confirm is kept, flagged)."""
     want = _fold_value(value)
     if len(want) < 3:
         return False
     rx = re.compile(r"(?<![a-z0-9])" + r"\s+".join(map(re.escape, want.split())) + r"(?![a-z0-9])")
-    seen = False
+    footer_lines: List[str] = []
     try:
         for e in ctx.own_page():
             if rx.search(_evidence.fold(_evidence._place_text(e))):
                 return False                         # printed where a place counts: not a footer value
-            if rx.search(_evidence.fold(e.text or "")):
-                seen = True
-        if not seen:
+            text = e.text or ""
+            ftext = _evidence.fold(text)
+            for m in rx.finditer(ftext):
+                ls = text.rfind("\n", 0, m.start()) + 1
+                le = text.find("\n", m.end())
+                footer_lines.append(text[ls: len(text) if le < 0 else le])
+        if not footer_lines:
             return False
         others = _labelled_places(ctx)
-        return bool(others) and not any(rx.search(_evidence.fold(p)) for p in others)
+        if not others:
+            return False
+        ffooter = " ".join(_fold_value(x) for x in footer_lines)
+        guard = [g for p in others for g in _segments(p)] + (_segments(venue_text) if venue_text else [])
+        if any(g in ffooter for g in guard):
+            return False                             # the footer line holds the event's own venue: its city is the event's
+        labelled = [_city_of(p) for p in others]
+        if not labelled or None in labelled:
+            return False                             # a labelled place we cannot place proves nothing
+        if field == "venue_name":
+            ref = _city_of(value) or _city_of(", ".join(footer_lines)) or _fold_value(stored_city)
+        else:
+            ref = _fold_value(value) or _city_of(", ".join(footer_lines))
+        return bool(ref) and all(c != ref for c in labelled)
     except Exception:  # noqa: BLE001 - uncertainty keeps the stored value
         return False
 
@@ -1155,23 +1197,25 @@ def _evidence_rules(w: _Work) -> None:
                                  or _evidence.find("abstract_deadline", _date(o).isoformat(), own) is not None))
                 elif ev is not None:
                     w.evid["abstract_deadline"] = ev.as_field_evidence(_method(ctx, "abstract_deadline", ev), ctx.today.isoformat())
-    # CPD range. OR-TA: a course's start / end are its NEXT and LAST session (the span of the whole schedule, not a length), so
-    # a course with future sessions is judged on its LONGEST single future session (end - start + 1, min 1). A length that
-    # cannot be known (no dates; sessions without an end date) keeps the per-day cap unless the value is printed next to its
-    # CPD label on the event's own page (Resus GIC #1547 "can claim 15 CPD points", undated). 0 / negative is always out.
+    # CPD range. OR-FW1 (owner rule: a cap cannot prove a value wrong): only CPD <= 0 / not a number is a specific rule (a
+    # stored value goes, a new one is refused). Over the per-day cap (CPD_MAX_PER_DAY x the event's length - a course with
+    # future sessions: its LONGEST single future session, not the schedule's span) the value must be printed next to its CPD
+    # label on the event's own page (a line or this event's table row): evidenced -> accepted, new or stored; an unevidenced
+    # STORED value is kept, flagged 'over N per day'; an unevidenced NEW value is refused (a stored one beside it stays).
     if w.cur("cpd_points") not in (None, ""):
         days, known = _cpd_days(w)
-
-        def cpd_ok(v) -> bool:
-            if not _safe(lambda x: float(x) > 0, v):
-                return False
-            if _safe(lambda x: float(x) <= CPD_MAX_PER_DAY * days, v):
-                return True
-            return not known and _safe(lambda x: _evidence.find("cpd_points", x, own, title=title) is not None, v)
-
-        if not cpd_ok(w.cur("cpd_points")):
-            w.reject("cpd_points", CPD_OUT_OF_RANGE,
-                     f"{w.cur('cpd_points')} points for {days if known else 'an unknown number of'} day(s)", old_ok=cpd_ok)
+        cap = CPD_MAX_PER_DAY * days
+        positive = lambda v: _safe(lambda x: float(x) > 0, v)                      # noqa: E731
+        cpd = w.cur("cpd_points")
+        if not positive(cpd):
+            w.reject("cpd_points", CPD_OUT_OF_RANGE, f"{cpd!r} is not a positive number of points", old_ok=positive)
+        elif not _safe(lambda x: float(x) <= cap, cpd) and _evidence.find("cpd_points", cpd, own, title=title) is None:
+            why = (f"over {CPD_MAX_PER_DAY} per day: {cpd} points for {days if known else 'an unknown number of'} day(s), "
+                   f"not next to its CPD label on the event's own page")
+            if w.is_new("cpd_points"):
+                w.reject("cpd_points", CPD_OUT_OF_RANGE, why, old_ok=positive)
+            else:
+                w.flag("cpd_points", why)
     # evidence: venue first (a city may lean on its evidenced venue), then city, abstract deadline, CPD
     is_course = str(w.cur("event_type") or "") == "course"
     for f in EVIDENCE_FIELDS:
@@ -1200,7 +1244,8 @@ def _evidence_rules(w: _Work) -> None:
         # a specific rule, not missing evidence: the page prints the stored place only in its footer / registered-office
         # lines and states another place under a place label (_footer_only_place)
         footer = (f in ("venue_name", "city") and stored not in (None, "") and identified
-                  and _footer_only_place(stored, ctx))
+                  and _footer_only_place(stored, ctx, stored_city=w.old.get("city"),
+                                         venue_text=w.cur("venue_name") if f == "city" else None, field=f))
         if footer:
             w.reject(f, LOCATION_FOOTER_ADDRESS, f"{stored!r} is printed only in the page footer / a registered-office line",
                      mode="null")

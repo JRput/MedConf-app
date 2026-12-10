@@ -508,6 +508,7 @@ def insert_conference(data: Dict[str, Any], ctx=None) -> Optional[int]:
     if verdict.reject_row:
         return None
     row = dict(verdict.row)
+    _place_companions_follow(row, data, None, label)
     if verdict.evidence:
         row["field_evidence"] = _merge_field_evidence(None, verdict) or dict(verdict.evidence)
     response = supabase.table("conferences").insert(row).execute()
@@ -517,7 +518,29 @@ def insert_conference(data: Dict[str, Any], ctx=None) -> Optional[int]:
     return conference_id
 
 
-def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existing: Optional[Dict[str, Any]] = None) -> None:
+def _place_companions_follow(row: Dict[str, Any], proposed: Dict[str, Any], existing: Optional[Dict[str, Any]],
+                             label: str) -> None:
+    """OR-TA / OR-FW1 (N2): region / country follow the place that is actually STORED. The normaliser derived them from the
+    proposed venue / city before the contract ran; when the contract then refused or removed that place (a city derived from
+    sessions without evidence, a multi-city parent, a footer address), they are re-derived from the final row - a region never
+    lands without its city."""
+    base = existing or {}
+    landed = lambda k: row[k] if k in row else base.get(k)                  # noqa: E731
+    moved = any(k in proposed and proposed[k] not in (None, "") and landed(k) != proposed[k] for k in ("city", "venue_name"))
+    gone = any(k in row and row[k] in (None, "") and base.get(k) not in (None, "") for k in ("city", "venue_name"))
+    if not (moved or gone):
+        return
+    try:
+        merged = {**base, **row}
+        loc = _normalise_location({"city": merged.get("city"), "venue_name": merged.get("venue_name"), "region": None},
+                                  "conferences", label, base=base)
+        row.update({c: loc[c] for c in ("region", "country") if c in loc})
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"location normaliser failed after the contract on {label} ({type(e).__name__}: {e})")
+
+
+def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existing: Optional[Dict[str, Any]] = None,
+                      confirmed: Optional[Iterable[str]] = None) -> None:
     """Update an existing conference record with changed fields.
 
     A `description` in the change set is never written to the table: it is saved as source text (see _source_text_of); a
@@ -530,7 +553,9 @@ def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existi
     Contract ON for the row's source: `ctx` is required; the stored row (`existing`, else read) is merged with the change
     set and judged by data_contract.check_conference; every rejected / replaced value is copied to data_quarantine first;
     the verdict row (with the recomputed classification) and the merged field_evidence are written. A refused row writes
-    nothing. OFF: `ctx` / `existing` are ignored, behaviour as before."""
+    nothing. OFF: `ctx` / `existing` are ignored, behaviour as before.
+    `confirmed` (OR-FW1 N1, contract ON only): columns tonight's read returned with their stored value (not in `data`, which
+    holds changes only) - their kept-unconfirmed flags are cleared unless this write flags them again."""
     on, source_id = _contract_on_for(conference_id, existing, data, ctx=ctx)
     data.pop("_desc_blanked", None)
     had_changes = bool(data)
@@ -542,7 +567,7 @@ def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existi
         if not data:
             return                      # nothing but the description changed: no row write, no updated_at bump
     if on:
-        _update_conference_contract(conference_id, data, ctx, existing, source_id)
+        _update_conference_contract(conference_id, data, ctx, existing, source_id, confirmed)
         return
     if any(k in data for k in _LOCATION_KEYS):
         try:
@@ -573,7 +598,7 @@ def _norm_time(v: Any) -> Optional[str]:
 
 
 def _update_conference_contract(conference_id: int, data: Dict[str, Any], ctx, existing: Optional[Dict[str, Any]],
-                                source_id: Any) -> None:
+                                source_id: Any, confirmed: Optional[Iterable[str]] = None) -> None:
     label = f"id={conference_id}"
     data.pop("description", None)            # never reaches the table (update_conference already took it out as source text)
     ctx = _need_ctx(ctx, f"update_conference {label}", source_id)
@@ -612,16 +637,8 @@ def _update_conference_contract(conference_id: int, data: Dict[str, Any], ctx, e
             continue                                   # a specific rule removed it (its code is on the quarantine copy)
         row.pop(k, None)
         extra.append((k, stored, "extractor returned no value"))
-    if any(row.get(k, "-") in (None, "") and existing.get(k) not in (None, "") for k in ("city", "venue_name")):
-        # the place went (a specific rule): region / country follow the place that is actually stored
-        try:
-            merged = {**existing, **row}
-            loc = _normalise_location({"city": merged.get("city"), "venue_name": merged.get("venue_name"), "region": None},
-                                      "conferences", label, base=existing)
-            row.update({c: loc[c] for c in ("region", "country") if c in loc})
-        except Exception as e:  # noqa: BLE001
-            logger.warning(f"location normaliser failed after the contract on {label} ({type(e).__name__}: {e})")
-    _conference_flags_after_judge(ctx, source_id, conference_id, existing, verdict, extra)
+    _place_companions_follow(row, data, existing, label)
+    _conference_flags_after_judge(ctx, source_id, conference_id, existing, verdict, extra, confirmed=confirmed)
     fe = _merge_field_evidence(existing, verdict)
     if fe is not None:
         row["field_evidence"] = fe
@@ -1885,9 +1902,12 @@ def clear_contract_flag(conference_id: Any, field: str, source_id: Any = None) -
 
 
 def _conference_flags_after_judge(ctx, source_id, conference_id, existing: Optional[Dict[str, Any]], verdict,
-                                  extra: Iterable = (), only_fields: Optional[Set[str]] = None) -> None:
+                                  extra: Iterable = (), only_fields: Optional[Set[str]] = None,
+                                  confirmed: Optional[Iterable[str]] = None) -> None:
     """Log / count and persist the verdict's kept-unconfirmed flags (+ `extra` (field, stored, detail) of the update path's
-    null guard); clear the flag of every field this write evidenced or that a specific rule removed."""
+    null guard); clear the flag of every field this write evidenced, that a specific rule removed, that a different value
+    replaced, or (OR-FW1 N1) that tonight's read returned again with its stored value (`confirmed`) - unless this write
+    flags it again."""
     flagged: Dict[str, tuple] = {}
     for r in getattr(verdict, "flags", None) or []:
         flagged[r.field] = (r.old_value, r.detail)
@@ -1902,7 +1922,8 @@ def _conference_flags_after_judge(ctx, source_id, conference_id, existing: Optio
         record_contract_flag(ctx, conference_id, f, data_contract.STORED_VALUE_KEPT_UNCONFIRMED, detail, stored, source_id)
     done = set(verdict.evidence or {})
     done |= {f for f, v in (verdict.row or {}).items()
-             if v in (None, "") and (existing or {}).get(f) not in (None, "")}
+             if v != (existing or {}).get(f) and not (v in (None, "") and (existing or {}).get(f) in (None, ""))}
+    done |= {f for f in (confirmed or ()) if (existing or {}).get(f) not in (None, "")}
     for f in done - set(flagged):
         if only_fields is None or f in only_fields:
             clear_contract_flag(conference_id, f, source_id)

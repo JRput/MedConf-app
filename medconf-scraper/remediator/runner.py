@@ -329,6 +329,20 @@ def _db_row(row: Optional[dict]) -> Optional[dict]:
     return {k: v for k, v in row.items() if not str(k).startswith("_")}
 
 
+# OR-FW1 (N3): explorer audit-trail notes that mean a fee / registration candidate was NOT read this run (a fetch failed,
+# the walk's fetch budget ran out, a vision / LLM step that reads fee tables failed). Level 2: a page the identity gate
+# rejected (subpage_rejected / *_identity_rejected) was read and judged, so it does not make the walk incomplete.
+_INCOMPLETE_WALK_NOTES = ("explore_budget_exhausted", "pdf_fetch_failed", "external_fetch_failed", "vision_failed",
+                          "llm_classify_failed")
+
+
+def _fee_walk_incomplete(result) -> bool:
+    """True when the explorer result's audit trail shows a fee candidate it could not read (_INCOMPLETE_WALK_NOTES)."""
+    trail = getattr(result, "audit_trail", None)
+    notes = getattr(trail, "notes", None) or []
+    return any(m in str(n) for n in notes for m in _INCOMPLETE_WALK_NOTES)
+
+
 def _method_tag(method: Optional[str]) -> str:
     """field_evidence method for a fixer / explorer method string: 'vision' and 'llm' values are the lower-confidence
     ones (the nightly accuracy sample always includes them); everything else is 'remediator'."""
@@ -436,7 +450,7 @@ def _evidence_columns(field: str, ev: tuple) -> dict:
 
 def _patch_row(supabase, conference_id: int, field: str, value: Any,
                expected: Any = None, replace: bool = False, evidence=None, row: Optional[dict] = None,
-               ctx=None, method: str = "remediator") -> bool:
+               ctx=None, method: str = "remediator", partial_read: bool = False) -> bool:
     """Apply one patch to the conferences row (or its tiers). Returns True only if it landed.
 
     Every write goes through database.py (Brief F4; `supabase` is accepted for call-site compatibility and
@@ -445,6 +459,8 @@ def _patch_row(supabase, conference_id: int, field: str, value: Any,
     `remediator_insert_tiers` / `remediator_replace_tiers` (the atomic tier RPCs behind `check_tiers`).
     `ctx` is the ContractContext (required by database.py for a contract-on source, None otherwise);
     `method` is the field_evidence method ('remediator' | 'llm' | 'vision').
+    `partial_read` (OR-FW1 N3): the explorer's fee walk was incomplete (_fee_walk_incomplete) - a replace then keeps the
+    stored tiers (database.remediator_replace_tiers, the stored-tier rule).
     """
     if field == "description":
         # Only the description writer publishes conferences.description (description_backup.write_with_backup; owner update 3,
@@ -481,8 +497,11 @@ def _patch_row(supabase, conference_id: int, field: str, value: Any,
                                     written_by="remediator")
             if not rows:
                 return False
-            write = db.remediator_replace_tiers if replace else db.remediator_insert_tiers
-            n = write(conference_id, rows, ctx, existing or {"id": conference_id})
+            if replace:
+                n = db.remediator_replace_tiers(conference_id, rows, ctx, existing or {"id": conference_id},
+                                                partial_read=partial_read)
+            else:
+                n = db.remediator_insert_tiers(conference_id, rows, ctx, existing or {"id": conference_id})
             if not (isinstance(n, int) and not isinstance(n, bool) and n > 0):
                 return _skip_changed(conference_id, field)
             return True
@@ -934,7 +953,8 @@ def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -
                               expected=row if field == "abstract_status" else row.get(field),
                               replace=(field == "pricing"
                                        and row.get("_pricing_gap_kind") in ("zero", "partial")),
-                              evidence=ev, row=row, ctx=ctx, method=tag):
+                              evidence=ev, row=row, ctx=ctx, method=tag,
+                              partial_read=(field == "pricing" and _fee_walk_incomplete(result))):
                     if contract and field not in ("pricing", "abstract_status"):
                         row[field] = value      # later fields of this row are judged against what was just written
                     patches_applied.append({
