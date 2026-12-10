@@ -1197,13 +1197,48 @@ def _refused_as_junk(t: Dict[str, Any], rejected) -> bool:
     return False
 
 
+def _amount_line_label(text: str, pos: int) -> str:
+    """FW10b: the page line the amount at `pos` was found on, up to the amount; when that holds no label (a table cell /
+    HTML row rendered as 'label\n£85'), the previous non-empty line - the row's label - is taken with it."""
+    ls = text.rfind("\n", 0, pos) + 1
+    before = text[ls:pos]
+    if len(re.findall(r"[A-Za-z]", before)) >= 3 or ls == 0:
+        return before
+    prev_end = ls - 1
+    while prev_end > 0:
+        pls = text.rfind("\n", 0, prev_end) + 1
+        prev = text[pls:prev_end]
+        if prev.strip():
+            return prev + " " + before
+        prev_end = pls - 1
+    return before
+
+
 def _stored_tier_still_on_page(t: Dict[str, Any], conf: Dict[str, Any], ctx) -> bool:
     """FW10: data_contract.check_tiers keeps the stored tier on tonight's corpus = its amount sits next to its label in a fee
-    section of tonight's own_page / STRONG texts. A tier that cannot be judged counts as still shown (fail closed: keep)."""
+    section of tonight's own_page / STRONG texts. FW10b: and the page line that amount was found on is itself a ticket line -
+    a line naming a junk class (fee_rules.deny_reason in _JUNK_REFUSAL_CODES: dinner / social, hotel, sponsor, refund /
+    admin, travel grant, side charge, centre charge ...) is an old mislabel of a non-ticket charge (BTOG 'per day Conference'
+    £85 = 'Conference Dinner (all) £85') and does not shield the replacement. A tier that cannot be judged counts as still
+    shown (fail closed: keep)."""
     probe = {k: v for k, v in t.items()
              if k not in _ROW_BOOKKEEPING_COLUMNS and k not in ("evidence_text", "written_by", "written_at", "conference_id")}
     try:
-        return bool(data_contract.check_tiers([probe], conf, ctx).kept)
+        if not data_contract.check_tiers([probe], conf, ctx).kept:
+            return False
+        label = re.sub(r"\s+", " ", str(probe.get("tier_label") or "")).strip()
+        cur = money.normalize_currency(probe.get("currency"))
+        social = fee_rules._is_social(conf)
+        ev, _why = data_contract._ticket_evidence(probe, label, float(probe.get("price_gbp")), cur, ctx,
+                                                  fee_rules.event_years_of(conf), social)
+        if ev is None or getattr(ev, "kind", None) == "structured" or getattr(ev, "source_text", None) is None:
+            return True
+        d = fee_rules.deny_reason(_amount_line_label(ev.source_text, ev.pos), social_event=social)
+        if d and d[0] in _JUNK_REFUSAL_CODES:
+            logger.info(f"stored tier {label[:40]!r} {probe.get('price_gbp')}: the page line is a {d[0]} line "
+                        f"({d[1]!r}) - not a ticket still on the page")
+            return False
+        return True
     except Exception:  # noqa: BLE001 - uncertainty keeps the stored price (owner rule)
         logger.warning(f"stored tier {str(t.get('tier_label'))[:40]!r} could not be judged; kept", exc_info=True)
         return True

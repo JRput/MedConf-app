@@ -442,3 +442,61 @@ def test_fw10_preflight_shows_the_condition_and_the_labels(world):
     assert ku["conditions"] == {STILL: 1} and ku["examples"][0]["still_on_page"] == "Member 135 GBP"
     md = "\n".join(cp._render_source(report))
     assert STILL in md and "still on the page: Member 135 GBP" in md
+
+
+# ============================================================================================ FW10b: the line must be a ticket
+# Live dry run on 56ea20b: BTOG #1628 frozen by `stored_price_still_on_page_labels=per day Conference 85.0 GBP` - an old
+# mislabel of the page row 'Conference Dinner (all) | £85' (rendered label line, then the amount line). The amount's own page
+# line names a junk class, so it does not shield the owner's five-price set.
+BTOG_URL = "https://btog.org/25th-btog-annual-conference-2027/"
+BTOG_ROW = dict(id=1628, source_id=14, conference_name="25th BTOG Annual Conference 2027", source_url=BTOG_URL,
+                start_date="2027-03-03", end_date="2027-03-05")
+# the live page fetched 2026-12-09 (committed fixture), rendered exactly as scraper._evidence_corpus builds the own page
+from test_fw5_review_fixes import own_html as _own_html          # noqa: E402
+from pathlib import Path as _Path                                 # noqa: E402
+BTOG_PAGE = _own_html(BTOG_URL, (_Path(__file__).parent / "test_fixtures/fw10/btog_1628_2026-12-09.html").read_text("utf-8"))
+BTOG_FIVE = [("Concessionary rate for All Nurses, AHPs, Screening and Clinical Trial Personnel and All Drs before CCT "
+              "completion including Medical Students", 330),
+             ("Full rate for Drs with CCT - Consultants, Academic Professors and other senior personnel", 600),
+             ("Per day charge for concessionary and full rate", 220), ("Non-profit and patient group rate", 330),
+             ("Non-sponsors industry rate", 360)]
+
+
+def _btog(monkeypatch, stored, proposals):
+    return _run(monkeypatch, [dict(x, conference_id=1628, evidence_url=BTOG_URL) for x in stored],
+                proposals=[tier(lab, p, evidence_url=BTOG_URL) for lab, p in proposals], corpus=[BTOG_PAGE],
+                conf=row(**BTOG_ROW))
+
+
+def test_fw10b_btog_dinner_mislabel_does_not_shield_the_five_price_set(monkeypatch, on):
+    """red on the FW10 code: stored 'per day Conference' £85 is found next to 'Conference Dinner (all)' (a fee_social line)
+    -> not a ticket still on the page; the owner's five prices replace the old set."""
+    stored = [_st("Student", 330, 7), _st("Full rate", 600, 8), _st("Per day charge", 220, 9),
+              _st("per day Conference", 85, 10), _st("Non-profit and patient group rate", 330, 11)]
+    sb, res = _btog(monkeypatch, stored, BTOG_FIVE)
+    assert sorted(p for _l, p in now(sb)) == [220.0, 330.0, 330.0, 360.0, 600.0]
+    assert removed(sb)["per day Conference"] == database.REPLACED_BY_CONTRACT and flags() == 0 and res["removed"] == 5
+
+
+def test_fw10b_genuine_btog_non_sponsor_rate_still_shields(monkeypatch, on):
+    """guard: 'Non-sponsors industry rate £360 +VAT per day' is a ticket line (non-sponsor = not a sponsor) -> a read that
+    drops it keeps the stored set."""
+    stored = [_st("Full rate", 600, 8), _st("Non-sponsors industry rate", 360, 12)]
+    sb, _ = _btog(monkeypatch, stored, BTOG_FIVE[:4])
+    assert unchanged(sb, [dict(x, conference_id=1628, evidence_url=BTOG_URL) for x in stored]) and flags() == 1
+
+
+def test_fw10b_genuine_member_rate_on_its_own_line_still_shields(monkeypatch, on):
+    """guard: RCSEng-like 'Member' / '£135' rendered on two lines (HTML table) still counts as on the page."""
+    stored = [_st("Member", 135, 7), _st("Non-member", 180, 8)]
+    page = _page("Member", "£135", "Non-member", "£180", head="Course fees")
+    sb, _ = _run(monkeypatch, stored, proposals=[tier("Non-member", 180)], corpus=[page])
+    assert unchanged(sb, stored) and flags() == 1
+
+
+def test_fw10b_genuine_eanm_package_still_shields(monkeypatch, on):
+    """guard: EANM-like in-person 'Delegate/Listener Package $249' still printed, tonight only the virtual packages."""
+    stored = [_st("Delegate/Listener Package", 249, 7, "USD"), _st("Virtual Package", 99, 8, "USD")]
+    page = _page("Delegate/Listener Package", "$249", "Virtual Package", "$99")
+    sb, _ = _run(monkeypatch, stored, proposals=[tier("Virtual Package", 99, "USD")], corpus=[page])
+    assert unchanged(sb, stored) and flags() == 1
