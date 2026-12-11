@@ -705,6 +705,7 @@ class AgentLoop:
         submission field empty, classify the already-loaded detail page text and,
         failing that, follow ONE call-for-papers link. Extractor values always
         win. Never raises."""
+        self._cfp_not_followed = None
         try:
             if (merged.get("abstract_deadline") or merged.get("abstract_deadline_note")
                     or merged.get("abstract_open") is True):
@@ -729,7 +730,17 @@ class AgentLoop:
                 if cfp_host and any(cfp_host == h or cfp_host.endswith("." + h) for h in forbidden):
                     logger.info(f"  submission link skipped: forbidden host {cfp_host}")
                     html = ""
-            hit = classify_page_submission(text, html, url, date.today(), start)
+            from extractors import abstract_classifier as _ac
+            followed = []
+
+            def _fetch(link):
+                followed.append(link)
+                return _ac._default_fetcher(link)
+            hit = classify_page_submission(text, html, url, date.today(), start, fetcher=_fetch)
+            if not followed:
+                # OR-FW6: this row's page was classified and its call-for-papers link NOT followed (the page text did not
+                # advertise a programme: ACPGBI's link sits in a hidden nav menu) -> discovery may still try that link
+                self._cfp_not_followed = url
             if not hit:
                 return
             is_open, deadline, note, source = hit
@@ -782,7 +793,14 @@ class AgentLoop:
             skip = []
             try:  # _ensure_submission_info already followed this call-for-papers link
                 from extractors.abstract_classifier import find_call_for_papers_link
-                skip.append(find_call_for_papers_link(html, base))
+                cfp = find_call_for_papers_link(html, base)
+                # OR-FW6: unless it classified THIS row's page and did not follow the link (never a host the extractor
+                # forbids); the page discovery then fetches is judged by page_identity for this row like any other
+                forbidden = getattr(self.extractor, "FORBIDDEN_HOSTS", ()) or ()
+                host = (urlparse(cfp or "").hostname or "").lower()
+                if not (getattr(self, "_cfp_not_followed", None) == url and cfp
+                        and not any(host == h or host.endswith("." + h) for h in forbidden)):
+                    skip.append(cfp)
             except Exception:
                 pass
             if getattr(self, "_vision_ledger", None) is None:

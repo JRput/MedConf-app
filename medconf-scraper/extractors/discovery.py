@@ -1218,6 +1218,51 @@ def _fee_heading(html: str) -> Optional[str]:
     return None
 
 
+_SLUG_EXT_RE = re.compile(r"\.(?:aspx?|html?|php|jsp|cfm)$")
+OWN_SLUG_MIN_RUN = 3        # OR-FW6 (Level 2): shared leading slug tokens, a row year and >= 2 non-number tokens among them
+
+
+def _slug_tokens(url: str) -> List[str]:
+    """The last path segment of `url`, lower-cased, file extension dropped, split on - _ . (OR-FW6)."""
+    seg = urlparse(url or "").path.lower().rstrip("/").rsplit("/", 1)[-1]
+    return [t for t in _TOKEN_SPLIT_RE.split(_SLUG_EXT_RE.sub("", seg)) if t]
+
+
+def _own_slug_subpage(row: dict, url: str, html: str, own: List[Tuple[str, str]], others: List[str]) -> bool:
+    """OR-FW6 (Level 2): a same-host page whose file name is the event's OWN slug run plus allow-listed section words only
+    (ACPGBI: event /events/1829/acpgbi_2027_annual_meeting_brighton -> /acpgbi_2027_annual_meeting_call_for_abstracts.aspx).
+    All of: the leading tokens shared by the page slug and the event slug number >= OWN_SLUG_MIN_RUN, include one of the
+    row's years and at least two non-number tokens (never the organiser acronym + year alone); the page slug's remainder
+    is section words only (SECTION_PHRASES); the event slug's remainder has no event-type word (a page of the meeting is
+    not the meeting's workshop); the row title AND the page's main heading both contain the shared run as a phrase; no
+    other shell title of the source contains it (two rows sharing the run -> neither, fail closed)."""
+    page = _slug_tokens(url)
+    title_n = _norm(row.get("conference_name"))
+    if not page or not title_n:
+        return False
+    years = row_years(row)
+    heads = [_norm(h) for h in _main_headings(html)]
+    for host, path in own:
+        if _host(url) != host:
+            continue
+        ev = _slug_tokens(path)
+        n = 0
+        while n < min(len(ev), len(page)) and ev[n] == page[n]:
+            n += 1
+        run, rest = page[:n], page[n:]
+        if n < OWN_SLUG_MIN_RUN or not rest or not any(t in years for t in run):
+            continue
+        if sum(1 for t in run if not t.isdigit()) < 2 or any(t in EVENT_TYPE_WORDS for t in ev[n:]):
+            continue
+        run_n = _norm(" ".join(run))
+        if not (_has(title_n, run_n) and any(_has(h, run_n) for h in heads)):
+            continue
+        if any(_has(o, run_n) for o in others) or not _only_section_words(rest, ""):
+            continue
+        return True
+    return False
+
+
 def page_identity(row: dict, url: str, html: str, text: str, *, own: Iterable[Tuple[str, str]],
                   via_hint: bool = False, shell_titles: Iterable[str] = ()) -> Tuple[str, str]:
     """(verdict, reason) for one FETCHED page. Decision order (first match wins):
@@ -1231,9 +1276,11 @@ def page_identity(row: dict, url: str, html: str, text: str, *, own: Iterable[Tu
                                                     (acronym row: WEAK acronym_row)
       4. body / nav text names another shell title                             -> WEAK other_shell_in_body
       5. url strictly under the event's own URL path                           -> STRONG own_path
+      5a. same-host file name = the event's own slug run + section words only  -> STRONG own_slug (OR-FW6)
       6. main heading == row title (+ only allow-listed section words)         -> STRONG heading_equals_title
       7. url came from an extractor DISCOVERY_HINTS entry (host checked)       -> STRONG hint
       8. otherwise                                                             -> WEAK no_strong_identity"""
+    own = list(own or ())
     title_n = _norm(row.get("conference_name"))
     others = _norm_shell_titles(row, shell_titles)
     year = str(row.get("start_date") or "")[:4]
@@ -1259,6 +1306,8 @@ def page_identity(row: dict, url: str, html: str, text: str, *, own: Iterable[Tu
         return WEAK, "other_shell_in_body"
     if _under_own_path(url, own):
         return STRONG, "own_path"
+    if _own_slug_subpage(row, url, html, own, others):
+        return STRONG, "own_slug"
     if any(r in ("equal", "section") for r in rels):
         return STRONG, "heading_equals_title"
     if via_hint:
