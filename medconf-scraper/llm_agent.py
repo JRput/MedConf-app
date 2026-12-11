@@ -126,6 +126,47 @@ def _same_page(a: Optional[str], b: Optional[str]) -> bool:
     return bool(host(pa)) and host(pa) == host(pb) and path(pa) == path(pb)
 
 
+class PageGone(Exception):
+    """RD3b: the event's own page answered HTTP 404/410, or says the event is cancelled. `error_page` makes
+    extract_detail_for_shell flag `_detail_error_page`, which scraper.py records as last_detail_outcome='error_page'."""
+    error_page = True
+
+
+# A "cancelled" status in a heading/title/banner. "cancellation policy/fees" never matches: `cancell?ed` needs the past
+# participle. Only the title, the main <h1> and short status-banner elements are read, never body prose.
+_CANCELLED_RX = re.compile(r"\b(?:cancell?ed|postponed\s+indefinitely|indefinitely\s+postponed)\b", re.I)
+_CANCEL_NEGATED_RX = re.compile(r"\b(?:if|unless|in\s+case|in\s+the\s+event)\b[^.]{0,40}\bcancell?ed\b|\bcancell?ed\s+(?:sessions?|talks?|bookings?|tickets?|registrations?)\b", re.I)
+
+
+_BANNER_RX = re.compile(
+    r"<(div|p|span|section|aside)\b[^>]*\bclass\s*=\s*[\"'][^\"']*(?:banner|alert|notice|status|cancel)[^\"']*[\"'][^>]*>(.*?)</\1>",
+    re.I | re.S)
+
+
+def page_cancelled(html: Optional[str]) -> bool:
+    """True when the page's <title>, first <h1> or a prominent status banner says the event is cancelled."""
+    if not html or not isinstance(html, str):
+        return False
+    import html as _html
+    def _txt(frag):
+        return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", frag))).strip()
+    texts = []
+    try:
+        m = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
+        if m:
+            texts.append(_txt(m.group(1)))
+        m = re.search(r"<h1\b[^>]*>(.*?)</h1>", html, re.I | re.S)
+        if m:
+            texts.append(_txt(m.group(1)))
+        for m in list(_BANNER_RX.finditer(html))[:20]:
+            t = _txt(m.group(2))
+            if t and len(t) <= 160:
+                texts.append(t)
+    except Exception:  # noqa: BLE001
+        return False
+    return any(_CANCELLED_RX.search(t) and not _CANCEL_NEGATED_RX.search(t) for t in texts if len(t) <= 300)
+
+
 class _LeaveGuard:
     """N4: take one snapshot of the event's OWN page just before an extractor first navigates away from it.
 
@@ -446,6 +487,13 @@ class AgentLoop:
         try:
             if navigates:
                 self.browser.navigate(booking_url)
+                if getattr(self, "contract", False):
+                    # RD3b: the owner's archive rule needs to know the event's own page is GONE (HTTP 404/410) or says
+                    # the event is cancelled. 5xx / timeouts / challenges are ordinary failures (row kept + flagged).
+                    if getattr(self.browser, "last_status", None) in (404, 410):
+                        raise PageGone(f"HTTP {self.browser.last_status}")
+                    if page_cancelled(self._held_page()[0]):
+                        raise PageGone("page says the event is cancelled")
                 # Let a client-side page draw before it is snapshotted (bounded, adaptive: ~1 s for a page that is
                 # already complete). The snapshot is the description reader's source text.
                 try:

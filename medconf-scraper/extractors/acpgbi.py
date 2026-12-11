@@ -696,6 +696,13 @@ class ACPGBIExtractor(BaseExtractor):
             return
         try:
             import robots_gate
+            import safe_fetch
+            # RD5 security finding (SSRF): the URL comes from page content. http/https only and every resolved address
+            # must be public (no localhost / private / link-local / IP literal / file:); else the hop is skipped.
+            ok, why = safe_fetch.check_url_safe(org)
+            if not ok:
+                logger.info(f"ACPGBI: organiser URL not fetched ({why}), calendar values kept")
+                return
             if not robots_gate.allowed(org):
                 logger.info(f"ACPGBI: organiser page refused by robots.txt, calendar values kept ({urlparse(org).netloc})")
                 return

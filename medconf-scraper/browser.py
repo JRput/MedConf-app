@@ -30,6 +30,15 @@ _ANCHOR_RE = re.compile(r"<a\s[^>]*href=", re.I)
 _BLOCKED_STATUSES = {403, 429, 503}
 
 
+def _response_status(resp):
+    """HTTP status of a Playwright Response, or None (goto returns None for about:blank / same-document loads)."""
+    try:
+        st = getattr(resp, "status", None)
+        return st if isinstance(st, int) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def looks_like_challenge(html, status=None) -> bool:
     """True if `html` (and optional HTTP status) is a bot-challenge interstitial.
 
@@ -85,6 +94,9 @@ class BrowserController:
         # Fix wave 3 (C1): challenges met by navigate() itself (never bumped by extractors.http_fetch). scraper.py treats a
         # rise during one detail read as a degraded read (nothing written).
         self.nav_challenged_count = 0
+        # RD3b: HTTP status of the last main-frame navigation (None = unknown / transport failure). Read-only record of
+        # what the site answered; nothing about the request changes.
+        self.last_status = None
 
     def launch(self) -> None:
         """Launch a headless Chromium browser and open a blank page."""
@@ -101,18 +113,21 @@ class BrowserController:
         # Use 'load' instead of 'networkidle' to avoid hanging on pages with continuous network activity
         # 'load' waits for the load event, which is more reliable and faster
         # Add timeout to prevent indefinite hanging
+        self.last_status = None
         try:
-            self.page.goto(url, wait_until="load", timeout=SCRAPER_TIMEOUT_MS)
+            self.last_status = _response_status(self.page.goto(url, wait_until="load", timeout=SCRAPER_TIMEOUT_MS))
         except Exception as e:
             # If load fails, try domcontentloaded as fallback (faster, less reliable but better than hanging)
             try:
-                self.page.goto(url, wait_until="domcontentloaded", timeout=SCRAPER_TIMEOUT_MS)
+                self.last_status = _response_status(self.page.goto(url, wait_until="domcontentloaded", timeout=SCRAPER_TIMEOUT_MS))
             except Exception as e2:
                 # If both fail, log error but continue - page might still have usable content
                 import logging
                 logger = logging.getLogger("medconf-scraper")
                 logger.warning(f"Navigation timeout for {url}, attempting to get page content anyway: {str(e2)}")
         
+        if self._is_challenged():
+            self.last_status = None      # a challenge says nothing about whether the event page exists
         if self._is_challenged() and not self._on_alt_profile:
             self._wait_out_challenge()   # first time only: some clear on their own
         if self._is_challenged():

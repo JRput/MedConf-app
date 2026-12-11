@@ -16,6 +16,30 @@ TITLE = "4th International Conference on Advances in Gastroenterology and Hepato
 ORG_URL = "https://gastroconferences.example.org"
 
 
+@pytest.fixture(autouse=True)
+def _offline_safe_check(monkeypatch):
+    """The fixture organiser host is not resolvable offline: treat *.example.org as public, everything else is judged
+    by the real check."""
+    import safe_fetch
+    real = safe_fetch.check_url_safe
+    monkeypatch.setattr(safe_fetch, "check_url_safe",
+                        lambda u: (True, "") if (u or "").startswith("https://gastroconferences.example.org") else real(u))
+
+
+@pytest.mark.parametrize("bad", ["http://127.0.0.1/x", "http://localhost/x", "http://10.0.0.5/x",
+                                 "http://169.254.169.254/latest", "file:///etc/passwd", "ftp://example.com/x"])
+def test_rd5_unsafe_organiser_url_is_never_fetched(monkeypatch, bad):
+    fetched = []
+    monkeypatch.setattr(acpgbi, "fetch_html", lambda url, browser=None, loaded_page=None: fetched.append(url))
+    monkeypatch.setattr(acpgbi, "_external_organiser_url", lambda html: bad)
+    monkeypatch.setattr(robots_gate, "allowed", lambda u: True)
+    monkeypatch.setattr(robots_gate, "pace", lambda u: None)
+    ex = ACPGBIExtractor({"id": 37, "source_name": "ACPGBI"})
+    result = {"start_date": "2026-12-11"}
+    ex._apply_organiser_page(result, "<html></html>", {"title": TITLE}, "https://www.acpgbi.org.uk/events/1/x")
+    assert fetched == [] and result == {"start_date": "2026-12-11"}
+
+
 def _run(monkeypatch, detail, organiser, allowed=True, title=TITLE):
     fetched = []
 
