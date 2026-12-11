@@ -143,3 +143,22 @@ Baseline: worktree feat/data-accuracy ff'd to main 9155ccd, clean apart from own
 - 05:20 UTC — all-source before-snapshot (scratchpad switchon_before.json, 1893 live rows); **DATA_CONTRACT_SOURCES=all**; scrape-daily dispatched (run 48719989881; quarantine run id scraper-20261211). ACCURACY_GATE / DESCRIPTION_REWRITE unset.
 - 2026-12-11 06:28 UTC — switch-on run 48719989881 done (code 104b564). 111 value changes, all with reasons (reports/accuracy/switchon_diff_20261211.md; report reports/accuracy/switchon_report_20261211.md). Found: BTS 126 took over ERS 60 rows #2649/#2674 by URL (source_id, name, specialty, venue) → restored from the holding table (CAS, 7 values) → OR-FW10 (sonnet): row ownership guard. Red jobs: model probe (NVIDIA vision 503 outage), G2 ERA, H ARRS, I UKIO one-off listing miss; coverage gate red on FRESHNESS (> 10 d unread rows now count for every source) — clears over ≈ 7 nights or with a one-off --recheck-all (owner's call).
 - 2026-12-11 ~07:00 UTC — OR-FW10 DONE (sonnet) → `02f29de` (18 tests, 15 red on 104b564; suite 5681): foreign-row shells skipped + database refuses source_id changes for every writer (strict, no inactive-owner adoption). CLAUDE.md status updated. **STOPPED for the owner's review** (report reports/accuracy/switchon_report_20261211.md).
+
+## Wave FR — owner review follow-ups (2026-12-11)
+
+Owner review of the switch-on: **approved**. MDDUS #2055 verified correct (member-only course free for MDDUS hospital members). One fix round, then a one-off `--recheck-all` on GitHub Actions with a change report; ACCURACY_GATE stays off ≈ 1 week of nightly runs, then a health-page summary. **Stop for the owner's review after the recheck report.**
+
+Planner: Opus (no Fable/Astra named). Principles block: arm OFF (no flag file).
+Baseline: HEAD `edf4f5e`; pre-existing uncommitted owner files (never touched/staged by this wave): Conference_masterlist/wave1d/mddus.json, DIFFICULT_SOURCES.md, UX_ROADMAP/{BRIEF_C,DOMAIN_SWITCH,README}.md, reports/remediation/learned_patterns.json, untracked reports/.
+
+| id | tier | task | write set | status |
+|---|---|---|---|---|
+| FR1 | sonnet | money.find_amounts keeps every amount on suffix-currency lines ("130€ 250€") | money.py, test_fr1_money_suffix.py | dispatched |
+| FR2 | sonnet | ESICM "Member (2027 membership required)" €350 is a ticket (qualifier, not membership fee) | fee_rules.py, test_fr2_membership_qualifier.py | dispatched |
+| FR3 | opus | never replace a more complete stored venue/city with a less complete one unless the page shows a different place (ESC #1812, BSR #3272, ESP #2172) | data_contract.py (no version bump), database.py, test_fr3_location_completeness.py | dispatched |
+| FR4 | sonnet | scrape-daily `recheck_all` + `run_id` dispatch inputs; tools/accuracy_snapshot.py (scoped before/after + every quarantine change with reason) | .github/workflows/scrape-daily.yml, tools/accuracy_snapshot.py, test_fr4_snapshot.py | dispatched |
+| FR5 | sonnet | read-only diagnosis: ACPGBI #2631 fees $765/$525, #1969 dates, Vascular Society #3325 free+deposit, Derma Medical #2797/#2799/#2801 date moves | none (report only) | dispatched |
+| FR6 | sonnet | per-source fixes from FR5 (wave 2, after FR1/FR2) | extractors/acpgbi.py, vascularsociety.py, dermamedical.py (+ fee_rules if needed, after FR2) | pending |
+| FR7 | foreman | DIFFICULT_SOURCES.md AAP 147 + ERA 69; CONTRACT_VERSION bump; full suite; one blind opus review; commit + push | — | pending |
+| FR8 | foreman | before-snapshot → dispatch scrape-daily recheck_all (run id `recheck-20261211`) → after-snapshot → report → STOP | reports/accuracy/recheck_report_20261211.md | pending |
+| FR9 | later | ≈ 18 Dec: health-page summary after a week of nightly runs, ACCURACY_GATE still off | — | pending |

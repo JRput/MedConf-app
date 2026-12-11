@@ -337,7 +337,43 @@ def _strip_title_exhibition(text: str) -> str:
 
 
 
-def deny_reason(text: str, *, social_event: bool = False) -> Optional[Tuple[str, str]]:
+# FR2 (owner review 2026-12-11): "Member (2027 membership required)" (ESICM #2765, EUR 350) is a TICKET whose membership words
+# are an eligibility QUALIFIER, not a membership fee. Only the qualifier phrase is removed, and only when the rest of the text
+# still names a ticket category ("Member"); "2027 Membership", "Membership fee", "Join ESICM - membership" stay refused.
+_MEMBERSHIP_QUALIFIER_RX = re.compile(
+    r"(?:\b(?:valid|current|active)\s+)?(?:\b20\d\d\s+)?\bmembership\s+(?:is\s+|are\s+)?(?:required|needed|necessary|mandatory)\b|"
+    r"\b(?:requires?|requiring|needs?)\s+(?:a\s+|an\s+)?(?:(?:valid|current|active)\s+)?(?:20\d\d\s+)?membership\b|"
+    r"\bvalid\s+(?:20\d\d\s+)?membership\b(?!\s+(?:fees?|rates?|subscriptions?|dues|categories)\b)|"
+    r"\bmembership\s+must\s+be\s+(?:valid|current|active)\b", re.I)
+_MEMBER_CATEGORY_RX = re.compile(r"\b(?:non[- ]?)?members?\b(?!hip)", re.I)
+
+
+def _strip_membership_qualifiers(text: str) -> str:
+    rest = _MEMBERSHIP_QUALIFIER_RX.sub(" ", text or "")
+    if rest == (text or ""):
+        return text or ""
+    return rest if _MEMBER_CATEGORY_RX.search(rest) else (text or "")
+
+
+# FR6 (owner review 2026-12-11, Vascular Society #3325): "Registration · Free (refundable deposit)" is a FREE ticket whose
+# place is secured by a deposit that is handed back - the parenthetical is a qualifier, the amount is 0. Only the exact
+# parenthetical "(refundable deposit ...)" / "(fully refundable deposit ...)" is removed, and only when the rest of the label
+# is a free word plus a registration / ticket / attendance word and the amount is 0 (or not given). A bare "Refundable
+# deposit", "Deposit", "Registration - Deposit" or a priced "(refundable deposit)" label keeps its deny code.
+_REFUNDABLE_DEPOSIT_QUALIFIER_RX = re.compile(r"\(\s*(?:fully\s+)?refundable\s+deposit[^()]{0,60}\)", re.I)
+_FREE_WORD_RX = re.compile(r"\bfree\b|(?<![\w.])[£$€]\s?0(?:\.0+)?(?![\d.])", re.I)
+
+
+def _strip_refundable_deposit_qualifier(text: str, amount: Optional[float]) -> str:
+    if amount not in (None, 0, 0.0):
+        return text or ""
+    rest = _REFUNDABLE_DEPOSIT_QUALIFIER_RX.sub(" ", text or "")
+    if rest == (text or ""):
+        return text or ""
+    return rest if (_FREE_WORD_RX.search(rest) and _REG_WORD_RX.search(rest)) else (text or "")
+
+
+def deny_reason(text: str, *, social_event: bool = False, amount: Optional[float] = None) -> Optional[Tuple[str, str]]:
     """(reason code, matched words) when `text` (a label, or a label plus its line) is a non-ticket
     charge on the deny-list; None otherwise. Centre charges first (centre_charge.py, the Resus rule)."""
     if not text:
@@ -348,6 +384,8 @@ def deny_reason(text: str, *, social_event: bool = False) -> Optional[Tuple[str,
     t = _strip_includes(t)
     t = _strip_title_exhibition(t)
     t = _strip_hotel_qualifiers(t)
+    t = _strip_membership_qualifiers(t)
+    t = _strip_refundable_deposit_qualifier(t, amount)
     for code, rx in DENY_RULES:
         if code == FEE_SOCIAL and social_event:
             continue
@@ -470,14 +508,15 @@ def _other_year(text: str, years: Optional[Iterable[str]], start: Optional[date]
 
 
 def label_verdict(label: str, *, social_event: bool = False, event_years: Optional[Iterable[str]] = None,
-                  in_fee_table: bool = False, event_start: Optional[date] = None) -> Tuple[bool, Optional[str], str]:
+                  in_fee_table: bool = False, event_start: Optional[date] = None,
+                  amount: Optional[float] = None) -> Tuple[bool, Optional[str], str]:
     """(ok, reason code, detail) for one tier label. Order: deny-list, other year, ticket category.
     `in_fee_table`: the label is a row of a registration table (grid metadata / fee section) - a label
     that only carries a fee noun ("Non-profit and patient group rate") is then the event's own category."""
     lab = re.sub(r"\s+", " ", str(label or "")).strip()
     if len(re.findall(r"[A-Za-z]", lab)) < 3:
         return False, FEE_LABEL_NOT_TICKET, "label has no words"
-    d = deny_reason(lab, social_event=social_event)
+    d = deny_reason(lab, social_event=social_event, amount=amount)
     if d:
         return False, d[0], f"label names '{d[1]}'"
     if _BASKET_LINE_RX.search(lab):

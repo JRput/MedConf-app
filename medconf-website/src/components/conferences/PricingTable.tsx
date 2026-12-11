@@ -263,7 +263,7 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
                 <tr key={tier.id} className={cn('border-t border-border-subtle', i % 2 === 1 && 'bg-surface-muted/50')}>
                   <td className="px-4 py-3 font-medium text-fg">{rowLabel}</td>
                   <td className="px-4 py-3 text-right type-numeric font-semibold text-fg-strong">
-                    {formatMoney(Number(tier.price_gbp), tier.currency)}
+                    {Number(tier.price_gbp) === 0 ? 'Free' : formatMoney(Number(tier.price_gbp), tier.currency)}
                   </td>
                   {hasNotes && (
                     <td className="px-4 py-3">

@@ -147,6 +147,11 @@ Location / format:  LOCATION_FORMAT_FROM_TEXT (event_format set 'online' by loca
                     footer / registered-office lines AND the page states another place under a place label: null).
                     A null an extractor writes is attributed to the rule that justifies it (COURSE_CARRY_IN /
                     COURSE_MULTI_CITY_PARENT), never the generic 'nulled'.
+                    KEPT_MORE_COMPLETE (FR3, owner review 2026-12-11): a NEW venue_name / city that names the SAME place as
+                    the stored value but less completely (its words a subset of the stored ones - "Newcastle" for "Newcastle
+                    upon Tyne" - or a street-address fragment for a named building in the same city) is refused and the
+                    stored value stays (dropped from the patch, logged / counted, NO quarantine copy - nothing stored is
+                    removed); a different place (another city / country / region, another named venue) still replaces.
 Evidence:           NO_EVIDENCE (venue_name, city, abstract_deadline, cpd_points; refuses a NEW value - OR-TA: a stored value is
                     never removed for it, it is flagged STORED_VALUE_KEPT_UNCONFIRMED; fees use FEE_NO_EVIDENCE). Setting
                     NULL never needs evidence. A course's own future sessions evidence its parent venue / city.
@@ -189,7 +194,7 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-11.5"   # owner review 2026-12-11: "stand-alone" is no exhibition stand (OR-FW9 before: rate-window dates, accommodation qualifiers, VAT-scope labels)
+CONTRACT_VERSION = "2026-12-11.6"   # wave FR (owner review 2026-12-11): suffix-currency amounts, membership-required qualifier, kept_more_complete venue/city, free + refundable deposit. Before (.5): "stand-alone" is no exhibition stand (OR-FW9 before: rate-window dates, accommodation qualifiers, VAT-scope labels)
 # 2026-12-11.2 OR-FW7: generic free tier same-line rule; net size / £0 / note lines; online statement; own-slug remainder
 # 2026-12-11.1 OR-FW5: online-with-venue / site-wide abstract / free tier / note line; stored-price net
 # 2026-12-10.4 OR-FW4: a closed-call line counts only on an identified own page / for this edition
@@ -207,6 +212,7 @@ __all__ = [
     "remediator_value_unset", "tier_static_reason", "EVIDENCE_MISS_CODES", "validate_switch", "SwitchMalformed",
     "SPECIFIC_RULE_CODES", "STORED_VALUE_KEPT_UNCONFIRMED", "NULL_GUARD_EXEMPT", "session_evidence", "session_place_value",
     "CPD_MAX_PER_DAY", "SITEWIDE_DEADLINE_MIN", "WINDOW_YEARS_BACK", "WINDOW_YEARS_AHEAD", "WRITERS",
+    "KEPT_MORE_COMPLETE", "NO_QUARANTINE_CODES",
 ]
 
 # ---------------------------------------------------------------- constants (Level 2, see the T2 report)
@@ -260,6 +266,9 @@ COURSE_CARRY_IN = "course_carry_in"
 COURSE_MULTI_CITY_PARENT = "course_multi_city_parent"
 COURSE_ONLINE_WITH_SESSIONS = "course_online_with_sessions"
 LOCATION_FOOTER_ADDRESS = "location_footer_address"
+# FR3 (owner review 2026-12-11): a less complete name of the same place never replaces the stored venue / city. Not a specific
+# rule (it removes nothing) and never copied to data_quarantine (database._conference_quarantine_rows: NO_QUARANTINE_CODES).
+KEPT_MORE_COMPLETE = "kept_more_complete"
 # evidence
 NO_EVIDENCE = "no_evidence"
 # OR-TA (owner rule 2026-12-10): a stored value this write could not confirm stays unchanged and is flagged with this code
@@ -298,13 +307,16 @@ CONTRACT_REASON_CODES = (
     SESSION_DATE_NOT_ISO, SESSION_START_AFTER_END, SESSION_OUT_OF_WINDOW, SESSION_FINISHED,
     SESSION_OUTSIDE_COURSE_WINDOW,
     LOCATION_FORMAT_FROM_TEXT, LOCATION_MARKER_VENUE, LOCATION_ONLINE_WITH_VENUE, COURSE_CARRY_IN,
-    COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS, LOCATION_FOOTER_ADDRESS,
+    COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS, LOCATION_FOOTER_ADDRESS, KEPT_MORE_COMPLETE,
     NO_EVIDENCE, ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE, CPD_OUT_OF_RANGE,
     DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY, DESCRIPTION_NOT_DESCRIBING, CLASSIFICATION_RECOMPUTED,
     FEE_NO_CURRENCY, FEE_AMOUNT_IMPLAUSIBLE, FEE_NO_PROVENANCE, FEE_NO_EVIDENCE, FEE_FREE_BESIDE_PAID,
     EARLY_BIRD_NO_EVIDENCE, EARLY_BIRD_AFTER_START, STORED_VALUE_KEPT_UNCONFIRMED, NORMALISER_REFUSED,
 )
 ALL_REASON_CODES = CONTRACT_REASON_CODES + fee_rules.FEE_REASON_CODES
+# codes that only REFUSE a proposal while the stored value stays and nothing else changes: logged / counted, never copied to
+# data_quarantine (the brief's "nothing is lost" is about stored values; this write removes none)
+NO_QUARANTINE_CODES = frozenset({KEPT_MORE_COMPLETE})
 
 # OR-TA (owner rule 2026-12-10, BRIEF_F "NEW values vs STORED values"): the ONLY codes that may remove or change a STORED
 # conference value - each is a specific rule showing the stored value is wrong (an online marker used as a place, a course
@@ -952,8 +964,9 @@ def check_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], 
             w.reject(f, URL_LISTING_PAGE, f"{str(v)[:80]} is the listing's page; {str(w.old.get(f))[:80]} is the event's own",
                      mode="removed")
 
-    # ---- 5. location / format / course carry-ins
+    # ---- 5. location / format / course carry-ins; FR3: a less complete name of the same place keeps the stored one
     _location_rules(w)
+    _completeness_rules(w)
 
     # ---- 6. evidence fields
     _evidence_rules(w)
@@ -1260,6 +1273,123 @@ def _location_rules(w: _Work) -> None:
                     w.reject("event_format", LOCATION_ONLINE_WITH_VENUE, why, old_ok=lambda o: o != "online")
                 else:
                     w.flag("event_format", f"{LOCATION_ONLINE_WITH_VENUE}: {why}")
+
+
+# ---------------------------------------------------------------- FR3: keep the more complete venue / city
+# Level 2 definitions (owner review 2026-12-11, "Keep the fuller value unless the page shows a different place"):
+#  * place words = the folded value's words without articles / prepositions ("the", "in", "of", "de" ...).
+#  * CITY "less complete": the new place words are a proper subset of the stored ones ("Newcastle" < "Newcastle upon Tyne").
+#    It is still a DIFFERENT place - and replaces - when the write's own region / country evidence (the patch's region /
+#    country, resolved by location.normalise WITHOUT the stored country as a prior) names another country, or a canonical
+#    region other than the stored one ("Newcastle" + New South Wales vs Newcastle upon Tyne, UK).
+#  * VENUE: a different place when the city that lands differs from the stored city (neither's words within the other's),
+#    or the two venues resolve (location.normalise) to different cities. Within the same city it is "less complete" when its
+#    place words are a proper subset of the stored ones ("Sophia Antipolis" < "the European Heart House in Sophia
+#    Antipolis"), or it is a street-address fragment (a house number / road word, no venue word such as hotel / centre /
+#    headquarters) while the stored venue names a building and holds no street address of its own ("Sq. de Meeus 18" for
+#    "European Society of Pathology Headquarters, Brussels"). Anything else - another named venue ("Olympia London" for
+#    "ExCeL London"), a fuller value ("Royal Society of Medicine, 1 Wimpole Street, London" for "London"), another street -
+#    replaces.
+#  * Out of scope (behaviour unchanged): an online marker on either side (LOCATION_MARKER_VENUE owns it), a value a specific
+#    rule already nulled, an empty stored value, and a course's parent place DERIVED from its future sessions
+#    (session_evidence: scraper._derive_session_place).
+_PLACE_STOP = frozenset({"the", "in", "at", "of", "and", "a", "an", "on", "de", "du", "des", "la", "le", "les", "di", "del",
+                         "der", "den", "von", "van", "y", "e", "et"})
+_ADDRESS_WORDS = frozenset({"street", "st", "road", "rd", "lane", "ln", "avenue", "ave", "av", "square", "sq", "way", "drive",
+                            "dr", "close", "gardens", "terrace", "crescent", "row", "court", "boulevard", "blvd", "bd", "place",
+                            "pl", "walk", "strasse", "str", "rue", "via", "calle", "plaza", "piazza", "platz", "straat",
+                            "laan", "weg", "plein", "gasse", "allee", "quai", "chaussee"})
+
+
+def _place_words(v) -> List[str]:
+    return [t for t in re.findall(r"[a-z0-9]+", _fold_value(v)) if t not in _PLACE_STOP]
+
+
+def _proper_subset(new_words: List[str], stored_words: List[str]) -> bool:
+    n, s = set(new_words), set(stored_words)
+    return bool(n) and n < s
+
+
+def _same_city_words(a, b) -> bool:
+    """Two city values name the same town as far as their words go: equal, or one's words within the other's."""
+    wa, wb = set(_place_words(a)), set(_place_words(b))
+    return bool(wa) and bool(wb) and (wa <= wb or wb <= wa)
+
+
+def _address_parts(words: List[str]) -> List[str]:
+    return [t for t in words if t in _ADDRESS_WORDS or re.fullmatch(r"\d+[a-z]?", t)]
+
+
+def _venue_word(words: List[str]) -> bool:
+    try:
+        import location
+        vw = location._VENUE_WORDS
+    except Exception:  # noqa: BLE001
+        vw = frozenset({"centre", "center", "hotel", "hospital", "college", "university", "hall", "institute", "house",
+                        "headquarters", "society"})
+    return any(t in vw for t in words)
+
+
+def _resolved(venue, city, region, country) -> Tuple[Optional[str], Optional[str]]:
+    """(country, canonical region) location.normalise resolves for these values; (None, None) when it cannot tell."""
+    try:
+        import location
+        res = location.normalise(venue, city, region, None, None, None, prior_country=country)
+        return res.country or None, res.region or None
+    except Exception:  # noqa: BLE001
+        return None, None
+
+
+def _city_less_complete(w: "_Work", stored, new) -> bool:
+    if not _proper_subset(_place_words(new), _place_words(stored)):
+        return False
+    # the write's own place evidence (region / country it carries), never the stored country as a prior
+    p_region = w.patch.get("region") if w.patch.get("region") not in (None, "") else None
+    p_country = w.patch.get("country") if w.patch.get("country") not in (None, "") else None
+    n_country, n_region = _resolved(w.cur("venue_name"), new, p_region, p_country)
+    s_country, s_region = _resolved(w.old.get("venue_name"), stored, w.old.get("region"), w.old.get("country"))
+    s_country = w.old.get("country") or s_country
+    if n_country and s_country and n_country != s_country:
+        return False                                           # Newcastle, New South Wales is not Newcastle upon Tyne
+    if p_region and n_region and s_region and n_region != s_region:
+        return False                                           # another region of the same country: another place
+    return True
+
+
+def _venue_less_complete(w: "_Work", stored, new) -> bool:
+    city_now, city_stored = w.cur("city"), w.old.get("city")
+    if city_now not in (None, "") and city_stored not in (None, "") and not _same_city_words(city_now, city_stored):
+        return False                                           # the event moved town: its venue moves with it
+    c_new, c_stored = _city_of(new), _city_of(stored)
+    if c_new and c_stored and not _same_city_words(c_new, c_stored):
+        return False                                           # the two venues lie in different cities
+    nw, sw = _place_words(new), _place_words(stored)
+    if _proper_subset(nw, sw):
+        return True
+    # a street-address fragment for a named building: the building stays (unless the stored value has its own street)
+    return bool(_address_parts(nw)) and not _venue_word(nw) and _venue_word(sw) and not _address_parts(sw)
+
+
+def _completeness_rules(w: _Work) -> None:
+    """FR3 (see the block above): refuse a NEW venue_name / city that is a less complete name of the stored place."""
+    is_course = str(w.cur("event_type") or "") == "course"
+    for f in ("city", "venue_name"):                           # city first: the venue rule reads the city that lands
+        if not w.is_new(f):
+            continue
+        new, stored = w.row.get(f), w.old.get(f)
+        if new in (None, "") or stored in (None, "") or not isinstance(new, str) or not isinstance(stored, str):
+            continue
+        if _is_marker(new) or _is_marker(stored) or session_place_value(new) is None or session_place_value(stored) is None:
+            continue                                           # online markers: LOCATION_MARKER_VENUE's business
+        if _fold_value(new) == _fold_value(stored):
+            continue                                           # the same words (case / accents / punctuation)
+        if is_course and session_evidence(f, new, w.ctx.sessions, w.ctx.today) is not None:
+            continue                                           # a parent place derived from its sessions: unchanged
+        less = _safe(lambda _v: _city_less_complete(w, stored, new), None) if f == "city" else \
+            _safe(lambda _v: _venue_less_complete(w, stored, new), None)
+        if less:
+            w.reject(f, KEPT_MORE_COMPLETE, f"{new!r} names the same place less completely than the stored {stored!r}",
+                     mode="removed")
 
 
 def _evidence_rules(w: _Work) -> None:
@@ -1581,8 +1711,9 @@ def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]],
         if ident not in (None, "", "own_page", "strong"):
             out.rejected.append((t, FEE_NO_PROVENANCE, f"evidence_identity {ident!r}"))
             continue
+        # FR6: the amount decides a 'Free (refundable deposit)' label (a free ticket only at 0; non-zero = the deposit)
         ok, code, detail = fee_rules.label_verdict(label, social_event=social, event_years=years, in_fee_table=False,
-                                                   event_start=start)
+                                                   event_start=start, amount=price)
         if not ok and code != fee_rules.FEE_LABEL_NOT_TICKET:
             out.rejected.append((t, code, detail))
             continue
@@ -1599,7 +1730,8 @@ def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]],
         if not ok:
             sec = "fee" if ev.kind == "structured" else fee_rules.section_of(ev.source_text, ev.pos, ev.headings)[0]
             ok2, code2, detail2 = fee_rules.label_verdict(label, social_event=social, event_years=years,
-                                                          in_fee_table=(sec == "fee" or in_table), event_start=start)
+                                                          in_fee_table=(sec == "fee" or in_table), event_start=start,
+                                                          amount=price)
             if not ok2:
                 out.rejected.append((t, code2, detail2))
                 continue
@@ -1676,7 +1808,7 @@ def tier_static_reason(t: Dict[str, Any], conf: Optional[Dict[str, Any]], ctx: C
             return fee_rules.FEE_CENTRE_CHARGE, "charge to training centres"
     ok, code, detail = fee_rules.label_verdict(label, social_event=fee_rules._is_social(conf),
                                                event_years=fee_rules.event_years_of(conf), in_fee_table=True,
-                                               event_start=fee_rules.event_start_of(conf))
+                                               event_start=fee_rules.event_start_of(conf), amount=price)
     if not ok:
         if code == fee_rules.FEE_LABEL_NOT_TICKET and fee_rules.is_price_scope_note(label):
             # OR-FW9 (Level 2): a STORED tier labelled only with a VAT / "all fees" scope sentence is not shown wrong by
@@ -1708,7 +1840,7 @@ def _ticket_evidence(t, label, price, cur, ctx: ContractContext, years, social, 
         line = text[ls: len(text) if le < 0 else le]
         before = text[ls:pos]
         n_amounts = len([m for m in money.find_amounts(line, context=line) if m.currency])
-        d = fee_rules.deny_reason(before, social_event=social) if n_amounts <= 1 else None
+        d = fee_rules.deny_reason(before, social_event=social, amount=price) if n_amounts <= 1 else None
         if d:
             why = why or (d[0], f"'{d[1]}' next to the amount")
             continue

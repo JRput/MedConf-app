@@ -320,4 +320,4 @@ def test_free_tier_printed_for_its_category_is_kept():
 
 
 def test_contract_version_bumped():
-    assert dc.CONTRACT_VERSION == "2026-12-11.5"
+    assert dc.CONTRACT_VERSION == "2026-12-11.6"

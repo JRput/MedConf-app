@@ -319,6 +319,8 @@ def _conference_quarantine_rows(ctx, source_id, conference_id, existing, verdict
     for r in verdict.rejections:
         if only_fields is not None and r.field not in only_fields:
             continue
+        if r.reason_code in data_contract.NO_QUARANTINE_CODES:
+            continue                # FR3 kept_more_complete: the stored value stays and nothing is removed - logged, not copied
         old = old_row.get(r.field)
         written = verdict.row[r.field] if r.field in verdict.row else old
         out.append(_qrow(ctx, source_id, "conferences", r.reason_code, row_id=conference_id, conference_id=conference_id,

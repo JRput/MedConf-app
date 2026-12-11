@@ -13,7 +13,6 @@ Background: GitHub's hosted-runner IP range is challenged by Cloudflare/Wordfenc
 | 53 | Advance HE | advance-he.ac.uk | 102 | Listing blocked on the runner every night since ~21 Nov (Wordfence site) | **Best lead:** public WordPress API `/wp-json/wp/v2/events` (139 events incl. past). Checked 2026-12-02 from a browser: price tables, session dates and booking links identical to the web pages on 20/20 events. Per-event ICS route `/wp-json/advance-he/v1/events/<id>/ics` also exists. **Untested from the runner** — next step is a runner probe of the API URL. Also: email Advance HE for permission / a feed. |
 | 159 | EANS | eans.org (YourMembership, Cloudflare) | 16 | Blocked on the runner nightly since ~21 Nov; robots.txt itself is Cloudflare-challenged | RSS feed `/resource/rss/events.rss`: 17/17 events and start dates match the calendar (checked 2026-12-02). Feed has NO end date or venue (those are only on `EventDetails.aspx`, same host). Likely blocked on the runner too (whole host behind Cloudflare) — untested. |
 | 160 | ABN | theabn.org (YourMembership, Cloudflare) | 2 | Same as EANS | Same RSS feed path; 2/2 events match. Small enough to enter by hand via community submissions. |
-| 147 | AAP National Conference | aapexperience.org | 1 | Blocked most nights (cleared on the 1 Dec probe) | One event a year — manual yearly entry is the cheap option. |
 | 42 | ARVO Annual Meeting | arvo.org | 1 | Blocked on the runner (intermittent, then nightly) | One event a year — manual yearly entry. |
 | 164 | FACE – The Aesthetic Show UK | faceconference.com | 0 | Blocked nightly; between editions (no 2027 dates yet) | Manual entry once the 2027 date is announced. Turns the nightly run red (3-strike rule). |
 
@@ -21,7 +20,8 @@ Background: GitHub's hosted-runner IP range is challenged by Cloudflare/Wordfenc
 
 | id | Source | Site | Events | Problem | Ideas for later |
 |---|---|---|---|---|---|
-| 69 | ERA (European Renal Association) | era-online.org | 4 | Blocked from the runner AND from a home IP | Owner decision 2026-12-02: leave as is for now (turns `scrape-daily` group G2 red nightly). Options: deactivate + add the ERA Congress by hand yearly; ask ERA for a feed. |
+| 69 | ERA (European Renal Association) | era-online.org | 4 | Blocked from the runner AND from a home IP (confirmed again from the owner's Mac 2026-12-11, Brief F switch-on) | Owner decision 2026-12-02: leave as is for now (turns `scrape-daily` group G2 red nightly). Options: deactivate + add the ERA Congress by hand yearly; ask ERA for a feed. |
+| 147 | AAP National Conference | aapexperience.org | 1 | Blocked on the runner most nights since ~21 Nov AND from the owner's Mac (2026-12-11, Brief F switch-on; moved here from section 1) | One event a year — manual yearly entry (community submission path, source 1000) is the cheap option; or deactivate. |
 | 78 | ARRS | arrs.org | 3 | Events listing (`upcoming_events.aspx`) became member-gated → `failed` every night (group H red) | Owner decision 2026-12-02: leave for now. Options: check whether the Annual Meeting has a public microsite and point the source there; else deactivate + manual entry. |
 
 ## 3. Parked / inactive — blocked by bot protection

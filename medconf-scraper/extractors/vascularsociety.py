@@ -679,6 +679,9 @@ def deposit_tiers(text: str) -> List[Dict[str, Any]]:
     return [make_tier("Refundable deposit", float(m.group(1)))]
 
 
+FREE_DEPOSIT_LABEL = "Registration · Free (refundable deposit)"
+
+
 def says_free(text: str) -> bool:
     return bool(re.search(r"(?i)\b(?:free to attend|free of charge|free event|free webinar|no registration fee|no charge)\b", text or ""))
 
@@ -943,6 +946,7 @@ class VascularSocietyExtractor(BaseExtractor):
     # ------------------------------------------------------------------ #
     def _extract_pricing(self, body_html: str, body: str) -> List[Dict[str, Any]]:
         tiers: List[Dict[str, Any]] = []
+        body_free = says_free(body)
         for tm in re.finditer(r"(?is)<table[^>]*>(.*?)</table>", body_html):
             rows = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", tm.group(1))
             grid = [[_clean(c) for c in re.findall(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>", r)] for r in rows]
@@ -957,6 +961,12 @@ class VascularSocietyExtractor(BaseExtractor):
                     price = _price_of(row[-1])
                     cat = re.sub(r"(?i)^deposit\s*-\s*", "", row[0]).strip()
                     if price is None or re.search(r"(?i)dinner", cat) or price == 0:
+                        continue
+                    if body_free:
+                        # FR6 (owner review 2026-12-11, #3325): the page says the course is free to attend - the deposit
+                        # is handed back, so the visitor sees ONE free tier and the deposit amount is not stored.
+                        if not any(t["tier_label"] == FREE_DEPOSIT_LABEL for t in tiers):
+                            tiers.append(make_tier(FREE_DEPOSIT_LABEL, 0.0))
                         continue
                     tiers.append(make_tier(f"{col} · {cat}", price))
         if not tiers:

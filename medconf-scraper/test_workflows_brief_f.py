@@ -149,7 +149,8 @@ def test_scrape_and_remediator_groups_are_the_same():
 
 
 def test_existing_job_timeouts_are_unchanged():
-    assert SCRAPE["jobs"]["scrape"]["timeout-minutes"] == 120
+    # wave FR (2026-12-11): 350 only for a manual recheck_all dispatch; scheduled and plain runs keep 120
+    assert SCRAPE["jobs"]["scrape"]["timeout-minutes"] == "${{ inputs.recheck_all && 350 || 120 }}"
     assert REMEDIATOR["jobs"]["remediate"]["timeout-minutes"] == 90
 
 

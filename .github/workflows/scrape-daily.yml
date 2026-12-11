@@ -13,6 +13,18 @@ on:
     # 01:41 UTC daily (was 02:17 until 2026-11-20: 7–9 h late every night 2026-11-07→20) — off the :00 slot, which GitHub delays by hours under load (observed 5–6 h late 2026-10-23→30)
     - cron: '41 1 * * *'
   workflow_dispatch:       # manual trigger from GitHub UI
+    inputs:
+      # One-off full re-read (owner 2026-12-11): every live row (+ rows archived in the last 90 days) of every source in the
+      # group is re-read from its own page with no freshness / AI budgets (main.py --recheck-all; contract-on sources only).
+      # Scheduled runs and a plain dispatch leave both inputs empty and behave exactly as before.
+      recheck_all:
+        description: 'One-off: re-read every row of every source (main.py --recheck-all, no freshness budgets; job limit 350 min)'
+        type: boolean
+        default: false
+      run_id:
+        description: 'Quarantine run id for this run (QUARANTINE_RUN_ID), e.g. recheck-20261211; empty = the default scraper-<date>'
+        type: string
+        default: ''
 
 jobs:
   probe-models:
@@ -81,7 +93,8 @@ jobs:
     runs-on: ubuntu-latest
     # Hard cap: on 2026-09-20 a hung Playwright call kept the BTOG job
     # alive for GitHub's full 6 h limit. A group of ~8 sources runs ~30 min.
-    timeout-minutes: 120
+    # 350 only for a manual --recheck-all run (a full re-read of a group takes hours); scheduled / plain runs keep 120.
+    timeout-minutes: ${{ inputs.recheck_all && 350 || 120 }}
     strategy:
       fail-fast: false   # one group failing should NOT cancel the others
       # Grouped matrix (2026-09-26): one job per source stopped scaling at
@@ -210,7 +223,9 @@ jobs:
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
           # Holding-table (data_quarantine) copies made during the trial period are kept 90 days, so they outlive the owner's review.
           QUARANTINE_DAYS: '90'
-        run: python main.py --run-now --sources "${{ matrix.source_ids }}"
+          # Manual dispatch only (empty on schedule / plain dispatch = unset, database.py strips and falls back to its default).
+          QUARANTINE_RUN_ID: ${{ inputs.run_id }}
+        run: python main.py --run-now --sources "${{ matrix.source_ids }}"${{ inputs.recheck_all && ' --recheck-all' || '' }}
 
       - name: Upload scraper logs as build artifact
         if: always()    # upload even when the scrape step fails

@@ -17,6 +17,12 @@ describe('PricingTable currencies', () => {
     expect(html).not.toContain('€1250.00')
     expect(html).not.toContain('£')
   })
+  it('FR6: a zero amount shows "Free", never "£0"', () => {
+    const html = renderToStaticMarkup(<PricingTable tiers={[mk('1', 'Registration · Free (refundable deposit)', 0, 'GBP')]} />)
+    expect(html).toContain('Free')
+    expect(html).toContain('refundable deposit')
+    expect(html).not.toContain('£0')
+  })
   it('mixed table: each row uses its own currency', () => {
     const html = renderToStaticMarkup(<PricingTable tiers={[mk('1', 'UK', 100, 'GBP'), mk('2', 'US', 795, 'USD'), mk('3', 'Asia', 2500, 'SGD'), mk('4', 'Mystery', 40, null)]} />)
     expect(html).toContain('£100')
