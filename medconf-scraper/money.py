@@ -26,7 +26,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 __all__ = [
     "Money", "CURRENCIES", "KNOWN_CODES", "parse_amount", "find_amounts", "parse_number",
-    "detect_currency", "normalize_currency", "plausible", "max_amount", "prompt_symbol_table",
+    "detect_currency", "normalize_currency", "plausible", "max_amount", "prompt_symbol_table", "magnitude_amounts",
 ]
 
 
@@ -368,7 +368,22 @@ def _looks_like_year(raw: str) -> bool:
     return bool(re.fullmatch(r"(?:19|20|21)\d\d", raw.strip()))
 
 
-def _scan(text: str, context: Optional[str], require_currency: bool) -> Iterator[Money]:
+# RD2 (owner decision 2026-12-11, rule C; Level 2: the guard lives HERE because this is the one place that reads an amount -
+# evidence.find_all, fee_rules.scan_ticket_amounts and every extractor call find_amounts): an amount immediately followed by
+# a magnitude word / suffix is a statistic in narrative text, never a fee ("a record £14.7bn on children's services" ->
+# FPH #4072 stored £14.70). Words may follow after one space ("£14.7 billion", "€2 bn"); the one-letter suffixes
+# m / k only when attached ("£5m", "$50k" - "£250 members" / "£45 K" are left alone). This is the magnitude check
+# ONLY: the suffix-currency reading ("130€ 250€") is unchanged (held back by the owner, 2026-12-11).
+_MAGNITUDE_AFTER_RX = re.compile(r"(?:\s?(?i:bn|billion|billions|mn|mln|million|millions|thousand|trillion|tn)|[mkMK])(?![A-Za-z0-9])")
+
+
+def _magnitude_follows(norm: str, end: int) -> bool:
+    return _MAGNITUDE_AFTER_RX.match(norm, end) is not None
+
+
+def _scan(text: str, context: Optional[str], require_currency: bool, magnitude: str = "skip") -> Iterator[Money]:
+    """`magnitude` 'skip' (every public reader): an amount followed by a magnitude word is not returned; 'only'
+    (magnitude_amounts): ONLY those amounts are returned."""
     if not text:
         return
     norm = text.translate(_SPACES)
@@ -416,6 +431,8 @@ def _scan(text: str, context: Optional[str], require_currency: bool) -> Iterator
             if h is not None and h > amount and (own_tok or not _looks_like_year(n2)):
                 high = h
         end = m.end() if high is not None else (m.end("s1") if m.group("s1") else m.end("d1") if m.group("d1") else m.end("n1"))
+        if _magnitude_follows(norm, m.end()) != (magnitude == "only"):
+            continue
         yield Money(amount=amount, currency=cur, high=high, span=(start if (not present or cut_applied) else m.start(), end))
 
 
@@ -423,6 +440,12 @@ def find_amounts(text: str, context: Optional[str] = None, require_currency: boo
     """Every amount in `text` that carries a currency token (symbol or code, prefix or
     suffix). `require_currency=False` also returns bare numbers (currency None)."""
     return list(_scan(text, context, require_currency))
+
+
+def magnitude_amounts(text: str, context: Optional[str] = None) -> List[Money]:
+    """RD2 rule C: the currency-bearing amounts of `text` that find_amounts refuses because a magnitude word follows them
+    ("£14.7bn" -> 14.7). For judging a STORED tier's evidence text (data_contract.tier_static_reason)."""
+    return list(_scan(text, context, True, magnitude="only"))
 
 
 def parse_amount(text: str, context: Optional[str] = None) -> Optional[Money]:

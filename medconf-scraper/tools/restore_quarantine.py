@@ -1,6 +1,8 @@
 """Put values back from the data contract's holding table (`data_quarantine`; Brief F3 "Nothing is lost").
 
-Select what to restore with at least one of --source N, --reason CODE, --run-id ID, --conference-id N (they combine as AND).
+Select what to restore with at least one of --source N, --reason CODE, --run-id ID, --conference-id N; --field NAME and
+--table NAME narrow further (all repeatable). Different filters combine as AND, repeated values of one filter as OR.
+--field / --table alone are refused (too broad): they need --run-id, --source or --conference-id.
 Only rows not yet restored are considered (`restored_at IS NULL`); a copy is kept until its expires_at (30 days; a `trial-`
 run's copies 90 days - quarantine.retention_days).
 
@@ -284,20 +286,38 @@ def restore(db, client, rows: List[Dict[str, Any]], apply: bool = False) -> Dict
     return {"apply": apply, "counts": dict(counts), "rows": out_rows, "reminders": reminders}
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--source", type=int, help="restore the copies made for this source id")
-    ap.add_argument("--reason", help="restore the copies with this reason code (e.g. no_evidence)")
-    ap.add_argument("--run-id", dest="run_id", help="restore the copies of this quarantine run id")
-    ap.add_argument("--conference-id", dest="conference_id", type=int, help="restore the copies of this conference / course")
+    ap.add_argument("--source", type=int, action="append", help="restore the copies made for this source id (repeatable)")
+    ap.add_argument("--reason", action="append", help="restore the copies with this reason code, e.g. no_evidence (repeatable)")
+    ap.add_argument("--run-id", dest="run_id", action="append", help="restore the copies of this quarantine run id (repeatable)")
+    ap.add_argument("--conference-id", dest="conference_id", type=int, action="append",
+                    help="restore the copies of this conference / course (repeatable)")
+    ap.add_argument("--field", action="append", help="only this field, e.g. specialty (repeatable; needs --run-id, --source or --conference-id)")
+    ap.add_argument("--table", action="append", choices=["conferences", "pricing_tiers", "course_sessions"],
+                    help="only this table (repeatable; needs --run-id, --source or --conference-id)")
     ap.add_argument("--apply", action="store_true", help="write (compare-and-swap); default is a dry run")
+    return ap
+
+
+def parse_selection(argv: Optional[List[str]] = None):
+    """Parse argv and validate the selection; returns (args, fetch_kwargs). Exits (argparse error) on a too-broad selection."""
+    ap = build_parser()
     args = ap.parse_args(argv)
-    if args.source is None and not args.reason and not args.run_id and args.conference_id is None:
+    if not (args.source or args.reason or args.run_id or args.conference_id or args.field or args.table):
         ap.error("give at least one of --source, --reason, --run-id, --conference-id")
+    if (args.field or args.table) and not (args.run_id or args.source or args.conference_id):
+        ap.error("--field / --table is too broad on its own: combine it with --run-id, --source or --conference-id")
+    kw = dict(source_id=args.source, reason=args.reason, run_id=args.run_id, conference_id=args.conference_id,
+              field=args.field, table_name=args.table)
+    return args, kw
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    args, kw = parse_selection(argv)
     import database as db            # lazy: importing it opens the Supabase client
     quarantine.require(db.supabase)
-    rows = quarantine.fetch(db.supabase, source_id=args.source, reason=args.reason, run_id=args.run_id,
-                            conference_id=args.conference_id)
+    rows = quarantine.fetch(db.supabase, **kw)
     print(f"{'APPLY' if args.apply else 'DRY RUN'}: {len(rows)} quarantined value(s) selected")
     res = restore(db, db.supabase, rows, apply=args.apply)
     for r in res["rows"]:

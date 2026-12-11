@@ -568,11 +568,13 @@ def test_h3_an_ordinary_replacement_is_not_a_flag_so_the_remediator_cannot_rever
     r = row(specialty="General Practice")
     sb = install(monkeypatch, conferences=[r], data_quarantine=[])
     database.update_conference(1, {"specialty": "Oncology"}, ctx=ctx(corpus=[]), existing=r)
-    assert {(q["field"], q["reason_code"]) for q in sb.tables["data_quarantine"]} == {("specialty", "replaced")}
+    # RD2 rule A (owner 2026-12-11): specialty is fill-only - the relabel is a refused proposal (the stored value stays); its
+    # copy is still no flag, so the remediator cannot write the field either
+    assert {(q["field"], q["reason_code"]) for q in sb.tables["data_quarantine"]} == {("specialty", "specialty_fill_only")}
     assert database.flagged_fields(1) == set()
     now = dict(sb.tables["conferences"][0])
-    assert not database.remediator_patch(1, "specialty", "General Practice", "Oncology", ctx(writer="remediator"), existing=now)
-    assert sb.tables["conferences"][0]["specialty"] == "Oncology"
+    assert not database.remediator_patch(1, "specialty", "Oncology", "General Practice", ctx(writer="remediator"), existing=now)
+    assert sb.tables["conferences"][0]["specialty"] == "General Practice"
 
 
 def test_h3_remediator_patch_records_only_its_own_field(monkeypatch, on):

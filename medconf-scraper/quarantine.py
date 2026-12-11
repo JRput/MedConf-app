@@ -272,26 +272,35 @@ def mark_restored(client, ids: Iterable[int]) -> None:
         logger.warning("data_quarantine: could not mark %d copies restored (%s)", len(ids), e)
 
 
-def fetch(client, *, source_id: Optional[int] = None, reason: Optional[str] = None, run_id: Optional[str] = None,
-          conference_id: Optional[int] = None, include_restored: bool = False, table_name: Optional[str] = None,
-          days: Optional[int] = None) -> List[Dict[str, Any]]:
-    """Copies matching the filters, oldest first (paged past the 1000-row cap). Restored rows are left out by default."""
+def _eq_or_in(q, column: str, value):
+    """RD1: one value -> eq, several -> in_ (OR within one filter kind); None / empty list = no filter."""
+    if value is None:
+        return q
+    if isinstance(value, (list, tuple, set, frozenset)):
+        vals = list(value)
+        if not vals:
+            return q
+        return q.eq(column, vals[0]) if len(vals) == 1 else q.in_(column, vals)
+    return q.eq(column, value)
+
+
+def fetch(client, *, source_id=None, reason=None, run_id=None, conference_id=None, include_restored: bool = False,
+          table_name=None, days: Optional[int] = None, field=None) -> List[Dict[str, Any]]:
+    """Copies matching the filters, oldest first (paged past the 1000-row cap). Restored rows are left out by default.
+    RD1: source_id / reason / run_id / conference_id / table_name / field each take one value or a list; different filters
+    combine with AND, the values of one filter with OR."""
     out: List[Dict[str, Any]] = []
     offset = 0
     while True:
         q = client.table(TABLE).select("*")
         if not include_restored:
             q = q.is_("restored_at", "null")
-        if source_id is not None:
-            q = q.eq("source_id", source_id)
-        if reason is not None:
-            q = q.eq("reason_code", reason)
-        if run_id is not None:
-            q = q.eq("run_id", run_id)
-        if conference_id is not None:
-            q = q.eq("conference_id", conference_id)
-        if table_name is not None:
-            q = q.eq("table_name", table_name)
+        q = _eq_or_in(q, "source_id", source_id)
+        q = _eq_or_in(q, "reason_code", reason)
+        q = _eq_or_in(q, "run_id", run_id)
+        q = _eq_or_in(q, "conference_id", conference_id)
+        q = _eq_or_in(q, "table_name", table_name)
+        q = _eq_or_in(q, "field", field)
         if days is not None:
             since = (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(days=days)).isoformat()
             q = q.gte("removed_at", since)

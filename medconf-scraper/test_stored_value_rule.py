@@ -131,7 +131,9 @@ def test_guard_specific_rules_keep_their_power():
     # place and refuses the new 'online' - test_or_fw5_switchon.py)
     online = E(URL, "own_page", "page", PAGE + "\nThis is a fully online course: every session is a live webinar.")
     v = dc.check_conference({"event_format": "online"}, row(), ctx(corpus=[online]))
-    assert v.row.get("venue_name", "x") is None and ("venue_name", dc.LOCATION_ONLINE_WITH_VENUE) in codes(v)
+    # RD2 rule F (owner 2026-12-11): a real venue beside online evidence -> 'hybrid', the venue is kept
+    assert "venue_name" not in v.row and v.row.get("event_format") == "hybrid"
+    assert ("event_format", dc.LOCATION_FORMAT_FROM_TEXT) in codes(v)
 
 
 def test_specific_rule_codes_are_one_named_set_without_missing_evidence():
@@ -142,7 +144,7 @@ def test_specific_rule_codes_are_one_named_set_without_missing_evidence():
             dc.DATE_TITLE_YEAR_MISMATCH, dc.URL_DOCUMENT, dc.URL_OTHER_EDITION, dc.CPD_OUT_OF_RANGE,
             dc.LOCATION_FOOTER_ADDRESS} <= s
     assert s <= set(dc.CONTRACT_REASON_CODES) and KEPT in dc.ALL_REASON_CODES
-    assert dc.CONTRACT_VERSION == "2026-12-11.6"
+    assert dc.CONTRACT_VERSION == "2026-12-11.7"
 
 
 def test_a_non_specific_code_can_never_null_a_stored_value():

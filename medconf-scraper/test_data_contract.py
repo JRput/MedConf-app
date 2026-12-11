@@ -203,7 +203,9 @@ def test_authoritative_fields_belong_to_the_extractor():
     old = dict(ROW[1628])
     v = dc.check_conference({"specialty": "Respiratory"}, old, ctx(14, "tool:retag", authoritative={"specialty"}))
     assert ("specialty", dc.AUTHORITATIVE_FIELD) in codes(v) and "specialty" not in v.row
-    v = dc.check_conference({"specialty": "Respiratory"}, old, ctx(14, "scraper", authoritative={"specialty"}))
+    # RD2 rule A (owner 2026-12-11): specialty is fill-only - the extractor's authoritative value FILLS an empty one; a change
+    # of a stored one is refused (test_rd2_specialty_fill_only.py)
+    v = dc.check_conference({"specialty": "Respiratory"}, dict(old, specialty=None), ctx(14, "scraper", authoritative={"specialty"}))
     assert v.row["specialty"] == "Respiratory"
 
 
@@ -456,16 +458,17 @@ def test_new_evidenced_venue_beats_stale_online_format():
     old = dict(ROW[3319], city=None)
     page = E(old["source_url"], "own_page", "page", "LINC 2027 takes place 26-28 January 2027\nVenue: Leipzig Trade Fair, Leipzig")
     v = dc.check_conference({"venue_name": "Leipzig Trade Fair", "city": "Leipzig"}, old, ctx(117, corpus=[page]))
-    assert v.row["venue_name"] == "Leipzig Trade Fair" and v.row["event_format"] is None
-    assert ("event_format", dc.LOCATION_ONLINE_WITH_VENUE) in codes(v)
+    assert v.row["venue_name"] == "Leipzig Trade Fair" and v.row["event_format"] == "hybrid"     # RD2 rule F: never blanked
+    assert ("event_format", dc.LOCATION_FORMAT_FROM_TEXT) in codes(v)
 
 
 def test_ils_local_centres_course_carries_no_online_date_or_city():
     """Resus ILS 1542 stored 'Online'; e-ILS 1540 / PILS 1555 stored 'Barnsley' - local-centre courses."""
     ils = dict(ROW[1542], event_format="online", start_date="2026-12-10")
     v = dc.check_conference({}, ils, ctx(29, corpus=[own("resus_nlsr_page.txt")]))
-    assert v.row["event_format"] is None and v.row["start_date"] is None
-    assert ("event_format", dc.COURSE_CARRY_IN) in codes(v)
+    # RD2 rule F: the stored format is never blanked - kept, flagged
+    assert "event_format" not in v.row and v.row["start_date"] is None
+    assert "event_format" in {r.field for r in v.flags} and ("start_date", dc.COURSE_CARRY_IN) in codes(v)
     eils = dict(ROW[1540])
     v = dc.check_conference({}, eils, ctx(29))
     assert v.row["city"] is None and v.row["venue_name"] is None and ("city", dc.COURSE_CARRY_IN) in codes(v)
@@ -478,7 +481,8 @@ def test_ils_online_with_in_person_sessions_and_multi_city_parent():
     sessions = FX["sessions_1548"]
     v = dc.check_conference({}, old, ctx(29, sessions=sessions))
     assert ("venue_name", dc.COURSE_MULTI_CITY_PARENT) in codes(v) and v.row["venue_name"] is None
-    assert ("event_format", dc.COURSE_ONLINE_WITH_SESSIONS) in codes(v) and v.row["event_format"] is None
+    # RD2 rule F: the stored 'online' is never blanked - kept, flagged
+    assert "event_format" not in v.row and "event_format" in {r.field for r in v.flags}
 
 
 # =============================================================================== descriptions

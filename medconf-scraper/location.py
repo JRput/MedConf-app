@@ -107,6 +107,42 @@ _PLACEHOLDER = re.compile(
     r"^(?:tb[cad]|n/?a|none|unknown|various|multiple|tbc\.?|to be (?:confirmed|announced|determined)|"
     r"venue to be (?:confirmed|announced)|location (?:tbc|tba|to be confirmed)|multiple (?:dates|locations|venues)(?:\s*/\s*\w+)?|"
     r"contact .*|see .*|enquire .*|morning|afternoon|evening|hybrid|in[- ]?person|online|virtual|webinar|live|\W+|[\d\W]+)$", re.I)
+# RD2 rule D (owner decision 2026-12-11): a venue / city that is ONLY a notice is no place - APM #2774 venue "RECORDING
+# ONLY", "TBC", "To be announced", "Cancelled", "Sold out" ... (case-insensitive, punctuation-tolerant; a leading place label
+# "Venue:" / "Location -" and the fillers below may surround it). Level 2 boundary: a value that still names something once the
+# notice phrases, place labels and fillers are taken out is NOT notice-only ("Central London - to be confirmed",
+# "London (TBC)", "Venue TBC, Manchester" keep their place words). A single lower-case word ("royal", BCS #3767: a fragment of
+# "Royal College of Physicians") is no place name either (is_notice_value).
+_NOTICE_PHRASE = re.compile(
+    r"\b(?:recordings?\s+only|recorded(?:\s+(?:session|sessions|event|webinar|lecture))?|recordings?|on[\s-]?demand|"
+    r"tb[cad]|to\s+be\s+(?:confirmed|announced|advised|determined|decided|arranged)|"
+    r"(?:details?\s+)?(?:coming\s+soon|to\s+follow)|cancell?ed|postponed|sold[\s-]*out|fully[\s-]+booked)\b", re.I)
+_NOTICE_FILLER = {"venue", "location", "address", "place", "where", "details", "detail", "exact", "event", "only", "and",
+                  "or", "the", "is", "will", "be", "now", "this", "date", "dates", "time", "times", "please", "note", "status"}
+
+
+def is_notice_only(text) -> bool:
+    """RD2 rule D: `text` holds a notice phrase and nothing else that could name a place (see _NOTICE_PHRASE)."""
+    if not text or not str(text).strip():
+        return False
+    t = str(text)
+    if not _NOTICE_PHRASE.search(t):
+        return False
+    rest = _NOTICE_PHRASE.sub(" ", t)
+    words = [w for w in re.findall(r"[^\W\d_]+", rest.lower()) if w not in _NOTICE_FILLER]
+    return not words
+
+
+def is_notice_value(text) -> bool:
+    """RD2 rule D: never a venue / city - a notice-only value, or a single lower-case word ("royal")."""
+    if not text or not str(text).strip():
+        return False
+    t = str(text).strip().strip(" .,;:-\u2013\u2014()[]\"'")
+    if re.fullmatch(r"[^\W\d_]+", t) and t == t.lower() and not is_known_place(t):
+        return True                         # Level 2: a lower-case town name ("warrington", RCGP #1673) is a place, not a fragment
+    return is_notice_only(text)
+
+
 _VENUE_WORDS = {"centre", "center", "hotel", "hospital", "college", "university", "hall", "institute", "campus", "suite", "resort",
                 "building", "house", "school", "academy", "foundation", "headquarters", "society", "association", "conference",
                 "convention", "congress", "arena", "stadium", "museum", "library", "clinic", "laboratory", "lab", "nec", "icc",
@@ -599,6 +635,30 @@ def is_known_place(text: Optional[str]) -> bool:
     d = _get()
     k = _key(text)
     return bool(k) and (k in d.uk_idx or k in d.world_idx or k in d.alts)
+
+
+def city_country(city) -> Optional[str]:
+    """RD2 rule E: the ONE country `city` (as a whole) names in the gazetteers - None when it names none, or a homonym with
+    no default (Perth, Richmond: UK and elsewhere). "London" -> United Kingdom."""
+    if not city or not str(city).strip():
+        return None
+    d = _get()
+    p = _lookup(_key(str(city)), None, d)
+    return p.country if p is not None and not p.ambiguous else None
+
+
+def country_contradicts_city(city, country) -> Optional[str]:
+    """RD2 rule E: the city's own country when `country` names a DIFFERENT one (ISUOG #2531: London + Belgium ->
+    'United Kingdom'); None when they agree or the city names no single country. The judged country is the lookup hint, so
+    a homonym that exists IN that country agrees with it (Cambridge + United States = Cambridge, Massachusetts; Alexandria +
+    United States = Alexandria, Virginia - both live rows); an ambiguous name (Perth) never contradicts anything."""
+    c = _clean(country)
+    if not city or not str(city).strip() or not c:
+        return None
+    p = _lookup(_key(str(city)), c, _get())
+    if p is None or p.ambiguous or not p.country:
+        return None
+    return p.country if p.country != c else None
 
 
 def _fix_text(s: str) -> str:

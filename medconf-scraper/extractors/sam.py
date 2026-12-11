@@ -87,6 +87,19 @@ class SamExtractor(WordPressGenericExtractor):
             time.sleep(2 * (attempt + 1))
         return None
 
+    def _fetch_retry(self, url: str, need: Optional[Callable[[str], bool]] = None, tries: int = 3) -> Optional[str]:
+        """_fetch, repeated while the page is missing or `need(html)` is false (a Cloudflare soft page that carries no event
+        links). 2026-12-11: the two category listings failed in one run, so source 74 saw 8 events instead of 26 (shape alarm
+        shells_drop:8/26) although the site still listed all of them."""
+        html = None
+        for attempt in range(tries):
+            html = self._fetch(url)
+            if html and (need is None or need(html)):
+                return html
+            if attempt + 1 < tries:
+                time.sleep(self.REQUEST_GAP_S * (attempt + 2))
+        return html
+
     @staticmethod
     def _dates(html: str, title: str):
         m = _EM_DATE_RE.search(html)
@@ -99,7 +112,7 @@ class SamExtractor(WordPressGenericExtractor):
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         urls: List[str] = []
         for path in _LISTINGS:
-            html = self._fetch(_ROOT + path)
+            html = self._fetch_retry(_ROOT + path, need=lambda h: bool(_EVENT_HREF_RE.search(h)))
             time.sleep(self.REQUEST_GAP_S)
             for u in _EVENT_HREF_RE.findall(html or ""):
                 if u not in urls:
@@ -107,9 +120,10 @@ class SamExtractor(WordPressGenericExtractor):
         today = date.today().isoformat()
         shells: List[Dict[str, Any]] = []
         for u in urls:
-            html = self._fetch(u)
+            html = self._fetch_retry(u, tries=2)
             time.sleep(self.REQUEST_GAP_S)
             if not html:
+                logger.warning(f"SAM: event page not readable, skipped: {u}")
                 continue
             hm = _H1_RE.search(html)
             title = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", hm.group(1)))).strip() if hm else ""

@@ -509,6 +509,7 @@ def insert_conference(data: Dict[str, Any], ctx=None) -> Optional[int]:
         return None
     row = dict(verdict.row)
     _place_companions_follow(row, data, None, label)
+    _country_follows_city(row, None, ctx, source_id, None, label)
     if verdict.evidence:
         row["field_evidence"] = _merge_field_evidence(None, verdict) or dict(verdict.evidence)
     response = supabase.table("conferences").insert(row).execute()
@@ -572,11 +573,102 @@ def _place_companions_follow(row: Dict[str, Any], proposed: Dict[str, Any], exis
         return
     try:
         merged = {**base, **row}
-        loc = _normalise_location({"city": merged.get("city"), "venue_name": merged.get("venue_name"), "region": None},
-                                  "conferences", label, base=base)
+        # RD2 rule E (ISUOG #2531): `country` is part of the probe, so the result ALWAYS replaces the country the first pass
+        # derived from the refused place (Leuven -> Belgium beside the stored London); the stored country is the prior
+        probe = {"city": merged.get("city"), "venue_name": merged.get("venue_name"), "region": None}
+        if "country" in base or "country" in row:
+            probe["country"] = base.get("country")
+        loc = _normalise_location(probe, "conferences", label, base=base)
         row.update({c: loc[c] for c in ("region", "country") if c in loc})
     except Exception as e:  # noqa: BLE001
         logger.warning(f"location normaliser failed after the contract on {label} ({type(e).__name__}: {e})")
+
+
+def _country_follows_city(row: Dict[str, Any], existing: Optional[Dict[str, Any]], ctx, source_id: Any,
+                          conference_id: Optional[int], label: str) -> List[tuple]:
+    """RD2 rule E (owner 2026-12-11): the normaliser never stores a country that contradicts the city that lands (ISUOG #2531:
+    city London, region London, country Belgium). A contradicting NEW country is refused - the stored country stays when it
+    agrees with the city (else it stays unchanged, flagged; with nothing stored the city's own country is written), the
+    refused proposal is copied (LOCATION_COUNTRY_CONFLICT).
+    A stored contradiction that this write does not touch is only flagged. Returns the (field, stored, detail) flags."""
+    base = existing or {}
+    city = row["city"] if "city" in row else base.get("city")
+    if "country" not in row and "country" not in base:
+        return []
+    country = row["country"] if "country" in row else base.get("country")
+    try:
+        want = location.country_contradicts_city(city, country)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"country/city check failed on {label} ({type(e).__name__}: {e})")
+        return []
+    if not want:
+        return []
+    stored = base.get("country")
+    detail = f"country {str(country)[:40]!r} contradicts the city {str(city)[:40]!r} ({want})"
+    if "country" in row and row["country"] != stored:
+        if stored in (None, ""):
+            row["country"] = want                   # nothing stored: the city's own country (the normaliser's "city wins")
+        else:
+            row.pop("country")
+        _log_rejection(ctx, source_id, label, "conferences", "country", data_contract.LOCATION_COUNTRY_CONFLICT, detail)
+        if existing is not None:
+            quarantine.record(supabase, [_qrow(ctx, source_id, "conferences", data_contract.LOCATION_COUNTRY_CONFLICT,
+                                               row_id=conference_id, conference_id=conference_id, field="country",
+                                               old=stored, new={"proposed": country, "written": row.get("country", stored)})])
+        if stored not in (None, "") and location.country_contradicts_city(city, stored):
+            return [("country", stored, f"{data_contract.LOCATION_COUNTRY_CONFLICT}: stored {stored!r} contradicts the city "
+                                        f"{str(city)[:40]!r} ({want}); kept unchanged")]
+        return []
+    if stored not in (None, ""):
+        return [("country", stored, f"{data_contract.LOCATION_COUNTRY_CONFLICT}: {detail}; kept unchanged")]
+    return []
+
+
+def _normaliser_change_copies(ctx, source_id: Any, conference_id: int, existing: Dict[str, Any], row: Dict[str, Any],
+                              already: Iterable[str] = ()) -> List[Dict[str, Any]]:
+    """RD2 rule E: one holding-table copy (LOCATION_NORMALISED) per STORED region / country this write replaces or empties -
+    they are bookkeeping columns for the contract, so without this the change had no recorded reason. `already`: fields
+    another copy of this write covers."""
+    out = []
+    for c in ("region", "country"):
+        if c not in row or c in already:
+            continue
+        old, new = existing.get(c), row[c]
+        if old in (None, "") or (new or None) == (old or None):
+            continue
+        out.append(_qrow(ctx, source_id, "conferences", data_contract.LOCATION_NORMALISED, row_id=conference_id,
+                         conference_id=conference_id, field=c, old=old,
+                         new={"proposed": new, "written": new, "rule": "location normaliser (city / venue / postcode)"}))
+    return out
+
+
+def _specialty_unchanged(stored: Any, new: Any) -> bool:
+    return stored in (None, "") or not str(stored).strip() or (new is not None and str(new).strip() == str(stored).strip())
+
+
+def _specialty_fill_only_off(conference_id: int, data: Dict[str, Any], existing: Optional[Dict[str, Any]] = None,
+                             expected: Optional[Dict[str, Any]] = None, what: str = "update") -> None:
+    """RD2 rule A on the contract-OFF paths (the contract's own rule, data_contract._specialty_fill_only, covers every ON
+    write with a holding-table copy): a change of a stored non-empty specialty is dropped from `data` (logged). The stored
+    value comes from `expected` / `existing`, else one read; an unreadable row drops the change (fail closed). Owner restores
+    (restore_conference_values) never come here."""
+    if "specialty" not in data:
+        return
+    if expected and "specialty" in expected:
+        stored = expected.get("specialty")
+    elif existing is not None and "specialty" in existing:
+        stored = existing.get("specialty")
+    else:
+        try:
+            stored = (_read_conference(conference_id, "id,specialty") or {}).get("specialty")
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"{what} id={conference_id}: specialty not readable ({type(e).__name__}); change dropped")
+            data.pop("specialty", None)
+            return
+    if not _specialty_unchanged(stored, data.get("specialty")):
+        logger.info(f"{what} id={conference_id}: {data_contract.SPECIALTY_FILL_ONLY}: stored {str(stored)[:40]!r} kept, "
+                    f"{str(data.get('specialty'))[:40]!r} refused")
+        data.pop("specialty", None)
 
 
 def _owner_change_refused(conference_id: int, data: Dict[str, Any], existing: Optional[Dict[str, Any]], what: str) -> bool:
@@ -629,6 +721,10 @@ def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existi
             return                      # nothing but the description changed: no row write, no updated_at bump
     if on:
         _update_conference_contract(conference_id, data, ctx, existing, source_id, confirmed)
+        return
+    had = "specialty" in data
+    _specialty_fill_only_off(conference_id, data, existing, what="update_conference")
+    if had and not data:
         return
     if any(k in data for k in _LOCATION_KEYS):
         try:
@@ -697,9 +793,14 @@ def _update_conference_contract(conference_id: int, data: Dict[str, Any], ctx, e
         if k in row and row[k] in (None, "") and any(r.field == k and r.reason_code in data_contract.SPECIFIC_RULE_CODES
                                                      for r in verdict.rejections):
             continue                                   # a specific rule removed it (its code is on the quarantine copy)
+        if k == "event_format" and row.get(k) in data_contract.EVENT_FORMATS and row.get(k) != stored:
+            continue                                   # RD2 rule F: the contract itself SET the format ('hybrid'), not a None
         row.pop(k, None)
         extra.append((k, stored, "extractor returned no value"))
     _place_companions_follow(row, data, existing, label)
+    extra += _country_follows_city(row, existing, ctx, source_id, conference_id, label)
+    quarantine.record(supabase, _normaliser_change_copies(
+        ctx, source_id, conference_id, existing, row, already={r.field for r in verdict.rejections}))
     _conference_flags_after_judge(ctx, source_id, conference_id, existing, verdict, extra, confirmed=confirmed)
     fe = _merge_field_evidence(existing, verdict)
     if fe is not None:
@@ -2185,6 +2286,9 @@ def remediator_patch(conference_id: int, field: str, value: Any, expected: Any, 
             logger.warning(f"remediator: provenance_rejected {conference_id}.{field}: no evidence")
             return False
     on, source_id = _contract_on_for(conference_id, existing, ctx=ctx)
+    if field == "specialty" and not on and not _specialty_unchanged(expected, value):
+        logger.info(f"remediator: {data_contract.SPECIALTY_FILL_ONLY} {conference_id}: stored {str(expected)[:40]!r} kept")
+        return False
     try:
         if field == "abstract_status":
             requested = dict(value)
@@ -2223,6 +2327,8 @@ def remediator_patch(conference_id: int, field: str, value: Any, expected: Any, 
             payload = {k: v for k, v in verdict.row.items() if k in payload or k in ("is_non_clinical", "event_type")}
             if any(k not in payload for k in requested):       # a requested key the verdict dropped: nothing to write
                 return False
+            # RD2 rule E: a stored region / country the companions replace gets its own holding-table copy
+            quarantine.record(supabase, _normaliser_change_copies(rctx, source_id, conference_id, ex, payload))
             if fe is not None:
                 payload["field_evidence"] = fe
         res = _apply_cas(supabase.table("conferences").update(payload).eq("id", conference_id), cas).execute()
@@ -2411,6 +2517,10 @@ def patch_conference(conference_id: int, patch: Dict[str, Any], *, expected: Opt
         return False
     on, source_id = _contract_on_for(conference_id, existing, ctx=ctx)
     if not on:
+        had = "specialty" in patch
+        _specialty_fill_only_off(conference_id, patch, existing, expected, what="patch_conference")
+        if had and not patch:
+            return False
         res = _apply_cas(supabase.table("conferences").update(dict(patch)).eq("id", conference_id), expected).execute()
         return bool(res.data)
     ctx = _need_ctx(ctx, f"patch_conference id={conference_id}", source_id)

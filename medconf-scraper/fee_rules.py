@@ -80,7 +80,7 @@ from centre_charge import is_centre_charge_text
 __all__ = [
     "FEE_REASON_CODES", "CATEGORY_RX", "FEE_NOUN_RX", "DENY_RULES", "deny_reason", "label_verdict",
     "section_of", "ticket_tiers_from_text", "scan_ticket_amounts", "check_grid", "event_years_of", "event_start_of",
-    "is_price_scope_note", "RATE_WINDOW_DAYS",
+    "is_price_scope_note", "RATE_WINDOW_DAYS", "label_is_sentence", "segment_is_sentence", "narrative_amount_only",
     "GRID_ID", "GRID_ROWS", "GRID_COLS", "GRID_ROW", "GRID_ROW_LABEL", "GRID_COL_LABEL", "SWEEP_MIN_AMOUNT",
 ]
 
@@ -103,12 +103,15 @@ FEE_GRID_COLUMNS_UNKNOWN = "fee_grid_columns_unknown"  # multi-price row whose c
 GRID_LABEL_CONFLICT = "grid_label_conflict"
 GRID_ROW_COUNT_MISMATCH = "grid_row_count_mismatch"
 GRID_LABEL_NOT_OWN_ROW = "grid_label_not_own_row"
+# RD2 (owner decisions 2026-12-11, rules B / C) - both are specific rules: the label / amount itself shows the tier is no ticket
+FEE_LABEL_SENTENCE = "fee_label_sentence"            # a ` · ` segment of the label is a page sentence, not a ticket category
+FEE_NARRATIVE_AMOUNT = "fee_narrative_amount"        # the amount was read from narrative text ("£14.7bn"), not a fee line
 
 FEE_REASON_CODES = (
     FEE_LABEL_NOT_TICKET, FEE_HOTEL, FEE_SOCIAL, FEE_REFUND_ADMIN, FEE_DEPOSIT, FEE_SPONSOR, FEE_MEMBERSHIP,
     FEE_EXAM, FEE_CENTRE_CHARGE, FEE_TRAVEL_GRANT, FEE_PER_DAY_EXTRA, FEE_SIDE_CHARGE, FEE_OTHER_EDITION,
     FEE_NOT_TICKET_SECTION, FEE_GRID_COLUMNS_UNKNOWN, GRID_LABEL_CONFLICT, GRID_ROW_COUNT_MISMATCH,
-    GRID_LABEL_NOT_OWN_ROW,
+    GRID_LABEL_NOT_OWN_ROW, FEE_LABEL_SENTENCE, FEE_NARRATIVE_AMOUNT,
 )
 
 GRID_ID, GRID_ROWS, GRID_COLS = "_grid_id", "_grid_rows", "_grid_cols"
@@ -512,6 +515,64 @@ def _other_year(text: str, years: Optional[Iterable[str]], start: Optional[date]
     return None
 
 
+# RD2 rule B (owner decision 2026-12-11): a tier label is a short ticket category, never a page sentence. BSH #4060 / #4061
+# ("Join us for a clinically focused ... study day ... The programme will include: ...", "This study day has been designed
+# specifically for Clinical Nurse Specialists ... and will explore ..."), FPH #4072 ("The case for change is strong. Local
+# authorities in England spent a record · member"). Judged per ` · ` segment (Level 2, measured on all 6,360 live tiers
+# 2026-12-11): a segment is a sentence when it has at least SENTENCE_MIN_WORDS words AND a lower-case finite verb / auxiliary
+# (is, are, will, has, been ... - lower-case only, so the month "May" and "Can$" never count) AND a second sentence signal:
+# a sentence boundary inside it ("strong. Local"), a subject / object pronoun or determiner of running text (we, us, our,
+# you, your, they, their, this, these, there) or SENTENCE_LONG_WORDS words. Long real categories carry no verb ("Members ·
+# Level 1: consultant, allied specialty consultant and pharma representative · ex VAT", "Industry representative
+# (non-exhibitor) - (pharmaceutical companies or commercial entities which are not sponsoring ...)" has "are" but no second
+# signal); two merged categories ("Student and Foundation Doctor Associate Fee. Allied Healthcare Professional Fee (one
+# day only)") have a boundary but no verb. A VAT / "all fees" scope note keeps its OR-FW9 treatment (is_price_scope_note).
+SENTENCE_MIN_WORDS = 10
+SENTENCE_LONG_WORDS = 20
+_SENTENCE_VERB_RX = re.compile(r"(?<![\w$£€])(?:is|are|was|were|will|would|has|have|had|been|can|could|shall|should|must|"
+                               r"does|do)(?![\w$])")
+_SENTENCE_PRONOUN_RX = re.compile(r"(?<![\w$])(?:[Ww]e|[Uu]s|[Oo]ur|[Yy]ou|[Yy]our|[Tt]hey|[Tt]heir|[Tt]his|[Tt]hese|"
+                                  r"[Tt]here)(?![\w$])")
+_SENTENCE_BOUNDARY_RX = re.compile(r"[a-z]{2,}[.!?]\s+[A-Z][a-z]")
+
+
+def segment_is_sentence(segment: str) -> bool:
+    """RD2 rule B: one ` · ` segment of a tier label reads as a sentence of page text (see above)."""
+    seg = re.sub(r"\s+", " ", str(segment or "")).strip()
+    if len(seg.split()) < SENTENCE_MIN_WORDS or not _SENTENCE_VERB_RX.search(seg):
+        return False
+    return bool(_SENTENCE_BOUNDARY_RX.search(seg) or _SENTENCE_PRONOUN_RX.search(seg)
+                or len(seg.split()) >= SENTENCE_LONG_WORDS)
+
+
+def label_is_sentence(label: str) -> Optional[str]:
+    """The first ` · ` segment of `label` that is a page sentence (RD2 rule B), else None. A VAT / currency / "all fees"
+    scope note (is_price_scope_note) is never judged here: it keeps its OR-FW9 treatment."""
+    lab = re.sub(r"\s+", " ", str(label or "")).strip()
+    if not lab or is_price_scope_note(lab):
+        return None
+    for seg in lab.split(" \u00b7 "):
+        if segment_is_sentence(seg):
+            return seg
+    return None
+
+
+def narrative_amount_only(text: Optional[str], amount: Optional[float]) -> bool:
+    """RD2 rule C (stored tiers): `text` (a tier's stored evidence_text) shows `amount` ONLY as a narrative magnitude
+    ("£14.7bn", "€2 million") and never as an amount money.find_amounts reads (a fee line). No text / no amount -> False
+    (nothing shows it wrong)."""
+    if not text or amount is None:
+        return False
+    try:
+        a = float(amount)
+    except (TypeError, ValueError):
+        return False
+    if not any(abs(m.amount - a) < 0.005 for m in money.magnitude_amounts(text)):
+        return False
+    return not any(abs(m.amount - a) < 0.005 or (m.high is not None and abs(m.high - a) < 0.005)
+                   for m in money.find_amounts(text, context=text))
+
+
 def label_verdict(label: str, *, social_event: bool = False, event_years: Optional[Iterable[str]] = None,
                   in_fee_table: bool = False, event_start: Optional[date] = None,
                   amount: Optional[float] = None) -> Tuple[bool, Optional[str], str]:
@@ -532,6 +593,9 @@ def label_verdict(label: str, *, social_event: bool = False, event_years: Option
     core = _strip_includes(lab)
     if _NOTE_RX.search(lab) or _NOTE_LINE_RX.search(lab):
         return False, FEE_LABEL_NOT_TICKET, f"'{lab[:60]}' is a note about prices, not a category"
+    sent = label_is_sentence(lab)
+    if sent:
+        return False, FEE_LABEL_SENTENCE, f"'{sent[:60]}' is a page sentence, not a ticket category"
     if CATEGORY_RX.search(core):
         return True, None, ""
     if FEE_NOUN_RX.search(core):

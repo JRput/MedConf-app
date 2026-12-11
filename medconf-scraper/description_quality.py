@@ -345,7 +345,7 @@ def _residual_words(t: str, title: str, city=None, venue_name=None) -> int:
     return n
 
 
-_TAKE_PLACE_RX = re.compile(r"\b(?:will )?(?:take|takes|taking) place\b|\bwill be held\b|\bis (?:being )?held\b", re.I)
+_TAKE_PLACE_RX = re.compile(r"\b(?:will )?(?:take|takes|taking) place\b|\bwill be held\b|\bis (?:being )?held\b|\bis (?:being )?hosted (?:at|in)\b", re.I)
 _DATEPLACE_FILLER = set("""take takes taking place held will from with also through dedicated platform sessions session available
 hybrid virtual online face person attendance options option hosted event events congress conference meeting symposium
 united kingdom states republic city centre center join invite invited invitation pleased delighted announce announced
@@ -1561,9 +1561,18 @@ def _without_takes_place(t: str) -> str:
             out.append(sent)
             continue
         head = sent[:m.start()].strip(" ,;")
+        # RD5: a covers clause joined to the clause ("It takes place from 7 - 8pm and covers what trainees can do ...")
+        # still says what the event is; the date / place part stays out, the covers clause is kept.
+        tail = ""
+        for j in re.finditer(r"(?:\band|,)\s+(?:also\s+)?", sent[m.end():]):
+            if _COVERS_RX.match(sent, m.end() + j.end()):
+                tail = sent[m.end() + j.end():]
+                break
         if len(_words(head)) <= 5 and not _COVERS_RX.search(head):
+            if tail:
+                out.append(tail)
             continue
-        out.append(head)
+        out.append(head + (" " + tail if tail else ""))
     return " ".join(out)
 
 

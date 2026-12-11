@@ -4,7 +4,13 @@ A stored `pricing_tiers` row of a LIVE conference is judged with the STATIC fee 
     data_contract.tier_static_reason(tier, conference, ctx)   (deny-list: hotel / dinner / refund / admin / sponsor / travel
         grant / membership / exam ..., not-a-ticket labels, another edition's year, amount sanity, currency required)
   + database._is_centre_charge_tier(tier)                     (RCUK-style per-candidate charge to centres)
-exactly as database.replace_pricing_tiers builds `static_bad`. Page-evidence rules are never used here: a price is never removed
+exactly as database.replace_pricing_tiers builds `static_bad` - since RD2 (owner decisions 2026-12-11) that includes rule B (a label
+segment that is a page sentence, fee_label_sentence: BSH #4060 / #4061, FPH #4072) and rule C (the stored evidence shows the
+amount only as a narrative magnitude "£14.7bn", fee_narrative_amount: FPH #4072 £14.70).
+RD2 rule D: a STORED venue_name / city of a live conference that is only a notice ("RECORDING ONLY", "TBC", "Sold out") or a
+single lower-case word ("royal") is listed too (location.is_notice_value) and, on --apply, emptied through database.patch_conference
+(compare-and-swap on the value read; the contract records the removal under location_notice_value and copies the old value to
+the holding table first). The report shows every column the contract would write with it. Page-evidence rules are never used here: a price is never removed
 because a page could not confirm it (owner rule). The source's FIELD_POLICY is NOT applied either (Resus's centre-set-fee
 policy is not a "non-ticket row" rule; RCUK-sold fixed-price courses keep their prices) - Level-2 decision, board log.
 
@@ -43,7 +49,8 @@ import data_contract  # noqa: E402
 import quarantine  # noqa: E402
 
 PAGE = 1000
-CONF_COLUMNS = "id,source_id,conference_name,start_date,end_date,event_type,archived"
+CONF_COLUMNS = "id,source_id,conference_name,start_date,end_date,event_type,archived,venue_name,city"
+LOCATION_FIELDS = ("venue_name", "city")
 DEFAULT_LIST_ALL = (51,)                     # EANM: the owner checks its tiers one by one
 Verdict = Optional[Tuple[str, str]]
 
@@ -106,18 +113,61 @@ def _entry(conf: Dict[str, Any], t: Dict[str, Any], why: Verdict) -> Dict[str, A
             "verdict": "removed" if why else "kept", "reason": why[0] if why else None, "detail": why[1] if why else None}
 
 
+def judge_location(conf: Dict[str, Any]) -> List[Tuple[str, Any]]:
+    """RD2 rule D: the (field, stored value) pairs of `conf` whose venue_name / city is a notice / fragment, not a place."""
+    import location
+    return [(f, conf.get(f)) for f in LOCATION_FIELDS
+            if conf.get(f) not in (None, "") and location.is_notice_value(conf.get(f))]
+
+
+def _location_writes(db, client, conf_id: int, field: str, ctx) -> Dict[str, Any]:
+    """What the contract would write when the tool empties `field` (read-only: check_conference on the stored row)."""
+    rows = client.table("conferences").select("*").eq("id", conf_id).limit(1).execute().data or []
+    if not rows:
+        return {}
+    v = data_contract.check_conference({field: None}, dict(rows[0]), ctx)
+    return {k: x for k, x in v.row.items() if rows[0].get(k) != x}
+
+
 def scan(db, client, source_ids: Optional[Iterable[int]]) -> Dict[str, Any]:
-    """Judge every stored tier of the live conferences of `source_ids`. Reads only. Returns {'confs', 'entries'}: one entry per
-    stored tier (verdict removed / kept)."""
+    """Judge every stored tier of the live conferences of `source_ids` (and their venue / city, RD2 rule D). Reads only.
+    Returns {'confs', 'entries', 'tiers', 'locations'}: one entry per stored tier (verdict removed / kept) and one per stored
+    notice venue / city."""
     confs = live_conferences(client, source_ids)
     tiers = stored_tiers(client, [c["id"] for c in confs])
     entries: List[Dict[str, Any]] = []
+    locations: List[Dict[str, Any]] = []
     ctxs: Dict[Any, Any] = {}
     for c in confs:
         ctx = ctxs.setdefault(c.get("source_id"), make_ctx(c.get("source_id")))
         for t in sorted(tiers.get(c["id"], []), key=lambda x: x.get("id") or 0):
             entries.append(_entry(c, t, judge_tier(db, t, c, ctx)))
-    return {"confs": confs, "entries": entries, "tiers": tiers}
+        for f, val in judge_location(c):
+            locations.append({"source_id": c.get("source_id"), "conference_id": c["id"], "title": c.get("conference_name"),
+                              "field": f, "value": val, "reason": data_contract.LOCATION_NOTICE_VALUE,
+                              "writes": _location_writes(db, client, c["id"], f, ctx)})
+    return {"confs": confs, "entries": entries, "tiers": tiers, "locations": locations}
+
+
+def apply_locations(db, client, locations: List[Dict[str, Any]], run_id: str) -> Dict[str, Any]:
+    """RD2 rule D --apply: empty each listed venue / city through database.patch_conference (CAS on the value read). Contract
+    ON: the contract copies the old value (reason location_notice_value) before the write. OFF: the copy is made here first.
+    Marks each entry `status` removed | skipped_changed."""
+    quarantine.require(client)
+    db.set_run_id(run_id)
+    done = skipped = 0
+    for e in locations:
+        cid, f, val, sid = e["conference_id"], e["field"], e["value"], e["source_id"]
+        ctx = make_ctx(sid)
+        on, _sid = db._contract_on_for(cid, {"source_id": sid}, ctx=ctx)
+        if not on:
+            quarantine.record(client, [db._qrow(ctx, sid, "conferences", data_contract.LOCATION_NOTICE_VALUE, row_id=cid,
+                                                conference_id=cid, field=f, old=val, new={"proposed": None, "written": None})])
+        ok = db.patch_conference(cid, {f: None}, expected={f: val}, ctx=ctx if on else None)
+        e["status"] = "removed" if ok else "skipped_changed"
+        done += bool(ok)
+        skipped += (not ok)
+    return {"loc_emptied": done, "loc_skipped": skipped}
 
 
 def summarise(confs: List[Dict[str, Any]], entries: List[Dict[str, Any]], applied: Optional[Dict[int, str]] = None) -> Dict[Any, Dict[str, Any]]:
@@ -194,13 +244,15 @@ def _cell(v: Any) -> str:
 
 
 def report_json(args_info: Dict[str, Any], per: Dict[Any, Dict[str, Any]], entries: List[Dict[str, Any]],
-                list_all: Iterable[int], result: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+                list_all: Iterable[int], result: Optional[Dict[str, Any]],
+                locations: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     removed = [e for e in entries if e["verdict"] == "removed"]
     la = set(list_all)
     return {"generated": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"), **args_info,
             "totals": {"tiers": len(entries), "removed": len(removed), "kept": len(entries) - len(removed),
                        "by_reason": dict(Counter(e["reason"] for e in removed))},
             "result": result, "per_source": {str(k): v for k, v in per.items()},
+            "locations": locations or [],
             "removed": removed, "listed_in_full": {str(s): [e for e in entries if e["source_id"] == s] for s in sorted(la)}}
 
 
@@ -220,6 +272,17 @@ def report_md(rep: Dict[str, Any]) -> str:
     for sid, p in rep["per_source"].items():
         L.append(f"| {sid} | {p['conferences']} | {p['tiers']} | {p['kept']} | {p['removed']} | "
                  f"{', '.join(f'{k} {v}' for k, v in sorted(p['by_reason'].items())) or '-'} |")
+    locs = rep.get("locations") or []
+    L += ["", f"## Stored venue / city notices (RD2 rule D): {len(locs)}", ""]
+    if not locs:
+        L.append("None.")
+    else:
+        L += ["| source | conf | title | field | stored value | reason | contract also writes | status |",
+              "|---|---|---|---|---|---|---|---|"]
+        for e in locs:
+            extra = {k: v for k, v in (e.get("writes") or {}).items() if k != e["field"]}
+            L.append(f"| {e['source_id']} | {e['conference_id']} | {_cell(e['title'])} | {e['field']} | {_cell(e['value'])} | "
+                     f"{e['reason']} | {_cell(extra) if extra else '-'} | {e.get('status', 'would empty')} |")
     L += ["", "## Every removed price", ""]
     if not rep["removed"]:
         L.append("None.")
@@ -278,11 +341,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.apply:
         try:
             result = apply_cleanup(db, client, sc["confs"], sc["entries"], sc["tiers"], run_id)
+            if not result.get("aborted"):
+                result.update(apply_locations(db, client, sc["locations"], run_id))
         except quarantine.QuarantineUnavailable as e:
             print(f"ABORT: {e} - nothing was written.")
             return 2
     rep = report_json({"apply": bool(args.apply), "run_id": run_id, "sources": "all" if sources is None else sources}, per,
-                      sc["entries"], list_all, result)
+                      sc["entries"], list_all, result, sc["locations"])
     md, js = write_reports(args.out, rep)
     t = rep["totals"]
     print(f"{'APPLY' if args.apply else 'DRY RUN'}: {t['tiers']} stored tiers judged, {t['removed']} "
@@ -290,8 +355,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     for sid, p in per.items():
         print(f"  source {sid}: {p['conferences']} live events, {p['tiers']} tiers, kept {p['kept']}, removed {p['removed']}"
               + (f"  {p['by_reason']}" if p["by_reason"] else ""))
+    locs = sc["locations"]
+    print(f"stored venue / city notices (RD2 rule D): {len(locs)} {'listed' if not args.apply else 'judged'}")
+    for e in locs:
+        print(f"  source {e['source_id']} conf {e['conference_id']}: {e['field']} {str(e['value'])[:40]!r}"
+              + (f" -> {e.get('status')}" if args.apply else "  (would empty)"))
     if result:
-        print(f"deleted {result['deleted']}, skipped {result['skipped']}" + (f"; ABORTED: {result['aborted']}" if result["aborted"] else ""))
+        print(f"deleted {result['deleted']}, skipped {result['skipped']}" + (f"; ABORTED: {result['aborted']}" if result["aborted"] else "")
+              + (f"; venue/city emptied {result['loc_emptied']}, skipped {result['loc_skipped']}" if "loc_emptied" in result else ""))
     print(f"report: {md} and {js}" + ("" if args.apply else "  (dry run, nothing written to the database)"))
     return 1 if result and result["aborted"] else 0
 

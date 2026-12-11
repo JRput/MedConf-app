@@ -189,7 +189,7 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-11.6"   # wave FR (owner review 2026-12-11): membership-required qualifier, free + refundable deposit (amount 0 only), membership sale rows refused. Before (.5): "stand-alone" is no exhibition stand (OR-FW9 before: rate-window dates, accommodation qualifiers, VAT-scope labels)
+CONTRACT_VERSION = "2026-12-11.7"   # wave RD2 (owner decisions 2026-12-11): specialty fill-only, sentence labels / narrative amounts refused, notice values are no place, country never contradicts the city, format never blanked. Before (.6): membership-required qualifier, free + refundable deposit (amount 0 only), membership sale rows refused (.5: "stand-alone" is no exhibition stand)
 # 2026-12-11.2 OR-FW7: generic free tier same-line rule; net size / £0 / note lines; online statement; own-slug remainder
 # 2026-12-11.1 OR-FW5: online-with-venue / site-wide abstract / free tier / note line; stored-price net
 # 2026-12-10.4 OR-FW4: a closed-call line counts only on an identified own page / for this edition
@@ -260,6 +260,23 @@ COURSE_CARRY_IN = "course_carry_in"
 COURSE_MULTI_CITY_PARENT = "course_multi_city_parent"
 COURSE_ONLINE_WITH_SESSIONS = "course_online_with_sessions"
 LOCATION_FOOTER_ADDRESS = "location_footer_address"
+# RD2 rule D (owner 2026-12-11): a venue / city that is only a notice ("RECORDING ONLY", "TBC", "Sold out") or a single lower-case
+# word ("royal") is no place: a NEW one is refused; a STORED one goes only when the write itself empties it (the stored-junk
+# clean-up tool) - recorded under this code. A specific rule (Level 2): such a value is shown wrong as a place by itself.
+LOCATION_NOTICE_VALUE = "location_notice_value"
+# RD2 rule E: a country that names another country than the stored / landed city (ISUOG #2531 London + Belgium) is refused
+# (database._country_follows_city: the stored country stays, flagged). Not a specific rule (it never removes a value).
+LOCATION_COUNTRY_CONFLICT = "location_country_conflict"
+# RD2 rule E: database.py's location normaliser replaced / emptied a STORED region / country (its own holding-table entry, so
+# every such change has a recorded reason). Bookkeeping copy, not a specific rule.
+LOCATION_NORMALISED = "location_normalised"
+# RD2 rule F: event_format is 'in_person' | 'online' | 'hybrid' | NULL; any other NEW value is refused (the stored one stays)
+FORMAT_INVALID = "format_invalid"
+# RD2 rule A (owner 2026-12-11): specialty is FILL-ONLY for every source and writer until the owner decides the specialty
+# review: a write may fill an empty specialty, a change of a stored one is refused and copied as a refused proposal. Owner
+# restores (tools/restore_quarantine.py -> database.restore_conference_values) bypass the contract and still write it.
+SPECIALTY_FILL_ONLY = "specialty_fill_only"
+EVENT_FORMATS = frozenset({"in_person", "online", "hybrid"})
 # evidence
 NO_EVIDENCE = "no_evidence"
 # OR-TA (owner rule 2026-12-10): a stored value this write could not confirm stays unchanged and is flagged with this code
@@ -298,7 +315,8 @@ CONTRACT_REASON_CODES = (
     SESSION_DATE_NOT_ISO, SESSION_START_AFTER_END, SESSION_OUT_OF_WINDOW, SESSION_FINISHED,
     SESSION_OUTSIDE_COURSE_WINDOW,
     LOCATION_FORMAT_FROM_TEXT, LOCATION_MARKER_VENUE, LOCATION_ONLINE_WITH_VENUE, COURSE_CARRY_IN,
-    COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS, LOCATION_FOOTER_ADDRESS,
+    COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS, LOCATION_FOOTER_ADDRESS, LOCATION_NOTICE_VALUE,
+    LOCATION_COUNTRY_CONFLICT, LOCATION_NORMALISED, FORMAT_INVALID, SPECIALTY_FILL_ONLY,
     NO_EVIDENCE, ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE, CPD_OUT_OF_RANGE,
     DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY, DESCRIPTION_NOT_DESCRIBING, CLASSIFICATION_RECOMPUTED,
     FEE_NO_CURRENCY, FEE_AMOUNT_IMPLAUSIBLE, FEE_NO_PROVENANCE, FEE_NO_EVIDENCE, FEE_FREE_BESIDE_PAID,
@@ -316,7 +334,7 @@ ALL_REASON_CODES = CONTRACT_REASON_CODES + fee_rules.FEE_REASON_CODES
 # nulled that field in the same write). Writer-discipline codes never remove anything (mode 'removed'), so they are not here.
 SPECIFIC_RULE_CODES = frozenset({
     LOCATION_MARKER_VENUE, LOCATION_ONLINE_WITH_VENUE, LOCATION_FOOTER_ADDRESS, LOCATION_FORMAT_FROM_TEXT,
-    COURSE_CARRY_IN, COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS,
+    LOCATION_NOTICE_VALUE, COURSE_CARRY_IN, COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS,
     ABSTRACT_SITEWIDE, ABSTRACT_AFTER_START,
     DATE_NOT_ISO, DATE_OUT_OF_WINDOW, DATE_START_AFTER_END, DATE_TITLE_YEAR_MISMATCH,
     URL_NOT_HTTP, URL_DOCUMENT, URL_OTHER_EDITION, URL_LISTING_PAGE,
@@ -922,6 +940,7 @@ def check_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], 
     for f, pol in ctx.field_policy.items():
         if f != "pricing" and str(pol).lower() in NO_VALUE_POLICIES and w.cur(f) not in (None, ""):
             w.reject(f, FIELD_POLICY, f"FIELD_POLICY {f}={pol}", mode="null")
+    _specialty_fill_only(w)
 
     title = w.merged().get("conference_name")
     on_demand = bool(ctx.is_on_demand if ctx.is_on_demand is not None else w.merged().get("is_on_demand"))
@@ -967,7 +986,24 @@ def check_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], 
     # ---- 8. OR-FW3: a stored True is not overwritten by a "no information" False
     _stored_true_rules(w)
 
+    # ---- 9. RD2 rule F backstop: the format is never blanked, and only in_person / online / hybrid is stored
+    _format_guard(w)
+
     return _verdict(w, False, None)
+
+
+def _specialty_fill_only(w: "_Work") -> None:
+    """RD2 rule A (owner 2026-12-11): a stored non-empty specialty is never changed (nor emptied) by any writer judged here -
+    the proposal is refused and copied (SPECIALTY_FILL_ONLY); an empty stored specialty may be filled."""
+    o = w.old.get("specialty")
+    if "specialty" not in w.row or o in (None, "") or not str(o).strip():
+        return
+    new = w.row.get("specialty")
+    if new is not None and str(new).strip() == str(o).strip():
+        return
+    w.reject("specialty", SPECIALTY_FILL_ONLY,
+             f"specialty is fill-only until the owner's specialty review: {str(o)[:60]!r} kept, {str(new)[:60]!r} refused",
+             mode="removed")
 
 
 def _safe(fn, v) -> bool:
@@ -1194,10 +1230,37 @@ def _location_rules(w: _Work) -> None:
             w.note("event_format", LOCATION_FORMAT_FROM_TEXT, w.old.get("event_format"), merged.get("event_format"), ",".join(why))
     except Exception:  # noqa: BLE001
         pass
-    # (b) a venue / city that is only an online marker is not a place
+    # (b) a venue / city that is only an online marker is not a place. RD2 rule F (owner 2026-12-11): nor one that OPENS with a
+    # marker ("Virtual event, United Kingdom Also of Interest ...", RCPath #4608; "Virtual - online meeting London", RCSEng
+    # #533) - the value says the event is virtual. Clearing it makes the format 'online' when no real city remains (a real
+    # venue left beside it: 'hybrid'); rule (e) then does not second-guess the format in the same write.
+    cleared = False
     for f in ("venue_name", "city"):
-        if _is_marker(w.cur(f)):
-            w.reject(f, LOCATION_MARKER_VENUE, f"{w.cur(f)!r} is an online marker, not a place", mode="null")
+        if _virtual_place(w.cur(f)):
+            w.reject(f, LOCATION_MARKER_VENUE, f"{str(w.cur(f))[:60]!r} is an online marker, not a place", mode="null")
+            cleared = True
+    # Level 2: the format follows only when the marker leaves no other place behind it (a real venue -> 'hybrid'; nothing ->
+    # 'online'); a marker venue beside a stored real city keeps the stored format (the location normaliser's has_place rule)
+    if cleared and w.cur("event_format") not in ("online", "hybrid") and not _real_venue(w.cur("city")):
+        if _real_venue(w.cur("venue_name")):
+            proposed = w.cur("event_format")
+            w.row["event_format"] = "hybrid"
+            w.note("event_format", LOCATION_FORMAT_FROM_TEXT, w.old.get("event_format"), proposed,
+                   "an online marker beside a physical venue: hybrid")
+        else:
+            proposed = w.cur("event_format")
+            w.row["event_format"] = "online"
+            w.note("event_format", LOCATION_FORMAT_FROM_TEXT, w.old.get("event_format"), proposed,
+                   "the venue / city is an online marker: online")
+    # (b2) RD2 rule D: a notice ("RECORDING ONLY", "TBC", "Sold out") or a single lower-case word ("royal") is no place. A NEW one
+    # is refused (the stored value stays); a STORED one goes only when this write itself empties it (the clean-up tool), and
+    # that removal is recorded under the rule's code instead of the generic 'nulled'.
+    for f in ("venue_name", "city"):
+        v = w.cur(f)
+        if v not in (None, "") and w.is_new(f) and _notice_value(v):
+            w.reject(f, LOCATION_NOTICE_VALUE, f"{str(v)[:60]!r} is a notice / fragment, not a place", mode="removed")
+        elif _patch_nulls_stored(w, f) and _notice_value(w.old.get(f)):
+            w.note(f, LOCATION_NOTICE_VALUE, w.old.get(f), None, f"stored {str(w.old.get(f))[:60]!r} is a notice, not a place")
     is_course = str(w.cur("event_type") or "") == "course"
     sched = str(w.cur("schedule_type") or "")
     # (c) a local-centres / no-dates course carries no date, place or 'online' it did not publish
@@ -1206,7 +1269,8 @@ def _location_rules(w: _Work) -> None:
             if w.cur(f) not in (None, "") or _patch_nulls_stored(w, f):
                 w.reject(f, COURSE_CARRY_IN, f"{sched} course publishes no {f}", mode="null")
         if w.cur("event_format") == "online" and not _page_says_online(ctx):
-            w.reject("event_format", COURSE_CARRY_IN, f"{sched} course: 'online' not on its own page", mode="null")
+            # RD2 rule F: the format is never blanked - a NEW 'online' is refused, a stored one stays (flagged)
+            _keep_format(w, COURSE_CARRY_IN, f"{sched} course: 'online' not on its own page")
     # (d) course with future sessions: > 1 city -> no parent place; in-person sessions -> not 'online'
     future = _future_sessions(ctx)
     if future:
@@ -1218,20 +1282,30 @@ def _location_rules(w: _Work) -> None:
         in_person = any((s.get("venue_name") and not _is_marker(s.get("venue_name"))) or
                         (s.get("city") and not _is_marker(s.get("city"))) for s in future)
         if in_person and w.cur("event_format") == "online":
-            w.reject("event_format", COURSE_ONLINE_WITH_SESSIONS, "sessions are held at physical venues",
-                     old_ok=lambda o: o != "online")
-    # (e) online with a physical place: keep the side that is new / evidenced on the event's own page. OR-FW5 (owner rule
-    # 2026-12-10): a STORED venue / city goes only when the event positively says it is online (_says_online); otherwise it
-    # stays, flagged - the stored 'online' may be the wrong side (FDI #3713 "book online" -> 'online', city Phnom Penh)
-    if w.cur("event_format") == "online" and (w.cur("venue_name") or w.cur("city")):
+            # RD2 rule F (Level 2): a parent course with in-person sessions keeps its stored format, flagged - the sessions are
+            # not the parent's venue, so this is not the 'hybrid' case; a NEW 'online' is refused
+            _keep_format(w, COURSE_ONLINE_WITH_SESSIONS, "sessions are held at physical venues")
+    # (e) online with a physical place. RD2 rule F (owner 2026-12-11) replaces the blanking of the format (14 rows of the
+    # 11 Dec recheck): a REAL venue (not a marker / notice / placeholder; a new one only when the page evidences it) beside
+    # credible online evidence - a stored 'online', or a new 'online' the event positively states (_says_online) - makes the
+    # event 'hybrid' and keeps the venue. A city with no venue stays as before (OR-FW5: it goes only when the event positively
+    # says it is online; otherwise kept, flagged); its format is then kept, flagged - never NULL. A new 'online' the event
+    # does not state (booking wording) is refused beside a stored place (OR-FW5), the stored format stays.
+    if w.cur("event_format") == "online" and (w.cur("venue_name") or w.cur("city")) and not cleared:
         fmt_new = w.is_new("event_format")
         dates = [w.cur("start_date"), w.cur("end_date")]
-        place_ev = any(_evidence.find(f, w.cur(f), ctx.corpus, event_dates=dates)
-                       for f in ("venue_name", "city") if w.cur(f))
-        if place_ev and not fmt_new:
-            w.reject("event_format", LOCATION_ONLINE_WITH_VENUE, "a physical venue / city is on the event's page",
-                     old_ok=lambda o: o != "online")
-        elif _says_online(w):
+        ev_of = {f: _evidence.find(f, w.cur(f), ctx.corpus, event_dates=dates) is not None
+                 for f in ("venue_name", "city") if w.cur(f)}
+        place_ev = any(ev_of.values())
+        says = _says_online(w)
+        venue = w.cur("venue_name")
+        venue_real = _real_venue(venue) and (not w.is_new("venue_name") or ev_of.get("venue_name", False))
+        if venue_real and (says or (place_ev and not fmt_new)):
+            _make_hybrid(w, "a physical venue beside 'online': the event is hybrid (venue kept)")
+        elif place_ev and not fmt_new:
+            w.flag("event_format", f"{LOCATION_ONLINE_WITH_VENUE}: a physical city is on the event's page beside 'online'; "
+                                   "format kept (never blanked)")
+        elif says and not venue_real:
             for f in ("venue_name", "city"):
                 if w.cur(f):
                     w.reject(f, LOCATION_ONLINE_WITH_VENUE, "event is online: no physical venue / city", mode="null")
@@ -1256,10 +1330,84 @@ def _location_rules(w: _Work) -> None:
                     w.reject(f, LOCATION_ONLINE_WITH_VENUE, "event is online: no physical venue / city", mode="null")
             if stored_place:
                 if fmt_new:
-                    # a NEW 'online' never sits beside a stored place the event does not show is wrong (keep-old)
-                    w.reject("event_format", LOCATION_ONLINE_WITH_VENUE, why, old_ok=lambda o: o != "online")
+                    # a NEW 'online' never sits beside a stored place the event does not show is wrong (the stored format stays)
+                    _keep_format(w, LOCATION_ONLINE_WITH_VENUE, why)
+                elif _real_venue(w.cur("venue_name")) and not w.is_new("venue_name"):
+                    _make_hybrid(w, "a stored physical venue beside a stored 'online': the event is hybrid (venue kept)")
                 else:
                     w.flag("event_format", f"{LOCATION_ONLINE_WITH_VENUE}: {why}")
+
+
+def _virtual_place(v) -> bool:
+    """RD2 rule F: a venue / city value that is an online marker ("Location Online", "Virtual event", "Zoom") or OPENS with one
+    ("Virtual event, United Kingdom Also of Interest ..."). A marker later in the value ("Washington, D.C. & Online") is a
+    hybrid place, not this."""
+    if not isinstance(v, str) or not v.strip():
+        return False
+    if _is_marker(v):
+        return True
+    try:
+        import location
+        segs = [x for x in location._SPLIT.split(v) if x and x.strip()]
+        return len(segs) > 1 and bool(location._is_marker(segs[0]))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _notice_value(v) -> bool:
+    try:
+        import location
+        return bool(location.is_notice_value(v))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _real_venue(v) -> bool:
+    """RD2 rule F: a venue value that names a physical place - not empty, not an online marker, not a notice / fragment, not a
+    placeholder ("TBC", "N/A", "Various")."""
+    if not isinstance(v, str) or len(re.findall(r"[A-Za-z]", v)) < 3 or _is_marker(v) or _notice_value(v):
+        return False
+    try:
+        import location
+        return not location._PLACEHOLDER.match(" ".join(v.split()))
+    except Exception:  # noqa: BLE001
+        return True
+
+
+def _make_hybrid(w: "_Work", detail: str) -> None:
+    """RD2 rule F: the merged format becomes 'hybrid' (a specific rule: a physical venue and 'online' cannot both be the whole
+    truth). Recorded against event_format under LOCATION_FORMAT_FROM_TEXT (proposed 'online', written 'hybrid') - Level 2: the
+    code of the contract SETTING a format, which quarantine._flag_codes excludes, so the remediator never reads this copy as
+    "the contract removed the format" and overwrites the 'hybrid'."""
+    proposed = w.cur("event_format")
+    w.row["event_format"] = "hybrid"
+    w.note("event_format", LOCATION_FORMAT_FROM_TEXT, w.old.get("event_format"), proposed,
+           f"{LOCATION_ONLINE_WITH_VENUE}: {detail}")
+
+
+def _keep_format(w: "_Work", code: str, detail: str) -> None:
+    """RD2 rule F: the format is never blanked. A NEW value of this write is refused (dropped from the patch: the stored
+    format stays, recorded under `code`); a value that IS the stored one stays, flagged."""
+    if w.is_new("event_format"):
+        w.reject("event_format", code, detail, mode="removed")
+    elif w.old.get("event_format") not in (None, ""):
+        w.flag("event_format", f"{code}: {detail}")
+
+
+def _format_guard(w: "_Work") -> None:
+    """RD2 rule F backstop (runs last): event_format is 'in_person' | 'online' | 'hybrid' | NULL, and no rule of this write
+    moves a stored non-null format to NULL. A new value outside the set is refused; a NULL over a stored value is dropped (the
+    stored format stays, flagged) - whichever path produced it."""
+    if "event_format" not in w.row:
+        return
+    v, o = w.row["event_format"], w.old.get("event_format")
+    if v in (None, ""):
+        if o not in (None, ""):
+            w.row.pop("event_format")
+            w.flag("event_format", "the format is never blanked: stored value kept")
+        return
+    if v not in EVENT_FORMATS:
+        w.reject("event_format", FORMAT_INVALID, f"{str(v)[:40]!r} is not in_person / online / hybrid", mode="removed")
 
 
 def _evidence_rules(w: _Work) -> None:
@@ -1675,6 +1823,9 @@ def tier_static_reason(t: Dict[str, Any], conf: Optional[Dict[str, Any]], ctx: C
         v = t.get(k)
         if isinstance(v, str) and fee_rules.is_centre_charge_text(v):
             return fee_rules.FEE_CENTRE_CHARGE, "charge to training centres"
+    if fee_rules.narrative_amount_only(t.get("evidence_text"), price):
+        # RD2 rule C: the stored evidence shows the amount only as a narrative magnitude ("£14.7bn" stored as £14.70)
+        return fee_rules.FEE_NARRATIVE_AMOUNT, f"{price} is read from a narrative figure ('...bn / million'), not a fee line"
     ok, code, detail = fee_rules.label_verdict(label, social_event=fee_rules._is_social(conf),
                                                event_years=fee_rules.event_years_of(conf), in_fee_table=True,
                                                event_start=fee_rules.event_start_of(conf), amount=price)

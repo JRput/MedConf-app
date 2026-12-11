@@ -70,7 +70,7 @@ import re
 import html as html_lib
 from datetime import date, datetime
 from typing import Dict, Any, Optional, Callable, List, Tuple
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 from playwright.sync_api import Page
 
@@ -80,6 +80,7 @@ from .specialty_classifier import classify_specialty
 from .abstract_classifier import extract_abstract_info
 from .pricing_tables import parse_pricing_tables
 from .description_text import cut_at_sentence
+from .tribe_events import html_to_lines
 from logger import logger
 
 
@@ -420,6 +421,121 @@ def _parse_listing(html: str) -> List[Dict[str, Any]]:
     return shells
 
 
+# ---------------------------------------------------------------------------
+# Third-party events (RD5-c, owner rule 2026-12-11): the calendar lists events whose organiser is NOT ACPGBI (the
+# "Further details about this event" button points to the organiser's own site). For those the ORGANISER'S page wins on
+# dates and place: the calendar entry can carry another edition (row 1969: calendar and .ics say 11 Dec 2026 in Dubai, the
+# organiser's page says 17-18 June 2027 in Valencia). Fail-closed: the organiser page is used only when it carries the same
+# event title and exactly one date range / one "City[, Country]" place next to that title; otherwise today's values stay.
+# ---------------------------------------------------------------------------
+_MORE_DETAILS_RE = re.compile(r'(?is)<div[^>]*class="[^"]*\bmore_details\b[^"]*"[^>]*>(.*?)</div>')
+_HREF_RE = re.compile(r'(?is)<a\b[^>]*\bhref="(https?://[^"#]+)"[^>]*>(.*?)</a>')
+_MON = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|"
+        r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
+_SEP = r"\s*(?:&|and|-|\u2013|\u2014|to)\s*"
+_DATE_RX = re.compile(
+    rf"(?i)\b(?:"
+    rf"(?P<c1>\d{{1,2}})\s+(?P<cm1>{_MON})\.?,?\s+(?P<cy1>20\d\d){_SEP}(?P<c2>\d{{1,2}})\s+(?P<cm2>{_MON})\.?,?\s+(?P<cy2>20\d\d)"
+    rf"|(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<dm1>{_MON})\.?{_SEP}(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<dm2>{_MON})\.?,?\s+(?P<dy>20\d\d)"
+    rf"|(?P<a1>\d{{1,2}})(?:st|nd|rd|th)?{_SEP}(?P<a2>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<am>{_MON})\.?,?\s+(?P<ay>20\d\d)"
+    rf"|(?P<bm>{_MON})\.?\s+(?P<b1>\d{{1,2}})(?:st|nd|rd|th)?{_SEP}(?P<b2>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<by>20\d\d)"
+    rf"|(?P<s1>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<sm>{_MON})\.?,?\s+(?P<sy>20\d\d)"
+    rf"|(?P<t_m>{_MON})\.?\s+(?P<t1>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<ty>20\d\d)"
+    rf")\b")
+_PLACE_LABEL_RE = re.compile(r"(?im)^[ \t]*(?:event\s+)?(?:locations?|venue|where)[ \t]*:?[ \t]*(?:\n[ \t]*(?:-->|:)?[ \t]*\n?)?[ \t]*([^\n]*)$")
+_PLACE_INLINE_RE = re.compile(r"(?im)^[ \t]*(?:event\s+)?(?:locations?|venue|where)[ \t]*:[ \t]*([^\n]+)$")
+_TITLE_WINDOW = 1500
+
+
+def _month_no(name: str) -> int:
+    return _MONTHS[name.lower()[:3]]
+
+
+def _iso(y: str, m: str, d: str) -> Optional[str]:
+    try:
+        return date(int(y), _month_no(m), int(d)).isoformat()
+    except (ValueError, KeyError):
+        return None
+
+
+def _date_ranges(text: str) -> List[Tuple[str, str]]:
+    """Every (start, end) ISO date range / single date in `text`, in order (non-overlapping, ranges before single dates)."""
+    out: List[Tuple[str, str]] = []
+    for m in _DATE_RX.finditer(text or ""):
+        g = m.groupdict()
+        if g["c1"]:
+            a, b = _iso(g["cy1"], g["cm1"], g["c1"]), _iso(g["cy2"], g["cm2"], g["c2"])
+        elif g["d1"]:
+            a, b = _iso(g["dy"], g["dm1"], g["d1"]), _iso(g["dy"], g["dm2"], g["d2"])
+        elif g["a1"]:
+            a, b = _iso(g["ay"], g["am"], g["a1"]), _iso(g["ay"], g["am"], g["a2"])
+        elif g["bm"]:
+            a, b = _iso(g["by"], g["bm"], g["b1"]), _iso(g["by"], g["bm"], g["b2"])
+        elif g["s1"]:
+            a = b = _iso(g["sy"], g["sm"], g["s1"])
+        else:
+            a = b = _iso(g["ty"], g["t_m"], g["t1"])
+        if a and b and b >= a:
+            out.append((a, b))
+    return out
+
+
+def _title_rx(title: str) -> Optional["re.Pattern[str]"]:
+    squashed = re.sub(r"[\W_]+", "", html_lib.unescape(title or "")).lower()
+    if len(squashed) < 12:
+        return None                            # too short to identify one event
+    return re.compile(r"[\W_]*".join(re.escape(ch) for ch in squashed), re.I)
+
+
+def _external_organiser_url(detail_html: str) -> Optional[str]:
+    """The organiser's own page: the first http(s) link of the event's `more_details` block (Further details / Book online) whose
+    host differs from acpgbi.org.uk. None for an ACPGBI-run event (no such link, or one pointing back to acpgbi.org.uk)."""
+    m = _MORE_DETAILS_RE.search(detail_html or "")
+    if not m:
+        return None
+    own = urlparse(BASE_URL).netloc.lower().removeprefix("www.")
+    for href, label in _HREF_RE.findall(m.group(1)):
+        host = (urlparse(href).netloc or "").lower().removeprefix("www.")
+        if host and host != own and not host.endswith("." + own):
+            if re.search(r"(?i)further details|more information|book online|register", html_lib.unescape(re.sub(r"<[^>]+>", " ", label))):
+                return href.strip()
+    return None
+
+
+def _organiser_facts(html: str, title: str) -> Optional[Dict[str, Any]]:
+    """Dates / place the organiser's page states for THIS event (its own title must appear on the page; exactly one date range
+    and at most one place within the window after it), plus the page text as evidence. None when it cannot be judged."""
+    rx = _title_rx(title)
+    if not rx or not html:
+        return None
+    head_free = re.sub(r"(?is)<head\b.*?</head\s*>", " ", html)
+    text = "\n".join(html_to_lines(re.sub(r"(?is)<(?:nav|footer)\b.*?</(?:nav|footer)\s*>", " ", head_free)))
+    m = rx.search(text)
+    if not m:
+        return None
+    window = text[m.end():m.end() + _TITLE_WINDOW]
+    facts: Dict[str, Any] = {"text": text}
+    ranges = sorted(set(_date_ranges(re.sub(r"\s+", " ", window))))
+    if len(ranges) == 1:
+        facts["start_date"], facts["end_date"] = ranges[0]
+    places = []
+    for rx_p in (_PLACE_INLINE_RE, _PLACE_LABEL_RE):
+        for pm in rx_p.finditer(window):
+            val = re.sub(r"\s+", " ", pm.group(1)).strip(" -:>")
+            if val and len(val) <= 60 and not re.search(r"\d{3,}|[<>@]", val):
+                places.append(val)
+    places = sorted(set(places))
+    if len(places) == 1:
+        parts = [p.strip() for p in places[0].split(",") if p.strip()]
+        if 1 <= len(parts) <= 2 and not re.search(r"(?i)\b(?:tbc|tba|online|virtual|to be)\b", places[0]):
+            facts["city"] = parts[0]
+            if len(parts) == 2:
+                facts["country"] = parts[1]
+    if "start_date" not in facts and "city" not in facts:
+        return None
+    return facts
+
+
 class ACPGBIExtractor(BaseExtractor):
 
     SOURCE_TYPE = "listing"
@@ -521,6 +637,8 @@ class ACPGBIExtractor(BaseExtractor):
             if is_webinar:
                 result["city"] = None
 
+        self._apply_organiser_page(result, detail_html, shell, url)
+
         # Pricing — no markup fee tables observed anywhere on this site;
         # try the shared parser as a backstop, then fall back to the
         # plain-text "no fee" / "free" phrasing rule.
@@ -567,6 +685,45 @@ class ACPGBIExtractor(BaseExtractor):
         result.update(self._extract_soft_fields(body, title, llm_call))
 
         return result
+
+    # ------------------------------------------------------------------ #
+    def _apply_organiser_page(self, result: Dict[str, Any], detail_html: str, shell: Dict[str, Any], url: str) -> None:
+        """RD5-c: third-party event -> the organiser's page wins on dates and place (see the block above `ACPGBIExtractor`).
+        Read through the same fetch path as every page of this source (http_fetch, robots gate first, the held browser page
+        untouched). Any failure leaves the calendar's own values."""
+        org = _external_organiser_url(detail_html)
+        if not org:
+            return
+        try:
+            import robots_gate
+            if not robots_gate.allowed(org):
+                logger.info(f"ACPGBI: organiser page refused by robots.txt, calendar values kept ({urlparse(org).netloc})")
+                return
+            robots_gate.pace(org)
+            html = fetch_html(org, browser=None)
+            facts = _organiser_facts(html or "", shell.get("title") or "")
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"ACPGBI: organiser page not read ({type(e).__name__}); calendar values kept")
+            return
+        if not facts:
+            return
+        evidence = []
+        if facts.get("start_date"):
+            result["start_date"], result["end_date"] = facts["start_date"], facts["end_date"]
+            result["start_time"] = None
+            evidence += ["start_date", "end_date"]
+        if facts.get("city"):
+            result["city"] = facts["city"]
+            result["venue_name"] = None                       # the calendar's venue belongs to another edition
+            result["region"] = _infer_region(facts["city"])
+            result["event_format"] = "in_person"
+            if facts.get("country"):
+                result["country"] = facts["country"]
+            result["_location_authoritative"] = True
+            evidence += ["city"]
+        result["_evidence"] = sorted(set(result.get("_evidence") or []) | set(evidence))
+        result.setdefault("_evidence_texts", []).append({"url": org, "identity": "strong", "kind": "subpage", "text": facts["text"]})
+        logger.info(f"ACPGBI: third-party event, organiser page used for {', '.join(evidence)} ({urlparse(org).netloc})")
 
     # ------------------------------------------------------------------ #
     def _extract_soft_fields(
