@@ -1,0 +1,137 @@
+name: Contract pre-flight
+
+# MANUAL ONLY (no schedule). Runs the read-only data-contract pre-flight (medconf-scraper/tools/contract_preflight.py) for the
+# sources that are NOT yet on the data contract, in the same groups as scrape-daily.yml, and uploads ONLY a redacted digest
+# (tools/preflight_digest.py: whitelisted fields, emails/phones scrubbed). The repository is PUBLIC: workflow logs and artifacts
+# are world-readable, so the raw pre-flight files (/tmp/pf/*.json, *.jsonl, *.md - they hold page text and descriptions) are
+# never uploaded, and the digest artifact is kept 3 days.
+#
+# READ-ONLY: contract_preflight.py replaces supabase.create_client before any scraper module is imported, so every client is a
+# read-only client (writes and rpc raise), the httpx session refuses every non-GET/HEAD request, and writes are only recorded.
+# It switches the data contract on for the named sources IN MEMORY (os.environ["DATA_CONTRACT_SOURCES"], contract_preflight.py
+# main()), which is why this workflow does NOT set DATA_CONTRACT_SOURCES (and neither DESCRIPTION_REWRITE nor ACCURACY_GATE).
+#
+# Source lists = the scrape-daily.yml groups minus the ids that run elsewhere:
+#   - already on the contract: 14,17,1,29,53,18,5,74,51,59
+#   - blocked on the GitHub runner (run locally): 147,159,160,164,42,69
+run-name: Contract pre-flight (${{ inputs.run_label }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_label:
+        description: 'Label for this run (shown in the run title)'
+        type: string
+        default: 'switchon'
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Pre-flight group ${{ matrix.group }}
+    runs-on: ubuntu-latest
+    # A source may spend up to 1200 s on detail reads (--limit-seconds-per-source) plus its listing walk; a group has up to 10.
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false   # one group failing must NOT cancel the others
+      matrix:
+        include:
+          - group: A
+            source_ids: "6,7,8,13,19,20,44"
+          - group: B
+            source_ids: "2,3,9,10,21,22,23"
+          - group: C
+            source_ids: "4,11,12,15,16,24"
+          - group: D
+            source_ids: "25,26,27,28,34,38,39,43,45"
+          - group: E
+            source_ids: "30,31,32,33,35,36,37,41"
+          - group: F
+            source_ids: "46,47,48,49,50,52"
+          - group: F2
+            source_ids: "54,55,56,57,58"
+          - group: G
+            source_ids: "60,61,62,63,64,65,66"
+          - group: G2
+            source_ids: "67,68,70,71,73"
+          - group: H
+            source_ids: "75,76,77,78,79,80,81,82,83,84"
+          - group: I
+            source_ids: "85,86,87,88,89,90,91,92,93,94"
+          - group: J
+            source_ids: "95,96,97,98,99,100,101,102"
+          - group: K
+            source_ids: "103,104,105,107,108,109,110,111,112,113"
+          - group: L
+            source_ids: "114,115,130,131,132,133"
+          - group: M
+            source_ids: "124,125,126,127,128,129"
+          - group: N
+            source_ids: "116,117,118,119,120,121,122"
+          - group: O
+            source_ids: "134,135,136,137,139,143"
+          - group: P
+            source_ids: "148,149,150,151,152,153,154"
+          - group: Q
+            source_ids: "155,156,157,158"
+          - group: R
+            source_ids: "161,162,163,165,166,167"
+          - group: S
+            source_ids: "168,169,171,172"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install Python dependencies
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Pre-flight group ${{ matrix.group }} (read-only, nothing is written to production)
+        working-directory: medconf-scraper
+        env:
+          GROUP: ${{ matrix.group }}
+          SOURCES: ${{ matrix.source_ids }}
+          KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
+          KIMI_BASE_URL: https://integrate.api.nvidia.com/v1
+          KIMI_MODEL_CHAIN: "nvidia/nemotron-3.5-lightning-30b-a3b,mistralai/mistral-large-4-1t-a52b,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+          KIMI_VISION_MODEL_CHAIN: "nvidia/nemotron-3.5-super-vl-120b-a12b,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,mistralai/mistral-large-4-1t-a52b"
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SCRAPER_MAX_STEPS: '30'
+          SCRAPER_DELAY_SECONDS: '2'
+          SCRAPER_TIMEOUT_MS: '30000'
+        run: |
+          mkdir -p /tmp/pf
+          python -m tools.contract_preflight --sources "$SOURCES" --no-descriptions --limit-seconds-per-source 1200 --out "/tmp/pf/pf_${GROUP}"
+
+      # Runs even when the pre-flight step failed (a partial report is still worth reading); exits 2 and writes nothing when
+      # no pre-flight file exists. Only the digest directory is ever uploaded.
+      - name: Redacted digest for group ${{ matrix.group }}
+        if: ${{ always() }}
+        working-directory: medconf-scraper
+        env:
+          GROUP: ${{ matrix.group }}
+        run: python -m tools.preflight_digest "/tmp/pf/pf_${GROUP}" "digest/pf_${GROUP}"
+
+      - name: Upload the redacted digest (only medconf-scraper/digest/)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: preflight-digest-${{ matrix.group }}
+          path: medconf-scraper/digest/
+          if-no-files-found: warn
+          retention-days: 3
