@@ -579,6 +579,25 @@ def _place_companions_follow(row: Dict[str, Any], proposed: Dict[str, Any], exis
         logger.warning(f"location normaliser failed after the contract on {label} ({type(e).__name__}: {e})")
 
 
+def _owner_change_refused(conference_id: int, data: Dict[str, Any], existing: Optional[Dict[str, Any]], what: str) -> bool:
+    """OR-FW10 safety net (owner rule 2026-12-11): a stored row belongs to its stored source_id. A change set that names a
+    DIFFERENT source_id for an existing row writes nothing for that row (WARNING; returns True) whatever the caller - a
+    scrape of source 126 once rewrote two ERS (60) rows. The same source_id is dropped from the change set (not a change);
+    a row with no owner yet (source_id NULL) may still be given one. Runs before the contract switch is read."""
+    if "source_id" not in data:
+        return False
+    new = data.get("source_id")
+    stored = _source_id_of(conference_id, existing)
+    if stored is None:
+        return False
+    if new is not None and str(new) == str(stored):
+        data.pop("source_id", None)
+        return False
+    logger.warning(f"{what} id={conference_id}: row belongs to source {stored}; a write naming source {new} "
+                   f"is refused (nothing written for this row)")
+    return True
+
+
 def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existing: Optional[Dict[str, Any]] = None,
                       confirmed: Optional[Iterable[str]] = None) -> None:
     """Update an existing conference record with changed fields.
@@ -596,6 +615,8 @@ def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existi
     nothing. OFF: `ctx` / `existing` are ignored, behaviour as before.
     `confirmed` (OR-FW1 N1, contract ON only): columns tonight's read returned with their stored value (not in `data`, which
     holds changes only) - their kept-unconfirmed flags are cleared unless this write flags them again."""
+    if _owner_change_refused(conference_id, data, existing, "update_conference"):
+        return
     on, source_id = _contract_on_for(conference_id, existing, data, ctx=ctx)
     data.pop("_desc_blanked", None)
     had_changes = bool(data)
@@ -2386,6 +2407,8 @@ def patch_conference(conference_id: int, patch: Dict[str, Any], *, expected: Opt
     patch = dict(patch)
     if patch.pop("description", None) is not None:
         logger.warning(f"patch_conference id={conference_id}: description dropped (only the description writer publishes)")
+    if _owner_change_refused(conference_id, patch, existing, "patch_conference"):
+        return False
     on, source_id = _contract_on_for(conference_id, existing, ctx=ctx)
     if not on:
         res = _apply_cas(supabase.table("conferences").update(dict(patch)).eq("id", conference_id), expected).execute()

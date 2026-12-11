@@ -691,6 +691,7 @@ class _Counters:
         self.seen_bumped = 0
         self.skipped_error_pages = 0
         self.redetailed = 0
+        self.foreign_skipped = 0
 
 
 class _ContractRun:
@@ -1462,6 +1463,35 @@ def _shell_decision(source, shell, existing_cache, refresh_days, hook_allowed_id
     return booking_url, new_hash, existing, via_hook, listing_trigger
 
 
+def _row_owner_elsewhere(source: Dict[str, Any], existing: Optional[Dict[str, Any]]) -> Any:
+    """OR-FW10 (owner rule 2026-12-11): an existing row belongs to its stored source_id. Returns that other source's id when
+    `existing` is owned by a source other than the one being scraped, else None (no row, no owner stored, or our own row).
+    Strict for every owner state: an inactive owner or an archived row is not adopted either (only the owner source - or an
+    owner decision - moves a row; adoption would need a scraper_sources lookup per hit and would contradict the
+    database.update_conference refusal of a source_id change, which holds for every caller)."""
+    if not existing:
+        return None
+    owner = existing.get("source_id")
+    if owner is None or str(owner) == str(source.get("id")):
+        return None
+    return owner
+
+
+def _skip_foreign_row(source: Dict[str, Any], booking_url: str, existing: Optional[Dict[str, Any]], cnt: "_Counters",
+                      rec: Optional[ShapeRecorder] = None) -> bool:
+    """True when this source's shell for `booking_url` matched a row owned by another source: nothing is read, written or
+    marked seen for it; one INFO line names both sources and the row."""
+    owner = _row_owner_elsewhere(source, existing)
+    if owner is None:
+        return False
+    cnt.foreign_skipped += 1
+    logger.info(f"Source {source.get('id')}: {str(booking_url)[:90]} is row {existing.get('id')} owned by source "
+                f"{owner}; this source's shell for it is skipped (a row changes only on its own source's read)")
+    if rec is not None:
+        rec.set_stat("foreign_rows_skipped", cnt.foreign_skipped)
+    return True
+
+
 def scrape_source(source: Dict[str, Any], recheck_all: bool = False) -> Dict[str, Any]:
     """
     Phase-6 multi-page incremental scrape for a single source.
@@ -1581,7 +1611,7 @@ def scrape_source(source: Dict[str, Any], recheck_all: bool = False) -> Dict[str
                     logger.warning(f"  Lookup failed for {bu[:60]}: {e}")
                     ex = None
                 existing_cache[bu] = ex
-                if ex and _stale_without_pricing(ex, refresh_days):
+                if ex and _row_owner_elsewhere(source, ex) is None and _stale_without_pricing(ex, refresh_days):
                     stale_rows.append(ex)
             stale_rows.sort(key=_hook_sort_key)
             hook_cap = _hook_cap(_ext)
@@ -1607,6 +1637,8 @@ def scrape_source(source: Dict[str, Any], recheck_all: bool = False) -> Dict[str
                                 f"inserted: {summary['conferences_inserted']}, updated: {summary['conferences_updated']})")
                 booking_url, new_hash, existing, via_hook, listing_trigger = _shell_decision(
                     source, shell, existing_cache, refresh_days, hook_allowed_ids, always_redetail)
+                if _skip_foreign_row(source, booking_url, existing, cnt, rec):
+                    continue
                 if not listing_trigger:
                     _fast_path(existing, cnt, desc_stats)
                     continue
@@ -1676,6 +1708,8 @@ def _contract_loop(agent, source, shells, cx: _ContractRun, existing_cache, hook
         booking_url, new_hash, existing, via_hook, listing_trigger = _shell_decision(
             source, shell, existing_cache, refresh_days, hook_allowed_ids, always_redetail)
         listed.add(booking_url)
+        if _skip_foreign_row(source, booking_url, existing, cnt, common["rec"]):
+            continue
         due = bool(existing) and cx.planned(existing.get("id"))
         if not listing_trigger and not due:
             _fast_path(existing, cnt, common["desc_stats"])
