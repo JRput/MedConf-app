@@ -1820,39 +1820,69 @@ def archive_stale_conferences(stale_days: int = 14) -> int:
 
     # Only archive rows whose source is healthy AND the row itself is stale
     # F2 (contract ON sources only): a successful re-read of the event's own page (last_detail_at inside the window) counts
-    # as "seen" even when the listing no longer shows the event. Sources the contract is OFF for keep the exact old query.
+    # as "seen" even when the listing no longer shows the event. Sources the contract is OFF for keep the old test.
     healthy = sorted(healthy_source_ids)
-    seen_by_reread = [sid for sid in healthy if data_contract.contract_on(sid)] if _contract_env_active() else []
-    plain = [sid for sid in healthy if sid not in set(seen_by_reread)]
+    seen_by_reread = {sid for sid in healthy if data_contract.contract_on(sid)} if _contract_env_active() else set()
+    candidates: list = []
+    offset = 0
+    while healthy:
+        batch = (supabase.table("conferences")
+                 .select("id,source_id,start_date,end_date,last_detail_at,last_detail_attempt_at,last_detail_outcome")
+                 .lt("last_seen_at", threshold).eq("archived", False).in_("source_id", healthy)
+                 .order("id").range(offset, offset + page_size - 1).execute().data or [])
+        candidates.extend(batch)
+        if len(batch) < page_size:
+            break
+        offset += page_size
+    candidates = [r for r in candidates
+                  if not (r.get("source_id") in seen_by_reread and r.get("last_detail_at") and str(r["last_detail_at"]) >= threshold)]
+
+    # Standing archive rule R5 (owner, 2026-12-11): a row is never archived for leaving the listing while its date is
+    # still ahead (or a course session is). Past / undated rows go as before.
+    today = date.today().isoformat()
+    protected_courses = _future_session_course_ids() if candidates else set()
+    to_archive: list = []
+    kept = 0
+    for r in candidates:
+        verdict = unlisted_future_verdict(r, today, r["id"] in protected_courses)
+        if verdict is None:
+            to_archive.append(r["id"])
+            continue
+        if verdict == "gone":
+            to_archive.append(r["id"])
+            logger.info(f"archive_stale: id={r['id']} future-dated but its own page is gone / cancelled -> archived")
+            continue
+        kept += 1
+        ctx = tool_context("archive_stale", r.get("source_id"))
+        record_contract_flag(ctx, r["id"], "archived", verdict,
+                             f"left the listing; own page last read: {r.get('last_detail_outcome') or 'never'}; "
+                             f"dates {r.get('start_date')}..{r.get('end_date')}", source_id=r.get("source_id"))
+    if kept:
+        logger.warning(f"archive_stale_conferences: kept {kept} future-dated row(s) that left the listing (flagged)")
     archived_n = 0
-    if plain:
-        response = (
-            supabase.table("conferences")
-            .update({
-                "archived": True,
-                "updated_at": datetime.utcnow().isoformat(),
-            })
-            .lt("last_seen_at", threshold)
-            .eq("archived", False)
-            .in_("source_id", plain)
-            .execute()
-        )
-        archived_n += len(response.data) if response.data else 0
-    if seen_by_reread:
-        response = (
-            supabase.table("conferences")
-            .update({
-                "archived": True,
-                "updated_at": datetime.utcnow().isoformat(),
-            })
-            .lt("last_seen_at", threshold)
-            .eq("archived", False)
-            .in_("source_id", seen_by_reread)
-            .or_(f"last_detail_at.is.null,last_detail_at.lt.{threshold}")
-            .execute()
-        )
-        archived_n += len(response.data) if response.data else 0
+    for k in range(0, len(to_archive), 100):
+        res = (supabase.table("conferences")
+               .update({"archived": True, "updated_at": datetime.utcnow().isoformat()})
+               .in_("id", to_archive[k:k + 100]).eq("archived", False).execute())
+        archived_n += len(res.data) if res.data else 0
     return archived_n
+
+
+def unlisted_future_verdict(row: Dict[str, Any], today: str, has_future_session: bool = False) -> Optional[str]:
+    """Rule R5 for one row that has left its source's listing. None = not future-dated, archive as before.
+    'gone' = future-dated but its own page was read and is gone (HTTP 404/410, an error page) or says cancelled
+    (last_detail_outcome 'error_page'): archive. Otherwise the row is KEPT and the returned contract-flag code says why:
+    'archive_kept_unlisted_unreadable' (own page failed / blocked / challenged) or 'archive_kept_unlisted' (page read
+    fine or never re-read; not cancelled)."""
+    last = row.get("end_date") or row.get("start_date")
+    if not has_future_session and not (last and str(last)[:10] >= today):
+        return None
+    outcome = row.get("last_detail_outcome")
+    if outcome == "error_page":
+        return "gone"
+    if outcome in ("failed", "blocked"):
+        return "archive_kept_unlisted_unreadable"
+    return "archive_kept_unlisted"
 
 
 def archive_undated_past_conferences() -> int:

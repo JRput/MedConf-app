@@ -443,18 +443,21 @@ def _ago(days):
     return (dt.datetime.utcnow() - timedelta(days=days)).isoformat()
 
 
+_PAST = {"start_date": "2020-01-01", "end_date": "2020-01-02"}      # rule R5: only a row whose date has passed archives on listing absence
+
+
 def test_archive_stale_off_uses_last_seen_only(monkeypatch):
-    sb = _arch(monkeypatch, [conf_row(id=1, source_id=14, last_seen_at=_ago(30), last_detail_at=_ago(1)),
-                             conf_row(id=2, source_id=3, last_seen_at=_ago(30), last_detail_at=_ago(1))])
+    sb = _arch(monkeypatch, [conf_row(id=1, source_id=14, last_seen_at=_ago(30), last_detail_at=_ago(1), **_PAST),
+                             conf_row(id=2, source_id=3, last_seen_at=_ago(30), last_detail_at=_ago(1), **_PAST)])
     assert database.archive_stale_conferences(14) == 2
     assert all(r["archived"] for r in sb.tables["conferences"])
 
 
 def test_archive_stale_on_counts_a_recent_reread_as_seen(monkeypatch, on):
-    sb = _arch(monkeypatch, [conf_row(id=1, source_id=14, last_seen_at=_ago(30), last_detail_at=_ago(1)),
-                             conf_row(id=2, source_id=14, last_seen_at=_ago(30), last_detail_at=_ago(40)),
-                             conf_row(id=3, source_id=14, last_seen_at=_ago(30), last_detail_at=None),
-                             conf_row(id=4, source_id=3, last_seen_at=_ago(30), last_detail_at=_ago(1))])
+    sb = _arch(monkeypatch, [conf_row(id=1, source_id=14, last_seen_at=_ago(30), last_detail_at=_ago(1), **_PAST),
+                             conf_row(id=2, source_id=14, last_seen_at=_ago(30), last_detail_at=_ago(40), **_PAST),
+                             conf_row(id=3, source_id=14, last_seen_at=_ago(30), last_detail_at=None, **_PAST),
+                             conf_row(id=4, source_id=3, last_seen_at=_ago(30), last_detail_at=_ago(1), **_PAST)])
     assert database.archive_stale_conferences(14) == 3
     assert {r["id"] for r in sb.tables["conferences"] if r["archived"]} == {2, 3, 4}       # 1 re-read lately; 4 is a contract-off source
 
