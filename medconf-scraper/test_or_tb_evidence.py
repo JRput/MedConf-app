@@ -145,3 +145,13 @@ def test_held_face_to_face_at_is_a_venue_label():
 def test_footer_and_site_suffix_are_still_no_venue_evidence():
     assert find("venue_name", "Royal College of Surgeons", _corpus("or_tb_rcseng_footer_only.html")) is None
     assert find("venue_name", "Royal College of Surgeons of England", _corpus("or_tb_rcseng_footer_only.html")) is None
+
+
+def test_rcseng_all_caps_city_is_title_cased():
+    # owner review 2026-12-11: #515 showed city "LONDON" (the page's summary line is upper case)
+    from extractors.rcseng_courses import RCSEngCoursesExtractor
+    venue, city, region = RCSEngCoursesExtractor._parse_venue(
+        "LONDON, United Kingdom", "RCS - Bjorn Saven Centre for Surgical Education LONDON")
+    assert city == "London"
+    assert region == "London"
+    assert RCSEngCoursesExtractor._parse_venue("Kettering, United Kingdom", "")[1] == "Kettering"

@@ -715,6 +715,8 @@ PAGE BODY:
             if not city and len(chunks) >= 2:
                 city = chunks[-1][:80]
 
+        if city and city.isupper() and len(city) > 3:
+            city = city.title()     # "LONDON, United Kingdom" -> "London" (#515); the location normaliser then canonicalises it
         region = cls._infer_uk_region(city) if city else None
         return venue, city, region
 
