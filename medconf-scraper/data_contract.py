@@ -136,7 +136,10 @@ Location / format:  LOCATION_FORMAT_FROM_TEXT (event_format set 'online' by loca
                     marker rule), LOCATION_MARKER_VENUE (venue/city that is only an online marker such as
                     "Location Online": null), LOCATION_ONLINE_WITH_VENUE ('online' + a physical place: when the
                     place is on an own_page / strong text and the format is not this write's new value, the
-                    format goes (keep-old); otherwise the venue / city go (null)), COURSE_CARRY_IN (local_centres / none_published course:
+                    format goes (keep-old); otherwise the venue / city go (null) - OR-FW5: a STORED venue / city only
+                    when the event positively says it is online (_says_online: its title, or an own_page / STRONG main
+                    content without face-to-face wording; "book online" is not); else the stored place stays, flagged,
+                    a new place beside it and a new 'online' are refused), COURSE_CARRY_IN (local_centres / none_published course:
                     dates, venue, city null; 'online' null unless its own page says online),
                     COURSE_MULTI_CITY_PARENT (future sessions in > 1 city: parent venue/city null),
                     COURSE_ONLINE_WITH_SESSIONS (in-person sessions: 'online' keep-old),
@@ -148,7 +151,8 @@ Evidence:           NO_EVIDENCE (venue_name, city, abstract_deadline, cpd_points
                     never removed for it, it is flagged STORED_VALUE_KEPT_UNCONFIRMED; fees use FEE_NO_EVIDENCE). Setting
                     NULL never needs evidence. A course's own future sessions evidence its parent venue / city.
 Abstracts:          ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE (same date on >= SITEWIDE_DEADLINE_MIN events of
-                    the source and not on this event's own page) (keep-old; abstract_open -> False - FW5 LOW b: also when
+                    the source and not on this event's own page - OR-FW5: nor on a STRONG sub-page that names this
+                    event (evidence.identifies_event)) (keep-old; abstract_open -> False - FW5 LOW b: also when
                     only an abstract_deadline_note is left, unless an own_page / STRONG text shows an open call; a new note
                     of that write is then refused).
 CPD:                CPD_OUT_OF_RANGE - OR-FW1: a value <= 0 / not a number (a specific rule: keep-old). Over CPD_MAX_PER_DAY x
@@ -183,7 +187,8 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-10.4"   # OR-FW4: a closed-call line counts only on an identified own page / for this edition
+CONTRACT_VERSION = "2026-12-11.1"   # OR-FW5: online-with-venue / site-wide abstract / free tier / note line; stored-price net
+# 2026-12-10.4 OR-FW4: a closed-call line counts only on an identified own page / for this edition
 # 2026-12-10.3 OR-FW3: a normaliser-refused proposal / a default False never replaces a stored value
 # 2026-12-10.2 OR-FW1: CPD cap never removes a stored value; footer rule needs a different labelled city
 # 2026-12-10.1 OR-TA: stored-value rule on every field, session evidence, course CPD length, footer-address rule
@@ -766,6 +771,35 @@ def _page_says_online(ctx: "ContractContext") -> bool:
     return any(_COURSE_ONLINE_RX.search(t) for t in texts) and not any(_FACE_TO_FACE_RX.search(t) for t in texts)
 
 
+# OR-FW5 (Level 2): a booking word just before an online phrase ("registration is online only") names how to book
+_BOOKING_WORD_RX = re.compile(r"\b(?:regist\w*|book\w*|pay\w*|purchas\w*|submi\w*|apply|applications?|tickets?|order\w*)\b", re.I)
+# OR-FW5 (Level 2): the title names the event online as a segment of its own ("AAC Training Days - online", "(Virtual)")
+_TITLE_ONLINE_SEGMENT_RX = re.compile(r"(?:^|[-–—|:(\[]\s*)(?:online|virtual)\s*(?:[)\]]|$|[-–—|:])", re.I)
+
+
+def _says_online(w: "_Work") -> bool:
+    """OR-FW5 (Level 2): the event POSITIVELY says it is online - its stored title names it online (location.py's shared
+    title markers: webinar, e-learning, virtual conference ...; or an 'online' / 'virtual' title segment), or the MAIN content
+    (when known; else the text) of an own_page / STRONG page says so (_COURSE_ONLINE_RX) while no text of those pages has
+    face-to-face wording. Only then may rule (e) remove a STORED venue / city; "book online" is no such statement."""
+    title = str(w.old.get("conference_name") or w.merged().get("conference_name") or "")
+    try:
+        import location
+        if title and location._TITLE_ONLINE.search(title):
+            return True
+    except Exception:  # noqa: BLE001
+        pass
+    if title and _TITLE_ONLINE_SEGMENT_RX.search(title):
+        return True
+    pages = [e for e in w.ctx.corpus if e.identity in _evidence.IDENTITIES_OK and e.kind != "structured" and (e.text or "").strip()]
+
+    def online(t: str) -> bool:
+        # "Registration is online only" / "book online" names how to book, not how the event is held
+        return any(not _BOOKING_WORD_RX.search(t[max(0, m.start() - 40):m.start()]) for m in _COURSE_ONLINE_RX.finditer(t))
+    return (any(online(e.main if e.main is not None else e.text) for e in pages)
+            and not any(_FACE_TO_FACE_RX.search(e.text or "") for e in pages))
+
+
 class _Work:
     """Mutable state of one check_conference call: the output patch, the old row, rejections, evidence."""
 
@@ -1152,20 +1186,46 @@ def _location_rules(w: _Work) -> None:
         if in_person and w.cur("event_format") == "online":
             w.reject("event_format", COURSE_ONLINE_WITH_SESSIONS, "sessions are held at physical venues",
                      old_ok=lambda o: o != "online")
-    # (e) online with a physical place: keep the side that is new / evidenced on the event's own page
+    # (e) online with a physical place: keep the side that is new / evidenced on the event's own page. OR-FW5 (owner rule
+    # 2026-12-10): a STORED venue / city goes only when the event positively says it is online (_says_online); otherwise it
+    # stays, flagged - the stored 'online' may be the wrong side (FDI #3713 "book online" -> 'online', city Phnom Penh)
     if w.cur("event_format") == "online" and (w.cur("venue_name") or w.cur("city")):
         fmt_new = w.is_new("event_format")
-        place_new = any(w.is_new(f) and w.row.get(f) for f in ("venue_name", "city"))
         dates = [w.cur("start_date"), w.cur("end_date")]
         place_ev = any(_evidence.find(f, w.cur(f), ctx.corpus, event_dates=dates)
                        for f in ("venue_name", "city") if w.cur(f))
         if place_ev and not fmt_new:
             w.reject("event_format", LOCATION_ONLINE_WITH_VENUE, "a physical venue / city is on the event's page",
                      old_ok=lambda o: o != "online")
-        else:
+        elif _says_online(w):
             for f in ("venue_name", "city"):
                 if w.cur(f):
                     w.reject(f, LOCATION_ONLINE_WITH_VENUE, "event is online: no physical venue / city", mode="null")
+        else:
+            why = "'online' beside a place the page does not confirm; the event does not say it is online"
+            stored_place = False
+            for f in ("venue_name", "city"):
+                new, o = w.cur(f), w.old.get(f)
+                if not new:
+                    continue
+                if not w.is_new(f):
+                    if not place_ev:                  # an evidenced stored place needs no flag; the new 'online' goes
+                        w.flag(f, f"{LOCATION_ONLINE_WITH_VENUE}: {why}")
+                    stored_place = True
+                elif o not in (None, ""):
+                    # a NEW place beside a stored one: the new value is refused, the stored one stays (flagged)
+                    w.row.pop(f, None)
+                    w.flag(f, f"{LOCATION_ONLINE_WITH_VENUE}: {why}", new)
+                    w.note(f, LOCATION_ONLINE_WITH_VENUE, o, new, why)
+                    stored_place = True
+                else:
+                    w.reject(f, LOCATION_ONLINE_WITH_VENUE, "event is online: no physical venue / city", mode="null")
+            if stored_place:
+                if fmt_new:
+                    # a NEW 'online' never sits beside a stored place the event does not show is wrong (keep-old)
+                    w.reject("event_format", LOCATION_ONLINE_WITH_VENUE, why, old_ok=lambda o: o != "online")
+                else:
+                    w.flag("event_format", f"{LOCATION_ONLINE_WITH_VENUE}: {why}")
 
 
 def _evidence_rules(w: _Work) -> None:
@@ -1198,7 +1258,11 @@ def _evidence_rules(w: _Work) -> None:
             counts = ctx.source_facts.get("abstract_deadline_counts") or {}
             n = int(counts.get(ad.isoformat(), 0) or 0)
             if n >= SITEWIDE_DEADLINE_MIN:
-                ev = _evidence.find("abstract_deadline", ad.isoformat(), own)
+                # OR-FW5: the event's own page OR a STRONG sub-page that names this event (ACPGBI #1888: the deadline is
+                # printed on its linked call-for-abstracts page) shows the date as this event's own
+                mine = own + [e for e in ctx.corpus if e.identity == "strong" and e.kind != "structured"
+                              and _evidence.identifies_event(e.text or "", title, ignore=ctx.society_tokens)]
+                ev = _evidence.find("abstract_deadline", ad.isoformat(), mine)
                 if ev is None and may_refuse("abstract_deadline"):
                     # OR-TA: a NEW site-wide date never takes a different stored deadline with it (the stored one stays
                     # unless it is itself site-wide and off this page)
@@ -1206,7 +1270,7 @@ def _evidence_rules(w: _Work) -> None:
                              f"{ad} is on {n} events of this source and not on this event's own page",
                              old_ok=lambda o: _date(o) is not None and (
                                  int(counts.get(_date(o).isoformat(), 0) or 0) < SITEWIDE_DEADLINE_MIN
-                                 or _evidence.find("abstract_deadline", _date(o).isoformat(), own) is not None))
+                                 or _evidence.find("abstract_deadline", _date(o).isoformat(), mine) is not None))
                 elif ev is not None:
                     w.evid["abstract_deadline"] = ev.as_field_evidence(_method(ctx, "abstract_deadline", ev), ctx.today.isoformat())
     # CPD range. OR-FW1 (owner rule: a cap cannot prove a value wrong): only CPD <= 0 / not a number is a specific rule (a
@@ -1560,9 +1624,10 @@ def tier_static_reason(t: Dict[str, Any], conf: Optional[Dict[str, Any]], ctx: C
     return None
 
 
-def _ticket_evidence(t, label, price, cur, ctx: ContractContext, years, social):
+def _ticket_evidence(t, label, price, cur, ctx: ContractContext, years, social, accept: Optional[Callable[[Any], bool]] = None):
     """(Evidence, None) for the first labelled occurrence of the amount that sits in a fee section and is not
-    a denied side charge; else (None, (reason_code, detail))."""
+    a denied side charge; else (None, (reason_code, detail)). OR-FW5: `accept` (database's stored-price net) may refuse an
+    occurrence that passed (a junk page line); the next one is tried."""
     # FW8: the tier's own page (an extractor-declared fee sub-page) is searched first; the evidence found decides the
     # recorded page either way
     declared = t.get("evidence_url")
@@ -1595,6 +1660,9 @@ def _ticket_evidence(t, label, price, cur, ctx: ContractContext, years, social):
         y = fee_rules._other_year(heading or "", years)
         if y:
             why = why or (fee_rules.FEE_OTHER_EDITION, f"section '{heading}' names {y}")
+            continue
+        if accept is not None and not accept(ev):
+            why = why or (FEE_NO_EVIDENCE, "occurrence refused by the caller")
             continue
         return ev, None
     return None, why or (FEE_NO_EVIDENCE, "no usable occurrence")

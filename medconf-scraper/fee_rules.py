@@ -283,6 +283,12 @@ _BASKET_LINE_RX = re.compile(
 _NOTE_RX = re.compile(r"^\W*(?:all\s+)?(?:prices?|fees?|rates?|costs?|amounts?)\b[^\u00b7|]*\b(?:include|includes|including|"
                       r"exclude|excludes|excluding|are|is|shown|quoted|subject|apply|applies)\b", re.I)
 
+# OR-FW5: a note / remark line ("Note: Current Datathon participants are eligible for an additional €100 discount ...", ESICM
+# #2765) or an extra discount offered to a group is a statement about the prices, never a ticket category
+_NOTE_LINE_RX = re.compile(r"^\W*(?:please\s+)?(?:note|n\.\s?b\.?|nb|important|remark|disclaimer)\b\s*[:\-\u2013\u2014!]|"
+                           r"\beligible\s+for\s+(?:an?\s+)?(?:additional|extra|further)\b|"
+                           r"\b(?:additional|extra|further)\s+(?:discounts?|reductions?|savings?)\b", re.I)
+
 
 def _strip_includes(text: str) -> str:
     return _INCLUDES_RX.sub(" ", text or "")
@@ -388,7 +394,7 @@ def label_verdict(label: str, *, social_event: bool = False, event_years: Option
     if y:
         return False, FEE_OTHER_EDITION, f"label names {y}"
     core = _strip_includes(lab)
-    if _NOTE_RX.search(lab):
+    if _NOTE_RX.search(lab) or _NOTE_LINE_RX.search(lab):
         return False, FEE_LABEL_NOT_TICKET, f"'{lab[:60]}' is a note about prices, not a category"
     if CATEGORY_RX.search(core):
         return True, None, ""

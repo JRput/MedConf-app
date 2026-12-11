@@ -369,7 +369,9 @@ def test_atom_1934_footer_place_and_unlabelled_cpd_rejected():
 def test_linc_3319_stored_city_contradicts_own_page():
     old = dict(ROW[3319])
     v = dc.check_conference({}, old, ctx(117, corpus=[own("linc_3319_page.txt", old["source_url"])]))
-    assert v.row["city"] is None and {r.field for r in v.rejections} >= {"city"}
+    # OR-FW5 (owner rule 2026-12-10): "Book online for this event" is no statement that the event is online, so rule (e) no
+    # longer removes the stored city; the page does not confirm it -> kept, flagged (with the stored 'online')
+    assert "city" not in v.row and {"city", "event_format"} <= {r.field for r in v.flags}
     v = dc.check_conference({"city": "Liverpool", "event_format": "in_person"}, dict(old, city=None), ctx(117,
                             corpus=[own("linc_3319_page.txt", old["source_url"])]))
     assert ("city", dc.NO_EVIDENCE) in codes(v) and v.row["city"] is None

@@ -1305,31 +1305,59 @@ def _amount_line_label(text: str, pos: int) -> str:
     return before
 
 
-def _stored_tier_still_on_page(t: Dict[str, Any], conf: Dict[str, Any], ctx) -> bool:
+def _junk_line(ev, social: bool) -> Optional[Tuple[str, str]]:
+    """FW10b: the deny verdict (code, words) of the page line an amount was found on when it names a junk class, else None."""
+    if ev is None or getattr(ev, "kind", None) == "structured" or getattr(ev, "source_text", None) is None:
+        return None
+    d = fee_rules.deny_reason(_amount_line_label(ev.source_text, ev.pos), social_event=social)
+    return d if d and d[0] in _JUNK_REFUSAL_CODES else None
+
+
+_BLANK_LINE_RX = re.compile(r"\n[ \t\xa0]*(?=\n)")
+
+
+def _blank_lines_closed(ctx):
+    """OR-FW5: tonight's corpus with blank lines dropped - a table rendered one cell per line with empty lines between the
+    cells ("EADV Member / / 300€ / / 450€ / / 500€", discovery's html_to_lines) then reads like its table row: the row label
+    sits within the three lines evidence.find looks up."""
+    import dataclasses
+    return dataclasses.replace(ctx, corpus=[dataclasses.replace(e, text=_BLANK_LINE_RX.sub("", e.text or ""))
+                                            for e in ctx.corpus])
+
+
+def _stored_tier_still_on_page(t: Dict[str, Any], conf: Dict[str, Any], ctx, closed=None) -> bool:
     """FW10: data_contract.check_tiers keeps the stored tier on tonight's corpus = its amount sits next to its label in a fee
     section of tonight's own_page / STRONG texts. FW10b: and the page line that amount was found on is itself a ticket line -
     a line naming a junk class (fee_rules.deny_reason in _JUNK_REFUSAL_CODES: dinner / social, hotel, sponsor, refund /
     admin, travel grant, side charge, centre charge ...) is an old mislabel of a non-ticket charge (BTOG 'per day Conference'
-    £85 = 'Conference Dinner (all) £85') and does not shield the replacement. A tier that cannot be judged counts as still
-    shown (fail closed: keep)."""
+    £85 = 'Conference Dinner (all) £85') and does not shield the replacement. OR-FW5 (owner rule 2026-12-10: the net keeps a
+    set whose AMOUNT is still on a non-junk page line): otherwise the stored amount in its currency still printed on a ticket
+    line of tonight's own_page / STRONG texts - fee section or fee word, not a denied / junk line - on the corpus with blank
+    lines closed (`closed`, _blank_lines_closed) counts too, whatever its label (EADV #2953: 'EADV Member · MID Rate' €450 in
+    a cell-per-line grid; #4335: €400 / €700 stored under a grid's heading line). A tier that cannot be judged counts as
+    still shown (fail closed: keep)."""
     probe = {k: v for k, v in t.items()
              if k not in _ROW_BOOKKEEPING_COLUMNS and k not in ("evidence_text", "written_by", "written_at", "conference_id")}
     try:
-        if not data_contract.check_tiers([probe], conf, ctx).kept:
-            return False
         label = re.sub(r"\s+", " ", str(probe.get("tier_label") or "")).strip()
         cur = money.normalize_currency(probe.get("currency"))
         social = fee_rules._is_social(conf)
-        ev, _why = data_contract._ticket_evidence(probe, label, float(probe.get("price_gbp")), cur, ctx,
-                                                  fee_rules.event_years_of(conf), social)
-        if ev is None or getattr(ev, "kind", None) == "structured" or getattr(ev, "source_text", None) is None:
-            return True
-        d = fee_rules.deny_reason(_amount_line_label(ev.source_text, ev.pos), social_event=social)
-        if d and d[0] in _JUNK_REFUSAL_CODES:
+        years = fee_rules.event_years_of(conf)
+        price = float(probe.get("price_gbp"))
+        if data_contract.check_tiers([probe], conf, ctx).kept:
+            ev, _why = data_contract._ticket_evidence(probe, label, price, cur, ctx, years, social)
+            d = _junk_line(ev, social)
+            if d is None:
+                return True
             logger.info(f"stored tier {label[:40]!r} {probe.get('price_gbp')}: the page line is a {d[0]} line "
                         f"({d[1]!r}) - not a ticket still on the page")
-            return False
-        return True
+        ev, _why = data_contract._ticket_evidence(probe, "", price, cur, closed if closed is not None else _blank_lines_closed(ctx),
+                                                  years, social, accept=lambda e: _junk_line(e, social) is None)
+        if ev is not None:
+            logger.info(f"stored tier {label[:40]!r} {probe.get('price_gbp')}: the amount is still on a ticket line of "
+                        f"{str(ev.url)[:80]} ({ev.snippet[:80]!r})")
+            return True
+        return False
     except Exception:  # noqa: BLE001 - uncertainty keeps the stored price (owner rule)
         logger.warning(f"stored tier {str(t.get('tier_label'))[:40]!r} could not be judged; kept", exc_info=True)
         return True
@@ -1339,9 +1367,10 @@ def _stored_prices_still_on_page(old: List[Dict[str, Any]], kept: List[Dict[str,
                                  ctx) -> List[Dict[str, Any]]:
     """FW10: the stored / carried tiers a complete-looking read would drop although tonight's pages still show them: amount
     (_amount_key) absent from the kept set, no static rule fails (tier_static_reason / centre charge), not the twin of a
-    proposal refused tonight as junk (_refused_as_junk), and still evidenced on tonight's pages (_stored_tier_still_on_page)."""
+    proposal refused tonight as junk (_refused_as_junk), and still shown on tonight's pages (_stored_tier_still_on_page)."""
     kept_amounts = {k for k in map(_amount_key, kept) if k is not None}
     out = []
+    closed = None
     for x in old:
         if _amount_key(x) in kept_amounts:
             continue                                         # the amount is kept tonight (possibly under a new label)
@@ -1349,7 +1378,9 @@ def _stored_prices_still_on_page(old: List[Dict[str, Any]], kept: List[Dict[str,
             continue                                         # static junk: a complete read may drop it
         if _refused_as_junk(x, rejected):
             continue
-        if _stored_tier_still_on_page(x, conf, ctx):
+        if closed is None:
+            closed = _blank_lines_closed(ctx)
+        if _stored_tier_still_on_page(x, conf, ctx, closed):
             out.append(x)
     return out
 

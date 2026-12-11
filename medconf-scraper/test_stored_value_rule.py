@@ -127,7 +127,10 @@ def test_an_extractor_null_is_attributed_to_the_multi_city_and_carry_in_rules():
 def test_guard_specific_rules_keep_their_power():
     v = dc.check_conference({"venue_name": "Location Online"}, row(), ctx(corpus=[OWN]))
     assert v.row["venue_name"] is None and ("venue_name", dc.LOCATION_MARKER_VENUE) in codes(v)
-    v = dc.check_conference({"event_format": "online"}, row(), ctx(corpus=[OWN]))
+    # OR-FW5: the stored place goes only when the event positively says it is online (a page that does not say so keeps the
+    # place and refuses the new 'online' - test_or_fw5_switchon.py)
+    online = E(URL, "own_page", "page", PAGE + "\nThis is a fully online course: every session is a live webinar.")
+    v = dc.check_conference({"event_format": "online"}, row(), ctx(corpus=[online]))
     assert v.row.get("venue_name", "x") is None and ("venue_name", dc.LOCATION_ONLINE_WITH_VENUE) in codes(v)
 
 
@@ -139,7 +142,7 @@ def test_specific_rule_codes_are_one_named_set_without_missing_evidence():
             dc.DATE_TITLE_YEAR_MISMATCH, dc.URL_DOCUMENT, dc.URL_OTHER_EDITION, dc.CPD_OUT_OF_RANGE,
             dc.LOCATION_FOOTER_ADDRESS} <= s
     assert s <= set(dc.CONTRACT_REASON_CODES) and KEPT in dc.ALL_REASON_CODES
-    assert dc.CONTRACT_VERSION == "2026-12-10.4"
+    assert dc.CONTRACT_VERSION == "2026-12-11.1"
 
 
 def test_a_non_specific_code_can_never_null_a_stored_value():

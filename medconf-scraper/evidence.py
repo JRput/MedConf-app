@@ -38,7 +38,7 @@ API (stable; data_contract.py and wave-2 callers use exactly this):
         {text, url, identity, method, at}.
 
     scan_dates(text) -> [(year|None, month, day, start, end)]   every date the text writes, in the
-        formats real pages use: 12 January 2027 / 12 Jan 2027 / 12th January / January 12, 2027 /
+        formats real pages use: 12 January 2027 / 12 Jan 2027 / 12th January / 14 th December / January 12, 2027 /
         Jan. 12 2027 / 12/01/2027 (and 01/12/2027: both orders) / 12.01.27 / 2027-01-12 /
         12-Jan-2027 / ranges 12-13 January 2027, 3rd to 5th March 2027, 12 January - 14 February
         2027, February 28-March 3, 2027 (a range's missing year is taken from its other end).
@@ -73,6 +73,9 @@ Page capture (fix wave 3, C2): every page an extractor fetches and parses values
     before it, or on one of the 3 lines above; on a GRID ROW (a line with >= 2 amounts) a label
     token must be on the amount's own line (its row header) - this is what catches a price stored
     under the previous row's label.
+  * a £0 / free amount (OR-FW5): a free word (free / no charge / complimentary ...) that is not "feel free to contact",
+    "gluten-free", "free parking" ..., or a literal zero with its currency ("£0") / "0.00" - next to the label's words OTHER
+    than its own "Free" (none left: a fee word); a bare "0" never counts.
   * dates: the field's label words within 200 characters before / 80 after the date.
   * places (FW5, H-1): judged on the text's MAIN content (EvidenceText.main) when known; lines naming a registered
     office / company or charity number / head office / copyright are blanked (and the address line under a label-only
@@ -291,7 +294,8 @@ _MON_NAMES = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul":
               "nov": 11, "dec": 12}
 _MON = r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
 _WD = r"(?:(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?\.?,?\s+)"
-_DAY = r"\d{1,2}(?!\d)(?:st|nd|rd|th)?"
+# OR-FW5: the ordinal may stand apart from its day ("14 th December" - SBNS #3291 renders "14<sup>th</sup>" with a space)
+_DAY = r"\d{1,2}(?!\d)(?:\s?(?:st|nd|rd|th)\b|(?:st|nd|rd|th))?"
 _DSEP = r"\s*(?:-|–|—|to|and|&|,|until|through|thru)\s*"
 _DAYLIST = _DAY + r"(?:" + _DSEP + _WD + r"?" + _DAY + r")*"
 _DAY_FIRST = re.compile(r"(?<![\d/.:-])(" + _DAYLIST + r")\s*(?:of\s+)?" + _MON + r"\b\.?(?:,?\s*(\d{4})(?!\d))?", re.I)
@@ -396,6 +400,12 @@ def _amount_of(value, currency):
 
 
 _FREE_RX = re.compile(r"\bfree(?:\s+of\s+charge)?\b|\bno\s+charge\b|\bcomplimentary\b|\bno\s+fee\b|\bfoc\b", re.I)
+# OR-FW5 (BTS #3598 'Registration · Free' on a sold-out "COURSE FEE: £399" page): a free word that says nothing about the
+# ticket ("feel free to contact us", "free to download", "gluten-free", "free parking") is no evidence of a £0 price
+_FREE_NOT_PRICE_RX = re.compile(
+    r"\bfeel\s+free\b|\bfree\s+to\s+(?:contact|get|ask|email|e-mail|call|reach|share|join|download|use|browse|sign)\b|"
+    r"(?<=[A-Za-z])[-\u2010\u2011]free\b|\bfree[-\u2010\u2011](?=[A-Za-z])|\bduty\s+free\b|"
+    r"\bfree\s+(?:wi-?fi|parking|shuttle|transfers?|gifts?|resources?|downloads?|trials?|guides?|e-?books?|newsletters?)\b", re.I)
 
 
 def _money_label(text: str, start: int, end: int, label: Optional[str], grid_row: bool,
@@ -427,6 +437,25 @@ def _money_label(text: str, start: int, end: int, label: Optional[str], grid_row
         m = _FEE_DEFAULT_RX.search(seg)
         if m:
             return True, m.group(0)
+    return False, None
+
+
+_ZERO_CONTEXT_RX = re.compile(r"\b(?:registration|register|fees?|costs?|charges?|prices?|admission|attend\w*|entry)\b", re.I)
+
+
+def _zero_label(text: str, start: int, end: int, toks: Optional[List[str]]) -> Tuple[bool, Optional[str]]:
+    """OR-FW5: the label test of a £0 / free amount (see _iter_money): one of the label's words (distinctive or generic,
+    its "Free" removed) on the amount's line or the 3 lines above; with no word left, a registration / fee / attend word."""
+    ls, le = _line_bounds(text, start)
+    segments = [text[ls:start], text[end:le]] + [text[a:b] for a, b in _prev_lines(text, ls, 3)]
+    for seg in segments:
+        if toks:
+            hit = _tokens_in(seg, toks)
+        else:
+            m = _ZERO_CONTEXT_RX.search(seg)
+            hit = m.group(0) if m else None
+        if hit:
+            return True, hit
     return False, None
 
 
@@ -462,15 +491,29 @@ def _iter_money(field, value, corpus, label_hint, currency):
         amount = float(amount)
     except (TypeError, ValueError):
         return
+    zero_toks: Optional[List[str]] = None
+    if amount == 0:
+        # OR-FW5: a free tier's own "Free" never evidences itself - the free word must sit next to the label's OTHER words,
+        # generic ones included ('Registration · Free' needs "registration" near it: "Few tickets left / Free" in another
+        # event's card does not do); a label with no other word needs a registration / fee / attend word near it
+        if label:
+            label = " ".join(_FREE_RX.sub(" ", label).split()).strip(" \u00b7|:,-")
+            label = label if re.search(r"[A-Za-z]{3}", label) else None
+        dist, gen = label_tokens(label or "")
+        zero_toks = dist + gen
     for e in corpus:
         text = _clean(e.text)
         head = text[:4000]
         structured = e.kind == "structured"
         for lstart, line, found in _line_amounts(text, structured):
             if amount == 0:
+                not_price = [x.span() for x in _FREE_NOT_PRICE_RX.finditer(line)]
                 for m in _FREE_RX.finditer(line):
+                    if any(a <= m.start() < b or m.start() <= a < m.end() for a, b in not_price):
+                        continue
                     s, en = lstart + m.start(), lstart + m.end()
-                    ok, hit = _money_label(text, s, en, label, False, structured)
+                    ok, hit = (_money_label(text, s, en, label, False, structured) if structured
+                               else _zero_label(text, s, en, zero_toks))
                     if ok:
                         yield _ev(field, value, text, s, en, e, "free", hit)
                 # fix wave 3: a literal zero amount ("$0", "£0.00") next to its label is evidence too (AACR Patient
@@ -481,11 +524,16 @@ def _iter_money(field, value, corpus, label_hint, currency):
             for mny in found:
                 if abs(mny.amount - amount) > 0.005 or mny.high is not None:
                     continue
+                if amount == 0 and not mny.currency and not re.fullmatch(r"0[.,]00", line[mny.span[0]:mny.span[1]].strip()):
+                    continue                     # OR-FW5: a bare "0" (a structured text's counter / flag) is no £0 price
                 mcur = mny.currency or (money.detect_currency(line + " " + head) if structured else None)
                 if cur and mcur != cur:
                     continue
                 s, en = lstart + mny.span[0], lstart + mny.span[1]
-                ok, hit = _money_label(text, s, en, label, grid_row, structured)
+                if amount == 0 and not structured and not grid_row:
+                    ok, hit = _zero_label(text, s, en, zero_toks)
+                else:
+                    ok, hit = _money_label(text, s, en, label, grid_row, structured)
                 if ok:
                     yield _ev(field, value, text, s, en, e, "amount", hit)
 
