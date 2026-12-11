@@ -1317,14 +1317,21 @@ def _junk_line(ev, social: bool) -> Optional[Tuple[str, str]]:
 # members save £200 on the registration fee", "an additional €100 discount", "bursaries of £200", "orders over £200") does
 # not print a ticket price; used by the label-free fallback of the stored-price net only ("Discounted rate" rows are
 # ticket rows and stay judged by their label: 'discounted' is not matched).
-_NOTE_LINE_RX = re.compile(r"\b(?:discount|save|saves|saving|savings|bursar(?:y|ies)|orders?\s+(?:over|above|of\s+more\s+than))\b",
-                           re.I)
+_NOTE_LINE_RX = re.compile(r"\b(?:discount|save|saves|saving|savings|bursar(?:y|ies)|orders?\s+(?:over|above|of\s+more\s+than)|"
+                           r"off|reduc\w*|surcharges?|supplements?|VAT|last\s+year|previous(?:ly)?|was)\b", re.I)
+# OR-FW8 (N2, Level 2): + "£200 off the registration fee", "reduced by", "late registration surcharge", "includes £200 VAT",
+# "last year's registration fee was £200" - a line that quotes an amount as a reduction, an add-on, a tax or an old price. The
+# words may follow the amount ("£200 off ..."), so the whole page line is read (_NOTE_LINE_RX is tested on the label before
+# the amount AND on the line from the amount on); a ticket grid line ("EADV Member · MID Rate 450€") names none of them.
 
 
 def _note_line(ev) -> bool:
     if ev is None or getattr(ev, "kind", None) == "structured" or getattr(ev, "source_text", None) is None:
         return False
-    return bool(_NOTE_LINE_RX.search(_amount_line_label(ev.source_text, ev.pos)))
+    text, pos = ev.source_text, ev.pos
+    le = text.find("\n", pos)
+    after = text[pos:le if le >= 0 else len(text)]
+    return bool(_NOTE_LINE_RX.search(_amount_line_label(text, pos) + " " + after))
 
 
 _BLANK_LINE_RX = re.compile(r"\n[ \t\xa0]*(?=\n)")
@@ -1394,9 +1401,12 @@ def _stored_prices_still_on_page(old: List[Dict[str, Any]], kept: List[Dict[str,
     net = len(kept) <= len(old)                              # OR-FW7 (M1): never for a LARGER read (see the note above)
     out = []
     closed = None
+    paid_kept = any(data_contract._is_zero(k) is False for k in kept)
     for x in old:
         if _amount_key(x) in kept_amounts:
             continue                                         # the amount is kept tonight (possibly under a new label)
+        if paid_kept and data_contract._is_zero(x) and data_contract._evidence.is_generic_free_label(x.get("tier_label")):
+            continue          # OR-FW8 (N1, Level 2): a stored generic Free beside tonight's paid tiers is the false 'Free' - never carried
         if data_contract.tier_static_reason(x, conf, ctx) is not None or _is_centre_charge_tier(x):
             continue                                         # static junk: a complete read may drop it
         if _refused_as_junk(x, rejected):

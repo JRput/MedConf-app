@@ -163,6 +163,8 @@ Descriptions:       DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY (description_qu
                     DESCRIPTION_NOT_DESCRIBING (describes_event_strict) (keep-old).
 Classification:     CLASSIFICATION_RECOMPUTED (event_type set from the degree rule).
 Fees (check_tiers): FEE_NO_CURRENCY, FEE_AMOUNT_IMPLAUSIBLE, FEE_NO_PROVENANCE, FEE_NO_EVIDENCE,
+                    FEE_FREE_BESIDE_PAID (OR-FW8: a GENERIC Free / £0 tier - 'Registration · Free', 'Free' - is refused
+                    when the same kept set holds a paid tier; distinctive 'Members · Free' stays),
                     EARLY_BIRD_NO_EVIDENCE / EARLY_BIRD_AFTER_START (deadline set to None) + fee_rules codes
                     (fee_label_not_ticket, fee_hotel, fee_social, fee_refund_admin, fee_deposit, fee_sponsor,
                     fee_membership, fee_exam, fee_centre_charge, fee_travel_grant, fee_per_day_extra,
@@ -187,7 +189,8 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-11.2"   # OR-FW7: generic free tier same-line rule; net size / £0 / note lines; online statement; own-slug remainder
+CONTRACT_VERSION = "2026-12-11.3"   # OR-FW8: generic Free tier refused beside paid tiers; "this <event>" free statement; stale-price net note lines
+# 2026-12-11.2 OR-FW7: generic free tier same-line rule; net size / £0 / note lines; online statement; own-slug remainder
 # 2026-12-11.1 OR-FW5: online-with-venue / site-wide abstract / free tier / note line; stored-price net
 # 2026-12-10.4 OR-FW4: a closed-call line counts only on an identified own page / for this edition
 # 2026-12-10.3 OR-FW3: a normaliser-refused proposal / a default False never replaces a stored value
@@ -281,6 +284,10 @@ FEE_NO_CURRENCY = "fee_no_currency"
 FEE_AMOUNT_IMPLAUSIBLE = "fee_amount_implausible"
 FEE_NO_PROVENANCE = "fee_no_provenance"
 FEE_NO_EVIDENCE = "fee_no_evidence"
+# OR-FW8 (N1, Level 2): set-level - the directory lists an event by its LOWEST tier, so a generic £0 beside paid rates makes a
+# priced event read "Free" (109 events, 2026-10-27). A generic Free tier is a statement that the whole event is free; it
+# cannot stand beside a paid ticket.
+FEE_FREE_BESIDE_PAID = "fee_free_beside_paid"
 EARLY_BIRD_NO_EVIDENCE = "early_bird_no_evidence"
 EARLY_BIRD_AFTER_START = "early_bird_after_start"
 
@@ -294,8 +301,8 @@ CONTRACT_REASON_CODES = (
     COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS, LOCATION_FOOTER_ADDRESS,
     NO_EVIDENCE, ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE, CPD_OUT_OF_RANGE,
     DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY, DESCRIPTION_NOT_DESCRIBING, CLASSIFICATION_RECOMPUTED,
-    FEE_NO_CURRENCY, FEE_AMOUNT_IMPLAUSIBLE, FEE_NO_PROVENANCE, FEE_NO_EVIDENCE, EARLY_BIRD_NO_EVIDENCE,
-    EARLY_BIRD_AFTER_START, STORED_VALUE_KEPT_UNCONFIRMED, NORMALISER_REFUSED,
+    FEE_NO_CURRENCY, FEE_AMOUNT_IMPLAUSIBLE, FEE_NO_PROVENANCE, FEE_NO_EVIDENCE, FEE_FREE_BESIDE_PAID,
+    EARLY_BIRD_NO_EVIDENCE, EARLY_BIRD_AFTER_START, STORED_VALUE_KEPT_UNCONFIRMED, NORMALISER_REFUSED,
 )
 ALL_REASON_CODES = CONTRACT_REASON_CODES + fee_rules.FEE_REASON_CODES
 
@@ -1619,7 +1626,29 @@ def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]],
         ids = {id(x[0]) for x in bad}
         out.rejected.extend(bad)
         out.kept = [k for k in out.kept if id(k) not in ids]
+    free = generic_free_beside_paid(out.kept)
+    if free:
+        ids = {id(k) for k in free}
+        out.rejected.extend((k, FEE_FREE_BESIDE_PAID, f"generic free tier {k.get('tier_label')!r} beside a paid tier")
+                            for k in free)
+        out.kept = [k for k in out.kept if id(k) not in ids]
     return out
+
+
+def _is_zero(t: Dict[str, Any]) -> Optional[bool]:
+    try:
+        return float(t.get("price_gbp")) == 0
+    except (TypeError, ValueError):
+        return None
+
+
+def generic_free_beside_paid(tiers: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """OR-FW8 (N1): the GENERIC Free / £0 tiers of a tier set that also holds a paid tier (see FEE_FREE_BESIDE_PAID). Shared
+    by check_tiers and database's stored-tier carry. A set of free tiers only, or a distinctive zero label, is untouched."""
+    tiers = list(tiers or [])
+    if not any(_is_zero(t) is False for t in tiers):
+        return []
+    return [t for t in tiers if _is_zero(t) and _evidence.is_generic_free_label(t.get("tier_label"))]
 
 
 EVIDENCE_MISS_CODES = frozenset({FEE_NO_EVIDENCE, fee_rules.FEE_NOT_TICKET_SECTION})

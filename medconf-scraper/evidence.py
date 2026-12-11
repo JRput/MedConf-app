@@ -447,8 +447,16 @@ _EVENT_NOUNS = (r"(?:event|course|meeting|conference|congress|webinar|workshop|s
 # OR-FW7 (H1): a direct statement that THIS event / its registration costs nothing ("This event is free of charge",
 # "the course is completely free"); L1: "This webinar is free to join" / "Registration is free to join" - the only
 # "free to join" that is a price ("members are free to join the society" stays a permission, _FREE_NOT_PRICE_RX)
-_ZERO_EVENT_FREE_RX = re.compile(r"\b" + _EVENT_NOUNS + r"\s+(?:is|will\s+be)\s+(?:completely\s+|entirely\s+|totally\s+|"
+_ZERO_EVENT_FREE_RX = re.compile(r"\bthis\s+" + _EVENT_NOUNS + r"\s+(?:is|will\s+be)\s+(?:completely\s+|entirely\s+|totally\s+|"
                                  r"absolutely\s+)?free\b", re.I)
+# OR-FW8 (N1, Level 2): a statement about a PART of the event is no statement about the event - "The pre-congress workshop
+# is free.", "The opening lecture is free and open to the public.", "The Sunday welcome session is free.", "Day 3 training
+# session will be free." evidenced a generic 'Registration · Free' beside €450 / €650 rows. The statement must name THIS
+# event / course / ... directly ("this" before the noun - the row's own type is not known here) and the line must carry no
+# sub-event modifier: pre-/post-congress, satellite, welcome, opening, closing, evening, social, "day N", a weekday.
+_ZERO_SUB_EVENT_RX = re.compile(
+    r"\b(?:pre|post)[- ]?(?:congress|conference|meeting|course|event)|\bsatellite\b|\bwelcome\b|\bopening\b|\bclosing\b|"
+    r"\bevenings?\b|\bsocial\b|\bday\s*\d+\b|\b(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)day\b", re.I)
 # OR-FW7 (H1, Level 2): "free for <someone>" restricts the free price to a group ("free of charge for NHS staff"), unless
 # the group is everyone ("free for all delegates") or the phrase names the event ("no registration fee for this meeting")
 _ZERO_FOR_SOMEONE_RX = re.compile(r"\W*(?:to\s+(?:attend|join)\s+)?for\s+(?!all\b|everyone\b|everybody\b|anyone\b|any\b|"
@@ -469,6 +477,17 @@ _ZERO_OTHER_CATEGORY_RX = re.compile(
     r"trainees?|nurses?|residents?|juniors?|seniors?|retired|emerit\w*|speakers?|faculty|chairs?|moderators?|presenters?|"
     r"invited|volunteers?|honorary|patients?|carers?|live-?stream\w*|on[- ]demand|recordings?|"
     r"(?:virtual|online|remote)\s+(?:attendance|access|participation|delegates?|tickets?|registration|option))\b", re.I)
+
+
+def is_generic_free_label(label: Optional[str]) -> bool:
+    """OR-FW8 (N1): a zero tier's label names no category of its own once its free word is removed - 'Registration · Free',
+    'Free', 'Free of charge', 'Standard · £0' - so it claims the EVENT is free (the strict generic rule of _zero_label).
+    'Members · Free', 'Trainees · Free', 'Student · £0' carry a distinctive word and are judged by it."""
+    rest = " ".join(_FREE_RX.sub(" ", str(label or "")).split()).strip(" \u00b7|:,-")
+    if not re.search(r"[A-Za-z]{3}", rest):
+        return True
+    dist, _gen = label_tokens(rest)
+    return not dist
 
 
 def _zero_label(text: str, start: int, end: int, toks: Optional[List[str]],
@@ -499,7 +518,7 @@ def _zero_label(text: str, start: int, end: int, toks: Optional[List[str]],
     if _NO_REG_FEE_RX.fullmatch(text[start:end]):          # "There is no registration fee" names it itself
         return True, text[start:end]
     m = _ZERO_EVENT_FREE_RX.search(line)
-    if m:
+    if m and not _ZERO_SUB_EVENT_RX.search(line):
         return True, m.group(0)
     return False, None
 
