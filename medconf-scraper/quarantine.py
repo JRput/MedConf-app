@@ -25,6 +25,16 @@ ROW SHAPE (one row per removed / replaced / refused value; Level-2 granularity, 
         (restore re-inserts it); refused proposal: row_id NULL, old_value NULL, new_value = the tier as proposed.
   * course_sessions: same, one row per session (row_id = the session's UUID, old_value = the session row as stored).
   * conferences.archived (un-archive): field 'archived', old_value true, new_value {"proposed": false, "written": false}.
+
+HELD ENTRIES (RD4 mass-change brake, owner rule R8 2026-12-11; migration 20261211000001 adds held_at / decided_at / decision):
+  a change the brake held back is NOT on the live row; its entry has held_at set and carries the stored value (old_value),
+  new_value {"proposed", "written" (what would have been stored), "key" (canonical proposal, for "already held"),
+  "evidence" (conferences: the field_evidence entry it would have written), "held": {"live", "limit", "changes"},
+  "tied_to" (a companion held with its parent field)} and reason_code = the reason it would have been applied (the contract /
+  'replaced' / 'nulled' / 'filled' / 'archive_stale' ...). Sets (pricing_tiers / course_sessions) hold ONE entry per event:
+  field = the table name, old_value = the stored set, new_value {"proposed": the new rows, "key", "old_key", ...}.
+  Held entries are never purged before a decision (expired()), never returned by fetch() (so restore_quarantine.py and
+  flagged_fields never see them as removals) and are decided only by tools/held_changes.py (approve / reject).
 """
 from __future__ import annotations
 
@@ -272,6 +282,118 @@ def mark_restored(client, ids: Iterable[int]) -> None:
         logger.warning("data_quarantine: could not mark %d copies restored (%s)", len(ids), e)
 
 
+# ---------------------------------------------------------------- RD4: held entries
+HELD_COLUMNS = ("held_at", "decided_at", "decision")
+HELD_DECISIONS = ("approved", "rejected")
+_HELD_AVAILABLE: Dict[int, bool] = {}
+_HELD_WARNED: Set[int] = set()
+
+
+def is_held(r: Dict[str, Any]) -> bool:
+    """True for a held entry of the mass-change brake (decided or not)."""
+    return bool(r.get("held_at"))
+
+
+def held_open(r: Dict[str, Any]) -> bool:
+    """A held entry still waiting for the owner's decision."""
+    return is_held(r) and not r.get("decided_at")
+
+
+def held_available(client, refresh: bool = False) -> bool:
+    """True when data_quarantine has the held columns (migration 20261211000001). Positive answers are cached per client."""
+    key = id(client)
+    if not refresh and _HELD_AVAILABLE.get(key):
+        return True
+    try:
+        client.table(TABLE).select("id," + ",".join(HELD_COLUMNS)).limit(1).execute()
+    except Exception as e:  # noqa: BLE001
+        if key not in _HELD_WARNED:              # once per client: the brake logs an ERROR itself when it has to hold
+            _HELD_WARNED.add(key)
+            logger.warning("data_quarantine has no held columns (%s: %s); the mass-change brake cannot record held "
+                           "changes", type(e).__name__, str(e)[:160])
+        _HELD_AVAILABLE.pop(key, None)
+        return False
+    _HELD_AVAILABLE[key] = True
+    return True
+
+
+def record_held(client, rows: Iterable[Dict[str, Any]], held_at: Optional[str] = None) -> List[int]:
+    """Insert held entries (held_at stamped). Raises QuarantineUnavailable when the held columns are missing or the insert
+    fails: the caller then does NOT apply the change (fail safe) and logs an error. Never de-duplicated here (the brake checks
+    open / rejected entries before it holds)."""
+    rows = [dict(r) for r in rows]
+    if not rows:
+        return []
+    if not held_available(client):
+        raise QuarantineUnavailable("data_quarantine cannot record held changes (apply migration 20261211000001)")
+    stamp = held_at or _dt.datetime.now(_dt.timezone.utc).isoformat()
+    for r in rows:
+        r["held_at"] = stamp
+    return record(client, rows, dedupe=False)
+
+
+def fetch_held(client, *, source_id=None, field=None, run_id=None, include_decided: bool = False,
+               decision=None) -> List[Dict[str, Any]]:
+    """Held entries (oldest first, paged). Undecided only unless `include_decided`; `decision` narrows to decided ones. []
+    when the held columns are missing (nothing can be held then)."""
+    if not held_available(client):
+        return []
+    out: List[Dict[str, Any]] = []
+    offset = 0
+    while True:
+        q = client.table(TABLE).select("*").not_.is_("held_at", "null")
+        if not include_decided and decision is None:
+            q = q.is_("decided_at", "null")
+        q = _eq_or_in(q, "source_id", source_id)
+        q = _eq_or_in(q, "run_id", run_id)
+        q = _eq_or_in(q, "field", field)
+        q = _eq_or_in(q, "decision", decision)
+        batch = q.order("id").range(offset, offset + PAGE - 1).execute().data or []
+        out += [r for r in batch if is_held(r)]
+        if len(batch) < PAGE:
+            return out
+        offset += PAGE
+
+
+def held_index(client, *, source_id=None, field=None) -> Dict[tuple, Dict[str, Set[str]]]:
+    """{(table_name, str(conference_id), field): {"open": {key}, "rejected": {key}}} of the held entries still open or
+    rejected (and not expired): a change identical to one of them is neither applied nor held again. Raises on a read
+    failure (the caller decides); {} when the held columns are missing."""
+    if not held_available(client):
+        return {}
+    now = _dt.datetime.now(_dt.timezone.utc).isoformat()
+    idx: Dict[tuple, Dict[str, Set[str]]] = {}
+    rows = fetch_held(client, source_id=source_id, field=field, include_decided=True)
+    for r in rows:
+        state = "open" if not r.get("decided_at") else ("rejected" if r.get("decision") == "rejected" else None)
+        if state is None or (r.get("expires_at") and str(r["expires_at"]) < now and state != "open"):
+            continue
+        nv = r.get("new_value") if isinstance(r.get("new_value"), dict) else {}
+        key = nv.get("key")
+        if key is None:
+            continue
+        slot = idx.setdefault((r.get("table_name"), str(r.get("conference_id")), r.get("field")),
+                              {"open": set(), "rejected": set()})
+        slot[state].add(str(key))
+    return idx
+
+
+def mark_decided(client, ids: Iterable[int], decision: str) -> int:
+    """Stamp the owner's decision on held entries (decided_at = now, decision, expires_at = now + retention so the record is
+    kept after the decision). Returns the number of ids sent. Raises on failure (a decision that was not stored is not silent)."""
+    if decision not in HELD_DECISIONS:
+        raise ValueError(f"decision must be one of {HELD_DECISIONS}")
+    ids = list(ids)
+    if not ids:
+        return 0
+    now = _dt.datetime.now(_dt.timezone.utc)
+    patch = {"decided_at": now.isoformat(), "decision": decision,
+             "expires_at": (now + _dt.timedelta(days=retention_days())).isoformat()}
+    for i in range(0, len(ids), 200):
+        client.table(TABLE).update(patch).in_("id", ids[i:i + 200]).is_("decided_at", "null").execute()
+    return len(ids)
+
+
 def _eq_or_in(q, column: str, value):
     """RD1: one value -> eq, several -> in_ (OR within one filter kind); None / empty list = no filter."""
     if value is None:
@@ -288,7 +410,8 @@ def fetch(client, *, source_id=None, reason=None, run_id=None, conference_id=Non
           table_name=None, days: Optional[int] = None, field=None) -> List[Dict[str, Any]]:
     """Copies matching the filters, oldest first (paged past the 1000-row cap). Restored rows are left out by default.
     RD1: source_id / reason / run_id / conference_id / table_name / field each take one value or a list; different filters
-    combine with AND, the values of one filter with OR."""
+    combine with AND, the values of one filter with OR. RD4: held entries of the mass-change brake are NEVER returned (they
+    are not removals: the held value was never applied) - tools/held_changes.py reads them with fetch_held()."""
     out: List[Dict[str, Any]] = []
     offset = 0
     while True:
@@ -305,7 +428,7 @@ def fetch(client, *, source_id=None, reason=None, run_id=None, conference_id=Non
             since = (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(days=days)).isoformat()
             q = q.gte("removed_at", since)
         batch = q.order("id").range(offset, offset + PAGE - 1).execute().data or []
-        out += batch
+        out += [r for r in batch if not is_held(r)]
         if len(batch) < PAGE:
             return out
         offset += PAGE
@@ -327,10 +450,13 @@ def _paged(make_query) -> List[Dict[str, Any]]:
 
 def expired(client, now: Optional[_dt.datetime] = None) -> List[Dict[str, Any]]:
     """Copies that may be deleted: past their own `expires_at` - and nothing else (fix wave 3 LOW f: a restored copy is kept
-    to its expiry too, so a 90-day trial copy is never purged early). Oldest first, no duplicates."""
+    to its expiry too, so a 90-day trial copy is never purged early). Oldest first, no duplicates. RD4: a held entry still
+    waiting for the owner's decision is never expired (its expires_at only starts counting at the decision)."""
     now = now or _dt.datetime.now(_dt.timezone.utc)
     by_id: Dict[Any, Dict[str, Any]] = {}
     for r in _paged(lambda: client.table(TABLE).select("*").lt("expires_at", now.isoformat())):
+        if held_open(r):
+            continue
         by_id[r["id"]] = r
     return [by_id[k] for k in sorted(by_id)]
 

@@ -1532,6 +1532,7 @@ def scrape_source(source: Dict[str, Any], recheck_all: bool = False) -> Dict[str
     http_fetch.reset_blocks()
     agent = AgentLoop(source)
     cx: Optional[_ContractRun] = None
+    _brake_open(source)                              # RD4: changes to existing rows are staged until _brake_close
 
     try:
         agent.open_browser()
@@ -1679,6 +1680,7 @@ def scrape_source(source: Dict[str, Any], recheck_all: bool = False) -> Dict[str
         summary["errors_encountered"] += 1
         logger.exception(f"Source {source['id']}: scrape_source crashed")
     finally:
+        _brake_close(source, summary)                # RD4: write / hold the staged changes, report the braked fields
         agent.close_browser()
         description_scrape.report(desc_stats, source["id"])
         if cx is not None:
@@ -1687,6 +1689,32 @@ def scrape_source(source: Dict[str, Any], recheck_all: bool = False) -> Dict[str
 
     summary["run_ended_at"] = datetime.utcnow().isoformat()
     return summary
+
+
+def _brake_open(source: Dict[str, Any]) -> None:
+    """RD4 mass-change brake: open the source's session (database.brake_begin; no database access)."""
+    try:
+        _db("brake_begin")(source["id"], writer="scraper")
+    except Exception as e:  # noqa: BLE001
+        logger.error(f"Source {source['id']}: mass-change brake not opened ({type(e).__name__}: {e})")
+
+
+def _brake_close(source: Dict[str, Any], summary: Dict[str, Any]) -> None:
+    """RD4: flush the session (database.brake_end logs one 'BRAKE source N <field>: ...' line per braked field) and put the
+    held COUNTS at the front of the run's scraper_logs error_details, where the source health page shows them. Counts only:
+    the repo and its Actions logs are public."""
+    try:
+        rep = _db("brake_end")() or {}
+    except Exception as e:  # noqa: BLE001
+        logger.error(f"Source {source['id']}: mass-change brake flush failed ({type(e).__name__}: {e})")
+        return
+    parts = [f"{b['field']} {b['held']} held (live {b['live']}, limit {b['limit']})"
+             for b in rep.get("braked") or [] if b.get("held")]
+    if rep.get("errors"):
+        parts.append(f"{rep['errors']} change(s) not applied: brake error")
+    if parts:
+        old = summary.get("error_details")
+        summary["error_details"] = "BRAKE " + "; ".join(parts) + (f" | {old}" if old else "")
 
 
 def _contract_loop(agent, source, shells, cx: _ContractRun, existing_cache, hook_allowed_ids, common) -> None:

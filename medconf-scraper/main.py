@@ -29,6 +29,7 @@ from database import (
     close_passed_abstract_deadlines,
     update_source_last_full_walk,
 )
+import database
 from logger import logger, log_scrape_run
 from scheduler import run_all_sources, start_scheduler
 from scraper import scrape_source, finish_shape
@@ -101,6 +102,7 @@ def run_single_source(source_id: int, recheck_all: bool = False) -> int:
             logger.info(f"Flipped abstract_open=FALSE on {closed} past-deadline rows")
     except Exception as e:
         logger.warning(f"Housekeeping sweep failed: {e}")
+    log_brake_report(target["id"], header=f"Source {target['id']} mass-change brake")
 
     if summary["status"] in TOLERATED_STATUSES:
         if streak_reached:
@@ -111,6 +113,32 @@ def run_single_source(source_id: int, recheck_all: bool = False) -> int:
             return 1
         return 2   # tolerated: already warned + recorded as 'blocked' (counted, not failed)
     return 0 if summary["status"] in ("success", "partial") else 1
+
+
+def brake_lines(source_id=None) -> list:
+    """RD4 run report: one 'BRAKE source N <field>: K change(s) held (live L, limit T)' line per braked (source, field) of
+    this process (the scraper's session and the archive sweep), optionally of one source. Counts only - never values: the
+    repo and its Actions logs are public. A field the holding table could not record is reported as NOT applied."""
+    out = []
+    for r in database.brake_report():
+        if source_id is not None and r.get("source_id") != source_id:
+            continue
+        if r.get("held"):
+            out.append(database.brake_line(r["source_id"], r["field"], r["held"], r["live"], r["limit"]))
+        if r.get("errors"):
+            out.append(f"BRAKE source {r['source_id']} {r['field']}: {r['errors']} change(s) NOT applied "
+                       f"(holding table unavailable; proposed again next run)")
+    return out
+
+
+def log_brake_report(source_id=None, header: str = "") -> None:
+    lines = brake_lines(source_id)
+    if not lines:
+        return
+    if header:
+        logger.warning(f"{header}: {len(lines)} braked field(s) - approve or reject with tools/held_changes.py")
+    for line in lines:
+        logger.warning(line)
 
 
 def recheck_refusal(source_ids) -> list:
@@ -139,6 +167,7 @@ def run_source_group(source_ids: list[int], recheck_all: bool = False) -> int:
             blocked.append(sid)   # anti-bot challenge, tolerated (<3 consecutive runs)
         elif rc != 0:
             failed.append(sid)
+    log_brake_report(header="Run mass-change brake")
     if failed:
         logger.error(f"Group finished with failures in source(s): {failed}"
                      + (f"; blocked by anti-bot (tolerated): {blocked}" if blocked else ""))
@@ -202,6 +231,7 @@ def main() -> int:
             return run_source_group(ids)
         logger.info("Running scraper immediately for ALL active sources")
         run_all_sources()
+        log_brake_report(header="Run mass-change brake")
         return 0
 
     # No --run-now → start the APScheduler (the legacy local-mode behaviour).

@@ -1846,6 +1846,7 @@ GRANT ALL ON TABLE public.event_page_text TO service_role;
 -- pricing_tiers.evidence_text and the two tier RPCs above (evidence_text), notifications_type_check + 'source_health'.
 -- ============================================
 -- Table: data_quarantine — every value the data contract removed or replaced, kept 30 days; tools/restore_quarantine.py restores per source / reason / run.
+-- RD4: also the mass-change brake's HELD changes (held_at set; never purged before decided_at; tools/held_changes.py approve / reject).
 CREATE TABLE IF NOT EXISTS public.data_quarantine (
   id            bigserial PRIMARY KEY,
   run_id        text NOT NULL,
@@ -1860,8 +1861,16 @@ CREATE TABLE IF NOT EXISTS public.data_quarantine (
   writer        text,
   removed_at    timestamptz NOT NULL DEFAULT now(),
   expires_at    timestamptz NOT NULL DEFAULT now() + interval '30 days',
-  restored_at   timestamptz
+  restored_at   timestamptz,
+  -- 20261211000001 (RD4 mass-change brake): a change HELD for the owner's approval (not applied); decided by tools/held_changes.py
+  held_at       timestamptz,
+  decided_at    timestamptz,
+  decision      text CONSTRAINT data_quarantine_decision_check CHECK (decision IS NULL OR decision IN ('approved','rejected')),
+  CONSTRAINT data_quarantine_decided_check
+    CHECK ((decision IS NULL) = (decided_at IS NULL) AND (decided_at IS NULL OR held_at IS NOT NULL))
 );
+CREATE INDEX IF NOT EXISTS idx_data_quarantine_held_open ON public.data_quarantine (source_id, field)
+  WHERE held_at IS NOT NULL AND decided_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_data_quarantine_source_removed ON public.data_quarantine (source_id, removed_at);
 CREATE INDEX IF NOT EXISTS idx_data_quarantine_reason ON public.data_quarantine (reason_code);
 CREATE INDEX IF NOT EXISTS idx_data_quarantine_run ON public.data_quarantine (run_id);

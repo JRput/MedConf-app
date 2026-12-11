@@ -366,13 +366,20 @@ def _note_conference_rejections(ctx, source_id, label, verdict, only_fields: Opt
 
 
 def _judge_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], ctx, source_id, label: str,
-                      conference_id: Optional[int], only_fields: Optional[Set[str]] = None):
+                      conference_id: Optional[int], only_fields: Optional[Set[str]] = None,
+                      defer: Optional[List[Dict[str, Any]]] = None):
     """check_conference + log/count + quarantine of every rejection, BEFORE any write. Returns (verdict, quarantine ids).
-    `only_fields`: log / copy only those fields (remediator_patch writes nothing else)."""
+    `only_fields`: log / copy only those fields (remediator_patch writes nothing else).
+    `defer` (RD4 brake session): the copies of STORED values this write changes are appended there instead of being recorded
+    now - they are recorded right before the staged write lands, or become the held entries; every other copy (a refused
+    proposal, a stored value that stays) is recorded now as before."""
     verdict = data_contract.check_conference(patch, existing, ctx)
     _note_conference_rejections(ctx, source_id, label, verdict, only_fields)
-    ids = quarantine.record(supabase, _conference_quarantine_rows(ctx, source_id, conference_id, existing, verdict,
-                                                                  only_fields))
+    rows = _conference_quarantine_rows(ctx, source_id, conference_id, existing, verdict, only_fields)
+    if defer is not None:
+        change, rows = _change_copy_split(rows)
+        defer.extend(change)
+    ids = quarantine.record(supabase, rows)
     return verdict, ids
 
 
@@ -499,6 +506,7 @@ def insert_conference(data: Dict[str, Any], ctx=None) -> Optional[int]:
     if not on:
         response = supabase.table("conferences").insert(data).execute()
         conference_id = response.data[0]["id"]
+        _brake_note_insert(conference_id)
         _store_source_text(conference_id, source_text)
         return conference_id
     # ---- contract ON
@@ -514,6 +522,7 @@ def insert_conference(data: Dict[str, Any], ctx=None) -> Optional[int]:
         row["field_evidence"] = _merge_field_evidence(None, verdict) or dict(verdict.evidence)
     response = supabase.table("conferences").insert(row).execute()
     conference_id = response.data[0]["id"]
+    _brake_note_insert(conference_id)
     quarantine.attach(supabase, q_ids, conference_id=conference_id, row_id=conference_id)
     _store_source_text(conference_id, source_text)
     return conference_id
@@ -737,6 +746,11 @@ def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existi
         except Exception as e:  # noqa: BLE001
             logger.warning(f"location normaliser failed on update id={conference_id} ({type(e).__name__}: {e}); written as extracted")
     data["updated_at"] = datetime.utcnow().isoformat()
+    bs = _brake_session_for(conference_id, ctx)
+    if bs is not None:
+        ex = existing if existing is not None else (_read_conference(conference_id) or {})
+        if _brake_stage_conference(bs, conference_id, source_id if source_id is not None else ex.get("source_id"), data, ex, []):
+            return                                      # RD4: staged; brake_end() writes or holds it
     supabase.table("conferences").update(data).eq("id", conference_id).execute()
 
 
@@ -785,7 +799,9 @@ def _update_conference_contract(conference_id: int, data: Dict[str, Any], ctx, e
         except Exception as e:  # noqa: BLE001
             logger.warning(f"location normaliser failed on update {label} ({type(e).__name__}: {e}); judged as extracted")
     extra = _normaliser_refusals(data, raw, existing, ctx, source_id, conference_id, label)
-    verdict, _ids = _judge_conference(data, existing, ctx, source_id, label, conference_id)
+    bs = _brake_session_for(conference_id, ctx)
+    deferred: Optional[List[Dict[str, Any]]] = [] if bs is not None else None
+    verdict, _ids = _judge_conference(data, existing, ctx, source_id, label, conference_id, defer=deferred)
     if verdict.reject_row:
         return
     row = dict(verdict.row)
@@ -799,15 +815,23 @@ def _update_conference_contract(conference_id: int, data: Dict[str, Any], ctx, e
         extra.append((k, stored, "extractor returned no value"))
     _place_companions_follow(row, data, existing, label)
     extra += _country_follows_city(row, existing, ctx, source_id, conference_id, label)
-    quarantine.record(supabase, _normaliser_change_copies(
-        ctx, source_id, conference_id, existing, row, already={r.field for r in verdict.rejections}))
+    ncopies = _normaliser_change_copies(ctx, source_id, conference_id, existing, row,
+                                        already={r.field for r in verdict.rejections})
+    if deferred is not None:
+        deferred.extend(ncopies)
+    else:
+        quarantine.record(supabase, ncopies)
     _conference_flags_after_judge(ctx, source_id, conference_id, existing, verdict, extra, confirmed=confirmed)
     fe = _merge_field_evidence(existing, verdict)
     if fe is not None:
         row["field_evidence"] = fe
     if not row:
+        quarantine.record(supabase, deferred or [])
         return
     row["updated_at"] = datetime.utcnow().isoformat()
+    if bs is not None and _brake_stage_conference(bs, conference_id, source_id, row, existing, deferred or []):
+        return                                          # RD4: staged; brake_end() writes or holds it
+    quarantine.record(supabase, deferred or [])         # the copies BEFORE the write (fail closed)
     supabase.table("conferences").update(row).eq("id", conference_id).execute()
 
 
@@ -1165,7 +1189,12 @@ def _insert_pricing_tiers_contract(conference_id: int, tiers: List[Dict[str, Any
     conf = conf if conf is not None else (_read_conference(conference_id) or {})
     kept = _judge_tiers(conference_id, tiers, conf, ctx, source_id)
     rows = _tier_rows_contract(conference_id, kept, "remediator" if ctx.writer == "remediator" else "scraper")
-    if rows:
+    bs = _brake_session_for(conference_id, ctx)
+    if rows and bs is not None:
+        stored = supabase.table("pricing_tiers").select("*").eq("conference_id", conference_id).execute().data or []
+        _brake_stage_tiers(bs, conference_id, source_id, ctx, counted=True, old=stored, rows=rows,
+                           reason=HELD_FILL if not stored else HELD_REPLACE, keep_old=True)
+    elif rows:
         supabase.table("pricing_tiers").insert(rows).execute()
 
 
@@ -1261,6 +1290,24 @@ def replace_course_sessions(course_id: int, sessions: List[Dict[str, Any]], ctx=
             for pos, row in zip(positions, matched):
                 aligned[pos] = row
             return aligned, []
+    bs = _brake_session_for(course_id, ctx)
+    if bs is not None and not _sessions_date_driven(stored, new_rows, keys):
+        # RD4: the session set changes - staged with client-made ids (the course's tiers are wired to them now and written,
+        # or held, together with the sessions by brake_end)
+        import uuid
+        for r in new_rows:
+            r["id"] = str(uuid.uuid4())
+        stored_ids = [r.get("id") for r in stored if r.get("id") is not None]
+        cascaded = (supabase.table("pricing_tiers").select("*").eq("conference_id", course_id).in_("session_id", stored_ids)
+                    .execute().data or []) if stored_ids else []
+        for pos, row in zip(positions, new_rows):
+            aligned[pos] = dict(row)
+        op = _SetOp(course_id, source_id, SESSIONS_FIELD, counted=True, old=stored, new=new_rows, reason="replaced",
+                    key=_session_set_key(new_rows, keys), old_key=_session_set_key(stored, keys),
+                    data={"kind": "sessions", "rows": new_rows, "keys": keys}, ctx=ctx, writer=getattr(ctx, "writer", None))
+        op.stored_ids = {str(i) for i in stored_ids}
+        _brake_stage_set(bs, op)
+        return aligned, _carry_session_tiers(stored, new_rows, cascaded, keys)
     ids = _quarantine_stored_sessions(ctx, source_id, course_id, "replaced")
     cascaded = (supabase.table("pricing_tiers").select("*").eq("conference_id", course_id).in_("session_id", ids)
                 .execute().data or []) if ids else []
@@ -1269,6 +1316,23 @@ def replace_course_sessions(course_id: int, sessions: List[Dict[str, Any]], ctx=
     inserted = (supabase.table("course_sessions").insert(new_rows).execute().data or []) if new_rows else []
     for pos, row in zip(positions, inserted):
         aligned[pos] = row
+    return aligned, _carry_session_tiers(stored, inserted, cascaded, keys)
+
+
+def _sessions_date_driven(stored: List[Dict[str, Any]], new_rows: List[Dict[str, Any]], keys) -> bool:
+    """RD4: the new session set is the stored one minus sessions that have finished (SESSION_FINISHED) - calendar
+    bookkeeping, not a change the brake counts."""
+    today = date.today().isoformat()
+    finished = [r for r in stored if str(r.get("end_date") or r.get("start_date") or "9999")[:10] < today]
+    if not finished:
+        return False
+    rest = [r for r in stored if r not in finished]
+    return _session_set_key(rest, keys) == _session_set_key(new_rows, keys)
+
+
+def _carry_session_tiers(stored: List[Dict[str, Any]], inserted: List[Dict[str, Any]], cascaded: List[Dict[str, Any]],
+                         keys) -> List[Dict[str, Any]]:
+    """The stored tiers of replaced sessions moved onto their twin in the new set (session_id = the twin's id)."""
     # FW5 (LOW f): one-to-one. An identical session (every column) first; then twins sharing date / city / venue - never
     # every twin's fees onto the first. FW6 (LOW 3): twins are paired by their time of day - same start / end time first,
     # then in (start_date, start_time, end_time, stored order) on both sides - never by session id (a UUID's order is random:
@@ -1303,9 +1367,8 @@ def replace_course_sessions(course_id: int, sessions: List[Dict[str, Any]], ctx=
                 free.remove(hit)
                 pending.remove(old)
                 moved[str(old.get("id"))] = hit.get("id")
-    carried = [dict(t, session_id=moved[str(t.get("session_id"))]) for t in cascaded
-               if str(t.get("session_id")) in moved]
-    return aligned, carried
+    return [dict(t, session_id=moved[str(t.get("session_id"))]) for t in cascaded
+            if str(t.get("session_id")) in moved]
 
 
 def _page_key(u) -> Optional[str]:
@@ -1618,6 +1681,12 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
     quarantine.require(supabase)
     conf = conf if conf is not None else (_read_conference(conference_id) or {})
     stored = supabase.table("pricing_tiers").select("*").eq("conference_id", conference_id).execute().data or []
+    bs = _brake_session_for(conference_id, ctx)
+    unit = bs.units.get(conference_id) if bs is not None else None
+    if unit is not None:
+        # RD4: this course's session set is staged: the tiers on its replaced sessions go with them (the cascade), so the
+        # stored set this write sees is what will be stored when the sessions land
+        stored = [t for t in stored if str(t.get("session_id")) not in unit.stored_ids]
     if purge_only:
         tiers = []
     kept, rejected, field_rejections = _check_tiers_boundary(tiers, conf, ctx) if tiers else ([], [], [])
@@ -1628,7 +1697,9 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
         # (a) nothing stored: tonight's kept proposals are new values that passed the contract
         quarantine.record(supabase, copies)
         rows = _tier_rows_contract(conference_id, kept, writer)
-        if rows:
+        if rows and bs is not None:
+            _brake_stage_tiers(bs, conference_id, source_id, ctx, counted=True, old=[], rows=rows, reason=HELD_FILL)
+        elif rows:
             supabase.table("pricing_tiers").insert(rows).execute()
         return {"kept": len(kept), "kept_stored": 0, "removed": 0, "refused": len(rejected), "identical": 0,
                 "unconfirmed": 0}
@@ -1646,7 +1717,10 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
                                  _tiers_summary(old), source_id)
         else:
             clear_contract_flag(conference_id, PRICING_FLAG_FIELD, source_id)     # every stored price re-found tonight
-        if carried:
+        if carried and unit is not None:
+            _brake_stage_tiers(bs, conference_id, source_id, ctx, counted=False, old=old,
+                               rows=[_stored_row_for_insert(x, conference_id) for x in carried], reason="carried")
+        elif carried:
             supabase.table("pricing_tiers").insert([_stored_row_for_insert(x, conference_id) for x in carried]).execute()
         return {"kept": 0, "kept_stored": len(old), "removed": 0, "refused": len(rejected), "identical": int(same),
                 "unconfirmed": int(not same)}
@@ -1656,7 +1730,11 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
     if identical:
         quarantine.record(supabase, copies)
         same_evidence = sorted(map(_tier_evidence, kept), key=repr) == sorted(map(_tier_evidence, stored), key=repr)
-        if not same_evidence:
+        if not same_evidence and unit is not None:
+            _brake_stage_tiers(bs, conference_id, source_id, ctx, counted=False, old=stored,
+                               rows=_tier_rows_contract(conference_id, kept, writer),
+                               delete_ids=[x.get("id") for x in stored if x.get("id") is not None], reason="evidence_swap")
+        elif not same_evidence:
             # same prices, new evidence: swap the rows without copying (nothing a reader sees is removed)
             ids = [x.get("id") for x in stored if x.get("id") is not None]
             if ids:
@@ -1664,6 +1742,7 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
             supabase.table("pricing_tiers").insert(_tier_rows_contract(conference_id, kept, writer)).execute()
         return {"kept": len(kept), "kept_stored": 0, "removed": 0, "refused": len(rejected), "identical": 1,
                 "unconfirmed": 0}
+    removal = []
     for x in stored:
         why_x = data_contract.tier_static_reason(x, conf, ctx)
         if why_x is None and _is_centre_charge_tier(x):
@@ -1672,7 +1751,17 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
         _log_rejection(ctx, source_id, f"conference={conference_id} stored tier={str(x.get('tier_label'))[:40]!r}",
                        "pricing_tiers", None, code,
                        why_x[1] if why_x else "replaced by the new contract-kept set (complete read)")
-        copies.append(_qrow(ctx, source_id, "pricing_tiers", code, row_id=x.get("id"), conference_id=conference_id, old=x))
+        removal.append(_qrow(ctx, source_id, "pricing_tiers", code, row_id=x.get("id"), conference_id=conference_id, old=x))
+    if bs is not None:
+        # RD4: a real price change of an existing event: staged (the removal copies are made when it lands, or it is held)
+        quarantine.record(supabase, copies)
+        _brake_stage_tiers(bs, conference_id, source_id, ctx, counted=True, old=old,
+                           rows=_tier_rows_contract(conference_id, kept, writer), copies=removal,
+                           delete_ids=[x.get("id") for x in stored if x.get("id") is not None],
+                           reason=(removal[0]["reason_code"] if removal else REPLACED_BY_CONTRACT))
+        return {"kept": len(kept), "kept_stored": 0, "removed": len(stored), "refused": len(rejected), "identical": 0,
+                "unconfirmed": 0}
+    copies += removal
     quarantine.record(supabase, copies)                     # every copy BEFORE the delete (fail closed)
     ids = [x.get("id") for x in stored if x.get("id") is not None]
     if ids:
@@ -1859,6 +1948,8 @@ def archive_stale_conferences(stale_days: int = 14) -> int:
                              f"dates {r.get('start_date')}..{r.get('end_date')}", source_id=r.get("source_id"))
     if kept:
         logger.warning(f"archive_stale_conferences: kept {kept} future-dated row(s) that left the listing (flagged)")
+    want = set(to_archive)
+    to_archive = _brake_archive_stale([r for r in candidates if r["id"] in want])
     archived_n = 0
     for k in range(0, len(to_archive), 100):
         res = (supabase.table("conferences")
@@ -1987,6 +2078,11 @@ def mark_detail_read(conference_id: int, outcome: str, detail_hash: Optional[str
             patch["last_seen_at"] = now
         if fresh and detail_hash is not None and _detail_columns_exist():
             patch["detail_hash"] = detail_hash
+    bs = _BRAKE_SESSION
+    if bs is not None and "detail_hash" in patch and conference_id in bs.touched:
+        # RD4: this row's changes are staged; its hash is stamped by brake_end() after they land / are held (a run that
+        # dies first leaves the old hash, so the next run re-reads and re-proposes them)
+        bs.hashes[conference_id] = patch.pop("detail_hash")
     if not patch:
         return
     supabase.table("conferences").update(patch).eq("id", conference_id).execute()
@@ -2007,11 +2103,19 @@ def unarchive_conference(conference_id: int, reason: str, ctx=None) -> bool:
     row = _read_conference(conference_id, "id,source_id,conference_name,archived")
     if row is None or not row.get("archived"):
         return False
+    copies = []
     if on:
         ctx = _need_ctx(ctx, f"unarchive_conference id={conference_id}", source_id)
-        quarantine.record(supabase, [_qrow(ctx, source_id, "conferences", reason or "unarchived", row_id=conference_id,
-                                           conference_id=conference_id, field="archived", old=True,
-                                           new={"proposed": False, "written": False})])
+        copies = [_qrow(ctx, source_id, "conferences", reason or "unarchived", row_id=conference_id,
+                        conference_id=conference_id, field="archived", old=True, new={"proposed": False, "written": False})]
+    bs = _brake_session_for(conference_id, ctx)
+    if bs is not None and _brake_stage_conference(
+            bs, conference_id, source_id if source_id is not None else row.get("source_id"),
+            {"archived": False, "updated_at": datetime.utcnow().isoformat()}, row, copies, cas={"archived": True},
+            writer=getattr(ctx, "writer", None)):
+        logger.info(f"unarchive id={conference_id} {str(row.get('conference_name'))[:50]!r}: {reason} -> staged (brake)")
+        return True
+    quarantine.record(supabase, copies)
     res = (supabase.table("conferences").update({"archived": False, "updated_at": datetime.utcnow().isoformat()})
            .eq("id", conference_id).eq("archived", True).execute())
     landed = bool(res.data)
@@ -2345,10 +2449,12 @@ def remediator_patch(conference_id: int, field: str, value: Any, expected: Any, 
             ex = existing if existing is not None else _read_conference(conference_id)
             if ex is None:
                 return _skip_changed(conference_id, field)
+            bs = _brake_session_for(conference_id, rctx)
+            deferred: Optional[List[Dict[str, Any]]] = [] if bs is not None else None
             # H3: the remediator writes only the requested field (+ companions); only its refusal / replacement is copied,
             # so nothing it never wrote can later count as "flagged"
             verdict, _ids = _judge_conference(payload, ex, rctx, source_id, f"id={conference_id}", conference_id,
-                                              only_fields=set(requested))
+                                              only_fields=set(requested), defer=deferred)
             if not verdict.reject_row:
                 _conference_flags_after_judge(rctx, source_id, conference_id, ex, verdict, only_fields=set(requested))
             if verdict.reject_row or (set(requested) & verdict.rejected_fields):
@@ -2358,9 +2464,27 @@ def remediator_patch(conference_id: int, field: str, value: Any, expected: Any, 
             if any(k not in payload for k in requested):       # a requested key the verdict dropped: nothing to write
                 return False
             # RD2 rule E: a stored region / country the companions replace gets its own holding-table copy
-            quarantine.record(supabase, _normaliser_change_copies(rctx, source_id, conference_id, ex, payload))
+            ncopies = _normaliser_change_copies(rctx, source_id, conference_id, ex, payload)
             if fe is not None:
                 payload["field_evidence"] = fe
+            if bs is not None:
+                if not _cas_still_holds(conference_id, cas):
+                    quarantine.record(supabase, deferred or [])
+                    return _skip_changed(conference_id, field)
+                if _brake_stage_conference(bs, conference_id, source_id, payload, ex, (deferred or []) + ncopies, cas=cas,
+                                           writer="remediator"):
+                    return True                         # RD4: staged; brake_end() writes (CAS) or holds it
+                quarantine.record(supabase, deferred or [])
+            quarantine.record(supabase, ncopies)
+        else:
+            bs = _brake_session_for(conference_id, ctx)
+            if bs is not None:
+                if not _cas_still_holds(conference_id, cas):
+                    return _skip_changed(conference_id, field)
+                ex = existing if existing is not None else (_read_conference(conference_id) or {})
+                if _brake_stage_conference(bs, conference_id, source_id if source_id is not None else ex.get("source_id"),
+                                           payload, ex, [], cas=cas, writer="remediator"):
+                    return True
         res = _apply_cas(supabase.table("conferences").update(payload).eq("id", conference_id), cas).execute()
         if not res.data:
             return _skip_changed(conference_id, field)
@@ -2394,8 +2518,6 @@ def _remediator_tier_rows(tiers: List[Dict[str, Any]], conference_id: int) -> Li
 def _remediator_tier_rpc(rpc: str, conference_id: int, tiers: List[Dict[str, Any]], ctx, conf: Optional[dict],
                          partial_read: bool = False) -> int:
     on, source_id = _contract_on_for(conference_id, conf, ctx=ctx)
-    copies: List[int] = []
-    copied_ids: List[Any] = []
     if on:
         ctx = _need_ctx(ctx, f"{rpc} conference={conference_id}", source_id)
         rctx = _remediator_ctx(ctx, "remediator")
@@ -2408,15 +2530,36 @@ def _remediator_tier_rpc(rpc: str, conference_id: int, tiers: List[Dict[str, Any
         if rpc == REPLACE_TIERS_RPC and not _remediator_may_replace(conference_id, kept, rejected, c, rctx, source_id,
                                                                     partial_read):
             return 0
-        if rpc == REPLACE_TIERS_RPC:                  # the tiers about to be replaced, copied BEFORE the RPC runs
-            # M1: the reason that removes them (restore --reason replaced_by_contract finds every contract-judged replacement)
-            copies, copied_ids = _quarantine_stored_tiers(rctx, source_id, conference_id, REPLACED_BY_CONTRACT)
         rows = [{k: v for k, v in r.items() if k != "conference_id"}
                 for r in _tier_rows_contract(conference_id, kept, "remediator")]
     else:
+        rctx = ctx
         rows = _remediator_tier_rows(tiers, conference_id)
     if not rows:
         return 0
+    bs = _brake_session_for(conference_id, rctx)
+    if bs is not None:
+        stored = supabase.table("pricing_tiers").select("*").eq("conference_id", conference_id).execute().data or []
+        if rpc == INSERT_TIERS_RPC and stored:
+            return 0                                  # the RPC inserts only into an empty set: it would change nothing
+        # RD4: staged; brake_end() runs the RPC (copies first) or holds the change
+        op = _SetOp(conference_id, source_id, TIERS_FIELD, counted=True, old=stored, new=rows,
+                    reason=REPLACED_BY_CONTRACT if stored else HELD_FILL, key=_tier_set_key(rows), old_key=_tier_set_key(stored),
+                    data={"kind": "rpc", "rpc": rpc, "rows": rows, "replace": rpc == REPLACE_TIERS_RPC and on},
+                    ctx=rctx, writer="remediator")
+        _brake_stage_set(bs, op)
+        return len(rows)
+    return _run_tier_rpc(rpc, conference_id, rows, rctx, source_id, rpc == REPLACE_TIERS_RPC and on)
+
+
+def _run_tier_rpc(rpc: str, conference_id: int, rows: List[Dict[str, Any]], rctx, source_id: Any, copy_stored: bool) -> int:
+    """Call one tier RPC. `copy_stored` (contract-on replace): the stored tiers are copied BEFORE the RPC runs; the copies are
+    dropped again when the RPC provably changed nothing."""
+    copies: List[int] = []
+    copied_ids: List[Any] = []
+    if copy_stored:                                   # the tiers about to be replaced, copied BEFORE the RPC runs
+        # M1: the reason that removes them (restore --reason replaced_by_contract finds every contract-judged replacement)
+        copies, copied_ids = _quarantine_stored_tiers(rctx, source_id, conference_id, REPLACED_BY_CONTRACT)
     try:
         n = supabase.rpc(rpc, {"p_conference_id": conference_id, "p_tiers": rows}).execute().data
     except Exception as e:  # noqa: BLE001
@@ -2637,3 +2780,725 @@ def restore_course_session(course_id: int, session: Dict[str, Any]) -> bool:
     row = {k: v for k, v in session.items() if k not in _ROW_BOOKKEEPING_COLUMNS}
     row["course_id"] = course_id
     return bool(supabase.table("course_sessions").insert(row).execute().data)
+
+
+# ======================================================================================================================
+# RD4 MASS-CHANGE BRAKE (owner decision 2026-12-11 item 8, standing rule R8; board MISSION_BOARD_DATA_ACCURACY.md wave RD)
+# ======================================================================================================================
+# "If a run would change the same field on more than 10 % of a source's live events (minimum 5 rows), hold those changes
+# (not applied, kept in the holding table as "held") and list them in the run report for the owner. They apply only after
+# approval, by source and field. This applies to every field, nightly and one-off runs alike."
+#
+# DESIGN (Level 2, recorded on the board):
+#  * BUFFER, never roll back. While a brake session is open (scraper.scrape_source / remediator.remediate_source open one per
+#    source: brake_begin ... brake_end), every change this module would make to an EXISTING row of the source is judged by the
+#    contract exactly as before and then STAGED instead of written. brake_end() decides per (run id, source, field), then
+#    writes the changes of the fields under the limit and records the others as held entries in data_quarantine. A held
+#    value is therefore never on the live row, not even for a moment. A crash before brake_end writes nothing staged (the
+#    detail hash of a row with staged changes is deferred too, so the next run re-reads and re-proposes it).
+#  * Field = each factual conferences column (bookkeeping columns of data_contract._BOOKKEEPING are not fields, except
+#    region / country / archived which the site shows), plus `pricing_tiers` (an event's tier set) and `course_sessions` (an
+#    event's session set) as one field each. Derived companions are held with their parent on the same row (region / country
+#    with city / venue_name, the location_* summaries with course_sessions) so the live row never mixes a new companion with
+#    an old parent.
+#  * A change = any change of a stored value of an existing row: replace, remove or fill. NOT counted: rows inserted in this
+#    run (and their tiers / sessions), refused proposals (the contract changed nothing), date-driven bookkeeping (a session set
+#    that only lost finished sessions, a course's start date moving off a date that has passed, the archive / abstract sweeps
+#    for dates that passed). archive_stale_conferences (left the listing / page gone) IS counted, per source.
+#  * Trigger: changes(run, source, field) > live // 10 and >= 5, i.e. more than brake_limit(live) = max(4, live // 10). Live =
+#    the source's archived = false rows at run start: counted when first needed (only a field with >= 5 changes needs it) as
+#    the live rows minus the rows this run inserted - every write to an existing row is still staged at that point, so no
+#    archive / un-archive of this run has landed yet. A read failure counts as 0 live rows (strictest limit).
+#  * A change identical to an entry still held (open) or rejected by the owner is neither applied nor held again (the
+#    archive sweep runs after every source of a group; a rejected value is not re-proposed into the site).
+#  * Fail safe: if the holding table cannot record a held change (migration 20261211000001 missing, insert failed), that change
+#    is NOT applied either, the run logs an ERROR and the row's detail hash is not stamped (it is proposed again next run).
+#  * Not braked: tool writers (ctx writer 'tool:*'), owner tools (restore_quarantine, tools/held_changes.py approve,
+#    cleanup_stored_junk, unarchive_listing_drops) - they never open a session - and the description (only the description
+#    writer publishes it, under its own flag and backups).
+BRAKE_DIVISOR = 10                 # "more than 10 % of the source's live events"
+BRAKE_MIN_ROWS = 5                 # "minimum 5 rows"
+TIERS_FIELD = PRICING_FLAG_FIELD   # 'pricing_tiers'
+SESSIONS_FIELD = "course_sessions"
+HELD_FILL = "filled"               # reason of a held fill (no stored value): it would have been written as a new value
+HELD_REPLACE = "replaced"
+ARCHIVE_STALE_REASON = "archive_stale"
+_BRAKE_FACTUAL = frozenset({"region", "country", "archived"})
+_BRAKE_EXEMPT = (frozenset(data_contract._BOOKKEEPING) - _BRAKE_FACTUAL) | {"id", "created_at", "description", "source_id"}
+_BRAKE_TIED: Dict[str, Tuple[str, ...]] = {
+    "region": ("city", "venue_name"), "country": ("city", "venue_name"),
+    "location_count": (SESSIONS_FIELD,), "location_regions": (SESSIONS_FIELD,), "location_sample": (SESSIONS_FIELD,),
+    "location_region_counts": (SESSIONS_FIELD,),
+}
+_BRAKE_SESSION: Optional["_BrakeSession"] = None
+_BRAKE_REPORT: List[Dict[str, Any]] = []
+
+
+def brake_limit(live: Any) -> int:
+    """The largest number of changes of one field that still applies: max(BRAKE_MIN_ROWS - 1, live // 10)."""
+    try:
+        n = max(0, int(live or 0))
+    except (TypeError, ValueError):
+        n = 0
+    return max(BRAKE_MIN_ROWS - 1, n // BRAKE_DIVISOR)
+
+
+def brake_trips(changes: int, live: Any) -> bool:
+    """True when `changes` of one field is more than 10 % of `live` AND at least BRAKE_MIN_ROWS."""
+    return int(changes) > brake_limit(live)
+
+
+def brake_line(source_id: Any, field: str, held: int, live: Any, limit: Any) -> str:
+    """The run-report line (counts only: the repo and its Actions logs are public)."""
+    return f"BRAKE source {source_id} {field}: {held} change(s) held (live {live}, limit {limit})"
+
+
+def brake_report() -> List[Dict[str, Any]]:
+    """Every (run, source, field) the brake held in this process: [{run_id, source_id, field, held, live, limit, errors}]."""
+    return [dict(r) for r in _BRAKE_REPORT]
+
+
+def reset_brake_report() -> None:
+    _BRAKE_REPORT.clear()
+
+
+def _brake_blank(v: Any) -> Any:
+    return None if (v is None or (isinstance(v, str) and not v.strip())) else v
+
+
+def _brake_key(v: Any) -> str:
+    return quarantine._canon(_brake_blank(v))
+
+
+def _brake_same_field(field: str, old: Any, new: Any) -> bool:
+    """Is `new` the value already stored (`old`)? Blank == NULL, 300 == 300.0, '09:00' == '09:00:00', a date == its ISO text."""
+    a, b = _brake_blank(old), _brake_blank(new)
+    if a is None or b is None:
+        return a is None and b is None
+    if field in _TIME_COLUMNS:
+        return _norm_time(a) == _norm_time(b)
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return float(a) == float(b)
+    if isinstance(a, (date, datetime)) or isinstance(b, (date, datetime)):
+        return str(a.isoformat() if hasattr(a, "isoformat") else a)[:10] == str(b.isoformat() if hasattr(b, "isoformat") else b)[:10]
+    return a == b or quarantine._canon(a) == quarantine._canon(b)
+
+
+def _date_driven_field(field: str, old: Any, new: Any, existing: Dict[str, Any]) -> bool:
+    """Bookkeeping that follows the calendar, not the page: a course's start date moving off a date that has already passed
+    (its first session finished, the next one is the new start)."""
+    if field != "start_date" or (existing or {}).get("event_type") != "course":
+        return False
+    o = _brake_blank(old)
+    return o is not None and str(o)[:10] < date.today().isoformat() and _brake_blank(new) is not None
+
+
+def _conference_changes(existing: Dict[str, Any], payload: Dict[str, Any]) -> Tuple[Dict[str, tuple], Dict[str, tuple]]:
+    """({field: (old, new)} counted changes, {field: (old, new)} tied-only changes) of one conferences write."""
+    counted: Dict[str, tuple] = {}
+    tied: Dict[str, tuple] = {}
+    for f, new in (payload or {}).items():
+        old = (existing or {}).get(f)
+        if _brake_same_field(f, old, new):
+            continue
+        if f in _BRAKE_EXEMPT:
+            if f in _BRAKE_TIED:
+                tied[f] = (old, new)
+            continue
+        if _date_driven_field(f, old, new, existing):
+            continue
+        counted[f] = (old, new)
+    return counted, tied
+
+
+def _tier_set_key(rows: Iterable[Dict[str, Any]]) -> str:
+    return quarantine._canon(sorted((list(_tier_core(t)) for t in rows or []), key=repr))
+
+
+def _session_keys(rows: Iterable[Dict[str, Any]]) -> List[str]:
+    return sorted({k for r in rows or [] for k in r} - {"course_id", "id", "created_at", "updated_at"})
+
+
+def _session_set_key(rows: Iterable[Dict[str, Any]], keys: Iterable[str]) -> str:
+    keys = list(keys)
+    return quarantine._canon(sorted((list(_session_core(r, keys)) for r in rows or []), key=repr))
+
+
+class _ConfOp:
+    """A staged conferences write of an existing row."""
+    kind = "conf"
+
+    def __init__(self, conference_id: int, source_id: Any, payload: Dict[str, Any], existing: Dict[str, Any],
+                 copies: List[Dict[str, Any]], cas: Optional[Dict[str, Any]], writer: Optional[str]):
+        self.conference_id, self.source_id = conference_id, source_id
+        self.payload, self.existing = dict(payload), dict(existing or {})
+        self.copies, self.cas, self.writer = list(copies or []), (dict(cas) if cas else None), writer
+        self.counted, self.tied = _conference_changes(self.existing, self.payload)
+        self.dropped: Set[str] = set()
+
+    def fields(self) -> Set[str]:
+        return set(self.counted) | set(self.tied)
+
+
+class _SetOp:
+    """A staged tier-set or session-set write of an existing event. `data` drives _exec_set_op (and the held entry):
+    tiers  {"kind": "tiers", "copies": [quarantine rows], "delete_ids": [...], "rows": [insert rows]}
+    rpc    {"kind": "rpc", "rpc": name, "rows": [...], "replace": bool}
+    sessions {"kind": "sessions", "rows": [new rows with client ids], "keys": [...]} (+ `deps`: the tier ops of the same
+    course staged after it - they run, or are held, with it)."""
+    kind = "set"
+
+    def __init__(self, conference_id: int, source_id: Any, field: str, *, counted: bool, old: List[Dict[str, Any]],
+                 new: List[Dict[str, Any]], reason: str, key: str, old_key: str, data: Dict[str, Any], ctx, writer):
+        self.conference_id, self.source_id, self.field = conference_id, source_id, field
+        self.counted, self.old, self.new, self.reason = counted, list(old or []), list(new or []), reason
+        self.key, self.old_key, self.data, self.ctx, self.writer = key, old_key, data, ctx, writer
+        self.deps: List["_SetOp"] = []
+        self.stored_ids: Set[str] = set()
+
+
+class _BrakeSession:
+    def __init__(self, source_id: Any, run_id: str, writer: str, live: Optional[int] = None):
+        self.source_id, self.run_id, self.writer = source_id, run_id, writer
+        self.ops: List[Any] = []
+        self.inserted: Set[Any] = set()
+        self.hashes: Dict[Any, str] = {}
+        self.units: Dict[Any, _SetOp] = {}          # course id -> its staged session op
+        self.touched: Set[Any] = set()
+        self._live: Dict[Any, int] = {}
+        if live is not None and source_id is not None:
+            self._live[source_id] = int(live)
+
+    def stage(self, op) -> None:
+        self.ops.append(op)
+        self.touched.add(op.conference_id)
+
+    def live(self, source_id: Any) -> int:
+        if source_id not in self._live:
+            self._live[source_id] = _live_count(source_id, exclude=self.inserted)
+        return self._live[source_id]
+
+
+def _live_count(source_id: Any, exclude: Iterable[Any] = ()) -> int:
+    """archived = false rows of the source (paged), minus `exclude` (rows this run inserted). A read failure is 0 (strict)."""
+    skip = {str(x) for x in exclude or ()}
+    n, offset = 0, 0
+    try:
+        while True:
+            batch = (supabase.table("conferences").select("id").eq("source_id", source_id).eq("archived", False)
+                     .order("id").range(offset, offset + 999).execute().data or [])
+            n += sum(1 for r in batch if str(r.get("id")) not in skip)
+            if len(batch) < 1000:
+                return n
+            offset += 1000
+    except Exception as e:  # noqa: BLE001
+        logger.error(f"BRAKE source {source_id}: live events not countable ({type(e).__name__}); limit uses 0 live events")
+        return 0
+
+
+def brake_begin(source_id: Any, writer: str = "scraper", live: Optional[int] = None,
+                run_id: Optional[str] = None) -> "_BrakeSession":
+    """Open the brake session of one source's run (no database access). An open session is flushed first."""
+    global _BRAKE_SESSION, _LAST_WRITER
+    if _BRAKE_SESSION is not None:
+        logger.warning(f"BRAKE: session of source {_BRAKE_SESSION.source_id} still open; flushing it first")
+        brake_end()
+    if writer:
+        _LAST_WRITER = writer
+    _BRAKE_SESSION = _BrakeSession(source_id, run_id or current_run_id(), writer, live)
+    return _BRAKE_SESSION
+
+
+def brake_active() -> bool:
+    return _BRAKE_SESSION is not None
+
+
+def _brake_session_for(conference_id: Any, ctx=None) -> Optional["_BrakeSession"]:
+    """The open session when this write to an existing row must be staged; None = write now (no session, a tool writer, or
+    a row this run inserted)."""
+    s = _BRAKE_SESSION
+    if s is None or conference_id is None:
+        return None
+    if str(getattr(ctx, "writer", "") or "").startswith("tool:"):
+        return None
+    if conference_id in s.inserted:
+        return None
+    return s
+
+
+def _brake_note_insert(conference_id: Any) -> None:
+    if _BRAKE_SESSION is not None and conference_id is not None:
+        _BRAKE_SESSION.inserted.add(conference_id)
+
+
+def _brake_stage_conference(s: "_BrakeSession", conference_id: int, source_id: Any, payload: Dict[str, Any],
+                            existing: Dict[str, Any], copies: List[Dict[str, Any]], cas: Optional[Dict[str, Any]] = None,
+                            writer: Optional[str] = None) -> bool:
+    """Stage one conferences write. False (nothing staged; the caller writes now) when it changes no field."""
+    if source_id is None:
+        source_id = (existing or {}).get("source_id", s.source_id)
+    op = _ConfOp(conference_id, source_id if source_id is not None else s.source_id, payload, existing, copies, cas,
+                 writer or s.writer)
+    if not op.fields():
+        return False
+    s.stage(op)
+    return True
+
+
+def _brake_stage_set(s: "_BrakeSession", op: _SetOp) -> None:
+    """Stage a tier / session set write. A tier op of a course whose session set is staged joins that unit."""
+    if op.source_id is None:                      # a contract-off path does not know the row's source: the session's
+        op.source_id = s.source_id
+    unit = s.units.get(op.conference_id)
+    if op.field == TIERS_FIELD and unit is not None:
+        unit.deps.append(op)
+        s.touched.add(op.conference_id)
+        return
+    if op.field == SESSIONS_FIELD:
+        s.units[op.conference_id] = op
+    s.stage(op)
+
+
+def _change_copy_split(rows: Iterable[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """(copies of a stored conference value this write changes, every other copy)."""
+    change, other = [], []
+    for r in rows or []:
+        (change if (r.get("table_name") == "conferences" and r.get("field") and quarantine.removes_stored(r)) else other).append(r)
+    return change, other
+
+
+def _held_meta(live: int, limit: int, changes: int) -> Dict[str, int]:
+    return {"live": live, "limit": limit, "changes": changes}
+
+
+def _held_conference_rows(s: "_BrakeSession", op: _ConfOp, fields: Dict[str, Optional[str]],
+                          meta: Dict[str, Dict[str, int]]) -> List[Dict[str, Any]]:
+    """One held entry per held field of a conferences op: its own change copy (reason = why it would have been applied) when
+    the write made one, else a new row ('filled' / 'replaced'). `fields` = {field: tied_to or None}."""
+    out = []
+    fe_new = op.payload.get("field_evidence") if isinstance(op.payload.get("field_evidence"), dict) else {}
+    fe_old = op.existing.get("field_evidence") if isinstance(op.existing.get("field_evidence"), dict) else {}
+    for f, tied_to in fields.items():
+        old, new = (op.counted.get(f) or op.tied.get(f))
+        ev = fe_new.get(f) if fe_new.get(f) != fe_old.get(f) else None
+        extra = {"key": _brake_key(new), "held": meta.get(f) or meta.get(tied_to or "") or {}}
+        if ev:
+            extra["evidence"] = ev
+        if tied_to:
+            extra["tied_to"] = tied_to
+        mine = [c for c in op.copies if c.get("field") == f]
+        if mine:
+            for c in mine:
+                nv = dict(c.get("new_value") or {}) if isinstance(c.get("new_value"), dict) else {"proposed": c.get("new_value")}
+                nv.setdefault("written", new)
+                nv.update(quarantine.json_safe(extra))
+                out.append({**c, "new_value": nv})
+            continue
+        out.append(quarantine.make_row(
+            run_id=s.run_id, source_id=op.source_id, table_name="conferences",
+            reason_code=HELD_FILL if _brake_blank(old) is None else HELD_REPLACE, writer=op.writer,
+            row_id=op.conference_id, conference_id=op.conference_id, field=f, old_value=old,
+            new_value={"proposed": new, "written": new, **extra}))
+    return out
+
+
+def _held_set_row(s: "_BrakeSession", op: _SetOp, meta: Dict[str, int], reason: Optional[str] = None) -> Dict[str, Any]:
+    nv: Dict[str, Any] = {"proposed": op.new, "key": op.key, "old_key": op.old_key, "kind": op.data.get("kind"),
+                          "keep_old": bool(op.data.get("keep_old")), "held": meta}
+    if op.field == SESSIONS_FIELD:
+        nv["keys"] = op.data.get("keys")
+        nv["tiers"] = [{"kind": d.data.get("kind"), "delete_ids": d.data.get("delete_ids") or [],
+                        "rows": d.data.get("rows") or [], "reason": d.reason, "counted": d.counted} for d in op.deps]
+    return quarantine.make_row(run_id=s.run_id, source_id=op.source_id, table_name=op.field, reason_code=reason or op.reason,
+                               writer=op.writer, row_id=None, conference_id=op.conference_id, field=op.field,
+                               old_value=op.old, new_value=nv)
+
+
+def _exec_conf_op(op: _ConfOp, skip: Set[str]) -> bool:
+    """Write the op without the fields in `skip` (held / already held). The change copies of the written fields go first
+    (fail closed). Returns True when something was written."""
+    payload = {k: v for k, v in op.payload.items() if k not in skip}
+    payload.pop("description", None)                  # never staged (only the description writer publishes); kept out anyway
+    if skip and isinstance(payload.get("field_evidence"), dict):
+        fe = dict(payload["field_evidence"])
+        old_fe = op.existing.get("field_evidence") if isinstance(op.existing.get("field_evidence"), dict) else {}
+        for f in skip:
+            if f in old_fe:
+                fe[f] = old_fe[f]
+            else:
+                fe.pop(f, None)
+        if fe == old_fe:
+            payload.pop("field_evidence")
+        else:
+            payload["field_evidence"] = fe
+    if not any(k != "updated_at" for k in payload):
+        return False
+    quarantine.record(supabase, [c for c in op.copies if c.get("field") not in skip])
+    q = supabase.table("conferences").update(payload).eq("id", op.conference_id)
+    if op.cas:
+        q = _apply_cas(q, op.cas)
+    res = q.execute()
+    if op.cas and not res.data:
+        logger.warning(f"BRAKE: staged write of {op.conference_id} skipped: row changed since read")
+        return False
+    return True
+
+
+def _exec_set_op(op: _SetOp) -> None:
+    d = op.data
+    kind = d.get("kind")
+    if kind == "sessions":
+        ids = _quarantine_stored_sessions(op.ctx, op.source_id, op.conference_id, "replaced")
+        if ids:
+            supabase.table("course_sessions").delete().eq("course_id", op.conference_id).in_("id", ids).execute()
+        if d.get("rows"):
+            supabase.table("course_sessions").insert(d["rows"]).execute()
+        for dep in op.deps:
+            _exec_set_op(dep)
+        return
+    if kind == "rpc":
+        _run_tier_rpc(d["rpc"], op.conference_id, d["rows"], op.ctx, op.source_id, bool(d.get("replace")))
+        return
+    quarantine.record(supabase, d.get("copies") or [])        # every copy BEFORE the delete (fail closed)
+    if d.get("delete_ids"):
+        supabase.table("pricing_tiers").delete().eq("conference_id", op.conference_id).in_("id", d["delete_ids"]).execute()
+    if d.get("rows"):
+        supabase.table("pricing_tiers").insert(d["rows"]).execute()
+
+
+def brake_end() -> Dict[str, Any]:
+    """Flush the open session: decide per (source, field), write what may be written, hold the rest. Never raises.
+    Returns {"run_id", "source_id", "braked": [{source_id, field, held, live, limit}], "lines": [...], "errors": n,
+    "applied_ops": n, "skipped_held": n}."""
+    global _BRAKE_SESSION
+    s = _BRAKE_SESSION
+    _BRAKE_SESSION = None
+    out: Dict[str, Any] = {"run_id": None, "source_id": None, "braked": [], "lines": [], "errors": 0, "applied_ops": 0,
+                           "skipped_held": 0}
+    if s is None:
+        return out
+    out["run_id"], out["source_id"] = s.run_id, s.source_id
+    failed_rows: Set[Any] = set()
+    try:
+        _brake_flush(s, out, failed_rows)
+    except Exception as e:  # noqa: BLE001 - the flush must never crash the run; what was not written stays unwritten
+        out["errors"] += 1
+        logger.error(f"BRAKE source {s.source_id}: flush failed ({type(e).__name__}); unwritten staged changes dropped")
+        failed_rows |= set(s.touched)
+    # the detail hash of a row with staged changes: stamped after its writes / holds; not when they failed (re-read next run)
+    for cid, dh in s.hashes.items():
+        if cid in failed_rows:
+            continue
+        try:
+            supabase.table("conferences").update({"detail_hash": dh}).eq("id", cid).execute()
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"BRAKE: detail hash of {cid} not stamped ({type(e).__name__})")
+    for line in out["lines"]:
+        logger.warning(line)
+    return out
+
+
+def _brake_flush(s: "_BrakeSession", out: Dict[str, Any], failed_rows: Set[Any]) -> None:
+    if not s.ops:
+        return
+    # 1. changes identical to an entry already held (open) or rejected: neither applied nor held again
+    try:
+        sids = sorted({op.source_id for op in s.ops if op.source_id is not None}, key=str)
+        idx = quarantine.held_index(supabase, source_id=sids or None) if quarantine.held_available(supabase) else {}
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"BRAKE source {s.source_id}: held entries unreadable ({type(e).__name__}); none assumed")
+        idx = {}
+
+    def _seen(table, cid, field, key) -> bool:
+        slot = idx.get((table, str(cid), field))
+        return bool(slot) and (str(key) in slot["open"] or str(key) in slot["rejected"])
+
+    ops = []
+    for op in s.ops:
+        if op.kind == "conf":
+            for f in list(op.fields()):
+                old, new = op.counted.get(f) or op.tied.get(f)
+                if _seen("conferences", op.conference_id, f, _brake_key(new)):
+                    op.dropped.add(f)
+                    op.counted.pop(f, None)
+                    op.tied.pop(f, None)
+                    out["skipped_held"] += 1
+            ops.append(op)
+        elif _seen(op.field, op.conference_id, op.field, op.key):
+            out["skipped_held"] += 1
+        else:
+            ops.append(op)
+    # 2. count per (source, field): distinct events
+    counts: Dict[tuple, Set[Any]] = {}
+    for op in ops:
+        if op.kind == "conf":
+            for f in op.counted:
+                counts.setdefault((op.source_id, f), set()).add(op.conference_id)
+        else:
+            if op.counted:
+                counts.setdefault((op.source_id, op.field), set()).add(op.conference_id)
+            for d in op.deps:
+                if d.counted:
+                    counts.setdefault((op.source_id, TIERS_FIELD), set()).add(op.conference_id)
+    held_fields: Dict[tuple, Dict[str, int]] = {}
+    for (sid, f), ids in counts.items():
+        if len(ids) >= BRAKE_MIN_ROWS:
+            live = s.live(sid)
+            if brake_trips(len(ids), live):
+                held_fields[(sid, f)] = _held_meta(live, brake_limit(live), len(ids))
+    # 3. what each row holds (own fields, then the companions tied to a held parent of the same row)
+    row_held: Dict[Any, Set[str]] = {}
+    for op in ops:
+        if op.kind == "conf":
+            row_held.setdefault(op.conference_id, set()).update(f for f in op.counted if (op.source_id, f) in held_fields)
+        elif ((op.counted and (op.source_id, op.field) in held_fields)
+              or any(d.counted and (op.source_id, TIERS_FIELD) in held_fields for d in op.deps)):
+            row_held.setdefault(op.conference_id, set()).add(op.field)
+    held_n: Dict[tuple, int] = {}
+    held_err: Dict[tuple, int] = {}
+
+    def _bump(key, n=1, err=False):
+        (held_err if err else held_n)[key] = (held_err if err else held_n).get(key, 0) + n
+
+    for op in ops:
+        sid = op.source_id
+        try:
+            if op.kind == "conf":
+                mine = row_held.get(op.conference_id, set())
+                hold: Dict[str, Optional[str]] = {f: None for f in op.counted if f in mine}
+                for f in op.fields():
+                    parent = next((p for p in _BRAKE_TIED.get(f, ()) if p in mine), None)
+                    if parent is not None:
+                        hold[f] = parent
+                meta = {f: held_fields.get((sid, f)) for f in hold}
+                meta.update({p: held_fields.get((sid, p)) for p in set(hold.values()) if p})
+                if hold:
+                    rows = _held_conference_rows(s, op, hold, {k: v for k, v in meta.items() if v})
+                    try:
+                        quarantine.record_held(supabase, rows)
+                        for f in hold:
+                            _bump((sid, f))
+                    except quarantine.QuarantineUnavailable:
+                        failed_rows.add(op.conference_id)
+                        for f in hold:
+                            _bump((sid, f), err=True)
+                if _exec_conf_op(op, set(hold) | op.dropped):
+                    out["applied_ops"] += 1
+                continue
+            if op.field in row_held.get(op.conference_id, set()):
+                field_meta = (held_fields.get((sid, op.field)) or held_fields.get((sid, TIERS_FIELD))
+                              or _held_meta(s.live(sid), brake_limit(s.live(sid)), 0))
+                try:
+                    quarantine.record_held(supabase, [_held_set_row(s, op, field_meta)])
+                    _bump((sid, op.field))
+                    for d in op.deps:
+                        if d.counted and (sid, TIERS_FIELD) in held_fields:
+                            _bump((sid, TIERS_FIELD))
+                except quarantine.QuarantineUnavailable:
+                    failed_rows.add(op.conference_id)
+                    _bump((sid, op.field), err=True)
+                continue
+            _exec_set_op(op)
+            out["applied_ops"] += 1
+        except quarantine.QuarantineUnavailable as e:
+            out["errors"] += 1
+            failed_rows.add(op.conference_id)
+            logger.error(f"BRAKE source {sid}: write of {op.conference_id} not done: holding table unavailable "
+                         f"({type(e).__name__})")
+        except Exception as e:  # noqa: BLE001
+            out["errors"] += 1
+            failed_rows.add(op.conference_id)
+            logger.error(f"BRAKE source {sid}: staged write of {op.conference_id} failed ({type(e).__name__}: {str(e)[:120]})")
+    for (sid, f), meta in sorted(held_fields.items(), key=lambda kv: (str(kv[0][0]), kv[0][1])):
+        n, err = held_n.get((sid, f), 0), held_err.get((sid, f), 0)
+        row = {"run_id": s.run_id, "source_id": sid, "field": f, "held": n, "live": meta["live"], "limit": meta["limit"],
+               "errors": err}
+        out["braked"].append(row)
+        _BRAKE_REPORT.append(row)
+        if n:
+            out["lines"].append(brake_line(sid, f, n, meta["live"], meta["limit"]))
+        if err:
+            out["errors"] += err
+            logger.error(f"BRAKE source {sid} {f}: {err} change(s) NOT applied and NOT recorded - the holding table cannot "
+                         f"record held changes (apply migration 20261211000001); they are proposed again next run")
+    # companions held only because their parent was (not over their own limit) are reported under the parent
+    for (sid, f), n in held_n.items():
+        if (sid, f) not in held_fields:
+            logger.info(f"BRAKE source {sid} {f}: {n} companion change(s) held with their parent field")
+
+
+def _brake_stage_tiers(bs: "_BrakeSession", conference_id: int, source_id: Any, ctx, *, counted: bool,
+                       old: List[Dict[str, Any]], rows: List[Dict[str, Any]], reason: str,
+                       copies: Optional[List[Dict[str, Any]]] = None, delete_ids: Optional[List[Any]] = None,
+                       keep_old: bool = False) -> None:
+    """Stage a tier-set write (RD4). `keep_old`: the rows are inserted beside the stored ones (the proposed set is old + rows)."""
+    new_set = (list(old) + list(rows)) if keep_old else list(rows)
+    op = _SetOp(conference_id, source_id, TIERS_FIELD, counted=counted, old=old, new=rows, reason=reason,
+                key=_tier_set_key(new_set), old_key=_tier_set_key(old),
+                data={"kind": "tiers", "copies": list(copies or []), "delete_ids": list(delete_ids or []), "rows": list(rows),
+                      "keep_old": keep_old},
+                ctx=ctx, writer=getattr(ctx, "writer", None))
+    _brake_stage_set(bs, op)
+
+
+def _brake_archive_stale(rows: List[Dict[str, Any]]) -> List[Any]:
+    """RD4: the stale sweep's archives (left the listing / own page gone) are changes of the field `archived`, per source. An
+    archive identical to a held entry still open or rejected is skipped; more than brake_limit(live) of one source are held
+    (recorded, not archived). Returns the ids that may be archived. Runs outside any brake session (main.py housekeeping)."""
+    if not rows:
+        return []
+    key = _brake_key(True)
+    try:
+        idx = quarantine.held_index(supabase, field="archived") if quarantine.held_available(supabase) else {}
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"archive_stale: held entries unreadable ({type(e).__name__}); none assumed")
+        idx = {}
+    by_src: Dict[Any, List[Dict[str, Any]]] = {}
+    for r in rows:
+        slot = idx.get(("conferences", str(r["id"]), "archived"))
+        if slot and (key in slot["open"] or key in slot["rejected"]):
+            continue
+        by_src.setdefault(r.get("source_id"), []).append(r)
+    allowed: List[Any] = []
+    run_id = current_run_id()
+    for sid, rs in sorted(by_src.items(), key=lambda kv: str(kv[0])):
+        if len(rs) >= BRAKE_MIN_ROWS:
+            live = _live_count(sid)
+            if brake_trips(len(rs), live):
+                limit = brake_limit(live)
+                meta = _held_meta(live, limit, len(rs))
+                held = [quarantine.make_row(run_id=run_id, source_id=sid, table_name="conferences",
+                                            reason_code=ARCHIVE_STALE_REASON, writer="archive_stale", row_id=r["id"],
+                                            conference_id=r["id"], field="archived", old_value=False,
+                                            new_value={"proposed": True, "written": True, "key": key, "held": meta})
+                        for r in rs]
+                row = {"run_id": run_id, "source_id": sid, "field": "archived", "held": len(rs), "live": live, "limit": limit,
+                       "errors": 0}
+                try:
+                    quarantine.record_held(supabase, held)
+                    logger.warning(brake_line(sid, "archived", len(rs), live, limit))
+                except quarantine.QuarantineUnavailable:
+                    row["held"], row["errors"] = 0, len(rs)
+                    logger.error(f"BRAKE source {sid} archived: {len(rs)} change(s) NOT applied and NOT recorded - the "
+                                 f"holding table cannot record held changes (apply migration 20261211000001)")
+                _BRAKE_REPORT.append(row)
+                continue
+        allowed += [r["id"] for r in rs]
+    return allowed
+
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# RD4: the owner's approval of a held entry (tools/held_changes.py approve). Bypasses the brake AND the contract ON PURPOSE
+# (like the restore path): the value was judged by the contract when it was proposed and the owner has now approved it.
+# Compare-and-swap against the stored value the entry was held over; the value it replaces is copied to data_quarantine
+# first (a normal, restorable copy under the entry's own reason), so "nothing is lost" holds for approvals too.
+# ---------------------------------------------------------------------------------------------------------------------
+HELD_APPROVER = "held_changes"
+
+
+def apply_held_change(entry: Dict[str, Any]) -> str:
+    """Apply one held entry. Returns 'applied' | 'changed_since' (the stored value is no longer the one it was held over:
+    nothing written) | 'missing' (the row is gone) | 'unsupported'. Raises on a database error."""
+    table = entry.get("table_name")
+    cid = entry.get("conference_id")
+    nv = entry.get("new_value") if isinstance(entry.get("new_value"), dict) else {}
+    ctx = tool_context(HELD_APPROVER, entry.get("source_id"))
+    if table == "conferences":
+        return _approve_conference(entry, cid, nv, ctx)
+    if table == "pricing_tiers":
+        return _approve_tiers(entry, cid, nv, ctx)
+    if table == "course_sessions":
+        return _approve_sessions(entry, cid, nv, ctx)
+    return "unsupported"
+
+
+def _approve_conference(entry: Dict[str, Any], cid: Any, nv: Dict[str, Any], ctx) -> str:
+    f = entry.get("field")
+    if not f or f == "description":
+        return "unsupported"
+    row = _read_conference(cid)
+    if row is None:
+        return "missing"
+    old = entry.get("old_value")
+    if not _brake_same_field(f, row.get(f), old):
+        return "changed_since"
+    new = nv.get("written", nv.get("proposed"))
+    if _brake_same_field(f, row.get(f), new):
+        return "applied"                                  # already stored (e.g. applied by a later run)
+    if _brake_blank(row.get(f)) is not None:
+        quarantine.record(supabase, [_qrow(ctx, entry.get("source_id"), "conferences", entry.get("reason_code") or HELD_REPLACE,
+                                           row_id=cid, conference_id=cid, field=f, old=row.get(f),
+                                           new={"proposed": new, "written": new, "approved_held": entry.get("id")})])
+    patch: Dict[str, Any] = {f: new, "updated_at": datetime.utcnow().isoformat()}
+    fe = dict(row.get("field_evidence") or {}) if isinstance(row.get("field_evidence"), dict) else {}
+    if nv.get("evidence"):
+        fe[f] = nv["evidence"]
+        patch["field_evidence"] = fe
+    elif f in fe:
+        fe.pop(f)
+        patch["field_evidence"] = fe
+    q = supabase.table("conferences").update(patch).eq("id", cid)
+    stored = row.get(f)
+    if not isinstance(stored, (dict, list)):
+        q = _apply_cas(q, {f: stored})
+    return "applied" if q.execute().data else "changed_since"
+
+
+def _approve_tiers(entry: Dict[str, Any], cid: Any, nv: Dict[str, Any], ctx) -> str:
+    if _read_conference(cid, "id") is None:
+        return "missing"
+    stored = supabase.table("pricing_tiers").select("*").eq("conference_id", cid).execute().data or []
+    if _tier_set_key(stored) != nv.get("old_key"):
+        return "changed_since"
+    rows = [dict({k: v for k, v in r.items() if k != "id"}, conference_id=cid) for r in (nv.get("proposed") or [])]
+    if not nv.get("keep_old"):
+        _copies, ids = _quarantine_stored_tiers(ctx, entry.get("source_id"), cid,
+                                                entry.get("reason_code") or REPLACED_BY_CONTRACT)
+        if ids:
+            supabase.table("pricing_tiers").delete().eq("conference_id", cid).in_("id", ids).execute()
+    if rows:
+        supabase.table("pricing_tiers").insert(rows).execute()
+    return "applied"
+
+
+def _approve_sessions(entry: Dict[str, Any], cid: Any, nv: Dict[str, Any], ctx) -> str:
+    if _read_conference(cid, "id") is None:
+        return "missing"
+    keys = nv.get("keys") or _session_keys(nv.get("proposed") or [])
+    stored = supabase.table("course_sessions").select("*").eq("course_id", cid).execute().data or []
+    if _session_set_key(stored, keys) != nv.get("old_key"):
+        return "changed_since"
+    src = entry.get("source_id")
+    ids = _quarantine_stored_sessions(ctx, src, cid, entry.get("reason_code") or "replaced")
+    if ids:
+        supabase.table("course_sessions").delete().eq("course_id", cid).in_("id", ids).execute()
+    rows = [dict(r, course_id=cid) for r in (nv.get("proposed") or [])]
+    if rows:
+        supabase.table("course_sessions").insert(rows).execute()
+    for d in nv.get("tiers") or []:
+        dele = [i for i in (d.get("delete_ids") or []) if i is not None]
+        if dele:
+            _copies, got = _quarantine_stored_tiers(ctx, src, cid, d.get("reason") or REPLACED_BY_CONTRACT, dele)
+            if got:
+                supabase.table("pricing_tiers").delete().eq("conference_id", cid).in_("id", got).execute()
+        trows = [dict({k: v for k, v in r.items() if k != "id"}, conference_id=cid) for r in (d.get("rows") or [])]
+        if trows:
+            supabase.table("pricing_tiers").insert(trows).execute()
+    return "applied"
+
+
+
+def _cas_still_holds(conference_id: Any, cas: Optional[Dict[str, Any]]) -> bool:
+    """RD4: a staged remediator write keeps its answer honest - the compare-and-swap it will run at brake_end() is checked
+    against the stored row now too (a row already changed since the remediator read it is skipped at once, as before the
+    brake); brake_end() runs the same CAS again on the write itself."""
+    if not cas:
+        return True
+    rows = supabase.table("conferences").select(",".join(["id", *cas])).eq("id", conference_id).execute().data or []
+    if not rows:
+        return False
+    row = rows[0]
+    return all(_brake_same_field(c, row.get(c), v) for c, v in cas.items())

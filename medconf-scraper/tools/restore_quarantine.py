@@ -253,6 +253,12 @@ def restore(db, client, rows: List[Dict[str, Any]], apply: bool = False) -> Dict
     reader/Supabase client. Returns {'apply', 'counts', 'rows': [{id, table, field, status}]}; with apply, copies in a final
     state ('restored', 'already_restored', 'present', 'noop') get restored_at. FW8-T3: 'reminders' = revive_auto_reminders for
     every conference whose pricing tiers were restored (apply) / would be (dry run)."""
+    held = [r for r in rows if quarantine.is_held(r)]
+    if held:
+        # RD4: a held entry of the mass-change brake is not a removal (its value was never applied): never restored here -
+        # tools/held_changes.py approves or rejects it
+        print(f"  {len(held)} held change(s) of the mass-change brake skipped (tools/held_changes.py decides them)")
+        rows = [r for r in rows if not quarantine.is_held(r)]
     out_rows, counts, to_mark, empty_at_start = [], Counter(), [], {}
     tier_conferences: List[Any] = []
     generation = _tier_generations(rows)

@@ -522,7 +522,36 @@ def _patch_row(supabase, conference_id: int, field: str, value: Any,
 
 def remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -> dict:
     """Run the full remediator pass on one source. Returns the summary dict.
-    `only_ids` restricts the pass to those conference ids (targeted re-runs)."""
+    `only_ids` restricts the pass to those conference ids (targeted re-runs).
+
+    RD4 mass-change brake (owner rule R8): the pass runs inside a brake session of database.py - every change to a row is
+    staged and written (or held for the owner, tools/held_changes.py) when the source is done; database.brake_end() logs one
+    'BRAKE source N <field>: K change(s) held (live L, limit T)' line per braked field and the summary carries the counts
+    (`brake_held` {field: K}, `brake_errors`)."""
+    db = None
+    try:
+        db = _database()
+        if hasattr(db, "brake_begin"):
+            db.brake_begin(source_id, writer="remediator")
+    except Exception as e:  # noqa: BLE001
+        logger.error(f"remediator source {source_id}: mass-change brake not opened ({type(e).__name__}: {e})")
+    rep: dict = {}
+    try:
+        summary = _remediate_source(source_id, only_ids)
+    finally:
+        if db is not None and hasattr(db, "brake_end"):
+            try:
+                rep = db.brake_end() or {}
+            except Exception as e:  # noqa: BLE001
+                logger.error(f"remediator source {source_id}: mass-change brake flush failed ({type(e).__name__}: {e})")
+    held = {b["field"]: b["held"] for b in rep.get("braked") or [] if b.get("held")}
+    if held or rep.get("errors"):
+        summary["brake_held"] = held
+        summary["brake_errors"] = rep.get("errors", 0)
+    return summary
+
+
+def _remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) -> dict:
     started = time.time()
     sb = _get_supabase()
 
