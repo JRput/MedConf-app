@@ -140,7 +140,31 @@ def is_notice_value(text) -> bool:
     t = str(text).strip().strip(" .,;:-\u2013\u2014()[]\"'")
     if re.fullmatch(r"[^\W\d_]+", t) and t == t.lower() and not is_known_place(t):
         return True                         # Level 2: a lower-case town name ("warrington", RCGP #1673) is a place, not a fragment
+    if is_date_only(t):
+        return True                         # RD7 (pre-flight 2026-12-11, BMFMS #3611 venue "December 2026"): a date is not a place
     return is_notice_only(text)
+
+
+_MONTH_OR_DAY = re.compile(
+    r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|"
+    r"nov(?:ember)?|dec(?:ember)?|mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs(?:day)?)?|fri(?:day)?|"
+    r"sat(?:urday)?|sun(?:day)?)", re.I)
+_DATE_CONNECTORS = {"to", "and", "until", "from", "the", "of", "st", "nd", "rd", "th"}
+
+
+def is_date_only(text) -> bool:
+    """RD7: `text` is only a date ("December 2026", "10-12 March 2027", "Monday 1st February") - month / weekday names, day
+    numbers, years and connectors, with at least one digit. A bare month name ("March", a Cambridgeshire town) is NOT a date
+    here: without a digit it stays a possible place."""
+    if not text or not re.search(r"\d", str(text)):
+        return False
+    for tok in re.findall(r"[^\W_]+", str(text).lower()):
+        if tok.isdigit() or re.fullmatch(r"\d{1,2}(?:st|nd|rd|th)", tok):
+            continue
+        if tok in _DATE_CONNECTORS or _MONTH_OR_DAY.fullmatch(tok):
+            continue
+        return False
+    return True
 
 
 _VENUE_WORDS = {"centre", "center", "hotel", "hospital", "college", "university", "hall", "institute", "campus", "suite", "resort",
