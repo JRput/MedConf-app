@@ -200,4 +200,4 @@ def test_guard_n2_a_ticket_line_still_shields_the_stored_amount(monkeypatch, on)
 
 
 def test_contract_version_bumped():
-    assert dc.CONTRACT_VERSION == "2026-12-11.4"
+    assert dc.CONTRACT_VERSION == "2026-12-11.5"

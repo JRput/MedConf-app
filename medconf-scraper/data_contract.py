@@ -189,7 +189,7 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-11.4"   # OR-FW9: rate-window / joined-before dates are no edition; no-accommodation / hotel-block registration qualifiers; stored VAT-scope label kept
+CONTRACT_VERSION = "2026-12-11.5"   # owner review 2026-12-11: "stand-alone" is no exhibition stand (OR-FW9 before: rate-window dates, accommodation qualifiers, VAT-scope labels)
 # 2026-12-11.2 OR-FW7: generic free tier same-line rule; net size / £0 / note lines; online statement; own-slug remainder
 # 2026-12-11.1 OR-FW5: online-with-venue / site-wide abstract / free tier / note line; stored-price net
 # 2026-12-10.4 OR-FW4: a closed-call line counts only on an identified own page / for this edition

@@ -290,4 +290,4 @@ def test_red_m3_a_slug_tail_that_is_not_the_rows_place_is_no_own_slug():
 
 
 def test_contract_version_bumped():
-    assert dc.CONTRACT_VERSION == "2026-12-11.4"
+    assert dc.CONTRACT_VERSION == "2026-12-11.5"

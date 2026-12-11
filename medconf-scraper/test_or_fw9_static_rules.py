@@ -247,4 +247,21 @@ def test_true_non_tickets_stay_removed(t, row):
 
 
 def test_contract_version():
-    assert dc.CONTRACT_VERSION == "2026-12-11.4"
+    assert dc.CONTRACT_VERSION == "2026-12-11.5"
+
+
+# owner review 2026-12-11: "stand-alone" is a registration qualifier, not an exhibition stand (PCR #3415's only tiers)
+PCR = conf(3415, "PCR Innovators Day", "2027-05-18", "2027-05-18")
+
+
+@pytest.mark.parametrize("label", [
+    "Registration · Innovators Day stand-alone · Physicians, Fellows, NAPs · Early",
+    "Registration · Standalone day pass · Delegate",
+])
+def test_red_stand_alone_is_not_an_exhibition_stand(label):
+    assert static(tier(label, 675, "EUR"), PCR) is None
+
+
+@pytest.mark.parametrize("label", ["Exhibition stand · 3x3m", "Stand space · Shell scheme", "Exhibitor stands"])
+def test_guard_exhibition_stands_still_refused(label):
+    assert static(tier(label, 2500, "EUR"), PCR)[0] == fee_rules.FEE_SPONSOR

@@ -148,8 +148,9 @@ DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
         r"handling\s+(?:charges?|fees?)|transfer\s+fees?|substitutions?|name\s+changes?|change\s+fees?|no[- ]shows?|"
         r"non[- ]attendance|late\s+payment|penalt\w+|processing\s+fees?|booking\s+fees?)\b", re.I)),
     (FEE_DEPOSIT, re.compile(r"\bdeposits?\b", re.I)),
+    # owner review 2026-12-11: "stand-alone" / "standalone" is a registration qualifier, not an exhibition stand (PCR #3415)
     (FEE_SPONSOR, re.compile(
-        r"\b(?:sponsors?|sponsorship|sponsored|exhibit(?:s|or|ors|ion|ions|ing)?|booths?|stands?|stand\s+space|advertis\w*|"
+        r"\b(?:sponsors?|sponsorship|sponsored|exhibit(?:s|or|ors|ion|ions|ing)?|booths?|stands?(?![\s-]*alone)|stand\s+space|advertis\w*|"
         r"satellite\s+symposi\w*|badges?|partner(?:ship)?\s+packages?|industry\s+symposi\w*|agenc(?:y|ies))\b|"
         # FW6 (H-3): sponsor / exhibitor levels ("Bronze Level Price", "Gold Package", "Platinum Sponsor") - a metal / gem
         # LEVEL word followed by a level / package / sponsor noun; "Gold member" / "Silver early-bird" stay tickets
@@ -242,7 +243,7 @@ _SPONSOR_BUNDLE_RX = re.compile(
 # FW8 (foreman): "non-sponsor(s)", "non sponsor", "not a sponsor", "no sponsor" negate the sponsor word that follows
 _NEGATED_RX = re.compile(r"(?:\bnon[\s-]?|\bnot\s+(?:an?\s+)?|\bno\s+)$", re.I)
 _NEGATABLE_RX = re.compile(r"^(?:sponsors?|sponsorship|sponsored|exhibit(?:s|or|ors|ing)?)$", re.I)
-_SPONSOR_SLOT_WORDING_RX = re.compile(r"\b(?:slots?|sponsor\w*|exhibit\w*|stands?|booths?|industry|satellite|partner\w*|"
+_SPONSOR_SLOT_WORDING_RX = re.compile(r"\b(?:slots?|sponsor\w*|exhibit\w*|stands?(?![\s-]*alone)|booths?|industry|satellite|partner\w*|"
                                       r"supporters?|advertis\w*|compan(?:y|ies)|corporate|branding)\b",
                                       re.I)
 
