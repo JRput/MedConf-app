@@ -189,7 +189,7 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-11.3"   # OR-FW8: generic Free tier refused beside paid tiers; "this <event>" free statement; stale-price net note lines
+CONTRACT_VERSION = "2026-12-11.4"   # OR-FW9: rate-window / joined-before dates are no edition; no-accommodation / hotel-block registration qualifiers; stored VAT-scope label kept
 # 2026-12-11.2 OR-FW7: generic free tier same-line rule; net size / £0 / note lines; online statement; own-slug remainder
 # 2026-12-11.1 OR-FW5: online-with-venue / site-wide abstract / free tier / note line; stored-price net
 # 2026-12-10.4 OR-FW4: a closed-call line counts only on an identified own page / for this edition
@@ -1581,7 +1581,8 @@ def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]],
         if ident not in (None, "", "own_page", "strong"):
             out.rejected.append((t, FEE_NO_PROVENANCE, f"evidence_identity {ident!r}"))
             continue
-        ok, code, detail = fee_rules.label_verdict(label, social_event=social, event_years=years, in_fee_table=False)
+        ok, code, detail = fee_rules.label_verdict(label, social_event=social, event_years=years, in_fee_table=False,
+                                                   event_start=start)
         if not ok and code != fee_rules.FEE_LABEL_NOT_TICKET:
             out.rejected.append((t, code, detail))
             continue
@@ -1598,7 +1599,7 @@ def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]],
         if not ok:
             sec = "fee" if ev.kind == "structured" else fee_rules.section_of(ev.source_text, ev.pos, ev.headings)[0]
             ok2, code2, detail2 = fee_rules.label_verdict(label, social_event=social, event_years=years,
-                                                          in_fee_table=(sec == "fee" or in_table))
+                                                          in_fee_table=(sec == "fee" or in_table), event_start=start)
             if not ok2:
                 out.rejected.append((t, code2, detail2))
                 continue
@@ -1674,8 +1675,14 @@ def tier_static_reason(t: Dict[str, Any], conf: Optional[Dict[str, Any]], ctx: C
         if isinstance(v, str) and fee_rules.is_centre_charge_text(v):
             return fee_rules.FEE_CENTRE_CHARGE, "charge to training centres"
     ok, code, detail = fee_rules.label_verdict(label, social_event=fee_rules._is_social(conf),
-                                               event_years=fee_rules.event_years_of(conf), in_fee_table=True)
+                                               event_years=fee_rules.event_years_of(conf), in_fee_table=True,
+                                               event_start=fee_rules.event_start_of(conf))
     if not ok:
+        if code == fee_rules.FEE_LABEL_NOT_TICKET and fee_rules.is_price_scope_note(label):
+            # OR-FW9 (Level 2): a STORED tier labelled only with a VAT / "all fees" scope sentence is not shown wrong by
+            # that label - kept (flagged by the nightly accuracy checks; a complete read replaces it). check_tiers still
+            # refuses such a label on a NEW tier.
+            return None
         return code, detail
     return None
 

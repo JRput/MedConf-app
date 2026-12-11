@@ -71,7 +71,7 @@ _grid_row_label - the ESMO IO 2026 row-883 shift).
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, timedelta
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 import money
@@ -79,7 +79,8 @@ from centre_charge import is_centre_charge_text
 
 __all__ = [
     "FEE_REASON_CODES", "CATEGORY_RX", "FEE_NOUN_RX", "DENY_RULES", "deny_reason", "label_verdict",
-    "section_of", "ticket_tiers_from_text", "scan_ticket_amounts", "check_grid", "event_years_of",
+    "section_of", "ticket_tiers_from_text", "scan_ticket_amounts", "check_grid", "event_years_of", "event_start_of",
+    "is_price_scope_note", "RATE_WINDOW_DAYS",
     "GRID_ID", "GRID_ROWS", "GRID_COLS", "GRID_ROW", "GRID_ROW_LABEL", "GRID_COL_LABEL", "SWEEP_MIN_AMOUNT",
 ]
 
@@ -293,6 +294,29 @@ _NOTE_LINE_RX = re.compile(r"^\W*(?:please\s+)?(?:note|n\.\s?b\.?|nb|important|r
 def _strip_includes(text: str) -> str:
     return _INCLUDES_RX.sub(" ", text or "")
 
+
+# OR-FW9 (owner rule: a stored ticket is removed only when a specific rule shows it is wrong): two REGISTRATION qualifiers
+# that name a hotel without pricing one - a registration that EXCLUDES accommodation ("In-person: no accommodation · ESE
+# member", ESE #3994) and the hotel-block discounted registration rate ("Registration · Member · Advance · Hotel-block
+# discount", IDWeek #2228: the delegate who books in the congress hotel block pays less for REGISTRATION). Level 2: the
+# phrase is read as a qualifier only when the rest of the text still names a ticket category / registration word; it is
+# removed on its own (the negation covers its own phrase only: "No accommodation · Hotel room · Single" stays a hotel row).
+# Residential packages ("Registration · BAUS Member - 3 night Accommodation"), "Registration with accommodation", hotel names
+# ("REGISTRATION · CROWNE PLAZA HOTEL") and room rows stay refused (FEE_HOTEL).
+_HOTEL_QUALIFIER_RX = re.compile(
+    r"\b(?:no|without|excluding|excl\.?|exclusive\s+of|not\s+including)\s+(?:any\s+)?(?:accommodation|hotel|lodging)\b"
+    r"(?!\s+(?:rooms?|rates?|nights?|stays?|packages?|bookings?|costs?|prices?)\b)|"
+    r"\b(?:accommodation|hotel)\s+(?:is\s+|are\s+)?not\s+included\b|"
+    r"\bhotel[\s-]+block\s+discount(?:ed)?(?:\s+(?:rates?|registration|prices?))?\b", re.I)
+_REG_WORD_RX = re.compile(r"\b(?:registrations?|tickets?|pass(?:es)?|admission)\b", re.I)
+
+
+def _strip_hotel_qualifiers(text: str) -> str:
+    rest = _HOTEL_QUALIFIER_RX.sub(" ", text or "")
+    if rest == (text or ""):
+        return text or ""
+    return rest if (CATEGORY_RX.search(rest) or _REG_WORD_RX.search(rest)) else (text or "")
+
 # OR-TC (owner Q4, 2026-12-10): "Conference & Exhibition" / "Congress and Exhibition" is an event TITLE (the event has an
 # exhibition alongside it), not an exhibitor section; it must not turn the ticket rows under that title into sponsor /
 # exhibitor charges. The phrase is read as a title only when no exhibitor-product word follows it ("Conference &
@@ -322,6 +346,7 @@ def deny_reason(text: str, *, social_event: bool = False) -> Optional[Tuple[str,
     t = _WINDOW_BOOKING_RX.sub(lambda m: m.group(0)[: m.start(1) - m.start(0)] + "rate", text)   # "Early booking rate"
     t = _strip_includes(t)
     t = _strip_title_exhibition(t)
+    t = _strip_hotel_qualifiers(t)
     for code, rx in DENY_RULES:
         if code == FEE_SOCIAL and social_event:
             continue
@@ -350,6 +375,17 @@ def event_years_of(conf: Optional[dict]) -> Set[str]:
     return out
 
 
+def event_start_of(conf: Optional[dict]) -> Optional[date]:
+    """OR-FW9: the event's first day (conf['start_date'] as an ISO date), None when unknown / not a date."""
+    v = (conf or {}).get("start_date")
+    if isinstance(v, date):
+        return v
+    try:
+        return date.fromisoformat(str(v or "")[:10])
+    except ValueError:
+        return None
+
+
 # FW9 (review finding): a year that is part of a booking deadline ("Early bird (until 31 December 2026)" on a 2027 event,
 # "ends 15 Nov 2026", "deadline 30/11/2026", "book by December 2026") dates the booking window, not another edition.
 _MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
@@ -360,11 +396,66 @@ _DEADLINE_YEAR_RX = re.compile(
     r"\d{1,2}[/.\-]\d{1,2}[/.\-])?(20\d\d)(?![0-9])", re.I)
 
 
-def _other_year(text: str, years: Optional[Iterable[str]]) -> Optional[str]:
+# OR-FW9: a date in a RATE-WINDOW phrase ("Advance (from 21 December 2026)", "Early Bird 21st December 2026 midnight",
+# "Late Registration 16 June 2027", "until 12/11/2026") dates a price window of THIS edition when it falls on or before the
+# event's start and no more than RATE_WINDOW_DAYS before it (Level 2: ~18 months - registration for an annual congress
+# opens 9-15 months ahead; a window dated after the start, or older than that, is another edition's). Needs a day- or
+# month-precise date and the event's start: a bare year ("2025 rates", "Delegate 2026") is never a window. A numeric
+# d/m/y date must be in the window under every valid reading (d/m and m/d). The FW9 year rule (_DEADLINE_YEAR_RX) is kept
+# as it was; this rule only ADDS accepted windows.
+RATE_WINDOW_DAYS = 548
+_TF_WORD = (r"(?:(?:super[\s-]+)?early(?:[\s-]*bird)?|advance[d]?|standard|regular|normal|late|final|on[\s-]?site|from|after|"
+            r"before|until|till|through|thru|by|ends?|ending|closes?|closing|deadlines?|expires?|valid\s+(?:until|to|through)|"
+            r"up\s+to)")
+_TF_FILLER = r"(?:[\s\-\u2013\u2014:(]+(?:registration|rate|fee|booking|price|pricing|deadline|period|ends?|until|till|by|before|from|closes?|on|the))*"
+_MONTH_CAP = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+_RATE_WINDOW_RX = re.compile(
+    r"\b" + _TF_WORD + _TF_FILLER + r"[\s\-\u2013\u2014:(,]*(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?(?:the\s+)?"
+    r"(?:(?P<d1>\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(?P<m1>" + _MONTH_CAP + r"),?\s+(?P<y1>20\d\d)|"
+    r"(?P<m2>" + _MONTH_CAP + r")\s+(?P<d2>\d{1,2})(?:st|nd|rd|th)?,?\s+(?P<y2>20\d\d)|"
+    r"(?P<m3>" + _MONTH_CAP + r"),?\s+(?P<y3>20\d\d)|"
+    r"(?P<a4>\d{1,2})[/.\-](?P<b4>\d{1,2})[/.\-](?P<y4>20\d\d))(?![0-9])", re.I)
+_MONTHS = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
+# OR-FW9: membership seniority ("Emeritus Members 1 (all who joined before 1/1/2015)", ASH #3431) names a year that is no
+# edition at all
+_SENIORITY_RX = re.compile(
+    r"\b(?:joined|joining)\s+(?:the\s+\w+\s+)?(?:on\s+or\s+)?(?:before|after|since|prior\s+to|from|in)\s+"
+    r"[^\u00b7|()]{0,25}?(?<![0-9])20\d\d(?![0-9])|\bmembers?\s+since\s+[^\u00b7|()]{0,25}?(?<![0-9])20\d\d(?![0-9])", re.I)
+
+
+def _safe_date(y: int, m: int, d: int) -> Optional[date]:
+    try:
+        return date(y, m, d)
+    except ValueError:
+        return None
+
+
+def _in_rate_window(m: "re.Match[str]", start: date) -> bool:
+    lo = start - timedelta(days=RATE_WINDOW_DAYS)
+    g = m.groupdict()
+    if g.get("y4"):
+        y, a, b = int(g["y4"]), int(g["a4"]), int(g["b4"])
+        reads = {x for x in (_safe_date(y, b, a), _safe_date(y, a, b)) if x is not None}
+        return bool(reads) and all(lo <= x <= start for x in reads)
+    for k in ("1", "2"):
+        if g.get("y" + k):
+            d = _safe_date(int(g["y" + k]), _MONTHS[g["m" + k][:3].lower()], int(g["d" + k]))
+            return d is not None and lo <= d <= start
+    if g.get("y3"):
+        y, mo = int(g["y3"]), _MONTHS[g["m3"][:3].lower()]
+        first = date(y, mo, 1)
+        last = (date(y + (mo == 12), mo % 12 + 1, 1) - timedelta(days=1))
+        return first <= start and last >= lo
+    return False
+
+
+def _other_year(text: str, years: Optional[Iterable[str]], start: Optional[date] = None) -> Optional[str]:
     ys = set(years or ())
     if not ys:
         return None
-    text = text or ""
+    text = _SENIORITY_RX.sub(" ", text or "")
+    if start is not None:
+        text = _RATE_WINDOW_RX.sub(lambda m: " " if _in_rate_window(m, start) else m.group(0), text)
     nums = sorted(int(y) for y in ys if str(y).isdigit())
     if nums:
         # Level 2 (FW9): a deadline year counts as the event's own booking window only from the year before the event's
@@ -378,7 +469,7 @@ def _other_year(text: str, years: Optional[Iterable[str]]) -> Optional[str]:
 
 
 def label_verdict(label: str, *, social_event: bool = False, event_years: Optional[Iterable[str]] = None,
-                  in_fee_table: bool = False) -> Tuple[bool, Optional[str], str]:
+                  in_fee_table: bool = False, event_start: Optional[date] = None) -> Tuple[bool, Optional[str], str]:
     """(ok, reason code, detail) for one tier label. Order: deny-list, other year, ticket category.
     `in_fee_table`: the label is a row of a registration table (grid metadata / fee section) - a label
     that only carries a fee noun ("Non-profit and patient group rate") is then the event's own category."""
@@ -390,7 +481,7 @@ def label_verdict(label: str, *, social_event: bool = False, event_years: Option
         return False, d[0], f"label names '{d[1]}'"
     if _BASKET_LINE_RX.search(lab):
         return False, FEE_LABEL_NOT_TICKET, f"'{lab[:60]}' is a basket line, not a ticket category"
-    y = _other_year(lab, event_years)
+    y = _other_year(lab, event_years, event_start)
     if y:
         return False, FEE_OTHER_EDITION, f"label names {y}"
     core = _strip_includes(lab)
@@ -403,6 +494,34 @@ def label_verdict(label: str, *, social_event: bool = False, event_years: Option
     if in_fee_table and len(re.findall(r"[A-Za-z]", core)) >= 3 and not re.search(r"\b(?:the|this|our)\s+\w+\s*$", core, re.I):
         return True, None, ""
     return False, FEE_LABEL_NOT_TICKET, f"'{lab[:60]}' names no ticket category"
+
+
+# OR-FW9 (Level 2, owner rule "missing evidence flags, never removes"): a STORED tier whose label is only a sentence about the
+# scope of the prices ("Prices in brackets include VAT)", BMFMS #4089; "All fees are in euros and include Danish VAT (25%).",
+# ESTRO #4313; "including VAT. This covers all programme fees, learning materials and day-delegate hospitality ...", RCSEd
+# #4065) lost its category when it was read, but nothing in that label says the AMOUNT is not the event's fee - the static
+# rules keep it (data_contract.tier_static_reason); a complete read replaces it. A NEW tier with such a label stays refused
+# (label_verdict is unchanged: correct beats complete). Never a scope note: a basket line ("Subtotal", "Total", "VAT"), a
+# label that starts with the tax itself ("VAT at 20% ...", "Plus VAT"), a discount / surcharge / deposit / per-night line, a
+# label with any deny-list word anywhere (inclusions are NOT stripped here: "All fees include VAT · Gala dinner"), fewer
+# than four words.
+_SCOPE_NOTE_RX = re.compile(
+    r"\b(?:vat|gst|sales\s+tax|taxes)\b|\ball\s+(?:\w+\s+){0,2}(?:fees|prices|rates|costs)\b|"
+    r"\bcovers?\s+(?:all\s+)?(?:\w+\s+){0,2}(?:fees?|costs?)\b|\b(?:prices?|fees?|rates?)\s+(?:are\s+)?(?:shown|quoted|listed|given)\s+in\b|"
+    r"\bin\s+(?:euros?|pounds?|sterling|(?:us\s+)?dollars?)\b", re.I)
+_SCOPE_NOTE_NOT_RX = re.compile(
+    r"^\W*(?:plus\s+|\+\s*|add\s+)?(?:vat|gst|tax(?:es)?)\b|\b(?:discounts?|reductions?|reduced|savings?|off|surcharges?|"
+    r"supplements?|deposits?|refunds?|eligible|per\s+(?:night|day|person|room))\b", re.I)
+
+
+def is_price_scope_note(label: str) -> bool:
+    """OR-FW9: `label` is only a VAT / currency / "all fees" / "covers all programme fees" sentence (see above)."""
+    lab = re.sub(r"\s+", " ", str(label or "")).strip()
+    if len(lab.split()) < 4 or _BASKET_LINE_RX.search(lab) or _SCOPE_NOTE_NOT_RX.search(lab):
+        return False
+    if is_centre_charge_text(lab) or any(rx.search(lab) for _code, rx in DENY_RULES):
+        return False
+    return bool(_NOTE_RX.search(lab) or _SCOPE_NOTE_RX.search(lab))
 
 
 # ---------------------------------------------------------------- sections
@@ -572,6 +691,7 @@ def scan_ticket_amounts(lines_text: str, *, conf: Optional[dict] = None, event_y
     lines = [ln for ln in raw_lines if ln]
     head = (lines_text or "")[:4000]
     years = set(event_years) if event_years is not None else event_years_of(conf)
+    start = event_start_of(conf)
     if social_event is None:
         social_event = _is_social(conf)
     kept: List[Dict[str, Any]] = []
@@ -634,12 +754,12 @@ def scan_ticket_amounts(lines_text: str, *, conf: Optional[dict] = None, event_y
             if sec is None and not (_FEE_HEAD_RX.search(line) or FEE_NOUN_RX.search(label)):
                 rejected.append((tier, FEE_NOT_TICKET_SECTION, "no registration / fee heading or fee word"))
                 continue
-            y = _other_year(heading or "", years)
+            y = _other_year(heading or "", years, start)
             if y:
                 rejected.append((tier, FEE_OTHER_EDITION, f"section '{heading}' names {y}"))
                 continue
             ok, code, detail = label_verdict(label, social_event=bool(social_event), event_years=years,
-                                             in_fee_table=(sec == "fee"))
+                                             in_fee_table=(sec == "fee"), event_start=start)
             if not ok:
                 rejected.append((tier, code, detail))
                 continue
