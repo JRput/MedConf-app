@@ -1863,9 +1863,10 @@ CREATE TABLE IF NOT EXISTS public.data_quarantine (
   expires_at    timestamptz NOT NULL DEFAULT now() + interval '30 days',
   restored_at   timestamptz,
   -- 20261211000001 (RD4 mass-change brake): a change HELD for the owner's approval (not applied); decided by tools/held_changes.py
+  -- (RD6: 'superseded' = closed without applying: the row changed since the hold, or a duplicate of another open entry)
   held_at       timestamptz,
   decided_at    timestamptz,
-  decision      text CONSTRAINT data_quarantine_decision_check CHECK (decision IS NULL OR decision IN ('approved','rejected')),
+  decision      text CONSTRAINT data_quarantine_decision_check CHECK (decision IS NULL OR decision IN ('approved','rejected','superseded')),
   CONSTRAINT data_quarantine_decided_check
     CHECK ((decision IS NULL) = (decided_at IS NULL) AND (decided_at IS NULL OR held_at IS NOT NULL))
 );

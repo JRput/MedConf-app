@@ -1243,10 +1243,17 @@ def _location_rules(w: _Work) -> None:
     # 'online'); a marker venue beside a stored real city keeps the stored format (the location normaliser's has_place rule)
     if cleared and w.cur("event_format") not in ("online", "hybrid") and not _real_venue(w.cur("city")):
         if _real_venue(w.cur("venue_name")):
-            proposed = w.cur("event_format")
-            w.row["event_format"] = "hybrid"
-            w.note("event_format", LOCATION_FORMAT_FROM_TEXT, w.old.get("event_format"), proposed,
-                   "an online marker beside a physical venue: hybrid")
+            # RD6 (owner reading of rule F): 'hybrid' only on evidence from THIS read - the marker was read tonight (it is in
+            # this write's patch) or the event states online / hybrid now; a stored marker alone keeps the stored format
+            marker_now = any(f in w.patch and _virtual_place(w.patch.get(f)) for f in ("venue_name", "city"))
+            if marker_now or _online_this_read(w):
+                proposed = w.cur("event_format")
+                w.row["event_format"] = "hybrid"
+                w.note("event_format", LOCATION_FORMAT_FROM_TEXT, w.old.get("event_format"), proposed,
+                       "an online marker beside a physical venue: hybrid")
+            else:
+                _keep_format(w, LOCATION_ONLINE_WITH_VENUE,
+                             "a stored online marker beside a physical venue; the event does not say it is online / hybrid")
         else:
             proposed = w.cur("event_format")
             w.row["event_format"] = "online"
@@ -1287,8 +1294,9 @@ def _location_rules(w: _Work) -> None:
             _keep_format(w, COURSE_ONLINE_WITH_SESSIONS, "sessions are held at physical venues")
     # (e) online with a physical place. RD2 rule F (owner 2026-12-11) replaces the blanking of the format (14 rows of the
     # 11 Dec recheck): a REAL venue (not a marker / notice / placeholder; a new one only when the page evidences it) beside
-    # credible online evidence - a stored 'online', or a new 'online' the event positively states (_says_online) - makes the
-    # event 'hybrid' and keeps the venue. A city with no venue stays as before (OR-FW5: it goes only when the event positively
+    # online evidence FROM THIS READ (RD6, owner reading: the title / page states online, virtual, hybrid or a livestream -
+    # _online_this_read; a stored 'online' alone is NOT such evidence) makes the event 'hybrid' and keeps the venue. A stored
+    # 'online' beside a real venue with no such statement keeps the stored format, flagged (never hybrid, never NULL). A city with no venue stays as before (OR-FW5: it goes only when the event positively
     # says it is online; otherwise kept, flagged); its format is then kept, flagged - never NULL. A new 'online' the event
     # does not state (booking wording) is refused beside a stored place (OR-FW5), the stored format stays.
     if w.cur("event_format") == "online" and (w.cur("venue_name") or w.cur("city")) and not cleared:
@@ -1300,8 +1308,8 @@ def _location_rules(w: _Work) -> None:
         says = _says_online(w)
         venue = w.cur("venue_name")
         venue_real = _real_venue(venue) and (not w.is_new("venue_name") or ev_of.get("venue_name", False))
-        if venue_real and (says or (place_ev and not fmt_new)):
-            _make_hybrid(w, "a physical venue beside 'online': the event is hybrid (venue kept)")
+        if venue_real and _online_this_read(w):
+            _make_hybrid(w, "a physical venue beside 'online' the event states tonight: the event is hybrid (venue kept)")
         elif place_ev and not fmt_new:
             w.flag("event_format", f"{LOCATION_ONLINE_WITH_VENUE}: a physical city is on the event's page beside 'online'; "
                                    "format kept (never blanked)")
@@ -1332,10 +1340,40 @@ def _location_rules(w: _Work) -> None:
                 if fmt_new:
                     # a NEW 'online' never sits beside a stored place the event does not show is wrong (the stored format stays)
                     _keep_format(w, LOCATION_ONLINE_WITH_VENUE, why)
-                elif _real_venue(w.cur("venue_name")) and not w.is_new("venue_name"):
-                    _make_hybrid(w, "a stored physical venue beside a stored 'online': the event is hybrid (venue kept)")
                 else:
+                    # RD6: a stored venue beside a stored 'online' with no statement tonight is not 'hybrid' - kept, flagged
                     w.flag("event_format", f"{LOCATION_ONLINE_WITH_VENUE}: {why}")
+
+
+# RD6 (owner reading of rule F): a statement on THIS read's own / STRONG pages that the event is hybrid or streamed
+_HYBRID_STATED_RX = re.compile(
+    r"\bhybrid\s+(?:event|meeting|conference|congress|symposium|summit|course|programme|format|edition)\b"
+    r"|\blive[- ]?stream(?:ed|ing)?\b"
+    r"|\b(?:attend|join(?:\s+us)?|participate)\s+(?:either\s+)?(?:in[- ]person\s+or\s+)?(?:online|virtually)\b"
+    r"|\bin[- ]person\s+(?:and|or|&)\s+(?:online|virtual(?:ly)?)\b|\b(?:online|virtual(?:ly)?)\s+(?:and|or|&)\s+in[- ]person\b",
+    re.I)
+_TITLE_HYBRID_SEGMENT_RX = re.compile(r"(?:^|[-–—|:(\[]\s*)hybrid\s*(?:[)\]]|$|[-–—|:])", re.I)
+
+
+def _hybrid_stated(w: "_Work") -> bool:
+    title = str(w.old.get("conference_name") or w.merged().get("conference_name") or "")
+    if title and _TITLE_HYBRID_SEGMENT_RX.search(title):
+        return True
+    for e in w.ctx.corpus:
+        if e.identity not in _evidence.IDENTITIES_OK or e.kind == "structured":
+            continue
+        t = e.text or ""
+        for m in _HYBRID_STATED_RX.finditer(t):
+            if _BOOKING_WORD_RX.search(t[max(0, m.start() - 40):m.start()]):
+                continue                                  # "register online or in person" names how to book
+            return True
+    return False
+
+
+def _online_this_read(w: "_Work") -> bool:
+    """RD6 (owner reading of rule F): online evidence from THIS read - the title / page states the event is online
+    (_says_online) or hybrid / livestreamed (_hybrid_stated). A stored 'online' alone is not such evidence."""
+    return _says_online(w) or _hybrid_stated(w)
 
 
 def _virtual_place(v) -> bool:

@@ -131,13 +131,19 @@ def test_ten_percent_boundary_on_a_hundred_event_source(monkeypatch):
     assert out["lines"] == ["BRAKE source 14 booking_url: 11 change(s) held (live 100, limit 10)"]
 
 
-def test_other_fields_under_the_limit_still_apply_in_the_same_write(monkeypatch):
+def test_other_fields_of_a_held_row_are_held_with_it(monkeypatch):
+    """RD6 (B1) changed this RD4 assertion: a row is held ALL-OR-NOTHING - the organiser_url of a row whose booking_url is
+    held no longer goes live on its own (it is held tied to booking_url); rows with no held field still apply."""
     sb = install(monkeypatch)
     database.brake_begin(14)
     for i in range(1, 6):
         database.update_conference(i, {"booking_url": f"https://x.org/new{i}", **({"organiser_url": "https://org.example"} if i == 1 else {})})
+    database.update_conference(9, {"organiser_url": "https://org9.example"})
     database.brake_end()
-    assert conf(sb, 1)["organiser_url"] == "https://org.example" and conf(sb, 1)["booking_url"] == "https://x.org/b1"
+    assert conf(sb, 1).get("organiser_url") is None and conf(sb, 1)["booking_url"] == "https://x.org/b1"
+    tied = {r["field"]: r["new_value"].get("tied_to") for r in held(sb) if r["conference_id"] == 1}
+    assert tied == {"booking_url": None, "organiser_url": "booking_url"}
+    assert conf(sb, 9)["organiser_url"] == "https://org9.example"
 
 
 def test_fills_count_and_are_held_as_filled(monkeypatch):
@@ -324,7 +330,8 @@ def test_approve_applies_with_cas_and_skips_a_row_changed_since(monkeypatch):
     assert [conf(sb, i)["booking_url"] for i in (1, 3, 4, 5)] == [f"https://x.org/new{i}" for i in (1, 3, 4, 5)]
     assert conf(sb, 2)["booking_url"] == "https://x.org/owner-edit"
     decided = {r["conference_id"]: r.get("decision") for r in held(sb)}
-    assert decided == {1: "approved", 2: None, 3: "approved", 4: "approved", 5: "approved"}
+    # RD6 (N3) changed this RD4 assertion: the entry of the row changed since is closed as 'superseded' (was: left open)
+    assert decided == {1: "approved", 2: "superseded", 3: "approved", 4: "approved", 5: "approved"}
     # the replaced values were copied first (ordinary, restorable copies)
     copies = [r for r in Q.fetch(sb, source_id=14) if r["field"] == "booking_url"]
     assert sorted(r["old_value"] for r in copies) == [f"https://x.org/b{i}" for i in (1, 3, 4, 5)]

@@ -442,8 +442,15 @@ _DATE_RX = re.compile(
     rf"|(?P<s1>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<sm>{_MON})\.?,?\s+(?P<sy>20\d\d)"
     rf"|(?P<t_m>{_MON})\.?\s+(?P<t1>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<ty>20\d\d)"
     rf")\b")
-_PLACE_LABEL_RE = re.compile(r"(?im)^[ \t]*(?:event\s+)?(?:locations?|venue|where)[ \t]*:?[ \t]*(?:\n[ \t]*(?:-->|:)?[ \t]*\n?)?[ \t]*([^\n]*)$")
-_PLACE_INLINE_RE = re.compile(r"(?im)^[ \t]*(?:event\s+)?(?:locations?|venue|where)[ \t]*:[ \t]*([^\n]+)$")
+# RD6 (N2): the label decides what a place line may set. Location(s) / Where / City -> city (and a venue before it, a country
+# after it); a "Venue" line is never read as the city ("Venue: Palau de Congressos, Valencia" gave city "Palau de Congressos",
+# country "Valencia") - it sets venue_name only when the rest of the line is a city the gazetteer knows, else no place at all.
+_PLACE_LABEL_RE = re.compile(r"(?im)^[ \t]*(?:event\s+)?(?P<lab>locations?|venue|where|city)[ \t]*:?[ \t]*(?:\n[ \t]*(?:-->|:)?[ \t]*\n?)?[ \t]*(?P<val>[^\n]*)$")
+_PLACE_INLINE_RE = re.compile(r"(?im)^[ \t]*(?:event\s+)?(?P<lab>locations?|venue|where|city)[ \t]*:[ \t]*(?P<val>[^\n]+)$")
+# RD6 (N2): a date next to these words is a deadline / booking date, not the event's date (same line, clipped to +-80
+# characters, or a short label line just above it)
+_NOT_EVENT_DATE_RE = re.compile(r"(?i)\b(?:deadlines?|abstracts?|submissions?|submit\w*|early|registration|registrations|"
+                                r"register|booking|bookings|book|closes?|closing|until)\b")
 _TITLE_WINDOW = 1500
 
 
@@ -460,7 +467,31 @@ def _iso(y: str, m: str, d: str) -> Optional[str]:
 
 def _date_ranges(text: str) -> List[Tuple[str, str]]:
     """Every (start, end) ISO date range / single date in `text`, in order (non-overlapping, ranges before single dates)."""
-    out: List[Tuple[str, str]] = []
+    return [(a, b) for a, b, _m in _date_matches(text)]
+
+
+def _date_context(text: str, m: "re.Match[str]") -> str:
+    """RD6 (N2): the words around a date: its own line clipped to 80 characters each side, plus the line just above it when
+    that line is a short label with no date of its own ("Abstract deadline" over "15 March 2027")."""
+    ls = text.rfind("\n", 0, m.start()) + 1
+    le = text.find("\n", m.end())
+    le = len(text) if le < 0 else le
+    ctx = text[max(ls, m.start() - 80):min(le, m.end() + 80)]
+    if ls > 0:
+        pls = text.rfind("\n", 0, ls - 1) + 1
+        prev = text[pls:ls - 1].strip()
+        if prev and len(prev) <= 40 and not _DATE_RX.search(prev):    # a label line, not a line with its own date
+            ctx = prev + "\n" + ctx
+    return ctx
+
+
+def _event_date_ranges(text: str) -> List[Tuple[str, str]]:
+    """RD6 (N2): the date ranges of `text` that are not deadline / booking / registration dates."""
+    return [(a, b) for a, b, m in _date_matches(text) if not _NOT_EVENT_DATE_RE.search(_date_context(text, m))]
+
+
+def _date_matches(text: str) -> List[Tuple[str, str, "re.Match[str]"]]:
+    out: List[Tuple[str, str, "re.Match[str]"]] = []
     for m in _DATE_RX.finditer(text or ""):
         g = m.groupdict()
         if g["c1"]:
@@ -476,7 +507,7 @@ def _date_ranges(text: str) -> List[Tuple[str, str]]:
         else:
             a = b = _iso(g["ty"], g["t_m"], g["t1"])
         if a and b and b >= a:
-            out.append((a, b))
+            out.append((a, b, m))
     return out
 
 
@@ -515,25 +546,82 @@ def _organiser_facts(html: str, title: str) -> Optional[Dict[str, Any]]:
         return None
     window = text[m.end():m.end() + _TITLE_WINDOW]
     facts: Dict[str, Any] = {"text": text}
-    ranges = sorted(set(_date_ranges(re.sub(r"\s+", " ", window))))
+    ranges = sorted(set(_event_date_ranges(window)))
     if len(ranges) == 1:
         facts["start_date"], facts["end_date"] = ranges[0]
-    places = []
+    places = set()
     for rx_p in (_PLACE_INLINE_RE, _PLACE_LABEL_RE):
         for pm in rx_p.finditer(window):
-            val = re.sub(r"\s+", " ", pm.group(1)).strip(" -:>")
+            val = re.sub(r"\s+", " ", pm.group("val")).strip(" -:>")
             if val and len(val) <= 60 and not re.search(r"\d{3,}|[<>@]", val):
-                places.append(val)
-    places = sorted(set(places))
-    if len(places) == 1:
-        parts = [p.strip() for p in places[0].split(",") if p.strip()]
-        if 1 <= len(parts) <= 2 and not re.search(r"(?i)\b(?:tbc|tba|online|virtual|to be)\b", places[0]):
-            facts["city"] = parts[0]
-            if len(parts) == 2:
-                facts["country"] = parts[1]
+                got = _place_from_label(pm.group("lab"), val)
+                if got:
+                    places.add(got)
+    cities = {p[1] for p in places}
+    if len(cities) == 1:
+        venues = {p[0] for p in places if p[0]}
+        countries = {p[2] for p in places if p[2]}
+        facts["city"] = cities.pop()
+        if len(venues) == 1:
+            facts["venue_name"] = venues.pop()
+        if len(countries) == 1:
+            facts["country"] = countries.pop()
     if "start_date" not in facts and "city" not in facts:
         return None
     return facts
+
+
+def _country_name(text: str) -> Optional[str]:
+    """RD6 (N2): the canonical country `text` names (location.py gazetteer), else None."""
+    try:
+        import location
+        d = location._get()
+        return d.country_idx.get(location._key(text))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _known_city(text: str) -> bool:
+    try:
+        import location
+        return location.is_known_place(text)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _place_from_label(label: str, val: str) -> Optional[Tuple[Optional[str], str, Optional[str]]]:
+    """RD6 (N2): (venue_name, city, country) from one labelled place line, or None (fail closed). The city must be a place the
+    gazetteer knows; a country only when the last part is a real country name that does not contradict the city."""
+    if re.search(r"(?i)\b(?:tbc|tba|online|virtual|to be)\b", val):
+        return None
+    parts = [p.strip() for p in val.split(",") if p.strip()]
+    if not parts:
+        return None
+    country = _country_name(parts[-1]) if len(parts) >= 2 else None
+    if country:
+        parts = parts[:-1]
+    venue = city = None
+    if label.lower() == "venue":
+        # "Venue: <venue>, <known city>" only; a venue line is never the city itself
+        if len(parts) == 2 and _known_city(parts[1]) and not _known_city(parts[0]):
+            venue, city = parts[0], parts[1]
+    elif len(parts) == 1 and _known_city(parts[0]):
+        city = parts[0]
+    elif len(parts) == 2:
+        if _known_city(parts[1]):
+            venue, city = parts[0], parts[1]
+        elif _known_city(parts[0]) and not _country_name(parts[1]):
+            city = parts[0]                    # "Boston, Massachusetts": the state is not stored
+    if not city:
+        return None
+    if country:
+        try:
+            import location
+            if location.country_contradicts_city(city, country):
+                return None                    # "London, Belgium": the line contradicts itself - no place
+        except Exception:  # noqa: BLE001
+            return None
+    return venue, city, country
 
 
 class ACPGBIExtractor(BaseExtractor):
@@ -721,13 +809,14 @@ class ACPGBIExtractor(BaseExtractor):
             evidence += ["start_date", "end_date"]
         if facts.get("city"):
             result["city"] = facts["city"]
-            result["venue_name"] = None                       # the calendar's venue belongs to another edition
+            # the calendar's venue belongs to another edition: only the organiser's own labelled venue (if any) replaces it
+            result["venue_name"] = facts.get("venue_name")
             result["region"] = _infer_region(facts["city"])
             result["event_format"] = "in_person"
             if facts.get("country"):
                 result["country"] = facts["country"]
             result["_location_authoritative"] = True
-            evidence += ["city"]
+            evidence += ["city"] + (["venue_name"] if facts.get("venue_name") else [])
         result["_evidence"] = sorted(set(result.get("_evidence") or []) | set(evidence))
         result.setdefault("_evidence_texts", []).append({"url": org, "identity": "strong", "kind": "subpage", "text": facts["text"]})
         logger.info(f"ACPGBI: third-party event, organiser page used for {', '.join(evidence)} ({urlparse(org).netloc})")

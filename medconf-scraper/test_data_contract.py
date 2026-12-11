@@ -458,8 +458,10 @@ def test_new_evidenced_venue_beats_stale_online_format():
     old = dict(ROW[3319], city=None)
     page = E(old["source_url"], "own_page", "page", "LINC 2027 takes place 26-28 January 2027\nVenue: Leipzig Trade Fair, Leipzig")
     v = dc.check_conference({"venue_name": "Leipzig Trade Fair", "city": "Leipzig"}, old, ctx(117, corpus=[page]))
-    assert v.row["venue_name"] == "Leipzig Trade Fair" and v.row["event_format"] == "hybrid"     # RD2 rule F: never blanked
-    assert ("event_format", dc.LOCATION_FORMAT_FROM_TEXT) in codes(v)
+    # RD2 rule F (owner reading, RD6): a stored 'online' beside an evidenced venue is never blanked and never turned
+    # 'hybrid' without THIS read saying online/hybrid - the format is kept and flagged
+    assert v.row["venue_name"] == "Leipzig Trade Fair" and "event_format" not in v.row
+    assert "event_format" in {r.field for r in v.flags}
 
 
 def test_ils_local_centres_course_carries_no_online_date_or_city():

@@ -99,8 +99,10 @@ def test_red_registration_online_only_is_no_online_statement():
 def test_guard_evidenced_place_still_removes_a_stored_online():
     page = E(URL, "own_page", "page", "AKI Course 2027\n" + ABOUT + "\nVenue: Hotel Bedruthan, Leeds")
     v = dc.check_conference({}, row(event_format="online"), ctx(corpus=[page]))
-    # RD2 rule F: an evidenced venue beside a stored 'online' makes the event hybrid (never a blank format)
-    assert ("event_format", dc.LOCATION_FORMAT_FROM_TEXT) in codes(v) and v.row.get("event_format") == "hybrid"
+    # RD2 rule F (owner reading, RD6): an evidenced venue beside a stored 'online' keeps the format and flags it - never
+    # blank, never 'hybrid' unless this read says online/hybrid
+    assert "event_format" not in v.row and ("event_format", dc.LOCATION_FORMAT_FROM_TEXT) not in codes(v)
+    assert "event_format" in {r.field for r in v.flags}
 
 
 # ============================================================================================ 2. site-wide abstract deadline

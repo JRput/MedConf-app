@@ -35,6 +35,9 @@ HELD ENTRIES (RD4 mass-change brake, owner rule R8 2026-12-11; migration 2026121
   field = the table name, old_value = the stored set, new_value {"proposed": the new rows, "key", "old_key", ...}.
   Held entries are never purged before a decision (expired()), never returned by fetch() (so restore_quarantine.py and
   flagged_fields never see them as removals) and are decided only by tools/held_changes.py (approve / reject).
+  RD6: every entry of one row's held write carries new_value "group" (run id | conference id): a row is held all-or-nothing
+  and approved / rejected as one group. Decision 'superseded' closes an entry whose row changed since it was held (or an
+  identical duplicate of another open entry): it is neither applied nor a rejection.
 """
 from __future__ import annotations
 
@@ -284,7 +287,9 @@ def mark_restored(client, ids: Iterable[int]) -> None:
 
 # ---------------------------------------------------------------- RD4: held entries
 HELD_COLUMNS = ("held_at", "decided_at", "decision")
-HELD_DECISIONS = ("approved", "rejected")
+HELD_DECISIONS = ("approved", "rejected", "superseded")
+SUPERSEDED = "superseded"
+SET_TABLES = ("pricing_tiers", "course_sessions")
 _HELD_AVAILABLE: Dict[int, bool] = {}
 _HELD_WARNED: Set[int] = set()
 
@@ -317,19 +322,72 @@ def held_available(client, refresh: bool = False) -> bool:
     return True
 
 
+def _nv(r: Dict[str, Any]) -> Dict[str, Any]:
+    return r.get("new_value") if isinstance(r.get("new_value"), dict) else {}
+
+
+def _blank(v: Any) -> Any:
+    return None if (v is None or (isinstance(v, str) and not v.strip())) else v
+
+
+def held_old_key(r: Dict[str, Any]) -> str:
+    """RD6 (N3): the canonical stored value a held entry was held over (a set entry: its old_key)."""
+    if r.get("table_name") in SET_TABLES:
+        return str(_nv(r).get("old_key"))
+    return _canon(_blank(r.get("old_value")))
+
+
+def held_identity(r: Dict[str, Any]) -> tuple:
+    """RD6 (N5): two held entries with this same identity are the same change (same source, row, field, stored value and
+    proposal) - whatever run or worker recorded them."""
+    cid = r.get("conference_id")
+    return (str(r.get("source_id")), r.get("table_name"), None if cid is None else str(cid), r.get("field"),
+            held_old_key(r), str(_nv(r).get("key")))
+
+
+def _open_held_identities(client, conference_ids: List[Any]) -> Set[tuple]:
+    ids = sorted({c for c in conference_ids if c is not None}, key=str)
+    keys: Set[tuple] = set()
+    for i in range(0, len(ids), 100):
+        chunk = ids[i:i + 100]
+        for r in _paged(lambda chunk=chunk: client.table(TABLE).select("*").not_.is_("held_at", "null")
+                        .is_("decided_at", "null").in_("conference_id", chunk)):
+            if held_open(r):
+                keys.add(held_identity(r))
+    return keys
+
+
 def record_held(client, rows: Iterable[Dict[str, Any]], held_at: Optional[str] = None) -> List[int]:
     """Insert held entries (held_at stamped). Raises QuarantineUnavailable when the held columns are missing or the insert
-    fails: the caller then does NOT apply the change (fail safe) and logs an error. Never de-duplicated here (the brake checks
-    open / rejected entries before it holds)."""
+    fails: the caller then does NOT apply the change (fail safe) and logs an error. RD6 (N5): an entry identical
+    (held_identity) to one still open - or to an earlier one of this batch - is not inserted again (parallel group workers
+    each run the archive sweep). A failed lookup inserts every entry: a duplicate that slips through a race is closed as
+    'superseded' by tools/held_changes.py approve / reject."""
     rows = [dict(r) for r in rows]
     if not rows:
         return []
     if not held_available(client):
         raise QuarantineUnavailable("data_quarantine cannot record held changes (apply migration 20261211000001)")
-    stamp = held_at or _dt.datetime.now(_dt.timezone.utc).isoformat()
+    try:
+        existing = _open_held_identities(client, [r.get("conference_id") for r in rows])
+    except Exception as e:  # noqa: BLE001 - more entries, never fewer (duplicates are closed at decision time)
+        logger.warning("data_quarantine: open held entries unreadable (%s); every held entry is inserted", str(e)[:160])
+        existing = set()
+    out, seen = [], set()
     for r in rows:
+        k = held_identity(r)
+        if k in existing or k in seen:
+            continue
+        seen.add(k)
+        out.append(r)
+    if len(out) < len(rows):
+        logger.info("data_quarantine: %d held entr(y/ies) identical to an open one; not recorded again", len(rows) - len(out))
+    if not out:
+        return []
+    stamp = held_at or _dt.datetime.now(_dt.timezone.utc).isoformat()
+    for r in out:
         r["held_at"] = stamp
-    return record(client, rows, dedupe=False)
+    return record(client, out, dedupe=False)
 
 
 def fetch_held(client, *, source_id=None, field=None, run_id=None, include_decided: bool = False,
@@ -355,10 +413,10 @@ def fetch_held(client, *, source_id=None, field=None, run_id=None, include_decid
         offset += PAGE
 
 
-def held_index(client, *, source_id=None, field=None) -> Dict[tuple, Dict[str, Set[str]]]:
-    """{(table_name, str(conference_id), field): {"open": {key}, "rejected": {key}}} of the held entries still open or
-    rejected (and not expired): a change identical to one of them is neither applied nor held again. Raises on a read
-    failure (the caller decides); {} when the held columns are missing."""
+def held_index(client, *, source_id=None, field=None) -> Dict[tuple, Dict[str, Any]]:
+    """{(table_name, str(conference_id), field): {"open": {key}, "rejected": {key}, "open_old": {key: {old key}}}} of the
+    held entries still open or rejected (and not expired): a change identical to one of them is neither applied nor held
+    again (held_seen). Raises on a read failure (the caller decides); {} when the held columns are missing."""
     if not held_available(client):
         return {}
     now = _dt.datetime.now(_dt.timezone.utc).isoformat()
@@ -373,9 +431,25 @@ def held_index(client, *, source_id=None, field=None) -> Dict[tuple, Dict[str, S
         if key is None:
             continue
         slot = idx.setdefault((r.get("table_name"), str(r.get("conference_id")), r.get("field")),
-                              {"open": set(), "rejected": set()})
+                              {"open": set(), "rejected": set(), "open_old": {}})
         slot[state].add(str(key))
+        if state == "open":
+            slot["open_old"].setdefault(str(key), set()).add(held_old_key(r))
     return idx
+
+
+def held_seen(idx: Dict[tuple, Dict[str, Any]], table: str, conference_id: Any, field: str, key: Any, old_key: Any) -> bool:
+    """RD6 (N3): is this proposal already decided / waiting? A REJECTED identical proposal always is. An OPEN identical one is
+    only while it was held over the value stored now (old_key): once the stored value moved on (A -> B held, A -> C applied
+    later), the stale entry no longer stands in for tonight's proposal (C -> B is judged afresh); the stale entry is closed as
+    'superseded' when the owner decides."""
+    slot = idx.get((table, str(conference_id), field))
+    if not slot:
+        return False
+    k = str(key)
+    if k in slot.get("rejected", ()):
+        return True
+    return str(old_key) in slot.get("open_old", {}).get(k, ())
 
 
 def mark_decided(client, ids: Iterable[int], decision: str) -> int:

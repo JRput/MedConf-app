@@ -138,13 +138,129 @@ _CANCELLED_RX = re.compile(r"\b(?:cancell?ed|postponed\s+indefinitely|indefinite
 _CANCEL_NEGATED_RX = re.compile(r"\b(?:if|unless|in\s+case|in\s+the\s+event)\b[^.]{0,40}\bcancell?ed\b|\bcancell?ed\s+(?:sessions?|talks?|bookings?|tickets?|registrations?)\b", re.I)
 
 
-_BANNER_RX = re.compile(
-    r"<(div|p|span|section|aside)\b[^>]*\bclass\s*=\s*[\"'][^\"']*(?:banner|alert|notice|status|cancel)[^\"']*[\"'][^>]*>(.*?)</\1>",
-    re.I | re.S)
+# RD6 (N1, Level 2): a status BANNER counts only when it is about the whole event. It is read only from a block element
+# (div / p / section / aside - never a <span>, the usual per-session badge) whose class names a banner / alert / notice /
+# status / cancel, that does not sit inside a list, table or session / date / card container, whose short text names the
+# event ("This event has been cancelled", "Event cancelled") or is the bare status word ("Cancelled") - never a text with a
+# date / time / session word or more than one status word (a list of sessions) - and never on a page that still lists a
+# future dated session / date row that is not itself cancelled (a course hub with one cancelled session is a live hub).
+_BANNER_TAGS = frozenset({"div", "p", "section", "aside"})
+_BANNER_CLASS_RX = re.compile(r"banner|alert|notice|status|cancel", re.I)
+_LISTISH_TAGS = frozenset({"li", "ul", "ol", "tr", "td", "th", "table", "tbody", "dl", "dd", "dt"})
+_LISTISH_CLASS_RX = re.compile(r"session|date|slot|occurrence|item|card|row|list|course-run|instance|schedule|timetable", re.I)
+_EVENT_NOUN_RX = re.compile(r"\b(?:this|the)\s+(?:event|conference|congress|meeting|symposium|summit|course|workshop|webinar|"
+                            r"programme|program|day)\b|\b(?:event|conference|congress|meeting|symposium|summit|course|"
+                            r"workshop|webinar)\s+(?:has\s+been\s+|is\s+|was\s+)?(?:cancell?ed|postponed)\b", re.I)
+_BARE_STATUS_RX = re.compile(r"^\W*(?:cancell?ed|postponed\s+indefinitely|indefinitely\s+postponed)\W*$", re.I)
+_MONTH_WORDS = (r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|"
+                r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?")
+_SESSION_WORD_RX = re.compile(r"\d|\b(?:sessions?|dates?|times?|slots?|cohorts?|runs?|intakes?|module|day\s+\d|am|pm|"
+                              r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|" + _MONTH_WORDS + r")\b", re.I)
+_ROW_DATE_RX = re.compile(r"\b(?P<d>\d{1,2})(?:st|nd|rd|th)?\s+(?P<m>" + _MONTH_WORDS + r")\.?,?\s+(?P<y>20\d\d)\b"
+                          r"|\b(?P<m2>" + _MONTH_WORDS + r")\.?\s+(?P<d2>\d{1,2})(?:st|nd|rd|th)?,?\s+(?P<y2>20\d\d)\b"
+                          r"|\b(?P<iy>20\d\d)-(?P<im>\d\d)-(?P<id>\d\d)\b"
+                          r"|\b(?P<sd>\d{1,2})/(?P<sm>\d{1,2})/(?P<sy>20\d\d)\b", re.I)
+_VOID_TAGS = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"})
+
+
+def _row_dates(text: str) -> List[str]:
+    """ISO dates written in `text` (d Month yyyy, Month d yyyy, yyyy-mm-dd, dd/mm/yyyy)."""
+    from datetime import date as _date
+    out = []
+    for m in _ROW_DATE_RX.finditer(text or ""):
+        g = m.groupdict()
+        try:
+            if g["d"]:
+                d = _date(int(g["y"]), _MONTH_NO[g["m"].lower()[:3]], int(g["d"]))
+            elif g["d2"]:
+                d = _date(int(g["y2"]), _MONTH_NO[g["m2"].lower()[:3]], int(g["d2"]))
+            elif g["iy"]:
+                d = _date(int(g["iy"]), int(g["im"]), int(g["id"]))
+            else:
+                d = _date(int(g["sy"]), int(g["sm"]), int(g["sd"]))
+        except (ValueError, KeyError):
+            continue
+        out.append(d.isoformat())
+    return out
+
+
+_MONTH_NO = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
+
+
+def _scan_status_blocks(html: str):
+    """(banner texts that may speak for the whole event, texts of list / table / session rows). One HTMLParser pass; a
+    malformed page is read as far as it parses."""
+    from html.parser import HTMLParser
+
+    class _Scan(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.stack: List[tuple] = []           # (tag, listish, banner capture index or None, row capture index or None)
+            self.banners: List[List[str]] = []
+            self.banner_ok: List[bool] = []
+            self.rows: List[List[str]] = []
+
+        def handle_starttag(self, tag, attrs):
+            tag = tag.lower()
+            if tag in _VOID_TAGS:
+                return
+            cls = " ".join(v or "" for k, v in attrs if k in ("class", "id"))
+            in_list = any(e[1] for e in self.stack)
+            listish = tag in _LISTISH_TAGS or bool(_LISTISH_CLASS_RX.search(cls))
+            b = r = None
+            if tag in _BANNER_TAGS and _BANNER_CLASS_RX.search(cls):
+                self.banners.append([])
+                self.banner_ok.append(not in_list and not listish)
+                b = len(self.banners) - 1
+            if tag in ("li", "tr") or (listish and tag in ("div", "article", "section")):
+                self.rows.append([])
+                r = len(self.rows) - 1
+            self.stack.append((tag, listish, b, r))
+
+        def handle_endtag(self, tag):
+            tag = tag.lower()
+            for i in range(len(self.stack) - 1, -1, -1):
+                if self.stack[i][0] == tag:
+                    del self.stack[i:]
+                    return
+
+        def handle_data(self, data):
+            for _t, _l, b, r in self.stack:
+                if b is not None:
+                    self.banners[b].append(data)
+                if r is not None:
+                    self.rows[r].append(data)
+
+    p = _Scan()
+    try:
+        p.feed(html)
+        p.close()
+    except Exception:  # noqa: BLE001 - whatever parsed is used
+        pass
+    norm = lambda parts: re.sub(r"\s+", " ", " ".join(parts)).strip()  # noqa: E731
+    banners = [norm(t) for t, ok in zip(p.banners, p.banner_ok) if ok]
+    return banners, [norm(t) for t in p.rows]
+
+
+def _event_banner(text: str) -> bool:
+    """A banner text that states the WHOLE event is cancelled (see the block above)."""
+    if not text or len(text) > 120 or len(_CANCELLED_RX.findall(text)) != 1 or _CANCEL_NEGATED_RX.search(text):
+        return False
+    if _BARE_STATUS_RX.match(text):
+        return True
+    return bool(_EVENT_NOUN_RX.search(text)) and not _SESSION_WORD_RX.search(text)
+
+
+def _has_live_session_rows(rows: List[str]) -> bool:
+    """A list / table / session row with a date from today on that is not itself cancelled: the event still runs."""
+    from datetime import date as _date
+    today = _date.today().isoformat()
+    return any(any(d >= today for d in _row_dates(t)) and not _CANCELLED_RX.search(t) for t in rows if t)
 
 
 def page_cancelled(html: Optional[str]) -> bool:
-    """True when the page's <title>, first <h1> or a prominent status banner says the event is cancelled."""
+    """True when the page's <title> or first <h1> says the event is cancelled, or (RD6 N1) a top-level status banner says the
+    WHOLE event is cancelled while no future session / date row is still listed."""
     if not html or not isinstance(html, str):
         return False
     import html as _html
@@ -158,13 +274,15 @@ def page_cancelled(html: Optional[str]) -> bool:
         m = re.search(r"<h1\b[^>]*>(.*?)</h1>", html, re.I | re.S)
         if m:
             texts.append(_txt(m.group(1)))
-        for m in list(_BANNER_RX.finditer(html))[:20]:
-            t = _txt(m.group(2))
-            if t and len(t) <= 160:
-                texts.append(t)
     except Exception:  # noqa: BLE001
         return False
-    return any(_CANCELLED_RX.search(t) and not _CANCEL_NEGATED_RX.search(t) for t in texts if len(t) <= 300)
+    if any(_CANCELLED_RX.search(t) and not _CANCEL_NEGATED_RX.search(t) for t in texts if len(t) <= 300):
+        return True
+    try:
+        banners, rows = _scan_status_blocks(html)
+    except Exception:  # noqa: BLE001
+        return False
+    return any(_event_banner(t) for t in banners[:20]) and not _has_live_session_rows(rows)
 
 
 class _LeaveGuard:

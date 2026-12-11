@@ -2,8 +2,8 @@
 event_format to NULL on 14 rows (rule `location_online_with_venue`: a physical venue beside 'online'). Now:
   * a venue / city that is an online marker ("Location Online", "Online", "Virtual event", "Zoom", "Webinar") -> format
     'online' and that venue / city cleared (the existing marker rule);
-  * a REAL physical venue beside credible online evidence (a stored 'online', or a new 'online' the event positively states)
-    -> format 'hybrid', the venue kept;
+  * a REAL physical venue beside online evidence FROM THIS READ (RD6, owner reading: the title / page states online,
+    virtual, hybrid or a livestream; a stored 'online' alone is not evidence) -> format 'hybrid', the venue kept;
   * otherwise the stored format stays, flagged (contract_flags);
   * event_format is only 'in_person' | 'online' | 'hybrid' | NULL, and no path moves a non-null format to NULL.
 No network, no real database.
@@ -29,15 +29,45 @@ def flagged(v):
     return {r.field for r in v.flags}
 
 
-def test_red_online_plus_evidenced_real_venue_is_hybrid_not_blank():
+def test_red_online_plus_evidenced_real_venue_keeps_online_flagged_not_blank():
+    """RD6 changed this RD2 assertion (was: 'hybrid'): the page shows the venue but says nothing about online / hybrid - the
+    stored 'online' alone is no evidence, so the stored format stays, flagged; never NULL, the venue kept."""
     page = E(URL, "own_page", "page", PAGE + "\nVenue: Hotel Bedruthan, Leeds")
     v = dc.check_conference({}, row(event_format="online"), ctx(corpus=[page]))
-    assert v.row["event_format"] == "hybrid" and "venue_name" not in v.row and "city" not in v.row
+    assert "event_format" not in v.row and "event_format" in flagged(v)
+    assert "venue_name" not in v.row and "city" not in v.row
 
 
-def test_red_a_stored_venue_beside_a_stored_online_is_hybrid():
+def test_red_a_stored_venue_beside_a_stored_online_keeps_online_flagged():
+    """RD6 changed this RD2 assertion (was: 'hybrid'): no statement on tonight's page -> kept + flagged."""
     v = dc.check_conference({}, row(event_format="online"), ctx(corpus=[E(URL, "own_page", "page", PAGE)]))
-    assert v.row["event_format"] == "hybrid" and "venue_name" not in v.row
+    assert "event_format" not in v.row and "event_format" in flagged(v) and "venue_name" not in v.row
+
+
+def test_rd6_a_hybrid_or_livestream_statement_tonight_makes_a_stored_online_hybrid():
+    for say in ("AKI Course 2027 is a hybrid event: join us in Leeds or online.",
+                "All sessions will be livestreamed for remote delegates.",
+                "Delegates can attend in person or online."):
+        page = E(URL, "own_page", "page", PAGE + "\nVenue: Hotel Bedruthan, Leeds\n" + say)
+        v = dc.check_conference({}, row(event_format="online"), ctx(corpus=[page]))
+        assert v.row["event_format"] == "hybrid" and "venue_name" not in v.row, say
+    v = dc.check_conference({}, row(event_format="online", conference_name="AKI Course 2027 (Hybrid)"),
+                            ctx(corpus=[E(URL, "own_page", "page", PAGE)]))
+    assert v.row["event_format"] == "hybrid"
+
+
+def test_rd6_registering_online_is_no_hybrid_statement():
+    page = E(URL, "own_page", "page", PAGE + "\nVenue: Hotel Bedruthan, Leeds\nRegister online or in person at the desk.")
+    v = dc.check_conference({}, row(event_format="online"), ctx(corpus=[page]))
+    assert "event_format" not in v.row and "event_format" in flagged(v)
+
+
+def test_rd6_a_stored_marker_beside_a_real_venue_keeps_the_stored_format_flagged():
+    """the (b) marker path: a marker city read TONIGHT beside a real venue -> hybrid (unchanged, last test of this file); a
+    STORED marker city with no statement tonight -> cleared, the stored format kept + flagged (never hybrid by itself)."""
+    v = dc.check_conference({}, row(venue_name="Hotel Bedruthan", city="Online", event_format="in_person"),
+                            ctx(corpus=[E(URL, "own_page", "page", PAGE)]))
+    assert not v.row.get("city") and "event_format" not in v.row and "event_format" in flagged(v)
 
 
 def test_red_an_online_statement_beside_a_real_venue_is_hybrid_and_keeps_the_venue():
@@ -98,13 +128,20 @@ def test_red_only_the_three_formats_are_stored():
 
 
 def test_red_update_conference_never_writes_a_blank_format(monkeypatch, on):
-    """the database path: neither the extractor's None (null guard) nor a rule blanks the stored format; the 14-row
-    recheck case (stored 'online' + an evidenced venue) writes 'hybrid'."""
+    """the database path: neither the extractor's None (null guard) nor a rule blanks the stored format. RD6 changed this
+    RD2 assertion (was: the 14-row recheck case writes 'hybrid'): with no online / hybrid statement on tonight's page the
+    stored 'online' stays (flagged); with one, 'hybrid' is written."""
     r = row(event_format="online")
     sb = install(monkeypatch, conferences=[copy.deepcopy(r)], data_quarantine=[], contract_flags=[])
     page = E(URL, "own_page", "page", PAGE + "\nVenue: Hotel Bedruthan, Leeds")
     database.update_conference(1, {"event_format": None, "venue_name": "Hotel Bedruthan"}, ctx=ctx(corpus=[page]),
                                existing=copy.deepcopy(r))
+    assert sb.tables["conferences"][0]["event_format"] == "online"
+    assert not [x for x in sb.tables["data_quarantine"]
+                if x.get("field") == "event_format" and (x.get("new_value") or {}).get("written") == "hybrid"]
+    page = E(URL, "own_page", "page", PAGE + "\nVenue: Hotel Bedruthan, Leeds\nThis is a hybrid meeting.")
+    database.update_conference(1, {"event_format": None, "venue_name": "Hotel Bedruthan"}, ctx=ctx(corpus=[page]),
+                               existing=copy.deepcopy(sb.tables["conferences"][0]))
     assert sb.tables["conferences"][0]["event_format"] == "hybrid"
     q = [x for x in sb.tables["data_quarantine"] if x.get("field") == "event_format"]
     assert q and all(x["new_value"]["written"] == "hybrid" for x in q)

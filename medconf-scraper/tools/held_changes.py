@@ -16,16 +16,24 @@ entry is marked decided ('approved'). reject only marks the entries decided ('re
 change is not proposed into the site again while the rejected entry is kept. Companions held with their parent (region /
 country with city / venue_name, the location summaries with course_sessions) are approved / rejected with it.
 
+RD6: a row is held ALL-OR-NOTHING, so the unit of a decision is the row's GROUP (new_value.group = "<run>|<row>": every field
+held from one row in one run). approve / reject of a field takes every group that holds that field (or a field tied to it)
+WHOLE: approve writes the group in one compare-and-swap per row (nothing of it when any entry changed since); an entry whose
+row changed since it was held (or a held archive whose archive rule no longer holds: the row came back to the listing / got
+a future date) is closed as 'superseded', not left open; reject on such a row closes it as 'superseded' too. An open entry
+identical to an older open one (parallel workers) is closed as 'superseded' by approve / reject --apply. `list` is read only.
+
 `list` prints values on YOUR terminal only - never run it inside a GitHub Actions job (the repo and its logs are public).
 """
 from __future__ import annotations
 
 import argparse
+import datetime as _dt
 import json
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -47,8 +55,20 @@ def _nv(r: Dict[str, Any]) -> Dict[str, Any]:
     return r.get("new_value") if isinstance(r.get("new_value"), dict) else {}
 
 
-def describe(r: Dict[str, Any]) -> str:
-    """One line: conference id, old -> new, reason."""
+def _age(r: Dict[str, Any], now: Optional[_dt.datetime] = None) -> str:
+    """RD6 (N4): how long ago the change was held ('3d', '5h', '?')."""
+    try:
+        t = _dt.datetime.fromisoformat(str(r.get("held_at")).replace("Z", "+00:00"))
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=_dt.timezone.utc)
+        secs = ((now or _dt.datetime.now(_dt.timezone.utc)) - t).total_seconds()
+    except (TypeError, ValueError):
+        return "?"
+    return f"{int(secs // 86400)}d" if secs >= 86400 else f"{max(0, int(secs // 3600))}h"
+
+
+def describe(r: Dict[str, Any], dup_of: Optional[Any] = None) -> str:
+    """One line: conference id, old -> new, reason, age of the hold."""
     nv = _nv(r)
     if r.get("table_name") in SET_FIELDS:
         old = r.get("old_value") if isinstance(r.get("old_value"), list) else []
@@ -60,55 +80,126 @@ def describe(r: Dict[str, Any]) -> str:
     else:
         change = f"{_short(r.get('old_value'))} -> {_short(nv.get('written', nv.get('proposed')))}"
     tied = f" (held with {nv['tied_to']})" if nv.get("tied_to") else ""
+    dup = f" DUPLICATE of #{dup_of}" if dup_of is not None else ""
     return (f"  #{r.get('id')} run={r.get('run_id')} conf={r.get('conference_id')} {r.get('field')}{tied}: {change} "
-            f"[{r.get('reason_code')}]")
+            f"[{r.get('reason_code')}] held {_age(r)} ago{dup}")
+
+
+def group_of(r: Dict[str, Any]) -> Any:
+    """RD6: the group key of a held entry (one row in one run); an entry recorded without one is a group of its own."""
+    g = _nv(r).get("group")
+    return ("group", str(g)) if g else ("entry", r.get("id"))
 
 
 def select(client, *, source: Optional[int] = None, field: Optional[str] = None, run_id: Optional[str] = None,
            decided: bool = False) -> List[Dict[str, Any]]:
-    """Held entries of a source (and field: the field itself plus the companions held with it), oldest first."""
+    """Held entries of a source (and field: the field itself plus the entries tied to it, then - RD6 - every other open
+    entry of the same groups, so a row is decided whole), oldest first."""
     rows = quarantine.fetch_held(client, source_id=source, run_id=run_id)
     if decided:
         rows = [r for r in rows if r.get("decided_at")]
     if field:
-        rows = [r for r in rows if r.get("field") == field or _nv(r).get("tied_to") == field]
+        picked = [r for r in rows if r.get("field") == field or _nv(r).get("tied_to") == field]
+        groups = {group_of(r) for r in picked}
+        ids = {r.get("id") for r in picked}
+        rows = picked + [r for r in rows if r.get("id") not in ids and group_of(r) in groups]
     return sorted(rows, key=lambda r: r.get("id") or 0)
+
+
+def split_duplicates(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], Dict[Any, Any]]:
+    """RD6 (N5): (entries to decide, {duplicate id: id of the older identical open entry}). Two open entries with the same
+    quarantine.held_identity are the same change (parallel workers raced past record_held's check): the oldest is kept."""
+    first: Dict[tuple, Any] = {}
+    keep, dups = [], {}
+    for r in sorted(rows, key=lambda x: x.get("id") or 0):
+        if quarantine.held_open(r):
+            k = quarantine.held_identity(r)
+            if k in first:
+                dups[r.get("id")] = first[k]
+                continue
+            first[k] = r.get("id")
+        keep.append(r)
+    return keep, dups
+
+
+def _groups(rows: List[Dict[str, Any]]) -> List[List[Dict[str, Any]]]:
+    by: Dict[Any, List[Dict[str, Any]]] = {}
+    for r in sorted(rows, key=lambda x: x.get("id") or 0):
+        by.setdefault(group_of(r), []).append(r)
+    return list(by.values())
 
 
 def summary(rows: List[Dict[str, Any]]) -> Dict[tuple, int]:
     return dict(Counter((r.get("source_id"), r.get("field")) for r in rows))
 
 
+CLOSED_AS_SUPERSEDED = ("changed_since", "missing", "superseded")
+
+
 def approve(db, client, rows: List[Dict[str, Any]], apply: bool = False) -> Dict[str, Any]:
-    """Apply the held values (dry run unless `apply`). Returns {'apply', 'counts', 'rows': [{id, status}]}."""
-    out, counts, done = [], Counter(), []
-    for r in rows:
+    """Apply the held values (dry run unless `apply`), ONE GROUP (row) AT A TIME. Returns {'apply', 'counts', 'rows':
+    [{id, status}]}. Applied -> decision 'approved'; changed since / row gone / an earlier entry of the same field / a
+    duplicate -> 'superseded' (closed, not applied); an error leaves the group open."""
+    rows, dups = split_duplicates(rows)
+    out, counts, done, closed = [], Counter(), [], []
+    for group in _groups(rows):
         if not apply:
-            status = "would_apply"
+            res = {r.get("id"): "would_apply" for r in group}
         else:
             try:
-                db.set_run_id(r.get("run_id") or "")
-                status = db.apply_held_change(r)
+                db.set_run_id(group[0].get("run_id") or "")
+                res = db.apply_held_group(group)
             except Exception as e:  # noqa: BLE001
-                status = f"error:{type(e).__name__}"
-                print(f"  #{r.get('id')}: {type(e).__name__}: {str(e)[:160]}")
+                res = {r.get("id"): f"error:{type(e).__name__}" for r in group}
+                print(f"  group of #{group[0].get('id')}: {type(e).__name__}: {str(e)[:160]}")
             finally:
                 db.set_run_id("")
+        for r in group:
+            status = res.get(r.get("id"), "unsupported")
             if status == "applied":
                 done.append(r["id"])
-        counts[status] += 1
-        out.append({"id": r.get("id"), "status": status})
-    if apply and done:
-        quarantine.mark_decided(client, done, "approved")
+            elif status in CLOSED_AS_SUPERSEDED:
+                closed.append(r["id"])
+            counts[status] += 1
+            out.append({"id": r.get("id"), "status": status})
+    for i, of in dups.items():
+        counts["duplicate" if apply else "would_close_duplicate"] += 1
+        out.append({"id": i, "status": "duplicate" if apply else "would_close_duplicate", "duplicate_of": of})
+    if apply:
+        if done:
+            quarantine.mark_decided(client, done, "approved")
+        if closed or dups:
+            quarantine.mark_decided(client, closed + list(dups), quarantine.SUPERSEDED)
     return {"apply": apply, "counts": dict(counts), "rows": out}
 
 
-def reject(client, rows: List[Dict[str, Any]], apply: bool = False) -> Dict[str, Any]:
-    ids = [r["id"] for r in rows if r.get("id") is not None]
-    if apply and ids:
-        quarantine.mark_decided(client, ids, "rejected")
-    return {"apply": apply, "counts": {("rejected" if apply else "would_reject"): len(ids)},
-            "rows": [{"id": i, "status": "rejected" if apply else "would_reject"} for i in ids]}
+def reject(client, rows: List[Dict[str, Any]], apply: bool = False, db=None) -> Dict[str, Any]:
+    """Mark held entries rejected (dry run unless `apply`), one group at a time. RD6 (N3): a group whose row changed since it
+    was held (any entry no longer over the stored value) is closed as 'superseded' instead - the owner rejected a change that
+    no longer stands, so it must not block a later identical proposal; duplicates are closed as 'superseded'."""
+    if db is None:
+        import database as db  # noqa: F811 - lazy: importing it opens the Supabase client
+    rows, dups = split_duplicates(rows)
+    out, counts, rej, closed = [], Counter(), [], []
+    for group in _groups(rows):
+        states = db.held_group_states(group)
+        stale = any(states.get(r.get("id")) not in (db.HELD_STATE_CURRENT, db.HELD_SUPERSEDED) for r in group)
+        for r in group:
+            superseded = stale or states.get(r.get("id")) == db.HELD_SUPERSEDED
+            status = ("superseded" if superseded else "rejected") if apply else (
+                "would_supersede" if superseded else "would_reject")
+            (closed if superseded else rej).append(r["id"])
+            counts[status] += 1
+            out.append({"id": r.get("id"), "status": status})
+    for i, of in dups.items():
+        counts["duplicate" if apply else "would_close_duplicate"] += 1
+        out.append({"id": i, "status": "duplicate" if apply else "would_close_duplicate", "duplicate_of": of})
+    if apply:
+        if rej:
+            quarantine.mark_decided(client, rej, "rejected")
+        if closed or dups:
+            quarantine.mark_decided(client, closed + list(dups), quarantine.SUPERSEDED)
+    return {"apply": apply, "counts": dict(counts), "rows": out}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -135,18 +226,21 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
     if args.cmd == "list":
         rows = select(client, source=args.source, run_id=args.run_id)
-        print(f"{len(rows)} held change(s) waiting for a decision")
-        for (sid, f), n in sorted(summary(rows).items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]))):
+        keep, dups = split_duplicates(rows)
+        print(f"{len(keep)} held change(s) waiting for a decision"
+              + (f" (+{len(dups)} duplicate(s), closed by the next approve / reject --apply)" if dups else ""))
+        for (sid, f), n in sorted(summary(keep).items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]))):
             print(f"  source {sid} {f}: {n}")
         for r in rows:
-            print(describe(r))
+            print(describe(r, dups.get(r.get("id"))))
         return 0
     rows = select(client, source=args.source, field=args.field, run_id=args.run_id)
     print(f"{'APPLY' if args.apply else 'DRY RUN'}: {args.cmd} {len(rows)} held change(s) of source {args.source} "
           f"{args.field}" + (f" (run {args.run_id})" if args.run_id else ""))
     for r in rows:
         print(describe(r))
-    res = approve(db, client, rows, apply=args.apply) if args.cmd == "approve" else reject(client, rows, apply=args.apply)
+    res = (approve(db, client, rows, apply=args.apply) if args.cmd == "approve"
+           else reject(client, rows, apply=args.apply, db=db))
     for r in res["rows"]:
         if r["status"] not in ("applied", "rejected", "would_apply", "would_reject"):
             print(f"  #{r['id']} -> {r['status']}")
