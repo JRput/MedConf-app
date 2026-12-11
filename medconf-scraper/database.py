@@ -1313,6 +1313,20 @@ def _junk_line(ev, social: bool) -> Optional[Tuple[str, str]]:
     return d if d and d[0] in _JUNK_REFUSAL_CODES else None
 
 
+# OR-FW7 (M1, Level 2): a line that quotes an amount as a saving, a discount, a bursary or an order threshold ("Society
+# members save £200 on the registration fee", "an additional €100 discount", "bursaries of £200", "orders over £200") does
+# not print a ticket price; used by the label-free fallback of the stored-price net only ("Discounted rate" rows are
+# ticket rows and stay judged by their label: 'discounted' is not matched).
+_NOTE_LINE_RX = re.compile(r"\b(?:discount|save|saves|saving|savings|bursar(?:y|ies)|orders?\s+(?:over|above|of\s+more\s+than))\b",
+                           re.I)
+
+
+def _note_line(ev) -> bool:
+    if ev is None or getattr(ev, "kind", None) == "structured" or getattr(ev, "source_text", None) is None:
+        return False
+    return bool(_NOTE_LINE_RX.search(_amount_line_label(ev.source_text, ev.pos)))
+
+
 _BLANK_LINE_RX = re.compile(r"\n[ \t\xa0]*(?=\n)")
 
 
@@ -1325,7 +1339,7 @@ def _blank_lines_closed(ctx):
                                             for e in ctx.corpus])
 
 
-def _stored_tier_still_on_page(t: Dict[str, Any], conf: Dict[str, Any], ctx, closed=None) -> bool:
+def _stored_tier_still_on_page(t: Dict[str, Any], conf: Dict[str, Any], ctx, closed=None, net: bool = True) -> bool:
     """FW10: data_contract.check_tiers keeps the stored tier on tonight's corpus = its amount sits next to its label in a fee
     section of tonight's own_page / STRONG texts. FW10b: and the page line that amount was found on is itself a ticket line -
     a line naming a junk class (fee_rules.deny_reason in _JUNK_REFUSAL_CODES: dinner / social, hotel, sponsor, refund /
@@ -1334,8 +1348,13 @@ def _stored_tier_still_on_page(t: Dict[str, Any], conf: Dict[str, Any], ctx, clo
     set whose AMOUNT is still on a non-junk page line): otherwise the stored amount in its currency still printed on a ticket
     line of tonight's own_page / STRONG texts - fee section or fee word, not a denied / junk line - on the corpus with blank
     lines closed (`closed`, _blank_lines_closed) counts too, whatever its label (EADV #2953: 'EADV Member · MID Rate' €450 in
-    a cell-per-line grid; #4335: €400 / €700 stored under a grid's heading line). A tier that cannot be judged counts as
-    still shown (fail closed: keep)."""
+    a cell-per-line grid; #4335: €400 / €700 stored under a grid's heading line). OR-FW7: that label-free fallback runs
+    only when `net` is True (tonight's kept set is NOT LARGER than the stored set; M1: a larger read of new amounts is a
+    price change - OR-FW7 Level 3 note: the reviewer asked for "smaller only", but the OR-FW7 pre-flight showed EADV #4335
+    reading 3 = 3 tiers tonight (three nurse rates) and that rule then replaced its genuine €400 / €700 grid prices, so the
+    equal case stays guarded; a "save £200" / "orders over £200" / bursary line no longer shields, _note_line) and never for a
+    £0 tier (H1: a stored £0 stays only through its own label rule - a "Press | Free of charge" line must not keep a false
+    'Free' beside a complete read of paid rates). A tier that cannot be judged counts as still shown (fail closed: keep)."""
     probe = {k: v for k, v in t.items()
              if k not in _ROW_BOOKKEEPING_COLUMNS and k not in ("evidence_text", "written_by", "written_at", "conference_id")}
     try:
@@ -1351,8 +1370,11 @@ def _stored_tier_still_on_page(t: Dict[str, Any], conf: Dict[str, Any], ctx, clo
                 return True
             logger.info(f"stored tier {label[:40]!r} {probe.get('price_gbp')}: the page line is a {d[0]} line "
                         f"({d[1]!r}) - not a ticket still on the page")
+        if not net or price == 0:
+            return False
         ev, _why = data_contract._ticket_evidence(probe, "", price, cur, closed if closed is not None else _blank_lines_closed(ctx),
-                                                  years, social, accept=lambda e: _junk_line(e, social) is None)
+                                                  years, social,
+                                                  accept=lambda e: _junk_line(e, social) is None and not _note_line(e))
         if ev is not None:
             logger.info(f"stored tier {label[:40]!r} {probe.get('price_gbp')}: the amount is still on a ticket line of "
                         f"{str(ev.url)[:80]} ({ev.snippet[:80]!r})")
@@ -1369,6 +1391,7 @@ def _stored_prices_still_on_page(old: List[Dict[str, Any]], kept: List[Dict[str,
     (_amount_key) absent from the kept set, no static rule fails (tier_static_reason / centre charge), not the twin of a
     proposal refused tonight as junk (_refused_as_junk), and still shown on tonight's pages (_stored_tier_still_on_page)."""
     kept_amounts = {k for k in map(_amount_key, kept) if k is not None}
+    net = len(kept) <= len(old)                              # OR-FW7 (M1): never for a LARGER read (see the note above)
     out = []
     closed = None
     for x in old:
@@ -1380,7 +1403,7 @@ def _stored_prices_still_on_page(old: List[Dict[str, Any]], kept: List[Dict[str,
             continue
         if closed is None:
             closed = _blank_lines_closed(ctx)
-        if _stored_tier_still_on_page(x, conf, ctx, closed):
+        if _stored_tier_still_on_page(x, conf, ctx, closed, net):
             out.append(x)
     return out
 

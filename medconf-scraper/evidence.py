@@ -399,7 +399,8 @@ def _amount_of(value, currency):
     return value, currency, None
 
 
-_FREE_RX = re.compile(r"\bfree(?:\s+of\s+charge)?\b|\bno\s+charge\b|\bcomplimentary\b|\bno\s+fee\b|\bfoc\b", re.I)
+_FREE_RX = re.compile(r"\bfree(?:\s+of\s+charge)?\b|\bno\s+charge\b|\bcomplimentary\b|\bno\s+fee\b|\bfoc\b|"
+                      r"\bno\s+(?:registration|attendance|delegate|conference|course)\s+fees?\b", re.I)   # OR-FW7: + "no registration fee"
 # OR-FW5 (BTS #3598 'Registration · Free' on a sold-out "COURSE FEE: £399" page): a free word that says nothing about the
 # ticket ("feel free to contact us", "free to download", "gluten-free", "free parking") is no evidence of a £0 price
 _FREE_NOT_PRICE_RX = re.compile(
@@ -441,21 +442,65 @@ def _money_label(text: str, start: int, end: int, label: Optional[str], grid_row
 
 
 _ZERO_CONTEXT_RX = re.compile(r"\b(?:registration|register|fees?|costs?|charges?|prices?|admission|attend\w*|entry)\b", re.I)
+_EVENT_NOUNS = (r"(?:event|course|meeting|conference|congress|webinar|workshop|symposium|session|seminar|masterclass|lecture|"
+                r"programme|program|study\s+day|training|summit)")
+# OR-FW7 (H1): a direct statement that THIS event / its registration costs nothing ("This event is free of charge",
+# "the course is completely free"); L1: "This webinar is free to join" / "Registration is free to join" - the only
+# "free to join" that is a price ("members are free to join the society" stays a permission, _FREE_NOT_PRICE_RX)
+_ZERO_EVENT_FREE_RX = re.compile(r"\b" + _EVENT_NOUNS + r"\s+(?:is|will\s+be)\s+(?:completely\s+|entirely\s+|totally\s+|"
+                                 r"absolutely\s+)?free\b", re.I)
+# OR-FW7 (H1, Level 2): "free for <someone>" restricts the free price to a group ("free of charge for NHS staff"), unless
+# the group is everyone ("free for all delegates") or the phrase names the event ("no registration fee for this meeting")
+_ZERO_FOR_SOMEONE_RX = re.compile(r"\W*(?:to\s+(?:attend|join)\s+)?for\s+(?!all\b|everyone\b|everybody\b|anyone\b|any\b|"
+                                  r"(?:this|the)\s+" + _EVENT_NOUNS + r"\b)", re.I)
+_NO_REG_FEE_RX = re.compile(r"no\s+(?:registration|attendance|delegate|conference|course)\s+fees?", re.I)
+_FREE_TO_JOIN_RX = re.compile(r"\b(?:registration|attendance|admission|entry|" + _EVENT_NOUNS[3:-1] + r")\s+(?:is|are|will\s+be)\s+"
+                              r"(?:completely\s+|entirely\s+|totally\s+|absolutely\s+)?(free)\s+to\s+(?:join|attend)\b", re.I)
+# OR-FW7 (H1, Level 2): a line that names a category other than "registration in general" - press, children, accompanying
+# persons, exhibition visitors, catering, parking, a ticket category (members, students ...), virtual / recorded access - is
+# no evidence that a GENERIC £0 tier ('Registration · Free', 'Free') is the event's price: "Press Representatives | Free of
+# charge" beside €450 / €650 rows made 109 events show "Free" on 2026-10-27. The whole line is tested (stricter than the
+# text before the free word: "Registration is free for members" is a member rate, not a free event).
+_ZERO_OTHER_CATEGORY_RX = re.compile(
+    r"\b(?:press|media|journalists?|child(?:ren)?|kids?|infants?|babies|under[- ]?\d+s?|accompanying|accompanied|partners?|"
+    r"spouses?|guests?|exhibition|exhibitors?|exhibits?|visitors?|lunch(?:es)?|refreshments?|coffee|tea|catering|"
+    r"breakfasts?|dinners?|receptions?|drinks|parking|car\s+park|posters?|printing|wi-?fi|cloakroom|cr[e\u00e8]che|childcare|"
+    r"shuttles?|transfers?|transport|accommodation|hotels?|sponsors?|industry|members?|membership|non-?members?|students?|"
+    r"trainees?|nurses?|residents?|juniors?|seniors?|retired|emerit\w*|speakers?|faculty|chairs?|moderators?|presenters?|"
+    r"invited|volunteers?|honorary|patients?|carers?|live-?stream\w*|on[- ]demand|recordings?|"
+    r"(?:virtual|online|remote)\s+(?:attendance|access|participation|delegates?|tickets?|registration|option))\b", re.I)
 
 
-def _zero_label(text: str, start: int, end: int, toks: Optional[List[str]]) -> Tuple[bool, Optional[str]]:
-    """OR-FW5: the label test of a £0 / free amount (see _iter_money): one of the label's words (distinctive or generic,
-    its "Free" removed) on the amount's line or the 3 lines above; with no word left, a registration / fee / attend word."""
+def _zero_label(text: str, start: int, end: int, toks: Optional[List[str]],
+                generic: Optional[List[str]] = None) -> Tuple[bool, Optional[str]]:
+    """OR-FW5: the label test of a £0 / free amount (see _iter_money). A label with a DISTINCTIVE word (its "Free" removed;
+    'Trainees · Free'): one of the label's words on the amount's line or the 3 lines above (`toks`). OR-FW7 (H1): a label
+    with only GENERIC words left ('Registration · Free', 'Free', 'Free of charge'; `toks` None, `generic` = its generic
+    words) claims the EVENT is free: the free word / £0 must sit on a line that names no other category
+    (_ZERO_OTHER_CATEGORY_RX) and, on that SAME line, a registration / fee / attend word or one of the label's generic
+    words, or a direct statement about the event (_ZERO_EVENT_FREE_RX); "free for <a group>" never counts unless the
+    group is everyone (_ZERO_FOR_SOMEONE_RX). A heading above never counts."""
     ls, le = _line_bounds(text, start)
-    segments = [text[ls:start], text[end:le]] + [text[a:b] for a, b in _prev_lines(text, ls, 3)]
-    for seg in segments:
-        if toks:
+    if toks:
+        segments = [text[ls:start], text[end:le]] + [text[a:b] for a, b in _prev_lines(text, ls, 3)]
+        for seg in segments:
             hit = _tokens_in(seg, toks)
-        else:
-            m = _ZERO_CONTEXT_RX.search(seg)
-            hit = m.group(0) if m else None
+            if hit:
+                return True, hit
+        return False, None
+    line = text[ls:le]
+    if _ZERO_OTHER_CATEGORY_RX.search(line) or _ZERO_FOR_SOMEONE_RX.match(text[end:le]):
+        return False, None
+    for seg in (text[ls:start], text[end:le]):
+        m = _ZERO_CONTEXT_RX.search(seg)
+        hit = m.group(0) if m else _tokens_in(seg, generic or ())
         if hit:
             return True, hit
+    if _NO_REG_FEE_RX.fullmatch(text[start:end]):          # "There is no registration fee" names it itself
+        return True, text[start:end]
+    m = _ZERO_EVENT_FREE_RX.search(line)
+    if m:
+        return True, m.group(0)
     return False, None
 
 
@@ -492,6 +537,7 @@ def _iter_money(field, value, corpus, label_hint, currency):
     except (TypeError, ValueError):
         return
     zero_toks: Optional[List[str]] = None
+    zero_gen: List[str] = []
     if amount == 0:
         # OR-FW5: a free tier's own "Free" never evidences itself - the free word must sit next to the label's OTHER words,
         # generic ones included ('Registration · Free' needs "registration" near it: "Few tickets left / Free" in another
@@ -500,7 +546,8 @@ def _iter_money(field, value, corpus, label_hint, currency):
             label = " ".join(_FREE_RX.sub(" ", label).split()).strip(" \u00b7|:,-")
             label = label if re.search(r"[A-Za-z]{3}", label) else None
         dist, gen = label_tokens(label or "")
-        zero_toks = dist + gen
+        zero_toks = (dist + gen) if dist else None      # OR-FW7: no distinctive word left -> the strict generic rule
+        zero_gen = gen
     for e in corpus:
         text = _clean(e.text)
         head = text[:4000]
@@ -508,12 +555,13 @@ def _iter_money(field, value, corpus, label_hint, currency):
         for lstart, line, found in _line_amounts(text, structured):
             if amount == 0:
                 not_price = [x.span() for x in _FREE_NOT_PRICE_RX.finditer(line)]
+                join_ok = {x.start(1) for x in _FREE_TO_JOIN_RX.finditer(line)}      # OR-FW7 L1
                 for m in _FREE_RX.finditer(line):
-                    if any(a <= m.start() < b or m.start() <= a < m.end() for a, b in not_price):
+                    if m.start() not in join_ok and any(a <= m.start() < b or m.start() <= a < m.end() for a, b in not_price):
                         continue
                     s, en = lstart + m.start(), lstart + m.end()
                     ok, hit = (_money_label(text, s, en, label, False, structured) if structured
-                               else _zero_label(text, s, en, zero_toks))
+                               else _zero_label(text, s, en, zero_toks, zero_gen))
                     if ok:
                         yield _ev(field, value, text, s, en, e, "free", hit)
                 # fix wave 3: a literal zero amount ("$0", "£0.00") next to its label is evidence too (AACR Patient
@@ -531,7 +579,7 @@ def _iter_money(field, value, corpus, label_hint, currency):
                     continue
                 s, en = lstart + mny.span[0], lstart + mny.span[1]
                 if amount == 0 and not structured and not grid_row:
-                    ok, hit = _zero_label(text, s, en, zero_toks)
+                    ok, hit = _zero_label(text, s, en, zero_toks, zero_gen)
                 else:
                     ok, hit = _money_label(text, s, en, label, grid_row, structured)
                 if ok:

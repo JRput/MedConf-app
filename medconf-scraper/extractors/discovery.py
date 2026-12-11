@@ -1228,13 +1228,34 @@ def _slug_tokens(url: str) -> List[str]:
     return [t for t in _TOKEN_SPLIT_RE.split(_SLUG_EXT_RE.sub("", seg)) if t]
 
 
+def _slug_place_tail(row: dict, tail: List[str]) -> bool:
+    """OR-FW7 (M3, Level 2): the event slug's remainder after the shared run may only be empty or the row's own place:
+    every token in the row's city / venue (stored or extracted: 'acpgbi_2027_annual_meeting_brighton', city Brighton);
+    with no city and no venue on the row, the remainder as a whole must be a gazetteer place (location.is_known_place) that
+    the row title names. A sibling sub-event ('..._annual_meeting_gala_dinner', '..._trainees_session') is never the
+    meeting the shared run names, so its slug claims none of the meeting's pages."""
+    if not tail:
+        return True
+    place = set(" ".join(_norm(row.get(k)) for k in ("city", "venue_name")).split())
+    if place:
+        return all(t in place for t in tail)
+    phrase = " ".join(tail)
+    if not _has(_norm(row.get("conference_name")), _norm(phrase)):
+        return False
+    try:
+        import location
+        return location.is_known_place(phrase)
+    except Exception:  # noqa: BLE001 - unsure: no STRONG identity
+        return False
+
+
 def _own_slug_subpage(row: dict, url: str, html: str, own: List[Tuple[str, str]], others: List[str]) -> bool:
     """OR-FW6 (Level 2): a same-host page whose file name is the event's OWN slug run plus allow-listed section words only
     (ACPGBI: event /events/1829/acpgbi_2027_annual_meeting_brighton -> /acpgbi_2027_annual_meeting_call_for_abstracts.aspx).
     All of: the leading tokens shared by the page slug and the event slug number >= OWN_SLUG_MIN_RUN, include one of the
     row's years and at least two non-number tokens (never the organiser acronym + year alone); the page slug's remainder
     is section words only (SECTION_PHRASES); the event slug's remainder has no event-type word (a page of the meeting is
-    not the meeting's workshop); the row title AND the page's main heading both contain the shared run as a phrase; no
+    not the meeting's workshop) and, OR-FW7, is empty or the row's own place only (_slug_place_tail); the row title AND the page's main heading both contain the shared run as a phrase; no
     other shell title of the source contains it (two rows sharing the run -> neither, fail closed)."""
     page = _slug_tokens(url)
     title_n = _norm(row.get("conference_name"))
@@ -1253,6 +1274,8 @@ def _own_slug_subpage(row: dict, url: str, html: str, own: List[Tuple[str, str]]
         if n < OWN_SLUG_MIN_RUN or not rest or not any(t in years for t in run):
             continue
         if sum(1 for t in run if not t.isdigit()) < 2 or any(t in EVENT_TYPE_WORDS for t in ev[n:]):
+            continue
+        if not _slug_place_tail(row, ev[n:]):               # OR-FW7 (M3): a sibling sub-event's slug is not the meeting's
             continue
         run_n = _norm(" ".join(run))
         if not (_has(title_n, run_n) and any(_has(h, run_n) for h in heads)):

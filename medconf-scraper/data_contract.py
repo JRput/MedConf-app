@@ -187,7 +187,8 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-11.1"   # OR-FW5: online-with-venue / site-wide abstract / free tier / note line; stored-price net
+CONTRACT_VERSION = "2026-12-11.2"   # OR-FW7: generic free tier same-line rule; net size / £0 / note lines; online statement; own-slug remainder
+# 2026-12-11.1 OR-FW5: online-with-venue / site-wide abstract / free tier / note line; stored-price net
 # 2026-12-10.4 OR-FW4: a closed-call line counts only on an identified own page / for this edition
 # 2026-12-10.3 OR-FW3: a normaliser-refused proposal / a default False never replaces a stored value
 # 2026-12-10.2 OR-FW1: CPD cap never removes a stored value; footer rule needs a different labelled city
@@ -775,12 +776,24 @@ def _page_says_online(ctx: "ContractContext") -> bool:
 _BOOKING_WORD_RX = re.compile(r"\b(?:regist\w*|book\w*|pay\w*|purchas\w*|submi\w*|apply|applications?|tickets?|order\w*)\b", re.I)
 # OR-FW5 (Level 2): the title names the event online as a segment of its own ("AAC Training Days - online", "(Virtual)")
 _TITLE_ONLINE_SEGMENT_RX = re.compile(r"(?:^|[-–—|:(\[]\s*)(?:online|virtual)\s*(?:[)\]]|$|[-–—|:])", re.I)
+# OR-FW7 (M2, Level 2): of the _COURSE_ONLINE_RX phrases (the set 0d18df5 accepted - never widened, so no stored place goes
+# that 0d18df5 kept), only a statement about THIS event counts, never an incidental mention ("Explore our webinars and
+# online courses", "Related: FDI webinar series", "also available as an e-learning course afterwards" on FDI #3713 must
+# not null the stored Phnom Penh): a noun phrase (webinar, online course, virtual classroom, e-learning course) must be
+# singular with a determiner ("this / the / a / an" up to two words before: "Join us for an informative webinar"); no
+# phrase may sit beside an aside word (our, related, other, also, explore ...) or before series / recordings / also.
+_ONLINE_NOUN_PHRASE_RX = re.compile(r"(?:online\s+(?:course|programme|instructor\s+programme)|virtual\s+(?:course|classroom)|"
+                                    r"e-?learning\s+course|webinars?)", re.I)
+_ONLINE_DETERMINER_RX = re.compile(r"\b(?:this|the|an?)\s+(?:[\w'-]+\s+){0,2}$", re.I)
+_ONLINE_ASIDE_BEFORE_RX = re.compile(r"\b(?:our|related|other|more|upcoming|previous|past|also|explore|browse|see|view|"
+                                     r"further|latest)\b", re.I)
+_ONLINE_ASIDE_AFTER_RX = re.compile(r"^\W*(?:series|recordings?|library|archive|catalogue|also|afterwards|on[- ]demand)\b", re.I)
 
 
 def _says_online(w: "_Work") -> bool:
     """OR-FW5 (Level 2): the event POSITIVELY says it is online - its stored title names it online (location.py's shared
     title markers: webinar, e-learning, virtual conference ...; or an 'online' / 'virtual' title segment), or the MAIN content
-    (when known; else the text) of an own_page / STRONG page says so (_COURSE_ONLINE_RX) while no text of those pages has
+    (when known; else the text) of an own_page / STRONG page says so (_COURSE_ONLINE_RX; OR-FW7: a statement about THIS event) while no text of those pages has
     face-to-face wording. Only then may rule (e) remove a STORED venue / city; "book online" is no such statement."""
     title = str(w.old.get("conference_name") or w.merged().get("conference_name") or "")
     try:
@@ -794,8 +807,22 @@ def _says_online(w: "_Work") -> bool:
     pages = [e for e in w.ctx.corpus if e.identity in _evidence.IDENTITIES_OK and e.kind != "structured" and (e.text or "").strip()]
 
     def online(t: str) -> bool:
-        # "Registration is online only" / "book online" names how to book, not how the event is held
-        return any(not _BOOKING_WORD_RX.search(t[max(0, m.start() - 40):m.start()]) for m in _COURSE_ONLINE_RX.finditer(t))
+        # "Registration is online only" / "book online" names how to book, not how the event is held; OR-FW7 (M2): only a
+        # statement about THIS event counts - not "our webinars", "webinar series", "also available as"
+        for m in _COURSE_ONLINE_RX.finditer(t):
+            before = t[max(0, m.start() - 40):m.start()]
+            if _BOOKING_WORD_RX.search(before):
+                continue
+            line_before = t[t.rfind("\n", 0, m.start()) + 1:m.start()]
+            if _ONLINE_ASIDE_BEFORE_RX.search(line_before[-60:] + " " + m.group(0)):
+                continue
+            if _ONLINE_ASIDE_AFTER_RX.search(t[m.end():m.end() + 40]):
+                continue
+            if _ONLINE_NOUN_PHRASE_RX.fullmatch(m.group(0)) and (
+                    m.group(0).lower().endswith("webinars") or not _ONLINE_DETERMINER_RX.search(line_before)):
+                continue
+            return True
+        return False
     return (any(online(e.main if e.main is not None else e.text) for e in pages)
             and not any(_FACE_TO_FACE_RX.search(e.text or "") for e in pages))
 
