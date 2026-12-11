@@ -162,3 +162,8 @@ def test_description_rewrite_is_still_off_everywhere():
             envs.append(job.get("env") or {})
             envs += [s.get("env") or {} for s in job.get("steps", [])]
         assert all("DESCRIPTION_REWRITE" not in e for e in envs), p.name
+
+
+def test_scrape_runs_are_serialised_and_never_cancelled():
+    # FR4-b: a nightly run queues behind a long manual recheck instead of overlapping it (tier replace is not CAS)
+    assert SCRAPE["concurrency"] == {"group": "scrape-sources", "cancel-in-progress": False}

@@ -106,14 +106,21 @@ def normalise_title(title: Any) -> str:
 _NON_SPONSOR_RX = re.compile(r"(?i)\bnon[- ]?(?:sponsor|exhibitor)s?\b|\bnot (?:sponsor|exhibit)\w*")
 
 
-def fee_label_denied(label: Any, row: Optional[dict] = None) -> bool:
+def _amt(v: Any) -> Optional[float]:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def fee_label_denied(label: Any, row: Optional[dict] = None, amount: Optional[float] = None) -> bool:
     """True when a tier label names something that is not a ticket category: fee_rules.deny_reason, the one deny-list the
     contract writer and this scan share (phrases that only describe what a genuine ticket includes - '(incl. networking
     dinner)' - or who it is for - 'non-sponsors rate' - are removed first by fee_rules; a social event may sell dinner tickets)."""
     if not label:
         return False
     text = _NON_SPONSOR_RX.sub(" ", str(label))
-    return fee_rules.deny_reason(text, social_event=fee_rules._is_social(row)) is not None
+    return fee_rules.deny_reason(text, social_event=fee_rules._is_social(row), amount=amount) is not None
 
 
 def last_date(row: dict, sessions: list[dict]) -> Optional[date]:
@@ -207,7 +214,7 @@ def scan(live: list[dict], sessions: list[dict], tiers: list[dict], archived_cou
     # fee labels
     for t in tiers:
         r = live_by_id.get(t.get("conference_id"))
-        if r is not None and fee_label_denied(t.get("tier_label"), r):
+        if r is not None and fee_label_denied(t.get("tier_label"), r, _amt(t.get("price_gbp"))):
             found["fee_label_denylist"][_sid(r)].add(r["id"])
 
     # the same abstract deadline on >= 5 live events of one source

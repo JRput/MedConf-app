@@ -637,7 +637,7 @@ class AdvanceHeExtractor(BaseExtractor):
         prod = re.sub(r"\s+", " ", prod).strip(" -–:()")
         label = f"{prod} · {cat}" if prod else cat
         years = fee_rules.event_years_of(conf or {"conference_name": title})
-        ok, code, detail = fee_rules.label_verdict(label, event_years=years, in_fee_table=True)
+        ok, code, detail = fee_rules.label_verdict(label, event_years=years, in_fee_table=True, amount=price)
         if not ok:
             return False, f"{code}: {detail}"
         if price >= fee_rules.SWEEP_MIN_AMOUNT:

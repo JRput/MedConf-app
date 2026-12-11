@@ -107,3 +107,49 @@ def test_price_swing_flag_and_render():
 def test_tier_added_when_unchanged_has_no_change():
     s = snap([row(1, tiers=[tier("A", 10, eb="2027-01-01")])])
     assert S.diff_snapshots(s, s, [])["changes"] == []
+
+
+def test_scope_all_lists_archive_moves_with_reasons():
+    b = snap([row(1, archived=True), row(2, archived=False), row(3, archived=False)], "all")
+    a = snap([row(1, archived=False), row(2, archived=True), row(3, archived=False)], "all")
+    d = S.diff_snapshots(b, a, [q("conferences", 2, "archived", "PAST_EVENT")])
+    by = {c["id"]: c for c in d["changes"]}
+    assert set(by) == {1, 2} and by[1]["field"] == "archived" and (by[1]["before"], by[1]["after"]) == (True, False)
+    assert "PAST_EVENT" in by[2]["reason"] and by[1]["reason"] == S.NO_REASON
+    assert d["new_rows"] == [] and d["left_scope"] == []
+    md = S.render_md(d, "r")
+    assert md.splitlines()[0].endswith("scope: all") and "archived" in md
+
+
+def test_live_scope_report_states_scope_and_caveat():
+    d = S.diff_snapshots(snap([row(1)]), snap([row(1)]), [])
+    md = S.render_md(d, "r")
+    assert md.splitlines()[0].endswith("scope: live") and "use scope all" in md
+
+
+class _Q:
+    def __init__(self, data, cap):
+        self.data, self.cap, self.calls = data, cap, 0
+
+    def range(self, a, b):
+        self.a, self.b = a, b
+        return self
+
+    def execute(self):
+        class R:
+            pass
+        r = R()
+        r.data = self.data[self.a:min(self.b + 1, self.a + self.cap)]
+        return r
+
+
+def test_paging_survives_server_cap_below_page_size():
+    data = [{"id": i} for i in range(1730)]
+    q_ = _Q(data, 500)
+    assert S._page_all(lambda: q_) == data
+
+
+def test_paging_empty_table_and_exact_multiple():
+    assert S._page_all(lambda: _Q([], 1000)) == []
+    data = [{"id": i} for i in range(2000)]
+    assert S._page_all(lambda: _Q(data, 1000)) == data

@@ -147,11 +147,13 @@ Location / format:  LOCATION_FORMAT_FROM_TEXT (event_format set 'online' by loca
                     footer / registered-office lines AND the page states another place under a place label: null).
                     A null an extractor writes is attributed to the rule that justifies it (COURSE_CARRY_IN /
                     COURSE_MULTI_CITY_PARENT), never the generic 'nulled'.
-                    KEPT_MORE_COMPLETE (FR3, owner review 2026-12-11): a NEW venue_name / city that names the SAME place as
-                    the stored value but less completely (its words a subset of the stored ones - "Newcastle" for "Newcastle
-                    upon Tyne" - or a street-address fragment for a named building in the same city) is refused and the
-                    stored value stays (dropped from the patch, logged / counted, NO quarantine copy - nothing stored is
-                    removed); a different place (another city / country / region, another named venue) still replaces.
+                    KEPT_MORE_COMPLETE (FR3 / FR3-b, owner review 2026-12-11): a NEW venue_name / city shaped as a less
+                    complete name of the stored place ("Newcastle" for "Newcastle upon Tyne", the bare town for a named
+                    venue, a street fragment for a named building) is refused and the stored value stays ONLY when an
+                    own_page / STRONG line prints the incoming value together with every extra word of the stored one and no
+                    such line resolves the incoming value to another city / region / country (dropped from the patch,
+                    logged / counted, NO quarantine copy); otherwise it replaces as before. A chrome / sentence stored value
+                    is never kept by it.
 Evidence:           NO_EVIDENCE (venue_name, city, abstract_deadline, cpd_points; refuses a NEW value - OR-TA: a stored value is
                     never removed for it, it is flagged STORED_VALUE_KEPT_UNCONFIRMED; fees use FEE_NO_EVIDENCE). Setting
                     NULL never needs evidence. A course's own future sessions evidence its parent venue / city.
@@ -1276,29 +1278,45 @@ def _location_rules(w: _Work) -> None:
 
 
 # ---------------------------------------------------------------- FR3: keep the more complete venue / city
-# Level 2 definitions (owner review 2026-12-11, "Keep the fuller value unless the page shows a different place"):
-#  * place words = the folded value's words without articles / prepositions ("the", "in", "of", "de" ...).
-#  * CITY "less complete": the new place words are a proper subset of the stored ones ("Newcastle" < "Newcastle upon Tyne").
-#    It is still a DIFFERENT place - and replaces - when the write's own region / country evidence (the patch's region /
-#    country, resolved by location.normalise WITHOUT the stored country as a prior) names another country, or a canonical
-#    region other than the stored one ("Newcastle" + New South Wales vs Newcastle upon Tyne, UK).
-#  * VENUE: a different place when the city that lands differs from the stored city (neither's words within the other's),
-#    or the two venues resolve (location.normalise) to different cities. Within the same city it is "less complete" when its
-#    place words are a proper subset of the stored ones ("Sophia Antipolis" < "the European Heart House in Sophia
-#    Antipolis"), or it is a street-address fragment (a house number / road word, no venue word such as hotel / centre /
-#    headquarters) while the stored venue names a building and holds no street address of its own ("Sq. de Meeus 18" for
-#    "European Society of Pathology Headquarters, Brussels"). Anything else - another named venue ("Olympia London" for
-#    "ExCeL London"), a fuller value ("Royal Society of Medicine, 1 Wimpole Street, London" for "London"), another street -
-#    replaces.
-#  * Out of scope (behaviour unchanged): an online marker on either side (LOCATION_MARKER_VENUE owns it), a value a specific
-#    rule already nulled, an empty stored value, and a course's parent place DERIVED from its future sessions
-#    (session_evidence: scraper._derive_session_place).
+# Owner (2026-12-11): "Keep the fuller value unless the page shows a different place." FR3-b (blind review): the stored
+# value is kept ONLY when tonight's page still supports it - a word subset alone proves nothing (a junk stored value, or a
+# real move to a venue whose name nests in the old one). Level 2 definitions:
+#  * place words = the folded value's words without articles / prepositions ("the", "in", "of", "de" ...); the stored
+#    value's EXTRA words = its place words that the incoming value does not have.
+#  * the incoming value is a CANDIDATE for "less complete" when -
+#      city:  its place words are a proper subset of the stored city's ("Newcastle" for "Newcastle upon Tyne");
+#      venue: its place words are a proper subset of the stored venue's; or it is only the city name (the city that lands /
+#             the stored city: "Sophia Antipolis" for "European Heart House"); or it is a street-address fragment (house
+#             number / road word, no venue word) while the stored venue names a building and holds no street of its own.
+#  * the stored value must not look like page chrome or a sentence (menu / booking / "please note ... parking" words, or
+#    more than 12 place words) - such a value is not "fuller", it is junk.
+#  * PAGE SUPPORT: a line of an own_page / STRONG text (_place_lines: main content, registered-office lines left out - unless
+#    only the stored value's own words, e.g. 'Headquarters', excluded it) prints the incoming value AND every extra word of
+#    the stored value ("...held at the European Heart House in Sophia Antipolis, France").
+#  * DIFFERENT PLACE: no line that prints the incoming value may resolve it (location.normalise with that line as the
+#    address) to a city / region / country other than the stored one ("Newcastle, New South Wales, Australia", "Perth,
+#    Scotland", "Sutton, Surrey"); a venue also needs the city that lands to be the stored city.
+#  Kept: the incoming value is dropped (KEPT_MORE_COMPLETE, logged / counted, no quarantine copy); the evidence rules then
+#  judge the stored value (evidenced, or flagged stored_value_kept_unconfirmed). Anything else falls through to today's
+#  replace (quarantine 'replaced'). With no own_page / strong text nothing is kept by this rule (today's behaviour: an
+#  unevidenced new value is refused by NO_EVIDENCE anyway).
+#  Out of scope (unchanged): online markers on either side (LOCATION_MARKER_VENUE), a value a specific rule already nulled,
+#  an empty stored value, a course's parent place DERIVED from its future sessions (session_evidence).
 _PLACE_STOP = frozenset({"the", "in", "at", "of", "and", "a", "an", "on", "de", "du", "des", "la", "le", "les", "di", "del",
                          "der", "den", "von", "van", "y", "e", "et"})
 _ADDRESS_WORDS = frozenset({"street", "st", "road", "rd", "lane", "ln", "avenue", "ave", "av", "square", "sq", "way", "drive",
                             "dr", "close", "gardens", "terrace", "crescent", "row", "court", "boulevard", "blvd", "bd", "place",
                             "pl", "walk", "strasse", "str", "rue", "via", "calle", "plaza", "piazza", "platz", "straat",
                             "laan", "weg", "plein", "gasse", "allee", "quai", "chaussee"})
+# words that never belong to a place name: navigation / booking chrome and sentence words (a stored value holding one is
+# junk read off the page, not a fuller name)
+_NOT_PLACE_WORDS = frozenset({
+    "venue", "venues", "accommodation", "travel", "contact", "us", "please", "note", "parking", "limited", "is", "are", "was",
+    "were", "will", "be", "been", "this", "that", "these", "those", "for", "menu", "home", "login", "log", "sign", "register",
+    "registration", "book", "booking", "tickets", "ticket", "news", "about", "brings", "together", "programme", "program",
+    "agenda", "speakers", "sponsors", "click", "here", "read", "more", "view", "map", "directions", "nurses", "professionals",
+    "our", "your", "we", "you", "it", "has", "have", "can", "may", "should", "must", "event", "events"})
+_MAX_PLACE_WORDS = 12
 
 
 def _place_words(v) -> List[str]:
@@ -1330,48 +1348,98 @@ def _venue_word(words: List[str]) -> bool:
     return any(t in vw for t in words)
 
 
-def _resolved(venue, city, region, country) -> Tuple[Optional[str], Optional[str]]:
-    """(country, canonical region) location.normalise resolves for these values; (None, None) when it cannot tell."""
-    try:
-        import location
-        res = location.normalise(venue, city, region, None, None, None, prior_country=country)
-        return res.country or None, res.region or None
-    except Exception:  # noqa: BLE001
-        return None, None
-
-
-def _city_less_complete(w: "_Work", stored, new) -> bool:
-    if not _proper_subset(_place_words(new), _place_words(stored)):
-        return False
-    # the write's own place evidence (region / country it carries), never the stored country as a prior
-    p_region = w.patch.get("region") if w.patch.get("region") not in (None, "") else None
-    p_country = w.patch.get("country") if w.patch.get("country") not in (None, "") else None
-    n_country, n_region = _resolved(w.cur("venue_name"), new, p_region, p_country)
-    s_country, s_region = _resolved(w.old.get("venue_name"), stored, w.old.get("region"), w.old.get("country"))
-    s_country = w.old.get("country") or s_country
-    if n_country and s_country and n_country != s_country:
-        return False                                           # Newcastle, New South Wales is not Newcastle upon Tyne
-    if p_region and n_region and s_region and n_region != s_region:
-        return False                                           # another region of the same country: another place
-    return True
-
-
-def _venue_less_complete(w: "_Work", stored, new) -> bool:
-    city_now, city_stored = w.cur("city"), w.old.get("city")
-    if city_now not in (None, "") and city_stored not in (None, "") and not _same_city_words(city_now, city_stored):
-        return False                                           # the event moved town: its venue moves with it
-    c_new, c_stored = _city_of(new), _city_of(stored)
-    if c_new and c_stored and not _same_city_words(c_new, c_stored):
-        return False                                           # the two venues lie in different cities
+def _candidate_less_complete(w: "_Work", f: str, stored: str, new: str) -> bool:
+    """The incoming value is shaped like a less complete name of the stored one (see the block above). Shape only - the
+    page decides (_page_supports_stored)."""
     nw, sw = _place_words(new), _place_words(stored)
     if _proper_subset(nw, sw):
         return True
-    # a street-address fragment for a named building: the building stays (unless the stored value has its own street)
+    if f != "venue_name":
+        return False
+    town = w.cur("city") or w.old.get("city")
+    if town and set(nw) and set(nw) <= set(_place_words(town)):
+        return True                                            # the venue is only the city's name
     return bool(_address_parts(nw)) and not _venue_word(nw) and _venue_word(sw) and not _address_parts(sw)
 
 
+def _junk_place(stored: str, new: str) -> bool:
+    words = re.findall(r"[a-z0-9]+", _fold_value(stored))
+    extra = set(words) - set(re.findall(r"[a-z0-9]+", _fold_value(new)))
+    return bool(extra & _NOT_PLACE_WORDS) or len(_place_words(stored)) > _MAX_PLACE_WORDS
+
+
+def _place_lines(e: EvidenceText, stored: str) -> List[str]:
+    """evidence._place_text's lines (main content when known; registered-office / company-number / head-office / copyright
+    lines and the line under a label-only one left out), except that a line excluded ONLY by words the stored value itself
+    holds stays ("European Society of Pathology Headquarters, Sq. de Meeus 18": the headquarters IS the stored venue)."""
+    own = set(re.findall(r"[a-z0-9]+", _fold_value(stored)))
+    rx = _evidence._EXCLUDED_PLACE_LINE_RX
+    out, blank_next = [], False
+    for ln in _evidence._clean(e.main if e.main is not None else e.text).split("\n"):
+        hits = [m.group(0) for m in rx.finditer(ln)]
+        own_only = bool(hits) and all(set(re.findall(r"[a-z0-9]+", _fold_value(h))) <= own for h in hits)
+        if blank_next or (hits and not own_only):
+            label_only = bool(hits) and (ln.rstrip().endswith(":") or len(re.findall(r"[A-Za-z0-9]+", rx.sub(" ", ln))) <= 2)
+            blank_next = label_only and not blank_next
+            continue
+        out.append(ln)
+    return out
+
+
+def _lines_printing(ctx: "ContractContext", value: str, stored: str) -> List[str]:
+    """The place lines (_place_lines) of tonight's own_page / STRONG texts that print `value` (fold-compared, whole words)."""
+    want = _fold_value(value)
+    if len(want) < 2:
+        return []
+    rx = re.compile(r"(?<![a-z0-9])" + r"\s+".join(map(re.escape, want.split())) + r"(?![a-z0-9])")
+    out: List[str] = []
+    for e in ctx.corpus:
+        if e.identity not in ("own_page", "strong") or e.kind == "structured":
+            continue
+        out += [ln for ln in _place_lines(e, stored) if ln.strip() and rx.search(_fold_value(ln))]
+    return out
+
+
+def _resolve(venue, city, region, address, country=None) -> Tuple[Optional[str], Optional[str], Optional[str]]:
+    """(city, region, country) location.normalise resolves; Nones when it cannot tell."""
+    try:
+        import location
+        res = location.normalise(venue, city, region, address, None, None, prior_country=country)
+        return res.city or None, res.region or None, res.country or None
+    except Exception:  # noqa: BLE001
+        return None, None, None
+
+
+def _differs(a: Tuple[Optional[str], Optional[str], Optional[str]], b: Tuple[Optional[str], Optional[str], Optional[str]]) -> bool:
+    (ac, ar, an), (bc, br, bn) = a, b
+    return bool((an and bn and an != bn) or (ar and br and ar != br) or (ac and bc and not _same_city_words(ac, bc)))
+
+
+def _page_supports_stored(w: "_Work", f: str, stored: str, new: str) -> bool:
+    """True when tonight's page shows the stored value is still the event's place and no line shows the incoming value is
+    another place (see the block above)."""
+    lines = _lines_printing(w.ctx, new, stored)
+    if not lines:
+        return False
+    o = w.old
+    if f == "city":
+        here = _resolve(o.get("venue_name"), stored, o.get("region"), None, o.get("country"))
+        there = [_resolve(None, new, None, ln) for ln in lines]
+    else:
+        city_now = w.cur("city")
+        if city_now not in (None, "") and o.get("city") not in (None, "") and not _same_city_words(city_now, o.get("city")):
+            return False                                       # the event moved town: its venue moves with it
+        here = _resolve(stored, o.get("city"), o.get("region"), None, o.get("country"))
+        there = [_resolve(new, None, None, ln) for ln in lines]
+    if any(_differs(t, here) for t in there):
+        return False                                           # the page places the incoming value elsewhere
+    extra = set(_place_words(stored)) - set(_place_words(new))
+    return any(extra <= set(re.findall(r"[a-z0-9]+", _fold_value(ln))) for ln in lines)
+
+
 def _completeness_rules(w: _Work) -> None:
-    """FR3 (see the block above): refuse a NEW venue_name / city that is a less complete name of the stored place."""
+    """FR3 (see the block above): refuse a NEW venue_name / city that is a less complete name of the stored place, when
+    tonight's page still prints the stored value's extra words beside it and shows no other place."""
     is_course = str(w.cur("event_type") or "") == "course"
     for f in ("city", "venue_name"):                           # city first: the venue rule reads the city that lands
         if not w.is_new(f):
@@ -1385,11 +1453,11 @@ def _completeness_rules(w: _Work) -> None:
             continue                                           # the same words (case / accents / punctuation)
         if is_course and session_evidence(f, new, w.ctx.sessions, w.ctx.today) is not None:
             continue                                           # a parent place derived from its sessions: unchanged
-        less = _safe(lambda _v: _city_less_complete(w, stored, new), None) if f == "city" else \
-            _safe(lambda _v: _venue_less_complete(w, stored, new), None)
-        if less:
-            w.reject(f, KEPT_MORE_COMPLETE, f"{new!r} names the same place less completely than the stored {stored!r}",
-                     mode="removed")
+        if not _safe(lambda _v: _candidate_less_complete(w, f, stored, new) and not _junk_place(stored, new)
+                     and _page_supports_stored(w, f, stored, new), None):
+            continue
+        w.reject(f, KEPT_MORE_COMPLETE, f"{new!r} names the stored {stored!r} less completely; the page still prints it",
+                 mode="removed")
 
 
 def _evidence_rules(w: _Work) -> None:

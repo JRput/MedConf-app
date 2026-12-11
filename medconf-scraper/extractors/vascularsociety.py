@@ -682,6 +682,13 @@ def deposit_tiers(text: str) -> List[Dict[str, Any]]:
 FREE_DEPOSIT_LABEL = "Registration · Free (refundable deposit)"
 
 
+def _free_near_deposit_table(body_html: str, table_start: int) -> bool:
+    """FR6-b (L3): the course is free only when a free phrase sits in the ~1200 characters of text just before the deposit
+    table (the prices / registration paragraph). The loose 'no charge' wording and the rest of the page never count."""
+    before = re.sub(r"\s+", " ", re.sub(r"(?s)<[^>]+>", " ", body_html[max(0, table_start - 2500):table_start]))[-1200:]
+    return bool(re.search(r"(?i)\b(?:free to attend|free of charge|free event|no registration fee)\b", before))
+
+
 def says_free(text: str) -> bool:
     return bool(re.search(r"(?i)\b(?:free to attend|free of charge|free event|free webinar|no registration fee|no charge)\b", text or ""))
 
@@ -946,13 +953,13 @@ class VascularSocietyExtractor(BaseExtractor):
     # ------------------------------------------------------------------ #
     def _extract_pricing(self, body_html: str, body: str) -> List[Dict[str, Any]]:
         tiers: List[Dict[str, Any]] = []
-        body_free = says_free(body)
         for tm in re.finditer(r"(?is)<table[^>]*>(.*?)</table>", body_html):
             rows = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", tm.group(1))
             grid = [[_clean(c) for c in re.findall(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>", r)] for r in rows]
             if len(grid) < 2 or not grid[0]:
                 continue
             if re.search(r"(?i)deposit", grid[0][0] or ""):
+                body_free = _free_near_deposit_table(body_html, tm.start())
                 # ASPIRE courses: free to attend, refundable deposit secures the place.
                 col = grid[0][1] if len(grid[0]) > 1 and grid[0][1] else "Refundable deposit"
                 for row in grid[1:]:

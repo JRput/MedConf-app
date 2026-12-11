@@ -1328,11 +1328,11 @@ def _amount_line_label(text: str, pos: int) -> str:
     return before
 
 
-def _junk_line(ev, social: bool) -> Optional[Tuple[str, str]]:
+def _junk_line(ev, social: bool, amount: Optional[float] = None) -> Optional[Tuple[str, str]]:
     """FW10b: the deny verdict (code, words) of the page line an amount was found on when it names a junk class, else None."""
     if ev is None or getattr(ev, "kind", None) == "structured" or getattr(ev, "source_text", None) is None:
         return None
-    d = fee_rules.deny_reason(_amount_line_label(ev.source_text, ev.pos), social_event=social)
+    d = fee_rules.deny_reason(_amount_line_label(ev.source_text, ev.pos), social_event=social, amount=amount)
     return d if d and d[0] in _JUNK_REFUSAL_CODES else None
 
 
@@ -1395,7 +1395,7 @@ def _stored_tier_still_on_page(t: Dict[str, Any], conf: Dict[str, Any], ctx, clo
         price = float(probe.get("price_gbp"))
         if data_contract.check_tiers([probe], conf, ctx).kept:
             ev, _why = data_contract._ticket_evidence(probe, label, price, cur, ctx, years, social)
-            d = _junk_line(ev, social)
+            d = _junk_line(ev, social, price)
             if d is None:
                 return True
             logger.info(f"stored tier {label[:40]!r} {probe.get('price_gbp')}: the page line is a {d[0]} line "
@@ -1404,7 +1404,7 @@ def _stored_tier_still_on_page(t: Dict[str, Any], conf: Dict[str, Any], ctx, clo
             return False
         ev, _why = data_contract._ticket_evidence(probe, "", price, cur, closed if closed is not None else _blank_lines_closed(ctx),
                                                   years, social,
-                                                  accept=lambda e: _junk_line(e, social) is None and not _note_line(e))
+                                                  accept=lambda e: _junk_line(e, social, price) is None and not _note_line(e))
         if ev is not None:
             logger.info(f"stored tier {label[:40]!r} {probe.get('price_gbp')}: the amount is still on a ticket line of "
                         f"{str(ev.url)[:80]} ({ev.snippet[:80]!r})")

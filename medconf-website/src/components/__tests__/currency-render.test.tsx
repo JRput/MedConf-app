@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { PricingTable } from '@/components/conferences/PricingTable'
+import { PricingTable, tierPriceText } from '@/components/conferences/PricingTable'
 import { SidebarPrice } from '@/components/event/EventSidebar'
 import type { PricingTier } from '@/lib/types'
 
@@ -22,6 +22,10 @@ describe('PricingTable currencies', () => {
     expect(html).toContain('Free')
     expect(html).toContain('refundable deposit')
     expect(html).not.toContain('£0')
+  })
+  it('FR6-b: the add-ons table uses the same price text - 0 is "Free", not "£0.00"', () => {
+    expect(tierPriceText(mk('1', 'Workshop (optional)', 0, 'GBP'))).toBe('Free')
+    expect(tierPriceText(mk('2', 'Workshop (optional)', 40, 'GBP'))).toBe('£40')
   })
   it('mixed table: each row uses its own currency', () => {
     const html = renderToStaticMarkup(<PricingTable tiers={[mk('1', 'UK', 100, 'GBP'), mk('2', 'US', 795, 'USD'), mk('3', 'Asia', 2500, 'SGD'), mk('4', 'Mystery', 40, null)]} />)

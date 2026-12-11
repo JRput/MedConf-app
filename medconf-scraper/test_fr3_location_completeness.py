@@ -1,4 +1,6 @@
-"""FR3 (owner review 2026-12-11): never replace a more complete stored venue / city with a less complete one.
+"""FR3 / FR3-b (owner review 2026-12-11): never replace a more complete stored venue / city with a less complete one -
+unless the page shows a different place. FR3-b (blind review): the stored value is kept only when tonight's own page still
+prints its extra words beside the incoming value and no page line resolves the incoming value to another place.
 
 "Never replace a more complete stored venue/city with a less complete one (ESC "European Heart House, Sophia Antipolis" ->
 "Sophia Antipolis"; BSR "Newcastle upon Tyne" -> "Newcastle"; ESP HQ -> street only). Keep the fuller value unless the page
@@ -60,58 +62,182 @@ def _kept(sb, stored, field, value, source_id, caplog):
     assert any(KMC in r.getMessage() and f".{field}" in r.getMessage() for r in caplog.records)
 
 
-# ============================================================================== KEEP the more complete stored value
+# ============================================================================== KEEP: the page still prints the fuller value
+
+ESC_URL = "https://www.escardio.org/Congresses-Events/ACNAP-Congress"
+ESC_LINE = "The congress is held at the European Heart House in Sophia Antipolis, France.\nVenue: Sophia Antipolis"
+
+
+def _esc_row(venue="European Heart House"):
+    return _row(id=1812, source_id=36, conference_name="ACNAP 2027", source_url=ESC_URL, venue_name=venue,
+                city="Sophia Antipolis", country="France")
+
 
 def test_1_esc_heart_house_is_not_replaced_by_the_bare_town(monkeypatch, caplog):
-    url = "https://www.escardio.org/Congresses-Events/ACNAP-Congress"
-    row = _row(id=1812, source_id=36, conference_name="ACNAP 2027", source_url=url,
-               venue_name="the European Heart House in Sophia Antipolis", city="Sophia Antipolis", country="France")
-    page = _page("ACNAP 2027", url, "Venue: Sophia Antipolis, France", "Date: 11 - 12 June 2027")
+    page = _page("ACNAP 2027", ESC_URL, ESC_LINE, "Date: 11 - 12 June 2027")
     with caplog.at_level(logging.INFO):
-        sb, stored = _write(monkeypatch, row, {"venue_name": "Sophia Antipolis"}, page)
-    _kept(sb, stored, "venue_name", "the European Heart House in Sophia Antipolis", 36, caplog)
+        sb, stored = _write(monkeypatch, _esc_row(), {"venue_name": "Sophia Antipolis"}, page)
+    _kept(sb, stored, "venue_name", "European Heart House", 36, caplog)
     assert stored["city"] == "Sophia Antipolis"
 
 
-def test_2_bsr_newcastle_upon_tyne_is_not_replaced_by_newcastle(monkeypatch, caplog):
-    url = "https://www.bsr.org.uk/events/paediatric-trainees-annual-meeting"
-    row = _row(id=3272, source_id=127, conference_name="Paediatric trainees annual meeting", event_type="course",
-               source_url=url, venue_name="Crowne Plaza Newcastle", city="Newcastle upon Tyne", country="United Kingdom")
-    page = _page("Paediatric trainees annual meeting", url, "Venue: Crowne Plaza Newcastle, Newcastle")
+def test_1b_esc_word_subset_form_is_kept_when_the_page_prints_it(monkeypatch, caplog):
+    page = _page("ACNAP 2027", ESC_URL, ESC_LINE, "Date: 11 - 12 June 2027")
     with caplog.at_level(logging.INFO):
-        sb, stored = _write(monkeypatch, row, {"city": "Newcastle"}, page)
+        sb, stored = _write(monkeypatch, _esc_row("the European Heart House in Sophia Antipolis"),
+                            {"venue_name": "Sophia Antipolis"}, page)
+    _kept(sb, stored, "venue_name", "the European Heart House in Sophia Antipolis", 36, caplog)
+
+
+BSR_URL = "https://www.bsr.org.uk/events/paediatric-trainees-annual-meeting"
+
+
+def _bsr_row():
+    return _row(id=3272, source_id=127, conference_name="Paediatric trainees annual meeting", event_type="course",
+                source_url=BSR_URL, venue_name="Crowne Plaza Newcastle", city="Newcastle upon Tyne", country="United Kingdom")
+
+
+def test_2_bsr_newcastle_upon_tyne_is_not_replaced_by_newcastle(monkeypatch, caplog):
+    page = _page("Paediatric trainees annual meeting", BSR_URL,
+                 "Venue: Crowne Plaza Newcastle, Stephenson Quarter, Newcastle upon Tyne NE1 3SA")
+    with caplog.at_level(logging.INFO):
+        sb, stored = _write(monkeypatch, _bsr_row(), {"city": "Newcastle"}, page)
     _kept(sb, stored, "city", "Newcastle upon Tyne", 127, caplog)
     assert stored["venue_name"] == "Crowne Plaza Newcastle" and stored.get("country") == "United Kingdom"
     assert stored.get("region") in (None, "North East")               # the region never follows the refused 'Newcastle'
 
 
+ESP_URL = "https://www.esp-pathology.org/education/escop-perinatal"
+ESP_STORED = "European Society of Pathology Headquarters, Brussels"
+
+
+def _esp_row():
+    return _row(id=2172, source_id=49, conference_name="EScoP Course on Perinatal Pathology", event_type="course",
+                source_url=ESP_URL, venue_name=ESP_STORED, city="Brussels", country="Belgium")
+
+
 def test_3_esp_headquarters_is_not_replaced_by_a_street_fragment(monkeypatch, caplog):
-    url = "https://www.esp-pathology.org/education/escop-perinatal"
-    row = _row(id=2172, source_id=49, conference_name="EScoP Course on Perinatal Pathology", event_type="course",
-               source_url=url, venue_name="European Society of Pathology Headquarters, Brussels", city="Brussels",
-               country="Belgium")
-    page = _page("EScoP Course on Perinatal Pathology", url, "Venue and Hotel Accommodation\nAddress: Sq. de Meeûs 18, 1000 Brussels",
+    page = _page("EScoP Course on Perinatal Pathology", ESP_URL,
+                 "Venue: European Society of Pathology Headquarters, Sq. de Meeûs 18, 1000 Brussels, Belgium",
                  "Date: 9 - 11 December 2026")
     with caplog.at_level(logging.INFO):
-        sb, stored = _write(monkeypatch, row, {"venue_name": "Sq. de Meeûs 18"}, page)
-    _kept(sb, stored, "venue_name", "European Society of Pathology Headquarters, Brussels", 49, caplog)
+        sb, stored = _write(monkeypatch, _esp_row(), {"venue_name": "Sq. de Meeûs 18"}, page)
+    _kept(sb, stored, "venue_name", ESP_STORED, 49, caplog)
     assert stored["city"] == "Brussels"
 
 
-def test_kept_value_without_evidence_goes_through_the_keep_and_flag_path(monkeypatch, caplog):
-    # the stored, fuller venue is not printed on tonight's page: it stays, flagged stored_value_kept_unconfirmed
-    url = "https://www.escardio.org/Congresses-Events/ACNAP-Congress"
-    row = _row(id=1812, source_id=36, conference_name="ACNAP 2027", source_url=url,
-               venue_name="the European Heart House in Sophia Antipolis", city="Sophia Antipolis", country="France")
-    page = _page("ACNAP 2027", url, "Venue: Sophia Antipolis, France", "Date: 11 - 12 June 2027")
+def test_a_kept_value_is_then_judged_by_the_evidence_rules(monkeypatch, caplog):
+    # the kept stored value is evidenced from tonight's page, or flagged stored_value_kept_unconfirmed - never silently kept
+    page = _page("ACNAP 2027", ESC_URL, ESC_LINE, "Date: 11 - 12 June 2027")
     with caplog.at_level(logging.INFO):
-        sb, stored = _write(monkeypatch, row, {"venue_name": "Sophia Antipolis"}, page)
+        sb, stored = _write(monkeypatch, _esc_row(), {"venue_name": "Sophia Antipolis"}, page)
     flags = [f for f in sb.tables.get(database.CONTRACT_FLAGS_TABLE, []) if f.get("field") == "venue_name"]
-    assert len(flags) == 1 and flags[0]["reason_code"] == dc.STORED_VALUE_KEPT_UNCONFIRMED
-    assert stored["venue_name"] == "the European Heart House in Sophia Antipolis"
+    evidenced = "venue_name" in (stored.get("field_evidence") or {})
+    assert evidenced != bool(flags)
+    assert not flags or flags[0]["reason_code"] == dc.STORED_VALUE_KEPT_UNCONFIRMED
 
 
-# ============================================================================== REPLACE: a different place / a fuller value
+# ============================================================================== REPLACE: the page does not print the fuller value
+
+def test_converse_fuller_stored_value_not_on_the_page_is_replaced(monkeypatch):
+    page = _page("ACNAP 2027", ESC_URL, "Venue: Sophia Antipolis, France", "Date: 11 - 12 June 2027")
+    sb, stored = _write(monkeypatch, _esc_row(), {"venue_name": "Sophia Antipolis"}, page)
+    assert stored["venue_name"] == "Sophia Antipolis"
+    assert [q["reason_code"] for q in _copies(sb, "venue_name")] == ["replaced"]
+    assert KMC not in database.contract_stats().get(36, {})
+
+
+def test_converse_bsr_newcastle_without_tyne_on_the_page_is_replaced(monkeypatch):
+    page = _page("Paediatric trainees annual meeting", BSR_URL, "Venue: Crowne Plaza Newcastle, Newcastle")
+    sb, stored = _write(monkeypatch, _bsr_row(), {"city": "Newcastle"}, page)
+    assert stored["city"] == "Newcastle"
+    assert [q["reason_code"] for q in _copies(sb, "city")] == ["replaced"]
+
+
+# H1 (blind review): junk stored values are not "fuller" - even when the page prints the junk beside the new value
+@pytest.mark.parametrize("stored_venue,new_venue,city,lines", [
+    ("Venue Accommodation Travel Contact Us Manchester Central", "Manchester Central", "Manchester",
+     "Venue Accommodation Travel Contact Us Manchester Central\nVenue: Manchester Central, Manchester"),
+    ("Please note the venue for this meeting is the ICC Birmingham and parking is limited", "ICC Birmingham", "Birmingham",
+     "Please note the venue for this meeting is the ICC Birmingham and parking is limited\nVenue: ICC Birmingham, Birmingham"),
+])
+def test_h1_junk_stored_venue_is_replaced(monkeypatch, stored_venue, new_venue, city, lines):
+    url = "https://x.org/annual-meeting-2027"
+    row = _row(id=50, source_id=3, conference_name="Annual Meeting 2027", source_url=url, venue_name=stored_venue, city=city,
+               country="United Kingdom")
+    sb, stored = _write(monkeypatch, row, {"venue_name": new_venue}, _page("Annual Meeting 2027", url, lines))
+    assert stored["venue_name"] == new_venue
+    assert [q["reason_code"] for q in _copies(sb, "venue_name")] == ["replaced"]
+
+
+# H1: real moves to a venue whose name nests in the old one
+@pytest.mark.parametrize("stored_venue,new_venue,city", [
+    ("Leeds Beckett University", "University of Leeds", "Leeds"),
+    ("Edinburgh International Conference Centre", "Edinburgh Conference Centre", "Edinburgh"),
+    ("University College London", "University of London", "London"),
+])
+def test_h1_real_moves_are_replaced(monkeypatch, stored_venue, new_venue, city):
+    url = "https://x.org/annual-meeting-2027"
+    row = _row(id=51, source_id=3, conference_name="Annual Meeting 2027", source_url=url, venue_name=stored_venue, city=city,
+               country="United Kingdom")
+    page = _page("Annual Meeting 2027", url, f"Venue: {new_venue}, {city}")
+    sb, stored = _write(monkeypatch, row, {"venue_name": new_venue}, page)
+    assert stored["venue_name"] == new_venue
+    assert [q["reason_code"] for q in _copies(sb, "venue_name")] == ["replaced"]
+
+
+# H2 (blind review): the page places the shorter city elsewhere - the country / region comes from the page line, not the patch
+@pytest.mark.parametrize("stored_city,region,country,new_city,line", [
+    ("Newcastle upon Tyne", None, "United Kingdom", "Newcastle", "Location: Newcastle, New South Wales, Australia"),
+    ("Cambridge, Massachusetts", "Massachusetts", "United States", "Cambridge", "Location: Cambridge, United Kingdom"),
+    ("Perth, Western Australia", "Western Australia", "Australia", "Perth", "Location: Perth, Scotland"),
+    ("Newcastle-under-Lyme", "West Midlands", "United Kingdom", "Newcastle", "Location: Newcastle, Tyne and Wear"),
+    ("Sutton Coldfield", "West Midlands", "United Kingdom", "Sutton", "Location: Sutton, Surrey"),
+])
+def test_h2_page_shows_a_different_place_so_the_city_is_replaced(monkeypatch, stored_city, region, country, new_city, line):
+    url = "https://x.org/asm-2027"
+    row = _row(id=52, source_id=3, conference_name="Annual Scientific Meeting 2027", source_url=url, venue_name=None,
+               city=stored_city, region=region, country=country)
+    sb, stored = _write(monkeypatch, row, {"city": new_city}, _page("Annual Scientific Meeting 2027", url, line))
+    assert stored["city"] == new_city
+    assert [q["reason_code"] for q in _copies(sb, "city")] == ["replaced"]
+    assert KMC not in database.contract_stats().get(3, {})
+
+
+def test_h2_a_line_placing_the_shorter_city_elsewhere_wins_over_a_supporting_line(monkeypatch):
+    # one line prints 'Newcastle upon Tyne' (the organiser's office), the venue line places 'Newcastle' in Australia
+    url = "https://x.org/asm-2027"
+    row = _row(id=53, source_id=3, conference_name="Annual Scientific Meeting 2027", source_url=url, venue_name=None,
+               city="Newcastle upon Tyne", region=None, country="United Kingdom")
+    lines = "Organised by colleagues from Newcastle upon Tyne\nLocation: Newcastle, New South Wales, Australia"
+    sb, stored = _write(monkeypatch, row, {"city": "Newcastle"}, _page("Annual Scientific Meeting 2027", url, lines))
+    assert stored["city"] == "Newcastle"
+
+
+@pytest.mark.xfail(strict=True, reason="out of FR3's write set: database.update_conference runs location.normalise on the "
+                   "merged row BEFORE the contract, and its Newcastle rule reads the STORED region 'North East' as Tyneside "
+                   "evidence, rewriting the proposed 'Newcastle' to 'Newcastle upon Tyne' (no change reaches the contract)")
+def test_h2_newcastle_nsw_with_a_stored_north_east_region_known_gap(monkeypatch):
+    url = "https://x.org/asm-2027"
+    row = _row(id=54, source_id=3, conference_name="Annual Scientific Meeting 2027", source_url=url, venue_name=None,
+               city="Newcastle upon Tyne", region="North East", country="United Kingdom")
+    page = _page("Annual Scientific Meeting 2027", url, "Location: Newcastle, New South Wales, Australia")
+    sb, stored = _write(monkeypatch, row, {"city": "Newcastle"}, page)
+    assert stored["city"] == "Newcastle"
+
+
+def test_no_page_text_keeps_todays_behaviour(monkeypatch):
+    # no own_page / strong text: this rule keeps nothing; the unevidenced new value is refused by NO_EVIDENCE as before
+    row = _esc_row()
+    monkeypatch.setenv(dc.ENV_SWITCH, "all")
+    sb = install(monkeypatch, conferences=[dict(row)], data_quarantine=[])
+    database.update_conference(row["id"], {"venue_name": "Sophia Antipolis"},
+                               ctx=dc.ContractContext(36, "scraper", today=TODAY, corpus=[]), existing=dict(row))
+    assert sb.tables["conferences"][0]["venue_name"] == "European Heart House"
+    assert KMC not in database.contract_stats().get(36, {})
+
+
+# ============================================================================== REPLACE: a different place / a fuller value (as before)
 
 def test_4_sabcs_kettering_to_san_antonio_is_replaced(monkeypatch):
     url = "https://www.sabcs.org/"

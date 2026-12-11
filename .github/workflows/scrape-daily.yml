@@ -26,6 +26,12 @@ on:
         type: string
         default: ''
 
+# One scrape run at a time (2026-12-11): a manual --recheck-all run takes hours and the scraper's own tier replace is not
+# compare-and-swap, so a scheduled run must queue behind it instead of overlapping it. Never cancel a running scrape.
+concurrency:
+  group: scrape-sources
+  cancel-in-progress: false
+
 jobs:
   probe-models:
     name: Probe LLM model chains

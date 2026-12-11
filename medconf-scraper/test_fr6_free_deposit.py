@@ -28,7 +28,23 @@ def _text(html):
 
 def test_label_verdict_accepts_free_deposit_label_at_zero():
     assert fee_rules.label_verdict(LABEL, amount=0)[0]
-    assert fee_rules.label_verdict(LABEL)[0]
+
+
+def test_unknown_amount_is_refused():
+    ok, code, _ = fee_rules.label_verdict(LABEL)             # FR6-b M1: no amount = not proven free
+    assert not ok and code == fee_rules.FEE_REFUND_ADMIN
+    assert fee_rules.deny_reason(LABEL) is not None
+
+
+def test_sweep_refuses_the_label_at_a_price():
+    kept, rej = fee_rules.scan_ticket_amounts("Registration fees\nFree (refundable deposit) £50\n", conf=ROW)
+    assert not kept and rej
+
+
+def test_contradiction_scan_flags_the_label_at_a_price():
+    import contradiction_scan as cs
+    assert cs.fee_label_denied(LABEL, None, 50.0)
+    assert not cs.fee_label_denied(LABEL, None, 0.0)
 
 
 @pytest.mark.parametrize("label", ["Refundable deposit", "Deposit", "Registration - Deposit", "Refundable deposit £50",
@@ -82,3 +98,20 @@ def test_check_tiers_passes_the_amount_to_the_label_rule():
     free = {"tier_label": LABEL, "price_gbp": 0.0, "currency": "GBP"}
     v0 = dc.check_tiers([free], ROW, ctx)
     assert [k["tier_label"] for k in v0.kept] == [LABEL], v0.rejected
+
+
+def test_loose_no_charge_elsewhere_does_not_make_a_paid_course_free():
+    html = FIXTURE.read_text()
+    html = re.sub(r"free\s+to\s+attend", "open to registrants", html)
+    html = html.replace("<h1>", "<p>Parking is available at no charge.</p><h1>")
+    tiers = VascularSocietyExtractor({'id': 117, 'name': 'Vascular Society', 'url': 'https://vascularsociety.org.uk/events'})._extract_pricing(html, _text(html))
+    assert not any(t["price_gbp"] == 0 for t in tiers)
+
+
+def test_free_phrase_far_from_the_deposit_table_does_not_count():
+    html = FIXTURE.read_text()
+    html = re.sub(r"free\s+to\s+attend", "open to registrants", html)
+    html = html.replace("<h1>", "<p>Exhibition entry is free of charge.</p>" + "<p>" + "filler words " * 300 + "</p><h1>", 1)
+    html = html.replace("<p>The course", "<p>" + "padding " * 400 + "</p><p>The course", 1)
+    tiers = VascularSocietyExtractor({'id': 117, 'name': 'Vascular Society', 'url': 'https://vascularsociety.org.uk/events'})._extract_pricing(html, _text(html))
+    assert not any(t["price_gbp"] == 0 for t in tiers)

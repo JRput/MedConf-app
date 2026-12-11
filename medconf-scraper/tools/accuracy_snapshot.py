@@ -45,13 +45,14 @@ FILLED = "filled (no prior value)"
 
 # ------------------------------------------------------------------ snapshot (database access, lazy import)
 def _page_all(query_factory):
+    """Page until an EMPTY page: a server cap below PAGE (a short page that is not the last) can never truncate silently."""
     out, off = [], 0
     while True:
         rows = query_factory().range(off, off + PAGE - 1).execute().data or []
-        out.extend(rows)
-        if len(rows) < PAGE:
+        if not rows:
             return out
-        off += PAGE
+        out.extend(rows)
+        off += len(rows)
 
 
 def take_snapshot(scope: str) -> dict:
@@ -256,8 +257,10 @@ def _swing(c: dict) -> bool:
 # ------------------------------------------------------------------ report rendering
 def render_md(d: dict, run_id: str) -> str:
     names = d["source_names"]
-    L = [f"# Before / after — run `{run_id}`", "",
-         f"Scope: **{d['scope']}** · before {d['before_taken_at']} · after {d['after_taken_at']} · "
+    L = [f"# Before / after — run `{run_id}` — scope: {d['scope']}", "",
+         f"Scope: **{d['scope']}**"
+         + (" (live rows only: rows the run un-archived show as new rows and rows it archived as left the scope — use scope all to see those moves as `archived` changes)" if d['scope'] == 'live' else "")
+         + f" · before {d['before_taken_at']} · after {d['after_taken_at']} · "
          f"{d['like_for_like']} like-for-like rows · {len(d['new_rows'])} new live rows · {len(d['left_scope'])} rows left the scope", "",
          "| source | live | prices | CPD | city | venue | abstract dl | early-bird dl |", "|---|---|---|---|---|---|---|---|"]
     for s, c in d["coverage"].items():

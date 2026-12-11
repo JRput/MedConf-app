@@ -15,7 +15,9 @@ TICKETS = [
     "ESICM Member N&AHP (2027 membership required)",
 ]
 REFUSED = ["2027 Membership", "Membership fee", "Annual membership", "Membership subscription",
-           "Join ESICM – membership", "Membership categories"]
+           "Join ESICM – membership", "Membership categories",
+           "Join as member – membership required", "Become a member: membership is required",
+           "Associate member – valid 2027 membership", "Member (valid membership) dues"]
 
 ESICM_TEXT = """Registration Details
 Register Now

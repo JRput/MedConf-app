@@ -345,12 +345,17 @@ _MEMBERSHIP_QUALIFIER_RX = re.compile(
     r"\b(?:requires?|requiring|needs?)\s+(?:a\s+|an\s+)?(?:(?:valid|current|active)\s+)?(?:20\d\d\s+)?membership\b|"
     r"\bvalid\s+(?:20\d\d\s+)?membership\b(?!\s+(?:fees?|rates?|subscriptions?|dues|categories)\b)|"
     r"\bmembership\s+must\s+be\s+(?:valid|current|active)\b", re.I)
+_MEMBERSHIP_SALE_RX = re.compile(
+    r"\b(?:join(?:ing)?|become|renew(?:al|ing)?|apply(?:ing)?|application|dues|annual|subscriptions?|associate|fellowship)\b|"
+    r"\bmembership\s+(?:fees?|rates?|categories)\b|\(\s*(?:valid|current)\s+membership\s*\)", re.I)
 _MEMBER_CATEGORY_RX = re.compile(r"\b(?:non[- ]?)?members?\b(?!hip)", re.I)
 
 
 def _strip_membership_qualifiers(text: str) -> str:
     rest = _MEMBERSHIP_QUALIFIER_RX.sub(" ", text or "")
     if rest == (text or ""):
+        return text or ""
+    if _MEMBERSHIP_SALE_RX.search(rest):          # FR6-b M2: a membership SALES row is not a ticket with a qualifier
         return text or ""
     return rest if _MEMBER_CATEGORY_RX.search(rest) else (text or "")
 
@@ -365,7 +370,7 @@ _FREE_WORD_RX = re.compile(r"\bfree\b|(?<![\w.])[£$€]\s?0(?:\.0+)?(?![\d.])",
 
 
 def _strip_refundable_deposit_qualifier(text: str, amount: Optional[float]) -> str:
-    if amount not in (None, 0, 0.0):
+    if amount is None or amount != 0:        # M1: no amount known = not proven free = refused
         return text or ""
     rest = _REFUNDABLE_DEPOSIT_QUALIFIER_RX.sub(" ", text or "")
     if rest == (text or ""):
@@ -762,7 +767,7 @@ def scan_ticket_amounts(lines_text: str, *, conf: Optional[dict] = None, event_y
             ev_text = line[:LABEL_MAX]
             if len(found) >= 2:
                 if cols is None:
-                    d0 = deny_reason(line[:mny.span[0]], social_event=bool(social_event))
+                    d0 = deny_reason(line[:mny.span[0]], social_event=bool(social_event), amount=mny.amount)
                     if d0:
                         rejected.append(({"tier_label": _tidy(row_label)[:LABEL_MAX], "price_gbp": mny.amount,
                                           "currency": mny.currency}, d0[0], f"'{d0[1]}'"))
@@ -784,7 +789,8 @@ def scan_ticket_amounts(lines_text: str, *, conf: Optional[dict] = None, event_y
                     "early_bird_deadline": deadline}
             # deny-list on the label and on the text between the label and the amount (side-charge prose)
             context = line[:mny.span[0]] if len(found) == 1 else row_label
-            d = deny_reason(context, social_event=bool(social_event)) or deny_reason(label, social_event=bool(social_event))
+            d = (deny_reason(context, social_event=bool(social_event), amount=mny.amount)
+                 or deny_reason(label, social_event=bool(social_event), amount=mny.amount))
             if d:
                 rejected.append((tier, d[0], f"'{d[1]}'"))
                 continue
@@ -799,7 +805,7 @@ def scan_ticket_amounts(lines_text: str, *, conf: Optional[dict] = None, event_y
                 rejected.append((tier, FEE_OTHER_EDITION, f"section '{heading}' names {y}"))
                 continue
             ok, code, detail = label_verdict(label, social_event=bool(social_event), event_years=years,
-                                             in_fee_table=(sec == "fee"), event_start=start)
+                                             in_fee_table=(sec == "fee"), event_start=start, amount=mny.amount)
             if not ok:
                 rejected.append((tier, code, detail))
                 continue

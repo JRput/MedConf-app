@@ -71,6 +71,11 @@ const GROUP_THRESHOLD = 12 // below this, no point in tabbing — show everythin
 // collapse them into a "Optional add-ons" section below the main table.
 const ADD_ON_TOKEN_RE = /\b(?:lunch|dinner|reception|banquet|gala|workshop|masterclass|networking|add[-\s]?on|extras?|social)\b|\(optional\)/i
 
+/** One price cell for the main table and the add-ons table: a zero amount reads "Free", never "£0" / "£0.00". */
+export function tierPriceText(tier: Pick<PricingTier, 'price_gbp' | 'currency'>): string {
+  return Number(tier.price_gbp) === 0 ? 'Free' : formatMoney(Number(tier.price_gbp), tier.currency)
+}
+
 function isAddOn(label: string): boolean {
   return ADD_ON_TOKEN_RE.test(label)
 }
@@ -263,7 +268,7 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
                 <tr key={tier.id} className={cn('border-t border-border-subtle', i % 2 === 1 && 'bg-surface-muted/50')}>
                   <td className="px-4 py-3 font-medium text-fg">{rowLabel}</td>
                   <td className="px-4 py-3 text-right type-numeric font-semibold text-fg-strong">
-                    {Number(tier.price_gbp) === 0 ? 'Free' : formatMoney(Number(tier.price_gbp), tier.currency)}
+                    {tierPriceText(tier)}
                   </td>
                   {hasNotes && (
                     <td className="px-4 py-3">
@@ -308,7 +313,7 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
                   <tr key={tier.id} className={cn(i % 2 === 1 && 'bg-surface-hover')}>
                     <td className="px-4 py-2.5 text-fg">{tier.tier_label}</td>
                     <td className="px-4 py-2.5 text-right type-numeric font-semibold text-fg-strong">
-                      {formatMoney(Number(tier.price_gbp), tier.currency)}
+                      {tierPriceText(tier)}
                     </td>
                   </tr>
                 ))}
