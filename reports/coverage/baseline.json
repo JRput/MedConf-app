@@ -1,88 +1,33 @@
 {
   "sources": {
     "1": {
-      "events": 163,
-      "fees_pct": 64.4,
-      "abstracts_pct": 0.8,
-      "abstracts_n": 128,
-      "venue_pct": 85.1,
-      "city_pct": 77.2,
-      "location_n": 79,
-      "location_pending_n": 0,
-      "country_pct": 75.9,
+      "events": 175,
+      "fees_pct": 65.1,
+      "abstracts_pct": 0.7,
+      "abstracts_n": 143,
+      "venue_pct": 85.5,
+      "city_pct": 77.1,
+      "location_n": 83,
+      "location_pending_n": 4,
+      "country_pct": 74.7,
       "region_pct": 100.0,
-      "uk_location_n": 60,
+      "uk_location_n": 62,
+      "description_ok_pct": 76.6,
       "name": "RCGP Events",
-      "society": "RCGP"
+      "society": "RCGP",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 63.5,
+        "stale_n": 3,
+        "oldest_id": 2579,
+        "n": 175
+      }
     },
     "2": {
-      "events": 3,
-      "fees_pct": 33.3,
+      "events": 4,
+      "fees_pct": 75.0,
       "abstracts_pct": 0.0,
-      "abstracts_n": 3,
-      "venue_pct": 100.0,
-      "city_pct": 100.0,
-      "location_n": 3,
-      "location_pending_n": 0,
-      "country_pct": 100.0,
-      "region_pct": 100.0,
-      "uk_location_n": 3,
-      "name": "Royal College of Surgeons of England",
-      "society": "RCSEng"
-    },
-    "3": {
-      "events": 65,
-      "fees_pct": 95.4,
-      "abstracts_pct": 8.2,
-      "abstracts_n": 61,
-      "venue_pct": 100.0,
-      "city_pct": 100.0,
-      "location_n": 56,
-      "location_pending_n": 0,
-      "country_pct": 98.2,
-      "region_pct": 100.0,
-      "uk_location_n": 55,
-      "name": "Royal Society of Medicine",
-      "society": "RSM"
-    },
-    "4": {
-      "events": 58,
-      "fees_pct": 91.4,
-      "abstracts_pct": 0.0,
-      "abstracts_n": 58,
-      "venue_pct": 72.7,
-      "city_pct": 100.0,
-      "location_n": 22,
-      "location_pending_n": 0,
-      "country_pct": 100.0,
-      "region_pct": 100.0,
-      "uk_location_n": 22,
-      "name": "Royal College of Physicians",
-      "society": "RCP"
-    },
-    "5": {
-      "events": 48,
-      "fees_pct": 100.0,
-      "abstracts_pct": null,
-      "abstracts_n": 0,
-      "venue_pct": 85.7,
-      "city_pct": 73.8,
-      "location_n": 42,
-      "location_pending_n": 0,
-      "country_pct": 81.0,
-      "region_pct": 97.0,
-      "uk_location_n": 33,
-      "name": "Royal College of Surgeons (Courses)",
-      "society": "RCSEng",
-      "course_hub": true,
-      "courses_live": 48,
-      "sessions_future": 267
-    },
-    "6": {
-      "events": 8,
-      "fees_pct": 100.0,
-      "abstracts_pct": 25.0,
-      "abstracts_n": 8,
+      "abstracts_n": 4,
       "venue_pct": 100.0,
       "city_pct": 100.0,
       "location_n": 4,
@@ -90,15 +35,118 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 4,
+      "description_ok_pct": 75.0,
+      "name": "Royal College of Surgeons of England",
+      "society": "RCSEng",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2632,
+        "n": 4
+      }
+    },
+    "3": {
+      "events": 65,
+      "fees_pct": 95.4,
+      "abstracts_pct": 13.1,
+      "abstracts_n": 61,
+      "venue_pct": 100.0,
+      "city_pct": 100.0,
+      "location_n": 57,
+      "location_pending_n": 0,
+      "country_pct": 98.2,
+      "region_pct": 100.0,
+      "uk_location_n": 56,
+      "description_ok_pct": 95.4,
+      "name": "Royal Society of Medicine",
+      "society": "RSM",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 1048,
+        "n": 65
+      }
+    },
+    "4": {
+      "events": 66,
+      "fees_pct": 92.4,
+      "abstracts_pct": 0.0,
+      "abstracts_n": 66,
+      "venue_pct": 72.7,
+      "city_pct": 100.0,
+      "location_n": 22,
+      "location_pending_n": 0,
+      "country_pct": 95.5,
+      "region_pct": 100.0,
+      "uk_location_n": 21,
+      "description_ok_pct": 87.9,
+      "name": "Royal College of Physicians",
+      "society": "RCP",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 48.6,
+        "stale_n": 1,
+        "oldest_id": 3486,
+        "n": 66
+      }
+    },
+    "5": {
+      "events": 50,
+      "fees_pct": 100.0,
+      "abstracts_pct": null,
+      "abstracts_n": 0,
+      "venue_pct": 93.3,
+      "city_pct": 93.3,
+      "location_n": 45,
+      "location_pending_n": 0,
+      "country_pct": 93.3,
+      "region_pct": 100.0,
+      "uk_location_n": 41,
+      "description_ok_pct": 80.0,
+      "name": "Royal College of Surgeons (Courses)",
+      "society": "RCSEng",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.7,
+        "stale_n": 0,
+        "oldest_id": 4642,
+        "n": 50
+      },
+      "course_hub": true,
+      "courses_live": 47,
+      "sessions_future": 262
+    },
+    "6": {
+      "events": 7,
+      "fees_pct": 100.0,
+      "abstracts_pct": 28.6,
+      "abstracts_n": 7,
+      "venue_pct": 100.0,
+      "city_pct": 100.0,
+      "location_n": 4,
+      "location_pending_n": 0,
+      "country_pct": 100.0,
+      "region_pct": 100.0,
+      "uk_location_n": 4,
+      "description_ok_pct": 100.0,
       "name": "Royal College of Emergency Medicine (Events)",
       "society": "RCEM",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3606,
+        "n": 7
+      },
       "course_hub": true,
       "courses_live": 0,
       "sessions_future": 0
     },
     "7": {
-      "events": 23,
-      "fees_pct": 95.7,
+      "events": 24,
+      "fees_pct": 95.8,
       "abstracts_pct": null,
       "abstracts_n": 0,
       "venue_pct": null,
@@ -108,8 +156,16 @@
       "country_pct": null,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 87.5,
       "name": "Royal College of Emergency Medicine (On-Demand)",
       "society": "RCEM",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 588,
+        "n": 24
+      },
       "course_hub": true,
       "courses_live": 0,
       "sessions_future": 0
@@ -126,28 +182,44 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 100.0,
       "name": "RCEM Annual Conference 2027",
       "society": "RCEM",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 599,
+        "n": 1
+      },
       "course_hub": true,
       "courses_live": 0,
       "sessions_future": 0
     },
     "9": {
-      "events": 15,
-      "fees_pct": 93.3,
-      "abstracts_pct": 0.0,
+      "events": 16,
+      "fees_pct": 93.8,
+      "abstracts_pct": 8.3,
       "abstracts_n": 12,
-      "venue_pct": 91.7,
-      "city_pct": 91.7,
-      "location_n": 12,
+      "venue_pct": 100.0,
+      "city_pct": 100.0,
+      "location_n": 14,
       "location_pending_n": 0,
-      "country_pct": 100.0,
-      "region_pct": 87.5,
+      "country_pct": 85.7,
+      "region_pct": 100.0,
       "uk_location_n": 8,
+      "description_ok_pct": 81.2,
       "name": "Royal College of Obstetricians and Gynaecologists",
       "society": "RCOG",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 1629,
+        "n": 16
+      },
       "course_hub": true,
-      "courses_live": 3,
+      "courses_live": 4,
       "sessions_future": 0
     },
     "10": {
@@ -162,8 +234,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "RCOG World Congress 2027",
       "society": "RCOG",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 630,
+        "n": 1
+      },
       "course_hub": true,
       "courses_live": 0,
       "sessions_future": 0
@@ -180,14 +260,16 @@
       "country_pct": null,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": null,
       "name": "RCR Global AI Conference 2026",
-      "society": "RCR"
+      "society": "RCR",
+      "freshness_age_days": null
     },
     "12": {
-      "events": 41,
-      "fees_pct": 61.0,
-      "abstracts_pct": 2.9,
-      "abstracts_n": 35,
+      "events": 42,
+      "fees_pct": 59.5,
+      "abstracts_pct": 2.8,
+      "abstracts_n": 36,
       "venue_pct": 95.8,
       "city_pct": 95.8,
       "location_n": 24,
@@ -195,8 +277,16 @@
       "country_pct": 95.8,
       "region_pct": 100.0,
       "uk_location_n": 23,
+      "description_ok_pct": 59.5,
       "name": "Royal College of Radiologists (Events Portal)",
-      "society": "RCR"
+      "society": "RCR",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4578,
+        "n": 42
+      }
     },
     "13": {
       "events": 3,
@@ -210,8 +300,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 0.0,
       "name": "British Oncology Pharmacy Association",
-      "society": "BOPA"
+      "society": "BOPA",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 4440,
+        "n": 3
+      }
     },
     "14": {
       "events": 3,
@@ -225,8 +323,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 2,
+      "description_ok_pct": 66.7,
       "name": "British Thoracic Oncology Group",
-      "society": "BTOG"
+      "society": "BTOG",
+      "freshness_age_days": {
+        "median": 0.9,
+        "max": 0.9,
+        "stale_n": 0,
+        "oldest_id": 1628,
+        "n": 3
+      }
     },
     "15": {
       "events": 1,
@@ -240,8 +346,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ASCO Annual Meeting",
-      "society": "ASCO"
+      "society": "ASCO",
+      "freshness_age_days": {
+        "median": 7.1,
+        "max": 7.1,
+        "stale_n": 0,
+        "oldest_id": 848,
+        "n": 1
+      }
     },
     "16": {
       "events": 3,
@@ -255,38 +369,62 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 33.3,
       "name": "ASCO Meetings-Education",
-      "society": "ASCO"
+      "society": "ASCO",
+      "freshness_age_days": {
+        "median": 68.6,
+        "max": 68.6,
+        "stale_n": 2,
+        "oldest_id": 899,
+        "n": 3
+      }
     },
     "17": {
-      "events": 59,
-      "fees_pct": 32.2,
-      "abstracts_pct": 20.3,
-      "abstracts_n": 59,
-      "venue_pct": 50.9,
+      "events": 63,
+      "fees_pct": 15.9,
+      "abstracts_pct": 16.7,
+      "abstracts_n": 60,
+      "venue_pct": 45.5,
       "city_pct": 100.0,
-      "location_n": 57,
+      "location_n": 55,
       "location_pending_n": 0,
       "country_pct": 98.2,
       "region_pct": 100.0,
       "uk_location_n": 2,
+      "description_ok_pct": 60.3,
       "name": "ESMO Meeting Calendar",
-      "society": "ESMO"
+      "society": "ESMO",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 10.2,
+        "stale_n": 1,
+        "oldest_id": 4326,
+        "n": 63
+      }
     },
     "18": {
-      "events": 39,
-      "fees_pct": 74.4,
-      "abstracts_pct": 82.1,
-      "abstracts_n": 39,
+      "events": 38,
+      "fees_pct": 73.7,
+      "abstracts_pct": 21.1,
+      "abstracts_n": 38,
       "venue_pct": 100.0,
       "city_pct": 97.4,
-      "location_n": 39,
+      "location_n": 38,
       "location_pending_n": 0,
       "country_pct": 97.4,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 60.5,
       "name": "AACR Meetings & Workshops",
-      "society": "AACR"
+      "society": "AACR",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 946,
+        "n": 38
+      }
     },
     "19": {
       "events": 2,
@@ -300,8 +438,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ESTRO Congresses",
-      "society": "ESTRO"
+      "society": "ESTRO",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 4313,
+        "n": 2
+      }
     },
     "20": {
       "events": 1,
@@ -312,11 +458,19 @@
       "city_pct": 100.0,
       "location_n": 1,
       "location_pending_n": 0,
-      "country_pct": 0.0,
+      "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "San Antonio Breast Cancer Symposium",
-      "society": "SABCS"
+      "society": "SABCS",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 1096,
+        "n": 1
+      }
     },
     "21": {
       "events": 1,
@@ -330,8 +484,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 100.0,
       "name": "ESGO Congress",
-      "society": "ESGO"
+      "society": "ESGO",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 1097,
+        "n": 1
+      }
     },
     "22": {
       "events": 1,
@@ -345,8 +507,16 @@
       "country_pct": null,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 0.0,
       "name": "ESGO Courses",
       "society": "ESGO",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 2035,
+        "n": 1
+      },
       "course_hub": true,
       "courses_live": 1,
       "sessions_future": 0
@@ -363,65 +533,91 @@
       "country_pct": null,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": null,
       "name": "SITC 41st Annual Meeting",
-      "society": "SITC"
+      "society": "SITC",
+      "freshness_age_days": null
     },
     "24": {
       "events": 14,
       "fees_pct": 7.1,
       "abstracts_pct": null,
       "abstracts_n": 0,
-      "venue_pct": 28.6,
-      "city_pct": 28.6,
+      "venue_pct": 92.9,
+      "city_pct": 100.0,
       "location_n": 14,
       "location_pending_n": 0,
-      "country_pct": 71.4,
-      "region_pct": 33.3,
-      "uk_location_n": 9,
+      "country_pct": 100.0,
+      "region_pct": 100.0,
+      "uk_location_n": 13,
+      "description_ok_pct": 50.0,
       "name": "Advanced Life Support Group (Courses)",
       "society": "ALSG",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 1.2,
+        "stale_n": 0,
+        "oldest_id": 1168,
+        "n": 14
+      },
       "course_hub": true,
       "courses_live": 14,
-      "sessions_future": 130
+      "sessions_future": 127
     },
     "25": {
-      "events": 63,
-      "fees_pct": 90.5,
-      "abstracts_pct": 23.1,
-      "abstracts_n": 39,
-      "venue_pct": 60.4,
-      "city_pct": 52.8,
-      "location_n": 53,
+      "events": 64,
+      "fees_pct": 92.2,
+      "abstracts_pct": 23.7,
+      "abstracts_n": 38,
+      "venue_pct": 97.1,
+      "city_pct": 88.6,
+      "location_n": 35,
       "location_pending_n": 0,
-      "country_pct": 79.2,
-      "region_pct": 51.2,
-      "uk_location_n": 41,
+      "country_pct": 80.0,
+      "region_pct": 88.9,
+      "uk_location_n": 27,
+      "description_ok_pct": 82.8,
       "name": "Royal College of Physicians and Surgeons of Glasgow",
       "society": "RCPSG",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 4.5,
+        "stale_n": 0,
+        "oldest_id": 3086,
+        "n": 64
+      },
       "course_hub": true,
-      "courses_live": 24,
+      "courses_live": 26,
       "sessions_future": 23
     },
     "26": {
-      "events": 34,
-      "fees_pct": 23.5,
-      "abstracts_pct": 6.1,
-      "abstracts_n": 33,
-      "venue_pct": 100.0,
+      "events": 36,
+      "fees_pct": 22.2,
+      "abstracts_pct": 6.2,
+      "abstracts_n": 32,
+      "venue_pct": 95.7,
       "city_pct": 100.0,
-      "location_n": 4,
+      "location_n": 23,
       "location_pending_n": 0,
-      "country_pct": 100.0,
-      "region_pct": 75.0,
-      "uk_location_n": 4,
+      "country_pct": 95.7,
+      "region_pct": 94.7,
+      "uk_location_n": 19,
+      "description_ok_pct": 77.8,
       "name": "Royal College of Pathologists",
-      "society": "RCPath"
+      "society": "RCPath",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2875,
+        "n": 36
+      }
     },
     "27": {
       "events": 48,
       "fees_pct": 72.9,
-      "abstracts_pct": 38.3,
-      "abstracts_n": 47,
+      "abstracts_pct": 37.5,
+      "abstracts_n": 48,
       "venue_pct": 100.0,
       "city_pct": 100.0,
       "location_n": 25,
@@ -429,23 +625,39 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 24,
+      "description_ok_pct": 56.2,
       "name": "Royal College of Psychiatrists",
-      "society": "RCPsych"
+      "society": "RCPsych",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 1430,
+        "n": 48
+      }
     },
     "28": {
-      "events": 55,
+      "events": 49,
       "fees_pct": 100.0,
-      "abstracts_pct": 3.2,
-      "abstracts_n": 31,
-      "venue_pct": 54.5,
-      "city_pct": 84.1,
-      "location_n": 44,
+      "abstracts_pct": 4.0,
+      "abstracts_n": 25,
+      "venue_pct": 77.4,
+      "city_pct": 90.3,
+      "location_n": 31,
       "location_pending_n": 0,
-      "country_pct": 84.1,
-      "region_pct": 94.1,
-      "uk_location_n": 34,
+      "country_pct": 80.6,
+      "region_pct": 100.0,
+      "uk_location_n": 23,
+      "description_ok_pct": 79.6,
       "name": "Royal College of Surgeons of Edinburgh",
       "society": "RCSEd",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 1505,
+        "n": 49
+      },
       "course_hub": true,
       "courses_live": 24,
       "sessions_future": 0
@@ -455,24 +667,32 @@
       "fees_pct": 9.1,
       "abstracts_pct": null,
       "abstracts_n": 0,
-      "venue_pct": 64.7,
-      "city_pct": 64.7,
-      "location_n": 17,
+      "venue_pct": 94.4,
+      "city_pct": 94.4,
+      "location_n": 18,
       "location_pending_n": 0,
-      "country_pct": 64.7,
-      "region_pct": 90.9,
-      "uk_location_n": 11,
+      "country_pct": 94.4,
+      "region_pct": 100.0,
+      "uk_location_n": 17,
+      "description_ok_pct": 90.9,
       "name": "Resuscitation Council UK (Courses)",
       "society": "Resus Council UK",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 1536,
+        "n": 22
+      },
       "course_hub": true,
       "courses_live": 22,
-      "sessions_future": 594
+      "sessions_future": 615
     },
     "30": {
-      "events": 23,
-      "fees_pct": 95.7,
-      "abstracts_pct": 5.0,
-      "abstracts_n": 20,
+      "events": 25,
+      "fees_pct": 96.0,
+      "abstracts_pct": 4.5,
+      "abstracts_n": 22,
       "venue_pct": 100.0,
       "city_pct": 100.0,
       "location_n": 9,
@@ -480,14 +700,22 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 9,
+      "description_ok_pct": 92.0,
       "name": "RCPE Events",
-      "society": "RCPE"
+      "society": "RCPE",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4684,
+        "n": 25
+      }
     },
     "31": {
-      "events": 34,
-      "fees_pct": 94.1,
+      "events": 35,
+      "fees_pct": 94.3,
       "abstracts_pct": 0.0,
-      "abstracts_n": 9,
+      "abstracts_n": 10,
       "venue_pct": 100.0,
       "city_pct": 100.0,
       "location_n": 7,
@@ -495,29 +723,45 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 7,
+      "description_ok_pct": 77.1,
       "name": "RCPCH Events & Courses",
-      "society": "RCPCH"
+      "society": "RCPCH",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3622,
+        "n": 35
+      }
     },
     "32": {
-      "events": 13,
+      "events": 12,
       "fees_pct": 100.0,
       "abstracts_pct": 0.0,
-      "abstracts_n": 12,
-      "venue_pct": 92.3,
-      "city_pct": 92.3,
-      "location_n": 13,
+      "abstracts_n": 11,
+      "venue_pct": 91.7,
+      "city_pct": 91.7,
+      "location_n": 12,
       "location_pending_n": 0,
-      "country_pct": 92.3,
+      "country_pct": 91.7,
       "region_pct": 100.0,
-      "uk_location_n": 12,
+      "uk_location_n": 11,
+      "description_ok_pct": 75.0,
       "name": "RCOphth Courses & Events",
-      "society": "RCOphth"
+      "society": "RCOphth",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3060,
+        "n": 12
+      }
     },
     "33": {
-      "events": 8,
+      "events": 5,
       "fees_pct": 0.0,
       "abstracts_pct": 0.0,
-      "abstracts_n": 8,
+      "abstracts_n": 5,
       "venue_pct": null,
       "city_pct": null,
       "location_n": 0,
@@ -525,8 +769,16 @@
       "country_pct": null,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "Faculty of Public Health",
-      "society": "FPH"
+      "society": "FPH",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3595,
+        "n": 5
+      }
     },
     "34": {
       "events": 0,
@@ -540,56 +792,82 @@
       "country_pct": null,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": null,
       "name": "FOM Conferences & Events",
       "society": "FOM",
+      "freshness_age_days": null,
       "course_hub": true,
       "courses_live": 0,
       "sessions_future": 0
     },
     "35": {
-      "events": 1,
+      "events": 2,
       "fees_pct": 100.0,
       "abstracts_pct": 0.0,
-      "abstracts_n": 1,
-      "venue_pct": null,
-      "city_pct": null,
-      "location_n": 0,
-      "location_pending_n": 0,
-      "country_pct": null,
-      "region_pct": null,
-      "uk_location_n": 0,
-      "name": "FPM Events",
-      "society": "FPM"
-    },
-    "36": {
-      "events": 9,
-      "fees_pct": 100.0,
-      "abstracts_pct": 100.0,
-      "abstracts_n": 9,
+      "abstracts_n": 2,
       "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 9,
+      "location_n": 1,
       "location_pending_n": 0,
-      "country_pct": 88.9,
+      "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 100.0,
+      "name": "FPM Events",
+      "society": "FPM",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4343,
+        "n": 2
+      }
+    },
+    "36": {
+      "events": 8,
+      "fees_pct": 100.0,
+      "abstracts_pct": 100.0,
+      "abstracts_n": 8,
+      "venue_pct": 100.0,
+      "city_pct": 100.0,
+      "location_n": 8,
+      "location_pending_n": 0,
+      "country_pct": 87.5,
+      "region_pct": 100.0,
+      "uk_location_n": 1,
+      "description_ok_pct": 75.0,
       "name": "ESC Congress Calendar",
-      "society": "ESC"
+      "society": "ESC",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 1786,
+        "n": 8
+      }
     },
     "37": {
-      "events": 22,
-      "fees_pct": 54.5,
-      "abstracts_pct": 100.0,
-      "abstracts_n": 19,
-      "venue_pct": 50.0,
-      "city_pct": 83.3,
-      "location_n": 18,
+      "events": 24,
+      "fees_pct": 50.0,
+      "abstracts_pct": 95.0,
+      "abstracts_n": 20,
+      "venue_pct": 45.0,
+      "city_pct": 85.0,
+      "location_n": 20,
       "location_pending_n": 0,
-      "country_pct": 88.9,
-      "region_pct": 80.0,
-      "uk_location_n": 10,
+      "country_pct": 85.0,
+      "region_pct": 90.9,
+      "uk_location_n": 11,
+      "description_ok_pct": 79.2,
       "name": "ACPGBI Events",
-      "society": "ACPGBI"
+      "society": "ACPGBI",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 1832,
+        "n": 24
+      }
     },
     "38": {
       "events": 4,
@@ -603,12 +881,43 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 4,
+      "description_ok_pct": 100.0,
       "name": "ASGBI",
-      "society": "ASGBI"
+      "society": "ASGBI",
+      "freshness_age_days": {
+        "median": 11.1,
+        "max": 68.6,
+        "stale_n": 2,
+        "oldest_id": 1780,
+        "n": 4
+      }
     },
     "39": {
-      "events": 3,
-      "fees_pct": 66.7,
+      "events": 5,
+      "fees_pct": 40.0,
+      "abstracts_pct": 20.0,
+      "abstracts_n": 5,
+      "venue_pct": 100.0,
+      "city_pct": 100.0,
+      "location_n": 1,
+      "location_pending_n": 0,
+      "country_pct": 100.0,
+      "region_pct": 100.0,
+      "uk_location_n": 1,
+      "description_ok_pct": 60.0,
+      "name": "College of Sexual and Reproductive Healthcare (CoSRH)",
+      "society": "CoSRH",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 4690,
+        "n": 5
+      }
+    },
+    "41": {
+      "events": 5,
+      "fees_pct": 80.0,
       "abstracts_pct": 0.0,
       "abstracts_n": 3,
       "venue_pct": 100.0,
@@ -618,23 +927,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
-      "name": "College of Sexual and Reproductive Healthcare (CoSRH)",
-      "society": "CoSRH"
-    },
-    "41": {
-      "events": 7,
-      "fees_pct": 71.4,
-      "abstracts_pct": 0.0,
-      "abstracts_n": 5,
-      "venue_pct": 100.0,
-      "city_pct": 100.0,
-      "location_n": 3,
-      "location_pending_n": 0,
-      "country_pct": 100.0,
-      "region_pct": 66.7,
-      "uk_location_n": 3,
+      "description_ok_pct": 100.0,
       "name": "FICM Events",
-      "society": "FICM"
+      "society": "FICM",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3469,
+        "n": 5
+      }
     },
     "42": {
       "events": 1,
@@ -648,26 +950,42 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ARVO Annual Meeting",
-      "society": "ARVO"
+      "society": "ARVO",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 2053,
+        "n": 1
+      }
     },
     "43": {
-      "events": 1,
-      "fees_pct": 100.0,
+      "events": 3,
+      "fees_pct": 33.3,
       "abstracts_pct": 100.0,
-      "abstracts_n": 1,
+      "abstracts_n": 3,
       "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 1,
+      "location_n": 3,
       "location_pending_n": 0,
-      "country_pct": 100.0,
+      "country_pct": 33.3,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 33.3,
       "name": "International AIDS Society (IAS) Conferences",
-      "society": "IAS"
+      "society": "IAS",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 2050,
+        "n": 3
+      }
     },
     "44": {
-      "events": 32,
+      "events": 35,
       "fees_pct": 100.0,
       "abstracts_pct": 0.0,
       "abstracts_n": 3,
@@ -678,10 +996,18 @@
       "country_pct": null,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "MDDUS Training & CPD",
       "society": "MDDUS",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 4582,
+        "n": 35
+      },
       "course_hub": true,
-      "courses_live": 29,
+      "courses_live": 32,
       "sessions_future": 0
     },
     "45": {
@@ -696,8 +1022,10 @@
       "country_pct": null,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": null,
       "name": "MDU Learn and Develop",
       "society": "MDU",
+      "freshness_age_days": null,
       "course_hub": true,
       "courses_live": 0,
       "sessions_future": 0
@@ -714,104 +1042,160 @@
       "country_pct": 100.0,
       "region_pct": 66.7,
       "uk_location_n": 3,
+      "description_ok_pct": 33.3,
       "name": "BAETS Events",
-      "society": "BAETS"
+      "society": "BAETS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2159,
+        "n": 3
+      }
     },
     "47": {
-      "events": 8,
+      "events": 7,
       "fees_pct": 0.0,
       "abstracts_pct": 0.0,
-      "abstracts_n": 7,
-      "venue_pct": 25.0,
-      "city_pct": 25.0,
-      "location_n": 4,
+      "abstracts_n": 6,
+      "venue_pct": 33.3,
+      "city_pct": 33.3,
+      "location_n": 3,
       "location_pending_n": 0,
-      "country_pct": 25.0,
+      "country_pct": 33.3,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 71.4,
       "name": "AANS Events",
-      "society": "AANS"
+      "society": "AANS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4006,
+        "n": 7
+      }
     },
     "48": {
-      "events": 4,
-      "fees_pct": 25.0,
+      "events": 5,
+      "fees_pct": 20.0,
       "abstracts_pct": 0.0,
-      "abstracts_n": 3,
-      "venue_pct": 75.0,
+      "abstracts_n": 4,
+      "venue_pct": 80.0,
       "city_pct": 100.0,
-      "location_n": 4,
+      "location_n": 5,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 40.0,
       "name": "AAGL Events",
-      "society": "AAGL"
+      "society": "AAGL",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2161,
+        "n": 5
+      }
     },
     "49": {
-      "events": 6,
-      "fees_pct": 83.3,
-      "abstracts_pct": 100.0,
-      "abstracts_n": 1,
-      "venue_pct": 100.0,
+      "events": 8,
+      "fees_pct": 62.5,
+      "abstracts_pct": 66.7,
+      "abstracts_n": 3,
+      "venue_pct": 87.5,
       "city_pct": 100.0,
-      "location_n": 6,
+      "location_n": 8,
       "location_pending_n": 0,
-      "country_pct": 83.3,
+      "country_pct": 87.5,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ESP Events",
-      "society": "ESP"
+      "society": "ESP",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2172,
+        "n": 8
+      }
     },
     "50": {
-      "events": 30,
-      "fees_pct": 43.3,
-      "abstracts_pct": 13.0,
-      "abstracts_n": 23,
-      "venue_pct": 96.2,
+      "events": 27,
+      "fees_pct": 40.7,
+      "abstracts_pct": 15.0,
+      "abstracts_n": 20,
+      "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 26,
+      "location_n": 25,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 88.9,
       "name": "EAU (European Association of Urology) Events",
-      "society": "EAU"
+      "society": "EAU",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 21.3,
+        "stale_n": 1,
+        "oldest_id": 3889,
+        "n": 27
+      }
     },
     "51": {
       "events": 43,
       "fees_pct": 11.6,
-      "abstracts_pct": 16.7,
+      "abstracts_pct": 19.4,
       "abstracts_n": 36,
-      "venue_pct": 55.2,
+      "venue_pct": 51.7,
       "city_pct": 100.0,
       "location_n": 29,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 39.5,
       "name": "EANM Calendar of Events",
-      "society": "EANM"
+      "society": "EANM",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2250,
+        "n": 43
+      }
     },
     "52": {
-      "events": 58,
-      "fees_pct": 12.1,
-      "abstracts_pct": 16.0,
-      "abstracts_n": 25,
-      "venue_pct": 100.0,
+      "events": 70,
+      "fees_pct": 5.7,
+      "abstracts_pct": 18.2,
+      "abstracts_n": 22,
+      "venue_pct": 76.3,
       "city_pct": 100.0,
-      "location_n": 45,
+      "location_n": 59,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 25.7,
       "name": "SCCM Conference Calendar",
-      "society": "SCCM"
+      "society": "SCCM",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 8.9,
+        "stale_n": 0,
+        "oldest_id": 4390,
+        "n": 70
+      }
     },
     "53": {
-      "events": 93,
-      "fees_pct": 83.9,
-      "abstracts_pct": 9.1,
-      "abstracts_n": 66,
+      "events": 90,
+      "fees_pct": 84.4,
+      "abstracts_pct": 6.3,
+      "abstracts_n": 63,
       "venue_pct": 37.5,
       "city_pct": 100.0,
       "location_n": 8,
@@ -819,23 +1203,39 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 8,
+      "description_ok_pct": 35.6,
       "name": "Advance HE Events",
-      "society": "Advance HE"
+      "society": "Advance HE",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2364,
+        "n": 90
+      }
     },
     "54": {
-      "events": 11,
-      "fees_pct": 27.3,
-      "abstracts_pct": 70.0,
-      "abstracts_n": 10,
+      "events": 12,
+      "fees_pct": 25.0,
+      "abstracts_pct": 9.1,
+      "abstracts_n": 11,
       "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 11,
+      "location_n": 12,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 83.3,
       "name": "IFOS (International Federation of ORL Societies)",
-      "society": "IFOS"
+      "society": "IFOS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4107,
+        "n": 12
+      }
     },
     "55": {
       "events": 1,
@@ -849,12 +1249,20 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "IDWeek",
-      "society": "IDWeek"
+      "society": "IDWeek",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2228,
+        "n": 1
+      }
     },
     "56": {
-      "events": 15,
-      "fees_pct": 73.3,
+      "events": 13,
+      "fees_pct": 69.2,
       "abstracts_pct": 33.3,
       "abstracts_n": 3,
       "venue_pct": 57.1,
@@ -864,74 +1272,114 @@
       "country_pct": 71.4,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 92.3,
       "name": "ISUOG",
-      "society": "ISUOG"
+      "society": "ISUOG",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3671,
+        "n": 13
+      }
     },
     "57": {
-      "events": 17,
-      "fees_pct": 88.2,
+      "events": 16,
+      "fees_pct": 87.5,
       "abstracts_pct": 100.0,
-      "abstracts_n": 3,
-      "venue_pct": 66.7,
+      "abstracts_n": 2,
+      "venue_pct": 60.0,
       "city_pct": 100.0,
-      "location_n": 6,
+      "location_n": 5,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "IHI",
-      "society": "IHI"
+      "society": "IHI",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2488,
+        "n": 16
+      }
     },
     "58": {
       "events": 14,
       "fees_pct": 50.0,
       "abstracts_pct": 0.0,
       "abstracts_n": 13,
-      "venue_pct": 45.5,
+      "venue_pct": 54.5,
       "city_pct": 90.9,
       "location_n": 11,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 10,
+      "description_ok_pct": 92.9,
       "name": "British Society for Haematology (BSH)",
-      "society": "BSH"
+      "society": "BSH",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2505,
+        "n": 14
+      }
     },
     "59": {
-      "events": 51,
-      "fees_pct": 37.3,
-      "abstracts_pct": 10.3,
-      "abstracts_n": 29,
-      "venue_pct": 44.7,
-      "city_pct": 80.9,
-      "location_n": 47,
+      "events": 52,
+      "fees_pct": 34.6,
+      "abstracts_pct": 6.7,
+      "abstracts_n": 30,
+      "venue_pct": 21.7,
+      "city_pct": 80.4,
+      "location_n": 46,
       "location_pending_n": 0,
-      "country_pct": 97.9,
+      "country_pct": 97.8,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 63.5,
       "name": "ACEP Event Calendar",
-      "society": "ACEP"
+      "society": "ACEP",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4665,
+        "n": 52
+      }
     },
     "60": {
-      "events": 31,
-      "fees_pct": 74.2,
+      "events": 33,
+      "fees_pct": 72.7,
       "abstracts_pct": 44.4,
       "abstracts_n": 18,
-      "venue_pct": 58.3,
-      "city_pct": 91.7,
-      "location_n": 12,
+      "venue_pct": 57.1,
+      "city_pct": 85.7,
+      "location_n": 14,
       "location_pending_n": 0,
-      "country_pct": 91.7,
-      "region_pct": 0.0,
-      "uk_location_n": 1,
+      "country_pct": 85.7,
+      "region_pct": 50.0,
+      "uk_location_n": 2,
+      "description_ok_pct": 66.7,
       "name": "ERS - European Respiratory Society events",
-      "society": "ERS"
+      "society": "ERS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2667,
+        "n": 33
+      }
     },
     "61": {
-      "events": 21,
-      "fees_pct": 61.9,
-      "abstracts_pct": 5.9,
-      "abstracts_n": 17,
+      "events": 20,
+      "fees_pct": 60.0,
+      "abstracts_pct": 6.2,
+      "abstracts_n": 16,
       "venue_pct": 100.0,
       "city_pct": 81.8,
       "location_n": 11,
@@ -939,83 +1387,131 @@
       "country_pct": 81.8,
       "region_pct": 100.0,
       "uk_location_n": 5,
+      "description_ok_pct": 20.0,
       "name": "BSGE events",
-      "society": "BSGE"
+      "society": "BSGE",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4604,
+        "n": 20
+      }
     },
     "62": {
-      "events": 5,
+      "events": 4,
       "fees_pct": 0.0,
       "abstracts_pct": 0.0,
-      "abstracts_n": 3,
-      "venue_pct": 100.0,
-      "city_pct": 100.0,
-      "location_n": 1,
-      "location_pending_n": 0,
-      "country_pct": 100.0,
-      "region_pct": 100.0,
-      "uk_location_n": 1,
-      "name": "BCIS events",
-      "society": "BCIS"
-    },
-    "63": {
-      "events": 7,
-      "fees_pct": 0.0,
-      "abstracts_pct": 14.3,
-      "abstracts_n": 7,
-      "venue_pct": 100.0,
-      "city_pct": 100.0,
-      "location_n": 1,
-      "location_pending_n": 0,
-      "country_pct": 100.0,
-      "region_pct": null,
-      "uk_location_n": 0,
-      "name": "FDI World Dental Federation events",
-      "society": "FDI"
-    },
-    "64": {
-      "events": 3,
-      "fees_pct": 100.0,
-      "abstracts_pct": 100.0,
       "abstracts_n": 2,
       "venue_pct": 100.0,
-      "city_pct": 100.0,
+      "city_pct": 50.0,
       "location_n": 2,
+      "location_pending_n": 0,
+      "country_pct": 50.0,
+      "region_pct": 100.0,
+      "uk_location_n": 1,
+      "description_ok_pct": 0.0,
+      "name": "BCIS events",
+      "society": "BCIS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2710,
+        "n": 4
+      }
+    },
+    "63": {
+      "events": 9,
+      "fees_pct": 0.0,
+      "abstracts_pct": 11.1,
+      "abstracts_n": 9,
+      "venue_pct": 66.7,
+      "city_pct": 100.0,
+      "location_n": 6,
+      "location_pending_n": 0,
+      "country_pct": 83.3,
+      "region_pct": null,
+      "uk_location_n": 0,
+      "description_ok_pct": 100.0,
+      "name": "FDI World Dental Federation events",
+      "society": "FDI",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3710,
+        "n": 9
+      }
+    },
+    "64": {
+      "events": 5,
+      "fees_pct": 80.0,
+      "abstracts_pct": 75.0,
+      "abstracts_n": 4,
+      "venue_pct": 100.0,
+      "city_pct": 100.0,
+      "location_n": 4,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 40.0,
       "name": "ECCO event calendar",
-      "society": "ECCO"
+      "society": "ECCO",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 37.5,
+        "stale_n": 1,
+        "oldest_id": 3672,
+        "n": 5
+      }
     },
     "65": {
-      "events": 15,
-      "fees_pct": 86.7,
+      "events": 14,
+      "fees_pct": 92.9,
       "abstracts_pct": 100.0,
-      "abstracts_n": 9,
-      "venue_pct": 46.7,
-      "city_pct": 73.3,
-      "location_n": 15,
+      "abstracts_n": 8,
+      "venue_pct": 42.9,
+      "city_pct": 78.6,
+      "location_n": 14,
       "location_pending_n": 0,
-      "country_pct": 73.3,
+      "country_pct": 78.6,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 78.6,
       "name": "EASL Events",
-      "society": "EASL"
+      "society": "EASL",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2735,
+        "n": 14
+      }
     },
     "66": {
-      "events": 5,
-      "fees_pct": 80.0,
-      "abstracts_pct": 100.0,
-      "abstracts_n": 1,
+      "events": 10,
+      "fees_pct": 30.0,
+      "abstracts_pct": 16.7,
+      "abstracts_n": 6,
       "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 5,
+      "location_n": 9,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 100.0,
-      "uk_location_n": 5,
+      "uk_location_n": 9,
+      "description_ok_pct": 30.0,
       "name": "BAPRAS Courses, Meetings and Events",
-      "society": "BAPRAS"
+      "society": "BAPRAS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4686,
+        "n": 10
+      }
     },
     "67": {
       "events": 6,
@@ -1029,14 +1525,22 @@
       "country_pct": 83.3,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 83.3,
       "name": "ESICM Congresses and Events",
-      "society": "ESICM"
+      "society": "ESICM",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3660,
+        "n": 6
+      }
     },
     "68": {
-      "events": 3,
+      "events": 4,
       "fees_pct": 100.0,
-      "abstracts_pct": 100.0,
-      "abstracts_n": 2,
+      "abstracts_pct": 66.7,
+      "abstracts_n": 3,
       "venue_pct": 100.0,
       "city_pct": 100.0,
       "location_n": 1,
@@ -1044,8 +1548,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 100.0,
       "name": "APM Events",
-      "society": "APM"
+      "society": "APM",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2775,
+        "n": 4
+      }
     },
     "69": {
       "events": 4,
@@ -1059,8 +1571,16 @@
       "country_pct": 75.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 50.0,
       "name": "ERA Events (other events, Congress, Education, CME)",
-      "society": "ERA"
+      "society": "ERA",
+      "freshness_age_days": {
+        "median": 63.3,
+        "max": 63.3,
+        "stale_n": 4,
+        "oldest_id": 2786,
+        "n": 4
+      }
     },
     "70": {
       "events": 4,
@@ -1074,71 +1594,111 @@
       "country_pct": 66.7,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 75.0,
       "name": "EUSEM courses & events",
-      "society": "EUSEM"
+      "society": "EUSEM",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2793,
+        "n": 4
+      }
     },
     "71": {
-      "events": 13,
+      "events": 12,
       "fees_pct": 100.0,
       "abstracts_pct": null,
       "abstracts_n": 0,
-      "venue_pct": 69.2,
+      "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 13,
+      "location_n": 12,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 100.0,
-      "uk_location_n": 13,
+      "uk_location_n": 12,
+      "description_ok_pct": 75.0,
       "name": "Derma Medical courses",
       "society": "Derma Medical",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2801,
+        "n": 12
+      },
       "course_hub": true,
-      "courses_live": 13,
-      "sessions_future": 117
+      "courses_live": 12,
+      "sessions_future": 116
     },
     "73": {
-      "events": 8,
-      "fees_pct": 37.5,
-      "abstracts_pct": 37.5,
-      "abstracts_n": 8,
-      "venue_pct": 87.5,
+      "events": 6,
+      "fees_pct": 50.0,
+      "abstracts_pct": 16.7,
+      "abstracts_n": 6,
+      "venue_pct": 83.3,
       "city_pct": 100.0,
-      "location_n": 8,
+      "location_n": 6,
       "location_pending_n": 0,
-      "country_pct": 87.5,
+      "country_pct": 83.3,
       "region_pct": 100.0,
-      "uk_location_n": 6,
+      "uk_location_n": 4,
+      "description_ok_pct": 100.0,
       "name": "BIA infection events",
-      "society": "BIA"
+      "society": "BIA",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2822,
+        "n": 6
+      }
     },
     "74": {
       "events": 26,
-      "fees_pct": 73.1,
-      "abstracts_pct": 25.0,
-      "abstracts_n": 8,
-      "venue_pct": 92.0,
-      "city_pct": 92.0,
-      "location_n": 25,
+      "fees_pct": 61.5,
+      "abstracts_pct": 42.9,
+      "abstracts_n": 7,
+      "venue_pct": 80.8,
+      "city_pct": 92.3,
+      "location_n": 26,
       "location_pending_n": 0,
-      "country_pct": 100.0,
-      "region_pct": 86.4,
+      "country_pct": 96.2,
+      "region_pct": 90.9,
       "uk_location_n": 22,
+      "description_ok_pct": 11.5,
       "name": "SAM events",
-      "society": "SAM"
+      "society": "SAM",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2846,
+        "n": 26
+      }
     },
     "75": {
-      "events": 6,
-      "fees_pct": 66.7,
+      "events": 7,
+      "fees_pct": 71.4,
       "abstracts_pct": 50.0,
       "abstracts_n": 2,
       "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 4,
+      "location_n": 3,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "AAOS Annual Meeting & Courses",
-      "society": "AAOS"
+      "society": "AAOS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3059,
+        "n": 7
+      }
     },
     "76": {
       "events": 7,
@@ -1152,8 +1712,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 28.6,
       "name": "The Ultrasound Site Courses",
       "society": "The Ultrasound Site",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2913,
+        "n": 7
+      },
       "course_hub": true,
       "courses_live": 7,
       "sessions_future": 0
@@ -1170,8 +1738,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "Endocrine Society Meetings",
-      "society": "Endocrine Society"
+      "society": "Endocrine Society",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 2920,
+        "n": 3
+      }
     },
     "78": {
       "events": 3,
@@ -1185,8 +1761,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 33.3,
       "name": "ARRS Meetings & Courses",
-      "society": "ARRS"
+      "society": "ARRS",
+      "freshness_age_days": {
+        "median": 59.0,
+        "max": 59.0,
+        "stale_n": 3,
+        "oldest_id": 2929,
+        "n": 3
+      }
     },
     "79": {
       "events": 5,
@@ -1200,27 +1784,43 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 2,
+      "description_ok_pct": 100.0,
       "name": "BSCCP Events",
-      "society": "BSCCP"
+      "society": "BSCCP",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3735,
+        "n": 5
+      }
     },
     "80": {
-      "events": 12,
-      "fees_pct": 41.7,
+      "events": 13,
+      "fees_pct": 38.5,
       "abstracts_pct": 0.0,
-      "abstracts_n": 10,
+      "abstracts_n": 11,
       "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 12,
+      "location_n": 13,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 30.8,
       "name": "CRF Events Calendar",
-      "society": "CRF"
+      "society": "CRF",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 59.0,
+        "stale_n": 1,
+        "oldest_id": 2943,
+        "n": 13
+      }
     },
     "81": {
       "events": 10,
-      "fees_pct": 50.0,
+      "fees_pct": 60.0,
       "abstracts_pct": 70.0,
       "abstracts_n": 10,
       "venue_pct": 80.0,
@@ -1230,8 +1830,16 @@
       "country_pct": 80.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 80.0,
       "name": "EADV Events Calendar",
-      "society": "EADV"
+      "society": "EADV",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 7.2,
+        "stale_n": 0,
+        "oldest_id": 4305,
+        "n": 10
+      }
     },
     "82": {
       "events": 2,
@@ -1245,8 +1853,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 100.0,
       "name": "ATACC Group Courses",
       "society": "ATACC Group",
+      "freshness_age_days": {
+        "median": 29.6,
+        "max": 59.0,
+        "stale_n": 1,
+        "oldest_id": 2954,
+        "n": 2
+      },
       "course_hub": true,
       "courses_live": 2,
       "sessions_future": 5
@@ -1256,48 +1872,72 @@
       "fees_pct": 100.0,
       "abstracts_pct": null,
       "abstracts_n": 0,
-      "venue_pct": 10.0,
+      "venue_pct": 50.0,
       "city_pct": 100.0,
       "location_n": 10,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 90.0,
       "uk_location_n": 10,
+      "description_ok_pct": 80.0,
       "name": "Interface Aesthetics Courses",
       "society": "Interface Aesthetics",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2962,
+        "n": 10
+      },
       "course_hub": true,
       "courses_live": 10,
-      "sessions_future": 107
+      "sessions_future": 102
     },
     "84": {
-      "events": 4,
-      "fees_pct": 50.0,
-      "abstracts_pct": 0.0,
-      "abstracts_n": 4,
+      "events": 3,
+      "fees_pct": 33.3,
+      "abstracts_pct": 33.3,
+      "abstracts_n": 3,
       "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 4,
+      "location_n": 3,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 100.0,
-      "uk_location_n": 4,
+      "uk_location_n": 3,
+      "description_ok_pct": 66.7,
       "name": "BDIAP Meetings",
-      "society": "BDIAP"
+      "society": "BDIAP",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2967,
+        "n": 3
+      }
     },
     "85": {
-      "events": 8,
-      "fees_pct": 62.5,
+      "events": 7,
+      "fees_pct": 57.1,
       "abstracts_pct": 25.0,
       "abstracts_n": 4,
-      "venue_pct": 85.7,
+      "venue_pct": 83.3,
       "city_pct": 100.0,
-      "location_n": 7,
+      "location_n": 6,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 57.1,
       "name": "ESAIC events",
-      "society": "ESAIC"
+      "society": "ESAIC",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4026,
+        "n": 7
+      }
     },
     "86": {
       "events": 6,
@@ -1311,8 +1951,16 @@
       "country_pct": 50.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 33.3,
       "name": "EURETINA future meetings",
-      "society": "EURETINA"
+      "society": "EURETINA",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3007,
+        "n": 6
+      }
     },
     "87": {
       "events": 3,
@@ -1326,13 +1974,21 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "AASLD events",
-      "society": "AASLD"
+      "society": "AASLD",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3022,
+        "n": 3
+      }
     },
     "88": {
       "events": 4,
       "fees_pct": 25.0,
-      "abstracts_pct": 50.0,
+      "abstracts_pct": 75.0,
       "abstracts_n": 4,
       "venue_pct": 66.7,
       "city_pct": 100.0,
@@ -1341,8 +1997,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 2,
+      "description_ok_pct": 25.0,
       "name": "BESS courses and events",
-      "society": "BESS"
+      "society": "BESS",
+      "freshness_age_days": {
+        "median": 1.3,
+        "max": 58.1,
+        "stale_n": 1,
+        "oldest_id": 3026,
+        "n": 4
+      }
     },
     "89": {
       "events": 1,
@@ -1356,8 +2020,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 100.0,
       "name": "UKIO Congress",
-      "society": "UKIO"
+      "society": "UKIO",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3028,
+        "n": 1
+      }
     },
     "90": {
       "events": 1,
@@ -1371,8 +2043,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "DDW (Digestive Disease Week)",
-      "society": "DDW"
+      "society": "DDW",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3031,
+        "n": 1
+      }
     },
     "91": {
       "events": 1,
@@ -1386,8 +2066,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ECTRIMS Congress",
-      "society": "ECTRIMS"
+      "society": "ECTRIMS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3088,
+        "n": 1
+      }
     },
     "92": {
       "events": 1,
@@ -1401,8 +2089,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 0.0,
       "name": "EFORT Congress",
-      "society": "EFORT"
+      "society": "EFORT",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3034,
+        "n": 1
+      }
     },
     "93": {
       "events": 2,
@@ -1416,8 +2112,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "EAPS Congress",
-      "society": "EAPS"
+      "society": "EAPS",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3035,
+        "n": 2
+      }
     },
     "94": {
       "events": 1,
@@ -1431,8 +2135,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ESPID Meeting",
-      "society": "ESPID"
+      "society": "ESPID",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3036,
+        "n": 1
+      }
     },
     "95": {
       "events": 1,
@@ -1446,8 +2158,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 0.0,
       "name": "PAS Meeting",
-      "society": "PAS"
+      "society": "PAS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2990,
+        "n": 1
+      }
     },
     "96": {
       "events": 1,
@@ -1461,8 +2181,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ACOG Annual Clinical & Scientific Meeting",
-      "society": "ACOG"
+      "society": "ACOG",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 2994,
+        "n": 1
+      }
     },
     "97": {
       "events": 1,
@@ -1476,8 +2204,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ESCMID Global",
-      "society": "ESCMID"
+      "society": "ESCMID",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 2998,
+        "n": 1
+      }
     },
     "98": {
       "events": 1,
@@ -1491,8 +2227,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "CROI",
-      "society": "CROI"
+      "society": "CROI",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3003,
+        "n": 1
+      }
     },
     "99": {
       "events": 1,
@@ -1506,8 +2250,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ECR (European Congress of Radiology)",
-      "society": "ESR"
+      "society": "ESR",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3008,
+        "n": 1
+      }
     },
     "100": {
       "events": 1,
@@ -1521,8 +2273,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 100.0,
       "name": "CCR London",
-      "society": "CCR London"
+      "society": "CCR London",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3015,
+        "n": 1
+      }
     },
     "101": {
       "events": 1,
@@ -1536,8 +2296,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 100.0,
       "name": "NHS ConfedExpo",
-      "society": "NHS ConfedExpo"
+      "society": "NHS ConfedExpo",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3017,
+        "n": 1
+      }
     },
     "102": {
       "events": 1,
@@ -1551,8 +2319,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 0.0,
       "name": "ViVE",
-      "society": "ViVE"
+      "society": "ViVE",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3020,
+        "n": 1
+      }
     },
     "103": {
       "events": 1,
@@ -1566,8 +2342,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 0.0,
       "name": "EAN Congress",
-      "society": "EAN"
+      "society": "EAN",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3141,
+        "n": 1
+      }
     },
     "104": {
       "events": 1,
@@ -1581,23 +2365,39 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "AAIC",
-      "society": "AAIC"
+      "society": "AAIC",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3142,
+        "n": 1
+      }
     },
     "105": {
       "events": 1,
       "fees_pct": 100.0,
       "abstracts_pct": 100.0,
       "abstracts_n": 1,
-      "venue_pct": 100.0,
+      "venue_pct": 0.0,
       "city_pct": 100.0,
       "location_n": 1,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "AUA Annual Meeting",
-      "society": "AUA"
+      "society": "AUA",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3143,
+        "n": 1
+      }
     },
     "107": {
       "events": 1,
@@ -1611,8 +2411,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 0.0,
       "name": "RSNA Annual Meeting",
-      "society": "RSNA"
+      "society": "RSNA",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3144,
+        "n": 1
+      }
     },
     "108": {
       "events": 1,
@@ -1626,8 +2434,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 0.0,
       "name": "CHEST Annual Meeting",
-      "society": "CHEST"
+      "society": "CHEST",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3145,
+        "n": 1
+      }
     },
     "109": {
       "events": 1,
@@ -1641,8 +2457,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 0.0,
       "name": "BOFAS Annual Scientific Meeting",
-      "society": "BOFAS"
+      "society": "BOFAS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3755,
+        "n": 1
+      }
     },
     "110": {
       "events": 1,
@@ -1656,8 +2480,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 100.0,
       "name": "BPNA Conference",
-      "society": "BPNA"
+      "society": "BPNA",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3147,
+        "n": 1
+      }
     },
     "111": {
       "events": 1,
@@ -1671,8 +2503,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ACC Scientific Session",
-      "society": "ACC"
+      "society": "ACC",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3148,
+        "n": 1
+      }
     },
     "112": {
       "events": 1,
@@ -1686,8 +2526,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 0.0,
       "name": "ASN Kidney Week",
-      "society": "ASN"
+      "society": "ASN",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3149,
+        "n": 1
+      }
     },
     "113": {
       "events": 1,
@@ -1701,8 +2549,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ASA Annual Meeting",
-      "society": "ASA"
+      "society": "ASA",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3150,
+        "n": 1
+      }
     },
     "114": {
       "events": 1,
@@ -1716,74 +2572,114 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "UEG Week",
-      "society": "UEG"
+      "society": "UEG",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3151,
+        "n": 1
+      }
     },
     "115": {
-      "events": 6,
+      "events": 5,
       "fees_pct": 0.0,
       "abstracts_pct": 20.0,
       "abstracts_n": 5,
       "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 5,
+      "location_n": 4,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 100.0,
-      "uk_location_n": 4,
+      "uk_location_n": 3,
+      "description_ok_pct": 80.0,
       "name": "BAAPS Annual Conference",
-      "society": "BAAPS"
+      "society": "BAAPS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3154,
+        "n": 5
+      }
     },
     "116": {
-      "events": 6,
-      "fees_pct": 83.3,
-      "abstracts_pct": 100.0,
-      "abstracts_n": 1,
-      "venue_pct": 83.3,
+      "events": 7,
+      "fees_pct": 85.7,
+      "abstracts_pct": 50.0,
+      "abstracts_n": 2,
+      "venue_pct": 85.7,
       "city_pct": 100.0,
-      "location_n": 6,
+      "location_n": 7,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 100.0,
-      "uk_location_n": 6,
+      "uk_location_n": 7,
+      "description_ok_pct": 85.7,
       "name": "BSSH",
-      "society": "BSSH"
+      "society": "BSSH",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4586,
+        "n": 7
+      }
     },
     "117": {
       "events": 20,
-      "fees_pct": 60.0,
-      "abstracts_pct": 77.8,
-      "abstracts_n": 9,
-      "venue_pct": 82.4,
+      "fees_pct": 55.0,
+      "abstracts_pct": 70.0,
+      "abstracts_n": 10,
+      "venue_pct": 76.5,
       "city_pct": 88.2,
       "location_n": 17,
       "location_pending_n": 0,
       "country_pct": 94.1,
       "region_pct": 100.0,
       "uk_location_n": 12,
+      "description_ok_pct": 70.0,
       "name": "Vascular Society",
-      "society": "Vascular Society"
+      "society": "Vascular Society",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3316,
+        "n": 20
+      }
     },
     "118": {
       "events": 26,
-      "fees_pct": 23.1,
+      "fees_pct": 19.2,
       "abstracts_pct": 5.3,
       "abstracts_n": 19,
-      "venue_pct": 94.4,
-      "city_pct": 94.4,
-      "location_n": 18,
-      "location_pending_n": 2,
-      "country_pct": 94.4,
+      "venue_pct": 95.2,
+      "city_pct": 95.2,
+      "location_n": 21,
+      "location_pending_n": 1,
+      "country_pct": 95.2,
       "region_pct": 100.0,
-      "uk_location_n": 15,
+      "uk_location_n": 18,
+      "description_ok_pct": 42.3,
       "name": "BAUS",
-      "society": "BAUS"
+      "society": "BAUS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4048,
+        "n": 26
+      }
     },
     "119": {
-      "events": 14,
-      "fees_pct": 57.1,
+      "events": 13,
+      "fees_pct": 61.5,
       "abstracts_pct": 0.0,
-      "abstracts_n": 12,
+      "abstracts_n": 11,
       "venue_pct": 100.0,
       "city_pct": 100.0,
       "location_n": 3,
@@ -1791,8 +2687,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 3,
+      "description_ok_pct": 92.3,
       "name": "HIS",
-      "society": "HIS"
+      "society": "HIS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4285,
+        "n": 13
+      }
     },
     "120": {
       "events": 0,
@@ -1806,8 +2710,10 @@
       "country_pct": null,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": null,
       "name": "BBTS",
-      "society": "BBTS"
+      "society": "BBTS",
+      "freshness_age_days": null
     },
     "121": {
       "events": 11,
@@ -1821,8 +2727,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 10,
+      "description_ok_pct": 81.8,
       "name": "ABS",
-      "society": "ABS"
+      "society": "ABS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3371,
+        "n": 11
+      }
     },
     "122": {
       "events": 8,
@@ -1836,8 +2750,16 @@
       "country_pct": 100.0,
       "region_pct": 80.0,
       "uk_location_n": 5,
+      "description_ok_pct": 87.5,
       "name": "BASL",
-      "society": "BASL"
+      "society": "BASL",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3560,
+        "n": 8
+      }
     },
     "124": {
       "events": 8,
@@ -1851,42 +2773,66 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 8,
+      "description_ok_pct": 75.0,
       "name": "BSIR Events",
-      "society": "BSIR"
+      "society": "BSIR",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3228,
+        "n": 8
+      }
     },
     "125": {
-      "events": 17,
-      "fees_pct": 52.9,
-      "abstracts_pct": 43.8,
-      "abstracts_n": 16,
-      "venue_pct": 80.0,
-      "city_pct": 90.0,
-      "location_n": 10,
+      "events": 13,
+      "fees_pct": 46.2,
+      "abstracts_pct": 33.3,
+      "abstracts_n": 12,
+      "venue_pct": 75.0,
+      "city_pct": 100.0,
+      "location_n": 8,
       "location_pending_n": 0,
-      "country_pct": 90.0,
+      "country_pct": 100.0,
       "region_pct": 100.0,
-      "uk_location_n": 5,
+      "uk_location_n": 4,
+      "description_ok_pct": 100.0,
       "name": "BMFMS Events",
-      "society": "BMFMS"
+      "society": "BMFMS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3662,
+        "n": 13
+      }
     },
     "126": {
-      "events": 33,
-      "fees_pct": 72.7,
-      "abstracts_pct": 41.7,
-      "abstracts_n": 12,
-      "venue_pct": 81.0,
-      "city_pct": 95.2,
-      "location_n": 21,
+      "events": 32,
+      "fees_pct": 71.9,
+      "abstracts_pct": 40.0,
+      "abstracts_n": 10,
+      "venue_pct": 77.8,
+      "city_pct": 100.0,
+      "location_n": 18,
       "location_pending_n": 0,
-      "country_pct": 95.2,
-      "region_pct": 94.1,
-      "uk_location_n": 17,
+      "country_pct": 100.0,
+      "region_pct": 93.8,
+      "uk_location_n": 16,
+      "description_ok_pct": 71.9,
       "name": "BTS Education and Events",
-      "society": "BTS"
+      "society": "BTS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3248,
+        "n": 32
+      }
     },
     "127": {
-      "events": 6,
-      "fees_pct": 83.3,
+      "events": 7,
+      "fees_pct": 85.7,
       "abstracts_pct": 0.0,
       "abstracts_n": 3,
       "venue_pct": 100.0,
@@ -1894,25 +2840,41 @@
       "location_n": 3,
       "location_pending_n": 0,
       "country_pct": 100.0,
-      "region_pct": 66.7,
+      "region_pct": 33.3,
       "uk_location_n": 3,
+      "description_ok_pct": 42.9,
       "name": "BSR Conferences, Courses and Webinars",
-      "society": "BSR"
+      "society": "BSR",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3270,
+        "n": 7
+      }
     },
     "128": {
-      "events": 5,
-      "fees_pct": 60.0,
-      "abstracts_pct": 20.0,
-      "abstracts_n": 5,
+      "events": 4,
+      "fees_pct": 50.0,
+      "abstracts_pct": 25.0,
+      "abstracts_n": 4,
       "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 3,
+      "location_n": 2,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 100.0,
-      "uk_location_n": 3,
+      "uk_location_n": 2,
+      "description_ok_pct": 50.0,
       "name": "BAPM Meetings and Events",
-      "society": "BAPM"
+      "society": "BAPM",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3288,
+        "n": 4
+      }
     },
     "129": {
       "events": 11,
@@ -1926,14 +2888,22 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 11,
+      "description_ok_pct": 72.7,
       "name": "SBNS Event Calendar",
-      "society": "SBNS"
+      "society": "SBNS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3544,
+        "n": 11
+      }
     },
     "130": {
-      "events": 9,
-      "fees_pct": 66.7,
+      "events": 10,
+      "fees_pct": 70.0,
       "abstracts_pct": 0.0,
-      "abstracts_n": 6,
+      "abstracts_n": 7,
       "venue_pct": 80.0,
       "city_pct": 100.0,
       "location_n": 5,
@@ -1941,8 +2911,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 5,
+      "description_ok_pct": 90.0,
       "name": "British Society of Gastroenterology (BSG)",
-      "society": "BSG"
+      "society": "BSG",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3169,
+        "n": 10
+      }
     },
     "131": {
       "events": 14,
@@ -1956,8 +2934,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 12,
+      "description_ok_pct": 71.4,
       "name": "British Orthopaedic Association (BOA)",
-      "society": "BOA"
+      "society": "BOA",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3195,
+        "n": 14
+      }
     },
     "132": {
       "events": 4,
@@ -1971,38 +2957,62 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 50.0,
       "name": "ESCRS Meetings & Events",
-      "society": "ESCRS"
+      "society": "ESCRS",
+      "freshness_age_days": {
+        "median": 7.2,
+        "max": 7.2,
+        "stale_n": 0,
+        "oldest_id": 3210,
+        "n": 4
+      }
     },
     "133": {
-      "events": 11,
-      "fees_pct": 81.8,
-      "abstracts_pct": 9.1,
-      "abstracts_n": 11,
+      "events": 10,
+      "fees_pct": 90.0,
+      "abstracts_pct": 10.0,
+      "abstracts_n": 10,
       "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 2,
+      "location_n": 1,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 100.0,
-      "uk_location_n": 2,
+      "uk_location_n": 1,
+      "description_ok_pct": 80.0,
       "name": "Intensive Care Society (ICS)",
-      "society": "ICS"
+      "society": "ICS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3224,
+        "n": 10
+      }
     },
     "134": {
-      "events": 16,
-      "fees_pct": 75.0,
-      "abstracts_pct": 66.7,
-      "abstracts_n": 3,
-      "venue_pct": 43.8,
+      "events": 12,
+      "fees_pct": 91.7,
+      "abstracts_pct": 100.0,
+      "abstracts_n": 1,
+      "venue_pct": 33.3,
       "city_pct": 100.0,
-      "location_n": 16,
+      "location_n": 12,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 25.0,
       "name": "EULAR Events",
-      "society": "EULAR"
+      "society": "EULAR",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3395,
+        "n": 12
+      }
     },
     "135": {
       "events": 10,
@@ -2016,8 +3026,16 @@
       "country_pct": 90.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 70.0,
       "name": "PCR Courses",
-      "society": "PCR"
+      "society": "PCR",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3411,
+        "n": 10
+      }
     },
     "136": {
       "events": 0,
@@ -2031,13 +3049,15 @@
       "country_pct": null,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": null,
       "name": "SIU Events and Congress",
-      "society": "SIU"
+      "society": "SIU",
+      "freshness_age_days": null
     },
     "137": {
       "events": 11,
       "fees_pct": 81.8,
-      "abstracts_pct": 45.5,
+      "abstracts_pct": 100.0,
       "abstracts_n": 11,
       "venue_pct": 100.0,
       "city_pct": 100.0,
@@ -2046,8 +3066,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 72.7,
       "name": "ESHRE Campus and Annual Meeting",
-      "society": "ESHRE"
+      "society": "ESHRE",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4301,
+        "n": 11
+      }
     },
     "139": {
       "events": 8,
@@ -2061,23 +3089,39 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ASH Meetings",
-      "society": "ASH"
+      "society": "ASH",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3430,
+        "n": 8
+      }
     },
     "143": {
-      "events": 5,
+      "events": 3,
       "fees_pct": 0.0,
       "abstracts_pct": 33.3,
       "abstracts_n": 3,
       "venue_pct": 100.0,
       "city_pct": 100.0,
-      "location_n": 5,
+      "location_n": 3,
       "location_pending_n": 0,
       "country_pct": 100.0,
-      "region_pct": 80.0,
-      "uk_location_n": 5,
+      "region_pct": 66.7,
+      "uk_location_n": 3,
+      "description_ok_pct": 33.3,
       "name": "AUGIS Events",
-      "society": "AUGIS"
+      "society": "AUGIS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3521,
+        "n": 3
+      }
     },
     "147": {
       "events": 1,
@@ -2091,8 +3135,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 0.0,
       "name": "AAP National Conference & Exhibition",
-      "society": "AAP"
+      "society": "AAP",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3808,
+        "n": 1
+      }
     },
     "148": {
       "events": 1,
@@ -2106,8 +3158,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 0.0,
       "name": "AMWC (Aesthetic & Anti-Aging Medicine World Congress)",
-      "society": "AMWC"
+      "society": "AMWC",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3809,
+        "n": 1
+      }
     },
     "149": {
       "events": 1,
@@ -2121,23 +3181,33 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 100.0,
       "name": "BAD Annual Meeting",
-      "society": "BAD"
+      "society": "BAD",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3810,
+        "n": 1
+      }
     },
     "150": {
-      "events": 1,
-      "fees_pct": 0.0,
-      "abstracts_pct": 0.0,
-      "abstracts_n": 1,
-      "venue_pct": 0.0,
-      "city_pct": 100.0,
-      "location_n": 1,
+      "events": 0,
+      "fees_pct": null,
+      "abstracts_pct": null,
+      "abstracts_n": 0,
+      "venue_pct": null,
+      "city_pct": null,
+      "location_n": 0,
       "location_pending_n": 0,
-      "country_pct": 100.0,
-      "region_pct": 100.0,
-      "uk_location_n": 1,
+      "country_pct": null,
+      "region_pct": null,
+      "uk_location_n": 0,
+      "description_ok_pct": null,
       "name": "BSPED Annual Meeting",
-      "society": "BSPED"
+      "society": "BSPED",
+      "freshness_age_days": null
     },
     "151": {
       "events": 1,
@@ -2151,8 +3221,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 0.0,
       "name": "Digital Health Rewired",
-      "society": "Digital Health Rewired"
+      "society": "Digital Health Rewired",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3812,
+        "n": 1
+      }
     },
     "152": {
       "events": 1,
@@ -2166,8 +3244,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ACR Convergence",
-      "society": "ACR"
+      "society": "ACR",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3813,
+        "n": 1
+      }
     },
     "153": {
       "events": 1,
@@ -2181,8 +3267,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 0.0,
       "name": "ATS International Conference",
-      "society": "ATS"
+      "society": "ATS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3814,
+        "n": 1
+      }
     },
     "154": {
       "events": 1,
@@ -2196,8 +3290,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "EULAR European Congress of Rheumatology",
-      "society": "EULAR"
+      "society": "EULAR",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 3815,
+        "n": 1
+      }
     },
     "155": {
       "events": 6,
@@ -2211,14 +3313,22 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 4,
+      "description_ok_pct": 83.3,
       "name": "British Cardiovascular Society (BCS)",
-      "society": "BCS"
+      "society": "BCS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 32.0,
+        "stale_n": 1,
+        "oldest_id": 3761,
+        "n": 6
+      }
     },
     "156": {
-      "events": 14,
-      "fees_pct": 92.9,
+      "events": 12,
+      "fees_pct": 91.7,
       "abstracts_pct": 0.0,
-      "abstracts_n": 13,
+      "abstracts_n": 12,
       "venue_pct": 100.0,
       "city_pct": 100.0,
       "location_n": 2,
@@ -2226,8 +3336,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 2,
+      "description_ok_pct": 66.7,
       "name": "NHS England Events",
-      "society": "NHS England"
+      "society": "NHS England",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4041,
+        "n": 12
+      }
     },
     "157": {
       "events": 4,
@@ -2241,8 +3359,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "IMCAS",
-      "society": "IMCAS"
+      "society": "IMCAS",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3803,
+        "n": 4
+      }
     },
     "158": {
       "events": 4,
@@ -2256,38 +3382,62 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 25.0,
       "name": "Orthopaedic Research Society (ORS)",
-      "society": "ORS"
+      "society": "ORS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3804,
+        "n": 4
+      }
     },
     "159": {
-      "events": 15,
-      "fees_pct": 13.3,
-      "abstracts_pct": 25.0,
-      "abstracts_n": 8,
-      "venue_pct": 93.3,
-      "city_pct": 93.3,
-      "location_n": 15,
+      "events": 20,
+      "fees_pct": 5.0,
+      "abstracts_pct": 27.3,
+      "abstracts_n": 11,
+      "venue_pct": 40.0,
+      "city_pct": 95.0,
+      "location_n": 20,
       "location_pending_n": 0,
-      "country_pct": 93.3,
+      "country_pct": 95.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 40.0,
       "name": "EANS Community Calendar",
-      "society": "EANS"
+      "society": "EANS",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3972,
+        "n": 20
+      }
     },
     "160": {
       "events": 2,
       "fees_pct": 0.0,
-      "abstracts_pct": 50.0,
+      "abstracts_pct": 0.0,
       "abstracts_n": 2,
-      "venue_pct": 100.0,
+      "venue_pct": 50.0,
       "city_pct": 50.0,
       "location_n": 2,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 50.0,
       "uk_location_n": 2,
+      "description_ok_pct": 0.0,
       "name": "ABN Community Calendar",
-      "society": "ABN"
+      "society": "ABN",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3985,
+        "n": 2
+      }
     },
     "161": {
       "events": 4,
@@ -2301,8 +3451,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 25.0,
       "name": "WFNS Events",
-      "society": "WFNS"
+      "society": "WFNS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4181,
+        "n": 4
+      }
     },
     "162": {
       "events": 1,
@@ -2316,23 +3474,39 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ESGE Days",
-      "society": "ESGE"
+      "society": "ESGE",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 4004,
+        "n": 1
+      }
     },
     "163": {
       "events": 13,
       "fees_pct": 15.4,
       "abstracts_pct": 33.3,
       "abstracts_n": 12,
-      "venue_pct": 62.5,
+      "venue_pct": 55.6,
       "city_pct": 100.0,
-      "location_n": 8,
+      "location_n": 9,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 69.2,
       "name": "ESE Events & Key Dates",
-      "society": "ESE"
+      "society": "ESE",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 3994,
+        "n": 13
+      }
     },
     "164": {
       "events": 0,
@@ -2346,8 +3520,10 @@
       "country_pct": null,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": null,
       "name": "FACE \u2013 The Aesthetic Show UK",
-      "society": "FACE"
+      "society": "FACE",
+      "freshness_age_days": null
     },
     "165": {
       "events": 1,
@@ -2361,8 +3537,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "EHA Congress",
-      "society": "EHA"
+      "society": "EHA",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4220,
+        "n": 1
+      }
     },
     "166": {
       "events": 1,
@@ -2376,8 +3560,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "HIMSS Global Health Conference & Exhibition",
-      "society": "HIMSS"
+      "society": "HIMSS",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 4221,
+        "n": 1
+      }
     },
     "167": {
       "events": 1,
@@ -2391,8 +3583,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ESSKA Congress",
-      "society": "ESSKA"
+      "society": "ESSKA",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4222,
+        "n": 1
+      }
     },
     "168": {
       "events": 3,
@@ -2406,8 +3606,16 @@
       "country_pct": 100.0,
       "region_pct": null,
       "uk_location_n": 0,
+      "description_ok_pct": 100.0,
       "name": "ADA Professional Meetings",
-      "society": "ADA"
+      "society": "ADA",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4356,
+        "n": 3
+      }
     },
     "169": {
       "events": 1,
@@ -2421,14 +3629,22 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
+      "description_ok_pct": 0.0,
       "name": "Diabetes UK Professional Events",
-      "society": "Diabetes UK"
+      "society": "Diabetes UK",
+      "freshness_age_days": {
+        "median": 0.2,
+        "max": 0.2,
+        "stale_n": 0,
+        "oldest_id": 4359,
+        "n": 1
+      }
     },
     "171": {
-      "events": 11,
-      "fees_pct": 72.7,
-      "abstracts_pct": 37.5,
-      "abstracts_n": 8,
+      "events": 10,
+      "fees_pct": 70.0,
+      "abstracts_pct": 42.9,
+      "abstracts_n": 7,
       "venue_pct": 85.7,
       "city_pct": 85.7,
       "location_n": 7,
@@ -2436,8 +3652,16 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 7,
+      "description_ok_pct": 90.0,
       "name": "ENT UK Events",
-      "society": "ENT UK"
+      "society": "ENT UK",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4363,
+        "n": 10
+      }
     },
     "172": {
       "events": 2,
@@ -2451,24 +3675,41 @@
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 2,
+      "description_ok_pct": 100.0,
       "name": "British Hip Society Meetings",
-      "society": "BHS"
+      "society": "BHS",
+      "freshness_age_days": {
+        "median": 0.3,
+        "max": 0.3,
+        "stale_n": 0,
+        "oldest_id": 4372,
+        "n": 2
+      }
     }
   },
   "totals": {
-    "events": 1897,
-    "fees_pct": 64.8,
-    "abstracts_pct": 25.1,
-    "abstracts_n": 1289,
-    "venue_pct": 78.9,
-    "city_pct": 90.3,
-    "location_n": 1244,
-    "location_pending_n": 2,
-    "country_pct": 92.6,
-    "region_pct": 92.8,
-    "uk_location_n": 641
+    "events": 1930,
+    "fees_pct": 63.1,
+    "abstracts_pct": 23.0,
+    "abstracts_n": 1298,
+    "venue_pct": 80.2,
+    "city_pct": 94.4,
+    "location_n": 1260,
+    "location_pending_n": 5,
+    "country_pct": 93.6,
+    "region_pct": 97.5,
+    "uk_location_n": 648,
+    "description_ok_pct": 68.6,
+    "freshness_age_days": {
+      "median": 0.3,
+      "max": 68.6,
+      "stale_n": 22,
+      "oldest_id": 899,
+      "n": 1930
+    },
+    "description_failing_positive_check": 0
   },
-  "date": "2026-12-05",
+  "date": "2026-12-11",
   "course_hub_ids": [
     5,
     6,
