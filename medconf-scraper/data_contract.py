@@ -1288,11 +1288,23 @@ def _location_rules(w: _Work) -> None:
 #      venue: its place words are a proper subset of the stored venue's; or it is only the city name (the city that lands /
 #             the stored city: "Sophia Antipolis" for "European Heart House"); or it is a street-address fragment (house
 #             number / road word, no venue word) while the stored venue names a building and holds no street of its own.
-#  * the stored value must not look like page chrome or a sentence (menu / booking / "please note ... parking" words, or
-#    more than 12 place words) - such a value is not "fuller", it is junk.
+#  * JUNK (FR3-c N3): the stored value is not "fuller" when it is page chrome or a sentence: >= 2 chrome words beyond the
+#    incoming value's ("Venue Accommodation Travel Contact Us ..."; one alone is a real name: Venue Cymru, Event City, HOME,
+#    Contact Theatre, Here East, Our Dynamic Earth, Register House), or a sentence shape (a verb such as is / brings /
+#    supports plus >= 8 counted words), or > 12 counted words. Counted words leave out postcodes, numbers, country names and
+#    one-letter tokens (the full RCP address counts 10).
 #  * PAGE SUPPORT: a line of an own_page / STRONG text (_place_lines: main content, registered-office lines left out - unless
 #    only the stored value's own words, e.g. 'Headquarters', excluded it) prints the incoming value AND every extra word of
 #    the stored value ("...held at the European Heart House in Sophia Antipolis, France").
+#  * NO CHANGE NOTICE (FR3-c N1): a supporting line must not carry change / past-edition wording (changed, moved / moves,
+#    previously, last year, formerly, instead of, no longer, new venue, relocated, "from <Place> to <Place>"), and no place
+#    line that prints the stored value's extra words may carry it either ("the venue has changed from Leeds Beckett University
+#    to the University of Leeds" keeps nothing).
+#  * NOT A PLACE OF ITS OWN ELSEWHERE (FR3-c N1): setting aside the lines that print the stored value (its extra words), no
+#    place line may print the incoming value as a place of its own - a whole comma / semicolon / sentence segment once a
+#    leading place label ("Venue:", "Location -", "held at") is stripped ("Venue: University of Leeds"). Exception: an
+#    incoming venue that is only the city's name - a city is never a better venue than a named venue in it, so the ESC
+#    page's "Venue: Sophia Antipolis" does not beat "...held at the European Heart House in Sophia Antipolis".
 #  * DIFFERENT PLACE: no line that prints the incoming value may resolve it (location.normalise with that line as the
 #    address) to a city / region / country other than the stored one ("Newcastle, New South Wales, Australia", "Perth,
 #    Scotland", "Sutton, Surrey"); a venue also needs the city that lands to be the stored city.
@@ -1308,15 +1320,33 @@ _ADDRESS_WORDS = frozenset({"street", "st", "road", "rd", "lane", "ln", "avenue"
                             "dr", "close", "gardens", "terrace", "crescent", "row", "court", "boulevard", "blvd", "bd", "place",
                             "pl", "walk", "strasse", "str", "rue", "via", "calle", "plaza", "piazza", "platz", "straat",
                             "laan", "weg", "plein", "gasse", "allee", "quai", "chaussee"})
-# words that never belong to a place name: navigation / booking chrome and sentence words (a stored value holding one is
-# junk read off the page, not a fuller name)
-_NOT_PLACE_WORDS = frozenset({
-    "venue", "venues", "accommodation", "travel", "contact", "us", "please", "note", "parking", "limited", "is", "are", "was",
-    "were", "will", "be", "been", "this", "that", "these", "those", "for", "menu", "home", "login", "log", "sign", "register",
-    "registration", "book", "booking", "tickets", "ticket", "news", "about", "brings", "together", "programme", "program",
-    "agenda", "speakers", "sponsors", "click", "here", "read", "more", "view", "map", "directions", "nurses", "professionals",
-    "our", "your", "we", "you", "it", "has", "have", "can", "may", "should", "must", "event", "events"})
+# FR3-c (N3): navigation / booking chrome. ONE of them is a real name (Venue Cymru, Event City, HOME, Contact Theatre, Here
+# East, Our Dynamic Earth, Register House, The News Building); two or more beyond the incoming value's words make page chrome
+_CHROME_WORDS = frozenset({
+    "venue", "venues", "accommodation", "travel", "contact", "us", "please", "note", "parking", "limited", "menu", "home",
+    "login", "log", "sign", "register", "registration", "book", "booking", "tickets", "ticket", "news", "about", "click",
+    "here", "read", "more", "view", "map", "directions", "our", "your", "we", "you", "event", "events", "agenda",
+    "speakers", "sponsors", "faq", "faqs", "search", "share", "subscribe", "newsletter", "cookies", "privacy"})
+# verbs that make a stored value a sentence (with >= _SENTENCE_MIN_WORDS counted words)
+_SENTENCE_VERBS = frozenset({
+    "is", "are", "was", "were", "will", "be", "been", "being", "has", "have", "had", "brings", "bring", "supports", "support",
+    "drive", "drives", "takes", "take", "offers", "offer", "provides", "provide", "aims", "includes", "include", "welcomes",
+    "welcome", "join", "joins", "meets", "meet", "moves", "move", "moved", "changed", "can", "may", "should", "must",
+    "please", "note", "see", "visit", "find", "explore", "discover"})
+_SENTENCE_MIN_WORDS = 8
 _MAX_PLACE_WORDS = 12
+_POSTCODE_TOKEN_RX = re.compile(r"[a-z]{1,2}\d{1,2}[a-z]?|\d[a-z]{2}|\d+[a-z]?")
+_CHANGE_RX = re.compile(r"\b(?:chang(?:e|ed|es|ing)|mov(?:e|ed|es|ing)|previously|last\s+year|formerly|instead\s+of|no\s+longer|"
+                        r"new\s+venue|relocat(?:e|ed|es|ing|ion))\b", re.I)
+_MONTHS_DAYS = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|"
+                r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|"
+                r"fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b")
+# "from <Place> to <Place>": capitalised words on both sides, never a date range ("from 9 to 11 December", "from May to June")
+_FROM_TO_RX = re.compile(r"\bfrom\s+(?:the\s+)?(?!(?i:" + _MONTHS_DAYS + r"))[A-Z][^.;:\n]{0,80}?\s+to\s+(?:the\s+)?"
+                         r"(?!(?i:" + _MONTHS_DAYS + r"))[A-Z]")
+_LEAD_LABEL_RX = re.compile(r"^\W*(?:(?:event|course|conference|meeting|congress|new|primary)\s+)?(?:venue|location|address|where|"
+                            r"place|held\s+(?:at|in)|at|in)\b\s*[:\-\u2013]?\s*", re.I)
+_SEGMENT_SPLIT_RX = re.compile(r"\s*[,;|()\[\]\u2022\u00b7]\s*|\s+[-\u2013\u2014]\s+|[.!?](?=\s|$)")
 
 
 def _place_words(v) -> List[str]:
@@ -1362,10 +1392,55 @@ def _candidate_less_complete(w: "_Work", f: str, stored: str, new: str) -> bool:
     return bool(_address_parts(nw)) and not _venue_word(nw) and _venue_word(sw) and not _address_parts(sw)
 
 
+def _country_words() -> Set[str]:
+    try:
+        import location
+        return {t for c in location._get().countries for t in re.findall(r"[a-z]+", _fold_value(c))}
+    except Exception:  # noqa: BLE001
+        return {"united", "kingdom", "states", "america", "england", "scotland", "wales", "ireland"}
+
+
+def _counted_words(v) -> List[str]:
+    """The stored value's words that make it long: no articles / prepositions, postcodes, numbers, country names, or
+    one-letter tokens ("Regent's" -> "regent")."""
+    cw = _country_words()
+    return [t for t in _place_words(v) if len(t) > 1 and t not in cw and not _POSTCODE_TOKEN_RX.fullmatch(t)]
+
+
 def _junk_place(stored: str, new: str) -> bool:
+    """FR3-c (N3): page chrome (>= 2 chrome words beyond the incoming value's), a sentence (a verb + >= 8 counted words) or
+    > 12 counted words. One chrome word is a real name ("Venue Cymru", "HOME, Manchester")."""
     words = re.findall(r"[a-z0-9]+", _fold_value(stored))
     extra = set(words) - set(re.findall(r"[a-z0-9]+", _fold_value(new)))
-    return bool(extra & _NOT_PLACE_WORDS) or len(_place_words(stored)) > _MAX_PLACE_WORDS
+    counted = _counted_words(stored)
+    return (len(extra & _CHROME_WORDS) >= 2 or (bool(set(words) & _SENTENCE_VERBS) and len(counted) >= _SENTENCE_MIN_WORDS)
+            or len(counted) > _MAX_PLACE_WORDS)
+
+
+def _change_notice(line: str) -> bool:
+    """FR3-c (N1): the line announces a change of place or speaks of a past edition."""
+    return bool(_CHANGE_RX.search(line) or _FROM_TO_RX.search(line))
+
+
+def _standalone_place(line: str, value: str) -> bool:
+    """FR3-c (N1): `line` prints `value` as a place of its own - a whole segment (comma / semicolon / sentence / dash)
+    once a leading place label ("Venue:", "Location -", "held at") is stripped."""
+    want = _fold_value(value)
+    for seg in _SEGMENT_SPLIT_RX.split(line):
+        seg = seg.strip()
+        for _ in range(3):
+            stripped = _LEAD_LABEL_RX.sub("", seg, count=1)
+            if stripped == seg:
+                break
+            seg = stripped
+        if seg and _fold_value(seg) in (want, "the " + want):
+            return True
+    return False
+
+
+def _all_place_lines(ctx: "ContractContext", stored: str) -> List[str]:
+    return [ln for e in ctx.corpus if e.identity in ("own_page", "strong") and e.kind != "structured"
+            for ln in _place_lines(e, stored) if ln.strip()]
 
 
 def _place_lines(e: EvidenceText, stored: str) -> List[str]:
@@ -1434,7 +1509,17 @@ def _page_supports_stored(w: "_Work", f: str, stored: str, new: str) -> bool:
     if any(_differs(t, here) for t in there):
         return False                                           # the page places the incoming value elsewhere
     extra = set(_place_words(stored)) - set(_place_words(new))
-    return any(extra <= set(re.findall(r"[a-z0-9]+", _fold_value(ln))) for ln in lines)
+    words_of = lambda ln: set(re.findall(r"[a-z0-9]+", _fold_value(ln)))      # noqa: E731
+    if not any(extra <= words_of(ln) and not _change_notice(ln) for ln in lines):
+        return False                                           # no supporting line (or only a change notice)
+    every = _all_place_lines(w.ctx, stored)
+    if any(_change_notice(ln) and extra <= words_of(ln) for ln in every):
+        return False                                           # the page announces the stored place changed / was past
+    town = w.cur("city") or o.get("city")
+    if f == "venue_name" and town and set(_place_words(new)) <= set(_place_words(town)):
+        return True                                            # a city-only venue never beats the named venue in it
+    # the incoming value as a place of its own on a line that does not print the stored value
+    return not any(_standalone_place(ln, new) for ln in every if not extra <= words_of(ln))
 
 
 def _completeness_rules(w: _Work) -> None:

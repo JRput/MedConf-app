@@ -164,6 +164,14 @@ _AMOUNT_RE = re.compile(
     r"(?:\s*(?P<s2>" + _TOK + r")(?!\s*\d))?)?"
 )
 
+_AMOUNT_RE_NO_SUFFIX_RUN = re.compile(
+    r"(?:(?P<p1>" + _TOK + r")\s*)?(?:(?P<p2>" + _TOK + r")\s*)?"
+    r"(?P<n1>" + _NUM + r")(?P<d1>" + _DASH + r")?"
+    r"(?:\s*(?P<s1>" + _TOK + r")(?!\s*\d))?"
+    r"(?P<rng>" + _RANGE_SEP + r"(?:(?P<q1>" + _TOK + r")\s*)?(?P<n2>" + _NUM + r")(?P<d2>" + _DASH + r")?"
+    r"(?:\s*(?P<s2>" + _TOK + r")(?!\s*\d))?)?"
+)
+
 _SPACES = str.maketrans({" ": " ", " ": " ", " ": " ", " ": " ", " ": " ", " ": " ", " ": " "})
 
 
@@ -368,12 +376,34 @@ def _looks_like_year(raw: str) -> bool:
     return bool(re.fullmatch(r"(?:19|20|21)\d\d", raw.strip()))
 
 
+def _iter_matches(norm: str) -> Iterator["re.Match[str]"]:
+    """Amount matches in page order. A suffix token taken before the NEXT amount
+    ("130€ 250€") is demoted, and the amount re-read without it, when the number is a counter
+    ("Day 1 € 150 € TBC"), a year ("2027 € 350 € 450") or sits in its own tab cell
+    ("Workshop 2<TAB>€ 50"): there the token is the next cell's prefix. (FR1)"""
+    pos = 0
+    while True:
+        m = _AMOUNT_RE.search(norm, pos)
+        if m is None:
+            return
+        if m.group("s1") and re.match(r"\s*\d", norm[m.end("s1"):]):
+            n1 = m.group("n1")
+            between = norm[m.end("d1") if m.group("d1") else m.end("n1"):m.start("s1")]
+            if (_COUNTER_BEFORE_RE.search(norm[:m.start("n1")]) or _looks_like_year(n1)
+                    or "\t" in between):
+                m2 = _AMOUNT_RE_NO_SUFFIX_RUN.match(norm, m.start())
+                if m2 is not None:
+                    m = m2
+        pos = max(m.end(), pos + 1)
+        yield m
+
+
 def _scan(text: str, context: Optional[str], require_currency: bool) -> Iterator[Money]:
     if not text:
         return
     norm = text.translate(_SPACES)
     ctx_evidence = _evidence(norm + " " + (context or "").translate(_SPACES))
-    for m in _AMOUNT_RE.finditer(norm):
+    for m in _iter_matches(norm):
         toks = [m.group(g) for g in ("p1", "p2", "s1")] + ([m.group("q1"), m.group("s2")] if m.group("rng") else [])
         resolved = [_resolve_token(t, ctx_evidence) for t in toks if t]
         present = any(p for p, _c in resolved)

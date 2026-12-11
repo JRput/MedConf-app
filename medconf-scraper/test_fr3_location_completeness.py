@@ -338,3 +338,111 @@ def test_kept_more_complete_is_a_known_code_and_not_a_specific_rule():
     assert dc.KEPT_MORE_COMPLETE == "kept_more_complete"
     assert dc.KEPT_MORE_COMPLETE in dc.ALL_REASON_CODES
     assert dc.KEPT_MORE_COMPLETE not in dc.SPECIFIC_RULE_CODES
+
+
+# ============================================================================== FR3-c (re-review)
+# N1 (HIGH): a venue-change / past-edition notice prints the OLD place beside the new one - that is no support for keeping it
+
+@pytest.mark.parametrize("field,stored_value,city,region,new_value,lines", [
+    ("venue_name", "Leeds Beckett University", "Leeds", None, "University of Leeds",
+     "Please note: the venue has changed from Leeds Beckett University to the University of Leeds.\n"
+     "Venue: University of Leeds, Leeds"),
+    ("city", "Newcastle-under-Lyme", "Newcastle-under-Lyme", "West Midlands", "Newcastle",
+     "Previously held in Newcastle-under-Lyme, the 2027 meeting moves to Newcastle.\nLocation: Newcastle"),
+    ("venue_name", "Edinburgh International Conference Centre", "Edinburgh", None, "Edinburgh Conference Centre",
+     "Last year at the Edinburgh International Conference Centre; in 2027 we meet at the Edinburgh Conference Centre, "
+     "Heriot-Watt.\nVenue: Edinburgh Conference Centre, Edinburgh"),
+])
+def test_n1_a_venue_change_notice_does_not_keep_the_old_place(monkeypatch, field, stored_value, city, region, new_value,
+                                                                lines):
+    url = "https://x.org/annual-meeting-2027"
+    row = _row(id=60, source_id=3, conference_name="Annual Meeting 2027", source_url=url,
+               venue_name=stored_value if field == "venue_name" else None, city=city, region=region,
+               country="United Kingdom")
+    sb, stored = _write(monkeypatch, row, {field: new_value}, _page("Annual Meeting 2027", url, lines))
+    assert stored[field] == new_value
+    assert [q["reason_code"] for q in _copies(sb, field)] == ["replaced"]
+    assert KMC not in database.contract_stats().get(3, {})
+
+
+@pytest.mark.parametrize("lines", [
+    "Please note: the venue has changed from Leeds Beckett University to the University of Leeds.",
+    "The meeting has moved: formerly Leeds Beckett University, now University of Leeds.",
+    "Leeds Beckett University is no longer the venue; the University of Leeds hosts the 2027 meeting.",
+])
+def test_n1_change_words_on_the_only_supporting_line_never_keep(lines):
+    page = _page("Annual Meeting 2027", "https://x.org/annual-meeting-2027", lines)
+    old = _row(id=61, source_id=3, conference_name="Annual Meeting 2027", source_url="https://x.org/annual-meeting-2027",
+               venue_name="Leeds Beckett University", city="Leeds", country="United Kingdom")
+    v = dc.check_conference({"venue_name": "University of Leeds"}, old, _ctx(3, page))
+    assert KMC not in v.codes()
+
+
+def test_n1_the_new_value_printed_as_a_place_of_its_own_elsewhere_is_not_kept_back():
+    # no change words, but after the stored phrase is set aside the page still names the new value as the venue
+    lines = "Our partners include Leeds Beckett University and the University of Leeds.\nVenue: University of Leeds"
+    page = _page("Annual Meeting 2027", "https://x.org/annual-meeting-2027", lines)
+    old = _row(id=62, source_id=3, conference_name="Annual Meeting 2027", source_url="https://x.org/annual-meeting-2027",
+               venue_name="Leeds Beckett University", city="Leeds", country="United Kingdom")
+    v = dc.check_conference({"venue_name": "University of Leeds"}, old, _ctx(3, page))
+    assert KMC not in v.codes()
+
+
+def test_n1_a_city_only_venue_still_keeps_the_named_venue_printed_with_its_city(monkeypatch, caplog):
+    # ESC: 'Venue: Sophia Antipolis' elsewhere on the page does not beat the named venue - a city is never a better venue
+    page = _page("ACNAP 2027", ESC_URL, ESC_LINE, "Date: 11 - 12 June 2027")
+    with caplog.at_level(logging.INFO):
+        sb, stored = _write(monkeypatch, _esc_row(), {"venue_name": "Sophia Antipolis"}, page)
+    _kept(sb, stored, "venue_name", "European Heart House", 36, caplog)
+
+
+def test_n1_a_city_only_venue_with_a_change_notice_is_replaced(monkeypatch):
+    lines = ("The congress has moved from the European Heart House in Sophia Antipolis, France to a new venue.\n"
+             "Venue: Sophia Antipolis")
+    page = _page("ACNAP 2027", ESC_URL, lines, "Date: 11 - 12 June 2027")
+    sb, stored = _write(monkeypatch, _esc_row(), {"venue_name": "Sophia Antipolis"}, page)
+    assert stored["venue_name"] == "Sophia Antipolis"
+    assert KMC not in database.contract_stats().get(36, {})
+
+
+# N3 (MEDIUM): real venue names that hold one 'chrome' word, or a long full address, are not junk
+
+REAL_VENUES = [
+    ("Event City, Manchester", "Manchester"),
+    ("Venue Cymru, Llandudno", "Llandudno"),
+    ("Contact Theatre, Manchester", "Manchester"),
+    ("The Event Complex Aberdeen", "Aberdeen"),
+    ("HOME, Manchester", "Manchester"),
+    ("The News Building, London", "London"),
+    ("Here East, London", "London"),
+    ("Our Dynamic Earth, Edinburgh", "Edinburgh"),
+    ("Register House, Edinburgh", "Edinburgh"),
+    ("Royal College of Physicians, 11 St Andrews Place, Regent's Park, London NW1 4LE, United Kingdom", "London"),
+]
+JUNK = [
+    ("Venue Accommodation Travel Contact Us Manchester Central", "Manchester Central"),
+    ("Please note the venue for this meeting is the ICC Birmingham and parking is limited", "ICC Birmingham"),
+    ("the European Heart House in Sophia Antipolis, France, ACNAP 2027 brings together nurses and allied professionals to "
+     "drive progress in cardiovascular care. The programme supports professional growth", "Sophia Antipolis"),
+]
+
+
+@pytest.mark.parametrize("venue,city", REAL_VENUES)
+def test_n3_real_venues_are_not_junk(venue, city):
+    assert not dc._junk_place(venue, city)
+
+
+@pytest.mark.parametrize("venue,new", JUNK)
+def test_n3_junk_is_still_junk(venue, new):
+    assert dc._junk_place(venue, new)
+
+
+@pytest.mark.parametrize("venue,city", REAL_VENUES)
+def test_n3_real_venues_are_kept_when_the_page_supports_them(monkeypatch, caplog, venue, city):
+    url = "https://x.org/annual-meeting-2027"
+    row = _row(id=63, source_id=3, conference_name="Annual Meeting 2027", source_url=url, venue_name=venue, city=city,
+               country="United Kingdom")
+    page = _page("Annual Meeting 2027", url, f"Venue: {venue}")
+    with caplog.at_level(logging.INFO):
+        sb, stored = _write(monkeypatch, row, {"venue_name": city}, page)
+    _kept(sb, stored, "venue_name", venue, 3, caplog)

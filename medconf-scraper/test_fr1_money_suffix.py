@@ -54,3 +54,25 @@ def test_bso_row_from_fixture():
     # the exact tab-separated one-line form the reviewer used
     line = "Allied Professional Member Delegate fee, BSO Annual Meeting 2027\t£220.00\t£240.00"
     assert [(m.amount, m.currency) for m in find_amounts(line)] == [(220.0, "GBP"), (240.0, "GBP")]
+
+
+PLACEHOLDER_CASES = [
+    ("Day 1 € 150 € TBC", [150]),
+    ("Workshop 2\t€ 50\t€ -", [50]),
+    ("Module 3 £ 120 £ n/a", [120]),
+    ("Session 2 $ 75 $ —", [75]),
+    ("IUSTI Member\t550 EUR\t600 EUR\t700 EUR", [550, 600, 700]),
+    ("130€ 1 250€", [130, 1250]),
+]
+
+
+@pytest.mark.parametrize("text,expected", PLACEHOLDER_CASES)
+def test_placeholder_trailing_cell(text, expected):
+    assert [m.amount for m in find_amounts(text)] == [float(a) for a in expected]
+
+
+def test_fee_rules_sweep_workshop_12():
+    import fee_rules
+    out = fee_rules.scan_ticket_amounts("Registration fees\nDelegate\tEarly\tLate\nWorkshop 12\t€ 150\t€ TBC\n")
+    flat = repr(out)
+    assert "150" in flat and "12.0" not in flat.replace("150.0", "")
