@@ -27,6 +27,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 __all__ = [
     "Money", "CURRENCIES", "KNOWN_CODES", "parse_amount", "find_amounts", "parse_number",
     "detect_currency", "normalize_currency", "plausible", "max_amount", "prompt_symbol_table", "magnitude_amounts",
+    "explicit_currency",
 ]
 
 
@@ -265,6 +266,13 @@ def detect_currency(context: str, url: Optional[str] = None) -> Optional[str]:
     return _tld_currency(url)
 
 
+def explicit_currency(text: str) -> Optional[str]:
+    """VP1: the ONE currency `text` (a table cell) names unambiguously - an ISO code, a currency name or a symbol that
+    identifies its code on its own (not a bare '$' / '¥' / 'kr'); None when it names none or more than one."""
+    codes = {c for k, _p, c in _evidence((text or "").translate(_SPACES)) if k < 3}
+    return next(iter(codes)) if len(codes) == 1 else None
+
+
 def normalize_currency(raw) -> Optional[str]:
     """ISO code, symbol, or currency name -> ISO code in KNOWN_CODES; anything else
     (None, '', 'unknown', 'N/A', 'kr') -> None. Never defaults."""
@@ -373,12 +381,92 @@ def _looks_like_year(raw: str) -> bool:
 # a magnitude word / suffix is a statistic in narrative text, never a fee ("a record £14.7bn on children's services" ->
 # FPH #4072 stored £14.70). Words may follow after one space ("£14.7 billion", "€2 bn"); the one-letter suffixes
 # m / k only when attached ("£5m", "$50k" - "£250 members" / "£45 K" are left alone). This is the magnitude check
-# ONLY: the suffix-currency reading ("130€ 250€") is unchanged (held back by the owner, 2026-12-11).
+# ONLY; the suffix-currency reading ("130€ 250€") is VP1's attachment pass below.
 _MAGNITUDE_AFTER_RX = re.compile(r"(?:\s?(?i:bn|billion|billions|mn|mln|million|millions|thousand|trillion|tn)|[mkMK])(?![A-Za-z0-9])")
 
 
 def _magnitude_follows(norm: str, end: int) -> bool:
     return _MAGNITUDE_AFTER_RX.match(norm, end) is not None
+
+
+# VP1 (owner 2026-12-11, "Prices written with the currency after the number"): ONE currency token between two numbers
+# ("130€ 250€", "550 EUR<tab>600 EUR") belongs to exactly one of them. The regex above reads such a token as the PREFIX of
+# the next number, so the first amount of every suffix-currency row was lost. The reading below decides attachment from
+# STRUCTURE only - never from free-text guessing (the reverted FR1 attempt took "2027" from "Meeting 2027 £220 £240", "£5"
+# from "Band 5 £ 100 £ TBC"). A shared token goes BACK to the bare number before it only when, in this order:
+#   1. it is not a prefix-only symbol (£ / every $ form / ₹ ¥ ₩ ₱ ₦ Rs RM Rp always precede their amount);
+#   2. the earlier number is not a label number: a year (19xx-21xx), glued to letters ("FY1", "ST3"), or a 1-2 digit
+#      number right after a counter word ("Band 5", "Level 2", "Day 1", "Module 3", "Part 2", "Workshop 12");
+#   3. a cell boundary (tab / new line) sits on the far side only ("550 EUR<tab>600": the token is in 550's cell);
+#   4. else it touches the earlier number and is spaced from the next ("130€ 250");
+#   5. else (spaced or glued on both sides) the run of numbers it sits in ENDS with a currency after its last number
+#      ("100 € 200 €") that is not the prefix of a placeholder ("€ 150 € TBC" is prefix style), or the next number is
+#      a count ("300 € 3 days").
+# Anything else keeps the old prefix reading, so a line the rules cannot decide reads exactly as before.
+_PREFIX_ONLY = frozenset({"£", "₹", "¥", "₩", "₱", "₦", "Rs", "Rs.", "RM", "Rp"})
+_LABEL_COUNTER_RE = re.compile(
+    r"(?<![A-Za-z])(?:band|level|day|module|part|session|week|workshop|lecture|step|stage|class|year|option|package|tier|"
+    r"category|group|room|track|course|hour|number|no\.?|nr\.?|grade|phase|unit|block|cohort|round|edition|volume|vol\.?|"
+    r"chapter|section|slot|cycle|semester|term|fy|st|ct|pgy|#)\s*[:#.]?\s*$", re.I)
+_PLACEHOLDER_AFTER_RE = re.compile(
+    r"\s*(?:t\.?b\.?[cad]\.?(?![A-Za-z])|to\s+be\s+(?:confirmed|announced|advised|determined)|n/?a(?![A-Za-z])|"
+    r"[-–—](?!\s*\d)|free\b)", re.I)
+_COUNT_AFTER_RE = re.compile(
+    r"\s*(?:days?|nights?|hours?|hrs?|weeks?|months?|modules?|sessions?|persons?|people|participants?|delegates?|"
+    r"places?|seats?|attendees?|x(?![A-Za-z]))\b", re.I)
+
+
+def _prefix_only(tok: str) -> bool:
+    t = tok.translate(_SPACES)
+    return "$" in t or t in _PREFIX_ONLY
+
+
+def _label_number(norm: str, start: int, raw: str) -> bool:
+    """The number `raw` at `start` belongs to a label ("Band 5", "FY1", "Meeting 2027"), not to a price."""
+    before = norm[:start]
+    if " " in raw and re.search(r"[A-Za-z]", before):          # "Day 1 350": judge the last group (see _scan's cut)
+        cut = raw.rindex(" ")
+        before, raw = norm[:start + cut + 1], raw[cut + 1:]
+    if re.fullmatch(r"(?:19|20|21)\d\d", raw):
+        return True
+    if before[-1:].isalpha():
+        return True
+    return bool(re.fullmatch(r"\d{1,2}", raw)) and bool(_LABEL_COUNTER_RE.search(before))
+
+
+def _chain_ends_in_suffix(ms: List["re.Match[str]"], i: int, norm: str) -> bool:
+    """ms[i] .. the last number joined to it by `<space> token <space>` links: does that run end with a currency after its
+    last number (not the prefix of a placeholder)?"""
+    j = i
+    while (j + 1 < len(ms) and not ms[j].group("s1") and not ms[j].group("rng") and ms[j + 1].group("p1")
+           and not ms[j + 1].group("p2") and not norm[ms[j].end():ms[j + 1].start("p1")].strip()):
+        j += 1
+    last = ms[j]
+    tok_end = last.end("s2") if last.group("rng") and last.group("s2") else (last.end("s1") if last.group("s1") else None)
+    if tok_end is None:
+        return False
+    return _PLACEHOLDER_AFTER_RE.match(norm, tok_end) is None
+
+
+def _gives_back(ms: List["re.Match[str]"], i: int, norm: str, bare_prev: bool) -> bool:
+    """VP1 rules 1-5 above: does ms[i]'s prefix token belong to the bare number ms[i-1]?"""
+    m, prev = ms[i], ms[i - 1]
+    if not (m.group("p1") and not m.group("p2") and bare_prev):
+        return False
+    gap_left = norm[prev.end():m.start("p1")]
+    gap_right = norm[m.end("p1"):m.start("n1")]
+    if gap_left.strip() or _prefix_only(m.group("p1")):
+        return False
+    if _label_number(norm, prev.start("n1"), prev.group("n1")):
+        return False
+    left_cell, right_cell = bool(re.search(r"[\t\n]", gap_left)), bool(re.search(r"[\t\n]", gap_right))
+    if left_cell != right_cell:
+        return right_cell
+    if (gap_left == "") != (gap_right == ""):
+        return gap_left == ""
+    if not m.group("s1") and not m.group("rng") and _COUNT_AFTER_RE.match(norm, m.end("n1")):
+        return True
+    return _chain_ends_in_suffix(ms, i, norm)
 
 
 def _scan(text: str, context: Optional[str], require_currency: bool, magnitude: str = "skip") -> Iterator[Money]:
@@ -388,52 +476,72 @@ def _scan(text: str, context: Optional[str], require_currency: bool, magnitude: 
         return
     norm = text.translate(_SPACES)
     ctx_evidence = _evidence(norm + " " + (context or "").translate(_SPACES))
-    for m in _AMOUNT_RE.finditer(norm):
-        toks = [m.group(g) for g in ("p1", "p2", "s1")] + ([m.group("q1"), m.group("s2")] if m.group("rng") else [])
-        resolved = [_resolve_token(t, ctx_evidence) for t in toks if t]
-        present = any(p for p, _c in resolved)
-        codes = [c for _p, c in resolved if c]
-        # a code token beats a symbol token ("USD $350"); otherwise first resolved wins
-        cur: Optional[str] = None
-        for t in toks:
-            if t and t.translate(_SPACES).upper() in KNOWN_CODES:
-                cur = t.translate(_SPACES).upper()
-                break
-        if cur is None and codes:
-            cur = codes[0]
-        if require_currency and not present:
-            continue
-        n1 = m.group("n1")
-        start = m.start()
-        cut_applied = False
-        prefix_text = norm[:m.start("n1")]
-        # A SUFFIX code ("Module 3 450 EUR") is no proof that "3 450" is one number when a
-        # counter word ("Module", "Day", "Part", ...) introduces the first group; a prefix
-        # marker ("EUR 1 200") or a bare cell ("1 200,00 €") keeps its thousands reading.
-        suffix_only = bool(m.group("s1")) and not (m.group("p1") or m.group("p2"))
-        counter_label = suffix_only and bool(_COUNTER_BEFORE_RE.search(prefix_text))
-        if (not present or counter_label) and " " in n1 and re.search(r"[A-Za-z]", prefix_text):
-            # No currency marker AND the number sits in prose: a space is NOT a thousands mark
-            # ("Day 1 350" is 350, not 1350). Keep only the last group. A bare number that IS
-            # the cell ("1 200,00", "2 500") keeps space thousands. (X1, 2026-10-27)
-            cut = n1.rindex(" ")
-            start = m.start("n1") + cut + 1
-            n1 = n1[cut + 1:]
-            cut_applied = True
-        amount = parse_number(n1, cur, dash=bool(m.group("d1")))
-        if amount is None:
-            continue
-        high = None
-        if m.group("rng"):
-            n2 = m.group("n2")
-            own_tok = bool(m.group("q1") or m.group("s2"))
-            h = parse_number(n2, cur, dash=bool(m.group("d2")))
-            if h is not None and h > amount and (own_tok or not _looks_like_year(n2)):
-                high = h
-        end = m.end() if high is not None else (m.end("s1") if m.group("s1") else m.end("d1") if m.group("d1") else m.end("n1"))
-        if _magnitude_follows(norm, m.end()) != (magnitude == "only"):
-            continue
-        yield Money(amount=amount, currency=cur, high=high, span=(start if (not present or cut_applied) else m.start(), end))
+    ms = list(_AMOUNT_RE.finditer(norm))
+    given: Dict[int, int] = {}            # i -> index of the number that took ms[i]'s prefix token (VP1)
+    for i in range(1, len(ms)):
+        prev = ms[i - 1]
+        # the number before is bare once its own prefix (if any) went further back: "130€ 250€ 300€"
+        bare_prev = not (prev.group("p2") or prev.group("s1") or prev.group("rng")) and (not prev.group("p1") or (i - 1) in given)
+        if _gives_back(ms, i, norm, bare_prev):
+            given[i] = i - 1
+    took = {v: k for k, v in given.items()}
+    for i, m in enumerate(ms):
+        p1 = None if i in given else m.group("p1")
+        s1 = m.group("s1")
+        s1_end = m.end("s1") if s1 else None
+        if i in took:
+            d = ms[took[i]]
+            s1, s1_end = d.group("p1"), d.end("p1")
+        yield from _one(m, norm, ctx_evidence, require_currency, magnitude, p1, s1, s1_end)
+
+
+def _one(m: "re.Match[str]", norm: str, ctx_evidence, require_currency: bool, magnitude: str,
+         p1: Optional[str], s1: Optional[str], s1_end: Optional[int]) -> Iterator[Money]:
+    toks = [p1, m.group("p2"), s1] + ([m.group("q1"), m.group("s2")] if m.group("rng") else [])
+    resolved = [_resolve_token(t, ctx_evidence) for t in toks if t]
+    present = any(p for p, _c in resolved)
+    codes = [c for _p, c in resolved if c]
+    # a code token beats a symbol token ("USD $350"); otherwise first resolved wins
+    cur: Optional[str] = None
+    for t in toks:
+        if t and t.translate(_SPACES).upper() in KNOWN_CODES:
+            cur = t.translate(_SPACES).upper()
+            break
+    if cur is None and codes:
+        cur = codes[0]
+    if require_currency and not present:
+        return
+    n1 = m.group("n1")
+    start = m.start()
+    if m.group("p1") and not p1:          # VP1: the prefix token went to the number before
+        start = m.start("p2") if m.group("p2") else m.start("n1")
+    prefix_text = norm[:m.start("n1")]
+    # A SUFFIX code ("Module 3 450 EUR") is no proof that "3 450" is one number when a
+    # counter word ("Module", "Day", "Part", ...) introduces the first group; a prefix
+    # marker ("EUR 1 200") or a bare cell ("1 200,00 €") keeps its thousands reading.
+    suffix_only = bool(s1) and not (p1 or m.group("p2"))
+    counter_label = suffix_only and bool(_COUNTER_BEFORE_RE.search(prefix_text))
+    if (not present or counter_label) and " " in n1 and re.search(r"[A-Za-z]", prefix_text):
+        # No currency marker AND the number sits in prose: a space is NOT a thousands mark
+        # ("Day 1 350" is 350, not 1350). Keep only the last group. A bare number that IS
+        # the cell ("1 200,00", "2 500") keeps space thousands. (X1, 2026-10-27)
+        cut = n1.rindex(" ")
+        start = m.start("n1") + cut + 1
+        n1 = n1[cut + 1:]
+    amount = parse_number(n1, cur, dash=bool(m.group("d1")))
+    if amount is None:
+        return
+    high = None
+    if m.group("rng"):
+        n2 = m.group("n2")
+        own_tok = bool(m.group("q1") or m.group("s2"))
+        h = parse_number(n2, cur, dash=bool(m.group("d2")))
+        if h is not None and h > amount and (own_tok or not _looks_like_year(n2)):
+            high = h
+    end = m.end() if high is not None else (s1_end if s1 else m.end("d1") if m.group("d1") else m.end("n1"))
+    if _magnitude_follows(norm, max(m.end(), s1_end or 0)) != (magnitude == "only"):
+        return
+    yield Money(amount=amount, currency=cur, high=high, span=(start, end))
 
 
 def find_amounts(text: str, context: Optional[str] = None, require_currency: bool = True) -> List[Money]:

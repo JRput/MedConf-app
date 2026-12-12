@@ -27,6 +27,7 @@ from playwright.sync_api import Page
 from logger import logger
 
 from .http_fetch import fetch_html
+from . import organiser_page as _op
 from .pricing_tables import parse_pricing_tables
 from .tribe_events import html_to_lines
 from .wordpress_generic import (WordPressGenericExtractor, classify_event_type, clip_venue, dedupe_consecutive,
@@ -367,7 +368,22 @@ class BritThoracicExtractor(WordPressGenericExtractor):
         if shell.get("third_party"):
             out["event_type"] = classify_event_type(shell.get("title") or "", "")
             out.update(self._place(shell.get("venue_raw"), False) if not out.get("venue_name") and not out.get("city") else {})
+            if shell.get("bts_kind") == "external":
+                self._organiser_wins(out, html, shell)
         return out
+
+    @staticmethod
+    def _organiser_wins(out: Dict[str, Any], html: str, shell: Dict[str, Any]) -> None:
+        """OA2 (owner 2026-12-12): a row of "Other respiratory courses" whose READ MORE link leaves brit-thoracic.org.uk is a
+        third-party event; `html` IS the organiser's page (the pipeline fetched `booking_url`). When it is a strong match for
+        the event its dates and place replace the listing table's (extractors/organiser_page.py). Rows with no page of their
+        own (`static`) and BTS's own events are never touched."""
+        def _region(res: Dict[str, Any], facts: Dict[str, Any]) -> None:
+            res["region"] = _UK_CITIES.get(facts["city"]) or facts.get("country")
+
+        _op.apply_organiser_page(
+            out, shell.get("booking_url"), shell.get("title") or "", own_hosts=("brit-thoracic.org.uk",), fetch=lambda u: None,
+            label="BTS", start_date=shell.get("start_date"), strict=True, after=_region, shell=shell, html=html)
 
     def _static_detail(self, shell: Dict[str, Any]) -> Dict[str, Any]:
         """Rows with no page of their own: everything comes from the dates page / third-party table row."""

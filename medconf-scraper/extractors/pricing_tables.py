@@ -320,11 +320,18 @@ def parse_pricing_tables(
                     break
         grid_label = bool(columns) and bool(dual)
 
-        def _price(cell: str) -> Optional[float]:
+        def _price(cell: str) -> Tuple[Optional[float], str]:
+            """(amount, currency) of one price cell. VP1: each cell is read on its own, with its own currency (prefix or
+            suffix); a cell that names a different currency unambiguously keeps it, a bare number / '$' takes the
+            table's."""
             for d in _dual_amounts(cell):
                 if d.currency == currency:
-                    return d.amount if d.amount > 0 and money.plausible(d.amount, d.currency) else None
-            return _parse_price(cell)
+                    return (d.amount if d.amount > 0 and money.plausible(d.amount, d.currency) else None), currency
+            m = _cell_money(cell)
+            if m is None:
+                return None, currency
+            own = money.explicit_currency(cell) if (m.currency and m.currency != currency) else None
+            return m.amount, (own if (own and own == m.currency) else currency)
 
         for cells in row_cells:
             if len(cells) < 2:
@@ -343,14 +350,14 @@ def parse_pricing_tables(
                 for k, col in columns.items():
                     if k >= len(cells):
                         continue
-                    p = _price(cells[k]) if cells[k] else None
+                    p, p_cur = _price(cells[k]) if cells[k] else (None, currency)
                     if p is None:
                         continue
                     tier_label = f"{section} · {col['name']}"[:120]
                     tiers.append({
                         "tier_label": tier_label,
                         "price_gbp": p,
-                        "currency": currency,
+                        "currency": p_cur,
                         "is_early_bird": col["early"] or bool(re.search(r"(?i)early[- ]?bird|super early", label)),
                         "early_bird_deadline": col["deadline"],
                         # grid metadata (fee_rules.check_grid): finalised after the dedupe below
@@ -362,19 +369,20 @@ def parse_pricing_tables(
                 continue
             # Try LAST cell first (typical price column), then walk left
             price: Optional[float] = None
+            price_cur = currency
             for cell_text in reversed(cells[1:]):
                 if not cell_text:
                     continue
-                p = _price(cell_text)
+                p, p_cur = _price(cell_text)
                 if p is not None:
-                    price = p
+                    price, price_cur = p, p_cur
                     break
             if price is None:
                 continue
             tiers.append({
                 "tier_label": section,
                 "price_gbp": price,
-                "currency": currency,
+                "currency": price_cur,
                 "is_early_bird": bool(re.search(
                     r"(?i)early[- ]?bird|super early", label
                 )),

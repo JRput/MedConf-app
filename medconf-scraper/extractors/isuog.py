@@ -45,6 +45,7 @@ from playwright.sync_api import Page
 import money
 
 from .base import BaseExtractor
+from . import organiser_page as _op
 from .http_fetch import fetch_html
 from .abstract_classifier import extract_abstract_info
 from .description_text import cut_at_sentence
@@ -312,6 +313,9 @@ class IsuogExtractor(BaseExtractor):
         result["event_format"] = fmt
         result.update(self._location(shell, meta, text, fmt, is_education))
 
+        if event_type != "workshop" and not is_education and "world congress" not in cat_l and data.get("reg"):
+            self._organiser_wins(result, shell, data["reg"])
+
         # ---- CPD ------------------------------------------------------- #
         cpd = re.search(r"with\s+([0-9]+(?:\.[0-9]+)?)(?:\s+[0-9]+(?:\.[0-9]+)?)?\s+European CME credits", text, re.I)
         result["cpd_points"] = float(cpd.group(1)) if cpd else None
@@ -338,6 +342,21 @@ class IsuogExtractor(BaseExtractor):
         return result
 
     # ------------------------------------------------------------------ #
+    @staticmethod
+    def _organiser_wins(result: Dict[str, Any], shell: Dict[str, Any], reg: str) -> None:
+        """OA2 (owner 2026-12-12): an ISUOG Approved Course / Partner event is run by a third party and the page's
+        registration link leaves isuog.org; when that organiser page is a strong match for the event its dates and place
+        replace the listing's (extractors/organiser_page.py). ISUOG Education items (cvent registration is ISUOG's own),
+        webinars and the World Congress are never touched."""
+        def _region(res: Dict[str, Any], facts: Dict[str, Any]) -> None:
+            c = facts.get("country")
+            res["region"] = _COUNTRY_ALIASES.get(c.lower(), c) if c else None
+
+        _op.apply_organiser_page(
+            result, reg, shell.get("title") or "", own_hosts=("isuog.org", "cvent.me", "cvent.com"),
+            fetch=lambda u: fetch_html(u, browser=None), label="ISUOG", start_date=shell.get("start_date"),
+            strict=True, after=_region, shell=shell)
+
     @staticmethod
     def _end_date(start: Optional[date], meta: List[str], text: str) -> Dict[str, Any]:
         """End date only if the detail agrees with the listing start (the

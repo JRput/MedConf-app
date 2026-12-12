@@ -81,6 +81,7 @@ __all__ = [
     "FEE_REASON_CODES", "CATEGORY_RX", "FEE_NOUN_RX", "DENY_RULES", "deny_reason", "label_verdict",
     "section_of", "ticket_tiers_from_text", "scan_ticket_amounts", "check_grid", "event_years_of", "event_start_of",
     "is_price_scope_note", "RATE_WINDOW_DAYS", "label_is_sentence", "segment_is_sentence", "narrative_amount_only",
+    "split_multi_price", "sentence_ticket_label",
     "GRID_ID", "GRID_ROWS", "GRID_COLS", "GRID_ROW", "GRID_ROW_LABEL", "GRID_COL_LABEL", "SWEEP_MIN_AMOUNT",
 ]
 
@@ -573,6 +574,139 @@ def narrative_amount_only(text: Optional[str], amount: Optional[float]) -> bool:
                    for m in money.find_amounts(text, context=text))
 
 
+# ---------------------------------------------------------------- VP1: one tier per price, short labels from fee lines
+# (owner answer 2026-12-11 on sentence-label tiers: "never delete a genuine price because its label was bad").
+#
+# split_multi_price (Level 2: the split lives HERE, shared by the RCPsych extractor and the page sweep): a run of
+# currency-bearing amounts where EVERY amount carries its own short qualifier - parenthesised right after it ("£175
+# (1-day), £350 (2-day), £395 (whole event)", RCPsych #1752) or plain words up to a separator ("£490 whole event/£265
+# per single day") - and consecutive pairs are joined only by a separator (, ; / | and or). Anything else (a qualifier
+# with digits or more than QUALIFIER_MAX_WORDS words, a missing separator, a repeated qualifier, mixed currencies) ->
+# None: the caller keeps its old reading.
+QUALIFIER_MAX_WORDS = 5
+_QUAL_PAREN_RX = re.compile(r"\s*\(\s*([^()\d]{2,40}?|\d+[\s-]*(?:days?|nights?|hours?|sessions?|modules?)[^()\d]{0,20}?)\s*\)")
+_QUAL_WORDS_RX = re.compile(r"\s*((?:[A-Za-z][A-Za-z'\-]*)(?:\s+[A-Za-z][A-Za-z'\-]*){0,4})")
+_QUAL_SEP_RX = re.compile(r"\s*(?:[,;/|]|\band\b|\bor\b)\s*(?:\band\b|\bor\b)?\s*", re.I)
+
+
+def _tidy_qualifier(q: str) -> str:
+    q = " ".join(str(q or "").strip(" \t,;/|()").split())
+    q = re.sub(r"(?i)\b(\d+)[\s-]*(day|night|hour|session|module)s?\b",
+               lambda m: f"{m.group(1)} {m.group(2).lower()}" + ("" if m.group(1) == "1" else "s"), q)
+    return q[:1].upper() + q[1:] if q[:1].isalpha() else q
+
+
+def split_multi_price(text: str) -> Optional[List[Tuple["money.Money", str]]]:
+    """[(Money, qualifier)] for a multi-price run (see above), else None."""
+    t = re.sub(r"\s+", " ", str(text or "")).strip()
+    found = [m for m in money.find_amounts(t, context=t) if m.currency and m.high is None]
+    if len(found) < 2 or len({m.currency for m in found}) > 1:
+        return None
+    out: List[Tuple[money.Money, str]] = []
+    for n, mny in enumerate(found):
+        last = n + 1 == len(found)
+        tail = t[mny.span[1]: len(t) if last else found[n + 1].span[0]]
+        q = _QUAL_PAREN_RX.match(tail) or _QUAL_WORDS_RX.match(tail)
+        if not q:
+            return None
+        rest = tail[q.end():]
+        if not last and not _QUAL_SEP_RX.fullmatch(rest):
+            return None
+        if last and rest.strip() and not re.match(r"\s*(?:[.;,|]|$)", rest):
+            return None
+        qual = _tidy_qualifier(q.group(1))
+        if not re.search(r"[A-Za-z]{2}", qual) or len(qual.split()) > QUALIFIER_MAX_WORDS:
+            return None
+        out.append((mny, qual))
+    if len({q.lower() for _m, q in out}) != len(out):
+        return None
+    return out
+
+
+# sentence_ticket_label (Level 2): the short ticket label of an amount that sits in a FEE LINE - a fee noun phrase right
+# next to the amount ("there is a registration fee of £100" -> "Registration fee"; "A £25 registration fee will apply" ->
+# "Registration fee"; "a discounted rate of £85.00" -> "Discounted rate"), qualified by a "for those booking/attending
+# <Named Thing>" clause of the same sentence ("Full WADE Series booking · Discounted rate"). None when the amount has no
+# fee phrase beside it (narrative / statistic), or the sentence names a denied charge (hotel, deposit, dinner ...): those
+# amounts stay refused.
+_FEE_HEAD_NOUNS = {"fee", "fees", "rate", "rates", "price", "prices", "cost", "costs", "charge", "charges", "ticket",
+                   "tickets", "registration", "pass", "tariff"}
+_PHRASE_STOP = {"a", "an", "the", "there", "is", "are", "was", "this", "that", "these", "our", "your", "their", "its", "of",
+                "for", "to", "with", "and", "or", "will", "be", "which", "who", "per", "at", "on", "in", "from", "by",
+                "it", "we", "you", "they", "as", "if", "all", "any", "each", "has", "have", "apply", "applies", "only",
+                "just", "also", "then", "plus", "excl", "incl", "including", "inc", "vat"}
+_CONNECT_BEFORE = {"of", "is", "are", "will", "be", "at", "just", "only", "from", "costs", "cost", "of:", "=", ":", "-",
+                   "\u2013", "\u2014"}
+_SENT_BOUNDARY_RX = re.compile(r"[.!?](?=\s+[A-Z(\"'])|[\n\t]")
+_FOR_WHO_RX = re.compile(
+    r"\b(?i:for|to)\s+(?i:those|delegates|participants|attendees|anyone|people|candidates|members|trainees|everyone)\s+"
+    r"(?i:who\s+(?:are\s+)?)?((?i:book(?:ing|s)?|attend(?:ing|s)?|register(?:ing|s)?))\s+(?i:for\s+|on(?:to)?\s+)?"
+    r"(?i:the\s+|all\s+)?((?:(?i:full|whole|complete|entire)\s+)?[A-Z][\w'-]*(?:\s+[A-Z][\w'-]*){0,4})")
+_FOR_WHO_NOUN = {"book": "booking", "attend": "attendance", "register": "registration"}
+
+
+def _words(s: str) -> List[str]:
+    return re.findall(r"[A-Za-z][A-Za-z'\-]*|[:=\-\u2013\u2014]", s)
+
+
+def _phrase(words: List[str]) -> Optional[str]:
+    """`words` end with a fee head noun (after the caller trimmed connectors): the noun + up to two modifiers before it."""
+    if not words or words[-1].lower() not in _FEE_HEAD_NOUNS:
+        return None
+    out = [words[-1]]
+    for w in reversed(words[:-1][-2:]):
+        if w.lower() in _PHRASE_STOP or not w[:1].isalpha():
+            break
+        out.insert(0, w)
+    ph = " ".join(out).lower()
+    return ph[:1].upper() + ph[1:]
+
+
+def sentence_ticket_label(text: str, amount: float, currency: Optional[str] = None) -> Optional[str]:
+    """The short ticket label of `amount` in `text` (see above), else None."""
+    t = re.sub(r"[ \u00a0]+", " ", str(text or ""))
+    try:
+        a = float(amount)
+    except (TypeError, ValueError):
+        return None
+    for m in money.find_amounts(t, context=t):
+        if m.high is not None or abs(m.amount - a) > 0.005 or (currency and m.currency and m.currency != currency):
+            continue
+        bounds = [x.end() for x in _SENT_BOUNDARY_RX.finditer(t, 0, m.span[0])]
+        s0 = bounds[-1] if bounds else 0
+        nb = _SENT_BOUNDARY_RX.search(t, m.span[1])
+        s1 = nb.start() + 1 if nb else len(t)
+        sentence = t[s0:s1]
+        if deny_reason(sentence, amount=a):
+            continue
+        before = _words(t[s0:m.span[0]])
+        while before and before[-1].lower() in _CONNECT_BEFORE:
+            before.pop()                   # "fee of", "rate is", "Costs" (a verb before the amount)
+        ph = _phrase(before)
+        if ph is None:
+            after = _words(re.sub(r"^\s*(?:\+\s*VAT|\(\s*(?:incl|excl|inc|ex)\.?\s*VAT\s*\))", "", t[m.span[1]:s1], flags=re.I))[:4]
+            for k in range(min(3, len(after))):
+                if after[k].lower() in _FEE_HEAD_NOUNS:
+                    if all(w.lower() not in _PHRASE_STOP and w[:1].isalpha() for w in after[:k]):
+                        e = k
+                        while e + 1 < len(after) and after[e + 1].lower() in _FEE_HEAD_NOUNS:
+                            e += 1             # "registration fee"
+                        ph = _phrase(after[:e + 1])
+                    break
+        if ph is None:
+            continue
+        who = _FOR_WHO_RX.search(t[s0:m.span[0]])
+        if who:
+            verb = re.sub(r"(?:ing|s)$", "", who.group(1).lower())
+            thing = who.group(2)
+            cond = f"{thing[:1].upper()}{thing[1:]} {_FOR_WHO_NOUN.get(verb, who.group(1).lower())}"
+            ph = f"{cond} \u00b7 {ph}"
+        ok, _code, _d = label_verdict(ph, amount=a, in_fee_table=True)
+        if ok:
+            return ph
+    return None
+
+
 def label_verdict(label: str, *, social_event: bool = False, event_years: Optional[Iterable[str]] = None,
                   in_fee_table: bool = False, event_start: Optional[date] = None,
                   amount: Optional[float] = None) -> Tuple[bool, Optional[str], str]:
@@ -761,19 +895,38 @@ def _first_date(text: str) -> Optional[str]:
     return None
 
 
+GRID_HEADER_LINES = 12          # Level 2: a grid header spans at most this many lines
+GRID_MAX_ROWS = 60              # ... above at most this many data rows of the same grid
+
+
 def _columns(lines: Sequence[str], i: int, head: str, k: int) -> Optional[List[Tuple[str, Optional[str]]]]:
     """Column names (+ early deadline) of the grid row lines[i] with k amounts: the header text between the
     section heading and the first data row above. None when exactly k names cannot be read."""
     hdr: List[str] = []
-    for j in range(i - 1, max(-1, i - 1 - 12), -1):
+    # VP1: the 12-line window counts HEADER lines only - the grid's earlier data rows are skipped without using it up (up
+    # to GRID_MAX_ROWS). A header the window cut off (no boundary reached) is unreadable: on IUSTI's 16-row grid the
+    # later rows saw only the last three of the four header names and labelled 1200 EUR "REGULAR".
+    j, data_rows, closed = i - 1, 0, False
+    while j >= 0:
         ln = lines[j]
         if _amounts(ln, head):
             if hdr:
+                closed = True
                 break
-            continue                       # an earlier data row of the same grid
+            data_rows += 1                 # an earlier data row of the same grid
+            if data_rows > GRID_MAX_ROWS:
+                return None
+            j -= 1
+            continue
         if _is_heading(ln) and _FEE_HEAD_RX.search(ln) and not _COL_RX.search(re.sub(r"(?i)registration\s+fees?", "", ln)):
+            closed = True
             break
+        if len(hdr) >= GRID_HEADER_LINES:
+            return None
         hdr.insert(0, ln)
+        j -= 1
+    if not closed and j >= 0:
+        return None
     text = "\n".join(hdr)
     ms = [m for m in _COL_RX.finditer(text)]
     if len(ms) != k:
@@ -825,11 +978,21 @@ def scan_ticket_amounts(lines_text: str, *, conf: Optional[dict] = None, event_y
             elif i > 0 and len(lines[i - 1]) <= LABEL_MAX and not _amounts(lines[i - 1], head):
                 row_label = _tidy(lines[i - 1])
         cols = None
+        split = None
         if len(found) >= 2:
             cols = _columns(lines, i, head, len(found))
+            if cols is None:
+                # VP1: "Consultant member fee £175 (1-day), £350 (2-day), £395 (whole event)" - each price names its own
+                # qualifier: one tier per price ("... · 1 day"), not a grid whose column names must be read from above
+                sp = split_multi_price(line[found[0].span[0]:])
+                if sp and [round(m.amount, 2) for m, _q in sp] == [round(m.amount, 2) for m in found]:
+                    split = [q for _m, q in sp]
         for n, mny in enumerate(found):
             ev_text = line[:LABEL_MAX]
-            if len(found) >= 2:
+            if split is not None:
+                col, deadline = split[n], None
+                label = f"{row_label} · {col}" if row_label else col
+            elif len(found) >= 2:
                 if cols is None:
                     d0 = deny_reason(line[:mny.span[0]], social_event=bool(social_event), amount=mny.amount)
                     if d0:
@@ -870,12 +1033,20 @@ def scan_ticket_amounts(lines_text: str, *, conf: Optional[dict] = None, event_y
                 continue
             ok, code, detail = label_verdict(label, social_event=bool(social_event), event_years=years,
                                              in_fee_table=(sec == "fee"), event_start=start, amount=mny.amount)
+            if not ok and code == FEE_LABEL_SENTENCE and len(found) == 1:
+                # VP1 (owner 2026-12-11): a page sentence as the label of an amount on a real FEE LINE keeps the price
+                # under a short ticket label ("there is a registration fee of £100" -> "Registration fee")
+                short = sentence_ticket_label(line, mny.amount, mny.currency)
+                if short:
+                    tier["tier_label"] = label = short
+                    ok, code, detail = label_verdict(label, social_event=bool(social_event), event_years=years,
+                                                     in_fee_table=(sec == "fee"), event_start=start, amount=mny.amount)
             if not ok:
                 rejected.append((tier, code, detail))
                 continue
             if include_evidence:
                 tier["evidence_text"] = re.sub(r"\s+", " ", ev_text).strip()
-            if len(found) >= 2:
+            if len(found) >= 2 and split is None:
                 gid = f"sweep:{heading or ''}"
                 tier.update({GRID_ID: gid, GRID_ROW_LABEL: row_label, GRID_COL_LABEL: col, GRID_COLS: len(found)})
                 if n == 0:

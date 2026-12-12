@@ -4,7 +4,7 @@ B. A tier LABEL is a short ticket category, never a page sentence - judged per `
    recheck-20261211: BSH #4060 / #4061 (a study-day blurb as the label of the £25 fee), FPH #4072 ("The case for change is
    strong. Local authorities in England spent a record · member"). Long REAL labels must still pass.
 C. An AMOUNT comes from a fee line, never narrative text: "£14.7bn" is no fee (FPH #4072 stored £14.70); "£14.70" on a fee
-   line still is. money.find_amounts' suffix-currency reading ("130€ 250€") is unchanged (held back by the owner).
+   line still is. (The suffix-currency reading "130€ 250€" is VP1's, test_vp1_money.py.)
 No network, no real database.
 """
 from __future__ import annotations
@@ -71,8 +71,13 @@ def test_red_stored_prose_tiers_fail_the_static_rules():
     """the stored-junk clean-up and the nightly stored-tier net (tier_static_reason) remove W1 / W2 / the FPH tier."""
     conf = dict(CONF, source_id=58, conference_name="UCLH: Challenges in MPN - Medical")
     for lab in (BSH_4060, BSH_4061):
-        why = dc.tier_static_reason(tier(lab, 25.0, evidence_text="A £25 registration fee will apply to help cover costs."),
-                                    conf, ctx(58))
+        # VP1 (owner answer 2026-12-11): the £25 sits on a real fee line -> the price is KEPT (relabelled on the next read);
+        # without such evidence the sentence label still fails
+        assert dc.tier_static_reason(tier(lab, 25.0, evidence_text="A £25 registration fee will apply to help cover costs."),
+                                     conf, ctx(58)) is None, lab
+        why = dc.tier_static_reason(tier(lab, 25.0, evidence_text="Parking is £25 per day at the hospital."), conf, ctx(58))
+        assert why and why[0] == fee_rules.FEE_LABEL_SENTENCE, lab
+        why = dc.tier_static_reason(tier(lab, 25.0), conf, ctx(58))
         assert why and why[0] == fee_rules.FEE_LABEL_SENTENCE, lab
     for lab in REAL_LONG[:5]:
         assert dc.tier_static_reason(tier(lab, 120.0), conf, ctx(58)) is None, lab
@@ -85,9 +90,15 @@ def test_guard_a_vat_scope_note_keeps_its_or_fw9_treatment():
     assert dc.tier_static_reason(tier(lab, 4260.0), {"source_id": 28}, ctx(28)) is None
 
 
-def test_red_check_tiers_refuses_a_new_prose_label_with_evidence():
+def test_check_tiers_relabels_a_new_prose_label_on_a_fee_line():
+    """VP1 (owner answer 2026-12-11) replaces RD2's refusal: the genuine £25 is kept under the short label of its own fee
+    line; a prose label whose amount sits on no fee line is still refused."""
     page = E("https://bsh.example/mpn", "own_page", "page",
              "UCLH: Challenges in MPN\nRegistration\nA £25 registration fee will apply to help cover costs.")
+    out = dc.check_tiers([tier(BSH_4060, 25.0)], dict(CONF, conference_name="UCLH: Challenges in MPN"), ctx(58, [page]))
+    assert [(k["tier_label"], k["price_gbp"]) for k in out.kept] == [("Registration fee", 25.0)]
+    page = E("https://bsh.example/mpn", "own_page", "page",
+             "UCLH: Challenges in MPN\nRegistration\nOver £25 million has been invested in the unit this year.")
     out = dc.check_tiers([tier(BSH_4060, 25.0)], dict(CONF, conference_name="UCLH: Challenges in MPN"), ctx(58, [page]))
     assert not out.kept and out.rejected[0][1] == fee_rules.FEE_LABEL_SENTENCE
 
@@ -106,9 +117,9 @@ def test_guard_a_fee_line_amount_still_reads():
     assert [m.amount for m in money.find_amounts("Members £45 K")] == [45.0]
 
 
-def test_guard_suffix_currency_reading_unchanged():
-    """held back by the owner (2026-12-11): the suffix-currency change is NOT part of this wave - edf4f5e's reading stays."""
-    assert [m.amount for m in money.find_amounts("130€ 250€")] == [250.0]
+def test_suffix_currency_reading_keeps_both_amounts():
+    """VP1 (owner 2026-12-11, test_vp1_money.py) replaces the held-back state: "130€ 250€" keeps BOTH amounts."""
+    assert [m.amount for m in money.find_amounts("130€ 250€")] == [130.0, 250.0]
 
 
 def test_red_the_fph_page_gives_no_fee_from_the_bn_figure():

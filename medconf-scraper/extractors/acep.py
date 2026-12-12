@@ -58,6 +58,7 @@ from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 from .description_text import cut_at_sentence
 from .organiser import clean_organiser_name
+from . import organiser_page as _op
 from logger import logger
 
 SITE = "https://www.acep.org"
@@ -720,6 +721,7 @@ class AcepExtractor(BaseExtractor):
         # makes scraper.py re-detail non-destructive (`_evidence_aware`): an organiser page that answers 403 for one night
         # can no longer null a stored venue, while a value found now still replaces a wrong stored one.
         result["_evidence"] = [k for k in ("venue_name", "city") if result.get(k)] + ["event_format", "event_type"]
+        self._organiser_wins(result, shell)
 
         if "cpd_points" not in result:
             m = re.search(r"(?is)mcEvent-cme-hours[^>]*>\s*([\d.]+)", html)
@@ -867,6 +869,22 @@ class AcepExtractor(BaseExtractor):
                 break
         if not result.get("city") and ou and not _ACEP_HOST.match(ou):
             self._dated_city_from_organiser(result, ou, ohtml, region)
+
+    def _organiser_wins(self, result: Dict[str, Any], shell: Dict[str, Any]) -> None:
+        """OA2 (owner 2026-12-12): a calendar entry whose API `Website` is an organiser's own site (not acep.org) is a
+        third-party listing; when that site's page is a strong match for the event (extractors/organiser_page.py) its dates
+        and place replace the calendar's. ACEP-run events (acep.org / learn.acep.org / events.acep.org) are never touched."""
+        ou = result.get("organiser_url") or shell.get("organiser_url")
+        if not ou or result.get("event_format") == "online":
+            return
+
+        def _region(res: Dict[str, Any], facts: Dict[str, Any]) -> None:
+            # ACEP's region = US state or non-US country: the old one belonged to the calendar's place
+            res["region"] = facts.get("country") if facts.get("country") and facts["country"].lower() not in _US else None
+
+        _op.apply_organiser_page(
+            result, ou, shell.get("title") or "", own_hosts=("acep.org",), fetch=lambda u: _get(u)[1], label="ACEP",
+            start_date=shell.get("start_date"), strict=True, after=_region, shell=shell)
 
     def _dated_city_from_organiser(self, result: Dict[str, Any], ou: str, ohtml: str,
                                    region: Optional[str]) -> None:

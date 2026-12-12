@@ -52,6 +52,7 @@ from .abstract_classifier import extract_abstract_info
 from .pricing_tables import parse_pricing_tables
 from .description_text import cut_at_sentence
 from logger import logger
+import fee_rules
 
 
 LISTING_URL = "https://www.rcpsych.ac.uk/events/conferences"
@@ -336,6 +337,18 @@ class RCPsychExtractor(BaseExtractor):
                 segments = [price_text]
 
             for seg in segments:
+                # VP1 (#1752): "£175 (1-day), £350 (2-day), £395 (whole event)" - one tier per price with its own
+                # qualifier ("Consultant member fee · 1 day"), never one label that swallows the other prices
+                multi = fee_rules.split_multi_price(seg)
+                if multi and all(m.currency == "GBP" for m, _q in multi):
+                    for m, qual in multi:
+                        tiers.append({
+                            "tier_label": f"{label} · {qual}"[:120],
+                            "price_gbp": m.amount, "currency": "GBP",
+                            "is_early_bird": False,
+                            "early_bird_deadline": None,
+                        })
+                    continue
                 price = self.parse_gbp(seg)
                 if price is None:
                     continue

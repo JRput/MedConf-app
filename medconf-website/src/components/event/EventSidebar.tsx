@@ -17,6 +17,7 @@ import { downloadIcs } from '@/lib/ics'
 import { useAuth } from '@/hooks/useAuth'
 import { useSaved } from '@/hooks/useSaved'
 import { cn } from '@/lib/utils'
+import { formatVenue } from '@/lib/venue-display'
 
 /**
  * The sticky right panel on desktop / summary card on mobile — everything a
@@ -54,9 +55,11 @@ export function EventSidebar({
 
   const { min: priceMin, max: priceMax, currency, otherCount } = summarisePrices(tiers)
 
+  const venue = formatVenue(c)
+
   const mapHref =
     c.event_format !== 'online' && (c.venue_name || c.city)
-      ? `https://www.google.com/maps/search/${encodeURIComponent([c.venue_name, c.city, c.region].filter(Boolean).join(', '))}`
+      ? `https://www.google.com/maps/search/${encodeURIComponent([c.venue_name, c.venue_address, c.city, c.region].filter(Boolean).join(', '))}`
       : null
 
   return (
@@ -101,7 +104,11 @@ export function EventSidebar({
           ) : (c.venue_name || c.city) ? (
             <>
               <p className="type-body font-medium text-fg-strong">
-                {[c.venue_name, c.city].filter(Boolean).join(', ')}
+                {venue.name && venue.detail ? (
+                  <>{venue.name}<span className="font-normal text-fg-muted"> · {venue.detail}</span></>
+                ) : (
+                  venue.text
+                )}
                 {fromCommunity('venue_name', 'city', 'region') && <CommunityTag className="ml-2" />}
               </p>
               {c.region && <p className="type-small text-fg-muted">{c.region}</p>}

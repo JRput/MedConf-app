@@ -81,6 +81,8 @@ from .abstract_classifier import extract_abstract_info
 from .pricing_tables import parse_pricing_tables
 from .description_text import cut_at_sentence
 from .tribe_events import html_to_lines
+from . import organiser_page as _op
+from .organiser_page import _organiser_facts, _place_from_label, _title_rx, _date_ranges, _event_date_ranges  # noqa: F401
 from logger import logger
 
 
@@ -430,92 +432,7 @@ def _parse_listing(html: str) -> List[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 _MORE_DETAILS_RE = re.compile(r'(?is)<div[^>]*class="[^"]*\bmore_details\b[^"]*"[^>]*>(.*?)</div>')
 _HREF_RE = re.compile(r'(?is)<a\b[^>]*\bhref="(https?://[^"#]+)"[^>]*>(.*?)</a>')
-_MON = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|"
-        r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
-_SEP = r"\s*(?:&|and|-|\u2013|\u2014|to)\s*"
-_DATE_RX = re.compile(
-    rf"(?i)\b(?:"
-    rf"(?P<c1>\d{{1,2}})\s+(?P<cm1>{_MON})\.?,?\s+(?P<cy1>20\d\d){_SEP}(?P<c2>\d{{1,2}})\s+(?P<cm2>{_MON})\.?,?\s+(?P<cy2>20\d\d)"
-    rf"|(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<dm1>{_MON})\.?{_SEP}(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<dm2>{_MON})\.?,?\s+(?P<dy>20\d\d)"
-    rf"|(?P<a1>\d{{1,2}})(?:st|nd|rd|th)?{_SEP}(?P<a2>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<am>{_MON})\.?,?\s+(?P<ay>20\d\d)"
-    rf"|(?P<bm>{_MON})\.?\s+(?P<b1>\d{{1,2}})(?:st|nd|rd|th)?{_SEP}(?P<b2>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<by>20\d\d)"
-    rf"|(?P<s1>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<sm>{_MON})\.?,?\s+(?P<sy>20\d\d)"
-    rf"|(?P<t_m>{_MON})\.?\s+(?P<t1>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<ty>20\d\d)"
-    rf")\b")
-# RD6 (N2): the label decides what a place line may set. Location(s) / Where / City -> city (and a venue before it, a country
-# after it); a "Venue" line is never read as the city ("Venue: Palau de Congressos, Valencia" gave city "Palau de Congressos",
-# country "Valencia") - it sets venue_name only when the rest of the line is a city the gazetteer knows, else no place at all.
-_PLACE_LABEL_RE = re.compile(r"(?im)^[ \t]*(?:event\s+)?(?P<lab>locations?|venue|where|city)[ \t]*:?[ \t]*(?:\n[ \t]*(?:-->|:)?[ \t]*\n?)?[ \t]*(?P<val>[^\n]*)$")
-_PLACE_INLINE_RE = re.compile(r"(?im)^[ \t]*(?:event\s+)?(?P<lab>locations?|venue|where|city)[ \t]*:[ \t]*(?P<val>[^\n]+)$")
-# RD6 (N2): a date next to these words is a deadline / booking date, not the event's date (same line, clipped to +-80
-# characters, or a short label line just above it)
-_NOT_EVENT_DATE_RE = re.compile(r"(?i)\b(?:deadlines?|abstracts?|submissions?|submit\w*|early|registration|registrations|"
-                                r"register|booking|bookings|book|closes?|closing|until)\b")
-_TITLE_WINDOW = 1500
-
-
-def _month_no(name: str) -> int:
-    return _MONTHS[name.lower()[:3]]
-
-
-def _iso(y: str, m: str, d: str) -> Optional[str]:
-    try:
-        return date(int(y), _month_no(m), int(d)).isoformat()
-    except (ValueError, KeyError):
-        return None
-
-
-def _date_ranges(text: str) -> List[Tuple[str, str]]:
-    """Every (start, end) ISO date range / single date in `text`, in order (non-overlapping, ranges before single dates)."""
-    return [(a, b) for a, b, _m in _date_matches(text)]
-
-
-def _date_context(text: str, m: "re.Match[str]") -> str:
-    """RD6 (N2): the words around a date: its own line clipped to 80 characters each side, plus the line just above it when
-    that line is a short label with no date of its own ("Abstract deadline" over "15 March 2027")."""
-    ls = text.rfind("\n", 0, m.start()) + 1
-    le = text.find("\n", m.end())
-    le = len(text) if le < 0 else le
-    ctx = text[max(ls, m.start() - 80):min(le, m.end() + 80)]
-    if ls > 0:
-        pls = text.rfind("\n", 0, ls - 1) + 1
-        prev = text[pls:ls - 1].strip()
-        if prev and len(prev) <= 40 and not _DATE_RX.search(prev):    # a label line, not a line with its own date
-            ctx = prev + "\n" + ctx
-    return ctx
-
-
-def _event_date_ranges(text: str) -> List[Tuple[str, str]]:
-    """RD6 (N2): the date ranges of `text` that are not deadline / booking / registration dates."""
-    return [(a, b) for a, b, m in _date_matches(text) if not _NOT_EVENT_DATE_RE.search(_date_context(text, m))]
-
-
-def _date_matches(text: str) -> List[Tuple[str, str, "re.Match[str]"]]:
-    out: List[Tuple[str, str, "re.Match[str]"]] = []
-    for m in _DATE_RX.finditer(text or ""):
-        g = m.groupdict()
-        if g["c1"]:
-            a, b = _iso(g["cy1"], g["cm1"], g["c1"]), _iso(g["cy2"], g["cm2"], g["c2"])
-        elif g["d1"]:
-            a, b = _iso(g["dy"], g["dm1"], g["d1"]), _iso(g["dy"], g["dm2"], g["d2"])
-        elif g["a1"]:
-            a, b = _iso(g["ay"], g["am"], g["a1"]), _iso(g["ay"], g["am"], g["a2"])
-        elif g["bm"]:
-            a, b = _iso(g["by"], g["bm"], g["b1"]), _iso(g["by"], g["bm"], g["b2"])
-        elif g["s1"]:
-            a = b = _iso(g["sy"], g["sm"], g["s1"])
-        else:
-            a = b = _iso(g["ty"], g["t_m"], g["t1"])
-        if a and b and b >= a:
-            out.append((a, b, m))
-    return out
-
-
-def _title_rx(title: str) -> Optional["re.Pattern[str]"]:
-    squashed = re.sub(r"[\W_]+", "", html_lib.unescape(title or "")).lower()
-    if len(squashed) < 12:
-        return None                            # too short to identify one event
-    return re.compile(r"[\W_]*".join(re.escape(ch) for ch in squashed), re.I)
+# (date / place regexes moved to organiser_page.py, ticket OA2)
 
 
 def _external_organiser_url(detail_html: str) -> Optional[str]:
@@ -531,97 +448,6 @@ def _external_organiser_url(detail_html: str) -> Optional[str]:
             if re.search(r"(?i)further details|more information|book online|register", html_lib.unescape(re.sub(r"<[^>]+>", " ", label))):
                 return href.strip()
     return None
-
-
-def _organiser_facts(html: str, title: str) -> Optional[Dict[str, Any]]:
-    """Dates / place the organiser's page states for THIS event (its own title must appear on the page; exactly one date range
-    and at most one place within the window after it), plus the page text as evidence. None when it cannot be judged."""
-    rx = _title_rx(title)
-    if not rx or not html:
-        return None
-    head_free = re.sub(r"(?is)<head\b.*?</head\s*>", " ", html)
-    text = "\n".join(html_to_lines(re.sub(r"(?is)<(?:nav|footer)\b.*?</(?:nav|footer)\s*>", " ", head_free)))
-    m = rx.search(text)
-    if not m:
-        return None
-    window = text[m.end():m.end() + _TITLE_WINDOW]
-    facts: Dict[str, Any] = {"text": text}
-    ranges = sorted(set(_event_date_ranges(window)))
-    if len(ranges) == 1:
-        facts["start_date"], facts["end_date"] = ranges[0]
-    places = set()
-    for rx_p in (_PLACE_INLINE_RE, _PLACE_LABEL_RE):
-        for pm in rx_p.finditer(window):
-            val = re.sub(r"\s+", " ", pm.group("val")).strip(" -:>")
-            if val and len(val) <= 60 and not re.search(r"\d{3,}|[<>@]", val):
-                got = _place_from_label(pm.group("lab"), val)
-                if got:
-                    places.add(got)
-    cities = {p[1] for p in places}
-    if len(cities) == 1:
-        venues = {p[0] for p in places if p[0]}
-        countries = {p[2] for p in places if p[2]}
-        facts["city"] = cities.pop()
-        if len(venues) == 1:
-            facts["venue_name"] = venues.pop()
-        if len(countries) == 1:
-            facts["country"] = countries.pop()
-    if "start_date" not in facts and "city" not in facts:
-        return None
-    return facts
-
-
-def _country_name(text: str) -> Optional[str]:
-    """RD6 (N2): the canonical country `text` names (location.py gazetteer), else None."""
-    try:
-        import location
-        d = location._get()
-        return d.country_idx.get(location._key(text))
-    except Exception:  # noqa: BLE001
-        return None
-
-
-def _known_city(text: str) -> bool:
-    try:
-        import location
-        return location.is_known_place(text)
-    except Exception:  # noqa: BLE001
-        return False
-
-
-def _place_from_label(label: str, val: str) -> Optional[Tuple[Optional[str], str, Optional[str]]]:
-    """RD6 (N2): (venue_name, city, country) from one labelled place line, or None (fail closed). The city must be a place the
-    gazetteer knows; a country only when the last part is a real country name that does not contradict the city."""
-    if re.search(r"(?i)\b(?:tbc|tba|online|virtual|to be)\b", val):
-        return None
-    parts = [p.strip() for p in val.split(",") if p.strip()]
-    if not parts:
-        return None
-    country = _country_name(parts[-1]) if len(parts) >= 2 else None
-    if country:
-        parts = parts[:-1]
-    venue = city = None
-    if label.lower() == "venue":
-        # "Venue: <venue>, <known city>" only; a venue line is never the city itself
-        if len(parts) == 2 and _known_city(parts[1]) and not _known_city(parts[0]):
-            venue, city = parts[0], parts[1]
-    elif len(parts) == 1 and _known_city(parts[0]):
-        city = parts[0]
-    elif len(parts) == 2:
-        if _known_city(parts[1]):
-            venue, city = parts[0], parts[1]
-        elif _known_city(parts[0]) and not _country_name(parts[1]):
-            city = parts[0]                    # "Boston, Massachusetts": the state is not stored
-    if not city:
-        return None
-    if country:
-        try:
-            import location
-            if location.country_contradicts_city(city, country):
-                return None                    # "London, Belgium": the line contradicts itself - no place
-        except Exception:  # noqa: BLE001
-            return None
-    return venue, city, country
 
 
 class ACPGBIExtractor(BaseExtractor):
@@ -782,44 +608,11 @@ class ACPGBIExtractor(BaseExtractor):
         org = _external_organiser_url(detail_html)
         if not org:
             return
-        try:
-            import robots_gate
-            import safe_fetch
-            # RD5 security finding (SSRF): the URL comes from page content. http/https only and every resolved address
-            # must be public (no localhost / private / link-local / IP literal / file:); else the hop is skipped.
-            ok, why = safe_fetch.check_url_safe(org)
-            if not ok:
-                logger.info(f"ACPGBI: organiser URL not fetched ({why}), calendar values kept")
-                return
-            if not robots_gate.allowed(org):
-                logger.info(f"ACPGBI: organiser page refused by robots.txt, calendar values kept ({urlparse(org).netloc})")
-                return
-            robots_gate.pace(org)
-            html = fetch_html(org, browser=None)
-            facts = _organiser_facts(html or "", shell.get("title") or "")
-        except Exception as e:  # noqa: BLE001
-            logger.warning(f"ACPGBI: organiser page not read ({type(e).__name__}); calendar values kept")
-            return
-        if not facts:
-            return
-        evidence = []
-        if facts.get("start_date"):
-            result["start_date"], result["end_date"] = facts["start_date"], facts["end_date"]
-            result["start_time"] = None
-            evidence += ["start_date", "end_date"]
-        if facts.get("city"):
-            result["city"] = facts["city"]
-            # the calendar's venue belongs to another edition: only the organiser's own labelled venue (if any) replaces it
-            result["venue_name"] = facts.get("venue_name")
-            result["region"] = _infer_region(facts["city"])
-            result["event_format"] = "in_person"
-            if facts.get("country"):
-                result["country"] = facts["country"]
-            result["_location_authoritative"] = True
-            evidence += ["city"] + (["venue_name"] if facts.get("venue_name") else [])
-        result["_evidence"] = sorted(set(result.get("_evidence") or []) | set(evidence))
-        result.setdefault("_evidence_texts", []).append({"url": org, "identity": "strong", "kind": "subpage", "text": facts["text"]})
-        logger.info(f"ACPGBI: third-party event, organiser page used for {', '.join(evidence)} ({urlparse(org).netloc})")
+        # shared helper (extractors/organiser_page.py, ticket OA2): SSRF check, robots gate, title match, one date range,
+        # labelled place, edition guard. strict=False keeps ACPGBI's RD5/RD6 identity rule exactly as it was.
+        _op.apply_organiser_page(
+            result, org, shell.get("title") or "", own_hosts=("acpgbi.org.uk",), label="ACPGBI",
+            fetch=lambda u: fetch_html(u, browser=None), strict=False, infer_region=_infer_region, shell=shell)
 
     # ------------------------------------------------------------------ #
     def _extract_soft_fields(

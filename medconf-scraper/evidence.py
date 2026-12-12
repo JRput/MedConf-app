@@ -108,6 +108,7 @@ __all__ = [
     "main_headings", "norm_heading", "body_text", "title_tokens", "identifies_event", "degraded_reason",
     "MIN_PAGE_TEXT_CHARS", "CapturedPage", "capture_pages", "capturing", "record_page",
     "main_text", "content_chars", "society_tokens", "GENERIC_TITLE_WORDS", "MIN_CONTENT_CHARS", "MIN_MAIN_TEXT_CHARS",
+    "venue_text", "venue_text_from_html",
 ]
 
 IDENTITIES_OK = ("own_page", "strong")
@@ -117,7 +118,7 @@ SNIPPET_MAX = 200
 MONEY_FIELDS = frozenset({"fee", "price", "price_gbp", "tier"})
 DATE_FIELDS = frozenset({"abstract_deadline", "early_bird_deadline", "registration_deadline", "start_date",
                          "end_date", "session_start", "session_end"})
-PLACE_FIELDS = frozenset({"venue_name", "city"})
+PLACE_FIELDS = frozenset({"venue_name", "city", "venue_address"})   # VP2: venue_address judged like the venue
 NUMBER_FIELDS = frozenset({"cpd_points"})
 
 
@@ -648,13 +649,30 @@ _PLACE_LABEL_LINE_RX = re.compile(
 _SENTENCE_END_RX = re.compile(r"[.!?](?=\s+[A-Z0-9])")
 
 
+# VP2 (Level 2): an explicitly labelled venue line ("Venue: European Society of Pathology Headquarters, Brussels", ESP #2172)
+# is the event's venue even when it names a headquarters / head office; only a registered-office / company / charity / VAT /
+# copyright line is blanked then.
+_VENUE_LABEL_START_RX = re.compile(
+    r"^\W*(?:(?:event|course|conference|meeting|congress|primary|main|workshop)\s+)?(?:venue|location|where)\s*[:–—\t-]",
+    re.I)
+_HQ_ONLY_RX = re.compile(r"\bhead\s+office\b|\bheadquarters\b", re.I)
+
+
+def _excluded_place_line(ln: str) -> bool:
+    if not _EXCLUDED_PLACE_LINE_RX.search(ln):
+        return False
+    if _VENUE_LABEL_START_RX.match(ln) and not _EXCLUDED_PLACE_LINE_RX.search(_HQ_ONLY_RX.sub(" ", ln)):
+        return False
+    return True
+
+
 def _place_text(e: "EvidenceText") -> str:
     """The text a place is judged on (H-1): the main content when known, every excluded line blanked (same length)."""
     text = _clean(e.main if e.main is not None else e.text)
     lines = text.split("\n")
     out, blank_next = [], False
     for ln in lines:
-        if blank_next or _EXCLUDED_PLACE_LINE_RX.search(ln):
+        if blank_next or _excluded_place_line(ln):
             label_only = bool(_EXCLUDED_PLACE_LINE_RX.search(ln)) and (
                 ln.rstrip().endswith(":") or len(re.findall(r"[A-Za-z0-9]+", _EXCLUDED_PLACE_LINE_RX.sub(" ", ln))) <= 2)
             blank_next = label_only and not blank_next
@@ -662,6 +680,21 @@ def _place_text(e: "EvidenceText") -> str:
             continue
         out.append(ln)
     return "\n".join(out)
+
+
+def venue_text(e: "EvidenceText") -> str:
+    """VP2: the text the event's venue context is read from (location.venue_values) - the place text of an own / STRONG page
+    (main content when known; registered-office / company / footer lines blanked; an explicitly labelled venue line kept)."""
+    return _place_text(e)
+
+
+def venue_text_from_html(html: str) -> str:
+    """VP2: venue_text of a page given as HTML (the main content, chrome removed)."""
+    try:
+        main = main_text(html)
+    except Exception:  # noqa: BLE001
+        main = None
+    return _place_text(EvidenceText("", "own_page", "page", text_from_html(html or ""), (), main))
 
 
 def _place_patterns(place: str) -> List["re.Pattern[str]"]:

@@ -16,7 +16,11 @@ export interface Conference {
   end_date: string | null
   start_time: string | null // HH:MM:SS
   venue_name: string | null
+  /** Street address of the venue; optional until the column is applied everywhere. */
+  venue_address?: string | null
   city: string | null
+  /** Canonical country name (conferences.country). */
+  country?: string | null
   region: string | null
   event_format: 'in_person' | 'online' | 'hybrid' | null
   is_sold_out: boolean

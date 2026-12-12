@@ -58,6 +58,7 @@ import httpx
 from playwright.sync_api import Page
 
 from .base import BaseExtractor
+from . import organiser_page as _op
 from .http_fetch import fetch_html
 from . import http_fetch as _http_fetch
 from .specialty_classifier import classify_specialty
@@ -475,7 +476,21 @@ class EanmExtractor(BaseExtractor):
         out.update(self._soft_fields(title, body, ext_url, own, llm_call, shell, society,
                                      out["event_format"], out.get("city"), out.get("region")))
 
-        return {k: v for k, v in out.items() if v not in (None, "")}
+        final = {k: v for k, v in out.items() if v not in (None, "")}
+        if not own and ext_url and out["event_format"] != "online":
+            self._organiser_wins(final, shell, ext_url)
+        return final
+
+    def _organiser_wins(self, final: Dict[str, Any], shell: Dict[str, Any], ext_url: str) -> None:
+        """OA2 (owner 2026-12-12): a third-party entry (society != EANM, external organiser link) takes its dates and place
+        from the organiser's own page when that page is a strong match (extractors/organiser_page.py). The API's dates for
+        these entries are sloppy (see `_narrow_dates`). EANM's own events and ESMIT never reach this."""
+        def _region(res: Dict[str, Any], facts: Dict[str, Any]) -> None:
+            res["region"] = facts.get("country")
+
+        _op.apply_organiser_page(
+            final, ext_url, shell.get("title") or "", own_hosts=("eanm.org",), fetch=self._page, label="EANM",
+            start_date=shell.get("start_date"), strict=True, after=_region, shell=shell)
 
     # -- helpers ---------------------------------------------------------
 

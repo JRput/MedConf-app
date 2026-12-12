@@ -8,6 +8,7 @@ import type { Conference, PricingTier } from './types'
 import { isAbstractEffectivelyOpen } from './conference-helpers'
 import { eventLinkRegions, isMultiLocation, type ScheduleType } from './courses/schedule'
 import type { HeadlinePrice } from './headline-prices'
+import { formatVenueCard } from './venue-display'
 
 export interface DirectoryEvent {
   id: number
@@ -22,6 +23,8 @@ export interface DirectoryEvent {
   endDate: string | null
   format: Conference['event_format']
   city: string | null
+  /** Venue name (card line is "venue, city"); absent on teaser/preview-built events. */
+  venueName?: string | null
   region: string | null
   society: string | null
   priceMin: number | null
@@ -87,6 +90,7 @@ export function toDirectoryEvent(
     endDate: c.end_date,
     format: c.event_format,
     city: c.city,
+    venueName: c.venue_name,
     region: c.region,
     society: opts.society ?? null,
     priceMin: prices.length ? Math.min(...prices) : null,
@@ -123,6 +127,7 @@ export function directoryEventFromRow(row: DirectoryEventRow): DirectoryEvent {
     endDate: row.end_date,
     format: row.event_format,
     city: row.city,
+    venueName: row.venue_name,
     region: row.region,
     society: row.society,
     priceMin: priceFrom != null && Number.isFinite(priceFrom) ? priceFrom : null,
@@ -217,12 +222,15 @@ export interface DirectoryEventRow {
 
 /** "Bristol" / "Bristol, South West" / "Online" — one place line, never blank. */
 export function locationLine(
-  e: Pick<DirectoryEvent, 'city' | 'region' | 'format'> & Partial<Pick<DirectoryEvent, 'scheduleType' | 'locationCount'>>
+  e: Pick<DirectoryEvent, 'city' | 'region' | 'format'> & Partial<Pick<DirectoryEvent, 'scheduleType' | 'locationCount' | 'venueName'>>
 ): string | null {
   // A nationwide course never borrows one centre's city; the date slot already says "Local centres".
   if (e.scheduleType === 'local_centres') return null
   if (e.format === 'online') return null // FormatBadge already says "Online"
   if (isMultiLocation({ schedule_type: e.scheduleType, location_count: e.locationCount })) return `${e.locationCount} locations`
+  // A named venue leads: "venue, city" (no address on the card, same whole-word dedupe as the event page).
+  const venueLine = formatVenueCard({ venue_name: e.venueName, city: e.city })
+  if (e.venueName && venueLine) return venueLine
   const parts = [e.city, e.region].filter(Boolean) as string[]
   // A region that just repeats the city adds nothing.
   const deduped = parts.filter((p, i) => parts.findIndex((q) => q.toLowerCase() === p.toLowerCase()) === i)

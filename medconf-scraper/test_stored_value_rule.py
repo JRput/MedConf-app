@@ -618,18 +618,20 @@ def test_red_fw3_esmo_1683_a_normaliser_refused_proposal_never_empties_the_store
     """red on ee83109 (run or-confirm-20261210): ESMO Congress 2028 #1683 stored venue 'Milan, Italy'; the extractor proposed a
     Kontent dict string, location.normalise emptied it (venue_dict_string) and that None replaced the stored venue as
     'nulled'. Now the proposal is refused (copied as normaliser_refused), the stored venue stays, flagged."""
-    existing = row(id=1683, source_id=17, conference_name="ESMO Congress 2028", venue_name="Milan, Italy", city="Milan",
-                   start_date="2028-10-20", end_date="2028-10-24")
+    # VP2 (owner 2026-12-11): the live value 'Milan, Italy' is only a town + country - item 4 now clears such a venue (specific
+    # rule LOCATION_CITY_AS_VENUE); a real venue name keeps this test about the normaliser's refused proposal
+    existing = row(id=1683, source_id=17, conference_name="ESMO Congress 2028", venue_name="MiCo Milano Congressi, Milan",
+                   city="Milan", start_date="2028-10-20", end_date="2028-10-24")
     page = E(URL, "own_page", "page", "ESMO Congress 2028\n" + ABOUT)
     sb = install(monkeypatch, conferences=[existing], data_quarantine=[])
     database.update_conference(1683, {"venue_name": KONTENT_DICT, "last_seen_at": "x"}, ctx=ctx(17, corpus=[page]),
                                existing=copy.deepcopy(existing))
     stored = sb.tables["conferences"][0]
-    assert stored["venue_name"] == "Milan, Italy" and stored["last_seen_at"] == "x"
+    assert stored["venue_name"] == "MiCo Milano Congressi, Milan" and stored["last_seen_at"] == "x"
     cps = [(q["field"], q["reason_code"], q["old_value"]) for q in sb.tables["data_quarantine"]]
-    assert ("venue_name", dc.NORMALISER_REFUSED, "Milan, Italy") in cps and not [c for c in cps if c[1] == "nulled"]
+    assert ("venue_name", dc.NORMALISER_REFUSED, "MiCo Milano Congressi, Milan") in cps and not [c for c in cps if c[1] == "nulled"]
     (q,) = [q for q in sb.tables["data_quarantine"] if q["reason_code"] == dc.NORMALISER_REFUSED]
-    assert q["new_value"] == {"proposed": KONTENT_DICT, "written": "Milan, Italy"}
+    assert q["new_value"] == {"proposed": KONTENT_DICT, "written": "MiCo Milano Congressi, Milan"}
     assert {f["field"] for f in sb.tables["contract_flags"]} >= {"venue_name"}
     assert dc.NORMALISER_REFUSED not in dc.SPECIFIC_RULE_CODES
 

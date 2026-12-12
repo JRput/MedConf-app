@@ -428,6 +428,7 @@ _FORWARDED_DETAIL_KEYS = (
     "_specialty_authoritative", "_location_authoritative",
     "_invitation_only", "_sessions_confirmed_empty", "_walk_incomplete",
     "organiser_name",     # Brief F: the real organiser an extractor read (a plain column; database.py writes it when non-NULL)
+    "venue_address",      # VP2: an extractor that hands over a pre-split venue keeps its address (database.py: column permitting)
 )
 
 
@@ -656,6 +657,7 @@ class AgentLoop:
             merged["_evidence_aware"] = "_evidence" in detail
             if navigates:
                 self._drop_nav_venue(merged)
+                self._complete_venue(merged, detail, page_html, page_url or booking_url)
             if getattr(self, "contract", False):
                 # FW8 (V5 HIGH-1): contract sources record the page each tier was READ on, never the booking URL for all
                 self._stamp_tier_pages(merged, booking_url, page_html, page_url, captured)
@@ -800,6 +802,43 @@ class AgentLoop:
                 merged["venue_name"] = None
         except Exception as e:
             logger.debug(f"  nav-venue guard skipped: {e}")
+
+    def _complete_venue(self, merged: Dict[str, Any], detail: Dict[str, Any], page_html: Optional[str],
+                        page_url: Optional[str]) -> None:
+        """VP2 item 1 (owner 2026-12-11, "Venue - full and clear"): the ONE shared venue reader. The event's own page is read
+        for its whole venue - schema.org Event.location first, else the labelled venue line kept whole - and the extractor's
+        venue is completed from it only where it is empty, only a town, or a fragment of the page's venue (location.merge_venue:
+        BSSH #4028 "..., 55 Portland St, Greater" -> the hotel + its full address; ESP #2172 "Sq. de Meeus 18" -> the
+        Headquarters + its address; ESC #1812 "Sophia Antipolis" -> European Heart House). Not for a course whose place comes
+        from its sessions / centres or an extractor that owns the location (`_location_authoritative`). Contract sources also
+        hand the structured location to the contract as the event's venue context (an own_page 'structured' text). Never
+        raises; no AI."""
+        if not page_html:
+            return
+        try:
+            import location
+            if getattr(self, "contract", False):
+                places = location.structured_places(page_html)
+                if places:
+                    texts = list(merged.get("_evidence_texts") or [])
+                    texts += [{"url": page_url or "", "identity": "own_page", "kind": "structured",
+                               "text": location.structured_text(p)} for p in places[:5]]
+                    merged["_evidence_texts"] = texts
+            if (merged.get("_location_authoritative") is True or merged.get("schedule_type")
+                    or (isinstance(merged.get("sessions"), list) and merged.get("sessions"))):
+                return
+            if merged.get("event_format") == "online" and not merged.get("venue_name"):
+                return
+            reading = location.read_venue(html=page_html)
+            patch = location.merge_venue(merged.get("venue_name"), merged.get("city"), reading)
+            if detail.get("venue_address") and "venue_address" in patch and patch.get("venue_name") is None:
+                patch.pop("venue_address")          # the extractor's own split address stays with its own venue
+            for k, v in patch.items():
+                if merged.get(k) != v:
+                    logger.info(f"  venue reader: {k} {str(merged.get(k))[:60]!r} -> {str(v)[:60]!r}")
+                merged[k] = v
+        except Exception as e:  # noqa: BLE001
+            logger.debug(f"  venue reader skipped: {e}")
 
     @staticmethod
     def _stamp_own_page_tiers(merged: Dict[str, Any], url: str) -> None:

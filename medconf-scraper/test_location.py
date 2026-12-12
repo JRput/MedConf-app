@@ -270,9 +270,11 @@ def test_newcastle_new_south_wales():
 
 
 def test_newcastle_under_lyme_keeps_city_as_stored():
+    # VP2 item 3 (owner 2026-12-11): the full official name once the evidence names under-Lyme alone (it used to stay a bare
+    # "Newcastle" - a trimmed city); bare "Newcastle" with no evidence still stays as stored (test_bare_newcastle_writes_nothing)
     r = n("Newcastle", venue="Keele University, Staffordshire ST5 5BG")
-    assert (r.city, r.region, r.country) == ("Newcastle", "West Midlands", UK)
-    assert not any(x.startswith("city_") and x != "city_from_venue" for x in r.reasons) or r.city == "Newcastle"
+    assert (r.city, r.region, r.country) == ("Newcastle-under-Lyme", "West Midlands", UK)
+    assert "city_newcastle_resolved" in r.reasons
 
 
 def test_newcastle_county_down_is_not_tyneside():

@@ -217,7 +217,7 @@ WINDOW_YEARS_AHEAD = 4
 WRITERS = ("scraper", "remediator", "refresh", "description_writer")
 ENV_SWITCH = "DATA_CONTRACT_SOURCES"
 NO_VALUE_POLICIES = frozenset({"none", "not_published", "never"})
-EVIDENCE_FIELDS = ("venue_name", "city", "abstract_deadline", "cpd_points")
+EVIDENCE_FIELDS = ("venue_name", "venue_address", "city", "abstract_deadline", "cpd_points")   # VP2: venue_address like the venue
 # columns a remediator / non-owner may write without them counting as "a value the extractor wrote"
 _BOOKKEEPING = frozenset({
     "remediation_attempted_at", "updated_at", "last_seen_at", "last_detail_at", "last_detail_attempt_at",
@@ -270,6 +270,17 @@ LOCATION_COUNTRY_CONFLICT = "location_country_conflict"
 # RD2 rule E: database.py's location normaliser replaced / emptied a STORED region / country (its own holding-table entry, so
 # every such change has a recorded reason). Bookkeeping copy, not a specific rule.
 LOCATION_NORMALISED = "location_normalised"
+# VP2 (owner 2026-12-11, "Venue - full and clear"). A specific rule each (a stored value goes): a venue that is only a town /
+# region / country (ACEP #2562 "Irving, Texas" with city Irving) is no venue; a shortened / town-only proposal over a stored venue
+# the event's venue context no longer names (it names another place, or the page announces a change) takes the stored venue
+# with it; a stored address goes with the venue it belonged to.
+LOCATION_CITY_AS_VENUE = "location_city_as_venue"
+LOCATION_VENUE_MOVED = "location_venue_moved"
+LOCATION_ADDRESS_OF_OLD_VENUE = "location_address_of_old_venue"
+# VP2 refusals (the stored value stays; the proposal is copied): a shortened / contained venue or city while the stored full
+# value is still in tonight's venue context (or there is no venue context to show a move); an address whose venue did not land.
+LOCATION_KEPT_FULLER = "location_kept_fuller"
+LOCATION_ADDRESS_WITHOUT_VENUE = "location_address_without_venue"
 # RD2 rule F: event_format is 'in_person' | 'online' | 'hybrid' | NULL; any other NEW value is refused (the stored one stays)
 FORMAT_INVALID = "format_invalid"
 # RD2 rule A (owner 2026-12-11): specialty is FILL-ONLY for every source and writer until the owner decides the specialty
@@ -317,6 +328,8 @@ CONTRACT_REASON_CODES = (
     LOCATION_FORMAT_FROM_TEXT, LOCATION_MARKER_VENUE, LOCATION_ONLINE_WITH_VENUE, COURSE_CARRY_IN,
     COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS, LOCATION_FOOTER_ADDRESS, LOCATION_NOTICE_VALUE,
     LOCATION_COUNTRY_CONFLICT, LOCATION_NORMALISED, FORMAT_INVALID, SPECIALTY_FILL_ONLY,
+    LOCATION_CITY_AS_VENUE, LOCATION_VENUE_MOVED, LOCATION_ADDRESS_OF_OLD_VENUE, LOCATION_KEPT_FULLER,
+    LOCATION_ADDRESS_WITHOUT_VENUE,
     NO_EVIDENCE, ABSTRACT_AFTER_START, ABSTRACT_SITEWIDE, CPD_OUT_OF_RANGE,
     DESCRIPTION_BOILERPLATE, DESCRIPTION_QUALITY, DESCRIPTION_NOT_DESCRIBING, CLASSIFICATION_RECOMPUTED,
     FEE_NO_CURRENCY, FEE_AMOUNT_IMPLAUSIBLE, FEE_NO_PROVENANCE, FEE_NO_EVIDENCE, FEE_FREE_BESIDE_PAID,
@@ -335,6 +348,7 @@ ALL_REASON_CODES = CONTRACT_REASON_CODES + fee_rules.FEE_REASON_CODES
 SPECIFIC_RULE_CODES = frozenset({
     LOCATION_MARKER_VENUE, LOCATION_ONLINE_WITH_VENUE, LOCATION_FOOTER_ADDRESS, LOCATION_FORMAT_FROM_TEXT,
     LOCATION_NOTICE_VALUE, COURSE_CARRY_IN, COURSE_MULTI_CITY_PARENT, COURSE_ONLINE_WITH_SESSIONS,
+    LOCATION_CITY_AS_VENUE, LOCATION_VENUE_MOVED, LOCATION_ADDRESS_OF_OLD_VENUE,
     ABSTRACT_SITEWIDE, ABSTRACT_AFTER_START,
     DATE_NOT_ISO, DATE_OUT_OF_WINDOW, DATE_START_AFTER_END, DATE_TITLE_YEAR_MISMATCH,
     URL_NOT_HTTP, URL_DOCUMENT, URL_OTHER_EDITION, URL_LISTING_PAGE,
@@ -976,6 +990,7 @@ def check_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], 
 
     # ---- 6. evidence fields
     _evidence_rules(w)
+    _address_follows_venue(w)          # VP2: an address never outlives (or lands without) its venue
 
     # ---- 7. description (only the description writer gets here with a new text)
     if ctx.writer == "description_writer" and w.patch.get("description") not in (None, ""):
@@ -1268,6 +1283,12 @@ def _location_rules(w: _Work) -> None:
             w.reject(f, LOCATION_NOTICE_VALUE, f"{str(v)[:60]!r} is a notice / fragment, not a place", mode="removed")
         elif _patch_nulls_stored(w, f) and _notice_value(w.old.get(f)):
             w.note(f, LOCATION_NOTICE_VALUE, w.old.get(f), None, f"stored {str(w.old.get(f))[:60]!r} is a notice, not a place")
+    # (b3) VP2 (owner 2026-12-11): never a less detailed venue / city than the stored one unless the event moved; a venue that is
+    # only a town / region / country is no venue
+    for f in ("venue_name", "venue_address"):
+        _vp2_shortened(w, f)
+    _vp2_city_shortened(w)
+    _city_as_venue_rule(w)
     is_course = str(w.cur("event_type") or "") == "course"
     sched = str(w.cur("schedule_type") or "")
     # (c) a local-centres / no-dates course carries no date, place or 'online' it did not publish
@@ -1343,6 +1364,238 @@ def _location_rules(w: _Work) -> None:
                 else:
                     # RD6: a stored venue beside a stored 'online' with no statement tonight is not 'hybrid' - kept, flagged
                     w.flag("event_format", f"{LOCATION_ONLINE_WITH_VENUE}: {why}")
+
+
+# ---------------------------------------------------------------- VP2: venue - full and clear (owner 2026-12-11)
+# Level 2 (recorded in data/README.md "VP2"): the event's VENUE CONTEXT is (1) each schema.org Event.location of the own page
+# (llm_agent hands it over as an own_page 'structured' text opening with location.STRUCTURED_VENUE_MARK) and (2) each labelled
+# venue / address value of an own_page / STRONG text's place text (location.venue_values: "Venue:" / "Location -" / "Where:" /
+# "Address:" lines, the block under a label-only "Venue" line, a "held at" clause that is not about the past; lines under a
+# past-edition / hotel / travel / contact heading are left out). Never "anywhere on the page" (FR final review: ExCeL listed
+# under past congresses / hotels).
+
+
+def _vp2_context(ctx: "ContractContext") -> List[Tuple[str, str]]:
+    """[(kind, whole text)] of the event's venue context ('venue' | 'address'; see the comment above)."""
+    cache = ctx.__dict__.setdefault("_vp2", {})
+    if "context" in cache:
+        return cache["context"]
+    out: List[Tuple[str, str]] = []
+    try:
+        import location
+        for e in ctx.corpus:
+            if e.identity not in _evidence.IDENTITIES_OK or not (e.text or "").strip():
+                continue
+            whole = location.structured_whole(e.text) if e.kind == "structured" else None
+            if whole:
+                out.append(("venue", whole))
+                continue
+            out += location.venue_context_items(text=_evidence.venue_text(e))
+    except Exception:  # noqa: BLE001 - no context: a shorter value is never taken over a stored one
+        out = []
+    cache["context"] = out
+    return out
+
+
+def _vp2_keep_reason(w: "_Work", f: str, stored) -> Optional[str]:
+    """Why the stored (fuller) value stays, or None when the event moved: still in tonight's venue context; or no venue context
+    names a place at all (an address line alone shows no move). A change notice naming the stored place always lets it go."""
+    if _vp2_change_notice(w.ctx, stored):
+        return None
+    import location
+    items = _vp2_context(w.ctx)
+    want = location.place_words(stored)
+    if any(want <= location.place_words(v) for _k, v in items):
+        return f"the stored {f} is still in tonight's venue context"
+    if not any(k == "venue" for k, _v in items):
+        return "tonight's page names no venue (structured location / labelled venue line)"
+    return None
+
+
+def _vp2_change_notice(ctx: "ContractContext", stored) -> bool:
+    """A line of an own / STRONG page that announces a change of venue (changed, moved, relocated, new venue, no longer,
+    previously, ...) and names the stored place: the stored value is never kept on its strength (FR re-review N1)."""
+    try:
+        import location
+        want = location.place_words(stored)
+        if not want:
+            return False
+        for e in ctx.corpus:
+            if e.identity not in _evidence.IDENTITIES_OK or e.kind == "structured":
+                continue
+            for ln in _evidence.venue_text(e).split("\n"):
+                if location._VR_CHANGE.search(ln) and want <= location.place_words(ln):
+                    return True
+    except Exception:  # noqa: BLE001
+        return False
+    return False
+
+
+def _country_words(country) -> Set[str]:
+    try:
+        import location
+        d = location._get()
+        return {t for k, c in d.country_idx.items() if c == country for t in k.split()} if country else set()
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def _city_venue(w: "_Work", v) -> bool:
+    try:
+        import location
+        return location.is_city_as_venue(v, city=w.cur("city") or w.old.get("city"),
+                                         region=w.cur("region") or w.old.get("region"),
+                                         country=w.cur("country") or w.old.get("country"))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _vp2_no_place(v) -> bool:
+    """A stored venue that names no place (an online marker, a notice / fragment, a date). Not _real_venue: its placeholder
+    pattern takes "Contact ..." / "See ..." names for placeholders (FR re-review N3: Contact Theatre is a real venue)."""
+    return not isinstance(v, str) or len(re.findall(r"[A-Za-z]", v)) < 3 or _is_marker(v) or _notice_value(v) or _virtual_place(v)
+
+
+def _vp2_keep(w: "_Work", f: str, why: str) -> None:
+    """The stored value stays; the proposal is refused (copied to the holding table as a refused proposal)."""
+    w.reject(f, LOCATION_KEPT_FULLER, f"{str(w.cur(f))[:60]!r} is a shorter form of the stored {str(w.old.get(f))[:80]!r}; "
+                                      f"{why}", mode="removed")
+
+
+def _vp2_shortened(w: "_Work", f: str) -> None:
+    """VP2 item 2 (owner 2026-12-11) for venue_name / venue_address: tonight's value is a shortened / contained version of the
+    stored one (its words are a proper subset; for the venue also a town-only value or a bare street address over a named
+    venue) that LOSES words the row does not keep elsewhere (city, region, country, the other venue column):
+      * the stored value is still in tonight's venue context -> kept (LOCATION_KEPT_FULLER);
+      * tonight's page shows no venue context at all -> kept (nothing shows a move; Level 2);
+      * otherwise (the context names another place, or a line announces a change of venue) the event moved: the new value is
+        taken - a town-only value is no venue, so the stored venue goes and nothing replaces it (LOCATION_VENUE_MOVED).
+    A value that adds detail, or only moves words into the city / address / country columns (the split), is taken as usual."""
+    if f not in w.row or not w.is_new(f):
+        return
+    new, old = w.cur(f), w.old.get(f)
+    if new in (None, "") or old in (None, ""):
+        return
+    try:
+        import location
+    except Exception:  # noqa: BLE001
+        return
+    if f == "venue_name" and (_vp2_no_place(old) or _city_venue(w, old)):
+        return                                            # the stored value is no venue itself: nothing fuller to keep
+    nw, ow = location.place_words(new), location.place_words(old)
+    city_only = f == "venue_name" and _city_venue(w, new)
+    street_only = f == "venue_name" and location.is_address_only(new) and not location.is_address_only(old)
+    if not ((nw and nw < ow) or city_only or street_only):
+        return                                            # a different value (or more detail): the normal path judges it
+    lost = ow - nw
+    for c in ("city", "region", "country", "venue_name", "venue_address"):
+        if c != f:
+            lost -= location.place_words(w.cur(c))
+    lost -= _country_words(w.cur("country"))
+    if not lost and not city_only and not street_only:
+        return                                            # nothing lost: the words now live in their own columns
+    why = _vp2_keep_reason(w, f, old)
+    if why:
+        _vp2_keep(w, f, why)
+        return
+    if city_only:
+        w.reject(f, LOCATION_VENUE_MOVED, f"the venue context no longer names {str(old)[:80]!r} and {str(new)[:60]!r} is only "
+                                          "a town: the stored venue goes", mode="null")
+
+
+def _vp2_city_shortened(w: "_Work") -> None:
+    """VP2 items 2+3 for the city: tonight's city is a shorter form of the stored one ("Newcastle" for "Newcastle upon Tyne",
+    BSR #3272). Kept when the stored city is still in tonight's venue context, when there is no venue context, or when the
+    short form still means the stored city (location.city_reading_consistent: no evidence of another reading). A change notice
+    naming the stored city, or venue evidence of another reading, lets the new city through."""
+    if "city" not in w.row or not w.is_new("city"):
+        return
+    new, old = w.cur("city"), w.old.get("city")
+    if new in (None, "") or old in (None, ""):
+        return
+    try:
+        import location
+    except Exception:  # noqa: BLE001
+        return
+    nw, ow = location.place_words(new), location.place_words(old)
+    if not (nw and nw < ow) or _vp2_change_notice(w.ctx, old):
+        return
+    why = _vp2_keep_reason(w, "city", old)
+    if why:
+        _vp2_keep(w, "city", why)
+    elif location.city_reading_consistent(new, old, [v for _k, v in _vp2_context(w.ctx)]):
+        _vp2_keep(w, "city", "the short form still names the stored city (no evidence of another reading)")
+
+
+def _vp2_town_words_lost(w: "_Work", v) -> Set[str]:
+    """The place words of a town-only venue that the row keeps nowhere else (city, region, country, their aliases and the US
+    state's postal code: "Park City, UT" with region Utah loses nothing)."""
+    try:
+        import location
+        d = location._get()
+    except Exception:  # noqa: BLE001
+        return {"?"}
+    kept: Set[str] = set()
+    for c in ("city", "region", "country"):
+        val = w.cur(c) or w.old.get(c)
+        kept |= location.place_words(val)
+        kept |= _country_words(val)
+        if c == "region" and val in d.us_states:
+            kept.add(str(d.us_states[val]).lower())
+    return location.place_words(v) - kept
+
+
+def _city_as_venue_rule(w: "_Work") -> None:
+    """VP2 item 4 (specific rule): a venue_name that is only a town / region / country is no venue (location.is_city_as_venue).
+    A NEW one beside a stored real venue is refused (the comparison above already judged the stored one); otherwise the value
+    goes (a stored one with its holding-table copy) and the town fills an empty city."""
+    v = w.cur("venue_name")
+    if v in (None, "") or not _city_venue(w, v):
+        return
+    stored = w.old.get("venue_name")
+    stored_real = stored not in (None, "") and not _vp2_no_place(stored) and not _city_venue(w, stored)
+    detail = f"{str(v)[:60]!r} is only a town / region / country, not a venue"
+    if w.is_new("venue_name") and stored_real:
+        w.reject("venue_name", LOCATION_CITY_AS_VENUE, detail, mode="removed")
+        return
+    if not w.is_new("venue_name") and _vp2_town_words_lost(w, v):
+        return                    # Level 2: a stored town-only venue goes only when its words are all kept in city / region /
+                                  # country ("Hong Kong SAR, China" with no country stays - dry run 2026-12-12)
+    w.reject("venue_name", LOCATION_CITY_AS_VENUE, detail, mode="null")
+    if w.cur("city") in (None, ""):
+        try:
+            import location
+            town = location.split_venue(v).city
+        except Exception:  # noqa: BLE001
+            town = None
+        if town:
+            w.row["city"] = town
+
+
+def _address_follows_venue(w: "_Work") -> None:
+    """VP2: venue_address belongs to its venue. A NEW address whose venue did not land (refused / kept stored / nulled) is
+    refused (LOCATION_ADDRESS_WITHOUT_VENUE); a STORED address goes when the venue it belonged to is replaced by a different
+    one or removed, and tonight brings no address of its own (LOCATION_ADDRESS_OF_OLD_VENUE, specific)."""
+    try:
+        import location
+    except Exception:  # noqa: BLE001
+        return
+    if "venue_address" in w.row and w.is_new("venue_address") and w.cur("venue_address") not in (None, ""):
+        proposed = w.patch.get("venue_name") if "venue_name" in w.patch else w.old.get("venue_name")
+        landed = w.cur("venue_name")
+        if landed in (None, "") or _fold_value(landed) != _fold_value(proposed):
+            w.reject("venue_address", LOCATION_ADDRESS_WITHOUT_VENUE,
+                     f"the address of {str(proposed)[:60]!r}, which did not land", mode="removed")
+    stored = w.old.get("venue_address")
+    if stored in (None, "") or "venue_address" in w.patch:
+        return
+    ov, nv = w.old.get("venue_name"), w.cur("venue_name")
+    if ov in (None, "") or _fold_value(ov) == _fold_value(nv):
+        return
+    ow, nw = location.place_words(ov), location.place_words(nv)
+    if nv in (None, "") or not (ow <= nw or nw <= ow):
+        w.reject("venue_address", LOCATION_ADDRESS_OF_OLD_VENUE,
+                 f"the stored address belonged to {str(ov)[:60]!r}; the venue is now {str(nv)[:60]!r}", mode="null")
 
 
 # RD6 (owner reading of rule F): a statement on THIS read's own / STRONG pages that the event is hybrid or streamed
@@ -1519,10 +1772,12 @@ def _evidence_rules(w: _Work) -> None:
             continue
         opts: Dict[str, Any] = {}
         texts = ctx.corpus
-        if f in ("venue_name", "city"):
+        if f in ("venue_name", "city", "venue_address"):
             opts["event_dates"] = dates
             if f == "city" and "venue_name" in w.evid and w.cur("venue_name"):
                 opts["near"] = [w.cur("venue_name")]
+            if f == "venue_address" and w.cur("venue_name"):
+                opts["near"] = [w.cur("venue_name")]      # VP2: an address block under its venue line
         if f == "cpd_points":
             texts = own                                   # brief F3: CPD points only from the event's own page
             opts["title"] = title                         # OR-TB: a CPD table row must name THIS event (stored title)
@@ -1769,6 +2024,14 @@ def check_tiers(tiers: Iterable[Dict[str, Any]], conf: Optional[Dict[str, Any]],
             continue
         ok, code, detail = fee_rules.label_verdict(label, social_event=social, event_years=years, in_fee_table=False,
                                                    event_start=start, amount=price)
+        if not ok and code == fee_rules.FEE_LABEL_SENTENCE:
+            # VP1 (owner 2026-12-11): "never delete a genuine price because its label was bad" - the amount keeps a short
+            # ticket label read from its own fee line; an amount with no fee phrase beside it stays refused
+            short = _sentence_relabel(t, price, cur, ctx)
+            if short:
+                label = short
+                ok, code, detail = fee_rules.label_verdict(label, social_event=social, event_years=years,
+                                                           in_fee_table=False, event_start=start, amount=price)
         if not ok and code != fee_rules.FEE_LABEL_NOT_TICKET:
             out.rejected.append((t, code, detail))
             continue
@@ -1873,8 +2136,35 @@ def tier_static_reason(t: Dict[str, Any], conf: Optional[Dict[str, Any]], ctx: C
             # that label - kept (flagged by the nightly accuracy checks; a complete read replaces it). check_tiers still
             # refuses such a label on a NEW tier.
             return None
+        if code == fee_rules.FEE_LABEL_SENTENCE and fee_rules.sentence_ticket_label(
+                t.get("evidence_text") or "", price, money.normalize_currency(t.get("currency"))):
+            # VP1: a sentence label does not show the AMOUNT wrong when its stored evidence is a real fee line - the tier
+            # is kept (relabelling is not a removal); the next complete read stores it under the short label check_tiers
+            # derives (_sentence_relabel)
+            return None
         return code, detail
     return None
+
+
+def _sentence_relabel(t: Dict[str, Any], price: float, cur: Optional[str], ctx: ContractContext) -> Optional[str]:
+    """VP1: the short ticket label (fee_rules.sentence_ticket_label) of `price` from a fee line where it is written on an
+    own_page / strong text of this read, else from the tier's own evidence_text; None = no fee line shows it. The tier
+    then goes through the normal evidence check under that label."""
+    try:
+        cands = _evidence.find_all("fee", price, ctx.corpus, label_hint=None, currency=cur)
+    except Exception:  # noqa: BLE001
+        cands = []
+    for ev in cands:
+        if ev.kind == "structured":
+            continue
+        text, pos = ev.source_text, ev.pos
+        ls = text.rfind("\n", 0, pos) + 1
+        le = text.find("\n", pos)
+        short = fee_rules.sentence_ticket_label(text[ls: len(text) if le < 0 else le], price, cur)
+        if short:
+            return short
+    ev_text = t.get("evidence_text")
+    return fee_rules.sentence_ticket_label(ev_text, price, cur) if isinstance(ev_text, str) else None
 
 
 def _ticket_evidence(t, label, price, cur, ctx: ContractContext, years, social, accept: Optional[Callable[[Any], bool]] = None):

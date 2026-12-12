@@ -137,6 +137,35 @@ def _country_column_exists(table: str) -> bool:
     return _COUNTRY_COLUMN[table]
 
 
+_VENUE_ADDRESS_COLUMN: Dict[str, bool] = {}
+
+
+def _venue_address_column_exists() -> bool:
+    """VP2: True when conferences.venue_address exists (migration 20261212000000). Probed once per process; until the
+    migration lands a venue_address value is simply not written (and the contract then sees no address column, so a venue
+    that would lose its street words to it is kept whole). Any error other than an undefined column -> not now, re-probed."""
+    if "conferences" in _VENUE_ADDRESS_COLUMN:
+        return _VENUE_ADDRESS_COLUMN["conferences"]
+    try:
+        supabase.table("conferences").select("venue_address").limit(1).execute()
+        _VENUE_ADDRESS_COLUMN["conferences"] = True
+    except Exception as e:  # noqa: BLE001
+        text = f"{getattr(e, 'code', '')} {e}"
+        if any(m in text for m in ("42703", "PGRST204", "does not exist")):
+            _VENUE_ADDRESS_COLUMN["conferences"] = False
+            logger.warning(f"conferences.venue_address column not found ({type(e).__name__}); venue_address not written this run")
+        else:
+            logger.warning(f"venue_address column probe failed ({type(e).__name__}); venue_address skipped this call")
+            return False
+    return _VENUE_ADDRESS_COLUMN["conferences"]
+
+
+def _drop_venue_address_if_missing(data: Dict[str, Any]) -> None:
+    """VP2: take venue_address out of a conferences write while the column does not exist (before the normaliser / contract)."""
+    if "venue_address" in data and not _venue_address_column_exists():
+        data.pop("venue_address")
+
+
 def _normalise_location(row: Dict[str, Any], table: str, label: str, base: Optional[Dict[str, Any]] = None,
                         title_key: str = "conference_name") -> Dict[str, Any]:
     """Return the location columns to write for `row` (a dict shaped like the table's row).
@@ -497,6 +526,7 @@ def insert_conference(data: Dict[str, Any], ctx=None) -> Optional[int]:
     data.pop("_desc_blanked", None)
     _guard_organiser_name(data)
     source_text = _source_text_of(data.pop("description", None), label)     # never sent to the table
+    _drop_venue_address_if_missing(data)
     try:
         data.update(_normalise_location(data, "conferences", label))
     except Exception as e:  # noqa: BLE001 - never lose a scrape over the normaliser
@@ -720,6 +750,7 @@ def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existi
         return
     on, source_id = _contract_on_for(conference_id, existing, data, ctx=ctx)
     data.pop("_desc_blanked", None)
+    _drop_venue_address_if_missing(data)
     had_changes = bool(data)
     _guard_organiser_name(data)
     if had_changes and not data:
@@ -2830,6 +2861,7 @@ _BRAKE_FACTUAL = frozenset({"region", "country", "archived"})
 _BRAKE_EXEMPT = (frozenset(data_contract._BOOKKEEPING) - _BRAKE_FACTUAL) | {"id", "created_at", "description", "source_id"}
 _BRAKE_TIED: Dict[str, Tuple[str, ...]] = {
     "region": ("city", "venue_name"), "country": ("city", "venue_name"),
+    "venue_address": ("venue_name",),      # VP2: a FILL of the new column is a companion of its venue (see _conference_changes)
     "location_count": (SESSIONS_FIELD,), "location_regions": (SESSIONS_FIELD,), "location_sample": (SESSIONS_FIELD,),
     "location_region_counts": (SESSIONS_FIELD,),
 }
@@ -2909,6 +2941,12 @@ def _conference_changes(existing: Dict[str, Any], payload: Dict[str, Any]) -> Tu
         if f in _BRAKE_EXEMPT:
             if f in _BRAKE_TIED:
                 tied[f] = (old, new)
+            continue
+        if f == "venue_address" and _brake_blank(old) is None:
+            # VP2 (Level 2): the new column is filled on every row the reader reads once it exists - a fill is held only with
+            # its venue (tied), never counted on its own (it would trip the brake for every source on the first night and
+            # hold every row's writes); a REPLACED or removed address counts like any field
+            tied[f] = (old, new)
             continue
         if _date_driven_field(f, old, new, existing):
             continue

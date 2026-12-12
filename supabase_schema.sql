@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS conferences (
     end_date DATE,
     start_time TIME,
     venue_name TEXT,
+    venue_address TEXT,                  -- VP2 (2026-12-12, migration 20261212000000): street address of the venue read whole from the event's own page; NULL = not read
     city TEXT,
     region TEXT,
     event_format TEXT CHECK (event_format IS NULL OR event_format IN ('in_person', 'online', 'hybrid')),

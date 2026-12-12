@@ -405,7 +405,7 @@
   "Stirling": "Scotland",
   "Stockport": "North West",
   "Stockton-on-Tees": "North East",
-  "Stoke on Trent": "West Midlands",
+  "Stoke-on-Trent": "West Midlands",
   "Stornoway": "Scotland",
   "Stourbridge": "West Midlands",
   "Stratford": "London",
@@ -506,7 +506,8 @@
   "Derry": "Derry",
   "Lytham St Annes": "Lytham St Annes",
   "Cowes": "Cowes",
-  "Burton on Trent": "Burton upon Trent"
+  "Burton on Trent": "Burton upon Trent",
+  "Stoke on Trent": "Stoke-on-Trent"
  },
  "counties": {
   "Kent": "South East",
@@ -686,6 +687,40 @@
     ],
     "reading": "Boston, Lincolnshire"
    }
+  ]
+ },
+ "short_forms": {
+  "_note": "VP2 (owner 2026-12-11): the everyday short form of a UK place whose full official name is stored. Used ONLY by location.city_reading_consistent: a re-read that finds the short form keeps the stored full name while the event's venue text gives no evidence of another reading. Never used to rewrite a bare short form (homonyms still need evidence).",
+  "Newcastle": [
+   "Newcastle upon Tyne",
+   "Newcastle-under-Lyme"
+  ],
+  "Stoke": [
+   "Stoke-on-Trent"
+  ],
+  "Burton": [
+   "Burton upon Trent"
+  ],
+  "Berwick": [
+   "Berwick-upon-Tweed"
+  ],
+  "Stockton": [
+   "Stockton-on-Tees"
+  ],
+  "Stratford": [
+   "Stratford-upon-Avon"
+  ],
+  "Kingston": [
+   "Kingston upon Thames"
+  ],
+  "Henley": [
+   "Henley-on-Thames"
+  ],
+  "Southend": [
+   "Southend-on-Sea"
+  ],
+  "Weston": [
+   "Weston-super-Mare"
   ]
  }
 }

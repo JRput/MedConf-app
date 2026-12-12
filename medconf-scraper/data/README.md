@@ -96,3 +96,38 @@ and place-to-country assignment is geographic fact. Each file also carries a `_m
   has a single town), supplies the region only when it agrees with the stored region and with the stored town's gazetteer
   region, otherwise `trust_conflict_ignored`. Multi-site trusts (United Lincolnshire, University Hospitals Sussex, Barts)
   write the region, town stays NULL. Wirral rows get town "Wirral" (the borough, true for Arrowe Park and Clatterbridge).
+
+## VP2 decisions (2026-12-12, owner ticket "Venue - full and clear", Level 2)
+* **Full official names** (`uk_places.json`): "Stoke on Trent" -> **Stoke-on-Trent** (old spelling kept as an alias); bare
+  "Newcastle" + under-Lyme-only evidence (`ST<n>`, Staffordshire, "under-Lyme") -> **Newcastle-under-Lyme** (it used to stay
+  "Newcastle"); upon-Tyne evidence -> Newcastle upon Tyne as before. A bare "Newcastle" with no evidence stays as is; County
+  Down and New South Wales are officially "Newcastle". Hull stays "Hull" (alias Kingston upon Hull): renaming every stored Hull
+  is the owner's call. Region values / `location_vocab.json` are unchanged.
+* **`short_forms`** (`uk_places.json`): the everyday short form of a stored full name (Newcastle, Stoke, Burton, Berwick,
+  Stockton, Stratford, Kingston, Henley, Southend, Weston). Read ONLY by `location.city_reading_consistent`: a re-read that finds
+  the short form keeps the stored full name while the event's venue context gives no evidence of another reading. Never used to
+  rewrite a bare short form.
+* **The venue reader** (`location.read_venue`, called once per page read by `llm_agent._complete_venue`): schema.org
+  `Event.location` first (one physical Place; a `Place.name` that is only the town is no venue name and the labelled line
+  supplies it when its town agrees); otherwise the ONE labelled venue value - `Venue:` / `Location -` / `Where:` lines, the line
+  block under a label-only `Venue` / `Location` heading (name line + address-block lines), a `held at ...` clause that is not
+  about the past (`was/were/been held at` never counts) - plus the ONE `Address:` value. Kept whole, cut only where the place
+  ends (a sentence, a date, a notice, an online marker). Split: leading name segments = venue name (never dropped), the
+  street / postcode / county segments after it = `venue_address`, a trailing bare city / country go to their columns. Lines under
+  a past-edition / hotel / travel / contact heading are not read. Several different places = no reading.
+* **The extractor's value is completed, not overridden**: the reading replaces it only when it is empty, only a town, or a
+  fragment of the reading's whole text; a different extractor value stays. Courses with sessions, `schedule_type` rows and
+  extractors that declare `_location_authoritative` are left alone. An extractor's own `venue_address` key is kept.
+* **Venue context** (`data_contract._vp2_context`): the structured location (handed over as an own_page `structured` text
+  opening with `location.STRUCTURED_VENUE_MARK`) and the labelled venue / address values of own_page / STRONG texts. Never the
+  whole page. A shorter / contained venue, address or city (incl. a town-only or street-only venue) that loses words the row
+  keeps nowhere else is refused (`location_kept_fuller`) while the stored value is still in the context, or while no venue item
+  names a place at all; otherwise (another venue named, or a change notice naming the stored place) the new value is taken and a
+  town-only one takes the stored venue with it (`location_venue_moved`, specific).
+* **City-as-venue** (`location.is_city_as_venue`): every segment a town that IS the row's city (or its short form), a region /
+  county / state, a country or a postcode; no venue / road word, no known venue. A different town ("Harrogate" beside Leeds) is
+  not this rule.
+* **Migration scope**: `conferences.venue_address` only (`course_sessions` keep their venue strings). Until the migration is
+  applied `database.py` drops `venue_address` from the write before the contract, so a split that would move words into it is
+  refused and the stored venue stays whole. The brake counts a venue_address FILL as a companion of its venue (held only with it);
+  a replaced / removed address counts like any field.

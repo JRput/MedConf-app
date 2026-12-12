@@ -12,7 +12,9 @@ import html as _html
 import re
 from typing import Any, Callable, Dict, Optional
 
+from .http_fetch import fetch_html
 from .organiser import _ORG_WORD_RX, clean_organiser_name, organiser_from_host
+from . import organiser_page as _op
 from .wordpress_generic import WordPressGenericExtractor
 
 _ROW_RX = re.compile(r"(?is)<tr[^>]*>\s*<td[^>]*>(.*?)</td>\s*<td[^>]*>(.*?)</td>\s*</tr>")
@@ -63,4 +65,19 @@ class BsgeExtractor(WordPressGenericExtractor):
         org = organiser_from_table(html)
         if org:
             out["organiser_name"] = org
+        self._organiser_wins(out, html, shell)
         return out
+
+    @staticmethod
+    def _organiser_wins(out: Dict[str, Any], html: str, shell: Dict[str, Any]) -> None:
+        """OA2 (owner 2026-12-12): the details table's `Website` link of an event BSGE only lists (any host but bsge.org.uk)
+        is the organiser's own page; when it is a strong match for the event its dates and place replace the calendar's.
+        BSGE's own events (no external Website) are never touched."""
+        site = (event_table(html).get("website") or {}).get("href") or ""
+
+        def _region(res: Dict[str, Any], facts: Dict[str, Any]) -> None:
+            res["region"] = facts.get("country")
+
+        _op.apply_organiser_page(
+            out, site, shell.get("title") or "", own_hosts=("bsge.org.uk",), fetch=lambda u: fetch_html(u, browser=None),
+            label="BSGE", start_date=shell.get("start_date"), strict=True, after=_region, shell=shell)

@@ -1,12 +1,13 @@
 import type { Conference, CourseSession, PricingTier } from '@/lib/types'
 import { nextCourseSession } from '@/lib/ics'
+import { formatVenue } from '@/lib/venue-display'
 
 type JsonLdConference = Pick<
   Conference,
   'conference_name' | 'description' | 'start_date' | 'end_date' | 'event_format' | 'is_sold_out' | 'city' | 'region'
 > &
   Partial<Pick<Conference, 'event_type'>> &
-  Partial<Pick<Conference, 'venue_name' | 'organiser_url' | 'booking_url'>>
+  Partial<Pick<Conference, 'venue_name' | 'venue_address' | 'country' | 'organiser_url' | 'booking_url'>>
 
 /**
  * schema.org Event JSON-LD for search engines — dates, location, offers.
@@ -37,8 +38,16 @@ export function EventJsonLd({
       ? { '@type': 'VirtualLocation', url: c.organiser_url ?? undefined }
       : {
           '@type': 'Place',
-          name: c.venue_name ?? c.city ?? undefined,
-          address: [c.city, c.region].filter(Boolean).join(', ') || undefined,
+          name: formatVenue(c).name ?? c.city ?? undefined,
+          address: c.venue_address
+            ? {
+                '@type': 'PostalAddress',
+                streetAddress: c.venue_address,
+                addressLocality: c.city ?? undefined,
+                addressRegion: c.region ?? undefined,
+                addressCountry: c.country ?? undefined,
+              }
+            : [c.city, c.region].filter(Boolean).join(', ') || undefined,
         }
 
   const json = {

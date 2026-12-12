@@ -706,9 +706,15 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
     # "Newcastle" alone is three places (upon Tyne, under-Lyme, New South Wales): it is rewritten to Newcastle upon
     # Tyne ONLY when the row's other fields name Tyneside and nothing else; otherwise it stays as stored.
     ct_stored = ct
-    if ct and _key(ct) == "newcastle" and _newcastle_kinds((vt, at), rc, rreg, d) == {"NE"}:
-        ct = "Newcastle upon Tyne"
-        reasons.append("city_newcastle_resolved")
+    if ct and _key(ct) == "newcastle":
+        # VP2 item 3 (owner 2026-12-11): the full official name once the evidence names exactly one UK reading - upon Tyne
+        # (NE) or under-Lyme (WM; it used to stay a bare "Newcastle"). County Down / New South Wales are officially
+        # "Newcastle" and stay so; no evidence or two kinds -> as stored.
+        kinds = _newcastle_kinds((vt, at), rc, rreg, d)
+        full = {"NE": "Newcastle upon Tyne", "WM": "Newcastle-under-Lyme"}.get(next(iter(kinds))) if len(kinds) == 1 else None
+        if full:
+            ct = full
+            reasons.append("city_newcastle_resolved")
     prior = _clean(prior_country)
     prior = prior if prior in d.countries else None
     hint = rc or prior or _title_hint(tt)
@@ -1175,3 +1181,613 @@ def fill_session_gaps(row: dict) -> tuple:
         else:
             reasons.append("trust_conflict_ignored")
     return patch, reasons
+
+
+# ---------------------------------------------------------------- VP2: the venue reader (ticket VP2, owner 2026-12-11)
+# "Venue - full and clear": read the WHOLE venue - schema.org Event.location (Place.name + PostalAddress) first, otherwise the
+# page's labelled venue line ("Venue:", "Location:", "Where:", "Held at", "Address:"), kept whole (never trimmed to the matched
+# token) and cut only where the place text ends (a sentence, a date, a notice) - then split into venue name (building / place,
+# never dropped), address and city. Pure: no network, no AI. Used by llm_agent (complete an extractor's fragment from the page)
+# and data_contract (the event's "venue context" for the shortened-value comparison). Level 2 choices: data/README.md "VP2".
+STRUCTURED_VENUE_MARK = "schema.org Event.location"
+
+
+@dataclass
+class VenueReading:
+    venue_name: Optional[str]
+    address: Optional[str]
+    city: Optional[str]
+    country: Optional[str]
+    source: str                      # 'structured' | 'labelled'
+    whole: str = ""                  # the whole venue text read (name, address, city, country)
+
+
+_VR_STOP = {"the", "of", "and", "at", "in", "on", "a", "an", "de", "la", "le", "du", "des", "der", "di", "for", "by", "to", "&",
+            "located", "situated", "based"}
+# a segment that names the format, not a place ("Location: In person - Bristol", RCR #3290)
+_VR_FORMAT_SEG = re.compile(r"^(?:in[- ]?person|face[- ]to[- ]face|on[- ]?site|onsite|hybrid|live|venue|location)$", re.I)
+_ROAD_ABBR = _ROAD_WORDS | {"sq", "blvd", "bd", "rue", "via", "strasse", "str", "straat", "laan", "weg", "plein", "calle",
+                            "avenida", "piazza", "platz", "quai", "chaussee", "parade", "promenade", "embankment", "dock",
+                            "quay", "wharf", "highway", "hwy", "pkwy", "parkway", "dr", "pl", "ct", "cres"}
+_VR_SEG = re.compile(r"\s*[,;|•·]\s*|\s+[-–—]\s+|\s+/\s+")
+_VR_LABEL_MOD = r"(?:(?:event|course|conference|meeting|congress|primary|main|workshop|symposium)\s+)?"
+_VR_INLINE = re.compile(r"^\W*" + _VR_LABEL_MOD + r"(?P<lab>venue|location|where|address)\s*(?:[:–—\t]|-(?=\s))\s*(?P<val>\S.*)$",
+                        re.I)
+_VR_LABEL_ONLY = re.compile(
+    r"^\W*" + _VR_LABEL_MOD + r"(?P<lab>venue|location|where|venue\s+details|venue\s+(?:and|&)\s+(?:travel|location)|held\s+at|"
+    r"address|(?:venue|location)\s+(?:of|for)\s+the\s+(?:event|course|conference|meeting|congress|day))\W*$", re.I)
+_VR_HELD_AT = re.compile(r"\bheld\s+at\s+(?P<val>\S.*)$", re.I)
+_VR_NOT_NOW = re.compile(r"\b(?:was|were|been|had|previously|formerly|last\s+year|past)\s+(?:\w+\s+){0,2}$", re.I)
+# a heading above a labelled line that puts it in another section: past editions, hotels / travel (FR final review: ExCeL
+# listed under past congresses / hotels must never count as this event's venue)
+_VR_OTHER_SECTION = re.compile(
+    r"^\W*(?:past|previous|earlier|former|archived?|other|upcoming|related|future)\s+(?:\w+\s+){0,2}"
+    r"(?:congress(?:es)?|conferences?|meetings?|editions?|events?|courses?|venues?|years?)\b|"
+    r"^\W*(?:hotels?|accommodation|where\s+to\s+stay|nearby\s+hotels?|partner\s+hotels?|official\s+hotels?|travel|"
+    r"getting\s+there|parking|transport|contact(?:\s+us)?|our\s+office|head\s+office|registered\s+office)\b", re.I)
+_VR_CHANGE = re.compile(r"\b(?:chang(?:e|ed|es|ing)|mov(?:e|ed|es|ing)|previously|last\s+year|formerly|instead\s+of|no\s+longer|"
+                        r"new\s+venue|relocat(?:e|ed|es|ing|ion))\b", re.I)
+_VR_VERBS = {"is", "are", "was", "were", "will", "be", "been", "being", "has", "have", "had", "brings", "bring", "supports",
+             "support", "drive", "drives", "takes", "take", "offers", "offer", "provides", "provide", "aims", "includes",
+             "include", "welcomes", "welcome", "join", "joins", "meets", "meet", "learn", "exchange", "explore", "discover",
+             "see", "visit", "please", "register", "book", "click", "find", "can", "may", "should", "must", "would", "could",
+             "gives", "give", "features", "feature", "returns", "return", "hosts", "host", "invites", "invite"}
+_VR_DATE_TAIL = re.compile(
+    r"\s+(?:on|from|between|until|during)\s+(?=\d|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|"
+    r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b).*$", re.I)
+# a placeholder segment (narrower than _PLACEHOLDER: "Contact Theatre" / "See Hall" are names, FR re-review N3)
+_VR_PLACEHOLDER = re.compile(r"^(?:n/?a|none|unknown|(?:various|multiple|several|different)(?:\s+(?:locations|venues|sites|"
+                             r"dates|hospitals|centres|centers))?|\W+)$", re.I)
+_VR_SENT_END = re.compile(r"[.!?](?=\s+[A-Z0-9])")
+_VR_ABBR_END = re.compile(r"(?:^|\s)(?:[A-Z][a-z]{0,2}|[A-Z])$")
+
+
+def place_words(v) -> set:
+    """The comparison words of a place text: folded (case / accents / punctuation ignored, Saint = St), articles and
+    prepositions left out."""
+    return {t for t in _key(v or "").split() if t not in _VR_STOP}
+
+
+def _city_keys(d: _Data) -> set:
+    return set(d.uk_idx) | set(d.world_idx) | set(d.alts)
+
+
+def _seg_kind(seg: str, d: _Data) -> str:
+    """country | region | postcode | city | city_pc ("London NW1 4LE", "1000 Brussels") | street | name."""
+    s = (seg or "").strip(" .")
+    k = _key(s)
+    if not k:
+        return "empty"
+    if k in d.country_idx:
+        return "country"
+    if _FULL_PC.fullmatch(s) or (re.fullmatch(r"[A-Z]{1,2}\d{1,2}[A-Z]?", s) and _pc_region(s, d) is not None) or \
+            re.fullmatch(r"(?:[A-Z]{2}\s+)?\d{4,5}(?:-\d{4})?", s):
+        return "postcode"
+    if k in d.uk_idx or k in d.world_idx or k in d.alts:
+        return "city"
+    if (k in d.counties or k in d.uk_region_alias or k in d.state_name or k in d.au_name or k in d.ca_name
+            or k in d.areas or (re.fullmatch(r"[A-Z]{2}", s) and (s in d.state_abbr or s in _CA_CODES))):
+        return "region"
+    toks = k.split()
+    if any(t in _VENUE_WORDS for t in toks):
+        return "name"
+    rest = _key(_FULL_PC.sub(" ", s))
+    if rest != k and rest in _city_keys(d):
+        return "city_pc"
+    m = re.match(r"^\d{4,5}\s+(.+)$", s) or re.match(r"^(.+?)\s+\d{4,5}$", s)
+    if m and _key(m.group(1)) in _city_keys(d):
+        return "city_pc"
+    if re.search(r"\d", s) or any(t in _ROAD_ABBR for t in toks):
+        return "street"
+    return "name"
+
+
+def _city_of_seg(seg: str, kind: str, d: _Data) -> Optional[str]:
+    if kind == "city":
+        return _clean(seg)
+    if kind == "city_pc":
+        rest = _clean(re.sub(r"^\d{4,5}\s+|\s+\d{4,5}$", "", _FULL_PC.sub(" ", seg)))
+        return rest
+    return None
+
+
+def _merge_split_lines(lines: list, d: _Data) -> list:
+    """A county / city split over two lines ("Greater" / "Manchester", BSSH #4028) is one segment."""
+    out: list = []
+    i = 0
+    while i < len(lines):
+        a = lines[i]
+        if i + 1 < len(lines) and len(a.split()) == 1:
+            k = _key(a + " " + lines[i + 1])
+            if k in d.counties or k in d.uk_region_alias or k in d.uk_idx or k in d.world_idx or k in d.state_name:
+                out.append(a + " " + lines[i + 1])
+                i += 2
+                continue
+        out.append(a)
+        i += 1
+    return out
+
+
+def _sentence_seg(seg: str) -> bool:
+    words = re.findall(r"[A-Za-z][\w'’-]*", seg)
+    low = {w.lower() for w in words}
+    return len(words) > 12 or (len(words) >= 3 and bool(low & _VR_VERBS))
+
+
+def _first_sentence(v: str) -> str:
+    for m in _VR_SENT_END.finditer(v):
+        if _VR_ABBR_END.search(v[max(0, m.start() - 4):m.start()]):
+            continue                      # St. / Sq. / Dr. / Rd. close an abbreviation, not a sentence
+        return v[:m.start()]
+    return v
+
+
+def cut_place_value(raw) -> Optional[str]:
+    """The place text of a labelled value, whole: up to the end of its sentence, and segment by segment (commas) until one
+    is no place - a sentence ("ACNAP 2027 brings together ..."), a date, a notice or an online marker. A lower-case
+    leading article goes ("held at the European Heart House" -> "European Heart House ..."); a trailing date phrase
+    ("... on 12 May 2027") goes."""
+    v = _clean(raw)
+    if not v:
+        return None
+    v = _first_sentence(v)
+    kept = []
+    for seg in re.split(r"\s*[,;|]\s*", v):
+        seg = seg.strip()
+        if not seg:
+            continue
+        seg = _VR_DATE_TAIL.sub("", seg).strip()
+        m = _FULL_PC.search(seg)
+        if m and re.match(r"\s+[A-Za-z]", seg[m.end():]):
+            seg = seg[:m.end()]                         # "Merseyside L8 8BN Free parking available": the address ends there
+            kept.append(seg)
+            break
+        if not seg or _sentence_seg(seg) or is_date_only(seg) or is_notice_only(seg) or _is_marker(seg) \
+                or _VR_PLACEHOLDER.match(seg):
+            break
+        kept.append(seg)
+    out = ", ".join(kept)
+    out = re.sub(r"^(?:the|a|an)\s+", "", out)          # lower-case article only ("The Lowry" keeps its "The")
+    out = _clean(out)
+    return out if out and len(re.findall(r"[A-Za-z]", out)) >= 3 else None
+
+
+def split_venue(value, kind: str = "venue") -> "VenueReading":
+    """Split a whole venue text into venue name (the leading name segments - a building / place, never dropped), address
+    (the street / postcode / county segments after it) and city / country. "European Heart House in Sophia Antipolis,
+    France" -> European Heart House | - | Sophia Antipolis | France; "Clayton Hotel Manchester City Centre, 55 Portland St,
+    Greater Manchester, M1 3HP" -> Clayton Hotel Manchester City Centre | 55 Portland St, Greater Manchester, M1 3HP.
+    kind='address': the whole value is an address line (no name)."""
+    d = _get()
+    v = _clean(value) or ""
+    # "Josephinum in Vienna (Austria)": a bracketed place is a segment of its own
+    v = re.sub(r"\s*\(([^()]{2,40})\)", lambda m: (", " + m.group(1)) if _seg_kind(m.group(1), d) in (
+        "country", "region", "city", "city_pc") else m.group(0), v)
+    segs = [s.strip() for s in _VR_SEG.split(v) if s and s.strip() and not _VR_FORMAT_SEG.match(s.strip())]
+    out = []
+    for s in segs:
+        m = re.match(r"^(.*\S)\s+in\s+(.+)$", s)
+        head = re.sub(r"\s+(?:located|situated|based)$", "", m.group(1)) if m else ""
+        if m and _seg_kind(m.group(2), d) in ("city", "region", "country", "city_pc") and _seg_kind(head, d) == "name":
+            out += [head, m.group(2)]
+        else:
+            out.append(s)
+    segs = _merge_split_lines(out, d)
+    kinds = [_seg_kind(s, d) for s in segs]
+    i = 0
+    if kind != "address":
+        while i < len(segs) and kinds[i] == "name":
+            i += 1
+    name = ", ".join(segs[:i]) or None
+    city = country = None
+    for j in range(i, len(segs)):
+        if kinds[j] == "country":
+            country = d.country_idx[_key(segs[j])]
+        elif kinds[j] in ("city", "city_pc"):
+            city = _city_of_seg(segs[j], kinds[j], d) or city
+    tail = [j for j in range(i, len(segs)) if kinds[j] != "country"]
+    if tail and kinds[tail[-1]] == "city":
+        tail = tail[:-1]                     # a trailing bare city is the city column, not the address
+    # an address has a street / postcode part; a bare "Las Vegas, NV" tail is the city + region, not an address
+    address = ", ".join(segs[j] for j in tail) if any(kinds[j] in ("street", "postcode", "city_pc") for j in tail) else None
+    whole = ", ".join(segs)
+    return VenueReading(name, address, city, country, "labelled", whole)
+
+
+def _place_ish(line: str, d: _Data) -> bool:
+    """An address-block line: a street / postcode / county / city / country segment."""
+    segs = [s for s in _VR_SEG.split(line) if s and s.strip()]
+    if not segs or _sentence_seg(line) or len(segs) > 6:
+        return False
+    kinds = [_seg_kind(s, d) for s in segs]
+    # every segment a place part, or a street / postcode line with a locality we do not know ("Phoenix Way, Urmston, ...")
+    return all(k in ("street", "postcode", "city", "city_pc", "region", "country") for k in kinds) or \
+        any(k in ("street", "postcode", "city_pc") for k in kinds)
+
+
+def _other_section(lines: list, i: int) -> bool:
+    for j in range(i - 1, max(-1, i - 11), -1):
+        ln = lines[j].strip()
+        if not ln:
+            continue
+        if _VR_OTHER_SECTION.match(ln):
+            return True
+        if _VR_LABEL_ONLY.match(ln) and j != i - 1:
+            return False                     # a venue heading of its own above: this section
+    return False
+
+
+def venue_values(text) -> list:
+    """[(kind, whole value)] of every labelled venue / address text of `text` (the event page's main content, excluded
+    lines already blanked - evidence.venue_text): "Venue: ..." / "Location - ..." / "Where: ..." lines (rest of the line),
+    the line(s) under a label-only line ("Venue" / "Location of the event" / "Address": the name line plus the address-block
+    lines under it), and a "held at ..." clause that is not about the past ("was held at" never counts). Values are cut by
+    cut_place_value; online markers, notices, dates and placeholders are no venue. kind: 'venue' | 'address'. Lines under a
+    past-edition / hotel / travel / contact heading are left out."""
+    d = _get()
+    lines = [ln.strip() for ln in str(text or "").split("\n")]
+    out: list = []
+
+    def add(kind, raw, named=False):
+        v = cut_place_value(raw)
+        if named and v and not re.match(r"[A-Z0-9\u00c0-\u00de]", v):
+            return                           # "held at the hospital" / "held at various sites": no named place
+        if v and not _VR_CHANGE.search(raw or "") and not is_notice_value(v) and not _has_marker_seg(v):
+            out.append((kind, v))
+
+    for i, ln in enumerate(lines):
+        if not ln or _other_section(lines, i):
+            continue
+        m = _VR_INLINE.match(ln)
+        if m:
+            add("address" if m.group("lab").lower() == "address" else "venue", m.group("val"))
+            continue
+        m = _VR_LABEL_ONLY.match(ln)
+        if m:
+            kind = "address" if m.group("lab").lower() == "address" else "venue"
+            block = lines[i + 1:i + 8]
+            fi = next((j for j, x in enumerate(block) if x), None)
+            first = block[fi] if fi is not None else ""
+            if not first or _VR_LABEL_ONLY.match(first) or _VR_INLINE.match(first) or _sentence_seg(first):
+                continue
+            rest = []
+            for j in range(fi + 1, len(block)):
+                x = block[j]
+                if not x:
+                    break
+                if _place_ish(x, d):
+                    rest.append(x)
+                    continue
+                # one word that only makes a place with the next line ("Greater" / "Manchester", BSSH #4028)
+                nxt = block[j + 1] if j + 1 < len(block) else ""
+                if len(x.split()) == 1 and nxt and len(_merge_split_lines([x, nxt], d)) == 1:
+                    rest.append(x)
+                    continue
+                break
+            rest = _merge_split_lines(rest, d)
+            name_ok = (kind == "address" or bool(rest) or _seg_kind(first, d) != "name"
+                       or bool({_key(t) for t in first.split()} & _VENUE_WORDS)
+                       or any(_seg_kind(s, d) in ("city", "city_pc") for s in first.split(",")))
+            if not name_ok:
+                # a heading followed by a line that is neither a venue nor an address ("Course Venue" / "Terms & Conditions")
+                toks = first.split()
+                name_ok = any(_key(" ".join(toks[j:j + n])) in _city_keys(d)
+                              for n in (3, 2, 1) for j in range(len(toks) - n + 1))
+            if name_ok:
+                add(kind, ", ".join([first] + rest))
+            continue
+        for hm in _VR_HELD_AT.finditer(ln):
+            if _VR_NOT_NOW.search(ln[:hm.start()]):
+                continue                     # "was held at", "previously held at": another edition
+            add("venue", hm.group("val"), named=True)
+            break
+    seen, uniq = set(), []
+    for k, v in out:
+        if (k, _key(v)) not in seen:
+            seen.add((k, _key(v)))
+            uniq.append((k, v))
+    return uniq
+
+
+def _ld_objects(html: str) -> list:
+    out = []
+    for m in re.finditer(r"(?is)<script[^>]*type\s*=\s*[\"']?application/ld\+json[\"']?[^>]*>(.*?)</script>", html or ""):
+        try:
+            out.append(json.loads(m.group(1).strip(), strict=False))
+        except Exception:  # noqa: BLE001 - a broken block is skipped
+            continue
+    return out
+
+
+def _types(o: dict) -> list:
+    t = o.get("@type")
+    return [str(x) for x in (t if isinstance(t, list) else [t]) if x]
+
+
+def _txt(v) -> Optional[str]:
+    if isinstance(v, dict):
+        v = v.get("name") or v.get("@value")
+    if isinstance(v, list):
+        v = next((x for x in v if isinstance(x, str) and x.strip()), None)
+    return _clean(v) if isinstance(v, str) else None
+
+
+def structured_places(html) -> list:
+    """Every physical schema.org Event.location of the page's JSON-LD: [{name, street, locality, region, postcode, country}]
+    (VirtualLocation / URL locations are not places)."""
+    places: list = []
+
+    def walk(o):
+        if isinstance(o, list):
+            for x in o:
+                walk(x)
+            return
+        if not isinstance(o, dict):
+            return
+        if any(t.endswith("Event") for t in _types(o)):
+            locs = o.get("location")
+            for loc in (locs if isinstance(locs, list) else [locs]):
+                if not isinstance(loc, dict) or any("Virtual" in t for t in _types(loc)):
+                    continue
+                addr = loc.get("address")
+                p = {"name": _txt(loc.get("name")), "street": None, "locality": None, "region": None, "postcode": None,
+                     "country": None}
+                if isinstance(addr, dict):
+                    p.update(street=_txt(addr.get("streetAddress")), locality=_txt(addr.get("addressLocality")),
+                             region=_txt(addr.get("addressRegion")), postcode=_txt(addr.get("postalCode")),
+                             country=_txt(addr.get("addressCountry")))
+                elif isinstance(addr, str):
+                    p["street"] = _clean(addr)
+                if any(p.values()):
+                    places.append(p)
+        for k, v in o.items():
+            if k != "location":
+                walk(v)
+
+    for obj in _ld_objects(html):
+        walk(obj)
+    uniq, seen = [], set()
+    for p in places:
+        key = tuple(_key(p.get(k) or "") for k in ("name", "street", "locality"))
+        if key not in seen:
+            seen.add(key)
+            uniq.append(p)
+    return uniq
+
+
+def structured_text(place: dict) -> str:
+    """The structured venue context as a text (data_contract reads it back): first line STRUCTURED_VENUE_MARK."""
+    lines = [STRUCTURED_VENUE_MARK]
+    for lab, k in (("Venue", "name"), ("Address", "street"), ("Postcode", "postcode"), ("City", "locality"),
+                   ("Region", "region"), ("Country", "country")):
+        if place.get(k):
+            lines.append(f"{lab}: {place[k]}")
+    return "\n".join(lines)
+
+
+def structured_whole(text) -> Optional[str]:
+    """The whole place of a structured_text (None for any other text)."""
+    lines = str(text or "").split("\n")
+    if not lines or lines[0].strip() != STRUCTURED_VENUE_MARK:
+        return None
+    vals = [ln.split(":", 1)[1].strip() for ln in lines[1:] if ":" in ln]
+    return ", ".join(v for v in vals if v) or None
+
+
+def _structured_reading(p: dict) -> VenueReading:
+    d = _get()
+    name = p.get("name")
+    city = p.get("locality")
+    country = p.get("country")
+    if country and _key(country) in d.country_idx:
+        country = d.country_idx[_key(country)]
+    if name and is_city_as_venue(name, city=city, region=p.get("region"), country=country):
+        name = None                          # Place.name that is only the town (ESC ACNAP 2027: "Sophia Antipolis")
+    address = ", ".join(x for x in (p.get("street"), p.get("postcode")) if x) or None
+    whole = ", ".join(x for x in (p.get("name"), p.get("street"), p.get("postcode"), city, p.get("region"), p.get("country"))
+                      if x)
+    return VenueReading(name, address, city, country, "structured", whole)
+
+
+def _agrees(a, b) -> bool:
+    if not a or not b:
+        return True
+    wa, wb = place_words(a), place_words(b)
+    return wa <= wb or wb <= wa
+
+
+def _distinct(vals: list) -> list:
+    """Values with the ones contained in another dropped (the longer, fuller one stays)."""
+    out = []
+    for v in sorted(vals, key=lambda x: -len(place_words(x))):
+        if not any(place_words(v) <= place_words(o) for o in out):
+            out.append(v)
+    return out
+
+
+def read_venue(html=None, text=None) -> Optional[VenueReading]:
+    """The event's venue, read whole: the ONE schema.org Event.location of the page first (a Place.name that is only the town
+    is no venue name: the labelled line supplies it when its town agrees), otherwise the ONE labelled venue value of `text`
+    (+ the ONE "Address:" value). Several different places = no reading (fail closed). `text` defaults to the main content of
+    `html` (evidence.venue_text)."""
+    if text is None and html:
+        try:
+            import evidence
+            text = evidence.venue_text_from_html(html)
+        except Exception:  # noqa: BLE001
+            text = ""
+    vals = venue_values(text or "")
+    venues = _distinct([v for k, v in vals if k == "venue"])
+    addrs = _distinct([v for k, v in vals if k == "address"])
+    lab: Optional[VenueReading] = None
+    if len(venues) == 1:
+        lab = split_venue(venues[0])
+        if len(addrs) == 1:
+            a = split_venue(addrs[0], "address")
+            if not lab.address:
+                lab.address = a.address
+            lab.city = lab.city or a.city
+            lab.country = lab.country or a.country
+            lab.whole = ", ".join(x for x in (lab.whole, addrs[0]) if x)
+    elif not venues and len(addrs) == 1:
+        a = split_venue(addrs[0], "address")
+        lab = VenueReading(None, a.address, a.city, a.country, "labelled", addrs[0])
+    places = structured_places(html) if html else []
+    if len(places) == 1:
+        st = _structured_reading(places[0])
+        if lab is not None and _agrees(st.city, lab.city):
+            if not st.venue_name and lab.venue_name:
+                st.venue_name = lab.venue_name
+            if not st.address and lab.address:
+                st.address = lab.address
+            st.whole = ", ".join(x for x in (st.whole, lab.whole) if x)
+        if st.venue_name or st.address or st.city:
+            return st
+    return lab if lab is not None and (lab.venue_name or lab.address) else None
+
+
+def venue_context_items(text=None, html=None) -> list:
+    """[(kind, whole venue text)] of the event's venue context: each structured Event.location of `html` ('venue') and each
+    labelled venue / address value of `text` (venue_values: 'venue' | 'address'). The comparison (data_contract) asks whether a
+    stored venue is still in it; only a 'venue' item can show that the event moved (an address line alone names no venue)."""
+    out = []
+    for p in (structured_places(html) if html else []):
+        out.append(("venue", ", ".join(x for x in (p.get("name"), p.get("street"), p.get("postcode"), p.get("locality"),
+                                                   p.get("region"), p.get("country")) if x)))
+    out += list(venue_values(text or ""))
+    return [(k, v) for k, v in out if v]
+
+
+def venue_context(text=None, html=None) -> list:
+    """The whole texts of venue_context_items."""
+    return [v for _k, v in venue_context_items(text, html)]
+
+
+def is_address_only(v) -> bool:
+    """A street address with no name ("Sq. de Meeûs 18", "55 Portland St"): a house number or a road word, no venue word."""
+    s = _clean(v)
+    if not s:
+        return False
+    d = _get()
+    kinds = [_seg_kind(x, d) for x in _VR_SEG.split(s) if x and x.strip()]
+    return bool(kinds) and "street" in kinds and "name" not in kinds
+
+
+def is_city_as_venue(venue, city=None, region=None, country=None) -> bool:
+    """VP2 item 4: a venue_name that is only a city / region / country (ACEP #2562 "Irving, Texas" with city Irving; ESC
+    "Sophia Antipolis"). Every segment is a place - a gazetteer city that IS the row's city (or a short form of it), a region /
+    county / state, a country, a postcode, or a value equal to the row's own city / region / country - and none holds a venue
+    or road word. A city that differs from the row's city is not this rule (fail closed: "Harrogate" beside city Leeds stays)."""
+    v = _clean(venue)
+    if not v:
+        return False
+    d = _get()
+    row = {_key(x) for x in (city, region, country) if _clean(x)}
+    ck = _key(city) if _clean(city) else ""
+    segs = [s for s in _VR_SEG.split(v) if s and s.strip()]
+    if not segs:
+        return False
+    for s in segs:
+        k = _key(s)
+        if not k:
+            continue
+        toks = k.split()
+        if any(t in _VENUE_WORDS or t in _ROAD_ABBR for t in toks) or k in d.known_venues:
+            return False
+        kind = _seg_kind(s, d)
+        if kind in ("country", "region", "postcode"):
+            continue
+        if kind in ("city", "city_pc"):
+            c = _key(_city_of_seg(s, kind, d) or "")
+            if ck and c != ck and not ck.startswith(c + " ") and not (c in d.uk_idx and ck in d.uk_idx
+                                                                   and d.uk_idx[c][0] == d.uk_idx[ck][0]):
+                return False
+            continue
+        if k in row:
+            continue
+        return False
+    return True
+
+
+def short_form_readings(short) -> list:
+    """The full official names a UK short form stands for (uk_places.json short_forms: Newcastle -> upon Tyne / under-Lyme)."""
+    k = _key(short or "")
+    if not k:
+        return []
+    data = _gap_short_forms()
+    return list(data.get(k, []))
+
+
+_SHORT_FORMS: dict = {}
+
+
+def _gap_short_forms() -> dict:
+    if not _SHORT_FORMS:
+        raw = _load("uk_places.json").get("short_forms", {})
+        _SHORT_FORMS.update({_key(k): v for k, v in raw.items() if not k.startswith("_")})
+        _SHORT_FORMS.setdefault("\x00", [])
+    return _SHORT_FORMS
+
+
+def city_reading_consistent(short, full, texts) -> bool:
+    """VP2 items 2+3: tonight's `short` city ("Newcastle") still means the stored `full` one ("Newcastle upon Tyne") - `full`
+    is one of the short form's readings and the event's venue texts give no evidence of another reading (Newcastle: the
+    upon-Tyne / under-Lyme / Australia / County Down evidence of _newcastle_kinds; any other short form: the texts' own
+    country / UK region must agree with the full name's)."""
+    if not short or not full or _key(full) not in {_key(x) for x in short_form_readings(short)}:
+        return False
+    d = _get()
+    texts = [t for t in (texts or []) if t]
+    if _key(short) == "newcastle":
+        want = {"newcastle upon tyne": "NE", "newcastle under lyme": "WM"}.get(_key(full))
+        kinds = _newcastle_kinds(texts, None, None, d)
+        return bool(want) and kinds <= {want}
+    if not texts:
+        return True
+    ent = d.uk_idx.get(_key(full))
+    for t in texts:
+        res = normalise(None, None, None, t, None, None)
+        if res.country and res.country != UK:
+            return False
+        if res.region and ent and res.region != ent[1]:
+            return False
+    return True
+
+
+def merge_venue(ext_venue, ext_city, reading: Optional[VenueReading]) -> dict:
+    """VP2 item 1 (llm_agent, every source with a page read): complete the extractor's venue from the page's whole venue.
+    The page reading's name (+ address, + city) replaces the extractor's value only when that value is empty, only a town
+    (is_city_as_venue), or a fragment of the reading (every word of it is in the reading's whole text: "Clayton Hotel
+    Manchester City Centre, 55 Portland St, Greater" -> the hotel + its address; "Sq. de Meeûs 18" -> European Society of
+    Pathology Headquarters + Sq. de Meeûs 18, 1000 Brussels). A different value of the extractor's own stays (the address is
+    added only when the names agree). The city is filled, or replaced by the reading's fuller form of it ("Newcastle" ->
+    "Newcastle upon Tyne"). Returns the columns to set (possibly empty)."""
+    out: dict = {}
+    if reading is None:
+        return out
+    rn = _clean(reading.venue_name)
+    ev = _clean(ext_venue)
+    take = False
+    same = bool(ev and rn and _key(ev) == _key(rn))
+    if rn and not same:
+        if not ev or is_city_as_venue(ev, city=ext_city or reading.city, country=reading.country):
+            # filling an empty / town-only venue needs the page's structured location, or a labelled venue in the town the
+            # extractor read (a labelled line elsewhere on the page may be a dinner / satellite venue: RCPsych #1436)
+            take = reading.source == "structured" or bool(
+                ext_city and (place_words(ext_city) <= place_words(reading.whole)
+                              or (reading.city and _agrees(reading.city, ext_city))))
+        elif place_words(ev) and place_words(ev) <= place_words(reading.whole):
+            take = True
+    if take:
+        out["venue_name"] = rn
+    if (take or same) and reading.address:
+        out["venue_address"] = reading.address
+    rc = _clean(reading.city)
+    if rc and (take or same):
+        ec = _clean(ext_city)
+        if not ec:
+            out["city"] = rc
+        elif place_words(ec) < place_words(rc) and (_key(rc) in {_key(x) for x in short_form_readings(ec)}
+                                                   or _key(rc).startswith(_key(ec) + " ")):
+            out["city"] = rc
+    return out
