@@ -221,12 +221,31 @@ def plain_status_fetch():
     return fetch
 
 
+def deliberate_archives(client, ids) -> set:
+    """OA apply 2026-12-12 (APM #2774): ids whose archive was a DELIBERATE, recorded decision - a data_quarantine copy of
+    field 'archived' with old value false (an owner / tool / error-page archive records one; the old listing rule never did).
+    Such a row is never a listing-drop candidate."""
+    out = set()
+    ids = list(ids)
+    for i in range(0, len(ids), 100):
+        for q in (client.table("data_quarantine").select("conference_id,old_value").eq("field", "archived")
+                  .in_("conference_id", ids[i:i + 100]).execute().data or []):
+            if q.get("old_value") in (False, "false", "False", 0):
+                out.add(q.get("conference_id"))
+    return out
+
+
 def select_page_rows(client, days: int, sources=None, ids=None) -> list:
     rows = select_rows(client, days)
     if sources:
         rows = [r for r in rows if r.get("source_id") in set(sources)]
     if ids is not None:
         rows = [r for r in rows if r.get("id") in set(ids)]
+    try:
+        skip = deliberate_archives(client, [r["id"] for r in rows])
+    except Exception:  # noqa: BLE001 - fail closed: no holding table read -> nothing is a candidate
+        skip = {r["id"] for r in rows}
+    rows = [r for r in rows if r["id"] not in skip]
     ids = [r["id"] for r in rows]
     extra = {}
     for i in range(0, len(ids), 100):

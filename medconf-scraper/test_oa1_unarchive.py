@@ -99,3 +99,21 @@ def test_source_filter(monkeypatch):
     sb = setup(monkeypatch, [arch(1), arch(2, source_id=15)])
     res = U.check_pages(sb, 30, [15], False, out=lambda *_: None, fetch=fetch_map({"https://x.org/e2": (200, OK_HTML)}))
     assert [i for i, _ in res["results"]] == [2]
+
+
+def test_oa_apply_deliberate_archive_is_never_a_candidate():
+    """OA apply 2026-12-12: APM #2774 archived on purpose (recording of a past event, holding copy archived False -> True)
+    was picked up again as a listing drop. A recorded deliberate archive is never a candidate."""
+    from tools import unarchive_listing_drops as u
+
+    class C:
+        def table(self, name):
+            class Q:
+                def __init__(s): s.n = name
+                def select(s, *a): return s
+                def eq(s, *a): return s
+                def in_(s, *a): return s
+                def execute(s):
+                    return type("R", (), {"data": [{"conference_id": 2774, "old_value": False}]})()
+            return Q()
+    assert u.deliberate_archives(C(), [2774, 3303]) == {2774}
