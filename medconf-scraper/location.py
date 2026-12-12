@@ -142,6 +142,9 @@ def is_notice_value(text) -> bool:
         return True                         # Level 2: a lower-case town name ("warrington", RCGP #1673) is a place, not a fragment
     if is_date_only(t):
         return True                         # RD7 (pre-flight 2026-12-11, BMFMS #3611 venue "December 2026"): a date is not a place
+    if _VR_FIELD_LINE.match(str(text).strip()):
+        return True                         # OA pre-flight 2026-12-12 (EASL #4242 venue "Dates: 16 December"): another field's
+                                            # labelled value ("Dates:", "Price -", "Contact:") is not a place
     return is_notice_only(text)
 
 
@@ -1257,6 +1260,13 @@ _VR_DATE_TAIL = re.compile(
 # a placeholder segment (narrower than _PLACEHOLDER: "Contact Theatre" / "See Hall" are names, FR re-review N3)
 _VR_PLACEHOLDER = re.compile(r"^(?:n/?a|none|unknown|(?:various|multiple|several|different)(?:\s+(?:locations|venues|sites|"
                              r"dates|hospitals|centres|centers))?|\W+)$", re.I)
+# OA dry run 2026-12-12 (EUSEM #2793 "Dates - From 17 to 19 June 2027" under a "VENUE DETAILS" heading; BSGE "Price £406.98"
+# and "contact number: +386 ..." after the address): another field's label / a price / a phone number is never part of a place.
+_VR_FIELD_WORDS = (r"dates?|times?|when|duration|cost|costs|price|prices|fees?|registration|booking|tickets?|contact(?:\s+(?:number|details|us))?"
+                   r"|phone|telephone|tel|mobile|e-?mail|faculty|speakers?|organi[sz]ers?|cpd|programme|program|agenda|parking")
+_VR_NOT_PLACE_FIELD = re.compile(r"^\W*(?:(?:" + _VR_FIELD_WORDS + r")\b\s*(?:[:\-–—£€$\d]|number\b|$)|[£€$]\s?\d|\+\d[\d\s]{6,})"
+                                 r"|[£€$]\s?\d", re.I)
+_VR_FIELD_LINE = re.compile(r"^\W*(?:" + _VR_FIELD_WORDS + r")\s*(?:[:–—\t]|-(?=\s)|$)", re.I)
 _VR_SENT_END = re.compile(r"[.!?](?=\s+[A-Z0-9])")
 _VR_ABBR_END = re.compile(r"(?:^|\s)(?:[A-Z][a-z]{0,2}|[A-Z])$")
 
@@ -1362,7 +1372,7 @@ def cut_place_value(raw) -> Optional[str]:
             kept.append(seg)
             break
         if not seg or _sentence_seg(seg) or is_date_only(seg) or is_notice_only(seg) or _is_marker(seg) \
-                or _VR_PLACEHOLDER.match(seg):
+                or _VR_PLACEHOLDER.match(seg) or _VR_NOT_PLACE_FIELD.match(seg):
             break
         kept.append(seg)
     out = ", ".join(kept)
@@ -1481,12 +1491,14 @@ def venue_values(text) -> list:
             block = lines[i + 1:i + 8]
             fi = next((j for j, x in enumerate(block) if x), None)
             first = block[fi] if fi is not None else ""
-            if not first or _VR_LABEL_ONLY.match(first) or _VR_INLINE.match(first) or _sentence_seg(first):
-                continue
+            if not first or _VR_LABEL_ONLY.match(first) or _VR_INLINE.match(first) or _sentence_seg(first) \
+                    or _VR_FIELD_LINE.match(first):
+                continue                     # OA: "VENUE DETAILS" / "Dates - From 17 to 19 June 2027": the labelled venue line below
+                                             # is read on its own
             rest = []
             for j in range(fi + 1, len(block)):
                 x = block[j]
-                if not x:
+                if not x or _VR_FIELD_LINE.match(x) or _VR_INLINE.match(x) or _VR_NOT_PLACE_FIELD.match(x):
                     break
                 if _place_ish(x, d):
                     rest.append(x)

@@ -220,12 +220,32 @@ def host_of(url: Optional[str]) -> str:
     return (urlparse(url or "").netloc or "").lower().split(":")[0].removeprefix("www.")
 
 
+# OA dry run 2026-12-12 (BSGE #2689): a ticketing / registration / meeting platform is where a society SELLS its own
+# event, not another organiser's page - BSGE's Eventbrite page ("Keele University") would have replaced the society's fuller
+# "Keele Anatomy & Surgical Training Centre". Such hosts never count as an organiser page.
+TICKETING_HOSTS = ("eventbrite.co.uk", "eventbrite.com", "eventbrite.ie", "eventbrite.com.au", "eventbrite.ca", "eventbrite.de",
+                   "eventbrite.fr", "eventbrite.es", "eventbrite.it", "eventbrite.nl", "cvent.com", "cvent.me", "ticketsource.co.uk",
+                   "ticketsource.com", "ti.to", "tito.io", "zoom.us", "zoom.com", "eventsforce.net", "eventbrite.sg",
+                   "ticketmaster.co.uk", "ticketmaster.com", "billetto.co.uk", "billetto.com", "eventzilla.net", "ticket-tailor.com",
+                   "tickettailor.com", "universe.com", "hopin.com", "airmeet.com", "onlinesurveys.ac.uk", "jotform.com",
+                   "forms.office.com", "docs.google.com", "forms.gle", "microsoft.com", "teams.microsoft.com", "eventscase.com",
+                   "eventsair.com", "regonline.com", "regfox.com", "eventleaf.com", "bizzabo.com", "swapcard.com", "whova.com",
+                   "humanitix.com", "trybooking.com", "ticketspice.com", "zeffy.com", "eventbrite.co.nz", "eventbrite.com.br")
+
+
+def is_ticketing_host(url: Optional[str]) -> bool:
+    h = host_of(url) if url else ""
+    return bool(h) and any(h == t or h.endswith("." + t) for t in TICKETING_HOSTS)
+
+
 def is_external(url: Optional[str], own_hosts: Tuple[str, ...]) -> bool:
-    """True for an http(s) URL whose host is not (a subdomain of) one of `own_hosts`."""
+    """True for an http(s) URL whose host is not (a subdomain of) one of `own_hosts` and is not a ticketing / registration
+    platform (TICKETING_HOSTS: a society's own event sold on Eventbrite is not a third-party organiser's page)."""
     if not url or urlparse(url).scheme not in ("http", "https"):
         return False
     h = host_of(url)
-    return bool(h) and not any(h == o or h.endswith("." + o) for o in own_hosts)
+    return (bool(h) and not any(h == o or h.endswith("." + o) for o in own_hosts)
+            and not is_ticketing_host(url))
 
 
 _HEADING_RE = re.compile(r"(?is)<(?:h[1-3]|title)\b[^>]*>(.*?)</(?:h[1-3]|title)\s*>")
