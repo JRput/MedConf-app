@@ -32,3 +32,14 @@ def test_real_venues_with_field_like_words_still_read():
                     ("Venue: Event City, Phoenix Way, Manchester", "Event City"),
                     ("Venue: Manchester Central, Petersfield, Manchester, M2 3GX", "Manchester Central, Petersfield")]:
         assert location.read_venue(text=t).venue_name == name
+
+
+def test_hotel_block_resort_and_guest_tickets_are_not_tickets():
+    """OA apply 2026-12-12: live wrong prices ARRS #2928 "exclusive block rate of" $299 (hotel room rate), AACR #1137
+    "resort fee" $20 and "for adults and" $65 (guest / excursion ticket)."""
+    import fee_rules
+    for lab in ("ARRS attendees can access an exclusive block rate of", "In addition, there is a resort fee of",
+                "Hotel rate", "for adults and"):
+        assert fee_rules.label_verdict(lab)[0] is False, lab
+    for lab in ("Block booking rate (5+ delegates)", "Group rate", "Registration · Member", "Student rate"):
+        assert fee_rules.label_verdict(lab)[0] is True, lab

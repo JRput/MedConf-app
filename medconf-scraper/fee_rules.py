@@ -146,7 +146,10 @@ DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
     (FEE_HOTEL, re.compile(
         r"\b(?:hotels?|accommodation|b\s?&\s?b|bed\s+and\s+breakfast|per\s+night|nights?|room\s+rates?|"
         r"(?:single|double|twin)\s+(?:room|occupancy)|\d+\s*minutes?\s+walk|minute\s+walk|walk\s+from\s+the\s+(?:conference|venue)|"
-        r"check[- ]in|check[- ]out)\b", re.I)),
+        r"check[- ]in|check[- ]out|"
+        # OA apply 2026-12-12 (live wrong prices: ARRS #2928 "exclusive block rate of" $299 = hotel room rate; AACR #1137
+        # "resort fee" $20): hotel block / resort charges
+        r"resort\s+fees?|(?:hotel|room)\s+blocks?|block\s+rates?|hotel\s+rates?)\b", re.I)),
     (FEE_REFUND_ADMIN, re.compile(
         r"\b(?:refunds?|refundable|cancell?ations?|cancel|administration\s+(?:charges?|fees?)|admin(?:istrative)?\s+(?:charges?|fees?)|"
         r"handling\s+(?:charges?|fees?)|transfer\s+fees?|substitutions?|name\s+changes?|change\s+fees?|no[- ]shows?|"
@@ -215,6 +218,8 @@ DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
     (FEE_SOCIAL, re.compile(
         r"\b(?:dinners?|gala|banquet|social\s+(?:events?|programme|tickets?|evening)|drinks\s+reception|reception\s+tickets?|"
         r"(?<!third )party|ball|lunch(?:eon)?\s+tickets?|accompanying\s+(?:persons?|guests?)|guest\s+tickets?|meals?|excursions?|tours?|"
+        # OA apply 2026-12-12 (AACR #1137 "for adults and" $65): adult / child tickets are guest or excursion prices
+        r"for\s+(?:adults?|children|kids)\b|"
         # FW6: a breakfast sold on its own ("Breakfast ( - Per Day)"); "Delegate (breakfast included)" is an inclusion
         # FW7: a breakfast SEMINAR / meeting / session is an event a ticket admits to ("Delegate - Breakfast Seminar",
         # "Breakfast meeting ticket"), not a meal
