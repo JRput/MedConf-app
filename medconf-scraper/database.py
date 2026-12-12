@@ -1153,6 +1153,40 @@ def delete_pricing_tiers_where(conference_id: int, tier_ids: List[Any], ctx=None
     return len(res.data or [])
 
 
+TIER_RELABELLED = "tier_relabelled"
+
+
+def relabel_pricing_tier(conference_id: int, tier_id: Any, new_label: str, *, expected_label: str, ctx=None,
+                         reason: str = TIER_RELABELLED) -> bool:
+    """Wave OA (owner 2026-12-12: "never delete a genuine price because its label was bad"): give ONE stored tier a short
+    ticket label, amount / currency / evidence unchanged. Compare-and-swap on the label that was read. Contract ON only (a
+    relabel without its holding-table copy is refused): the stored tier is copied to data_quarantine first (reason
+    `tier_relabelled`, restorable). The new label must be a ticket category under fee_rules.label_verdict, else nothing is
+    written. True only if the update landed."""
+    new_label = (new_label or "").strip()
+    if not new_label or new_label == expected_label:
+        return False
+    try:
+        import fee_rules
+        ok, _code, why = fee_rules.label_verdict(new_label)
+    except Exception as e:  # noqa: BLE001
+        ok, why = False, f"label check failed ({type(e).__name__})"
+    if not ok:
+        logger.warning(f"relabel_pricing_tier {tier_id}: {new_label!r} refused ({why})")
+        return False
+    on, source_id = _contract_on_for(conference_id, ctx=ctx)
+    if not on:
+        logger.warning(f"relabel_pricing_tier {tier_id}: contract off for conference {conference_id} - refused (no holding copy)")
+        return False
+    ctx = _need_ctx(ctx, f"relabel_pricing_tier conference={conference_id}", source_id)
+    _copies, copied = _quarantine_stored_tiers(ctx, source_id, conference_id, reason, [tier_id])
+    if tier_id not in set(copied):
+        return False
+    res = (supabase.table("pricing_tiers").update({"tier_label": new_label}).eq("id", tier_id)
+           .eq("conference_id", conference_id).eq("tier_label", expected_label).execute())
+    return bool(res.data)
+
+
 def _tier_rows_contract(conference_id: int, kept: List[Dict[str, Any]], written_by: str) -> List[Dict[str, Any]]:
     """pricing_tiers insert rows of the contract-kept tiers (evidence_text included)."""
     rows = []
