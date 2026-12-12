@@ -120,7 +120,8 @@ Writer discipline:  DESCRIPTION_WRONG_WRITER (removed: a non-NULL description fr
                     'description_writer'; callers keep passing page text to the writer as source text),
                     REMEDIATOR_OVERWRITE (removed; F4),
                     AUTHORITATIVE_FIELD (removed), FIELD_POLICY (null), FEE_POLICY (tier rejected).
-Titles / URLs:      TITLE_NAVIGATION (reject_row), URL_NOT_HTTP / URL_DOCUMENT / URL_OTHER_EDITION
+Titles / URLs:      TITLE_NAVIGATION (reject_row), TITLE_FROM_URL (removed: a proposed title that is the title-cased slug
+                    of the row's own URL never replaces a stored title - OB-T1 B), URL_NOT_HTTP / URL_DOCUMENT / URL_OTHER_EDITION
                     (keep-old) on booking_url, organiser_url; URL_LISTING_PAGE (removed: the source's listing page never
                     replaces a stored link to the event's own page / site on another host - FW5 LOW e).
 Dates:              DATE_NOT_ISO, DATE_OUT_OF_WINDOW (-1..+4 years of today), DATE_START_AFTER_END
@@ -189,7 +190,7 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-12.1"   # waves OA + VP (owner 2026-12-12): one currency per number + cell-by-cell tables, sentence labels on real fee lines relabelled (never deleted), multi-price lines split, whole venue + venue_address, fuller stored venue kept unless moved, town-only venue removed, full city names. Before (.7) wave RD2 (owner decisions 2026-12-11): specialty fill-only, sentence labels / narrative amounts refused, notice values are no place, country never contradicts the city, format never blanked. Before (.6): membership-required qualifier, free + refundable deposit (amount 0 only), membership sale rows refused (.5: "stand-alone" is no exhibition stand)
+CONTRACT_VERSION = "2026-12-12.2"   # wave OB (owner 2026-12-12 evening): server-error / 5xx reads are unreachable (no proposals), no title from the URL over a stored title (title_from_url), hub cancelled only when the whole course is cancelled and no upcoming session remains, series discount on request labelled and never the from price, BSH booking page fee. Before (.1) waves OA + VP (owner 2026-12-12): one currency per number + cell-by-cell tables, sentence labels on real fee lines relabelled (never deleted), multi-price lines split, whole venue + venue_address, fuller stored venue kept unless moved, town-only venue removed, full city names. Before (.7) wave RD2 (owner decisions 2026-12-11): specialty fill-only, sentence labels / narrative amounts refused, notice values are no place, country never contradicts the city, format never blanked. Before (.6): membership-required qualifier, free + refundable deposit (amount 0 only), membership sale rows refused (.5: "stand-alone" is no exhibition stand)
 # 2026-12-11.2 OR-FW7: generic free tier same-line rule; net size / £0 / note lines; online statement; own-slug remainder
 # 2026-12-11.1 OR-FW5: online-with-venue / site-wide abstract / free tier / note line; stored-price net
 # 2026-12-10.4 OR-FW4: a closed-call line counts only on an identified own page / for this edition
@@ -236,6 +237,7 @@ FIELD_POLICY = "field_policy"
 FEE_POLICY = "fee_policy"
 # titles / urls
 TITLE_NAVIGATION = "title_navigation"
+TITLE_FROM_URL = "title_from_url"      # OB-T1 B: a title built from the row's own URL never replaces a stored title
 URL_NOT_HTTP = "url_not_http"
 URL_DOCUMENT = "url_document"
 URL_OTHER_EDITION = "url_other_edition"
@@ -321,7 +323,7 @@ EARLY_BIRD_AFTER_START = "early_bird_after_start"
 
 CONTRACT_REASON_CODES = (
     DESCRIPTION_WRONG_WRITER, REMEDIATOR_OVERWRITE, AUTHORITATIVE_FIELD, FIELD_POLICY, FEE_POLICY,
-    TITLE_NAVIGATION, URL_NOT_HTTP, URL_DOCUMENT, URL_OTHER_EDITION, URL_LISTING_PAGE,
+    TITLE_NAVIGATION, TITLE_FROM_URL, URL_NOT_HTTP, URL_DOCUMENT, URL_OTHER_EDITION, URL_LISTING_PAGE,
     DATE_NOT_ISO, DATE_OUT_OF_WINDOW, DATE_START_AFTER_END, DATE_TITLE_YEAR_MISMATCH, DATE_FINISHED_ON_INSERT,
     SESSION_DATE_NOT_ISO, SESSION_START_AFTER_END, SESSION_OUT_OF_WINDOW, SESSION_FINISHED,
     SESSION_OUTSIDE_COURSE_WINDOW,
@@ -962,6 +964,13 @@ def check_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], 
     # ---- 2. title
     if title_is_navigation(title):
         return _verdict(w, True, TITLE_NAVIGATION)
+    if (w.is_new("conference_name") and w.old.get("conference_name") not in (None, "")
+            and title_from_own_url(w.patch.get("conference_name"), w.old, w.patch)):
+        # OB-T1 B (owner 2026-12-12): never a title built from the URL over a stored title (RCSEng run 48995308655 proposed
+        # 39 slug titles from server-error pages). The stored title stays; nothing is flagged (the stored title is not doubted).
+        w.reject("conference_name", TITLE_FROM_URL, f"{str(w.patch.get('conference_name'))[:80]!r} is the row's URL slug",
+                 mode="removed")
+        title = w.merged().get("conference_name")
 
     # ---- 3. dates
     _date_rules(w, title, on_demand)
@@ -1005,6 +1014,35 @@ def check_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]], 
     _format_guard(w)
 
     return _verdict(w, False, None)
+
+
+def _url_slug_titles(url: Any) -> Set[str]:
+    """Title forms a scraper builds from a URL's last path segment ('advanced-trauma-life-support-11e' ->
+    'Advanced Trauma Life Support 11e' / 'Advanced Trauma Life Support 11E'), compared case-sensitively."""
+    if not isinstance(url, str) or not url:
+        return set()
+    try:
+        from urllib.parse import urlparse, unquote
+        segs = [x for x in (urlparse(url).path or "").split("/") if x]
+    except ValueError:
+        return set()
+    if not segs:
+        return set()
+    words = [x for x in re.split(r"[-_+\s]+", re.sub(r"\.(?:html?|aspx?|php)$", "", unquote(segs[-1]), flags=re.I)) if x]
+    if len(words) < 2:
+        return set()
+    plain = " ".join(words)
+    return {" ".join(x.capitalize() for x in words), plain.title(), plain}
+
+
+def title_from_own_url(title: Any, old: Dict[str, Any], patch: Optional[Dict[str, Any]] = None) -> bool:
+    """OB-T1 B: True when `title` is exactly a title-cased slug of the row's own URL (source_url / booking_url, stored or in
+    this write). A slug of one word never counts (too likely to be the real name)."""
+    if not isinstance(title, str) or not title.strip():
+        return False
+    t = re.sub(r"\s+", " ", title).strip()
+    urls = [(old or {}).get(k) for k in ("source_url", "booking_url")] + [(patch or {}).get(k) for k in ("source_url", "booking_url")]
+    return any(t in _url_slug_titles(u) for u in urls)
 
 
 def _specialty_fill_only(w: "_Work") -> None:

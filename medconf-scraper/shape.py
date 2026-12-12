@@ -138,6 +138,13 @@ class ShapeRecorder:
         if history is None:
             history = shape_history(client, self.source_id, HISTORY_NIGHTS, exclude_run_id=run_id) if client else []
         found = alarms(snap, history)
+        if found and is_unreachable_run(snap):
+            # OB-T1: the site answered with server errors tonight - what changed is the site's availability, not its layout.
+            # The would-be alarms are recorded in stats (`alarms_unreachable`), never raised as a layout change.
+            snap["stats"]["alarms_unreachable"] = list(found)
+            logger.warning("shape: source %s run unreachable (server errors); not a layout change: %s",
+                           self.source_id, "; ".join(found))
+            found = []
         for a in found:
             logger.error("shape alarm: source %s: %s", self.source_id, a)
         Store(client, dry_run=dry_run).insert_shape_run(Store.shape_row(run_id, self.source_id, snap, found))
@@ -155,11 +162,22 @@ def _num(row: dict, key: str) -> Optional[float]:
     return float(v) if isinstance(v, (int, float)) else None
 
 
+def is_unreachable_run(row: dict) -> bool:
+    """OB-T1: a fingerprint (snapshot / stored row) of a run whose status was 'unreachable' (server errors)."""
+    return str(((row or {}).get("stats") or {}).get("status") or "") == "unreachable"
+
+
 def alarms(current: dict, history: Iterable[dict], *, min_history: int = MIN_HISTORY) -> list[str]:
     """Pure. `current` = a ShapeRecorder.snapshot() (or a source_shape_runs row); `history` = earlier nights (newest
-    first or any order; only the first HISTORY_NIGHTS are used). Returns alarm codes (see module docstring)."""
-    hist = list(history)[:HISTORY_NIGHTS]
+    first or any order; only the first HISTORY_NIGHTS are used). Returns alarm codes (see module docstring).
+    OB-T1 (Level 2): nights recorded as unreachable are no baseline; when some of tonight's detail reads met a server error
+    (stats.details_unreachable) the sessions median is scaled to the share of reads that were parsed."""
+    hist = [h for h in history if not is_unreachable_run(h)][:HISTORY_NIGHTS]
     out: list[str] = []
+    cur_stats = current.get("stats") or {}
+    unreach = cur_stats.get("details_unreachable") if isinstance(cur_stats.get("details_unreachable"), (int, float)) else 0
+    parsed = _num(current, "details_parsed") or 0.0
+    read_share = (parsed / (parsed + unreach)) if unreach and (parsed + unreach) > 0 else 1.0
 
     shells_hist = [x for x in (_num(h, "shells") for h in hist) if x is not None]
     if len(shells_hist) >= min_history:
@@ -170,7 +188,7 @@ def alarms(current: dict, history: Iterable[dict], *, min_history: int = MIN_HIS
 
     sess_hist = [x for x in (_num(h, "sessions_parsed") for h in hist) if x is not None]
     if len(sess_hist) >= min_history:
-        med = _median(sess_hist)
+        med = _median(sess_hist) * read_share
         now = _num(current, "sessions_parsed") or 0.0
         if med > 0 and now == 0:
             out.append(f"sessions_zero:{med:g}")

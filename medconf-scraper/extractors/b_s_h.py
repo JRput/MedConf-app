@@ -161,9 +161,72 @@ def _parse_time(text: str) -> Optional[str]:
     return f"{h:02d}:{mi:02d}"
 
 
+# ---- OB-T2 (owner 2026-12-12): the organiser's booking page wins for a fee --------------------------------
+# BSH pages for events run with a hospital charity (UCLH Challenges in MPN) say "A £25 registration fee will
+# apply" and point "Register here" at the organiser's booking page, which says £15 (the BSH text is out of date).
+# For a BSH row whose own page links an EXTERNAL booking page, the fee is read from that page (it becomes the
+# tier's evidence page and the row's organiser_url); the BSH page's own amount is never taken for that row. A
+# booking page that cannot be read -> no price for the row (discovery's own-page sweep is switched off for it).
+_FEE_SENTENCE_RE = re.compile(
+    r"(?i)(?:\b(?:an?|the)\s+)?([£$€])\s*(\d{1,4}(?:\.\d{2})?)\s+(?:registration|booking|attendance)\s+fee\b"
+    r"|\b(?:registration|booking|attendance)\s+fee\s*(?:of|is|:)\s*([£$€])\s*(\d{1,4}(?:\.\d{2})?)")
+_BOOKING_CUE_RE = re.compile(r"(?i)\b(?:regist\w*|book\w*|tickets?|reserve|sign\s*up|enrol\w*)\b")
+_ANCHOR_RE = re.compile(r'(?is)<a\b[^>]*?href="(https?://[^"#]+)"[^>]*>(.*?)</a>')
+BSH_HOSTS = ("b-s-h.org.uk",)
+
+
+def bsh_states_fee(text: str) -> bool:
+    return bool(_FEE_SENTENCE_RE.search(text or ""))
+
+
+def booking_link(body_html: str) -> Optional[str]:
+    """The first external link of the page body that is a registration / booking link: the text just before
+    the anchor or the anchor's own text says register / book / tickets ("Register here"), or the host is a
+    ticketing platform. None when the page links no external booking page."""
+    from .organiser_page import is_external, is_ticketing_host
+    for m in _ANCHOR_RE.finditer(body_html or ""):
+        url = html_lib.unescape(m.group(1)).strip()
+        if not is_external(url, BSH_HOSTS):
+            continue
+        from urllib.parse import urlparse as _up
+        if _up(url).path.strip("/") == "":
+            continue                              # a bare homepage is not THIS event's booking page
+        anchor = _clean(re.sub(r"<[^>]+>", " ", m.group(2)))
+        before = _clean(re.sub(r"<[^>]+>", " ", body_html[max(0, m.start() - 160):m.start()]))[-60:]
+        if is_ticketing_host(url) or _BOOKING_CUE_RE.search(before) or _BOOKING_CUE_RE.search(anchor):
+            return url
+    return None
+
+
+def booking_page_fee(html: str, title: str) -> Optional[Tuple[float, str, str]]:
+    """(amount, currency, sentence) when the booking page's main heading names this event and it states ONE
+    registration fee in a sentence; None otherwise (no heading match, no fee, or two different amounts)."""
+    if not html:
+        return None
+    heads = " ".join(_clean(re.sub(r"<[^>]+>", " ", h)) for h in re.findall(r"(?is)<h1\b[^>]*>(.*?)</h1>", html))
+    toks = lambda x: {w for w in re.findall(r"[a-z0-9]+", (x or "").lower()) if len(w) > 2}
+    tt = toks(title)
+    if not tt or len(tt & toks(heads)) < max(2, int(len(tt) * 0.8)):
+        return None
+    text = html_lib.unescape(_strip_tags(re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", html)))
+    text = re.sub(r"\s+", " ", text)
+    found = {}
+    for m in _FEE_SENTENCE_RE.finditer(text):
+        sym = m.group(1) or m.group(3)
+        amt = float(m.group(2) or m.group(4))
+        if sym != "£":
+            return None
+        found.setdefault(amt, text[max(0, m.start() - 20):m.end() + 60].strip())
+    if len(found) != 1:
+        return None
+    amt, sent = next(iter(found.items()))
+    return amt, "GBP", sent
+
+
 class BSHExtractor(BaseExtractor):
 
     SOURCE_TYPE = "listing"
+    _org_fetch = None             # tests inject a fetcher; production builds organiser_page.safe_get()
 
     # ------------------------------------------------------------------ #
     # Listing
@@ -230,6 +293,30 @@ class BSHExtractor(BaseExtractor):
 
         prices, price_year = self._parse_fee_blocks(body_html)
         tiers = self._tiers(prices)
+
+        # OB-T2: an external booking page named in the body wins over this page's own fee sentence
+        self.DISCOVERY_ENABLED = True                      # per row (the instance is shared across rows)
+        organiser_url, booking_tiers, booking_unread = None, [], False
+        if bsh_states_fee(intro) or not tiers:
+            organiser_url = booking_link(body_html)
+        if organiser_url and bsh_states_fee(intro):
+            from . import organiser_page
+            fetch = self._org_fetch or organiser_page.safe_get()
+            page = organiser_page.fetch_organiser_html(organiser_url, fetch, "BSH")
+            fee = booking_page_fee(page, title) if page else None
+            if fee:
+                booking_tiers = [{"tier_label": "Registration fee", "price_gbp": fee[0], "currency": fee[1],
+                                  "is_early_bird": False, "early_bird_deadline": None}]
+            elif not page:
+                booking_unread = True
+                logger.info(f"BSH: booking page for '{title}' unreadable; the BSH page's own amount is not taken")
+            else:
+                logger.info(f"BSH: booking page for '{title}' states no single fee for this event; BSH page read as before")
+        if booking_tiers:
+            tiers = booking_tiers
+        elif booking_unread:
+            tiers = []
+            self.DISCOVERY_ENABLED = False                 # no own-page fee sweep for this row (Level 2, OB-T2)
 
         # ---- location / format ------------------------------------------
         venue_raw = self._label_value(intro, r"Venue|Location")
@@ -306,6 +393,8 @@ class BSHExtractor(BaseExtractor):
         }
         if sessions:
             result["sessions"] = sessions
+        if booking_tiers or booking_unread:
+            result["organiser_url"] = organiser_url
         # Poster competitions / case-report prizes (e.g. International Pathology Day)
         sub_open, sub_deadline, sub_note = classify_submission(text, today, start)
         result["abstract_open"] = sub_open

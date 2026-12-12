@@ -142,7 +142,7 @@ def test_sentence_ticket_label_reads_the_fee_phrase():
     stl = fee_rules.sentence_ticket_label
     assert stl("To attend this course, there is a registration fee of £100. Register here", 100) == "Registration fee"
     assert stl("A £25 registration fee will apply to help cover costs.", 25) == "Registration fee"
-    assert stl(PAGE_WADE, 85) == "Full WADE Series booking · Discounted rate"
+    assert stl(PAGE_WADE, 85) == "Full WADE series rate, on request"
     assert stl("Costs £95.00 Course Fee", 95) == "Course fee"
     assert stl("... to arrange the £70 second-day rate.", 70) == "Second-day rate"
 
@@ -178,7 +178,7 @@ def test_wade_discount_kept_with_a_short_label():
     out = dc.check_tiers([tier("Course Fee", 95.0), tier(LABEL_WADE, 85.0)], CONF_WADE,
                          ctx(28, PAGE_WADE, CONF_WADE["source_url"]))
     assert [(k["tier_label"], k["price_gbp"]) for k in out.kept] == [
-        ("Course Fee", 95.0), ("Full WADE Series booking · Discounted rate", 85.0)]
+        ("Course Fee", 95.0), ("Full WADE series rate, on request", 85.0)]
     ev = ("to visualise the limbs in three dimensions. Costs £95.00 Course Fee For those booking the full WADE Series, a "
           "discounted rate of £85.00 for Surgical Anatomy of the Limbs is available on request. Pleas")
     assert dc.tier_static_reason(tier(LABEL_WADE, 85.0, evidence_text=ev), CONF_WADE, ctx(28, "", "x")) is None

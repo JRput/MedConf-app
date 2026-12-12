@@ -107,17 +107,27 @@ export interface PriceSummary {
 }
 
 /**
+ * OB3: a tier whose label says it is available only "on request" (RCSEd WADE: "Full WADE series rate, on request") is
+ * never part of a "from" price, a price range or a price band. It still lists in the event page's price table.
+ * Same rule as the directory_events view: label contains "on request", case-insensitive.
+ */
+export function isOnRequestTier(t: { tier_label?: string | null }): boolean {
+  return /on request/i.test(t.tier_label ?? '')
+}
+
+/**
  * One honest price range for a set of tiers. Numbers from different
  * currencies are never mixed: a single-currency set gives its range; a mixed
  * set gives the GBP range if any GBP tier exists, else the most frequent
  * currency (ties: first seen), plus a count of the tiers left out.
  */
 export function summarisePrices(
-  tiers: { price_gbp: number | string | null; currency?: string | null }[]
+  tiers: { price_gbp: number | string | null; currency?: string | null; tier_label?: string | null }[]
 ): PriceSummary {
   const groups = new Map<string, number[]>() // '' = unknown currency
   let total = 0
   for (const t of tiers) {
+    if (isOnRequestTier(t)) continue
     const n = Number(t.price_gbp)
     if (t.price_gbp === null || t.price_gbp === '' || !Number.isFinite(n)) continue
     const key = normaliseCurrency(t.currency) ?? ''

@@ -31,7 +31,7 @@ def test_surcharges_and_hire_are_not_ticket_labels():
 
 def test_genuine_fee_sentences_still_read():
     assert stl("To attend this course, there is a registration fee of £100. Register here", 100) == "Registration fee"
-    assert stl(PAGE_WADE, 85) == "Full WADE Series booking · Discounted rate"
+    assert stl(PAGE_WADE, 85) == "Full WADE series rate, on request"
     assert stl("... to arrange the £70 second-day rate.", 70) == "Second-day rate"     # BAETS
     assert stl("Late registration fee £50", 50) == "Late registration fee"              # a registration window
     assert stl("Day delegate rate £45", 45) == "Day delegate rate"

@@ -97,6 +97,12 @@ class BrowserController:
         # RD3b: HTTP status of the last main-frame navigation (None = unknown / transport failure). Read-only record of
         # what the site answered; nothing about the request changes.
         self.last_status = None
+        # OB-T1: the URL the last navigation asked for and the URL it LANDED on (after redirects), and why that answer was
+        # 'unreachable' (a 5xx / a redirect to the site's error page - extractors.http_fetch.unreachable_answer), else None.
+        # Read-only records of what the site answered; nothing about the request changes.
+        self.last_requested_url = None
+        self.last_url = None
+        self.last_unreachable = None
 
     def launch(self) -> None:
         """Launch a headless Chromium browser and open a blank page."""
@@ -114,6 +120,7 @@ class BrowserController:
         # 'load' waits for the load event, which is more reliable and faster
         # Add timeout to prevent indefinite hanging
         self.last_status = None
+        self.last_requested_url, self.last_url, self.last_unreachable = url, None, None
         try:
             self.last_status = _response_status(self.page.goto(url, wait_until="load", timeout=SCRAPER_TIMEOUT_MS))
         except Exception as e:
@@ -138,9 +145,25 @@ class BrowserController:
             # brand-new alt context clears in <1 s every time. So rotate.
             self._switch_to_alt_profile(url)
 
+        self._note_answer(url)
         time.sleep(SCRAPER_DELAY_SECS)  # Respectful delay
-        self._capture_for_evidence(url)
+        if not self.last_unreachable:
+            self._capture_for_evidence(url)
         return self.get_page_text()
+
+    def _note_answer(self, url: str) -> None:
+        """OB-T1 (reporting only): record the landed URL and, when the answer was a server error (5xx) or a redirect to the
+        site's own error page, register it as 'unreachable' (extractors.http_fetch). Never raises."""
+        try:
+            landed = getattr(self.page, "url", None)
+            self.last_url = landed if isinstance(landed, str) else None
+            from extractors import http_fetch
+            why = http_fetch.unreachable_answer(self.last_status, url, self.last_url)
+            if why:
+                self.last_unreachable = why
+                http_fetch.note_unreachable_answer(url, why)
+        except Exception:  # noqa: BLE001
+            return
 
     def _capture_for_evidence(self, url: str) -> None:
         """Fix wave 3 (C2): while a data-contract detail extraction is capturing (evidence.capture_pages), record the page

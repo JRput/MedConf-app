@@ -132,6 +132,29 @@ class PageGone(Exception):
     error_page = True
 
 
+class PageUnreachable(Exception):
+    """OB-T1 (owner 2026-12-12): the event's own page answered with a server error - a 5xx, or a redirect to the site's own
+    error page (RCSEng /server-error?aspxerrorpath=...). NOT gone (only 404 / 410 is): extract_detail_for_shell flags
+    `_detail_unreachable` (+ `_detail_failed`), scraper.py proposes nothing for the row, keeps it whole and records a failed
+    read. Every source, data contract on or off."""
+    unreachable = True
+
+
+def unreachable_read(browser, booking_url: Optional[str]) -> Optional[str]:
+    """Why the browser's last navigation (to `booking_url`) was unreachable (extractors.http_fetch.unreachable_answer on its
+    status and landed URL), else None. Never raises."""
+    try:
+        from extractors import http_fetch
+        status = getattr(browser, "last_status", None)
+        landed = getattr(browser, "last_url", None)
+        if not isinstance(landed, str):
+            landed = getattr(getattr(browser, "page", None), "url", None)
+        return http_fetch.unreachable_answer(status if isinstance(status, int) else None, booking_url,
+                                             landed if isinstance(landed, str) else None)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 # A "cancelled" status in a heading/title/banner. "cancellation policy/fees" never matches: `cancell?ed` needs the past
 # participle. Only the title, the main <h1> and short status-banner elements are read, never body prose.
 _CANCELLED_RX = re.compile(r"\b(?:cancell?ed|postponed\s+indefinitely|indefinitely\s+postponed)\b", re.I)
@@ -291,12 +314,22 @@ def _unambiguous_event_banner(text: str) -> bool:
     return _event_banner(text) and bool(_UNAMBIGUOUS_EVENT_BANNER_RX.match(text or ""))
 
 
-def page_cancelled(html: Optional[str], hub: bool = False) -> bool:
-    """True when the page's <title> or first <h1> says the event is cancelled, or (RD6 N1) a top-level status banner says the
-    WHOLE event is cancelled while (FX2 B1b) the page is not a course hub that still lists future sessions - an unambiguous
-    whole-event sentence counts whatever rows are listed. `hub`: the extractor marks the source as a course hub."""
+CANCEL_KEPT_LIVE_SESSIONS = "kept_live_sessions"
+
+
+def cancel_verdict(html: Optional[str], hub: bool = False) -> Optional[str]:
+    """OB-T1 (owner 2026-12-12, HIGH): None (the page says nothing about the whole event being cancelled), 'cancelled', or
+    CANCEL_KEPT_LIVE_SESSIONS.
+
+    A whole-event statement is the page's <title> or first <h1> saying cancelled, or (RD6 N1) a top-level status banner about
+    the whole event (_event_banner; an unambiguous sentence included). A COURSE HUB - `hub` (the extractor marks the source:
+    ALWAYS_REDETAIL / SOURCE_TYPE 'course_hub') or (FX2 B1b) a page that lists >= 2 session rows with different future dates -
+    is cancelled only when the page says so AND no upcoming session remains listed (a list / table / session row with a date
+    from today on that is not itself cancelled); while one does, the hub is KEPT (CANCEL_KEPT_LIVE_SESSIONS: the caller keeps
+    the row and flags it). A page that is not a hub (a single-date event: its own date / ticket / registration rows are not
+    sessions, RSM #1596) is cancelled by the statement, as before."""
     if not html or not isinstance(html, str):
-        return False
+        return None
     import html as _html
     def _txt(frag):
         return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", frag))).strip()
@@ -309,20 +342,23 @@ def page_cancelled(html: Optional[str], hub: bool = False) -> bool:
         if m:
             texts.append(_txt(m.group(1)))
     except Exception:  # noqa: BLE001
-        return False
-    if any(_CANCELLED_RX.search(t) and not _CANCEL_NEGATED_RX.search(t) for t in texts if len(t) <= 300):
-        return True
+        return None
+    heading = any(_CANCELLED_RX.search(t) and not _CANCEL_NEGATED_RX.search(t) for t in texts if len(t) <= 300)
     try:
         banners, rows = _scan_status_blocks(html)
     except Exception:  # noqa: BLE001
-        return False
-    found = [t for t in banners[:20] if _event_banner(t)]
-    if not found:
-        return False
-    if any(_unambiguous_event_banner(t) for t in found):
-        return True
-    veto = _has_live_session_rows(rows) if hub else _lists_hub_sessions(rows)
-    return not veto
+        banners, rows = [], []
+    if not heading and not any(_event_banner(t) for t in banners[:20]):
+        return None
+    if not (hub or _lists_hub_sessions(rows)):
+        return "cancelled"
+    return CANCEL_KEPT_LIVE_SESSIONS if _has_live_session_rows(rows) else "cancelled"
+
+
+def page_cancelled(html: Optional[str], hub: bool = False) -> bool:
+    """True when cancel_verdict says 'cancelled' (the page says the whole event is cancelled and, for a course hub, no
+    upcoming session remains listed). `hub`: the extractor marks the source as a course hub."""
+    return cancel_verdict(html, hub=hub) == "cancelled"
 
 
 class _LeaveGuard:
@@ -643,18 +679,30 @@ class AgentLoop:
         from contextlib import nullcontext
         capture_cm = _ev.capture_pages() if getattr(self, "contract", False) else nullcontext([])
         captured = capture_cm.__enter__()
+        hub_cancel_kept = None
         try:
+            from extractors import http_fetch as _hf
+            unreach0 = len(_hf.unreachable_answers)
             if navigates:
                 self.browser.navigate(booking_url)
-                if getattr(self, "contract", False):
+                if getattr(self, "contract", False) and getattr(self.browser, "last_status", None) in (404, 410):
                     # RD3b: the owner's archive rule needs to know the event's own page is GONE (HTTP 404/410) or says
-                    # the event is cancelled. 5xx / timeouts / challenges are ordinary failures (row kept + flagged).
-                    if getattr(self.browser, "last_status", None) in (404, 410):
-                        raise PageGone(f"HTTP {self.browser.last_status}")
+                    # the event is cancelled. Timeouts / challenges are ordinary failures (row kept + flagged).
+                    raise PageGone(f"HTTP {self.browser.last_status}")
+                why = unreachable_read(self.browser, booking_url)
+                if why:
+                    # OB-T1: a 5xx / a redirect to the site's error page - every source: nothing is read off that page
+                    raise PageUnreachable(why)
+                if getattr(self, "contract", False):
                     hub = (getattr(self.extractor, "ALWAYS_REDETAIL", False) is True
                            or getattr(self.extractor, "SOURCE_TYPE", None) == "course_hub")
-                    if page_cancelled(self._held_page()[0], hub=hub):
+                    verdict = cancel_verdict(self._held_page()[0], hub=hub)
+                    if verdict == "cancelled":
                         raise PageGone("page says the event is cancelled")
+                    if verdict == CANCEL_KEPT_LIVE_SESSIONS:
+                        # OB-T1 C: a course hub is never archived while an upcoming session is still listed on its page
+                        hub_cancel_kept = "page shows a cancelled notice but still lists upcoming sessions; hub kept"
+                        logger.warning(f"  {title_short}: {hub_cancel_kept} ({booking_url})")
                 # Let a client-side page draw before it is snapshotted (bounded, adaptive: ~1 s for a page that is
                 # already complete). The snapshot is the description reader's source text.
                 try:
@@ -687,7 +735,13 @@ class AgentLoop:
                     llm_call=self._llm_call,
                 )
                 page_html = page_url = None
+                why = _hf.unreachable_seen(booking_url, since=unreach0)
+                if why:
+                    # OB-T1: an API-fed / self-fetching extractor's read of the event's own URL was a server error
+                    raise PageUnreachable(why)
             merged = self._merge_shell_and_detail(shell, detail)
+            if hub_cancel_kept:
+                merged["_hub_cancel_kept"] = hub_cancel_kept
             if page_html:
                 merged["_page_html"], merged["_page_url"] = page_html, page_url
             if getattr(self, "contract", False):
@@ -721,6 +775,9 @@ class AgentLoop:
             if getattr(e, "error_page", False) is True:
                 # the page itself is a "not found" template (RCSEd): scraper.py inserts nothing for it
                 merged["_detail_error_page"] = True
+            if getattr(e, "unreachable", False) is True:
+                # OB-T1: a server error - scraper.py keeps the stored row whole (no proposals) and inserts nothing new
+                merged["_detail_unreachable"] = str(e)[:300] or "unreachable"
             return merged
         finally:
             capture_cm.__exit__(None, None, None)
@@ -1271,6 +1328,7 @@ class AgentLoop:
         shell_ev = {"conference_name"} | ({"start_date"} if shell.get("start_date") else set()) \
             | ({"event_format"} if is_online else set())
         return {
+            **({"_title_from_url": True} if shell.get("title_from_url") else {}),   # OB-T1 B: a placeholder, not a title
             "_detail_failed": True,   # scraper.py: a course hub keeps its stored row (bump last_seen only)
             "_evidence": sorted(shell_ev),
             "_evidence_aware": False,

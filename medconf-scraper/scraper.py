@@ -685,6 +685,16 @@ def _mismatch_ids(source_id: int) -> set:
         return set()
 
 
+# OB-T1 (Level 2): the source run is 'unreachable' when MORE THAN HALF of its detail reads (and at least one) met a server
+# error (5xx / a redirect to the site's error page). A minority of such reads leaves the run's status as it is.
+UNREACHABLE_SHARE = 0.5
+HUB_CANCEL_KEPT_FLAG = "hub_cancel_notice_kept_live_sessions"   # OB-T1 C (Level 2): contract_flags code, field 'archived'
+
+
+def source_unreachable(unreachable_reads: int, detail_reads: int) -> bool:
+    return unreachable_reads > 0 and unreachable_reads > detail_reads * UNREACHABLE_SHARE
+
+
 class _Counters:
     def __init__(self):
         self.skipped_unchanged = 0
@@ -692,6 +702,8 @@ class _Counters:
         self.skipped_error_pages = 0
         self.redetailed = 0
         self.foreign_skipped = 0
+        self.unreachable_reads = 0          # OB-T1: detail reads whose own page answered 5xx / redirected to an error page
+        self.unreachable_url = None
 
 
 class _ContractRun:
@@ -935,6 +947,11 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                   "source_url": shell.get("booking_url"), "pricing_tiers": []}
     cnt.redetailed += 1
     ai_deferred = cx.ai.end_row() if cx is not None else False
+    # OB-T1: a server error (5xx / a redirect to the site's error page) on the event's own page; a listing placeholder title
+    # (built from the URL); a course hub kept although its page shows a cancelled notice (upcoming sessions still listed)
+    unreachable = merged.pop("_detail_unreachable", None)
+    title_from_url = merged.pop("_title_from_url", False) is True
+    hub_cancel_kept = merged.pop("_hub_cancel_kept", None)
     # Brief F private keys (absent for data-contract-off sources unless an extractor emits them): never stored
     layout = merged.pop("_layout_unknown", None)
     for sig in merged.pop("_header_signatures", None) or []:
@@ -949,6 +966,9 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
         if cx is not None:
             cx.layout_unknown += 1
         logger.error(f"  {title}: parser met an unknown layout ({layout}) on {booking_url}; row kept")
+    elif unreachable:
+        # OB-T1: a server error is no sign of a layout change - counted apart, never as a failed parse
+        rec.add_stat("details_unreachable")
     elif merged.get("_detail_failed") is True:
         rec.detail_failed(f"{title}: detail fetch failed ({booking_url})")
     else:
@@ -962,6 +982,39 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
     sessions_confirmed_empty = merged.pop("_sessions_confirmed_empty", False) is True
     detail_failed = merged.pop("_detail_failed", False) is True
     error_page = merged.pop("_detail_error_page", False) is True
+    if unreachable:
+        # OB-T1 (owner 2026-12-12): "unreachable" for this row - no detail proposals at all, the stored row is kept whole,
+        # never 'error_page' (a server error is not a gone page). Stored outcome 'failed' (the column's vocabulary); a row
+        # still on today's listing is seen. A shell with no stored row is not inserted (nothing was read).
+        cnt.unreachable_reads += 1
+        cnt.unreachable_url = cnt.unreachable_url or booking_url
+        if not existing:
+            logger.warning(f"  {title}: skipped: own page unreachable ({unreachable}); nothing inserted ({booking_url})")
+            return "unreachable_skipped"
+        if cx is not None:
+            cx.mark(existing["id"], "failed", None, seen=False)
+            cx.failed_ids.add(existing["id"])
+            cx.outcomes["unreachable"] = cx.outcomes.get("unreachable", 0) + 1
+        logger.warning(f"  {title}: own page unreachable ({unreachable}); stored row kept, nothing proposed "
+                       f"({booking_url})")
+        if on_listing:
+            try:
+                bump_last_seen(existing["id"])          # still on today's listing: seen
+                cnt.seen_bumped += 1
+            except Exception as e:
+                logger.warning(f"  bump_last_seen failed for id={existing['id']}: {e}")
+        return "unreachable"
+    if detail_failed and title_from_url and not existing:
+        # OB-T1 B: the shell's title is a placeholder built from the URL; a failed read gives no real title -> no new row
+        logger.warning(f"  {title}: skipped: detail read failed and the only title is built from the URL ({booking_url})")
+        return "title_placeholder_skipped"
+    if hub_cancel_kept and cx is not None and existing:
+        try:
+            _db("record_contract_flag")(cx.ctx(corpus=[], authoritative=(), sessions=[]), existing["id"], "archived",
+                                        HUB_CANCEL_KEPT_FLAG, f"{hub_cancel_kept} ({booking_url})"[:500],
+                                        source_id=source["id"])
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"  hub-cancel flag not recorded for id={existing['id']}: {type(e).__name__}: {e}")
     if cx is not None and existing and (error_page or detail_failed or layout):
         # Data contract: a failed read never writes. The stored row is kept whole (the ACEP venue loss came
         # from a failed read writing NULLs); only the attempt is recorded.
@@ -1564,7 +1617,7 @@ def scrape_source(source: Dict[str, Any], recheck_all: bool = False) -> Dict[str
                 summary["status"] = "unreachable"
                 where = fp["url"].get("unreachable")
                 summary["error_details"] = (
-                    f"source unreachable, no HTTP response ({where}); "
+                    f"source unreachable, no HTTP response or a server error ({where}); "
                     "No event cards extracted from listing"
                 )
                 logger.warning(f"Source {source['id']} ({source.get('source_name')}): "
@@ -1655,6 +1708,16 @@ def scrape_source(source: Dict[str, Any], recheck_all: bool = False) -> Dict[str
             summary["status"] = "success" if summary["errors_encountered"] == 0 else "partial"
         else:
             summary["status"] = "failed" if summary["errors_encountered"] > 0 else "partial"
+        if source_unreachable(cnt.unreachable_reads, cnt.redetailed):
+            # OB-T1 (Level 2): most of tonight's own-page reads met a server error -> the run is 'unreachable' (tolerated,
+            # main.py's 3-consecutive rule applies) and its shape fingerprint is recorded as unreachable, not as a layout change
+            summary["status"] = "unreachable"
+            old = summary.get("error_details")
+            summary["error_details"] = (f"own pages unreachable (server error / error page): {cnt.unreachable_reads} of "
+                                        f"{cnt.redetailed} detail reads ({cnt.unreachable_url})" + (f" | {old}" if old else ""))
+            logger.warning(f"Source {source['id']} ({source.get('source_name')}): UNREACHABLE - {cnt.unreachable_reads} of "
+                           f"{cnt.redetailed} detail reads met a server error; stored rows kept")
+        rec.set_stat("details_unreachable", cnt.unreachable_reads)
 
         logger.info(
             f"Source {source['id']}: status={summary['status']}, found={summary['conferences_found']}, "

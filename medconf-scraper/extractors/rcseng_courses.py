@@ -78,6 +78,11 @@ def _is_site_test_page(slug: str) -> bool:
     """True for the site's own CMS test pages (not courses)."""
     return bool(_TEST_PAGE_RX.search(slug or ""))
 
+class RCSEngNoCoursePage(Exception):
+    """OB-T1 B: the page holds no course h1 (an error page, a half-rendered page): the detail read has failed. llm_agent
+    turns it into a shell-only result flagged `_detail_failed` (stored row kept; no new row under a URL-built title)."""
+
+
 class RCSEngCoursesExtractor(BaseExtractor):
     SOURCE_TYPE = "course_hub"
     SPECIALTY_V2 = True
@@ -102,11 +107,18 @@ class RCSEngCoursesExtractor(BaseExtractor):
 
     def _fetch_sitemap_urls(self) -> List[str]:
         import time
+        from . import http_fetch
         last_err: Any = None
+        server_error = None
         for attempt in range(1, 4):
             try:
                 with httpx.Client(timeout=30.0, follow_redirects=True) as c:
                     resp = c.get(SITEMAP_URL)
+                    # OB-T1: rcseng.ac.uk answers an outage with 302 -> /server-error?aspxerrorpath=/sitemap.xml (500)
+                    why = http_fetch.unreachable_answer(resp.status_code, SITEMAP_URL, str(resp.url))
+                    if why:
+                        server_error = why
+                        raise RuntimeError(f"server error: {why}")
                     resp.raise_for_status()
                     return sorted(set(COURSE_URL_RE.findall(resp.text)))
             except Exception as e:
@@ -115,6 +127,8 @@ class RCSEngCoursesExtractor(BaseExtractor):
                 if attempt < 3:
                     time.sleep(2 ** attempt)
         logger.warning(f"RCSEng courses: sitemap unavailable after 3 attempts ({last_err})")
+        if server_error:
+            http_fetch.note_unreachable_answer(SITEMAP_URL, server_error)
         return []
 
     def _harvest_listing_urls(self) -> List[str]:
@@ -172,6 +186,9 @@ class RCSEngCoursesExtractor(BaseExtractor):
                 continue
             shells.append({
                 "title": _slug_to_title(slug),  # placeholder — detail h1 replaces it
+                # OB-T1 B: the title above is built from the URL. It is never a title of record: a detail read with no
+                # course h1 fails (extract_detail) and scraper.py never inserts a row under this placeholder.
+                "title_from_url": True,
                 "booking_url": url,
                 "is_sold_out": False,           # tracked per-session, not per-course
                 "start_date": None,             # computed from sessions in detail extract
@@ -192,12 +209,15 @@ class RCSEngCoursesExtractor(BaseExtractor):
         shell: Dict[str, Any],
         llm_call: Callable[[str], Optional[str]],
     ) -> Dict[str, Any]:
-        # 1. Real course name (the h1)
+        # 1. Real course name (the h1). OB-T1 B: never the slug placeholder - a page without a course h1 is not a read of
+        # this course (run 48995308655: the server-error page gave no h1 and 39 slug titles were proposed).
         try:
             h1 = page.evaluate("() => (document.querySelector('h1') || {}).textContent || ''")
         except Exception:
             h1 = ""
-        course_name = (h1 or "").strip() or shell.get("title")
+        course_name = (h1 or "").strip()
+        if not course_name:
+            raise RCSEngNoCoursePage(f"no course h1 on {getattr(page, 'url', None) or shell.get('booking_url')}")
 
         # 2. Sessions — the .bookingRow rows
         sessions = self._extract_sessions(page)

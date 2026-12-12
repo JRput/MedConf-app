@@ -52,11 +52,93 @@ _MIN_PLAUSIBLE_BODY_LEN = 500
 # scrape_source can tell "0 cards because blocked/unreachable" from "0 cards,
 # extractor broken" even when no BrowserController was passed in.
 #   blocked     - the site answered but refused us (403/429/503/challenge)
-#   unreachable - no HTTP response at all on any attempt (timeout, DNS, reset)
+#   unreachable - no HTTP response at all on any attempt (timeout, DNS, reset), or (OB-T1) a server error:
+#                 a 5xx / a redirect to the site's own error page (never a 404 / 410: that page is gone)
 last_fetch_problem: dict = {"blocked": 0, "unreachable": 0, "url": {}}
 
 # Per-call scratch: what the browser fallback saw (+ the final URL of the httpx answer, after redirects).
-_attempt: dict = {"nav_error": False, "saw_body": False, "final_url": None, "landed_url": None}
+_attempt: dict = {"nav_error": False, "saw_body": False, "final_url": None, "landed_url": None, "server_error": None}
+
+
+# OB-T1 (owner 2026-12-12, Level 2): a site that answers with a SERVER ERROR is unreachable, not gone. A 5xx status, or a
+# redirect that lands on the site's own SERVER-ERROR page, says nothing about whether the event page exists (RCSEng run
+# 48995308655: /sitemap.xml and the course pages 302 -> /server-error?aspxerrorpath=<path> answering 500, while the page
+# layout was unchanged). Only HTTP 404 / 410 means gone. Error-page URL patterns (only judged on a URL we were REDIRECTED
+# to, never on the URL we asked for): a path segment server-error / servererror / server_error / error / errors /
+# error-page (optionally .html / .aspx / .php / .htm), a numeric 5xx segment that is the whole path (/500.html) or follows
+# an error segment (/errors/503), or the ASP.NET `aspxerrorpath=` query parameter.
+# NOT unreachable (Level 2): a redirect to a NOT-FOUND page (a segment page-not-found / pagenotfound / not-found / notfound /
+# 404, e.g. RCSEd's dead course URLs 302 -> /errors/page-not-found answering 200, re-read 2026-12-12): that is the site's own
+# "this page does not exist" answer - it falls through to the read as before (RCSEd's extractor flags it as its error
+# template; elsewhere the degraded-read check refuses it), it is never treated as a server error.
+_ERROR_SEGMENT_RX = re.compile(r"^(?:server[-_]?error|error|errors|error[-_]page)(?:\.(?:html?|aspx?|php))?$", re.I)
+_SERVER_CODE_SEGMENT_RX = re.compile(r"^5\d\d(?:\.(?:html?|aspx?|php))?$")
+_NOT_FOUND_SEGMENT_RX = re.compile(r"^(?:page[-_]?not[-_]?found|not[-_]?found|404)(?:\.(?:html?|aspx?|php))?$", re.I)
+
+# OB-T1: own-page URLs whose read tonight was unreachable in the sense above (scraper.py / llm_agent.py read this per row).
+unreachable_answers: list = []
+
+
+def is_error_page_url(url: Optional[str]) -> bool:
+    """True when `url` is a site's SERVER-ERROR page by the patterns above (a not-found page is not; pure - the redirect
+    condition is the caller's)."""
+    if not url or not isinstance(url, str):
+        return False
+    try:
+        from urllib.parse import urlparse
+        p = urlparse(url)
+    except ValueError:
+        return False
+    segs = [s for s in (p.path or "").split("/") if s]
+    if any(_NOT_FOUND_SEGMENT_RX.match(s) for s in segs):
+        return False
+    if "aspxerrorpath=" in (p.query or "").lower():
+        return True
+    for i, s in enumerate(segs):
+        if _ERROR_SEGMENT_RX.match(s):
+            return True
+        if _SERVER_CODE_SEGMENT_RX.match(s) and (len(segs) == 1 or (i > 0 and _ERROR_SEGMENT_RX.match(segs[i - 1]))):
+            return True
+    return False
+
+
+def _norm_url(u: Optional[str]) -> str:
+    try:
+        from urllib.parse import urlparse
+        p = urlparse(u or "")
+        return f"{(p.hostname or '').lower().removeprefix('www.')}{(p.path or '').rstrip('/')}?{p.query or ''}"
+    except ValueError:
+        return str(u or "")
+
+
+def unreachable_answer(status: Optional[int], requested_url: Optional[str], final_url: Optional[str]) -> Optional[str]:
+    """OB-T1: why an HTTP answer is 'unreachable' (a server error, not a gone page), or None. HTTP 404 / 410 is never
+    unreachable (gone). A 5xx status always is; an error-page URL only when the request was redirected there."""
+    if status in (404, 410):
+        return None
+    if isinstance(status, int) and 500 <= status <= 599:
+        return f"HTTP {status}" + (f" at {final_url}" if final_url and final_url != requested_url else "")
+    if final_url and _norm_url(final_url) != _norm_url(requested_url) and is_error_page_url(final_url):
+        return f"redirected to the site's error page {final_url}"
+    return None
+
+
+def note_unreachable_answer(url: str, reason: str, browser: Any = None) -> None:
+    """Register an unreachable answer (5xx / error-page redirect) for `url`: the source-level `unreachable` counter (a
+    0-card listing becomes 'unreachable', tolerated) and the per-URL list the detail read checks."""
+    _record_problem("unreachable", url, browser)
+    if len(unreachable_answers) < 500:
+        unreachable_answers.append((url, reason))
+    logger.warning(f"http_fetch: {url} unreachable ({reason}); treated as a server error, not as a gone page")
+
+
+def unreachable_seen(url: Optional[str], since: int = 0) -> Optional[str]:
+    """The reason recorded for `url` (same host + path) at index >= `since` of `unreachable_answers`, else None."""
+    key = _norm_url(url).split("?")[0]
+    for u, why in unreachable_answers[since:]:
+        if _norm_url(u).split("?")[0] == key:
+            return why
+    return None
 
 
 def _capture(url: str, body: Optional[str]) -> Optional[str]:
@@ -75,6 +157,7 @@ def reset_blocks() -> None:
     last_fetch_problem["blocked"] = 0
     last_fetch_problem["unreachable"] = 0
     last_fetch_problem["url"] = {}
+    del unreachable_answers[:]
 
 
 def note_unreachable(url: str, exc: BaseException, browser: Any = None) -> bool:
@@ -99,9 +182,22 @@ def _record_problem(kind: str, url: str, browser: Any) -> None:
 
 def _finish_failed(url: str, browser: Any, httpx_blocked: bool) -> None:
     """Every attempt failed. Blocked if any HTTP-level refusal or challenge
-    page was seen; otherwise (only transport errors) unreachable."""
+    page was seen; otherwise (only transport errors) unreachable. OB-T1: a 503 whose body was no challenge and whose
+    browser retry saw no challenge either is a server error -> unreachable."""
+    if _attempt.get("server_error") and not _attempt["saw_body"]:
+        note_unreachable_answer(url, _attempt["server_error"], browser)
+        return
     kind = "blocked" if (httpx_blocked or _attempt["saw_body"]) else "unreachable"
     _record_problem(kind, url, browser)
+
+
+def _landed_unreachable(url: str, result: Optional[str], browser: Any) -> Optional[str]:
+    """OB-T1: a browser fallback that landed on the site's error page (a redirect) returns nothing."""
+    why = unreachable_answer(None, url, _attempt.get("landed_url")) if result else None
+    if why:
+        note_unreachable_answer(url, why, browser)
+        return None
+    return result
 
 
 def _looks_blocked(status_code: int, body: Optional[str]) -> Optional[str]:
@@ -266,25 +362,37 @@ def fetch_html(
     req_headers = {**DEFAULT_HEADERS, **(headers or {})}
 
     httpx_blocked = False
-    _attempt.update(nav_error=False, saw_body=False, final_url=None, landed_url=None)
+    _attempt.update(nav_error=False, saw_body=False, final_url=None, landed_url=None, server_error=None)
     status, body = _fetch_httpx(url, req_headers, timeout)
+    # OB-T1: a 5xx / a redirect to the site's error page is "unreachable" (a server error, never a gone page). A 503 with a
+    # challenge body stays on the blocked path below (browser retry), as before.
+    unreachable = unreachable_answer(status, url, _attempt.get("final_url")) if status is not None else None
     if safe_fetch.enabled():
         # Safe mode: hop-validated httpx only. No Playwright fallback of any
         # kind (loaded_page / reuse_page / new page): a block or failure is None.
+        if unreachable and status not in _BLOCKED_STATUSES:
+            note_unreachable_answer(url, unreachable, browser)
+            return None
         if status is None or status >= 400 or _looks_blocked(status, body):
             return None
         return _capture(_attempt.get("final_url") or url, body)
     if status is not None:
         reason = _looks_blocked(status, body)
         if reason is None:
+            if unreachable:
+                # a server error / the site's error page: not a bot block (a browser retry won't help), not gone either
+                note_unreachable_answer(url, unreachable, browser)
+                return None
             if status >= 400:
-                # Genuine error (404, 500…) — not a bot block, so a browser
+                # Genuine error (404, 410, other 4xx) — not a bot block, so a browser
                 # retry won't help. Don't hand an error page to the parser.
                 logger.warning(f"http_fetch: {url} returned status {status}")
                 return None
             return _capture(_attempt.get("final_url") or url, body)
         logger.warning(f"http_fetch: {url} looks blocked via httpx ({reason})")
         httpx_blocked = True
+        if unreachable and not looks_like_challenge(body):
+            _attempt["server_error"] = unreachable
     else:
         logger.warning(f"http_fetch: {url} httpx transport failure; trying browser fallback")
 
@@ -293,6 +401,7 @@ def fetch_html(
         result = _poll_stable_body(loaded_page, url, 20.0, expect_selector)
         if result is None:
             _finish_failed(url, browser, httpx_blocked)
+        result = _landed_unreachable(url, result, browser)
         return _capture(_attempt.get("landed_url") or getattr(loaded_page, "url", None) or url, result)
 
     page = getattr(browser, "page", browser) if browser is not None else None
@@ -301,6 +410,7 @@ def fetch_html(
         result = _fetch_via_own_page(url, page, expect_selector=expect_selector)
         if result is None:
             _finish_failed(url, browser, httpx_blocked)
+        result = _landed_unreachable(url, result, browser)
         return _capture(_attempt.get("landed_url") or url, result)
     if page is None:
         logger.warning(f"http_fetch: no browser available for {url}; giving up")
@@ -312,4 +422,5 @@ def fetch_html(
                                 user_agent=req_headers.get("User-Agent", DEFAULT_USER_AGENT))
     if result is None:
         _finish_failed(url, browser, httpx_blocked)
+    result = _landed_unreachable(url, result, browser)
     return _capture(_attempt.get("landed_url") or url, result)

@@ -5,7 +5,7 @@
 // W2 can change all of that without touching a component.
 
 import type { Conference, PricingTier } from './types'
-import { isAbstractEffectivelyOpen } from './conference-helpers'
+import { isAbstractEffectivelyOpen, isOnRequestTier } from './conference-helpers'
 import { eventLinkRegions, isMultiLocation, type ScheduleType } from './courses/schedule'
 import type { HeadlinePrice } from './headline-prices'
 import { formatVenueCard } from './venue-display'
@@ -72,6 +72,7 @@ export function toDirectoryEvent(
   opts: { tiers?: PricingTier[]; society?: string | null } = {}
 ): DirectoryEvent {
   const prices = (opts.tiers ?? [])
+    .filter((t) => !isOnRequestTier(t)) // OB3: an on-request rate is never the "from" price
     .map((t) => Number(t.price_gbp))
     .filter((n) => Number.isFinite(n))
 

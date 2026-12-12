@@ -757,6 +757,11 @@ def sentence_ticket_label(text: str, amount: float, currency: Optional[str] = No
             thing = who.group(2)
             cond = f"{thing[:1].upper()}{thing[1:]} {_FOR_WHO_NOUN.get(verb, who.group(1).lower())}"
             ph = f"{cond} \u00b7 {ph}"
+            # OB3: a whole-series discount that is only available on request is a rate for the SERIES, never the course fee;
+            # its label says so ("Full WADE series rate, on request") and every "from" price ignores it.
+            sm = re.match(r"(?i:(?:full|whole|complete|entire)\s+)?(.+?)\s+(?i:series)$", thing)
+            if sm and re.search(r"\bon\s+request\b", sentence, re.I):
+                ph = f"Full {sm.group(1)} series rate, on request"
         ok, _code, _d = label_verdict(ph, amount=a, in_fee_table=True)
         if ok:
             return ph

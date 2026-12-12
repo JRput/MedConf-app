@@ -63,8 +63,13 @@ def test_b1b_single_date_event_own_rows_do_not_veto(banner):
 @pytest.mark.parametrize("banner", ["This event has been cancelled", "This course has been cancelled",
                                     "The conference is cancelled"])
 def test_b1b_unambiguous_sentence_wins_even_on_a_hub(banner):
-    assert page_cancelled(HUB2.format(banner=banner))
-    assert page_cancelled(HUB1.format(banner=banner), hub=True)
+    # OB-T1 C (owner 2026-12-12): this assertion encoded the old rule (an unambiguous sentence archived a hub whatever it
+    # listed). Now a hub is cancelled only when the page says so AND no upcoming session remains listed.
+    assert not page_cancelled(HUB2.format(banner=banner))
+    assert not page_cancelled(HUB1.format(banner=banner), hub=True)
+    past = HUB1.replace("14 April 2030", "14 April 2020")
+    assert page_cancelled(past.format(banner=banner), hub=True)          # no upcoming session left: cancelled
+    assert page_cancelled(SINGLE.format(banner=banner))                  # a single-date event: the sentence wins, as before
 
 
 @pytest.mark.parametrize("banner", ["Cancelled", "Event cancelled"])

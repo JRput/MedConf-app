@@ -93,7 +93,9 @@ CONFERENCE_PAGE = "https://www.bopa.org.uk/latest-conference-{year}/"
 _HERO_RE = re.compile(
     r"(\d{1,2})\s*[-\u2013]\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\s*[-\u2013]\s*([^<\n]{3,80}?)\s*(?:<|\n|$)")
 _ORDINAL_RE = re.compile(r"(\d{1,2})(?:st|nd|rd|th)\s+BOPA\s+(?:Annual\s+)?Conference", re.I)
-_SAVE_THE_DATE_RE = re.compile(r"save the date|more info will follow", re.I)
+_NATIONS = {"England", "Scotland", "Wales", "Northern Ireland", "UK", "United Kingdom"}
+_TITLE_TAG_RE = re.compile(r"(?is)<title[^>]*>(.*?)</title>")
+_SAVE_THE_DATE_RE = re.compile(r"save the date|more info(?:rmation)? (?:will follow|to follow)", re.I)
 
 
 def conference_page_shell(html: str, url: str, year: int) -> Optional[Dict[str, Any]]:
@@ -125,10 +127,20 @@ def conference_page_shell(html: str, url: str, year: int) -> Optional[Dict[str, 
     cm = re.match(r"([A-Z][a-z]+)\s+(?:Convention|Conference|Exhibition)\s+Centre", venue)
     if cm:
         city = cm.group(1)
+    else:
+        # "The Scottish Event Campus (SEC), Glasgow, Scotland": the town is the segment before a trailing nation
+        parts = [p.strip() for p in venue.split(",") if p.strip()]
+        if len(parts) >= 3 and parts[-1] in _NATIONS and re.fullmatch(r"[A-Z][A-Za-z' -]{2,30}", parts[-2]):
+            city = parts[-2]
     plain = _strip_html(text)
     om = _ORDINAL_RE.search(plain)
     n = om.group(1) if om else None
     title = f"{n}{_suffix(int(n))} BOPA Annual Conference {year}" if n else f"BOPA Annual Conference {year}"
+    tm = _TITLE_TAG_RE.search(html)
+    ptitle = re.sub(r"\s+", " ", _html.unescape(_strip_html(tm.group(1)))).strip() if tm else ""
+    ptitle = re.sub(r"\s*[-\u2013|]\s*BOPA$", "", ptitle).strip()
+    if re.search(r"(?i)\bjoint\b", ptitle) and str(year) in ptitle and len(ptitle) <= 90:
+        title = ptitle                                       # "The ISOPP & BOPA Joint Conference 2028"
     return {
         "title": title, "booking_url": url, "source_url": url,
         "start_date": start.isoformat(), "end_date": end.isoformat(),
@@ -206,7 +218,8 @@ class BOPAExtractor(BaseExtractor):
                     page += 1
                 # the annual conference page, this year's or next year's, when the API
                 # does not already list a conference for that year
-                for year in (today.year, today.year + 1):
+                # OB-T2: every announced year, not only the next one - the 2028 joint ISOPP/BOPA page was out of reach
+                for year in range(today.year, today.year + 4):
                     if any(str(year) in sh["title"] and "conference" in sh["title"].lower()
                            for sh in shells):
                         continue
@@ -217,8 +230,7 @@ class BOPAExtractor(BaseExtractor):
                         continue
                     sh = conference_page_shell(pr.text, str(pr.url), year) if pr.status_code == 200 else None
                     if sh and sh["end_date"] >= today.isoformat():
-                        shells.append(sh)
-                        break                 # a past year's page: try the next year
+                        shells.append(sh)     # a past or unannounced year (no hero line / 404) adds nothing
         except Exception as e:
             logger.warning(f"BOPA Tribe API fetch failed: {e}")
             return None

@@ -1,4 +1,5 @@
 import type { Conference, CourseSession, PricingTier } from '@/lib/types'
+import { isOnRequestTier } from '@/lib/conference-helpers'
 import { nextCourseSession } from '@/lib/ics'
 import { formatVenue } from '@/lib/venue-display'
 
@@ -29,7 +30,7 @@ export function EventJsonLd({
 }) {
   const c = conference
   const next = nextCourseSession({ event_type: c.event_type ?? 'conference' }, sessions)
-  const prices = anonymous ? [] : tiers.map((t) => Number(t.price_gbp)).filter((n) => Number.isFinite(n))
+  const prices = anonymous ? [] : tiers.filter((t) => !isOnRequestTier(t)).map((t) => Number(t.price_gbp)).filter((n) => Number.isFinite(n))
   const priceMin = prices.length ? Math.min(...prices) : undefined
   const currency = tiers.find((t) => t.currency)?.currency ?? 'GBP'
 

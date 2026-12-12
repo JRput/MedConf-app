@@ -1166,12 +1166,14 @@ LEFT JOIN LATERAL (
     (array_agg(pt.currency ORDER BY pt.price_gbp ASC, pt.currency ASC))[1] AS price_currency
   FROM public.pricing_tiers pt
   WHERE pt.conference_id = c.id
+    AND coalesce(pt.tier_label, '') !~* 'on request'   -- OB3: an on-request rate is never the "from" price
 ) p ON true
 LEFT JOIN LATERAL (
   SELECT MIN(pt.price_gbp * fx.rate_to_gbp) AS price_from_gbp
   FROM public.pricing_tiers pt
   JOIN public.fx_rates fx ON fx.currency = pt.currency
   WHERE pt.conference_id = c.id
+    AND coalesce(pt.tier_label, '') !~* 'on request'   -- OB3
 ) g ON true
 LEFT JOIN LATERAL (
   SELECT MIN(pt.early_bird_deadline) AS next_early_bird_deadline
