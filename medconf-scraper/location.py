@@ -1225,6 +1225,25 @@ _VR_OTHER_SECTION = re.compile(
     r"(?:congress(?:es)?|conferences?|meetings?|editions?|events?|courses?|venues?|years?)\b|"
     r"^\W*(?:hotels?|accommodation|where\s+to\s+stay|nearby\s+hotels?|partner\s+hotels?|official\s+hotels?|travel|"
     r"getting\s+there|parking|transport|contact(?:\s+us)?|our\s+office|head\s+office|registered\s+office)\b", re.I)
+# FX1 H2 (Level 2 word list): a heading right above a labelled line that puts it in a SOCIAL / SIDE section - the dinner,
+# reception, drinks, gala, social programme, a satellite, a pre- / post-congress or qualified workshop - whose venue is not
+# the event's venue ("Conference dinner" / "Venue: The Ivy"). A bare "Workshop(s)" heading is NOT on the list: a workshop is
+# itself an event type and its own page heads its venue line with it. Only a heading within the 3 non-empty lines above
+# counts, and never past another labelled venue line (that heading belongs to the earlier line).
+_VR_SOCIAL_SECTION = re.compile(
+    r"^\W*(?:(?:the|our|annual|official|conference|congress|course|meeting|faculty|gala|formal|informal|networking|welcome|"
+    r"evening|drinks|social|speakers?'?|delegates?'?|president'?s'?|black[- ]tie)\s+)*"
+    r"(?:dinners?|receptions?|drinks|socials?(?:\s+(?:events?|programme|program|evenings?|activities))?|gala(?:\s+dinner)?|"
+    r"satellites?(?:\s+(?:symposi(?:um|a)|meetings?|events?|sessions?|courses?|workshops?))?|"
+    r"(?:pre|post)[- ]?(?:congress|conference|course|meeting|symposium)(?:\s+(?:workshops?|courses?|sessions?|events?|"
+    r"meetings?|programme|activities))?|"
+    r"(?:satellite|optional|parallel|breakout|additional|hands[- ]on|practical)\s+workshops?|"
+    r"workshops?\s+(?:and|&)\s+(?:dinner|social))\b[^.!?]{0,40}$", re.I)
+# the subject of a "held at" clause that is a dinner / reception / social event, not the event itself
+_VR_SOCIAL_SUBJECT = re.compile(
+    r"\b(?:dinners?|receptions?|drinks|gala|socials?|social\s+(?:event|programme|evening)|banquet|party|ceilidh|"
+    r"networking\s+(?:event|evening)|satellite|(?:pre|post)[- ]?(?:congress|conference|course|meeting)|lunch(?:eon)?|"
+    r"awards?\s+(?:ceremony|evening|night))\b", re.I)
 _VR_CHANGE = re.compile(r"\b(?:chang(?:e|ed|es|ing)|mov(?:e|ed|es|ing)|previously|last\s+year|formerly|instead\s+of|no\s+longer|"
                         r"new\s+venue|relocat(?:e|ed|es|ing|ion))\b", re.I)
 _VR_VERBS = {"is", "are", "was", "were", "will", "be", "been", "being", "has", "have", "had", "brings", "bring", "supports",
@@ -1405,13 +1424,27 @@ def _place_ish(line: str, d: _Data) -> bool:
         any(k in ("street", "postcode", "city_pc") for k in kinds)
 
 
+def _kind_of(lab: str) -> str:
+    return "address" if lab.lower() == "address" else "venue"
+
+
 def _other_section(lines: list, i: int) -> bool:
+    seen, social = 0, True
+    cm = _VR_INLINE.match(lines[i].strip()) if 0 <= i < len(lines) else None
+    cur_kind = _kind_of(cm.group("lab")) if cm else "venue"
     for j in range(i - 1, max(-1, i - 11), -1):
         ln = lines[j].strip()
         if not ln:
             continue
+        seen += 1
         if _VR_OTHER_SECTION.match(ln):
             return True
+        if social and seen <= 3 and _VR_SOCIAL_SECTION.match(ln):
+            return True                      # FX1 H2: a dinner / reception / satellite / pre-congress heading right above
+        im = _VR_INLINE.match(ln)
+        if im and _kind_of(im.group("lab")) == cur_kind:
+            social = False                   # a social heading further up belongs to that earlier venue line (an "Address:"
+                                             # line under the dinner's "Venue:" line stays in the dinner's block)
         if _VR_LABEL_ONLY.match(ln) and j != i - 1:
             return False                     # a venue heading of its own above: this section
     return False
@@ -1479,6 +1512,9 @@ def venue_values(text) -> list:
         for hm in _VR_HELD_AT.finditer(ln):
             if _VR_NOT_NOW.search(ln[:hm.start()]):
                 continue                     # "was held at", "previously held at": another edition
+            subj = re.split(r"[.!?](?:\s|$)", ln[:hm.start()])[-1]
+            if _VR_SOCIAL_SUBJECT.search(subj):
+                continue                     # FX1 H2: "The gala dinner will be held at ...": not the event's venue
             add("venue", hm.group("val"), named=True)
             break
     seen, uniq = set(), []

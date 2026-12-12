@@ -80,8 +80,8 @@ from centre_charge import is_centre_charge_text
 __all__ = [
     "FEE_REASON_CODES", "CATEGORY_RX", "FEE_NOUN_RX", "DENY_RULES", "deny_reason", "label_verdict",
     "section_of", "ticket_tiers_from_text", "scan_ticket_amounts", "check_grid", "event_years_of", "event_start_of",
-    "is_price_scope_note", "RATE_WINDOW_DAYS", "label_is_sentence", "segment_is_sentence", "narrative_amount_only",
-    "split_multi_price", "sentence_ticket_label",
+    "is_price_scope_note", "RATE_WINDOW_DAYS", "label_is_sentence", "segment_is_sentence", "label_is_fragment", "narrative_amount_only",
+    "split_multi_price", "sentence_ticket_label", "not_ticket_charge",
     "GRID_ID", "GRID_ROWS", "GRID_COLS", "GRID_ROW", "GRID_ROW_LABEL", "GRID_COL_LABEL", "SWEEP_MIN_AMOUNT",
 ]
 
@@ -546,6 +546,35 @@ def segment_is_sentence(segment: str) -> bool:
                 or len(seg.split()) >= SENTENCE_LONG_WORDS)
 
 
+# FX1 L1 (Level 2): a prose FRAGMENT cut off before its amount - "There is a registration fee of", "The course fee is",
+# "Places are available at" - is no ticket category either: it ends in a dangling of / is / are / at, and it opens with
+# "There is/are" or puts a fee noun right before that word. Real categories never end that way. It is judged on the READ
+# path only (label_verdict with in_fee_table=False - data_contract.check_tiers, which then relabels the amount from its
+# fee line - and the page sweep, which relabels it itself); a STORED tier (data_contract.tier_static_reason judges with
+# in_fee_table=True) is not made static junk by its fragment label: the label does not show the AMOUNT wrong, and 9 live
+# tiers (ISUOG #2525 EUR 750/870/940/670, BOA #4277 GBP 400/700 ...) have no evidence_text to relabel from (Level 3 guard).
+_DANGLING_FRAGMENT_RX = re.compile(
+    r"^(?:there\s+(?:is|are|will\s+be)\b.*|.*\b(?:fees?|rates?|costs?|prices?|charges?|tickets?|registration|places?|"
+    r"available)(?:\s+\w+){0,1})\s+(?:of|is|are|at)\s*[:\-\u2013]?$", re.I)
+
+
+def segment_is_fragment(segment: str) -> bool:
+    """FX1 L1: one ` · ` segment of a tier label is a prose fragment ending in a dangling preposition / verb (see above)."""
+    seg = re.sub(r"\s+", " ", str(segment or "")).strip()
+    return len(seg.split()) >= 3 and bool(_DANGLING_FRAGMENT_RX.match(seg))
+
+
+def label_is_fragment(label: str) -> Optional[str]:
+    """FX1 L1: the first ` · ` segment of `label` that is a dangling prose fragment, else None (scope notes excepted)."""
+    lab = re.sub(r"\s+", " ", str(label or "")).strip()
+    if not lab or is_price_scope_note(lab):
+        return None
+    for seg in lab.split(" \u00b7 "):
+        if segment_is_fragment(seg):
+            return seg
+    return None
+
+
 def label_is_sentence(label: str) -> Optional[str]:
     """The first ` · ` segment of `label` that is a page sentence (RD2 rule B), else None. A VAT / currency / "all fees"
     scope note (is_price_scope_note) is never judged here: it keeps its OR-FW9 treatment."""
@@ -596,8 +625,28 @@ def _tidy_qualifier(q: str) -> str:
     return q[:1].upper() + q[1:] if q[:1].isalpha() else q
 
 
+# FX1 M1 (Level 2 word list): charges that are not ticket prices even inside a fee sentence or as a multi-price qualifier - a
+# late / booking / admin / handling / processing / card / payment surcharge, the hire of a room / venue / space, and a part
+# payment (deposit, balance, instalment). "Late registration fee" / "late booking rate" (a registration window) are not
+# matched; the deny-list (deny_reason) still runs first.
+_NOT_TICKET_CHARGE_RX = re.compile(
+    r"\b(?:late|booking|admin\w*|handling|processing|transaction|card|payment|service|postage)\s+(?:booking\s+)?"
+    r"(?:fees?|charges?|surcharges?)\b|\bsurcharges?\b|"
+    r"\b(?:room|venue|space|hall|suite|facilit(?:y|ies)|equipment)\s+hire\b|\bhire\s+(?:rates?|fees?|charges?|costs?)\b|"
+    r"\bdeposits?\b|\binstal(?:l)?ments?\b|\bpart[- ]payments?\b|"
+    r"(?:^|\(\s*|\b(?:the|remaining|outstanding|final)\s+)balance\b(?!\s+(?:of\s+)?(?:care|training|disorders?|"
+    r"and|&|in|between|sheet))|\bbalance\s+(?:due|payable|of\s+[£$€])", re.I)
+
+
+def not_ticket_charge(text: str) -> Optional[str]:
+    """FX1 M1: the surcharge / hire / part-payment words of `text`, else None."""
+    m = _NOT_TICKET_CHARGE_RX.search(str(text or ""))
+    return m.group(0) if m else None
+
+
 def split_multi_price(text: str) -> Optional[List[Tuple["money.Money", str]]]:
-    """[(Money, qualifier)] for a multi-price run (see above), else None."""
+    """[(Money, qualifier)] for a multi-price run (see above), else None. FX1 M1: None when a qualifier is a part payment /
+    surcharge (not_ticket_charge) or on the deny-list ("£100 (refundable deposit), £300 (balance)")."""
     t = re.sub(r"\s+", " ", str(text or "")).strip()
     found = [m for m in money.find_amounts(t, context=t) if m.currency and m.high is None]
     if len(found) < 2 or len({m.currency for m in found}) > 1:
@@ -616,6 +665,8 @@ def split_multi_price(text: str) -> Optional[List[Tuple["money.Money", str]]]:
             return None
         qual = _tidy_qualifier(q.group(1))
         if not re.search(r"[A-Za-z]{2}", qual) or len(qual.split()) > QUALIFIER_MAX_WORDS:
+            return None
+        if not_ticket_charge(qual) or deny_reason(qual, amount=mny.amount):
             return None
         out.append((mny, qual))
     if len({q.lower() for _m, q in out}) != len(out):
@@ -677,8 +728,8 @@ def sentence_ticket_label(text: str, amount: float, currency: Optional[str] = No
         nb = _SENT_BOUNDARY_RX.search(t, m.span[1])
         s1 = nb.start() + 1 if nb else len(t)
         sentence = t[s0:s1]
-        if deny_reason(sentence, amount=a):
-            continue
+        if deny_reason(sentence, amount=a) or not_ticket_charge(sentence):
+            continue                       # FX1 M1: a surcharge / hire / part payment is no ticket price
         before = _words(t[s0:m.span[0]])
         while before and before[-1].lower() in _CONNECT_BEFORE:
             before.pop()                   # "fee of", "rate is", "Costs" (a verb before the amount)
@@ -727,7 +778,7 @@ def label_verdict(label: str, *, social_event: bool = False, event_years: Option
     core = _strip_includes(lab)
     if _NOTE_RX.search(lab) or _NOTE_LINE_RX.search(lab):
         return False, FEE_LABEL_NOT_TICKET, f"'{lab[:60]}' is a note about prices, not a category"
-    sent = label_is_sentence(lab)
+    sent = label_is_sentence(lab) or (None if in_fee_table else label_is_fragment(lab))   # FX1 L1: read path only
     if sent:
         return False, FEE_LABEL_SENTENCE, f"'{sent[:60]}' is a page sentence, not a ticket category"
     if CATEGORY_RX.search(core):
@@ -1031,6 +1082,11 @@ def scan_ticket_amounts(lines_text: str, *, conf: Optional[dict] = None, event_y
             if y:
                 rejected.append((tier, FEE_OTHER_EDITION, f"section '{heading}' names {y}"))
                 continue
+            if len(found) == 1 and label_is_fragment(label):
+                # FX1 L1: "There is a registration fee of" £100 -> the short label of its own fee line
+                short = sentence_ticket_label(line, mny.amount, mny.currency)
+                if short:
+                    tier["tier_label"] = label = short
             ok, code, detail = label_verdict(label, social_event=bool(social_event), event_years=years,
                                              in_fee_table=(sec == "fee"), event_start=start, amount=mny.amount)
             if not ok and code == FEE_LABEL_SENTENCE and len(found) == 1:

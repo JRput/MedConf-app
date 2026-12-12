@@ -24,20 +24,29 @@ mass-change brake applies):
 Each candidate's own page (booking_url, else source_url) is read through the scraper's production browser path
 (browser.BrowserController.navigate: same agent, headers and delay; nothing is changed about how the scraper identifies
 itself) and classified:
-  page_ok     the page answered and neither its title / h1 / status banner says the event is cancelled
-  gone        HTTP 404 / 410
-  cancelled   llm_agent.page_cancelled (title, first h1, short whole-event banner; session-level badges do not count)
-  unreadable  no usable URL, a challenge, a timeout / 5xx / other status, an empty page, or a redirect to the site root
-              (a possible soft 404): the row stays archived and is listed for the owner (R5: unreadable = keep + flag)
-  date_passed the row's last date is already behind it
+  page_ok       the page answered, neither its title / h1 / status banner says the event is cancelled, AND it supports the
+                stored date (FX1 B1): the title names no edition year other than the stored start year (the contract's
+                edition_years) and the stored start date - day, month AND year - is on the page (evidence.find_all
+                'start_date', the finder the contract uses; a year-less "21 October" does not prove the year)
+  date_unproven the page is readable and not cancelled but does not support the stored date (title year differs, or the
+                stored start date is not on the page with its year): stays archived, listed for the owner
+  gone          HTTP 404 / 410 on EITHER read (the browser read or a plain httpx GET through extractors/http_fetch with the
+                same production headers), or the row's stored detail outcome is error_page (FX1: never restore on a single
+                disagreeing read)
+  cancelled     llm_agent.page_cancelled (title, first h1, short whole-event banner; session-level badges do not count)
+  unreadable    no usable URL, a challenge, a timeout / 5xx / other status, an empty page, or a redirect to the site root
+                (a possible soft 404): the row stays archived and is listed for the owner (R5: unreadable = keep + flag)
+  date_passed   the row's last date is already behind it
 --apply un-archives ONLY page_ok rows, per source inside database.brake_begin / brake_end, through
 database.unarchive_conference (compare-and-swap on archived = true; contract ON copies the old value to data_quarantine).
 A source whose page_ok rows exceed the brake limit (max(4, live // 10)) has them HELD, not written; the owner approves with
-tools/held_changes.py approve --source N --field archived --apply. The write context uses writer 'remediator' because the
-brake never stages a 'tool:*' writer."""
+tools/held_changes.py approve --source N --field archived --apply. The write context is database.tool_context(
+'unarchive_listing_drops', N) and the brake is opened with writer 'tool:unarchive_listing_drops', include_tools=True (the
+brake stages a tool writer only when asked to)."""
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -73,7 +82,8 @@ def format_row(r: dict) -> str:
 
 
 PAGE_OK, GONE, CANCELLED, UNREADABLE, DATE_PASSED = "page_ok", "gone", "cancelled", "unreadable", "date_passed"
-OUTCOMES = (PAGE_OK, GONE, CANCELLED, UNREADABLE, DATE_PASSED)
+DATE_UNPROVEN = "date_unproven"
+OUTCOMES = (PAGE_OK, GONE, CANCELLED, UNREADABLE, DATE_PASSED, DATE_UNPROVEN)
 PAGE_COLS = COLS + ",booking_url,source_url"
 
 
@@ -95,8 +105,41 @@ def _root_redirect(stored: str, final: str) -> bool:
     return bool((a.path or "").strip("/")) and not (b.path or "").strip("/") and bool(b.hostname)
 
 
-def classify(row: dict, fetch, today: str = None) -> tuple:
-    """(outcome, note). `fetch(url) -> (status, final_url, html, challenged)`; an exception from it is `unreadable`."""
+_LD_JSON_RX = re.compile(r"(?is)<script[^>]*type\s*=\s*[\"']application/ld\+json[\"'][^>]*>(.*?)</script\s*>")
+
+
+def _structured_text(html: str) -> str:
+    """The page's JSON-LD blocks as raw text (the scraper reads them as a 'structured' evidence text too)."""
+    return "\n".join(m.group(1) for m in _LD_JSON_RX.finditer(html or ""))
+
+
+def date_support(row: dict, html: str, url: str = "") -> tuple:
+    """(ok, note): FX1 B1 - does the own page SUPPORT the stored date? (a) the title names no edition year other than the
+    stored start year (data_contract.edition_years, the DATE_TITLE_YEAR_MISMATCH check); (b) the stored start date with its
+    day, month AND year is on the page (evidence.find_all('start_date') - the contract's finder - keeping only hits written
+    with a year)."""
+    import evidence
+    from data_contract import edition_years
+    start = str(row.get("start_date") or "")[:10]
+    d = evidence._as_date(start)
+    if d is None:
+        return False, "no stored start date"
+    ys = edition_years(row.get("conference_name") or "")
+    if ys and d.year not in ys:
+        return False, f"title year(s) {sorted(ys)} vs stored start {start} (date_title_year_mismatch)"
+    corpus = [evidence.EvidenceText(url, "own_page", "page", evidence.text_from_html(html))]
+    st = _structured_text(html)
+    if st.strip():
+        corpus.append(evidence.EvidenceText(url, "own_page", "structured", st))
+    for ev in evidence.find_all("start_date", start, corpus):
+        if any(h[0] == d.year and h[3] == ev.pos for h in evidence.scan_dates(ev.source_text)):
+            return True, f"start {start} on the page ({ev.snippet[:60]!r})"
+    return False, f"stored start {start} (day, month and year) not found on the own page"
+
+
+def classify(row: dict, fetch, today: str = None, plain_fetch=None) -> tuple:
+    """(outcome, note). `fetch(url) -> (status, final_url, html, challenged)`; an exception from it is `unreadable`.
+    `plain_fetch(url) -> status` (optional): a second, plain read; a 404 / 410 there makes the row `gone` too."""
     today = today or date.today().isoformat()
     last = str(row.get("end_date") or row.get("start_date") or "")[:10]
     if last and last < today:
@@ -104,14 +147,23 @@ def classify(row: dict, fetch, today: str = None) -> tuple:
     url = own_url(row)
     if not url:
         return UNREADABLE, "no usable own-page URL"
+    if str(row.get("last_detail_outcome") or "") == "error_page":
+        return GONE, "stored detail outcome error_page (the scraper's own read found an error page)"
     try:
         status, final, html, challenged = fetch(url)
     except Exception as e:  # noqa: BLE001
         return UNREADABLE, f"fetch failed ({type(e).__name__})"
-    if challenged:
-        return UNREADABLE, "bot challenge"
     if status in (404, 410):
         return GONE, f"HTTP {status}"
+    if plain_fetch is not None:
+        try:
+            pstatus = plain_fetch(url)
+        except Exception:  # noqa: BLE001
+            pstatus = None
+        if pstatus in (404, 410):
+            return GONE, f"plain read HTTP {pstatus} (browser read HTTP {status})"
+    if challenged:
+        return UNREADABLE, "bot challenge"
     if status is None or status >= 400:
         return UNREADABLE, f"HTTP {status}"
     if not html or len(html) < 200:
@@ -121,7 +173,10 @@ def classify(row: dict, fetch, today: str = None) -> tuple:
         return CANCELLED, "page says the event is cancelled"
     if _root_redirect(url, final):
         return UNREADABLE, "redirected to the site root (possible soft 404)"
-    return PAGE_OK, f"HTTP {status}"
+    ok, why = date_support(row, html, final or url)
+    if not ok:
+        return DATE_UNPROVEN, why
+    return PAGE_OK, f"HTTP {status}; {why}"
 
 
 def browser_fetch():
@@ -137,6 +192,17 @@ def browser_fetch():
     return fetch, b.close
 
 
+def plain_status_fetch():
+    """A plain httpx GET through the scraper's production http path (extractors/http_fetch: same headers / agent) ->
+    status (None on a transport failure)."""
+    from extractors import http_fetch
+
+    def fetch(url):
+        status, _body = http_fetch._fetch_httpx(url, dict(http_fetch.DEFAULT_HEADERS), 30.0)
+        return status
+    return fetch
+
+
 def select_page_rows(client, days: int, sources=None) -> list:
     rows = select_rows(client, days)
     if sources:
@@ -149,7 +215,8 @@ def select_page_rows(client, days: int, sources=None) -> list:
     return [dict(r, **{k: extra.get(r["id"], {}).get(k) for k in ("booking_url", "source_url")}) for r in rows]
 
 
-def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, unarchive=None, db=None) -> dict:
+def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, unarchive=None, db=None,
+                plain_fetch=None) -> dict:
     """Classify every candidate; with `apply` restore the page_ok rows source by source through the brake."""
     rows = select_page_rows(client, days, sources)
     out(f"{len(rows)} candidate(s): archived in the last {days} day(s), last date today or later"
@@ -157,10 +224,11 @@ def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, 
     close = None
     if fetch is None:
         fetch, close = browser_fetch()
+        plain_fetch = plain_fetch or plain_status_fetch()
     stats, results = {}, []
     try:
         for r in rows:
-            oc, note = classify(r, fetch)
+            oc, note = classify(r, fetch, plain_fetch=plain_fetch)
             results.append((r, oc, note))
             out(f"  [{oc}] {format_row(r)} :: {note}")
     finally:
@@ -199,7 +267,7 @@ def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, 
             for line in rep.get("lines") or []:
                 out("  " + line)
     out("")
-    cols = ("candidates", PAGE_OK, "restored", "held", GONE, CANCELLED, UNREADABLE, DATE_PASSED)
+    cols = ("candidates", PAGE_OK, "restored", "held", GONE, CANCELLED, UNREADABLE, DATE_UNPROVEN, DATE_PASSED)
     out("source | " + " | ".join(cols))
     for sid in sorted(stats, key=str):
         out(f"{sid} | " + " | ".join(str(stats[sid].get(c, 0)) for c in cols))

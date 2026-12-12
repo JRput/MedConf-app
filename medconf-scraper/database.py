@@ -2717,6 +2717,13 @@ def patch_conference(conference_id: int, patch: Dict[str, Any], *, expected: Opt
     patch = dict(patch)
     if patch.pop("description", None) is not None:
         logger.warning(f"patch_conference id={conference_id}: description dropped (only the description writer publishes)")
+    if "venue_address" in patch or "venue_address" in (expected or {}):
+        # FX1 L2: same probe as insert / update - no venue_address column yet -> the value is not written (nor CAS-checked)
+        _drop_venue_address_if_missing(patch)
+        if expected is not None and "venue_address" in expected and not _venue_address_column_exists():
+            expected = {k: v for k, v in expected.items() if k != "venue_address"}
+        if not patch:
+            return False
     if _owner_change_refused(conference_id, patch, existing, "patch_conference"):
         return False
     on, source_id = _contract_on_for(conference_id, existing, ctx=ctx)

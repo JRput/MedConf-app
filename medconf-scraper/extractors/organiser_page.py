@@ -14,7 +14,8 @@ Guards (every caller gets all of them):
     always vetoes;
   - exactly ONE date range in the window after the title, dates next to deadline / registration / abstract words ignored;
   - OA2 edition guard: a year in the listing title must equal the organiser's start year; an organiser range that ended before
-    today is another (past) edition and never wins;
+    today is another (past) edition and never wins; FX1 M2: with NO year in the title, the organiser's start must fall
+    within WINDOW_MONTHS_BEFORE month before .. WINDOW_MONTHS_AFTER months after the calendar's stored / listed start;
   - place only from Location / Where / City / Venue labels and the gazetteer (`location.is_known_place`), never a whole
     "Venue: X, City" line as the city; a country only when it does not contradict the city;
   - the society's own events are never touched (no external organiser URL -> nothing happens).
@@ -259,9 +260,35 @@ def identity_of(html: str, url: str, title: str, start_date: Optional[str]) -> T
     return "weak", reason
 
 
-def edition_ok(facts: Dict[str, Any], title: str, today: Optional[date] = None) -> Tuple[bool, str]:
+# FX1 M2 (Level 2 window): a title with no year gives no edition check, so the organiser's start must sit near the calendar's
+# own start - from 1 month before to 18 months after it (ACPGBI #1969: calendar 11 Dec 2026, organiser 17 Jun 2027 = +6).
+WINDOW_MONTHS_BEFORE = 1
+WINDOW_MONTHS_AFTER = 18
+
+
+def _add_months(d: date, n: int) -> date:
+    y, m = divmod(d.month - 1 + n, 12)
+    y, m = d.year + y, m + 1
+    for day in (d.day, 30, 29, 28):
+        try:
+            return date(y, m, day)
+        except ValueError:
+            continue
+    return date(y, m, 28)
+
+
+def _iso_date(v: Optional[str]) -> Optional[date]:
+    try:
+        return date.fromisoformat(str(v or "")[:10])
+    except ValueError:
+        return None
+
+
+def edition_ok(facts: Dict[str, Any], title: str, today: Optional[date] = None,
+               listed_start: Optional[str] = None) -> Tuple[bool, str]:
     """OA2 edition guard. A year named in the listing title must be the organiser's start year; a range that ended before
-    today is a past edition."""
+    today is a past edition. FX1 M2: no year in the title -> the organiser's start must be within WINDOW_MONTHS_BEFORE ..
+    WINDOW_MONTHS_AFTER of `listed_start` (the calendar's stored / listed start; unknown -> no window)."""
     start, end = facts.get("start_date"), facts.get("end_date")
     if not start:
         return True, ""
@@ -270,6 +297,12 @@ def edition_ok(facts: Dict[str, Any], title: str, today: Optional[date] = None) 
         return False, f"title year {sorted(years)} != organiser {start[:4]}"
     if (end or start) < (today or date.today()).isoformat():
         return False, "organiser dates are in the past (previous edition)"
+    ls, os_ = _iso_date(listed_start), _iso_date(start)
+    if not years and ls and os_:
+        lo, hi = _add_months(ls, -WINDOW_MONTHS_BEFORE), _add_months(ls, WINDOW_MONTHS_AFTER)
+        if not (lo <= os_ <= hi):
+            return False, (f"organiser start {start} outside {lo.isoformat()}..{hi.isoformat()} (calendar start "
+                           f"{ls.isoformat()} -{WINDOW_MONTHS_BEFORE}/+{WINDOW_MONTHS_AFTER} months; no year in the title)")
     return True, ""
 
 
@@ -322,7 +355,7 @@ def safe_get(headers: Optional[Dict[str, str]] = None) -> Callable[[str], Option
 
 
 def judge(html: str, org_url: str, title: str, start_date: Optional[str] = None, *, strict: bool = True,
-          today: Optional[date] = None) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
+          today: Optional[date] = None, listed_start: Optional[str] = None) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
     """(facts | None, info). `info` always carries identity / reason for the dry-run report."""
     info: Dict[str, Any] = {"url": org_url}
     facts = _organiser_facts(html or "", title)
@@ -334,7 +367,7 @@ def judge(html: str, org_url: str, title: str, start_date: Optional[str] = None,
     if verdict == "rejected" or (strict and verdict != "strong"):
         info["reason"] = f"identity {verdict} ({why})"
         return None, info
-    ok, why2 = edition_ok(facts, title, today)
+    ok, why2 = edition_ok(facts, title, today, listed_start=listed_start or start_date)
     if not ok:
         info["reason"] = why2
         return None, info
@@ -399,7 +432,10 @@ def apply_organiser_page(result: Dict[str, Any], org_url: Optional[str], title: 
         page = html if html is not None else fetch_organiser_html(org_url, fetch, label)
         if not page:
             return None
-        facts, info = judge(page, org_url, title, start_date, strict=strict)
+        # FX1 M2: the calendar's start for the edition window - the caller's start_date, else the listing card / detail
+        # (ACPGBI passes no start_date: its shell carries the calendar date; page_identity is still called as before)
+        listed = start_date or (shell or {}).get("start_date") or result.get("start_date")
+        facts, info = judge(page, org_url, title, start_date, strict=strict, listed_start=listed)
     except Exception as e:  # noqa: BLE001
         logger.warning(f"{label}: organiser page not read ({type(e).__name__}); calendar values kept")
         return None

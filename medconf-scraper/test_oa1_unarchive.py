@@ -12,7 +12,9 @@ from tools import unarchive_listing_drops as U
 
 FUTURE = (date.today() + timedelta(days=120)).isoformat()
 NOW = datetime.utcnow().isoformat()
-OK_HTML = "<html><head><title>Course 2027</title></head><body><h1>Course 2027</h1>" + "<p>Register now.</p>" * 20 + "</body></html>"
+# FX1 B1: page_ok needs the stored start date (with its year) on the own page
+OK_HTML = ("<html><head><title>Course 2027</title></head><body><h1>Course 2027</h1>"
+           + f"<p>Date: {date.fromisoformat(FUTURE).strftime('%d %B %Y')}</p>" + "<p>Register now.</p>" * 20 + "</body></html>")
 CANCELLED_HTML = OK_HTML.replace("<h1>Course 2027</h1>", "<h1>Course 2027 - CANCELLED</h1>")
 
 

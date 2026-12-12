@@ -489,14 +489,19 @@ def _scan(text: str, context: Optional[str], require_currency: bool, magnitude: 
         p1 = None if i in given else m.group("p1")
         s1 = m.group("s1")
         s1_end = m.end("s1") if s1 else None
+        handed_cut = False
         if i in took:
             d = ms[took[i]]
             s1, s1_end = d.group("p1"), d.end("p1")
-        yield from _one(m, norm, ctx_evidence, require_currency, magnitude, p1, s1, s1_end)
+            # FX1 H1 (Level 2): a token handed back is no proof that a space-grouped earlier number is ONE number when its
+            # first group follows a word or "/" ("Group of 10 450 € 400 €" -> 450, "Up to 31/01 450 € 500 €" -> 450) and
+            # the number that handed the token back is not space-grouped itself ("1 450 € 1 600 €" keeps thousands)
+            handed_cut = " " not in d.group("n1").translate(_SPACES).strip()
+        yield from _one(m, norm, ctx_evidence, require_currency, magnitude, p1, s1, s1_end, handed_cut)
 
 
 def _one(m: "re.Match[str]", norm: str, ctx_evidence, require_currency: bool, magnitude: str,
-         p1: Optional[str], s1: Optional[str], s1_end: Optional[int]) -> Iterator[Money]:
+         p1: Optional[str], s1: Optional[str], s1_end: Optional[int], handed_cut: bool = False) -> Iterator[Money]:
     toks = [p1, m.group("p2"), s1] + ([m.group("q1"), m.group("s2")] if m.group("rng") else [])
     resolved = [_resolve_token(t, ctx_evidence) for t in toks if t]
     present = any(p for p, _c in resolved)
@@ -521,7 +526,8 @@ def _one(m: "re.Match[str]", norm: str, ctx_evidence, require_currency: bool, ma
     # marker ("EUR 1 200") or a bare cell ("1 200,00 €") keeps its thousands reading.
     suffix_only = bool(s1) and not (p1 or m.group("p2"))
     counter_label = suffix_only and bool(_COUNTER_BEFORE_RE.search(prefix_text))
-    if (not present or counter_label) and " " in n1 and re.search(r"[A-Za-z]", prefix_text):
+    handed_label = handed_cut and bool(re.search(r"[A-Za-z/]\s*$", prefix_text))
+    if (not present or counter_label or handed_label) and " " in n1 and re.search(r"[A-Za-z]", prefix_text):
         # No currency marker AND the number sits in prose: a space is NOT a thousands mark
         # ("Day 1 350" is 350, not 1350). Keep only the last group. A bare number that IS
         # the cell ("1 200,00", "2 500") keeps space thousands. (X1, 2026-10-27)
