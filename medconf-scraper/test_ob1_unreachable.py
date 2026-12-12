@@ -403,7 +403,8 @@ def test_marked_hub_with_an_upcoming_session_is_kept(banner):
 def test_hub_heading_cancelled_with_sessions_is_kept():
     html = _hub("", [fut(40), fut(90)]).replace("<h1>ATLS Provider</h1>", "<h1>ATLS Provider - CANCELLED</h1>")
     assert cancel_verdict(html, hub=True) == llm_agent.CANCEL_KEPT_LIVE_SESSIONS
-    assert cancel_verdict(html, hub=False) == llm_agent.CANCEL_KEPT_LIVE_SESSIONS   # >= 2 sessions: a hub by its page
+    # OB-R1 B1: not an extractor-marked hub -> a cancelled <h1> wins (dated rows may be a sidebar / programme table)
+    assert cancel_verdict(html, hub=False) == "cancelled"
 
 
 def test_hub_cancelled_with_no_upcoming_session_is_cancelled():

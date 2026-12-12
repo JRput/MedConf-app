@@ -65,7 +65,9 @@ def test_b1b_single_date_event_own_rows_do_not_veto(banner):
 def test_b1b_unambiguous_sentence_wins_even_on_a_hub(banner):
     # OB-T1 C (owner 2026-12-12): this assertion encoded the old rule (an unambiguous sentence archived a hub whatever it
     # listed). Now a hub is cancelled only when the page says so AND no upcoming session remains listed.
-    assert not page_cancelled(HUB2.format(banner=banner))
+    # OB-R1 B1: a page-detected "hub" (not extractor-marked) is not a course hub - the whole-event sentence wins there
+    assert page_cancelled(HUB2.format(banner=banner))
+    assert not page_cancelled(HUB2.format(banner=banner), hub=True)      # an extractor-marked hub with live sessions: kept
     assert not page_cancelled(HUB1.format(banner=banner), hub=True)
     past = HUB1.replace("14 April 2030", "14 April 2020")
     assert page_cancelled(past.format(banner=banner), hub=True)          # no upcoming session left: cancelled
@@ -124,3 +126,22 @@ def test_n2_conference_id_apply_over_the_limit_is_held(monkeypatch):
     m = {f"https://x.org/e{i}": (200, ok_html) for i in ids}
     assert U.run(sb, 30, ids, True, out=lambda *_: None, fetch=fetch_map(m), plain_fetch=lambda u: 200) == 1
     assert all(conf(sb, i)["archived"] is True for i in ids)
+
+
+# ------------------------------------------------------------------------------------------ OB-R1 B1 (review of wave OB)
+SIDEBAR = ("<html><body><h1>{h1}</h1>{banner}<p>Our annual meeting.</p><aside><h3>Upcoming events</h3><ul>"
+           "<li>12 March 2030 Spring course</li><li>9 June 2030 Summer school</li></ul></aside></body></html>")
+TWO_DAY = ("<html><body><h1>{h1}</h1>{banner}<table><tr><td>Day 1</td><td>5 Feb 2030</td></tr>"
+           "<tr><td>Day 2</td><td>6 Feb 2030</td></tr></table></body></html>")
+
+
+@pytest.mark.parametrize("page", [SIDEBAR, TWO_DAY])
+def test_obr1_cancelled_single_event_with_dated_rows_is_cancelled(page):
+    assert page_cancelled(page.format(h1="CANCELLED: Annual Meeting 2030", banner=""))
+    assert page_cancelled(page.format(h1="Annual Meeting 2030",
+                                      banner="<div class='alert'>This event has been cancelled</div>"))
+
+
+def test_obr1_ambiguous_banner_on_a_page_with_sessions_is_kept_not_cancelled():
+    from llm_agent import cancel_verdict, CANCEL_KEPT_LIVE_SESSIONS
+    assert cancel_verdict(HUB2.format(banner="Cancelled")) == CANCEL_KEPT_LIVE_SESSIONS

@@ -348,11 +348,20 @@ def cancel_verdict(html: Optional[str], hub: bool = False) -> Optional[str]:
         banners, rows = _scan_status_blocks(html)
     except Exception:  # noqa: BLE001
         banners, rows = [], []
-    if not heading and not any(_event_banner(t) for t in banners[:20]):
+    event_banners = [t for t in banners[:20] if _event_banner(t)]
+    if not heading and not event_banners:
         return None
-    if not (hub or _lists_hub_sessions(rows)):
+    if hub:
+        # an extractor-marked course hub: archived only when no upcoming session remains listed (owner 2026-12-12)
+        return CANCEL_KEPT_LIVE_SESSIONS if _has_live_session_rows(rows) else "cancelled"
+    # OB-R1 B1: NOT a marked hub - a cancelled <title>/<h1> or an unambiguous whole-event sentence always wins (a sidebar of
+    # other events or a two-day programme table is not a course hub, RSM #1596 class); only an ambiguous banner ("Cancelled")
+    # on a page that lists >= 2 session rows with different future dates is kept (and flagged)
+    if heading or any(_unambiguous_event_banner(t) for t in event_banners):
         return "cancelled"
-    return CANCEL_KEPT_LIVE_SESSIONS if _has_live_session_rows(rows) else "cancelled"
+    if _lists_hub_sessions(rows):
+        return CANCEL_KEPT_LIVE_SESSIONS
+    return "cancelled"
 
 
 def page_cancelled(html: Optional[str], hub: bool = False) -> bool:
