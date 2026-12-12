@@ -1,18 +1,20 @@
 'use client'
 
-// Shared client state for the "Did you attend?" prompts (/saved and the dashboard card): which events the user has
-// logged or dismissed, plus add / dismiss actions that update the sets at once and report failures.
+// Shared client state for the "Did you attend?" prompts (/saved and the dashboard card): the user's started saved
+// events — archived ones included, read through public.my_attendable_events (the directory and the conferences RLS
+// hide an event once the nightly archive has run) — which of them are logged or dismissed, plus add / dismiss
+// actions that update the sets at once and report failures.
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
-import type { DirectoryEvent } from '@/lib/directory'
-import { addAttended, dismissAttendPrompt, loggedAndDismissed, sourceFromDirectoryEvent } from './from-event'
+import { addAttended, dismissAttendPrompt, fetchAttendable, loggedAndDismissed, sourceFromAttendable, type AttendableEvent } from './from-event'
 
 export function useAttendance() {
   const { user } = useAuth()
   const supabase = useMemo(() => createSupabaseClient(), [])
+  const [events, setEvents] = useState<AttendableEvent[]>([])
   const [logged, setLogged] = useState<Set<number>>(new Set())
   const [dismissed, setDismissed] = useState<Set<number>>(new Set())
   const [ready, setReady] = useState(false)
@@ -22,9 +24,10 @@ export function useAttendance() {
   useEffect(() => {
     if (!user) return
     let cancelled = false
-    loggedAndDismissed(supabase)
-      .then((r) => {
+    Promise.all([fetchAttendable(supabase), loggedAndDismissed(supabase)])
+      .then(([list, r]) => {
         if (cancelled) return
+        setEvents(list)
         setLogged(r.logged)
         setDismissed(r.dismissed)
         setFailed(false)
@@ -54,10 +57,10 @@ export function useAttendance() {
   }, [])
 
   const add = useCallback(
-    (event: DirectoryEvent) =>
+    (event: AttendableEvent) =>
       withBusy(event.id, async () => {
         try {
-          const src = sourceFromDirectoryEvent(event)
+          const src = sourceFromAttendable(event.row)
           const { created } = await addAttended(supabase, src, src.society)
           setLogged((s) => new Set(s).add(event.id))
           toast.success(created ? 'Added to your CPD log' : 'Already in your CPD log')
@@ -69,7 +72,7 @@ export function useAttendance() {
   )
 
   const dismiss = useCallback(
-    (event: DirectoryEvent) =>
+    (event: AttendableEvent) =>
       withBusy(event.id, async () => {
         try {
           await dismissAttendPrompt(supabase, event.id)
@@ -81,5 +84,5 @@ export function useAttendance() {
     [supabase, withBusy]
   )
 
-  return { logged, dismissed, ready, failed, busy, add, dismiss }
+  return { events, logged, dismissed, ready, failed, busy, add, dismiss }
 }

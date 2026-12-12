@@ -35,7 +35,7 @@ MediCon runs this website and is responsible for looking after your personal inf
 - Your name, specialty and grade, which you give us when you sign up and set up your profile. We use your name to greet you, and you can change it in Settings
 - Whether you want the weekly digest and reminder emails (both are off unless you switch them on in Settings)
 - Events you save, reminders you set, and the reminders we set automatically when you save an event (you can switch these off in Settings), and your personal calendar
-- Your CPD log: the events you record as attended or add yourself, CPD points, categories, certificate notes and the reflections you write. Please don't include patient information in your reflections
+- Your CPD log: the events you record as attended or add yourself, CPD points, categories, certificate notes and the reflections you write, the month your appraisal year starts, and which "Did you attend?" prompts you dismissed. Please don't include patient information in your reflections
 - A private calendar feed link, if you choose to subscribe to your saved events in a calendar app
 - Event details you submit to the community, along with any note or link you add for our moderators
 - Anything you send us when you get in touch

@@ -1,12 +1,14 @@
 'use client'
 
-// Dashboard card "Log your CPD": saved events that ended in the last 60 days and are not logged or dismissed (max 5).
+// Dashboard card "Log your CPD": saved events (archived ones included) that ended in the last 60 days and are not
+// logged or dismissed (max 5).
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { AccountSection } from '@/components/account/AccountPageHeader'
 import { formatDateRange } from '@/lib/format'
-import type { DirectoryEvent } from '@/lib/directory'
+import { EventTitle } from '@/components/saved/AttendPrompts'
+import type { AttendableEvent } from '@/lib/cpd/from-event'
 
 export function LogYourCpd({
   events,
@@ -14,10 +16,10 @@ export function LogYourCpd({
   onAdd,
   onDismiss,
 }: {
-  events: DirectoryEvent[]
+  events: AttendableEvent[]
   busy?: Set<number>
-  onAdd?: (e: DirectoryEvent) => void
-  onDismiss?: (e: DirectoryEvent) => void
+  onAdd?: (e: AttendableEvent) => void
+  onDismiss?: (e: AttendableEvent) => void
 }) {
   if (events.length === 0) return null
   return (
@@ -35,9 +37,7 @@ export function LogYourCpd({
           return (
             <li key={event.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3" data-testid="log-cpd-row">
               <div className="min-w-0">
-                <Link href={event.href} className="type-body font-medium text-fg-strong hover:text-brand-text">
-                  {event.name}
-                </Link>
+                <EventTitle event={event} />
                 <p className="type-small text-fg-muted">{formatDateRange(event.startDate, event.endDate)}</p>
               </div>
               <div className="flex items-center gap-2">

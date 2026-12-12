@@ -144,8 +144,8 @@ export function SubscribePanel() {
                   </Button>
                 </div>
                 <p className="mt-1.5 type-small text-fg-muted">
-                  Anyone with this link can see your saved events. Do not share it. The link starts working once you have
-                  saved an event.
+                  Anyone with this link can see your saved events. Do not share it. Events you save later are added
+                  automatically.
                 </p>
                 <a
                   href={webcalUrlFor(url)}

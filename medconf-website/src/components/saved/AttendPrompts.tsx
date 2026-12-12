@@ -1,17 +1,28 @@
 'use client'
 
-// /saved: past saved events with "Did you attend?" (Add / Dismiss) or "In your CPD log".
+// /saved: past saved events with "Did you attend?" (Add / Dismiss) or "In your CPD log". Archived events are listed
+// too (they come from my_attendable_events); their title is plain text because the event page no longer opens.
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { AccountSection } from '@/components/account/AccountPageHeader'
 import { formatDateRange } from '@/lib/format'
-import type { DirectoryEvent } from '@/lib/directory'
-import type { AttendStatus } from '@/lib/cpd/from-event'
+import type { AttendableEvent, AttendStatus } from '@/lib/cpd/from-event'
 
 export interface AttendPromptRow {
-  event: DirectoryEvent
+  event: AttendableEvent
   status: AttendStatus
+}
+
+/** The event name, linked to its page while the event is live. */
+export function EventTitle({ event }: { event: Pick<AttendableEvent, 'name' | 'href'> }) {
+  return event.href ? (
+    <Link href={event.href} className="type-body font-medium text-fg-strong hover:text-brand-text">
+      {event.name}
+    </Link>
+  ) : (
+    <span className="type-body font-medium text-fg-strong">{event.name}</span>
+  )
 }
 
 export function AttendPromptList({
@@ -22,8 +33,8 @@ export function AttendPromptList({
 }: {
   rows: AttendPromptRow[]
   busy?: Set<number>
-  onAdd?: (e: DirectoryEvent) => void
-  onDismiss?: (e: DirectoryEvent) => void
+  onAdd?: (e: AttendableEvent) => void
+  onDismiss?: (e: AttendableEvent) => void
 }) {
   if (rows.length === 0) return null
   return (
@@ -34,9 +45,7 @@ export function AttendPromptList({
           return (
             <li key={event.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3" data-testid={`attend-${status}`}>
               <div className="min-w-0">
-                <Link href={event.href} className="type-body font-medium text-fg-strong hover:text-brand-text">
-                  {event.name}
-                </Link>
+                <EventTitle event={event} />
                 <p className="type-small text-fg-muted">{formatDateRange(event.startDate, event.endDate)}</p>
               </div>
               {status === 'logged' ? (

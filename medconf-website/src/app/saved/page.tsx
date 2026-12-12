@@ -55,9 +55,11 @@ export default function SavedPage() {
     return arr
   }, [events, sort])
 
+  // Past saved events come from my_attendable_events (archived ones included), not from the live saved list:
+  // the nightly archive takes an event off the directory as soon as it has ended.
   const attendRowsNow = useMemo(
-    () => (attendance.ready && !attendance.failed ? attendRows(events, attendance.logged, attendance.dismissed, todayIso()) : []),
-    [events, attendance.ready, attendance.failed, attendance.logged, attendance.dismissed]
+    () => (attendance.ready && !attendance.failed ? attendRows(attendance.events, attendance.logged, attendance.dismissed, todayIso()) : []),
+    [attendance.events, attendance.ready, attendance.failed, attendance.logged, attendance.dismissed]
   )
 
   return (

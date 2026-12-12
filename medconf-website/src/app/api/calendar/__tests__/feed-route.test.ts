@@ -84,10 +84,46 @@ describe('GET /api/calendar/<token>.ics', () => {
     expect(body.match(/SUMMARY:.*/g)).toContain('SUMMARY:Early-bird price ends — ESMO Congress\\, 2027\\; Berlin')
   })
 
-  it('answers 404 with no body for an unknown token (zero rows)', async () => {
-    rpc.mockResolvedValue({ data: [], error: null })
+  // M1: zero rows -> a second definer lookup tells a valid token with nothing saved from an unknown one.
+  const byFn = (feed: unknown, exists: unknown) =>
+    rpc.mockImplementation(async (fn: string) => (fn === 'calendar_feed_events' ? feed : exists))
+
+  it('answers 404 with no body for an unknown token (zero rows, token does not exist)', async () => {
+    byFn({ data: [], error: null }, { data: false, error: null })
     const res = await call(`${TOKEN}.ics`)
     expect(res.status).toBe(404)
+    expect(await res.text()).toBe('')
+    expect(rpc).toHaveBeenCalledWith('calendar_feed_token_exists', { p_token: TOKEN })
+  })
+
+  it('answers 200 with an empty, valid calendar for a valid token with no saved live events', async () => {
+    byFn({ data: [], error: null }, { data: true, error: null })
+    const res = await call(`${TOKEN}.ics`)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Type')).toBe('text/calendar; charset=utf-8')
+    expect(res.headers.get('Cache-Control')).toBe('private, max-age=3600')
+    const lines = validateIcs(await res.text())
+    expect(lines).not.toContain('BEGIN:VEVENT')
+    expect(lines[lines.length - 1]).toBe('END:VCALENDAR')
+  })
+
+  it('does not look the token up again when the feed has rows', async () => {
+    byFn({ data: [row()], error: null }, { data: false, error: null })
+    expect((await call(`${TOKEN}.ics`)).status).toBe(200)
+    expect(rpc).toHaveBeenCalledTimes(1)
+  })
+
+  it('anything but a literal true from the lookup is 404', async () => {
+    for (const data of [null, [], 'true', 1, {}]) {
+      byFn({ data: [], error: null }, { data, error: null })
+      expect((await call(`${TOKEN}.ics`)).status).toBe(404)
+    }
+  })
+
+  it('a failed lookup answers 503 without detail (never a guessable 200)', async () => {
+    byFn({ data: [], error: null }, { data: null, error: { message: `boom ${TOKEN}` } })
+    const res = await call(`${TOKEN}.ics`)
+    expect(res.status).toBe(503)
     expect(await res.text()).toBe('')
   })
 

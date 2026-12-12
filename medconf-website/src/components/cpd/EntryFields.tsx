@@ -1,7 +1,7 @@
 'use client'
 
 import { CPD_CATEGORIES, CPD_EVENT_TYPES, CPD_FORMATS, CPD_LIMITS, REFLECTION_PROMPTS } from '@/lib/cpd/types'
-import type { CpdFormErrors, CpdFormValues } from '@/lib/cpd/entries'
+import { CPD_MAX_DATE, CPD_MIN_DATE, type CpdFormErrors, type CpdFormValues } from '@/lib/cpd/entries'
 import { CATEGORY_LABELS, FORMAT_LABELS } from '@/lib/cpd/csv'
 import { EVENT_TYPE_LABELS } from '@/lib/cpd/totals'
 import { Field, inputClass, textareaClass } from './fields'
@@ -32,12 +32,12 @@ export function EntryFields({
           onChange={e => onChange('organiser', e.target.value)} />
       </Field>
       <Field id={id('start')} label="Start date" required error={errors.start_date}>
-        <input id={id('start')} type="date" className={inputClass} value={values.start_date}
+        <input id={id('start')} type="date" min={CPD_MIN_DATE} max={CPD_MAX_DATE} className={inputClass} value={values.start_date}
           aria-invalid={inv('start_date')} aria-describedby={errors.start_date ? `${id('start')}-error` : undefined} aria-required
           onChange={e => onChange('start_date', e.target.value)} />
       </Field>
       <Field id={id('end')} label="End date" error={errors.end_date} hint="Leave blank for a one-day event.">
-        <input id={id('end')} type="date" className={inputClass} value={values.end_date}
+        <input id={id('end')} type="date" min={CPD_MIN_DATE} max={CPD_MAX_DATE} className={inputClass} value={values.end_date}
           aria-invalid={inv('end_date')} aria-describedby={errors.end_date ? `${id('end')}-error` : `${id('end')}-hint`}
           onChange={e => onChange('end_date', e.target.value)} />
       </Field>

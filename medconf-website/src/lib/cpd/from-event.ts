@@ -3,10 +3,9 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Conference } from '@/lib/types'
-import type { DirectoryEvent } from '@/lib/directory'
 import { CPD_LIMITS, type CpdEntry, type CpdEntryInput, type CpdEventType, type CpdFormat } from './types'
 
-/** The fields of an event the log needs. A full `Conference` satisfies it; `sourceFromDirectoryEvent` adapts list rows. */
+/** The fields of an event the log needs. A full `Conference` satisfies it; `sourceFromAttendable` adapts RPC rows. */
 export interface AttendSource {
   id: number
   conference_name: string
@@ -15,6 +14,7 @@ export interface AttendSource {
   end_date: string | null
   venue_name?: string | null
   city: string | null
+  country?: string | null
   event_format: Conference['event_format']
   event_type: Conference['event_type'] | string
   specialty: string | null
@@ -34,11 +34,12 @@ export function cpdEventType(type: string | null | undefined, isOnDemand = false
   return 'other'
 }
 
+/** "Venue, City"; the country only when neither venue nor city is known; online events read "Online". */
 function locationFor(conf: AttendSource): string | null {
   if (conf.event_format === 'online') return 'Online'
   const parts = [conf.venue_name, conf.city].map((p) => p?.trim()).filter((p): p is string => !!p)
   const joined = parts.filter((p, i) => parts.findIndex((q) => q.toLowerCase() === p.toLowerCase()) === i).join(', ')
-  return clip(joined, CPD_LIMITS.location)
+  return clip(joined, CPD_LIMITS.location) ?? clip(conf.country, CPD_LIMITS.location)
 }
 
 /**
@@ -69,22 +70,89 @@ export function snapshotFromConference(conf: AttendSource, society?: string | nu
   }
 }
 
-export function sourceFromDirectoryEvent(e: DirectoryEvent): AttendSource & { society: string | null } {
+// ---- the caller's started saved events, archived ones included (public.my_attendable_events) -----------------------
+
+/**
+ * One row of public.my_attendable_events(p_days) (migration 20261213000001). The nightly archive hides an event from
+ * the directory and from the conferences RLS once it has ended, so the "Did you attend?" prompts read this bounded
+ * SECURITY DEFINER function instead: the signed-in user's own saved events, started, not on-demand, ended within
+ * p_days (default 365, max 730), at most 500 rows, newest end first. Snapshot columns only — never a fee.
+ */
+export interface AttendableRow {
+  id: number
+  conference_name: string
+  start_date: string
+  end_date: string | null
+  venue_name: string | null
+  city: string | null
+  country: string | null
+  event_format: Conference['event_format']
+  event_type: string | null
+  specialty: string | null
+  cpd_points: number | null
+  organiser_name: string | null
+  /** scraper_sources.society short code (organiser fallback). */
+  society: string | null
+  /** TRUE once the nightly archive has taken it off the directory: the event page no longer opens. */
+  archived: boolean
+}
+
+/** What the /saved list and the dashboard card render, plus the row it was made from (for the snapshot). */
+export interface AttendableEvent {
+  id: number
+  name: string
+  /** The event page, or null when the event is archived (its page answers 404). */
+  href: string | null
+  startDate: string
+  endDate: string | null
+  isOnDemand: false
+  row: AttendableRow
+}
+
+export const ATTENDABLE_DAYS = 365
+
+export function attendableFromRow(row: AttendableRow): AttendableEvent {
   return {
-    id: e.id,
-    conference_name: e.name,
-    organiser_name: null,
-    society: e.society,
-    start_date: e.startDate,
-    end_date: e.endDate,
-    venue_name: e.venueName ?? null,
-    city: e.city,
-    event_format: e.format,
-    event_type: e.eventType,
-    specialty: e.specialty,
-    cpd_points: e.cpdPoints,
-    is_on_demand: e.isOnDemand,
+    id: row.id,
+    name: row.conference_name,
+    href: row.archived ? null : `/conferences/${row.id}`,
+    startDate: row.start_date,
+    endDate: row.end_date,
+    isOnDemand: false,
+    row,
   }
+}
+
+/** The snapshot source for addAttended, built from the RPC row (works for archived events too). */
+export function sourceFromAttendable(row: AttendableRow): AttendSource & { society: string | null } {
+  return {
+    id: row.id,
+    conference_name: row.conference_name,
+    organiser_name: row.organiser_name,
+    society: row.society,
+    start_date: row.start_date,
+    end_date: row.end_date,
+    venue_name: row.venue_name,
+    city: row.city,
+    country: row.country,
+    event_format: row.event_format,
+    event_type: row.event_type ?? 'conference',
+    specialty: row.specialty,
+    cpd_points: row.cpd_points,
+    is_on_demand: false,
+  }
+}
+
+interface RpcClient {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  rpc: (fn: string, args?: Record<string, unknown>) => any
+}
+
+/** The signed-in user's attendable events (throws on error so the caller hides the prompts rather than showing none-as-truth). */
+export async function fetchAttendable(supabase: RpcClient, days = ATTENDABLE_DAYS): Promise<AttendableEvent[]> {
+  const { data, error } = await supabase.rpc('my_attendable_events', { p_days: days })
+  if (error) throw error
+  return ((data ?? []) as AttendableRow[]).filter((r) => r && typeof r.id === 'number' && !!r.start_date).map(attendableFromRow)
 }
 
 // ---- pure rules --------------------------------------------------------------------------------
@@ -96,9 +164,17 @@ export function canLogAttendance(conf: { start_date: string | null; is_on_demand
 
 export type AttendStatus = 'pending' | 'logged'
 
+/** The fields the prompt rules read (an AttendableEvent, or any list row with the same names). */
+export interface AttendCandidate {
+  id: number
+  startDate: string | null
+  endDate: string | null
+  isOnDemand?: boolean
+}
+
 /** /saved: past saved events that are logged ('logged') or still open to a prompt ('pending'); dismissed ones are hidden. */
-export function attendRows(events: DirectoryEvent[], logged: Set<number>, dismissed: Set<number>, today: string) {
-  const rows: { event: DirectoryEvent; status: AttendStatus }[] = []
+export function attendRows<T extends AttendCandidate>(events: T[], logged: Set<number>, dismissed: Set<number>, today: string) {
+  const rows: { event: T; status: AttendStatus }[] = []
   for (const event of events) {
     if (!canLogAttendance({ start_date: event.startDate, is_on_demand: event.isOnDemand }, today)) continue
     if (logged.has(event.id)) rows.push({ event, status: 'logged' })
@@ -114,7 +190,7 @@ function shiftDays(iso: string, days: number): string {
 }
 
 /** Dashboard "Log your CPD": saved events that ended in the last `windowDays` days, not logged, not dismissed (newest first, max `max`). */
-export function dashboardLogPrompts(events: DirectoryEvent[], logged: Set<number>, dismissed: Set<number>, today: string, windowDays = 60, max = 5) {
+export function dashboardLogPrompts<T extends AttendCandidate>(events: T[], logged: Set<number>, dismissed: Set<number>, today: string, windowDays = 60, max = 5) {
   const from = shiftDays(today, -windowDays)
   return events
     .filter((e) => {

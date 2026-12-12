@@ -140,9 +140,10 @@ export default function DashboardPage() {
       .sort((a, b) => (a.startDate ?? '').localeCompare(b.startDate ?? ''))
   }, [saved])
 
+  // From my_attendable_events (archived saves included): an event is archived the night after it ends.
   const logPrompts = useMemo(
-    () => (attendance.ready && !attendance.failed ? dashboardLogPrompts(saved, attendance.logged, attendance.dismissed, todayIso()) : []),
-    [saved, attendance.ready, attendance.failed, attendance.logged, attendance.dismissed]
+    () => (attendance.ready && !attendance.failed ? dashboardLogPrompts(attendance.events, attendance.logged, attendance.dismissed, todayIso()) : []),
+    [attendance.events, attendance.ready, attendance.failed, attendance.logged, attendance.dismissed]
   )
 
   const specialtyLabel = specialtySlug ? SPECIALTY_PARENTS.find((p) => p.slug === specialtySlug)?.label : null

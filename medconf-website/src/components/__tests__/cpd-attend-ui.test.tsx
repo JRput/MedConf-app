@@ -3,9 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { AttendedButtonView, showAttendButton } from '@/components/event/AttendedButton'
 import { AttendPromptList } from '@/components/saved/AttendPrompts'
 import { LogYourCpd } from '@/components/dashboard/LogYourCpd'
-import type { DirectoryEvent } from '@/lib/directory'
+import type { AttendableEvent } from '@/lib/cpd/from-event'
 
-const ev = (id: number) => ({ id, name: `Event ${id}`, href: `/conferences/${id}`, startDate: '2026-11-01', endDate: null }) as DirectoryEvent
+const ev = (id: number, href: string | null = `/conferences/${id}`) =>
+  ({ id, name: `Event ${id}`, href, startDate: '2026-11-01', endDate: null, isOnDemand: false }) as AttendableEvent
 
 describe('event page attendance button', () => {
   it('shown only signed in and once the event has started', () => {
@@ -29,6 +30,16 @@ describe('/saved prompts and dashboard card rendering', () => {
     expect(html).toContain('Dismiss')
     expect(html).toContain('In your CPD log')
     expect(renderToStaticMarkup(<AttendPromptList rows={[]} />)).toBe('')
+  })
+  it('B1: an archived event (no page) is listed by name without a link to its 404 page', () => {
+    const html = renderToStaticMarkup(<AttendPromptList rows={[{ event: ev(5, null), status: 'pending' }, { event: ev(6), status: 'pending' }]} />)
+    expect(html).toContain('Event 5')
+    expect(html).not.toContain('href="/conferences/5"')
+    expect(html).toContain('href="/conferences/6"')
+    const card = renderToStaticMarkup(<LogYourCpd events={[ev(5, null)]} />)
+    expect(card).toContain('Event 5')
+    expect(card).toContain('I attended')
+    expect(card).not.toContain('href="/conferences/5"')
   })
   it('dashboard card lists events with a /cpd link and is hidden when empty', () => {
     const html = renderToStaticMarkup(<LogYourCpd events={[ev(1)]} />)

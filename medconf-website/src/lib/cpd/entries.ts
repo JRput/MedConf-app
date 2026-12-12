@@ -52,8 +52,13 @@ export function parsePoints(text: string): number | null | 'invalid' {
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
-function isRealDate(s: string): boolean {
-  if (!ISO_DATE.test(s)) return false
+/** The date range a CPD entry may carry (also the range the period list is built over). */
+export const CPD_MIN_DATE = '1990-01-01'
+export const CPD_MAX_DATE = '2100-12-31'
+
+/** A real calendar date (no 30 February) between CPD_MIN_DATE and CPD_MAX_DATE inclusive. */
+export function isRealDate(s: string): boolean {
+  if (!ISO_DATE.test(s) || s < CPD_MIN_DATE || s > CPD_MAX_DATE) return false
   const d = new Date(`${s}T00:00:00Z`)
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s
 }
@@ -63,9 +68,9 @@ export function validateCpdForm(v: CpdFormValues): CpdFormErrors {
   if (!v.title.trim()) errors.title = 'Enter the event title.'
   else if (v.title.trim().length > CPD_LIMITS.title) errors.title = `Keep the title under ${CPD_LIMITS.title} characters.`
   if (!v.start_date) errors.start_date = 'Enter the start date.'
-  else if (!isRealDate(v.start_date)) errors.start_date = 'Enter a valid start date.'
+  else if (!isRealDate(v.start_date)) errors.start_date = 'Enter a valid start date between 1990 and 2100.'
   if (v.end_date) {
-    if (!isRealDate(v.end_date)) errors.end_date = 'Enter a valid end date.'
+    if (!isRealDate(v.end_date)) errors.end_date = 'Enter a valid end date between 1990 and 2100.'
     else if (!errors.start_date && v.end_date < v.start_date) errors.end_date = 'The end date cannot be before the start date.'
   }
   if (v.organiser.trim().length > CPD_LIMITS.organiser) errors.organiser = `Keep this under ${CPD_LIMITS.organiser} characters.`
@@ -112,8 +117,12 @@ export function buildManualEntry(v: CpdFormValues): CpdEntryInput {
  * changed: entering/changing them sets points_source 'user' and confirms the
  * entry (including event-sourced points the user overrides); clearing them
  * sets needs_input (the table forbids confirmed without a number).
+ *
+ * "Changed" is measured against `baseline` — the form as it was when the panel
+ * opened (default: the entry as given). Points entered elsewhere meanwhile (the
+ * needs-points prompt) are therefore never overwritten by an untouched field.
  */
-export function buildEditPatch(entry: CpdEntry, v: CpdFormValues): Partial<CpdEntryInput> {
+export function buildEditPatch(entry: CpdEntry, v: CpdFormValues, baseline: CpdFormValues = formFromEntry(entry)): Partial<CpdEntryInput> {
   const patch: Partial<CpdEntryInput> = {
     title: v.title.trim(),
     organiser: orNull(v.organiser),
@@ -125,8 +134,8 @@ export function buildEditPatch(entry: CpdEntry, v: CpdFormValues): Partial<CpdEn
     cpd_category: v.cpd_category || null,
     certificate_note: orNull(v.certificate_note),
   }
-  const before = entry.cpd_points == null ? '' : String(Number(entry.cpd_points))
-  if (v.points.trim().replace(',', '.') !== before) Object.assign(patch, pointsPatch(v.points))
+  const norm = (t: string) => t.trim().replace(',', '.')
+  if (norm(v.points) !== norm(baseline.points)) Object.assign(patch, pointsPatch(v.points))
   return patch
 }
 
@@ -181,11 +190,34 @@ export interface DbResult<T = undefined> {
 export const ENTRY_COLUMNS =
   'id, user_id, conference_id, title, organiser, start_date, end_date, location, format, event_type, specialty, cpd_points, points_source, points_status, cpd_category, reflection, certificate_note, created_at, updated_at'
 
+/** PostgREST answers at most 1000 rows per request, whatever .limit() asks for: read in pages of this size. */
+export const ENTRY_PAGE_SIZE = 1000
+/** Safety stop: 20 pages = 20,000 entries, far beyond any real CPD log. */
+const MAX_ENTRY_PAGES = 20
+
+/** Every entry of the signed-in user, newest start first, read page by page (id breaks ties so pages are stable). */
 export async function fetchEntries(db: CpdDb): Promise<DbResult<CpdEntry[]>> {
   try {
-    const { data, error } = await db.from('cpd_entries').select(ENTRY_COLUMNS).order('start_date', { ascending: false }).limit(5000)
-    if (error) return { ok: false }
-    return { ok: true, data: (data ?? []) as CpdEntry[] }
+    const all: CpdEntry[] = []
+    const seen = new Set<string>()
+    for (let page = 0; page < MAX_ENTRY_PAGES; page++) {
+      const from = page * ENTRY_PAGE_SIZE
+      const { data, error } = await db
+        .from('cpd_entries')
+        .select(ENTRY_COLUMNS)
+        .order('start_date', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, from + ENTRY_PAGE_SIZE - 1)
+      if (error) return { ok: false }
+      const rows = (data ?? []) as CpdEntry[]
+      for (const r of rows) {
+        if (seen.has(r.id)) continue // an insert between two pages can shift a row onto the next page
+        seen.add(r.id)
+        all.push(r)
+      }
+      if (rows.length < ENTRY_PAGE_SIZE) break
+    }
+    return { ok: true, data: all }
   } catch {
     return { ok: false }
   }

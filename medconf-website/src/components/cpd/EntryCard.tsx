@@ -55,6 +55,16 @@ export function NeedsPointsPrompt({ id, onSubmit }: { id: string; onSubmit: (tex
   )
 }
 
+/**
+ * The details form state when the panel opens: always rebuilt from the CURRENT entry (points entered through the
+ * needs-points prompt since the card mounted included), errors cleared, and a baseline copy that the save diffs
+ * against — so an untouched points box is never sent.
+ */
+export function openPanelState(entry: CpdEntry): { values: CpdFormValues; baseline: CpdFormValues; errors: CpdFormErrors } {
+  const values = formFromEntry(entry)
+  return { values, baseline: { ...values }, errors: {} }
+}
+
 export function EntryCard({
   entry, onPatch, onDelete,
 }: {
@@ -64,6 +74,7 @@ export function EntryCard({
 }) {
   const [open, setOpen] = useState(false)
   const [values, setValues] = useState<CpdFormValues>(() => formFromEntry(entry))
+  const [baseline, setBaseline] = useState<CpdFormValues>(() => formFromEntry(entry))
   const [errors, setErrors] = useState<CpdFormErrors>({})
   const [saving, setSaving] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
@@ -72,6 +83,15 @@ export function EntryCard({
   const [deleteFailed, setDeleteFailed] = useState(false)
 
   const needsPoints = entry.points_status === 'needs_input'
+
+  function openPanel() {
+    const next = openPanelState(entry)
+    setValues(next.values)
+    setBaseline(next.baseline)
+    setErrors(next.errors)
+    setSaveFailed(false)
+    setOpen(true)
+  }
   const onChange = <K extends keyof CpdFormValues>(key: K, value: CpdFormValues[K]) => {
     setValues(v => ({ ...v, [key]: value }))
     if (errors[key]) setErrors(e => ({ ...e, [key]: undefined }))
@@ -84,7 +104,7 @@ export function EntryCard({
     setSaveFailed(false)
     if (Object.keys(found).length > 0) return
     setSaving(true)
-    const ok = await onPatch(entry.id, buildEditPatch(entry, values))
+    const ok = await onPatch(entry.id, buildEditPatch(entry, values, baseline))
     setSaving(false)
     if (!ok) { setSaveFailed(true); return }
     toast.success('Entry updated')
@@ -135,7 +155,8 @@ export function EntryCard({
         {!needsPoints && entry.points_source === 'user' && <Badge variant="outline">Points entered by you</Badge>}
       </div>
 
-      {needsPoints && (
+      {/* While the details panel is open its own points field is the one place to enter points. */}
+      {needsPoints && !open && (
         <NeedsPointsPrompt id={entry.id} onSubmit={async (text) => {
           const ok = await onPatch(entry.id, pointsPatch(text))
           if (ok) toast.success('Points saved')
@@ -144,7 +165,7 @@ export function EntryCard({
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="sm" aria-expanded={open} aria-controls={`entry-panel-${entry.id}`} onClick={() => setOpen(o => !o)}>
+        <Button variant="outline" size="sm" aria-expanded={open} aria-controls={`entry-panel-${entry.id}`} onClick={() => (open ? setOpen(false) : openPanel())}>
           Details and reflection
           <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
         </Button>
@@ -160,7 +181,7 @@ export function EntryCard({
             {saveFailed && <p role="alert" className="type-small text-danger-text">We could not save this. Check your connection and try again.</p>}
             <div className="flex gap-2">
               <Button type="submit" size="sm" disabled={saving}>{saving ? 'Saving…' : 'Save details'}</Button>
-              <Button type="button" variant="ghost" size="sm" onClick={() => { setValues(formFromEntry(entry)); setErrors({}); setOpen(false) }}>Cancel</Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
             </div>
           </form>
           <ReflectionBox id={entry.id} initial={entry.reflection} onSave={(text) => onPatch(entry.id, { reflection: text })} />
