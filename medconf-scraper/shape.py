@@ -190,3 +190,106 @@ def alarms(current: dict, history: Iterable[dict], *, min_history: int = MIN_HIS
         pages = pager if isinstance(pager, (list, tuple)) else [pager]
         out.append("pager_seen_but_zero_rows:" + ",".join(str(p)[:80] for p in pages[:3]))
     return out
+
+
+# --------------------------------------------------------------------- VP4: venue specificity (owner 2026-12-11, item 5)
+# "An alarm when a source's venues get shorter or lose building names." Two signals, both computed from the live rows /
+# the holding table by source_health_report (no migration: the metric rides in the source_health payload as the optional
+# `venue` object, its history is the previous nights' payloads):
+#   * venue_metrics(): of a source's live in-person events with one venue (not online, on-demand, multi-location hubs):
+#     named_pct = share whose venue_name is a building / place (not empty, a town, a bare street address, a marker) and
+#     median_words = median word count of those names. The alarm compares tonight with the 7-night median.
+#   * venue_shortenings(): holding-table copies of venue_name / city written since `since` whose NEW value is a shorter form
+#     of the OLD one (a proper subset of its place words) - the direct sign of a shortened venue, per source.
+# Level 2 thresholds (recorded in data/README.md "VP4"): rows >= 5; history >= 3 nights; named share down >= 10 points = amber,
+# >= 20 = red; median words down >= 15 % = amber, >= 30 % = red; any shortened copy = amber, >= 3 = red.
+VENUE_MIN_ROWS = 5
+VENUE_NAMED_AMBER = 10.0
+VENUE_NAMED_RED = 20.0
+VENUE_WORDS_AMBER = 0.15
+VENUE_WORDS_RED = 0.30
+VENUE_SHORTENED_RED = 3
+VENUE_DELIBERATE = {"course_multi_city_parent", "location_marker_venue", "location_online_with_venue", "location_notice_value",
+                    "location_venue_moved", "location_city_as_venue", "nulled"}
+
+
+def venue_population(row: dict) -> bool:
+    """A live in-person event with ONE venue (the rows the metric is about)."""
+    if row.get("archived") or row.get("is_on_demand") or row.get("schedule_type"):
+        return False
+    if (row.get("event_format") or "") == "online" or (row.get("location_count") or 0) > 1:
+        return False
+    return True
+
+
+def venue_metrics(rows: Iterable[dict]) -> dict:
+    """{'n', 'named', 'named_pct', 'median_words'} of one source's live rows (see the block comment). Pure."""
+    import location
+    pop = [r for r in rows if venue_population(r)]
+    named_words: list[int] = []
+    for r in pop:
+        v = r.get("venue_name")
+        if not v or not isinstance(v, str):
+            continue
+        try:
+            plain = (len(re.findall(r"[A-Za-z]", v)) < 3 or location.is_city_as_venue(
+                v, city=r.get("city"), region=r.get("region"), country=r.get("country")) or location.is_address_only(v))
+        except Exception:  # noqa: BLE001 - an unreadable value counts as not named
+            plain = True
+        if not plain:
+            named_words.append(len(v.split()))
+    n = len(pop)
+    return {"n": n, "named": len(named_words), "named_pct": round(100.0 * len(named_words) / n, 1) if n else None,
+            "median_words": _median(named_words) if named_words else None}
+
+
+def venue_shortenings(copies: Iterable[dict]) -> dict:
+    """{source_id: n} of holding-table copies whose written value is a shorter form of the old one. `copies` = data_quarantine
+    rows of table conferences (field venue_name | city, restored_at null). A deliberate removal by a specific rule (online,
+    multi-city parent, town-as-venue, a moved venue) is not a shortening. Pure."""
+    import location
+    out: dict = {}
+    for c in copies:
+        if c.get("field") not in ("venue_name", "city") or c.get("restored_at") or c.get("reason_code") in VENUE_DELIBERATE:
+            continue
+        old = c.get("old_value")
+        nv = c.get("new_value")
+        new = nv.get("written") if isinstance(nv, dict) else None
+        if not isinstance(old, str) or not isinstance(new, str) or not old.strip() or not new.strip():
+            continue
+        ow, nw = location.place_words(old), location.place_words(new)
+        shorter = bool(nw) and nw < ow
+        if c.get("field") == "venue_name" and not shorter:
+            shorter = location.is_address_only(new) and not location.is_address_only(old) and not (nw & ow)
+        if shorter:
+            out[c.get("source_id")] = out.get(c.get("source_id"), 0) + 1
+    return out
+
+
+def venue_alarms(current: Optional[dict], history: Iterable[dict], shortened: int = 0, *,
+                 min_history: int = MIN_HISTORY) -> list[tuple[str, str]]:
+    """[(level 'amber' | 'red', text)] for one source. `current` = venue_metrics of tonight; `history` = the metrics of earlier
+    nights (any order, the first HISTORY_NIGHTS used; entries without rows are ignored); `shortened` = venue_shortenings count of
+    the source. Quiet when there is too little history or too few rows. Pure."""
+    out: list[tuple[str, str]] = []
+    if shortened:
+        out.append(("red" if shortened >= VENUE_SHORTENED_RED else "amber",
+                    f"venue_shortened: {shortened} venue / city value(s) replaced by a shorter form in the last 2 days"))
+    cur = current or {}
+    hist = [h for h in list(history)[:HISTORY_NIGHTS] if (h or {}).get("n", 0) >= VENUE_MIN_ROWS]
+    if (cur.get("n") or 0) < VENUE_MIN_ROWS or len(hist) < min_history:
+        return out
+    named = [h["named_pct"] for h in hist if h.get("named_pct") is not None]
+    if len(named) >= min_history and cur.get("named_pct") is not None:
+        med = _median(named)
+        drop = med - cur["named_pct"]
+        if drop >= VENUE_NAMED_AMBER:
+            out.append(("red" if drop >= VENUE_NAMED_RED else "amber",
+                        f"venue_named_drop: named venues {cur['named_pct']:.0f}% vs median {med:.0f}% (lost building names)"))
+    words = [h["median_words"] for h in hist if h.get("median_words")]
+    if len(words) >= min_history and cur.get("median_words"):
+        med = _median(words)
+        if med > 0 and cur["median_words"] < med * (1 - VENUE_WORDS_AMBER):
+            out.append(("red" if cur["median_words"] < med * (1 - VENUE_WORDS_RED) else "amber",
+                        f"venue_shorter: median venue {cur['median_words']:g} words vs {med:g}"))
+    return out
