@@ -16,6 +16,10 @@ import { CalendarLinkCard } from '@/components/calendar/CalendarLinkCard'
 import { NamePrompt } from '@/components/dashboard/NamePrompt'
 import { greetingFor } from '@/lib/profile/greeting'
 import { buildDashboardFeedQueries, buildEarlyBirdSoonQueries, mergeEarlyBird } from '@/lib/profile/dashboard-queries'
+import { LogYourCpd } from '@/components/dashboard/LogYourCpd'
+import { useAttendance } from '@/lib/cpd/use-attendance'
+import { dashboardLogPrompts } from '@/lib/cpd/from-event'
+import { todayIso } from '@/lib/calendar'
 import { EarlyBirdSoon } from '@/components/dashboard/EarlyBirdSoon'
 
 const DAYS_30 = 30 * 86_400_000
@@ -37,6 +41,7 @@ export default function DashboardPage() {
   const supabase = createSupabaseClient()
   const { events: saved, loading: savedLoading, toggleSave, savedIds } = useSavedConferences()
 
+  const attendance = useAttendance()
   const [fullName, setFullName] = useState<string | null>(null)
   const [specialtySlug, setSpecialtySlug] = useState<string | null>(null)
   const [profileLoaded, setProfileLoaded] = useState(false)
@@ -135,6 +140,11 @@ export default function DashboardPage() {
       .sort((a, b) => (a.startDate ?? '').localeCompare(b.startDate ?? ''))
   }, [saved])
 
+  const logPrompts = useMemo(
+    () => (attendance.ready && !attendance.failed ? dashboardLogPrompts(saved, attendance.logged, attendance.dismissed, todayIso()) : []),
+    [saved, attendance.ready, attendance.failed, attendance.logged, attendance.dismissed]
+  )
+
   const specialtyLabel = specialtySlug ? SPECIALTY_PARENTS.find((p) => p.slug === specialtySlug)?.label : null
   const hasName = !!fullName?.trim()
 
@@ -178,6 +188,8 @@ export default function DashboardPage() {
             }
           />
         </AccountSection>
+
+        <LogYourCpd events={logPrompts} busy={attendance.busy} onAdd={attendance.add} onDismiss={attendance.dismiss} />
 
         <EarlyBirdSoon
           events={earlyBird}

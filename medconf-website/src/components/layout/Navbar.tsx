@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { Menu, X, Calendar, CalendarDays, Bookmark, Settings, LogOut, LayoutDashboard, Building2, PlusCircle, ShieldCheck, Activity } from 'lucide-react'
+import { Menu, X, Calendar, CalendarDays, Bookmark, ClipboardList, Settings, LogOut, LayoutDashboard, Building2, PlusCircle, ShieldCheck, Activity } from 'lucide-react'
 import { NotificationBell } from './NotificationBell'
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
 import { Button } from '@/components/ui/button'
@@ -60,6 +60,9 @@ export function Navbar() {
                 </NavLink>
                 <NavLink href="/saved" icon={<Bookmark className="size-4" />}>
                   Saved
+                </NavLink>
+                <NavLink href="/cpd" icon={<ClipboardList className="size-4" />}>
+                  CPD log
                 </NavLink>
                 <NavLink href="/settings" icon={<Settings className="size-4" />}>
                   Settings
@@ -120,6 +123,9 @@ export function Navbar() {
                 </MobileNavLink>
                 <MobileNavLink href="/saved" onClick={() => setIsMenuOpen(false)}>
                   Saved
+                </MobileNavLink>
+                <MobileNavLink href="/cpd" onClick={() => setIsMenuOpen(false)}>
+                  CPD log
                 </MobileNavLink>
                 <MobileNavLink href="/settings" onClick={() => setIsMenuOpen(false)}>
                   Settings

@@ -6,6 +6,10 @@ import Link from 'next/link'
 import { Bookmark, CalendarDays } from 'lucide-react'
 import { useSavedConferences } from '@/hooks/useSavedConferences'
 import { AccountContainer, AccountPageHeader, AccountEmptyState } from '@/components/account/AccountPageHeader'
+import { AttendPromptList } from '@/components/saved/AttendPrompts'
+import { useAttendance } from '@/lib/cpd/use-attendance'
+import { attendRows } from '@/lib/cpd/from-event'
+import { todayIso } from '@/lib/calendar'
 import { EventRowList } from '@/components/account/EventRowList'
 import { Button } from '@/components/ui/button'
 import {
@@ -27,6 +31,7 @@ const SORT_LABEL: Record<SortMode, string> = {
 
 export default function SavedPage() {
   const { events, loading, toggleSave, savedIds } = useSavedConferences()
+  const attendance = useAttendance()
   const [sort, setSort] = useState<SortMode>('date_asc')
 
   const sorted = useMemo(() => {
@@ -49,6 +54,11 @@ export default function SavedPage() {
     })
     return arr
   }, [events, sort])
+
+  const attendRowsNow = useMemo(
+    () => (attendance.ready && !attendance.failed ? attendRows(events, attendance.logged, attendance.dismissed, todayIso()) : []),
+    [events, attendance.ready, attendance.failed, attendance.logged, attendance.dismissed]
+  )
 
   return (
     <AccountContainer>
@@ -85,6 +95,8 @@ export default function SavedPage() {
           )
         }
       />
+
+      <AttendPromptList rows={attendRowsNow} busy={attendance.busy} onAdd={attendance.add} onDismiss={attendance.dismiss} />
 
       <EventRowList
         events={sorted}

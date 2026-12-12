@@ -7,7 +7,7 @@
 // (the API route gates itself) and /design.
 import { safeNextPath } from '@/lib/auth/password'
 
-export const PROTECTED_PATHS = ['/saved', '/settings', '/dashboard', '/onboarding', '/calendar', '/submit', '/admin']
+export const PROTECTED_PATHS = ['/saved', '/settings', '/dashboard', '/onboarding', '/calendar', '/cpd', '/submit', '/admin']
 const GATED_PREFIXES = [...PROTECTED_PATHS, '/societies']
 
 export function isUnder(path: string, candidates: string[]): boolean {

@@ -2,7 +2,7 @@
 title: Privacy Policy
 slug: /privacy
 status: Plain-English rewrite, 31 Oct 2026 — not yet reviewed by a solicitor
-last_updated: "5 December 2026"
+last_updated: "12 December 2026"
 ---
 
 <!--
@@ -35,6 +35,8 @@ MediCon runs this website and is responsible for looking after your personal inf
 - Your name, specialty and grade, which you give us when you sign up and set up your profile. We use your name to greet you, and you can change it in Settings
 - Whether you want the weekly digest and reminder emails (both are off unless you switch them on in Settings)
 - Events you save, reminders you set, and the reminders we set automatically when you save an event (you can switch these off in Settings), and your personal calendar
+- Your CPD log: the events you record as attended or add yourself, CPD points, categories, certificate notes and the reflections you write. Please don't include patient information in your reflections
+- A private calendar feed link, if you choose to subscribe to your saved events in a calendar app
 - Event details you submit to the community, along with any note or link you add for our moderators
 - Anything you send us when you get in touch
 
@@ -48,6 +50,8 @@ We don't ask for health information or any information about patients, so please
 ## 3. How we use it
 
 - **To run your account and the site's features** — signing in, saved events, reminders, your calendar and notifications *(to provide the service you signed up for)*
+- **To keep your CPD log** — totals for the year you choose and PDF or CSV exports. Exports are created on your own device; we don't receive or keep a copy *(to provide the service)*
+- **To provide your calendar feed** — your calendar app checks your private link for updates to your saved events *(to provide the service)*
 - **To show you relevant events** — based on your specialty, including in-app alerts about new events, which you can turn off in Settings *(to provide the service)*
 - **To review community contributions** and let you know the outcome *(our legitimate interest in keeping listings accurate and free of spam)*
 - **To keep MediCon secure** and fix problems *(our legitimate interest in running a safe, reliable site)*
@@ -62,7 +66,9 @@ Emails are off unless you switch them on. We don't send marketing emails, and we
 
 ## 4. Who can see your information
 
-Your saved events, reminders and calendar are private to you. Other users can't see your name, email address or specialty. Contributions you submit are published with a "Community" label, without your name. Our moderators can see the email address linked to a contribution so they can review it and get back to you.
+Your saved events, reminders, calendar and CPD log are private to you.
+
+Your calendar feed link is a secret link. Anyone who has it can see the events in it — the names, dates, places and deadlines of the events you've saved, but never prices, your name or your email address. Keep it private. You can reset it on the Calendar page at any time, and the old link stops working straight away. Other users can't see your name, email address or specialty. Contributions you submit are published with a "Community" label, without your name. Our moderators can see the email address linked to a contribution so they can review it and get back to you.
 
 ## 5. Sharing your information
 
@@ -80,7 +86,7 @@ We use a few essential cookies to keep you signed in, and Google Analytics cooki
 
 ## 7. How long we keep it
 
-- **Your account and everything in it** — until you delete your account, which you can do at any time in Settings
+- **Your account and everything in it** — including your CPD log and calendar feed link, until you delete your account, which you can do at any time in Settings. Download your CPD log first if you want to keep a copy
 - **Contributions that have been published** — the event information stays on MediCon, but it's no longer linked to you once you delete your account
 - **Records of emails we send** — we keep a record of each email (the event details, not your email address) for 12 months and then delete it
 - **Analytics data** — automatically deleted by Google after 14 months

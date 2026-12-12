@@ -43,6 +43,8 @@ import { isMultiLocation, multiLocationLine, parseRegionParam, scheduleNotice as
 import { ReminderPanel } from '@/components/conferences/ReminderPanel'
 import { CommunityNotes } from '@/components/community/CommunityNotes'
 import { AddInfoTrigger } from '@/components/community/AddInfoTrigger'
+import { AttendedButton, showAttendButton } from '@/components/event/AttendedButton'
+import { todayIso } from '@/lib/calendar'
 
 /**
  * `full: false` (anonymous render and metadata) fetches the conference row and
@@ -342,6 +344,8 @@ export default async function ConferenceDetailPage({
             <OrganiserBlock conference={c} society={society} />
 
             <CommunityNotes facts={facts} hasDescription={!!c.description} />
+
+            {showAttendButton(c, todayIso(), !!user) && <AttendedButton conference={c} society={society} />}
 
             <ReminderPanel conference={c} sessions={sessions} />
 

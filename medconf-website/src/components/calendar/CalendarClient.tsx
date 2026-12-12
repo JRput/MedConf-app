@@ -18,6 +18,7 @@ import { MonthGrid } from './MonthGrid'
 import { AgendaView } from './AgendaView'
 import { WeekStrip } from './WeekStrip'
 import { EventPanelHost } from './EventPanel'
+import { SubscribePanel } from './SubscribePanel'
 import { SM_QUERY, useMediaQuery } from './useMediaQuery'
 import { calendarUrl, parseCalendarUrl, type CalendarView } from './view'
 import { useLocale } from './useLocale'
@@ -177,6 +178,7 @@ export function CalendarClient() {
             </div>
           }
         />
+        <SubscribePanel />
       </div>
     )
   }
@@ -268,6 +270,8 @@ export function CalendarClient() {
           onUnsave={handleUnsave}
         />
       </div>
+
+      <SubscribePanel />
     </div>
   )
 }

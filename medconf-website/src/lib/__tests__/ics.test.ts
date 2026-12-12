@@ -121,3 +121,29 @@ describe('generateIcsFeed', () => {
     expect(ics.split('\r\n').every((line) => line.length <= 75)).toBe(true)
   })
 })
+
+describe('early-bird VEVENT', () => {
+  it('adds an all-day marker with a stable UID and no existing UID changes', () => {
+    const base = [event({ id: 3, startDate: '2027-10-01', endDate: '2027-10-03', abstractDeadline: '2027-05-01' })]
+    const before = generateIcsFeed(base)
+    const after = generateIcsFeed([{ ...base[0], nextEarlyBirdDeadline: '2027-07-01' }])
+    expect(after).toContain('UID:medconf-3-earlybird@medconf')
+    expect(after).toContain('DTSTART;VALUE=DATE:20270701')
+    expect(after).toContain('DTEND;VALUE=DATE:20270702')
+    expect(after).toContain('SUMMARY:Early-bird price ends — Event 3')
+    expect(before).not.toContain('earlybird')
+    expect(before.match(/^UID:.*$/gm)).toEqual(['UID:medconf-3@medconf', 'UID:medconf-3-abstract@medconf'])
+    expect(after.match(/^UID:.*$/gm)?.slice(0, 2)).toEqual(['UID:medconf-3@medconf', 'UID:medconf-3-abstract@medconf'])
+  })
+
+  it('folds by UTF-8 octets, never splitting a character', () => {
+    const ics = generateIcsFeed([event({ id: 1, startDate: '2027-01-01', name: 'é'.repeat(80) })])
+    for (const l of ics.split('\r\n')) expect(new TextEncoder().encode(l).length).toBeLessThanOrEqual(75)
+    expect(ics.replace(/\r\n /g, '')).toContain('SUMMARY:' + 'é'.repeat(80))
+  })
+
+  it('uses the supplied site URL for event links', () => {
+    const ics = generateIcsFeed([event({ id: 9, startDate: '2027-01-01' })], undefined, { siteUrl: 'https://example.org' })
+    expect(ics).toContain('URL:https://example.org/conferences/9')
+  })
+})

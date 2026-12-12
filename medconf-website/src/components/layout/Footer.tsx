@@ -38,6 +38,7 @@ export function Footer() {
               <FooterLink href="/societies">Societies</FooterLink>
               <FooterLink href="/submit">Submit an event</FooterLink>
               <FooterLink href="/saved">Saved events</FooterLink>
+              <FooterLink href="/cpd" prefetch={false}>CPD log</FooterLink>
               <FooterLink href="/settings">Notifications</FooterLink>
             </ul>
           </div>
@@ -64,10 +65,10 @@ export function Footer() {
   )
 }
 
-function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+function FooterLink({ href, children, prefetch }: { href: string; children: React.ReactNode; prefetch?: boolean }) {
   return (
     <li>
-      <Link href={href} className="flex min-h-11 items-center text-[0.8125rem] text-fg-muted transition-colors duration-150 hover:text-fg lg:inline lg:min-h-0">
+      <Link href={href} prefetch={prefetch} className="flex min-h-11 items-center text-[0.8125rem] text-fg-muted transition-colors duration-150 hover:text-fg lg:inline lg:min-h-0">
         {children}
       </Link>
     </li>
