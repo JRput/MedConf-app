@@ -258,9 +258,43 @@ def _has_live_session_rows(rows: List[str]) -> bool:
     return any(any(d >= today for d in _row_dates(t)) and not _CANCELLED_RX.search(t) for t in rows if t)
 
 
-def page_cancelled(html: Optional[str]) -> bool:
+# FX2 B1b (Level 2): the RD6 N1 live-session veto is for COURSE HUBS only. A single-date event's own "Date and time" row,
+# its ticket row and its "Registrations will close on ..." row are not sessions (RSM #1596 stayed live under a "This event
+# has been cancelled" banner). The veto applies only when the page lists >= 2 session rows with DIFFERENT first future dates
+# (rows about tickets / pricing / deadlines / registration or booking closing / abstracts never count), or the extractor
+# marks its source as a course hub (`hub=True`: ALWAYS_REDETAIL / SOURCE_TYPE 'course_hub' - then the RD6 rule as before,
+# any live session row) - AND never against an unambiguous whole-event sentence ("This event has been cancelled", "This
+# course has been cancelled", "The conference is cancelled").
+_NOT_SESSION_ROW_RX = re.compile(
+    r"\b(?:tickets?|pricing|prices?|deadlines?|early[\s-]?bird|available\s+until|abstracts?|"
+    r"(?:registrations?|bookings?|booking)\s+(?:will\s+|is\s+|are\s+)?(?:close|closes|closed|closing|end|ends|deadline))\b", re.I)
+_UNAMBIGUOUS_EVENT_BANNER_RX = re.compile(
+    r"^\W*(?:this|the)\s+(?:event|conference|congress|meeting|symposium|summit|course|workshop|webinar|programme|program)\s+"
+    r"(?:has\s+been|is|was)\s+(?:cancell?ed|postponed\s+indefinitely)\b", re.I)
+
+
+def _lists_hub_sessions(rows: List[str]) -> bool:
+    """>= 2 session rows (not ticket / deadline rows, not cancelled) with different first future dates."""
+    from datetime import date as _date
+    today = _date.today().isoformat()
+    firsts = set()
+    for t in rows:
+        if not t or _CANCELLED_RX.search(t) or _NOT_SESSION_ROW_RX.search(t):
+            continue
+        fut = [d for d in _row_dates(t) if d >= today]
+        if fut:
+            firsts.add(fut[0])
+    return len(firsts) >= 2
+
+
+def _unambiguous_event_banner(text: str) -> bool:
+    return _event_banner(text) and bool(_UNAMBIGUOUS_EVENT_BANNER_RX.match(text or ""))
+
+
+def page_cancelled(html: Optional[str], hub: bool = False) -> bool:
     """True when the page's <title> or first <h1> says the event is cancelled, or (RD6 N1) a top-level status banner says the
-    WHOLE event is cancelled while no future session / date row is still listed."""
+    WHOLE event is cancelled while (FX2 B1b) the page is not a course hub that still lists future sessions - an unambiguous
+    whole-event sentence counts whatever rows are listed. `hub`: the extractor marks the source as a course hub."""
     if not html or not isinstance(html, str):
         return False
     import html as _html
@@ -282,7 +316,13 @@ def page_cancelled(html: Optional[str]) -> bool:
         banners, rows = _scan_status_blocks(html)
     except Exception:  # noqa: BLE001
         return False
-    return any(_event_banner(t) for t in banners[:20]) and not _has_live_session_rows(rows)
+    found = [t for t in banners[:20] if _event_banner(t)]
+    if not found:
+        return False
+    if any(_unambiguous_event_banner(t) for t in found):
+        return True
+    veto = _has_live_session_rows(rows) if hub else _lists_hub_sessions(rows)
+    return not veto
 
 
 class _LeaveGuard:
@@ -611,7 +651,9 @@ class AgentLoop:
                     # the event is cancelled. 5xx / timeouts / challenges are ordinary failures (row kept + flagged).
                     if getattr(self.browser, "last_status", None) in (404, 410):
                         raise PageGone(f"HTTP {self.browser.last_status}")
-                    if page_cancelled(self._held_page()[0]):
+                    hub = (getattr(self.extractor, "ALWAYS_REDETAIL", False) is True
+                           or getattr(self.extractor, "SOURCE_TYPE", None) == "course_hub")
+                    if page_cancelled(self._held_page()[0], hub=hub):
                         raise PageGone("page says the event is cancelled")
                 # Let a client-side page draw before it is snapshotted (bounded, adaptive: ~1 s for a page that is
                 # already complete). The snapshot is the description reader's source text.

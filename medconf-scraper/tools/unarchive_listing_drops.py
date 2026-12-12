@@ -10,9 +10,10 @@ archived row was archived by the listing-absence sweep (or by hand - read the ou
     ./.venv/bin/python tools/unarchive_listing_drops.py --days 60
     ./.venv/bin/python tools/unarchive_listing_drops.py --conference-id 3889 --apply
 
---apply needs at least one --conference-id and un-archives exactly those ids (and only if they are in the selection),
-through database.unarchive_conference (contract ON: the old value is copied to data_quarantine first). Never run --apply
-from a ticket: it is the owner's call.
+--apply needs at least one --conference-id and un-archives at most those ids (and only if they are in the selection). FX2
+N2: each id goes through the same page check and brake as --check-pages below (only a page_ok id is restored, through
+database.unarchive_conference; contract ON: the old value is copied to data_quarantine first). Never run --apply from a
+ticket: it is the owner's call.
 
 OA1 - page-checked restore (owner answer 2026-12-12: restore the future-dated events the OLD listing rule archived, source
 by source, ONLY where the event's own page still exists and is not cancelled; the rest stay archived and are listed; the
@@ -33,7 +34,8 @@ itself) and classified:
   gone          HTTP 404 / 410 on EITHER read (the browser read or a plain httpx GET through extractors/http_fetch with the
                 same production headers), or the row's stored detail outcome is error_page (FX1: never restore on a single
                 disagreeing read)
-  cancelled     llm_agent.page_cancelled (title, first h1, short whole-event banner; session-level badges do not count)
+  cancelled     a short whole-event status banner among the page's first 20 (FX2 B1: whatever date / ticket / session
+                rows the page lists), or llm_agent.page_cancelled (title, first h1); session-level badges do not count
   unreadable    no usable URL, a challenge, a timeout / 5xx / other status, an empty page, or a redirect to the site root
                 (a possible soft 404): the row stays archived and is listed for the owner (R5: unreadable = keep + flag)
   date_passed   the row's last date is already behind it
@@ -137,6 +139,17 @@ def date_support(row: dict, html: str, url: str = "") -> tuple:
     return False, f"stored start {start} (day, month and year) not found on the own page"
 
 
+def event_level_banner(html: str) -> str:
+    """FX2 B1: the first of the page's first 20 status banners (llm_agent._scan_status_blocks) that states the WHOLE event
+    is cancelled (llm_agent._event_banner), whatever session rows the page lists; '' when none."""
+    from llm_agent import _event_banner, _scan_status_blocks
+    try:
+        banners, _rows = _scan_status_blocks(html or "")
+    except Exception:  # noqa: BLE001
+        return ""
+    return next((t for t in banners[:20] if _event_banner(t)), "")
+
+
 def classify(row: dict, fetch, today: str = None, plain_fetch=None) -> tuple:
     """(outcome, note). `fetch(url) -> (status, final_url, html, challenged)`; an exception from it is `unreadable`.
     `plain_fetch(url) -> status` (optional): a second, plain read; a 404 / 410 there makes the row `gone` too."""
@@ -169,6 +182,11 @@ def classify(row: dict, fetch, today: str = None, plain_fetch=None) -> tuple:
     if not html or len(html) < 200:
         return UNREADABLE, "empty page"
     from llm_agent import page_cancelled
+    banner = event_level_banner(html)
+    if banner:
+        # FX2 B1: a whole-event status banner keeps the row archived whatever date / ticket / session rows the page lists
+        # (llm_agent.page_cancelled's live-session veto is for the nightly read of course hubs; a restore is never forced)
+        return CANCELLED, f"status banner {banner[:80]!r}"
     if page_cancelled(html):
         return CANCELLED, "page says the event is cancelled"
     if _root_redirect(url, final):
@@ -203,10 +221,12 @@ def plain_status_fetch():
     return fetch
 
 
-def select_page_rows(client, days: int, sources=None) -> list:
+def select_page_rows(client, days: int, sources=None, ids=None) -> list:
     rows = select_rows(client, days)
     if sources:
         rows = [r for r in rows if r.get("source_id") in set(sources)]
+    if ids is not None:
+        rows = [r for r in rows if r.get("id") in set(ids)]
     ids = [r["id"] for r in rows]
     extra = {}
     for i in range(0, len(ids), 100):
@@ -216,9 +236,10 @@ def select_page_rows(client, days: int, sources=None) -> list:
 
 
 def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, unarchive=None, db=None,
-                plain_fetch=None) -> dict:
-    """Classify every candidate; with `apply` restore the page_ok rows source by source through the brake."""
-    rows = select_page_rows(client, days, sources)
+                plain_fetch=None, ids=None) -> dict:
+    """Classify every candidate (only `ids` when given); with `apply` restore the page_ok rows source by source through the
+    brake."""
+    rows = select_page_rows(client, days, sources, ids)
     out(f"{len(rows)} candidate(s): archived in the last {days} day(s), last date today or later"
         + (f", sources {sorted(sources)}" if sources else ""))
     close = None
@@ -283,7 +304,12 @@ def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, 
     return {"stats": stats, "results": [(r["id"], oc) for r, oc, _ in results]}
 
 
-def run(client, days: int, ids: list, apply: bool, out=print, unarchive=None) -> int:
+def run(client, days: int, ids: list, apply: bool, out=print, unarchive=None, fetch=None, plain_fetch=None,
+        db=None) -> int:
+    """Dry run: list the selection. --apply with --conference-id N: FX2 N2 - the ids go through the SAME page check and
+    brake as --check-pages (classify: own page readable, not cancelled, stored date supported; restored per source inside
+    brake_begin(writer='tool:unarchive_listing_drops', include_tools=True)); an id whose page does not support it stays
+    archived. 0 only when every id was restored (not held)."""
     rows = select_rows(client, days)
     out(f"{len(rows)} archived row(s) with a future date, archived in the last {days} day(s):")
     for r in rows:
@@ -294,20 +320,17 @@ def run(client, days: int, ids: list, apply: bool, out=print, unarchive=None) ->
     if not ids:
         out("--apply needs at least one --conference-id; nothing changed.")
         return 2
-    import database
-    unarchive = unarchive or (lambda r: database.unarchive_conference(
-        r["id"], "R5: archived only because it left the listing; date still ahead (owner restore)",
-        ctx=database.tool_context("unarchive_listing_drops", r.get("source_id"))))
-    by_id = {r["id"]: r for r in rows}
-    done = 0
+    sel = {r["id"] for r in rows}
     for i in ids:
-        if i not in by_id:
+        if i not in sel:
             out(f"  id={i}: not in the selection above, skipped")
-            continue
-        ok = unarchive(by_id[i])
-        out(f"  id={i}: {'un-archived' if ok else 'row changed / not archived, skipped'}")
-        done += bool(ok)
-    return 0 if done == len(ids) else 1
+    todo = [i for i in ids if i in sel]
+    if not todo:
+        return 1
+    res = check_pages(client, days, None, True, out=out, fetch=fetch, unarchive=unarchive, db=db,
+                      plain_fetch=plain_fetch, ids=todo)
+    restored = sum(s.get("restored", 0) for s in res["stats"].values())
+    return 0 if restored == len(ids) else 1
 
 
 def main(argv=None) -> int:
@@ -320,10 +343,10 @@ def main(argv=None) -> int:
     ap.add_argument("--run-id", dest="run_id")
     a = ap.parse_args(argv)
     from database import supabase
+    if a.run_id:
+        import database
+        database.set_run_id(a.run_id)
     if a.check_pages:
-        if a.run_id:
-            import database
-            database.set_run_id(a.run_id)
         check_pages(supabase, a.days, a.sources, a.apply)
         return 0
     return run(supabase, a.days, a.ids, a.apply)

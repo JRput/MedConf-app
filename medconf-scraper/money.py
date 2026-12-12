@@ -372,6 +372,16 @@ _COUNTER_BEFORE_RE = re.compile(
     r"tier|category|group|room|track|course|hour|number|no\.?|nr\.?|#)\s*$", re.I)
 
 
+# FX2 N1 (Level 2): the counter / date contexts in which a space-grouped number before a handed-back token is a label number
+# plus a price ("Group of 10 450 €", "Ticket 2 300 €", "Nights 3 450 €", "2 x 450 €", "Up to 31/01 450 €", "until 31 Jan
+# 450 €"), on top of _COUNTER_BEFORE_RE: "of", "ticket(s)", "night(s)", "x" / "×", a trailing "/", or a date token (a month
+# name, an ordinal day, a dd/mm or dd.mm date).
+_HANDED_CONTEXT_RE = re.compile(
+    r"(?:\b(?:of|tickets?|nights?|x)|×|/|\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|"
+    r"sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?|\b\d{1,2}(?:st|nd|rd|th)|\b\d{1,2}[./-]\d{1,2}"
+    r"(?:[./-]\d{2,4})?)\s*$", re.I)
+
+
 def _looks_like_year(raw: str) -> bool:
     return bool(re.fullmatch(r"(?:19|20|21)\d\d", raw.strip()))
 
@@ -526,7 +536,8 @@ def _one(m: "re.Match[str]", norm: str, ctx_evidence, require_currency: bool, ma
     # marker ("EUR 1 200") or a bare cell ("1 200,00 €") keeps its thousands reading.
     suffix_only = bool(s1) and not (p1 or m.group("p2"))
     counter_label = suffix_only and bool(_COUNTER_BEFORE_RE.search(prefix_text))
-    handed_label = handed_cut and bool(re.search(r"[A-Za-z/]\s*$", prefix_text))
+    # FX2 N1 (Level 2): only a counter / date context cuts - never any word ("Members 1 150 € 750 €" stays 1150)
+    handed_label = handed_cut and bool(_COUNTER_BEFORE_RE.search(prefix_text) or _HANDED_CONTEXT_RE.search(prefix_text))
     if (not present or counter_label or handed_label) and " " in n1 and re.search(r"[A-Za-z]", prefix_text):
         # No currency marker AND the number sits in prose: a space is NOT a thousands mark
         # ("Day 1 350" is 350, not 1350). Keep only the last group. A bare number that IS

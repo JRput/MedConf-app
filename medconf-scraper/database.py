@@ -1162,7 +1162,14 @@ def relabel_pricing_tier(conference_id: int, tier_id: Any, new_label: str, *, ex
     ticket label, amount / currency / evidence unchanged. Compare-and-swap on the label that was read. Contract ON only (a
     relabel without its holding-table copy is refused): the stored tier is copied to data_quarantine first (reason
     `tier_relabelled`, restorable). The new label must be a ticket category under fee_rules.label_verdict, else nothing is
-    written. True only if the update landed."""
+    written.
+
+    FX2 B2 (owner rule R8: the mass-change brake covers one-off runs): a relabel runs ONLY inside an open brake session for
+    the row - brake_begin(source_id, writer='tool:...', include_tools=True) - and is staged there as a tier-set change of the
+    event (counted, field pricing_tiers): it lands at brake_end() (holding copy first, then the update compare-and-swapped on
+    the label read), or the source's whole set of relabels is HELD when it exceeds the limit (approved with
+    tools/held_changes.py; the approval swaps the whole tier set under a compare-and-swap on the set). With no session open
+    nothing is written (False, logged). True = staged (written or held at brake_end); False = refused / label changed."""
     new_label = (new_label or "").strip()
     if not new_label or new_label == expected_label:
         return False
@@ -1179,12 +1186,38 @@ def relabel_pricing_tier(conference_id: int, tier_id: Any, new_label: str, *, ex
         logger.warning(f"relabel_pricing_tier {tier_id}: contract off for conference {conference_id} - refused (no holding copy)")
         return False
     ctx = _need_ctx(ctx, f"relabel_pricing_tier conference={conference_id}", source_id)
-    _copies, copied = _quarantine_stored_tiers(ctx, source_id, conference_id, reason, [tier_id])
-    if tier_id not in set(copied):
+    bs = _brake_session_for(conference_id, ctx)
+    if bs is None:
+        logger.warning(f"relabel_pricing_tier {tier_id}: no brake session open for conference {conference_id} - refused "
+                       f"(run it inside brake_begin(source, writer='tool:...', include_tools=True))")
         return False
-    res = (supabase.table("pricing_tiers").update({"tier_label": new_label}).eq("id", tier_id)
-           .eq("conference_id", conference_id).eq("tier_label", expected_label).execute())
-    return bool(res.data)
+    pool = bs.ops
+    staged = [op for op in pool if getattr(op, "kind", None) == "set" and op.field == TIERS_FIELD
+              and op.conference_id == conference_id]
+    prev = staged[-1] if staged else None
+    if bs.units.get(conference_id) is not None or (prev is not None and not prev.data.get("relabel")):
+        logger.warning(f"relabel_pricing_tier {tier_id}: another tier / session write of conference {conference_id} is "
+                       f"staged in this session - refused")
+        return False
+    stored = supabase.table("pricing_tiers").select("*").eq("conference_id", conference_id).execute().data or []
+    target = next((t for t in stored if t.get("id") == tier_id), None)
+    if target is None or target.get("tier_label") != expected_label:
+        return False                                  # compare-and-swap on the label read (again at brake_end)
+    relabels = [x for x in (prev.data["relabel"] if prev is not None else []) if x["tier_id"] != tier_id]
+    relabels.append({"tier_id": tier_id, "expected_label": expected_label, "new_label": new_label})
+    labels = {x["tier_id"]: x["new_label"] for x in relabels}
+    rows = [dict(_stored_row_for_insert(t, conference_id), tier_label=labels.get(t.get("id"), t.get("tier_label")))
+            for t in stored]
+    copy = _qrow(ctx, source_id, "pricing_tiers", reason, row_id=tier_id, conference_id=conference_id, old=target)
+    if prev is None:
+        _brake_stage_tiers(bs, conference_id, source_id, ctx, counted=True, old=stored, rows=rows, reason=reason,
+                           copies=[copy])
+        prev = pool[-1]
+    else:
+        prev.data["copies"] = [c for c in prev.data.get("copies") or [] if str(c.get("row_id")) != str(tier_id)] + [copy]
+    prev.new, prev.key = list(rows), _tier_set_key(rows)
+    prev.data["rows"], prev.data["relabel"] = list(rows), relabels
+    return True
 
 
 def _tier_rows_contract(conference_id: int, kept: List[Dict[str, Any]], written_by: str) -> List[Dict[str, Any]]:
@@ -3262,6 +3295,14 @@ def _exec_set_op(op: _SetOp) -> None:
         _run_tier_rpc(d["rpc"], op.conference_id, d["rows"], op.ctx, op.source_id, bool(d.get("replace")))
         return
     quarantine.record(supabase, d.get("copies") or [])        # every copy BEFORE the delete (fail closed)
+    if d.get("relabel"):
+        # FX2 B2: a staged relabel_pricing_tier - only the label changes, compare-and-swapped on the label read
+        for x in d["relabel"]:
+            res = (supabase.table("pricing_tiers").update({"tier_label": x["new_label"]}).eq("id", x["tier_id"])
+                   .eq("conference_id", op.conference_id).eq("tier_label", x["expected_label"]).execute())
+            if not res.data:
+                logger.warning(f"BRAKE: staged relabel of tier {x['tier_id']} skipped: label changed since read")
+        return
     if d.get("delete_ids"):
         supabase.table("pricing_tiers").delete().eq("conference_id", op.conference_id).in_("id", d["delete_ids"]).execute()
     if d.get("rows"):

@@ -20,9 +20,11 @@ HUB = """<html><head><title>ALS Provider Course</title></head><body><h1>ALS Prov
     "<html><body><h1>Course</h1><div class='alert'>The 10 March session has been cancelled</div></body></html>",
     "<html><body><h1>Course</h1><div class='notice'>Session on 12/03/2030 cancelled</div></body></html>",
     "<html><body><h1>Course</h1><div class='alert'>Cancelled: Leeds. Cancelled: York.</div></body></html>",  # a list
-    # an event-level banner, but the page still lists a bookable future session: a live hub
-    "<html><body><h1>Course</h1><div class='alert'>This event has been cancelled</div>"
-    "<table><tr><td>14 April 2030</td><td>York</td><td>Book</td></tr></table></body></html>",
+    # an event-level banner, but the page still lists bookable future sessions on different dates: a live hub
+    # (FX2 B1b: the veto needs >= 2 session rows with different dates and a banner that is not an unambiguous sentence)
+    "<html><body><h1>Course</h1><div class='alert'>Event cancelled</div>"
+    "<table><tr><td>14 April 2030</td><td>York</td><td>Book</td></tr>"
+    "<tr><td>9 June 2030</td><td>Leeds</td><td>Book</td></tr></table></body></html>",
     "<html><body><h1>Course</h1><span class='status'>Cancelled</span></body></html>",   # a span is never read
 ])
 def test_rd6_n1_session_level_cancelled_is_a_normal_read(html):
@@ -37,6 +39,10 @@ def test_rd6_n1_session_level_cancelled_is_a_normal_read(html):
     # every listed session is cancelled too: nothing live remains
     "<html><body><h1>Course</h1><div class='notice'>Event cancelled</div>"
     "<ul><li>10 March 2030 Leeds - cancelled</li></ul></body></html>",
+    # FX2 B1b: an unambiguous whole-event sentence wins over one listed future date row (this case was a "live hub" under
+    # the over-wide RD6 veto; one dated row is a single-date event's own date, not a hub)
+    "<html><body><h1>Course</h1><div class='alert'>This event has been cancelled</div>"
+    "<table><tr><td>14 April 2030</td><td>York</td><td>Book</td></tr></table></body></html>",
     # past session rows do not keep the page alive
     "<html><body><h1>Course</h1><aside class='notice'>This course has been cancelled</aside>"
     "<ul><li>10 March 2020 Leeds</li></ul></body></html>",

@@ -99,11 +99,17 @@ def test_tool_dry_run_lists_only_future_recent_archived_rows(monkeypatch):
     assert state(sb)[3889] is True                                                                     # nothing changed
 
 
+def _page_ok_fetch(url):
+    """FX2 N2: --conference-id --apply reads the own page too (classify); a page that supports the stored date."""
+    d = date.fromisoformat(FUT).strftime("%d %B %Y")
+    return 200, url, f"<html><head><title>AKI Course</title></head><body><h1>AKI Course</h1><p>Date: {d}</p>" + "<p>x</p>" * 60 + "</body></html>", False
+
+
 def test_tool_apply_unarchives_only_the_given_id(monkeypatch):
-    sb = world(monkeypatch, [row(3889, archived=True, updated_at=ago(0), source_id=14),
-                             row(3890, archived=True, updated_at=ago(0), source_id=14)])
+    sb = world(monkeypatch, [row(3889, archived=True, updated_at=ago(0), source_id=14, conference_name="AKI Course"),
+                             row(3890, archived=True, updated_at=ago(0), source_id=14, conference_name="AKI Course")])
     lines = []
-    assert tool.run(sb, 30, [3889], True, out=lines.append) == 0
+    assert tool.run(sb, 30, [3889], True, out=lines.append, fetch=_page_ok_fetch, plain_fetch=lambda u: 200) == 0
     assert state(sb) == {3889: False, 3890: True}
     assert tool.run(sb, 30, [], True, out=lines.append) == 2                                           # no ids: refuses
 
