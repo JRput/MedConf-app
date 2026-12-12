@@ -181,8 +181,8 @@ def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, 
         import data_contract
         for sid in sorted({r.get("source_id") for r, oc, _ in results if oc == PAGE_OK}, key=str):
             todo = [r for r, oc, _ in results if oc == PAGE_OK and r.get("source_id") == sid]
-            ctx = data_contract.ContractContext(source_id=sid, writer="remediator", field_policy=db.source_field_policy(sid))
-            db.brake_begin(sid, writer="unarchive_listing_drops")
+            ctx = db.tool_context("unarchive_listing_drops", sid)
+            db.brake_begin(sid, writer="tool:unarchive_listing_drops", include_tools=True)
             staged = 0
             try:
                 for r in todo:

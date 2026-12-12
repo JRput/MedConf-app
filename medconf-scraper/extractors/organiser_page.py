@@ -288,6 +288,39 @@ def fetch_organiser_html(org_url: str, fetch: Callable[[str], Optional[str]], la
     return fetch(org_url) or None
 
 
+def safe_get(headers: Optional[Dict[str, str]] = None) -> Callable[[str], Optional[str]]:
+    """OA security fix (2026-12-12, automated review MEDIUM SSRF): the organiser hop never follows a redirect unchecked.
+    Fetches hop by hop through safe_fetch.fetch_validated (every hop address-checked, IP pinned, body capped) with a
+    NON-redirecting client carrying the caller's usual request headers - the same identity the extractor's static fetch
+    already sends (http_fetch.DEFAULT_HEADERS unless the caller passes its own), so nothing about how the scraper identifies
+    itself changes. The page lands in the evidence capture under the URL the chain ended on. A challenge page, a non-2xx
+    answer or any refused hop -> None (calendar values kept)."""
+    def _get(url: str) -> Optional[str]:
+        import httpx
+        import safe_fetch
+        from extractors import http_fetch
+        hdrs = dict(headers or http_fetch.DEFAULT_HEADERS)
+        try:
+            with httpx.Client(follow_redirects=False, headers=hdrs,
+                              timeout=httpx.Timeout(connect=10, read=15, write=10, pool=10)) as client:
+                verdict, final, body, enc, _status = safe_fetch.fetch_validated(url, client=client)
+        except Exception as exc:  # noqa: BLE001
+            logger.info(f"organiser page: {url} not fetched ({type(exc).__name__})")
+            return None
+        if verdict != "ok" or not body:
+            logger.info(f"organiser page: {url} not fetched ({verdict})")
+            return None
+        html = body.decode(enc or "utf-8", errors="replace")
+        try:
+            from browser import looks_like_challenge
+            if looks_like_challenge(html):
+                return None
+        except Exception:  # noqa: BLE001
+            pass
+        return http_fetch._capture(final or url, html)
+    return _get
+
+
 def judge(html: str, org_url: str, title: str, start_date: Optional[str] = None, *, strict: bool = True,
           today: Optional[date] = None) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
     """(facts | None, info). `info` always carries identity / reason for the dry-run report."""

@@ -489,7 +489,7 @@ class EanmExtractor(BaseExtractor):
             res["region"] = facts.get("country")
 
         _op.apply_organiser_page(
-            final, ext_url, shell.get("title") or "", own_hosts=("eanm.org",), fetch=self._page, label="EANM",
+            final, ext_url, shell.get("title") or "", own_hosts=("eanm.org",), fetch=lambda u: _organiser_fetch(u), label="EANM",
             start_date=shell.get("start_date"), strict=True, after=_region, shell=shell)
 
     # -- helpers ---------------------------------------------------------
@@ -955,3 +955,9 @@ Respond with valid JSON only, no markdown, no extra text:
             result["description"] = description
         result["specialty"] = specialty
         return result
+
+# OA security fix 2026-12-12: the organiser hop checks every redirect hop (organiser_page.safe_get); same headers as
+# the static fetch (http_fetch.DEFAULT_HEADERS). Module level so tests can replace it.
+def _organiser_fetch(url):
+    from . import organiser_page as _opg
+    return _opg.safe_get()(url)

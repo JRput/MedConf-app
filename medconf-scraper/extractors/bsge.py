@@ -79,5 +79,11 @@ class BsgeExtractor(WordPressGenericExtractor):
             res["region"] = facts.get("country")
 
         _op.apply_organiser_page(
-            out, site, shell.get("title") or "", own_hosts=("bsge.org.uk",), fetch=lambda u: fetch_html(u, browser=None),
+            out, site, shell.get("title") or "", own_hosts=("bsge.org.uk",), fetch=lambda u: _organiser_fetch(u),
             label="BSGE", start_date=shell.get("start_date"), strict=True, after=_region, shell=shell)
+
+# OA security fix 2026-12-12: the organiser hop checks every redirect hop (organiser_page.safe_get); same headers as
+# the static fetch (http_fetch.DEFAULT_HEADERS). Module level so tests can replace it.
+def _organiser_fetch(url):
+    from . import organiser_page as _opg
+    return _opg.safe_get()(url)

@@ -109,7 +109,7 @@ def test_helper_robots_refusal_and_own_host(monkeypatch):
 
 # ---- ACEP 59 -----------------------------------------------------------------------------------------------------
 def test_acep_third_party_organiser_wins_and_acep_run_event_is_untouched(monkeypatch):
-    monkeypatch.setattr(acep, "_get", lambda u, timeout=25.0: (u, EVENT))
+    monkeypatch.setattr(acep, "_organiser_fetch", lambda u: EVENT)
     ex = AcepExtractor({"id": 59, "source_name": "ACEP"})
     res, sh = {**result_dubai(), "organiser_url": ORG}, shell()
     sh["organiser_url"] = ORG
@@ -124,7 +124,8 @@ def test_acep_third_party_organiser_wins_and_acep_run_event_is_untouched(monkeyp
 # ---- EANM 51 -----------------------------------------------------------------------------------------------------
 def test_eanm_third_party_wins_but_esmit_and_eanm_hosts_do_not(monkeypatch):
     ex = EanmExtractor({"id": 51, "source_name": "EANM"})
-    monkeypatch.setattr(ex, "_page", lambda u: EVENT)
+    import extractors.eanm as eanm_mod
+    monkeypatch.setattr(eanm_mod, "_organiser_fetch", lambda u: EVENT)
     res, sh = result_dubai(), shell()
     ex._organiser_wins(res, sh, ORG)
     assert (res["start_date"], res["city"], res["region"]) == ("2027-05-14", "Valencia", "Spain")
@@ -152,7 +153,7 @@ def test_bts_external_row_page_wins_and_static_or_own_rows_do_not():
 # ---- BSGE 61 -----------------------------------------------------------------------------------------------------
 def test_bsge_website_link_page_wins_and_bsge_own_events_do_not(monkeypatch):
     fetched = []
-    monkeypatch.setattr(bsge, "fetch_html", lambda u, browser=None: fetched.append(u) or EVENT)
+    monkeypatch.setattr(bsge, "_organiser_fetch", lambda u: fetched.append(u) or EVENT)
     res, sh = result_dubai(), shell()
     BsgeExtractor._organiser_wins(res, BSGE_PAGE, sh)
     assert fetched == [ORG]
@@ -165,7 +166,7 @@ def test_bsge_website_link_page_wins_and_bsge_own_events_do_not(monkeypatch):
 # ---- ISUOG 56 ----------------------------------------------------------------------------------------------------
 def test_isuog_third_party_registration_page_wins_but_cvent_and_isuog_do_not(monkeypatch):
     fetched = []
-    monkeypatch.setattr(isuog, "fetch_html", lambda u, browser=None: fetched.append(u) or EVENT)
+    monkeypatch.setattr(isuog, "_organiser_fetch", lambda u: fetched.append(u) or EVENT)
     res, sh = result_dubai(), shell()
     IsuogExtractor._organiser_wins(res, sh, ORG)
     assert (res["start_date"], res["end_date"], res["city"], res["region"]) == ("2027-05-14", "2027-05-15", "Valencia", "Spain")
@@ -173,3 +174,27 @@ def test_isuog_third_party_registration_page_wins_but_cvent_and_isuog_do_not(mon
     for url in ("https://eur.cvent.me/n8K44v", "https://www.isuog.org/event/x.html"):
         IsuogExtractor._organiser_wins(own, shell(), url)
     assert fetched == [ORG] and own == result_dubai()
+
+
+# ---- OA security fix (2026-12-12): the organiser hop never follows a redirect unchecked ----------------------------
+def test_safe_get_fetches_hop_by_hop_without_auto_redirects(monkeypatch):
+    seen = {}
+
+    def fake_validated(url, client=None, **k):
+        seen["follow"] = client.follow_redirects
+        seen["ua"] = client.headers.get("User-Agent")
+        return "rejected", "http://169.254.169.254/latest", b"", "utf-8", 0   # a redirect hop failed the address check
+    monkeypatch.setattr(safe_fetch, "fetch_validated", fake_validated)
+    assert op.safe_get()("https://organiser.example/event") is None
+    from extractors import http_fetch
+    assert seen == {"follow": False, "ua": http_fetch.DEFAULT_USER_AGENT}     # same identity as the static fetch
+
+
+def test_safe_get_returns_the_page_and_records_it_under_the_final_url(monkeypatch):
+    monkeypatch.setattr(safe_fetch, "fetch_validated",
+                        lambda url, client=None, **k: ("ok", "https://organiser.example/final", EVENT.encode(), "utf-8", 200))
+    got = []
+    import evidence
+    monkeypatch.setattr(evidence, "record_page", lambda u, b: got.append(u))
+    assert op.safe_get()("https://organiser.example/event") == EVENT
+    assert got == ["https://organiser.example/final"]

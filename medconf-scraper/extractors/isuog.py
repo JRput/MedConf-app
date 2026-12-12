@@ -354,7 +354,7 @@ class IsuogExtractor(BaseExtractor):
 
         _op.apply_organiser_page(
             result, reg, shell.get("title") or "", own_hosts=("isuog.org", "cvent.me", "cvent.com"),
-            fetch=lambda u: fetch_html(u, browser=None), label="ISUOG", start_date=shell.get("start_date"),
+            fetch=lambda u: _organiser_fetch(u), label="ISUOG", start_date=shell.get("start_date"),
             strict=True, after=_region, shell=shell)
 
     @staticmethod
@@ -539,3 +539,9 @@ class IsuogExtractor(BaseExtractor):
                     except Exception:
                         pass
         return backstop
+
+# OA security fix 2026-12-12: the organiser hop checks every redirect hop (organiser_page.safe_get); same headers as
+# the static fetch (http_fetch.DEFAULT_HEADERS). Module level so tests can replace it.
+def _organiser_fetch(url):
+    from . import organiser_page as _opg
+    return _opg.safe_get()(url)

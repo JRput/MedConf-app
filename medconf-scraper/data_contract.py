@@ -189,7 +189,7 @@ import fee_rules
 import money
 from evidence import EvidenceText
 
-CONTRACT_VERSION = "2026-12-11.7"   # wave RD2 (owner decisions 2026-12-11): specialty fill-only, sentence labels / narrative amounts refused, notice values are no place, country never contradicts the city, format never blanked. Before (.6): membership-required qualifier, free + refundable deposit (amount 0 only), membership sale rows refused (.5: "stand-alone" is no exhibition stand)
+CONTRACT_VERSION = "2026-12-12.1"   # waves OA + VP (owner 2026-12-12): one currency per number + cell-by-cell tables, sentence labels on real fee lines relabelled (never deleted), multi-price lines split, whole venue + venue_address, fuller stored venue kept unless moved, town-only venue removed, full city names. Before (.7) wave RD2 (owner decisions 2026-12-11): specialty fill-only, sentence labels / narrative amounts refused, notice values are no place, country never contradicts the city, format never blanked. Before (.6): membership-required qualifier, free + refundable deposit (amount 0 only), membership sale rows refused (.5: "stand-alone" is no exhibition stand)
 # 2026-12-11.2 OR-FW7: generic free tier same-line rule; net size / £0 / note lines; online statement; own-slug remainder
 # 2026-12-11.1 OR-FW5: online-with-venue / site-wide abstract / free tier / note line; stored-price net
 # 2026-12-10.4 OR-FW4: a closed-call line counts only on an identified own page / for this edition

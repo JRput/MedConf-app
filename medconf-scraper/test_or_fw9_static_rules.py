@@ -247,7 +247,7 @@ def test_true_non_tickets_stay_removed(t, row):
 
 
 def test_contract_version():
-    assert dc.CONTRACT_VERSION == "2026-12-11.7"
+    assert dc.CONTRACT_VERSION == "2026-12-12.1"
 
 
 # owner review 2026-12-11: "stand-alone" is a registration qualifier, not an exhibition stand (PCR #3415's only tiers)

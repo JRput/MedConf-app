@@ -612,7 +612,7 @@ class ACPGBIExtractor(BaseExtractor):
         # labelled place, edition guard. strict=False keeps ACPGBI's RD5/RD6 identity rule exactly as it was.
         _op.apply_organiser_page(
             result, org, shell.get("title") or "", own_hosts=("acpgbi.org.uk",), label="ACPGBI",
-            fetch=lambda u: fetch_html(u, browser=None), strict=False, infer_region=_infer_region, shell=shell)
+            fetch=lambda u: _organiser_fetch(u), strict=False, infer_region=_infer_region, shell=shell)
 
     # ------------------------------------------------------------------ #
     def _extract_soft_fields(
@@ -653,3 +653,9 @@ class ACPGBIExtractor(BaseExtractor):
             "description": description,
             "specialty": specialty or classify_specialty(title, fallback_description),
         }
+
+# OA security fix 2026-12-12: the organiser hop checks every redirect hop (organiser_page.safe_get); same headers as
+# the static fetch (http_fetch.DEFAULT_HEADERS). Module level so tests can replace it.
+def _organiser_fetch(url):
+    from . import organiser_page as _opg
+    return _opg.safe_get()(url)

@@ -883,7 +883,7 @@ class AcepExtractor(BaseExtractor):
             res["region"] = facts.get("country") if facts.get("country") and facts["country"].lower() not in _US else None
 
         _op.apply_organiser_page(
-            result, ou, shell.get("title") or "", own_hosts=("acep.org",), fetch=lambda u: _get(u)[1], label="ACEP",
+            result, ou, shell.get("title") or "", own_hosts=("acep.org",), fetch=lambda u: _organiser_fetch(u), label="ACEP",
             start_date=shell.get("start_date"), strict=True, after=_region, shell=shell)
 
     def _dated_city_from_organiser(self, result: Dict[str, Any], ou: str, ohtml: str,
@@ -953,3 +953,9 @@ Respond with valid JSON only, no markdown:
             else:
                 out["description"] = shell.get("description_hint")
         return out
+
+# OA security fix 2026-12-12: the organiser hop checks every redirect hop (organiser_page.safe_get); same headers as
+# this extractor's static fetch. Module level so tests can replace it.
+def _organiser_fetch(url):
+    from . import organiser_page as _opg
+    return _opg.safe_get(_HEADERS)(url)

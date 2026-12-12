@@ -2737,6 +2737,11 @@ def patch_conference(conference_id: int, patch: Dict[str, Any], *, expected: Opt
         return False
     _conference_flags_after_judge(ctx, source_id, conference_id, ex, verdict, only_fields=set(patch))
     row = dict(verdict.row)
+    # OA F1 (2026-12-12): a stored region / country this patch replaces gets its holding-table copy like every other write
+    # (ISUOG #2531 'Belgium' was patched on 2026-12-11 with no copy). Recorded before the write; a failed CAS leaves an
+    # extra copy, never a missing one.
+    quarantine.record(supabase, _normaliser_change_copies(ctx, source_id, conference_id, ex, row,
+                                                          already={r.field for r in verdict.rejections}))
     fe = _merge_field_evidence(ex, verdict)
     if fe is not None:
         row["field_evidence"] = fe
@@ -3001,8 +3006,11 @@ class _SetOp:
 
 
 class _BrakeSession:
-    def __init__(self, source_id: Any, run_id: str, writer: str, live: Optional[int] = None):
+    def __init__(self, source_id: Any, run_id: str, writer: str, live: Optional[int] = None, include_tools: bool = False):
         self.source_id, self.run_id, self.writer = source_id, run_id, writer
+        # OA F1 (owner rule R8: the brake covers one-off runs too): a repair tool that opens its own session is staged
+        # like the nightly writers; a tool writing while a scraper/remediator session is open still writes at once.
+        self.include_tools = bool(include_tools)
         self.ops: List[Any] = []
         self.inserted: Set[Any] = set()
         self.hashes: Dict[Any, str] = {}
@@ -3040,7 +3048,7 @@ def _live_count(source_id: Any, exclude: Iterable[Any] = ()) -> int:
 
 
 def brake_begin(source_id: Any, writer: str = "scraper", live: Optional[int] = None,
-                run_id: Optional[str] = None) -> "_BrakeSession":
+                run_id: Optional[str] = None, include_tools: bool = False) -> "_BrakeSession":
     """Open the brake session of one source's run (no database access). An open session is flushed first."""
     global _BRAKE_SESSION, _LAST_WRITER
     if _BRAKE_SESSION is not None:
@@ -3048,7 +3056,7 @@ def brake_begin(source_id: Any, writer: str = "scraper", live: Optional[int] = N
         brake_end()
     if writer:
         _LAST_WRITER = writer
-    _BRAKE_SESSION = _BrakeSession(source_id, run_id or current_run_id(), writer, live)
+    _BRAKE_SESSION = _BrakeSession(source_id, run_id or current_run_id(), writer, live, include_tools=include_tools)
     return _BRAKE_SESSION
 
 
@@ -3062,7 +3070,7 @@ def _brake_session_for(conference_id: Any, ctx=None) -> Optional["_BrakeSession"
     s = _BRAKE_SESSION
     if s is None or conference_id is None:
         return None
-    if str(getattr(ctx, "writer", "") or "").startswith("tool:"):
+    if str(getattr(ctx, "writer", "") or "").startswith("tool:") and not s.include_tools:
         return None
     if conference_id in s.inserted:
         return None

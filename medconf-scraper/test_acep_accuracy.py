@@ -115,6 +115,7 @@ def _extract(monkeypatch, row_slug, pages):
                 return final, html
         return url, ""
     monkeypatch.setattr(acep, "_get", fake_get)
+    monkeypatch.setattr(acep, "_organiser_fetch", lambda u: fake_get(u)[1])   # OA: organiser hop (redirect-safe fetch)
     return shell, ex.extract_detail(None, shell, lambda p: None)
 
 

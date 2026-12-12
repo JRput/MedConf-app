@@ -30,7 +30,7 @@ def _offline_safe_check(monkeypatch):
                                  "http://169.254.169.254/latest", "file:///etc/passwd", "ftp://example.com/x"])
 def test_rd5_unsafe_organiser_url_is_never_fetched(monkeypatch, bad):
     fetched = []
-    monkeypatch.setattr(acpgbi, "fetch_html", lambda url, browser=None, loaded_page=None: fetched.append(url))
+    monkeypatch.setattr(acpgbi, "_organiser_fetch", lambda url: fetched.append(url))
     monkeypatch.setattr(acpgbi, "_external_organiser_url", lambda html: bad)
     monkeypatch.setattr(robots_gate, "allowed", lambda u: True)
     monkeypatch.setattr(robots_gate, "pace", lambda u: None)
@@ -48,6 +48,7 @@ def _run(monkeypatch, detail, organiser, allowed=True, title=TITLE):
         return detail if "acpgbi" in url else organiser
 
     monkeypatch.setattr(acpgbi, "fetch_html", fake_fetch)
+    monkeypatch.setattr(acpgbi, "_organiser_fetch", lambda url: fake_fetch(url))
     monkeypatch.setattr(robots_gate, "allowed", lambda u: allowed)
     monkeypatch.setattr(robots_gate, "pace", lambda u: None)
     ex = ACPGBIExtractor({"id": 37, "source_name": "ACPGBI"})
