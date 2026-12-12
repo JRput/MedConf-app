@@ -240,7 +240,11 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     -- try are rejected. See COMMUNITY CONTRIBUTIONS below.
     is_admin BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
-    updated_at TIMESTAMPTZ DEFAULT NOW()
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    -- UX Brief D (2026-12-13, migration 20261213000000): month the user's CPD appraisal year starts (default April).
+    -- Covered by the existing owner UPDATE policy; read by /cpd's year selector.
+    cpd_year_start_month SMALLINT NOT NULL DEFAULT 4
+        CONSTRAINT user_profiles_cpd_year_start_month_check CHECK (cpd_year_start_month BETWEEN 1 AND 12)
 );
 CREATE INDEX IF NOT EXISTS idx_user_profiles_role ON user_profiles(role);
 CREATE INDEX IF NOT EXISTS idx_user_profiles_profile_completed ON user_profiles(profile_completed_at);
@@ -636,7 +640,8 @@ CREATE INDEX IF NOT EXISTS idx_community_tiers_conf_published ON community_tiers
 --   (search_path public, auth), EXECUTE for authenticated only. Deletes the caller's contributions whose
 --   status is not published / merged, anonymises the rest (user_id, note, evidence_url -> NULL), then deletes
 --   the auth.users row (cascades to user_profiles, notification_preferences, saved_conferences,
---   user_reminders, notifications, email_outbox). The erase logic lives in _erase_user_contributions(uid) (advisory lock,
+--   user_reminders, notifications, email_outbox, cpd_entries, cpd_prompt_dismissals, calendar_feed_tokens;
+--   the last four are also deleted explicitly by the erase function). The erase logic lives in _erase_user_contributions(uid) (advisory lock,
 --   no grants), called by delete_my_account() via a BEFORE DELETE trigger on auth.users, so dashboard / GoTrue
 --   deletions behave identically. community_contributions_before_update() is SECURITY DEFINER and, when
 --   medconf.account_deletion = 'on' or the referenced auth user is gone, lets only user_id / moderator_id /
@@ -1743,7 +1748,9 @@ END $$;
 REVOKE ALL ON FUNCTION public.email_unsubscribe(uuid, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.email_unsubscribe(uuid, text) TO anon, authenticated;
 
--- Account deletion (20261101000000 + 20261205000003): the internal erase function, now with the outbox delete.
+-- Account deletion (20261101000000 + 20261205000003 + 20261213000000): the internal erase function, now with the
+-- outbox delete and the Brief D deletes (tables in the UX BRIEF D section at the end of this file; the function is
+-- created by that migration after those tables exist).
 CREATE OR REPLACE FUNCTION public._erase_user_contributions(uid UUID)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth AS $$
 BEGIN
@@ -1754,6 +1761,12 @@ BEGIN
 
   -- Queued / sent emails for this user (also covered by ON DELETE CASCADE; explicit so it is auditable).
   DELETE FROM public.email_outbox WHERE user_id = uid;
+
+  -- Brief D: CPD log (with reflections), "did you attend?" dismissals and the calendar feed token
+  -- (also covered by ON DELETE CASCADE; explicit so it is auditable).
+  DELETE FROM public.cpd_entries WHERE user_id = uid;
+  DELETE FROM public.cpd_prompt_dismissals WHERE user_id = uid;
+  DELETE FROM public.calendar_feed_tokens WHERE user_id = uid;
 
   -- Unpublished contributions go (their facts / tiers cascade).
   DELETE FROM public.community_contributions
@@ -1998,3 +2011,276 @@ CREATE INDEX IF NOT EXISTS idx_contract_flags_source ON public.contract_flags (s
 ALTER TABLE public.contract_flags ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.contract_flags FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.contract_flags TO service_role;
+
+-- ============================================
+-- UX BRIEF D data layer (2026-12-13) - migration 20261213000000_cpd_log_calendar_feed.sql
+--   cpd_entries: the user's CPD / attendance log with snapshot fields; owner-only RLS (select/insert/update/delete,
+--     TO authenticated, user_id = auth.uid()); no anon privilege. conference_id ON DELETE SET NULL (entry survives).
+--   cpd_prompt_dismissals: "Did you attend? -- Dismiss" per (user, event); owner-only select/insert/delete.
+--   user_profiles.cpd_year_start_month: table definition above.
+--   calendar_feed_tokens: one secret feed token per user; owner SELECT only; written only by
+--     calendar_feed_token() / reset_calendar_feed_token() (SECURITY DEFINER, authenticated only).
+--   calendar_feed_events(p_token): the only thing anon gets; <= 500 of the token owner's saved, non-archived
+--     events, ICS columns only (no fees / tiers / currency / user ids); unknown token -> 0 rows.
+--   Account deletion: _erase_user_contributions (Brief C section above) deletes the three tables' rows;
+--     auth.users ON DELETE CASCADE covers them too. delete_my_account() unchanged.
+-- ============================================
+-- ------------------------------------------------------------
+-- 1. cpd_entries
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.cpd_entries (
+  id               uuid          PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id          uuid          NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+  conference_id    integer       REFERENCES public.conferences(id) ON DELETE SET NULL,
+  -- snapshot of the event when it was logged (or what the user typed for a manual entry)
+  title            text          NOT NULL CONSTRAINT cpd_entries_title_check
+                                   CHECK (char_length(btrim(title)) >= 1 AND char_length(title) <= 300),
+  organiser        text          CONSTRAINT cpd_entries_organiser_check CHECK (organiser IS NULL OR char_length(organiser) <= 300),
+  start_date       date          NOT NULL,
+  end_date         date,
+  location         text          CONSTRAINT cpd_entries_location_check CHECK (location IS NULL OR char_length(location) <= 300),
+  format           text          CONSTRAINT cpd_entries_format_check CHECK (format IS NULL OR format IN ('in_person','online','hybrid')),
+  event_type       text          CONSTRAINT cpd_entries_event_type_check
+                                   CHECK (event_type IS NULL OR event_type IN ('conference','course','workshop','webinar','other')),
+  specialty        text          CONSTRAINT cpd_entries_specialty_check CHECK (specialty IS NULL OR char_length(specialty) <= 100),
+  -- points (halves allowed: certificates often say 1.5)
+  cpd_points       numeric(5,1)  CONSTRAINT cpd_entries_cpd_points_check CHECK (cpd_points IS NULL OR cpd_points BETWEEN 0 AND 999.9),
+  points_source    text          CONSTRAINT cpd_entries_points_source_check CHECK (points_source IS NULL OR points_source IN ('event','user')),
+  points_status    text          NOT NULL CONSTRAINT cpd_entries_points_status_check CHECK (points_status IN ('confirmed','needs_input')),
+  cpd_category     text          CONSTRAINT cpd_entries_cpd_category_check
+                                   CHECK (cpd_category IS NULL OR cpd_category IN ('clinical','non_clinical','personal')),
+  reflection       text          CONSTRAINT cpd_entries_reflection_check CHECK (reflection IS NULL OR char_length(reflection) <= 10000),
+  certificate_note text          CONSTRAINT cpd_entries_certificate_note_check CHECK (certificate_note IS NULL OR char_length(certificate_note) <= 500),
+  created_at       timestamptz   NOT NULL DEFAULT now(),
+  updated_at       timestamptz   NOT NULL DEFAULT now(),
+  CONSTRAINT cpd_entries_dates_check CHECK (end_date IS NULL OR end_date >= start_date),
+  CONSTRAINT cpd_entries_confirmed_needs_points CHECK (points_status <> 'confirmed' OR cpd_points IS NOT NULL),
+  -- One entry per (user, event). NULLs are distinct, so manual entries (conference_id NULL) are unlimited and
+  -- an entry whose event was deleted (SET NULL) never collides. A plain constraint rather than a partial index
+  -- so PostgREST / supabase-js on_conflict=user_id,conference_id can target it.
+  CONSTRAINT cpd_entries_user_conference_key UNIQUE (user_id, conference_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_cpd_entries_user_start ON public.cpd_entries (user_id, start_date);
+-- ON DELETE SET NULL from conferences scans by conference_id
+CREATE INDEX IF NOT EXISTS idx_cpd_entries_conference ON public.cpd_entries (conference_id) WHERE conference_id IS NOT NULL;
+
+-- updated_at on every update; created_at can never be rewritten by a client.
+CREATE OR REPLACE FUNCTION public.cpd_entries_before_update()
+RETURNS trigger LANGUAGE plpgsql SET search_path = public, pg_temp AS $$
+BEGIN
+  NEW.created_at := OLD.created_at;
+  NEW.updated_at := now();
+  RETURN NEW;
+END $$;
+
+DROP TRIGGER IF EXISTS trg_cpd_entries_before_update ON public.cpd_entries;
+CREATE TRIGGER trg_cpd_entries_before_update
+  BEFORE UPDATE ON public.cpd_entries
+  FOR EACH ROW EXECUTE FUNCTION public.cpd_entries_before_update();
+
+ALTER TABLE public.cpd_entries ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Owner can select own cpd_entries" ON public.cpd_entries;
+CREATE POLICY "Owner can select own cpd_entries" ON public.cpd_entries
+  FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS "Owner can insert own cpd_entries" ON public.cpd_entries;
+CREATE POLICY "Owner can insert own cpd_entries" ON public.cpd_entries
+  FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
+DROP POLICY IF EXISTS "Owner can update own cpd_entries" ON public.cpd_entries;
+CREATE POLICY "Owner can update own cpd_entries" ON public.cpd_entries
+  FOR UPDATE TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+DROP POLICY IF EXISTS "Owner can delete own cpd_entries" ON public.cpd_entries;
+CREATE POLICY "Owner can delete own cpd_entries" ON public.cpd_entries
+  FOR DELETE TO authenticated USING (user_id = auth.uid());
+
+-- Supabase's default privileges hand new tables to anon too: take that away explicitly.
+REVOKE ALL ON TABLE public.cpd_entries FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.cpd_entries TO authenticated;
+GRANT ALL ON TABLE public.cpd_entries TO service_role;
+
+-- ------------------------------------------------------------
+-- 2. cpd_prompt_dismissals
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.cpd_prompt_dismissals (
+  user_id        uuid        NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+  conference_id  integer     NOT NULL REFERENCES public.conferences(id) ON DELETE CASCADE,
+  dismissed_at   timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, conference_id)
+);
+CREATE INDEX IF NOT EXISTS idx_cpd_prompt_dismissals_conference ON public.cpd_prompt_dismissals (conference_id);
+
+ALTER TABLE public.cpd_prompt_dismissals ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Owner can select own cpd_prompt_dismissals" ON public.cpd_prompt_dismissals;
+CREATE POLICY "Owner can select own cpd_prompt_dismissals" ON public.cpd_prompt_dismissals
+  FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS "Owner can insert own cpd_prompt_dismissals" ON public.cpd_prompt_dismissals;
+CREATE POLICY "Owner can insert own cpd_prompt_dismissals" ON public.cpd_prompt_dismissals
+  FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
+DROP POLICY IF EXISTS "Owner can delete own cpd_prompt_dismissals" ON public.cpd_prompt_dismissals;
+CREATE POLICY "Owner can delete own cpd_prompt_dismissals" ON public.cpd_prompt_dismissals
+  FOR DELETE TO authenticated USING (user_id = auth.uid());
+
+REVOKE ALL ON TABLE public.cpd_prompt_dismissals FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, DELETE ON TABLE public.cpd_prompt_dismissals TO authenticated;
+GRANT ALL ON TABLE public.cpd_prompt_dismissals TO service_role;
+
+-- ------------------------------------------------------------
+-- 3. user_profiles.cpd_year_start_month: in the user_profiles table definition above (edited in place).
+
+-- ------------------------------------------------------------
+-- 4. calendar_feed_tokens + the two token functions
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.calendar_feed_tokens (
+  user_id       uuid        PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  token         uuid        NOT NULL DEFAULT gen_random_uuid() CONSTRAINT calendar_feed_tokens_token_key UNIQUE,
+  created_at    timestamptz NOT NULL DEFAULT now(),   -- when the CURRENT token was issued (reset renews it)
+  last_used_at  timestamptz
+);
+
+ALTER TABLE public.calendar_feed_tokens ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Owner can select own calendar_feed_tokens" ON public.calendar_feed_tokens;
+CREATE POLICY "Owner can select own calendar_feed_tokens" ON public.calendar_feed_tokens
+  FOR SELECT TO authenticated USING (user_id = auth.uid());
+-- No INSERT / UPDATE / DELETE policy and no such privilege: writes go through the functions below.
+
+REVOKE ALL ON TABLE public.calendar_feed_tokens FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.calendar_feed_tokens TO authenticated;
+GRANT ALL ON TABLE public.calendar_feed_tokens TO service_role;
+
+-- The caller's token; the row is created on the first call. Concurrent first calls are safe (ON CONFLICT).
+CREATE OR REPLACE FUNCTION public.calendar_feed_token()
+RETURNS uuid
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_uid   uuid := auth.uid();
+  v_token uuid;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'Sign in required' USING ERRCODE = '42501';
+  END IF;
+  INSERT INTO public.calendar_feed_tokens (user_id) VALUES (v_uid)
+  ON CONFLICT (user_id) DO NOTHING;
+  SELECT t.token INTO v_token FROM public.calendar_feed_tokens t WHERE t.user_id = v_uid;
+  RETURN v_token;
+END $$;
+
+REVOKE ALL ON FUNCTION public.calendar_feed_token() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.calendar_feed_token() TO authenticated;
+
+-- A new token for the caller (creates the row when there is none). The old token matches nothing from the
+-- moment this commits, so the old feed URL starts answering 404.
+CREATE OR REPLACE FUNCTION public.reset_calendar_feed_token()
+RETURNS uuid
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_uid   uuid := auth.uid();
+  v_token uuid;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'Sign in required' USING ERRCODE = '42501';
+  END IF;
+  INSERT INTO public.calendar_feed_tokens AS t (user_id, token) VALUES (v_uid, gen_random_uuid())
+  ON CONFLICT (user_id) DO UPDATE
+    SET token = EXCLUDED.token, created_at = now(), last_used_at = NULL
+  RETURNING t.token INTO v_token;
+  RETURN v_token;
+END $$;
+
+REVOKE ALL ON FUNCTION public.reset_calendar_feed_token() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.reset_calendar_feed_token() TO authenticated;
+
+-- ------------------------------------------------------------
+-- 5. calendar_feed_events: the feed body for GET /api/calendar/<token>.ics
+-- ------------------------------------------------------------
+-- Column names match directory_events, so the route maps a row onto DirectoryEvent exactly as
+-- directoryEventFromRow does for these fields:
+--   id -> id (UIDs medconf-<id>@medconf / medconf-<id>-abstract@medconf; href = /conferences/<id>)
+--   conference_name -> name; start_date -> startDate; end_date -> endDate; city -> city; region -> region;
+--   event_format -> format (LOCATION falls back to 'Online'); abstract_deadline -> abstractDeadline;
+--   next_early_bird_deadline -> nextEarlyBirdDeadline (date only: the earliest early_bird_deadline that is
+--   today or later -- the same rule as directory_events / reminder_target; no amount, label or currency).
+-- Rows: the owner's saved_conferences joined to conferences WHERE archived = FALSE (the directory_events
+-- rule). Order: latest relevant date first, so a user with more than 500 saves keeps the upcoming ones.
+CREATE OR REPLACE FUNCTION public.calendar_feed_events(p_token uuid)
+RETURNS TABLE (
+  id                       integer,
+  conference_name          text,
+  start_date               date,
+  end_date                 date,
+  city                     text,
+  region                   text,
+  event_format             text,
+  abstract_deadline        date,
+  next_early_bird_deadline date
+)
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+#variable_conflict use_column
+DECLARE
+  v_user uuid;
+  v_last timestamptz;
+BEGIN
+  IF p_token IS NULL THEN
+    RETURN;
+  END IF;
+
+  SELECT t.user_id, t.last_used_at INTO v_user, v_last
+    FROM public.calendar_feed_tokens t
+   WHERE t.token = p_token;
+  IF v_user IS NULL THEN
+    RETURN;   -- unknown token: zero rows, nothing written
+  END IF;
+
+  -- At most one write per call, and none when the stamp is under 5 minutes old (feed readers poll).
+  IF v_last IS NULL OR v_last < now() - interval '5 minutes' THEN
+    BEGIN
+      UPDATE public.calendar_feed_tokens t
+         SET last_used_at = now()
+       WHERE t.user_id = v_user
+         AND t.token = p_token
+         AND (t.last_used_at IS NULL OR t.last_used_at < now() - interval '5 minutes');
+    EXCEPTION WHEN read_only_sql_transaction THEN
+      NULL;   -- called through a read-only (GET) RPC: serve the feed, skip the stamp
+    END;
+  END IF;
+
+  RETURN QUERY
+  SELECT c.id,
+         c.conference_name,
+         c.start_date,
+         c.end_date,
+         c.city,
+         c.region,
+         c.event_format,
+         c.abstract_deadline,
+         eb.next_early_bird_deadline
+    FROM public.saved_conferences sc
+    JOIN public.conferences c ON c.id = sc.conference_id
+    LEFT JOIN LATERAL (
+      SELECT MIN(pt.early_bird_deadline) AS next_early_bird_deadline
+        FROM public.pricing_tiers pt
+       WHERE pt.conference_id = c.id AND pt.early_bird_deadline >= current_date
+    ) eb ON true
+   WHERE sc.user_id = v_user
+     AND c.archived = FALSE
+   ORDER BY GREATEST(c.start_date, c.end_date, c.abstract_deadline, eb.next_early_bird_deadline) DESC NULLS LAST,
+            c.id DESC
+   LIMIT 500;
+END $$;
+
+REVOKE ALL ON FUNCTION public.calendar_feed_events(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.calendar_feed_events(uuid) TO anon, authenticated;
