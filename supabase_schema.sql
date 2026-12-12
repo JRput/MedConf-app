@@ -2382,3 +2382,6 @@ GRANT EXECUTE ON FUNCTION public.calendar_feed_token_exists(uuid) TO anon, authe
 --   COALESCE(c.end_date, c.start_date) < current_date AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1
 -- (saved while the event was live; saving an old / hidden event id later reveals nothing; events archived before their
 -- end - cancelled / hidden - never prompt "Did you attend?"). Full text: supabase/migrations/20261213000002_*.sql.
+
+-- 20261213000003 (security review): BEFORE INSERT trigger saved_conferences_server_saved_at stamps saved_at = now() for every
+-- request that is not the service role, so my_attendable_events can trust saved_at. Full text in the migration file.
