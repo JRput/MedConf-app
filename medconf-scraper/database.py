@@ -2186,6 +2186,72 @@ def mark_detail_read(conference_id: int, outcome: str, detail_hash: Optional[str
     supabase.table("conferences").update(patch).eq("id", conference_id).execute()
 
 
+# ---- D3-T1 (owner 2026-12-13): cancellation notices. A banner / body sentence saying the event is cancelled never archives:
+# the row stays live, conferences.cancel_notice holds the sentence (the website shows "This event may have been cancelled -
+# check the organiser's site" and a "May be cancelled" tag), and a contract_flags row (field 'cancel_notice') puts it in the
+# nightly report / health page. Bookkeeping about the page, not an event fact: no data contract, no quarantine.
+CANCEL_NOTICE_FIELD = "cancel_notice"
+CANCEL_NOTICE_FLAG = "cancel_notice_kept"
+CANCEL_NOTICE_MAX = 300
+_CANCEL_NOTICE_COLUMN: Dict[int, bool] = {}          # client id -> column present (probed once per process / client)
+
+
+def _cancel_notice_column_exists() -> bool:
+    """True when conferences.cancel_notice exists (migration of ticket D3-T2 applied); probed once per client."""
+    key = id(supabase)
+    if key in _CANCEL_NOTICE_COLUMN:
+        return _CANCEL_NOTICE_COLUMN[key]
+    try:
+        supabase.table("conferences").select("cancel_notice").limit(1).execute()
+        _CANCEL_NOTICE_COLUMN[key] = True
+    except Exception as e:  # noqa: BLE001
+        text = f"{getattr(e, 'code', '')} {e}"
+        if any(m in text for m in ("42703", "PGRST204", "does not exist")):
+            _CANCEL_NOTICE_COLUMN[key] = False
+            logger.warning("conferences.cancel_notice column not found; cancellation notices are flagged (contract_flags) "
+                           "but not stored on the row")
+        else:
+            logger.warning(f"cancel_notice probe failed ({type(e).__name__}); skipping the column this call")
+            return False
+    return _CANCEL_NOTICE_COLUMN[key]
+
+
+def cancel_notice_text(text: Any) -> Optional[str]:
+    """The stored form of a notice: trimmed, whitespace-collapsed, cut at 300 characters (None when empty)."""
+    t = re.sub(r"\s+", " ", str(text or "")).strip()[:CANCEL_NOTICE_MAX]
+    return t or None
+
+
+def set_cancel_notice(ctx, conference_id: Any, text: Optional[str], source_id: Any = None,
+                      booking_url: Optional[str] = None, stored: Any = "unknown") -> bool:
+    """Set (text) or clear (None / '') a row's cancellation notice. Set: conferences.cancel_notice = the sentence (<= 300
+    chars) + contract_flags (conference_id, 'cancel_notice', reason 'cancel_notice_kept', detail = sentence + booking_url).
+    Clear: cancel_notice = NULL + clear_contract_flag(conference_id, 'cancel_notice'). `stored` = the row's current value
+    when the caller knows it ("unknown" otherwise): an unchanged value sends no column write. Never touches `archived`.
+    The column write is skipped (logged once) while the column does not exist; the flag is still kept. True when anything
+    was written. Fail soft: never raises."""
+    if conference_id is None:
+        return False
+    value = cancel_notice_text(text)
+    wrote = False
+    try:
+        if _cancel_notice_column_exists() and (stored == "unknown" or cancel_notice_text(stored) != value):
+            supabase.table("conferences").update({"cancel_notice": value}).eq("id", conference_id).execute()
+            wrote = True
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"cancel_notice write failed for id={conference_id}: {type(e).__name__}: {str(e)[:160]}")
+    try:
+        if value:
+            detail = value + (f" ({booking_url})" if booking_url else "")
+            wrote = record_contract_flag(ctx, conference_id, CANCEL_NOTICE_FIELD, CANCEL_NOTICE_FLAG, detail[:500],
+                                         source_id=source_id) or wrote
+        else:
+            wrote = clear_contract_flag(conference_id, CANCEL_NOTICE_FIELD, source_id) or wrote
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"cancel_notice flag failed for id={conference_id}: {type(e).__name__}: {str(e)[:160]}")
+    return wrote
+
+
 def stamp_remediation_attempt(conference_id: int) -> None:
     """The remediator's row-rotation bookkeeping: set `remediation_attempted_at` = now (UTC). Unconditional: no data
     contract, no compare-and-swap, no quarantine - it is a timestamp about the remediator's own visit, never a value about

@@ -395,8 +395,10 @@ def _hub(banner_html, dates):
 @pytest.mark.parametrize("banner", ["<div class='alert'>This course has been cancelled</div>",
                                     "<div class='alert'>Cancelled</div>", "<div class='notice'>Event cancelled</div>"])
 def test_marked_hub_with_an_upcoming_session_is_kept(banner):
+    # D3-T1: was `== CANCEL_KEPT_LIVE_SESSIONS`; a BANNER is a notice on any page (kept + flagged through cancel_notice);
+    # CANCEL_KEPT_LIVE_SESSIONS stays for a cancelled HEADING on a marked hub (test_hub_heading_cancelled_with_sessions_is_kept)
     html = _hub(banner, [fut(40)])
-    assert cancel_verdict(html, hub=True) == llm_agent.CANCEL_KEPT_LIVE_SESSIONS
+    assert cancel_verdict(html, hub=True) == llm_agent.CANCEL_NOTICE
     assert not page_cancelled(html, hub=True)
 
 
@@ -408,12 +410,15 @@ def test_hub_heading_cancelled_with_sessions_is_kept():
 
 
 def test_hub_cancelled_with_no_upcoming_session_is_cancelled():
+    # D3-T1: the two banner pages below were `== "cancelled"`; a banner is a notice now, the HEADING still archives
     past = (date.today() - timedelta(days=30)).strftime("%d %B %Y")
     html = _hub("<div class='alert'>This course has been cancelled</div>", [past])
-    assert cancel_verdict(html, hub=True) == "cancelled"
+    assert cancel_verdict(html, hub=True) == llm_agent.CANCEL_NOTICE
     cancelled_rows = _hub("<div class='alert'>Cancelled</div>", []).replace(
         "<table></table>", f"<table><tr><td>{fut(40)} Leeds CANCELLED</td></tr></table>")
-    assert cancel_verdict(cancelled_rows, hub=True) == "cancelled"
+    assert cancel_verdict(cancelled_rows, hub=True) == llm_agent.CANCEL_NOTICE
+    heading = _hub("", [past]).replace("<h1>ATLS Provider</h1>", "<h1>ATLS Provider - CANCELLED</h1>")
+    assert cancel_verdict(heading, hub=True) == "cancelled"
 
 
 def test_no_statement_no_verdict():
@@ -423,15 +428,26 @@ def test_no_statement_no_verdict():
 
 
 def test_nightly_read_keeps_the_hub_and_marks_it():
+    # D3-T1: the banner page here was the hub-kept case; a banner is a plain notice now (no hub verdict). The hub rule
+    # stays for a cancelled HEADING with upcoming sessions, and ALSO sets the cancel_notice (flagged = shown)
     html = _hub("<div class='alert'>This course has been cancelled</div>", [fut(40)])
     lp, merged = _read(True, html, 200, OWN)
     assert not merged.get("_detail_error_page") and lp.extractor.called == 1
+    assert "_hub_cancel_kept" not in merged and merged["_cancel_notice"] == "This course has been cancelled"
+    heading = _hub("", [fut(40)]).replace("<h1>ATLS Provider</h1>", "<h1>ATLS Provider - CANCELLED</h1>")
+    lp, merged = _read(True, heading, 200, OWN)
+    assert not merged.get("_detail_error_page") and lp.extractor.called == 1
     assert "still lists upcoming sessions" in merged["_hub_cancel_kept"]
+    assert merged["_cancel_notice"] == "ATLS Provider - CANCELLED"     # the cancelled heading's text
 
 
 def test_nightly_read_cancels_a_hub_with_nothing_upcoming():
+    # D3-T1: was the banner page -> error page; a banner never archives now - only the heading does
     html = _hub("<div class='alert'>This course has been cancelled</div>", [])
     lp, merged = _read(True, html, 200, OWN)
+    assert not merged.get("_detail_error_page") and merged["_cancel_notice"] == "This course has been cancelled"
+    heading = _hub("", []).replace("<h1>ATLS Provider</h1>", "<h1>ATLS Provider - CANCELLED</h1>")
+    lp, merged = _read(True, heading, 200, OWN)
     assert merged.get("_detail_error_page") is True
 
 

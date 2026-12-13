@@ -689,6 +689,36 @@ def _mismatch_ids(source_id: int) -> set:
 # error (5xx / a redirect to the site's error page). A minority of such reads leaves the run's status as it is.
 UNREACHABLE_SHARE = 0.5
 HUB_CANCEL_KEPT_FLAG = "hub_cancel_notice_kept_live_sessions"   # OB-T1 C (Level 2): contract_flags code, field 'archived'
+# D3-T1 (owner 2026-12-13): rows whose own-page read this process found a cancellation notice (kept live, cancel_notice set,
+# flagged). main.py logs one "CANCEL NOTICE source N #id '<title>' (<sentence>)" line per row in its run summary.
+CANCEL_NOTICES: List[Dict[str, Any]] = []
+
+
+def _apply_cancel_notice(source: dict, conference_id: Any, existing: Optional[dict], notice: str, booking_url: Optional[str],
+                         title: str, cx: Optional["_ContractRun"]) -> None:
+    """D3-T1: after a SUCCESSFUL read of the event's own page - `notice` = the sentence it found (the row stays live, its
+    cancel_notice is set and flagged) or '' (a complete read with no notice: a stored notice and its flag are cleared). Never
+    called for a failed / blocked / unreachable / AI-deferred read (the stored notice is kept). Never touches `archived`.
+    Contract on or off. Never raises."""
+    try:
+        stored = existing.get("cancel_notice") if existing is not None and "cancel_notice" in existing else (
+            None if existing is None else "unknown")
+        ctx = cx.ctx(corpus=[], authoritative=(), sessions=[]) if cx is not None else None
+        text = _db("cancel_notice_text")(notice)
+        if text:
+            new = stored == "unknown" or _db("cancel_notice_text")(stored) != text
+            _db("set_cancel_notice")(ctx, conference_id, text, source_id=source["id"], booking_url=booking_url, stored=stored)
+            name = (existing or {}).get("conference_name") or title
+            CANCEL_NOTICES.append({"source_id": source["id"], "conference_id": conference_id, "title": name,
+                                   "notice": text, "new": bool(new)})
+            logger.warning(f"  {title}: cancellation notice kept live + flagged #{conference_id} ({text!r})"
+                           + (" [new]" if new else ""))
+        elif existing is not None:
+            if stored not in (None, "unknown"):
+                logger.info(f"  {title}: cancellation notice gone from the own page; cleared #{conference_id}")
+            _db("set_cancel_notice")(ctx, conference_id, None, source_id=source["id"], stored=stored)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"  cancel_notice not applied for id={conference_id}: {type(e).__name__}: {e}")
 
 
 def source_unreachable(unreachable_reads: int, detail_reads: int) -> bool:
@@ -952,6 +982,7 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
     unreachable = merged.pop("_detail_unreachable", None)
     title_from_url = merged.pop("_title_from_url", False) is True
     hub_cancel_kept = merged.pop("_hub_cancel_kept", None)
+    cancel_notice = merged.pop("_cancel_notice", None)       # D3-T1: None = own page not read; '' = read, no notice
     # Brief F private keys (absent for data-contract-off sources unless an extractor emits them): never stored
     layout = merged.pop("_layout_unknown", None)
     for sig in merged.pop("_header_signatures", None) or []:
@@ -1054,6 +1085,11 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                 except Exception as e:
                     logger.warning(f"  bump_last_seen failed for id={existing['id']}: {e}")
             return outcome
+    if (existing and cancel_notice is not None and not ai_deferred
+            and not (error_page or detail_failed or layout)):
+        # D3-T1: a successful read of the own page sets (notice found) or clears (no notice) the row's cancel_notice -
+        # before the unchanged / no-write paths below, so a notice is reported every night it is on the page
+        _apply_cancel_notice(source, existing["id"], existing, cancel_notice, booking_url, title, cx)
     if error_page and not existing:
         # The event page is the site's own error page: the shell alone is not worth a row.
         cnt.skipped_error_pages += 1
@@ -1370,6 +1406,8 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
             else:
                 conference_id = insert_conference(cleaned)
             summary["conferences_inserted"] += 1
+            if cancel_notice and conference_id is not None and not (error_page or detail_failed or layout):
+                _apply_cancel_notice(source, conference_id, None, cancel_notice, booking_url, title, cx)
         conf_row = None
         if cx is not None:
             conf_row = {**_existing_row(existing), **cleaned, "id": conference_id}

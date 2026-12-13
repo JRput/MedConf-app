@@ -60,12 +60,20 @@ def test_other_status_is_not_error_page(status):
 @pytest.mark.parametrize("html", [
     "<html><head><title>Ev</title></head><body><h1>This event has been cancelled</h1></body></html>",
     "<html><head><title>Cancelled - Ev</title></head><body><h1>Ev</h1></body></html>",
-    "<html><body><h1>Ev</h1><div class='alert-banner'>Event cancelled</div></body></html>",
     "<html><body><h1>Ev - postponed indefinitely</h1></body></html>",
 ])
 def test_cancelled_heading_is_error_page(html):
     assert page_cancelled(html)
     assert _read(True, html, 200).get("_detail_error_page") is True
+
+
+def test_cancelled_banner_is_a_notice_not_an_error_page():
+    # D3-T1 (owner 2026-12-13): this case was in test_cancelled_heading_is_error_page (a banner archived). A banner never
+    # archives now: the row is kept and its cancel_notice set
+    html = "<html><body><h1>Ev</h1><div class='alert-banner'>Event cancelled</div></body></html>"
+    assert not page_cancelled(html)
+    merged = _read(True, html, 200)
+    assert not merged.get("_detail_error_page") and merged["_cancel_notice"] == "Event cancelled"
 
 
 @pytest.mark.parametrize("html", [

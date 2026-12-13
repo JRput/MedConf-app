@@ -33,9 +33,14 @@ itself) and classified:
                 stored start date is not on the page with its year): stays archived, listed for the owner
   gone          HTTP 404 / 410 on EITHER read (the browser read or a plain httpx GET through extractors/http_fetch with the
                 same production headers), or the row's stored detail outcome is error_page (FX1: never restore on a single
-                disagreeing read)
-  cancelled     a short whole-event status banner among the page's first 20 (FX2 B1: whatever date / ticket / session
-                rows the page lists), or llm_agent.page_cancelled (title, first h1); session-level badges do not count
+                disagreeing read) - EXCEPT (D3-T1) a stored error_page whose page now reads fine with a cancellation NOTICE
+                and no cancelled title / h1: that archive came from the old banner rule, so the row is judged like any other
+  cancelled     llm_agent.page_cancelled: the page's <title> or first <h1> says the event is cancelled (D3-T1, owner
+                2026-12-13: the ONLY page wording that archives)
+  (notice)      D3-T1: a status banner or body sentence saying the event is cancelled / postponed
+                (llm_agent.find_cancel_notice) never makes a row 'cancelled': it is page_ok (when the stored date is
+                supported) with the notice in the note; --apply restores it AND sets its cancel_notice (kept live +
+                flagged, as the nightly read does)
   unreadable    no usable URL, a challenge, a timeout / 5xx / other status, an empty page, or a redirect to the site root
                 (a possible soft 404): the row stays archived and is listed for the owner (R5: unreadable = keep + flag)
   date_passed   the row's last date is already behind it
@@ -139,20 +144,20 @@ def date_support(row: dict, html: str, url: str = "") -> tuple:
     return False, f"stored start {start} (day, month and year) not found on the own page"
 
 
-def event_level_banner(html: str) -> str:
-    """FX2 B1: the first of the page's first 20 status banners (llm_agent._scan_status_blocks) that states the WHOLE event
-    is cancelled (llm_agent._event_banner), whatever session rows the page lists; '' when none."""
-    from llm_agent import _event_banner, _scan_status_blocks
+def page_notice(html: str) -> str:
+    """D3-T1: the page's cancellation notice (llm_agent.find_cancel_notice: status banners, then main content sentences, then
+    a plain "postponed" title / h1), '' when none. A notice never makes a row 'cancelled'."""
+    from llm_agent import find_cancel_notice
     try:
-        banners, _rows = _scan_status_blocks(html or "")
+        return find_cancel_notice(html or "") or ""
     except Exception:  # noqa: BLE001
         return ""
-    return next((t for t in banners[:20] if _event_banner(t)), "")
 
 
-def classify(row: dict, fetch, today: str = None, plain_fetch=None) -> tuple:
+def classify(row: dict, fetch, today: str = None, plain_fetch=None, info: dict = None) -> tuple:
     """(outcome, note). `fetch(url) -> (status, final_url, html, challenged)`; an exception from it is `unreadable`.
-    `plain_fetch(url) -> status` (optional): a second, plain read; a 404 / 410 there makes the row `gone` too."""
+    `plain_fetch(url) -> status` (optional): a second, plain read; a 404 / 410 there makes the row `gone` too. `info`
+    (optional dict) receives {"notice": <sentence or ''>} when the page was read."""
     today = today or date.today().isoformat()
     last = str(row.get("end_date") or row.get("start_date") or "")[:10]
     if last and last < today:
@@ -160,12 +165,12 @@ def classify(row: dict, fetch, today: str = None, plain_fetch=None) -> tuple:
     url = own_url(row)
     if not url:
         return UNREADABLE, "no usable own-page URL"
-    if str(row.get("last_detail_outcome") or "") == "error_page":
-        return GONE, "stored detail outcome error_page (the scraper's own read found an error page)"
+    stored_error = str(row.get("last_detail_outcome") or "") == "error_page"
+    stored_gone = (GONE, "stored detail outcome error_page (the scraper's own read found an error page)")
     try:
         status, final, html, challenged = fetch(url)
     except Exception as e:  # noqa: BLE001
-        return UNREADABLE, f"fetch failed ({type(e).__name__})"
+        return stored_gone if stored_error else (UNREADABLE, f"fetch failed ({type(e).__name__})")
     if status in (404, 410):
         return GONE, f"HTTP {status}"
     if plain_fetch is not None:
@@ -176,25 +181,31 @@ def classify(row: dict, fetch, today: str = None, plain_fetch=None) -> tuple:
         if pstatus in (404, 410):
             return GONE, f"plain read HTTP {pstatus} (browser read HTTP {status})"
     if challenged:
-        return UNREADABLE, "bot challenge"
+        return stored_gone if stored_error else (UNREADABLE, "bot challenge")
     if status is None or status >= 400:
-        return UNREADABLE, f"HTTP {status}"
+        return stored_gone if stored_error else (UNREADABLE, f"HTTP {status}")
     if not html or len(html) < 200:
-        return UNREADABLE, "empty page"
+        return stored_gone if stored_error else (UNREADABLE, "empty page")
     from llm_agent import page_cancelled
-    banner = event_level_banner(html)
-    if banner:
-        # FX2 B1: a whole-event status banner keeps the row archived whatever date / ticket / session rows the page lists
-        # (llm_agent.page_cancelled's live-session veto is for the nightly read of course hubs; a restore is never forced)
-        return CANCELLED, f"status banner {banner[:80]!r}"
     if page_cancelled(html):
-        return CANCELLED, "page says the event is cancelled"
+        return CANCELLED, "page title / heading says the event is cancelled"
+    notice = page_notice(html)
+    if info is not None:
+        info["notice"] = notice
+    if stored_error and not notice:
+        # FX1: the stored error_page is not overruled by one read that shows no reason for it
+        return stored_gone
     if _root_redirect(url, final):
-        return UNREADABLE, "redirected to the site root (possible soft 404)"
+        return stored_gone if stored_error else (UNREADABLE, "redirected to the site root (possible soft 404)")
     ok, why = date_support(row, html, final or url)
+    extra = ""
+    if notice:
+        extra = f"; cancellation notice {notice[:80]!r} (kept live + flagged on restore)"
+        if stored_error:
+            extra += "; stored error_page came from the old banner rule"
     if not ok:
-        return DATE_UNPROVEN, why
-    return PAGE_OK, f"HTTP {status}; {why}"
+        return DATE_UNPROVEN, why + extra
+    return PAGE_OK, f"HTTP {status}; {why}{extra}"
 
 
 def browser_fetch():
@@ -265,10 +276,13 @@ def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, 
     if fetch is None:
         fetch, close = browser_fetch()
         plain_fetch = plain_fetch or plain_status_fetch()
-    stats, results = {}, []
+    stats, results, notices = {}, [], {}
     try:
         for r in rows:
-            oc, note = classify(r, fetch, plain_fetch=plain_fetch)
+            info = {}
+            oc, note = classify(r, fetch, plain_fetch=plain_fetch, info=info)
+            if info.get("notice"):
+                notices[r["id"]] = info["notice"]
             results.append((r, oc, note))
             out(f"  [{oc}] {format_row(r)} :: {note}")
     finally:
@@ -296,6 +310,9 @@ def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, 
                 for r in todo:
                     if unarchive(r, ctx):
                         staged += 1
+                        if notices.get(r["id"]):
+                            # D3-T1: restored live WITH its notice (flagged, shown as "may have been cancelled")
+                            db.set_cancel_notice(ctx, r["id"], notices[r["id"]], source_id=sid, booking_url=own_url(r))
                     else:
                         stats[sid]["failed"] += 1
                         out(f"  id={r['id']}: row changed / not archived, skipped")

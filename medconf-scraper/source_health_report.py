@@ -33,7 +33,8 @@ RAG (Level 2 decisions, recorded): live_events = 0 -> grey. RED: last run failed
 source is enforced (DATA_CONTRACT_SOURCES) and not blocked/unreachable; good-description share dropped > 10 points vs the
 previous health row. AMBER: last run blocked/unreachable/partial; accuracy < 95 %; any open gating contradiction;
 freshness max > 10 days on a non-enforced source; good-description share < 50 %; any flag kept unconfirmed for 7+ days
-(OR-TD: amber, never red). GREEN otherwise.
+(OR-TD: amber, never red); D3-T1: any live row kept on a cancellation notice (conferences.cancel_notice set; listed in
+the report with its sentence - amber, never red). GREEN otherwise.
 
 Weekly (Monday UTC, or --weekly): one in-app notification (type 'source_health') to every admin (user_profiles.is_admin):
 "N sources red, M amber" with the path /admin/sources in the body. Idempotent per ISO week: the body starts with a
@@ -111,7 +112,14 @@ PAYLOAD_SCHEMA: dict = {
 
 # VP4: keys a payload MAY carry beyond PAYLOAD_SCHEMA (the website reader ignores unknown keys, so the shared fixture and the
 # reader are unchanged). `venue` = the venue-specificity metric + its alarms (shape.venue_metrics / venue_alarms).
-OPTIONAL_SCHEMA: dict = {"venue": ("n", "named", "named_pct", "median_words", "shortened_recent", "alarms")}
+OPTIONAL_SCHEMA: dict = {"venue": ("n", "named", "named_pct", "median_words", "shortened_recent", "alarms"),
+                         # D3-T1: live rows whose page shows a cancellation notice (present only when the source has one)
+                         "cancel_notices": ("n", "rows")}
+# D3-T1 (owner 2026-12-13): a live row with conferences.cancel_notice set was KEPT live on a cancellation notice (banner /
+# body sentence). Listed per source; the source is at least AMBER (never red for this) until the notice goes away or the
+# owner archives the event.
+CANCEL_NOTICE_COLS = "id,source_id,conference_name,cancel_notice"
+CANCEL_NOTICE_ROWS_MAX = 20
 
 
 def payload_schema_violations(p: dict) -> list[str]:
@@ -255,6 +263,11 @@ def rag_for(p: dict, *, enforced: bool, held: Optional[dict] = None) -> tuple[st
     hr = held_reason(held)
     if hr:
         amber.append(hr)
+    cn = p.get("cancel_notices") or {}
+    if cn.get("n"):
+        ids = [r.get("conference_id") for r in cn.get("rows") or []]
+        shown = ", ".join(f"#{i}" for i in ids[:4]) + (f" +{cn['n'] - 4}" if cn["n"] > 4 else "")
+        amber.append(f"{cn['n']} live row(s) kept on a cancellation notice ({shown}): check the event page")
     if red:
         return "red", red + amber
     if amber:
@@ -276,11 +289,15 @@ def build_payloads(sources: list[dict], confs: list[dict], sessions: list[dict],
                    checks: list[dict], contra_rows: list[dict], shapes: list[dict], previous_health: dict, today: date,
                    now: datetime, enforced: Callable[[int], bool] = cov.contract_on, flags: Optional[list[dict]] = None,
                    flags_note: Optional[str] = None, held: Optional[dict] = None, venue_metric: bool = False,
-                   venue_history: Optional[dict] = None, venue_shortened: Optional[dict] = None) -> dict[int, dict]:
+                   venue_history: Optional[dict] = None, venue_shortened: Optional[dict] = None,
+                   cancel_notices: Optional[list[dict]] = None) -> dict[int, dict]:
     """Pure assembly of {source_id: payload}; rag and rag_reasons included. `flags` = contract_flags rows (None = table
     missing/unread: every source gets zeros plus `flags_note`); flags of events that are not live are ignored.
     VP4: `venue_metric=True` adds the optional `venue` object (metric + alarms vs `venue_history[source_id]`, the earlier nights'
-    metrics, and `venue_shortened[source_id]`, the holding-table shortenings); off by default so the shared fixture is unchanged."""
+    metrics, and `venue_shortened[source_id]`, the holding-table shortenings); off by default so the shared fixture is unchanged.
+    D3-T1: `cancel_notices` = live conferences rows with cancel_notice set ({id, source_id, conference_name, cancel_notice});
+    a source with at least one gets the optional `cancel_notices` object {n, rows: [{conference_id, title, notice}]} and is
+    at least amber."""
     coverage = cov.compute_coverage(sources, confs, tier_conf_ids, now)["sources"]
     by_source: dict = defaultdict(list)
     for c in confs:
@@ -299,6 +316,10 @@ def build_payloads(sources: list[dict], confs: list[dict], sessions: list[dict],
     for f in flags or []:
         if f.get("conference_id") in conf_source:
             flags_by[f.get("source_id")].append(f)
+    notices_by: dict = defaultdict(list)
+    for c in cancel_notices or []:
+        if c.get("id") in conf_source and str(c.get("cancel_notice") or "").strip():
+            notices_by[c.get("source_id")].append(c)
     last_log = latest_per_source(logs, "run_started_at")
     checks_by: dict = defaultdict(list)
     for r in checks:
@@ -332,6 +353,11 @@ def build_payloads(sources: list[dict], confs: list[dict], sessions: list[dict],
             short = int((venue_shortened or {}).get(sid, 0))
             p["venue"] = {**vm, "shortened_recent": short,
                           "alarms": [list(a) for a in shape.venue_alarms(vm, (venue_history or {}).get(sid, []), short)]}
+        if notices_by.get(sid):
+            rows_n = sorted(notices_by[sid], key=lambda c: c.get("id") or 0)
+            p["cancel_notices"] = {"n": len(rows_n), "rows": [
+                {"conference_id": c.get("id"), "title": (c.get("conference_name") or "")[:120],
+                 "notice": str(c.get("cancel_notice") or "")[:300]} for c in rows_n[:CANCEL_NOTICE_ROWS_MAX]]}
         p["rag"], p["rag_reasons"] = rag_for(p, enforced=enforced(sid), held=(held or {}).get(sid))
         out[sid] = p
     return out
@@ -365,6 +391,19 @@ def load_flags(client) -> tuple[Optional[list[dict]], Optional[str]]:
             return None, "contract_flags table missing (migration 20261210000000 not applied)"
         logger.warning("contract_flags read failed: %s %s", type(e).__name__, getattr(e, "code", "") or "")
         return None, f"contract_flags unreadable ({type(e).__name__})"
+
+
+def load_cancel_notices(client) -> tuple[Optional[list[dict]], Optional[str]]:
+    """D3-T1: (live rows with cancel_notice set, note). Fails soft: a missing column (migration of ticket D3-T2 not applied)
+    or any read error gives (None, note) - the report runs on without the list, never red."""
+    try:
+        rows = acc.fetch_all(client, "conferences", CANCEL_NOTICE_COLS, filters=[("eq", "archived", False)], missing_ok=False)
+    except Exception as e:  # noqa: BLE001
+        if acc.is_missing_schema(e):
+            return None, "conferences.cancel_notice column missing (migration not applied)"
+        logger.warning("cancel_notice read failed: %s %s", type(e).__name__, getattr(e, "code", "") or "")
+        return None, f"cancel_notice unreadable ({type(e).__name__})"
+    return [r for r in rows if str(r.get("cancel_notice") or "").strip()], None
 
 
 def load_held(client) -> dict:
@@ -426,6 +465,7 @@ def load_inputs(client, source_ids: Optional[list[int]], today: date) -> dict:
     for r in sorted(prev_rows, key=lambda r: r["run_date"]):
         previous[r["source_id"]] = r.get("payload") or {}
     flags, flags_note = load_flags(client)
+    notices, notices_note = load_cancel_notices(client)
     vhist: dict = defaultdict(list)                           # VP4: earlier nights' venue metrics, newest first
     for r in sorted(prev_rows, key=lambda r: r["run_date"], reverse=True):
         vm = (r.get("payload") or {}).get("venue")
@@ -433,7 +473,7 @@ def load_inputs(client, source_ids: Optional[list[int]], today: date) -> dict:
             vhist[r["source_id"]].append(vm)
     return {"venue_history": dict(vhist), "venue_shortened": load_venue_shortenings(client), "sources": sources, "confs": confs, "sessions": sessions, "tiers": tiers, "logs": logs, "checks": checks,
             "contra": contra, "shapes": shapes, "previous": previous, "flags": flags, "flags_note": flags_note,
-            "held": load_held(client)}
+            "held": load_held(client), "cancel_notices": notices, "cancel_notices_note": notices_note}
 
 
 FLAG_MARKER_RE = re.compile(r"^\[\d{4}-\d{2}-\d{2} flags\]")
@@ -514,7 +554,7 @@ def send_flag_alarm(client, payloads: dict, today: date, dry_run: bool) -> Optio
 
 
 def render_markdown(day: str, payloads: dict, dry_run: bool, stored: str, weekly: Optional[dict],
-                    flag_alarm: Optional[dict] = None) -> str:
+                    flag_alarm: Optional[dict] = None, cancel_note: Optional[str] = None) -> str:
     def f(v, suffix="%"):
         return "n/a" if v is None else f"{v:.0f}{suffix}"
     n = {k: sum(1 for p in payloads.values() if p["rag"] == k) for k in acc.RAGS}
@@ -528,6 +568,16 @@ def render_markdown(day: str, payloads: dict, dry_run: bool, stored: str, weekly
               + (f" ({'; '.join(notes)})" if notes else ""), ""]
     if flag_alarm:
         lines += [f"Flag alarm: {flag_alarm['title']} - sent to {flag_alarm['notified']} admin(s), {flag_alarm['skipped']} already had today's", ""]
+    notice_rows = [(sid, r) for sid, p in sorted(payloads.items()) for r in ((p.get("cancel_notices") or {}).get("rows") or [])]
+    n_notices = sum((p.get("cancel_notices") or {}).get("n", 0) for p in payloads.values())
+    if n_notices or cancel_note:
+        lines += [f"Live rows kept on a cancellation notice: {n_notices}" + (f" ({cancel_note})" if cancel_note else ""), ""]
+    if notice_rows:
+        lines += ["| source | id | event | notice |", "|---|---|---|---|"]
+        for sid, r in notice_rows:
+            esc = lambda v: str(v or "").replace("|", "/")  # noqa: E731
+            lines.append(f"| {sid} | {r['conference_id']} | {esc(r['title'])[:80]} | {esc(r['notice'])[:160]} |")
+        lines.append("")
     lines += ["| id | source | rag | live | sessions | fresh med/max d | accuracy 7n | open contradictions | flags 7d+/open | desc ok | last run | reasons |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     order = {"red": 0, "amber": 1, "green": 2, "grey": 3}
@@ -549,7 +599,7 @@ def run(client, *, dry_run: bool, weekly: bool, out_dir: Path, source_ids: Optio
     payloads = build_payloads(d["sources"], d["confs"], d["sessions"], d["tiers"], d["logs"], d["checks"], d["contra"],
                               d["shapes"], d["previous"], today, now, flags=d.get("flags"), flags_note=d.get("flags_note"),
                               held=d.get("held"), venue_metric=True, venue_history=d.get("venue_history"),
-                              venue_shortened=d.get("venue_shortened"))
+                              venue_shortened=d.get("venue_shortened"), cancel_notices=d.get("cancel_notices"))
     store = acc.Store(client, dry_run=dry_run)
     store.upsert_source_health([store.health_row(sid, today, p["rag"], p, now) for sid, p in payloads.items()])
     if dry_run:
@@ -563,7 +613,8 @@ def run(client, *, dry_run: bool, weekly: bool, out_dir: Path, source_ids: Optio
         weekly_res = send_weekly(client, payloads, today, dry_run)
     # The flag alarm needs the whole picture: a partial --sources run must not send (and thereby use up) today's notice.
     flag_res = send_flag_alarm(client, payloads, today, dry_run) if source_ids is None else None
-    md = render_markdown(today.isoformat(), payloads, dry_run, stored, weekly_res, flag_res)
+    md = render_markdown(today.isoformat(), payloads, dry_run, stored, weekly_res, flag_res,
+                         cancel_note=d.get("cancel_notices_note"))
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = f"source_health-{today.isoformat()}" + ("-dryrun" if dry_run else "")
     (out_dir / f"{stem}.md").write_text(md)

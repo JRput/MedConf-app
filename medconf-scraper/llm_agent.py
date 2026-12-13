@@ -127,8 +127,9 @@ def _same_page(a: Optional[str], b: Optional[str]) -> bool:
 
 
 class PageGone(Exception):
-    """RD3b: the event's own page answered HTTP 404/410, or says the event is cancelled. `error_page` makes
-    extract_detail_for_shell flag `_detail_error_page`, which scraper.py records as last_detail_outcome='error_page'."""
+    """RD3b: the event's own page answered HTTP 404/410, or its <title> / first <h1> says the event is cancelled (D3-T1: a
+    banner or body notice never raises this - see cancel_reading). `error_page` makes extract_detail_for_shell flag
+    `_detail_error_page`, which scraper.py records as last_detail_outcome='error_page'."""
     error_page = True
 
 
@@ -155,30 +156,22 @@ def unreachable_read(browser, booking_url: Optional[str]) -> Optional[str]:
         return None
 
 
-# A "cancelled" status in a heading/title/banner. "cancellation policy/fees" never matches: `cancell?ed` needs the past
-# participle. Only the title, the main <h1> and short status-banner elements are read, never body prose.
+# A "cancelled" status in the page's <title> or first <h1>. "cancellation policy/fees" never matches: `cancell?ed` needs the
+# past participle. D3-T1 (owner 2026-12-13): ONLY this heading rule (and HTTP 404 / 410, and the date passing) archives;
+# a status banner or a body sentence never does - it sets the row's cancel_notice (kept live + flagged + reported).
 _CANCELLED_RX = re.compile(r"\b(?:cancell?ed|postponed\s+indefinitely|indefinitely\s+postponed)\b", re.I)
 _CANCEL_NEGATED_RX = re.compile(r"\b(?:if|unless|in\s+case|in\s+the\s+event)\b[^.]{0,40}\bcancell?ed\b|\bcancell?ed\s+(?:sessions?|talks?|bookings?|tickets?|registrations?)\b", re.I)
 
 
-# RD6 (N1, Level 2): a status BANNER counts only when it is about the whole event. It is read only from a block element
-# (div / p / section / aside - never a <span>, the usual per-session badge) whose class names a banner / alert / notice /
-# status / cancel, that does not sit inside a list, table or session / date / card container, whose short text names the
-# event ("This event has been cancelled", "Event cancelled") or is the bare status word ("Cancelled") - never a text with a
-# date / time / session word or more than one status word (a list of sessions) - and never on a page that still lists a
-# future dated session / date row that is not itself cancelled (a course hub with one cancelled session is a live hub).
+# RD6 (N1): status BANNERS are read only from a block element (div / p / section / aside - never a <span>, the usual
+# per-session badge) whose class names a banner / alert / notice / status / cancel and that does not sit inside a list,
+# table or session / date / card container. Since D3-T1 a banner is a NOTICE source only (never an archive).
 _BANNER_TAGS = frozenset({"div", "p", "section", "aside"})
 _BANNER_CLASS_RX = re.compile(r"banner|alert|notice|status|cancel", re.I)
 _LISTISH_TAGS = frozenset({"li", "ul", "ol", "tr", "td", "th", "table", "tbody", "dl", "dd", "dt"})
 _LISTISH_CLASS_RX = re.compile(r"session|date|slot|occurrence|item|card|row|list|course-run|instance|schedule|timetable", re.I)
-_EVENT_NOUN_RX = re.compile(r"\b(?:this|the)\s+(?:event|conference|congress|meeting|symposium|summit|course|workshop|webinar|"
-                            r"programme|program|day)\b|\b(?:event|conference|congress|meeting|symposium|summit|course|"
-                            r"workshop|webinar)\s+(?:has\s+been\s+|is\s+|was\s+)?(?:cancell?ed|postponed)\b", re.I)
-_BARE_STATUS_RX = re.compile(r"^\W*(?:cancell?ed|postponed\s+indefinitely|indefinitely\s+postponed)\W*$", re.I)
 _MONTH_WORDS = (r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|"
                 r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?")
-_SESSION_WORD_RX = re.compile(r"\d|\b(?:sessions?|dates?|times?|slots?|cohorts?|runs?|intakes?|module|day\s+\d|am|pm|"
-                              r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|" + _MONTH_WORDS + r")\b", re.I)
 _ROW_DATE_RX = re.compile(r"\b(?P<d>\d{1,2})(?:st|nd|rd|th)?\s+(?P<m>" + _MONTH_WORDS + r")\.?,?\s+(?P<y>20\d\d)\b"
                           r"|\b(?P<m2>" + _MONTH_WORDS + r")\.?\s+(?P<d2>\d{1,2})(?:st|nd|rd|th)?,?\s+(?P<y2>20\d\d)\b"
                           r"|\b(?P<iy>20\d\d)-(?P<im>\d\d)-(?P<id>\d\d)\b"
@@ -211,8 +204,8 @@ _MONTH_NO = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun
 
 
 def _scan_status_blocks(html: str):
-    """(banner texts that may speak for the whole event, texts of list / table / session rows). One HTMLParser pass; a
-    malformed page is read as far as it parses."""
+    """(banner texts, texts of list / table / session rows). One HTMLParser pass; a malformed page is read as far as it
+    parses."""
     from html.parser import HTMLParser
 
     class _Scan(HTMLParser):
@@ -265,15 +258,6 @@ def _scan_status_blocks(html: str):
     return banners, [norm(t) for t in p.rows]
 
 
-def _event_banner(text: str) -> bool:
-    """A banner text that states the WHOLE event is cancelled (see the block above)."""
-    if not text or len(text) > 120 or len(_CANCELLED_RX.findall(text)) != 1 or _CANCEL_NEGATED_RX.search(text):
-        return False
-    if _BARE_STATUS_RX.match(text):
-        return True
-    return bool(_EVENT_NOUN_RX.search(text)) and not _SESSION_WORD_RX.search(text)
-
-
 def _has_live_session_rows(rows: List[str]) -> bool:
     """A list / table / session row with a date from today on that is not itself cancelled: the event still runs."""
     from datetime import date as _date
@@ -281,92 +265,305 @@ def _has_live_session_rows(rows: List[str]) -> bool:
     return any(any(d >= today for d in _row_dates(t)) and not _CANCELLED_RX.search(t) for t in rows if t)
 
 
-# FX2 B1b (Level 2): the RD6 N1 live-session veto is for COURSE HUBS only. A single-date event's own "Date and time" row,
-# its ticket row and its "Registrations will close on ..." row are not sessions (RSM #1596 stayed live under a "This event
-# has been cancelled" banner). The veto applies only when the page lists >= 2 session rows with DIFFERENT first future dates
-# (rows about tickets / pricing / deadlines / registration or booking closing / abstracts never count), or the extractor
-# marks its source as a course hub (`hub=True`: ALWAYS_REDETAIL / SOURCE_TYPE 'course_hub' - then the RD6 rule as before,
-# any live session row) - AND never against an unambiguous whole-event sentence ("This event has been cancelled", "This
-# course has been cancelled", "The conference is cancelled").
-_NOT_SESSION_ROW_RX = re.compile(
-    r"\b(?:tickets?|pricing|prices?|deadlines?|early[\s-]?bird|available\s+until|abstracts?|"
-    r"(?:registrations?|bookings?|booking)\s+(?:will\s+|is\s+|are\s+)?(?:close|closes|closed|closing|end|ends|deadline))\b", re.I)
-_UNAMBIGUOUS_EVENT_BANNER_RX = re.compile(
-    r"^\W*(?:this|the)\s+(?:event|conference|congress|meeting|symposium|summit|course|workshop|webinar|programme|program)\s+"
-    r"(?:has\s+been|is|was)\s+(?:cancell?ed|postponed\s+indefinitely)\b", re.I)
-
-
-def _lists_hub_sessions(rows: List[str]) -> bool:
-    """>= 2 session rows (not ticket / deadline rows, not cancelled) with different first future dates."""
-    from datetime import date as _date
-    today = _date.today().isoformat()
-    firsts = set()
-    for t in rows:
-        if not t or _CANCELLED_RX.search(t) or _NOT_SESSION_ROW_RX.search(t):
-            continue
-        fut = [d for d in _row_dates(t) if d >= today]
-        if fut:
-            firsts.add(fut[0])
-    return len(firsts) >= 2
-
-
-def _unambiguous_event_banner(text: str) -> bool:
-    return _event_banner(text) and bool(_UNAMBIGUOUS_EVENT_BANNER_RX.match(text or ""))
-
-
+# ---------------------------------------------------------------------------------------------------------------------
+# D3-T1 (owner 2026-12-13): CANCELLATION NOTICES. "A notice banner never archives. The event stays live, is flagged, and is
+# listed in the nightly report." A NOTICE is one sentence (or, in a banner block / heading, a bare status word) that states
+# the WHOLE event is cancelled / postponed. It is judged sentence by sentence; whatever the wording, a notice never archives
+# (cancel_verdict -> CANCEL_NOTICE, never 'cancelled').
+#
+#   genuine: [lead-in(s)] this|the|our|this year's [modifiers] <event noun> has been|is|was|has had to be|will (now) be|
+#            ... cancelled|canceled|postponed|called off [indefinitely] (any reason after it: "as the venue is no longer
+#            available", "due to insufficient bookings", "and will not go ahead"), or "... will no longer take place / will
+#            not go ahead"; lead-ins: Unfortunately / We regret (that|to announce|to inform you that) / We are sorry (but|to
+#            announce (that)) / We're sorry / Regrettably / Sadly / Please note (that|:) / Due to <x>, / Notice: / Update: /
+#            CANCELLED - ; a bare status ("Cancelled", "Event cancelled", "Postponed", "Event postponed") only as the whole
+#            text of a banner block or a heading.
+#   never:   a sentence starting If / Should / In the (unlikely) event / Unless / Where (the grammar is anchored: these never
+#            open it); a conditional anywhere (if / unless / when / should / in case / subject to / provided); a modal or a
+#            negation (may / might / could / would be, has not been - not in the grammar); refund / policy / terms / fees
+#            returned wording in the SAME sentence; a past edition (last year / previous / an earlier year / returns); a
+#            sub-item (sessions, talks, bookings - not an event noun; "the workshop" on a page whose title / h1 names a
+#            conference; any sentence of the same block saying the event goes ahead); still-on wording in the same sentence
+#            (will now take place online / moved online / will go ahead / as planned / at the <X> venue only / for
+#            non-members); a postponement to a written new date / time ("postponed to 12 May", "until March": rescheduled).
+_NOTICE_LEAD = (r"(?:unfortunately|regrettably|sadly|please\s+note(?:\s+that)?|(?:important\s+)?(?:notice|update|announcement|"
+                r"information)|important|we\s+regret(?:\s+to\s+(?:announce|inform\s+(?:you|delegates|attendees)|say|advise))?"
+                r"(?:\s+that)?|we(?:\s+are|'re|’re)\s+(?:very\s+)?(?:sorry|sad|disappointed)(?:\s+to\s+(?:announce|inform\s+"
+                r"(?:you|delegates|attendees)|say|advise)(?:\s+that)?)?|but|however|(?:due|owing)\s+to\s+[^,.;:!?]{2,80}|"
+                r"as\s+a\s+result\s+of\s+[^,.;:!?]{2,80}|cancell?ed|postponed)")
+_NOTICE_SEP = r"(?:\s*[,:;!]\s*|\s+[-–—]\s+|\s+)"
+_NOTICE_NOUN = (r"(?:event|conference|congress|meeting|symposium|summit|course|workshop|webinar|programme|program|study\s+day|"
+                r"masterclass|master\s+class|seminar|training(?:\s+(?:day|course|event))?|forum|festival|expo|exhibition|"
+                r"convention|colloquium|retreat|bootcamp|boot\s+camp|update\s+day|teaching\s+day)")
+_NOTICE_MOD = (r"(?:(?:annual|scientific|national|international|regional|spring|summer|autumn|winter|joint|clinical|"
+               r"educational|teaching|research|members'?|virtual|online|in-person|face-to-face|residential|one-day|two-day|"
+               r"20\d\d(?:/\d\d)?|\d{1,2}(?:st|nd|rd|th))\s+){0,3}")
+_NOTICE_SUBJ = (r"(?P<det>this\s+year(?:'|’)?s|this|the|our)\s+" + _NOTICE_MOD + r"(?P<noun>" + _NOTICE_NOUN + r")s?")
+_NOTICE_ADV = r"(?:\s+(?:now|unfortunately|sadly|regrettably|officially|unavoidably|also))?"
+_NOTICE_VERB = (r"(?P<verb>(?:has|have|had)" + _NOTICE_ADV + r"\s+(?:been|had\s+to\s+be)|is" + _NOTICE_ADV + r"(?:\s+being)?|"
+                r"was" + _NOTICE_ADV + r"|will" + _NOTICE_ADV + r"\s+be|had\s+to\s+be)" + _NOTICE_ADV + r"\s+")
+_NOTICE_STATUS = r"(?:cancell?ed|postponed|called\s+off)\b"
+_NOTICE_NOT_ON = (r"(?:will\s+no\s+longer\s+(?:take\s+place|go\s+ahead|run|be\s+(?:held|running|taking\s+place))|"
+                  r"(?:will\s+not|won't|won’t|cannot|can\s+no\s+longer)\s+(?:now\s+)?(?:take\s+place|go\s+ahead|run|be\s+held)|"
+                  r"is\s+no\s+longer\s+(?:taking\s+place|going\s+ahead|running|being\s+held))\b")
+_NOTICE_SENTENCE_RX = re.compile(r"^\W*(?:" + _NOTICE_LEAD + _NOTICE_SEP + r"){0,3}" + _NOTICE_SUBJ + r"\s+(?:"
+                                 + _NOTICE_VERB + _NOTICE_STATUS + r"|" + _NOTICE_NOT_ON + r")", re.I)
+_NOTICE_BARE_RX = re.compile(r"^\W*(?:(?:this\s+)?" + _NOTICE_NOUN + r"\s+)?(?:cancell?ed|postponed|called\s+off)"
+                             r"(?:\s+indefinitely)?\W*$", re.I)
+_NOTICE_COND_RX = re.compile(r"\b(?:if|unless|whether|in\s+case|in\s+the\s+(?:unlikely\s+)?event|subject\s+to|"
+                             r"provided(?:\s+that)?|otherwise)\b", re.I)
+# a FUTURE statement ("will be cancelled") is conditional with these words too ("... will be cancelled when numbers are low")
+_NOTICE_FUTURE_COND_RX = re.compile(r"\b(?:when|whenever|should|once)\b", re.I)
+_NOTICE_POLICY_RX = re.compile(r"\b(?:refund\w*|reimburs\w*|repaid|repay\w*|polic(?:y|ies)|terms|conditions\s+of|"
+                               r"cancellation\s+(?:fee|charge)s?|admin(?:istration)?\s+(?:fee|charge)s?|fees?\s+(?:will\s+be\s+|are\s+|"
+                               r"is\s+)?(?:returned|refunded|credited)|money\s+back|credit\s+note|transfer\s+(?:your|the)\s+"
+                               r"(?:place|booking|registration))\b", re.I)
+_NOTICE_PAST_RX = re.compile(r"\b(?:last\s+year|previous(?:ly)?|years?\s+ago|past\s+(?:year|edition)s?|returns?|returning|"
+                             r"will\s+return|is\s+back|was\s+(?:also\s+)?cancell?ed\s+in)\b", re.I)
+_NOTICE_STILL_ON_RX = re.compile(r"\b(?:will\s+(?:now\s+|still\s+|instead\s+)?(?:go\s+ahead|take\s+place|run|proceed|be\s+held|"
+                                 r"be\s+delivered|be\s+going\s+ahead|be\s+(?:run|hosted|streamed)|move|be\s+moved)|go(?:es|ing)?\s+ahead|"
+                                 r"as\s+planned|(?:moved|move|moving|switched|switching|transferred)\s+(?:to\s+)?(?:online|virtual|a\s+virtual|"
+                                 r"an\s+online)|now\s+(?:be\s+)?(?:held\s+|running\s+|taking\s+place\s+)?(?:online|virtually)|"
+                                 r"(?:held|run|delivered|hosted)\s+(?:online|virtually)|(?:online|virtually)\s+instead|instead|"
+                                 r"still\s+(?:on|running|going\s+ahead|taking\s+place))\b", re.I)
+_NOTICE_NEGATED_RX = re.compile(r"\b(?:not|no\s+longer|never|won't|won’t|cannot|can't|can’t)\b(?:\s+\w+){0,4}", re.I)
+_NOTICE_PARTIAL_RX = re.compile(r"\b(?:venue|location|site|campus|centre|center|city|day|days|stream|session|sessions|element|"
+                                r"part|component|members|delegates|attendees)\s+only\b|\bonly\s+(?:at|in|for|on)\b|"
+                                r"\bfor\s+(?:non-?members|members|in-person|face-to-face|online|virtual|overseas|international|"
+                                r"some|certain|non-?member)\b|\b(?:in-person|face-to-face|physical|online|virtual|social)\s+"
+                                r"(?:element|part|component|attendance|option|programme|sessions?|dinner)\b", re.I)
+_NOTICE_RESCHEDULED_RX = re.compile(r"\bpostponed\s+(?:to|until|till|from|and\s+(?:will|is)|for)\s+(?!further\s+notice)|"
+                                    r"\b(?:rescheduled|re-scheduled|new\s+dates?|moved\s+to\s+\d|now\s+(?:be\s+)?(?:held|take\s+place|"
+                                    r"run)\s+on)\b", re.I)
+_NOTICE_YEAR_RX = re.compile(r"\b((?:19|20)\d\d)\b")
+_NOTICE_PART_NOUNS = frozenset({"workshop", "webinar", "seminar", "masterclass", "master class", "course", "study day",
+                                "training", "session", "bootcamp", "boot camp", "teaching day", "update day"})
+_NOTICE_WHOLE_NOUN_RX = re.compile(r"\b(?:conference|congress|meeting|symposium|summit|forum|festival|expo|convention)\b", re.I)
+_NOTICE_SENTENCE_MAX = 250
+_NOTICE_MAX = 300
+_CONTENT_BLOCK_TAGS = frozenset({"h1", "h2", "h3", "h4", "p", "strong", "b", "div", "section"})
+_CONTENT_HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4"})
+_CONTENT_SKIP_TAGS = frozenset({"script", "style", "noscript", "template", "svg", "button", "select", "option", "textarea",
+                                "form", "iframe"})
+_CONTENT_CHROME_TAGS = frozenset({"nav", "header", "footer", "aside"})
+_CONTENT_CHROME_CLASS_RX = re.compile(r"\b[\w-]*(?:nav|menu|breadcrumb|footer|sidebar|cookie|consent|gdpr|related|teaser|"
+                                      r"newsletter|popup|modal)[\w-]*\b", re.I)
+# grid-layout class tokens ("row", "col-md-8" ...) are not list rows: they wrap whole pages (Bootstrap / Foundation)
+_GRID_TOKEN_RX = re.compile(r"^(?:row|rows|row-cols-\S+|no-gutters|g[xy]?-\d+|columns?|col(?:-\S+)?|grid|container(?:-\S+)?)$",
+                            re.I)
+_CONTENT_BLOCKS_MAX = 40
+_CONTENT_BLOCK_CHARS = 600
+CANCEL_NOTICE = "notice"
 CANCEL_KEPT_LIVE_SESSIONS = "kept_live_sessions"
 
 
-def cancel_verdict(html: Optional[str], hub: bool = False) -> Optional[str]:
-    """OB-T1 (owner 2026-12-12, HIGH): None (the page says nothing about the whole event being cancelled), 'cancelled', or
-    CANCEL_KEPT_LIVE_SESSIONS.
+def _notice_text(text: str) -> str:
+    """The stored form of a notice: trimmed, whitespace-collapsed, cut at 300 characters."""
+    return re.sub(r"\s+", " ", str(text or "")).strip()[:_NOTICE_MAX]
 
-    A whole-event statement is the page's <title> or first <h1> saying cancelled, or (RD6 N1) a top-level status banner about
-    the whole event (_event_banner; an unambiguous sentence included). A COURSE HUB - `hub` (the extractor marks the source:
-    ALWAYS_REDETAIL / SOURCE_TYPE 'course_hub') or (FX2 B1b) a page that lists >= 2 session rows with different future dates -
-    is cancelled only when the page says so AND no upcoming session remains listed (a list / table / session row with a date
-    from today on that is not itself cancelled); while one does, the hub is KEPT (CANCEL_KEPT_LIVE_SESSIONS: the caller keeps
-    the row and flags it). A page that is not a hub (a single-date event: its own date / ticket / registration rows are not
-    sessions, RSM #1596) is cancelled by the statement, as before."""
-    if not html or not isinstance(html, str):
+
+def _notice_sentences(text: str) -> List[str]:
+    """`text` split into sentences (after . ! ? ; followed by a space)."""
+    return [s.strip() for s in re.split(r"(?<=[.!?;])\s+", text or "") if s and s.strip()]
+
+
+def _still_on(sentence: str) -> bool:
+    """The sentence says the event still runs (negated phrases - "will not go ahead" - removed first)."""
+    return bool(_NOTICE_STILL_ON_RX.search(_NOTICE_NEGATED_RX.sub(" ", sentence or "")))
+
+
+def _past_edition(sentence: str) -> bool:
+    from datetime import date as _date
+    if _NOTICE_PAST_RX.search(sentence or ""):
+        return True
+    return any(int(y) < _date.today().year for y in _NOTICE_YEAR_RX.findall(sentence or ""))
+
+
+def notice_sentence(sentence: str, page_heading: str = "") -> bool:
+    """True when ONE sentence states the whole event is cancelled / postponed (the D3-T1 rules above). `page_heading` = the
+    page's title + first h1 (a "the workshop ..." sentence on a page whose heading names a conference is a sub-event)."""
+    s = re.sub(r"\s+", " ", sentence or "").strip()
+    if not s or len(s) > _NOTICE_SENTENCE_MAX:
+        return False
+    m = _NOTICE_SENTENCE_RX.match(s)
+    if not m:
+        return False
+    if (_NOTICE_COND_RX.search(s) or _NOTICE_POLICY_RX.search(s) or _past_edition(s) or _still_on(s)
+            or _NOTICE_PARTIAL_RX.search(s) or _NOTICE_RESCHEDULED_RX.search(s)):
+        return False
+    if (m.group("verb") or "").lower().startswith("will") and _NOTICE_FUTURE_COND_RX.search(s):
+        return False
+    noun = re.sub(r"\s+", " ", (m.group("noun") or "").lower())
+    det = (m.group("det") or "").lower()
+    if (det in ("the",) and noun in _NOTICE_PART_NOUNS and page_heading
+            and _NOTICE_WHOLE_NOUN_RX.search(page_heading) and noun not in page_heading.lower()):
+        return False       # "the workshop has been cancelled" on the "Annual Conference 2030" page: a sub-event (Level 2)
+    return True
+
+
+def _block_notice(text: str, *, allow_bare: bool, page_heading: str = "") -> Optional[str]:
+    """The notice a block's text carries, else None. A bare status word counts only as the WHOLE text of a banner block or
+    heading (`allow_bare`); every other notice is a single whole-event sentence, unless another sentence of the same block
+    says the event (still) goes ahead."""
+    t = re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s+", " ", text or "")).strip()   # text nodes joined with spaces
+    if not t:
         return None
+    if allow_bare and len(t) <= 60 and _NOTICE_BARE_RX.match(t):
+        return _notice_text(t)
+    sentences = _notice_sentences(t)
+    hits = [s for s in sentences if notice_sentence(s, page_heading)]
+    if not hits:
+        return None
+    if any(_still_on(s) for s in sentences if s not in hits):
+        return None        # "The workshop has been cancelled. The conference will go ahead as planned."
+    return _notice_text(hits[0])
+
+
+def _scan_content_blocks(html: str) -> List[tuple]:
+    """[(tag, text)] of the page's main content blocks (h1-h4, p, strong / b, div / section) in document order: never text
+    inside nav / header / footer / aside, a list / table / session / card container (_LISTISH_*, grid-layout tokens like
+    Bootstrap's "row" ignored), a menu / cookie / related-items block, or a script / form. Each block holds its whole
+    (non-excluded) text; a block over 600 characters (a page wrapper) is dropped; duplicates are kept once; at most the first
+    40 blocks."""
+    from html.parser import HTMLParser
+
+    class _Scan(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.stack: List[tuple] = []          # (tag, excluded, block index or None)
+            self.blocks: List[list] = []          # [tag, [parts]]
+
+        def handle_starttag(self, tag, attrs):
+            tag = tag.lower()
+            if tag in _VOID_TAGS:
+                return
+            raw = " ".join(v or "" for k, v in attrs if k in ("class", "id"))
+            cls = " ".join(t for t in raw.split() if not _GRID_TOKEN_RX.match(t))
+            excluded = (tag in _CONTENT_SKIP_TAGS or tag in _CONTENT_CHROME_TAGS or tag in _LISTISH_TAGS
+                        or bool(_LISTISH_CLASS_RX.search(cls)) or bool(_CONTENT_CHROME_CLASS_RX.search(cls)))
+            b = None
+            if not excluded and tag in _CONTENT_BLOCK_TAGS and not any(e[1] for e in self.stack):
+                self.blocks.append([tag, []])
+                b = len(self.blocks) - 1
+            self.stack.append((tag, excluded, b))
+
+        def handle_endtag(self, tag):
+            tag = tag.lower()
+            for i in range(len(self.stack) - 1, -1, -1):
+                if self.stack[i][0] == tag:
+                    del self.stack[i:]
+                    return
+
+        def handle_data(self, data):
+            if any(e[1] for e in self.stack):
+                return
+            for _t, _x, b in self.stack:
+                if b is not None:
+                    self.blocks[b][1].append(data)
+
+    p = _Scan()
+    try:
+        p.feed(html)
+        p.close()
+    except Exception:  # noqa: BLE001 - whatever parsed is used
+        pass
+    out, seen = [], set()
+    for tag, parts in p.blocks:
+        t = re.sub(r"\s+", " ", " ".join(parts)).strip()
+        if not t or len(t) > _CONTENT_BLOCK_CHARS or t in seen:
+            continue
+        seen.add(t)
+        out.append((tag, t))
+        if len(out) >= _CONTENT_BLOCKS_MAX:
+            break
+    return out
+
+
+def _title_and_h1(html: str) -> List[str]:
     import html as _html
+
     def _txt(frag):
         return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", frag))).strip()
     texts = []
+    m = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
+    if m:
+        texts.append(_txt(m.group(1)))
+    m = re.search(r"<h1\b[^>]*>(.*?)</h1>", html, re.I | re.S)
+    if m:
+        texts.append(_txt(m.group(1)))
+    return texts
+
+
+def find_cancel_notice(html: Optional[str], banners: Optional[List[str]] = None) -> Optional[str]:
+    """The page's first cancellation NOTICE (the sentence as found, <= 300 chars), else None: the status banners (first 20),
+    then the main content blocks (first 40), then a plain "postponed" in the <title> / first <h1>. Never raises."""
+    if not html or not isinstance(html, str):
+        return None
     try:
-        m = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
-        if m:
-            texts.append(_txt(m.group(1)))
-        m = re.search(r"<h1\b[^>]*>(.*?)</h1>", html, re.I | re.S)
-        if m:
-            texts.append(_txt(m.group(1)))
+        heads = _title_and_h1(html)
+        heading = " ".join(heads)
+        if banners is None:
+            banners, _rows = _scan_status_blocks(html)
+        for t in banners[:20]:
+            n = _block_notice(t, allow_bare=True, page_heading=heading)
+            if n:
+                return n
+        for tag, t in _scan_content_blocks(html):
+            n = _block_notice(t, allow_bare=tag in _CONTENT_HEADING_TAGS, page_heading=heading)
+            if n:
+                return n
+        for t in heads:
+            # D3-T1: "postponed" (not "indefinitely") in the title / h1 is no cancelled heading - a notice only
+            if (len(t) <= 300 and re.search(r"\bpostponed\b", t, re.I) and not _NOTICE_COND_RX.search(t)
+                        and not _NOTICE_FUTURE_COND_RX.search(t) and not _NOTICE_RESCHEDULED_RX.search(t)
+                    and not _past_edition(t)):
+                return _notice_text(t)
     except Exception:  # noqa: BLE001
         return None
-    heading = any(_CANCELLED_RX.search(t) and not _CANCEL_NEGATED_RX.search(t) for t in texts if len(t) <= 300)
+    return None
+
+
+def cancel_reading(html: Optional[str], hub: bool = False) -> tuple:
+    """D3-T1 (owner 2026-12-13): (verdict, sentence).
+
+    verdict 'cancelled' (the caller archives: PageGone) ONLY when the page's <title> or first <h1> says the event is cancelled
+    (_CANCELLED_RX, not negated) - except a COURSE HUB the extractor marks (`hub`: ALWAYS_REDETAIL / SOURCE_TYPE 'course_hub')
+    that still lists an upcoming session: CANCEL_KEPT_LIVE_SESSIONS (kept + flagged, owner 2026-12-12). A page-detected
+    "hub" (dated rows only) is not one: a cancelled heading archives it (OB-R1 B1: sidebars / programme tables).
+    verdict CANCEL_NOTICE when a status banner or a body sentence states the whole event is cancelled / postponed
+    (find_cancel_notice): the row is KEPT live and flagged, never archived, whatever the wording. None otherwise.
+    `sentence` = the heading or notice text (trimmed, whitespace-collapsed, <= 300 chars), None with verdict None."""
+    if not html or not isinstance(html, str):
+        return None, None
+    try:
+        heads = _title_and_h1(html)
+    except Exception:  # noqa: BLE001
+        return None, None
+    heading = next((t for t in heads if len(t) <= 300 and _CANCELLED_RX.search(t) and not _CANCEL_NEGATED_RX.search(t)), None)
     try:
         banners, rows = _scan_status_blocks(html)
     except Exception:  # noqa: BLE001
         banners, rows = [], []
-    event_banners = [t for t in banners[:20] if _event_banner(t)]
-    if not heading and not event_banners:
-        return None
-    if hub:
-        # an extractor-marked course hub: archived only when no upcoming session remains listed (owner 2026-12-12)
-        return CANCEL_KEPT_LIVE_SESSIONS if _has_live_session_rows(rows) else "cancelled"
-    # OB-R1 B1: NOT a marked hub - a cancelled <title>/<h1> or an unambiguous whole-event sentence always wins (a sidebar of
-    # other events or a two-day programme table is not a course hub, RSM #1596 class); only an ambiguous banner ("Cancelled")
-    # on a page that lists >= 2 session rows with different future dates is kept (and flagged)
-    if heading or any(_unambiguous_event_banner(t) for t in event_banners):
-        return "cancelled"
-    if _lists_hub_sessions(rows):
-        return CANCEL_KEPT_LIVE_SESSIONS
-    return "cancelled"
+    if heading:
+        if hub and _has_live_session_rows(rows):
+            return CANCEL_KEPT_LIVE_SESSIONS, _notice_text(heading)
+        return "cancelled", _notice_text(heading)
+    notice = find_cancel_notice(html, banners)
+    if notice:
+        return CANCEL_NOTICE, notice
+    return None, None
+
+
+def cancel_verdict(html: Optional[str], hub: bool = False) -> Optional[str]:
+    """None, 'cancelled' (a cancelled <title> / first <h1>: archived), CANCEL_KEPT_LIVE_SESSIONS (a marked course hub with a
+    cancelled heading that still lists an upcoming session: kept + flagged) or CANCEL_NOTICE (a banner / body notice: kept
+    + flagged, never archived). See cancel_reading."""
+    return cancel_reading(html, hub=hub)[0]
 
 
 def page_cancelled(html: Optional[str], hub: bool = False) -> bool:
-    """True when cancel_verdict says 'cancelled' (the page says the whole event is cancelled and, for a course hub, no
-    upcoming session remains listed). `hub`: the extractor marks the source as a course hub."""
+    """True when cancel_verdict says 'cancelled' (the title / first h1 says the whole event is cancelled and, for a marked
+    course hub, no upcoming session remains listed)."""
     return cancel_verdict(html, hub=hub) == "cancelled"
 
 
@@ -689,6 +886,7 @@ class AgentLoop:
         capture_cm = _ev.capture_pages() if getattr(self, "contract", False) else nullcontext([])
         captured = capture_cm.__enter__()
         hub_cancel_kept = None
+        cancel_notice = None       # D3-T1: None = the own page was not read here; "" = read, no notice; text = the notice
         try:
             from extractors import http_fetch as _hf
             unreach0 = len(_hf.unreachable_answers)
@@ -702,16 +900,6 @@ class AgentLoop:
                 if why:
                     # OB-T1: a 5xx / a redirect to the site's error page - every source: nothing is read off that page
                     raise PageUnreachable(why)
-                if getattr(self, "contract", False):
-                    hub = (getattr(self.extractor, "ALWAYS_REDETAIL", False) is True
-                           or getattr(self.extractor, "SOURCE_TYPE", None) == "course_hub")
-                    verdict = cancel_verdict(self._held_page()[0], hub=hub)
-                    if verdict == "cancelled":
-                        raise PageGone("page says the event is cancelled")
-                    if verdict == CANCEL_KEPT_LIVE_SESSIONS:
-                        # OB-T1 C: a course hub is never archived while an upcoming session is still listed on its page
-                        hub_cancel_kept = "page shows a cancelled notice but still lists upcoming sessions; hub kept"
-                        logger.warning(f"  {title_short}: {hub_cancel_kept} ({booking_url})")
                 # Let a client-side page draw before it is snapshotted (bounded, adaptive: ~1 s for a page that is
                 # already complete). The snapshot is the description reader's source text.
                 try:
@@ -723,6 +911,23 @@ class AgentLoop:
                 # (ESMO, RCOG, RCR, RCEM, SAM, SITC ...) walk the shared browser to registration / venue / abstract
                 # sub-pages and never come back (FV-B H1).
                 pre_html, pre_url = self._held_page()
+                if pre_html:
+                    # D3-T1 (owner 2026-12-13): only a cancelled <title> / first <h1> archives (contract sources: PageGone);
+                    # a banner / body notice keeps the row live and sets its cancel_notice (every source, contract on or off)
+                    hub = (getattr(self.extractor, "ALWAYS_REDETAIL", False) is True
+                           or getattr(self.extractor, "SOURCE_TYPE", None) == "course_hub")
+                    verdict, sentence = cancel_reading(pre_html, hub=hub)
+                    if verdict == "cancelled" and getattr(self, "contract", False):
+                        raise PageGone("page title / heading says the event is cancelled")
+                    if verdict == CANCEL_KEPT_LIVE_SESSIONS:
+                        # OB-T1 C: a course hub is never archived while an upcoming session is still listed on its page
+                        hub_cancel_kept = "page shows a cancelled notice but still lists upcoming sessions; hub kept"
+                        logger.warning(f"  {title_short}: {hub_cancel_kept} ({booking_url})")
+                    # a contract-off source never archived on its page's wording: its cancelled heading is a notice too
+                    cancel_notice = sentence if verdict is not None and sentence else ""
+                    if verdict == CANCEL_NOTICE:
+                        logger.warning(f"  {title_short}: cancellation notice on the own page, row kept live "
+                                       f"({sentence!r}; {booking_url})")
                 guard = _LeaveGuard(self.browser, (booking_url, pre_url))
                 guard.install()
                 try:
@@ -751,6 +956,8 @@ class AgentLoop:
             merged = self._merge_shell_and_detail(shell, detail)
             if hub_cancel_kept:
                 merged["_hub_cancel_kept"] = hub_cancel_kept
+            if cancel_notice is not None:
+                merged["_cancel_notice"] = cancel_notice
             if page_html:
                 merged["_page_html"], merged["_page_url"] = page_html, page_url
             if getattr(self, "contract", False):

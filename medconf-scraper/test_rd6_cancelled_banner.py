@@ -1,5 +1,6 @@
 """RD6 (N1): a session-level "Cancelled" badge must not make a whole course page an error page (14 days unlisted -> the live
-hub would be archived). A banner counts only when it is about the WHOLE event and no future session row is still listed."""
+hub would be archived). A banner counts only when it is about the WHOLE event and no future session row is still listed.
+D3-T1 (owner 2026-12-13): a whole-event banner is a NOTICE (kept + flagged), never an error page."""
 import pytest
 
 from llm_agent import page_cancelled
@@ -47,9 +48,13 @@ def test_rd6_n1_session_level_cancelled_is_a_normal_read(html):
     "<html><body><h1>Course</h1><aside class='notice'>This course has been cancelled</aside>"
     "<ul><li>10 March 2020 Leeds</li></ul></body></html>",
 ])
-def test_rd6_n1_whole_event_banner_is_an_error_page(html):
-    assert page_cancelled(html)
-    assert _read(True, html, 200).get("_detail_error_page") is True
+def test_rd6_n1_whole_event_banner_is_a_notice_never_an_error_page(html):
+    # D3-T1 (owner 2026-12-13): was `page_cancelled(html)` and `_detail_error_page is True` (the banner archived). A banner
+    # never archives now: the row is kept live and its cancel_notice is set (flagged + reported)
+    from llm_agent import CANCEL_NOTICE, cancel_verdict
+    assert not page_cancelled(html) and cancel_verdict(html) == CANCEL_NOTICE
+    merged = _read(True, html, 200)
+    assert not merged.get("_detail_error_page") and merged["_cancel_notice"]
 
 
 def test_rd6_n1_title_and_h1_rules_unchanged():
