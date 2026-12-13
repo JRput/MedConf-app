@@ -171,6 +171,10 @@ _BANNER_TAGS = frozenset({"div", "p", "section", "aside"})
 _BANNER_CLASS_RX = re.compile(r"banner|alert|notice|status|cancel", re.I)
 _LISTISH_TAGS = frozenset({"li", "ul", "ol", "tr", "td", "th", "table", "tbody", "dl", "dd", "dt"})
 _LISTISH_CLASS_RX = re.compile(r"session|date|slot|occurrence|item|card|row|list|course-run|instance|schedule|timetable", re.I)
+_EVENT_NOUN_RX = re.compile(r"\b(?:this|the)\s+(?:event|conference|congress|meeting|symposium|summit|course|workshop|webinar|"
+                            r"programme|program|day)\b|\b(?:event|conference|congress|meeting|symposium|summit|course|"
+                            r"workshop|webinar)\s+(?:has\s+been\s+|is\s+|was\s+)?(?:cancell?ed|postponed)\b", re.I)
+_BARE_STATUS_RX = re.compile(r"^\W*(?:cancell?ed|postponed\s+indefinitely|indefinitely\s+postponed)\W*$", re.I)
 _MONTH_WORDS = (r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|"
                 r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?")
 _SESSION_WORD_RX = re.compile(r"\d|\b(?:sessions?|dates?|times?|slots?|cohorts?|runs?|intakes?|module|day\s+\d|am|pm|"
@@ -261,98 +265,21 @@ def _scan_status_blocks(html: str):
     return banners, [norm(t) for t in p.rows]
 
 
-# D2-FXA (owner 2026-12-13; blind review of D2-T3): a status banner is read SENTENCE BY SENTENCE
-# (_cancel_sentences: split after . ! ? followed by a space or the end - Level 2, recorded). One sentence decides; another
-# sentence of the same banner never cancels it out and never makes it count ("This event has been cancelled. All delegates
-# will receive a full refund." archives: the status sentence itself carries no refund wording).
-# A sentence about the event's status (exactly one "cancelled" / "postponed", <= 120 characters) NEVER counts when it
-# carries, ANYWHERE in it (Level 2 word lists, recorded):
-#   - a condition: if, unless, where, when(ever), in case, in the (unlikely) event, subject to, provided that, "should the /
-#     this / it / we ..." ("Notice: should the course be cancelled, we will contact you"; "The course will be cancelled if
-#     minimum numbers are not reached"; "Please note the course will be cancelled when numbers are too low");
-#   - a hedge (may / might / could / can / would be, reserves the right) or a negation (not, never, cannot, no longer, n't);
-#   - a past-edition marker: last year / time / edition / month, previous(ly), prior year / edition, return(s) in / this /
-#     next / for / on, returning, back in / this / next, COVID-19, pandemic, coronavirus ("Please note the event was
-#     cancelled last year but returns this autumn");
-#   - a session / date word (a written date means the extractor reads that date instead; RD6 N1).
-# What is left is judged by its SUBJECT (_WHOLE_EVENT_RX): "this / the" + an event word directly, after an optional short
-# lead-in ("Unfortunately", "We regret (that)", "We are sorry (but / to announce)", "Regrettably", "Please note (that)", or
-# any short clause ending in , : ; or a dash that names no event: "Due to unforeseen circumstances, ..."); or a bare event
-# word ("Event cancelled"); or the bare status word ("Cancelled"). A NAMED event ("Unfortunately the BSG meeting has been
-# cancelled", "This year's conference has been cancelled") never counts: it is kept and flagged (unclear wording).
-# Verdict of one sentence (_sentence_verdict):
-#   'unambiguous' - "this / the" + event word + has (now) been / has had to be / is (now) / was + cancelled / postponed
-#                   indefinitely; "will (now) be cancelled" only when the status word ends the sentence;
-#   'banner'      - the short RD6 N1 shapes ("Cancelled", "Event cancelled ..."): archive a single-date page; on a page that
-#                   lists >= 2 session rows with different future dates the row is kept (CANCEL_KEPT_LIVE_SESSIONS);
-#   'policy'      - a whole-event / leading-status sentence that itself carries refund / policy / terms wording
-#                   ("Unfortunately this course has been cancelled and all delegates will be refunded", "Cancelled: refunds
-#                   will be processed automatically"): kept + flagged;
-#   'postponed'   - plain "postponed" about the event (foreman, HIGH: a postponed banner often sits beside a "New dates"
-#                   block and the event is still on): kept + flagged; "postponed indefinitely" counts like cancelled;
-#   'unclear'     - kept + flagged: a named event, an insufficient / minimum / low numbers reason, "will be cancelled ..."
-#                   with more words after the status, a banner longer than 300 characters, or a banner that says the event
-#                   still goes ahead / is not cancelled / has new dates.
-# A conditional / hedged / negated / past-edition sentence is not a notice at all (None, no flag): "If this event has been
-# cancelled, you will receive a full refund".
-_CANCEL_SENTENCE_SPLIT_RX = re.compile(r"(?<=[.!?])\s+")
-_CANCEL_CONDITION_RX = re.compile(
-    r"\b(?:if|unless|where|when(?:ever)?|in\s+case|in\s+the\s+(?:unlikely\s+)?event|subject\s+to|provided\s+that)\b|"
-    r"\bshould\s+(?:the|this|it|an?|any|we|you|there|numbers?|fewer|less)\b|^\W*should\b", re.I)
-_CANCEL_HEDGE_RX = re.compile(r"\b(?:may|might|could|can|would)\s+(?:be|have\s+been)\b|\bin\s+the\s+unlikely\s+event\b|"
+# D2-T3 (owner 2026-12-13): a text that starts with a condition ("If ...", "Should ...", "In the event ...") or carries
+# hedge / refund / policy wording is never a statement that the event IS cancelled ("If this event has been cancelled, you
+# will receive a full refund", "This event may be cancelled", "Bookings cancelled after the event starts are not refunded").
+# Plain "conditions" is not on the list: "cancelled due to adverse weather conditions" is a real notice.
+_CANCEL_CONDITIONAL_RX = re.compile(r"^\W*(?:if|should|unless|in\s+case|in\s+the\s+(?:unlikely\s+)?event)\b", re.I)
+_CANCEL_HEDGE_RX = re.compile(r"\b(?:may|might|could|can)\s+(?:be|have\s+been)\b|\bin\s+the\s+unlikely\s+event\b|"
                               r"\breserves?\s+the\s+right\b", re.I)
-_CANCEL_NEGATION_RX = re.compile(r"\b(?:not|never|cannot|no\s+longer)\b|n['’]t\b", re.I)
-_CANCEL_PAST_EDITION_RX = re.compile(
-    r"\b(?:last\s+(?:year|time|edition|month)|previous(?:ly)?|prior\s+(?:year|edition)|returns?\s+(?:in|this|next|for|on)|"
-    r"returning|back\s+(?:in|this|next)|covid(?:-?19)?|pandemic|coronavirus)\b", re.I)
 _CANCEL_POLICY_RX = re.compile(r"\b(?:refunds?|refunded|refundable|non-refundable|polic(?:y|ies)|"
                                r"terms\s*(?:and|&)\s*conditions|t\s*&\s*cs?|terms\s+of\s+(?:booking|registration|sale|business)|"
                                r"conditions\s+(?:of\s+(?:booking|registration|sale)|apply))\b", re.I)
-# a reason that is often a rule rather than a notice ("cancelled due to insufficient bookings"): never archives, flagged
-_CANCEL_DOUBT_RX = re.compile(r"\b(?:insufficient|minimum\s+numbers?|low\s+(?:numbers?|uptake|bookings?|registrations?))\b",
-                              re.I)
-# banner-level: the event still runs / is not cancelled / has new dates -> never archives, flagged
-_CANCEL_STILL_ON_RX = re.compile(
-    r"\b(?:go(?:es|ing)?\s+ahead|as\s+planned|still\s+(?:take|taking|go|going|run|running|be|being)|unaffected|"
-    r"not\s+(?:be(?:en)?\s+)?(?:affected|cancell?ed|postponed)|will\s+continue|re-?scheduled|new\s+dates?)\b", re.I)
-_CANCEL_LEAD_IN = (r"(?:unfortunately|regrettably|sadly|"
-                   r"we\s+regret(?:\s+(?:that|to\s+(?:announce|inform\s+you|advise\s+you)\s+that))?|"
-                   r"we(?:\s+are|['’]re)\s+sorry(?:\W+but|\s+to\s+(?:announce|inform\s+you|say)(?:\s+that)?)?|"
-                   r"please\s+note(?:\s+that)?)\W+")
-_CANCEL_EVENT_WORDS = (r"event|conference|congress|meeting|symposium|summit|course|workshop|webinar|programme|program|"
-                       r"study\s+day|masterclass|master\s+class")
-_CANCEL_EVENT_WORD_RX = re.compile(r"\b(?:" + _CANCEL_EVENT_WORDS + r")\b", re.I)
-_CANCEL_VERB = r"has\s+(?:now\s+)?been|has\s+had\s+to\s+be|is(?:\s+now)?|was|will(?:\s+now)?\s+be"
-_CANCEL_STATUS = r"cancell?ed|postponed(?:\s+indefinitely)?|indefinitely\s+postponed"
-_WHOLE_EVENT_RX = re.compile(
-    r"^\W*(?P<prefix>[^,:;.!?–—]{1,60}?\s*[,:;–—]\s+|[^,:;.!?–—]{1,60}?\s+-\s+)??(?P<lead>" + _CANCEL_LEAD_IN + r")?"
-    r"(?:(?P<det>this|the)\s+)?(?P<ev>" + _CANCEL_EVENT_WORDS + r")\s+(?:(?P<verb>" + _CANCEL_VERB + r")\s+)?"
-    r"(?P<status>" + _CANCEL_STATUS + r")\b(?P<rest>.*)$", re.I | re.S)
-_NAMED_STATUS_RX = re.compile(r"\b(?:" + _CANCEL_EVENT_WORDS + r")\s+(?:(?:" + _CANCEL_VERB + r")\s+)?(?:" + _CANCEL_STATUS
-                              + r")\b", re.I)
-_LEADING_STATUS_RX = re.compile(r"^\W*(?:" + _CANCEL_STATUS + r")\b", re.I)
-_BARE_SENTENCE_STATUS_RX = re.compile(r"^\W*(?:" + _CANCEL_STATUS + r")\W*$", re.I)
-_INDEFINITE_RX = re.compile(r"\bindefinitely\b", re.I)
-_SENTENCE_STATUS_RX = re.compile(r"\b(?:cancell?ed|postponed)\b", re.I)
-_BANNER_MAX = 300           # Level 2: a longer "banner" block may flag, never archive
-_SENTENCE_MAX = 120
-
-# verdict priority inside one banner (and across banners for the kept flag)
-_ARCHIVE_VERDICTS = ("unambiguous", "banner")
-_FLAG_VERDICTS = ("policy", "postponed", "unclear")
-
-
-def _cancel_sentences(text: str) -> List[str]:
-    """D2-FXA (Level 2): the sentences of a banner text - split after . ! ? followed by whitespace (or the end)."""
-    return [s.strip() for s in _CANCEL_SENTENCE_SPLIT_RX.split(text or "") if s and s.strip()]
 
 
 def _cancel_hedged(text: str) -> bool:
-    """A conditional / hedged / negated / past-edition text: never a statement that THIS event IS cancelled (D2-FXA:
-    the words count anywhere in the text, not only at its start)."""
-    t = text or ""
-    return bool(_CANCEL_CONDITION_RX.search(t) or _CANCEL_HEDGE_RX.search(t) or _CANCEL_NEGATION_RX.search(t)
-                or _CANCEL_PAST_EDITION_RX.search(t))
+    """A conditional / hedged text: never about the event being cancelled (D2-T3)."""
+    return bool(_CANCEL_CONDITIONAL_RX.match(text or "") or _CANCEL_HEDGE_RX.search(text or ""))
 
 
 def _cancel_policy_wording(text: str) -> bool:
@@ -360,84 +287,25 @@ def _cancel_policy_wording(text: str) -> bool:
     return bool(_CANCEL_POLICY_RX.search(text or ""))
 
 
-def _sentence_verdict(sentence: str) -> Optional[str]:
-    """D2-FXA: None | 'unambiguous' | 'banner' | 'policy' | 'postponed' | 'unclear' for ONE sentence (see the block above)."""
-    s = (sentence or "").strip()
-    if not s or len(s) > _SENTENCE_MAX:
-        return None
-    statuses = _SENTENCE_STATUS_RX.findall(s)
-    if len(statuses) != 1:
-        return None
-    if _CANCEL_NEGATED_RX.search(s) or _cancel_hedged(s) or _SESSION_WORD_RX.search(s):
-        return None
-    postponed_plain = statuses[0].lower() == "postponed" and not _INDEFINITE_RX.search(s)
-    m = _WHOLE_EVENT_RX.match(s)
-    if m and m.group("prefix") and _CANCEL_EVENT_WORD_RX.search(m.group("prefix")):
-        m = None                                    # the lead-in clause names an event: not "this" event for sure
-    if not m:
-        if _LEADING_STATUS_RX.match(s):
-            if _cancel_policy_wording(s):
-                return "policy"                     # "Cancelled: refunds will be processed automatically"
-            if _BARE_SENTENCE_STATUS_RX.match(s):
-                return "postponed" if postponed_plain else "banner"
-            return None                             # "Cancelled: Leeds." - a list item, as before
-        if _NAMED_STATUS_RX.search(s) and not _cancel_policy_wording(s):
-            return "postponed" if postponed_plain else "unclear"   # "the BSG meeting has been cancelled"
-        return None                                 # a general rule ("courses cancelled by us are refunded")
-    if postponed_plain:
-        return "postponed"
-    if _cancel_policy_wording(s):
-        return "policy"
-    if _CANCEL_DOUBT_RX.search(s):
-        return "unclear"
-    verb = (m.group("verb") or "").lower()
-    if verb.startswith("will") and re.search(r"\w", m.group("rest") or ""):
-        return "unclear"                            # "will be cancelled ..." with more after the status word
-    if m.group("det") and verb:
-        return "unambiguous"
-    return "banner"
-
-
-def _rank(verdict: Optional[str]) -> int:
-    order = _ARCHIVE_VERDICTS + _FLAG_VERDICTS
-    return order.index(verdict) if verdict in order else len(order)
-
-
-def _banner_verdict(text: str) -> Optional[str]:
-    """D2-FXA: the verdict of one status banner - the strongest of its sentences' verdicts. An archive verdict on a banner
-    longer than _BANNER_MAX, or one that also says the event still goes ahead / is not cancelled / has new dates, is
-    downgraded to 'unclear' (kept + flagged). The short 'banner' shape keeps the RD6 N1 bounds on the WHOLE text (one status
-    word, no session / date word, <= 120 characters): "Cancelled. York." is a list, not a banner."""
-    if not text:
-        return None
-    vs = [v for v in (_sentence_verdict(s) for s in _cancel_sentences(text)) if v]
-    if not vs:
-        return None
-    best = min(vs, key=_rank)
-    if best == "banner" and (len(text) > _SENTENCE_MAX or len(_SENTENCE_STATUS_RX.findall(text)) != 1
-                             or _SESSION_WORD_RX.search(text)):
-        best = min((v for v in vs if v != "banner"), key=_rank, default=None)
-        if best is None:
-            return None
-    if best in _ARCHIVE_VERDICTS and (len(text) > _BANNER_MAX or _CANCEL_STILL_ON_RX.search(text)):
-        return "unclear"
-    return best
+def _event_banner_shape(text: str) -> bool:
+    """The RD6 N1 shape of a whole-event banner, before the D2-T3 refund / policy test."""
+    if (not text or len(text) > 120 or len(_CANCELLED_RX.findall(text)) != 1 or _CANCEL_NEGATED_RX.search(text)
+            or _cancel_hedged(text)):
+        return False
+    if _BARE_STATUS_RX.match(text):
+        return True
+    return bool(_EVENT_NOUN_RX.search(text)) and not _SESSION_WORD_RX.search(text)
 
 
 def _event_banner(text: str) -> bool:
-    """A banner text that states the WHOLE event is cancelled ('unambiguous' or the short 'banner' shape; _banner_verdict).
-    Never a conditional / hedged / named-event / refund-worded status sentence."""
-    return _banner_verdict(text) in _ARCHIVE_VERDICTS
-
-
-def _unambiguous_event_banner(text: str) -> bool:
-    """D2-T3 / D2-FXA: a banner with a sentence that states THIS whole event is cancelled (or postponed indefinitely)."""
-    return _banner_verdict(text) == "unambiguous"
-
-
-def _notice_with_policy_wording(text: str) -> bool:
-    """D2-T3 / D2-FXA: a banner whose status sentence itself carries refund / policy wording (kept + flagged)."""
-    return _banner_verdict(text) == "policy"
+    """A banner text that states the WHOLE event is cancelled (see the block above). D2-T3: never a conditional / hedged text
+    and never one with refund / policy wording (see _notice_with_policy_wording: such a banner keeps the row and flags it)."""
+    if (not text or len(text) > 120 or len(_CANCELLED_RX.findall(text)) != 1 or _CANCEL_NEGATED_RX.search(text)
+            or _cancel_hedged(text) or _cancel_policy_wording(text)):
+        return False
+    if _BARE_STATUS_RX.match(text):
+        return True
+    return bool(_EVENT_NOUN_RX.search(text)) and not _SESSION_WORD_RX.search(text)
 
 
 def _has_live_session_rows(rows: List[str]) -> bool:
@@ -457,6 +325,24 @@ def _has_live_session_rows(rows: List[str]) -> bool:
 _NOT_SESSION_ROW_RX = re.compile(
     r"\b(?:tickets?|pricing|prices?|deadlines?|early[\s-]?bird|available\s+until|abstracts?|"
     r"(?:registrations?|bookings?|booking)\s+(?:will\s+|is\s+|are\s+)?(?:close|closes|closed|closing|end|ends|deadline))\b", re.I)
+# D2-T3 (owner 2026-12-13): the whole-event sentence may open with a common lead-in - "Unfortunately", "Regrettably", "We
+# regret (that | to announce / inform you / advise you that)", "We are sorry (, but | to announce / inform you (that))",
+# "Please note (that)" - and covers study days / masterclasses. Level 2 (recorded): plain "postponed" counts in this sentence
+# like "cancelled" (the event is not happening on the stored date; a new date written in the text is a date word, so
+# "postponed to 12 May 2027" never matches and the extractor reads the new date instead). Conditional / hedged / refund /
+# policy texts never count (_cancel_hedged, _cancel_policy_wording). Still bounded like a banner: <= 120 characters, exactly
+# one status word, no session / date word.
+_CANCEL_LEAD_IN = (r"(?:unfortunately|regrettably|"
+                   r"we\s+regret(?:\s+(?:that|to\s+(?:announce|inform\s+you|advise\s+you)\s+that))?|"
+                   r"we(?:\s+are|['’]re)\s+sorry(?:\W+but|\s+to\s+(?:announce|inform\s+you|say)(?:\s+that)?)?|"
+                   r"please\s+note(?:\s+that)?)\W+")
+_CANCEL_EVENT_WORDS = (r"event|conference|congress|meeting|symposium|summit|course|workshop|webinar|programme|program|"
+                       r"study\s+day|masterclass|master\s+class")
+_UNAMBIGUOUS_EVENT_BANNER_RX = re.compile(
+    r"^\W*(?:" + _CANCEL_LEAD_IN + r")?(?:this|the)\s+(?:" + _CANCEL_EVENT_WORDS + r")\s+"
+    r"(?:has\s+(?:now\s+)?been|has\s+had\s+to\s+be|is(?:\s+now)?|was|will(?:\s+now)?\s+be)\s+"
+    r"(?:cancell?ed|postponed(?:\s+indefinitely)?)\b", re.I)
+_SENTENCE_STATUS_RX = re.compile(r"\b(?:cancell?ed|postponed)\b", re.I)
 
 
 def _lists_hub_sessions(rows: List[str]) -> bool:
@@ -473,60 +359,59 @@ def _lists_hub_sessions(rows: List[str]) -> bool:
     return len(firsts) >= 2
 
 
+def _unambiguous_shape(text: str) -> bool:
+    """The whole-event sentence (_UNAMBIGUOUS_EVENT_BANNER_RX) within the banner bounds, before the refund / policy test."""
+    return (bool(text) and len(text) <= 120 and len(_SENTENCE_STATUS_RX.findall(text)) == 1
+            and not _CANCEL_NEGATED_RX.search(text) and not _cancel_hedged(text) and not _SESSION_WORD_RX.search(text)
+            and bool(_UNAMBIGUOUS_EVENT_BANNER_RX.match(text)))
+
+
+def _unambiguous_event_banner(text: str) -> bool:
+    """D2-T3: a short sentence that states the WHOLE event is cancelled / postponed (see _UNAMBIGUOUS_EVENT_BANNER_RX);
+    never a conditional / hedged one, never one with refund / policy wording."""
+    return _unambiguous_shape(text) and not _cancel_policy_wording(text)
+
+
+def _notice_with_policy_wording(text: str) -> bool:
+    """D2-T3 (Level 2): a banner with the whole-event shape ("This event has been cancelled ...", "Event cancelled ...")
+    that also carries refund / policy wording. It never archives (owner: refund / policy wording never counts), but it may be
+    a real notice ("... all delegates will be refunded"), so the row is kept AND flagged for the nightly report."""
+    return (_cancel_policy_wording(text) and _event_banner_shape(text)
+            and bool(_unambiguous_shape(text) or _EVENT_STATUS_RX.search(text) or _LEADING_STATUS_RX.match(text)))
+
+
+# the status word attached to the event itself ("Event cancelled", "The conference is cancelled", "Cancelled: ...") - not
+# "Bookings cancelled after the event starts" (a policy sentence that merely names the event)
+_EVENT_STATUS_RX = re.compile(r"\b(?:" + _CANCEL_EVENT_WORDS + r")\s+(?:has\s+(?:now\s+)?been\s+|is\s+(?:now\s+)?|was\s+)?"
+                              r"(?:cancell?ed|postponed\s+indefinitely)\b", re.I)
+_LEADING_STATUS_RX = re.compile(r"^\W*(?:cancell?ed|postponed\s+indefinitely|indefinitely\s+postponed)\b", re.I)
+
+
 CANCEL_KEPT_LIVE_SESSIONS = "kept_live_sessions"
-# D2-T3 (Level 2): a whole-event cancellation sentence that itself carries refund / policy wording: kept live and flagged
+# D2-T3 (Level 2): a whole-event cancellation banner with refund / policy wording: the row is kept live and flagged
 CANCEL_KEPT_POLICY_WORDING = "kept_policy_wording"
-# D2-FXA (foreman, HIGH): a plain "postponed" notice about the event: kept live and flagged
-CANCEL_KEPT_POSTPONED = "kept_postponed"
-# D2-FXA (Level 2): a cancellation notice that may not be about this event / may be a rule: kept live and flagged
-CANCEL_KEPT_UNCLEAR = "kept_unclear_wording"
-_FLAG_VERDICT_TO_KEPT = {"policy": CANCEL_KEPT_POLICY_WORDING, "postponed": CANCEL_KEPT_POSTPONED,
-                         "unclear": CANCEL_KEPT_UNCLEAR}
 # verdict -> (contract_flags reason_code, the note logged / stored with the flag). Every kept verdict is flagged and reported.
 CANCEL_KEPT_NOTES = {
     CANCEL_KEPT_LIVE_SESSIONS: ("hub_cancel_notice_kept_live_sessions",
                                 "page shows a cancelled notice but still lists upcoming sessions; hub kept"),
     CANCEL_KEPT_POLICY_WORDING: ("cancel_notice_kept_policy_wording",
-                                 "page shows a cancellation notice with refund / policy wording; kept live"),
-    CANCEL_KEPT_POSTPONED: ("cancel_notice_kept_postponed",
-                            "page says the event is postponed (no new date read); kept live"),
-    CANCEL_KEPT_UNCLEAR: ("cancel_notice_kept_unclear_wording",
-                          "page shows a cancellation notice that may not be about this event (another event named, a "
-                          "low-numbers reason, or the event said to go ahead); kept live"),
+                                 "page shows a cancellation banner with refund / policy wording; kept live"),
 }
-
-
-_SUBEVENT_WORDS = {"workshop", "masterclass", "master class", "webinar", "symposium", "study day"}
-
-
-def _other_event_subject(banner: str, head_text: str) -> bool:
-    """D2 foreman (review note 3): True when the banner's whole-event sentence names its subject with an event word other than
-    "event" ("the workshop", "Workshop cancelled") that the page's own <title>/<h1> does not use - on a conference page a
-    cancelled workshop is a sub-event, so the page must not be archived (kept + flagged 'unclear'). "this <word>" and
-    "the event" always refer to the page's own event."""
-    for sentence in _cancel_sentences(banner or ""):
-        m = _WHOLE_EVENT_RX.match((sentence or "").strip())
-        if not m:
-            continue
-        det, ev = (m.group("det") or "").lower(), re.sub(r"\s+", " ", (m.group("ev") or "").lower())
-        if det == "this" or ev not in _SUBEVENT_WORDS:
-            return False                    # a whole-event word (event, conference, congress, meeting, course, ...) counts
-        return not re.search(r"\b" + re.escape(ev).replace(r"\ ", r"\s+") + r"s?\b", head_text or "", re.I)
-    return False
 
 
 def cancel_verdict(html: Optional[str], hub: bool = False) -> Optional[str]:
     """OB-T1 (owner 2026-12-12, HIGH): None (the page says nothing about the whole event being cancelled), 'cancelled',
-    CANCEL_KEPT_LIVE_SESSIONS, or (D2-T3 / D2-FXA) CANCEL_KEPT_POLICY_WORDING / CANCEL_KEPT_POSTPONED / CANCEL_KEPT_UNCLEAR
-    (no archive-worthy statement, but a status banner that must not sit unnoticed: kept live and flagged).
+    CANCEL_KEPT_LIVE_SESSIONS or (D2-T3) CANCEL_KEPT_POLICY_WORDING (the only cancellation banner carries refund / policy
+    wording: kept live and flagged). D2-T3: the whole-event sentence may open with a lead-in ("Unfortunately", "We regret
+    that", "We are sorry but", ...) and may say "postponed" (_UNAMBIGUOUS_EVENT_BANNER_RX).
 
-    A whole-event statement is the page's <title> or first <h1> saying cancelled, or (RD6 N1) a top-level status banner with
-    a sentence about THIS whole event (_banner_verdict 'unambiguous' / 'banner'). A COURSE HUB - `hub` (the extractor marks
-    the source: ALWAYS_REDETAIL / SOURCE_TYPE 'course_hub') or (FX2 B1b) a page that lists >= 2 session rows with different
-    future dates - is cancelled only when the page says so AND no upcoming session remains listed (a list / table / session
-    row with a date from today on that is not itself cancelled); while one does, the hub is KEPT (CANCEL_KEPT_LIVE_SESSIONS:
-    the caller keeps the row and flags it). A page that is not a marked hub is cancelled by a heading or an 'unambiguous'
-    sentence; a short 'banner' ("Cancelled") on a page with >= 2 session rows is kept (and flagged)."""
+    A whole-event statement is the page's <title> or first <h1> saying cancelled, or (RD6 N1) a top-level status banner about
+    the whole event (_event_banner; an unambiguous sentence included). A COURSE HUB - `hub` (the extractor marks the source:
+    ALWAYS_REDETAIL / SOURCE_TYPE 'course_hub') or (FX2 B1b) a page that lists >= 2 session rows with different future dates -
+    is cancelled only when the page says so AND no upcoming session remains listed (a list / table / session row with a date
+    from today on that is not itself cancelled); while one does, the hub is KEPT (CANCEL_KEPT_LIVE_SESSIONS: the caller keeps
+    the row and flags it). A page that is not a hub (a single-date event: its own date / ticket / registration rows are not
+    sessions, RSM #1596) is cancelled by the statement, as before."""
     if not html or not isinstance(html, str):
         return None
     import html as _html
@@ -547,25 +432,17 @@ def cancel_verdict(html: Optional[str], hub: bool = False) -> Optional[str]:
         banners, rows = _scan_status_blocks(html)
     except Exception:  # noqa: BLE001
         banners, rows = [], []
-    head_text = " ".join(texts)
-    verdicts = []
-    for t in banners[:20]:
-        v = _banner_verdict(t)
-        if v in _ARCHIVE_VERDICTS and _other_event_subject(t, head_text):
-            v = "unclear"                   # D2 foreman: "The workshop has been cancelled" on a CONFERENCE page - a sub-event
-        if v:
-            verdicts.append(v)
-    unambiguous = "unambiguous" in verdicts
-    if not heading and not any(v in _ARCHIVE_VERDICTS for v in verdicts):
-        flags = [v for v in verdicts if v in _FLAG_VERDICTS]
-        return _FLAG_VERDICT_TO_KEPT[min(flags, key=_rank)] if flags else None
+    event_banners = [t for t in banners[:20] if _event_banner(t) or _unambiguous_event_banner(t)]
+    if not heading and not event_banners:
+        # D2-T3: a cancellation banner with refund / policy wording never archives; it keeps the row and flags it
+        return CANCEL_KEPT_POLICY_WORDING if any(_notice_with_policy_wording(t) for t in banners[:20]) else None
     if hub:
         # an extractor-marked course hub: archived only when no upcoming session remains listed (owner 2026-12-12)
         return CANCEL_KEPT_LIVE_SESSIONS if _has_live_session_rows(rows) else "cancelled"
     # OB-R1 B1: NOT a marked hub - a cancelled <title>/<h1> or an unambiguous whole-event sentence always wins (a sidebar of
     # other events or a two-day programme table is not a course hub, RSM #1596 class); only an ambiguous banner ("Cancelled")
     # on a page that lists >= 2 session rows with different future dates is kept (and flagged)
-    if heading or unambiguous:
+    if heading or any(_unambiguous_event_banner(t) for t in event_banners):
         return "cancelled"
     if _lists_hub_sessions(rows):
         return CANCEL_KEPT_LIVE_SESSIONS
@@ -897,7 +774,6 @@ class AgentLoop:
         capture_cm = _ev.capture_pages() if getattr(self, "contract", False) else nullcontext([])
         captured = capture_cm.__enter__()
         hub_cancel_kept = cancel_kept_code = None
-        cancel_checked = False
         try:
             from extractors import http_fetch as _hf
             unreach0 = len(_hf.unreachable_answers)
@@ -915,12 +791,11 @@ class AgentLoop:
                     hub = (getattr(self.extractor, "ALWAYS_REDETAIL", False) is True
                            or getattr(self.extractor, "SOURCE_TYPE", None) == "course_hub")
                     verdict = cancel_verdict(self._held_page()[0], hub=hub)
-                    cancel_checked = True
                     if verdict == "cancelled":
                         raise PageGone("page says the event is cancelled")
                     if verdict in CANCEL_KEPT_NOTES:
                         # OB-T1 C: a course hub is never archived while an upcoming session is still listed on its page;
-                        # D2-T3 / D2-FXA: a refund-worded / postponed / unclear notice never archives. All: kept + flagged
+                        # D2-T3: a cancellation banner with refund / policy wording never archives. Both: kept + flagged
                         cancel_kept_code, hub_cancel_kept = CANCEL_KEPT_NOTES[verdict]
                         logger.warning(f"  {title_short}: {hub_cancel_kept} ({booking_url})")
                 # Let a client-side page draw before it is snapshotted (bounded, adaptive: ~1 s for a page that is
@@ -963,9 +838,6 @@ class AgentLoop:
             if hub_cancel_kept:
                 merged["_hub_cancel_kept"] = hub_cancel_kept
                 merged["_cancel_kept_code"] = cancel_kept_code
-            elif cancel_checked:
-                # D2-FXA: the own page was checked and shows no cancellation notice - a good read clears an open flag
-                merged["_cancel_checked"] = True
             if page_html:
                 merged["_page_html"], merged["_page_url"] = page_html, page_url
             if getattr(self, "contract", False):

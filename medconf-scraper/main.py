@@ -145,7 +145,7 @@ def log_brake_report(source_id=None, header: str = "") -> None:
 
 def cancel_kept_lines(source_id=None) -> list:
     """D2-T3 run report: one 'CANCEL NOTICE KEPT source N #id '<title>' (<reason>)' line per row this process kept live on a
-    cancellation notice (scraper.CANCEL_KEPT; each row is also flagged in contract_flags, field 'cancel_notice'), optionally of
+    cancellation notice (scraper.CANCEL_KEPT; each row is also flagged in contract_flags, field 'archived'), optionally of
     one source. Public event facts only (id, title, reason code)."""
     return [scraper.cancel_kept_line(r["source_id"], r["conference_id"], r["title"], r["reason_code"])
             for r in scraper.CANCEL_KEPT if source_id is None or r["source_id"] == source_id]
@@ -156,7 +156,7 @@ def log_cancel_kept_report(source_id=None, header: str = "") -> None:
     if not lines:
         return
     logger.warning(f"{header or 'Run'}: {len(lines)} row(s) kept live on a cancellation notice - check each event page "
-                   f"(contract_flags, field 'cancel_notice'; source health page)")
+                   f"(contract_flags, field 'archived'; source health page)")
     for line in lines:
         logger.warning(line)
 

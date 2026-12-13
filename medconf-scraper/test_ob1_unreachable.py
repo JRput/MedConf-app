@@ -448,5 +448,5 @@ def test_scraper_flags_a_kept_hub(on):
         d["_hub_cancel_kept"] = "page shows a cancelled notice but still lists upcoming sessions; hub kept"
         return d
     w, s = _many(on, [row], {row["source_url"]: det}, [{"title": "BTOG", "booking_url": row["source_url"]}])
-    assert flags == [(1628, "cancel_notice", scraper.HUB_CANCEL_KEPT_FLAG)]   # D2-FXA: own field
+    assert flags == [(1628, "archived", scraper.HUB_CANCEL_KEPT_FLAG)]
     assert w.of("mark_detail_read")[-1][1][1] == "ok"
