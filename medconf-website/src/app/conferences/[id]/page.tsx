@@ -43,7 +43,8 @@ import { isMultiLocation, multiLocationLine, parseRegionParam, scheduleNotice as
 import { ReminderPanel } from '@/components/conferences/ReminderPanel'
 import { CommunityNotes } from '@/components/community/CommunityNotes'
 import { AddInfoTrigger } from '@/components/community/AddInfoTrigger'
-import { AttendedButton, showAttendControl } from '@/components/event/AttendedButton'
+import { AttendedButton } from '@/components/event/AttendedButton'
+import { showAttendControl } from '@/lib/cpd/attend-visibility'
 import { todayIso } from '@/lib/calendar'
 
 /**

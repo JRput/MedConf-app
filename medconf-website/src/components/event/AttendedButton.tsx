@@ -14,19 +14,8 @@ import { CPD_DATE_RANGE_MESSAGE } from '@/lib/cpd/entries'
 
 export type AttendedState = 'loading' | 'idle' | 'adding' | 'logged'
 
-/** The page renders the button only for a signed-in visitor once the event has started (D3). */
-export function showAttendButton(conf: { start_date: string | null; is_on_demand?: boolean }, today: string, signedIn: boolean): boolean {
-  return signedIn && canLogAttendance(conf, today)
-}
-
-/**
- * Whether the event page renders the attend control at all. A course hub stores start_date = its NEXT session, so a
- * course is offered the control whenever the visitor is signed in (the control itself then looks for past sessions
- * and renders nothing when there are none and the course has not started).
- */
-export function showAttendControl(conf: { start_date: string | null; is_on_demand?: boolean; event_type?: string | null }, today: string, signedIn: boolean): boolean {
-  return signedIn && (canLogAttendance(conf, today) || (conf.event_type === 'course' && !conf.is_on_demand))
-}
+// showAttendButton / showAttendControl live in '@/lib/cpd/attend-visibility' (server-safe; the event page calls them).
+export { showAttendButton, showAttendControl } from '@/lib/cpd/attend-visibility'
 
 export function AttendedButtonView({ state, onAdd, sessions, onAddSession }: { state: AttendedState; onAdd?: () => void; sessions?: AttendableSession[]; onAddSession?: (s: AttendableSession) => void }) {
   if (state === 'logged') {

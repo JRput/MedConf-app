@@ -4,7 +4,9 @@ import * as React from 'react'
 
 export type Accent = 'teal' | 'ink'
 export const ACCENTS: Accent[] = ['teal', 'ink']
-export const ACCENT_STORAGE_KEY = 'medconf-accent'
+import { ACCENT_STORAGE_KEY } from './accent-script'
+
+export { ACCENT_STORAGE_KEY }
 
 /**
  * W1 only: lets the owner compare the two brand-accent candidates live on
@@ -48,4 +50,4 @@ export function useAccent() {
  * Runs before paint so the accent never flashes. Kept tiny and dependency-free
  * because it is inlined into <head>.
  */
-export const accentNoFlashScript = `(function(){try{var a=localStorage.getItem('${ACCENT_STORAGE_KEY}');document.documentElement.dataset.accent=(a==='ink'||a==='teal')?a:'teal';}catch(e){document.documentElement.dataset.accent='teal';}})();`
+export { accentNoFlashScript } from './accent-script'
