@@ -65,10 +65,10 @@ describe('L3 session picker', () => {
     expect(html).not.toMatch(/checked/)
     expect(html).toMatch(/<button[^>]*disabled[^>]*data-testid="attended-session-button"|data-testid="attended-session-button"[^>]*disabled/)
   })
-  it('dedupes on (start_date, start_time), keeping the first row; null and empty time are the same', () => {
+  it('dedupes exact repeats only (date, time, venue, city); different venues stay separate; null and empty time are the same', () => {
     const rows = [
       sess({ session_key: 'new', venue_name: 'Leeds Centre' }),
-      sess({ session_key: 'old', venue_name: 'Leeds Hall' }),
+      sess({ session_key: 'old', venue_name: 'Leeds Centre' }),
       sess({ session_key: 'other-time', start_time: '14:00' }),
       sess({ session_key: 'n1', start_date: '2026-10-01', start_time: null }),
       sess({ session_key: 'n2', start_date: '2026-10-01', start_time: '' }),
@@ -76,5 +76,13 @@ describe('L3 session picker', () => {
     expect(dedupeSessions(rows).map((r) => r.session_key)).toEqual(['new', 'other-time', 'n1'])
     const html = renderToStaticMarkup(<SessionAttendPicker sessions={rows} />)
     expect(html.match(/type="radio"/g)).toHaveLength(3)
+  })
+})
+
+describe('D2-R2: multi-centre sessions', () => {
+  it('keeps two sessions at the same date and time in different places', () => {
+    const rows = [sess({ session_key: 'a', venue_name: 'Leeds Centre', city: 'Leeds' }),
+                  sess({ session_key: 'b', venue_name: 'York Hall', city: 'York' })]
+    expect(dedupeSessions(rows).map((r) => r.session_key)).toEqual(['a', 'b'])
   })
 })

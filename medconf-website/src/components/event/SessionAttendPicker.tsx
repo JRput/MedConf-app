@@ -9,14 +9,15 @@ import { Button } from '@/components/ui/button'
 import { sessionLabel, type AttendableSession } from '@/lib/cpd/from-event'
 
 /**
- * One row per real session. A session whose venue / city changed between two captures comes back twice with the same
- * (start_date, start_time); keep the FIRST row of the list - the database returns them in a stable order and does not
- * expose the capture time, so "newest capture" cannot be told apart on the client (decision recorded in the D2-FXB report).
+ * One row per real session: an exact repeat (same date, time, venue and city) collapses, keeping the first row. Sessions at
+ * the same date and time in different places stay separate (multi-centre hubs).
  */
 export function dedupeSessions(sessions: AttendableSession[]): AttendableSession[] {
   const seen = new Set<string>()
   return sessions.filter((s) => {
-    const k = `${s.start_date}|${s.start_time?.trim() ?? ''}`
+    // D2-R2 review: venue + city are part of the key - two real sessions at the same date / time in different centres
+    // (multi-centre hubs) must both stay pickable; only an exact repeat collapses (the database already dedupes captures).
+    const k = [s.start_date, s.start_time?.trim() ?? '', (s.venue_name ?? '').trim().toLowerCase(), (s.city ?? '').trim().toLowerCase()].join('|')
     if (seen.has(k)) return false
     seen.add(k)
     return true
