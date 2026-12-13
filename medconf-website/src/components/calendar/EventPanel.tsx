@@ -15,6 +15,7 @@ import { PriceLabel } from '@/components/domain/PriceLabel'
 import { CpdLabel } from '@/components/domain/CpdLabel'
 import { DeadlineBadge } from '@/components/domain/DeadlineBadge'
 import { EventStatus } from '@/components/domain/EventStatus'
+import { MayBeCancelledTag } from '@/components/domain/MayBeCancelledTag'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { LG_QUERY, useMediaQuery } from './useMediaQuery'
@@ -92,6 +93,7 @@ export function EventPanelBody({
 
         <div className="flex flex-wrap items-center gap-2">
           <EventTypeBadge type={event.eventType} isFlagship={event.isFlagship} isOnDemand={event.isOnDemand} />
+          <MayBeCancelledTag show={event.mayBeCancelled} />
           <EventStatus event={event} />
           <DeadlineBadge deadline={event.abstractDeadline} note={event.abstractDeadlineNote} showClosed />
         </div>

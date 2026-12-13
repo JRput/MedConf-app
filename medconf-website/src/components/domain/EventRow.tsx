@@ -15,6 +15,7 @@ import { EventStatus } from './EventStatus'
 import { SaveToggle } from './SaveToggle'
 import { EarlyBirdLabel } from './EarlyBirdLabel'
 import { HeadlineLine } from './HeadlineLine'
+import { MayBeCancelledTag } from './MayBeCancelledTag'
 
 /**
  * The dense row — the directory's default unit from W2 onwards, rendered
@@ -107,6 +108,7 @@ export function EventRow({
 
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-fg-muted">
             <EventTypeBadge type={event.eventType} isFlagship={event.isFlagship} isOnDemand={event.isOnDemand} />
+            <MayBeCancelledTag show={event.mayBeCancelled} />
             {event.format && <FormatBadge format={event.format} />}
             {place && <span className="truncate">{place}</span>}
             <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} />
@@ -136,6 +138,7 @@ export function EventRow({
 
           <div className="mt-1.5 flex min-w-0 items-center gap-2 text-[0.8125rem] text-fg-muted">
             <EventTypeBadge type={event.eventType} isFlagship={event.isFlagship} isOnDemand={event.isOnDemand} />
+            <MayBeCancelledTag show={event.mayBeCancelled} />
             {/* Society is the row's trust signal — the strongest element on this
                 line, leading even specialty (see SocietyChip's doc comment). */}
             {event.society && <SocietyChip name={event.society} count={societyCount} />}

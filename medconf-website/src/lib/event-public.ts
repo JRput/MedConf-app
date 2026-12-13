@@ -8,6 +8,7 @@
 
 import type { Conference } from '@/lib/types'
 import type { ScheduleType } from '@/lib/courses/schedule'
+import { hasCancelNotice } from '@/lib/cancel-notice'
 
 export const DESCRIPTION_EXCERPT_MAX = 300
 
@@ -29,6 +30,11 @@ export interface PublicEventFields {
   location_count: number | null
   location_sample: string[] | null
   description_excerpt: string | null
+  /**
+   * The event's own page carries a cancellation notice (event_preview().may_be_cancelled, migration 20261213000006).
+   * A flag only: the notice text itself is never public. Optional: absent before the migration (→ no notice).
+   */
+  may_be_cancelled?: boolean
 }
 
 /** Trim to at most `max` chars on a word boundary, with an ellipsis when cut. */
@@ -59,5 +65,6 @@ export function publicEventFields(row: Conference, society: string | null = null
     location_count: row.location_count ?? null,
     location_sample: row.schedule_type === 'sessions' ? (row.location_sample ?? null) : null,
     description_excerpt: excerpt(row.description),
+    may_be_cancelled: hasCancelNotice(row.cancel_notice),
   }
 }

@@ -9,6 +9,7 @@ import { isAbstractEffectivelyOpen, isOnRequestTier } from './conference-helpers
 import { eventLinkRegions, isMultiLocation, type ScheduleType } from './courses/schedule'
 import type { HeadlinePrice } from './headline-prices'
 import { formatVenueCard } from './venue-display'
+import { hasCancelNotice } from './cancel-notice'
 
 export interface DirectoryEvent {
   id: number
@@ -57,6 +58,11 @@ export interface DirectoryEvent {
    * (lib/headline-prices.ts); absent or empty = no summary. Added by resolveDirectory's one extra tiers query.
    */
   headline?: HeadlinePrice[] | null
+  /**
+   * The event's own page carries a cancellation notice (view column may_be_cancelled / conferences.cancel_notice,
+   * migration 20261213000006). Absent or false = no "May be cancelled" tag.
+   */
+  mayBeCancelled?: boolean
 }
 
 /**
@@ -103,6 +109,7 @@ export function toDirectoryEvent(
     abstractDeadlineNote: c.abstract_deadline_note,
     abstractOpen: isAbstractEffectivelyOpen(c),
     organiserUrl: c.organiser_url ?? c.booking_url ?? null,
+    ...(hasCancelNotice(c.cancel_notice) ? { mayBeCancelled: true } : {}),
   }
 }
 
@@ -147,6 +154,8 @@ export function directoryEventFromRow(row: DirectoryEventRow): DirectoryEvent {
     scheduleType: row.schedule_type ?? null,
     locationCount: row.location_count ?? null,
     locationSample: row.location_sample ?? null,
+    // Only set when true, so rows from before migration 20261213000006 (no column) build exactly as before.
+    ...(row.may_be_cancelled === true ? { mayBeCancelled: true } : {}),
   }
 }
 
@@ -219,6 +228,8 @@ export interface DirectoryEventRow {
   location_regions?: string[] | null
   location_sample?: string[] | null
   location_region_counts?: Record<string, number> | null
+  // Added by 20261213000006 (D3-T2): cancel_notice IS NOT NULL. Optional: absent before the migration.
+  may_be_cancelled?: boolean | null
 }
 
 /** "Bristol" / "Bristol, South West" / "Online" — one place line, never blank. */

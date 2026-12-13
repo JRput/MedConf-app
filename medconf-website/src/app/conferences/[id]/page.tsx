@@ -46,6 +46,8 @@ import { AddInfoTrigger } from '@/components/community/AddInfoTrigger'
 import { AttendedButton } from '@/components/event/AttendedButton'
 import { showAttendControl } from '@/lib/cpd/attend-visibility'
 import { todayIso } from '@/lib/calendar'
+import { cancelNoticeHref, hasCancelNotice } from '@/lib/cancel-notice'
+import { CancelNotice } from '@/components/event/CancelNotice'
 
 /**
  * `full: false` (anonymous render and metadata) fetches the conference row and
@@ -287,6 +289,9 @@ export default async function ConferenceDetailPage({
                 <HeaderAttribution organiserName={c.organiser_name} society={society} />
               </div>
               <h1 className="type-h1 text-fg-strong">{c.conference_name}</h1>
+              {/* D3-T2: a cancellation notice on the organiser's page never archives the event; it is flagged here.
+                  Notice and link both come from the scraped row (never a community-supplied URL). */}
+              {hasCancelNotice(scraped.cancel_notice) && <CancelNotice href={cancelNoticeHref(scraped)} />}
               <CheckedLine conference={c} />
             </header>
 

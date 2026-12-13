@@ -12,6 +12,7 @@ import { NoSummary, isBlankDescription } from '@/components/event/NoSummary'
 import { formatDateRange } from '@/lib/format'
 import { isMultiLocation, multiLocationLine, teaserScheduleNotice } from '@/lib/courses/schedule'
 import { ScheduleNoticeBlock } from '@/components/conferences/ScheduleNoticeBlock'
+import { CancelNotice } from '@/components/event/CancelNotice'
 import { societyInfo } from '@/lib/taxonomy/societies'
 import type { PublicEventFields } from '@/lib/event-public'
 
@@ -45,6 +46,8 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
           {societyName && <span className="text-[0.8125rem] font-medium text-fg">{societyName}</span>}
         </div>
         <h1 className="type-h1 text-fg-strong">{event.conference_name}</h1>
+        {/* D3-T2: flag only (no notice text, no link: organiser links are locked on the teaser). */}
+        {event.may_be_cancelled === true && <CancelNotice />}
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem] text-fg-muted">
           {notice ? (
             <li className="w-full">

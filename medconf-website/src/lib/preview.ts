@@ -123,6 +123,7 @@ const EVENT_KEYS = [
   'location_count',
   'location_sample',
   'description_excerpt',
+  'may_be_cancelled',
 ] as const satisfies ReadonlyArray<keyof PublicEventFields>
 
 /** Copy ONLY the public keys, so a function that over-returns cannot leak into the tree. */
@@ -133,6 +134,8 @@ export function toEventPreview(raw: unknown): EventPreview {
   out.id = src.id
   out.is_flagship = src.is_flagship === true
   out.is_on_demand = src.is_on_demand === true
+  // Cancellation-notice flag (migration 20261213000006): strictly boolean; absent (older function) → false.
+  out.may_be_cancelled = src.may_be_cancelled === true
   // Course-hub display fields: validate shapes, and carry towns only for ordinary multi-session courses.
   const st = SCHEDULE_TYPES.includes(src.schedule_type as ScheduleType) ? (src.schedule_type as ScheduleType) : null
   out.schedule_type = st

@@ -67,6 +67,11 @@ export interface Conference {
   /** Up to three towns/cities, most frequent first. */
   location_sample?: string[] | null
   location_region_counts?: Record<string, number> | null
+  /**
+   * Cancellation / postponement notice found on the event's own page (migration 20261213000006; written only by the
+   * scraper). NULL = no notice. Optional: absent before the migration is applied (absent → no notice). See lib/cancel-notice.ts.
+   */
+  cancel_notice?: string | null
   created_at: string
   updated_at: string
 }

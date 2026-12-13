@@ -14,6 +14,7 @@ import { EventStatus } from './EventStatus'
 import { SaveToggle } from './SaveToggle'
 import { EarlyBirdLabel } from './EarlyBirdLabel'
 import { HeadlineLine } from './HeadlineLine'
+import { MayBeCancelledTag } from './MayBeCancelledTag'
 
 /**
  * The mobile unit. Same five facts as EventRow, restacked for a 390px viewport:
@@ -88,6 +89,7 @@ export function EventCardCompact({
 
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[0.8125rem] text-fg-muted">
         <EventTypeBadge type={event.eventType} isFlagship={event.isFlagship} isOnDemand={event.isOnDemand} />
+        <MayBeCancelledTag show={event.mayBeCancelled} />
         {event.format && <FormatBadge format={event.format} />}
         {place && <span className="truncate">{place}</span>}
         <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} />
