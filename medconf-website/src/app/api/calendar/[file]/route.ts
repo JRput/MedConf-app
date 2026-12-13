@@ -4,11 +4,15 @@
 // user's saved events, so: the URL is never logged or sent to analytics here, the body carries dates,
 // names and places only (never a price, user id or email), and an unknown token answers a bare 404.
 //
+// Saved events stay in the feed for 12 months after they end (migration 20261213000004), then drop off.
+//
+// Saved events stay in the feed for 12 months after they end (migration 20261213000004), then drop off.
+//
 // The rows come from public.calendar_feed_events(p_token) — SECURITY DEFINER, bounded to 500 rows,
 // callable by anon — so this route needs only the public anon key.
 //
 // Empty feed (D-FX1 M1): the function returns zero rows both for an unknown token and for a valid token
-// whose owner has no saved, live events. Only then the route asks public.calendar_feed_token_exists
+// whose owner has no saved events in the 12-month window (live, or ended within 12 months). Only then the route asks public.calendar_feed_token_exists
 // (SECURITY DEFINER, boolean only, anon EXECUTE; migration 20261213000001): a valid token answers 200
 // with an empty, valid VCALENDAR (calendar apps accept the subscription and fill it later), an unknown
 // or reset token answers a bare 404, and a failed lookup answers 503 — never a 200 for a guess.

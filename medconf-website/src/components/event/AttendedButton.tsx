@@ -8,7 +8,9 @@ import { toast } from 'sonner'
 import { ClipboardCheck, Check } from 'lucide-react'
 import { createSupabaseClient } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
-import { addAttended, canLogAttendance, type AttendSource } from '@/lib/cpd/from-event'
+import { SessionAttendPicker } from './SessionAttendPicker'
+import { addAttended, canLogAttendance, fetchAttendableSessions, showSessionPicker, type AttendableSession, type AttendSource } from '@/lib/cpd/from-event'
+import { CPD_DATE_RANGE_MESSAGE } from '@/lib/cpd/entries'
 
 export type AttendedState = 'loading' | 'idle' | 'adding' | 'logged'
 
@@ -17,7 +19,16 @@ export function showAttendButton(conf: { start_date: string | null; is_on_demand
   return signedIn && canLogAttendance(conf, today)
 }
 
-export function AttendedButtonView({ state, onAdd }: { state: AttendedState; onAdd?: () => void }) {
+/**
+ * Whether the event page renders the attend control at all. A course hub stores start_date = its NEXT session, so a
+ * course is offered the control whenever the visitor is signed in (the control itself then looks for past sessions
+ * and renders nothing when there are none and the course has not started).
+ */
+export function showAttendControl(conf: { start_date: string | null; is_on_demand?: boolean; event_type?: string | null }, today: string, signedIn: boolean): boolean {
+  return signedIn && (canLogAttendance(conf, today) || (conf.event_type === 'course' && !conf.is_on_demand))
+}
+
+export function AttendedButtonView({ state, onAdd, sessions, onAddSession }: { state: AttendedState; onAdd?: () => void; sessions?: AttendableSession[]; onAddSession?: (s: AttendableSession) => void }) {
   if (state === 'logged') {
     return (
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 type-small text-fg" data-testid="in-cpd-log">
@@ -30,6 +41,9 @@ export function AttendedButtonView({ state, onAdd }: { state: AttendedState; onA
       </p>
     )
   }
+  if (sessions && sessions.length > 0 && state !== 'loading') {
+    return <SessionAttendPicker sessions={sessions} adding={state === 'adding'} onAdd={onAddSession} />
+  }
   return (
     <Button type="button" variant="outline" onClick={onAdd} disabled={state !== 'idle'} aria-busy={state === 'adding'} data-testid="attended-button">
       <ClipboardCheck className="size-4" aria-hidden />
@@ -38,9 +52,27 @@ export function AttendedButtonView({ state, onAdd }: { state: AttendedState; onA
   )
 }
 
-export function AttendedButton({ conference, society }: { conference: AttendSource; society?: string | null }) {
+export function AttendedButton({ conference, society, today }: { conference: AttendSource; society?: string | null; today?: string }) {
   const supabase = useMemo(() => createSupabaseClient(), [])
   const [state, setState] = useState<AttendedState>('loading')
+  const [sessions, setSessions] = useState<AttendableSession[]>([])
+  const isCourse = conference.event_type === 'course'
+  const startedPlain = canLogAttendance({ start_date: conference.start_date, is_on_demand: conference.is_on_demand }, today ?? new Date().toISOString().slice(0, 10))
+
+  useEffect(() => {
+    if (!isCourse) return
+    let cancelled = false
+    fetchAttendableSessions(supabase, conference.id)
+      .then((list) => {
+        if (!cancelled) setSessions(showSessionPicker(true, conference.event_type, list) ? list : [])
+      })
+      .catch(() => {
+        if (!cancelled) setSessions([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [supabase, conference.id, conference.event_type, isCourse])
 
   useEffect(() => {
     let cancelled = false
@@ -57,17 +89,19 @@ export function AttendedButton({ conference, society }: { conference: AttendSour
     }
   }, [supabase, conference.id])
 
-  const onAdd = async () => {
+  const onAdd = async (session?: AttendableSession) => {
     setState('adding')
     try {
-      const { created } = await addAttended(supabase, conference, society)
+      const { created } = await addAttended(supabase, conference, society, session ?? null)
       setState('logged')
       toast.success(created ? 'Added to your CPD log' : 'Already in your CPD log')
-    } catch {
+    } catch (e) {
       setState('idle')
-      toast.error('Could not add this event to your CPD log. Please try again.')
+      toast.error(e instanceof Error && e.message === CPD_DATE_RANGE_MESSAGE ? e.message : 'Could not add this event to your CPD log. Please try again.')
     }
   }
 
-  return <AttendedButtonView state={state} onAdd={onAdd} />
+  // A course with no attendable session that has not started yet: nothing to log.
+  if (isCourse && state === 'idle' && sessions.length === 0 && !startedPlain) return null
+  return <AttendedButtonView state={state} onAdd={() => onAdd()} sessions={sessions} onAddSession={(s) => onAdd(s)} />
 }

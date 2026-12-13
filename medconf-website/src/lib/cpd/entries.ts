@@ -185,6 +185,22 @@ export interface CpdDb {
 export interface DbResult<T = undefined> {
   ok: boolean
   data?: T
+  /** 'date_range' = the database refused a date outside 1990..2100 (SQLSTATE 23514). */
+  reason?: 'date_range'
+}
+
+/** The message the form already shows for a date outside the allowed range. */
+export const CPD_DATE_RANGE_MESSAGE = 'Enter a valid date between 1990 and 2100.'
+
+const DATE_CHECK_CONSTRAINTS = ['cpd_entries_start_date_range_check', 'cpd_entries_end_date_range_check']
+
+/** True for the CHECK violation of the start/end date range (SQLSTATE 23514 on one of the two date constraints). */
+export function isDateRangeViolation(error: unknown): boolean {
+  const e = error as { code?: string; message?: string; details?: string } | null
+  if (!e || e.code !== '23514') return false
+  const text = `${e.message ?? ''} ${e.details ?? ''}`
+  // A 23514 with no constraint name can only come from this table's date checks today; any other named constraint is not ours.
+  return !/constraint/i.test(text) || DATE_CHECK_CONSTRAINTS.some((c) => text.includes(c))
 }
 
 export const ENTRY_COLUMNS =
@@ -226,6 +242,7 @@ export async function fetchEntries(db: CpdDb): Promise<DbResult<CpdEntry[]>> {
 export async function insertEntry(db: CpdDb, input: CpdEntryInput): Promise<DbResult<CpdEntry>> {
   try {
     const { data, error } = await db.from('cpd_entries').insert(input).select(ENTRY_COLUMNS).single()
+    if (isDateRangeViolation(error)) return { ok: false, reason: 'date_range' }
     if (error || !data) return { ok: false }
     return { ok: true, data: data as CpdEntry }
   } catch {
@@ -236,6 +253,7 @@ export async function insertEntry(db: CpdDb, input: CpdEntryInput): Promise<DbRe
 export async function updateEntry(db: CpdDb, id: string, patch: Partial<CpdEntryInput>): Promise<DbResult<CpdEntry>> {
   try {
     const { data, error } = await db.from('cpd_entries').update(patch).eq('id', id).select(ENTRY_COLUMNS).single()
+    if (isDateRangeViolation(error)) return { ok: false, reason: 'date_range' }
     if (error || !data) return { ok: false }
     return { ok: true, data: data as CpdEntry }
   } catch {

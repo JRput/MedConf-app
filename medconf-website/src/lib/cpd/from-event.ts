@@ -3,6 +3,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Conference } from '@/lib/types'
+import { CPD_DATE_RANGE_MESSAGE, ENTRY_PAGE_SIZE, isDateRangeViolation } from './entries'
 import { CPD_LIMITS, type CpdEntry, type CpdEntryInput, type CpdEventType, type CpdFormat } from './types'
 
 /** The fields of an event the log needs. A full `Conference` satisfies it; `sourceFromAttendable` adapts RPC rows. */
@@ -68,6 +69,61 @@ export function snapshotFromConference(conf: AttendSource, society?: string | nu
     reflection: null,
     certificate_note: null,
   }
+}
+
+// ---- a past session of a course hub (public.course_sessions_attendable) -------------------------------------------
+
+/** One row of public.course_sessions_attendable(p_conference_id): a session dated in the last 365 days, up to today. */
+export interface AttendableSession {
+  session_key: string
+  start_date: string
+  end_date: string | null
+  start_time: string | null
+  venue_name: string | null
+  city: string | null
+  region: string | null
+  country: string | null
+}
+
+/**
+ * Snapshot of ONE attended session of a course: date and place come from the session, everything else from the
+ * course (title, organiser, type, specialty, points). The course's own format applies except that an online course
+ * stays "Online"; for an in-person course with no session place the location is left empty (never the parent's).
+ */
+export function snapshotFromSession(conf: AttendSource, session: AttendableSession, society?: string | null): CpdEntryInput {
+  return snapshotFromConference(
+    {
+      ...conf,
+      start_date: session.start_date,
+      end_date: session.end_date,
+      venue_name: session.venue_name,
+      city: session.city,
+      country: session.country,
+      is_on_demand: false,
+    },
+    society
+  )
+}
+
+/** "12 Nov 2026 · 09:00 · Venue, City" — the picker label. */
+export function sessionLabel(s: AttendableSession): string {
+  const d = new Date(`${s.start_date}T00:00:00Z`)
+  const date = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  const place = [s.venue_name, s.city].map((p) => p?.trim()).filter((p): p is string => !!p)
+  const uniq = place.filter((p, i) => place.findIndex((q) => q.toLowerCase() === p.toLowerCase()) === i).join(', ')
+  return [date, s.start_time?.trim() || null, uniq || null].filter(Boolean).join(' · ')
+}
+
+/** The picker only exists for a signed-in visitor, on a course, when the database returned at least one session. */
+export function showSessionPicker(signedIn: boolean, eventType: string | null | undefined, sessions: AttendableSession[]): boolean {
+  return signedIn && eventType === 'course' && sessions.length > 0
+}
+
+/** Past sessions the caller may log (throws on error so the page falls back to the plain button). */
+export async function fetchAttendableSessions(supabase: RpcClient, conferenceId: number): Promise<AttendableSession[]> {
+  const { data, error } = await supabase.rpc('course_sessions_attendable', { p_conference_id: conferenceId })
+  if (error) throw error
+  return ((data ?? []) as AttendableSession[]).filter((r) => r && typeof r.session_key === 'string' && !!r.start_date)
 }
 
 // ---- the caller's started saved events, archived ones included (public.my_attendable_events) -----------------------
@@ -213,13 +269,14 @@ const UNIQUE_VIOLATION = '23505'
 export async function addAttended(
   supabase: SupabaseClient,
   conf: AttendSource,
-  society?: string | null
+  society?: string | null,
+  session?: AttendableSession | null
 ): Promise<{ entry: CpdEntry; created: boolean }> {
   const existing = await supabase.from('cpd_entries').select('*').eq('conference_id', conf.id).maybeSingle()
   if (existing.error) throw existing.error
   if (existing.data) return { entry: existing.data as CpdEntry, created: false }
 
-  const input = snapshotFromConference(conf, society)
+  const input = session ? snapshotFromSession(conf, session, society) : snapshotFromConference(conf, society)
   if (!input.start_date) throw new Error('This event has no date, so it cannot be logged.')
   const inserted = await supabase.from('cpd_entries').insert(input).select('*').single()
   if (inserted.error) {
@@ -228,6 +285,7 @@ export async function addAttended(
       if (again.error) throw again.error
       return { entry: again.data as CpdEntry, created: false }
     }
+    if (isDateRangeViolation(inserted.error)) throw new Error(CPD_DATE_RANGE_MESSAGE)
     throw inserted.error
   }
   return { entry: inserted.data as CpdEntry, created: true }
@@ -239,14 +297,24 @@ export async function dismissAttendPrompt(supabase: SupabaseClient, conferenceId
   if (error && error.code !== UNIQUE_VIOLATION) throw error
 }
 
-/** The event ids the signed-in user has logged and the ones whose prompt they dismissed. */
+/** Reads one table's conference_id column in 1000-row pages (PostgREST caps a request at 1000 rows). */
+async function allConferenceIds(supabase: SupabaseClient, table: 'cpd_entries' | 'cpd_prompt_dismissals'): Promise<Set<number>> {
+  const out = new Set<number>()
+  for (let page = 0; page < 20; page++) {
+    const from = page * ENTRY_PAGE_SIZE
+    let q = supabase.from(table).select('conference_id')
+    if (table === 'cpd_entries') q = q.not('conference_id', 'is', null)
+    const { data, error } = await q.order('conference_id', { ascending: true }).range(from, from + ENTRY_PAGE_SIZE - 1)
+    if (error) throw error
+    const rows = (data ?? []) as { conference_id: number | null }[]
+    for (const r of rows) if (typeof r.conference_id === 'number') out.add(r.conference_id)
+    if (rows.length < ENTRY_PAGE_SIZE) break
+  }
+  return out
+}
+
+/** The event ids the signed-in user has logged and the ones whose prompt they dismissed (paged past the 1000-row cap). */
 export async function loggedAndDismissed(supabase: SupabaseClient): Promise<{ logged: Set<number>; dismissed: Set<number> }> {
-  const [l, d] = await Promise.all([
-    supabase.from('cpd_entries').select('conference_id').not('conference_id', 'is', null),
-    supabase.from('cpd_prompt_dismissals').select('conference_id'),
-  ])
-  if (l.error) throw l.error
-  if (d.error) throw d.error
-  const ids = (rows: unknown) => new Set(((rows ?? []) as { conference_id: number | null }[]).map((r) => r.conference_id).filter((x): x is number => typeof x === 'number'))
-  return { logged: ids(l.data), dismissed: ids(d.data) }
+  const [logged, dismissed] = await Promise.all([allConferenceIds(supabase, 'cpd_entries'), allConferenceIds(supabase, 'cpd_prompt_dismissals')])
+  return { logged, dismissed }
 }

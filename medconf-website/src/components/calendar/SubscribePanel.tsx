@@ -99,7 +99,7 @@ export function SubscribePanel() {
         <div id="subscribe-body" className="space-y-4 border-t border-border px-4 py-4">
           <p className="type-small text-fg-muted">
             A private link that keeps Google Calendar, Outlook or Apple Calendar up to date with your saved events,
-            abstract deadlines and early-bird end dates. Prices are never included.
+            abstract deadlines and early-bird end dates. Saved events that have already happened stay in the calendar for 12 months, then drop off. Prices are never included.
           </p>
 
           {state.kind === 'loading' && (
