@@ -6,6 +6,7 @@ import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 import type { CpdEntry, CpdEntryInput } from '@/lib/cpd/types'
 import { DEFAULT_YEAR_START_MONTH, normaliseStartMonth } from '@/lib/cpd/period'
+import { toSaveResult, type CpdSaveResult } from '@/lib/cpd/entries'
 import { deleteEntry, fetchCpdProfile, fetchEntries, insertEntry, saveYearStartMonth, updateEntry } from '@/lib/cpd/entries'
 
 export type CpdLoadState = 'loading' | 'ready' | 'error'
@@ -46,18 +47,18 @@ export function useCpdLog() {
     setReloadKey(k => k + 1)
   }, [])
 
-  const add = useCallback(async (input: CpdEntryInput): Promise<boolean> => {
+  const add = useCallback(async (input: CpdEntryInput): Promise<CpdSaveResult> => {
     const r = await insertEntry(db, input)
-    if (!r.ok || !r.data) return false
-    setEntries(prev => [r.data as CpdEntry, ...prev])
-    return true
+    const res = toSaveResult(r)
+    if (res === true) setEntries(prev => [r.data as CpdEntry, ...prev])
+    return res
   }, [db])
 
-  const patch = useCallback(async (id: string, p: Partial<CpdEntryInput>): Promise<boolean> => {
+  const patch = useCallback(async (id: string, p: Partial<CpdEntryInput>): Promise<CpdSaveResult> => {
     const r = await updateEntry(db, id, p)
-    if (!r.ok || !r.data) return false
-    setEntries(prev => prev.map(e => (e.id === id ? (r.data as CpdEntry) : e)))
-    return true
+    const res = toSaveResult(r)
+    if (res === true) setEntries(prev => prev.map(e => (e.id === id ? (r.data as CpdEntry) : e)))
+    return res
   }, [db])
 
   const remove = useCallback(async (id: string): Promise<boolean> => {

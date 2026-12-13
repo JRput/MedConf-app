@@ -66,25 +66,38 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(bin)
 }
 
-/** Registers the fonts the text needs. Returns the families that actually loaded; a failed fetch just leaves that family out. */
+/**
+ * Registers the fonts the text needs. Returns the families that actually loaded; a failed fetch just leaves that family out.
+ * NotoSans needs its Regular file (without it the family is not loaded at all). A missing Bold is not fatal: Regular is
+ * registered under the bold style too, so jsPDF never falls back to another family (Times) for bold text.
+ */
 export async function registerFonts(doc: FontDoc, needs: FontNeeds, load: FontLoader): Promise<Set<PdfFamily>> {
   const wanted: FontKey[] = []
   if (needs.noto || needs.cjk) wanted.push('NotoSans:normal', 'NotoSans:bold')
   if (needs.cjk) wanted.push('NotoSansSC:normal')
   const loaded = new Set<PdfFamily>()
+  const data = new Map<FontKey, string>()
   await Promise.all(
     wanted.map(async (key) => {
-      const file = FONT_FILES[key]
-      const [family, style] = key.split(':') as [PdfFamily, string]
       try {
-        doc.addFileToVFS(file, toBase64(await load(file)))
-        doc.addFont(file, family, style)
-        loaded.add(family)
+        data.set(key, toBase64(await load(FONT_FILES[key])))
       } catch {
-        /* family stays unloaded; pdfSafe is the last resort */
+        /* this file stays unloaded; pdfSafe is the last resort */
       }
     }),
   )
+  const add = (key: FontKey, style: string) => {
+    const file = FONT_FILES[key]
+    doc.addFileToVFS(file, data.get(key) as string)
+    doc.addFont(file, key.split(':')[0], style)
+    loaded.add(key.split(':')[0] as PdfFamily)
+  }
+  if (data.has('NotoSans:normal')) {
+    add('NotoSans:normal', 'normal')
+    if (data.has('NotoSans:bold')) add('NotoSans:bold', 'bold')
+    else doc.addFont(FONT_FILES['NotoSans:normal'], 'NotoSans', 'bold') // Bold missing: Regular also serves the bold style (never a silent fall back to Times)
+  }
+  if (data.has('NotoSansSC:normal')) add('NotoSansSC:normal', 'normal')
   return loaded
 }
 

@@ -8,8 +8,23 @@ import { ClipboardCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { sessionLabel, type AttendableSession } from '@/lib/cpd/from-event'
 
+/**
+ * One row per real session. A session whose venue / city changed between two captures comes back twice with the same
+ * (start_date, start_time); keep the FIRST row of the list - the database returns them in a stable order and does not
+ * expose the capture time, so "newest capture" cannot be told apart on the client (decision recorded in the D2-FXB report).
+ */
+export function dedupeSessions(sessions: AttendableSession[]): AttendableSession[] {
+  const seen = new Set<string>()
+  return sessions.filter((s) => {
+    const k = `${s.start_date}|${s.start_time?.trim() ?? ''}`
+    if (seen.has(k)) return false
+    seen.add(k)
+    return true
+  })
+}
+
 export function SessionAttendPicker({
-  sessions,
+  sessions: all,
   adding,
   onAdd,
 }: {
@@ -17,8 +32,10 @@ export function SessionAttendPicker({
   adding?: boolean
   onAdd?: (s: AttendableSession) => void
 }) {
-  const [key, setKey] = useState(sessions[0]?.session_key ?? '')
-  const chosen = sessions.find((s) => s.session_key === key) ?? sessions[0]
+  const sessions = dedupeSessions(all)
+  // No default: the reader picks the session they attended (guessing the newest would log the wrong date).
+  const [key, setKey] = useState('')
+  const chosen = sessions.find((s) => s.session_key === key)
   return (
     <fieldset className="space-y-2 rounded-lg border border-border px-4 py-3" data-testid="session-picker">
       <legend className="px-1 type-small font-medium text-fg-strong">I attended a session — add to CPD log</legend>

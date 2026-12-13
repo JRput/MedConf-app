@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { CATEGORY_LABELS, FORMAT_LABELS } from '@/lib/cpd/csv'
-import { buildEditPatch, formatEntryDates, formFromEntry, parsePoints, pointsPatch, validateCpdForm, type CpdFormErrors, type CpdFormValues } from '@/lib/cpd/entries'
+import { buildEditPatch, formatEntryDates, formFromEntry, parsePoints, pointsPatch, saveFeedback, validateCpdForm, type CpdFormErrors, type CpdFormValues, type CpdSaveResult } from '@/lib/cpd/entries'
 import { EVENT_TYPE_LABELS, formatPoints } from '@/lib/cpd/totals'
 import type { CpdEntry, CpdEntryInput } from '@/lib/cpd/types'
 import { EntryFields } from './EntryFields'
@@ -69,7 +69,7 @@ export function EntryCard({
   entry, onPatch, onDelete,
 }: {
   entry: CpdEntry
-  onPatch: (id: string, patch: Partial<CpdEntryInput>) => Promise<boolean>
+  onPatch: (id: string, patch: Partial<CpdEntryInput>) => Promise<CpdSaveResult>
   onDelete: (id: string) => Promise<boolean>
 }) {
   const [open, setOpen] = useState(false)
@@ -106,7 +106,12 @@ export function EntryCard({
     setSaving(true)
     const ok = await onPatch(entry.id, buildEditPatch(entry, values, baseline))
     setSaving(false)
-    if (!ok) { setSaveFailed(true); return }
+    if (ok !== true) {
+      const fb = saveFeedback(ok)   // a date the database refused shows the date message on the field
+      if (fb.errors) setErrors(fb.errors)
+      setSaveFailed(fb.failed)
+      return
+    }
     toast.success('Entry updated')
     setOpen(false)
   }
@@ -158,7 +163,7 @@ export function EntryCard({
       {/* While the details panel is open its own points field is the one place to enter points. */}
       {needsPoints && !open && (
         <NeedsPointsPrompt id={entry.id} onSubmit={async (text) => {
-          const ok = await onPatch(entry.id, pointsPatch(text))
+          const ok = (await onPatch(entry.id, pointsPatch(text))) === true
           if (ok) toast.success('Points saved')
           return ok
         }} />
@@ -184,7 +189,7 @@ export function EntryCard({
               <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
             </div>
           </form>
-          <ReflectionBox id={entry.id} initial={entry.reflection} onSave={(text) => onPatch(entry.id, { reflection: text })} />
+          <ReflectionBox id={entry.id} initial={entry.reflection} onSave={async (text) => (await onPatch(entry.id, { reflection: text })) === true} />
         </div>
       )}
 

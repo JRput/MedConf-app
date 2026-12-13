@@ -4,12 +4,12 @@ import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { buildManualEntry, emptyForm, validateCpdForm, type CpdFormErrors, type CpdFormValues } from '@/lib/cpd/entries'
+import { buildManualEntry, emptyForm, saveFeedback, validateCpdForm, type CpdFormErrors, type CpdFormValues, type CpdSaveResult } from '@/lib/cpd/entries'
 import type { CpdEntryInput } from '@/lib/cpd/types'
 import { EntryFields } from './EntryFields'
 
 /** "Add an event" for something not on MedConf: saved with no conference link (conference_id null). */
-export function AddEventForm({ onAdd }: { onAdd: (input: CpdEntryInput) => Promise<boolean> }) {
+export function AddEventForm({ onAdd }: { onAdd: (input: CpdEntryInput) => Promise<CpdSaveResult> }) {
   const [open, setOpen] = useState(false)
   const [values, setValues] = useState<CpdFormValues>(() => emptyForm())
   const [errors, setErrors] = useState<CpdFormErrors>({})
@@ -30,8 +30,10 @@ export function AddEventForm({ onAdd }: { onAdd: (input: CpdEntryInput) => Promi
     setSaving(true)
     const ok = await onAdd(buildManualEntry(values))
     setSaving(false)
-    if (!ok) {
-      setFailed(true)
+    if (ok !== true) {
+      const fb = saveFeedback(ok)   // a date the database refused shows the date message on the field
+      if (fb.errors) setErrors(fb.errors)
+      setFailed(fb.failed)
       return
     }
     toast.success('Added to your CPD log')

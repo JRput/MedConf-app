@@ -189,8 +189,23 @@ export interface DbResult<T = undefined> {
   reason?: 'date_range'
 }
 
+/** What the add / edit callbacks answer: true = saved, false = failed, 'date_range' = the database refused the date. */
+export type CpdSaveResult = boolean | 'date_range'
+
 /** The message the form already shows for a date outside the allowed range. */
 export const CPD_DATE_RANGE_MESSAGE = 'Enter a valid date between 1990 and 2100.'
+
+/** A database result as the add / edit callbacks answer it. */
+export function toSaveResult(r: DbResult<unknown>): CpdSaveResult {
+  if (r.reason === 'date_range') return 'date_range'
+  return !!r.ok && !!r.data
+}
+
+/** What an add / edit form does with the answer: field errors to show (date refused) or a generic failure flag. */
+export function saveFeedback(result: CpdSaveResult): { errors?: CpdFormErrors; failed: boolean } {
+  if (result === 'date_range') return { errors: { start_date: CPD_DATE_RANGE_MESSAGE }, failed: false }
+  return { failed: !result }
+}
 
 const DATE_CHECK_CONSTRAINTS = ['cpd_entries_start_date_range_check', 'cpd_entries_end_date_range_check']
 

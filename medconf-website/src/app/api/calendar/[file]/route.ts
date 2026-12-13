@@ -6,8 +6,6 @@
 //
 // Saved events stay in the feed for 12 months after they end (migration 20261213000004), then drop off.
 //
-// Saved events stay in the feed for 12 months after they end (migration 20261213000004), then drop off.
-//
 // The rows come from public.calendar_feed_events(p_token) — SECURITY DEFINER, bounded to 500 rows,
 // callable by anon — so this route needs only the public anon key.
 //

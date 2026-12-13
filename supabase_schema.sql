@@ -2293,6 +2293,7 @@ BEGIN
         OR (c.archived = TRUE
             AND COALESCE(c.end_date, c.start_date) < current_date
             AND COALESCE(c.end_date, c.start_date) >= v_cutoff
+            AND c.last_detail_outcome IS DISTINCT FROM 'error_page'   -- 20261213000005: gone / cancelled page never shows
             AND sc.saved_at IS NOT NULL
             AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1)
          )
@@ -2373,6 +2374,12 @@ BEGIN
      AND c.start_date <= current_date
      AND c.is_on_demand IS NOT TRUE
      AND COALESCE(c.end_date, c.start_date) >= current_date - v_days
+     -- 20261213000002 + 20261213000005: an ARCHIVED row only when ended, saved while live and its page is not gone / cancelled
+     AND (c.archived IS NOT TRUE
+          OR (COALESCE(c.end_date, c.start_date) < current_date
+              AND c.last_detail_outcome IS DISTINCT FROM 'error_page'
+              AND sc.saved_at IS NOT NULL
+              AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1))
    ORDER BY COALESCE(c.end_date, c.start_date) DESC, c.id DESC
    LIMIT 500;
 END $$;
@@ -2401,6 +2408,9 @@ GRANT EXECUTE ON FUNCTION public.calendar_feed_token_exists(uuid) TO anon, authe
 --   COALESCE(c.end_date, c.start_date) < current_date AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1
 -- (saved while the event was live; saving an old / hidden event id later reveals nothing; events archived before their
 -- end - cancelled / hidden - never prompt "Did you attend?"). Full text: supabase/migrations/20261213000002_*.sql.
+
+-- 20261213000005 (D2-FXB M1): calendar_feed_events, my_attendable_events and course_sessions_attendable also exclude an
+-- ARCHIVED row whose last_detail_outcome = 'error_page' (page gone / cancelled). Full text: migrations/20261213000005_*.sql.
 
 -- 20261213000003 (security review): BEFORE INSERT trigger saved_conferences_server_saved_at stamps saved_at = now() for every
 -- request that is not the service role, so my_attendable_events can trust saved_at. Full text in the migration file.
@@ -2512,6 +2522,7 @@ BEGIN
                         WHERE sc.user_id = v_uid
                           AND sc.conference_id = c.id
                           AND COALESCE(c.end_date, c.start_date) < current_date
+                          AND c.last_detail_outcome IS DISTINCT FROM 'error_page'   -- 20261213000005
                           AND sc.saved_at IS NOT NULL
                           AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1))
   ) THEN
