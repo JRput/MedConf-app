@@ -33,8 +33,8 @@ RAG (Level 2 decisions, recorded): live_events = 0 -> grey. RED: last run failed
 source is enforced (DATA_CONTRACT_SOURCES) and not blocked/unreachable; good-description share dropped > 10 points vs the
 previous health row. AMBER: last run blocked/unreachable/partial; accuracy < 95 %; any open gating contradiction;
 freshness max > 10 days on a non-enforced source; good-description share < 50 %; any flag kept unconfirmed for 7+ days
-(OR-TD: amber, never red); (D2-T3) any live row kept on a cancellation notice (contract_flags field 'archived', reason code
-containing 'cancel_notice_kept') - from the first night, its ids in the reason and every such row listed in the report.
+(OR-TD: amber, never red); (D2-T3) any live row kept on a cancellation notice (contract_flags field 'cancel_notice' -
+D2-FXA; legacy rows field 'archived' - reason code containing 'cancel_notice_kept') - from the first night, its ids in the reason and every such row listed in the report.
 GREEN otherwise.
 
 Weekly (Monday UTC, or --weekly): one in-app notification (type 'source_health') to every admin (user_profiles.is_admin):
@@ -84,9 +84,13 @@ FLAG_ALARM_DAYS = 7          # owner Q6 (2026-12-10): alarm once a value has sta
 FLAG_EXAMPLES = 10
 FLAG_COLS = "conference_id,field,source_id,reason_code,first_flagged_on,last_flagged_on"
 # D2-T3: a live row the scraper kept although its page shows a cancellation notice (scraper._record_cancel_kept: field
-# 'archived', reason_code 'hub_cancel_notice_kept_live_sessions' / 'cancel_notice_kept_policy_wording' - any code with this
-# marker). AMBER for its source from the FIRST night (never only after FLAG_ALARM_DAYS), listed in the report.
-CANCEL_KEPT_FIELD = "archived"
+# 'cancel_notice' since D2-FXA - its own key, never overwritten by archive_kept_unlisted* on field 'archived' - reason_code
+# 'hub_cancel_notice_kept_live_sessions' / 'cancel_notice_kept_policy_wording' / 'cancel_notice_kept_postponed' /
+# 'cancel_notice_kept_unclear_wording' - any code with this marker). Rows written before D2-FXA (field 'archived') still
+# count until their next good read clears them. AMBER for its source from the FIRST night (never only after
+# FLAG_ALARM_DAYS), listed in the report.
+CANCEL_KEPT_FIELD = "cancel_notice"
+CANCEL_KEPT_FIELDS = frozenset({CANCEL_KEPT_FIELD, "archived"})
 CANCEL_KEPT_MARKER = "cancel_notice_kept"
 CANCEL_KEPT_IDS_SHOWN = 5
 
@@ -197,7 +201,7 @@ def flags_summary(rows: list[dict], today: date, note: Optional[str] = None) -> 
 
 def is_cancel_kept(flag: dict) -> bool:
     """D2-T3: a contract_flags row of a live event kept on a cancellation notice."""
-    return flag.get("field") == CANCEL_KEPT_FIELD and CANCEL_KEPT_MARKER in str(flag.get("reason_code") or "")
+    return flag.get("field") in CANCEL_KEPT_FIELDS and CANCEL_KEPT_MARKER in str(flag.get("reason_code") or "")
 
 
 def cancel_kept_rows(flags: Optional[list[dict]], confs: list[dict]) -> list[dict]:
@@ -208,7 +212,10 @@ def cancel_kept_rows(flags: Optional[list[dict]], confs: list[dict]) -> list[dic
             "title": names.get(f.get("conference_id")), "reason_code": f.get("reason_code"),
             "first_flagged_on": str(f.get("first_flagged_on") or "")[:10] or None,
             "last_flagged_on": str(f.get("last_flagged_on") or "")[:10] or None}
-           for f in flags or [] if is_cancel_kept(f) and f.get("conference_id") in names]
+           for f in sorted(flags or [], key=lambda f: f.get("field") != CANCEL_KEPT_FIELD)   # current field first
+           if is_cancel_kept(f) and f.get("conference_id") in names]
+    seen: set = set()
+    out = [r for r in out if not (r["conference_id"] in seen or seen.add(r["conference_id"]))]   # one row per event
     return sorted(out, key=lambda r: (r["source_id"] or 0, r["conference_id"] or 0))
 
 
@@ -338,7 +345,7 @@ def build_payloads(sources: list[dict], confs: list[dict], sessions: list[dict],
     for f in flags or []:
         if f.get("conference_id") in conf_source:
             flags_by[f.get("source_id")].append(f)
-            if is_cancel_kept(f):
+            if is_cancel_kept(f) and f.get("conference_id") not in cancel_by[f.get("source_id")]:
                 cancel_by[f.get("source_id")].append(f.get("conference_id"))
     last_log = latest_per_source(logs, "run_started_at")
     checks_by: dict = defaultdict(list)

@@ -141,19 +141,17 @@ def date_support(row: dict, html: str, url: str = "") -> tuple:
 
 def event_level_banner(html: str) -> str:
     """FX2 B1: the first of the page's first 20 status banners (llm_agent._scan_status_blocks) that states the WHOLE event
-    is cancelled (llm_agent._event_banner), whatever session rows the page lists; '' when none."""
-    from llm_agent import (_event_banner, _scan_status_blocks, _UNAMBIGUOUS_EVENT_BANNER_RX, cancel_verdict,
-                           CANCEL_KEPT_POLICY_WORDING)
+    is cancelled, whatever session rows the page lists; '' when none.
+    D2-FXA: the SAME sentence-level helper as the nightly read (llm_agent._banner_verdict): 'unambiguous' / 'banner' count,
+    and (D2 foreman) a whole-event sentence that itself carries refund / policy wording ('policy': the nightly read keeps +
+    flags it) still counts here - a restore is never forced. A conditional / hedged / past-edition / named-other-event
+    sentence, a plain "postponed" notice and an 'unclear' one never count (the row may be live: restorable as before)."""
+    from llm_agent import _banner_verdict, _scan_status_blocks, cancel_verdict, CANCEL_KEPT_POLICY_WORDING
     try:
         banners, _rows = _scan_status_blocks(html or "")
     except Exception:  # noqa: BLE001
         return ""
-    hit = next((t for t in banners[:20] if _event_banner(t)), "")
-    if hit:
-        return hit
-    # D2 (2026-12-13): the nightly read KEEPS (and flags) a whole-event notice that also carries refund / policy wording
-    # ("This event has been cancelled. Refunds will be issued") - a restore must still treat it as cancelled.
-    hit = next((t for t in banners[:20] if _UNAMBIGUOUS_EVENT_BANNER_RX.match(t or "")), "")
+    hit = next((t for t in banners[:20] if _banner_verdict(t) in ("unambiguous", "banner", "policy")), "")
     if hit:
         return hit
     try:
