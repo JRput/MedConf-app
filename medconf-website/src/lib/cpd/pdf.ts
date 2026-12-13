@@ -2,6 +2,7 @@
 // The data-building half is pure (buildPdfModel) and unit-tested; exportCpdPdf draws it with jsPDF +
 // jspdf-autotable, both imported dynamically so they exist only in the chunk /cpd loads on click.
 import type { CpdEntry, CpdEventType } from './types'
+import { coverText, familyFor, fetchFont, fontNeeds, registerFonts, styleFor, type FontLoader, type PdfFamily } from './pdf-fonts'
 
 export interface PdfPeriod {
   label: string
@@ -103,7 +104,15 @@ export function pdfSafe(s: string): string {
     .replace(/[^\n\x20-\x7E -ÿ]/g, '?')
 }
 
-export async function exportCpdPdf(entries: CpdEntry[], period: PdfPeriod, opts: PdfOptions): Promise<void> {
+/** Characters no loaded font covers are the only ones still replaced, via pdfSafe. */
+function printable(s: string, family: PdfFamily, doc: unknown): string {
+  if (family === 'helvetica') return pdfSafe(s)
+  const clean = s.replace(/[^\S\n]/g, ' ').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '')
+  return coverText(doc, family, clean)
+}
+
+/** Builds the document (no download). `load` supplies font bytes: the browser fetches /fonts/*, tests read from disk. */
+export async function buildCpdPdf(entries: CpdEntry[], period: PdfPeriod, opts: PdfOptions, load: FontLoader = fetchFont) {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
   const model = buildPdfModel(entries, period, opts)
   const doc = new jsPDF({ unit: 'pt', format: 'a4' })
@@ -112,11 +121,29 @@ export async function exportCpdPdf(entries: CpdEntry[], period: PdfPeriod, opts:
   const margin = 40
   const generated = formatPdfDate(new Date().toISOString().slice(0, 10))
 
-  doc.setFont('helvetica', 'bold').setFontSize(18)
-  doc.text(pdfSafe(model.heading), margin, 54)
-  doc.setFont('helvetica', 'normal').setFontSize(11).setTextColor(90)
-  doc.text(pdfSafe(model.subheading), margin, 72)
+  const needs = fontNeeds([
+    model.heading,
+    model.subheading,
+    ...model.rows.flatMap((r) => [r.title, r.organiser]),
+    ...model.reflections.flatMap((r) => [r.heading, r.text]),
+  ])
+  const loaded = await registerFonts(doc, needs, load)
+  const base: PdfFamily = loaded.has('NotoSans') ? 'NotoSans' : 'helvetica'
+  /** Sets the font for one string and returns its drawable text. */
+  const pick = (text: string, wanted: 'normal' | 'bold') => {
+    const family = familyFor(text, loaded)
+    doc.setFont(family, styleFor(family, wanted))
+    return printable(text, family, doc)
+  }
+
+  const heading = pick(model.heading, 'bold')
+  doc.setFontSize(18)
+  doc.text(heading, margin, 54)
+  const sub = pick(model.subheading, 'normal')
+  doc.setFontSize(11).setTextColor(90)
+  doc.text(sub, margin, 72)
   doc.setTextColor(0).setFontSize(11)
+  doc.setFont(base, 'normal')
   doc.text(
     `Total CPD points: ${formatPoints(model.totals.points)}   |   Events: ${model.totals.events}   |   Needing points: ${model.totals.needingPoints}`,
     margin,
@@ -127,10 +154,24 @@ export async function exportCpdPdf(entries: CpdEntry[], period: PdfPeriod, opts:
     startY: 108,
     margin: { left: margin, right: margin, bottom: 50 },
     head: [['Date', 'Title', 'Organiser', 'Type', 'Points', 'Status']],
-    body: model.rows.map((r) => [r.date, pdfSafe(r.title), pdfSafe(r.organiser), r.type, r.points, r.status]),
-    styles: { fontSize: 9, cellPadding: 4, overflow: 'linebreak' },
+    body: model.rows.map((r) => [
+      r.date,
+      printable(r.title, familyFor(r.title, loaded), doc),
+      printable(r.organiser, familyFor(r.organiser, loaded), doc),
+      r.type,
+      r.points,
+      r.status,
+    ]),
+    styles: { font: base, fontSize: 9, cellPadding: 4, overflow: 'linebreak' },
     headStyles: { fillColor: [30, 64, 120] },
     columnStyles: { 0: { cellWidth: 62 }, 3: { cellWidth: 58 }, 4: { cellWidth: 38, halign: 'right' }, 5: { cellWidth: 70 } },
+    didParseCell: (d) => {
+      if (d.section !== 'body') return
+      const raw = (Array.isArray(d.cell.text) ? d.cell.text.join(' ') : String(d.cell.text)) as string
+      const family = familyFor(raw, loaded)
+      d.cell.styles.font = family
+      d.cell.styles.fontStyle = styleFor(family, 'normal')
+    },
   })
 
   if (model.reflections.length) {
@@ -143,17 +184,19 @@ export async function exportCpdPdf(entries: CpdEntry[], period: PdfPeriod, opts:
       }
     }
     ensure(30)
-    doc.setFont('helvetica', 'bold').setFontSize(13)
+    doc.setFont(base, 'bold').setFontSize(13)
     doc.text('Reflections', margin, y)
     y += 20
     for (const r of model.reflections) {
-      doc.setFont('helvetica', 'bold').setFontSize(10)
-      const head = doc.splitTextToSize(pdfSafe(r.heading), maxW) as string[]
+      const headText = pick(r.heading, 'bold')
+      doc.setFontSize(10)
+      const head = doc.splitTextToSize(headText, maxW) as string[]
       ensure(head.length * 13 + 16)
       doc.text(head, margin, y)
       y += head.length * 13
-      doc.setFont('helvetica', 'normal').setFontSize(10)
-      for (const line of doc.splitTextToSize(pdfSafe(r.text), maxW) as string[]) {
+      const bodyText = pick(r.text, 'normal')
+      doc.setFontSize(10)
+      for (const line of doc.splitTextToSize(bodyText, maxW) as string[]) {
         ensure(13)
         doc.text(line, margin, y)
         y += 13
@@ -165,10 +208,14 @@ export async function exportCpdPdf(entries: CpdEntry[], period: PdfPeriod, opts:
   const pages = doc.getNumberOfPages()
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i)
-    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(120)
+    doc.setFont(base, 'normal').setFontSize(8).setTextColor(120)
     doc.text(`Generated by MedConf on ${generated}`, margin, pageH - 24)
     doc.text(`Page ${i} of ${pages}`, pageW - margin, pageH - 24, { align: 'right' })
   }
+  return doc
+}
 
+export async function exportCpdPdf(entries: CpdEntry[], period: PdfPeriod, opts: PdfOptions): Promise<void> {
+  const doc = await buildCpdPdf(entries, period, opts)
   doc.save(pdfFilename(period))
 }
