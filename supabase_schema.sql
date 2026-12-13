@@ -2020,8 +2020,9 @@ GRANT ALL ON TABLE public.contract_flags TO service_role;
 --   user_profiles.cpd_year_start_month: table definition above.
 --   calendar_feed_tokens: one secret feed token per user; owner SELECT only; written only by
 --     calendar_feed_token() / reset_calendar_feed_token() (SECURITY DEFINER, authenticated only).
---   calendar_feed_events(p_token): the only thing anon gets; <= 500 of the token owner's saved, non-archived
---     events, ICS columns only (no fees / tiers / currency / user ids); unknown token -> 0 rows.
+--   calendar_feed_events(p_token): the only thing anon gets; <= 500 of the token owner's saved events (live, or archived
+--     and saved while live; 12-month retention since 20261213000004), ICS columns only (no fees / tiers / currency /
+--     user ids); unknown token -> 0 rows.
 --   Account deletion: _erase_user_contributions (Brief C section above) deletes the three tables' rows;
 --     auth.users ON DELETE CASCADE covers them too. delete_my_account() unchanged.
 -- ============================================
@@ -2054,6 +2055,9 @@ CREATE TABLE IF NOT EXISTS public.cpd_entries (
   created_at       timestamptz   NOT NULL DEFAULT now(),
   updated_at       timestamptz   NOT NULL DEFAULT now(),
   CONSTRAINT cpd_entries_dates_check CHECK (end_date IS NULL OR end_date >= start_date),
+  -- 20261213000004: the website's date bounds (added NOT VALID + VALIDATE in the migration)
+  CONSTRAINT cpd_entries_start_date_range_check CHECK (start_date BETWEEN DATE '1990-01-01' AND DATE '2100-12-31'),
+  CONSTRAINT cpd_entries_end_date_range_check CHECK (end_date IS NULL OR end_date BETWEEN DATE '1990-01-01' AND DATE '2100-12-31'),
   CONSTRAINT cpd_entries_confirmed_needs_points CHECK (points_status <> 'confirmed' OR cpd_points IS NOT NULL),
   -- One entry per (user, event). NULLs are distinct, so manual entries (conference_id NULL) are unlimited and
   -- an entry whose event was deleted (SET NULL) never collides. A plain constraint rather than a partial index
@@ -2210,8 +2214,11 @@ GRANT EXECUTE ON FUNCTION public.reset_calendar_feed_token() TO authenticated;
 --   event_format -> format (LOCATION falls back to 'Online'); abstract_deadline -> abstractDeadline;
 --   next_early_bird_deadline -> nextEarlyBirdDeadline (date only: the earliest early_bird_deadline that is
 --   today or later -- the same rule as directory_events / reminder_target; no amount, label or currency).
--- Rows: the owner's saved_conferences joined to conferences WHERE archived = FALSE (the directory_events
--- rule). Order: latest relevant date first, so a user with more than 500 saves keeps the upcoming ones.
+-- Rows (20261213000004, owner decision 2026-12-13 "keep past saved events for 12 months"): the owner's saved_conferences
+-- joined to conferences that are live (archived = FALSE; undated, or COALESCE(end_date, start_date) within the last
+-- 12 months) or archived AND ended AND saved while live (saved_at::date <= COALESCE(end_date, start_date) + 1, the
+-- my_attendable_events rule) and ended within the last 12 months. Order: latest relevant date first, so a user with
+-- more than 500 saves keeps the upcoming ones (past events fall off first).
 CREATE OR REPLACE FUNCTION public.calendar_feed_events(p_token uuid)
 RETURNS TABLE (
   id                       integer,
@@ -2231,8 +2238,9 @@ SET search_path = public, pg_temp
 AS $$
 #variable_conflict use_column
 DECLARE
-  v_user uuid;
-  v_last timestamptz;
+  v_user   uuid;
+  v_last   timestamptz;
+  v_cutoff date := (current_date - interval '12 months')::date;
 BEGIN
   IF p_token IS NULL THEN
     RETURN;
@@ -2276,7 +2284,18 @@ BEGIN
        WHERE pt.conference_id = c.id AND pt.early_bird_deadline >= current_date
     ) eb ON true
    WHERE sc.user_id = v_user
-     AND c.archived = FALSE
+     AND (
+           -- live: undated, or dated within the 12-month window
+           (c.archived = FALSE
+            AND (COALESCE(c.end_date, c.start_date) IS NULL
+                 OR COALESCE(c.end_date, c.start_date) >= v_cutoff))
+           -- archived: ended within the window AND saved while it was live (20261213000002 rule)
+        OR (c.archived = TRUE
+            AND COALESCE(c.end_date, c.start_date) < current_date
+            AND COALESCE(c.end_date, c.start_date) >= v_cutoff
+            AND sc.saved_at IS NOT NULL
+            AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1)
+         )
    ORDER BY GREATEST(c.start_date, c.end_date, c.abstract_deadline, eb.next_early_bird_deadline) DESC NULLS LAST,
             c.id DESC
    LIMIT 500;
@@ -2385,3 +2404,152 @@ GRANT EXECUTE ON FUNCTION public.calendar_feed_token_exists(uuid) TO anon, authe
 
 -- 20261213000003 (security review): BEFORE INSERT trigger saved_conferences_server_saved_at stamps saved_at = now() for every
 -- request that is not the service role, so my_attendable_events can trust saved_at. Full text in the migration file.
+
+-- ============================================
+-- UX BRIEF D2 (2026-12-13) - migration 20261213000004_cpd_feed_history_sessions.sql
+--   calendar_feed_events: 12-month retention of past saved events (edited in place in the Brief D section above).
+--   cpd_entries: start_date / end_date CHECKs 1990-01-01 .. 2100-12-31 (in the table definition above).
+--   course_session_history: past course-hub sessions, copied by an AFTER DELETE trigger on course_sessions when
+--     OLD.start_date <= current_date (the nightly hub sync deletes past sessions). One row per real session (natural-key
+--     UNIQUE index, first capture kept); never blocks the delete. RLS on, no policies, service_role only.
+--   course_sessions_attendable(p_conference_id): <= 100 past sessions (last 365 days) of a live hub, or of an archived
+--     hub the caller saved while live; history UNION current, deduplicated; authenticated only; no fees, no user data.
+-- ============================================
+CREATE TABLE IF NOT EXISTS public.course_session_history (
+  session_id   uuid        PRIMARY KEY,   -- the deleted course_sessions.id (first capture of this session)
+  course_id    integer     NOT NULL REFERENCES public.conferences(id) ON DELETE CASCADE,
+  start_date   date        NOT NULL,
+  end_date     date,
+  start_time   text,
+  venue_name   text,
+  city         text,
+  region       text,
+  country      text,
+  captured_at  timestamptz NOT NULL DEFAULT now()
+);
+
+-- One row per real session (the replace path deletes and re-inserts the same session under a new id); the leading
+-- (course_id, start_date) columns also serve the per-course lookups and the ON DELETE CASCADE from conferences.
+CREATE UNIQUE INDEX IF NOT EXISTS course_session_history_natural_key
+  ON public.course_session_history (course_id, start_date, (COALESCE(end_date, start_date)),
+                                    (COALESCE(start_time, '')), (COALESCE(venue_name, '')), (COALESCE(city, '')));
+
+ALTER TABLE public.course_session_history ENABLE ROW LEVEL SECURITY;
+-- No policies: service role and the definer functions below only.
+REVOKE ALL ON TABLE public.course_session_history FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.course_session_history TO service_role;
+
+CREATE OR REPLACE FUNCTION public.course_sessions_capture_history()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+  IF OLD.start_date IS NOT NULL AND OLD.start_date <= current_date THEN
+    BEGIN
+      INSERT INTO public.course_session_history
+             (session_id, course_id, start_date, end_date, start_time, venue_name, city, region, country)
+      SELECT OLD.id, OLD.course_id, OLD.start_date, OLD.end_date, OLD.start_time::text, OLD.venue_name::text,
+             OLD.city::text, OLD.region::text, OLD.country::text
+       WHERE EXISTS (SELECT 1 FROM public.conferences c WHERE c.id = OLD.course_id)   -- course not being deleted
+      ON CONFLICT DO NOTHING;
+    EXCEPTION WHEN OTHERS THEN
+      -- never block the delete; no row content in the message
+      RAISE WARNING 'course_session_history: capture skipped for a session of course % (SQLSTATE %)', OLD.course_id, SQLSTATE;
+    END;
+  END IF;
+  RETURN OLD;
+END $$;
+
+REVOKE ALL ON FUNCTION public.course_sessions_capture_history() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS course_sessions_capture_history ON public.course_sessions;
+CREATE TRIGGER course_sessions_capture_history
+  AFTER DELETE ON public.course_sessions
+  FOR EACH ROW EXECUTE FUNCTION public.course_sessions_capture_history();
+
+-- ------------------------------------------------------------
+-- 4. course_sessions_attendable: the past sessions of one hub course, for "I attended"
+-- ------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.course_sessions_attendable(p_conference_id integer)
+RETURNS TABLE (
+  session_key  text,
+  start_date   date,
+  end_date     date,
+  start_time   text,
+  venue_name   text,
+  city         text,
+  region       text,
+  country      text
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+#variable_conflict use_column
+DECLARE
+  v_uid uuid := auth.uid();
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'Sign in required' USING ERRCODE = '42501';
+  END IF;
+  IF p_conference_id IS NULL THEN
+    RETURN;
+  END IF;
+
+  -- Gate: the conference exists, is a course hub, and is live or was saved by the caller while live.
+  IF NOT EXISTS (
+    SELECT 1
+      FROM public.conferences c
+     WHERE c.id = p_conference_id
+       AND (EXISTS (SELECT 1 FROM public.course_sessions cs WHERE cs.course_id = c.id)
+            OR EXISTS (SELECT 1 FROM public.course_session_history h WHERE h.course_id = c.id))
+       AND (c.archived IS NOT TRUE
+            OR EXISTS (SELECT 1
+                         FROM public.saved_conferences sc
+                        WHERE sc.user_id = v_uid
+                          AND sc.conference_id = c.id
+                          AND COALESCE(c.end_date, c.start_date) < current_date
+                          AND sc.saved_at IS NOT NULL
+                          AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1))
+  ) THEN
+    RETURN;   -- unknown, not a hub, or archived and not saved while live: same empty answer
+  END IF;
+
+  RETURN QUERY
+  WITH s AS (
+    SELECT h.session_id::text AS k, h.start_date AS sd, h.end_date AS ed, h.start_time AS st,
+           h.venue_name AS vn, h.city AS ct, h.region AS rg, h.country AS cn, 0 AS pri, h.captured_at AS seen
+      FROM public.course_session_history h
+     WHERE h.course_id = p_conference_id
+       AND h.start_date <= current_date
+       AND h.start_date >= current_date - 365
+    UNION ALL
+    SELECT cs.id::text, cs.start_date::date, cs.end_date::date, cs.start_time::text,
+           cs.venue_name::text, cs.city::text, cs.region::text, cs.country::text, 1, NULL::timestamptz
+      FROM public.course_sessions cs
+     WHERE cs.course_id = p_conference_id
+       AND cs.start_date <= current_date
+       AND cs.start_date >= current_date - 365
+  ),
+  by_id AS (       -- one row per session id, history first
+    SELECT DISTINCT ON (s.k) s.*
+      FROM s
+     ORDER BY s.k, s.pri, s.seen NULLS LAST
+  ),
+  by_key AS (      -- one row per real session (the history table's natural key), history first, then first captured
+    SELECT DISTINCT ON (b.sd, COALESCE(b.ed, b.sd), COALESCE(b.st, ''), COALESCE(b.vn, ''), COALESCE(b.ct, '')) b.*
+      FROM by_id b
+     ORDER BY b.sd, COALESCE(b.ed, b.sd), COALESCE(b.st, ''), COALESCE(b.vn, ''), COALESCE(b.ct, ''),
+              b.pri, b.seen NULLS LAST, b.k
+  )
+  SELECT r.k, r.sd, r.ed, r.st, r.vn, r.ct, r.rg, r.cn
+    FROM by_key r
+   ORDER BY r.sd DESC, COALESCE(r.st, '') DESC, r.k
+   LIMIT 100;
+END $$;
+
+REVOKE ALL ON FUNCTION public.course_sessions_attendable(integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.course_sessions_attendable(integer) TO authenticated;
