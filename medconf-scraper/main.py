@@ -33,6 +33,7 @@ import database
 from logger import logger, log_scrape_run
 from scheduler import run_all_sources, start_scheduler
 from scraper import scrape_source, finish_shape
+import scraper
 import data_contract
 
 
@@ -103,6 +104,7 @@ def run_single_source(source_id: int, recheck_all: bool = False) -> int:
     except Exception as e:
         logger.warning(f"Housekeeping sweep failed: {e}")
     log_brake_report(target["id"], header=f"Source {target['id']} mass-change brake")
+    log_cancel_kept_report(target["id"], header=f"Source {target['id']}")
 
     if summary["status"] in TOLERATED_STATUSES:
         if streak_reached:
@@ -141,6 +143,24 @@ def log_brake_report(source_id=None, header: str = "") -> None:
         logger.warning(line)
 
 
+def cancel_kept_lines(source_id=None) -> list:
+    """D2-T3 run report: one 'CANCEL NOTICE KEPT source N #id '<title>' (<reason>)' line per row this process kept live on a
+    cancellation notice (scraper.CANCEL_KEPT; each row is also flagged in contract_flags, field 'archived'), optionally of
+    one source. Public event facts only (id, title, reason code)."""
+    return [scraper.cancel_kept_line(r["source_id"], r["conference_id"], r["title"], r["reason_code"])
+            for r in scraper.CANCEL_KEPT if source_id is None or r["source_id"] == source_id]
+
+
+def log_cancel_kept_report(source_id=None, header: str = "") -> None:
+    lines = cancel_kept_lines(source_id)
+    if not lines:
+        return
+    logger.warning(f"{header or 'Run'}: {len(lines)} row(s) kept live on a cancellation notice - check each event page "
+                   f"(contract_flags, field 'archived'; source health page)")
+    for line in lines:
+        logger.warning(line)
+
+
 def recheck_refusal(source_ids) -> list:
     """The ids --recheck-all must refuse: the data contract is off for them (DATA_CONTRACT_SOURCES)."""
     return [sid for sid in source_ids if not data_contract.contract_on(sid)]
@@ -168,6 +188,7 @@ def run_source_group(source_ids: list[int], recheck_all: bool = False) -> int:
         elif rc != 0:
             failed.append(sid)
     log_brake_report(header="Run mass-change brake")
+    log_cancel_kept_report(header="Group")
     if failed:
         logger.error(f"Group finished with failures in source(s): {failed}"
                      + (f"; blocked by anti-bot (tolerated): {blocked}" if blocked else ""))
@@ -232,6 +253,7 @@ def main() -> int:
         logger.info("Running scraper immediately for ALL active sources")
         run_all_sources()
         log_brake_report(header="Run mass-change brake")
+        log_cancel_kept_report(header="Run")
         return 0
 
     # No --run-now → start the APScheduler (the legacy local-mode behaviour).

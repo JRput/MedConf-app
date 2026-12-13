@@ -142,12 +142,26 @@ def date_support(row: dict, html: str, url: str = "") -> tuple:
 def event_level_banner(html: str) -> str:
     """FX2 B1: the first of the page's first 20 status banners (llm_agent._scan_status_blocks) that states the WHOLE event
     is cancelled (llm_agent._event_banner), whatever session rows the page lists; '' when none."""
-    from llm_agent import _event_banner, _scan_status_blocks
+    from llm_agent import (_event_banner, _scan_status_blocks, _UNAMBIGUOUS_EVENT_BANNER_RX, cancel_verdict,
+                           CANCEL_KEPT_POLICY_WORDING)
     try:
         banners, _rows = _scan_status_blocks(html or "")
     except Exception:  # noqa: BLE001
         return ""
-    return next((t for t in banners[:20] if _event_banner(t)), "")
+    hit = next((t for t in banners[:20] if _event_banner(t)), "")
+    if hit:
+        return hit
+    # D2 (2026-12-13): the nightly read KEEPS (and flags) a whole-event notice that also carries refund / policy wording
+    # ("This event has been cancelled. Refunds will be issued") - a restore must still treat it as cancelled.
+    hit = next((t for t in banners[:20] if _UNAMBIGUOUS_EVENT_BANNER_RX.match(t or "")), "")
+    if hit:
+        return hit
+    try:
+        if cancel_verdict(html or "") == CANCEL_KEPT_POLICY_WORDING:
+            return "whole-event cancellation notice with refund / policy wording"
+    except Exception:  # noqa: BLE001
+        pass
+    return ""
 
 
 def classify(row: dict, fetch, today: str = None, plain_fetch=None) -> tuple:
