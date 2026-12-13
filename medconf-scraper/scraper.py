@@ -689,29 +689,6 @@ def _mismatch_ids(source_id: int) -> set:
 # error (5xx / a redirect to the site's error page). A minority of such reads leaves the run's status as it is.
 UNREACHABLE_SHARE = 0.5
 HUB_CANCEL_KEPT_FLAG = "hub_cancel_notice_kept_live_sessions"   # OB-T1 C (Level 2): contract_flags code, field 'archived'
-CANCEL_KEPT_FIELD = "archived"
-# D2-T3: every row kept live on a cancellation notice in THIS process (source_id, conference_id, title, reason_code, note);
-# main.py prints them at the end of the source / group run (log_cancel_kept_report) - the same night, never only after 7.
-CANCEL_KEPT: List[Dict[str, Any]] = []
-
-
-def cancel_kept_line(source_id: Any, conference_id: Any, title: Any, reason: str) -> str:
-    """The nightly report line of a row kept live on a cancellation notice (public event facts only)."""
-    t = " ".join(str(title or "?").split())[:80].replace("'", "’")
-    return f"CANCEL NOTICE KEPT source {source_id} #{conference_id} '{t}' ({reason})"
-
-
-def _record_cancel_kept(cx, source: Dict[str, Any], conference_id: Any, title: Any, code: str, note: str,
-                        booking_url: str) -> None:
-    """D2-T3: flag the row (contract_flags, field 'archived') and log the WARNING report line. Never raises."""
-    try:
-        _db("record_contract_flag")(cx.ctx(corpus=[], authoritative=(), sessions=[]), conference_id, CANCEL_KEPT_FIELD,
-                                    code, f"{note} ({booking_url})"[:500], source_id=source["id"])
-    except Exception as e:  # noqa: BLE001
-        logger.warning(f"  cancel-notice flag not recorded for id={conference_id}: {type(e).__name__}: {e}")
-    CANCEL_KEPT.append({"source_id": source["id"], "conference_id": conference_id, "title": str(title or "?"),
-                        "reason_code": code, "note": note})
-    logger.warning(cancel_kept_line(source["id"], conference_id, title, f"{code}: {note}"))
 
 
 def source_unreachable(unreachable_reads: int, detail_reads: int) -> bool:
@@ -975,7 +952,6 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
     unreachable = merged.pop("_detail_unreachable", None)
     title_from_url = merged.pop("_title_from_url", False) is True
     hub_cancel_kept = merged.pop("_hub_cancel_kept", None)
-    cancel_kept_code = merged.pop("_cancel_kept_code", None) or HUB_CANCEL_KEPT_FLAG
     # Brief F private keys (absent for data-contract-off sources unless an extractor emits them): never stored
     layout = merged.pop("_layout_unknown", None)
     for sig in merged.pop("_header_signatures", None) or []:
@@ -1033,8 +1009,12 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
         logger.warning(f"  {title}: skipped: detail read failed and the only title is built from the URL ({booking_url})")
         return "title_placeholder_skipped"
     if hub_cancel_kept and cx is not None and existing:
-        _record_cancel_kept(cx, source, existing["id"], existing.get("conference_name") or title, cancel_kept_code,
-                            hub_cancel_kept, booking_url)
+        try:
+            _db("record_contract_flag")(cx.ctx(corpus=[], authoritative=(), sessions=[]), existing["id"], "archived",
+                                        HUB_CANCEL_KEPT_FLAG, f"{hub_cancel_kept} ({booking_url})"[:500],
+                                        source_id=source["id"])
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"  hub-cancel flag not recorded for id={existing['id']}: {type(e).__name__}: {e}")
     if cx is not None and existing and (error_page or detail_failed or layout):
         # Data contract: a failed read never writes. The stored row is kept whole (the ACEP venue loss came
         # from a failed read writing NULLs); only the attempt is recorded.
@@ -1331,8 +1311,7 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                     cx.unchanged += 1
                     # OR-FW2: a re-read that writes nothing still re-confirms the values it returned equal to the stored row
                     clear_confirmed_flags(existing["id"], source["id"],
-                                          [k for k, v in cleaned.items() if not _empty(v) and existing.get(k) == v
-                                           and not (hub_cancel_kept and k == CANCEL_KEPT_FIELD)])
+                                          [k for k, v in cleaned.items() if not _empty(v) and existing.get(k) == v])
                     description_scrape.on_detail(    # never raises; stores the page text (own fingerprint decides)
                         existing["id"], cleaned=cleaned, existing=existing, html=page_html, url=page_url,
                         source=source, prices=description_scrape.prices_from_tiers(tiers), stats=desc_stats)
@@ -1368,8 +1347,7 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                 changes.pop("archived")                  # un-archived below, through the contract (logged)
             # OR-FW1 (N1): the values tonight's read returned unchanged re-confirm (clear) their kept-unconfirmed flags
             confirmed = (sorted(k for k, v in cleaned.items()
-                                if k not in changes and not _empty(v) and existing.get(k) == v
-                                and not (hub_cancel_kept and k == CANCEL_KEPT_FIELD)) if cx is not None else [])
+                                if k not in changes and not _empty(v) and existing.get(k) == v) if cx is not None else [])
             if changes:
                 if cx is not None:
                     update_conference(existing["id"], changes, ctx=ctx, existing=_existing_row(existing),
@@ -1389,11 +1367,6 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                     cx.outcomes["rejected"] = cx.outcomes.get("rejected", 0) + 1
                     logger.warning(f"  {title}: new row refused by the data contract (quarantined)")
                     return "rejected"
-                if hub_cancel_kept:
-                    # D2-T3 (Level 2): a NEW row kept live on a cancellation notice is inserted (its page still lists
-                    # upcoming sessions / its banner carries refund wording - the same rule as a stored row) AND flagged
-                    _record_cancel_kept(cx, source, conference_id, cleaned.get("conference_name") or title,
-                                        cancel_kept_code, hub_cancel_kept, booking_url)
             else:
                 conference_id = insert_conference(cleaned)
             summary["conferences_inserted"] += 1

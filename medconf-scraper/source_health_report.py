@@ -33,9 +33,7 @@ RAG (Level 2 decisions, recorded): live_events = 0 -> grey. RED: last run failed
 source is enforced (DATA_CONTRACT_SOURCES) and not blocked/unreachable; good-description share dropped > 10 points vs the
 previous health row. AMBER: last run blocked/unreachable/partial; accuracy < 95 %; any open gating contradiction;
 freshness max > 10 days on a non-enforced source; good-description share < 50 %; any flag kept unconfirmed for 7+ days
-(OR-TD: amber, never red); (D2-T3) any live row kept on a cancellation notice (contract_flags field 'archived', reason code
-containing 'cancel_notice_kept') - from the first night, its ids in the reason and every such row listed in the report.
-GREEN otherwise.
+(OR-TD: amber, never red). GREEN otherwise.
 
 Weekly (Monday UTC, or --weekly): one in-app notification (type 'source_health') to every admin (user_profiles.is_admin):
 "N sources red, M amber" with the path /admin/sources in the body. Idempotent per ISO week: the body starts with a
@@ -83,12 +81,6 @@ FRESH_DAYS = cov.FRESHNESS_RED_DAYS
 FLAG_ALARM_DAYS = 7          # owner Q6 (2026-12-10): alarm once a value has stayed flagged this many days
 FLAG_EXAMPLES = 10
 FLAG_COLS = "conference_id,field,source_id,reason_code,first_flagged_on,last_flagged_on"
-# D2-T3: a live row the scraper kept although its page shows a cancellation notice (scraper._record_cancel_kept: field
-# 'archived', reason_code 'hub_cancel_notice_kept_live_sessions' / 'cancel_notice_kept_policy_wording' - any code with this
-# marker). AMBER for its source from the FIRST night (never only after FLAG_ALARM_DAYS), listed in the report.
-CANCEL_KEPT_FIELD = "archived"
-CANCEL_KEPT_MARKER = "cancel_notice_kept"
-CANCEL_KEPT_IDS_SHOWN = 5
 
 CONF_COLS = ("id,source_id,event_type,event_format,venue_name,city,region,country,abstract_deadline,abstract_deadline_note,"
              "is_on_demand,conference_name,start_date,end_date,description,schedule_type,location_count,last_detail_at,"
@@ -195,32 +187,6 @@ def flags_summary(rows: list[dict], today: date, note: Optional[str] = None) -> 
     return {"open": len(rows), "over_7d": over, "examples": ex, "note": note}
 
 
-def is_cancel_kept(flag: dict) -> bool:
-    """D2-T3: a contract_flags row of a live event kept on a cancellation notice."""
-    return flag.get("field") == CANCEL_KEPT_FIELD and CANCEL_KEPT_MARKER in str(flag.get("reason_code") or "")
-
-
-def cancel_kept_rows(flags: Optional[list[dict]], confs: list[dict]) -> list[dict]:
-    """D2-T3: [{source_id, conference_id, title, reason_code, first_flagged_on, last_flagged_on}] for every LIVE row kept on a
-    cancellation notice, sorted by source then id."""
-    names = {c["id"]: c.get("conference_name") for c in confs}
-    out = [{"source_id": f.get("source_id"), "conference_id": f.get("conference_id"),
-            "title": names.get(f.get("conference_id")), "reason_code": f.get("reason_code"),
-            "first_flagged_on": str(f.get("first_flagged_on") or "")[:10] or None,
-            "last_flagged_on": str(f.get("last_flagged_on") or "")[:10] or None}
-           for f in flags or [] if is_cancel_kept(f) and f.get("conference_id") in names]
-    return sorted(out, key=lambda r: (r["source_id"] or 0, r["conference_id"] or 0))
-
-
-def cancel_kept_reason(ids: Optional[list]) -> Optional[str]:
-    """D2-T3: the amber reason for a source's live rows kept on a cancellation notice, or None."""
-    if not ids:
-        return None
-    shown = ", ".join(f"#{i}" for i in sorted(ids)[:CANCEL_KEPT_IDS_SHOWN])
-    more = f" +{len(ids) - CANCEL_KEPT_IDS_SHOWN}" if len(ids) > CANCEL_KEPT_IDS_SHOWN else ""
-    return f"{len(ids)} live row(s) kept on a cancellation notice ({shown}{more}): check the event page"
-
-
 def shape_summary(rows: list[dict], now: datetime) -> dict:
     """rows = one source's source_shape_runs rows (any order)."""
     if not rows:
@@ -244,10 +210,9 @@ def held_reason(held: Optional[dict]) -> Optional[str]:
     return f"{total} change(s) held by the mass-change brake ({fields}): approve or reject with tools/held_changes.py"
 
 
-def rag_for(p: dict, *, enforced: bool, held: Optional[dict] = None,
-            cancel_kept: Optional[list] = None) -> tuple[str, list[str]]:
+def rag_for(p: dict, *, enforced: bool, held: Optional[dict] = None) -> tuple[str, list[str]]:
     """(rag, reasons) for one payload. See module docstring for the rules. `held` = {field: n} held changes of the source
-    (RD4; amber). `cancel_kept` = ids of the source's live rows kept on a cancellation notice (D2-T3; amber, first night)."""
+    (RD4; amber)."""
     if not p.get("live_events"):
         return "grey", ["no live events"]
     red: list[str] = []
@@ -290,9 +255,6 @@ def rag_for(p: dict, *, enforced: bool, held: Optional[dict] = None,
     hr = held_reason(held)
     if hr:
         amber.append(hr)
-    ck = cancel_kept_reason(cancel_kept)
-    if ck:
-        amber.append(ck)
     if red:
         return "red", red + amber
     if amber:
@@ -334,12 +296,9 @@ def build_payloads(sources: list[dict], confs: list[dict], sessions: list[dict],
         if str(s.get("start_date") or "") >= today.isoformat():
             sess_future[sid] += 1
     flags_by: dict = defaultdict(list)
-    cancel_by: dict = defaultdict(list)
     for f in flags or []:
         if f.get("conference_id") in conf_source:
             flags_by[f.get("source_id")].append(f)
-            if is_cancel_kept(f):
-                cancel_by[f.get("source_id")].append(f.get("conference_id"))
     last_log = latest_per_source(logs, "run_started_at")
     checks_by: dict = defaultdict(list)
     for r in checks:
@@ -373,8 +332,7 @@ def build_payloads(sources: list[dict], confs: list[dict], sessions: list[dict],
             short = int((venue_shortened or {}).get(sid, 0))
             p["venue"] = {**vm, "shortened_recent": short,
                           "alarms": [list(a) for a in shape.venue_alarms(vm, (venue_history or {}).get(sid, []), short)]}
-        p["rag"], p["rag_reasons"] = rag_for(p, enforced=enforced(sid), held=(held or {}).get(sid),
-                                             cancel_kept=cancel_by.get(sid))
+        p["rag"], p["rag_reasons"] = rag_for(p, enforced=enforced(sid), held=(held or {}).get(sid))
         out[sid] = p
     return out
 
@@ -556,7 +514,7 @@ def send_flag_alarm(client, payloads: dict, today: date, dry_run: bool) -> Optio
 
 
 def render_markdown(day: str, payloads: dict, dry_run: bool, stored: str, weekly: Optional[dict],
-                    flag_alarm: Optional[dict] = None, cancel_kept: Optional[list] = None) -> str:
+                    flag_alarm: Optional[dict] = None) -> str:
     def f(v, suffix="%"):
         return "n/a" if v is None else f"{v:.0f}{suffix}"
     n = {k: sum(1 for p in payloads.values() if p["rag"] == k) for k in acc.RAGS}
@@ -570,16 +528,6 @@ def render_markdown(day: str, payloads: dict, dry_run: bool, stored: str, weekly
               + (f" ({'; '.join(notes)})" if notes else ""), ""]
     if flag_alarm:
         lines += [f"Flag alarm: {flag_alarm['title']} - sent to {flag_alarm['notified']} admin(s), {flag_alarm['skipped']} already had today's", ""]
-    if cancel_kept is not None:
-        # D2-T3: every live row kept on a cancellation notice, the night it is flagged (never only after 7 nights)
-        lines += [f"Live rows kept on a cancellation notice: {len(cancel_kept)}", ""]
-        if cancel_kept:
-            lines += ["| source | id | event | reason | flagged since | last seen |", "|---|---|---|---|---|---|"]
-            for r in cancel_kept:
-                t = " ".join(str(r.get("title") or "").split())[:80].replace("|", "/")
-                lines.append(f"| {r['source_id']} | {r['conference_id']} | {t} | {r['reason_code']} | "
-                             f"{r['first_flagged_on'] or '-'} | {r['last_flagged_on'] or '-'} |")
-            lines.append("")
     lines += ["| id | source | rag | live | sessions | fresh med/max d | accuracy 7n | open contradictions | flags 7d+/open | desc ok | last run | reasons |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     order = {"red": 0, "amber": 1, "green": 2, "grey": 3}
@@ -615,12 +563,11 @@ def run(client, *, dry_run: bool, weekly: bool, out_dir: Path, source_ids: Optio
         weekly_res = send_weekly(client, payloads, today, dry_run)
     # The flag alarm needs the whole picture: a partial --sources run must not send (and thereby use up) today's notice.
     flag_res = send_flag_alarm(client, payloads, today, dry_run) if source_ids is None else None
-    cancel_kept = cancel_kept_rows(d.get("flags"), d["confs"])
-    md = render_markdown(today.isoformat(), payloads, dry_run, stored, weekly_res, flag_res, cancel_kept=cancel_kept)
+    md = render_markdown(today.isoformat(), payloads, dry_run, stored, weekly_res, flag_res)
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = f"source_health-{today.isoformat()}" + ("-dryrun" if dry_run else "")
     (out_dir / f"{stem}.md").write_text(md)
-    (out_dir / f"{stem}.json").write_text(json.dumps({"date": today.isoformat(), "dry_run": dry_run, "weekly": weekly_res, "flag_alarm": flag_res, "cancel_kept": cancel_kept,
+    (out_dir / f"{stem}.json").write_text(json.dumps({"date": today.isoformat(), "dry_run": dry_run, "weekly": weekly_res, "flag_alarm": flag_res,
                                                       "sources": {str(k): v for k, v in payloads.items()}}, indent=2, default=str))
     return {"payloads": payloads, "markdown": md, "weekly": weekly_res, "flag_alarm": flag_res, "stored": stored, "report_path": str(out_dir / f"{stem}.md")}
 
