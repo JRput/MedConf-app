@@ -227,14 +227,14 @@ T7 = [  # (label, html, verdict)
     ("hero header with site-wide alert + h1", "<html><head><title>ALS Course</title></head><body><header class='header'><h1 class='logo'>Resus Council</h1><div class='alert'>Our Spring Conference has been cancelled</div><nav>menu</nav></header><main><h2>ALS Course</h2><p>About.</p></main></body></html>", None),
     # reviewer "?": a logo h1 makes its <header> site chrome -> nothing
     ("header logo h1 + generic event alert", "<html><head><title>ALS Course</title></head><body><header class='header'><h1 class='logo'>Resus Council</h1><div class='alert'>This event has been cancelled</div></header><main><h2>ALS Course</h2></main></body></html>", None),
-    ("own notice in news-alert div", p7("<div class='news-alert'>This event has been cancelled</div>", "Winter Meeting 2027"), CANCEL_NOTICE),
-    ("own notice in promo banner", p7("<div class='promo-banner'>This event has been cancelled</div>", "Winter Meeting 2027"), CANCEL_NOTICE),
+    ("own notice in news-alert div", p7("<div class='news-alert'>This event has been cancelled</div>", "Winter Meeting 2027"), None),   # D3-R3 revert: reviewed MEDIUM miss
+    ("own notice in promo banner", p7("<div class='promo-banner'>This event has been cancelled</div>", "Winter Meeting 2027"), None),   # D3-R3 revert: reviewed MEDIUM miss
     # DIVERGENCE (reviewer: notice) - see REVIEWER_DIVERGENCES
     ("own notice in header before h1 (h1 in main)", "<html><head><title>Winter Meeting</title></head><body><header class='event-header'><div class='alert'>This event has been cancelled</div></header><main><h1>Winter Meeting</h1><p>About.</p></main></body></html>", None),
     ("own notice in carousel hero", "<html><head><title>Winter Meeting</title></head><body><div class='hero-carousel'><div class='slide'><p>This event has been cancelled</p></div></div><main><h1>Winter Meeting</h1></main></body></html>", None),
     ("notice after page whose h1 inside news-article wrapper", "<html><head><title>Winter Meeting</title></head><body><article class='news-article'><h1>Winter Meeting</h1><p>This event has been cancelled.</p></article></body></html>", CANCEL_NOTICE),
     ("notice in div class status-row?", p7("<div class='status-row'>This event has been cancelled</div>", "Winter Meeting"), None),
-    ("notice in aside own", p7("<aside class='event-status'>This event has been cancelled</aside>", "Winter Meeting"), CANCEL_NOTICE),
+    ("notice in aside own", p7("<aside class='event-status'>This event has been cancelled</aside>", "Winter Meeting"), None),   # D3-R3 revert: reviewed MEDIUM miss
     # reviewer "notice?": an events-feed container that does not hold the h1 is another events block -> nothing
     ("notice in feed of own page: event-feed-item", p7("<div class='event-feed'><p>This event has been cancelled</p></div>", "Winter Meeting"), None),
     ("Eventbrite style", p7("<div class='listing-hero'><p>This event has ended</p></div><div class='alert'>Sales ended</div>", "Winter Meeting"), None),
@@ -553,9 +553,25 @@ def test_new_m3b_partial_scope_needs_an_audience_or_place(sentence, want):
 @pytest.mark.parametrize("box", ["<div class='news-alert'>{s}</div>", "<div class='promo-banner'>{s}</div>",
                                  "<aside class='event-status'>{s}</aside>", "<aside class='alert'>{s}</aside>",
                                  "<section class='news alert'>{s}</section>"])
-def test_new_m3c_own_status_box_counts(box):
+def test_new_m3c_own_status_box_reverted_is_ignored(box):
+    """D3-R3 (foreman revert): own-status-box asides / news / promo containers are ignored again (reviewed MEDIUM miss),
+    because the FX3 exemption let site-wide noticeboards flag every event page (N-H1, HIGH)."""
     s = "This event has been cancelled"
-    assert cancel_reading(p7(box.format(s=s), f"Winter Meeting {NY}")) == (CANCEL_NOTICE, s)
+    assert cancel_reading(p7(box.format(s=s), f"Winter Meeting {NY}")) == (None, None)
+
+
+@pytest.mark.parametrize("box", [
+    '<aside class="noticeboard"><h3>Noticeboard</h3><p>The Annual Conference has been postponed to a later date.</p></aside>',
+    '<aside class="widget notices"><p>Our Spring Conference has been cancelled.</p></aside>',
+    '<section class="latest-news notices"><p>Our Spring Conference has been cancelled.</p></section>',
+    "<aside class='alert'>Our Spring Conference has been cancelled</aside>",
+    "<aside class='status'><h3>Spring Meeting</h3><p>This event has been cancelled.</p></aside>",
+])
+def test_r3_nh1_noticeboard_sidebars_never_flag_another_events_page(box):
+    html = ("<html><head><title>ALS Provider Course | RCUK</title></head><body>" + box +
+            "<main><h1>ALS Provider Course</h1><p>Book your place.</p></main></body></html>")
+    assert cancel_reading(html) == (None, None)
+    assert cancel_reading(html, hub=True) == (None, None)
 
 
 @pytest.mark.parametrize("box", ["<aside><div class='notice'>{s}</div></aside>", "<aside class='sidebar notice'>{s}</aside>",

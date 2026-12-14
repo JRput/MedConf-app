@@ -211,8 +211,6 @@ def _hard_excluded(tag: str, cls: str) -> bool:
     holds the page's first <h1>."""
     if tag == "header" and not _SITE_HEADER_CLASS_RX.search(cls):
         return False
-    if tag == "aside" and _own_status_box(cls):
-        return False       # D3-FX3 (NEW-M3 c): <aside class="event-status"> on the event's own page counts again
     return (tag in _CONTENT_SKIP_TAGS or tag in _CONTENT_CHROME_TAGS or tag in _LISTISH_TAGS
             or bool(_LISTISH_CLASS_RX.search(cls)) or bool(_CONTENT_CHROME_CLASS_RX.search(cls)))
 
@@ -224,11 +222,11 @@ def _hard_excluded(tag: str, cls: str) -> bool:
 _SITE_HEADER_CLASS_RX = re.compile(r"site|masthead|global|top-?bar|topnav|top-nav", re.I)
 
 
-def _own_status_box(cls: str) -> bool:
-    """D3-FX3 (NEW-M3 c): a container whose OWN class names a banner / alert / notice / status / cancel box ("event-status",
-    "news-alert", "promo-banner", "alert") and no chrome / list / sidebar class: the page's own status box."""
-    return (bool(_BANNER_CLASS_RX.search(cls or "")) and not _CONTENT_CHROME_CLASS_RX.search(cls or "")
-            and not _LISTISH_CLASS_RX.search(cls or ""))
+# D3-R3 (foreman, after retry rule 5): the D3-FX3 "own status box" exemption (an <aside> or news / promo container whose
+# class names alert / notice / status counted as the page's own) was REVERTED - it let a site-wide "noticeboard" /
+# "widget notices" / "latest-news notices" sidebar flag every event page of a source (review D3-R3 N-H1, HIGH). Asides and
+# other-events containers are ignored again whatever their class (the D3-FX2 state; the missed own-page status boxes are
+# the reviewed MEDIUM D3-R2 M3c).
 
 
 # D3-FX3 (H2 rest): an <h1> classed as the site logo / brand is never the event's hero heading
@@ -259,8 +257,6 @@ _OTHER_EVENTS_PAIR_RX = re.compile(r"(?:other|more|related|latest|future|past|fe
 
 
 def _other_events_class(cls: str) -> bool:
-    if _BANNER_CLASS_RX.search(cls or ""):
-        return False       # D3-FX3 (NEW-M3 c): "news-alert", "promo-banner", "news alert" - the page's status box, not a feed
     for tok in (cls or "").lower().split():
         norm = "-".join(p for p in re.split(r"[-_]+", tok) if p)
         if _OTHER_EVENTS_PARTS & set(norm.split("-")) or _OTHER_EVENTS_PAIR_RX.search(norm):
