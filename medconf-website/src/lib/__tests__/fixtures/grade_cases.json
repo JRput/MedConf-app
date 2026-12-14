@@ -1,0 +1,744 @@
+[
+ {
+  "label": "Non-consultants · BSH members",
+  "grade": "consultant",
+  "expected": false,
+  "why": "'non-consultants' is the negation; \\bconsultant matches after the hyphen unless Non- is excluded",
+  "conference_id": 2507,
+  "real": true
+ },
+ {
+  "label": "RCPCH members · Trainee and non-consultant (Resident doctors and SAS doctors)",
+  "grade": "trainee",
+  "expected": true,
+  "why": "explicit trainee + resident doctors",
+  "conference_id": 4064,
+  "real": true
+ },
+ {
+  "label": "RCPCH members · Trainee and non-consultant (Resident doctors and SAS doctors)",
+  "grade": "consultant",
+  "expected": false,
+  "why": "non-consultant is a negation",
+  "conference_id": 4064,
+  "real": true
+ },
+ {
+  "label": "Registration · Special Fees - Local residents · Early Fee",
+  "grade": "trainee",
+  "expected": false,
+  "why": "'residents' = people living locally, not resident doctors",
+  "conference_id": 1789,
+  "real": true
+ },
+ {
+  "label": "Non-member all grades except student / retired £280",
+  "grade": "student",
+  "expected": false,
+  "why": "student is excluded by 'except'",
+  "conference_id": 3606,
+  "real": true
+ },
+ {
+  "label": "Non-member all grades except student / retired £280",
+  "grade": "consultant",
+  "expected": false,
+  "why": "'all grades' is a catch-all, not a consultant tier",
+  "conference_id": 3606,
+  "real": true
+ },
+ {
+  "label": "Member · RSM Retired Fellow · Meeting",
+  "grade": "fellow",
+  "expected": false,
+  "why": "Fellow here is an RSM membership class, and retired",
+  "conference_id": 1048,
+  "real": true
+ },
+ {
+  "label": "Member · RSM Resident Doctor · Meeting",
+  "grade": "trainee",
+  "expected": true,
+  "why": "resident doctor = junior doctor",
+  "conference_id": 1048,
+  "real": true
+ },
+ {
+  "label": "In-person · Non-Physician (Member) · Early bird",
+  "grade": "consultant",
+  "expected": false,
+  "why": "Non-Physician negates physician",
+  "conference_id": 4357,
+  "real": true
+ },
+ {
+  "label": "CONGRESS FEES · Physician In Training",
+  "grade": "trainee",
+  "expected": true,
+  "why": "physician in training",
+  "conference_id": 2767,
+  "real": true
+ },
+ {
+  "label": "CONGRESS FEES · Physician In Training",
+  "grade": "consultant",
+  "expected": false,
+  "why": "'physician' is qualified by 'in training'",
+  "conference_id": 2767,
+  "real": true
+ },
+ {
+  "label": "Full Conference £153",
+  "grade": "consultant",
+  "expected": false,
+  "why": "'full' means whole event, not a grade",
+  "conference_id": 2776,
+  "real": true
+ },
+ {
+  "label": "Non-Member · Consultant / GP / SAS Doctors · Afternoon Session-Laryngology & Rhinology",
+  "grade": "consultant",
+  "expected": true,
+  "why": "consultant/GP explicit",
+  "conference_id": 1587,
+  "real": true
+ },
+ {
+  "label": "Registration · Non-Member · Other (Non-Physician/Non-Industry) · In Person Only",
+  "grade": "consultant",
+  "expected": false,
+  "why": "Non-Physician, 'Other' bucket",
+  "conference_id": 3144,
+  "real": true
+ },
+ {
+  "label": "Members · Level 2: rheumatology specialty trainee, GP and specialty doctor · ex VAT",
+  "grade": "consultant",
+  "expected": false,
+  "why": "GP is mixed with trainees in a combined tier; ambiguous",
+  "conference_id": 3543,
+  "real": true
+ },
+ {
+  "label": "Members · Level 2: rheumatology specialty trainee, GP and specialty doctor · ex VAT",
+  "grade": "trainee",
+  "expected": false,
+  "why": "mixed tier containing GP and specialty doctor; ambiguous",
+  "conference_id": 3543,
+  "real": true
+ },
+ {
+  "label": "Registration fees · Allied professional / student Member of ESHRE · Standard rate as of 31 August",
+  "grade": "student",
+  "expected": false,
+  "why": "combined tier 'allied professional / student'; ambiguous",
+  "conference_id": 4235,
+  "real": true
+ },
+ {
+  "label": "Registration fees · Allied professional / student Member of ESHRE · Standard rate as of 31 August",
+  "grade": "nurse",
+  "expected": false,
+  "why": "'allied professional' is not specific to nurse/AHP and is combined with student",
+  "conference_id": 4235,
+  "real": true
+ },
+ {
+  "label": "Nurse/AHP/Pharmacist Day Rate £168",
+  "grade": "nurse",
+  "expected": true,
+  "why": "nurse/AHP explicit",
+  "conference_id": 2776,
+  "real": true
+ },
+ {
+  "label": "Online fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees",
+  "grade": "nurse",
+  "expected": true,
+  "why": "nurses and AHPs explicitly listed",
+  "conference_id": 2736,
+  "real": true
+ },
+ {
+  "label": "Online fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees",
+  "grade": "trainee",
+  "expected": true,
+  "why": "trainees explicitly listed",
+  "conference_id": 2736,
+  "real": true
+ },
+ {
+  "label": "Online fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees",
+  "grade": "consultant",
+  "expected": false,
+  "why": "not listed",
+  "conference_id": 2736,
+  "real": true
+ },
+ {
+  "label": "Registration · Trainee (Students/Fellows/Nurses) (in-person) · Until 11/05/2027",
+  "grade": "trainee",
+  "expected": false,
+  "why": "E2-FX1 (blind review H2/H4): the bracket names students, fellows and nurses, not training doctors, and ESPID's own 'Resident/Fellow' rate (EUR 350-500) is the resident rate - who the 'Trainee' rate is for is unclear, so nothing matches (was: true)",
+  "conference_id": 3036,
+  "real": true
+ },
+ {
+  "label": "Registration · Trainee (Students/Fellows/Nurses) (in-person) · Until 11/05/2027",
+  "grade": "nurse",
+  "expected": false,
+  "why": "nurses only appear in a parenthetical gloss of 'Trainee'",
+  "conference_id": 3036,
+  "real": true
+ },
+ {
+  "label": "Medical Student (Undergraduate) Day Rate £87",
+  "grade": "student",
+  "expected": true,
+  "why": "explicit medical student",
+  "conference_id": 2776,
+  "real": true
+ },
+ {
+  "label": "Student and Foundation Doctor Associate Fee Allied Healthcare Professional Fee (whole conference)",
+  "grade": "nurse",
+  "expected": false,
+  "why": "two fees run together in one string (student/foundation fee + allied fee); cannot split",
+  "conference_id": 4580,
+  "real": true
+ },
+ {
+  "label": "Student and Foundation Doctor Associate Fee Allied Healthcare Professional Fee (whole conference)",
+  "grade": "student",
+  "expected": false,
+  "why": "run-together string; ambiguous",
+  "conference_id": 4580,
+  "real": true
+ },
+ {
+  "label": "RCPE Fellow/ RCPE Member",
+  "grade": "fellow",
+  "expected": false,
+  "why": "RCPE Fellow is a college membership grade",
+  "conference_id": 1863,
+  "real": true
+ },
+ {
+  "label": "Whole Event Fellow/ SPR Early Bird",
+  "grade": "trainee",
+  "expected": true,
+  "why": "SPR token",
+  "conference_id": 2880,
+  "real": true
+ },
+ {
+  "label": "Whole Event Fellow/ SPR Early Bird",
+  "grade": "fellow",
+  "expected": false,
+  "why": "Fellow paired with SPR; may be a society Fellow; ambiguous",
+  "conference_id": 2880,
+  "real": true
+ },
+ {
+  "label": "IN-PERSON Physicians/Industry",
+  "grade": "consultant",
+  "expected": false,
+  "why": "physicians combined with industry",
+  "conference_id": 2576,
+  "real": true
+ },
+ {
+  "label": "Resident Doctor/Researcher(main role) Day Rate £186",
+  "grade": "trainee",
+  "expected": true,
+  "why": "resident doctor",
+  "conference_id": 2776,
+  "real": true
+ },
+ {
+  "label": "Senior Doctor Day Rate £370",
+  "grade": "consultant",
+  "expected": false,
+  "why": "'doctor' + senior, no explicit consultant/GP; not matched (could be argued either way)",
+  "conference_id": 2776,
+  "real": true
+ },
+ {
+  "label": "Resident in Higher Training/Subsidised/SAS Fee · Whole conference",
+  "grade": "trainee",
+  "expected": true,
+  "why": "resident in higher training",
+  "conference_id": 1432,
+  "real": true
+ },
+ {
+  "label": "Resident in Higher Training/Subsidised/SAS Fee · Whole conference",
+  "grade": "consultant",
+  "expected": false,
+  "why": "SAS is not consultant",
+  "conference_id": 1432,
+  "real": true
+ },
+ {
+  "label": "Registration · Non-Member / Non-Residential",
+  "grade": "trainee",
+  "expected": false,
+  "why": "'Residential' = accommodation",
+  "conference_id": 3887,
+  "real": true
+ },
+ {
+  "label": "Non-member · Consultant / GP / SAS Doctors · Day 1 (early bird until 28 Dec 2026)",
+  "grade": "consultant",
+  "expected": true,
+  "why": "consultant/GP",
+  "conference_id": 4372,
+  "real": true
+ },
+ {
+  "label": "Standard Fee (all non-RCPE Members)",
+  "grade": "consultant",
+  "expected": false,
+  "why": "'standard' is a timeframe/rate word, not a grade",
+  "conference_id": 1863,
+  "real": true
+ },
+ {
+  "label": "Registration · Nurse/Radiographer Member · Regular fee",
+  "grade": "nurse",
+  "expected": true,
+  "why": "nurse explicit",
+  "conference_id": 3226,
+  "real": true
+ },
+ {
+  "label": "Health Care Professionals (Prescribers) · Early fee",
+  "grade": "nurse",
+  "expected": true,
+  "why": "healthcare professional",
+  "conference_id": 2949,
+  "real": true
+ },
+ {
+  "label": "Registration · Fellows · Late",
+  "grade": "fellow",
+  "expected": true,
+  "why": "bare Fellows tier at a congress (PCR) — judged clinical fellow",
+  "conference_id": 3493,
+  "real": true
+ },
+ {
+  "label": "Early Career, Retired, or Emeritus (Member Only)",
+  "grade": "trainee",
+  "expected": false,
+  "why": "early career is an age/stage class, not a training grade",
+  "conference_id": 899,
+  "real": true
+ },
+ {
+  "label": "LMIC member · Face-to-face · Member student / retired · 3 days",
+  "grade": "student",
+  "expected": true,
+  "why": "Member student tier",
+  "conference_id": 599,
+  "real": true
+ },
+ {
+  "label": "Registration · Resident, Post-Residency in Fellowship, U.S. Military",
+  "grade": "trainee",
+  "expected": false,
+  "why": "US 'Resident' list with fellowship and military; US residents are trainees, but combined tier ambiguous for UK grades",
+  "conference_id": 4587,
+  "real": true
+ },
+ {
+  "label": "Registration · Resident, Post-Residency in Fellowship, U.S. Military",
+  "grade": "fellow",
+  "expected": false,
+  "why": "post-residency fellowship combined with residents",
+  "conference_id": 4587,
+  "real": true
+ },
+ {
+  "label": "One day rate · RCOG/BMS Fellow/Members rate",
+  "grade": "fellow",
+  "expected": false,
+  "why": "RCOG Fellow = membership class",
+  "conference_id": 3693,
+  "real": true
+ },
+ {
+  "label": "Registration Information · Student Member · Regular",
+  "grade": "student",
+  "expected": true,
+  "why": "student tier",
+  "conference_id": 3022,
+  "real": true
+ },
+ {
+  "label": "Registration · Presenters [Medical Staff & Student] · Early",
+  "grade": "student",
+  "expected": false,
+  "why": "combined with medical staff",
+  "conference_id": 3412,
+  "real": true
+ },
+ {
+  "label": "Registration · Member Trainee - DC · Advance (Before August 1)",
+  "grade": "trainee",
+  "expected": true,
+  "why": "trainee token",
+  "conference_id": 2228,
+  "real": true
+ },
+ {
+  "label": "Registration · Consultant or Senior fellow · Rate",
+  "grade": "consultant",
+  "expected": true,
+  "why": "consultant explicit",
+  "conference_id": 3306,
+  "real": true
+ },
+ {
+  "label": "Registration · Consultant or Senior fellow · Rate",
+  "grade": "fellow",
+  "expected": false,
+  "why": "Senior fellow in a consultant tier; ambiguous",
+  "conference_id": 3306,
+  "real": true
+ },
+ {
+  "label": "Non-Member: Consultant, Fellows, SAS and Specialist Doctors",
+  "grade": "fellow",
+  "expected": false,
+  "why": "Fellows alongside consultants = senior membership, not trainee fellow",
+  "conference_id": 3558,
+  "real": true
+ },
+ {
+  "label": "Guest registration is available for",
+  "grade": "consultant",
+  "expected": false,
+  "why": "junk label / guest",
+  "conference_id": 3150,
+  "real": true
+ },
+ {
+  "label": "valid for either onsite or virtual participation · Industry Registration - Congress partner · Standard rate",
+  "grade": "consultant",
+  "expected": false,
+  "why": "industry; 'standard' timeframe only",
+  "conference_id": 1097,
+  "real": true
+ },
+ {
+  "label": "In-person · BAPM Member Nurse/AHP/Other · Early bird",
+  "grade": "nurse",
+  "expected": true,
+  "why": "nurse/AHP",
+  "conference_id": 3289,
+  "real": true
+ },
+ {
+  "label": "Registration · Individual · Standard",
+  "grade": "consultant",
+  "expected": false,
+  "why": "standard is a timeframe",
+  "conference_id": 3078,
+  "real": true
+ },
+ {
+  "label": "General Attendees · Healthcare Provider, Payer & Pharma Executives · Early rate",
+  "grade": "nurse",
+  "expected": false,
+  "why": "healthcare provider = organisation type, executives",
+  "conference_id": 3020,
+  "real": true
+ },
+ {
+  "label": "Registration · ST1-3 Member Delegate fee · Late booking",
+  "grade": "trainee",
+  "expected": true,
+  "why": "ST1-3",
+  "conference_id": 4365,
+  "real": true
+ },
+ {
+  "label": "Registration · Physicians · Late",
+  "grade": "consultant",
+  "expected": true,
+  "why": "physicians explicit (PCR)",
+  "conference_id": 3410,
+  "real": true
+ },
+ {
+  "label": "Standard (from 5 Jan 2027) · Virtual · Non-member · Student / foundation doctor / retired · 3 days",
+  "grade": "student",
+  "expected": true,
+  "why": "student explicit; also foundation doctor",
+  "conference_id": 599,
+  "real": true
+ },
+ {
+  "label": "Standard (from 5 Jan 2027) · Virtual · Non-member · Student / foundation doctor / retired · 3 days",
+  "grade": "trainee",
+  "expected": true,
+  "why": "foundation doctor explicit",
+  "conference_id": 599,
+  "real": true
+ },
+ {
+  "label": "Standard (from 5 Jan 2027) · Virtual · Non-member · Student / foundation doctor / retired · 3 days",
+  "grade": "consultant",
+  "expected": false,
+  "why": "standard is a timeframe",
+  "conference_id": 599,
+  "real": true
+ },
+ {
+  "label": "Student member of RCP · Registration",
+  "grade": "student",
+  "expected": true,
+  "why": "student tier of a society"
+ },
+ {
+  "label": "Supervisor of students · Registration",
+  "grade": "student",
+  "expected": false,
+  "why": "supervisor of students is not a student"
+ },
+ {
+  "label": "Consultant nurse · Registration",
+  "grade": "consultant",
+  "expected": false,
+  "why": "consultant nurse is a nurse grade; ambiguous"
+ },
+ {
+  "label": "Consultant nurse · Registration",
+  "grade": "nurse",
+  "expected": true,
+  "why": "nurse"
+ },
+ {
+  "label": "Trainee accompanying person",
+  "grade": "trainee",
+  "expected": false,
+  "why": "accompanying person"
+ },
+ {
+  "label": "Non-trainee · Standard",
+  "grade": "trainee",
+  "expected": false,
+  "why": "negation"
+ },
+ {
+  "label": "Non-trainee · Standard",
+  "grade": "consultant",
+  "expected": false,
+  "why": "non-trainee is not an explicit consultant"
+ },
+ {
+  "label": "Full registration · Standard",
+  "grade": "consultant",
+  "expected": false,
+  "why": "full registration is not a grade"
+ },
+ {
+  "label": "Full-time student · Registration",
+  "grade": "student",
+  "expected": true,
+  "why": "full-time student is a student"
+ },
+ {
+  "label": "Full-time student · Registration",
+  "grade": "consultant",
+  "expected": false,
+  "why": "full-time is not 'full'"
+ },
+ {
+  "label": "Nurse-led clinic course · Registration",
+  "grade": "nurse",
+  "expected": false,
+  "why": "nurse-led is a topic"
+ },
+ {
+  "label": "Registration · GPS navigation workshop",
+  "grade": "consultant",
+  "expected": false,
+  "why": "gps is not GP"
+ },
+ {
+  "label": "Registration · Hospital Pharmacy Trainee · Early",
+  "grade": "trainee",
+  "expected": true,
+  "why": "trainee token"
+ },
+ {
+  "label": "Registration · Industry / Exhibitor · Standard",
+  "grade": "consultant",
+  "expected": false,
+  "why": "industry"
+ },
+ {
+  "label": "Registration · Press / Media",
+  "grade": "consultant",
+  "expected": false,
+  "why": "press"
+ },
+ {
+  "label": "Registration · Medical student day ticket for consultants",
+  "grade": "student",
+  "expected": false,
+  "why": "mixed audience; ambiguous"
+ },
+ {
+  "label": "Registration · Medical student day ticket for consultants",
+  "grade": "consultant",
+  "expected": false,
+  "why": "mixed audience; ambiguous"
+ },
+ {
+  "label": "Registration · Foundation Doctor (FY1-2) · Early",
+  "grade": "trainee",
+  "expected": true,
+  "why": "FY"
+ },
+ {
+  "label": "Registration · Core Trainee (CT1-3) · Early",
+  "grade": "trainee",
+  "expected": true,
+  "why": "CT/core trainee"
+ },
+ {
+  "label": "Registration · Specialty Registrar (StR) · Standard",
+  "grade": "trainee",
+  "expected": true,
+  "why": "registrar"
+ },
+ {
+  "label": "Registration · Registrar · Standard",
+  "grade": "trainee",
+  "expected": true,
+  "why": "registrar"
+ },
+ {
+  "label": "Registration · Registration desk fee",
+  "grade": "trainee",
+  "expected": false,
+  "why": "registrar token must be whole word; 'registration' is not registrar"
+ },
+ {
+  "label": "Registration · FCRC Fellow dinner",
+  "grade": "fellow",
+  "expected": false,
+  "why": "dinner/social"
+ },
+ {
+  "label": "Registration · Clinical Fellow · Early",
+  "grade": "fellow",
+  "expected": true,
+  "why": "clinical fellow"
+ },
+ {
+  "label": "Registration · Fellow of the Royal College · Standard",
+  "grade": "fellow",
+  "expected": false,
+  "why": "post-nominal / membership grade"
+ },
+ {
+  "label": "Registration · FRCS member",
+  "grade": "fellow",
+  "expected": false,
+  "why": "post-nominal"
+ },
+ {
+  "label": "Registration · Fellows of the College",
+  "grade": "fellow",
+  "expected": false,
+  "why": "membership grade"
+ },
+ {
+  "label": "Registration · General Practitioner · Early",
+  "grade": "consultant",
+  "expected": true,
+  "why": "GP spelled out"
+ },
+ {
+  "label": "Registration · GP · Standard rate",
+  "grade": "consultant",
+  "expected": true,
+  "why": "GP token; standard is timeframe"
+ },
+ {
+  "label": "Registration · GP Registrar · Early",
+  "grade": "trainee",
+  "expected": true,
+  "why": "registrar"
+ },
+ {
+  "label": "Registration · GP Registrar · Early",
+  "grade": "consultant",
+  "expected": false,
+  "why": "GP registrar is a trainee; trainee words override"
+ },
+ {
+  "label": "Registration · Doctor · Standard",
+  "grade": "consultant",
+  "expected": false,
+  "why": "doctor without trainee words: brief says consultant/GP; judged ambiguous so no match"
+ },
+ {
+  "label": "Registration · Non-Member · Nurse or AHP",
+  "grade": "nurse",
+  "expected": true,
+  "why": "nurse/AHP"
+ },
+ {
+  "label": "Registration · Allied Health Professional · Late",
+  "grade": "nurse",
+  "expected": true,
+  "why": "AHP"
+ },
+ {
+  "label": "Registration · Medical Student · Early",
+  "grade": "student",
+  "expected": true,
+  "why": "explicit"
+ },
+ {
+  "label": "Registration · Student · Early",
+  "grade": "student",
+  "expected": true,
+  "why": "student"
+ },
+ {
+  "label": "Registration · Student rate (non-medical)",
+  "grade": "student",
+  "expected": false,
+  "why": "non-medical student; ambiguous"
+ },
+ {
+  "label": "Registration · Resident of Germany",
+  "grade": "trainee",
+  "expected": false,
+  "why": "country residency"
+ },
+ {
+  "label": "Registration · Resident · Early",
+  "grade": "trainee",
+  "expected": true,
+  "why": "bare resident at a clinical congress; US sense = trainee (judged true when no 'of'/'local' follows)"
+ },
+ {
+  "label": "Registration · Patient / Carer",
+  "grade": "nurse",
+  "expected": false,
+  "why": "patient"
+ },
+ {
+  "label": "Registration · Retired Consultant",
+  "grade": "consultant",
+  "expected": false,
+  "why": "retired"
+ }
+]

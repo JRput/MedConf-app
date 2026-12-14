@@ -7,7 +7,7 @@ import { undatedLabel } from '@/lib/courses/schedule'
 import { locationLine, type DirectoryEvent } from '@/lib/directory'
 import { EventTypeBadge } from './EventTypeBadge'
 import { FormatBadge } from './FormatBadge'
-import { PriceLabel } from './PriceLabel'
+import { EventPrice } from './EventPrice'
 import { CpdLabel } from './CpdLabel'
 import { SocietyChip } from './SocietyChip'
 import { EventStatus } from './EventStatus'
@@ -99,7 +99,7 @@ export function EventCardCompact({
       <HeadlineLine items={event.headline} className="mt-2" />
 
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-border-subtle pt-2.5">
-        <PriceLabel min={event.priceMin} max={event.priceMax} currency={event.currency} href={event.organiserUrl} approxGbp={event.priceFromGbp} approxVisible size="md" />
+        <EventPrice event={event} size="md" />
         <EventStatus event={event} />
       </div>
 

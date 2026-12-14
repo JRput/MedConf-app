@@ -1,0 +1,3439 @@
+[
+ {
+  "conference_id": 3228,
+  "source_id": 124,
+  "currency": "GBP",
+  "price": 330.0,
+  "label": "Registration · BSIR Consultant Member"
+ },
+ {
+  "conference_id": 3228,
+  "source_id": 124,
+  "currency": "GBP",
+  "price": 230.0,
+  "label": "Registration · BSIR Trainee Member"
+ },
+ {
+  "conference_id": 3228,
+  "source_id": 124,
+  "currency": "GBP",
+  "price": 210.0,
+  "label": "Registration · BSIR Nurses & Radiographers Member"
+ },
+ {
+  "conference_id": 3228,
+  "source_id": 124,
+  "currency": "GBP",
+  "price": 750.0,
+  "label": "Registration · Non-Member"
+ },
+ {
+  "conference_id": 3228,
+  "source_id": 124,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Registration · Trainee Accepted Abstract"
+ },
+ {
+  "conference_id": 3228,
+  "source_id": 124,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Registration · AHP Accepted Abstract"
+ },
+ {
+  "conference_id": 3228,
+  "source_id": 124,
+  "currency": "GBP",
+  "price": 170.0,
+  "label": "Registration · BSIR Consultant Member Accepted Abstract"
+ },
+ {
+  "conference_id": 3228,
+  "source_id": 124,
+  "currency": "GBP",
+  "price": 400.0,
+  "label": "Registration · Non-BSIR Consultant Member Accepted Abstract"
+ },
+ {
+  "conference_id": 3228,
+  "source_id": 124,
+  "currency": "GBP",
+  "price": 675.0,
+  "label": "Registration · Additional Sponsoring Industry"
+ },
+ {
+  "conference_id": 3493,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 275.0,
+  "label": "Registration · Fellows · Early"
+ },
+ {
+  "conference_id": 3493,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 325.0,
+  "label": "Registration · Fellows · Regular"
+ },
+ {
+  "conference_id": 3493,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 375.0,
+  "label": "Registration · Fellows · Late"
+ },
+ {
+  "conference_id": 3493,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 450.0,
+  "label": "Registration · Physicians · Early"
+ },
+ {
+  "conference_id": 3493,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 500.0,
+  "label": "Registration · Physicians · Regular"
+ },
+ {
+  "conference_id": 3493,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 550.0,
+  "label": "Registration · Physicians · Late"
+ },
+ {
+  "conference_id": 3672,
+  "source_id": 64,
+  "currency": "EUR",
+  "price": 950.0,
+  "label": "Registration Fees · ESGAR Member / IBUS Member"
+ },
+ {
+  "conference_id": 3672,
+  "source_id": 64,
+  "currency": "EUR",
+  "price": 1250.0,
+  "label": "Registration Fees · Non-Member"
+ },
+ {
+  "conference_id": 3672,
+  "source_id": 64,
+  "currency": "EUR",
+  "price": 550.0,
+  "label": "Registration Fees · ESGAR member / IBUS Member in training"
+ },
+ {
+  "conference_id": 3672,
+  "source_id": 64,
+  "currency": "EUR",
+  "price": 750.0,
+  "label": "Registration Fees · Non-Member in training"
+ },
+ {
+  "conference_id": 3813,
+  "source_id": 152,
+  "currency": "USD",
+  "price": 1825.0,
+  "label": "In Person Plus · Member · ACR · General rate (through November 11)"
+ },
+ {
+  "conference_id": 3813,
+  "source_id": 152,
+  "currency": "USD",
+  "price": 1400.0,
+  "label": "In Person · Member · ACR · General rate (through November 11)"
+ },
+ {
+  "conference_id": 3813,
+  "source_id": 152,
+  "currency": "USD",
+  "price": 825.0,
+  "label": "In Person Plus · Member · ARP · General rate (through November 11)"
+ },
+ {
+  "conference_id": 3813,
+  "source_id": 152,
+  "currency": "USD",
+  "price": 750.0,
+  "label": "In Person Plus · Member · ACR Transitional · General rate (through November 11)"
+ },
+ {
+  "conference_id": 3813,
+  "source_id": 152,
+  "currency": "USD",
+  "price": 650.0,
+  "label": "In Person Plus · Member · ARP Transitional · General rate (through November 11)"
+ },
+ {
+  "conference_id": 3813,
+  "source_id": 152,
+  "currency": "USD",
+  "price": 0.0,
+  "label": "In Person Plus · Member · Student/Resident · General rate (through November 11)"
+ },
+ {
+  "conference_id": 3813,
+  "source_id": 152,
+  "currency": "USD",
+  "price": 699.0,
+  "label": "On Demand · Member"
+ },
+ {
+  "conference_id": 3813,
+  "source_id": 152,
+  "currency": "USD",
+  "price": 2675.0,
+  "label": "In Person Plus · Nonmember · Physician · General rate (through November 11)"
+ },
+ {
+  "conference_id": 3813,
+  "source_id": 152,
+  "currency": "USD",
+  "price": 2150.0,
+  "label": "In Person · Nonmember · Physician · General rate (through November 11)"
+ },
+ {
+  "conference_id": 3813,
+  "source_id": 152,
+  "currency": "USD",
+  "price": 1300.0,
+  "label": "In Person Plus · Nonmember · Nonphysician · General rate (through November 11)"
+ },
+ {
+  "conference_id": 3813,
+  "source_id": 152,
+  "currency": "USD",
+  "price": 1225.0,
+  "label": "On Demand · Nonmember"
+ },
+ {
+  "conference_id": 3810,
+  "source_id": 149,
+  "currency": "GBP",
+  "price": 110.0,
+  "label": "ESDaP reduced rate"
+ },
+ {
+  "conference_id": 3810,
+  "source_id": 149,
+  "currency": "GBP",
+  "price": 175.0,
+  "label": "Retired member"
+ },
+ {
+  "conference_id": 3810,
+  "source_id": 149,
+  "currency": "GBP",
+  "price": 30.0,
+  "label": "Student"
+ },
+ {
+  "conference_id": 3810,
+  "source_id": 149,
+  "currency": "GBP",
+  "price": 375.0,
+  "label": "Guest Society members"
+ },
+ {
+  "conference_id": 3810,
+  "source_id": 149,
+  "currency": "GBP",
+  "price": 700.0,
+  "label": "Non-Member"
+ },
+ {
+  "conference_id": 3810,
+  "source_id": 149,
+  "currency": "GBP",
+  "price": 225.0,
+  "label": "Overseas Trainee non-member"
+ },
+ {
+  "conference_id": 3412,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 42000.0,
+  "label": "Registration · Physicians · Early"
+ },
+ {
+  "conference_id": 3412,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 7500.0,
+  "label": "Registration · Fellows · Early"
+ },
+ {
+  "conference_id": 3412,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 12000.0,
+  "label": "Registration · Fellows · Regular"
+ },
+ {
+  "conference_id": 3412,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 4200.0,
+  "label": "Registration · Students & Medical Staff · Early"
+ },
+ {
+  "conference_id": 3412,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 7500.0,
+  "label": "Registration · Students & Medical Staff · Regular"
+ },
+ {
+  "conference_id": 3412,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 38000.0,
+  "label": "Registration · Presenters [Physicians] · Early"
+ },
+ {
+  "conference_id": 3412,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 6500.0,
+  "label": "Registration · Presenters [Fellows] · Early"
+ },
+ {
+  "conference_id": 3412,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 12000.0,
+  "label": "Registration · Presenters [Fellows] · Regular"
+ },
+ {
+  "conference_id": 3412,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 3200.0,
+  "label": "Registration · Presenters [Medical Staff & Student] · Early"
+ },
+ {
+  "conference_id": 3412,
+  "source_id": 135,
+  "currency": "EUR",
+  "price": 7500.0,
+  "label": "Registration · Presenters [Medical Staff & Student] · Regular"
+ },
+ {
+  "conference_id": 4181,
+  "source_id": 161,
+  "currency": "INR",
+  "price": 5000.0,
+  "label": "Trainfare / Airfare up to"
+ },
+ {
+  "conference_id": 4181,
+  "source_id": 161,
+  "currency": "INR",
+  "price": 10000.0,
+  "label": "for Foreign delegates."
+ },
+ {
+  "conference_id": 4181,
+  "source_id": 161,
+  "currency": "INR",
+  "price": 12000.0,
+  "label": "Indian Delegates"
+ },
+ {
+  "conference_id": 4181,
+  "source_id": 161,
+  "currency": "INR",
+  "price": 7500.0,
+  "label": "MCH/DNB Trainees/Fellows"
+ },
+ {
+  "conference_id": 4181,
+  "source_id": 161,
+  "currency": "USD",
+  "price": 400.0,
+  "label": "Foreign Delegates"
+ },
+ {
+  "conference_id": 4181,
+  "source_id": 161,
+  "currency": "INR",
+  "price": 30000.0,
+  "label": "+GST INR 32,000 +GST INR 35,000 +GST"
+ },
+ {
+  "conference_id": 3036,
+  "source_id": 94,
+  "currency": "EUR",
+  "price": 635.0,
+  "label": "Registration · Full Participants - Non Member (in-person) · Until 11/05/2027"
+ },
+ {
+  "conference_id": 3036,
+  "source_id": 94,
+  "currency": "EUR",
+  "price": 735.0,
+  "label": "Registration · Full Participants - Non Member (in-person) · LATE/ONSITE RATE"
+ },
+ {
+  "conference_id": 3036,
+  "source_id": 94,
+  "currency": "EUR",
+  "price": 795.0,
+  "label": "Registration · Full Participants - Non Member (in-person) · From 12/05/2027"
+ },
+ {
+  "conference_id": 3036,
+  "source_id": 94,
+  "currency": "EUR",
+  "price": 250.0,
+  "label": "Registration · Full Participants - ESPID Member (in-person) · Until 11/05/2027"
+ },
+ {
+  "conference_id": 3036,
+  "source_id": 94,
+  "currency": "EUR",
+  "price": 380.0,
+  "label": "Registration · Full Participants - ESPID Member (in-person) · LATE/ONSITE RATE"
+ },
+ {
+  "conference_id": 3036,
+  "source_id": 94,
+  "currency": "EUR",
+  "price": 440.0,
+  "label": "Registration · Full Participants - ESPID Member (in-person) · From 12/05/2027"
+ },
+ {
+  "conference_id": 3036,
+  "source_id": 94,
+  "currency": "EUR",
+  "price": 130.0,
+  "label": "Registration · Trainee (Students/Fellows/Nurses) (in-person) · Until 11/05/2027"
+ },
+ {
+  "conference_id": 3036,
+  "source_id": 94,
+  "currency": "EUR",
+  "price": 200.0,
+  "label": "Registration · Trainee (Students/Fellows/Nurses) (in-person) · LATE/ONSITE RATE"
+ },
+ {
+  "conference_id": 3036,
+  "source_id": 94,
+  "currency": "EUR",
+  "price": 230.0,
+  "label": "Registration · Trainee (Students/Fellows/Nurses) (in-person) · From 12/05/2027"
+ },
+ {
+  "conference_id": 3036,
+  "source_id": 94,
+  "currency": "EUR",
+  "price": 350.0,
+  "label": "Registration · Resident/Fellow (in-person) · Until 11/05/2027"
+ },
+ {
+  "conference_id": 3036,
+  "source_id": 94,
+  "currency": "EUR",
+  "price": 450.0,
+  "label": "Registration · Resident/Fellow (in-person) · LATE/ONSITE RATE"
+ },
+ {
+  "conference_id": 3036,
+  "source_id": 94,
+  "currency": "EUR",
+  "price": 500.0,
+  "label": "Registration · Resident/Fellow (in-person) · From 12/05/2027"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 900.0,
+  "label": "Registration · Member · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 850.0,
+  "label": "Registration · Member · Advance (Before August 1) · Hotel-block discount"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 1050.0,
+  "label": "Registration · Member · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 1000.0,
+  "label": "Registration · Member · Regular (Aug 1 - Sep 18) · Hotel-block discount"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 1310.0,
+  "label": "Registration · Member · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 1260.0,
+  "label": "Registration · Member · Onsite (Sep 19 - Nov 30) · Hotel-block discount"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 425.0,
+  "label": "Registration · Member - DC · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 505.0,
+  "label": "Registration · Member - DC · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 685.0,
+  "label": "Registration · Member - DC · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 455.0,
+  "label": "Registration · Member Trainee · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 405.0,
+  "label": "Registration · Member Trainee · Advance (Before August 1) · Hotel-block discount"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 480.0,
+  "label": "Registration · Member Trainee · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 430.0,
+  "label": "Registration · Member Trainee · Regular (Aug 1 - Sep 18) · Hotel-block discount"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 610.0,
+  "label": "Registration · Member Trainee · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 560.0,
+  "label": "Registration · Member Trainee · Onsite (Sep 19 - Nov 30) · Hotel-block discount"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 215.0,
+  "label": "Registration · Member Trainee - DC · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 240.0,
+  "label": "Registration · Member Trainee - DC · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 365.0,
+  "label": "Registration · Member Trainee - DC · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 50.0,
+  "label": "Registration · Member Resident · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 50.0,
+  "label": "Registration · Member Resident · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 50.0,
+  "label": "Registration · Member Resident · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 0.0,
+  "label": "Registration · Member Medical Student · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 0.0,
+  "label": "Registration · Member Medical Student · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 0.0,
+  "label": "Registration · Member Medical Student · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 50.0,
+  "label": "Registration · Member Doctor of Philosophy (PhD) Student/Candidate · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 50.0,
+  "label": "Registration · Member Doctor of Philosophy (PhD) Student/Candidate · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 50.0,
+  "label": "Registration · Member Doctor of Philosophy (PhD) Student/Candidate · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 1455.0,
+  "label": "Registration · Nonmember · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 1405.0,
+  "label": "Registration · Nonmember · Advance (Before August 1) · Hotel-block discount"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 1610.0,
+  "label": "Registration · Nonmember · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 1560.0,
+  "label": "Registration · Nonmember · Regular (Aug 1 - Sep 18) · Hotel-block discount"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 1920.0,
+  "label": "Registration · Nonmember · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 1870.0,
+  "label": "Registration · Nonmember · Onsite (Sep 19 - Nov 30) · Hotel-block discount"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 710.0,
+  "label": "Registration · Nonmember - DC · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 815.0,
+  "label": "Registration · Nonmember - DC · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 1020.0,
+  "label": "Registration · Nonmember - DC · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 670.0,
+  "label": "Registration · Nonmember Trainee · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 620.0,
+  "label": "Registration · Nonmember Trainee · Advance (Before August 1) · Hotel-block discount"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 700.0,
+  "label": "Registration · Nonmember Trainee · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 650.0,
+  "label": "Registration · Nonmember Trainee · Regular (Aug 1 - Sep 18) · Hotel-block discount"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 830.0,
+  "label": "Registration · Nonmember Trainee · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 780.0,
+  "label": "Registration · Nonmember Trainee · Onsite (Sep 19 - Nov 30) · Hotel-block discount"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 320.0,
+  "label": "Registration · Nonmember Trainee - DC · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 340.0,
+  "label": "Registration · Nonmember Trainee - DC · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 475.0,
+  "label": "Registration · Nonmember Trainee - DC · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 100.0,
+  "label": "Registration · Nonmember Resident · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 100.0,
+  "label": "Registration · Nonmember Resident · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 100.0,
+  "label": "Registration · Nonmember Resident · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 50.0,
+  "label": "Registration · Nonmember Medical Student · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 50.0,
+  "label": "Registration · Nonmember Medical Student · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 50.0,
+  "label": "Registration · Nonmember Medical Student · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 100.0,
+  "label": "Registration · Nonmember Doctor of Philosophy (PhD) Student/Candidate · Advance (Before August 1)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 100.0,
+  "label": "Registration · Nonmember Doctor of Philosophy (PhD) Student/Candidate · Regular (Aug 1 - Sep 18)"
+ },
+ {
+  "conference_id": 2228,
+  "source_id": 55,
+  "currency": "USD",
+  "price": 100.0,
+  "label": "Registration · Nonmember Doctor of Philosophy (PhD) Student/Candidate · Onsite (Sep 19 - Nov 30)"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 190.0,
+  "label": "Registration · Allied Professional Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · Allied Professional Member fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · Allied Professional Non-Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 250.0,
+  "label": "Registration · Allied Professional Non-Member fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 190.0,
+  "label": "Registration · Associate (SAS) Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · Associate (SAS) Member fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · Associate (SAS) Non-Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 250.0,
+  "label": "Registration · Associate (SAS) Non-Member fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 190.0,
+  "label": "Registration · Consultant Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · Consultant Member fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · Consultant Non-Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 250.0,
+  "label": "Registration · Consultant Non-Member fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 190.0,
+  "label": "Registration · Honorary Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · Honorary Member fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 190.0,
+  "label": "Registration · International Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · International Member fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 190.0,
+  "label": "Registration · Life Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · Life Member fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 190.0,
+  "label": "Registration · Retired Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · Retired Member fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · Retired Non-Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 250.0,
+  "label": "Registration · Retired Non-Member fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 90.0,
+  "label": "Registration · SFO (Foundation Doctors Only) Member Trainee fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 120.0,
+  "label": "Registration · SFO (Foundation Doctors Only) Member Trainee fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 120.0,
+  "label": "Registration · SFO (Foundation Doctors Only) Non-Member Trainee fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 150.0,
+  "label": "Registration · SFO (Foundation Doctors Only) Non-Member Trainee fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 50.0,
+  "label": "Registration · SFO (Medical Students Only) Member Trainee fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 50.0,
+  "label": "Registration · SFO (Medical Students Only) Member Trainee fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 70.0,
+  "label": "Registration · SFO (Medical Students Only) Non-Member Trainee fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 70.0,
+  "label": "Registration · SFO (Medical Students Only) Non-Member Trainee fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 90.0,
+  "label": "Registration · ST1-3 Member Trainee fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 120.0,
+  "label": "Registration · ST1-3 Member Trainee fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 120.0,
+  "label": "Registration · ST1-3 Non-Member Trainee fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 150.0,
+  "label": "Registration · ST1-3 Non-Member Trainee fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 90.0,
+  "label": "Registration · ST4-6 Member Trainee fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 120.0,
+  "label": "Registration · ST4-6 Member Trainee fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 120.0,
+  "label": "Registration · ST4-6 Non-Member Trainee fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 150.0,
+  "label": "Registration · ST4-6 Non-Member Trainee fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 90.0,
+  "label": "Registration · ST7-8 Member Trainee fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 120.0,
+  "label": "Registration · ST7-8 Member Trainee fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 120.0,
+  "label": "Registration · ST7-8 Non-Member Trainee fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 150.0,
+  "label": "Registration · ST7-8 Non-Member Trainee fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 190.0,
+  "label": "Registration · Young Consultant Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · Young Consultant Member fee · Late booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 220.0,
+  "label": "Registration · Young Consultant Non-Member fee · Advance booking"
+ },
+ {
+  "conference_id": 4368,
+  "source_id": 171,
+  "currency": "GBP",
+  "price": 250.0,
+  "label": "Registration · Young Consultant Non-Member fee · Late booking"
+ },
+ {
+  "conference_id": 507,
+  "source_id": 5,
+  "currency": "GBP",
+  "price": 225.0,
+  "label": "Full price"
+ },
+ {
+  "conference_id": 507,
+  "source_id": 5,
+  "currency": "GBP",
+  "price": 135.0,
+  "label": "Fellow"
+ },
+ {
+  "conference_id": 508,
+  "source_id": 5,
+  "currency": "GBP",
+  "price": 350.0,
+  "label": "Full price"
+ },
+ {
+  "conference_id": 508,
+  "source_id": 5,
+  "currency": "GBP",
+  "price": 210.0,
+  "label": "Fellow"
+ },
+ {
+  "conference_id": 509,
+  "source_id": 5,
+  "currency": "GBP",
+  "price": 125.0,
+  "label": "Full price"
+ },
+ {
+  "conference_id": 509,
+  "source_id": 5,
+  "currency": "GBP",
+  "price": 75.0,
+  "label": "Fellow"
+ },
+ {
+  "conference_id": 539,
+  "source_id": 5,
+  "currency": "GBP",
+  "price": 99.0,
+  "label": "Full price"
+ },
+ {
+  "conference_id": 539,
+  "source_id": 5,
+  "currency": "GBP",
+  "price": 59.4,
+  "label": "Fellow"
+ },
+ {
+  "conference_id": 715,
+  "source_id": 5,
+  "currency": "GBP",
+  "price": 750.0,
+  "label": "Full price"
+ },
+ {
+  "conference_id": 715,
+  "source_id": 5,
+  "currency": "GBP",
+  "price": 450.0,
+  "label": "Fellow"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1380.0,
+  "label": "ED Directors Academy Pricing · Leadership Essentials · ACEP Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 585.0,
+  "label": "ED Directors Academy Pricing · Leadership Essentials · ACEP Resident Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1550.0,
+  "label": "ED Directors Academy Pricing · Leadership Essentials · Non-Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 585.0,
+  "label": "ED Directors Academy Pricing · Leadership Essentials · Non-Member Resident"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1380.0,
+  "label": "ED Directors Academy Pricing · Team Strategies and Applied Management · ACEP Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 660.0,
+  "label": "ED Directors Academy Pricing · Team Strategies and Applied Management · ACEP Resident Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1550.0,
+  "label": "ED Directors Academy Pricing · Team Strategies and Applied Management · Non-Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 660.0,
+  "label": "ED Directors Academy Pricing · Team Strategies and Applied Management · Non-Member Resident"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 660.0,
+  "label": "ED Directors Academy Pricing · Team Strategies and Applied Management · Nurse/Nurse Practitioner"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1380.0,
+  "label": "ED Directors Academy Pricing · Small Group Masterclass · ACEP Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1380.0,
+  "label": "ED Directors Academy Pricing · Small Group Masterclass · ACEP Resident Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1550.0,
+  "label": "ED Directors Academy Pricing · Small Group Masterclass · Non-Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1550.0,
+  "label": "ED Directors Academy Pricing · Small Group Masterclass · Non-Member Resident"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 730.0,
+  "label": "Pediatric EM Assembly Pricing · Pediatric EM Assembly · ACEP Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 500.0,
+  "label": "Pediatric EM Assembly Pricing · Pediatric EM Assembly · ACEP Resident Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 455.0,
+  "label": "Pediatric EM Assembly Pricing · Pediatric EM Assembly · PEM Fellow"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 730.0,
+  "label": "Pediatric EM Assembly Pricing · Pediatric EM Assembly · AAP Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 500.0,
+  "label": "Pediatric EM Assembly Pricing · Pediatric EM Assembly · AAP Resident"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 835.0,
+  "label": "Pediatric EM Assembly Pricing · Pediatric EM Assembly · Non-Member Physician"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 560.0,
+  "label": "Pediatric EM Assembly Pricing · Pediatric EM Assembly · Non-Member Resident"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 730.0,
+  "label": "Pediatric EM Assembly Pricing · Pediatric EM Assembly · Nurse/NP/PA"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 730.0,
+  "label": "Pediatric EM Assembly Pricing · Pediatric EM Assembly · Physician Assistant"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 835.0,
+  "label": "Pediatric EM Assembly Pricing · Pediatric EM Assembly · Other"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1670.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement & Coding · ACEP Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1520.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement & Coding · ACEP Member Same Institution"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1170.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement & Coding · ACEP Member Resident"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 2020.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement & Coding · Non-Member Physician"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1980.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement & Coding · Non-Member Physician Same Institution"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1670.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement & Coding · Non-Member Resident/Nurse/NP/PA"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1855.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement & Coding · Billing/Coding/Consultant"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1665.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement & Coding · Additional Billing/Coding/Consultant"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1670.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement & Coding · Nurse/Nurse Practitioner"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1670.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement & Coding · Physician Assistant"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 900.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement Course ONLY · ACEP Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 790.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement Course ONLY · ACEP Member Same Institution"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 650.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement Course ONLY · ACEP Member Resident"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1095.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement Course ONLY · Non-Member Physician"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 995.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement Course ONLY · Non-Member Physician Same Institution"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 900.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement Course ONLY · Non-Member Resident/Nurse/NP/PA"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 985.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement Course ONLY · Billing/Coding/Consultant"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 885.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement Course ONLY · Additional Billing/Coding/Consultant"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 900.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement Course ONLY · Nurse/Nurse Practitioner"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 900.0,
+  "label": "Reimbursement & Coding Pricing · Reimbursement Course ONLY · Physician Assistant"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 770.0,
+  "label": "Reimbursement & Coding Pricing · Coding Course ONLY · ACEP Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 730.0,
+  "label": "Reimbursement & Coding Pricing · Coding Course ONLY · ACEP Member Same Institution"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 520.0,
+  "label": "Reimbursement & Coding Pricing · Coding Course ONLY · ACEP Member Resident"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 925.0,
+  "label": "Reimbursement & Coding Pricing · Coding Course ONLY · Non-Member Physician"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 885.0,
+  "label": "Reimbursement & Coding Pricing · Coding Course ONLY · Non-Member Physician Same Institution"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 770.0,
+  "label": "Reimbursement & Coding Pricing · Coding Course ONLY · Non-Member Resident/Nurse/NP/PA"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 870.0,
+  "label": "Reimbursement & Coding Pricing · Coding Course ONLY · Billing/Coding/Consultant"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 780.0,
+  "label": "Reimbursement & Coding Pricing · Coding Course ONLY · Additional Billing/Coding/Consultant"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 770.0,
+  "label": "Reimbursement & Coding Pricing · Coding Course ONLY · Nurse/Nurse Practitioner"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 770.0,
+  "label": "Reimbursement & Coding Pricing · Coding Course ONLY · Physician Assistant"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 955.0,
+  "label": "Observation Medicine Pricing · Observation Medicine · ACEP Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 355.0,
+  "label": "Observation Medicine Pricing · Observation Medicine · ACEP Resident Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 1005.0,
+  "label": "Observation Medicine Pricing · Observation Medicine · Non-Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 2050.0,
+  "label": "ACEP/CORD Teaching Fellowship Pricing · ACEP/CORD Teaching Fellowship · ACEP and CORD Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 2350.0,
+  "label": "ACEP/CORD Teaching Fellowship Pricing · ACEP/CORD Teaching Fellowship · ACEP Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 2350.0,
+  "label": "ACEP/CORD Teaching Fellowship Pricing · ACEP/CORD Teaching Fellowship · CORD Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 2585.0,
+  "label": "ACEP/CORD Teaching Fellowship Pricing · ACEP/CORD Teaching Fellowship · Non-Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 730.0,
+  "label": "ACEP/CORD Teaching Fellowship Pricing · ACEP/CORD Resident Teaching Fellowship · ACEP and CORD Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 775.0,
+  "label": "ACEP/CORD Teaching Fellowship Pricing · ACEP/CORD Resident Teaching Fellowship · ACEP Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 775.0,
+  "label": "ACEP/CORD Teaching Fellowship Pricing · ACEP/CORD Resident Teaching Fellowship · CORD Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 825.0,
+  "label": "ACEP/CORD Teaching Fellowship Pricing · ACEP/CORD Resident Teaching Fellowship · Non-Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 575.0,
+  "label": "EM Biz Pricing · EM Biz · ACEP Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 575.0,
+  "label": "EM Biz Pricing · EM Biz · EMBC Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 775.0,
+  "label": "EM Biz Pricing · EM Biz · Non-Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 475.0,
+  "label": "EM Biz Pricing · EM Biz · ACEP Resident/Fellow Member"
+ },
+ {
+  "conference_id": 2561,
+  "source_id": 59,
+  "currency": "USD",
+  "price": 675.0,
+  "label": "EM Biz Pricing · EM Biz · Resident/Fellow Non-member"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 300.0,
+  "label": "Super early bird · Face-to-face · Member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 495.0,
+  "label": "Super early bird · Face-to-face · Member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 705.0,
+  "label": "Super early bird · Face-to-face · Member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 550.0,
+  "label": "Super early bird · Face-to-face · Non-member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 745.0,
+  "label": "Super early bird · Face-to-face · Non-member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 955.0,
+  "label": "Super early bird · Face-to-face · Non-member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 256.0,
+  "label": "Super early bird · Virtual · Member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 420.0,
+  "label": "Super early bird · Virtual · Member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 600.0,
+  "label": "Super early bird · Virtual · Member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 506.0,
+  "label": "Super early bird · Virtual · Non-member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 670.0,
+  "label": "Super early bird · Virtual · Non-member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 850.0,
+  "label": "Super early bird · Virtual · Non-member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 340.0,
+  "label": "Early bird · Face-to-face · Member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 560.0,
+  "label": "Early bird · Face-to-face · Member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 790.0,
+  "label": "Early bird · Face-to-face · Member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 590.0,
+  "label": "Early bird · Face-to-face · Non-member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 810.0,
+  "label": "Early bird · Face-to-face · Non-member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 1040.0,
+  "label": "Early bird · Face-to-face · Non-member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 288.0,
+  "label": "Early bird · Virtual · Member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 473.0,
+  "label": "Early bird · Virtual · Member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 675.0,
+  "label": "Early bird · Virtual · Member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 538.0,
+  "label": "Early bird · Virtual · Non-member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 723.0,
+  "label": "Early bird · Virtual · Non-member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 925.0,
+  "label": "Early bird · Virtual · Non-member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 375.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 620.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 880.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 625.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 870.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 1130.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 320.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 525.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 750.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 570.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Non-member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 775.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Non-member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 1000.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Non-member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 270.0,
+  "label": "Super early bird · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 450.0,
+  "label": "Super early bird · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 630.0,
+  "label": "Super early bird · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 520.0,
+  "label": "Super early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 700.0,
+  "label": "Super early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 880.0,
+  "label": "Super early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 232.0,
+  "label": "Super early bird · Virtual · Member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 380.0,
+  "label": "Super early bird · Virtual · Member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 536.0,
+  "label": "Super early bird · Virtual · Member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 482.0,
+  "label": "Super early bird · Virtual · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 630.0,
+  "label": "Super early bird · Virtual · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 786.0,
+  "label": "Super early bird · Virtual · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 305.0,
+  "label": "Early bird · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 505.0,
+  "label": "Early bird · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 710.0,
+  "label": "Early bird · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 555.0,
+  "label": "Early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 755.0,
+  "label": "Early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 960.0,
+  "label": "Early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 261.0,
+  "label": "Early bird · Virtual · Member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 428.0,
+  "label": "Early bird · Virtual · Member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 603.0,
+  "label": "Early bird · Virtual · Member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 511.0,
+  "label": "Early bird · Virtual · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 678.0,
+  "label": "Early bird · Virtual · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 853.0,
+  "label": "Early bird · Virtual · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 340.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 560.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 790.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 590.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 810.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 1040.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 290.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 475.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 670.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 540.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 725.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 920.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 90.0,
+  "label": "Super early bird · Face-to-face · Member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 150.0,
+  "label": "Super early bird · Face-to-face · Member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 210.0,
+  "label": "Super early bird · Face-to-face · Member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 340.0,
+  "label": "Super early bird · Face-to-face · Non-member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 400.0,
+  "label": "Super early bird · Face-to-face · Non-member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 460.0,
+  "label": "Super early bird · Face-to-face · Non-member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 80.0,
+  "label": "Super early bird · Virtual · Member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 124.0,
+  "label": "Super early bird · Virtual · Member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 180.0,
+  "label": "Super early bird · Virtual · Member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 330.0,
+  "label": "Super early bird · Virtual · Non-member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 374.0,
+  "label": "Super early bird · Virtual · Non-member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 430.0,
+  "label": "Super early bird · Virtual · Non-member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 105.0,
+  "label": "Early bird · Face-to-face · Member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 165.0,
+  "label": "Early bird · Face-to-face · Member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 240.0,
+  "label": "Early bird · Face-to-face · Member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 355.0,
+  "label": "Early bird · Face-to-face · Non-member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 415.0,
+  "label": "Early bird · Face-to-face · Non-member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 490.0,
+  "label": "Early bird · Face-to-face · Non-member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 90.0,
+  "label": "Early bird · Virtual · Member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 140.0,
+  "label": "Early bird · Virtual · Member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 203.0,
+  "label": "Early bird · Virtual · Member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 340.0,
+  "label": "Early bird · Virtual · Non-member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 390.0,
+  "label": "Early bird · Virtual · Non-member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 453.0,
+  "label": "Early bird · Virtual · Non-member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 115.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 185.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 264.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 365.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 435.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 514.0,
+  "label": "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 100.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 155.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 225.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 350.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Non-member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 405.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Non-member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 475.0,
+  "label": "Standard (from 5 Jan 2027) · Virtual · Non-member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 300.0,
+  "label": "Abstract presenter · Face-to-face · Member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 495.0,
+  "label": "Abstract presenter · Face-to-face · Member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 705.0,
+  "label": "Abstract presenter · Face-to-face · Member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 550.0,
+  "label": "Abstract presenter · Face-to-face · Non-member · Associate specialist / consultant · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 745.0,
+  "label": "Abstract presenter · Face-to-face · Non-member · Associate specialist / consultant · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 955.0,
+  "label": "Abstract presenter · Face-to-face · Non-member · Associate specialist / consultant · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 270.0,
+  "label": "Abstract presenter · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 450.0,
+  "label": "Abstract presenter · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 630.0,
+  "label": "Abstract presenter · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 520.0,
+  "label": "Abstract presenter · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 700.0,
+  "label": "Abstract presenter · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 880.0,
+  "label": "Abstract presenter · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 90.0,
+  "label": "Abstract presenter · Face-to-face · Member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 150.0,
+  "label": "Abstract presenter · Face-to-face · Member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 210.0,
+  "label": "Abstract presenter · Face-to-face · Member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 340.0,
+  "label": "Abstract presenter · Face-to-face · Non-member · Student / foundation doctor / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 400.0,
+  "label": "Abstract presenter · Face-to-face · Non-member · Student / foundation doctor / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 460.0,
+  "label": "Abstract presenter · Face-to-face · Non-member · Student / foundation doctor / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 55.0,
+  "label": "LMIC member · Face-to-face · Member, all grades except student / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 110.0,
+  "label": "LMIC member · Face-to-face · Member, all grades except student / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 165.0,
+  "label": "LMIC member · Face-to-face · Member, all grades except student / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 40.0,
+  "label": "LMIC member · Virtual · Member, all grades except student / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 80.0,
+  "label": "LMIC member · Virtual · Member, all grades except student / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 120.0,
+  "label": "LMIC member · Virtual · Member, all grades except student / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 35.0,
+  "label": "LMIC member · Face-to-face · Member student / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 70.0,
+  "label": "LMIC member · Face-to-face · Member student / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 105.0,
+  "label": "LMIC member · Face-to-face · Member student / retired · 3 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 20.0,
+  "label": "LMIC member · Virtual · Member student / retired · 1 day"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 40.0,
+  "label": "LMIC member · Virtual · Member student / retired · 2 days"
+ },
+ {
+  "conference_id": 599,
+  "source_id": 8,
+  "currency": "GBP",
+  "price": 60.0,
+  "label": "LMIC member · Virtual · Member student / retired · 3 days"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 581.0,
+  "label": "Congress Fees · Active and Affiliate members · Early Registration"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 683.0,
+  "label": "Congress Fees · Active and Affiliate members · Late Registration"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 796.0,
+  "label": "Congress Fees · Active and Affiliate members · Desk Rate"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 378.0,
+  "label": "Congress Fees · Active and Affiliate members Reduced Fee (Eligible countries) · Early Registration"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 444.0,
+  "label": "Congress Fees · Active and Affiliate members Reduced Fee (Eligible countries) · Late Registration"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 517.0,
+  "label": "Congress Fees · Active and Affiliate members Reduced Fee (Eligible countries) · Desk Rate"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 255.0,
+  "label": "Congress Fees · Trainee and Allied members · Early Registration"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 337.0,
+  "label": "Congress Fees · Trainee and Allied members · Late Registration"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 403.0,
+  "label": "Congress Fees · Trainee and Allied members · Desk Rate"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 166.0,
+  "label": "Congress Fees · Trainee and Allied members Reduced Fee (Eligible countries) · Early Registration"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 219.0,
+  "label": "Congress Fees · Trainee and Allied members Reduced Fee (Eligible countries) · Late Registration"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 262.0,
+  "label": "Congress Fees · Trainee and Allied members Reduced Fee (Eligible countries) · Desk Rate"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 887.0,
+  "label": "Congress Fees · Non-members · Early Registration"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 1005.0,
+  "label": "Congress Fees · Non-members · Late Registration"
+ },
+ {
+  "conference_id": 3006,
+  "source_id": 85,
+  "currency": "EUR",
+  "price": 1107.0,
+  "label": "Congress Fees · Non-members · Desk Rate"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 1000.0,
+  "label": "Registration · Active and International Member · In-Person or Real-Time Experience"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 1100.0,
+  "label": "Registration · Active and International Member · Extended Flexibility"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 1200.0,
+  "label": "Registration · Active and International Member · Best Value"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 1900.0,
+  "label": "Registration · Non-Member · In-Person or Real-Time Experience"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 2000.0,
+  "label": "Registration · Non-Member · Extended Flexibility"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 2100.0,
+  "label": "Registration · Non-Member · Best Value"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 175.0,
+  "label": "Registration · Associate or Associate International Member · In-Person or Real-Time Experience"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 200.0,
+  "label": "Registration · Associate or Associate International Member · Extended Flexibility"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 225.0,
+  "label": "Registration · Associate or Associate International Member · Best Value"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 175.0,
+  "label": "Registration · Medical Student, Graduate Student, or Resident Member · In-Person or Real-Time Experience"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 200.0,
+  "label": "Registration · Medical Student, Graduate Student, or Resident Member · Extended Flexibility"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 225.0,
+  "label": "Registration · Medical Student, Graduate Student, or Resident Member · Best Value"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 275.0,
+  "label": "Registration · Non-Member in Training · In-Person or Real-Time Experience"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 300.0,
+  "label": "Registration · Non-Member in Training · Extended Flexibility"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 325.0,
+  "label": "Registration · Non-Member in Training · Best Value"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 900.0,
+  "label": "Registration · Allied Health Professional · In-Person or Real-Time Experience"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 1000.0,
+  "label": "Registration · Allied Health Professional · Extended Flexibility"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 1100.0,
+  "label": "Registration · Allied Health Professional · Best Value"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 175.0,
+  "label": "Registration · Spouse/Guest · In-Person or Real-Time Experience"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 0.0,
+  "label": "Registration · Honorary/Emeritus (before 1/1/15) · In-Person or Real-Time Experience"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 50.0,
+  "label": "Registration · Honorary/Emeritus (before 1/1/15) · Extended Flexibility"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 100.0,
+  "label": "Registration · Honorary/Emeritus (before 1/1/15) · Best Value"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 175.0,
+  "label": "Registration · Honorary/Emeritus (after 1/1/15) · In-Person or Real-Time Experience"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 200.0,
+  "label": "Registration · Honorary/Emeritus (after 1/1/15) · Extended Flexibility"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 225.0,
+  "label": "Registration · Honorary/Emeritus (after 1/1/15) · Best Value"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 0.0,
+  "label": "Registration · Non-Profit Patient Advocacy Organization Representative · In-Person or Real-Time Experience"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 0.0,
+  "label": "Registration · Non-Profit Patient Advocacy Organization Representative · Extended Flexibility"
+ },
+ {
+  "conference_id": 3430,
+  "source_id": 139,
+  "currency": "USD",
+  "price": 0.0,
+  "label": "Registration · Non-Profit Patient Advocacy Organization Representative · Best Value"
+ },
+ {
+  "conference_id": 4379,
+  "source_id": 4,
+  "currency": "GBP",
+  "price": 125.0,
+  "label": "RCP subscribing members and fellows (consultant / SAS)"
+ },
+ {
+  "conference_id": 4379,
+  "source_id": 4,
+  "currency": "GBP",
+  "price": 285.0,
+  "label": "Standard non-member rate (consultant / SAS)"
+ },
+ {
+  "conference_id": 4379,
+  "source_id": 4,
+  "currency": "GBP",
+  "price": 75.0,
+  "label": "RCP subscribing members · Resident doctors IMT/STR"
+ },
+ {
+  "conference_id": 4379,
+  "source_id": 4,
+  "currency": "GBP",
+  "price": 75.0,
+  "label": "RCP subscribing members · FY doctors / med students"
+ },
+ {
+  "conference_id": 4379,
+  "source_id": 4,
+  "currency": "GBP",
+  "price": 75.0,
+  "label": "RCP subscribing retired fellows and members"
+ },
+ {
+  "conference_id": 4379,
+  "source_id": 4,
+  "currency": "GBP",
+  "price": 185.0,
+  "label": "Standard non-member rate resident doctors (incl med students, FY, IMT, STR)"
+ },
+ {
+  "conference_id": 4379,
+  "source_id": 4,
+  "currency": "GBP",
+  "price": 75.0,
+  "label": "Refugee doctor"
+ },
+ {
+  "conference_id": 4379,
+  "source_id": 4,
+  "currency": "GBP",
+  "price": 285.0,
+  "label": "Standard non-member rate (allied health professionals)"
+ },
+ {
+  "conference_id": 4379,
+  "source_id": 4,
+  "currency": "GBP",
+  "price": 75.0,
+  "label": "RCP subscribing members (resident doctors · Acps)"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Associate · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 35.75,
+  "label": "Member · RSM Associate · Lunch (optional)"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Associate · Day 2"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Student · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 35.75,
+  "label": "Member · RSM Student · Lunch (optional)"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Student · Day 2"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Retired Fellow · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 35.75,
+  "label": "Member · RSM Retired Fellow · Lunch (optional)"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Retired Fellow · Day 2"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Resident Doctor · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 35.75,
+  "label": "Member · RSM Resident Doctor · Lunch (optional)"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Resident Doctor · Day 2"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Fellow · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 35.75,
+  "label": "Member · RSM Fellow · Lunch (optional)"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Fellow · Day 2"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 319.0,
+  "label": "Non-Member · Consultant / GP / SAS Doctors · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 319.0,
+  "label": "Non-Member · Consultant / GP / SAS Doctors · Day 2"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 184.0,
+  "label": "Non-Member · Path Soc Ordinary · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 184.0,
+  "label": "Non-Member · Path Soc Ordinary · Day 2"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 102.0,
+  "label": "Non-Member · Other HCPs · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 102.0,
+  "label": "Non-Member · Other HCPs · Day 2"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 102.0,
+  "label": "Non-Member · Resident Doctor · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 102.0,
+  "label": "Non-Member · Resident Doctor · Day 2"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 61.0,
+  "label": "Non-Member · Path Soc Retired · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 61.0,
+  "label": "Non-Member · Path Soc Retired · Day 2"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 58.0,
+  "label": "Non-Member · Path Soc Concessionary · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 58.0,
+  "label": "Non-Member · Path Soc Concessionary · Day 2"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 48.0,
+  "label": "Non-Member · Student · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 48.0,
+  "label": "Non-Member · Student · Day 2"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 30.0,
+  "label": "Non-Member · Path Soc Student / Foundation Doctors · Day 1"
+ },
+ {
+  "conference_id": 605,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 30.0,
+  "label": "Non-Member · Path Soc Student / Foundation Doctors · Day 2"
+ },
+ {
+  "conference_id": 3560,
+  "source_id": 122,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Registration · BASL medically qualified members in training"
+ },
+ {
+  "conference_id": 3560,
+  "source_id": 122,
+  "currency": "GBP",
+  "price": 72.0,
+  "label": "Registration · Non-member"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 149.0,
+  "label": "Member · RSM Associate · Day 1"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Associate · Day 2"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 149.0,
+  "label": "Member · RSM Fellow · Day 1"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Fellow · Day 2"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 149.0,
+  "label": "Member · RSM Student · Day 1"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Student · Day 2"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 149.0,
+  "label": "Member · RSM Resident Doctor · Day 1"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Resident Doctor · Day 2"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 149.0,
+  "label": "Member · RSM Retired Fellow · Day 1"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Member · RSM Retired Fellow · Day 2"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 399.0,
+  "label": "Non-Member · Consultant / GP / SAS Doctors · Day 1"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Non-Member · Consultant / GP / SAS Doctors · Day 2"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 249.0,
+  "label": "Non-Member · Other HCPs · Day 1"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Non-Member · Other HCPs · Day 2"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 249.0,
+  "label": "Non-Member · Resident Doctor · Day 1"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Non-Member · Resident Doctor · Day 2"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 249.0,
+  "label": "Non-Member · Student · Day 1"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Non-Member · Student · Day 2"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 249.0,
+  "label": "Non-Member · Non Healthcare Professional · Day 1"
+ },
+ {
+  "conference_id": 4035,
+  "source_id": 3,
+  "currency": "GBP",
+  "price": 0.0,
+  "label": "Non-Member · Non Healthcare Professional · Day 2"
+ },
+ {
+  "conference_id": 1749,
+  "source_id": 27,
+  "currency": "GBP",
+  "price": 170.0,
+  "label": "Consultant member"
+ },
+ {
+  "conference_id": 1749,
+  "source_id": 27,
+  "currency": "GBP",
+  "price": 175.0,
+  "label": "Non member"
+ },
+ {
+  "conference_id": 1749,
+  "source_id": 27,
+  "currency": "GBP",
+  "price": 119.0,
+  "label": "SAS/Resident Doctor (ST)/AHP (up to Band 7)"
+ },
+ {
+  "conference_id": 1749,
+  "source_id": 27,
+  "currency": "GBP",
+  "price": 85.0,
+  "label": "Resident Doctor (CT)/Subsidised/Retired"
+ },
+ {
+  "conference_id": 1749,
+  "source_id": 27,
+  "currency": "GBP",
+  "price": 45.0,
+  "label": "Medical Student/Resident (FY)"
+ }
+]

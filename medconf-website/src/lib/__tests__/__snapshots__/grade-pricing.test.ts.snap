@@ -1,0 +1,735 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`event check — highlighted rows per grade on 33 real events > matches the reviewed table 1`] = `
+{
+  "1048 RSM (14 tiers)": {
+    "Allied Health": [
+      "Non-Member · Other HCPs [GBP 105]",
+    ],
+    "Consultant": [
+      "Non-Member · Consultant / GP / SAS Doctors [GBP 176]",
+    ],
+    "Core Trainee": [
+      "Member · RSM Resident Doctor · Meeting [GBP 0]",
+      "Non-Member · Resident Doctor [GBP 105]",
+    ],
+    "Foundation Doctor": [
+      "Member · RSM Resident Doctor · Meeting [GBP 0]",
+      "Non-Member · Resident Doctor [GBP 105]",
+    ],
+    "GP": [
+      "Non-Member · Consultant / GP / SAS Doctors [GBP 176]",
+    ],
+    "Medical Student": [
+      "Member · RSM Student · Meeting [GBP 0]",
+      "Non-Member · Student [GBP 55]",
+    ],
+    "Nurse": [
+      "Non-Member · Other HCPs [GBP 105]",
+    ],
+    "Registrar": [
+      "Member · RSM Resident Doctor · Meeting [GBP 0]",
+      "Non-Member · Resident Doctor [GBP 105]",
+    ],
+  },
+  "1097 ESGO (13 tiers)": {
+    "Core Trainee": [
+      "valid for either onsite or virtual participation · Resident · Early-bird rate [EUR 175]",
+      "valid for either onsite or virtual participation · Resident · Standard rate [EUR 275]",
+    ],
+    "Fellow": [
+      "valid for either onsite or virtual participation · Fellow · Onsite rate [EUR 475]",
+      "valid for either onsite or virtual participation · Fellow · Standard rate [EUR 325]",
+    ],
+    "Foundation Doctor": [
+      "valid for either onsite or virtual participation · Resident · Early-bird rate [EUR 175]",
+      "valid for either onsite or virtual participation · Resident · Standard rate [EUR 275]",
+    ],
+    "Nurse": [
+      "valid for either onsite or virtual participation · Nurse · Early-bird rate [EUR 175]",
+    ],
+    "Registrar": [
+      "valid for either onsite or virtual participation · Resident · Early-bird rate [EUR 175]",
+      "valid for either onsite or virtual participation · Resident · Standard rate [EUR 275]",
+    ],
+  },
+  "1789 ESC (18 tiers)": {
+    "Core Trainee": [
+      "Registration · ACVC Members - ACVC Member - In training · Early Fee [EUR 335]",
+      "Registration · ACVC Members - ACVC Member - In training · Last minute & Onsite Fee [EUR 435]",
+      "Registration · ACVC Members - ACVC Member - In training · Late Fee [EUR 385]",
+    ],
+    "Foundation Doctor": [
+      "Registration · ACVC Members - ACVC Member - In training · Early Fee [EUR 335]",
+      "Registration · ACVC Members - ACVC Member - In training · Last minute & Onsite Fee [EUR 435]",
+      "Registration · ACVC Members - ACVC Member - In training · Late Fee [EUR 385]",
+    ],
+    "Medical Student": [
+      "Registration · ACVC Members - ACVC Member - Medical students · Early Fee [EUR 335]",
+      "Registration · ACVC Members - ACVC Member - Medical students · Last minute & Onsite Fee [EUR 435]",
+      "Registration · ACVC Members - ACVC Member - Medical students · Late Fee [EUR 385]",
+    ],
+    "Registrar": [
+      "Registration · ACVC Members - ACVC Member - In training · Early Fee [EUR 335]",
+      "Registration · ACVC Members - ACVC Member - In training · Last minute & Onsite Fee [EUR 435]",
+      "Registration · ACVC Members - ACVC Member - In training · Late Fee [EUR 385]",
+    ],
+  },
+  "2228 IDWeek (15 tiers)": {
+    "Core Trainee": [
+      "Registration · Member Resident · Onsite (Sep 19 - Nov 30) [USD 50]",
+      "Registration · Nonmember Trainee · Onsite (Sep 19 - Nov 30) [USD 830]",
+    ],
+    "Foundation Doctor": [
+      "Registration · Member Resident · Onsite (Sep 19 - Nov 30) [USD 50]",
+      "Registration · Nonmember Trainee · Onsite (Sep 19 - Nov 30) [USD 830]",
+    ],
+    "Medical Student": [
+      "Registration · Member Medical Student · Onsite (Sep 19 - Nov 30) [USD 0]",
+      "Registration · Nonmember Medical Student · Regular (Aug 1 - Sep 18) [USD 50]",
+    ],
+    "Registrar": [
+      "Registration · Member Resident · Onsite (Sep 19 - Nov 30) [USD 50]",
+      "Registration · Nonmember Trainee · Onsite (Sep 19 - Nov 30) [USD 830]",
+    ],
+  },
+  "2505 BSH (4 tiers)": {
+    "Consultant": [
+      "Consultants · BSH members [GBP 40]",
+      "Consultants · Non-members [GBP 80]",
+    ],
+    "Core Trainee": [
+      "Trainees · BSH members [GBP 20]",
+      "Trainees · Non-members [GBP 40]",
+    ],
+    "Foundation Doctor": [
+      "Trainees · BSH members [GBP 20]",
+      "Trainees · Non-members [GBP 40]",
+    ],
+    "Registrar": [
+      "Trainees · BSH members [GBP 20]",
+      "Trainees · Non-members [GBP 40]",
+    ],
+  },
+  "2744 EASL (24 tiers)": {
+    "Allied Health": [
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Early fees [EUR 110]",
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Late fees [EUR 220]",
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees [EUR 187]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Early fees [EUR 110]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Live fees [EUR 220]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees [EUR 187]",
+    ],
+    "Core Trainee": [
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Early fees [EUR 110]",
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Late fees [EUR 220]",
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees [EUR 187]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Early fees [EUR 110]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Live fees [EUR 220]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees [EUR 187]",
+    ],
+    "Foundation Doctor": [
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Early fees [EUR 110]",
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Late fees [EUR 220]",
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees [EUR 187]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Early fees [EUR 110]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Live fees [EUR 220]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees [EUR 187]",
+    ],
+    "Nurse": [
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Early fees [EUR 110]",
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Late fees [EUR 220]",
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees [EUR 187]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Early fees [EUR 110]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Live fees [EUR 220]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees [EUR 187]",
+    ],
+    "Registrar": [
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Early fees [EUR 110]",
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Late fees [EUR 220]",
+      "Online Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees [EUR 187]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Early fees [EUR 110]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Live fees [EUR 220]",
+      "Onsite Fees · Trainees & Postdocs, Nurses, Allied Health Professionals, Patients – EASL Member · Standard fees [EUR 187]",
+    ],
+  },
+  "2767 ESICM (9 tiers)": {
+    "Allied Health": [
+      "CONGRESS FEES · **N&AHP [EUR 150]",
+    ],
+    "Consultant": [
+      "CONGRESS FEES · Physician [EUR 450]",
+      "CONGRESS FEES · Physician and other Non-Member [EUR 600]",
+    ],
+    "Core Trainee": [
+      "CONGRESS FEES · Physician In Training [EUR 300]",
+      "CONGRESS FEES · Physician in Training [EUR 470]",
+    ],
+    "Foundation Doctor": [
+      "CONGRESS FEES · Physician In Training [EUR 300]",
+      "CONGRESS FEES · Physician in Training [EUR 470]",
+    ],
+    "GP": [
+      "CONGRESS FEES · Physician [EUR 450]",
+      "CONGRESS FEES · Physician and other Non-Member [EUR 600]",
+    ],
+    "Medical Student": [
+      "CONGRESS FEES · Medical Student [EUR 90]",
+    ],
+    "Nurse": [
+      "CONGRESS FEES · **N&AHP [EUR 150]",
+    ],
+    "Registrar": [
+      "CONGRESS FEES · Physician In Training [EUR 300]",
+      "CONGRESS FEES · Physician in Training [EUR 470]",
+    ],
+  },
+  "2776 APM (15 tiers)": {
+    "Allied Health": [
+      "Nurse/AHP/Pharmacist Day Rate £168 [GBP 218]",
+      "Pharmacist Day Rate [GBP 168]",
+    ],
+    "Core Trainee": [
+      "Resident Doctor Day Rate £207 [GBP 309]",
+      "Resident Doctor/Researcher(main role) Day Rate £186 [GBP 278]",
+    ],
+    "Foundation Doctor": [
+      "Resident Doctor Day Rate £207 [GBP 309]",
+      "Resident Doctor/Researcher(main role) Day Rate £186 [GBP 278]",
+    ],
+    "Medical Student": [
+      "Medical Student (Undergraduate) Day Rate £87 [GBP 103]",
+    ],
+    "Nurse": [
+      "Nurse/AHP/Pharmacist Day Rate £168 [GBP 218]",
+    ],
+    "Registrar": [
+      "Resident Doctor Day Rate £207 [GBP 309]",
+      "Resident Doctor/Researcher(main role) Day Rate £186 [GBP 278]",
+    ],
+  },
+  "2880 ACPGBI (14 tiers)": {
+    "Consultant": [
+      "Whole Event Consultant [GBP 80]",
+      "for 1 Day Consultant Early Bird [GBP 270]",
+      "for 2 Days Consultant Early Bird [GBP 470]",
+    ],
+    "Medical Student": [
+      "Virtual Attendence Student [GBP 20]",
+      "Whole Event Student Early Bird [GBP 20]",
+      "for 1 Day Student [GBP 500]",
+      "for 2 Days Student Early Bird [GBP 20]",
+    ],
+    "Nurse": [
+      "Whole Event ACP/ Nurse Early Bird [GBP 200]",
+      "for 2 Days ACP/ Nurse Early Bird [GBP 150]",
+    ],
+    "Registrar": [
+      "Whole Event Fellow/ SPR Early Bird [GBP 380]",
+      "for 1 Day Fellow/ SPR [GBP 30]",
+      "for 2 Days Fellow/ SPR Early Bird [GBP 330]",
+    ],
+  },
+  "2949 EADV (12 tiers)": {
+    "Allied Health": [
+      "Health Care Professional (Non-Prescribers) · Early fee [SEK 6800]",
+      "Health Care Professional (Non-Prescribers) · Late fee / Onsite [SEK 11300]",
+      "Health Care Professional (Non-Prescribers) · Regular fee [SEK 9000]",
+      "Health Care Professionals (Prescribers) · Early fee [SEK 8400]",
+      "Health Care Professionals (Prescribers) · Late fee / Onsite [SEK 13000]",
+      "Health Care Professionals (Prescribers) · Regular fee [SEK 10500]",
+    ],
+    "Medical Student": [
+      "Student · Early fee [SEK 4000]",
+      "Student · Late fee / Onsite [SEK 4800]",
+      "Student · Regular fee [SEK 4800]",
+    ],
+    "Nurse": [
+      "Health Care Professional (Non-Prescribers) · Early fee [SEK 6800]",
+      "Health Care Professional (Non-Prescribers) · Late fee / Onsite [SEK 11300]",
+      "Health Care Professional (Non-Prescribers) · Regular fee [SEK 9000]",
+      "Health Care Professionals (Prescribers) · Early fee [SEK 8400]",
+      "Health Care Professionals (Prescribers) · Late fee / Onsite [SEK 13000]",
+      "Health Care Professionals (Prescribers) · Regular fee [SEK 10500]",
+    ],
+  },
+  "2994 ACOG (5 tiers)": {
+    "Medical Student": [
+      "Medical Student [USD 150]",
+    ],
+  },
+  "3008 ESR (15 tiers)": {
+    "Allied Health": [
+      "Registration · Radiographer Member · Early Fee [EUR 560]",
+      "Registration · Radiographer Member · Late Fee [EUR 670]",
+    ],
+    "Medical Student": [
+      "Registration · Student · Opening Fee [EUR 90]",
+    ],
+    "Nurse": [
+      "Registration · Nurse/Nurse Practitioner · Opening Fee [EUR 360]",
+    ],
+  },
+  "3036 ESPID (12 tiers)": {},
+  "3144 RSNA (15 tiers)": {
+    "Consultant": [
+      "Registration · Non-Member · Physician/Physicist/Scientist · Virtual Access Only [USD 1120]",
+    ],
+    "Core Trainee": [
+      "Registration · Non-Member · Non-Member Resident/Non-Member Trainee/Non-Member Student · In Person & Virtual Access [USD 1000]",
+      "Registration · Non-Member · Non-Member Resident/Non-Member Trainee/Non-Member Student · In Person Only [USD 485]",
+      "Registration · RSNA Member · Members-in-Training/Students · Virtual Access Only [USD 200]",
+    ],
+    "Foundation Doctor": [
+      "Registration · Non-Member · Non-Member Resident/Non-Member Trainee/Non-Member Student · In Person & Virtual Access [USD 1000]",
+      "Registration · Non-Member · Non-Member Resident/Non-Member Trainee/Non-Member Student · In Person Only [USD 485]",
+      "Registration · RSNA Member · Members-in-Training/Students · Virtual Access Only [USD 200]",
+    ],
+    "GP": [
+      "Registration · Non-Member · Physician/Physicist/Scientist · Virtual Access Only [USD 1120]",
+    ],
+    "Medical Student": [
+      "Registration · Non-Member · Non-Member Resident/Non-Member Trainee/Non-Member Student · In Person & Virtual Access [USD 1000]",
+      "Registration · Non-Member · Non-Member Resident/Non-Member Trainee/Non-Member Student · In Person Only [USD 485]",
+      "Registration · RSNA Member · Members-in-Training/Students · Virtual Access Only [USD 200]",
+    ],
+    "Registrar": [
+      "Registration · Non-Member · Non-Member Resident/Non-Member Trainee/Non-Member Student · In Person & Virtual Access [USD 1000]",
+      "Registration · Non-Member · Non-Member Resident/Non-Member Trainee/Non-Member Student · In Person Only [USD 485]",
+      "Registration · RSNA Member · Members-in-Training/Students · Virtual Access Only [USD 200]",
+    ],
+  },
+  "3148 ACC (15 tiers)": {
+    "Consultant": [
+      "ACC.27-WCC PLUS (In-Person) · ACC Physician Member · Regular Until Apr. 12 [USD 1649]",
+    ],
+    "Core Trainee": [
+      "ACC.27-WCC (In-Person) · ACC Resident Member · Early Bird Until Dec. 2 [USD 399]",
+      "ACC.27-WCC PLUS (In-Person) · ACC Resident Member · Regular Until Apr. 12 [USD 899]",
+    ],
+    "Foundation Doctor": [
+      "ACC.27-WCC (In-Person) · ACC Resident Member · Early Bird Until Dec. 2 [USD 399]",
+      "ACC.27-WCC PLUS (In-Person) · ACC Resident Member · Regular Until Apr. 12 [USD 899]",
+    ],
+    "GP": [
+      "ACC.27-WCC PLUS (In-Person) · ACC Physician Member · Regular Until Apr. 12 [USD 1649]",
+    ],
+    "Medical Student": [
+      "ACC.27-WCC (In-Person) · Nonmember Student · Early Bird Until Dec. 2 [USD 699]",
+    ],
+    "Registrar": [
+      "ACC.27-WCC (In-Person) · ACC Resident Member · Early Bird Until Dec. 2 [USD 399]",
+      "ACC.27-WCC PLUS (In-Person) · ACC Resident Member · Regular Until Apr. 12 [USD 899]",
+    ],
+  },
+  "3149 ASN (15 tiers)": {
+    "Fellow": [
+      "In-Person Annual Meeting · ASN Fellow-in-Training Member · Standard [USD 395]",
+      "In-Person Early Programs · ASN Fellow-in-Training Member · Early [USD 275]",
+      "POCUS in Nephrology Early Program · ASN Fellow-in-Training Member · Onsite [USD 575]",
+      "POCUS in Nephrology Early Program · ASN Fellow-in-Training Member · Standard [USD 475]",
+    ],
+    "Medical Student": [
+      "In-Person Annual Meeting · ASN Student Member · Early [USD 50]",
+      "In-Person Early Programs · ASN Student Member · Early [USD 275]",
+      "POCUS in Nephrology Early Program · ASN Student Member · Onsite [USD 575]",
+    ],
+  },
+  "3150 ASA (10 tiers)": {
+    "Core Trainee": [
+      "Member Resident [USD 299]",
+      "Nonmember Resident [USD 359]",
+    ],
+    "Foundation Doctor": [
+      "Member Resident [USD 299]",
+      "Nonmember Resident [USD 359]",
+    ],
+    "Medical Student": [
+      "Medical Student [USD 149]",
+      "Nonmember Student [USD 199]",
+    ],
+    "Registrar": [
+      "Member Resident [USD 299]",
+      "Nonmember Resident [USD 359]",
+    ],
+  },
+  "3226 BSIR (10 tiers)": {
+    "Allied Health": [
+      "Registration · Nurse/Radiographer Member · Regular fee [GBP 440]",
+      "Registration · Nurse/Radiographer · Regular fee [GBP 480]",
+    ],
+    "Core Trainee": [
+      "Registration · BSIR Trainee Member · Early fee [GBP 225]",
+      "Registration · BSIR Trainee Member · Regular fee [GBP 280]",
+      "Registration · Trainee/Resident · Regular fee [GBP 440]",
+    ],
+    "Foundation Doctor": [
+      "Registration · Undergraduate Medical Student/Foundation Doctor · Regular fee [GBP 150]",
+    ],
+    "Medical Student": [
+      "Registration · Undergraduate Medical Student/Foundation Doctor · Regular fee [GBP 150]",
+    ],
+    "Nurse": [
+      "Registration · Nurse/Radiographer Member · Regular fee [GBP 440]",
+      "Registration · Nurse/Radiographer · Regular fee [GBP 480]",
+    ],
+    "Registrar": [
+      "Registration · BSIR Trainee Member · Early fee [GBP 225]",
+      "Registration · BSIR Trainee Member · Regular fee [GBP 280]",
+      "Registration · Trainee/Resident · Regular fee [GBP 440]",
+    ],
+  },
+  "3289 BAPM (12 tiers)": {
+    "Allied Health": [
+      "In-person · BAPM Member Nurse/AHP/Other · Early bird [GBP 121]",
+      "In-person · BAPM Member Nurse/AHP/Other · Late [GBP 160]",
+      "Virtual · BAPM Member Nurse/AHP/Other · Early bird [GBP 89]",
+    ],
+    "Consultant": [
+      "In-person · BAPM Member Consultant · Early bird [GBP 204]",
+      "In-person · BAPM Member Consultant · Late [GBP 264]",
+      "Virtual · BAPM Member Consultant 10 March only · Late [GBP 189]",
+      "Virtual · BAPM Member Consultant · Early bird [GBP 147]",
+    ],
+    "Core Trainee": [
+      "In-person · BAPM Member Resident Doctor/SAS Doctor · Early bird [GBP 160]",
+      "In-person · BAPM Member Resident Doctor/SAS Doctor · Late [GBP 209]",
+      "Virtual · BAPM Member Resident Doctor/SAS Doctor · Early bird [GBP 116]",
+      "Virtual · BAPM Member Resident Doctor/SAS Doctor · Late [GBP 152]",
+    ],
+    "Foundation Doctor": [
+      "In-person · BAPM Member Resident Doctor/SAS Doctor · Early bird [GBP 160]",
+      "In-person · BAPM Member Resident Doctor/SAS Doctor · Late [GBP 209]",
+      "Virtual · BAPM Member Resident Doctor/SAS Doctor · Early bird [GBP 116]",
+      "Virtual · BAPM Member Resident Doctor/SAS Doctor · Late [GBP 152]",
+    ],
+    "Medical Student": [
+      "Virtual · BAPM Member: Student 10 March only [GBP 30]",
+    ],
+    "Nurse": [
+      "In-person · BAPM Member Nurse/AHP/Other · Early bird [GBP 121]",
+      "In-person · BAPM Member Nurse/AHP/Other · Late [GBP 160]",
+      "Virtual · BAPM Member Nurse/AHP/Other · Early bird [GBP 89]",
+    ],
+    "Registrar": [
+      "In-person · BAPM Member Resident Doctor/SAS Doctor · Early bird [GBP 160]",
+      "In-person · BAPM Member Resident Doctor/SAS Doctor · Late [GBP 209]",
+      "Virtual · BAPM Member Resident Doctor/SAS Doctor · Early bird [GBP 116]",
+      "Virtual · BAPM Member Resident Doctor/SAS Doctor · Late [GBP 152]",
+    ],
+  },
+  "3306 BSSH (7 tiers)": {
+    "Allied Health": [
+      "Registration · BSSH member allied health professional · Standard rate [GBP 195]",
+      "Registration · Non-member allied health professional · Standard rate [GBP 225]",
+    ],
+    "Consultant": [
+      "Registration · Consultant or Senior fellow · Rate [GBP 800]",
+      "Registration · Non-member consultant · Early rate [GBP 425]",
+      "Registration · Non-member consultant · Standard rate [GBP 450]",
+    ],
+    "Core Trainee": [
+      "Registration · Non-member trainee / SAS / SpR · Standard rate [GBP 370]",
+    ],
+    "Foundation Doctor": [
+      "Registration · Non-member trainee / SAS / SpR · Standard rate [GBP 370]",
+    ],
+    "Registrar": [
+      "Registration · Non-member trainee / SAS / SpR · Standard rate [GBP 370]",
+    ],
+  },
+  "3693 RCOG (18 tiers)": {
+    "Allied Health": [
+      "Band A including UK full event | One day rate · Allied Healthcare rate [GBP 173]",
+      "Band A including UK full event · Allied Healthcare rate [GBP 290]",
+      "Full event · Allied Healthcare rate [GBP 414]",
+      "One day rate · Allied Healthcare rate [GBP 244]",
+    ],
+    "Core Trainee": [
+      "Band A including UK full event | One day rate · Trainee rate [GBP 184]",
+      "Band A including UK full event · Trainee rate [GBP 348]",
+      "Full event · Trainee rate [GBP 495]",
+      "One day rate · Trainee rate [GBP 260]",
+    ],
+    "Foundation Doctor": [
+      "Band A including UK full event | One day rate · Trainee rate [GBP 184]",
+      "Band A including UK full event · Trainee rate [GBP 348]",
+      "Full event · Trainee rate [GBP 495]",
+      "One day rate · Trainee rate [GBP 260]",
+    ],
+    "Registrar": [
+      "Band A including UK full event | One day rate · Trainee rate [GBP 184]",
+      "Band A including UK full event · Trainee rate [GBP 348]",
+      "Full event · Trainee rate [GBP 495]",
+      "One day rate · Trainee rate [GBP 260]",
+    ],
+  },
+  "3765 BCS (9 tiers)": {
+    "Core Trainee": [
+      "Trainees · Early bird [GBP 449]",
+      "Trainees · Regular [GBP 499]",
+    ],
+    "Foundation Doctor": [
+      "Trainees · Early bird [GBP 449]",
+      "Trainees · Regular [GBP 499]",
+    ],
+    "Registrar": [
+      "Trainees · Early bird [GBP 449]",
+      "Trainees · Regular [GBP 499]",
+    ],
+  },
+  "3804 ORS (14 tiers)": {
+    "Core Trainee": [
+      "ORS member · Post Graduate Trainee · Early registration [USD 415]",
+      "ORS member · Post Graduate Trainee · Regular registration [USD 545]",
+    ],
+    "Foundation Doctor": [
+      "ORS member · Post Graduate Trainee · Early registration [USD 415]",
+      "ORS member · Post Graduate Trainee · Regular registration [USD 545]",
+    ],
+    "Medical Student": [
+      "ORS member · Student · Early registration [USD 365]",
+      "ORS member · Student · Regular registration [USD 495]",
+    ],
+    "Registrar": [
+      "ORS member · Post Graduate Trainee · Early registration [USD 415]",
+      "ORS member · Post Graduate Trainee · Regular registration [USD 545]",
+    ],
+  },
+  "3813 ACR (11 tiers)": {
+    "Consultant": [
+      "In Person Plus · Nonmember · Physician · General rate (through November 11) [USD 2675]",
+      "In Person · Nonmember · Physician · General rate (through November 11) [USD 2150]",
+    ],
+    "Core Trainee": [
+      "In Person Plus · Member · Student/Resident · General rate (through November 11) [USD 0]",
+    ],
+    "Foundation Doctor": [
+      "In Person Plus · Member · Student/Resident · General rate (through November 11) [USD 0]",
+    ],
+    "GP": [
+      "In Person Plus · Nonmember · Physician · General rate (through November 11) [USD 2675]",
+      "In Person · Nonmember · Physician · General rate (through November 11) [USD 2150]",
+    ],
+    "Medical Student": [
+      "In Person Plus · Member · Student/Resident · General rate (through November 11) [USD 0]",
+    ],
+    "Registrar": [
+      "In Person Plus · Member · Student/Resident · General rate (through November 11) [USD 0]",
+    ],
+  },
+  "4293 ISUOG (16 tiers)": {
+    "Allied Health": [
+      "Registration · ISUOG Member - Trainee/Sonographer · Early Bird [GBP 116]",
+      "Registration · ISUOG Member - Trainee/Sonographer · Standard [GBP 145]",
+      "Registration · ISUOG Non-member - Trainee/Sonographer · Early Bird [GBP 139.2]",
+      "Registration · ISUOG Non-member - Trainee/Sonographer · Standard [GBP 171]",
+    ],
+    "Core Trainee": [
+      "Registration · ISUOG Member - Trainee/Sonographer · Early Bird [GBP 116]",
+      "Registration · ISUOG Member - Trainee/Sonographer · Standard [GBP 145]",
+      "Registration · ISUOG Non-member - Trainee/Sonographer · Early Bird [GBP 139.2]",
+      "Registration · ISUOG Non-member - Trainee/Sonographer · Standard [GBP 171]",
+    ],
+    "Foundation Doctor": [
+      "Registration · ISUOG Member - Trainee/Sonographer · Early Bird [GBP 116]",
+      "Registration · ISUOG Member - Trainee/Sonographer · Standard [GBP 145]",
+      "Registration · ISUOG Non-member - Trainee/Sonographer · Early Bird [GBP 139.2]",
+      "Registration · ISUOG Non-member - Trainee/Sonographer · Standard [GBP 171]",
+    ],
+    "Registrar": [
+      "Registration · ISUOG Member - Trainee/Sonographer · Early Bird [GBP 116]",
+      "Registration · ISUOG Member - Trainee/Sonographer · Standard [GBP 145]",
+      "Registration · ISUOG Non-member - Trainee/Sonographer · Early Bird [GBP 139.2]",
+      "Registration · ISUOG Non-member - Trainee/Sonographer · Standard [GBP 171]",
+    ],
+  },
+  "4357 ADA (11 tiers)": {
+    "Consultant": [
+      "On-demand only · Physician (Member) · Advance/Final [USD 485]",
+      "On-demand only · Physician (Non-Member) · Early bird [USD 540]",
+    ],
+    "GP": [
+      "On-demand only · Physician (Member) · Advance/Final [USD 485]",
+      "On-demand only · Physician (Non-Member) · Early bird [USD 540]",
+    ],
+  },
+  "4373 BHS (10 tiers)": {
+    "Allied Health": [
+      "In-person · Single day · Member trainee CT1/ST9, allied health professional, nurse or scientist · Early bird, before 8 Jan 2027 [GBP 175]",
+      "Live-stream · 3-day meeting · Non-member trainee CT1/ST9, allied health professional, nurse or scientist · Mid, before 19 Feb 2027 [GBP 285]",
+      "Live-stream · Instructional course · Non-member trainee CT1/ST9, allied health professional, nurse or scientist · Mid, before 19 Feb 2027 [GBP 100]",
+    ],
+    "Consultant": [
+      "In-person · 3-day meeting · Non-member consultant · Late, after 20 Feb 2027 [GBP 710]",
+      "Live-stream · 3-day meeting · Member consultant · Late, after 20 Feb 2027 [GBP 440]",
+      "Live-stream · Instructional course · Member consultant · Early bird, before 8 Jan 2027 [GBP 100]",
+      "Live-stream · Instructional course · Member consultant · Mid, before 19 Feb 2027 [GBP 130]",
+    ],
+    "Core Trainee": [
+      "In-person · Single day · Member trainee CT1/ST9, allied health professional, nurse or scientist · Early bird, before 8 Jan 2027 [GBP 175]",
+      "Live-stream · 3-day meeting · Non-member trainee CT1/ST9, allied health professional, nurse or scientist · Mid, before 19 Feb 2027 [GBP 285]",
+      "Live-stream · Instructional course · Non-member trainee CT1/ST9, allied health professional, nurse or scientist · Mid, before 19 Feb 2027 [GBP 100]",
+    ],
+    "Foundation Doctor": [
+      "In-person · Instructional course · Medical student / FY doctor · Late, after 20 Feb 2027 [GBP 65]",
+      "In-person · Instructional course · Medical student / FY doctor · Mid, before 19 Feb 2027 [GBP 60]",
+      "In-person · Single day · Medical student / FY doctor · Late, after 20 Feb 2027 [GBP 65]",
+    ],
+    "Medical Student": [
+      "In-person · Instructional course · Medical student / FY doctor · Late, after 20 Feb 2027 [GBP 65]",
+      "In-person · Instructional course · Medical student / FY doctor · Mid, before 19 Feb 2027 [GBP 60]",
+      "In-person · Single day · Medical student / FY doctor · Late, after 20 Feb 2027 [GBP 65]",
+    ],
+    "Nurse": [
+      "In-person · Single day · Member trainee CT1/ST9, allied health professional, nurse or scientist · Early bird, before 8 Jan 2027 [GBP 175]",
+      "Live-stream · 3-day meeting · Non-member trainee CT1/ST9, allied health professional, nurse or scientist · Mid, before 19 Feb 2027 [GBP 285]",
+      "Live-stream · Instructional course · Non-member trainee CT1/ST9, allied health professional, nurse or scientist · Mid, before 19 Feb 2027 [GBP 100]",
+    ],
+    "Registrar": [
+      "In-person · Single day · Member trainee CT1/ST9, allied health professional, nurse or scientist · Early bird, before 8 Jan 2027 [GBP 175]",
+      "Live-stream · 3-day meeting · Non-member trainee CT1/ST9, allied health professional, nurse or scientist · Mid, before 19 Feb 2027 [GBP 285]",
+      "Live-stream · Instructional course · Non-member trainee CT1/ST9, allied health professional, nurse or scientist · Mid, before 19 Feb 2027 [GBP 100]",
+    ],
+  },
+  "4383 RCPsych (5 tiers)": {
+    "Consultant": [
+      "Consultant [GBP 188]",
+    ],
+    "Core Trainee": [
+      "Resident doctor in Core Training/subsidised rate [GBP 113]",
+    ],
+    "Foundation Doctor": [
+      "Medical student, Foundation Doctor, patient and carer rate [GBP 40]",
+    ],
+    "Medical Student": [
+      "Medical student, Foundation Doctor, patient and carer rate [GBP 40]",
+    ],
+    "Registrar": [
+      "SAS Doctor/Higher Resident rate [GBP 157]",
+    ],
+  },
+  "4557 RCPsych (8 tiers)": {
+    "Allied Health": [
+      "Allied Healthcare Professional Fee [GBP 130]",
+    ],
+    "Consultant": [
+      "Consultant Member Fee [GBP 195]",
+    ],
+    "Core Trainee": [
+      "Resident in Core Training Member Fee [GBP 130]",
+    ],
+    "Foundation Doctor": [
+      "Student and Foundation Doctor Associate Fee [GBP 95]",
+    ],
+    "Medical Student": [
+      "Student and Foundation Doctor Associate Fee [GBP 95]",
+    ],
+    "Registrar": [
+      "Resident in Higher Training Member Fee [GBP 165]",
+    ],
+  },
+  "599 RCEM (14 tiers)": {
+    "Allied Health": [
+      "Early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days [GBP 960]",
+      "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days [GBP 810]",
+    ],
+    "Consultant": [
+      "Standard (from 5 Jan 2027) · Virtual · Non-member · Associate specialist / consultant · 1 day [GBP 570]",
+      "Standard (from 5 Jan 2027) · Virtual · Non-member · Associate specialist / consultant · 2 days [GBP 775]",
+      "Super early bird · Virtual · Member · Associate specialist / consultant · 3 days [GBP 600]",
+    ],
+    "Core Trainee": [
+      "Early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days [GBP 960]",
+      "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days [GBP 810]",
+    ],
+    "Foundation Doctor": [
+      "Standard (from 5 Jan 2027) · Virtual · Non-member · Student / foundation doctor / retired · 3 days [GBP 475]",
+      "Super early bird · Face-to-face · Member · Student / foundation doctor / retired · 3 days [GBP 210]",
+      "Super early bird · Virtual · Member · Student / foundation doctor / retired · 3 days [GBP 180]",
+    ],
+    "Medical Student": [
+      "Standard (from 5 Jan 2027) · Virtual · Non-member · Student / foundation doctor / retired · 3 days [GBP 475]",
+      "Super early bird · Face-to-face · Member · Student / foundation doctor / retired · 3 days [GBP 210]",
+      "Super early bird · Virtual · Member · Student / foundation doctor / retired · 3 days [GBP 180]",
+    ],
+    "Nurse": [
+      "Early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days [GBP 960]",
+      "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days [GBP 810]",
+    ],
+    "Registrar": [
+      "Early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days [GBP 960]",
+      "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days [GBP 810]",
+    ],
+  },
+  "717 RCP (5 tiers)": {
+    "Allied Health": [
+      "Standard non-member rate (allied health professionals) [GBP 285]",
+    ],
+    "Core Trainee": [
+      "Standard non-member rate resident doctors (incl Med students, FY, IMT, STR) [GBP 185]",
+    ],
+    "Foundation Doctor": [
+      "RCP subscribing members · FY doctors / med students [GBP 75]",
+      "Standard non-member rate resident doctors (incl Med students, FY, IMT, STR) [GBP 185]",
+    ],
+    "Medical Student": [
+      "RCP subscribing members · FY doctors / med students [GBP 75]",
+    ],
+    "Registrar": [
+      "Standard non-member rate resident doctors (incl Med students, FY, IMT, STR) [GBP 185]",
+    ],
+  },
+  "899 ASCO (14 tiers)": {
+    "Allied Health": [
+      "Member · Affiliated Health Professional [USD 545]",
+      "Non-member · Affiliated Health Professional [USD 805]",
+    ],
+    "Consultant": [
+      "Member · Physician/Scientist [USD 975]",
+      "Member · physician [USD 780]",
+      "Non-member · Physician/Scientist [USD 1495]",
+      "Non-member · physician [USD 1195]",
+    ],
+    "Core Trainee": [
+      "Member · In-Training [USD 290]",
+      "Non-member · In-Training [USD 375]",
+    ],
+    "Foundation Doctor": [
+      "Member · In-Training [USD 290]",
+      "Non-member · In-Training [USD 375]",
+    ],
+    "GP": [
+      "Member · Physician/Scientist [USD 975]",
+      "Member · physician [USD 780]",
+      "Non-member · Physician/Scientist [USD 1495]",
+      "Non-member · physician [USD 1195]",
+    ],
+    "Nurse": [
+      "Member · Affiliated Health Professional [USD 545]",
+      "Non-member · Affiliated Health Professional [USD 805]",
+    ],
+    "Registrar": [
+      "Member · In-Training [USD 290]",
+      "Non-member · In-Training [USD 375]",
+    ],
+  },
+  "977 ESMO (18 tiers)": {
+    "Core Trainee": [
+      "Early registration · ESMO Member in Training [HKD 2300]",
+      "Full registration · ESMO Member in Training [HKD 2925]",
+      "Late registration · ESMO Member in Training [HKD 2565]",
+    ],
+    "Foundation Doctor": [
+      "Early registration · ESMO Member in Training [HKD 2300]",
+      "Full registration · ESMO Member in Training [HKD 2925]",
+      "Late registration · ESMO Member in Training [HKD 2565]",
+    ],
+    "Registrar": [
+      "Early registration · ESMO Member in Training [HKD 2300]",
+      "Full registration · ESMO Member in Training [HKD 2925]",
+      "Late registration · ESMO Member in Training [HKD 2565]",
+    ],
+  },
+}
+`;

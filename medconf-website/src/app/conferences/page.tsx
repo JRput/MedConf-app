@@ -17,6 +17,7 @@ import { resolveDirectory, wantsFixture } from '@/lib/directory-source'
 import { parseDirectoryView } from '@/lib/for-you'
 import { resolveForYou } from '@/lib/for-you-query'
 import { DirectoryClient } from '@/components/directory/DirectoryClient'
+import { fetchUserGrade } from '@/lib/user-grade'
 
 export const metadata = {
   title: 'Conference directory — MedConf',
@@ -53,12 +54,15 @@ export default async function ConferencesPage({
   logGetUserError('conferences', userError)
   if (!user) redirect(loginHrefFor('/conferences', rawParams))
 
+  // UX Brief E §2: the grade read runs alongside the directory query ("from £X for <grade>"); never throws.
+  const grade = fetchUserGrade(supabase, user.id)
+
   // "For you" (UX Brief E §1) only on an explicit ?view=foryou; All stays the default and its path is unchanged.
   const view = parseDirectoryView(urlParams)
   if (view === 'foryou') {
     let result: Awaited<ReturnType<typeof resolveForYou>> | null = null
     try {
-      result = await resolveForYou(supabase, user.id, filters, { fixture, wantFacets: true, withHeadlines: true })
+      result = await resolveForYou(supabase, user.id, filters, { fixture, wantFacets: true, withHeadlines: true, grade })
     } catch (err) {
       console.error('[conferences] for you unavailable', err instanceof Error ? err.message : err)
     }
@@ -80,7 +84,7 @@ export default async function ConferencesPage({
     )
   }
 
-  const { page, facets, usedFixture } = await resolveDirectory(supabase, filters, { fixture, wantFacets: true, withHeadlines: true })
+  const { page, facets, usedFixture } = await resolveDirectory(supabase, filters, { fixture, wantFacets: true, withHeadlines: true, grade })
 
   return (
     <DirectoryClient

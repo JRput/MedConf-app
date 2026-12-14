@@ -8,6 +8,7 @@ import type { Conference, PricingTier } from './types'
 import { isAbstractEffectivelyOpen, isOnRequestTier } from './conference-helpers'
 import { eventLinkRegions, isMultiLocation, type ScheduleType } from './courses/schedule'
 import type { HeadlinePrice } from './headline-prices'
+import type { GradePrice } from './grade-pricing'
 import { formatVenueCard } from './venue-display'
 import { hasCancelNotice } from './cancel-notice'
 
@@ -63,6 +64,11 @@ export interface DirectoryEvent {
    * migration 20261213000006). Absent or false = no "May be cancelled" tag.
    */
   mayBeCancelled?: boolean
+  /**
+   * UX Brief E §2: the lowest price of the tiers that match the signed-in user's grade (lib/grade-pricing.ts
+   * gradePriceFrom), shown as "from £X for <grade>" instead of the overall minimum. Absent = no confident match.
+   */
+  gradePrice?: GradePrice | null
 }
 
 /**

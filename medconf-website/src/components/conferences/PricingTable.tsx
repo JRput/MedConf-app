@@ -9,6 +9,9 @@ import type { Conference } from '@/lib/types'
 import { AddInfoTrigger } from '@/components/community/AddInfoTrigger'
 import { CommunityTag } from '@/components/community/CommunityTag'
 import { cn } from '@/lib/utils'
+import { matchEventTiers, toGrade } from '@/lib/grade-pricing'
+import { YourGradeBadge } from './YourGradeBadge'
+import Link from 'next/link'
 
 /** A tier as displayed: scraped, or mapped from a published community tier. */
 type DisplayTier = PricingTier & { fromCommunity?: boolean }
@@ -21,6 +24,11 @@ interface PricingTableProps {
   organiserUrl?: string | null
   /** Set (string or null) for a local-centres course: fees are set by each centre. Link = the course page. */
   localCentresHref?: string | null
+  /**
+   * UX Brief E §2: the signed-in user's grade (user_profiles.role). Rows whose ticket matches it get a "Your grade"
+   * badge (lib/grade-pricing.ts); nothing is hidden or reordered. Absent / "Other" / no match = no badge.
+   */
+  grade?: string | null
 }
 
 /** The one URL every displayed tier was published at, or null when absent or mixed. */
@@ -80,9 +88,18 @@ function isAddOn(label: string): boolean {
   return ADD_ON_TOKEN_RE.test(label)
 }
 
-export function PricingTable({ tiers, organiserUrl, conference, localCentresHref }: PricingTableProps) {
+export function PricingTable({ tiers, organiserUrl, conference, localCentresHref, grade }: PricingTableProps) {
   const fromCommunity = tiers.length > 0 && tiers.every((t) => t.fromCommunity)
   const evidenceUrl = sharedEvidenceUrl(tiers)
+  const userGrade = toGrade(grade)
+  // Only scraped tiers are matched: community-reported labels are unconfirmed free text.
+  const gradeMatches = useMemo(() => {
+    const out = new Map<DisplayTier, { reason: string }>()
+    if (!userGrade || userGrade === 'Other') return out
+    const scraped = tiers.filter((t) => !t.fromCommunity)
+    for (const [i, m] of matchEventTiers(userGrade, scraped)) out.set(scraped[i], m)
+    return out
+  }, [tiers, userGrade])
   // Separate optional add-ons (lunch, dinner, workshop) from core
   // registration tiers. Only bucket if there are >=2 add-ons — a single
   // one is noise not worth its own section.
@@ -217,6 +234,9 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
             >
               {g.name}
               <span className="ml-1.5 text-fg-subtle">· {g.rows.length}</span>
+              {g.rows.some((r) => gradeMatches.has(r.tier)) && (
+                <span className="ml-1.5 text-brand-text">· your grade</span>
+              )}
             </button>
           ))}
         </div>
@@ -242,6 +262,16 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
         </div>
       )}
 
+      {gradeMatches.size > 0 && userGrade && (
+        <p className="type-caption text-fg-muted">
+          Rows marked <span className="font-medium text-brand-text">Your grade</span> match the grade in your profile
+          ({userGrade}). Check eligibility with the organiser before booking.{' '}
+          <Link href="/settings" className="font-medium text-brand-text hover:underline">
+            Change grade
+          </Link>
+        </p>
+      )}
+
       <div className="overflow-hidden rounded-lg border border-border">
         <table className="w-full type-small">
           <thead className="bg-surface-muted">
@@ -264,9 +294,23 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
               const rowLabel = useTabs
                 ? parts.slice(startIdx).join(' · ') || parts.join(' · ')
                 : tier.tier_label
+              const match = gradeMatches.get(tier)
               return (
-                <tr key={tier.id} className={cn('border-t border-border-subtle', i % 2 === 1 && 'bg-surface-muted/50')}>
-                  <td className="px-4 py-3 font-medium text-fg">{rowLabel}</td>
+                <tr
+                  key={tier.id}
+                  className={cn('border-t border-border-subtle', match ? 'bg-brand-subtle' : i % 2 === 1 && 'bg-surface-muted/50')}
+                  data-your-grade={match ? 'true' : undefined}
+                >
+                  <td className="px-4 py-3 font-medium text-fg">
+                    {match ? (
+                      <span className="flex flex-wrap items-start gap-x-2 gap-y-1">
+                        <span>{rowLabel}</span>
+                        <YourGradeBadge reason={match.reason} />
+                      </span>
+                    ) : (
+                      rowLabel
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-right type-numeric font-semibold text-fg-strong">
                     {tierPriceText(tier)}
                   </td>
