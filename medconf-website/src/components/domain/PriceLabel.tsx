@@ -3,10 +3,31 @@ import { cn } from '@/lib/utils'
 import { formatMoney } from '@/lib/format'
 import type { GradePrice } from '@/lib/grade-pricing'
 
-/** "Member from £150 · non-member from £250" when the grade's matches include both kinds (brief: show both). */
-export function gradePriceNote(gp: Pick<GradePrice, 'memberMin' | 'nonMemberMin' | 'currency'>): string | null {
+type NoteFields = Pick<GradePrice, 'memberMin' | 'nonMemberMin' | 'currency' | 'memberFree' | 'membersOnly' | 'someFree'>
+
+/**
+ * The member / non-member detail of a grade price, in full (title + screen readers): "Member from £150 · non-member
+ * from £250"; "Members: free · non-member from £102"; "Some tickets free". Null when there is nothing to add.
+ */
+export function gradePriceNote(gp: NoteFields): string | null {
+  if (gp.membersOnly) return null
+  if (gp.someFree) return 'Some tickets free'
+  if (gp.memberFree) {
+    return gp.nonMemberMin !== null ? `Members: free · non-member from ${formatMoney(gp.nonMemberMin, gp.currency)}` : 'Members: free'
+  }
   if (gp.memberMin === null || gp.nonMemberMin === null) return null
   return `Member from ${formatMoney(gp.memberMin, gp.currency)} · non-member from ${formatMoney(gp.nonMemberMin, gp.currency)}`
+}
+
+/** The same detail, short enough to print under the price in a 112 px column (E2-FX1 M1: show both, visibly). */
+export function gradePriceCaption(gp: NoteFields): string | null {
+  if (gp.membersOnly) return null
+  if (gp.someFree) return 'Some tickets free'
+  if (gp.memberFree) {
+    return gp.nonMemberMin !== null ? `Members free · non-member ${formatMoney(gp.nonMemberMin, gp.currency)}` : 'Members free'
+  }
+  if (gp.memberMin === null || gp.nonMemberMin === null) return null
+  return `Member ${formatMoney(gp.memberMin, gp.currency)} · non-member ${formatMoney(gp.nonMemberMin, gp.currency)}`
 }
 
 /**
@@ -20,7 +41,9 @@ export function gradePriceNote(gp: Pick<GradePrice, 'memberMin' | 'nonMemberMin'
  *            about; the full band lives on the detail page)
  *   unknown  no pricing scraped yet → "See organiser site", never a blank cell.
  *   grade    (UX Brief E §2, `forGrade` set) the lowest price of the tickets matching the signed-in user's grade:
- *            "from £150" + "for Registrar" ("Free for Registrar" when every match is free).
+ *            "from £150" + "for Registrar" ("Free for Registrar" only when a non-member matching rate is free;
+ *            "Members: free" when only member rates are), then a visible member / non-member caption and, for a
+ *            non-GBP price, "approx. £X" (E2-FX1 M1 / M2 / L1).
  *            With `href` it is a small external link to the organiser (it stops
  *            click propagation and sits above a row's stretched link, so the
  *            row still opens the event when anything else is clicked).
@@ -35,6 +58,8 @@ export function PriceLabel({
   approxVisible = false,
   forGrade,
   gradeNote,
+  gradeCaption,
+  gradeMembersOnly = false,
   className,
 }: {
   min: number | null | undefined
@@ -51,8 +76,12 @@ export function PriceLabel({
   approxVisible?: boolean
   /** The user's grade when min/max are that grade's matching tickets (directory "from £X for <grade>"). */
   forGrade?: string | null
-  /** Extra detail for the grade price (member / non-member), shown as the title and to screen readers. */
+  /** Extra detail for the grade price (member / non-member) in full: the title and the screen-reader text. */
   gradeNote?: string | null
+  /** The same detail, short, printed under the grade price (aria-hidden: screen readers get `gradeNote`). */
+  gradeCaption?: string | null
+  /** Every matching rate is a member-only free rate: "Members: free", never a bare "Free". */
+  gradeMembersOnly?: boolean
   className?: string
 }) {
   const text = size === 'md' ? 'text-[0.9375rem]' : 'text-[0.8125rem]'
@@ -79,24 +108,38 @@ export function PriceLabel({
     return <span className={cn('text-fg-subtle', text, className)}>See organiser site</span>
   }
 
+  const approx =
+    currency && currency.toUpperCase() !== 'GBP' && typeof approxGbp === 'number' && approxGbp > 0
+      ? `approx. ${formatMoney(Math.max(1, Math.round(approxGbp)), 'GBP')}`
+      : null
+
   if (forGrade) {
-    const free = min === 0 && (max === 0 || max === null || max === undefined)
+    const free = !gradeMembersOnly && min === 0 && (max === 0 || max === null || max === undefined)
     const range = typeof max === 'number' && max > min
+    const title = [gradeNote, approx].filter(Boolean).join(' · ')
     return (
       <span
         className={cn('inline-flex flex-col items-end text-right', text, className)}
-        title={gradeNote ?? undefined}
+        title={title || undefined}
         data-grade-price="true"
       >
-        <span className={cn('type-numeric font-medium', free ? 'text-ok-text' : 'text-fg')}>
-          {free ? 'Free' : (
+        <span className={cn('type-numeric font-medium', free || gradeMembersOnly ? 'text-ok-text' : 'text-fg')}>
+          {gradeMembersOnly ? <span className="font-sans">Members: free</span> : free ? 'Free' : (
             <>
               {range && <span className="mr-1 font-sans text-[0.6875rem] font-normal text-fg-subtle">from</span>}
               {formatMoney(min, currency)}
             </>
           )}
         </span>
-        <span className="font-sans text-[0.6875rem] font-normal text-brand-text">for {forGrade}</span>
+        <span className="font-sans text-[0.6875rem] font-normal leading-tight text-brand-text">for {forGrade}</span>
+        {gradeCaption && (
+          <span aria-hidden className="font-sans text-[0.6875rem] font-normal leading-tight text-fg-subtle">
+            {gradeCaption}
+          </span>
+        )}
+        {approx && approxVisible && !gradeMembersOnly && (
+          <span className="font-sans text-[0.6875rem] font-normal leading-tight text-fg-subtle">{approx}</span>
+        )}
         {gradeNote && <span className="sr-only">{gradeNote}</span>}
       </span>
     )
@@ -109,10 +152,6 @@ export function PriceLabel({
   }
 
   const hasRange = typeof max === 'number' && max > min
-  const approx =
-    currency && currency.toUpperCase() !== 'GBP' && typeof approxGbp === 'number' && approxGbp > 0
-      ? `approx. ${formatMoney(Math.max(1, Math.round(approxGbp)), 'GBP')}`
-      : null
 
   return (
     <span className={cn('type-numeric font-medium text-fg', text, approx && approxVisible && 'inline-flex flex-col items-end', className)} title={approx ?? undefined}>

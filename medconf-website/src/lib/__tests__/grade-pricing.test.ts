@@ -1,7 +1,10 @@
 // UX Brief E §2 (E2.1 / E2.2): grade → tier-label matcher. Precision over coverage ("when unsure, match nothing").
 // Fixtures (public event facts only: conference id, society, currency, price, label):
 //   fixtures/grade_cases.json        103 judged cases (62 real with conference_id, 41 synthetic) — every one must pass
-//   fixtures/tier_labels_sample.json 1,426 tier rows / 1,364 distinct labels / 393 events / 122 societies
+//     (E2-FX1 turned ESPID 3036 "Trainee (Students/Fellows/Nurses)" / trainee from true to false — review H2/H4)
+//   fixtures/tier_labels_sample.json 1,427 tier rows / 1,364 distinct labels / 393 events / 122 societies
+//     (E2-FX1 added EuroPCR 3493's live "Registration · Physicians · Late" row: the bare "Fellows" rule now needs a
+//     clinical grade among the event's other tiers, and the sample had only the Fellows rows of that event)
 import { describe, it, expect } from 'vitest'
 import cases from './fixtures/grade_cases.json'
 import sample from './fixtures/tier_labels_sample.json'
@@ -107,7 +110,8 @@ describe('E2.1 — tricky real labels (grade level)', () => {
     T('Registrar', 'Member · RSM Resident Doctor · Meeting', true, 'Resident Doctor'),
     T('Medical Student', 'Medical student, Foundation Doctor, patient and carer rate', true, 'Medical student'),
     T('Nurse', 'Registration · Trainee (Students/Fellows/Nurses) (in-person) · Until 11/05/2027', false),
-    T('Registrar', 'Registration · Trainee (Students/Fellows/Nurses) (in-person) · Until 11/05/2027', true, 'Trainee'),
+    // E2-FX1 (blind review H2/H4): the bracket names students / fellows / nurses, not training doctors → nothing (was true).
+    T('Registrar', 'Registration · Trainee (Students/Fellows/Nurses) (in-person) · Until 11/05/2027', false),
     T('GP', 'Registration · Physicians · Late', true, 'Physicians'),
     T('Consultant', 'Physicians – Main Course only · Early Fee', true, 'Physicians'),
     T('Nurse', 'Onsite · Midwife / Nurse', true, 'Midwife'),

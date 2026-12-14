@@ -178,8 +178,8 @@
  {
   "label": "Registration · Trainee (Students/Fellows/Nurses) (in-person) · Until 11/05/2027",
   "grade": "trainee",
-  "expected": true,
-  "why": "Trainee is the tier name",
+  "expected": false,
+  "why": "E2-FX1 (blind review H2/H4): the bracket names students, fellows and nurses, not training doctors, and ESPID's own 'Resident/Fellow' rate (EUR 350-500) is the resident rate - who the 'Trainee' rate is for is unclear, so nothing matches (was: true)",
   "conference_id": 3036,
   "real": true
  },

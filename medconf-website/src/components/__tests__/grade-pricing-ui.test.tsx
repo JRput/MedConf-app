@@ -162,6 +162,51 @@ describe('directory "from £X for <grade>"', () => {
     expect(renderToStaticMarkup(<PriceLabel min={0} max={0} currency="GBP" forGrade="Medical Student" />)).toMatch(/Free[\s\S]*for Medical Student/)
   })
 
+  it('E2-FX1 M1: the member / non-member figures are printed under the price, not only in the title', () => {
+    const html = renderToStaticMarkup(<EventRow event={ev({ gradePrice: gp })} />)
+    // Visible caption (aria-hidden; screen readers get the full sentence) …
+    expect(html).toContain('<span aria-hidden="true" class="font-sans text-[0.6875rem] font-normal leading-tight text-fg-subtle">Member £150 · non-member £250</span>')
+    // … and the full sentence for the title and screen readers.
+    expect(html).toContain('<span class="sr-only">Member from £150 · non-member from £250</span>')
+  })
+
+  it('E2-FX1 M2 / L2: a member-only free rate never reads "Free for <grade>"', () => {
+    const membersOnly = { ...gp, min: 0, max: 0, count: 1, memberMin: 0, nonMemberMin: null, memberFree: true, membersOnly: true }
+    const html = renderToStaticMarkup(<EventRow event={ev({ gradePrice: membersOnly })} />)
+    expect(html).toContain('Members: free')
+    expect(html).not.toMatch(/>Free</)
+    expect(html).not.toContain('£0')
+    // Paid non-member rate + free member rate: "£102 for Registrar" with "Members free · non-member £102".
+    const mixed = { ...gp, min: 102, max: 102, count: 2, memberMin: 0, nonMemberMin: 102, memberFree: true }
+    const h2 = renderToStaticMarkup(<EventCardCompact event={ev({ gradePrice: mixed })} />)
+    expect(h2).toContain('£102')
+    expect(h2).toContain('Members free · non-member £102')
+    expect(h2).not.toContain('£0')
+    // A free non-member day next to paid ones: "from £149" + "Some tickets free".
+    const some = { ...gp, min: 149, max: 249, count: 4, memberMin: 0, nonMemberMin: 249, memberFree: true, someFree: true }
+    const h3 = renderToStaticMarkup(<EventRow event={ev({ gradePrice: some })} />)
+    expect(h3).toContain('£149')
+    expect(h3).toContain('Some tickets free')
+    expect(h3).not.toContain('£0')
+  })
+
+  it('E2-FX1 L1: a non-GBP grade price keeps the "approx. £" hint', () => {
+    const eur = { ...gp, min: 255, max: 403, currency: 'EUR', memberMin: null, nonMemberMin: null, approxGbp: 215.4 }
+    const html = renderToStaticMarkup(<EventRow event={ev({ currency: 'EUR', priceMin: 255, priceFromGbp: 215.4, gradePrice: eur })} />)
+    expect(html).toContain('€255')
+    expect(html).toContain('approx. £215')
+    // GBP: no hint.
+    expect(renderToStaticMarkup(<EventRow event={ev({ gradePrice: gp })} />)).not.toContain('approx.')
+  })
+
+  it('E2-FX1 L3: long grade names are shortened for the 112 px price column', () => {
+    const fy = { ...gp, grade: 'Foundation Doctor' as const }
+    const html = renderToStaticMarkup(<EventRow event={ev({ gradePrice: fy })} />)
+    expect(html).toContain('for FY doctor')
+    expect(html).not.toContain('for Foundation Doctor')
+    expect(renderToStaticMarkup(<EventRow event={ev({ gradePrice: { ...gp, grade: 'Medical Student' as const } })} />)).toContain('for Med student')
+  })
+
   const page = (ids: number[]): DirectoryPage => ({ rows: ids.map((id) => ev({ id })), total: ids.length, page: 1, pageSize: 30 })
   const fake = (data: unknown[]) => {
     const q: Record<string, unknown> = {}
@@ -186,6 +231,16 @@ describe('directory "from £X for <grade>"', () => {
     expect(out.rows[2].gradePrice).toBeUndefined() // on-request never counts
     expect(out.rows[3].gradePrice).toBeUndefined() // two currencies: never mixed
     expect((sb as unknown as { from: ReturnType<typeof vi.fn> }).from).toHaveBeenCalledTimes(1)
+  })
+
+  it('E2-FX1 L1: attachHeadlines gives a non-GBP grade price its pound value from the view\'s own rate', async () => {
+    const eurPage: DirectoryPage = { rows: [ev({ id: 1, currency: 'EUR', priceMin: 250, priceFromGbp: 210 }), ev({ id: 2, currency: 'EUR', priceMin: 250, priceFromGbp: 210 })], total: 2, page: 1, pageSize: 30 }
+    const out = await attachHeadlines(fake([
+      t(1, 'Trainee', 300, 'EUR'), t(1, 'Consultant', 250, 'EUR'),
+      t(2, 'Trainee', 300, 'EUR'), t(2, 'Consultant', 200, 'GBP'), // mixed currencies: the view's £ value is another money
+    ]), eurPage, { grade: 'Registrar' })
+    expect(out.rows[0].gradePrice?.approxGbp).toBeCloseTo(252, 5)
+    expect(out.rows[1].gradePrice?.approxGbp).toBeUndefined()
   })
 
   it('no grade, "Other", or a failed grade read: no gradePrice', async () => {

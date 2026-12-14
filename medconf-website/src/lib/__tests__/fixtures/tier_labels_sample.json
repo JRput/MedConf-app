@@ -7672,6 +7672,13 @@
   "label": "Registration · Fellows · Regular"
  },
  {
+  "conference_id": 3493,
+  "society": "PCR",
+  "currency": "EUR",
+  "price": 550.0,
+  "label": "Registration · Physicians · Late"
+ },
+ {
   "conference_id": 599,
   "society": "RCEM",
   "currency": "GBP",

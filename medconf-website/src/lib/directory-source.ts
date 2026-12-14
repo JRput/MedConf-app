@@ -96,9 +96,22 @@ export async function attachHeadlines(
         if (list) list.push(t)
         else tiersByEvent.set(t.conference_id, [t])
       }
+      const rowById = new Map(page.rows.map((r) => [r.id, r]))
       for (const [id, tiers] of tiersByEvent) {
         const gp = gradePriceFrom(grade, tiers)
-        if (gp) gradeByEvent.set(id, gp)
+        if (!gp) continue
+        // "approx. £" for a non-GBP grade price (E2-FX1 L1): the view's own pound value of the event's lowest fee gives
+        // the rate — only when every tier of the event is in the grade price's currency (the view's minimum is then the
+        // same money) and both minimums are positive.
+        const row = rowById.get(id)
+        if (
+          row && gp.currency !== 'GBP' && gp.min > 0 && !gp.membersOnly && row.currency?.toUpperCase() === gp.currency &&
+          typeof row.priceMin === 'number' && row.priceMin > 0 && typeof row.priceFromGbp === 'number' && row.priceFromGbp > 0 &&
+          tiers.every((t) => (t.currency ?? '').trim().toUpperCase() === gp.currency)
+        ) {
+          gp.approxGbp = (gp.min * row.priceFromGbp) / row.priceMin
+        }
+        gradeByEvent.set(id, gp)
       }
     }
     return {

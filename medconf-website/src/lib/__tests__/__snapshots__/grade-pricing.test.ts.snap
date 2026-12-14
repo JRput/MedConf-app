@@ -78,16 +78,10 @@ exports[`event check — highlighted rows per grade on 33 real events > matches 
   "2228 IDWeek (15 tiers)": {
     "Core Trainee": [
       "Registration · Member Resident · Onsite (Sep 19 - Nov 30) [USD 50]",
-      "Registration · Member Trainee - DC · Advance (Before August 1) [USD 215]",
-      "Registration · Member Trainee - DC · Regular (Aug 1 - Sep 18) [USD 240]",
-      "Registration · Nonmember Trainee - DC · Advance (Before August 1) [USD 320]",
       "Registration · Nonmember Trainee · Onsite (Sep 19 - Nov 30) [USD 830]",
     ],
     "Foundation Doctor": [
       "Registration · Member Resident · Onsite (Sep 19 - Nov 30) [USD 50]",
-      "Registration · Member Trainee - DC · Advance (Before August 1) [USD 215]",
-      "Registration · Member Trainee - DC · Regular (Aug 1 - Sep 18) [USD 240]",
-      "Registration · Nonmember Trainee - DC · Advance (Before August 1) [USD 320]",
       "Registration · Nonmember Trainee · Onsite (Sep 19 - Nov 30) [USD 830]",
     ],
     "Medical Student": [
@@ -96,9 +90,6 @@ exports[`event check — highlighted rows per grade on 33 real events > matches 
     ],
     "Registrar": [
       "Registration · Member Resident · Onsite (Sep 19 - Nov 30) [USD 50]",
-      "Registration · Member Trainee - DC · Advance (Before August 1) [USD 215]",
-      "Registration · Member Trainee - DC · Regular (Aug 1 - Sep 18) [USD 240]",
-      "Registration · Nonmember Trainee - DC · Advance (Before August 1) [USD 320]",
       "Registration · Nonmember Trainee · Onsite (Sep 19 - Nov 30) [USD 830]",
     ],
   },
@@ -291,23 +282,7 @@ exports[`event check — highlighted rows per grade on 33 real events > matches 
       "Registration · Young Trainee Non-Member · Late Fee [EUR 820]",
     ],
   },
-  "3036 ESPID (12 tiers)": {
-    "Core Trainee": [
-      "Registration · Trainee (Students/Fellows/Nurses) (in-person) · From 12/05/2027 [EUR 230]",
-      "Registration · Trainee (Students/Fellows/Nurses) (in-person) · LATE/ONSITE RATE [EUR 200]",
-      "Registration · Trainee (Students/Fellows/Nurses) (in-person) · Until 11/05/2027 [EUR 130]",
-    ],
-    "Foundation Doctor": [
-      "Registration · Trainee (Students/Fellows/Nurses) (in-person) · From 12/05/2027 [EUR 230]",
-      "Registration · Trainee (Students/Fellows/Nurses) (in-person) · LATE/ONSITE RATE [EUR 200]",
-      "Registration · Trainee (Students/Fellows/Nurses) (in-person) · Until 11/05/2027 [EUR 130]",
-    ],
-    "Registrar": [
-      "Registration · Trainee (Students/Fellows/Nurses) (in-person) · From 12/05/2027 [EUR 230]",
-      "Registration · Trainee (Students/Fellows/Nurses) (in-person) · LATE/ONSITE RATE [EUR 200]",
-      "Registration · Trainee (Students/Fellows/Nurses) (in-person) · Until 11/05/2027 [EUR 130]",
-    ],
-  },
+  "3036 ESPID (12 tiers)": {},
   "3144 RSNA (15 tiers)": {
     "Consultant": [
       "Registration · Non-Member · Physician/Physicist/Scientist · Virtual Access Only [USD 1120]",

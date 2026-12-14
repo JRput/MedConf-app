@@ -1,10 +1,12 @@
 import type { DirectoryEvent } from '@/lib/directory'
-import { PriceLabel, gradePriceNote } from './PriceLabel'
+import { gradeShortName } from '@/lib/grade-pricing'
+import { PriceLabel, gradePriceCaption, gradePriceNote } from './PriceLabel'
 
 /**
  * The price cell of a directory row / card. UX Brief E §2: when the event has a confident match for the signed-in
  * user's grade (`event.gradePrice`, lib/grade-pricing.ts) it shows "from £X for <grade>" instead of the overall
- * minimum; otherwise the overall price exactly as before.
+ * minimum (short grade name, member / non-member caption, "approx. £" for a non-GBP price); otherwise the overall
+ * price exactly as before.
  */
 export function EventPrice({ event, size, className }: { event: DirectoryEvent; size?: 'sm' | 'md'; className?: string }) {
   const gp = event.gradePrice
@@ -14,8 +16,12 @@ export function EventPrice({ event, size, className }: { event: DirectoryEvent; 
         min={gp.min}
         max={gp.max}
         currency={gp.currency}
-        forGrade={gp.grade}
+        forGrade={gradeShortName(gp.grade)}
         gradeNote={gradePriceNote(gp)}
+        gradeCaption={gradePriceCaption(gp)}
+        gradeMembersOnly={!!gp.membersOnly}
+        approxGbp={gp.approxGbp}
+        approxVisible
         size={size}
         className={className}
       />
