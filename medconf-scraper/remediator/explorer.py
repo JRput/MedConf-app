@@ -683,7 +683,10 @@ _PRICE_FIRST_RE = re.compile(r"^\s*[-\u2013\u2014]\s*[A-Za-z]")
 
 
 def _flat_text_price_sweep(text: str, max_tiers: int = 40, refused: Optional[list] = None) -> list:
-    """Tiers from flattened text where each price is preceded by its label
+    """NOT A STORING READER since EV-P1 (2026-12-14): kept for the label_shift verdict and tools/repair_fee_shift.py /
+    tools/recheck_flat_prices.py; the remediator stores text prices only through fixers.pricing.labelled_fee_tiers.
+
+    Tiers from flattened text where each price is preceded by its label
     ("Label - £N", "Label $ N"). Needs >=2 distinct labelled prices and a
     fee-context word shortly before the first one; sponsor budgets, refunds
     and holding fees are rejected. Never guesses a currency: the amount's
@@ -762,11 +765,10 @@ def _flat_text_price_sweep_raw(text: str, max_tiers: int = 40) -> list:
 def _external_page_tiers(text: Optional[str], html: Optional[str],
                          trail: Optional["AuditTrail"] = None,
                          lines: Optional[str] = None) -> tuple[list, str]:
-    """Fee tiers from a fetched external/registration page: matrix fee grid,
-    line sweep, plain fee tables, then the flat-text sweep. `lines` is the
-    newline-structured text (rendered innerText) when available.
-    Returns (tiers, method)."""
-    from .fixers.pricing import _text_pricing_sweep
+    """Fee tiers from a fetched external/registration page: matrix fee grid, plain markup fee tables, then LABELLED FEE
+    LINES (EV-P1, fixers.pricing.labelled_fee_tiers; the flat / inline text sweeps never store). `lines` is the
+    newline-structured text (rendered innerText) when available. Returns (tiers, method)."""
+    from .fixers.pricing import labelled_fee_tiers
     from .fee_matrix import parse_fee_matrix, html_to_lines
     try:
         grid = parse_fee_matrix(lines or (html_to_lines(html) if html else ""))
@@ -775,26 +777,20 @@ def _external_page_tiers(text: Optional[str], html: Optional[str],
         grid = []
     if grid:
         return grid, "matrix"
-    refused: list = []
-    t = _text_pricing_sweep(text or "", refused=refused)
-    flat = _flat_text_price_sweep(text or "", refused=refused)
-    if refused:
-        # D4-ACP (fix wave 2): one text reader distrusts the label order of this page -> neither text reader's result is
-        # used here; only a markup fee table may still be read.
-        logger.info(f"explorer: text readers refused ({refused[0]}) - markup table only")
-        if trail is not None:
-            trail.notes.append(f"text_readers_refused: {refused[0]}")
-        tt = _plain_table_tiers(html, trail)
-        return (tt, "table") if tt else ([], "")
-    # The inline sweep can glue several prices into one junk label; the
-    # flat sweep wins when it recovers more (cleanly labelled) tiers.
-    if t and len(flat) <= len(t) and not any("\n" in x["tier_label"] for x in t):
-        return t, "text"
+    # EV-P1: a markup fee table first (cells, not running text), then labelled fee lines; nothing else.
     tt = _plain_table_tiers(html, trail)
     if tt:
         return tt, "table"
-    if flat:
-        return flat, "flat"
+    refused: list = []
+    t = labelled_fee_tiers(text or "", refused=refused)
+    if refused:
+        # D4-ACP (fix wave 2): the label order of this page is distrusted -> no text tier at all.
+        logger.info(f"explorer: text readers refused ({refused[0]}) - markup table only")
+        if trail is not None:
+            trail.notes.append(f"text_readers_refused: {refused[0]}")
+        return [], ""
+    if t:
+        return t, "labelled"
     return [], ""
 
 
@@ -935,23 +931,23 @@ def _fetch_document_text(url: str, trail: "AuditTrail") -> Optional[str]:
 
 
 def _tiers_from_document_text(text: str, trail: "AuditTrail") -> list:
-    """Run the text sweep and the plain-number parser over extracted document
-    text. Every tier needs a label and a detected currency; years/page numbers
-    are not prices; capped at PDF_MAX_TIERS."""
-    from .fixers.pricing import _text_pricing_sweep
+    """Run the labelled-fee-line reader (EV-P1) and the plain-number line parser over extracted document text. Every
+    tier needs a label and a detected currency; years/page numbers are not prices; capped at PDF_MAX_TIERS. A document
+    whose label order the D4-ACP verdict distrusts yields nothing (the plain-number fallback included)."""
+    from .fixers.pricing import labelled_fee_tiers
     # D4-ACP (fix wave 2): the verdict is taken on the document as written - the VAT clean-up below cuts the rest of a line
     # and would hide a qualifier glued after a price ("£270 inc. VAT, for 1 Day Student £500").
     drifted = text_readers_refused(text or "")
     # "Consultant: £40 + VAT" -> drop the tax/unit suffix so line patterns match.
     text = re.sub(r"(?im)([£$€]\s*[\d,]+(?:\.\d+)?)\s*(?:\+|plus|incl?\.?|excl?\.?|ex\.?)?\s*(?:VAT|GST|tax)\b.*$", r"\1", text)
     tiers = []
-    for t in ([] if drifted else _text_pricing_sweep(text)):
+    for t in ([] if drifted else labelled_fee_tiers(text)):
         # Inline sweep can span a line break; keep only the label's own line.
         label = (t.get("tier_label") or "").split("\n")[-1].strip()
         if len(re.findall(r"[A-Za-z]", label)) >= 3 and not any(
                 x["tier_label"].lower() == label.lower() and x["price_gbp"] == t["price_gbp"] for x in tiers):
             tiers.append({**t, "tier_label": label})
-    if not tiers:
+    if not tiers and not drifted:
         # Plain-number fee lines ("Member  450") -> pseudo table for the
         # shared parser. Needs a currency word/code somewhere in the document.
         from extractors.pricing_tables import parse_pricing_tables
@@ -1430,9 +1426,9 @@ def _same_site_as_row(row: Optional[dict], url: str, base_url: str) -> bool:
 def _follow_registration_subpages(html: str, base_url: str, budget: "ExploreBudget",
                                   trail: "AuditTrail", limit: int = 2, row: Optional[dict] = None):
     """On an external event site, fetch up to `limit` same-host registration/
-    fees links and run the text sweep then the (budgeted) image pass on each.
+    fees links and run the labelled-fee-line reader (EV-P1) then the (budgeted) image pass on each.
     Returns (tiers, url, method) or None. Records `external_subpage_followed`."""
-    from .fixers.pricing import _text_pricing_sweep as _sweep
+    from .fixers.pricing import labelled_fee_tiers as _sweep
     for url, text in find_registration_links(html, base_url, limit=limit):
         if budget.exhausted():
             trail.notes.append("explore_budget_exhausted: stopped external sub-page walk")
@@ -1449,14 +1445,14 @@ def _follow_registration_subpages(html: str, base_url: str, budget: "ExploreBudg
         trail.subpages_fetched.append(url)
         trail.total_text_chars += len(sub_text)
         trail.notes.append(f"external_subpage_followed: {url} ({text})")
-        tiers = _sweep(sub_text)
-        if tiers:
-            trail.notes.append(f"external_subpage_text: {len(tiers)} tiers from {url}")
-            return _found(tiers, url, "text", url, sub_html, sub_text)
         tt = _plain_table_tiers(sub_html, trail)
         if tt:
             trail.notes.append(f"external_subpage_table: {len(tt)} tiers from {url}")
             return _found(tt, url, "table", url, sub_html, sub_text)
+        tiers = _sweep(sub_text)
+        if tiers:
+            trail.notes.append(f"external_subpage_labelled: {len(tiers)} tiers from {url}")
+            return _found(tiers, url, "labelled", url, sub_html, sub_text)
         _pdf = _follow_fee_document(sub_html, url, budget, trail, row=row)
         if _pdf:
             return _pdf
@@ -1874,14 +1870,14 @@ def _explore_for_pricing(
     external_seen: Optional[str] = None  # last external page fetched (organiser_url retry hint)
 
     # 1. Inventory: tabs already in page_text (fetcher expanded them).
-    # If text contains £/$/€, try regex sweep first
-    from .fixers.pricing import _text_pricing_sweep
-    tiers = _text_pricing_sweep(page_text or "")
+    # Labelled fee lines on the main page (EV-P1: never the flat text sweeps)
+    from .fixers.pricing import labelled_fee_tiers
+    tiers = labelled_fee_tiers(page_text or "")
     if tiers:
-        trail.llm_reasoning = "Found prices via text regex sweep on main page (tabs already expanded by fetcher)."
-        trail.notes.append(f"regex_sweep_main: {len(tiers)} tiers")
+        trail.llm_reasoning = "Found prices via labelled fee lines on main page (tabs already expanded by fetcher)."
+        trail.notes.append(f"labelled_main: {len(tiers)} tiers")
         return ExploreResult(
-            field="pricing", value=tiers, method="tab_text_regex",
+            field="pricing", value=tiers, method="labelled_main",
             audit_trail=trail, found=True,
             evidence_url=base_url, evidence_identity="own_page",
         )
@@ -2067,20 +2063,20 @@ def _explore_for_pricing(
             if not page_matches_event(sub_text, url):
                 continue
             _accumulate(url, sub_text, "strong")
-            tiers = _text_pricing_sweep(sub_text)
-            if tiers:
-                trail.llm_reasoning = f"Found prices on sub-page {url} via text regex sweep."
-                trail.notes.append(f"regex_sweep_subpage: {len(tiers)} tiers from {url}")
-                return ExploreResult(
-                    field="pricing", value=tiers, method=f"subpage_text:{urlparse(url).path}",
-                    audit_trail=trail, found=True, evidence_url=url, evidence_identity="strong",
-                )
             ttiers = _plain_table_tiers(sub_html, trail)
             if ttiers:
                 trail.llm_reasoning = f"Found prices in a fee table on sub-page {url}."
                 trail.notes.append(f"table_subpage: {len(ttiers)} tiers from {url}")
                 return ExploreResult(
                     field="pricing", value=ttiers, method=f"subpage_table:{urlparse(url).path}",
+                    audit_trail=trail, found=True, evidence_url=url, evidence_identity="strong",
+                )
+            tiers = labelled_fee_tiers(sub_text)
+            if tiers:
+                trail.llm_reasoning = f"Found prices on sub-page {url} via labelled fee lines."
+                trail.notes.append(f"labelled_subpage: {len(tiers)} tiers from {url}")
+                return ExploreResult(
+                    field="pricing", value=tiers, method=f"subpage_labelled:{urlparse(url).path}",
                     audit_trail=trail, found=True, evidence_url=url, evidence_identity="strong",
                 )
             _pdf = _follow_fee_document(sub_html, url, budget, trail, row=row)
@@ -2227,7 +2223,7 @@ def _explore_for_pricing(
                 # not fees, so no generic text sweep, image pass or two-hop follow.
                 trail.notes.append(f"ticketing_no_fee_found: {ext_url}")
                 continue
-            # External text regex sweep + fee tables + flat "Label - £N" text
+            # External fee matrix + markup tables + labelled fee lines (EV-P1)
             tiers, _how = _external_page_tiers(sub_text, sub_html, trail)
             if tiers:
                 trail.llm_reasoning = (
@@ -2237,7 +2233,7 @@ def _explore_for_pricing(
                 trail.notes.append(f"external_{_how}: {len(tiers)} tiers from {ext_url}")
                 return ExploreResult(
                     field="pricing", value=tiers,
-                    method=f"external_{'text' if _how == 'text' else _how}:{urlparse(ext_url).netloc}",
+                    method=f"external_{_how}:{urlparse(ext_url).netloc}",
                     audit_trail=trail, found=True, external_url=ext_url,
                     evidence_url=ext_ev[0], evidence_identity=ext_ev[1],
                 )

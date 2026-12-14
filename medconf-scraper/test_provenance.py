@@ -208,13 +208,15 @@ def _price(row=ROW, text="Society Annual Meeting 2027", html="", **kw):
 
 
 def test_pricing_main_page_text_is_own_page(monkeypatch):
-    res = _price(text="Society Annual Meeting 2027. Registration fees: Member £120, Non-member £180", html="")
+    res = _price(text="Society Annual Meeting 2027. Registration fees. Member: £120. Non-member: £180", html="")  # EV-P1 labelled
     assert res.found
     assert (res.evidence_url, res.evidence_identity) == (SB, "own_page")
     assert res.to_dict()["evidence_url"] == SB
 
 
-TABLE = ("<table><tr><th>Ticket</th><th>Fee</th></tr><tr><td>Whole conference member</td><td>£795</td></tr>"
+# EV-P1: a fee heading - the markup table reader (pricing_tables) reads a table under one; the flat text sweep that
+# read this headless table from the page text no longer stores
+TABLE = ("<h2>Registration fees</h2><table><tr><th>Ticket</th><th>Fee</th></tr><tr><td>Whole conference member</td><td>£795</td></tr>"
          "<tr><td>Whole conference non-member</td><td>£995</td></tr></table>")
 
 

@@ -56,14 +56,17 @@ def test_flat_requires_fee_context():
     assert _flat_text_price_sweep("Our cat Tom - £10 and our dog Rex - £20 are cute pets") == []
 
 
-def test_external_page_tiers_prefers_table_then_flat():
+def test_external_page_tiers_prefers_table_then_labelled_lines():
     html = ("<h2>Registration fees (GBP)</h2><table><tr><th>Category</th><th>Early</th><th>Standard</th></tr>"
             "<tr><td>Member</td><td>£100</td><td>£150</td></tr>"
             "<tr><td>Non-member</td><td>£200</td><td>£250</td></tr></table>")
     tiers, how = _external_page_tiers("Registration fees Member 100 150", html)
     assert tiers and how in ("table", "text")
-    tiers, how = _external_page_tiers("Registration Workshop A - £350 Workshop B - £350", "")
-    assert how in ("text", "flat") and len(tiers) == 2
+    assert how == "table"
+    # EV-P1: the flat "Label - £N" sweep no longer stores; labelled fee lines do
+    assert _external_page_tiers("Registration Workshop A - £350 Workshop B - £350", "") == ([], "")
+    tiers, how = _external_page_tiers("Registration. Workshop A: £350. Workshop B: £350.", "")
+    assert how == "labelled" and len(tiers) == 2
 
 
 ROW = {"conference_name": "CRSM 2026 | CSSANZ & GSA Combined Scientific Meeting", "start_date": "2026-09-16"}

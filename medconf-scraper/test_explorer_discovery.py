@@ -107,7 +107,7 @@ def test_nav_max_links_is_24():
 
 
 FEE_PAGE = ("<html><body><h1>Society Annual Meeting 2027</h1><h2>Registration fees</h2>"
-            "<p>Member £120</p><p>Non-member £200</p><p>Student £60</p></body></html>")
+            "<p>Member: £120</p><p>Non-member: £200</p><p>Student: £60</p></body></html>")   # EV-P1: labelled fee lines
 
 
 def test_unflagged_source_walks_nav_with_reduced_allowance(monkeypatch):
@@ -245,7 +245,7 @@ def test_ticketing_eventbrite_inline_ticket_data():
 
 
 def test_ticketing_rendered_text_drops_holding_fee_sentence():
-    text = ("Society Annual Meeting 2027. Member ticket - £120 Non-member ticket - £200 "
+    text = ("Society Annual Meeting 2027. Member ticket: £120. Non-member ticket: £200. "   # EV-P1: labelled fee lines
             "A £10 holding fee is taken at booking and is fully refunded on attendance.")
     tiers = explorer.ticketing_host_tiers(ROW, text, "<html><body>" + text + "</body></html>", AuditTrail())
     assert tiers and all(t["price_gbp"] != 10.0 for t in tiers)

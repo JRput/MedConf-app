@@ -1,4 +1,4 @@
-"""Pricing fixer — text regex + vision LLM for image-based fees.
+"""Pricing fixer — labelled fee lines (EV-P1) + vision LLM for image-based fees.
 
 Returns list of pricing_tier dicts ready for insertion via
 database.insert_pricing_tiers. Or returns None if no pricing extractable.
@@ -64,8 +64,113 @@ _PRICE_LABEL_WORDS = (
 _VAT_TAIL_RE = re.compile(r"^\s*(?:\(|\+|plus\b|incl?\.?|excl?\.?|ex\.?|\-)?\s*(?:incl\w*\.?\s+|excl\w*\.?\s+)?(?:VAT|GST|tax)\b", re.I)
 
 
+# ======================================================================================================================
+# EV-P1 (owner, 2026-12-14): the remediator stores a price ONLY from a markup fee table (pricing_tables / fee_matrix), a
+# fee image (vision), structured data (JSON-LD offers / Eventbrite ticket data) or a LABELLED FEE LINE read by
+# `labelled_fee_tiers` below. The two "flat" readers that label an amount with whatever words precede it in running text -
+# `_text_pricing_sweep` (inline "<label-word> £N") and explorer `_flat_text_price_sweep` ("Label - £N ... Label - £N") -
+# never feed a stored tier any more; they stay callable for the label_shift verdict, tools/repair_fee_shift.py and
+# tools/recheck_flat_prices.py (test_ev_p1_flat_reader_off.py fails on any other caller).
+#
+# LABELLED FEE LINE (Level 2 rule). An amount is read only when its label is bounded by page structure, not chosen from
+# the words of a sentence:
+#   L1 "Registration fee: £100"    - the label ends in a colon and the amount follows it directly (only spaces between);
+#   L2 "Member | £300", "Member<TAB>£300" - a flattened table cell boundary right before the amount;
+#   L3 a whole LINE "Early bird £200" (newline-structured text: documents, rendered innerText) - the line holds the label
+#      and ONE amount and nothing else (an optional "+ VAT" note may follow);
+# and for every form: ONE amount per label - the next amount must have its own label after a boundary (":" "|" TAB, a line
+# break or a sentence end), else both are refused ("Member: £300 £400", "Fee: £100 (£120 late)"); the label is 1-8 words,
+# no sentence punctuation, not ending in a function word ("Register now for £300"), and neither the label nor the words
+# right after the amount name a side charge (cancellation, deposit, refund ...). The D4-ACP page verdict
+# (label_shift.text_readers_refused) still applies first: a page whose label order it distrusts yields nothing.
+# NOT labelled (refused): "Consultant £300 Trainee £200" in running text, "Cost £1400" mid-paragraph, "less the $75
+# cancellation fee", "Full Access $1,899 Hall Only $800" on one line. A <dt>/<dd> pair flattened to "Term £N" in the
+# middle of collapsed text is NOT read (no structure left in the text; a markup reader for it does not exist yet).
+# ======================================================================================================================
+_LBL_SEP_RE = re.compile(r"(?:^|(?<=[\n|\t:]))([^\n|\t:]*?)[  ]*([:|\t])[  ]*$")
+_LBL_BOUNDARY_RE = re.compile(r"[\n|\t:]|[.;!?](?:\s|$)")
+_LBL_SENTENCE_RE = re.compile(r"[.;!?](?:\s|$)")
+_LBL_FUNCTION_END_RE = re.compile(
+    r"\b(?:for|of|the|a|an|to|at|from|by|with|less|minus|only|just|is|are|be|will|was|were|costs?|pay|paid|"
+    r"plus|and|or|up|under|over|than|per|each|in|on|into|including|incl|excluding|excl|ex|about|approx\w*)\.?$")
+# (case-sensitive: a sentence's function words are lower case; "Workshop A" / "Option B" are labels)
+_LBL_CHARS_RE = re.compile(r"[A-Za-z0-9 ,/&()'’.+\-–]+")
+
+
+def _labelled_label(label: str) -> Optional[str]:
+    label = re.sub(r"\s+", " ", label or "").strip(" -–—*•·")
+    if not label or _LBL_SENTENCE_RE.search(label) or not _LBL_CHARS_RE.fullmatch(label):
+        return None
+    words = label.split()
+    if not (1 <= len(words) <= 8) or len(re.findall(r"[A-Za-z]", label)) < 3 or len(label) > 80:
+        return None
+    if _LBL_FUNCTION_END_RE.search(label):
+        return None                      # the amount sits inside a sentence ("Register now for £300")
+    label = clean_label(label)
+    if not label or NON_FEE_CONTEXT_RE.search(label) or is_centre_charge_text(label):
+        return None
+    return label[:200]
+
+
+def labelled_fee_tiers(text: str, refused: Optional[list] = None) -> List[dict]:
+    """Tiers read from LABELLED FEE LINES only (rule above). Currency comes from the amount itself (`money.find_amounts`),
+    never defaulted; ranges and implausible amounts are skipped; a page the D4-ACP verdict refuses yields []."""
+    if not text:
+        return []
+    why = text_readers_refused(text)
+    if why:
+        logger.info(f"labelled fee lines: text readers refused on this text ({why})")
+        if refused is not None:
+            refused.append(why)
+        return []
+    found = money.find_amounts(text)
+    tiers: List[dict] = []
+    seen: set = set()
+    for i, mny in enumerate(found):
+        start = found[i - 1].span[1] if i else 0
+        zone = text[start:mny.span[0]]
+        nxt = found[i + 1].span[0] if i + 1 < len(found) else len(text)
+        after = text[mny.span[1]:nxt]
+        # one amount per label: a following amount needs its own label after a boundary
+        if i + 1 < len(found) and not (_LBL_BOUNDARY_RE.search(after) and re.search(r"[A-Za-z]{3}", after)):
+            continue
+        # the words right after the amount (to the next boundary) must not name a side charge ("$75 cancellation fee")
+        tail = _LBL_BOUNDARY_RE.split(after, maxsplit=1)[0][:60]
+        if NON_FEE_CONTEXT_RE.search(tail):
+            continue
+        label = None
+        m = _LBL_SEP_RE.search(zone)
+        if m and m.group(1).strip():
+            # L1 / L2: the label starts after the last sentence end of its zone ("... per day. Non-member: £400")
+            label = _labelled_label(re.split(r"[.;!?]\s+", m.group(1))[-1])
+        if label is None and ("\n" in zone or start == 0):
+            line_start = zone.rfind("\n") + 1                            # L3: the whole line is label + this amount
+            line_end = text.find("\n", mny.span[1])
+            rest = text[mny.span[1]: len(text) if line_end < 0 else line_end]
+            if (start == 0 or "\n" in zone) and (not rest.strip() or _VAT_TAIL_RE.match(rest)) and \
+                    (i + 1 >= len(found) or "\n" in after):
+                label = _labelled_label(zone[line_start:].rstrip(" \t|:-–—"))
+        if label is None:
+            continue
+        if mny.high is not None or not mny.currency:
+            continue                     # a range is not one fee; no stated currency is never GBP
+        price = mny.amount
+        if price <= 0 or not money.plausible(price, mny.currency):
+            continue
+        key = (label.lower(), price)
+        if key in seen:
+            continue
+        seen.add(key)
+        tiers.append({"tier_label": label, "price_gbp": price, "currency": mny.currency,
+                      "is_early_bird": "early" in label.lower(), "early_bird_deadline": None})
+    return tiers
+
+
 def _text_pricing_sweep(page_text: str, refused: Optional[list] = None) -> List[dict]:
-    """Find pricing rows in three patterns (amounts read by `money.find_amounts`:
+    """NOT A STORING READER since EV-P1 (2026-12-14): kept for the label_shift verdict and the measurement / repair tools;
+    the remediator stores text prices only through `labelled_fee_tiers`.
+
+    Find pricing rows in three patterns (amounts read by `money.find_amounts`:
     symbol or ISO-code, prefix or suffix, "1.500,00 €", "S$465"; a tier whose
     currency the text does not state is dropped, never defaulted):
        - Line A: "Label | £100.00"
@@ -177,12 +282,12 @@ def fix_pricing(
     if not page_text and not source_url:
         return None, None
 
-    # 1. Text regex sweep FIRST: a page that shows fee amounts is never free.
-    # (2026-10-18: ESMO ELCC/Breast 2027 were marked free because one table row
+    # 1. Labelled fee lines FIRST (EV-P1: never the flat text sweeps). A page that shows fee amounts is never free
+    # (step 2 checks price_text_signal). (2026-10-18: ESMO ELCC/Breast 2027 were marked free because one table row
     # said "Press Representatives | Free of charge" beside nine EUR rows.)
-    tiers = _text_pricing_sweep(page_text or "")
+    tiers = labelled_fee_tiers(page_text or "")
     if tiers:
-        return tiers, "text_regex"
+        return tiers, "labelled_line"
 
     # 2. Free event: only when a free phrase describes the whole event, the
     # page shows no currency amounts, and the phrase is not a table row /
@@ -240,10 +345,10 @@ def fix_pricing(
         clean, html = fetch_page_text_and_html(fees_url)
         if not html:
             continue
-        # Try text regex on the fees page too
-        tiers = _text_pricing_sweep(clean or "")
+        # Labelled fee lines on the fees page too (EV-P1: never the flat text sweeps)
+        tiers = labelled_fee_tiers(clean or "")
         if tiers:
-            return tiers, "text_regex_fees_page"
+            return tiers, "labelled_line_fees_page"
         # Collect image URLs for vision LLM (budgeted + money-proximity filtered)
         image_urls.extend(find_money_images(html, fees_url, limit=6))
 

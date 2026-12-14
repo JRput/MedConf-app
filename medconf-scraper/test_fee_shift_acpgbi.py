@@ -144,15 +144,19 @@ def test_markup_table_still_read_on_such_a_page():
 
 @pytest.mark.parametrize("text", list(GOOD))
 def test_correct_qualifier_after_price_pages_read_as_before(text):
-    tiers, how = _external_page_tiers(text, None)
-    assert _pairs(tiers) == GOOD[text], (how, tiers)
+    """The D4-ACP verdict does not refuse these pages and the old text readers (kept for the verdict) still read the stated
+    tiers. EV-P1 (2026-12-14): they are running text - no labelled fee line - so the remediator stores nothing from them."""
+    assert label_shift.text_readers_refused(text) is None
+    assert GOOD[text] in (_pairs(_text_pricing_sweep(text)), _pairs(_flat_text_price_sweep(text)))
+    assert _external_page_tiers(text, None) == ([], "")
 
 
 def test_one_hotel_line_does_not_refuse_the_page():
     """Fix wave 2: a lodging qualifier is not a ticket scope - it is removed from the next label, every price is kept
     (never a strictly smaller subset)."""
-    tiers, _how = _external_page_tiers(HOTEL, None)
-    got = _pairs(tiers)
+    assert label_shift.text_readers_refused(HOTEL) is None
+    assert _external_page_tiers(HOTEL, None) == ([], "")          # EV-P1: running text, no labelled fee line
+    got = max(_pairs(_text_pricing_sweep(HOTEL)), _pairs(_flat_text_price_sweep(HOTEL)), key=len)   # the old pick
     assert {p for _l, p in got} == {300.0, 400.0, 120.0, 150.0}
     assert ("Student", 150.0) in got
     assert not any(label_shift.shifted_label(l) for l, _ in got)
