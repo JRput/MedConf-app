@@ -14,6 +14,8 @@ import { isMultiLocation, multiLocationLine, teaserScheduleNotice } from '@/lib/
 import { ScheduleNoticeBlock } from '@/components/conferences/ScheduleNoticeBlock'
 import { CancelNotice } from '@/components/event/CancelNotice'
 import { societyInfo } from '@/lib/taxonomy/societies'
+import Link from 'next/link'
+import { societyPageFor, specialtyPageForRaw } from '@/lib/landing'
 import type { PublicEventFields } from '@/lib/event-public'
 
 export const LOCKED_EVENT_ITEMS = [
@@ -26,6 +28,9 @@ export const LOCKED_EVENT_ITEMS = [
   'Save, reminders and calendar export',
 ]
 
+const CHIP_LINK =
+  'rounded-sm underline decoration-border-strong underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-text'
+
 export function EventTeaser({ event }: { event: PublicEventFields }) {
   const regionDistinct =
     event.region && event.region.trim().toLowerCase() !== (event.city ?? '').trim().toLowerCase() ? event.region : null
@@ -36,6 +41,9 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
   const next = `/conferences/${event.id}`
   const notice = teaserScheduleNotice(event)
   const multi = isMultiLocation(event) && event.location_count ? multiLocationLine(event.location_count, event.location_sample) : null
+  // Public specialty / society pages (UX Brief E §5): the chips link there when a page exists.
+  const societyHref = societyPageFor(event.society)
+  const specialtyHref = specialtyPageForRaw(event.specialty)
 
   return (
     <div className="max-w-3xl space-y-8">
@@ -43,7 +51,14 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
         <div className="flex flex-wrap items-center gap-2">
           <EventTypeBadge type={event.event_type} isFlagship={event.is_flagship} isOnDemand={event.is_on_demand} />
           {event.event_format && <FormatBadge format={event.event_format} />}
-          {societyName && <span className="text-[0.8125rem] font-medium text-fg">{societyName}</span>}
+          {societyName &&
+            (societyHref ? (
+              <Link href={societyHref} className={`text-[0.8125rem] font-medium text-fg ${CHIP_LINK}`}>
+                {societyName}
+              </Link>
+            ) : (
+              <span className="text-[0.8125rem] font-medium text-fg">{societyName}</span>
+            ))}
         </div>
         <h1 className="type-h1 text-fg-strong">{event.conference_name}</h1>
         {/* D3-T2: flag only (no notice text, no link: organiser links are locked on the teaser). */}
@@ -65,7 +80,17 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
               </li>
             </>
           )}
-          {event.specialty && <li>{event.specialty}</li>}
+          {event.specialty && (
+            <li>
+              {specialtyHref ? (
+                <Link href={specialtyHref} className={CHIP_LINK}>
+                  {event.specialty}
+                </Link>
+              ) : (
+                event.specialty
+              )}
+            </li>
+          )}
         </ul>
       </header>
 

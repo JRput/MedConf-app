@@ -89,6 +89,15 @@ export function sumByParent(
   return out
 }
 
+/**
+ * Where a homepage specialty/society tile leads (UX Brief E §5, E5.5): signed-out visitors (and the static
+ * server HTML) go to the public landing page when one exists; signed-in visitors keep going to the
+ * filtered, members-only directory (`href`). No landing page -> the directory link (behind the sign-in gate).
+ */
+export function browseTileHref(tile: { href: string; publicHref?: string | null }, signedIn: boolean): string {
+  return !signedIn && tile.publicHref ? tile.publicHref : tile.href
+}
+
 /** Society tiles: the featured list (when given and present), else the top `limit` by count. */
 export function pickSocieties(
   list: Array<{ society: string; count: number }>,

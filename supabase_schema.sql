@@ -2632,3 +2632,102 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION public.cpd_gone_date(date, text, timestamptz, timestamptz) FROM PUBLIC, anon, authenticated;
+
+-- ============================================================
+-- UX Brief E §5 (2026-12-13, migration 20261213000008_landing_events): public specialty / society landing pages.
+-- Anonymous-callable, bounded (200 rows, next 12 months), 13 public columns only (no fees, CPD points or deadlines).
+-- The website passes expandSpecialtyFilter([slug]) as p_specialty_raw (the taxonomy lives only in TypeScript, the
+-- same mechanism as directory_facets(p_specialty_raw)). Non-clinical rows only on the leadership-management parent.
+-- ============================================================
+CREATE OR REPLACE FUNCTION public.landing_events(p_kind text, p_key text, p_specialty_raw text[] DEFAULT NULL)
+RETURNS TABLE (
+  id               integer,
+  conference_name  text,
+  start_date       date,
+  end_date         date,
+  city             text,
+  country          text,
+  event_format     text,
+  event_type       text,
+  society          text,
+  schedule_type    text,
+  location_count   integer,
+  location_sample  text[],
+  may_be_cancelled boolean
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+#variable_conflict use_column
+DECLARE
+  v_today   date := current_date;
+  v_horizon date := (current_date + interval '12 months')::date;
+  v_leader  boolean := FALSE;
+BEGIN
+  -- Input validation: anything unexpected is zero rows, never an error.
+  IF p_kind IS NULL OR p_kind NOT IN ('specialty', 'society') THEN
+    RETURN;
+  END IF;
+  IF p_key IS NULL OR length(p_key) < 1 OR length(p_key) > 100 THEN
+    RETURN;
+  END IF;
+
+  IF p_kind = 'society' THEN
+    RETURN QUERY
+    SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
+           c.event_format, c.event_type, s.society,
+           c.schedule_type, c.location_count,
+           CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
+           (c.cancel_notice IS NOT NULL)
+      FROM public.conferences c
+      JOIN public.scraper_sources s ON s.id = c.source_id
+     WHERE s.society = p_key
+       AND c.archived = FALSE
+       AND c.is_non_clinical = FALSE
+       AND COALESCE(c.is_on_demand, FALSE) = FALSE
+       AND c.start_date IS NOT NULL
+       AND (c.start_date >= v_today OR c.end_date >= v_today)
+       AND c.start_date <= v_horizon
+     ORDER BY c.start_date ASC, c.id ASC
+     LIMIT 200;
+    RETURN;
+  END IF;
+
+  -- p_kind = 'specialty'
+  IF p_key !~ '^[a-z][a-z0-9-]{0,63}$' THEN
+    RETURN;
+  END IF;
+  IF p_specialty_raw IS NULL OR cardinality(p_specialty_raw) < 1 OR cardinality(p_specialty_raw) > 400 THEN
+    RETURN;
+  END IF;
+  IF EXISTS (SELECT 1 FROM unnest(p_specialty_raw) AS r(v) WHERE r.v IS NULL OR length(r.v) < 1 OR length(r.v) > 200) THEN
+    RETURN;
+  END IF;
+  v_leader := (p_key = 'leadership-management');
+
+  RETURN QUERY
+  SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
+         c.event_format, c.event_type, s.society,
+           c.schedule_type, c.location_count,
+           CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
+           (c.cancel_notice IS NOT NULL)
+    FROM public.conferences c
+    LEFT JOIN public.scraper_sources s ON s.id = c.source_id
+   WHERE c.specialty = ANY (p_specialty_raw)
+     AND c.archived = FALSE
+     AND (v_leader OR c.is_non_clinical = FALSE)
+     AND COALESCE(c.is_on_demand, FALSE) = FALSE
+     AND c.start_date IS NOT NULL
+     AND (c.start_date >= v_today OR c.end_date >= v_today)
+     AND c.start_date <= v_horizon
+   ORDER BY c.start_date ASC, c.id ASC
+   LIMIT 200;
+END $$;
+
+REVOKE ALL ON FUNCTION public.landing_events(text, text, text[]) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.landing_events(text, text, text[]) TO anon, authenticated;
+
+COMMENT ON FUNCTION public.landing_events(text, text, text[]) IS
+  'UX Brief E §5: public specialty/society landing pages. 13 public columns only (names, dates, places, society, format, type, location count/sample, may-be-cancelled flag; no fees, CPD, deadlines), max 200 rows, next 12 months, no on-demand/undated rows, clinical only except the leadership-management parent. Migration 20261213000008.';

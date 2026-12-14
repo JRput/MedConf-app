@@ -13,8 +13,9 @@ import { createServerClient } from '@supabase/ssr'
 import { logGetUserError, isGatedPath, isProfileGatedPath, isUnder, loginRedirectFor, onboardingRedirectFor, resolveNext } from '@/lib/auth/gate'
 
 // Gated surfaces (see lib/auth/gate.ts): the personal pages, the directory
-// list (/conferences exactly), and /societies all need a signed-in user.
-// /conferences/<id> stays a public teaser; / and /auth/* are public. Signed-out
+// list (/conferences exactly), and /societies (the list) all need a signed-in user.
+// /conferences/<id> stays a public teaser; /, /auth/* and the public landing
+// pages /specialties/<slug> and /societies/<code> are public. Signed-out
 // visitors are sent to /auth/login?next=<where they were going>.
 //
 // /calendar is personal by design. /submit (community event submissions)
