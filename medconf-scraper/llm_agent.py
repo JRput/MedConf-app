@@ -285,7 +285,21 @@ def _has_live_session_rows(rows: List[str]) -> bool:
 #            sub-item (sessions, talks, bookings - not an event noun; "the workshop" on a page whose title / h1 names a
 #            conference; any sentence of the same block saying the event goes ahead); still-on wording in the same sentence
 #            (will now take place online / moved online / will go ahead / as planned / at the <X> venue only / for
-#            non-members); a postponement to a written new date / time ("postponed to 12 May", "until March": rescheduled).
+#            non-members).
+#   D3-FX (foreman 2026-12-13, after the owner's flag-only rule made flagging the safe outcome):
+#     - refund / policy wording no longer vetoes a DEFINITE whole-event statement: a singular this / the / our <event noun>
+#       that has been | is | was (now) cancelled / postponed (or will no longer take place), with no condition, no
+#       when / should / once, no "cancelled by <someone>" habitual present ("the course is cancelled by the College and
+#       fees are refunded"), no policy label ("Cancellation policy:", "terms and conditions:") and no policy wording BEFORE
+#       the subject. In a banner block or a heading a bare status lead followed by refund wording ("Event cancelled - full
+#       refunds will be made", "Cancelled: refunds will be processed automatically") is a notice too. Generic / plural /
+#       policy / conditional sentences ("courses cancelled by the College are refunded", "bookings cancelled ...",
+#       "In the event that this conference is cancelled, fees are returned") still never count.
+#     - a POSTPONEMENT to a new date is a notice (the stored date is now wrong: the reader must check the organiser's
+#       site): "postponed to 12 May 2027", "postponed until March", "postponed to a later date", "cancelled and
+#       rescheduled for May"; still-on wording does not veto a postponement, and another sentence of the block that gives
+#       the new date ("It will now take place on 12 May 2027") does not either. Still-on wording that is NOT a postponement
+#       ("cancelled and will now take place online", "at the Leeds venue only", "for non-members") stays None.
 _NOTICE_LEAD = (r"(?:unfortunately|regrettably|sadly|please\s+note(?:\s+that)?|(?:important\s+)?(?:notice|update|announcement|"
                 r"information)|important|we\s+regret(?:\s+to\s+(?:announce|inform\s+(?:you|delegates|attendees)|say|advise))?"
                 r"(?:\s+that)?|we(?:\s+are|'re|’re)\s+(?:very\s+)?(?:sorry|sad|disappointed)(?:\s+to\s+(?:announce|inform\s+"
@@ -298,11 +312,11 @@ _NOTICE_NOUN = (r"(?:event|conference|congress|meeting|symposium|summit|course|w
 _NOTICE_MOD = (r"(?:(?:annual|scientific|national|international|regional|spring|summer|autumn|winter|joint|clinical|"
                r"educational|teaching|research|members'?|virtual|online|in-person|face-to-face|residential|one-day|two-day|"
                r"20\d\d(?:/\d\d)?|\d{1,2}(?:st|nd|rd|th))\s+){0,3}")
-_NOTICE_SUBJ = (r"(?P<det>this\s+year(?:'|’)?s|this|the|our)\s+" + _NOTICE_MOD + r"(?P<noun>" + _NOTICE_NOUN + r")s?")
+_NOTICE_SUBJ = (r"(?P<det>this\s+year(?:'|’)?s|this|the|our)\s+" + _NOTICE_MOD + r"(?P<noun>" + _NOTICE_NOUN + r")(?P<pl>s?)")
 _NOTICE_ADV = r"(?:\s+(?:now|unfortunately|sadly|regrettably|officially|unavoidably|also))?"
 _NOTICE_VERB = (r"(?P<verb>(?:has|have|had)" + _NOTICE_ADV + r"\s+(?:been|had\s+to\s+be)|is" + _NOTICE_ADV + r"(?:\s+being)?|"
                 r"was" + _NOTICE_ADV + r"|will" + _NOTICE_ADV + r"\s+be|had\s+to\s+be)" + _NOTICE_ADV + r"\s+")
-_NOTICE_STATUS = r"(?:cancell?ed|postponed|called\s+off)\b"
+_NOTICE_STATUS = r"(?P<status>cancell?ed|postponed|called\s+off)\b"
 _NOTICE_NOT_ON = (r"(?:will\s+no\s+longer\s+(?:take\s+place|go\s+ahead|run|be\s+(?:held|running|taking\s+place))|"
                   r"(?:will\s+not|won't|won’t|cannot|can\s+no\s+longer)\s+(?:now\s+)?(?:take\s+place|go\s+ahead|run|be\s+held)|"
                   r"is\s+no\s+longer\s+(?:taking\s+place|going\s+ahead|running|being\s+held))\b")
@@ -335,6 +349,22 @@ _NOTICE_PARTIAL_RX = re.compile(r"\b(?:venue|location|site|campus|centre|center|
 _NOTICE_RESCHEDULED_RX = re.compile(r"\bpostponed\s+(?:to|until|till|from|and\s+(?:will|is)|for)\s+(?!further\s+notice)|"
                                     r"\b(?:rescheduled|re-scheduled|new\s+dates?|moved\s+to\s+\d|now\s+(?:be\s+)?(?:held|take\s+place|"
                                     r"run)\s+on)\b", re.I)
+# D3-FX: a policy LABEL anywhere ("Cancellation policy:", "Terms and conditions:") keeps vetoing even a definite sentence
+_NOTICE_POLICY_LABEL_RX = re.compile(r"\b(?:polic(?:y|ies)|terms(?:\s+(?:and|&)\s+conditions)?|conditions)\s*:", re.I)
+# "... is cancelled by the College ..." (present tense + an agent): a standing rule, not a notice about this event
+_NOTICE_BY_AGENT_RX = re.compile(r"\b(?:cancell?ed|postponed|called\s+off)\s+by\b", re.I)
+# a sentence carrying refund wording (the rest of a bare status lead "Event cancelled - full refunds will be made")
+_NOTICE_REFUND_RX = re.compile(r"\b(?:refund\w*|reimburs\w*|repaid|repay\w*|fees?\s+(?:will\s+be\s+|are\s+|is\s+)?"
+                               r"(?:returned|refunded|credited)|money\s+back|credit\s+note)\b", re.I)
+# a bare status LEAD (banner / heading only): "[this] [<event noun>] cancelled|postponed|called off [indefinitely]" then a
+# separator and the rest of the sentence ("Cancelled: refunds will be processed automatically")
+_NOTICE_STATUS_LEAD_RX = re.compile(r"^\W*(?:(?:this\s+)?" + _NOTICE_NOUN + r"\s+)?(?:cancell?ed|postponed|called\s+off)"
+                                    r"(?:\s+indefinitely)?(?:\s*[:!.]\s*|\s*[-–—]\s*)(?P<rest>\S.*)$", re.I)
+# a sentence that gives a (new) date: a digit or a month name (the second sentence of "This event has been postponed. It
+# will now take place on 12 May 2027.")
+_NOTICE_DATEISH_RX = re.compile(r"\b(?:\d{1,4}|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|"
+                                r"sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|spring|summer|autumn|winter|"
+                                r"later\s+date|next\s+year)\b", re.I)
 _NOTICE_YEAR_RX = re.compile(r"\b((?:19|20)\d\d)\b")
 _NOTICE_PART_NOUNS = frozenset({"workshop", "webinar", "seminar", "masterclass", "master class", "course", "study day",
                                 "training", "session", "bootcamp", "boot camp", "teaching day", "update day"})
@@ -379,19 +409,70 @@ def _past_edition(sentence: str) -> bool:
     return any(int(y) < _date.today().year for y in _NOTICE_YEAR_RX.findall(sentence or ""))
 
 
-def notice_sentence(sentence: str, page_heading: str = "") -> bool:
-    """True when ONE sentence states the whole event is cancelled / postponed (the D3-T1 rules above). `page_heading` = the
-    page's title + first h1 (a "the workshop ..." sentence on a page whose heading names a conference is a sub-event)."""
+def _notice_match(sentence: str):
+    """The grammar match of ONE whole-event notice sentence (the D3-T1 rules + the D3-FX refinements above), else None."""
+    s = re.sub(r"\s+", " ", sentence or "").strip()
+    if not s or len(s) > _NOTICE_SENTENCE_MAX:
+        return None
+    m = _NOTICE_SENTENCE_RX.match(s)
+    if not m:
+        return None
+    if _NOTICE_COND_RX.search(s) or _past_edition(s) or _NOTICE_PARTIAL_RX.search(s):
+        return None
+    verb = re.sub(r"\s+", " ", (m.group("verb") or "").lower())
+    if verb.startswith("will") and _NOTICE_FUTURE_COND_RX.search(s):
+        return None
+    if not _is_postponement(m, s) and _still_on(s):
+        return None        # "cancelled and will now take place online" - still on (a postponement is never "still on")
+    if (_NOTICE_POLICY_RX.search(s) or _NOTICE_POLICY_LABEL_RX.search(s)) and not _definite_whole_event(m, s):
+        return None        # refund / policy wording in a generic, policy or conditional sentence
+    return m
+
+
+def _is_postponement(m, s: str) -> bool:
+    """D3-FX: the matched sentence postpones / reschedules the whole event ("postponed to 12 May 2027", "postponed until
+    March", "cancelled and rescheduled for May"): the stored date is wrong, so it is a notice."""
+    return (m.group("status") or "").lower() == "postponed" or bool(_NOTICE_RESCHEDULED_RX.search(s))
+
+
+def _definite_whole_event(m, s: str) -> bool:
+    """D3-FX: refund / policy wording does not veto a DEFINITE statement about this one event: a singular subject, a
+    has been | is | was (now) | had to be verb (or "will no longer take place"), no when / should / once, no policy label,
+    no policy wording before the subject, and no "is cancelled by <someone>" (a habitual rule)."""
+    if m.group("pl"):
+        return False                                       # "the courses have been cancelled and fees refunded"
+    verb = re.sub(r"\s+", " ", (m.group("verb") or "").lower())
+    if verb.startswith("will"):
+        return False                                       # "the course will be cancelled and fees refunded"
+    if _NOTICE_FUTURE_COND_RX.search(s) or _NOTICE_POLICY_LABEL_RX.search(s):
+        return False
+    if _NOTICE_POLICY_RX.search(s[:m.start("det")]):
+        return False                                       # "Under our refund policy, the course is cancelled ..."
+    if verb.startswith("is") and " now" not in verb and _NOTICE_BY_AGENT_RX.search(s):
+        return False                                       # "the course is cancelled by the College and fees refunded"
+    return True
+
+
+def _status_lead_notice(sentence: str) -> bool:
+    """D3-FX: a bare status LEAD followed by refund wording ("Event cancelled - full refunds will be made", "Cancelled:
+    refunds will be processed automatically"). Counted only in a banner block or a heading (the caller's allow_bare). Never
+    with a condition, a policy label, a partial scope, a past edition or still-on wording."""
     s = re.sub(r"\s+", " ", sentence or "").strip()
     if not s or len(s) > _NOTICE_SENTENCE_MAX:
         return False
-    m = _NOTICE_SENTENCE_RX.match(s)
+    m = _NOTICE_STATUS_LEAD_RX.match(s)
+    if not m or not _NOTICE_REFUND_RX.search(m.group("rest")):
+        return False
+    return not (_NOTICE_COND_RX.search(s) or _NOTICE_FUTURE_COND_RX.search(s) or _NOTICE_POLICY_LABEL_RX.search(s)
+                or _NOTICE_PARTIAL_RX.search(s) or _past_edition(s) or _still_on(s))
+
+
+def notice_sentence(sentence: str, page_heading: str = "") -> bool:
+    """True when ONE sentence states the whole event is cancelled / postponed (the D3-T1 rules + D3-FX refinements above).
+    `page_heading` = the page's title + first h1 (a "the workshop ..." sentence on a page whose heading names a conference
+    is a sub-event)."""
+    m = _notice_match(sentence)
     if not m:
-        return False
-    if (_NOTICE_COND_RX.search(s) or _NOTICE_POLICY_RX.search(s) or _past_edition(s) or _still_on(s)
-            or _NOTICE_PARTIAL_RX.search(s) or _NOTICE_RESCHEDULED_RX.search(s)):
-        return False
-    if (m.group("verb") or "").lower().startswith("will") and _NOTICE_FUTURE_COND_RX.search(s):
         return False
     noun = re.sub(r"\s+", " ", (m.group("noun") or "").lower())
     det = (m.group("det") or "").lower()
@@ -411,10 +492,12 @@ def _block_notice(text: str, *, allow_bare: bool, page_heading: str = "") -> Opt
     if allow_bare and len(t) <= 60 and _NOTICE_BARE_RX.match(t):
         return _notice_text(t)
     sentences = _notice_sentences(t)
-    hits = [s for s in sentences if notice_sentence(s, page_heading)]
+    hits = [s for s in sentences if notice_sentence(s, page_heading) or (allow_bare and _status_lead_notice(s))]
     if not hits:
         return None
-    if any(_still_on(s) for s in sentences if s not in hits):
+    m = _notice_match(hits[0])
+    postponed = bool(m) and _is_postponement(m, re.sub(r"\s+", " ", hits[0]).strip())
+    if any(_still_on(s) and not (postponed and _NOTICE_DATEISH_RX.search(s)) for s in sentences if s not in hits):
         return None        # "The workshop has been cancelled. The conference will go ahead as planned."
     return _notice_text(hits[0])
 
@@ -514,9 +597,9 @@ def find_cancel_notice(html: Optional[str], banners: Optional[List[str]] = None)
                 return n
         for t in heads:
             # D3-T1: "postponed" (not "indefinitely") in the title / h1 is no cancelled heading - a notice only
+            # D3-FX: a postponement to a written new date ("postponed to May 2027") is a notice too
             if (len(t) <= 300 and re.search(r"\bpostponed\b", t, re.I) and not _NOTICE_COND_RX.search(t)
-                        and not _NOTICE_FUTURE_COND_RX.search(t) and not _NOTICE_RESCHEDULED_RX.search(t)
-                    and not _past_edition(t)):
+                    and not _NOTICE_FUTURE_COND_RX.search(t) and not _past_edition(t)):
                 return _notice_text(t)
     except Exception:  # noqa: BLE001
         return None

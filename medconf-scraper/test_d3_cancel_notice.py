@@ -29,6 +29,9 @@ def fut(days):
     return (date.today() + timedelta(days=days)).strftime("%d %B %Y")
 
 
+NEXT_YEAR = date.today().year + 1
+
+
 # ============================================================================ the reviewers' sentences
 GENUINE = [
     # 415cbc1 LEAD_INS (lines ~45-60)
@@ -73,7 +76,21 @@ GENUINE = [
     "We regret that this event has been postponed",
     "Please note that the event will now be postponed",
     "This event has been postponed until further notice",
+    # D3-FX (foreman 2026-12-13): refund wording no longer vetoes a definite whole-event statement (these were negatives
+    # under the D2 rule, written when a notice ARCHIVED; flagging is now the safe outcome)
+    "Unfortunately this course has been cancelled and all delegates will be refunded",
+    "This event has been cancelled and a full refund will be issued",
+    # D3-FX: a postponement to a new date is a notice (the stored date is now wrong; these were negatives under D3-T1)
+    f"This event has been postponed to 12 May {NEXT_YEAR}",
+    "The conference has been postponed until March",
+    "Unfortunately the course has been postponed until March",
+    "Unfortunately the course has been postponed to a later date",
+    f"This event has been postponed. It will now take place on 12 May {NEXT_YEAR}.",
+    "The course has been cancelled and rescheduled for May",
 ]
+# D3-FX: a bare status LEAD followed by refund wording - a notice in a banner block or a heading (not in body prose)
+STATUS_LEAD = ["Event cancelled - full refunds will be made", "Cancelled: refunds will be processed automatically",
+               "CANCELLED - full refund will be issued to all delegates"]
 # bare status words: a notice only as the whole text of a banner block or a heading
 BARE = ["Cancelled", "Event cancelled", "Postponed", "Event postponed", "CANCELLED", "Cancelled!"]
 
@@ -119,13 +136,20 @@ NEGATIVE = [
     "This event has been cancelled for non-members",
     "This event will be cancelled if there are insufficient bookings",
     "This event was cancelled last year",
-    # refund / policy wording in the SAME sentence (owner's earlier rule: never counts)
-    "Unfortunately this course has been cancelled and all delegates will be refunded",
-    "Event cancelled - full refunds will be made",
-    "Cancelled: refunds will be processed automatically",
-    # rescheduled to a written date (Level 2: the event still runs; the extractor reads the new date)
-    "This event has been postponed to 12 May 2027",
-    "Unfortunately the course has been postponed until March",
+    # D3-FX: refund / policy wording still vetoes generic, plural, policy and conditional sentences
+    "The course is cancelled by the College and fees are refunded",
+    "The courses have been cancelled and fees refunded",
+    "The course will be cancelled and fees refunded",
+    "Events cancelled by us are refunded in full",
+    "Registrations cancelled less than 14 days before the course are not refunded",
+    "Under our refund policy, the course is cancelled if numbers are low",
+    "Cancellation policy: this course has been cancelled and refunds are issued within 30 days",
+    "The course will be cancelled and fees refunded when numbers are too low",
+    "Event cancelled by the organiser - full refund",
+    "Cancelled - refund if requested",
+    # D3-FX: a postponement into a PAST year is a past edition; a postponed sub-event next to a "goes ahead" sentence
+    "This event was postponed to 12 May 2020",
+    "The workshop has been postponed. The conference will go ahead as planned.",
     # session-level / list wording (RD6)
     "Cancelled: Leeds. Cancelled: York.",
     "Cancelled. York 12 March.",
@@ -170,6 +194,36 @@ def test_negative_sentence_is_nothing(sentence, where, hub):
     assert not page_cancelled(html, hub=hub)
 
 
+@pytest.mark.parametrize("sentence", STATUS_LEAD)
+@pytest.mark.parametrize("hub", [False, True])
+def test_status_lead_with_refund_wording_is_a_notice_in_a_banner_or_heading_only(sentence, hub):
+    """D3-FX: "Event cancelled - full refunds will be made" in a banner / heading / notice block is a notice (never an
+    archive); in body prose (a <p>) it is not read as one (it can be a policy line)."""
+    for html in (BANNER.format(s=sentence), BODY.replace("<p>{s}</p>", "<h2>{s}</h2>").format(s=sentence),
+                 SESSIONS.format(s=sentence)):
+        assert cancel_reading(html, hub=hub) == (CANCEL_NOTICE, sentence)
+        assert not page_cancelled(html, hub=hub)
+    assert cancel_reading(BODY.format(s=sentence), hub=hub) == (None, None)
+
+
+def test_d2_policy_negatives_stay_unflagged():
+    """D3-FX: the D2 policy / conditional negatives never count, wherever they sit."""
+    for s in ["Cancellation policy: courses cancelled by us are refunded in full",
+              "Bookings cancelled after the event starts are not refunded", "Courses cancelled by the College are refunded",
+              "In the event that this conference is cancelled, fees are returned"]:
+        for page in PAGES.values():
+            assert cancel_reading(page.format(s=s)) == (None, None), s
+        assert not notice_sentence(s)
+
+
+@pytest.mark.parametrize("html,text", [
+    (f"<html><head><title>Annual Meeting {NEXT_YEAR} - postponed to May {NEXT_YEAR + 1}</title></head><body><h1>Annual "
+     f"Meeting</h1></body></html>", f"Annual Meeting {NEXT_YEAR} - postponed to May {NEXT_YEAR + 1}"),
+])
+def test_postponed_to_a_new_date_in_the_title_is_a_notice(html, text):
+    assert cancel_reading(html) == (CANCEL_NOTICE, text)
+
+
 @pytest.mark.parametrize("word", BARE)
 def test_bare_status_word_counts_only_in_a_banner_or_heading(word):
     assert cancel_reading(BANNER.format(s=word)) == (CANCEL_NOTICE, word)
@@ -180,7 +234,7 @@ def test_bare_status_word_counts_only_in_a_banner_or_heading(word):
 
 def test_every_reviewer_sentence_never_archives_even_in_a_heading_block():
     """h2-h4 are content blocks: still never 'cancelled' (only the title / FIRST h1 archives)."""
-    for s in GENUINE + NEGATIVE + BARE:
+    for s in GENUINE + NEGATIVE + BARE + STATUS_LEAD:
         html = BODY.replace("<p>{s}</p>", "<h2>{s}</h2>").format(s=s)
         assert cancel_verdict(html) != "cancelled", s
 

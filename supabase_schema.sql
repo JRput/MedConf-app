@@ -138,6 +138,14 @@ CREATE TABLE IF NOT EXISTS conferences (
     -- NULL = not checked. Internal: not in directory_events or any anon function.
     description_quality TEXT,
     description_checked_at TIMESTAMPTZ,
+    -- D3 (2026-12-13, migration 20261213000006): cancellation / postponement notice text found on the event's own page
+    -- (<= 300 chars; NULL = none). Scraper-written. A notice never archives: the row stays live and is flagged
+    -- (directory_events.may_be_cancelled, event_preview.may_be_cancelled; the text itself is not exposed there).
+    cancel_notice TEXT CONSTRAINT conferences_cancel_notice_len CHECK (cancel_notice IS NULL OR char_length(cancel_notice) BETWEEN 1 AND 300),
+    -- D3-FX (2026-12-13, migration 20261213000007): Europe/London date of the FIRST error_page read (404 / 410 or a
+    -- cancelled title / first h1); set once by the scraper's read bookkeeping, cleared by an ok read. The CPD functions
+    -- drop an ARCHIVED row only when gone_on <= COALESCE(end_date, start_date) (gone before its date).
+    gone_on DATE,
     archived BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -839,7 +847,8 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
     'schedule_type', c.schedule_type,
     'location_count', c.location_count,
     'location_sample', CASE WHEN c.schedule_type = 'sessions' THEN to_jsonb(c.location_sample) END,
-    'description_excerpt', NULLIF(left(btrim(regexp_replace(COALESCE(c.description, ''), '\s+', ' ', 'g')), 300), '')
+    'description_excerpt', NULLIF(left(btrim(regexp_replace(COALESCE(c.description, ''), '\s+', ' ', 'g')), 300), ''),
+    'may_be_cancelled', (c.cancel_notice IS NOT NULL)   -- 20261213000006: a flag only, never the notice text
   )
   FROM public.conferences c
   LEFT JOIN public.scraper_sources s ON s.id = c.source_id
@@ -1162,7 +1171,9 @@ SELECT
   c.location_count,
   c.location_regions,
   c.location_sample,
-  c.location_region_counts
+  c.location_region_counts,
+  -- appended by 20261213000006 (D3-T2) ----------------------------------------
+  (c.cancel_notice IS NOT NULL) AS may_be_cancelled
 FROM public.conferences c
 LEFT JOIN public.scraper_sources s ON s.id = c.source_id
 LEFT JOIN LATERAL (
@@ -2293,7 +2304,9 @@ BEGIN
         OR (c.archived = TRUE
             AND COALESCE(c.end_date, c.start_date) < current_date
             AND COALESCE(c.end_date, c.start_date) >= v_cutoff
-            AND c.last_detail_outcome IS DISTINCT FROM 'error_page'   -- 20261213000005: gone / cancelled page never shows
+            -- 20261213000007: excluded only when the page went away (gone_on) on or before the event's last day
+            AND NOT ((c.gone_on IS NOT NULL AND c.gone_on <= COALESCE(c.end_date, c.start_date))
+                     OR (c.gone_on IS NULL AND c.last_detail_outcome IS NOT DISTINCT FROM 'error_page'))
             AND sc.saved_at IS NOT NULL
             AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1)
          )
@@ -2374,10 +2387,12 @@ BEGIN
      AND c.start_date <= current_date
      AND c.is_on_demand IS NOT TRUE
      AND COALESCE(c.end_date, c.start_date) >= current_date - v_days
-     -- 20261213000002 + 20261213000005: an ARCHIVED row only when ended, saved while live and its page is not gone / cancelled
+     -- 20261213000002 + 20261213000007: an ARCHIVED row only when ended, saved while live and its page did not go away
+     -- on or before its last day (gone_on; error_page with no gone_on = gone)
      AND (c.archived IS NOT TRUE
           OR (COALESCE(c.end_date, c.start_date) < current_date
-              AND c.last_detail_outcome IS DISTINCT FROM 'error_page'
+              AND NOT ((c.gone_on IS NOT NULL AND c.gone_on <= COALESCE(c.end_date, c.start_date))
+                       OR (c.gone_on IS NULL AND c.last_detail_outcome IS NOT DISTINCT FROM 'error_page'))
               AND sc.saved_at IS NOT NULL
               AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1))
    ORDER BY COALESCE(c.end_date, c.start_date) DESC, c.id DESC
@@ -2411,6 +2426,7 @@ GRANT EXECUTE ON FUNCTION public.calendar_feed_token_exists(uuid) TO anon, authe
 
 -- 20261213000005 (D2-FXB M1): calendar_feed_events, my_attendable_events and course_sessions_attendable also exclude an
 -- ARCHIVED row whose last_detail_outcome = 'error_page' (page gone / cancelled). Full text: migrations/20261213000005_*.sql.
+-- Superseded by 20261213000007 (D3-T2 + D3-FX, section at the end): only when the page went away on or before its last day.
 
 -- 20261213000003 (security review): BEFORE INSERT trigger saved_conferences_server_saved_at stamps saved_at = now() for every
 -- request that is not the service role, so my_attendable_events can trust saved_at. Full text in the migration file.
@@ -2522,7 +2538,9 @@ BEGIN
                         WHERE sc.user_id = v_uid
                           AND sc.conference_id = c.id
                           AND COALESCE(c.end_date, c.start_date) < current_date
-                          AND c.last_detail_outcome IS DISTINCT FROM 'error_page'   -- 20261213000005
+                          -- 20261213000007: gone on / before its last day only
+                          AND NOT ((c.gone_on IS NOT NULL AND c.gone_on <= COALESCE(c.end_date, c.start_date))
+                                   OR (c.gone_on IS NULL AND c.last_detail_outcome IS NOT DISTINCT FROM 'error_page'))
                           AND sc.saved_at IS NOT NULL
                           AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1))
   ) THEN
@@ -2564,3 +2582,17 @@ END $$;
 
 REVOKE ALL ON FUNCTION public.course_sessions_attendable(integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.course_sessions_attendable(integer) TO authenticated;
+
+-- ============================================
+-- UX BRIEF D3 (2026-12-13) - migrations 20261213000006_cancel_notice.sql + 20261213000007_cpd_gone_after_end.sql
+--   Owner (2026-12-13): "a notice banner never archives. The event stays live, is flagged, and is listed in the nightly
+--   report"; "An event whose page went away (or was marked gone) after it ended still counts as attended and stays in
+--   the calendar feed for its 12 months. Only an event cancelled before its date drops out."
+--   000006: conferences.cancel_notice (+ CHECK conferences_cancel_notice_len, column above); directory_events.
+--     may_be_cancelled (= cancel_notice IS NOT NULL, last column, edited in place above); event_preview key
+--     may_be_cancelled (edited in place above; a flag only, never the text). No grant / policy change.
+--   000007: conferences.gone_on (column above; backfill = London date of the last read for rows whose last read was
+--     error_page); calendar_feed_events / my_attendable_events / course_sessions_attendable (edited in place above)
+--     exclude an ARCHIVED row only when gone_on <= COALESCE(end_date, start_date), or when it is error_page with no
+--     gone_on. Same signatures, columns, grants and caps. Full text in the migration files; rollbacks beside them.
+-- ============================================

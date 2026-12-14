@@ -1,6 +1,7 @@
 -- ============================================================
 -- Rollback of 20261213000007_cpd_gone_after_end.sql: re-creates the three functions with the 20261213000005 bodies
--- verbatim (every archived error_page row excluded again). Same signatures, columns, grants and caps.
+-- verbatim (every archived error_page row excluded again; same signatures, columns, grants and caps), THEN drops
+-- conferences.gone_on (nothing else reads it; the scraper fails soft without it).
 -- No BEGIN/COMMIT (the applier wraps).
 -- ============================================================
 
@@ -247,3 +248,6 @@ END $$;
 
 REVOKE ALL ON FUNCTION public.course_sessions_attendable(integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.course_sessions_attendable(integer) TO authenticated;
+
+-- 4. conferences.gone_on (after the functions no longer read it)
+ALTER TABLE public.conferences DROP COLUMN IF EXISTS gone_on;

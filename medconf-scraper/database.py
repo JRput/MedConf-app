@@ -2162,7 +2162,9 @@ def mark_detail_read(conference_id: int, outcome: str, detail_hash: Optional[str
 
     `fresh=False` (LOW e, an AI-deferred read): the read is recorded (attempt / outcome / seen) but last_detail_at and
     detail_hash are NOT moved, so the freshness plan still sees the row as old and reads it FIRST the next night (its bucket
-    sorts by last_detail_at, oldest first) instead of last."""
+    sorts by last_detail_at, oldest first) instead of last.
+
+    D3-FX: 'error_page' also stamps gone_on (London date) once; 'ok' clears it (see _mark_gone_on)."""
     if outcome not in DETAIL_OUTCOMES:
         raise ValueError(f"mark_detail_read: outcome {outcome!r} is not one of {DETAIL_OUTCOMES}")
     now = datetime.utcnow().isoformat()
@@ -2181,9 +2183,68 @@ def mark_detail_read(conference_id: int, outcome: str, detail_hash: Optional[str
         # RD4: this row's changes are staged; its hash is stamped by brake_end() after they land / are held (a run that
         # dies first leaves the old hash, so the next run re-reads and re-proposes them)
         bs.hashes[conference_id] = patch.pop("detail_hash")
-    if not patch:
+    if patch:
+        supabase.table("conferences").update(patch).eq("id", conference_id).execute()
+    if outcome in ("error_page", "ok"):
+        _mark_gone_on(conference_id, outcome)
+
+
+# ---- D3-FX (foreman 2026-12-13): conferences.gone_on = the Europe/London date of the FIRST error_page read (404 / 410 or a
+# cancelled <title> / first <h1>). The CPD functions (migration 20261213000007) drop an archived row only when it went
+# away on or before its last day; last_detail_attempt_at cannot decide that because archived rows are re-read (a 404
+# re-read after the end date would move it past the end). Set ONCE (compare-and-swap on gone_on IS NULL); cleared by an
+# 'ok' read (the page is back; read first, written only when a date is stored); untouched by failed / blocked reads.
+# Bookkeeping: no contract, no quarantine. Fail soft: without the column (migration not applied) nothing is written; a
+# failed write is logged, never raised.
+_GONE_ON_COLUMN: Dict[int, bool] = {}               # client id -> column present (probed once per process / client)
+
+
+def _gone_on_column_exists() -> bool:
+    """True when conferences.gone_on exists (migration 20261213000007 applied); probed once per client."""
+    key = id(supabase)
+    if key in _GONE_ON_COLUMN:
+        return _GONE_ON_COLUMN[key]
+    try:
+        supabase.table("conferences").select("gone_on").limit(1).execute()
+        _GONE_ON_COLUMN[key] = True
+    except Exception as e:  # noqa: BLE001
+        text = f"{getattr(e, 'code', '')} {e}"
+        if any(m in text for m in ("42703", "PGRST204", "does not exist")):
+            _GONE_ON_COLUMN[key] = False
+            logger.warning("conferences.gone_on column not found; the first-gone date will not be written")
+        else:
+            logger.warning(f"gone_on probe failed ({type(e).__name__}); skipping the column this call")
+            return False
+    return _GONE_ON_COLUMN[key]
+
+
+def london_today() -> str:
+    """Today's date in Europe/London (ISO), the calendar the CPD functions compare against."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("Europe/London")).date().isoformat()
+    except Exception:  # noqa: BLE001 - no tz database: UTC is at most an hour off
+        return datetime.now(timezone.utc).date().isoformat()
+
+
+def _mark_gone_on(conference_id: Any, outcome: str) -> None:
+    """error_page: gone_on = London today, only while it is NULL (compare-and-swap: the FIRST gone read wins). ok: read
+    the row's gone_on and clear it only when one is stored (a normal nightly read sends no write). Fail soft."""
+    if conference_id is None:
         return
-    supabase.table("conferences").update(patch).eq("id", conference_id).execute()
+    try:
+        if not _gone_on_column_exists():
+            return
+        if outcome == "error_page":
+            supabase.table("conferences").update({"gone_on": london_today()}).eq("id", conference_id) \
+                .is_("gone_on", "null").execute()
+        elif outcome == "ok":
+            rows = supabase.table("conferences").select("gone_on").eq("id", conference_id).limit(1).execute().data or []
+            if rows and rows[0].get("gone_on") is not None:
+                supabase.table("conferences").update({"gone_on": None}).eq("id", conference_id) \
+                    .eq("gone_on", rows[0]["gone_on"]).execute()
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"gone_on write failed for id={conference_id}: {type(e).__name__}: {str(e)[:160]}")
 
 
 # ---- D3-T1 (owner 2026-12-13): cancellation notices. A banner / body sentence saying the event is cancelled never archives:
