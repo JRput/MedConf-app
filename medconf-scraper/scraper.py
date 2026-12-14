@@ -724,14 +724,18 @@ def _apply_cancel_notice(source: dict, conference_id: Any, existing: Optional[di
             if buf is not None:
                 buf["items"].pop(conference_id, None)
                 buf["items"][conference_id] = item          # one label per event; the run's last read wins
+                buf.setdefault("cleared", {}).pop(conference_id, None)
                 return
             _show_cancel_notice(source, item)
         elif existing is not None:
             if buf is not None:
                 buf["items"].pop(conference_id, None)       # a later complete read of the same row found no notice
+                buf.setdefault("cleared", {})[conference_id] = True
             if stored not in (None, "unknown"):
                 logger.info(f"  {title}: cancellation notice gone from the own page; cleared #{conference_id}")
             _db("set_cancel_notice")(ctx, conference_id, None, source_id=source["id"], stored=stored)
+            if buf is None:
+                _db("close_cancel_holds")(source["id"], [conference_id])     # FIX2 (NEW-4)
     except Exception as e:  # noqa: BLE001
         logger.warning(f"  cancel_notice not applied for id={conference_id}: {type(e).__name__}: {e}")
 
@@ -767,7 +771,16 @@ def _cancel_brake_close(source: Dict[str, Any], summary: Dict[str, Any]) -> None
     site-wide notice. Never raises; never touches `archived`."""
     global _CANCEL_BUFFER
     buf, _CANCEL_BUFFER = _CANCEL_BUFFER, None
-    if not buf or not buf.get("items") or buf.get("source_id") != source["id"]:
+    if not buf or buf.get("source_id") != source["id"]:
+        return
+    if buf.get("cleared"):
+        # FIX2 (NEW-4): rows whose complete read found no notice tonight - their open label holds are closed first, so
+        # they stop counting before tonight's decision (one read of the source's open label holds)
+        try:
+            _db("close_cancel_holds")(source["id"], list(buf["cleared"]))
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"Source {source['id']}: open label holds not closed ({type(e).__name__})")
+    if not buf.get("items"):
         return
     items = list(buf["items"].values())
     sid = source["id"]
