@@ -11,6 +11,8 @@ export interface CalendarFeedRow {
   event_format: DirectoryEvent['format']
   abstract_deadline: string | null
   next_early_bird_deadline: string | null
+  /** conferences.cancel_notice IS NOT NULL (migration 20261214000010); absent before it is applied = false. */
+  may_be_cancelled?: boolean | null
 }
 
 /** Map a feed row onto the DirectoryEvent fields the ICS builder reads (same names as directory_events). */
@@ -39,5 +41,6 @@ export function feedRowToEvent(r: CalendarFeedRow): DirectoryEvent {
     abstractDeadlineNote: null,
     abstractOpen: false,
     nextEarlyBirdDeadline: r.next_early_bird_deadline,
+    ...(r.may_be_cancelled === true ? { mayBeCancelled: true } : {}),
   }
 }

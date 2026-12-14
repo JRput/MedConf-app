@@ -12,6 +12,7 @@
 // agree on UIDs, all-day handling and escaping.
 
 import type { Conference, CourseSession } from './types'
+import { CANCEL_NOTICE_TEXT, MAY_BE_CANCELLED_TAG } from '@/lib/cancel-notice'
 import type { DirectoryEvent } from './directory'
 
 function pad(n: number): string {
@@ -118,7 +119,10 @@ function fromConference(c: Conference, sessions?: readonly CourseSession[]): Ics
 function fromDirectoryEvent(e: DirectoryEvent, siteUrl?: string): IcsEvent {
   return {
     id: e.id,
-    name: e.name,
+    // D4-FEED: a flagged event carries the notice in every entry's SUMMARY (abstract / early-bird build on name)
+    // and in the main entry's DESCRIPTION. Unflagged output is unchanged.
+    name: e.mayBeCancelled ? `${e.name} (${MAY_BE_CANCELLED_TAG.toLowerCase()})` : e.name,
+    description: e.mayBeCancelled ? `${CANCEL_NOTICE_TEXT}.` : null,
     startDate: e.startDate,
     endDate: e.endDate,
     abstractDeadline: e.abstractDeadline,
