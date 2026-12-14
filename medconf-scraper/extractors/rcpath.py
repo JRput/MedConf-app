@@ -68,6 +68,7 @@ from .specialty_classifier import classify_specialty
 from .abstract_classifier import extract_abstract_info
 from .pricing_tables import parse_pricing_tables
 from .description_text import cut_at_sentence
+from location import is_online_location
 from logger import logger
 
 
@@ -461,7 +462,19 @@ class RCPathExtractor(BaseExtractor):
                         if (t) return t;
                     }
                 }
-                // 2. Sidebar h3 + adjacent text (non-tabbed simple pages).
+                // 2. External-event host panel (EV-L3, 2026-12-14): a labelled
+                //    `.event-panel li` "<label>Address:</label><strong>...</strong>"
+                //    ("Cavendish Venues, 44 Hallam Street, London , W1W 6JJ, United
+                //    Kingdom" / "Virtual event, United Kingdom"). Only the <strong>
+                //    of the Address item - never the "Also of Interest" carousel.
+                for (const li of document.querySelectorAll('.event-panel li')) {
+                    const lab = li.querySelector('label');
+                    if (!lab || !/^\s*address\s*:?\s*$/i.test(lab.textContent || '')) continue;
+                    const val = li.querySelector('strong');
+                    const t = ((val || {}).textContent || '').replace(/\s+/g, ' ').trim();
+                    if (t) return t;
+                }
+                // 3. Sidebar h3 + adjacent text (non-tabbed simple pages).
                 // Only h3 elements that are DIRECT children of the sidebar
                 // qualify — unrelated "More events" / "Featured" promo
                 // panels (e.g. "World Patient Safety Day") wrap their own
@@ -504,13 +517,14 @@ class RCPathExtractor(BaseExtractor):
             pass
 
         combined_for_online_check = (loc_text or "") + " " + (banner_hint or "") + " " + booking_href
-        if self._ONLINE_RE.search(combined_for_online_check) or re.search(
+        if is_online_location(loc_text) or self._ONLINE_RE.search(combined_for_online_check) or re.search(
             r"zoom\.us|teams\.microsoft\.com|webex\.com", booking_href, re.I
         ):
             out["event_format"] = "online"
             out["venue_name"] = None
             out["city"] = None
             out["region"] = None
+            out["country"] = None
             return out
 
         # In-person: prefer the detail-page location text; fall back to the
@@ -518,6 +532,18 @@ class RCPathExtractor(BaseExtractor):
         # street address, so venue_name stays null rather than fabricated).
         address = loc_text or None
         if not address and banner_hint:
+            # "To be held in London" (EV-L3): a banner hint naming a known city
+            # is the event's own city; venue stays null (no street address).
+            held = re.search(r"\bto be held (?:in|at)\s+(.+)$", banner_hint, re.I)
+            if held:
+                place = held.group(1).strip(" .,")
+                for key in _UK_REGIONS:
+                    if re.fullmatch(rf"{re.escape(key)}(?:,?\s*(?:uk|united kingdom))?", place, re.I):
+                        out["event_format"] = "in_person"
+                        out["venue_name"] = None
+                        out["city"] = key.title()
+                        out["region"] = _UK_REGIONS[key]
+                        return out
             for key, region in _REGION_ONLY_HINTS.items():
                 if key in banner_hint.lower():
                     out["event_format"] = "in_person"
