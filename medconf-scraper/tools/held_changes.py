@@ -23,6 +23,14 @@ row changed since it was held (or a held archive whose archive rule no longer ho
 a future date) is closed as 'superseded', not left open; reject on such a row closes it as 'superseded' too. An open entry
 identical to an older open one (parallel workers) is closed as 'superseded' by approve / reject --apply. `list` is read only.
 
+D4-BRK (owner 2026-12-14): the cancellation-label brake holds a run's "may be cancelled" labels when one source would show
+them on more than 3 events, or more than 20 % of its live events, in one run (a possible site-wide notice). Each held label is
+an entry of field cancel_notice (reason cancel_notice_held, its own group per row). Release them with
+    ./.venv/bin/python tools/held_changes.py approve --source N --field cancel_notice [--apply]
+which writes each label exactly as the nightly read would have (database.set_cancel_notice: the column + its flag), only while
+the row still holds the value it was held over; reject leaves them off the site (a later run that trips the brake again does
+not record the same label again; a run under the limit shows labels as usual).
+
 `list` prints values on YOUR terminal only - never run it inside a GitHub Actions job (the repo and its logs are public).
 """
 from __future__ import annotations
@@ -80,7 +88,9 @@ def describe(r: Dict[str, Any], dup_of: Optional[Any] = None) -> str:
     else:
         change = f"{_short(r.get('old_value'))} -> {_short(nv.get('written', nv.get('proposed')))}"
     tied = f" (held with {nv['tied_to']})" if nv.get("tied_to") else ""
-    dup = f" DUPLICATE of #{dup_of}" if dup_of is not None else ""
+    if nv.get("cancel_brake"):
+        tied += " (possible site-wide notice" + (", shown label taken down" if nv.get("taken_down") else "") + ")"
+    dup =f" DUPLICATE of #{dup_of}" if dup_of is not None else ""
     return (f"  #{r.get('id')} run={r.get('run_id')} conf={r.get('conference_id')} {r.get('field')}{tied}: {change} "
             f"[{r.get('reason_code')}] held {_age(r)} ago{dup}")
 

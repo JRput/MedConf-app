@@ -34,7 +34,9 @@ source is enforced (DATA_CONTRACT_SOURCES) and not blocked/unreachable; good-des
 previous health row. AMBER: last run blocked/unreachable/partial; accuracy < 95 %; any open gating contradiction;
 freshness max > 10 days on a non-enforced source; good-description share < 50 %; any flag kept unconfirmed for 7+ days
 (OR-TD: amber, never red); D3-T1: any live row kept on a cancellation notice (conferences.cancel_notice set; listed in
-the report with its sentence - amber, never red). GREEN otherwise.
+the report with its sentence - amber, never red); D4-BRK: any cancellation label held by the label brake (a possible
+site-wide notice: optional payload key `cancel_notice_held` {n, sentences}; amber with the count, never red; these held
+entries are not counted in the RD4 reason). GREEN otherwise.
 
 Weekly (Monday UTC, or --weekly): one in-app notification (type 'source_health') to every admin (user_profiles.is_admin):
 "N sources red, M amber" with the path /admin/sources in the body. Idempotent per ISO week: the body starts with a
@@ -114,7 +116,12 @@ PAYLOAD_SCHEMA: dict = {
 # reader are unchanged). `venue` = the venue-specificity metric + its alarms (shape.venue_metrics / venue_alarms).
 OPTIONAL_SCHEMA: dict = {"venue": ("n", "named", "named_pct", "median_words", "shortened_recent", "alarms"),
                          # D3-T1: live rows whose page shows a cancellation notice (present only when the source has one)
-                         "cancel_notices": ("n", "rows")}
+                         "cancel_notices": ("n", "rows"),
+                         # D4-BRK: cancellation labels the label brake holds for the owner (possible site-wide notice)
+                         "cancel_notice_held": ("n", "sentences")}
+CANCEL_HOLD_FIELD = "cancel_notice"
+CANCEL_HOLD_REASON = "cancel_notice_held"            # == database.CANCEL_HOLD_REASON (no database import here)
+CANCEL_HOLD_SENTENCES_MAX = 3
 # D3-T1 (owner 2026-12-13): a live row with conferences.cancel_notice set was KEPT live on a cancellation notice (banner /
 # body sentence). Listed per source; the source is at least AMBER (never red for this) until the notice goes away or the
 # owner archives the event.
@@ -268,6 +275,10 @@ def rag_for(p: dict, *, enforced: bool, held: Optional[dict] = None) -> tuple[st
         ids = [r.get("conference_id") for r in cn.get("rows") or []]
         shown = ", ".join(f"#{i}" for i in ids[:4]) + (f" +{cn['n'] - 4}" if cn["n"] > 4 else "")
         amber.append(f"{cn['n']} live row(s) kept on a cancellation notice ({shown}): check the event page")
+    ch = p.get("cancel_notice_held") or {}
+    if ch.get("n"):
+        amber.append(f"CANCEL NOTICE HELD — possible site-wide notice: {ch['n']} cancellation label(s) held (not shown): "
+                     f"approve or reject with tools/held_changes.py --field cancel_notice")
     if red:
         return "red", red + amber
     if amber:
@@ -290,7 +301,8 @@ def build_payloads(sources: list[dict], confs: list[dict], sessions: list[dict],
                    now: datetime, enforced: Callable[[int], bool] = cov.contract_on, flags: Optional[list[dict]] = None,
                    flags_note: Optional[str] = None, held: Optional[dict] = None, venue_metric: bool = False,
                    venue_history: Optional[dict] = None, venue_shortened: Optional[dict] = None,
-                   cancel_notices: Optional[list[dict]] = None) -> dict[int, dict]:
+                   cancel_notices: Optional[list[dict]] = None,
+                   cancel_holds: Optional[dict] = None) -> dict[int, dict]:
     """Pure assembly of {source_id: payload}; rag and rag_reasons included. `flags` = contract_flags rows (None = table
     missing/unread: every source gets zeros plus `flags_note`); flags of events that are not live are ignored.
     VP4: `venue_metric=True` adds the optional `venue` object (metric + alarms vs `venue_history[source_id]`, the earlier nights'
@@ -358,6 +370,10 @@ def build_payloads(sources: list[dict], confs: list[dict], sessions: list[dict],
             p["cancel_notices"] = {"n": len(rows_n), "rows": [
                 {"conference_id": c.get("id"), "title": (c.get("conference_name") or "")[:120],
                  "notice": str(c.get("cancel_notice") or "")[:300]} for c in rows_n[:CANCEL_NOTICE_ROWS_MAX]]}
+        ch = (cancel_holds or {}).get(sid)
+        if ch and ch.get("n"):
+            p["cancel_notice_held"] = {"n": int(ch["n"]),
+                                       "sentences": [str(x)[:300] for x in (ch.get("sentences") or [])][:CANCEL_HOLD_SENTENCES_MAX]}
         p["rag"], p["rag_reasons"] = rag_for(p, enforced=enforced(sid), held=(held or {}).get(sid))
         out[sid] = p
     return out
@@ -420,9 +436,44 @@ def load_held(client) -> dict:
         return {}
     out: dict = defaultdict(lambda: defaultdict(int))
     for r in rows:
-        if r.get("held_at") and not r.get("decided_at"):
-            out[r.get("source_id")][r.get("field")] += 1
+        if r.get("held_at") and not r.get("decided_at") and r.get("field") != CANCEL_HOLD_FIELD:
+            out[r.get("source_id")][r.get("field")] += 1        # D4-BRK: held labels have their own reason (load_cancel_holds)
     return {sid: dict(v) for sid, v in out.items()}
+
+
+def load_cancel_holds(client) -> dict:
+    """D4-BRK: {source_id: {"n": events, "sentences": [...]}} of the cancellation labels the label brake holds for the owner
+    (open held entries, field cancel_notice). Fails soft: {} when the held columns are missing or unreadable."""
+    try:
+        import quarantine
+        if not quarantine.held_available(client):
+            return {}
+        rows = quarantine._paged(lambda: client.table(quarantine.TABLE)
+                                 .select("id,source_id,conference_id,field,reason_code,new_value,held_at,decided_at")
+                                 .not_.is_("held_at", "null").is_("decided_at", "null").eq("field", CANCEL_HOLD_FIELD))
+    except Exception as e:  # noqa: BLE001
+        logger.warning("held cancellation labels unreadable: %s", type(e).__name__)
+        return {}
+    return cancel_holds_summary(rows)
+
+
+def cancel_holds_summary(rows: list[dict]) -> dict:
+    """Pure: open held cancellation-label entries -> {source_id: {"n": distinct events, "sentences": [most frequent first]}}."""
+    events: dict = defaultdict(set)
+    sentences: dict = defaultdict(lambda: defaultdict(int))
+    for r in rows or []:
+        if not r.get("held_at") or r.get("decided_at") or r.get("field") != CANCEL_HOLD_FIELD:
+            continue
+        if r.get("reason_code") != CANCEL_HOLD_REASON:
+            continue
+        sid = r.get("source_id")
+        events[sid].add(r.get("conference_id"))
+        nv = r.get("new_value") if isinstance(r.get("new_value"), dict) else {}
+        s = str(nv.get("proposed") or "").strip()
+        if s:
+            sentences[sid][s] += 1
+    return {sid: {"n": len(ids), "sentences": [s for s, _ in sorted(sentences[sid].items(), key=lambda kv: (-kv[1], kv[0]))]}
+            for sid, ids in events.items()}
 
 
 def load_venue_shortenings(client, days: int = 2) -> dict:
@@ -473,7 +524,8 @@ def load_inputs(client, source_ids: Optional[list[int]], today: date) -> dict:
             vhist[r["source_id"]].append(vm)
     return {"venue_history": dict(vhist), "venue_shortened": load_venue_shortenings(client), "sources": sources, "confs": confs, "sessions": sessions, "tiers": tiers, "logs": logs, "checks": checks,
             "contra": contra, "shapes": shapes, "previous": previous, "flags": flags, "flags_note": flags_note,
-            "held": load_held(client), "cancel_notices": notices, "cancel_notices_note": notices_note}
+            "held": load_held(client), "cancel_notices": notices, "cancel_notices_note": notices_note,
+            "cancel_holds": load_cancel_holds(client)}
 
 
 FLAG_MARKER_RE = re.compile(r"^\[\d{4}-\d{2}-\d{2} flags\]")
@@ -578,6 +630,15 @@ def render_markdown(day: str, payloads: dict, dry_run: bool, stored: str, weekly
             esc = lambda v: str(v or "").replace("|", "/")  # noqa: E731
             lines.append(f"| {sid} | {r['conference_id']} | {esc(r['title'])[:80]} | {esc(r['notice'])[:160]} |")
         lines.append("")
+    held_rows = [(sid, p["cancel_notice_held"]) for sid, p in sorted(payloads.items()) if (p.get("cancel_notice_held") or {}).get("n")]
+    if held_rows:
+        lines += [f"Cancellation labels HELD (possible site-wide notice, not shown): {sum(h['n'] for _, h in held_rows)} "
+                  f"on {len(held_rows)} source(s) - approve / reject with tools/held_changes.py --field cancel_notice", "",
+                  "| source | held | sentence |", "|---|---|---|"]
+        for sid, h in held_rows:
+            s = str((h.get("sentences") or ["?"])[0]).replace("|", "/")[:120]
+            lines.append(f"| {sid} | {h['n']} | {s} |")
+        lines.append("")
     lines += ["| id | source | rag | live | sessions | fresh med/max d | accuracy 7n | open contradictions | flags 7d+/open | desc ok | last run | reasons |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     order = {"red": 0, "amber": 1, "green": 2, "grey": 3}
@@ -599,7 +660,8 @@ def run(client, *, dry_run: bool, weekly: bool, out_dir: Path, source_ids: Optio
     payloads = build_payloads(d["sources"], d["confs"], d["sessions"], d["tiers"], d["logs"], d["checks"], d["contra"],
                               d["shapes"], d["previous"], today, now, flags=d.get("flags"), flags_note=d.get("flags_note"),
                               held=d.get("held"), venue_metric=True, venue_history=d.get("venue_history"),
-                              venue_shortened=d.get("venue_shortened"), cancel_notices=d.get("cancel_notices"))
+                              venue_shortened=d.get("venue_shortened"), cancel_notices=d.get("cancel_notices"),
+                              cancel_holds=d.get("cancel_holds"))
     store = acc.Store(client, dry_run=dry_run)
     store.upsert_source_health([store.health_row(sid, today, p["rag"], p, now) for sid, p in payloads.items()])
     if dry_run:
