@@ -94,7 +94,7 @@ class Q:
         self.filters = []
 
     def select(self, *a, **k): return self
-    def order(self, *a, **k): return self
+    def order(self, *a, **k): self.db.orders.append((self.table, a)); return self
     def insert(self, row): self.op, self.row = "insert", row; return self
     def update(self, row): self.op, self.row = "update", row; return self
     def eq(self, k, v): self.filters.append(("eq", k, v)); return self
@@ -178,8 +178,8 @@ def iso(dt):
 class FakeDB:
     def __init__(self):
         self.rows = {"notification_preferences": [], "user_profiles": [], "conferences": [], "directory_events": [],
-                     "user_follows": [], "saved_searches": []}
-        self.calls, self.inserts, self.updates = [], [], []
+                     "user_follows": [], "saved_searches": [], "notifications": []}
+        self.calls, self.inserts, self.updates, self.orders = [], [], [], []
         self.raise_on = {}
         self.no_sections_column = False
         self.no_extras_column = False
@@ -187,8 +187,9 @@ class FakeDB:
     def table(self, name):
         return Table(self, name)
 
-    def user(self, uid, specialty=None, watermark=None, extras=None):
-        self.rows["notification_preferences"].append({"id": uid, "email_new_conferences": True})
+    def user(self, uid, specialty=None, watermark=None, extras=None, prefs=True):
+        if prefs is not None:
+            self.rows["notification_preferences"].append({"id": uid, "email_new_conferences": prefs})
         p = {"id": uid, "specialty": specialty, "last_specialty_alert_at": watermark}
         if extras is not None:
             p["extra_specialties"] = extras
@@ -238,7 +239,8 @@ def test_next_run_after_the_watermark_sends_nothing_new():
     db = FakeDB()
     db.user(UID, specialty=None, watermark=iso(NOW - timedelta(hours=1)))
     db.rows["user_follows"].append({"user_id": UID, "society_code": "ESMO", "created_at": iso(NOW - timedelta(days=3))})
-    db.event(1, "ESMO", NOW - timedelta(hours=5))  # older than the watermark
+    db.event(1, "ESMO", NOW - timedelta(hours=5))  # older than the watermark, but already alerted
+    db.rows["notifications"].append({"id": 1, "user_id": UID, "conference_ids": [1], "created_at": iso(NOW - timedelta(hours=1))})
     f.fire_alerts(db)
     assert notif(db) == []
 
@@ -322,7 +324,8 @@ def test_saved_search_uses_the_directory_spec_and_its_own_bound():
     db.rows["saved_searches"].append({"id": "s-9", "user_id": UID, "name": "x", "query": "q=lung&society=BTOG&datePreset=this-year",
                                       "created_at": iso(created), "last_alerted_at": iso(alerted)})
     db.event(1, "BTOG", NOW - timedelta(hours=1))
-    db.event(2, "BTOG", NOW - timedelta(hours=20))  # before last_alerted_at -> out
+    db.event(2, "BTOG", NOW - timedelta(hours=20))  # already alerted (earlier notification) -> out
+    db.rows["notifications"].append({"id": 7, "user_id": UID, "conference_ids": [2], "created_at": iso(alerted)})
     f.fire_alerts(db)
     (row,) = notif(db)
     assert row["conference_ids"] == [1]
@@ -330,7 +333,7 @@ def test_saved_search_uses_the_directory_spec_and_its_own_bound():
     assert ("in", "society", ["BTOG"]) in q
     assert ("filter", "search_vector", "wfts(english)", "lung") in q
     assert any(flt[0] == "lte" and flt[1] == "start_date" for flt in q)
-    assert ("gt", "created_at", alerted.isoformat()) in q
+    assert any(flt[0] == "gt" and flt[1] == "created_at" for flt in q)
 
 
 # ---------------------------------------------------------------- refusals, privacy, robustness
@@ -421,3 +424,105 @@ def test_build_notification_dedupes_and_counts_every_id():
     assert note["title"] == "2 new courses for you"
     assert [s["kind"] for s in note["sections"]] == ["society", "saved_search"]
     assert f.build_notification([]) is None
+
+
+# ---------------------------------------------------------------- E3-FX1
+
+def _search(db, sid="s-1", query="society=BTOG", name="Mine", created=None):
+    db.rows["saved_searches"].append({"id": sid, "user_id": UID, "name": name, "query": query,
+                                      "created_at": iso(created or NOW - timedelta(days=30)), "last_alerted_at": None})
+
+
+def test_m1_event_filled_after_the_watermark_is_still_alerted_once():
+    db = FakeDB()
+    db.user(UID, specialty=None, watermark=iso(NOW - timedelta(hours=2)))   # watermark moved past the event's created_at
+    _search(db)
+    db.rows["user_follows"].append({"user_id": UID, "society_code": "ESMO", "created_at": iso(NOW - timedelta(days=30))})
+    db.event(1, "BTOG", NOW - timedelta(hours=6))
+    db.event(2, "ESMO", NOW - timedelta(hours=6))
+    db.event(3, "BTOG", NOW - timedelta(days=9))     # outside the 7-day look-back -> out
+    f.fire_alerts(db)
+    (row,) = notif(db)
+    assert sorted(row["conference_ids"]) == [1, 2]
+    # the next night: those ids are in the user's notifications now -> no duplicate
+    db.rows["notifications"].append({"id": 1, "user_id": UID, "conference_ids": row["conference_ids"],
+                                     "created_at": iso(NOW)})
+    before = len(notif(db))
+    f.fire_alerts(db)
+    assert len(notif(db)) == before
+
+
+def test_m1_never_before_the_search_or_follow_itself():
+    db = FakeDB()
+    db.user(UID, specialty=None)
+    _search(db, created=NOW - timedelta(hours=1))
+    db.rows["user_follows"].append({"user_id": UID, "society_code": "ESMO", "created_at": iso(NOW - timedelta(hours=1))})
+    db.event(1, "BTOG", NOW - timedelta(hours=5))
+    db.event(2, "ESMO", NOW - timedelta(hours=5))
+    f.fire_alerts(db)
+    assert notif(db) == []
+
+
+def test_m1_other_users_notifications_do_not_suppress():
+    db = FakeDB()
+    db.user(UID, specialty=None)
+    _search(db)
+    db.event(1, "BTOG", NOW - timedelta(hours=6))
+    db.rows["notifications"].append({"id": 1, "user_id": "someone-else", "conference_ids": [1], "created_at": iso(NOW)})
+    f.fire_alerts(db)
+    assert [r["conference_ids"] for r in notif(db)] == [[1]]
+
+
+def test_m2_missing_preferences_row_is_opted_in_but_false_stays_off():
+    db = FakeDB()
+    other = "99999999-2222-3333-4444-555555555555"
+    db.user(UID, specialty="oncology", prefs=None)       # no preferences row
+    db.user(other, specialty="oncology", prefs=False)    # explicitly off
+    db.event(1, "ASCO", NOW - timedelta(hours=1))
+    f.fire_alerts(db)
+    assert [r["user_id"] for r in notif(db)] == [UID]
+
+
+def test_low1_sections_are_bounded_and_fit_the_16kb_check():
+    long = "x" * 400
+    sections = [{"kind": "saved_search", "label": long, "key": "q=" + long * 3, "id": f"s{i}",
+                 "rows": [{"id": j, "conference_name": long, "event_type": "conference"} for j in range(5)]}
+                for i in range(10)]
+    note = f.build_notification(sections)
+    assert all(len(s["label"]) <= 120 and len(s["key"]) <= 500 for s in note["sections"])
+    assert all(len(n) <= 120 and len(s["names"]) <= 3 for s in note["sections"] for n in s["names"])
+    assert len(json.dumps(note["sections"], ensure_ascii=False).encode()) < 16000
+
+
+def test_low1_check_violation_retries_without_sections(capsys):
+    db = FakeDB()
+    db.user(UID, specialty="oncology")
+    db.event(1, "ASCO", NOW - timedelta(hours=1))
+    real = Q.execute
+
+    def execute(self):
+        if self.op == "insert" and self.table == "notifications" and "sections" in self.row:
+            raise MissingError("{'code': '23514', 'message': 'new row violates check constraint \"notifications_sections_check\"'}")
+        return real(self)
+    Q.execute = execute
+    try:
+        summary = f.fire_alerts(db)
+    finally:
+        Q.execute = real
+    out = capsys.readouterr().out
+    (row,) = notif(db)
+    assert "sections" not in row and row["conference_ids"] == [1]
+    assert summary["errors"] == 0 and summary["alerts"] == 1
+    assert "23514" in out and UID not in out and "11111111" in out
+    assert any(t == "user_profiles" for t, _, _ in db.updates)   # watermark still moves
+
+
+def test_low2_paged_reads_have_a_stable_order():
+    db = FakeDB()
+    db.user(UID, specialty="oncology")
+    f.fire_alerts(db)
+    orders = {}
+    for table, args in db.orders:
+        orders.setdefault(table, []).append(args)
+    assert orders["user_follows"] == [("user_id",), ("society_code",)]
+    assert orders["saved_searches"] == [("user_id",), ("id",)]

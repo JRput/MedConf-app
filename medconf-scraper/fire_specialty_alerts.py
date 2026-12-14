@@ -51,6 +51,12 @@ saved_searches, user_profiles.extra_specialties, notifications.sections) are
 treated as empty / absent; any OTHER read failure stops the run before a
 single write (so no watermark moves past events that were never checked).
 
+Follows and saved searches re-check events created in the last LOOKBACK_DAYS (7) days
+(never before the follow / search itself) and drop ids already in the user's recent
+notifications.conference_ids, so events whose fields are filled after the scrape are still
+caught and nothing is alerted twice. A user with no notification_preferences row counts as
+opted in; only email_new_conferences = false opts out.
+
 In-app only — no emails. The run log is public (public repository): user
 ids are printed as 8 characters, and no saved-search name, query or society
 choice is ever printed.
@@ -85,6 +91,13 @@ IN_CHUNK = 200  # ids per .in_() filter (URL length)
 NON_CLINICAL_SPECIALTY = "leadership-management"
 MAX_EXTRA_SPECIALTIES = 3  # UX brief E section 1
 MAX_SECTION_NAMES = 3
+# Follows / saved searches re-check events created in this look-back window (events whose price / region /
+# abstract fields are filled after the 01:41 scrape only match later) and skip ids already alerted to the user.
+LOOKBACK_DAYS = 7
+# notifications_sections_check caps pg_column_size(sections) at 16 kB: bound what goes in.
+MAX_NAME_CHARS = 120
+MAX_KEY_CHARS = 500
+MAX_KEY_ITEMS = 20
 DIRECTORY_COLS = "id, conference_name, event_type, society, created_at"
 
 
@@ -343,6 +356,17 @@ def _section_line(section: dict) -> str:
     return f"{head}: {names}"
 
 
+def _clip(text, limit: int) -> str:
+    text = str(text)
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
+def _public_key(key):
+    if isinstance(key, list):
+        return [_clip(k, MAX_NAME_CHARS) for k in key[:MAX_KEY_ITEMS]]
+    return _clip(key, MAX_KEY_CHARS)
+
+
 def build_notification(sections: list) -> Optional[dict]:
     """title / body / conference_ids / sections for one user's run, or None when nothing matched."""
     sections = [s for s in sections if s["rows"]]
@@ -361,10 +385,10 @@ def build_notification(sections: list) -> Optional[dict]:
     for s in sections:
         item = {
             "kind": s["kind"],
-            "label": s["label"],
-            "key": s["key"],
+            "label": _clip(s["label"], MAX_NAME_CHARS),
+            "key": _public_key(s["key"]),
             "count": len(s["rows"]),
-            "names": [r["conference_name"] for r in s["rows"][:MAX_SECTION_NAMES]],
+            "names": [_clip(r["conference_name"], MAX_NAME_CHARS) for r in s["rows"][:MAX_SECTION_NAMES]],
         }
         if s.get("id"):
             item["id"] = s["id"]
@@ -465,7 +489,9 @@ def _fetch_directory(sb, ops: list, after: Optional[datetime]) -> list:
         start += PAGE_SIZE
 
 
-def _paged_in(sb, table: str, cols: str, col: str, ids: list, extra=None) -> list:
+def _paged_in(sb, table: str, cols: str, col: str, ids: list, extra=None, order=None) -> list:
+    """`.in_()` chunks, each paged with .range() under a STABLE order (a page boundary must not skip / repeat rows)."""
+    order = tuple(order or (col,))
     out: list = []
     for i in range(0, len(ids), IN_CHUNK):
         chunk = ids[i:i + IN_CHUNK]
@@ -474,6 +500,8 @@ def _paged_in(sb, table: str, cols: str, col: str, ids: list, extra=None) -> lis
             q = sb.table(table).select(cols).in_(col, chunk)
             if extra:
                 q = extra(q)
+            for o in order:
+                q = q.order(o)
             page = q.range(start, start + PAGE_SIZE - 1).execute().data or []
             out.extend(page)
             if len(page) < PAGE_SIZE:
@@ -543,12 +571,14 @@ def _specialty_section(sb, values: list, watermark: Optional[str], uid: str) -> 
     return {"kind": "specialty", "label": ", ".join(labels), "key": keys, "rows": rows}
 
 
-def _society_section(sb, follows: list, watermark: Optional[str], wants_nc: bool) -> Optional[dict]:
+def _society_section(sb, follows: list, watermark, wants_nc: bool, window_start=None, alerted=None) -> Optional[dict]:
+    """`window_start` given = look-back mode: events created since max(follow, window_start) minus `alerted` ids;
+    otherwise the plain watermark bound."""
     if not follows:
         return None
     bound = {}
     for f in follows:
-        bound[f["society_code"]] = _latest(watermark, f.get("created_at"))
+        bound[f["society_code"]] = _latest(window_start if window_start else watermark, f.get("created_at"))
     ops = [["in", "society", sorted(bound)]]
     if not wants_nc:
         ops.append(["eq", "is_non_clinical", False])
@@ -557,6 +587,8 @@ def _society_section(sb, follows: list, watermark: Optional[str], wants_nc: bool
     for r in _fetch_directory(sb, ops, earliest):
         b = bound.get(r.get("society"))
         created = _ts(r.get("created_at"))
+        if r["id"] in (alerted or ()):
+            continue
         if b is None or (created and created > b):
             rows.append(r)
     if not rows:
@@ -573,40 +605,70 @@ def fire_alerts(sb, dry_run: bool = False, today: Optional[date] = None) -> dict
     now_iso = now.isoformat()
     today = today or now.date()
 
-    # Opted-in users (paged: PostgREST returns at most 1000 rows per request).
-    user_ids, start = [], 0
+    # In-app alerts are ON unless the user switched them off: a missing notification_preferences row counts as
+    # opted in (the settings page shows it ON and the Follow / Save toasts promise alerts); only an explicit
+    # email_new_conferences = false row opts out. In-app only — no email path here.
+    opted_out, start = set(), 0
     while True:
         page = sb.table("notification_preferences") \
             .select("id, email_new_conferences") \
-            .eq("email_new_conferences", True) \
+            .eq("email_new_conferences", False) \
+            .order("id") \
             .range(start, start + PAGE_SIZE - 1) \
             .execute().data or []
-        user_ids.extend(u["id"] for u in page)
+        opted_out.update(u["id"] for u in page if u.get("email_new_conferences") is False)
         if len(page) < PAGE_SIZE:
             break
         start += PAGE_SIZE
+    profiles, start = [], 0
+    while True:
+        page = sb.table("user_profiles") \
+            .select("id, specialty, last_specialty_alert_at") \
+            .order("id") \
+            .range(start, start + PAGE_SIZE - 1) \
+            .execute().data or []
+        profiles.extend(page)
+        if len(page) < PAGE_SIZE:
+            break
+        start += PAGE_SIZE
+    profiles = [p for p in profiles if p.get("id") and p["id"] not in opted_out]
+    user_ids = [p["id"] for p in profiles]
     if not user_ids:
         print("No opted-in users.")
         return {"users": 0, "alerts": 0, "matches": 0, "errors": 0, "skipped_searches": 0}
 
+    window_start = now - timedelta(days=LOOKBACK_DAYS)
     # Every read happens before any write: a failure here stops the run with no watermark moved.
     try:
-        profiles = _paged_in(sb, "user_profiles", "id, specialty, last_specialty_alert_at", "id", user_ids)
         extras_rows, _ = _load_optional(
             "user_profiles.extra_specialties",
             lambda: _paged_in(sb, "user_profiles", "id, extra_specialties", "id", user_ids),
         )
         follow_rows, _ = _load_optional(
             "user_follows",
-            lambda: _paged_in(sb, "user_follows", "user_id, society_code, created_at", "user_id", user_ids),
+            lambda: _paged_in(sb, "user_follows", "user_id, society_code, created_at", "user_id", user_ids,
+                               order=("user_id", "society_code")),
         )
         search_rows, _ = _load_optional(
             "saved_searches",
-            lambda: _paged_in(sb, "saved_searches", "id, user_id, name, query, created_at, last_alerted_at", "user_id", user_ids),
+            lambda: _paged_in(sb, "saved_searches", "id, user_id, name, query, created_at, last_alerted_at", "user_id", user_ids,
+                               order=("user_id", "id")),
+        )
+        notif_rows, notif_ok = _load_optional(
+            "notifications.conference_ids",
+            lambda: _paged_in(sb, "notifications", "user_id, conference_ids, created_at", "user_id", user_ids,
+                              extra=lambda q: q.gt("created_at", window_start.isoformat()),
+                              order=("user_id", "created_at", "id")),
         )
     except Exception as e:  # noqa: BLE001
         print(f"Could not load users / follows / saved searches ({type(e).__name__}); nothing sent, no watermark moved.")
         return {"users": 0, "alerts": 0, "matches": 0, "errors": 1, "skipped_searches": 0}
+
+    # Ids already alerted to each user inside the window (any section kind) -> never alerted twice across nights.
+    alerted_ids: dict = {}
+    for r in notif_rows:
+        if isinstance(r, dict) and r.get("user_id") and isinstance(r.get("conference_ids"), list):
+            alerted_ids.setdefault(r["user_id"], set()).update(i for i in r["conference_ids"] if isinstance(i, int))
 
     extras = {r["id"]: r.get("extra_specialties") for r in extras_rows if isinstance(r, dict) and r.get("id")}
     follows: dict = {}
@@ -643,7 +705,8 @@ def fire_alerts(sb, dry_run: bool = False, today: Optional[date] = None) -> dict
             s = _specialty_section(sb, spec_values, watermark, uid) if spec_values else None
             if s:
                 sections.append(s)
-            s = _society_section(sb, follows.get(uid, []), watermark, wants_nc)
+            s = _society_section(sb, follows.get(uid, []), watermark, wants_nc,
+                                window_start if notif_ok else None, alerted_ids.get(uid, set()))
             if s:
                 sections.append(s)
             for ss in sorted(searches.get(uid, []), key=lambda r: str(r.get("created_at") or "")):
@@ -657,7 +720,13 @@ def fire_alerts(sb, dry_run: bool = False, today: Optional[date] = None) -> dict
                     skipped += 1
                     print(f"  user {short_id(uid)}: a saved search was skipped (taxonomy unavailable)")
                     continue
-                rows = _fetch_directory(sb, ops, _latest(watermark, ss.get("created_at"), ss.get("last_alerted_at")))
+                if notif_ok:
+                    # look-back mode: the search's own creation still bounds it; dedupe replaces the watermark
+                    done = alerted_ids.get(uid, set())
+                    rows = [r for r in _fetch_directory(sb, ops, _latest(window_start, ss.get("created_at")))
+                            if r["id"] not in done]
+                else:
+                    rows = _fetch_directory(sb, ops, _latest(watermark, ss.get("created_at"), ss.get("last_alerted_at")))
                 if rows:
                     name = (ss.get("name") or "Saved search").strip() or "Saved search"
                     sections.append({"kind": "saved_search", "label": name, "key": ss["query"], "id": ss["id"], "rows": rows})
@@ -693,10 +762,13 @@ def fire_alerts(sb, dry_run: bool = False, today: Optional[date] = None) -> dict
                 try:
                     sb.table("notifications").insert({**row, "sections": note["sections"]}).execute()
                 except Exception as e:  # noqa: BLE001
-                    if not (_is_missing(e) and "sections" in str(e)):
+                    if _is_missing(e) and "sections" in str(e):
+                        sections_supported = False
+                        print("notifications.sections not available yet; alerts are written without sections.")
+                    elif "23514" in str(e) or "notifications_sections_check" in str(e):
+                        print(f"  user {short_id(uid)}: sections too large (23514); alert written without sections")
+                    else:
                         raise
-                    sections_supported = False
-                    print("notifications.sections not available yet; alerts are written without sections.")
                     sb.table("notifications").insert(row).execute()
             else:
                 sb.table("notifications").insert(row).execute()
