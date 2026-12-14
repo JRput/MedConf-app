@@ -21,6 +21,7 @@ import { AutoReminderToggles } from '@/components/settings/AutoReminderToggles'
 import { EmailToggles } from '@/components/settings/EmailToggles'
 import { SavedSearchesSection } from '@/components/settings/SavedSearchesSection'
 import { FollowedSocietiesSection } from '@/components/settings/FollowedSocietiesSection'
+import { InterestsSection } from '@/components/settings/InterestsSection'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
 import { EMAIL_ERROR, emailPrefsFromRow, emailStatus, saveEmailPref, type EmailColumn, type EmailPrefs } from '@/lib/email/status'
 import {
@@ -248,6 +249,12 @@ export default function SettingsPage() {
             </div>
           </div>
         </AccountSection>
+
+        <div id="interests" className="scroll-mt-20">
+          <AccountSection title="Interests and location">
+            {user && <InterestsSection userId={user.id} primarySpecialty={specialtySlug} />}
+          </AccountSection>
+        </div>
 
         <AccountSection title="Appearance">
           <div className="flex items-center justify-between rounded-lg border border-border bg-surface p-5">

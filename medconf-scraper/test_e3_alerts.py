@@ -526,3 +526,67 @@ def test_low2_paged_reads_have_a_stable_order():
         orders.setdefault(table, []).append(args)
     assert orders["user_follows"] == [("user_id",), ("society_code",)]
     assert orders["saved_searches"] == [("user_id",), ("id",)]
+
+# ---------------------------------------------------------------- UX brief E section 1: extra_specialties now exists
+
+def test_extra_specialties_alone_alert_a_user_without_a_main_specialty():
+    db = FakeDB()
+    db.user(UID, specialty=None, extras=["cardiology"])
+    db.event(1, "BCS", NOW - timedelta(hours=1), specialty="Cardiology")
+    db.event(2, "ASCO", NOW - timedelta(hours=1), specialty="Oncology")
+    f.fire_alerts(db)
+    (row,) = notif(db)
+    assert row["conference_ids"] == [1]
+    assert row["sections"][0]["kind"] == "specialty" and row["sections"][0]["key"] == ["cardiology"]
+
+
+def test_extra_specialties_beyond_three_other_and_duplicates_are_ignored():
+    db = FakeDB()
+    db.user(UID, specialty="oncology", extras=["oncology", "other", "cardiology", "urology", "dermatology"])
+    for i, spec in enumerate(["Oncology", "Cardiology", "Urology", "Dermatology"], start=1):
+        db.event(i, "X", NOW - timedelta(hours=1), specialty=spec)
+    f.fire_alerts(db)
+    (row,) = notif(db)
+    # at most three extras are read (as the column allows); within them the duplicate main specialty and "other" are
+    # skipped, so the stored ["oncology", "other", "cardiology", ...] adds cardiology only
+    assert row["sections"][0]["key"] == ["oncology", "cardiology"]
+    assert sorted(row["conference_ids"]) == [1, 2]
+    assert len([c for c in db.calls if c[0] == "conferences"]) == 2
+
+
+def test_three_valid_extra_specialties_each_add_a_specialty_key():
+    db = FakeDB()
+    db.user(UID, specialty="oncology", extras=["cardiology", "urology", "dermatology"])
+    for i, spec in enumerate(["Oncology", "Cardiology", "Urology", "Dermatology", "Ophthalmology"], start=1):
+        db.event(i, "X", NOW - timedelta(hours=1), specialty=spec)
+    f.fire_alerts(db)
+    (row,) = notif(db)
+    assert row["sections"][0]["key"] == ["oncology", "cardiology", "urology", "dermatology"]
+    assert sorted(row["conference_ids"]) == [1, 2, 3, 4]
+
+
+def test_leadership_management_as_an_extra_specialty_keeps_non_clinical_events():
+    db = FakeDB()
+    db.user(UID, specialty="oncology", extras=["leadership-management"])
+    db.event(1, "FMLM", NOW - timedelta(hours=1), specialty="Medical Leadership", non_clinical=True)
+    db.event(2, "ASCO", NOW - timedelta(hours=1), specialty="Oncology", non_clinical=True)
+    f.fire_alerts(db)
+    (row,) = notif(db)
+    # the leadership specialty keeps its non-clinical events; oncology still hides them
+    assert row["conference_ids"] == [1]
+    onc_q, lead_q = [c for c in db.calls if c[0] == "conferences"]
+    assert ("eq", "is_non_clinical", False) in onc_q[2]
+    assert not any(flt[0] == "eq" and flt[1] == "is_non_clinical" for flt in lead_q[2])
+
+
+def test_extra_specialties_null_or_not_a_list_is_tolerated():
+    for extras in (None, "cardiology", [None, 3]):
+        db = FakeDB()
+        db.user(UID, specialty="oncology")
+        db.rows["user_profiles"][0]["extra_specialties"] = extras
+        db.event(1, "ASCO", NOW - timedelta(hours=1), specialty="Oncology")
+        db.event(2, "BCS", NOW - timedelta(hours=1), specialty="Cardiology")
+        summary = f.fire_alerts(db)
+        assert summary["errors"] == 0
+        (row,) = notif(db)
+        assert row["conference_ids"] == [1]
