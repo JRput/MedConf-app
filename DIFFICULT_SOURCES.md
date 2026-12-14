@@ -6,6 +6,44 @@ Background: GitHub's hosted-runner IP range is challenged by Cloudflare/Wordfenc
 
 ---
 
+## Difficult sources — status table (2026-12-14)
+
+One table, every registered source that is runner-blocked, read through the alternate browser profile (ALT_PROFILE), refused by robots.txt / site terms, or members-only. Sorted by id. Read-only audit; no workaround was added.
+
+| id | source | difficulty | live events | last successful read (UTC date) | route used now | possible public replacement (feed/API/iCal/sitemap — or "none found") |
+|---|---|---|---|---|---|---|
+| 1 | RCGP | members-only (some fees behind member login) | 185 | 2026-12-14 | GitHub runner, public pages only; member-only fees stay absent | none found |
+| 40 | RCoA | runner-blocked; ALT_PROFILE (Cloudflare) | 12 | 2026-09-28 (last run failed) | inactive (not scraped; events stay listed until their date passes) | none found (`/sitemap.xml` answered 403 to a plain request) |
+| 41 | FICM | ALT_PROFILE | 5 | 2026-12-14 | GitHub runner, fresh ALT_PROFILE browser context per page | none found (`/sitemap.xml` 403; robots.txt only carries Cloudflare AI content-signal rules) |
+| 42 | ARVO Annual Meeting | runner-blocked (12 of 20 runs in 14 days); ALT_PROFILE | 1 | 2026-12-14 (`partial`) | GitHub runner with ALT_PROFILE rotation; no local worker installed | robots.txt lists `/annual-meeting/sitemaps-1-sitemap.xml` (URL list only; `/sitemap.xml` itself 403); one event a year, manual yearly entry |
+| 43 | IAS | ALT_PROFILE | 3 | 2026-12-14 | GitHub runner, ALT_PROFILE rotation | none found (`/sitemap.xml` 403) |
+| 44 | MDDUS | ALT_PROFILE | 35 | 2026-12-14 | GitHub runner, ALT_PROFILE rotation | robots.txt names `/sitemap.xml` but it answered 403 to a plain request; none found |
+| 53 | Advance HE | runner-blocked (HTML pages; 13 of 22 runs blocked in 14 days) | 103 | 2026-12-14 | GitHub runner via the site's public WordPress REST API (`/wp-json/wp/v2/events`); no browser, no ALT_PROFILE | Already the route in use; per-event ICS `/wp-json/advance-he/v1/events/<id>/ics` also exists |
+| 69 | ERA (European Renal Association) | runner-blocked (20 of 20 runs; also a home IP) | 4 | 2026-11-20 | GitHub runner; blocked nightly, nothing read | none found (`/sitemap.xml` 403) |
+| 71 | Derma Medical | ALT_PROFILE | 13 | 2026-12-14 | GitHub runner, ALT_PROFILE rotation | Public Yoast sitemap index (200) with `events-sitemap.xml` and `product-sitemap.xml` (URL lists only, no dates or prices) |
+| 72 | BIASP (UK Stroke Forum) | runner-blocked | 2 | 2026-10-09 (last run failed) | inactive | sitemaps list posts/pages only, no events sitemap; manual yearly entry |
+| 78 | ARRS | members-only (listing `upcoming_events.aspx` gated) | 3 | 2026-11-04 | GitHub runner; `failed` nightly (20 of 20 runs) | none found (`/Sitemap.aspx` disallowed in robots.txt, `/sitemap.xml` 404) |
+| 106 | AAO Annual Meeting | runner-blocked (403 at the 2026 probe) | 0 | never run | inactive | `/sitemap.xml` (public, 200, URL list; robots allows) — would need a check for annual-meeting pages |
+| 140 | AAN | robots-refused / terms (terms forbid automated access and AI use; robots blocks AI crawlers) | 0 | never run | inactive (owner excluded 2026-10-23) | none found (not fetched) |
+| 141 | AAD | robots-refused / terms (terms forbid AI use) | 0 | never run | inactive (owner excluded 2026-10-23) | none found (not fetched) |
+| 142 | CNS | robots-refused / terms (terms forbid AI use) | 0 | never run | inactive (owner excluded 2026-10-23) | none found (not fetched) |
+| 147 | AAP National Conference | runner-blocked (8 of 20 runs; also a home IP on 11 Dec) | 1 | 2026-12-14 | GitHub runner | `/sitemap.xml` is public (pages and categories only, no events list); manual yearly entry |
+| 150 | BSPED Annual Meeting | robots-refused (registration host disallowed; fees absent by design) | 1 | 2026-12-14 | GitHub runner, listing only | none found (`/sitemap.xml` 404) |
+| 153 | ATS International Conference | runner-blocked (intermittent, 6 of 20 runs, tolerated as `blocked`) | 1 | 2026-12-14 | GitHub runner | public sitemap index (200) with `conference` and `events` section sitemaps (URL lists only, no dates) |
+| 157 | IMCAS | robots-refused (registration host disallowed; fees absent by design) | 4 | 2026-12-14 | GitHub runner, listing only | `/sitemap.xml` (200, two sub-sitemaps) and a `/en/feed` link seen in a saved fixture (not checked for events) |
+| 159 | EANS | runner-blocked (12 of 20 runs); ALT_PROFILE (YourMembership, Cloudflare) | 19 | 2026-12-14 | GitHub runner, browser fetch with ALT_PROFILE; Register.aspx read for fees | RSS `/resource/rss/events.rss` (matched 17/17 events on 2 Dec; no end date or venue; plain `robots.txt` and sitemap both 403) |
+| 160 | ABN | runner-blocked (13 of 20 runs); ALT_PROFILE | 2 | 2026-12-14 | GitHub runner, browser fetch with ALT_PROFILE | RSS `/resource/rss/events.rss` (2/2 matched); manual entry also cheap |
+| 164 | FACE – The Aesthetic Show UK | runner-blocked (15 of 20 runs) | 0 | 2026-12-14 (between editions, verified empty) | GitHub runner | none found (`/sitemap.xml` 403, robots.txt 404) |
+| 165 | EHA Congress | robots-refused (congress.ehaweb.org `Disallow: /`; ehaweb.org read with the honest `MedConfBot` agent, owner-authorised 2026-11-14) | 1 | 2026-12-14 | GitHub runner, `MedConfBot` agent on ehaweb.org only | `/sitemap_index.xml` (200) with `congress` and `eha_meeting` sitemaps (URL lists only) |
+| 166 | HIMSS | ALT_PROFILE (named as challenge-protected in `browser.py`) | 1 | 2026-12-14 | GitHub runner, ALT_PROFILE rotation | `/sitemap_index.xml` (200; pages/posts only, no events list) |
+| 169 | Diabetes UK | robots-refused / terms (conference subsite dukpc.diabetes.org.uk barred by Haymarket terms, never fetched; `FORBIDDEN_HOSTS`) | 1 | 2026-12-14 (www listing only) | GitHub runner, www.diabetes.org.uk diary only; fees absent by design | none permitted for the subsite; www `sitemap.xml` is public but is not an events feed |
+
+**Method.** Set = `ALT_PROFILE` in `browser.py` and extractor docstrings, `FORBIDDEN_HOSTS` / robots refusals in the extractors and CLAUDE.md, the sections of this file, `scraper_sources.active = false`, and `scraper_logs` rows with `blocked` / `unreachable` in the last 14 days. Live events = `conferences` with `archived = false` per `source_id` (14 Dec). Last successful read = latest `scraper_logs.run_started_at` with status `success`, `partial` or `verified_empty` (all-time, so inactive and failing sources show their last good run). Block counts are `blocked`/`unreachable` runs out of all runs since 30 Nov. Route = code plus `CLAUDE.md` / `MISSION_BOARD_CI_DEC.md`: no MedConf launchd agent exists in `~/Library/LaunchAgents` on this Mac, so the planned local worker is NOT in place and every active source above runs on the GitHub runner (success on 14 Dec for 42/147/159/160/164 means the block is intermittent, not gone). Replacement = one plain `curl` of `/robots.txt` and `/sitemap.xml` per host on 14 Dec plus a grep of saved fixtures; sitemaps are only URL lists, never counted as event feeds. ALT_PROFILE membership for 41/43/44/71/166 and EANS/ABN/ARVO/RCoA follows section 6 and the `browser.py` comment (not re-measured).
+
+**Borderline calls (Level 2, owner may overrule).** Left OUT because blocked in at most 2 of ~20 runs and successful on 14 Dec: BTOG 14, UKIO 89 (`unreachable`), SIU 136, NHS England events 156, WFNS 161. Included though only partly affected: RCGP 1 (member-only fees on an otherwise readable site). ASTRO and AHA are blocked but have no registered source id, so they have no row (see section 3). Table dates supersede the 2026-12-08 section 6 "last read" column and the section 1 note that Advance HE (53) is read from blocked HTML pages (superseded 2026-12-14: it now reads the public REST API).
+
+---
+
 ## 1. Active sources blocked on the GitHub runner (laptop clears them)
 
 | id | Source | Site | Events | Problem | Ideas for later |
@@ -69,8 +107,63 @@ Background: GitHub's hosted-runner IP range is challenged by Cloudflare/Wordfenc
 
 ---
 
+## 6. Sources currently read by getting past a "verify you are human" check (added 2026-12-08)
+
+The main scraper (`browser.py` `ALT_PROFILE` + fresh browser contexts) gets past Cloudflare challenges on these sites. The description reader was refused the same technique by the safety check on 2026-12-06. **Owner decision 2026-12-08:** keep getting this information through each site by an above-board route and keep it checked regularly; organiser permission requests come later; unchecked events are not hidden (dated events leave when their date passes). Brief F reviews each one.
+
+| id | Source | Live events (8 Dec) | Last successful read | Above-board routes to try |
+|---|---|---|---|---|
+| 44 | MDDUS | 36 | 8 Dec | Public feed/API or iCal not behind the check; organiser permission later (owner) |
+| 41 | FICM | 5 | 8 Dec | Same; FICM shares RCoA's web platform, so one request could cover both |
+| 71 | Derma Medical | 12 | 8 Dec | Same (product/booking feed) |
+| 43 | IAS | 1 | 8 Dec | Same; one flagship meeting, so a manual yearly entry is the fallback |
+| 159 / 160 | EANS / ABN | 14 / 2 | 2 Dec / 26 Nov | Public RSS `/resource/rss/events.rss` already matched 17/17 and 2/2 events (section 1) |
+| 42 | ARVO | 1 | 5 Oct | Public route; manual yearly entry; permission later (owner) |
+| 40 | **RCoA (inactive)** | **12 still live** | **28 Sep** | Public route if one exists; organiser permission later (owner). Events stay listed until their date passes |
+| 166 | HIMSS | check | check | Named in `browser.py` as challenge-protected; confirm in Brief F |
+
 ## Suggested order when this is picked up
 1. Runner probe of the Advance HE API (`/wp-json/wp/v2/events`) and the EANS/ABN RSS feeds through the production fetch path (note: `probe_cloud_access.py` judges "ok" by HTML content shape, so a JSON/RSS reply needs its own check). If Advance HE's API clears, switch source 53 to it — biggest win (102 events).
 2. Manual yearly entries (community submission path, source 1000) for the one-event-a-year sources: AAP, ARVO, FACE, ABN, ASTRO, AHA, plus ERA/ARRS if deactivated.
 3. Emails asking for permission or a feed: Advance HE, ASTRO, ERA, EANS.
 4. Re-probe section 3 sites every few months — blocks change.
+
+---
+
+## 7. Masterlist v2 candidates (provisional, added 2026-12-11)
+
+Found during masterlist v2 research (`Conference_masterlist/masterlist_v2.csv`, batch T1-UKIE). Seen from Claude's web tools, not the GitHub runner — provisional until Claude Code runs the runner probe (`probe_cloud_access.py`) and confirms or clears each entry.
+
+| candidate_id | Source | Site | Problem | What was tried | Date | Ideas for later |
+|---|---|---|---|---|---|---|
+| MC2-0009 | BASHH (British Association for Sexual Health and HIV) | bashh.org | robots.txt unreadable to Claude tools, so event pages could not be fetched (homepage did load) | Events page and robots.txt fetch | 2026-12-11 | Runner probe of /professionals/events/; year calendar view /professionals/events/calendar/date/YYYY/?view=year |
+| MC2-0010 | BAAP (British Association of Audiovestibular Physicians) | baap.org.uk | Homepage returns a "Bot Verification" page; robots.txt itself allows all | Homepage fetch | 2026-12-11 | Runner probe; one annual conference (March) — manual yearly entry if blocked |
+| MC2-0008 | BNMS (British Nuclear Medicine Society) | bnms.org.uk | /events and robots.txt refused to Claude tools as robots-disallowed; homepage loaded | Events page, robots.txt | 2026-12-11 | Check whether the rule is agent-specific; homepage lists Spring/Autumn meetings |
+| MC2-0001 | ABCD (Association of British Clinical Diabetologists) | abcd.care | robots.txt allows all agents on /events but blocks ClaudeBot, GPTBot, CCBot, anthropic-ai site-wide | robots.txt read | 2026-12-11 | Owner decision: does an AI-crawler block exclude a source even when the fetcher is not one of those agents? |
+| MC2-0011 | British Transplantation Society | bts.org.uk | Same AI-crawler block as ABCD; all-agent rules allow events | robots.txt read | 2026-12-11 | As above |
+| MC2-0032 | BAOMS (British Association of Oral and Maxillofacial Surgeons) | baoms.org.uk | robots.txt (388 KB, LightMedia) appears to end its all-agent group with a bare `Disallow: /` — would block the whole site | robots.txt read (only first 100 KB visible to Claude tools) | 2026-12-11 | Read the full file through the production robots_gate; if confirmed, ask BAOMS or enter the ASM by hand |
+| MC2-0047 | British Glaucoma Society | britishglaucomasociety.org | robots.txt unreadable to Claude tools, so no page could be fetched | Homepage fetch | 2026-12-11 | Runner probe; one annual meeting — manual yearly entry if blocked |
+| MC2-0083 | Pathological Society of Great Britain and Ireland | pathsoc.org | robots.txt unreadable to Claude tools, so no page could be fetched | Homepage fetch | 2026-12-11 | Runner probe; find the events URL |
+| MC2-0080 / MC2-0082 | BSTI / BMUS (Capability Cloud platform) | bsti.org.uk, bmus.org | robots.txt returns a client error (BSTI) or a 404 page (BMUS); pages themselves loaded | robots.txt read | 2026-12-11 | Confirm through the production robots_gate how a missing/erroring robots.txt is treated |
+| MC2-0096 | BSPD (British Society of Paediatric Dentistry) | bspd.co.uk | Site footer carries many unrelated escort-site links — the site may be compromised | Homepage and conference page fetch | 2026-12-11 | Scraper must never follow footer links here; recheck before building; tell the society if it persists |
+| MC2-0097 | British Endodontic Society | britishendodonticsociety.org.uk | robots.txt is ~177 KB of per-URL `/events/...` disallows (LightMedia style) | robots.txt read (first 100 KB) | 2026-12-11 | Check each event URL through robots_gate before fetching |
+| MC2-R053 (was MC2-0119) | MedTribe (course booking marketplace) — owner 11 Dec: keep here for now | medtribe.com | /courses returned a client error; robots.txt blocks ClaudeBot, GPTBot, CCBot, anthropic-ai site-wide | /courses and robots.txt | 2026-12-11 | Owner call on scope (commercial platform carrying NHS-trust courses); runner probe |
+| R (deferred) | ACTA, NACCS, Primary Care Diabetes Society, British Cytopathology, Med-Tech Innovation Expo | acta.org.uk, nacc.org.uk, pcdsociety.co.uk, britishcytopathology.org, medtechinnovationexpo.com | Empty client-side shell (ACTA) or robots.txt unreadable (others) | Homepage fetch | 2026-12-11 | Runner probe; see rejected.csv (reason deferred) |
+| R (robots) | Academy of Medical Educators | medicaleducators.org | robots.txt disallows the homepage for Claude tools | Homepage fetch | 2026-12-11 | Check whether the rule is agent-specific |
+| R (deferred) | BOSTAA, British Colorectal Oncology Group | bostaa.org.uk, bcog.org.uk | robots.txt unreadable to Claude tools, so no page fetched | Homepage fetch | 2026-12-11 | Runner probe |
+| MC2-R061 | Haematology Association of Ireland | haematologyireland.ie | Served a "please wait while your request is being verified" bot check | Homepage fetch | 2026-12-11 | Runner probe; manual yearly entry if blocked |
+| R (robots) | Scottish Perioperative Medicine Society (SPOMS) | spoms.org.uk | robots.txt disallows Claude tools | Homepage fetch | 2026-12-11 | Check whether the rule is agent-specific |
+| R (deferred) | Primary Care Diabetes & Obesity Society | pcdosociety.org | Homepage renders as an empty shell (client-side) | Homepage fetch | 2026-12-11 | Browser read; conferences also run via OmniaMed (diabetesonthenet.com) |
+| R (deferred) | British Association for Psychopharmacology | bap.org.uk | Claude tools received only a 2014 stored copy | Homepage fetch | 2026-12-11 | Browser read |
+| R (deferred) | Northern Emergency Medicine Conference; Liverpool and North West Surgical Society | eventbrite.co.uk organiser pages | No own website — Eventbrite organiser page only | MedicMess lookup | 2026-12-11 | Manual yearly entry, or Eventbrite only if its terms allow |
+| MC2 rows | BSER (British Society of Emergency Radiology); Welsh Orthopaedic Society | bser.org, welshorthopaedics.org.uk | Conference dates/details only inside an image | Page fetch | 2026-12-11 | Vision extraction (vision.py) or manual entry |
+| MC2-0411 | ESVS (European Society for Vascular Surgery) | esvs.org | Events page body carries gambling/casino spam links (several languages) — site may be compromised; 2027 meeting dates (28 Sep–1 Oct, Lisbon) seen only on an aggregator, not on esvs.org | Events page fetch, re-checked by reviewer | 2026-12-11 | Do not follow off-site links from the events page; take dates from the 2027 annual-meeting page once it is published |
+| MC2-R112 / MC2-R114 | EFLM (European Federation of Clinical Chemistry and Laboratory Medicine); ESNR (European Society of Neuroradiology) | eflm.eu, esnr.org | Homepage renders as an empty client-side shell; no congress page found | Homepage fetch + one web search each | 2026-12-11 | Browser read; EuroMedLab 2027 and ESNR congress sites |
+| MC2-0444 | Fondazione IOR — ICML (International Conference on Malignant Lymphoma) | icml.ch → reg.icml.ch | Registration/abstract pages redirect to an empty app shell | Page fetch | 2026-12-11 | Browser read for fees and abstract dates |
+| MC2-0447 / MC2-0458 / MC2-0426 | EDA (European Delirium Association); ESUR; ESNM | edaconference2027.be, esur.org, neurogastro2027.org | EDA 2027 congress site unreadable twice; ESUR events page not found from the homepage; ESNM congress robots.txt unreadable | Page fetches | 2026-12-11 | Runner probe; ESUR needs a browser check for the real events URL |
+| R (T2-EU sweep) | EuGMS (European Geriatric Medicine Society) | eugms.org | www host failed; bare host served an old 2024 copy with injected spam links | Homepage fetch | 2026-12-11 | Browser read; main European geriatrics congress, worth a row |
+| R (T2-EU sweep) | European VitreoRetinal Society; SECEC-ESSSE (shoulder/elbow); EFORT trauma (efost.org) | evrs.eu, secec.org, efost.org | Domains now serve unrelated content (EVRS: gambling) — society moved or lapsed | Homepage fetch | 2026-12-11 | Find the current official domain before building |
+| R (T2-EU sweep, deferred ×39) | Browser-check list incl. EUSOMA, European Knee Society, EFAS (foot & ankle), MDS-ES, Fetal Medicine Foundation (UK-based), EMSA, European Junior Doctors, ESVM, EUVAS | see `Conference_masterlist/rejected_triage_v2/rejected_v2.csv` (reason deferred, region Europe) | Empty client-side shells, refused fetches, or guessed domains not confirmed | One fetch each, no retry | 2026-12-11 | Browser read; promote the ones with dated European congresses to rows |
+| MC2-R275 | American College of Surgeons — Clinical Congress (owner 13 Dec: keep excluded) | facs.org | Site footer "RESTRICTED USE" notice bars using ACS content in third-party tools incl. AI / machine learning without written authorisation — same class as AAN, AAD, CNS, AAO-HNSF | Footer read by subagent and re-checked by reviewer | 2026-12-13 | Owner decision; default = do not build |
+| R (T3-INTL sweep) | Lapsed or hijacked domains seen in the international sweep | alad (Latin American diabetes), iagg.info, fpconference.org (ICFP), slacip.org, iffs-reproduction.org (now casino; real: iffsreproduction.org), eapsa.org, apeg.org.au, cipp-meeting.org, wcpccs.org, paps.net, am.csaci.ca (stale + casino spam) | Domains now serve unrelated, gambling or spam content | Homepage fetch | 2026-12-13 | Never follow links from these; find the current official domain before building |
+| R (T3-INTL sweep, deferred ×68) | Browser-check list incl. ACTRIMS, CNSF, Canadian Stroke Congress, Triological, Neurocritical Care Society, NCCN, WFH, ISAKOS, USANZ, ACR (radiology) events page, ACOEM, Stroke Society of Australasia | see `Conference_masterlist/rejected_triage_v2/rejected_v2.csv` (reason deferred, region International) | robots.txt unreadable to Claude tools, empty shells, stale stored copies only, guessed domains | One fetch each, no retry | 2026-12-13 | Runner probe / browser read; promote those with dated flagships |

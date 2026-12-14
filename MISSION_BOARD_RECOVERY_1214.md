@@ -72,3 +72,11 @@ reports/remediation/learned_patterns.json (+ untracked reports).
   3. check_offlisting_rows (SCCM): nothing to apply — after the fix both "LIVE" rows (3745, 4390) judge as LIVE_SHARED (their source_url is the shared calendar) → all 11 stay live and stale.
   4. recheck_flat_prices: --no-fetch dry EXIT 0 (99 attributed, same as the ticket) → --apply EXIT 0: 23 confirmed / 64 unconfirmed / 12 unreachable → 26 events flagged (contract_flags field pricing_tiers; verified 26 rows); no price removed or changed.
 - STOP (owner): no further building until the ~18 Dec monitoring review.
+
+## Night wave (owner 2026-12-14 night) — safety only, then STOP until ~18 Dec
+**STANDING RULE (owner, binding on every writer, tool and wave; also Brief F standing rule 5):** act automatically ONLY on unambiguous evidence — a redirect, a 404/410, a fee table, a labelled fee line, structured data, a date passing. Anything that needs a wording or similarity guess is FLAGGED and REPORTED, never applied.
+| id | tier | status | write set |
+|---|---|---|---|
+| NT-1 | opus | dispatched 20:05 UTC | scraper.py guard (redirect rule only; title+date fold + "landed" rule removed), coverage_report.py "possible duplicates" (non-gating), explorer.py llm_full_context + document plain-number fallback store nothing, tests, 2 reports |
+| NT-3 | foreman | DONE | DIFFICULT_SOURCES.md committed with the owner's edits (privacy scan: no emails/ids/secrets) |
+| NT-4 | foreman | DONE | Brief F standing rule 5 + this board (backup diff: 0 lines removed) |
