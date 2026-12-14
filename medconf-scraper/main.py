@@ -162,8 +162,8 @@ def cancel_notice_lines(source_id=None) -> list:
 
 
 def cancel_hold_lines(source_id=None) -> list:
-    """D4-BRK run report: per source run whose cancellation labels the brake HELD (more than 3 events, or more than 20 % of
-    the source's live events, in one run): one "CANCEL NOTICE HELD — possible site-wide notice: source N, K events (of L
+    """D4-BRK run report: per source run whose cancellation labels the brake HELD (more than 3 events in
+    one run): one "CANCEL NOTICE HELD — possible site-wide notice: source N, K events (of L
     live; P proposed tonight, S already shown with the same sentence[, H already held]), sentence: ..." line (sentence <= 120 chars), then one line per held event and per shown label taken down (ids and
     titles only). Release with tools/held_changes.py approve --source N --field cancel_notice."""
     out = []

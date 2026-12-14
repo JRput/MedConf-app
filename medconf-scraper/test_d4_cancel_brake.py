@@ -1,7 +1,7 @@
 """D4-BRK (owner 2026-12-14): the cancellation-label brake.
 
 Owner: "Cancellation HIGH (site-wide alert strip): no more sentence fixes. Add a brake-style safety net instead: if one source
-gets 'may be cancelled' on more than 3 events, or more than 20% of its live events, in the same night, hold those labels (don't
+gets 'may be cancelled' on more than 3 events in the same night, hold those labels (don't
 show them) and list them in the nightly report as a possible site-wide notice."
 
 The detector (llm_agent.cancel_reading) is untouched. The scraper buffers a run's labels and decides at the end of the run
@@ -75,14 +75,21 @@ def label_holds(sb, open_only=True):
 
 
 # ============================================================================ the rule
-@pytest.mark.parametrize("n,live,trips", [(3, 100, False), (4, 100, True), (1, 8, False), (2, 8, True), (2, 10, False),
-                                          (3, 15, False), (3, 14, True), (1, 4, True), (1, 5, False), (1, 0, True)])
-def test_rule_more_than_3_or_more_than_20_percent_of_live(n, live, trips):
-    assert database.cancel_brake_trips(n, live) is trips
+@pytest.mark.parametrize("n,trips", [(0, False), (1, False), (2, False), (3, False), (4, True), (10, True)])
+def test_rule_only_more_than_3_labels_trip(n, trips):
+    assert database.cancel_brake_trips(n) is trips
 
 
-def test_limit_is_min_of_3_and_a_fifth_of_live():
-    assert [database.cancel_brake_limit(x) for x in (0, 4, 5, 8, 10, 15, 100)] == [0, 0, 1, 1, 2, 3, 3]
+def test_limit_is_a_flat_3():
+    assert database.CANCEL_BRAKE_MAX_EVENTS == 3 and not hasattr(database, "CANCEL_BRAKE_SHARE_DIVISOR")
+
+
+@pytest.mark.parametrize("live,n,shown_n", [(4, 1, 1), (1, 1, 1), (100, 3, 3), (200, 4, 0), (4, 4, 0)])
+def test_rt3_share_condition_dropped_end_to_end(monkeypatch, live, n, shown_n):
+    sb = world(monkeypatch, live=live)
+    run(sb, [(i, NOTE) for i in range(1, n + 1)])
+    assert len(shown(sb)) == shown_n
+    assert len(label_holds(sb)) == (n if shown_n == 0 else 0)
 
 
 # ============================================================================ above the limit: nothing shown, all held
@@ -135,15 +142,15 @@ def test_three_notices_are_all_shown_exactly_as_before(monkeypatch):
     assert main.cancel_notice_lines(14) == [f"CANCEL NOTICE source 14 #{i} 'Event {i}' ({NOTE}) [new]" for i in (1, 2, 3)]
 
 
-def test_twenty_percent_rule_on_a_small_source(monkeypatch):
+def test_small_source_shows_up_to_3_labels_and_holds_4(monkeypatch):
     sb = world(monkeypatch, live=8)
-    run(sb, [(1, NOTE), (2, NOTE)])                                            # 2 of 8 = 25 %
-    assert shown(sb) == {} and sorted(x["conference_id"] for x in label_holds(sb)) == [1, 2]
-    assert main.cancel_hold_lines(14)[0].startswith("CANCEL NOTICE HELD — possible site-wide notice: source 14, 2 events "
-                                                    "(of 8 live; 2 proposed tonight")
+    run(sb, [(1, NOTE), (2, NOTE)])                                            # 2 of 8 = 25 %: no share rule any more
+    assert shown(sb) == {1: NOTE, 2: NOTE} and label_holds(sb) == [] and main.cancel_hold_lines() == []
     sb = world(monkeypatch, live=8)
-    run(sb, [(1, NOTE)])                                                       # 1 of 8 = 12.5 %
-    assert shown(sb) == {1: NOTE} and label_holds(sb) == [] and main.cancel_hold_lines() == []
+    run(sb, [(1, NOTE), (2, NOTE), (3, NOTE), (4, NOTE)])
+    assert shown(sb) == {} and sorted(x["conference_id"] for x in label_holds(sb)) == [1, 2, 3, 4]
+    assert main.cancel_hold_lines(14)[0].startswith("CANCEL NOTICE HELD — possible site-wide notice: source 14, 4 events "
+                                                    "(of 8 live; 4 proposed tonight")
 
 
 def test_reads_without_a_notice_do_not_count_and_still_clear_at_once(monkeypatch):
@@ -277,11 +284,12 @@ def test_no_hold_record_means_nothing_written_and_nothing_taken_down(monkeypatch
     assert any(line.startswith("  ERROR: hold records not written") for line in main.cancel_hold_lines(14))
 
 
-def test_live_count_failure_holds_the_labels(monkeypatch):
+def test_live_count_failure_no_longer_decides_the_brake(monkeypatch):
+    """R-T3: the live count only feeds the report now; the trip is n > 3 alone."""
     sb = world(monkeypatch, live=100)
     monkeypatch.setattr(database, "count_live_events", lambda sid: (_ for _ in ()).throw(RuntimeError("down")))
     run(sb, [(1, NOTE)])
-    assert shown(sb) == {} and [x["conference_id"] for x in label_holds(sb)] == [1]
+    assert shown(sb) == {1: NOTE} and label_holds(sb) == []
 
 
 def test_outside_a_run_a_notice_is_written_at_once_as_d3(monkeypatch):

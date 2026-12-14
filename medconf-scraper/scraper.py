@@ -692,8 +692,8 @@ HUB_CANCEL_KEPT_FLAG = "hub_cancel_notice_kept_live_sessions"   # OB-T1 C (Level
 # D3-T1 (owner 2026-12-13): rows whose own-page read this process found a cancellation notice (kept live, cancel_notice set,
 # flagged). main.py logs one "CANCEL NOTICE source N #id '<title>' (<sentence>)" line per row in its run summary.
 CANCEL_NOTICES: List[Dict[str, Any]] = []
-# D4-BRK (owner 2026-12-14): one entry per source run whose labels the cancellation-label brake HELD (more than 3 events, or
-# more than 20 % of the source's live events, in one run): {source_id, n, live, limit, sentences, events: [{conference_id,
+# D4-BRK (owner 2026-12-14): one entry per source run whose labels the cancellation-label brake HELD (more than 3 events in
+# one run): {source_id, n, live, limit, sentences, events: [{conference_id,
 # title}], taken_down: [{conference_id, title, notice}], error}. main.py prints "CANCEL NOTICE HELD - possible site-wide
 # notice: ..." lines from it.
 CANCEL_NOTICE_HOLDS: List[Dict[str, Any]] = []
