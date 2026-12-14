@@ -3,23 +3,21 @@
 -- Prerequisites: 20261213000000 .. 20261213000005 applied (and conferences.last_detail_outcome / last_detail_attempt_at
 -- from the Brief F migration). Run as a role that can write auth.users and own the functions (the applier / postgres).
 -- Saves are inserted by that role, so the saved_at trigger keeps the back-dated saved_at values.
--- Fixtures: ONE temporary auth user, 'dryrun://d3t2h/...' conferences (all ended 40 days ago, saved while live) + one
--- course_session_history row per hub, rolled back with the transaction. gone_on is set on the fixtures the way the
+-- Fixtures: ONE temporary auth user, 'dryrun://d3t2h/...' conferences (saved 100 days ago, i.e. while live) + course
+-- session history rows for the hubs, rolled back with the transaction. gone_on is set on the fixtures the way the
 -- scraper's read bookkeeping does (first error_page read; an ok read clears it). Asserts (calendar_feed_events as anon via
--- the token, my_attendable_events and course_sessions_attendable as the user):
+-- the token, my_attendable_events and course_sessions_attendable as the user), D3-FX2 rules:
 --   column gone_on exists (date, nullable); backfill left no error_page row with a read time and no gone_on;
---   the backfill expression gives the London date of the read (23:30 UTC on a summer day = the NEXT London day)
---   archived, gone AFTER the end date                                       -> IN  (owner: attended, stays 12 months)
---   archived, gone ON the end date                                          -> OUT
---   archived, gone BEFORE the end date                                      -> OUT (cancelled before its date)
---   archived, gone BEFORE the end, a later error_page re-read moved
---     last_detail_attempt_at past the end (gone_on unchanged)               -> OUT (the D3-FX case)
---   archived, error_page, no gone_on, read time NULL                        -> OUT (safety net)
---   archived, error_page, no gone_on, read after the end                    -> OUT (safety net)
---   archived, gone before the end, then an ok read cleared gone_on          -> IN
---   archived, outcome ok                                                    -> IN  (unchanged)
---   live, error_page, gone before the end                                   -> IN  (live rows unchanged)
---   hub archived: gone after the end -> 1 session; gone before the end + later re-read -> 0 sessions
+--   backfill = LEAST(London date of the read, London date of the last ok read + 1) (23:30 UTC on a summer day = the NEXT
+--   London day; a last ok read 50 days ago and a gone read 5 days ago = 49 days ago);
+--   public.cpd_gone_date: gone_on / derived / -infinity / NULL, EXECUTE revoked from anon + authenticated;
+--   H3 boundary (event -44 .. -40): gone the day before the start -> OUT; on the start day, mid-event, on the end day,
+--     after the end -> IN; (event -41 .. -40) gone -45 / re-read later -> OUT; gone on the end day -> IN (was OUT);
+--   safety net (error_page, no gone_on): no read time -> OUT; read after the end, no ok read -> IN (was OUT); read after
+--     the end with an ok read before the start -> OUT; ok read cleared gone_on -> IN; outcome ok -> IN; live -> IN;
+--   M1 hubs (per session): gone after its end -> 1 session; gone before every session -> 0; gone between two sessions
+--     (stored dates after it) -> the earlier session only (row OUT of feed / prompts); gone while sessions were still
+--     ahead (stored end in the future) -> the earlier session only;
 -- plus signatures and grants unchanged.
 
 BEGIN;
@@ -34,17 +32,29 @@ BEGIN;
 --      date is needed because the scraper re-reads archived rows (--recheck-all re-reads rows archived in the last
 --      90 days; an archived row back on a listing is re-detailed): a 404 re-read after the end date moves
 --      last_detail_attempt_at past the end, so last_detail_attempt_at cannot say WHEN the page went away.
---      Backfill: rows whose last read was error_page get the London date of that read (about 39 rows on 2026-12-13;
---      this UPDATE fires the conferences row triggers for those rows only).
---   2. CREATE OR REPLACE of calendar_feed_events(uuid), my_attendable_events(integer), course_sessions_attendable(integer):
---      same signatures, columns, grants and caps; the ONLY change from 20261213000005 is one condition in the ARCHIVED
---      branch of each. An archived row is excluded only when
---          (gone_on IS NOT NULL AND gone_on <= COALESCE(end_date, start_date))       -- went away on/before its last day
---       OR (gone_on IS NULL AND last_detail_outcome = 'error_page')                  -- safety net (no date recorded)
---      A row that went away after its end keeps counting. Live rows are unchanged.
--- No policy or grant change (authenticated reads conferences through the existing table grant + RLS). Idempotent.
--- No BEGIN/COMMIT (the applier wraps). Rollback: 20261213000007_cpd_gone_after_end_rollback.sql (the 000005 bodies +
--- DROP COLUMN gone_on). Dry run: dry_run_20261213h_cpd.sql.
+--      Backfill (D3-FX2): rows whose last read was error_page get the EARLIEST date the page can have gone away:
+--      LEAST(London date of that read, London date of the last ok read (last_detail_at) + 1) - the first gone read
+--      happened after the last ok read, and the earlier bound never lets an event cancelled before its date come back
+--      as attended (about 39 rows on 2026-12-13; this UPDATE fires the conferences row triggers for those rows only).
+--   2. public.cpd_gone_date(gone_on, last_detail_outcome, last_detail_attempt_at, last_detail_at) -> date (D3-FX2):
+--      the date the event's page went away - gone_on; else, for an error_page row with no gone_on, the backfill
+--      expression (safety net); '-infinity' when an error_page row has no date at all (always "before"); NULL for a row
+--      whose page did not go away. Scalar arguments (never a computed column of conferences); EXECUTE revoked from
+--      PUBLIC / anon / authenticated - only the SECURITY DEFINER functions below (run as their owner) call it.
+--   3. CREATE OR REPLACE of calendar_feed_events(uuid), my_attendable_events(integer), course_sessions_attendable(integer):
+--      same signatures, columns, grants and caps; the change from 20261213000005 is the ARCHIVED branch of each.
+--      D3-FX2 (H3): "cancelled before its date" = gone BEFORE THE START. An archived row is excluded only when
+--          cpd_gone_date(...) < COALESCE(start_date, end_date)
+--      gone on the start day, mid-event, on the end day or after it = attended (kept). Live rows are unchanged.
+--      calendar_feed_events / my_attendable_events return the row with its OWN stored dates (for a course hub: the one
+--      session those dates are), so the start boundary judges that session; they read no session table.
+--      D3-FX2 (M1): course_sessions_attendable judges a course hub PER SESSION: a session that started before the page
+--      went away is attendable even if the hub page went away later (also when the hub's stored end is still ahead:
+--      saved no later than the day it went away); a session on or after that date is not; the hub-level gone test no
+--      longer hides earlier sessions.
+-- No policy or grant change on existing objects (authenticated reads conferences through the existing table grant +
+-- RLS). Idempotent. No BEGIN/COMMIT (the applier wraps). Rollback: 20261213000007_cpd_gone_after_end_rollback.sql (the
+-- 000005 bodies + DROP FUNCTION cpd_gone_date + DROP COLUMN gone_on). Dry run: dry_run_20261213h_cpd.sql.
 -- Apply: cd medconf-scraper && ./.venv/bin/python apply_migration.py ../supabase/migrations/20261213000007_cpd_gone_after_end.sql
 -- ============================================================
 
@@ -56,12 +66,38 @@ ALTER TABLE public.conferences ADD COLUMN IF NOT EXISTS gone_on date NULL;
 COMMENT ON COLUMN public.conferences.gone_on IS
   'Europe/London date of the FIRST error_page read of the event''s own page (404 / 410 or a cancelled title / first h1). '
   'Set once by the scraper''s read bookkeeping (service role), cleared by an ok read. The CPD functions exclude an archived '
-  'row only when gone_on <= COALESCE(end_date, start_date) (gone before its date). Migration 20261213000007.';
+  'row only when it went away before its start (public.cpd_gone_date < COALESCE(start_date, end_date)). Migration '
+  '20261213000007.';
 
 UPDATE public.conferences
-   SET gone_on = (last_detail_attempt_at AT TIME ZONE 'Europe/London')::date
+   SET gone_on = LEAST((last_detail_attempt_at AT TIME ZONE 'Europe/London')::date,
+                       (last_detail_at AT TIME ZONE 'Europe/London')::date + 1)
  WHERE last_detail_outcome = 'error_page'
    AND gone_on IS NULL;
+
+-- 0b. the date the page went away (D3-FX2)
+CREATE OR REPLACE FUNCTION public.cpd_gone_date(p_gone_on date, p_outcome text, p_attempt timestamptz,
+                                                p_last_ok timestamptz)
+RETURNS date
+LANGUAGE sql
+STABLE
+SET search_path = public, pg_temp
+AS $$
+  SELECT CASE
+           WHEN p_gone_on IS NOT NULL THEN p_gone_on
+           WHEN p_outcome IS NOT DISTINCT FROM 'error_page'
+             THEN COALESCE(LEAST((p_attempt AT TIME ZONE 'Europe/London')::date,
+                                 (p_last_ok AT TIME ZONE 'Europe/London')::date + 1),
+                           '-infinity'::date)
+         END
+$$;
+
+COMMENT ON FUNCTION public.cpd_gone_date(date, text, timestamptz, timestamptz) IS
+  'D3-FX2: the date an event''s own page went away - gone_on; else, for an error_page row with no gone_on, '
+  'LEAST(London date of the last read, London date of the last ok read + 1); -infinity when no date is known; NULL when '
+  'the page did not go away. Called only by the CPD SECURITY DEFINER functions. Migration 20261213000007.';
+
+REVOKE ALL ON FUNCTION public.cpd_gone_date(date, text, timestamptz, timestamptz) FROM PUBLIC, anon, authenticated;
 
 -- 1. calendar_feed_events
 CREATE OR REPLACE FUNCTION public.calendar_feed_events(p_token uuid)
@@ -138,10 +174,10 @@ BEGIN
         OR (c.archived = TRUE
             AND COALESCE(c.end_date, c.start_date) < current_date
             AND COALESCE(c.end_date, c.start_date) >= v_cutoff
-            -- 20261213000007: excluded only when the page went away (first error_page read, London date) on or
-            -- before the event's last day; error_page with no recorded date = excluded (safety net)
-            AND NOT ((c.gone_on IS NOT NULL AND c.gone_on <= COALESCE(c.end_date, c.start_date))
-                     OR (c.gone_on IS NULL AND c.last_detail_outcome IS NOT DISTINCT FROM 'error_page'))
+            -- 20261213000007 (D3-FX2): excluded only when the page went away BEFORE the event's start (gone on the
+            -- start day, mid-event or after the end = attended); error_page with no date = excluded (safety net)
+            AND NOT COALESCE(public.cpd_gone_date(c.gone_on, c.last_detail_outcome, c.last_detail_attempt_at,
+                                                  c.last_detail_at) < COALESCE(c.start_date, c.end_date), FALSE)
             AND sc.saved_at IS NOT NULL
             AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1)
          )
@@ -214,10 +250,10 @@ BEGIN
      -- another reason before its end (cancelled, hidden) never prompts "Did you attend?"
      AND (c.archived IS NOT TRUE
           OR (COALESCE(c.end_date, c.start_date) < current_date
-              -- 20261213000007: excluded only when the page went away (first error_page read, London date) on or
-              -- before the event's last day; error_page with no recorded date = excluded (safety net)
-              AND NOT ((c.gone_on IS NOT NULL AND c.gone_on <= COALESCE(c.end_date, c.start_date))
-                       OR (c.gone_on IS NULL AND c.last_detail_outcome IS NOT DISTINCT FROM 'error_page'))
+              -- 20261213000007 (D3-FX2): excluded only when the page went away BEFORE the event's start (gone on
+              -- the start day, mid-event or after the end = attended); error_page with no date = excluded (safety net)
+              AND NOT COALESCE(public.cpd_gone_date(c.gone_on, c.last_detail_outcome, c.last_detail_attempt_at,
+                                                    c.last_detail_at) < COALESCE(c.start_date, c.end_date), FALSE)
               AND sc.saved_at IS NOT NULL
               AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1))
    ORDER BY COALESCE(c.end_date, c.start_date) DESC, c.id DESC
@@ -246,7 +282,8 @@ SET search_path = public, pg_temp
 AS $$
 #variable_conflict use_column
 DECLARE
-  v_uid uuid := auth.uid();
+  v_uid  uuid := auth.uid();
+  v_gone date;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'Sign in required' USING ERRCODE = '42501';
@@ -254,6 +291,14 @@ BEGIN
   IF p_conference_id IS NULL THEN
     RETURN;
   END IF;
+
+  -- D3-FX2 (M1): an ARCHIVED hub is judged per session against the date its page went away (NULL = it did not)
+  SELECT CASE WHEN c.archived IS TRUE
+              THEN public.cpd_gone_date(c.gone_on, c.last_detail_outcome, c.last_detail_attempt_at, c.last_detail_at)
+         END
+    INTO v_gone
+    FROM public.conferences c
+   WHERE c.id = p_conference_id;
 
   -- Gate: the conference exists, is a course hub, and is live or was saved by the caller while live.
   IF NOT EXISTS (
@@ -267,13 +312,13 @@ BEGIN
                          FROM public.saved_conferences sc
                         WHERE sc.user_id = v_uid
                           AND sc.conference_id = c.id
-                          AND COALESCE(c.end_date, c.start_date) < current_date
-                          -- 20261213000007: excluded only when the page went away (first error_page read, London date) on or
-                          -- before the event's last day; error_page with no recorded date = excluded (safety net)
-                          AND NOT ((c.gone_on IS NOT NULL AND c.gone_on <= COALESCE(c.end_date, c.start_date))
-                                   OR (c.gone_on IS NULL AND c.last_detail_outcome IS NOT DISTINCT FROM 'error_page'))
                           AND sc.saved_at IS NOT NULL
-                          AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1))
+                          AND ((COALESCE(c.end_date, c.start_date) < current_date
+                                AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1)
+                               -- D3-FX2 (M1): a hub whose page went away while sessions were still ahead: saved no
+                               -- later than the day it went away (its earlier sessions stay attendable)
+                               OR (v_gone IS NOT NULL AND v_gone > '-infinity'::date
+                                   AND sc.saved_at::date <= v_gone))))
   ) THEN
     RETURN;   -- unknown, not a hub, or archived and not saved while live: same empty answer
   END IF;
@@ -286,6 +331,7 @@ BEGIN
      WHERE h.course_id = p_conference_id
        AND h.start_date <= current_date
        AND h.start_date >= current_date - 365
+       AND (v_gone IS NULL OR h.start_date < v_gone)       -- D3-FX2 (M1): started before the page went away
     UNION ALL
     SELECT cs.id::text, cs.start_date::date, cs.end_date::date, cs.start_time::text,
            cs.venue_name::text, cs.city::text, cs.region::text, cs.country::text, 1, NULL::timestamptz
@@ -293,6 +339,7 @@ BEGIN
      WHERE cs.course_id = p_conference_id
        AND cs.start_date <= current_date
        AND cs.start_date >= current_date - 365
+       AND (v_gone IS NULL OR cs.start_date < v_gone)
   ),
   by_id AS (       -- one row per session id, history first
     SELECT DISTINCT ON (s.k) s.*
@@ -331,75 +378,88 @@ BEGIN
    WHERE last_detail_outcome = 'error_page' AND last_detail_attempt_at IS NOT NULL AND gone_on IS NULL;
   IF n_left <> 0 THEN RAISE EXCEPTION 'FAIL: % error_page rows with a read time have no gone_on after the backfill', n_left; END IF;
   SELECT count(*) INTO n_set FROM public.conferences WHERE gone_on IS NOT NULL;
-  RAISE NOTICE 'D3FX backfill: % rows carry gone_on', n_set;
+  RAISE NOTICE 'D3FX2 backfill: % rows carry gone_on', n_set;
 END $$;
 
 CREATE TEMP TABLE t_ev (tag text PRIMARY KEY, id integer);
+-- tag, start, end, archived, outcome, read time, last ok read, gone_on, type, expected IN feed / prompts, hub sessions
+CREATE TEMP TABLE t_fx (tag text PRIMARY KEY, sd date, ed date, arch boolean, oc text, att timestamptz, lok timestamptz,
+                        gone date, typ text, want_in boolean, want_sess integer);
+INSERT INTO t_fx VALUES
+  ('after',   current_date - 41, current_date - 40, true,  'error_page', ((current_date - 10)::timestamp + interval '3 hours') AT TIME ZONE 'Europe/London', NULL, current_date - 10, 'conference', true,  NULL),
+  ('onday',   current_date - 41, current_date - 40, true,  'error_page', ((current_date - 40)::timestamp + interval '23 hours') AT TIME ZONE 'Europe/London', NULL, current_date - 40, 'conference', true,  NULL),
+  ('before',  current_date - 41, current_date - 40, true,  'error_page', ((current_date - 45)::timestamp + interval '3 hours') AT TIME ZONE 'Europe/London', NULL, current_date - 45, 'conference', false, NULL),
+  ('reread',  current_date - 41, current_date - 40, true,  'error_page', ((current_date - 5)::timestamp + interval '3 hours') AT TIME ZONE 'Europe/London', NULL, current_date - 45, 'conference', false, NULL),
+  ('notime',  current_date - 41, current_date - 40, true,  'error_page', NULL, NULL, NULL, 'conference', false, NULL),
+  ('nodate',  current_date - 41, current_date - 40, true,  'error_page', ((current_date - 10)::timestamp) AT TIME ZONE 'Europe/London', NULL, NULL, 'conference', true, NULL),
+  ('nodatelo',current_date - 41, current_date - 40, true,  'error_page', ((current_date - 10)::timestamp) AT TIME ZONE 'Europe/London', ((current_date - 50)::timestamp + interval '12 hours') AT TIME ZONE 'Europe/London', NULL, 'conference', false, NULL),
+  ('back',    current_date - 41, current_date - 40, true,  'error_page', ((current_date - 45)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 45, 'conference', true,  NULL),
+  ('ok',      current_date - 41, current_date - 40, true,  'ok',         ((current_date - 45)::timestamp) AT TIME ZONE 'Europe/London', NULL, NULL, 'conference', true,  NULL),
+  ('live',    current_date - 11, current_date - 10, false, 'error_page', ((current_date - 20)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 20, 'conference', true,  NULL),
+  ('bm1',     current_date - 44, current_date - 40, true,  'error_page', ((current_date - 30)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 45, 'conference', false, NULL),
+  ('bstart',  current_date - 44, current_date - 40, true,  'error_page', ((current_date - 30)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 44, 'conference', true,  NULL),
+  ('bmid',    current_date - 44, current_date - 40, true,  'error_page', ((current_date - 30)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 42, 'conference', true,  NULL),
+  ('bend',    current_date - 44, current_date - 40, true,  'error_page', ((current_date - 30)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 40, 'conference', true,  NULL),
+  ('bafter',  current_date - 44, current_date - 40, true,  'error_page', ((current_date - 30)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 39, 'conference', true,  NULL),
+  ('bflo',    current_date - 41, current_date - 40, true,  'error_page', ((current_date - 5)::timestamp + interval '3 hours') AT TIME ZONE 'Europe/London', ((current_date - 50)::timestamp + interval '12 hours') AT TIME ZONE 'Europe/London', NULL, 'conference', false, NULL),
+  ('hafter',  current_date - 41, current_date - 40, true,  'error_page', ((current_date - 10)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 10, 'course', true,  1),
+  ('hbefore', current_date - 41, current_date - 40, true,  'error_page', ((current_date - 5)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 45, 'course', false, 0),
+  ('hsplit',  current_date - 41, current_date - 40, true,  'error_page', ((current_date - 5)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 50, 'course', false, 1),
+  ('hmid',    current_date - 20, current_date + 30, true,  'error_page', ((current_date - 5)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 30, 'course', false, 1),
+  ('bfexpr',  current_date - 41, current_date - 40, true,  'error_page', timestamptz '2026-07-01 23:30:00+00', NULL, NULL, 'conference', false, NULL);
+
 INSERT INTO public.conferences
   (conference_name, source_url, start_date, end_date, city, event_format, event_type, is_on_demand, archived,
-   last_detail_outcome, last_detail_attempt_at, gone_on) VALUES
-  ('DRYRUN D3T2H gone after end',  'dryrun://d3t2h/after',  current_date - 41, current_date - 40, 'York',  'in_person', 'conference', false, true,
-   'error_page', ((current_date - 10)::timestamp + interval '3 hours') AT TIME ZONE 'Europe/London', current_date - 10),
-  ('DRYRUN D3T2H gone on end day', 'dryrun://d3t2h/onday',  current_date - 41, current_date - 40, 'Hull',  'in_person', 'conference', false, true,
-   'error_page', ((current_date - 40)::timestamp + interval '23 hours') AT TIME ZONE 'Europe/London', current_date - 40),
-  ('DRYRUN D3T2H gone before',     'dryrun://d3t2h/before', current_date - 41, current_date - 40, 'Bath',  'in_person', 'conference', false, true,
-   'error_page', ((current_date - 45)::timestamp + interval '3 hours') AT TIME ZONE 'Europe/London', current_date - 45),
-  ('DRYRUN D3T2H gone before reread', 'dryrun://d3t2h/reread', current_date - 41, current_date - 40, 'Ripon', 'in_person', 'conference', false, true,
-   'error_page', ((current_date - 5)::timestamp + interval '3 hours') AT TIME ZONE 'Europe/London', current_date - 45),
-  ('DRYRUN D3T2H gone no time',    'dryrun://d3t2h/notime', current_date - 41, current_date - 40, 'Leeds', 'in_person', 'conference', false, true,
-   'error_page', NULL, NULL),
-  ('DRYRUN D3T2H gone no date',    'dryrun://d3t2h/nodate', current_date - 41, current_date - 40, 'Selby', 'in_person', 'conference', false, true,
-   'error_page', ((current_date - 10)::timestamp) AT TIME ZONE 'Europe/London', NULL),
-  ('DRYRUN D3T2H gone then back',  'dryrun://d3t2h/back',   current_date - 41, current_date - 40, 'Truro', 'in_person', 'conference', false, true,
-   'error_page', ((current_date - 45)::timestamp) AT TIME ZONE 'Europe/London', current_date - 45),
-  ('DRYRUN D3T2H ok archived',     'dryrun://d3t2h/ok',     current_date - 41, current_date - 40, 'Ely',   'in_person', 'conference', false, true,
-   'ok', ((current_date - 45)::timestamp) AT TIME ZONE 'Europe/London', NULL),
-  ('DRYRUN D3T2H live error_page', 'dryrun://d3t2h/live',   current_date - 11, current_date - 10, 'Wells', 'in_person', 'conference', false, false,
-   'error_page', ((current_date - 20)::timestamp) AT TIME ZONE 'Europe/London', current_date - 20),
-  ('DRYRUN D3T2H hub gone after',  'dryrun://d3t2h/hafter', current_date - 41, current_date - 40, NULL,    'in_person', 'course',     false, true,
-   'error_page', ((current_date - 10)::timestamp) AT TIME ZONE 'Europe/London', current_date - 10),
-  ('DRYRUN D3T2H hub gone before', 'dryrun://d3t2h/hbefore',current_date - 41, current_date - 40, NULL,    'in_person', 'course',     false, true,
-   'error_page', ((current_date - 5)::timestamp) AT TIME ZONE 'Europe/London', current_date - 45),
-  ('DRYRUN D3T2H backfill expr',   'dryrun://d3t2h/bfexpr', current_date - 41, current_date - 40, 'Sale',  'in_person', 'conference', false, true,
-   'error_page', timestamptz '2026-07-01 23:30:00+00', NULL);
+   last_detail_outcome, last_detail_attempt_at, last_detail_at, gone_on)
+SELECT 'DRYRUN D3T2H ' || f.tag, 'dryrun://d3t2h/' || f.tag, f.sd, f.ed, CASE WHEN f.typ = 'course' THEN NULL ELSE 'York' END,
+       'in_person', f.typ, false, f.arch, f.oc, f.att, f.lok, f.gone
+  FROM t_fx f;
 INSERT INTO t_ev SELECT substr(source_url, 16), id FROM public.conferences WHERE source_url LIKE 'dryrun://d3t2h/%';
 GRANT SELECT ON t_u TO authenticated, anon;
 GRANT SELECT ON t_ev TO authenticated, anon;
+GRANT SELECT ON t_fx TO authenticated, anon;
 
 -- the scraper's ok read on 'back': outcome ok, gone_on cleared (database._mark_gone_on)
 UPDATE public.conferences SET last_detail_outcome = 'ok', last_detail_attempt_at = now(), gone_on = NULL
  WHERE id = (SELECT id FROM t_ev WHERE tag = 'back');
--- the migration's backfill expression, applied to the 'bfexpr' fixture only
+-- the migration's backfill expression, applied to the 'bfexpr' and 'bflo' fixtures only
 UPDATE public.conferences
-   SET gone_on = (last_detail_attempt_at AT TIME ZONE 'Europe/London')::date
- WHERE last_detail_outcome = 'error_page' AND gone_on IS NULL AND id = (SELECT id FROM t_ev WHERE tag = 'bfexpr');
+   SET gone_on = LEAST((last_detail_attempt_at AT TIME ZONE 'Europe/London')::date,
+                       (last_detail_at AT TIME ZONE 'Europe/London')::date + 1)
+ WHERE last_detail_outcome = 'error_page' AND gone_on IS NULL
+   AND id IN (SELECT id FROM t_ev WHERE tag IN ('bfexpr', 'bflo'));
 
 INSERT INTO public.saved_conferences (user_id, conference_id, saved_at)
 SELECT (SELECT id FROM t_u), e.id, (current_date - 100)::timestamptz FROM t_ev e WHERE e.tag <> 'bfexpr';   -- all saved while live
 
 INSERT INTO public.course_session_history (session_id, course_id, start_date, city)
-SELECT gen_random_uuid(), e.id, current_date - 41, 'Derby' FROM t_ev e WHERE e.tag IN ('hafter', 'hbefore');
+SELECT gen_random_uuid(), e.id, current_date - 41, 'Derby' FROM t_ev e WHERE e.tag IN ('hafter', 'hbefore', 'hsplit')
+UNION ALL
+SELECT gen_random_uuid(), e.id, current_date - 60, 'Derby' FROM t_ev e WHERE e.tag IN ('hsplit', 'hmid')
+UNION ALL
+SELECT gen_random_uuid(), e.id, current_date - 20, 'Derby' FROM t_ev e WHERE e.tag = 'hmid';
 
 DO $$
 DECLARE
   u uuid := (SELECT id FROM t_u);
-  tok uuid; ids integer[]; att integer[]; n_after int; n_before int; expected integer[];
-  e_after  integer := (SELECT id FROM t_ev WHERE tag='after');
-  e_onday  integer := (SELECT id FROM t_ev WHERE tag='onday');
-  e_before integer := (SELECT id FROM t_ev WHERE tag='before');
-  e_reread integer := (SELECT id FROM t_ev WHERE tag='reread');
-  e_notime integer := (SELECT id FROM t_ev WHERE tag='notime');
-  e_nodate integer := (SELECT id FROM t_ev WHERE tag='nodate');
-  e_back   integer := (SELECT id FROM t_ev WHERE tag='back');
-  e_ok     integer := (SELECT id FROM t_ev WHERE tag='ok');
-  e_live   integer := (SELECT id FROM t_ev WHERE tag='live');
-  h_after  integer := (SELECT id FROM t_ev WHERE tag='hafter');
-  h_before integer := (SELECT id FROM t_ev WHERE tag='hbefore');
+  tok uuid; ids integer[]; att integer[]; expected integer[]; r record; n int; sess text := '';
+  sess_counts jsonb := '{}'::jsonb;
 BEGIN
-  IF (SELECT count(*) FROM t_ev) <> 12 THEN RAISE EXCEPTION 'FAIL: fixtures missing'; END IF;
+  IF (SELECT count(*) FROM t_ev) <> (SELECT count(*) FROM t_fx) THEN RAISE EXCEPTION 'FAIL: fixtures missing'; END IF;
   IF (SELECT gone_on FROM public.conferences WHERE id = (SELECT id FROM t_ev WHERE tag='bfexpr')) IS DISTINCT FROM date '2026-07-02'
     THEN RAISE EXCEPTION 'FAIL: backfill expression is not the London date of the read'; END IF;
-  -- signatures / grants unchanged
+  IF (SELECT gone_on FROM public.conferences WHERE id = (SELECT id FROM t_ev WHERE tag='bflo')) IS DISTINCT FROM current_date - 49
+    THEN RAISE EXCEPTION 'FAIL: backfill did not take the last ok read + 1 (earlier bound)'; END IF;
+  -- the helper
+  IF public.cpd_gone_date(current_date - 3, 'ok', NULL, NULL) IS DISTINCT FROM current_date - 3
+     OR public.cpd_gone_date(NULL, 'error_page', timestamptz '2026-07-01 23:30:00+00', NULL) IS DISTINCT FROM date '2026-07-02'
+     OR public.cpd_gone_date(NULL, 'error_page', timestamptz '2026-07-10 10:00:00+00', timestamptz '2026-07-01 10:00:00+00')
+        IS DISTINCT FROM date '2026-07-02'
+     OR public.cpd_gone_date(NULL, 'error_page', NULL, NULL) IS DISTINCT FROM '-infinity'::date
+     OR public.cpd_gone_date(NULL, 'ok', now(), now()) IS NOT NULL
+     OR public.cpd_gone_date(NULL, NULL, NULL, NULL) IS NOT NULL
+    THEN RAISE EXCEPTION 'FAIL: cpd_gone_date'; END IF;
+  -- signatures / grants unchanged (+ the helper is not callable by API roles)
   IF pg_get_function_result('public.calendar_feed_events(uuid)'::regprocedure)
      <> 'TABLE(id integer, conference_name text, start_date date, end_date date, city text, region text, event_format text, abstract_deadline date, next_early_bird_deadline date)'
     THEN RAISE EXCEPTION 'FAIL: feed result columns changed'; END IF;
@@ -414,6 +474,8 @@ BEGIN
      OR has_function_privilege('anon','public.course_sessions_attendable(integer)','EXECUTE')
      OR NOT has_function_privilege('authenticated','public.my_attendable_events(integer)','EXECUTE')
      OR NOT has_function_privilege('authenticated','public.course_sessions_attendable(integer)','EXECUTE')
+     OR has_function_privilege('anon','public.cpd_gone_date(date,text,timestamptz,timestamptz)','EXECUTE')
+     OR has_function_privilege('authenticated','public.cpd_gone_date(date,text,timestamptz,timestamptz)','EXECUTE')
     THEN RAISE EXCEPTION 'FAIL: grants changed'; END IF;
 
   PERFORM set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
@@ -421,8 +483,10 @@ BEGIN
   SET LOCAL ROLE authenticated;
   tok := public.calendar_feed_token();
   SELECT array_agg(e.id ORDER BY e.id) INTO att FROM public.my_attendable_events(365) e WHERE e.id IN (SELECT id FROM t_ev);
-  SELECT count(*) INTO n_after  FROM public.course_sessions_attendable(h_after);
-  SELECT count(*) INTO n_before FROM public.course_sessions_attendable(h_before);
+  FOR r IN SELECT f.tag, e.id, f.want_sess FROM t_fx f JOIN t_ev e USING (tag) WHERE f.want_sess IS NOT NULL ORDER BY f.tag LOOP
+    SELECT count(*) INTO n FROM public.course_sessions_attendable(r.id);
+    sess_counts := sess_counts || jsonb_build_object(r.tag, n);
+  END LOOP;
   RESET ROLE;
 
   PERFORM set_config('request.jwt.claims', '', true);
@@ -431,17 +495,22 @@ BEGIN
   SELECT array_agg(f.id ORDER BY f.id) INTO ids FROM public.calendar_feed_events(tok) f WHERE f.id IN (SELECT id FROM t_ev);
   RESET ROLE;
 
-  expected := (SELECT array_agg(x ORDER BY x) FROM unnest(ARRAY[e_after, e_back, e_ok, e_live, h_after]) x);
-  IF ids IS DISTINCT FROM expected THEN RAISE EXCEPTION 'FEED FAIL: got % expected %', ids, expected; END IF;
-  IF e_before = ANY(ids) OR e_onday = ANY(ids) OR e_reread = ANY(ids) OR e_notime = ANY(ids) OR e_nodate = ANY(ids)
-     OR h_before = ANY(ids)
-    THEN RAISE EXCEPTION 'FEED FAIL: a row gone on/before its end is in the feed'; END IF;
-  IF att IS DISTINCT FROM expected THEN RAISE EXCEPTION 'ATTEND FAIL: got % expected %', att, expected; END IF;
-  IF n_after <> 1 THEN RAISE EXCEPTION 'SESS FAIL: hub gone after its end returned % sessions (expected 1)', n_after; END IF;
-  IF n_before <> 0 THEN RAISE EXCEPTION 'SESS FAIL: hub gone before its end returned % sessions (expected 0)', n_before; END IF;
+  SELECT array_agg(e.id ORDER BY e.id) INTO expected FROM t_fx f JOIN t_ev e USING (tag) WHERE f.want_in;
+  IF ids IS DISTINCT FROM expected THEN
+    RAISE EXCEPTION 'FEED FAIL: got % expected % (in: %)', ids, expected,
+      (SELECT string_agg(e.tag, ',' ORDER BY e.tag) FROM t_ev e WHERE e.id = ANY(ids)); END IF;
+  IF att IS DISTINCT FROM expected THEN
+    RAISE EXCEPTION 'ATTEND FAIL: got % expected % (in: %)', att, expected,
+      (SELECT string_agg(e.tag, ',' ORDER BY e.tag) FROM t_ev e WHERE e.id = ANY(att)); END IF;
+  FOR r IN SELECT f.tag, f.want_sess FROM t_fx f WHERE f.want_sess IS NOT NULL ORDER BY f.tag LOOP
+    IF (sess_counts ->> r.tag)::int <> r.want_sess THEN
+      RAISE EXCEPTION 'SESS FAIL: hub % returned % sessions (expected %)', r.tag, sess_counts ->> r.tag, r.want_sess; END IF;
+  END LOOP;
 
-  RAISE NOTICE 'D3T2H OK: feed % / attendable % (after=%, back=%, ok=%, live=%, hub=%); excluded before=%, onday=%, reread=%, notime=%, nodate=%, hub=%; sessions after % / before %',
-    ids, att, e_after, e_back, e_ok, e_live, h_after, e_before, e_onday, e_reread, e_notime, e_nodate, h_before, n_after, n_before;
+  RAISE NOTICE 'D3FX2 OK: in feed + prompts: %; out: %; hub sessions %',
+    (SELECT string_agg(f.tag, ',' ORDER BY f.tag) FROM t_fx f WHERE f.want_in),
+    (SELECT string_agg(f.tag, ',' ORDER BY f.tag) FROM t_fx f WHERE NOT f.want_in AND f.tag <> 'bfexpr'),
+    sess_counts;
 END $$;
 
 SELECT 'DRY RUN OK' AS result;

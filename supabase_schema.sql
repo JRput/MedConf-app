@@ -144,7 +144,8 @@ CREATE TABLE IF NOT EXISTS conferences (
     cancel_notice TEXT CONSTRAINT conferences_cancel_notice_len CHECK (cancel_notice IS NULL OR char_length(cancel_notice) BETWEEN 1 AND 300),
     -- D3-FX (2026-12-13, migration 20261213000007): Europe/London date of the FIRST error_page read (404 / 410 or a
     -- cancelled title / first h1); set once by the scraper's read bookkeeping, cleared by an ok read. The CPD functions
-    -- drop an ARCHIVED row only when gone_on <= COALESCE(end_date, start_date) (gone before its date).
+    -- drop an ARCHIVED row only when it went away BEFORE its start: public.cpd_gone_date(...) < COALESCE(start_date,
+    -- end_date) (D3-FX2; a course hub is judged per session in course_sessions_attendable).
     gone_on DATE,
     archived BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -2304,9 +2305,10 @@ BEGIN
         OR (c.archived = TRUE
             AND COALESCE(c.end_date, c.start_date) < current_date
             AND COALESCE(c.end_date, c.start_date) >= v_cutoff
-            -- 20261213000007: excluded only when the page went away (gone_on) on or before the event's last day
-            AND NOT ((c.gone_on IS NOT NULL AND c.gone_on <= COALESCE(c.end_date, c.start_date))
-                     OR (c.gone_on IS NULL AND c.last_detail_outcome IS NOT DISTINCT FROM 'error_page'))
+            -- 20261213000007 (D3-FX2): excluded only when the page went away BEFORE the event's start (gone on the
+            -- start day, mid-event or after the end = attended); error_page with no date = excluded (safety net)
+            AND NOT COALESCE(public.cpd_gone_date(c.gone_on, c.last_detail_outcome, c.last_detail_attempt_at,
+                                                  c.last_detail_at) < COALESCE(c.start_date, c.end_date), FALSE)
             AND sc.saved_at IS NOT NULL
             AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1)
          )
@@ -2388,11 +2390,11 @@ BEGIN
      AND c.is_on_demand IS NOT TRUE
      AND COALESCE(c.end_date, c.start_date) >= current_date - v_days
      -- 20261213000002 + 20261213000007: an ARCHIVED row only when ended, saved while live and its page did not go away
-     -- on or before its last day (gone_on; error_page with no gone_on = gone)
+     -- BEFORE its start (D3-FX2: public.cpd_gone_date; error_page with no date = gone)
      AND (c.archived IS NOT TRUE
           OR (COALESCE(c.end_date, c.start_date) < current_date
-              AND NOT ((c.gone_on IS NOT NULL AND c.gone_on <= COALESCE(c.end_date, c.start_date))
-                       OR (c.gone_on IS NULL AND c.last_detail_outcome IS NOT DISTINCT FROM 'error_page'))
+              AND NOT COALESCE(public.cpd_gone_date(c.gone_on, c.last_detail_outcome, c.last_detail_attempt_at,
+                                                    c.last_detail_at) < COALESCE(c.start_date, c.end_date), FALSE)
               AND sc.saved_at IS NOT NULL
               AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1))
    ORDER BY COALESCE(c.end_date, c.start_date) DESC, c.id DESC
@@ -2426,7 +2428,7 @@ GRANT EXECUTE ON FUNCTION public.calendar_feed_token_exists(uuid) TO anon, authe
 
 -- 20261213000005 (D2-FXB M1): calendar_feed_events, my_attendable_events and course_sessions_attendable also exclude an
 -- ARCHIVED row whose last_detail_outcome = 'error_page' (page gone / cancelled). Full text: migrations/20261213000005_*.sql.
--- Superseded by 20261213000007 (D3-T2 + D3-FX, section at the end): only when the page went away on or before its last day.
+-- Superseded by 20261213000007 (D3-T2 + D3-FX + D3-FX2, section at the end): only when the page went away before its start.
 
 -- 20261213000003 (security review): BEFORE INSERT trigger saved_conferences_server_saved_at stamps saved_at = now() for every
 -- request that is not the service role, so my_attendable_events can trust saved_at. Full text in the migration file.
@@ -2516,7 +2518,8 @@ SET search_path = public, pg_temp
 AS $$
 #variable_conflict use_column
 DECLARE
-  v_uid uuid := auth.uid();
+  v_uid  uuid := auth.uid();
+  v_gone date;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'Sign in required' USING ERRCODE = '42501';
@@ -2524,6 +2527,14 @@ BEGIN
   IF p_conference_id IS NULL THEN
     RETURN;
   END IF;
+
+  -- D3-FX2 (M1): an ARCHIVED hub is judged per session against the date its page went away (NULL = it did not)
+  SELECT CASE WHEN c.archived IS TRUE
+              THEN public.cpd_gone_date(c.gone_on, c.last_detail_outcome, c.last_detail_attempt_at, c.last_detail_at)
+         END
+    INTO v_gone
+    FROM public.conferences c
+   WHERE c.id = p_conference_id;
 
   -- Gate: the conference exists, is a course hub, and is live or was saved by the caller while live.
   IF NOT EXISTS (
@@ -2537,12 +2548,13 @@ BEGIN
                          FROM public.saved_conferences sc
                         WHERE sc.user_id = v_uid
                           AND sc.conference_id = c.id
-                          AND COALESCE(c.end_date, c.start_date) < current_date
-                          -- 20261213000007: gone on / before its last day only
-                          AND NOT ((c.gone_on IS NOT NULL AND c.gone_on <= COALESCE(c.end_date, c.start_date))
-                                   OR (c.gone_on IS NULL AND c.last_detail_outcome IS NOT DISTINCT FROM 'error_page'))
                           AND sc.saved_at IS NOT NULL
-                          AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1))
+                          AND ((COALESCE(c.end_date, c.start_date) < current_date
+                                AND sc.saved_at::date <= COALESCE(c.end_date, c.start_date) + 1)
+                               -- D3-FX2 (M1): a hub whose page went away while sessions were still ahead: saved no
+                               -- later than the day it went away (its earlier sessions stay attendable)
+                               OR (v_gone IS NOT NULL AND v_gone > '-infinity'::date
+                                   AND sc.saved_at::date <= v_gone))))
   ) THEN
     RETURN;   -- unknown, not a hub, or archived and not saved while live: same empty answer
   END IF;
@@ -2555,6 +2567,7 @@ BEGIN
      WHERE h.course_id = p_conference_id
        AND h.start_date <= current_date
        AND h.start_date >= current_date - 365
+       AND (v_gone IS NULL OR h.start_date < v_gone)       -- D3-FX2 (M1): started before the page went away
     UNION ALL
     SELECT cs.id::text, cs.start_date::date, cs.end_date::date, cs.start_time::text,
            cs.venue_name::text, cs.city::text, cs.region::text, cs.country::text, 1, NULL::timestamptz
@@ -2562,6 +2575,7 @@ BEGIN
      WHERE cs.course_id = p_conference_id
        AND cs.start_date <= current_date
        AND cs.start_date >= current_date - 365
+       AND (v_gone IS NULL OR cs.start_date < v_gone)
   ),
   by_id AS (       -- one row per session id, history first
     SELECT DISTINCT ON (s.k) s.*
@@ -2591,8 +2605,29 @@ GRANT EXECUTE ON FUNCTION public.course_sessions_attendable(integer) TO authenti
 --   000006: conferences.cancel_notice (+ CHECK conferences_cancel_notice_len, column above); directory_events.
 --     may_be_cancelled (= cancel_notice IS NOT NULL, last column, edited in place above); event_preview key
 --     may_be_cancelled (edited in place above; a flag only, never the text). No grant / policy change.
---   000007: conferences.gone_on (column above; backfill = London date of the last read for rows whose last read was
---     error_page); calendar_feed_events / my_attendable_events / course_sessions_attendable (edited in place above)
---     exclude an ARCHIVED row only when gone_on <= COALESCE(end_date, start_date), or when it is error_page with no
---     gone_on. Same signatures, columns, grants and caps. Full text in the migration files; rollbacks beside them.
+--   000007: conferences.gone_on (column above; backfill (D3-FX2) = LEAST(London date of the last read, London date of
+--     the last ok read + 1) for rows whose last read was error_page); public.cpd_gone_date(gone_on, last_detail_outcome,
+--     last_detail_attempt_at, last_detail_at) (below); calendar_feed_events / my_attendable_events /
+--     course_sessions_attendable (edited in place above) exclude an ARCHIVED row only when it went away BEFORE its start
+--     (cpd_gone_date < COALESCE(start_date, end_date); error_page with no date = -infinity = excluded);
+--     course_sessions_attendable judges a hub PER SESSION (a session that started before the page went away stays
+--     attendable). Same signatures, columns, grants and caps. Full text in the migration files; rollbacks beside them.
 -- ============================================
+
+CREATE OR REPLACE FUNCTION public.cpd_gone_date(p_gone_on date, p_outcome text, p_attempt timestamptz,
+                                                p_last_ok timestamptz)
+RETURNS date
+LANGUAGE sql
+STABLE
+SET search_path = public, pg_temp
+AS $$
+  SELECT CASE
+           WHEN p_gone_on IS NOT NULL THEN p_gone_on
+           WHEN p_outcome IS NOT DISTINCT FROM 'error_page'
+             THEN COALESCE(LEAST((p_attempt AT TIME ZONE 'Europe/London')::date,
+                                 (p_last_ok AT TIME ZONE 'Europe/London')::date + 1),
+                           '-infinity'::date)
+         END
+$$;
+
+REVOKE ALL ON FUNCTION public.cpd_gone_date(date, text, timestamptz, timestamptz) FROM PUBLIC, anon, authenticated;

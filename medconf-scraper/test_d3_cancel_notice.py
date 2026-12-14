@@ -307,12 +307,15 @@ def test_only_the_first_40_content_blocks_are_read():
                                       "We regret that the masterclass has been cancelled"])
 def test_sub_event_on_a_conference_page_is_not_a_notice(sentence):
     """Level 2: "the <workshop / masterclass / course ...>" on a page whose title / h1 names a conference (and not that
-    word) is a sub-event of it; "this workshop" is the page's own event."""
+    word) is a sub-event of it. D3-FX2 (M3, changed assertion): "this / that / our workshop" on that page is a sub-event
+    too (was: a notice); on a page whose title names a workshop it is the page's own event."""
     html = (f"<html><head><title>Annual Conference 2030</title></head><body><h1>Annual Conference 2030</h1>"
             f"<div class='alert'>{sentence}</div><p>Our annual conference.</p></body></html>")
     assert cancel_reading(html) == (None, None)
     own = html.replace(sentence, "This workshop has been cancelled")
-    assert cancel_reading(own) == (CANCEL_NOTICE, "This workshop has been cancelled")
+    assert cancel_reading(own) == (None, None)
+    workshop_page = own.replace("Annual Conference 2030", "Annual Conference 2030 - Imaging Workshop")
+    assert cancel_reading(workshop_page) == (CANCEL_NOTICE, "This workshop has been cancelled")
 
 
 def test_notice_text_is_trimmed_collapsed_and_bounded():
@@ -542,7 +545,13 @@ def test_restore_tool_banner_is_page_ok_with_notice_heading_is_cancelled():
            "conference_name": "Annual Meeting", "booking_url": "https://x.org/e", "last_detail_outcome": "error_page"}
     page = ("<html><head><title>Annual Meeting</title></head><body><h1>Annual Meeting</h1><div class='alert'>{b}</div>"
             f"<p>Date: {day.strftime('%d %B %Y')}</p>" + "<p>About the meeting.</p>" * 20 + "</body></html>")
-    for s in GENUINE[:5] + ["Cancelled"]:
+    # D3-FX2 (M3, changed): GENUINE[2] "Unfortunately, this course has been cancelled." on the "Annual Meeting" page is a
+    # sub-event now (this / that / our + a part noun on a page whose heading names a meeting): no notice, the stored
+    # error_page stands
+    sub = GENUINE[2]
+    info = {}
+    assert U.classify(row, lambda u: (200, u, page.format(b=sub), False), info=info)[0] == U.GONE and not info["notice"]
+    for s in [g for g in GENUINE[:6] if g != sub] + ["Cancelled"]:
         info = {}
         oc, note = U.classify(row, lambda u, s=s: (200, u, page.format(b=s), False), plain_fetch=lambda u: 200, info=info)
         assert oc == U.PAGE_OK and "old banner rule" in note and info["notice"], s

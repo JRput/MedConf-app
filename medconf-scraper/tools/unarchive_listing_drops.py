@@ -40,7 +40,10 @@ itself) and classified:
   (notice)      D3-T1: a status banner or body sentence saying the event is cancelled / postponed
                 (llm_agent.find_cancel_notice) never makes a row 'cancelled': it is page_ok (when the stored date is
                 supported) with the notice in the note; --apply restores it AND sets its cancel_notice (kept live +
-                flagged, as the nightly read does)
+                flagged, as the nightly read does). D3-FX2: judged with the nightly read's course-hub flag; after the
+                brake, a row that is live again also gets its read bookkeeping reset (database.mark_restored_live:
+                last_detail_outcome ok, gone_on NULL, last_seen_at now) so the next archive sweep keeps it; a brake-held
+                row is left untouched (no notice written onto an archived row)
   unreadable    no usable URL, a challenge, a timeout / 5xx / other status, an empty page, or a redirect to the site root
                 (a possible soft 404): the row stays archived and is listed for the owner (R5: unreadable = keep + flag)
   date_passed   the row's last date is already behind it
@@ -154,10 +157,13 @@ def page_notice(html: str) -> str:
         return ""
 
 
-def classify(row: dict, fetch, today: str = None, plain_fetch=None, info: dict = None) -> tuple:
+def classify(row: dict, fetch, today: str = None, plain_fetch=None, info: dict = None, hub=None) -> tuple:
     """(outcome, note). `fetch(url) -> (status, final_url, html, challenged)`; an exception from it is `unreadable`.
     `plain_fetch(url) -> status` (optional): a second, plain read; a 404 / 410 there makes the row `gone` too. `info`
-    (optional dict) receives {"notice": <sentence or ''>} when the page was read."""
+    (optional dict) receives {"notice": <sentence or ''>} when the page was read. D3-FX2 (LOW): the page is judged by
+    llm_agent.cancel_reading with the SAME course-hub flag as the nightly read (`hub`; None = the row's source extractor,
+    llm_agent.source_is_hub): a marked hub whose cancelled heading still lists an upcoming session is kept (with the
+    heading as its notice), exactly as the scraper keeps it."""
     today = today or date.today().isoformat()
     last = str(row.get("end_date") or row.get("start_date") or "")[:10]
     if last and last < today:
@@ -186,10 +192,17 @@ def classify(row: dict, fetch, today: str = None, plain_fetch=None, info: dict =
         return stored_gone if stored_error else (UNREADABLE, f"HTTP {status}")
     if not html or len(html) < 200:
         return stored_gone if stored_error else (UNREADABLE, "empty page")
-    from llm_agent import page_cancelled
-    if page_cancelled(html):
+    import llm_agent
+    if hub is None:
+        hub = llm_agent.source_is_hub(row.get("source_id")) if row.get("source_id") is not None else False
+    try:
+        verdict, sentence = llm_agent.cancel_reading(html, hub=bool(hub))
+    except Exception:  # noqa: BLE001
+        verdict, sentence = None, None
+    if verdict == "cancelled":
         return CANCELLED, "page title / heading says the event is cancelled"
-    notice = page_notice(html)
+    # a notice (banner / body) or a kept hub's cancelled heading: the nightly read stores it as the row's cancel_notice
+    notice = (sentence or "") if verdict is not None else ""
     if info is not None:
         info["notice"] = notice
     if stored_error and not notice:
@@ -305,14 +318,11 @@ def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, 
             todo = [r for r, oc, _ in results if oc == PAGE_OK and r.get("source_id") == sid]
             ctx = db.tool_context("unarchive_listing_drops", sid)
             db.brake_begin(sid, writer="tool:unarchive_listing_drops", include_tools=True)
-            staged = 0
+            staged = []
             try:
                 for r in todo:
                     if unarchive(r, ctx):
-                        staged += 1
-                        if notices.get(r["id"]):
-                            # D3-T1: restored live WITH its notice (flagged, shown as "may have been cancelled")
-                            db.set_cancel_notice(ctx, r["id"], notices[r["id"]], source_id=sid, booking_url=own_url(r))
+                        staged.append(r)
                     else:
                         stats[sid]["failed"] += 1
                         out(f"  id={r['id']}: row changed / not archived, skipped")
@@ -320,7 +330,18 @@ def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, 
                 rep = db.brake_end() or {}
             held_ids = {b["field"]: b["held"] for b in rep.get("braked") or [] if b.get("held")}
             held = held_ids.get("archived", 0)
-            stats[sid]["held"], stats[sid]["restored"] = held, max(0, staged - held)
+            # D3-FX2 (H4): AFTER the brake decided, only rows that are live again get their read bookkeeping reset
+            # (database.mark_restored_live: outcome ok, gone_on NULL, last_seen_at now - the next archive sweep keeps them)
+            # and their notice (D3-T1: restored live WITH it, flagged, shown as "may have been cancelled"). A brake-held
+            # row is still archived: nothing is written onto it (the owner's approval resets it, apply_held_group).
+            live_again = 0
+            for r in staged:
+                if not db.mark_restored_live(r["id"]):
+                    continue
+                live_again += 1
+                if notices.get(r["id"]):
+                    db.set_cancel_notice(ctx, r["id"], notices[r["id"]], source_id=sid, booking_url=own_url(r))
+            stats[sid]["held"], stats[sid]["restored"] = held, live_again
             for line in rep.get("lines") or []:
                 out("  " + line)
     out("")

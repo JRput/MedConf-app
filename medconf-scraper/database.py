@@ -2348,6 +2348,32 @@ def unarchive_conference(conference_id: int, reason: str, ctx=None) -> bool:
     return landed
 
 
+def mark_restored_live(conference_id: Any) -> bool:
+    """D3-FX2 (H4): a row an owner restore un-archived after its own page was read fine (tools/unarchive_listing_drops
+    page_ok - a notice-only page included - or an approved held un-archive) must STAY live: the read bookkeeping
+    archive_stale_conferences / unlisted_future_verdict judge on is reset - last_seen_at = now (not a stale candidate for
+    14 days), last_detail_outcome = 'ok' + last_detail_attempt_at = now (never the 'gone' verdict of an old error_page read),
+    gone_on = NULL (the CPD functions). last_detail_at and detail_hash are NOT moved, so the nightly read re-reads the row
+    first. Written only while the row is live (compare-and-swap on archived = false): a brake-held (still archived) row is
+    never touched. Bookkeeping: no contract, no quarantine. True when written; fail soft (logged, never raised)."""
+    if conference_id is None:
+        return False
+    now = datetime.utcnow().isoformat()
+    try:
+        if _detail_columns_exist():
+            patch = {"last_seen_at": now, "last_detail_outcome": "ok", "last_detail_attempt_at": now}
+        else:
+            patch = {"last_seen_at": now}
+        res = supabase.table("conferences").update(patch).eq("id", conference_id).eq("archived", False).execute()
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"restore bookkeeping failed for id={conference_id}: {type(e).__name__}: {str(e)[:160]}")
+        return False
+    if not res.data:
+        return False
+    _mark_gone_on(conference_id, "ok")
+    return True
+
+
 def source_facts(source_id: int) -> Dict[str, Any]:
     """{'abstract_deadline_counts': {iso date: number of live events of the source carrying it}} for ContractContext.
     source_facts. Cached per process (= per run); reset_source_facts_cache() clears it."""
@@ -3888,6 +3914,8 @@ def apply_held_group(entries: List[Dict[str, Any]]) -> Dict[Any, str]:
         if not _apply_cas(supabase.table("conferences").update(patch).eq("id", cid), cas).execute().data:
             res.update({e.get("id"): HELD_CHANGED for e in live})
             return res
+        if patch.get("archived") is False:
+            mark_restored_live(cid)        # D3-FX2 (H4): an approved un-archive is not undone by the next archive sweep
     for e in live:
         if e.get("table_name") == "conferences" or states[e.get("id")] == HELD_STATE_ALREADY:
             res[e.get("id")] = HELD_APPLIED

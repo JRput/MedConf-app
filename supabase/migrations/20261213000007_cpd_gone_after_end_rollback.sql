@@ -1,7 +1,8 @@
 -- ============================================================
 -- Rollback of 20261213000007_cpd_gone_after_end.sql: re-creates the three functions with the 20261213000005 bodies
 -- verbatim (every archived error_page row excluded again; same signatures, columns, grants and caps), THEN drops
--- conferences.gone_on (nothing else reads it; the scraper fails soft without it).
+-- public.cpd_gone_date (D3-FX2 helper) and conferences.gone_on (nothing else reads them; the scraper fails soft without
+-- the column).
 -- No BEGIN/COMMIT (the applier wraps).
 -- ============================================================
 
@@ -249,5 +250,6 @@ END $$;
 REVOKE ALL ON FUNCTION public.course_sessions_attendable(integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.course_sessions_attendable(integer) TO authenticated;
 
--- 4. conferences.gone_on (after the functions no longer read it)
+-- 4. the D3-FX2 helper, then conferences.gone_on (after the functions no longer read them)
+DROP FUNCTION IF EXISTS public.cpd_gone_date(date, text, timestamptz, timestamptz);
 ALTER TABLE public.conferences DROP COLUMN IF EXISTS gone_on;

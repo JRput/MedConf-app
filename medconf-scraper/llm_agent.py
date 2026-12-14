@@ -203,49 +203,137 @@ def _row_dates(text: str) -> List[str]:
 _MONTH_NO = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
 
 
-def _scan_status_blocks(html: str):
-    """(banner texts, texts of list / table / session rows). One HTMLParser pass; a malformed page is read as far as it
-    parses."""
+def _hard_excluded(tag: str, cls: str) -> bool:
+    """D3-FX2 (H2): THE exclusion rule shared by the status-banner scan and the main-content scan - a script / form / button
+    ..., nav / footer / aside, a site header (a <header> classed site / masthead / global / top bar), a list / table /
+    session / date / card container (grid-layout tokens like Bootstrap's "row" already removed from `cls`), a menu /
+    cookie / sidebar / related-items block. Any other <header> is a SOFT container (see _soft_container): ignored unless it
+    holds the page's first <h1>."""
+    if tag == "header" and not _SITE_HEADER_CLASS_RX.search(cls):
+        return False
+    return (tag in _CONTENT_SKIP_TAGS or tag in _CONTENT_CHROME_TAGS or tag in _LISTISH_TAGS
+            or bool(_LISTISH_CLASS_RX.search(cls)) or bool(_CONTENT_CHROME_CLASS_RX.search(cls)))
+
+
+# D3-FX2 (Level 2): a <header> that holds the page's first <h1> is the EVENT's own hero header, not site chrome - RSM puts
+# its "This event has been cancelled" status inside <header class="o-hero o-hero--event"> with the event's h1
+# (fixtures/fx2_rsm_1596_cancelled.html). A header without the first h1 (the site header, a header after the h1) is
+# ignored like nav / footer / aside.
+_SITE_HEADER_CLASS_RX = re.compile(r"site|masthead|global|top-?bar|topnav|top-nav", re.I)
+
+
+def _soft_container(tag: str, cls: str) -> bool:
+    """Ignored unless it holds the page's first <h1>: a (non-site) <header>, or an other-events container (M3)."""
+    return tag == "header" or _other_events_class(cls)
+
+
+# D3-FX2 (M3): a container of OTHER events / news in the main content ("upcoming-events", "other-events", "more-events",
+# "similar-events", "you-may-also-like", "events-feed", "latest-news", "news", "event-grid", "tile", "recommended",
+# "listing", "feed", "carousel", "slider", "promo" ...). Matched per class token on its hyphen / underscore parts. Such a
+# container is ignored UNLESS it holds the page's first <h1> (then it is the page's own wrapper: a "news-article" or
+# "listing-detail" page about this event).
+_OTHER_EVENTS_PARTS = frozenset({"news", "feed", "feeds", "listing", "listings", "tile", "tiles", "carousel", "slider",
+                                 "swiper", "promo", "promos", "promotion", "promotions", "recommended",
+                                 "recommendations", "upcoming", "similar"})
+_OTHER_EVENTS_PAIR_RX = re.compile(r"(?:other|more|related|latest|future|past|featured|further)-(?:events?|courses?|meetings?|"
+                                   r"conferences?|news|posts?|articles?|items?)\b|you-may-also-like|also-like|events?-grid",
+                                   re.I)
+
+
+def _other_events_class(cls: str) -> bool:
+    for tok in (cls or "").lower().split():
+        norm = "-".join(p for p in re.split(r"[-_]+", tok) if p)
+        if _OTHER_EVENTS_PARTS & set(norm.split("-")) or _OTHER_EVENTS_PAIR_RX.search(norm):
+            return True
+    return False
+
+
+def _scan_page(html: str):
+    """D3-FX2: ONE HTMLParser pass -> (banners, rows, blocks).
+
+    banners  status-banner texts: a div / p / section / aside whose class names a banner / alert / notice / status / cancel,
+             not inside (and not itself) a list / table / session container (RD6) and - D3-FX2 (H2) - not inside / itself
+             excluded by _hard_excluded (header / nav / footer / aside, chrome / sidebar / related classes: the SAME rule
+             as the content blocks) nor inside an other-events container (M3)
+    rows     texts of list / table / session rows (unchanged: the hub "live session" test)
+    blocks   [(tag, text, lead)] main content blocks (h1-h4, p, strong / b, div / section) in document order, outside every
+             _hard_excluded element and every other-events container (M3); text inside an other-events container never
+             reaches an enclosing block either. A block over 600 characters (a page wrapper) is dropped, duplicates are
+             kept once, at most the first 40. `lead` (D3-FX2, H1) = the text of a strong / b that OPENS a p / div / section
+             block (no text before it), else None.
+    A malformed page is read as far as it parses."""
     from html.parser import HTMLParser
 
     class _Scan(HTMLParser):
         def __init__(self):
             super().__init__(convert_charrefs=True)
-            self.stack: List[tuple] = []           # (tag, listish, banner capture index or None, row capture index or None)
-            self.banners: List[List[str]] = []
-            self.banner_ok: List[bool] = []
+            self.stack: List[dict] = []
+            self.soft: List[bool] = []             # other-events container -> holds the page's first <h1>
+            self.h1_seen = False
+            self.banners: List[list] = []          # [parts, ok, soft ids]
             self.rows: List[List[str]] = []
+            self.blocks: List[dict] = []
+
+        def _soft_ids(self):
+            return tuple(e["soft"] for e in self.stack if e["soft"] is not None)
 
         def handle_starttag(self, tag, attrs):
             tag = tag.lower()
             if tag in _VOID_TAGS:
                 return
-            cls = " ".join(v or "" for k, v in attrs if k in ("class", "id"))
-            in_list = any(e[1] for e in self.stack)
-            listish = tag in _LISTISH_TAGS or bool(_LISTISH_CLASS_RX.search(cls))
-            b = r = None
-            if tag in _BANNER_TAGS and _BANNER_CLASS_RX.search(cls):
-                self.banners.append([])
-                self.banner_ok.append(not in_list and not listish)
-                b = len(self.banners) - 1
+            raw = " ".join(v or "" for k, v in attrs if k in ("class", "id"))
+            cls = " ".join(t for t in raw.split() if not _GRID_TOKEN_RX.match(t))
+            hard = _hard_excluded(tag, cls)
+            in_hard = any(e["hard"] for e in self.stack)
+            in_list = any(e["listish"] for e in self.stack)
+            listish = tag in _LISTISH_TAGS or bool(_LISTISH_CLASS_RX.search(raw))
+            if tag == "h1" and not self.h1_seen:
+                self.h1_seen = True
+                for e in self.stack:
+                    if e["soft"] is not None:
+                        self.soft[e["soft"]] = True
+            parent_block = next((e["block"] for e in reversed(self.stack) if e["block"] is not None), None)
+            e = {"tag": tag, "hard": hard, "listish": listish, "soft": None, "banner": None, "row": None, "block": None}
+            if not hard and not in_hard and _soft_container(tag, cls):
+                self.soft.append(False)
+                e["soft"] = len(self.soft) - 1
+            self.stack.append(e)
+            if tag in _BANNER_TAGS and _BANNER_CLASS_RX.search(raw):
+                self.banners.append([[], not (in_list or listish or in_hard or hard), self._soft_ids()])
+                e["banner"] = len(self.banners) - 1
             if tag in ("li", "tr") or (listish and tag in ("div", "article", "section")):
                 self.rows.append([])
-                r = len(self.rows) - 1
-            self.stack.append((tag, listish, b, r))
+                e["row"] = len(self.rows) - 1
+            if not hard and not in_hard and tag in _CONTENT_BLOCK_TAGS:
+                self.blocks.append({"tag": tag, "parts": [], "lead": None, "text_seen": False})
+                e["block"] = len(self.blocks) - 1
+                if tag in ("strong", "b") and parent_block is not None:
+                    p = self.blocks[parent_block]
+                    if p["tag"] in ("p", "div", "section") and not p["text_seen"] and p["lead"] is None:
+                        p["lead"] = e["block"]
 
         def handle_endtag(self, tag):
             tag = tag.lower()
             for i in range(len(self.stack) - 1, -1, -1):
-                if self.stack[i][0] == tag:
+                if self.stack[i]["tag"] == tag:
                     del self.stack[i:]
                     return
 
         def handle_data(self, data):
-            for _t, _l, b, r in self.stack:
-                if b is not None:
-                    self.banners[b].append(data)
-                if r is not None:
-                    self.rows[r].append(data)
+            sids = self._soft_ids()
+            for e in self.stack:
+                if e["banner"] is not None:
+                    self.banners[e["banner"]][0].append(data)
+                if e["row"] is not None:
+                    self.rows[e["row"]].append(data)
+            if any(e["hard"] for e in self.stack):
+                return
+            for e in self.stack:
+                if e["block"] is not None:
+                    b = self.blocks[e["block"]]
+                    b["parts"].append((data, sids))
+                    if data.strip():
+                        b["text_seen"] = True
 
     p = _Scan()
     try:
@@ -254,8 +342,26 @@ def _scan_status_blocks(html: str):
     except Exception:  # noqa: BLE001 - whatever parsed is used
         pass
     norm = lambda parts: re.sub(r"\s+", " ", " ".join(parts)).strip()  # noqa: E731
-    banners = [norm(t) for t, ok in zip(p.banners, p.banner_ok) if ok]
-    return banners, [norm(t) for t in p.rows]
+    foreign = {i for i, has_h1 in enumerate(p.soft) if not has_h1}
+    banners = [norm(parts) for parts, ok, sids in p.banners if ok and not (set(sids) & foreign)]
+    texts = [norm(t for t, sids in b["parts"] if not (set(sids) & foreign)) for b in p.blocks]
+    out, seen = [], set()
+    for i, b in enumerate(p.blocks):
+        t = texts[i]
+        if not t or len(t) > _CONTENT_BLOCK_CHARS or t in seen:
+            continue
+        seen.add(t)
+        lead = texts[b["lead"]] if b["lead"] is not None else None
+        out.append((b["tag"], t, lead or None))
+        if len(out) >= _CONTENT_BLOCKS_MAX:
+            break
+    return banners, [norm(t) for t in p.rows], out
+
+
+def _scan_status_blocks(html: str):
+    """(banner texts, texts of list / table / session rows) - see _scan_page."""
+    banners, rows, _blocks = _scan_page(html)
+    return banners, rows
 
 
 def _has_live_session_rows(rows: List[str]) -> bool:
@@ -300,19 +406,34 @@ def _has_live_session_rows(rows: List[str]) -> bool:
 #       rescheduled for May"; still-on wording does not veto a postponement, and another sentence of the block that gives
 #       the new date ("It will now take place on 12 May 2027") does not either. Still-on wording that is NOT a postponement
 #       ("cancelled and will now take place online", "at the Leeds venue only", "for non-members") stays None.
+#   D3-FX2 (review D3-R1, 2026-12-14):
+#     - H1: a NAMED subject ("The BTS Winter Meeting", "ESMO Congress 2027", "the AAOS Annual Meeting") counts when every word
+#       of it is in the page's <title> / first <h1> (_names_this_event); leads "Sorry," / "Update <date>:" / "NEW DATE:";
+#       a bare status as the whole text of a strong / b opening its own paragraph (_bold_lead_notice); a named bare status
+#       ("Winter Meeting cancelled") in a banner / heading on that event's page.
+#     - H2 / M3: banners and content blocks share ONE exclusion rule (_hard_excluded) and ignore other-events containers
+#       (news / feed / tile / upcoming-events ... - _other_events_class) and <header>s that do not hold the first h1.
+#     - M3: the sub-event rule covers this / that / our (not only "the"); "for <some group> only" is a partial scope.
+#     - M2: "postponed from <old date>" (sentence or title) is no notice: the page already shows the new edition.
+_NOTICE_LEAD_DATE = (r"(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:" + _MONTH_WORDS + r")\.?(?:,?\s+\d{4})?|(?:" + _MONTH_WORDS
+                     + r")\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?|\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d\d-\d\d)")
 _NOTICE_LEAD = (r"(?:unfortunately|regrettably|sadly|please\s+note(?:\s+that)?|(?:important\s+)?(?:notice|update|announcement|"
                 r"information)|important|we\s+regret(?:\s+to\s+(?:announce|inform\s+(?:you|delegates|attendees)|say|advise))?"
                 r"(?:\s+that)?|we(?:\s+are|'re|’re)\s+(?:very\s+)?(?:sorry|sad|disappointed)(?:\s+to\s+(?:announce|inform\s+"
                 r"(?:you|delegates|attendees)|say|advise)(?:\s+that)?)?|but|however|(?:due|owing)\s+to\s+[^,.;:!?]{2,80}|"
-                r"as\s+a\s+result\s+of\s+[^,.;:!?]{2,80}|cancell?ed|postponed)")
+                r"as\s+a\s+result\s+of\s+[^,.;:!?]{2,80}|cancell?ed|postponed|"
+                # D3-FX2 (H1): "Sorry, ...", "Update 1 June 2027: ...", "UPDATE 01/06/2027 - ...", "NEW DATE: ..."
+                r"sorry|(?:updated?|updated\s+on)\s+" + _NOTICE_LEAD_DATE + r"|new\s+dates?)")
 _NOTICE_SEP = r"(?:\s*[,:;!]\s*|\s+[-–—]\s+|\s+)"
 _NOTICE_NOUN = (r"(?:event|conference|congress|meeting|symposium|summit|course|workshop|webinar|programme|program|study\s+day|"
                 r"masterclass|master\s+class|seminar|training(?:\s+(?:day|course|event))?|forum|festival|expo|exhibition|"
                 r"convention|colloquium|retreat|bootcamp|boot\s+camp|update\s+day|teaching\s+day)")
-_NOTICE_MOD = (r"(?:(?:annual|scientific|national|international|regional|spring|summer|autumn|winter|joint|clinical|"
-               r"educational|teaching|research|members'?|virtual|online|in-person|face-to-face|residential|one-day|two-day|"
-               r"20\d\d(?:/\d\d)?|\d{1,2}(?:st|nd|rd|th))\s+){0,3}")
-_NOTICE_SUBJ = (r"(?P<det>this\s+year(?:'|’)?s|this|the|our)\s+" + _NOTICE_MOD + r"(?P<noun>" + _NOTICE_NOUN + r")(?P<pl>s?)")
+_NOTICE_MOD_WORDS = (r"annual|scientific|national|international|regional|spring|summer|autumn|winter|joint|clinical|"
+                     r"educational|teaching|research|members'?|virtual|online|in-person|face-to-face|residential|one-day|"
+                     r"two-day")
+_NOTICE_MOD = r"(?:(?:" + _NOTICE_MOD_WORDS + r"|20\d\d(?:/\d\d)?|\d{1,2}(?:st|nd|rd|th))\s+){0,3}"
+_NOTICE_SUBJ = (r"(?P<subj>(?P<det>this\s+year(?:'|’)?s|this|that|the|our)\s+" + _NOTICE_MOD + r"(?P<noun>" + _NOTICE_NOUN
+                + r")(?P<pl>s?))")
 _NOTICE_ADV = r"(?:\s+(?:now|unfortunately|sadly|regrettably|officially|unavoidably|also))?"
 _NOTICE_VERB = (r"(?P<verb>(?:has|have|had)" + _NOTICE_ADV + r"\s+(?:been|had\s+to\s+be)|is" + _NOTICE_ADV + r"(?:\s+being)?|"
                 r"was" + _NOTICE_ADV + r"|will" + _NOTICE_ADV + r"\s+be|had\s+to\s+be)" + _NOTICE_ADV + r"\s+")
@@ -322,6 +443,18 @@ _NOTICE_NOT_ON = (r"(?:will\s+no\s+longer\s+(?:take\s+place|go\s+ahead|run|be\s+
                   r"is\s+no\s+longer\s+(?:taking\s+place|going\s+ahead|running|being\s+held))\b")
 _NOTICE_SENTENCE_RX = re.compile(r"^\W*(?:" + _NOTICE_LEAD + _NOTICE_SEP + r"){0,3}" + _NOTICE_SUBJ + r"\s+(?:"
                                  + _NOTICE_VERB + _NOTICE_STATUS + r"|" + _NOTICE_NOT_ON + r")", re.I)
+# D3-FX2 (H1): a NAMED subject ("The BTS Winter Meeting", "ESMO Congress 2027", "the AAOS Annual Meeting", "The Acute
+# Medicine Update"): capitalised words / numbers / event nouns and modifiers (+ of / and / & / for / in / on), up to 8
+# words, optionally after "the". It counts ONLY when every word of it is in the page's own <title> / first <h1>
+# (_names_this_event): "the BSG meeting has been cancelled" on a page about something else stays nothing.
+_NAMED_WORD = (r"(?:[A-Z][\w'’&.\-/]*|\d[\w'’\-/]*|(?i:(?:" + _NOTICE_NOUN + r"|" + _NOTICE_MOD_WORDS + r"))(?![\w'’-]))")
+_NOTICE_NAMED = _NAMED_WORD + r"(?:\s+(?:" + _NAMED_WORD + r"|of|and|&|for|in|on|the)){0,7}"
+_NOTICE_NAMED_RX = re.compile(r"^\W*(?:(?i:" + _NOTICE_LEAD + r")" + _NOTICE_SEP + r"){0,3}(?P<subj>(?:(?P<det>(?i:the))\s+)?"
+                              r"(?P<named>" + _NOTICE_NAMED + r"))(?P<noun>)(?P<pl>)\s+(?i:" + _NOTICE_VERB + _NOTICE_STATUS
+                              + r"|" + _NOTICE_NOT_ON + r")")
+_NOTICE_NAMED_BARE_RX = re.compile(r"^\W*(?:(?i:the)\s+)?(?P<named>" + _NOTICE_NAMED + r")\s+(?i:cancell?ed|postponed|"
+                                   r"called\s+off)(?:\s+(?i:indefinitely))?\W*$")
+_NAME_STOP = frozenset({"the", "of", "and", "for", "in", "on", "a", "an", "this", "that", "our"})
 _NOTICE_BARE_RX = re.compile(r"^\W*(?:(?:this\s+)?" + _NOTICE_NOUN + r"\s+)?(?:cancell?ed|postponed|called\s+off)"
                              r"(?:\s+indefinitely)?\W*$", re.I)
 _NOTICE_COND_RX = re.compile(r"\b(?:if|unless|whether|in\s+case|in\s+the\s+(?:unlikely\s+)?event|subject\s+to|"
@@ -345,10 +478,14 @@ _NOTICE_PARTIAL_RX = re.compile(r"\b(?:venue|location|site|campus|centre|center|
                                 r"part|component|members|delegates|attendees)\s+only\b|\bonly\s+(?:at|in|for|on)\b|"
                                 r"\bfor\s+(?:non-?members|members|in-person|face-to-face|online|virtual|overseas|international|"
                                 r"some|certain|non-?member)\b|\b(?:in-person|face-to-face|physical|online|virtual|social)\s+"
-                                r"(?:element|part|component|attendance|option|programme|sessions?|dinner)\b", re.I)
-_NOTICE_RESCHEDULED_RX = re.compile(r"\bpostponed\s+(?:to|until|till|from|and\s+(?:will|is)|for)\s+(?!further\s+notice)|"
+                                r"(?:element|part|component|attendance|option|programme|sessions?|dinner)\b|"
+                                # D3-FX2 (M3): "cancelled for delegates travelling by train only"
+                                r"\bfor\s+\w[^.;:!?]{0,60}?\bonly\b", re.I)
+_NOTICE_RESCHEDULED_RX = re.compile(r"\bpostponed\s+(?:to|until|till|and\s+(?:will|is)|for)\s+(?!further\s+notice)|"
                                     r"\b(?:rescheduled|re-scheduled|new\s+dates?|moved\s+to\s+\d|now\s+(?:be\s+)?(?:held|take\s+place|"
                                     r"run)\s+on)\b", re.I)
+# D3-FX2 (M2): "postponed from <old date / year>" - the page already shows the NEW edition (the stored one): no notice
+_NOTICE_POSTPONED_FROM_RX = re.compile(r"\bpostponed\s+from\b", re.I)
 # D3-FX: a policy LABEL anywhere ("Cancellation policy:", "Terms and conditions:") keeps vetoing even a definite sentence
 _NOTICE_POLICY_LABEL_RX = re.compile(r"\b(?:polic(?:y|ies)|terms(?:\s+(?:and|&)\s+conditions)?|conditions)\s*:", re.I)
 # "... is cancelled by the College ..." (present tense + an agent): a standing rule, not a notice about this event
@@ -414,10 +551,11 @@ def _notice_match(sentence: str):
     s = re.sub(r"\s+", " ", sentence or "").strip()
     if not s or len(s) > _NOTICE_SENTENCE_MAX:
         return None
-    m = _NOTICE_SENTENCE_RX.match(s)
+    m = _NOTICE_SENTENCE_RX.match(s) or _NOTICE_NAMED_RX.match(s)      # D3-FX2: a named subject (see notice_sentence)
     if not m:
         return None
-    if _NOTICE_COND_RX.search(s) or _past_edition(s) or _NOTICE_PARTIAL_RX.search(s):
+    if (_NOTICE_COND_RX.search(s) or _past_edition(s) or _NOTICE_PARTIAL_RX.search(s)
+            or _NOTICE_POSTPONED_FROM_RX.search(s)):
         return None
     verb = re.sub(r"\s+", " ", (m.group("verb") or "").lower())
     if verb.startswith("will") and _NOTICE_FUTURE_COND_RX.search(s):
@@ -446,7 +584,7 @@ def _definite_whole_event(m, s: str) -> bool:
         return False                                       # "the course will be cancelled and fees refunded"
     if _NOTICE_FUTURE_COND_RX.search(s) or _NOTICE_POLICY_LABEL_RX.search(s):
         return False
-    if _NOTICE_POLICY_RX.search(s[:m.start("det")]):
+    if _NOTICE_POLICY_RX.search(s[:m.start("subj")]):
         return False                                       # "Under our refund policy, the course is cancelled ..."
     if verb.startswith("is") and " now" not in verb and _NOTICE_BY_AGENT_RX.search(s):
         return False                                       # "the course is cancelled by the College and fees refunded"
@@ -474,12 +612,49 @@ def notice_sentence(sentence: str, page_heading: str = "") -> bool:
     m = _notice_match(sentence)
     if not m:
         return False
+    if m.groupdict().get("named") is not None:
+        return _names_this_event(m.group("named"), page_heading)      # D3-FX2 (H1)
     noun = re.sub(r"\s+", " ", (m.group("noun") or "").lower())
-    det = (m.group("det") or "").lower()
-    if (det in ("the",) and noun in _NOTICE_PART_NOUNS and page_heading
+    if (noun in _NOTICE_PART_NOUNS and page_heading
             and _NOTICE_WHOLE_NOUN_RX.search(page_heading) and noun not in page_heading.lower()):
-        return False       # "the workshop has been cancelled" on the "Annual Conference 2030" page: a sub-event (Level 2)
+        # "the / this / that / our workshop has been cancelled" on the "Annual Congress 2027" page: a sub-event (Level 2;
+        # D3-FX2 M3: every determiner, not only "the"); on a page whose title names a workshop it is the page's own event
+        return False
     return True
+
+
+def _name_tokens(text: str) -> List[str]:
+    t = re.sub(r"['’]s\b", "", (text or "").lower())
+    return [w for w in re.split(r"[^a-z0-9]+", t) if w]
+
+
+def _acronym_in(word: str, heading_words: List[str]) -> bool:
+    """An all-letter acronym (2-6 letters) spelled by the initials of consecutive heading words ("bts" = British Thoracic
+    Society, stopwords skipped)."""
+    if not (2 <= len(word) <= 6 and word.isalpha()):
+        return False
+    ws = [w for w in heading_words if w not in _NAME_STOP and w.isalpha()]
+    n = len(word)
+    return any("".join(w[0] for w in ws[i:i + n]) == word for i in range(0, max(0, len(ws) - n + 1)))
+
+
+def _names_this_event(named: str, heading: str) -> bool:
+    """D3-FX2 (H1): a named subject is the page's own event when EVERY word of it (stopwords aside) is in the page's <title>
+    / first <h1> - an all-capitals acronym may be spelled by the initials of heading words - and a year it names is one the
+    heading names (when the heading names any). At least one non-year word is needed."""
+    if not named or not heading:
+        return False
+    toks = [w for w in _name_tokens(named) if w not in _NAME_STOP]
+    head = _name_tokens(heading)
+    hs = set(head)
+    years = [w for w in toks if re.fullmatch(r"(?:19|20)\d\d", w)]
+    words = [w for w in toks if w not in years]
+    if not words:
+        return False
+    if any(w not in hs and not _acronym_in(w, head) for w in words):
+        return False
+    head_years = {w for w in hs if re.fullmatch(r"(?:19|20)\d\d", w)}
+    return not (years and head_years and any(y not in head_years for y in years))
 
 
 def _block_notice(text: str, *, allow_bare: bool, page_heading: str = "") -> Optional[str]:
@@ -491,6 +666,10 @@ def _block_notice(text: str, *, allow_bare: bool, page_heading: str = "") -> Opt
         return None
     if allow_bare and len(t) <= 60 and _NOTICE_BARE_RX.match(t):
         return _notice_text(t)
+    if allow_bare and len(t) <= 60:
+        nb = _NOTICE_NAMED_BARE_RX.match(t)            # D3-FX2 (H1): "Winter Meeting cancelled" on the Winter Meeting page
+        if nb and _names_this_event(nb.group("named"), page_heading):
+            return _notice_text(t)
     sentences = _notice_sentences(t)
     hits = [s for s in sentences if notice_sentence(s, page_heading) or (allow_bare and _status_lead_notice(s))]
     if not hits:
@@ -503,63 +682,37 @@ def _block_notice(text: str, *, allow_bare: bool, page_heading: str = "") -> Opt
 
 
 def _scan_content_blocks(html: str) -> List[tuple]:
-    """[(tag, text)] of the page's main content blocks (h1-h4, p, strong / b, div / section) in document order: never text
-    inside nav / header / footer / aside, a list / table / session / card container (_LISTISH_*, grid-layout tokens like
-    Bootstrap's "row" ignored), a menu / cookie / related-items block, or a script / form. Each block holds its whole
-    (non-excluded) text; a block over 600 characters (a page wrapper) is dropped; duplicates are kept once; at most the first
-    40 blocks."""
-    from html.parser import HTMLParser
+    """[(tag, text, lead)] of the page's main content blocks - see _scan_page."""
+    return _scan_page(html)[2]
 
-    class _Scan(HTMLParser):
-        def __init__(self):
-            super().__init__(convert_charrefs=True)
-            self.stack: List[tuple] = []          # (tag, excluded, block index or None)
-            self.blocks: List[list] = []          # [tag, [parts]]
 
-        def handle_starttag(self, tag, attrs):
-            tag = tag.lower()
-            if tag in _VOID_TAGS:
-                return
-            raw = " ".join(v or "" for k, v in attrs if k in ("class", "id"))
-            cls = " ".join(t for t in raw.split() if not _GRID_TOKEN_RX.match(t))
-            excluded = (tag in _CONTENT_SKIP_TAGS or tag in _CONTENT_CHROME_TAGS or tag in _LISTISH_TAGS
-                        or bool(_LISTISH_CLASS_RX.search(cls)) or bool(_CONTENT_CHROME_CLASS_RX.search(cls)))
-            b = None
-            if not excluded and tag in _CONTENT_BLOCK_TAGS and not any(e[1] for e in self.stack):
-                self.blocks.append([tag, []])
-                b = len(self.blocks) - 1
-            self.stack.append((tag, excluded, b))
+_BOLD_REST_RX = re.compile(r"^[-–—:|!.]\s*(?P<r>.*)$")
 
-        def handle_endtag(self, tag):
-            tag = tag.lower()
-            for i in range(len(self.stack) - 1, -1, -1):
-                if self.stack[i][0] == tag:
-                    del self.stack[i:]
-                    return
 
-        def handle_data(self, data):
-            if any(e[1] for e in self.stack):
-                return
-            for _t, _x, b in self.stack:
-                if b is not None:
-                    self.blocks[b][1].append(data)
-
-    p = _Scan()
-    try:
-        p.feed(html)
-        p.close()
-    except Exception:  # noqa: BLE001 - whatever parsed is used
-        pass
-    out, seen = [], set()
-    for tag, parts in p.blocks:
-        t = re.sub(r"\s+", " ", " ".join(parts)).strip()
-        if not t or len(t) > _CONTENT_BLOCK_CHARS or t in seen:
-            continue
-        seen.add(t)
-        out.append((tag, t))
-        if len(out) >= _CONTENT_BLOCKS_MAX:
-            break
-    return out
+def _bold_lead_notice(text: str, lead: Optional[str], page_heading: str = "") -> Optional[str]:
+    """D3-FX2 (H1): a bare status as the WHOLE text of a strong / b that opens its own paragraph - "<p><strong>CANCELLED
+    </strong></p>", "<p><b>CANCELLED</b> - see below</p>". The rest of the paragraph (after a separator) must be short (<= 120
+    characters) and carry no second status, no date / number, no condition, policy label, partial scope, past edition or
+    still-on wording. A bold word inside a sentence ("<b>Cancelled</b> sessions are refunded") never counts."""
+    if not lead:
+        return None
+    clean = lambda x: re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s+", " ", x or "")).strip()  # noqa: E731
+    b, t = clean(lead), clean(text)
+    if not b or len(b) > 60 or not t.startswith(b):
+        return None
+    named = _NOTICE_NAMED_BARE_RX.match(b)
+    if not (_NOTICE_BARE_RX.match(b) or (named and _names_this_event(named.group("named"), page_heading))):
+        return None
+    rest = t[len(b):].strip()
+    if rest:
+        m = _BOLD_REST_RX.match(rest)
+        r = m.group("r") if m else None
+        if (r is None or len(r) > 120 or re.search(r"\d", r) or _CANCELLED_RX.search(r)
+                or re.search(r"\b(?:postponed|called\s+off)\b", r, re.I) or _NOTICE_COND_RX.search(r)
+                or _NOTICE_FUTURE_COND_RX.search(r) or _NOTICE_POLICY_LABEL_RX.search(r) or _NOTICE_PARTIAL_RX.search(r)
+                or _past_edition(r) or _still_on(r)):
+            return None
+    return _notice_text(t)
 
 
 def _title_and_h1(html: str) -> List[str]:
@@ -577,7 +730,7 @@ def _title_and_h1(html: str) -> List[str]:
     return texts
 
 
-def find_cancel_notice(html: Optional[str], banners: Optional[List[str]] = None) -> Optional[str]:
+def find_cancel_notice(html: Optional[str], banners: Optional[List[str]] = None, scan: Optional[tuple] = None) -> Optional[str]:
     """The page's first cancellation NOTICE (the sentence as found, <= 300 chars), else None: the status banners (first 20),
     then the main content blocks (first 40), then a plain "postponed" in the <title> / first <h1>. Never raises."""
     if not html or not isinstance(html, str):
@@ -585,21 +738,25 @@ def find_cancel_notice(html: Optional[str], banners: Optional[List[str]] = None)
     try:
         heads = _title_and_h1(html)
         heading = " ".join(heads)
+        if scan is None:
+            scan = _scan_page(html)
         if banners is None:
-            banners, _rows = _scan_status_blocks(html)
+            banners = scan[0]
         for t in banners[:20]:
             n = _block_notice(t, allow_bare=True, page_heading=heading)
             if n:
                 return n
-        for tag, t in _scan_content_blocks(html):
-            n = _block_notice(t, allow_bare=tag in _CONTENT_HEADING_TAGS, page_heading=heading)
+        for tag, t, lead in scan[2]:
+            n = (_bold_lead_notice(t, lead, heading)
+                 or _block_notice(t, allow_bare=tag in _CONTENT_HEADING_TAGS, page_heading=heading))
             if n:
                 return n
         for t in heads:
             # D3-T1: "postponed" (not "indefinitely") in the title / h1 is no cancelled heading - a notice only
             # D3-FX: a postponement to a written new date ("postponed to May 2027") is a notice too
             if (len(t) <= 300 and re.search(r"\bpostponed\b", t, re.I) and not _NOTICE_COND_RX.search(t)
-                    and not _NOTICE_FUTURE_COND_RX.search(t) and not _past_edition(t)):
+                    and not _NOTICE_FUTURE_COND_RX.search(t) and not _past_edition(t)
+                    and not _NOTICE_POSTPONED_FROM_RX.search(t)):          # D3-FX2 (M2)
                 return _notice_text(t)
     except Exception:  # noqa: BLE001
         return None
@@ -624,14 +781,15 @@ def cancel_reading(html: Optional[str], hub: bool = False) -> tuple:
         return None, None
     heading = next((t for t in heads if len(t) <= 300 and _CANCELLED_RX.search(t) and not _CANCEL_NEGATED_RX.search(t)), None)
     try:
-        banners, rows = _scan_status_blocks(html)
+        scan = _scan_page(html)
     except Exception:  # noqa: BLE001
-        banners, rows = [], []
+        scan = ([], [], [])
+    banners, rows = scan[0], scan[1]
     if heading:
         if hub and _has_live_session_rows(rows):
             return CANCEL_KEPT_LIVE_SESSIONS, _notice_text(heading)
         return "cancelled", _notice_text(heading)
-    notice = find_cancel_notice(html, banners)
+    notice = find_cancel_notice(html, banners, scan=scan)
     if notice:
         return CANCEL_NOTICE, notice
     return None, None
@@ -642,6 +800,22 @@ def cancel_verdict(html: Optional[str], hub: bool = False) -> Optional[str]:
     cancelled heading that still lists an upcoming session: kept + flagged) or CANCEL_NOTICE (a banner / body notice: kept
     + flagged, never archived). See cancel_reading."""
     return cancel_reading(html, hub=hub)[0]
+
+
+def extractor_is_hub(extractor) -> bool:
+    """A COURSE HUB source (cancel_reading's `hub`): the extractor (class or instance) sets ALWAYS_REDETAIL or SOURCE_TYPE
+    'course_hub'. The nightly read and the restore tool both decide it here."""
+    return (getattr(extractor, "ALWAYS_REDETAIL", False) is True
+            or getattr(extractor, "SOURCE_TYPE", None) == "course_hub")
+
+
+def source_is_hub(source_id) -> bool:
+    """extractor_is_hub for a source id's registered extractor (False when none / not constructible)."""
+    try:
+        from extractors import get_extractor
+        return extractor_is_hub(get_extractor({"id": int(source_id), "source_name": ""}))
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def page_cancelled(html: Optional[str], hub: bool = False) -> bool:
@@ -997,8 +1171,7 @@ class AgentLoop:
                 if pre_html:
                     # D3-T1 (owner 2026-12-13): only a cancelled <title> / first <h1> archives (contract sources: PageGone);
                     # a banner / body notice keeps the row live and sets its cancel_notice (every source, contract on or off)
-                    hub = (getattr(self.extractor, "ALWAYS_REDETAIL", False) is True
-                           or getattr(self.extractor, "SOURCE_TYPE", None) == "course_hub")
+                    hub = extractor_is_hub(self.extractor)
                     verdict, sentence = cancel_reading(pre_html, hub=hub)
                     if verdict == "cancelled" and getattr(self, "contract", False):
                         raise PageGone("page title / heading says the event is cancelled")
