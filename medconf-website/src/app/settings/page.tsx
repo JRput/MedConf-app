@@ -21,6 +21,7 @@ import { AutoReminderToggles } from '@/components/settings/AutoReminderToggles'
 import { EmailToggles } from '@/components/settings/EmailToggles'
 import { SavedSearchesSection } from '@/components/settings/SavedSearchesSection'
 import { FollowedSocietiesSection } from '@/components/settings/FollowedSocietiesSection'
+import { InterestsSection } from '@/components/settings/InterestsSection'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
 import { EMAIL_ERROR, emailPrefsFromRow, emailStatus, saveEmailPref, type EmailColumn, type EmailPrefs } from '@/lib/email/status'
 import {
@@ -53,6 +54,8 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false)
   const [fullName, setFullName] = useState('')
   const [specialtySlug, setSpecialtySlug] = useState<string | null>(null)
+  // The specialty as last SAVED: the interests section filters its extras against this, not the unsaved selection.
+  const [savedSpecialtySlug, setSavedSpecialtySlug] = useState<string | null>(null)
   const [grade, setGrade] = useState<string | null>(null)
   const [alertsOn, setAlertsOn] = useState(true)
   const [alertsBusy, setAlertsBusy] = useState(false)
@@ -78,6 +81,7 @@ export default function SettingsPage() {
       .then(({ data }) => {
         setFullName(data?.full_name ?? '')
         setSpecialtySlug(toSpecialtySlug(data?.specialty ?? null))
+        setSavedSpecialtySlug(toSpecialtySlug(data?.specialty ?? null))
         setGrade(data?.role ?? null)
         setLoading(false)
       })
@@ -208,6 +212,7 @@ export default function SettingsPage() {
       toast.error('Could not save your profile', { description: error.message })
       return
     }
+    setSavedSpecialtySlug(specialtySlug)
     toast.success('Profile updated')
   }
 
@@ -248,6 +253,12 @@ export default function SettingsPage() {
             </div>
           </div>
         </AccountSection>
+
+        <div id="interests" className="scroll-mt-20">
+          <AccountSection title="Interests and location">
+            {user && <InterestsSection userId={user.id} primarySpecialty={savedSpecialtySlug} />}
+          </AccountSection>
+        </div>
 
         <AccountSection title="Appearance">
           <div className="flex items-center justify-between rounded-lg border border-border bg-surface p-5">

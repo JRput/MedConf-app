@@ -33,6 +33,7 @@ MediCon runs this website and is responsible for looking after your personal inf
 
 - Your email address and password (your password is stored securely and we can never see it)
 - Your name, specialty and grade, which you give us when you sign up and set up your profile. We use your name to greet you, and you can change it in Settings
+- If you choose to tell us: where you are based (a UK region, or a country outside the UK) and up to three more specialties you're interested in. Both are optional, and you can change or clear them in Settings. Site admins can read your home region, as they can already read your name and specialty
 - Whether you want the weekly digest and reminder emails (both are off unless you switch them on in Settings)
 - Events you save, reminders you set, and the reminders we set automatically when you save an event (you can switch these off in Settings), and your personal calendar
 - Your CPD log: the events you record as attended or add yourself, CPD points, categories, certificate notes and the reflections you write, the month your appraisal year starts, and which "Did you attend?" prompts you dismissed. Please don't include patient information in your reflections
@@ -53,7 +54,7 @@ We don't ask for health information or any information about patients, so please
 - **To run your account and the site's features** — signing in, saved events, reminders, your calendar and notifications *(to provide the service you signed up for)*
 - **To keep your CPD log** — totals for the year you choose and PDF or CSV exports. Exports are created on your own device; we don't receive or keep a copy *(to provide the service)*
 - **To provide your calendar feed** — your calendar app checks your private link for updates to your saved events *(to provide the service)*
-- **To show you relevant events** — based on your specialty, the societies you follow and the searches you save, including in-app alerts about new events, which you can turn off in Settings *(to provide the service)*
+- **To show you relevant events** — based on your specialty and any other specialties you add, the societies you follow and the searches you save, with events near where you're based listed first if you tell us. This includes the "For you" tab in the directory and in-app alerts about new events, which you can turn off in Settings *(to provide the service)*
 - **To review community contributions** and let you know the outcome *(our legitimate interest in keeping listings accurate and free of spam)*
 - **To keep MediCon secure** and fix problems *(our legitimate interest in running a safe, reliable site)*
 - **To understand how the site is used** with Google Analytics, so we can improve it *(your consent — only if you accept analytics cookies)*
@@ -69,7 +70,7 @@ Emails are off unless you switch them on. We don't send marketing emails, and we
 
 Your saved events, saved searches, the societies you follow, reminders, calendar and CPD log are private to you.
 
-Your calendar feed link is a secret link. Anyone who has it can see the events in it — the names, dates, places and deadlines of the events you've saved, but never prices, your name or your email address. Keep it private. You can reset it on the Calendar page at any time, and the old link stops working straight away. Other users can't see your name, email address or specialty. Contributions you submit are published with a "Community" label, without your name. Our moderators can see the email address linked to a contribution so they can review it and get back to you.
+Your calendar feed link is a secret link. Anyone who has it can see the events in it — the names, dates, places and deadlines of the events you've saved, but never prices, your name or your email address. Keep it private. You can reset it on the Calendar page at any time, and the old link stops working straight away. Other users can't see your name, email address, specialty or where you're based. Contributions you submit are published with a "Community" label, without your name. Our moderators can see the email address linked to a contribution so they can review it and get back to you.
 
 ## 5. Sharing your information
 

@@ -253,7 +253,13 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     -- UX Brief D (2026-12-13, migration 20261213000000): month the user's CPD appraisal year starts (default April).
     -- Covered by the existing owner UPDATE policy; read by /cpd's year selector.
     cpd_year_start_month SMALLINT NOT NULL DEFAULT 4
-        CONSTRAINT user_profiles_cpd_year_start_month_check CHECK (cpd_year_start_month BETWEEN 1 AND 12)
+        CONSTRAINT user_profiles_cpd_year_start_month_check CHECK (cpd_year_start_month BETWEEN 1 AND 12),
+    -- UX Brief E §1 (2026-12-14, migration 20261214000001; CHECKs in the section at the end of this file):
+    -- optional home UK region (canonical UK_REGIONS) OR home country outside the UK, and up to 3 additional
+    -- specialty parent slugs of interest. All nullable, never required. Covered by the existing owner policies.
+    home_region TEXT,
+    home_country TEXT,
+    extra_specialties TEXT[]
 );
 CREATE INDEX IF NOT EXISTS idx_user_profiles_role ON user_profiles(role);
 CREATE INDEX IF NOT EXISTS idx_user_profiles_profile_completed ON user_profiles(profile_completed_at);
@@ -2894,3 +2900,41 @@ BEGIN
 END $$;
 
 REVOKE ALL ON FUNCTION public._erase_user_contributions(UUID) FROM PUBLIC, anon, authenticated;
+
+-- ============================================================
+-- UX BRIEF E §1 — HOME REGION + ADDITIONAL SPECIALTIES (migration 20261214000001_profile_home_region.sql, 2026-12-14)
+-- ============================================================
+-- user_profiles.home_region / home_country / extra_specialties: columns in the user_profiles table definition above.
+-- Read by the directory's "For you" tab (home region / UK first) and medconf-scraper/fire_specialty_alerts.py
+-- (extra_specialties = extra specialty keys of the new-event alert). No policy, grant or function change: the
+-- existing owner policies (and the moderator "Admins can view profiles" read) cover them; delete_my_account()
+-- removes them with the profile row (auth.users ON DELETE CASCADE).
+ALTER TABLE public.user_profiles DROP CONSTRAINT IF EXISTS user_profiles_home_region_check;
+ALTER TABLE public.user_profiles ADD CONSTRAINT user_profiles_home_region_check
+  CHECK (home_region IS NULL OR home_region IN (
+    'London', 'South East', 'South West', 'East of England', 'East Midlands', 'West Midlands',
+    'Yorkshire and the Humber', 'North West', 'North East', 'Wales', 'Scotland', 'Northern Ireland'));
+
+ALTER TABLE public.user_profiles DROP CONSTRAINT IF EXISTS user_profiles_home_country_check;
+ALTER TABLE public.user_profiles ADD CONSTRAINT user_profiles_home_country_check
+  CHECK (home_country IS NULL OR (char_length(home_country) BETWEEN 1 AND 80
+                                  AND home_country = btrim(home_country)
+                                  AND home_country <> 'United Kingdom'));
+
+ALTER TABLE public.user_profiles DROP CONSTRAINT IF EXISTS user_profiles_home_one_place_check;
+ALTER TABLE public.user_profiles ADD CONSTRAINT user_profiles_home_one_place_check
+  CHECK (home_region IS NULL OR home_country IS NULL);
+
+-- array_to_string() skips NULL elements, so NULLs are refused separately (array_position(.., NULL)); the comma count
+-- stops one element like 'a,b' from passing as two.
+ALTER TABLE public.user_profiles DROP CONSTRAINT IF EXISTS user_profiles_extra_specialties_check;
+ALTER TABLE public.user_profiles ADD CONSTRAINT user_profiles_extra_specialties_check
+  CHECK (extra_specialties IS NULL
+         OR cardinality(extra_specialties) = 0
+         OR (array_ndims(extra_specialties) = 1
+             AND cardinality(extra_specialties) <= 3
+             AND array_position(extra_specialties, NULL) IS NULL
+             AND array_to_string(extra_specialties, ',') ~ '^[a-z0-9-]{1,48}(,[a-z0-9-]{1,48}){0,2}$'
+             -- exactly one separator per boundary: no element may itself contain a comma
+             AND char_length(array_to_string(extra_specialties, ','))
+                 - char_length(replace(array_to_string(extra_specialties, ','), ',', '')) = cardinality(extra_specialties) - 1));

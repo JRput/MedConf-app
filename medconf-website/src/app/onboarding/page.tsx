@@ -1,6 +1,6 @@
 // src/app/onboarding/page.tsx
 //
-// Three steps — name (required), specialty, then grade. Still writes to
+// Three steps — name (required), specialty, then grade (+ an optional home region, UX Brief E §1). Still writes to
 // `user_profiles` with the same columns the old wizard used (see
 // supabase_schema.sql:177-199); the fields this version does not collect
 // (institution, country, region) are simply left out of the
@@ -33,6 +33,8 @@ import { isUnder } from '@/lib/auth/gate'
 import { clearNextCookie, readNextCookie } from '@/lib/auth/next-cookie'
 import { AuthField } from '@/components/auth/AuthCard'
 import { validateFullName, FULL_NAME_MAX } from '@/lib/profile/validate-name'
+import { HomeRegionField } from '@/components/account/HomeRegionField'
+import { NO_HOME, saveHomePlace, type HomePlace } from '@/lib/profile/home-region'
 
 export default function OnboardingPage() {
   // useSearchParams needs a Suspense boundary for static prerender.
@@ -58,6 +60,8 @@ function OnboardingWizard() {
   const [nameError, setNameError] = useState('')
   const [specialtySlug, setSpecialtySlug] = useState<string | null>(null)
   const [grade, setGrade] = useState<string | null>(null)
+  // Optional (UX Brief E §1): never required, saved only when chosen.
+  const [home, setHome] = useState<HomePlace>(NO_HOME)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [wantsDigest, setWantsDigest] = useState(false)
@@ -163,6 +167,11 @@ function OnboardingWizard() {
         { onConflict: 'id', ignoreDuplicates: true }
       )
       if (prefsError) console.warn('[onboarding] preferences upsert failed', prefsError.name ?? prefsError.code)
+      // Optional home region, best effort in its own write: it can be set again in Settings and must never block.
+      if (home.kind !== 'none') {
+        const homeResult = await saveHomePlace(supabase, user.id, home)
+        if (homeResult.error !== null) console.warn('[onboarding] home region not saved')
+      }
       // Optional, unticked by default, only offered once emails are live. Best effort.
       if (emailsLive && wantsDigest) await saveEmailPref(supabase, user.id, 'email_digest', true)
 
@@ -245,6 +254,15 @@ function OnboardingWizard() {
           ) : (
             <div className="space-y-4">
               <GradeSelect value={grade} onChange={setGrade} />
+              <div className="space-y-1.5">
+                <p id="onboarding-home-label" className="type-small font-medium text-fg">
+                  Where are you based? <span className="font-normal text-fg-muted">(optional)</span>
+                </p>
+                <div role="group" aria-labelledby="onboarding-home-label">
+                  <HomeRegionField value={home} onChange={setHome} disabled={saving} idPrefix="onboarding-home" />
+                </div>
+                <p className="text-[0.8125rem] text-fg-muted">We list events near you first. You can change this in Settings.</p>
+              </div>
               {emailsLive && (
                 <label className="flex cursor-pointer items-start gap-2.5 type-small text-fg">
                   <input

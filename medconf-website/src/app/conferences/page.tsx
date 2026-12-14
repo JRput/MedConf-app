@@ -14,6 +14,8 @@ import { redirect } from 'next/navigation'
 import { loginHrefFor, logGetUserError } from '@/lib/auth/gate'
 import { parseDirectoryUrl } from '@/lib/directory-url'
 import { resolveDirectory, wantsFixture } from '@/lib/directory-source'
+import { parseDirectoryView } from '@/lib/for-you'
+import { resolveForYou } from '@/lib/for-you-query'
 import { DirectoryClient } from '@/components/directory/DirectoryClient'
 
 export const metadata = {
@@ -50,6 +52,33 @@ export default async function ConferencesPage({
   const { data: { user }, error: userError } = await supabase.auth.getUser()
   logGetUserError('conferences', userError)
   if (!user) redirect(loginHrefFor('/conferences', rawParams))
+
+  // "For you" (UX Brief E §1) only on an explicit ?view=foryou; All stays the default and its path is unchanged.
+  const view = parseDirectoryView(urlParams)
+  if (view === 'foryou') {
+    let result: Awaited<ReturnType<typeof resolveForYou>> | null = null
+    try {
+      result = await resolveForYou(supabase, user.id, filters, { fixture, wantFacets: true, withHeadlines: true })
+    } catch (err) {
+      console.error('[conferences] for you unavailable', err instanceof Error ? err.message : err)
+    }
+    return result ? (
+      <DirectoryClient
+        initialFilters={filters}
+        initialView="foryou"
+        initialData={{ rows: result.page.rows, total: result.page.total, page: result.page.page, pageSize: result.page.pageSize, facets: result.facets, forYou: result.forYou }}
+        fixture={fixture || result.usedFixture}
+      />
+    ) : (
+      <DirectoryClient
+        initialFilters={filters}
+        initialView="foryou"
+        initialData={{ rows: [], total: 0, page: 1, pageSize: filters.pageSize, facets: null, forYou: null }}
+        initialError="We couldn’t load the events picked for you."
+        fixture={fixture}
+      />
+    )
+  }
 
   const { page, facets, usedFixture } = await resolveDirectory(supabase, filters, { fixture, wantFacets: true, withHeadlines: true })
 

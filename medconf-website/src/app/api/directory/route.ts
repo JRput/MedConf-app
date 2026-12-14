@@ -1,5 +1,8 @@
 // src/app/api/directory/route.ts
-// GET /api/directory?<DirectoryFilters as query string>[&facets=1]
+// GET /api/directory?<DirectoryFilters as query string>[&facets=1][&view=foryou]
+//
+// view=foryou answers the signed-in user's "For you" tab (lib/for-you-query.ts) with an extra `forYou` summary;
+// without it the response is the All directory exactly as before.
 //
 // Lets the client directory list paginate/filter without re-downloading the
 // whole catalogue (see directory-query.ts's module doc comment for why).
@@ -20,12 +23,16 @@ import { createServerClient } from '@supabase/ssr'
 import { logGetUserError } from '@/lib/auth/gate'
 import { parseDirectoryUrl } from '@/lib/directory-url'
 import { publicDirectoryError, resolveDirectory, wantsFixture } from '@/lib/directory-source'
+import { parseDirectoryView } from '@/lib/for-you'
+import { resolveForYou } from '@/lib/for-you-query'
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
   const filters = parseDirectoryUrl(url.searchParams)
   const wantFacets = url.searchParams.get('facets') === '1'
   const fixture = wantsFixture(url.searchParams)
+  // "For you" (UX Brief E §1) only on an explicit view=foryou; anything else is the All directory, unchanged.
+  const view = parseDirectoryView(url.searchParams)
 
   const cookieStore = await cookies()
   // Refreshed session tokens from getUser() are buffered here and written onto
@@ -57,6 +64,14 @@ export async function GET(request: Request) {
   }
 
   try {
+    if (view === 'foryou') {
+      const { page, facets, usedFixture, forYou } = await resolveForYou(supabase, user.id, filters, { fixture, wantFacets, withHeadlines: true })
+      return finish(NextResponse.json(
+        { ...page, facets, usedFixture, forYou },
+        { headers: { 'Cache-Control': 'private, max-age=0, must-revalidate' } }
+      ))
+    }
+
     const { page, facets, usedFixture } = await resolveDirectory(supabase, filters, { fixture, wantFacets, withHeadlines: true })
 
     return finish(NextResponse.json(

@@ -15,6 +15,9 @@ import { SaveSearchButton } from './SaveSearchButton'
 import { ResultsList } from './ResultsList'
 import { Pagination } from './Pagination'
 import { CommandPalette } from './CommandPalette'
+import { DirectoryTabs } from './DirectoryTabs'
+import { ForYouEmpty, ForYouNotice, ForYouSortLabel } from './ForYouNotice'
+import { parseDirectoryView, withView, type DirectoryView, type ForYouSummary } from '@/lib/for-you'
 import { SignInPrompt } from '@/components/auth/SignInPrompt'
 import type { FilterPatch } from './FilterControls'
 
@@ -24,6 +27,8 @@ interface DirectoryData {
   page: number
   pageSize: number
   facets: DirectoryFacets | null
+  /** For you tab only (UX Brief E §1): what the list is based on; absent on the All tab. */
+  forYou?: ForYouSummary | null
 }
 
 /**
@@ -38,11 +43,16 @@ class SignedOutError extends Error {}
 
 export function DirectoryClient({
   initialFilters,
+  initialView = 'all',
   initialData,
+  initialError = null,
   fixture,
 }: {
   initialFilters: DirectoryFilters
+  /** The tab the server rendered (?view=foryou); All otherwise. */
+  initialView?: DirectoryView
   initialData: DirectoryData
+  initialError?: string | null
   fixture: boolean
 }) {
   const router = useRouter()
@@ -52,16 +62,21 @@ export function DirectoryClient({
   const { savedIds, toggleSave } = useSaved()
 
   const filters = React.useMemo(() => parseDirectoryUrl(searchParams), [searchParams])
+  // All / For you lives in the URL only (?view=foryou): kept while the user moves around the directory, gone on a
+  // fresh visit to /conferences, so All is always the default on first load (E1.4). No browser storage.
+  const view = parseDirectoryView(searchParams)
 
   const [data, setData] = React.useState<DirectoryData>(initialData)
   const [loading, setLoading] = React.useState(false)
-  const [error, setError] = React.useState<string | null>(null)
+  const [error, setError] = React.useState<string | null>(initialError)
   const [signedOut, setSignedOut] = React.useState(false)
-  const lastKeyRef = React.useRef(JSON.stringify(initialFilters))
+  const lastKeyRef = React.useRef(JSON.stringify([initialFilters, initialView]))
   const abortRef = React.useRef<AbortController | null>(null)
+  // For you "Try again": the URL does not change, so a counter forces the re-fetch.
+  const [retryCount, setRetryCount] = React.useState(0)
 
   React.useEffect(() => {
-    const key = JSON.stringify(filters)
+    const key = JSON.stringify([filters, view])
     if (key === lastKeyRef.current) return
     lastKeyRef.current = key
 
@@ -73,7 +88,7 @@ export function DirectoryClient({
     setError(null)
     setSignedOut(false)
 
-    const params = serializeDirectoryFilters(filters)
+    const params = withView(serializeDirectoryFilters(filters), view)
     params.set('facets', '1')
     if (fixture) params.set('fixture', '1')
 
@@ -83,10 +98,10 @@ export function DirectoryClient({
         if (!r.ok) throw new Error(`Request failed (${r.status})`)
         return r.json()
       })
-      .then((json: { rows: DirectoryPage['rows']; total: number; page: number; pageSize: number; facets: DirectoryFacets | null; error?: string }) => {
+      .then((json: { rows: DirectoryPage['rows']; total: number; page: number; pageSize: number; facets: DirectoryFacets | null; forYou?: ForYouSummary | null; error?: string }) => {
         if (json.error === 'sign_in_required') throw new SignedOutError()
         if (json.error) throw new Error(json.error)
-        setData({ rows: json.rows, total: json.total, page: json.page, pageSize: json.pageSize, facets: json.facets })
+        setData({ rows: json.rows, total: json.total, page: json.page, pageSize: json.pageSize, facets: json.facets, forYou: json.forYou ?? null })
         setLoading(false)
       })
       .catch((err: unknown) => {
@@ -96,15 +111,20 @@ export function DirectoryClient({
           setLoading(false)
           return
         }
-        setError(err instanceof Error ? err.message : 'Something went wrong loading the directory.')
+        setError(
+          view === 'foryou'
+            ? 'We couldn’t load the events picked for you.'
+            : err instanceof Error ? err.message : 'Something went wrong loading the directory.'
+        )
         setLoading(false)
       })
 
     return () => controller.abort()
-  }, [filters, fixture])
+  }, [filters, view, fixture, retryCount])
 
-  function navigate(next: DirectoryFilters) {
-    const params = serializeDirectoryFilters(next)
+  function navigate(next: DirectoryFilters, nextView: DirectoryView = view) {
+    // Every filter parameter is kept; only the view parameter is added or removed (E1.1).
+    const params = withView(serializeDirectoryFilters(next), nextView)
     const qs = params.toString()
     startTransition(() => {
       router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
@@ -119,11 +139,20 @@ export function DirectoryClient({
     navigate(next)
   }
 
+  function switchView(next: DirectoryView) {
+    if (next === view) return
+    navigate({ ...filters, page: 1 }, next)
+  }
+
   function clearAll() {
     navigate({ ...filters, q: '', dateFrom: null, dateTo: null, datePreset: null, format: [], type: [], specialty: [], region: [], scope: null, countryName: [], nonClinical: false, price: 'any', society: [], cpd: false, abstractsOpen: false, earlyBirdSoon: false, sort: sortAfterQueryChange(filters, ''), page: 1 })
   }
 
   const activeFilterCount = countActiveFilters(filters)
+  const forYou = view === 'foryou'
+  const forYouSummary = forYou ? data.forYou ?? null : null
+  // Before the first For you answer arrives (switching from All), the summary is unknown: show the list's loading state.
+  const forYouEmpty = forYou && !!forYouSummary?.empty && !loading && !isPending && !error
   // Live societies from the facets (same definition as the homepage); hidden until the facets load.
   const societyCount = data.facets?.societiesLive ?? null
 
@@ -144,6 +173,10 @@ export function DirectoryClient({
           <SearchInput value={filters.q} onChange={(q) => patch({ q })} className="w-full sm:max-w-sm" />
           <QuickFilterChips filters={filters} onChange={patch} facets={data.facets} />
         </div>
+
+        <div className="mt-4">
+          <DirectoryTabs value={view} onChange={switchView} />
+        </div>
       </header>
 
       <div className="flex flex-col gap-6 pt-6 lg:flex-row">
@@ -156,16 +189,26 @@ export function DirectoryClient({
               <ActiveFilterChips filters={filters} onChange={patch} />
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <SaveSearchButton filters={filters} />
-              <SortMenu value={filters.sort} hasQuery={!!filters.q.trim()} onChange={(sort: DirectorySort) => patch({ sort })} />
+              {forYou ? (
+                <ForYouSortLabel summary={forYouSummary} />
+              ) : (
+                <>
+                  <SaveSearchButton filters={filters} />
+                  <SortMenu value={filters.sort} hasQuery={!!filters.q.trim()} onChange={(sort: DirectorySort) => patch({ sort })} />
+                </>
+              )}
             </div>
           </div>
+
+          {forYou && forYouSummary && !forYouSummary.empty && !signedOut && !error && <ForYouNotice summary={forYouSummary} />}
 
           {signedOut ? (
             <SignInPrompt
               next={`${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`}
               title="Your session has ended"
             />
+          ) : forYouEmpty ? (
+            <ForYouEmpty />
           ) : (
           <ResultsList
             rows={data.rows}
@@ -178,13 +221,21 @@ export function DirectoryClient({
             onBroadenDate={() => patch({ datePreset: null, dateFrom: null, dateTo: null })}
             hasDateFilter={!!(filters.datePreset || filters.dateFrom || filters.dateTo)}
             scope={filters.scope}
-            onRetry={() => navigate(filters)}
+            onRetry={() => {
+              if (!forYou) return navigate(filters)
+              lastKeyRef.current = ''
+              setRetryCount((n) => n + 1)
+            }}
+            emptyTitle={forYou ? 'No upcoming events match your interests and filters' : undefined}
+            emptyHint={forYou ? 'Try clearing a filter, or add specialties, societies or saved searches in Settings.' : undefined}
           />
           )}
 
-          <div className="mt-6">
-            <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={(page) => patch({ page })} />
-          </div>
+          {!forYouEmpty && (
+            <div className="mt-6">
+              <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={(page) => patch({ page })} />
+            </div>
+          )}
         </div>
       </div>
     </div>

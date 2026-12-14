@@ -24,6 +24,8 @@ export function ResultsList({
   hasDateFilter,
   scope = null,
   onRetry,
+  emptyTitle,
+  emptyHint,
 }: {
   rows: DirectoryEvent[]
   loading: boolean
@@ -36,6 +38,9 @@ export function ResultsList({
   hasDateFilter: boolean
   scope?: 'uk' | 'international' | 'online' | null
   onRetry: () => void
+  /** Overrides the "No events match your filters" copy (the For you tab). */
+  emptyTitle?: string
+  emptyHint?: string
 }) {
   if (error) {
     return (
@@ -59,10 +64,10 @@ export function ResultsList({
       <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-surface px-6 py-16 text-center">
         <SearchX className="size-8 text-fg-subtle" aria-hidden />
         <p className="text-[0.9375rem] font-medium text-fg-strong">
-          {scope ? `No ${SCOPE_NOUN[scope]} events match your filters` : 'No events match your filters'}
+          {emptyTitle ?? (scope ? `No ${SCOPE_NOUN[scope]} events match your filters` : 'No events match your filters')}
         </p>
         <p className="max-w-sm text-[0.8125rem] text-fg-muted">
-          {scope ? 'Try a different location, clear a filter, or widen the date range.' : 'Try clearing a filter, or widen the date range.'}
+          {emptyHint ?? (scope ? 'Try a different location, clear a filter, or widen the date range.' : 'Try clearing a filter, or widen the date range.')}
         </p>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={onClearAll}>
