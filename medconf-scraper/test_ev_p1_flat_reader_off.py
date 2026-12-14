@@ -220,3 +220,48 @@ def test_tool_never_writes_tiers():
     # table writes are caught by test_single_writer.py (AST scan of every module, tools included)
     assert not re.search(r"\.table\([^)]*\)\s*\.(insert|update|upsert|delete)\(", src)
     assert "delete_pricing_tiers" not in src and "insert_pricing_tiers" not in src
+
+
+# ------------------------------------------------------------------------------------------- NT-1 (owner night 2026-12-14)
+# The clear-source rule also covers the AI pricing pass (llm_full_context) and the plain-number fallback for documents:
+# neither produces a tier that could be stored. Labelled lines still read in documents; £0 from explicit free wording kept.
+
+def test_nt1_llm_full_context_never_yields_tiers(monkeypatch):
+    from test_provenance import SB as PSB, fake_pages
+    reg = PSB + "/registration"
+    main = f'<html><body><h1>Society Annual Meeting 2027</h1><nav><a href="{reg}">Registration</a></nav></body></html>'
+    sub = ("<html><body><h1>Society Annual Meeting 2027 registration</h1>"
+           "<p>Delegates pay one hundred and twenty pounds, that is 120 GBP in total.</p></body></html>")
+    fake_pages(monkeypatch, {PSB: main, reg: sub})
+    seen = '{"tiers":[{"tier_label":"Delegate","price":120,"currency":"GBP"}],"reasoning":"registration page"}'
+    res = explorer.explore_for_pricing(row={**ROW, "source_url": PSB}, page_text="x", page_html=main, base_url=PSB,
+                                       llm_call=lambda p: seen)
+    assert not res.found and res.value is None and res.method != "llm_full_context"
+    assert any(str(n).startswith("not_stored_llm:") for n in res.audit_trail.notes)
+
+
+def test_nt1_no_code_path_returns_llm_full_context_tiers():
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "remediator", "explorer.py"),
+               encoding="utf-8").read()
+    assert not re.search(r'method\s*=\s*"llm_full_context"', src)
+
+
+@pytest.mark.parametrize("text", [
+    "Registration fees (EUR)\nMember  450\nStudent  1.200,50\nIndustry delegate  2.500\n",
+    "Delegate type Fee (EUR)\nMember 300\nStudent 120\n",
+    "Fees (USD)\nMember 450\nNon-member 650\nTrainee 250\n",
+])
+def test_nt1_document_plain_number_fallback_stores_nothing(text):
+    assert _tiers_from_document_text(text, AuditTrail()) == []
+
+
+def test_nt1_document_labelled_lines_still_read():
+    text = ("Registration fees for healthcare professionals working within the NHS\n"
+            "Consultant: £40 + VAT\nResident Doctor, Nurse, AHP: £30 + VAT\n")
+    assert {(t["tier_label"], t["price_gbp"]) for t in _tiers_from_document_text(text, AuditTrail())} == {
+        ("Consultant", 40.0), ("Resident Doctor, Nurse, AHP", 30.0)}
+
+
+def test_nt1_free_wording_still_gives_zero_standard():
+    tiers, method = fix_pricing({"source_url": ""}, "This study day is free to attend for all NHS staff.", lambda p: None)
+    assert method == "free_event" and [(t["tier_label"], t["price_gbp"]) for t in tiers] == [("Standard", 0.0)]

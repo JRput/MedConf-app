@@ -17,7 +17,7 @@ The verdict shape:
   {
     "field": "pricing",
     "value": <extracted value> | None,
-    "method": "tab:Fees" | "subpage:/fees" | "image_ocr" | "llm_full_context" | "not_found",
+    "method": "tab:Fees" | "subpage:/fees" | "image_ocr" | "not_found",   (NT-1: the AI pass never yields a value)
     "audit_trail": {
         "tabs_visited": ["Overview","Fees","CPD"],
         "subpages_fetched": ["/fees", "/programme"],
@@ -865,9 +865,6 @@ def _plain_table_tiers(html: Optional[str], trail: Optional["AuditTrail"] = None
 
 PDF_FETCH_TIMEOUT_S = float(os.environ.get("REMEDIATOR_PDF_TIMEOUT_S", "15"))
 PDF_MAX_TIERS = 40
-# Space is deliberately NOT a thousands mark here: "Day 1 350" is a label and 350,
-# not 1350 (no currency marker on the line).
-_PLAIN_FEE_LINE_RE = re.compile(r"^(?P<label>[A-Za-z][^\d$£€|]{2,100}?)[\s.:|\-]*(?P<price>\d{1,3}(?:[',.]\d{3})+(?:[.,]\d{1,2})?|\d{2,5}(?:[.,]\d{1,2})?)\s*$")
 PDF_CACHE: dict = {}
 # Brief F wave-1 fix 6: text of the documents (PDFs) that passed document_gate + document_text_gate AND produced the fee
 # tiers of a result. The runner hands them to the data contract as STRONG sub-page evidence (kind 'subpage'); a document
@@ -931,9 +928,9 @@ def _fetch_document_text(url: str, trail: "AuditTrail") -> Optional[str]:
 
 
 def _tiers_from_document_text(text: str, trail: "AuditTrail") -> list:
-    """Run the labelled-fee-line reader (EV-P1) and the plain-number line parser over extracted document text. Every
-    tier needs a label and a detected currency; years/page numbers are not prices; capped at PDF_MAX_TIERS. A document
-    whose label order the D4-ACP verdict distrusts yields nothing (the plain-number fallback included)."""
+    """Run the labelled-fee-line reader (EV-P1) over extracted document text (NT-1: no plain-number fallback). Every
+    tier needs a label and a detected currency; capped at PDF_MAX_TIERS. A document whose label order the D4-ACP verdict
+    distrusts yields nothing."""
     from .fixers.pricing import labelled_fee_tiers
     # D4-ACP (fix wave 2): the verdict is taken on the document as written - the VAT clean-up below cuts the rest of a line
     # and would hide a qualifier glued after a price ("£270 inc. VAT, for 1 Day Student £500").
@@ -947,30 +944,9 @@ def _tiers_from_document_text(text: str, trail: "AuditTrail") -> list:
         if len(re.findall(r"[A-Za-z]", label)) >= 3 and not any(
                 x["tier_label"].lower() == label.lower() and x["price_gbp"] == t["price_gbp"] for x in tiers):
             tiers.append({**t, "tier_label": label})
-    if not tiers and not drifted:
-        # Plain-number fee lines ("Member  450") -> pseudo table for the
-        # shared parser. Needs a currency word/code somewhere in the document.
-        from extractors.pricing_tables import parse_pricing_tables
-        currency = money.detect_currency(text[:20000])
-        rows = []
-        for line in text.splitlines():
-            m = _PLAIN_FEE_LINE_RE.match(line.strip())
-            if not m:
-                continue
-            label, price_raw = m.group("label").strip(" .:|-"), m.group("price")
-            if re.fullmatch(r"(19|20)\d\d", price_raw) or len(re.findall(r"[A-Za-z]", label)) < 3:
-                continue  # year / page-number-ish
-            amount = money.parse_number(price_raw, currency)
-            if amount is None or not money.plausible(amount, currency):
-                continue
-            price = f"{amount:.2f}"
-            if re.search(r"(?i)\b(page|tel|phone|fax|postcode|room|floor)\b", label):
-                continue
-            rows.append(f"<tr><td>{_html.escape(label)}</td><td>{price}</td></tr>")
-        if currency and rows:
-            tiers = parse_pricing_tables(
-                f"<h3>Registration fees {currency}</h3><table>{''.join(rows)}</table>",
-                default_currency="", max_tiers=PDF_MAX_TIERS)
+    # NT-1 (owner night 2026-12-14, clear-source rule): the plain-number fallback ("Member  450" under a currency word, fed
+    # to the shared table parser as a pseudo table) is gone - a number beside a word is not a labelled fee. Documents give
+    # labelled fee lines only; a document with none gives no price.
     tiers = [t for t in usable_vision_tiers(tiers, trail)
              if (t.get("tier_label") or "").strip() and t.get("price_gbp")]
     return tiers[:PDF_MAX_TIERS]
@@ -2388,18 +2364,16 @@ PAGE TEXT:
             field="pricing", value=None, method="not_found",
             audit_trail=trail, found=False, external_url=external_seen,
         )
-    # The tiers came out of text accumulated from several pages: carry the evidence of the
-    # provenance-eligible page whose text actually holds their prices; none -> discard.
+    # NT-1 (owner night 2026-12-14, clear-source rule): the AI pricing pass never stores a price. What it saw is recorded
+    # in the audit trail (report JSON) for the owner as `not_stored_llm: ...` - with the eligible page whose text holds
+    # the amounts when there is one - and the result is not_found, so no writer ever receives these tiers.
     _lev = _locate_evidence(out_tiers, evidence_sources)
-    if _lev is None:
-        trail.notes.append("provenance_rejected: llm_full_context tiers not locatable on any eligible page")
-        return ExploreResult(
-            field="pricing", value=None, method="not_found",
-            audit_trail=trail, found=False, external_url=external_seen,
-        )
+    seen = "; ".join(f"{t.get('tier_label')} {t.get('price_gbp')} {t.get('currency') or '?'}" for t in out_tiers[:10])
+    where = f"located on {_lev[0]} ({_lev[1]})" if _lev else "not locatable on any eligible page"
+    trail.notes.append(f"not_stored_llm: {len(out_tiers)} tier(s) seen by the AI pass, {where}: {seen}"[:600])
     return ExploreResult(
-        field="pricing", value=out_tiers, method="llm_full_context",
-        audit_trail=trail, found=True, evidence_url=_lev[0], evidence_identity=_lev[1],
+        field="pricing", value=None, method="not_found",
+        audit_trail=trail, found=False, external_url=external_seen,
     )
 
 

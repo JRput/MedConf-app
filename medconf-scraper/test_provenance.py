@@ -306,7 +306,8 @@ def test_locate_evidence_picks_the_page_that_holds_the_prices():
     assert explorer._locate_evidence([{"price_gbp": 1200.0}], [(SB, "own_page", "Fee £1,200")]) == (SB, "own_page")
 
 
-def test_llm_full_context_carries_located_evidence_or_is_discarded(monkeypatch):
+def test_llm_full_context_never_stores_and_records_what_it_saw(monkeypatch):
+    # NT-1 (owner night 2026-12-14): the AI pricing pass stores nothing; the trail records what it saw and where
     reg = SB + "/registration"
     main = f'<html><body><h1>Society Annual Meeting 2027</h1><nav><a href="{reg}">Registration</a></nav></body></html>'
     sub = ("<html><body><h1>Society Annual Meeting 2027 registration</h1>"
@@ -314,12 +315,13 @@ def test_llm_full_context_carries_located_evidence_or_is_discarded(monkeypatch):
     fake_pages(monkeypatch, {SB: main, reg: sub})
     good = '{"tiers":[{"tier_label":"Delegate","price":120,"currency":"GBP"}],"reasoning":"r"}'
     res = _price(html=main, text="x", llm=lambda p: good)
-    assert res.found and res.method == "llm_full_context"
-    assert (res.evidence_url, res.evidence_identity) == (reg, "strong")
+    assert not res.found and res.value is None and res.method == "not_found"
+    assert any(str(n).startswith("not_stored_llm: 1 tier(s)") and f"located on {reg} (strong)" in str(n)
+               for n in res.audit_trail.notes)
     bad = '{"tiers":[{"tier_label":"Delegate","price":777,"currency":"GBP"}],"reasoning":"r"}'
     res2 = _price(html=main, text="x", llm=lambda p: bad)
-    assert not res2.found
-    assert any("provenance_rejected" in str(n) for n in res2.audit_trail.notes)
+    assert not res2.found and res2.value is None
+    assert any("not locatable on any eligible page" in str(n) for n in res2.audit_trail.notes)
 
 
 # ---- abstract explorer

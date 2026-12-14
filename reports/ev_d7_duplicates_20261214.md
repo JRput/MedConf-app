@@ -213,3 +213,36 @@ Tests: `medconf-scraper/test_ev_fx1.py` HIGH-1 / MEDIUM-1 sections (16 + 9 tests
 ambiguity guards, green now). Dry run `DATA_CONTRACT_SOURCES=all tools/merge_duplicate_events.py --group all`: exit 0, 11 pairs,
 11 checks OK, nothing written (same as the reviewer's run). Not changed (LOW-B, note only): the website has no route from a
 merged-away id to its survivor.
+
+## Owner night 2026-12-14 (NT-1): redirect rule only; title + date listed, never merged
+
+Owner: "keep ONLY the redirect rule ... Remove the title + start-date fold entirely ... list same-source same-title same-date
+live groups in the nightly report as possible duplicates - never merge them automatically." Standing rule: act automatically
+only on unambiguous evidence. Done in `medconf-scraper/scraper.py` (EV-D7 / NT-1 comment block above `DEDUPE_REDIRECT_CAP`,
+`_dedupe_twin`):
+
+- **M3 is the only fold.** A live row of the same source, off tonight's listing, same `start_date` (kept only as the probe
+  filter), whose stored `source_url` answers a redirect to the new row's address -> that row is updated (its `source_url`
+  moves; every field still through the data contract). The `_fold_conflict` refusals no longer apply to it: format / time /
+  place differences are field updates the contract judges, not grounds to insert a copy. Kept: same source + OR-FW10, exactly
+  one candidate, both addresses listed, already folded tonight, course hubs / sessions (the new read's sessions are now
+  checked before any request), fresh re-read (S6), failed read never folds (S7), cap 25 requests per source per run.
+- **M2 (title + start date) removed** with its helpers and state: `_generic_title`, `DEDUPE_GENERIC_WORDS`,
+  `DEDUPE_STOP_WORDS`, `_fold_conflict`, `_fmt_key`, `_ContractRun.shell_title_dates`, reason `ambiguous_new`.
+- **M1 ("the page this read landed on is a stored address") removed too** - it is not the owner's named rule (the redirect
+  there runs from the NEW listing link to the stored address, and it also matched on title OR date alone). With
+  `_place_conflict` / `_place_key` gone, that case now inserts a row and shows up in the possible-duplicates list if the
+  title and date match. `database.dedupe_title_key` stays (merge tool + report).
+- **Possible duplicates (Level 2 format):** `medconf-scraper/coverage_report.py` adds the section "Possible duplicates (owner
+  review - never merged automatically)": one count line ("N group(s) across M source(s)") and a table `source | start date |
+  ids | title` (up to 200 groups; the JSON report has all), live rows grouped by source_id + title key (`title_key`, an
+  equivalence-tested copy of `database.dedupe_title_key` - the CI job installs only supabase + dotenv) + start_date. It never
+  adds to `problems` (never red); a read failure only drops the section; it is kept out of the baseline.
+- Local read-only run (2026-12-14 ~20:08 UTC, output in the scratchpad only, no `--update-baseline`): exit 0,
+  **30 groups across 13 sources** (52: 14, 32: 3, 53: 3, and one each for 9, 25, 30, 38, 80, 88, 93, 116, 126, 159);
+  RCPCH 31: none (the 11 merged pairs are gone). The brief expected ~32 / 14.
+- Tests: `test_dedupe_guard.py` (M1/M2 positives flipped to "inserted, not folded"; new
+  `test_same_title_and_date_without_a_redirect_is_two_rows`; the place-conflict negatives became "a redirect folds even when
+  place / format differ"; every test fakes the redirect check), `test_ev_fx1.py` (M2 section replaced by NT-1 tests; M3
+  conflict test flipped), `test_nt1_possible_duplicates.py` (grouping, rendering, never red, title-key equivalence). Nothing
+  written to the database; no `--apply`; no live scrape.

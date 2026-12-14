@@ -171,3 +171,23 @@ the 8 storing-behaviour ones red on 5a9bcba, the 4 kept-label ones green on both
 (`remediator/fetcher.py`) and promoted-pattern sub-page texts are still whitespace-collapsed when no matching HTML is at hand;
 the colon-label rule is the guard on those. Not changed (LOW-C, owner decisions): `fix_pricing` step 2's £0 "Standard" tier from
 free wording, `_tiers_from_document_text`'s plain-number fallback, `llm_full_context` LLM pricing.
+
+## Owner night 2026-12-14 (NT-1): the clear-source rule covers the AI pass and the document plain-number fallback
+
+Owner: "apply the clear-source rule to the AI pricing pass (llm_full_context) and the plain-number fallback for documents -
+neither stores new prices. Keep £0 from explicit 'free' wording. Stored prices untouched."
+
+- **`llm_full_context`** (`medconf-scraper/remediator/explorer.py`, end of `explore_for_pricing`): the AI pass still runs, but
+  its result is always `not_found` with no value, so no writer receives its tiers. Level 2 - how its findings are surfaced: one
+  audit-trail note (it lands in the remediator's JSON report) `not_stored_llm: N tier(s) seen by the AI pass, located on <url>
+  (<identity>) | not locatable on any eligible page: <label amount currency; ...>` (first 10 tiers, 600 characters max).
+  Nothing is written.
+- **Documents** (`_tiers_from_document_text`): the plain-number fallback ("Member  450" under a currency word, made into a
+  pseudo table for the shared parser) is removed with its `_PLAIN_FEE_LINE_RE`. PDFs / DOCX give labelled fee lines only; a
+  document with none gives no price.
+- **Kept:** `fix_pricing` step 2's £0 "Standard" tier from explicit free wording; fee tables, labelled lines, fee images,
+  JSON-LD. Stored prices are untouched (no repair tool, no database write).
+- Guard tests (`medconf-scraper/test_ev_p1_flat_reader_off.py`, the 7 `test_nt1_*`): on 5c0df98 **5 failed, 2 passed** (the
+  2 are the kept behaviours: labelled document lines, free wording -> £0); after this change **7 passed**. Tests that
+  expected the removed behaviour were flipped: `test_provenance.py` (llm_full_context now records, never stores),
+  `test_pdf_fees.py` / `test_remediator_money.py` (plain-number documents give no tier; labelled-line documents still do).

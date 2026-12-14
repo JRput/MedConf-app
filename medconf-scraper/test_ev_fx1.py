@@ -1,7 +1,8 @@
 """EV-FX1 (fix wave for review EV-R, 2026-12-14): one regression test per reviewer finding.
 
 HIGH-1   the insert guard's title + date fold (M2) folded genuinely different events (BSSH 116 #3303 online vs #3661 in
-         Manchester; SCCM 52 #3856 06:30 vs #3857 12:00; a generic title "Webinar").
+         Manchester; SCCM 52 #3856 06:30 vs #3857 12:00; a generic title "Webinar"). NT-1 (owner night 2026-12-14)
+         removed M2 entirely: those pairs are now inserted as two rows and listed for the owner, never folded.
 MEDIUM-1 owner item 7 "or a redirect from the old address": M3 - a stored off-listing row whose address now redirects to
          the new row's address is updated instead of inserting a copy (one HEAD per row per run, capped, cached).
 MEDIUM-2 tools/check_offlisting_rows.py: own page = source_url; --apply needs --ids; LIVE recorded only with the title seen.
@@ -23,11 +24,10 @@ import test_scraper_contract as tsc
 from test_dedupe_guard import NEW, OLD, _new_detail, _row, _run, _shell, on  # noqa: F401  (fixture re-used)
 
 
-# =============================================================================== HIGH-1: M2 conflict rules
-def _cx(rows, listed=(), shell_titles=None):
+# =============================================================================== HIGH-1 -> NT-1: no title + date fold
+def _cx(rows, listed=()):
     return types.SimpleNamespace(live_rows={r["id"]: dict(r) for r in rows}, listed_keys=set(listed), deduped_ids=set(),
-                                 shell_title_dates=shell_titles or {}, redirect_cache={}, redirect_probes=0,
-                                 redirect_capped=0)
+                                 redirect_cache={}, redirect_probes=0, redirect_capped=0)
 
 
 @pytest.fixture
@@ -38,8 +38,7 @@ def fake_db(monkeypatch):
         for r in rows:
             store[r["source_url"]] = dict(r)
     monkeypatch.setattr(scraper_mod, "get_conference_by_source_url", lambda u: dict(store[u]) if u in store else None)
-    monkeypatch.setattr(scraper_mod, "_resolve_final_url", lambda u: pytest.fail(f"unexpected redirect check of {u}"),
-                        raising=False)
+    monkeypatch.setattr(scraper_mod, "_resolve_final_url", lambda u: u)        # no address redirects unless a test says so
     return add
 
 
@@ -52,98 +51,51 @@ def _stored(rid, url, **kw):
 
 def _twin(row, new, cx=None):
     cx = cx or _cx([row])
-    return scraper_mod._dedupe_twin({"id": row["source_id"]}, cx, new, None, new["source_url"], None, False)
+    return scraper_mod._dedupe_twin({"id": row["source_id"]}, cx, new, None, new["source_url"], False)
 
 
-def test_m2_refused_online_stored_vs_in_person_new(fake_db):
+@pytest.mark.parametrize("stored,new", [
     # real data: BSSH 116 #3303 (online) vs #3661 (in person, Manchester), same title, 2027-02-05
-    row = _stored(3303, "https://www.bssh.ac.uk/events/nerve-tendon-online")
-    fake_db(row)
-    new = {"conference_name": row["conference_name"], "start_date": "2027-02-05", "city": "Manchester",
-           "venue_name": "Manchester Central", "event_format": "in_person",
-           "source_url": "https://www.bssh.ac.uk/events/nerve-tendon-manchester"}
-    assert _twin(row, new) == (None, "format_differs")
-
-
-def test_m2_refused_same_course_at_another_time(fake_db):
-    # real data: SCCM 52 #3856 06:30 vs #3857 12:00, same title and date
-    row = _stored(3856, "https://sccm.org/x/echo-am", source_id=52, city="San Diego", event_format="in_person",
-                  start_time="06:30:00", conference_name="Critical Care Ultrasound: Advanced Echocardiography",
-                  start_date="2027-03-13")
-    fake_db(row)
-    new = {"conference_name": row["conference_name"], "start_date": "2027-03-13", "city": "San Diego",
-           "start_time": "12:00", "event_format": "in_person", "source_url": "https://sccm.org/x/echo-pm"}
-    assert _twin(row, new) == (None, "time_differs_start_time")
-
-
-@pytest.mark.parametrize("title", ["Webinar", "Study Day", "Annual Conference 2027", "Online Workshop - March 2027",
-                                   "Training Day"])
-def test_m2_refused_for_a_generic_title(fake_db, title):
-    row = _stored(10, "https://x.org/webinar-a", conference_name=title, start_date="2027-01-10")
-    fake_db(row)
-    new = {"conference_name": title, "start_date": "2027-01-10", "source_url": "https://x.org/webinar-b",
-           "event_format": "online"}
-    assert _twin(row, new) == (None, "generic_title")
-
-
-@pytest.mark.parametrize("stored,new,why", [
-    ({"city": None}, {"city": "London"}, "place_one_side_city"),
-    ({"city": "London"}, {"city": None}, "place_one_side_city"),
-    ({"city": "London", "venue_name": "RCP"}, {"city": "London", "venue_name": None}, "place_one_side_venue_name"),
-    ({"city": "London"}, {"city": "Leeds"}, "place_conflict_city"),
+    ({}, {"city": "Manchester", "venue_name": "Manchester Central", "event_format": "in_person"}),
+    # real data: SCCM 52 #3856 06:30 vs #3857 12:00 - same title and date
+    ({"start_time": "06:30:00", "city": "San Diego", "event_format": "in_person"},
+     {"start_time": "12:00", "city": "San Diego", "event_format": "in_person"}),
+    # the RCPCH pair that M2 used to fold: without a redirect it is no longer folded
+    ({}, {"event_format": "online"}),
 ])
-def test_m2_refused_when_place_is_on_one_side_or_differs(fake_db, stored, new, why):
-    row = _stored(1, "https://x.org/old", event_format="in_person", **stored)
+def test_nt1_same_title_and_date_without_a_redirect_never_folds(fake_db, stored, new):
+    row = _stored(3303, "https://www.bssh.ac.uk/events/a", **stored)
     fake_db(row)
-    n = {"conference_name": row["conference_name"], "start_date": "2027-02-05", "event_format": "in_person",
-         "source_url": "https://x.org/new", "venue_name": None, **new}
-    assert _twin(row, n) == (None, why)
+    n = {"conference_name": row["conference_name"], "start_date": "2027-02-05",
+         "source_url": "https://www.bssh.ac.uk/events/b", **new}
+    assert _twin(row, n) == (None, "none")
 
 
-def test_m2_refused_with_more_than_one_new_candidate(fake_db):
-    row = _stored(1, "https://x.org/old")
+def test_nt1_with_a_redirect_place_and_format_differences_do_not_block_the_fold(fake_db, monkeypatch):
+    row = _stored(3303, "https://www.bssh.ac.uk/events/a")
     fake_db(row)
-    from database import dedupe_title_key
-    cx = _cx([row], shell_titles={dedupe_title_key(row["conference_name"]): ["2027-02-05", None]})
-    new = {"conference_name": row["conference_name"], "start_date": "2027-02-05", "event_format": "online",
-           "source_url": "https://x.org/new"}
-    assert _twin(row, new, cx) == (None, "ambiguous_new")
+    monkeypatch.setattr(scraper_mod, "_resolve_final_url",
+                        lambda u: "https://www.bssh.ac.uk/events/b" if u == row["source_url"] else u)
+    n = {"conference_name": "Nerve and tendon course", "start_date": "2027-02-05", "city": "Manchester",
+         "event_format": "in_person", "start_time": "12:00", "source_url": "https://www.bssh.ac.uk/events/b"}
+    twin, rule = _twin(row, n)
+    assert twin["id"] == 3303 and rule == "old_address_redirects"
 
 
-def test_m2_refused_with_more_than_one_stored_candidate(fake_db):
+def test_nt1_two_stored_rows_redirecting_are_ambiguous(fake_db, monkeypatch):
     a, b = _stored(1, "https://x.org/a"), _stored(2, "https://x.org/b")
     fake_db(a, b)
-    new = {"conference_name": a["conference_name"], "start_date": "2027-02-05", "event_format": "online",
-           "source_url": "https://x.org/new"}
+    monkeypatch.setattr(scraper_mod, "_resolve_final_url", lambda u: "https://x.org/new")
+    new = {"conference_name": a["conference_name"], "start_date": "2027-02-05", "source_url": "https://x.org/new"}
     assert _twin(a, new, _cx([a, b])) == (None, "ambiguous")
 
 
-def test_m2_unknown_format_on_one_side_is_no_conflict(fake_db):
-    row = _stored(1, "https://x.org/old", event_format=None)
-    fake_db(row)
-    new = {"conference_name": row["conference_name"], "start_date": "2027-02-05", "event_format": "online",
-           "source_url": "https://x.org/new"}
-    twin, rule = _twin(row, new)
-    assert twin["id"] == 1 and rule == "title_date"
-
-
-def test_m2_positive_rcpch_old_and_new_address_still_fold(fake_db):
-    row = _stored(1884, "https://www.rcpch.ac.uk/old/how-manage-common-cardiac-problems-online", source_id=31,
-                  conference_name="How to Manage: Common cardiac problems", start_date="2026-12-15",
-                  event_format="online", city=None)
-    fake_db(row)
-    new = {"conference_name": "How to manage - common CARDIAC problems", "start_date": "2026-12-15",
-           "event_format": "online", "city": None, "source_url": "https://www.rcpch.ac.uk/new/how-manage-0"}
-    twin, rule = _twin(row, new)
-    assert twin["id"] == 1884 and rule == "title_date"
-
-
-def test_generic_title_rule():
-    g = scraper_mod._generic_title
-    assert g("webinar") and g("study day") and g("annual conference 2027") and g("")
-    assert not g("how to manage common cardiac problems")
-    assert not g("aac training day")                      # an acronym is a real word
-    assert not g("bssh instructional course nerve and tendon")
+def test_nt1_removed_helpers_are_gone():
+    for name in ("_generic_title", "_fold_conflict", "_place_conflict", "DEDUPE_GENERIC_WORDS", "DEDUPE_STOP_WORDS"):
+        assert not hasattr(scraper_mod, name), name
+    import inspect
+    src = inspect.getsource(scraper_mod)
+    assert "shell_title_dates" not in src and '"title_date"' not in src and "ambiguous_new" not in src
 
 
 # =============================================================================== MEDIUM-1: M3 old address redirects
@@ -151,7 +103,7 @@ NEW_TITLE = "Common cardiac problems (online course)"
 
 
 def test_m3_old_address_redirecting_to_the_new_one_updates_that_row(on):
-    # title reworded (no M2), the listing's new URL does not land on the old one (no M1); the OLD address answers 301 -> NEW
+    # title reworded, the listing's new URL does not land on the old one; the OLD address answers 301 -> NEW
     calls = []
 
     def resolve(u):
@@ -173,11 +125,14 @@ def test_m3_needs_the_same_start_date(on):
     assert len(world.of("insert_conference")) == 1
 
 
-def test_m3_obeys_the_conflict_rules(on):
+def test_m3_folds_despite_format_and_place_differences(on):
+    # NT-1: the redirect is the evidence - format / place differences are field updates the data contract judges
     on.setattr(scraper_mod, "_resolve_final_url", lambda u: NEW if u == OLD else u)
     det = _new_detail(conference_name=NEW_TITLE, event_format="in_person", city="Leeds")
     world, _, _ = _run(on, [_row()], {NEW: det, OLD: _new_detail(OLD)}, [_shell(NEW, NEW_TITLE)])
-    assert len(world.of("insert_conference")) == 1
+    assert world.of("insert_conference") == []
+    (_, (cid, changes), _kw), = world.of("update_conference")
+    assert cid == 1884 and changes["source_url"] == NEW
 
 
 def test_m3_no_redirect_inserts(on):
@@ -195,7 +150,7 @@ def test_m3_is_capped_and_cached_per_run(monkeypatch):
     cx = _cx(rows)
     new = {"conference_name": "Something else entirely here", "start_date": "2027-02-05", "source_url": "https://x.org/n"}
     for _ in range(3):
-        assert scraper_mod._dedupe_twin({"id": 116}, cx, dict(new), None, new["source_url"], None, False)[0] is None
+        assert scraper_mod._dedupe_twin({"id": 116}, cx, dict(new), None, new["source_url"], False)[0] is None
     assert len(calls) == scraper_mod.DEDUPE_REDIRECT_CAP == 25 and len(set(calls)) == 25
     assert cx.redirect_capped > 0
 
@@ -205,7 +160,7 @@ def test_m3_never_checks_listed_rows(monkeypatch):
     monkeypatch.setattr(scraper_mod, "_resolve_final_url", lambda u: pytest.fail("a listed row is not probed"))
     cx = _cx([row], listed={scraper_mod._url_key("https://x.org/old")})
     new = {"conference_name": "Some other title words", "start_date": "2027-02-05", "source_url": "https://x.org/n"}
-    assert scraper_mod._dedupe_twin({"id": 116}, cx, new, None, new["source_url"], None, False) == (None, "none")
+    assert scraper_mod._dedupe_twin({"id": 116}, cx, new, None, new["source_url"], False) == (None, "none")
 
 
 def _mock_client(monkeypatch, handler):
