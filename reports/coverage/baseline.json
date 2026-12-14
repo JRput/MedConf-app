@@ -70,26 +70,26 @@
       }
     },
     "4": {
-      "events": 66,
-      "fees_pct": 92.4,
+      "events": 65,
+      "fees_pct": 89.2,
       "abstracts_pct": 0.0,
-      "abstracts_n": 66,
-      "venue_pct": 72.7,
+      "abstracts_n": 65,
+      "venue_pct": 59.1,
       "city_pct": 100.0,
       "location_n": 22,
       "location_pending_n": 0,
       "country_pct": 95.5,
       "region_pct": 100.0,
       "uk_location_n": 21,
-      "description_ok_pct": 87.9,
+      "description_ok_pct": 84.6,
       "name": "Royal College of Physicians",
       "society": "RCP",
       "freshness_age_days": {
-        "median": 0.3,
-        "max": 48.6,
-        "stale_n": 1,
-        "oldest_id": 3486,
-        "n": 66
+        "median": 2.1,
+        "max": 3.1,
+        "stale_n": 0,
+        "oldest_id": 3136,
+        "n": 65
       }
     },
     "5": {
@@ -381,26 +381,26 @@
       }
     },
     "17": {
-      "events": 63,
-      "fees_pct": 15.9,
-      "abstracts_pct": 16.7,
-      "abstracts_n": 60,
-      "venue_pct": 45.5,
+      "events": 68,
+      "fees_pct": 14.7,
+      "abstracts_pct": 15.4,
+      "abstracts_n": 65,
+      "venue_pct": 27.3,
       "city_pct": 100.0,
       "location_n": 55,
       "location_pending_n": 0,
-      "country_pct": 98.2,
+      "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 2,
-      "description_ok_pct": 60.3,
+      "description_ok_pct": 61.8,
       "name": "ESMO Meeting Calendar",
       "society": "ESMO",
       "freshness_age_days": {
-        "median": 0.3,
-        "max": 10.2,
+        "median": 0.0,
+        "max": 13.0,
         "stale_n": 1,
         "oldest_id": 4326,
-        "n": 63
+        "n": 68
       }
     },
     "18": {
@@ -1127,19 +1127,19 @@
       "fees_pct": 40.7,
       "abstracts_pct": 15.0,
       "abstracts_n": 20,
-      "venue_pct": 100.0,
+      "venue_pct": 84.0,
       "city_pct": 100.0,
       "location_n": 25,
       "location_pending_n": 0,
       "country_pct": 100.0,
       "region_pct": 100.0,
       "uk_location_n": 1,
-      "description_ok_pct": 88.9,
+      "description_ok_pct": 85.2,
       "name": "EAU (European Association of Urology) Events",
       "society": "EAU",
       "freshness_age_days": {
-        "median": 0.3,
-        "max": 21.3,
+        "median": 2.1,
+        "max": 24.1,
         "stale_n": 1,
         "oldest_id": 3889,
         "n": 27
@@ -1330,49 +1330,49 @@
       }
     },
     "59": {
-      "events": 52,
-      "fees_pct": 34.6,
-      "abstracts_pct": 6.7,
-      "abstracts_n": 30,
-      "venue_pct": 21.7,
-      "city_pct": 80.4,
-      "location_n": 46,
+      "events": 50,
+      "fees_pct": 24.0,
+      "abstracts_pct": 7.1,
+      "abstracts_n": 28,
+      "venue_pct": 11.1,
+      "city_pct": 80.0,
+      "location_n": 45,
       "location_pending_n": 0,
       "country_pct": 97.8,
       "region_pct": null,
       "uk_location_n": 0,
-      "description_ok_pct": 63.5,
+      "description_ok_pct": 64.0,
       "name": "ACEP Event Calendar",
       "society": "ACEP",
       "freshness_age_days": {
-        "median": 0.2,
-        "max": 0.3,
+        "median": 0.0,
+        "max": 3.1,
         "stale_n": 0,
-        "oldest_id": 4665,
-        "n": 52
+        "oldest_id": 2565,
+        "n": 50
       }
     },
     "60": {
-      "events": 33,
-      "fees_pct": 72.7,
-      "abstracts_pct": 44.4,
-      "abstracts_n": 18,
-      "venue_pct": 57.1,
+      "events": 32,
+      "fees_pct": 71.9,
+      "abstracts_pct": 41.2,
+      "abstracts_n": 17,
+      "venue_pct": 42.9,
       "city_pct": 85.7,
       "location_n": 14,
       "location_pending_n": 0,
       "country_pct": 85.7,
       "region_pct": 50.0,
       "uk_location_n": 2,
-      "description_ok_pct": 66.7,
+      "description_ok_pct": 68.8,
       "name": "ERS - European Respiratory Society events",
       "society": "ERS",
       "freshness_age_days": {
-        "median": 0.3,
-        "max": 0.3,
+        "median": 0.0,
+        "max": 3.1,
         "stale_n": 0,
-        "oldest_id": 2667,
-        "n": 33
+        "oldest_id": 3617,
+        "n": 32
       }
     },
     "61": {
@@ -3521,7 +3521,7 @@
       "region_pct": null,
       "uk_location_n": 0,
       "description_ok_pct": null,
-      "name": "FACE \u2013 The Aesthetic Show UK",
+      "name": "FACE – The Aesthetic Show UK",
       "society": "FACE",
       "freshness_age_days": null
     },
@@ -3729,5 +3729,16 @@
     76,
     82,
     83
-  ]
+  ],
+  "partial_refresh": {
+    "date": "2026-12-14",
+    "sources": [
+      4,
+      17,
+      50,
+      59,
+      60
+    ],
+    "why": "verified correct removals only (venue: data_quarantine copies, rule codes location_city_as_venue etc.; ACEP 59 fees: repair-nonticket-20261214). Sources 26/31 NOT refreshed: their drops are new/restored rows without location (coverage gap, not a removal). Evidence: reports/coverage/q5_run_49125099514.md, MISSION_BOARD_RECOVERY_1214.md."
+  }
 }
