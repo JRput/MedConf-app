@@ -64,14 +64,19 @@ H1_GENUINE = [
     ("<p><b>CANCELLED</b> - see below</p>", "Winter Meeting"),
     ("<p><strong>**CANCELLED**</strong></p>", "ALS Course"),
     ("<p><strong>Event cancelled</strong></p>", f"Some Event {NY}"),
-    # an acronym spelled by the title's words
-    ('<div class="alert">The BTS Winter Meeting has been cancelled</div>', f"Winter Meeting {NY} | British Thoracic Society"),
 ]
+# D3-FX3 (changed): the acronym-by-initials case ("The BTS Winter Meeting" on "Winter Meeting | British Thoracic Society")
+# moved to H1_STAY_NONE - acronym matching is dropped (NEW-M4: "The RCP Conference" / "The UK Meeting" collisions).
+_BOLD_BODIES = ("<p><strong>", "<p><b>")
 
 
 @pytest.mark.parametrize("body,title", H1_GENUINE)
 @pytest.mark.parametrize("hub", [False, True])
 def test_h1_genuine_notice_is_flagged_never_archived(body, title, hub):
+    if hub and body.startswith(_BOLD_BODIES):
+        # D3-FX3 (NEW-H1, changed): a bold status lead never counts on a marked course hub (calendar legend); never archives
+        assert cancel_reading(page(body, title), hub=True) == (None, None)
+        return
     assert is_notice(page(body, title), hub=hub)
 
 
@@ -83,6 +88,8 @@ H1_STAY_NONE = [
     ('<div class="alert">The BTS Winter Meeting has been cancelled</div>', "Some Event"),
     ('<div class="alert">Winter Meeting cancelled</div>', "Some Event"),
     ('<div class="alert">ASM cancelled</div>', "Some Event"),
+    # D3-FX3 (NEW-M4, changed - was H1_GENUINE): a named acronym must be written in the title / h1
+    ('<div class="alert">The BTS Winter Meeting has been cancelled</div>', f"Winter Meeting {NY} | British Thoracic Society"),
     # every word must be in the heading; a year must be the heading's year
     ("<p>The BSG Endoscopy Day has been cancelled.</p>", "BSG Annual Meeting"),
     ("<p>The Annual Meeting Dinner has been cancelled.</p>", f"Annual Meeting {NY}"),
@@ -108,7 +115,6 @@ def test_h1_named_subject_of_another_event_and_bold_in_prose_stay_nothing(body, 
      "Advanced Life Support Course"),
     ('<aside><div class="notice">This event has been cancelled</div></aside><p>Join us</p>', "Advanced Life Support Course"),
     ('<aside><div class="notice">This event has been cancelled</div></aside><p>Join us</p>', "Cardiology Day"),
-    ('<aside class="notice">This course has been cancelled</aside>', "Course"),
     ('<footer><div class="alert">This event has been cancelled</div></footer>', "Course"),
     ('<nav><div class="alert">This event has been cancelled</div></nav>', "Course"),
     ('<div class="sidebar"><div class="alert">This event has been cancelled</div></div>', "Course"),
@@ -331,8 +337,9 @@ def test_h3_archived_rows_are_excluded_only_when_gone_before_the_start():
 def test_m1_hub_sessions_are_judged_per_session():
     body = _fn("course_sessions_attendable")
     assert "c.gone_on <= " not in body
-    assert "AND (v_gone IS NULL OR h.start_date < v_gone)" in body
-    assert "AND (v_gone IS NULL OR cs.start_date < v_gone)" in body
+    # D3-FX3 (LOW, changed): a session starting ON the gone day counts (was "< v_gone")
+    assert "AND (v_gone IS NULL OR h.start_date <= v_gone)" in body
+    assert "AND (v_gone IS NULL OR cs.start_date <= v_gone)" in body
     assert "sc.saved_at::date <= v_gone" in body
 
 

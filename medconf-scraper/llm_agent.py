@@ -211,6 +211,8 @@ def _hard_excluded(tag: str, cls: str) -> bool:
     holds the page's first <h1>."""
     if tag == "header" and not _SITE_HEADER_CLASS_RX.search(cls):
         return False
+    if tag == "aside" and _own_status_box(cls):
+        return False       # D3-FX3 (NEW-M3 c): <aside class="event-status"> on the event's own page counts again
     return (tag in _CONTENT_SKIP_TAGS or tag in _CONTENT_CHROME_TAGS or tag in _LISTISH_TAGS
             or bool(_LISTISH_CLASS_RX.search(cls)) or bool(_CONTENT_CHROME_CLASS_RX.search(cls)))
 
@@ -220,6 +222,22 @@ def _hard_excluded(tag: str, cls: str) -> bool:
 # (fixtures/fx2_rsm_1596_cancelled.html). A header without the first h1 (the site header, a header after the h1) is
 # ignored like nav / footer / aside.
 _SITE_HEADER_CLASS_RX = re.compile(r"site|masthead|global|top-?bar|topnav|top-nav", re.I)
+
+
+def _own_status_box(cls: str) -> bool:
+    """D3-FX3 (NEW-M3 c): a container whose OWN class names a banner / alert / notice / status / cancel box ("event-status",
+    "news-alert", "promo-banner", "alert") and no chrome / list / sidebar class: the page's own status box."""
+    return (bool(_BANNER_CLASS_RX.search(cls or "")) and not _CONTENT_CHROME_CLASS_RX.search(cls or "")
+            and not _LISTISH_CLASS_RX.search(cls or ""))
+
+
+# D3-FX3 (H2 rest): an <h1> classed as the site logo / brand is never the event's hero heading
+_LOGO_H1_CLASS_RX = re.compile(r"logo|brand|site-?(?:title|name)|masthead", re.I)
+_HERO_STOP = frozenset({"the", "and", "for", "with", "home", "welcome", "event", "events", "page", "www", "com", "org"})
+
+
+def _hero_tokens(text: str) -> set:
+    return {w for w in _name_tokens(text) if len(w) >= 3 and w not in _HERO_STOP}
 
 
 def _soft_container(tag: str, cls: str) -> bool:
@@ -241,6 +259,8 @@ _OTHER_EVENTS_PAIR_RX = re.compile(r"(?:other|more|related|latest|future|past|fe
 
 
 def _other_events_class(cls: str) -> bool:
+    if _BANNER_CLASS_RX.search(cls or ""):
+        return False       # D3-FX3 (NEW-M3 c): "news-alert", "promo-banner", "news alert" - the page's status box, not a feed
     for tok in (cls or "").lower().split():
         norm = "-".join(p for p in re.split(r"[-_]+", tok) if p)
         if _OTHER_EVENTS_PARTS & set(norm.split("-")) or _OTHER_EVENTS_PAIR_RX.search(norm):
@@ -269,7 +289,11 @@ def _scan_page(html: str):
             super().__init__(convert_charrefs=True)
             self.stack: List[dict] = []
             self.soft: List[bool] = []             # other-events container -> holds the page's first <h1>
+            self.soft_header: List[bool] = []      # D3-FX3: that soft container is a <header>
             self.h1_seen = False
+            self.h1_logo = False                   # D3-FX3: the first h1 is classed logo / brand / site title
+            self.h1_parts: List[str] = []
+            self.title_parts: List[str] = []
             self.banners: List[list] = []          # [parts, ok, soft ids]
             self.rows: List[List[str]] = []
             self.blocks: List[dict] = []
@@ -287,15 +311,19 @@ def _scan_page(html: str):
             in_hard = any(e["hard"] for e in self.stack)
             in_list = any(e["listish"] for e in self.stack)
             listish = tag in _LISTISH_TAGS or bool(_LISTISH_CLASS_RX.search(raw))
-            if tag == "h1" and not self.h1_seen:
+            first_h1 = tag == "h1" and not self.h1_seen
+            if first_h1:
                 self.h1_seen = True
+                self.h1_logo = bool(_LOGO_H1_CLASS_RX.search(raw))
                 for e in self.stack:
                     if e["soft"] is not None:
                         self.soft[e["soft"]] = True
             parent_block = next((e["block"] for e in reversed(self.stack) if e["block"] is not None), None)
-            e = {"tag": tag, "hard": hard, "listish": listish, "soft": None, "banner": None, "row": None, "block": None}
+            e = {"tag": tag, "hard": hard, "listish": listish, "soft": None, "banner": None, "row": None, "block": None,
+                 "h1": first_h1, "title": tag == "title"}
             if not hard and not in_hard and _soft_container(tag, cls):
                 self.soft.append(False)
+                self.soft_header.append(tag == "header")
                 e["soft"] = len(self.soft) - 1
             self.stack.append(e)
             if tag in _BANNER_TAGS and _BANNER_CLASS_RX.search(raw):
@@ -322,6 +350,10 @@ def _scan_page(html: str):
         def handle_data(self, data):
             sids = self._soft_ids()
             for e in self.stack:
+                if e["h1"]:
+                    self.h1_parts.append(data)
+                if e["title"]:
+                    self.title_parts.append(data)
                 if e["banner"] is not None:
                     self.banners[e["banner"]][0].append(data)
                 if e["row"] is not None:
@@ -342,7 +374,13 @@ def _scan_page(html: str):
     except Exception:  # noqa: BLE001 - whatever parsed is used
         pass
     norm = lambda parts: re.sub(r"\s+", " ", " ".join(parts)).strip()  # noqa: E731
-    foreign = {i for i, has_h1 in enumerate(p.soft) if not has_h1}
+    # D3-FX3 (H2 rest): a <header> holding the first h1 is the event's hero ONLY when that h1 is not a logo / brand h1 and
+    # shares a significant word with the page's <title> (no <title>: the h1 decides alone). A logo h1 ("Resus Council" on
+    # the "ALS Provider Course" page) makes its <header> site chrome: ignored.
+    title, h1_text = norm(p.title_parts), norm(p.h1_parts)
+    hero_ok = not p.h1_logo and (not title or (bool(h1_text) and h1_text.lower() in title.lower())
+                                 or bool(_hero_tokens(h1_text) & _hero_tokens(title)))
+    foreign = {i for i, has_h1 in enumerate(p.soft) if not has_h1 or (p.soft_header[i] and not hero_ok)}
     banners = [norm(parts) for parts, ok, sids in p.banners if ok and not (set(sids) & foreign)]
     texts = [norm(t for t, sids in b["parts"] if not (set(sids) & foreign)) for b in p.blocks]
     out, seen = [], set()
@@ -415,6 +453,19 @@ def _has_live_session_rows(rows: List[str]) -> bool:
 #       (news / feed / tile / upcoming-events ... - _other_events_class) and <header>s that do not hold the first h1.
 #     - M3: the sub-event rule covers this / that / our (not only "the"); "for <some group> only" is a partial scope.
 #     - M2: "postponed from <old date>" (sentence or title) is no notice: the page already shows the new edition.
+#   D3-FX3 (re-verify D3-R2, 2026-12-14):
+#     - NEW-H1: a bold status lead never counts as a calendar LEGEND (a rest with | / = or legend words: dates, sessions,
+#       courses, marked, shown, colours, line through, key, will not run ...) nor on a page listing dated session rows /
+#       a marked course hub; "<p><strong>CANCELLED</strong></p>" and "CANCELLED - see below" on a single-date event stay.
+#     - H2: a <header> holding the first h1 is the event's hero only when that h1 is not a logo / brand h1 and shares a
+#       word with the <title> (or is part of it).
+#     - NEW-M4: a named subject must end in an event noun (or be a 2+ word run of the title / h1), names no sub-part
+#       (dinner, gala, reception, day N, registration, session, social, tour, satellite), every word literally in the
+#       title / h1 (acronym-by-initials dropped), the sub-event rule applies, and a named "was cancelled" is history.
+#     - NEW-M3: "this / that / our <noun>" is a sub-event only for a clear sub-part (workshop, masterclass, session) on a
+#       page naming another event ("this course" on a Meeting page is a notice; "the <part noun>" unchanged); "for ...
+#       only" is a partial scope only with an audience / place noun; a container with its own banner / alert / notice /
+#       status class (news-alert, promo-banner, aside.event-status) is the page's status box, not chrome / a feed.
 _NOTICE_LEAD_DATE = (r"(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:" + _MONTH_WORDS + r")\.?(?:,?\s+\d{4})?|(?:" + _MONTH_WORDS
                      + r")\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?|\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d\d-\d\d)")
 _NOTICE_LEAD = (r"(?:unfortunately|regrettably|sadly|please\s+note(?:\s+that)?|(?:important\s+)?(?:notice|update|announcement|"
@@ -479,8 +530,10 @@ _NOTICE_PARTIAL_RX = re.compile(r"\b(?:venue|location|site|campus|centre|center|
                                 r"\bfor\s+(?:non-?members|members|in-person|face-to-face|online|virtual|overseas|international|"
                                 r"some|certain|non-?member)\b|\b(?:in-person|face-to-face|physical|online|virtual|social)\s+"
                                 r"(?:element|part|component|attendance|option|programme|sessions?|dinner)\b|"
-                                # D3-FX2 (M3): "cancelled for delegates travelling by train only"
-                                r"\bfor\s+\w[^.;:!?]{0,60}?\bonly\b", re.I)
+                                # D3-FX2 (M3): "cancelled for delegates travelling by train only"; D3-FX3 (NEW-M3 b): only
+                                # with an audience / place noun ("for this year only", "for 2027 only" are whole-event)
+                                r"\bfor\s+[^.;:!?]{0,60}?\b(?:members|non-?members|delegates|trainees|students|in-person|"
+                                r"face-to-face|online|virtual|attendees|participants|venue|site)\b[^.;:!?]{0,40}?\bonly\b", re.I)
 _NOTICE_RESCHEDULED_RX = re.compile(r"\bpostponed\s+(?:to|until|till|and\s+(?:will|is)|for)\s+(?!further\s+notice)|"
                                     r"\b(?:rescheduled|re-scheduled|new\s+dates?|moved\s+to\s+\d|now\s+(?:be\s+)?(?:held|take\s+place|"
                                     r"run)\s+on)\b", re.I)
@@ -613,14 +666,36 @@ def notice_sentence(sentence: str, page_heading: str = "") -> bool:
     if not m:
         return False
     if m.groupdict().get("named") is not None:
-        return _names_this_event(m.group("named"), page_heading)      # D3-FX2 (H1)
+        # D3-FX2 (H1) / D3-FX3 (NEW-M4): the named subject must be the page's own event, and a named past-tense statement
+        # ("Sadly the Winter Meeting was cancelled.") is history, not a notice (Level 2)
+        if re.sub(r"\s+", " ", (m.group("verb") or "").lower()).startswith("was"):
+            return False
+        named = m.group("named")
+        if not _names_this_event(named, page_heading):
+            return False
+        return not _sub_event(_named_noun(named), "the", page_heading)
     noun = re.sub(r"\s+", " ", (m.group("noun") or "").lower())
-    if (noun in _NOTICE_PART_NOUNS and page_heading
-            and _NOTICE_WHOLE_NOUN_RX.search(page_heading) and noun not in page_heading.lower()):
-        # "the / this / that / our workshop has been cancelled" on the "Annual Congress 2027" page: a sub-event (Level 2;
-        # D3-FX2 M3: every determiner, not only "the"); on a page whose title names a workshop it is the page's own event
+    det = re.sub(r"\s+", " ", (m.group("det") or "").lower())
+    return not _sub_event(noun, det, page_heading)
+
+
+# D3-FX3 (NEW-M3 a): "this / that / our <noun>" is the page's own event unless the noun is a CLEAR sub-part of a bigger event
+_NOTICE_CLEAR_SUB_NOUNS = frozenset({"workshop", "masterclass", "master class", "session"})
+
+
+def _sub_event(noun: str, det: str, page_heading: str) -> bool:
+    """True when "<det> <noun>" on a page whose title / h1 names a DIFFERENT whole event (conference, congress, meeting ...)
+    is a part of that event, not the event itself:
+      "the" (or a named subject): any part noun (workshop, webinar, masterclass, course, study day, session ...) - as since
+            D3-T1;
+      "this" / "that" / "our" / "this year's" (D3-FX3, NEW-M3 a): only a clear sub-part (workshop, masterclass, session):
+            "This workshop has been cancelled" on "Annual Congress 2027" is a sub-event, "this course has been cancelled"
+            on "Winter Meeting 2027" is the page's own event (a notice).
+    A noun the title / h1 itself names is the page's own event ("Annual Congress 2027 - Imaging Workshop")."""
+    if not noun or not page_heading or not _NOTICE_WHOLE_NOUN_RX.search(page_heading) or noun in page_heading.lower():
         return False
-    return True
+    parts = _NOTICE_PART_NOUNS if det in ("the", "") else _NOTICE_CLEAR_SUB_NOUNS
+    return noun in parts
 
 
 def _name_tokens(text: str) -> List[str]:
@@ -628,21 +703,37 @@ def _name_tokens(text: str) -> List[str]:
     return [w for w in re.split(r"[^a-z0-9]+", t) if w]
 
 
-def _acronym_in(word: str, heading_words: List[str]) -> bool:
-    """An all-letter acronym (2-6 letters) spelled by the initials of consecutive heading words ("bts" = British Thoracic
-    Society, stopwords skipped)."""
-    if not (2 <= len(word) <= 6 and word.isalpha()):
-        return False
-    ws = [w for w in heading_words if w not in _NAME_STOP and w.isalpha()]
-    n = len(word)
-    return any("".join(w[0] for w in ws[i:i + n]) == word for i in range(0, max(0, len(ws) - n + 1)))
+# D3-FX3 (NEW-M4): a named subject must END in one of these event nouns (a trailing year aside) - or be a 2+ word run of the
+# page's own title / h1 - and must not name a sub-part of the event (a dinner, a day, a session, registration ...)
+_NAMED_END_NOUNS = frozenset({"meeting", "conference", "congress", "course", "update", "symposium", "summit", "workshop",
+                              "webinar", "day", "masterclass", "forum", "event"})
+_NAMED_SUBPART_RX = re.compile(r"\b(?:dinner|gala|reception|registration|sessions?|social|socials|tour|tours|satellite|"
+                               r"day\s+(?:\d+|one|two|three|four|five|1st|2nd|3rd|4th|5th))\b", re.I)
+_YEARISH_RX = re.compile(r"(?:19|20)\d\d(?:/\d\d)?")
+
+
+def _named_noun(named: str) -> str:
+    """The event noun a named subject ends in (a trailing year aside), '' when none: "the BTS Winter Meeting 2027" ->
+    "meeting"."""
+    toks = [w for w in _name_tokens(named) if not _YEARISH_RX.fullmatch(w)]
+    if len(toks) >= 2 and " ".join(toks[-2:]) in ("study day", "master class"):
+        return " ".join(toks[-2:]).replace("master class", "masterclass")
+    return toks[-1] if toks and toks[-1] in _NAMED_END_NOUNS else ""
 
 
 def _names_this_event(named: str, heading: str) -> bool:
-    """D3-FX2 (H1): a named subject is the page's own event when EVERY word of it (stopwords aside) is in the page's <title>
-    / first <h1> - an all-capitals acronym may be spelled by the initials of heading words - and a year it names is one the
-    heading names (when the heading names any). At least one non-year word is needed."""
+    """D3-FX2 (H1) / D3-FX3 (NEW-M4): a named subject is the page's own event when
+      - EVERY word of it (stopwords aside) is LITERALLY in the page's <title> / first <h1> (D3-FX3: no acronym-by-initials
+        matching any more - "The RCP Conference" on "Royal College of Pathologists ..." and "The UK Meeting" on "Urology
+        Knowledge Meeting" collided; a named acronym must be written in the title / h1),
+      - a year it names is one the heading names (when the heading names any),
+      - it ENDS in an event noun (meeting, conference, congress, course, update, symposium, summit, workshop, webinar,
+        (study) day, masterclass, forum, event; a trailing year aside) or is a run of 2+ words of the title / h1 itself,
+      - and it names no sub-part (dinner, gala, reception, day N, registration, session(s), social, tour, satellite).
+    At least one non-year word is needed."""
     if not named or not heading:
+        return False
+    if _NAMED_SUBPART_RX.search(named):
         return False
     toks = [w for w in _name_tokens(named) if w not in _NAME_STOP]
     head = _name_tokens(heading)
@@ -651,10 +742,17 @@ def _names_this_event(named: str, heading: str) -> bool:
     words = [w for w in toks if w not in years]
     if not words:
         return False
-    if any(w not in hs and not _acronym_in(w, head) for w in words):
+    if any(w not in hs for w in words):
         return False
     head_years = {w for w in hs if re.fullmatch(r"(?:19|20)\d\d", w)}
-    return not (years and head_years and any(y not in head_years for y in years))
+    if years and head_years and any(y not in head_years for y in years):
+        return False
+    if _named_noun(named):
+        return True
+    run = [w for w in _name_tokens(named)]
+    while run and run[0] in _NAME_STOP:
+        run = run[1:]
+    return len(run) >= 2 and f" {' '.join(run)} " in f" {' '.join(head)} "
 
 
 def _block_notice(text: str, *, allow_bare: bool, page_heading: str = "") -> Optional[str]:
@@ -686,15 +784,24 @@ def _scan_content_blocks(html: str) -> List[tuple]:
     return _scan_page(html)[2]
 
 
-_BOLD_REST_RX = re.compile(r"^[-–—:|!.]\s*(?P<r>.*)$")
+_BOLD_REST_RX = re.compile(r"^[-–—:!.]\s*(?P<r>.*)$")
+# D3-FX3 (NEW-H1): words of a calendar / status LEGEND ("<strong>Cancelled</strong> - courses with a line through them",
+# "<strong>Postponed</strong>: dates marked in orange have moved", "<b>CANCELLED</b> | FULL | AVAILABLE")
+_BOLD_LEGEND_RX = re.compile(r"\b(?:dates?|sessions?|courses?|marked|mark|shown|shows?|colou?r(?:ed|s)?|red|orange|amber|"
+                             r"green|gr[ae]y|blue|yellow|purple|pink|black|line\s+through|lined\s+through|strike\w*|"
+                             r"struck|crossed|key|legend|will\s+not\s+run|fully\s+booked|sold\s+out|waiting\s+list)\b|[|=]",
+                             re.I)
 
 
-def _bold_lead_notice(text: str, lead: Optional[str], page_heading: str = "") -> Optional[str]:
+def _bold_lead_notice(text: str, lead: Optional[str], page_heading: str = "", sessions: bool = False) -> Optional[str]:
     """D3-FX2 (H1): a bare status as the WHOLE text of a strong / b that opens its own paragraph - "<p><strong>CANCELLED
     </strong></p>", "<p><b>CANCELLED</b> - see below</p>". The rest of the paragraph (after a separator) must be short (<= 120
     characters) and carry no second status, no date / number, no condition, policy label, partial scope, past edition or
-    still-on wording. A bold word inside a sentence ("<b>Cancelled</b> sessions are refunded") never counts."""
-    if not lead:
+    still-on wording. A bold word inside a sentence ("<b>Cancelled</b> sessions are refunded") never counts.
+    D3-FX3 (NEW-H1): never a LEGEND - a rest with "|" / "=" or a legend word (date(s), session(s), course(s), marked, shown,
+    a colour, line through, key, will not run, fully booked ...) - and never on a page that lists dated session rows
+    or a marked course hub (`sessions`): there a bold status labels the calendar, not the page's event."""
+    if not lead or sessions:
         return None
     clean = lambda x: re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s+", " ", x or "")).strip()  # noqa: E731
     b, t = clean(lead), clean(text)
@@ -705,6 +812,8 @@ def _bold_lead_notice(text: str, lead: Optional[str], page_heading: str = "") ->
         return None
     rest = t[len(b):].strip()
     if rest:
+        if _BOLD_LEGEND_RX.search(rest):
+            return None
         m = _BOLD_REST_RX.match(rest)
         r = m.group("r") if m else None
         if (r is None or len(r) > 120 or re.search(r"\d", r) or _CANCELLED_RX.search(r)
@@ -730,9 +839,12 @@ def _title_and_h1(html: str) -> List[str]:
     return texts
 
 
-def find_cancel_notice(html: Optional[str], banners: Optional[List[str]] = None, scan: Optional[tuple] = None) -> Optional[str]:
+def find_cancel_notice(html: Optional[str], banners: Optional[List[str]] = None, scan: Optional[tuple] = None,
+                       hub: bool = False) -> Optional[str]:
     """The page's first cancellation NOTICE (the sentence as found, <= 300 chars), else None: the status banners (first 20),
-    then the main content blocks (first 40), then a plain "postponed" in the <title> / first <h1>. Never raises."""
+    then the main content blocks (first 40), then a plain "postponed" in the <title> / first <h1>. `hub` = the nightly
+    read's course-hub flag (D3-FX3: a bold status lead never counts on a hub or a page listing dated session rows). Never
+    raises."""
     if not html or not isinstance(html, str):
         return None
     try:
@@ -746,8 +858,9 @@ def find_cancel_notice(html: Optional[str], banners: Optional[List[str]] = None,
             n = _block_notice(t, allow_bare=True, page_heading=heading)
             if n:
                 return n
+        sessions = bool(hub) or _has_live_session_rows(scan[1])
         for tag, t, lead in scan[2]:
-            n = (_bold_lead_notice(t, lead, heading)
+            n = (_bold_lead_notice(t, lead, heading, sessions=sessions)
                  or _block_notice(t, allow_bare=tag in _CONTENT_HEADING_TAGS, page_heading=heading))
             if n:
                 return n
@@ -789,7 +902,7 @@ def cancel_reading(html: Optional[str], hub: bool = False) -> tuple:
         if hub and _has_live_session_rows(rows):
             return CANCEL_KEPT_LIVE_SESSIONS, _notice_text(heading)
         return "cancelled", _notice_text(heading)
-    notice = find_cancel_notice(html, banners, scan=scan)
+    notice = find_cancel_notice(html, banners, scan=scan, hub=hub)
     if notice:
         return CANCEL_NOTICE, notice
     return None, None

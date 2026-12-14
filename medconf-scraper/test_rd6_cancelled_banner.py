@@ -44,9 +44,8 @@ def test_rd6_n1_session_level_cancelled_is_a_normal_read(html):
     # the over-wide RD6 veto; one dated row is a single-date event's own date, not a hub)
     "<html><body><h1>Course</h1><div class='alert'>This event has been cancelled</div>"
     "<table><tr><td>14 April 2030</td><td>York</td><td>Book</td></tr></table></body></html>",
-    # past session rows do not keep the page alive (D3-FX2 H2, changed: was an <aside class='notice'> banner - an aside is
-    # sidebar chrome now, ignored like the content blocks ignore it; see test_rd6_aside_banner_is_chrome_since_d3fx2)
-    "<html><body><h1>Course</h1><div class='notice'>This course has been cancelled</div>"
+    # past session rows do not keep the page alive
+    "<html><body><h1>Course</h1><aside class='notice'>This course has been cancelled</aside>"
     "<ul><li>10 March 2020 Leeds</li></ul></body></html>",
 ])
 def test_rd6_n1_whole_event_banner_is_a_notice_never_an_error_page(html):
@@ -56,15 +55,6 @@ def test_rd6_n1_whole_event_banner_is_a_notice_never_an_error_page(html):
     assert not page_cancelled(html) and cancel_verdict(html) == CANCEL_NOTICE
     merged = _read(True, html, 200)
     assert not merged.get("_detail_error_page") and merged["_cancel_notice"]
-
-
-def test_rd6_aside_banner_is_chrome_since_d3fx2():
-    """D3-FX2 (H2): a banner inside (or being) an <aside> is sidebar chrome - ignored, exactly as the content scan ignores
-    it (was a notice under D3-T1)."""
-    from llm_agent import cancel_reading
-    html = ("<html><body><h1>Course</h1><aside class='notice'>This course has been cancelled</aside>"
-            "<ul><li>10 March 2020 Leeds</li></ul></body></html>")
-    assert cancel_reading(html) == (None, None)
 
 
 def test_rd6_n1_title_and_h1_rules_unchanged():

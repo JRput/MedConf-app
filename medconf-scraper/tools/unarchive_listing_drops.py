@@ -43,7 +43,9 @@ itself) and classified:
                 flagged, as the nightly read does). D3-FX2: judged with the nightly read's course-hub flag; after the
                 brake, a row that is live again also gets its read bookkeeping reset (database.mark_restored_live:
                 last_detail_outcome ok, gone_on NULL, last_seen_at now) so the next archive sweep keeps it; a brake-held
-                row is left untouched (no notice written onto an archived row)
+                row is left untouched (no notice written onto an archived row). D3-FX3: the held entry keeps the notice,
+                the booking url and the read time (database.brake_note_held); the owner's approval puts the row live
+                WITH its notice, and is refused when a read after the hold found the page gone (apply_held_group)
   unreadable    no usable URL, a challenge, a timeout / 5xx / other status, an empty page, or a redirect to the site root
                 (a possible soft 404): the row stays archived and is listed for the owner (R5: unreadable = keep + flag)
   date_passed   the row's last date is already behind it
@@ -58,7 +60,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -289,10 +291,11 @@ def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, 
     if fetch is None:
         fetch, close = browser_fetch()
         plain_fetch = plain_fetch or plain_status_fetch()
-    stats, results, notices = {}, [], {}
+    stats, results, notices, read_at = {}, [], {}, {}
     try:
         for r in rows:
             info = {}
+            read_at[r["id"]] = datetime.now(timezone.utc).isoformat()
             oc, note = classify(r, fetch, plain_fetch=plain_fetch, info=info)
             if info.get("notice"):
                 notices[r["id"]] = info["notice"]
@@ -321,6 +324,13 @@ def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, 
             staged = []
             try:
                 for r in todo:
+                    # D3-FX3 (NEW-H2): when the brake HOLDS this restore, the held entry keeps the page's notice, its
+                    # booking url and the read time: the owner's approval (database.apply_held_group) then puts the row
+                    # live WITH its notice, and refuses it when a later read found the page gone (NEW-M5)
+                    note_held = getattr(db, "brake_note_held", None)
+                    if note_held is not None:
+                        note_held(r["id"], "archived", {"cancel_notice": notices.get(r["id"]) or None,
+                                                        "booking_url": own_url(r) or None, "read_at": read_at.get(r["id"])})
                     if unarchive(r, ctx):
                         staged.append(r)
                     else:

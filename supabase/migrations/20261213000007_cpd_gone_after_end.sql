@@ -24,10 +24,11 @@
 --      gone on the start day, mid-event, on the end day or after it = attended (kept). Live rows are unchanged.
 --      calendar_feed_events / my_attendable_events return the row with its OWN stored dates (for a course hub: the one
 --      session those dates are), so the start boundary judges that session; they read no session table.
---      D3-FX2 (M1): course_sessions_attendable judges a course hub PER SESSION: a session that started before the page
---      went away is attendable even if the hub page went away later (also when the hub's stored end is still ahead:
---      saved no later than the day it went away); a session on or after that date is not; the hub-level gone test no
---      longer hides earlier sessions.
+--      D3-FX2 (M1): course_sessions_attendable judges a course hub PER SESSION: a session that started no later than the
+--      day the page went away is attendable even if the hub page went away later (also when the hub's stored end is
+--      still ahead: saved no later than the day it went away); a session starting after that date is not; the
+--      hub-level gone test no longer hides earlier sessions. D3-FX3 (LOW): a session starting ON the gone day counts
+--      (start_date <= gone), the same boundary as an event gone on its start day.
 -- No policy or grant change on existing objects (authenticated reads conferences through the existing table grant +
 -- RLS). Idempotent. No BEGIN/COMMIT (the applier wraps). Rollback: 20261213000007_cpd_gone_after_end_rollback.sql (the
 -- 000005 bodies + DROP FUNCTION cpd_gone_date + DROP COLUMN gone_on). Dry run: dry_run_20261213h_cpd.sql.
@@ -307,7 +308,8 @@ BEGIN
      WHERE h.course_id = p_conference_id
        AND h.start_date <= current_date
        AND h.start_date >= current_date - 365
-       AND (v_gone IS NULL OR h.start_date < v_gone)       -- D3-FX2 (M1): started before the page went away
+       AND (v_gone IS NULL OR h.start_date <= v_gone)      -- D3-FX2 (M1) / D3-FX3: started no later than the day the
+                                                           -- page went away (same rule as the event: gone on the start day = attended)
     UNION ALL
     SELECT cs.id::text, cs.start_date::date, cs.end_date::date, cs.start_time::text,
            cs.venue_name::text, cs.city::text, cs.region::text, cs.country::text, 1, NULL::timestamptz
@@ -315,7 +317,7 @@ BEGIN
      WHERE cs.course_id = p_conference_id
        AND cs.start_date <= current_date
        AND cs.start_date >= current_date - 365
-       AND (v_gone IS NULL OR cs.start_date < v_gone)
+       AND (v_gone IS NULL OR cs.start_date <= v_gone)
   ),
   by_id AS (       -- one row per session id, history first
     SELECT DISTINCT ON (s.k) s.*

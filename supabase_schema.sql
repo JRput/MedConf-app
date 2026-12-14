@@ -2567,7 +2567,8 @@ BEGIN
      WHERE h.course_id = p_conference_id
        AND h.start_date <= current_date
        AND h.start_date >= current_date - 365
-       AND (v_gone IS NULL OR h.start_date < v_gone)       -- D3-FX2 (M1): started before the page went away
+       AND (v_gone IS NULL OR h.start_date <= v_gone)      -- D3-FX2 (M1) / D3-FX3: started no later than the day the
+                                                           -- page went away (same rule as the event: gone on the start day = attended)
     UNION ALL
     SELECT cs.id::text, cs.start_date::date, cs.end_date::date, cs.start_time::text,
            cs.venue_name::text, cs.city::text, cs.region::text, cs.country::text, 1, NULL::timestamptz
@@ -2575,7 +2576,7 @@ BEGIN
      WHERE cs.course_id = p_conference_id
        AND cs.start_date <= current_date
        AND cs.start_date >= current_date - 365
-       AND (v_gone IS NULL OR cs.start_date < v_gone)
+       AND (v_gone IS NULL OR cs.start_date <= v_gone)
   ),
   by_id AS (       -- one row per session id, history first
     SELECT DISTINCT ON (s.k) s.*

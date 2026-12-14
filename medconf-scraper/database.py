@@ -3243,6 +3243,7 @@ class _BrakeSession:
         self.hashes: Dict[Any, str] = {}
         self.units: Dict[Any, _SetOp] = {}          # course id -> its staged session op
         self.touched: Set[Any] = set()
+        self.held_extra: Dict[Tuple[Any, str], Dict[str, Any]] = {}     # D3-FX3: (row, field) -> facts kept with a hold
         self._live: Dict[Any, int] = {}
         if live is not None and source_id is not None:
             self._live[source_id] = int(live)
@@ -3289,6 +3290,15 @@ def brake_begin(source_id: Any, writer: str = "scraper", live: Optional[int] = N
 
 def brake_active() -> bool:
     return _BRAKE_SESSION is not None
+
+
+def brake_note_held(conference_id: Any, field: str, extra: Dict[str, Any]) -> None:
+    """D3-FX3 (NEW-H2): facts a tool attaches to the HELD entry of one staged field of a row (the restore tool: the page's
+    cancellation notice + its booking url + the time it read the page), merged into that entry's new_value only when the
+    brake holds the change; nothing is written when it applies at once (the tool then writes the notice itself). No-op
+    without an open session."""
+    if _BRAKE_SESSION is not None and conference_id is not None and field:
+        _BRAKE_SESSION.held_extra[(conference_id, field)] = dict(extra or {})
 
 
 def _brake_session_for(conference_id: Any, ctx=None) -> Optional["_BrakeSession"]:
@@ -3366,6 +3376,7 @@ def _held_conference_rows(s: "_BrakeSession", op: _ConfOp, fields: Dict[str, Opt
         old, new = (op.counted.get(f) or op.tied.get(f))
         ev = fe_new.get(f) if fe_new.get(f) != fe_old.get(f) else None
         extra = {"key": _brake_key(new), "held": meta.get(f) or meta.get(tied_to or "") or {}, "group": group}
+        extra.update(quarantine.json_safe(s.held_extra.get((op.conference_id, f)) or {}))     # D3-FX3 (NEW-H2)
         if ev:
             extra["evidence"] = ev
         if tied_to:
@@ -3879,10 +3890,19 @@ def apply_held_group(entries: List[Dict[str, Any]]) -> Dict[Any, str]:
     cid = live[0].get("conference_id")
     ctx = tool_context(HELD_APPROVER, live[0].get("source_id"))
     conf_entries = [e for e in live if e.get("table_name") == "conferences" and states[e.get("id")] == HELD_STATE_CURRENT]
+    unarchive_entry = next((e for e in conf_entries if e.get("field") == "archived"
+                            and _held_nv(e).get("written", _held_nv(e).get("proposed")) is False), None)
     if conf_entries:
         row = _read_conference(cid)
         if row is None:
             res.update({e.get("id"): HELD_MISSING for e in live})
+            return res
+        if unarchive_entry is not None and _gone_since_held(row, unarchive_entry):
+            # D3-FX3 (NEW-M5): a read AFTER the restore was proposed found the page gone - the late approval must not
+            # bring the row back nor wipe that evidence (mark_restored_live). Nothing of the group is written.
+            logger.warning(f"held un-archive of id={cid} not applied: the page was read as gone after it was held "
+                           f"(last_detail_outcome={row.get('last_detail_outcome')}, gone_on={row.get('gone_on')})")
+            res.update({e.get("id"): HELD_CHANGED for e in live})
             return res
         patch: Dict[str, Any] = {}
         cas: Dict[str, Any] = {}
@@ -3914,8 +3934,13 @@ def apply_held_group(entries: List[Dict[str, Any]]) -> Dict[Any, str]:
         if not _apply_cas(supabase.table("conferences").update(patch).eq("id", cid), cas).execute().data:
             res.update({e.get("id"): HELD_CHANGED for e in live})
             return res
-        if patch.get("archived") is False:
-            mark_restored_live(cid)        # D3-FX2 (H4): an approved un-archive is not undone by the next archive sweep
+        if patch.get("archived") is False and mark_restored_live(cid):
+            # D3-FX2 (H4): an approved un-archive is not undone by the next archive sweep. D3-FX3 (NEW-H2): the cancellation
+            # notice the restore tool read on the page goes live WITH the row (flagged, "may have been cancelled")
+            nv = _held_nv(unarchive_entry) if unarchive_entry is not None else {}
+            if nv.get("cancel_notice"):
+                set_cancel_notice(ctx, cid, nv["cancel_notice"], source_id=row.get("source_id"),
+                                  booking_url=nv.get("booking_url"))
     for e in live:
         if e.get("table_name") == "conferences" or states[e.get("id")] == HELD_STATE_ALREADY:
             res[e.get("id")] = HELD_APPLIED
@@ -3926,6 +3951,32 @@ def apply_held_group(entries: List[Dict[str, Any]]) -> Dict[Any, str]:
         else:
             res[e.get("id")] = _approve_sessions(e, cid, nv, ctx)
     return res
+
+
+def _held_ts(v: Any) -> Optional[datetime]:
+    """A stored timestamp / date as an aware UTC datetime (naive = UTC); None when absent or unreadable."""
+    if v is None or v == "":
+        return None
+    try:
+        t = v if isinstance(v, datetime) else datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+def _gone_since_held(row: Dict[str, Any], entry: Dict[str, Any]) -> bool:
+    """D3-FX3 (NEW-M5): True when the row's CURRENT read bookkeeping is newer evidence that the page is gone than the held
+    un-archive: last_detail_outcome = 'error_page' from a read after the proposal (the restore tool's read time
+    new_value.read_at, else the entry's removed_at; no time known = treated as newer), or gone_on later than the
+    proposal's day."""
+    nv = _held_nv(entry)
+    held_at = _held_ts(nv.get("read_at")) or _held_ts(entry.get("removed_at"))
+    if row.get("last_detail_outcome") == "error_page":
+        attempt = _held_ts(row.get("last_detail_attempt_at"))
+        if held_at is None or (attempt is not None and attempt > held_at):
+            return True
+    gone = str(row.get("gone_on") or "")[:10]
+    return bool(gone and held_at is not None and gone > held_at.date().isoformat())
 
 
 def apply_held_change(entry: Dict[str, Any]) -> str:

@@ -17,7 +17,8 @@
 --     the end with an ok read before the start -> OUT; ok read cleared gone_on -> IN; outcome ok -> IN; live -> IN;
 --   M1 hubs (per session): gone after its end -> 1 session; gone before every session -> 0; gone between two sessions
 --     (stored dates after it) -> the earlier session only (row OUT of feed / prompts); gone while sessions were still
---     ahead (stored end in the future) -> the earlier session only;
+--     ahead (stored end in the future) -> the earlier session only; D3-FX3 (LOW): a session starting ON the day the page
+--     went away counts (hsame: 1 session, row IN - the event rule's "gone on the start day = attended");
 -- plus signatures and grants unchanged.
 
 BEGIN;
@@ -48,10 +49,11 @@ BEGIN;
 --      gone on the start day, mid-event, on the end day or after it = attended (kept). Live rows are unchanged.
 --      calendar_feed_events / my_attendable_events return the row with its OWN stored dates (for a course hub: the one
 --      session those dates are), so the start boundary judges that session; they read no session table.
---      D3-FX2 (M1): course_sessions_attendable judges a course hub PER SESSION: a session that started before the page
---      went away is attendable even if the hub page went away later (also when the hub's stored end is still ahead:
---      saved no later than the day it went away); a session on or after that date is not; the hub-level gone test no
---      longer hides earlier sessions.
+--      D3-FX2 (M1): course_sessions_attendable judges a course hub PER SESSION: a session that started no later than the
+--      day the page went away is attendable even if the hub page went away later (also when the hub's stored end is
+--      still ahead: saved no later than the day it went away); a session starting after that date is not; the
+--      hub-level gone test no longer hides earlier sessions. D3-FX3 (LOW): a session starting ON the gone day counts
+--      (start_date <= gone), the same boundary as an event gone on its start day.
 -- No policy or grant change on existing objects (authenticated reads conferences through the existing table grant +
 -- RLS). Idempotent. No BEGIN/COMMIT (the applier wraps). Rollback: 20261213000007_cpd_gone_after_end_rollback.sql (the
 -- 000005 bodies + DROP FUNCTION cpd_gone_date + DROP COLUMN gone_on). Dry run: dry_run_20261213h_cpd.sql.
@@ -331,7 +333,8 @@ BEGIN
      WHERE h.course_id = p_conference_id
        AND h.start_date <= current_date
        AND h.start_date >= current_date - 365
-       AND (v_gone IS NULL OR h.start_date < v_gone)       -- D3-FX2 (M1): started before the page went away
+       AND (v_gone IS NULL OR h.start_date <= v_gone)      -- D3-FX2 (M1) / D3-FX3: started no later than the day the
+                                                           -- page went away (same rule as the event: gone on the start day = attended)
     UNION ALL
     SELECT cs.id::text, cs.start_date::date, cs.end_date::date, cs.start_time::text,
            cs.venue_name::text, cs.city::text, cs.region::text, cs.country::text, 1, NULL::timestamptz
@@ -339,7 +342,7 @@ BEGIN
      WHERE cs.course_id = p_conference_id
        AND cs.start_date <= current_date
        AND cs.start_date >= current_date - 365
-       AND (v_gone IS NULL OR cs.start_date < v_gone)
+       AND (v_gone IS NULL OR cs.start_date <= v_gone)
   ),
   by_id AS (       -- one row per session id, history first
     SELECT DISTINCT ON (s.k) s.*
@@ -406,6 +409,7 @@ INSERT INTO t_fx VALUES
   ('hbefore', current_date - 41, current_date - 40, true,  'error_page', ((current_date - 5)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 45, 'course', false, 0),
   ('hsplit',  current_date - 41, current_date - 40, true,  'error_page', ((current_date - 5)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 50, 'course', false, 1),
   ('hmid',    current_date - 20, current_date + 30, true,  'error_page', ((current_date - 5)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 30, 'course', false, 1),
+  ('hsame',   current_date - 41, current_date - 40, true,  'error_page', ((current_date - 5)::timestamp) AT TIME ZONE 'Europe/London', NULL, current_date - 41, 'course', true,  1),
   ('bfexpr',  current_date - 41, current_date - 40, true,  'error_page', timestamptz '2026-07-01 23:30:00+00', NULL, NULL, 'conference', false, NULL);
 
 INSERT INTO public.conferences
@@ -433,7 +437,7 @@ INSERT INTO public.saved_conferences (user_id, conference_id, saved_at)
 SELECT (SELECT id FROM t_u), e.id, (current_date - 100)::timestamptz FROM t_ev e WHERE e.tag <> 'bfexpr';   -- all saved while live
 
 INSERT INTO public.course_session_history (session_id, course_id, start_date, city)
-SELECT gen_random_uuid(), e.id, current_date - 41, 'Derby' FROM t_ev e WHERE e.tag IN ('hafter', 'hbefore', 'hsplit')
+SELECT gen_random_uuid(), e.id, current_date - 41, 'Derby' FROM t_ev e WHERE e.tag IN ('hafter', 'hbefore', 'hsplit', 'hsame')
 UNION ALL
 SELECT gen_random_uuid(), e.id, current_date - 60, 'Derby' FROM t_ev e WHERE e.tag IN ('hsplit', 'hmid')
 UNION ALL

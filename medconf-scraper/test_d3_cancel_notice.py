@@ -545,13 +545,9 @@ def test_restore_tool_banner_is_page_ok_with_notice_heading_is_cancelled():
            "conference_name": "Annual Meeting", "booking_url": "https://x.org/e", "last_detail_outcome": "error_page"}
     page = ("<html><head><title>Annual Meeting</title></head><body><h1>Annual Meeting</h1><div class='alert'>{b}</div>"
             f"<p>Date: {day.strftime('%d %B %Y')}</p>" + "<p>About the meeting.</p>" * 20 + "</body></html>")
-    # D3-FX2 (M3, changed): GENUINE[2] "Unfortunately, this course has been cancelled." on the "Annual Meeting" page is a
-    # sub-event now (this / that / our + a part noun on a page whose heading names a meeting): no notice, the stored
-    # error_page stands
-    sub = GENUINE[2]
-    info = {}
-    assert U.classify(row, lambda u: (200, u, page.format(b=sub), False), info=info)[0] == U.GONE and not info["notice"]
-    for s in [g for g in GENUINE[:6] if g != sub] + ["Cancelled"]:
+    # D3-FX3 (NEW-M3 a): the D3-T1 expectation is restored - GENUINE[2] "Unfortunately, this course has been cancelled." on
+    # the "Annual Meeting" page is the page's own event again ("this <course>" is not a clear sub-part), so a notice
+    for s in GENUINE[:5] + ["Cancelled"]:
         info = {}
         oc, note = U.classify(row, lambda u, s=s: (200, u, page.format(b=s), False), plain_fetch=lambda u: 200, info=info)
         assert oc == U.PAGE_OK and "old banner rule" in note and info["notice"], s
