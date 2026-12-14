@@ -2,8 +2,9 @@
 Royal College of Paediatrics and Child Health (RCPCH) — events extractor.
 
 Drupal 10 server-rendered site, no JS needed for either listing or detail
-pages (plain httpx GET returns the fully-rendered HTML). `https://www.rcpch.ac.uk/events`
-301-redirects to `/news-events/events`, a paginated search view (`?page=0..N`,
+pages (plain httpx GET returns the fully-rendered HTML). The listing is
+`https://www.rcpch.ac.uk/news-events/events` (the old `/events` 301-redirects
+there; read directly since EV-L3, 2026-12-14), a paginated search view (`?page=0..N`,
 0-indexed) that interleaves two content types in one card grid:
 
   - "Event"  badge  → `/news-events/events/<slug>`             (field prefix `field-ev-*`)
@@ -32,8 +33,15 @@ handles both — this is deliberate: don't split into two extractors.
     tags (one = single-day, two = start/end).
   - Location: `.field--name-field-(cs|ev)-location` → a Drupal `address`
     field (`.organization` / `.address-line1` / `.locality` / `.postal-code`
-    / `.country` spans). ABSENT entirely for online-only events/courses —
-    that's the only location signal; there's no separate "online" flag.
+    / `.country` spans) for in-person events. Online events EITHER omit the
+    field entirely OR (since at least Oct 2026, e.g. the AAC Training Day
+    pages) render it with a bare `.field--item` reading "Online" (label
+    "Location"). A location value that is only an online marker ("Online",
+    "Virtual", "Webinar", "Zoom", "Microsoft Teams", "Live stream" ... —
+    `location.is_online_location`, the shared marker vocabulary) means
+    event_format 'online' with no venue / city / region / country; it is
+    never read as an address (EV-L3, 2026-12-14: rows 3128/3131/3133 were
+    stored in_person + city "London").
   - Availability: `.field--name-field-(cs|ev)-availability` — plain text
     ("Spaces available" / "Limited availability" / "Fully booked").
   - Fee: `.field--name-field-(cs|ev)-fee` — either a `<ul><li>Label - £NNN</li></ul>`
@@ -84,11 +92,12 @@ from .abstract_classifier import extract_abstract_info
 from .pricing_tables import parse_pricing_tables
 from .http_fetch import fetch_html
 from .description_text import cut_at_sentence
+from location import is_online_location
 from logger import logger
 
 
 BASE_URL = "https://www.rcpch.ac.uk"
-LISTING_URL = "https://www.rcpch.ac.uk/events"
+LISTING_URL = "https://www.rcpch.ac.uk/news-events/events"   # /events 301s here (EV-L3)
 MAX_LISTING_PAGES = 8  # observed: 4 pages (0-3) for ~34 cards; generous cap
 
 CARD_SPLIT_RE = re.compile(r'<article class="content-listing-card')
@@ -391,7 +400,11 @@ class RCPCHExtractor(BaseExtractor):
                 const addrEl = locEl ? locEl.querySelector('.address') : null;
 
                 return {
-                    location_text: (addrEl || locEl) ? (addrEl || locEl).textContent.replace(/\s+/g, ' ').trim() : null,
+                    // An online event's location field has no .address, only a bare
+                    // .field--item ("Online"); never take the "Location" label with it.
+                    location_text: addrEl
+                        ? addrEl.textContent.replace(/\s+/g, ' ').trim()
+                        : (locEl ? ((locEl.querySelector('.field--item') || locEl).textContent || '').replace(/\s+/g, ' ').trim() : null),
                     availability_text: availEl ? (availEl.textContent || '').trim() : null,
                     fee_html: feeEl ? feeEl.innerHTML : '',
                     booking_url: bookLink ? bookLink.getAttribute('href') : null,
@@ -451,6 +464,18 @@ class RCPCHExtractor(BaseExtractor):
             out["venue_name"] = None
             out["city"] = None
             out["region"] = None
+            return out
+
+        # The location field itself says the event is online ("Online", "Virtual",
+        # "Webinar", "Zoom" ...): no place. The site footer ("Registered office:
+        # 5-11 Theobalds Road London") is never read here - only this field.
+        # ("Location Online" - a leading label word - counts too.)
+        if is_online_location(loc):
+            out["event_format"] = "online"
+            out["venue_name"] = None
+            out["city"] = None
+            out["region"] = None
+            out["country"] = None
             return out
 
         out["event_format"] = "in_person"
