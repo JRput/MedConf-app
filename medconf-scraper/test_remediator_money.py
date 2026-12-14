@@ -95,11 +95,10 @@ def test_flat_sweep_drops_unknown_currency():
     assert ex._flat_text_price_sweep("Registration fees. Member - kr 2,500 Student - kr 1,000") == []
 
 
-def test_pdf_text_plain_fee_lines_use_detected_currency_and_eu_decimals():
+def test_pdf_text_plain_fee_lines_give_no_tiers():
+    # NT-1 (owner night 2026-12-14): the plain-number document fallback is gone - labelled fee lines only
     text = "Registration fees (EUR)\nMember  450\nStudent  1.200,50\nIndustry delegate  2.500\nPage 1 of 2"
-    tiers = ex._tiers_from_document_text(text, _Trail())
-    got = {(t["price_gbp"], t["currency"]) for t in tiers}
-    assert (450.0, "EUR") in got and (1200.5, "EUR") in got and all(c == "EUR" for _, c in got)
+    assert ex._tiers_from_document_text(text, _Trail()) == []
 
 
 def test_pdf_text_without_currency_is_dropped_not_gbp():

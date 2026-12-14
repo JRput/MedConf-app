@@ -40,6 +40,11 @@ is > FRESHNESS_RED_DAYS (10) days old, ONLY for sources where DATA_CONTRACT_SOUR
 or comma separated ids; `contract_on`) and whose latest scrape status is not blocked/unreachable. Every other source reports the
 metric without gating. Rows without the columns (before the migration) give None.
 
+Possible duplicates (NT-1, owner night 2026-12-14): live rows grouped by source_id + title key (database.dedupe_title_key,
+mirrored here as `title_key` because the CI job installs only supabase + dotenv) + start_date with more than one row are
+listed under "Possible duplicates (owner review - never merged automatically)". Titles are public event names; no user
+data. The section NEVER adds to the problems list (never red) and a read failure only drops the section.
+
 Course-hub safety nets (Resus course-hub mission, 2026-12-05). Course hubs = sources with
 scraper_sources.default_event_type = 'course' plus any source whose extractor sets
 ALWAYS_REDETAIL. Per hub source: courses_live and sessions_future (course_sessions with
@@ -58,6 +63,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -608,6 +614,56 @@ def provenance_check(client, since: str = PROVENANCE_SINCE) -> tuple[str, int]:
         return f"provenance check skipped ({type(e).__name__}: {str(e)[:120]})", 0
 
 
+_TITLE_KEY_RX = re.compile(r"[^0-9a-z]+")
+DUPLICATE_GROUPS_SHOWN = 200   # report size guard; the count line always gives the full totals
+
+
+def title_key(title) -> str:
+    """Same rule as database.dedupe_title_key (equivalence-tested): case, accents, whitespace and punctuation ignored,
+    '&' reads as 'and'; '' for an empty title."""
+    t = unicodedata.normalize("NFKD", str(title or "")).casefold().replace("&", " and ")
+    t = "".join(ch for ch in t if not unicodedata.combining(ch))
+    return " ".join(_TITLE_KEY_RX.sub(" ", t).split())
+
+
+def possible_duplicates(confs: list[dict]) -> list[dict]:
+    """NT-1: live rows of one source with the same title key and start date (> 1 row). Report-only, never merged,
+    never red. [{source_id, start_date, ids, title}] sorted by source id, date, title."""
+    groups: dict[tuple, list[dict]] = {}
+    for c in confs:
+        if c.get("archived"):
+            continue
+        tk, sd, sid = title_key(c.get("conference_name")), str(c.get("start_date") or "")[:10], c.get("source_id")
+        if not tk or not sd or sid is None:
+            continue
+        groups.setdefault((int(sid), sd, tk), []).append(c)
+    out = []
+    for (sid, sd, tk), rows in groups.items():
+        if len(rows) < 2:
+            continue
+        ids = sorted(int(r["id"]) for r in rows)
+        title = next((str(r.get("conference_name") or "") for r in rows if int(r["id"]) == ids[0]), "")
+        out.append({"source_id": sid, "start_date": sd, "ids": ids, "title": title})
+    return sorted(out, key=lambda g: (g["source_id"], g["start_date"], g["title"].casefold(), g["ids"]))
+
+
+def render_possible_duplicates(groups: list[dict] | None) -> list[str]:
+    if groups is None:
+        return []
+    srcs = len({g["source_id"] for g in groups})
+    lines = ["", "**Possible duplicates (owner review — never merged automatically):** "
+             + (f"{len(groups)} group(s) across {srcs} source(s) — same source, same title, same start date"
+                if groups else "none")]
+    if groups:
+        lines += ["", "| source | start date | ids | title |", "|---|---|---|---|"]
+        for g in groups[:DUPLICATE_GROUPS_SHOWN]:
+            t = g["title"].replace("|", "/").replace("\n", " ")[:120]
+            lines.append(f"| {g['source_id']} | {g['start_date']} | {', '.join(str(i) for i in g['ids'])} | {t} |")
+        if len(groups) > DUPLICATE_GROUPS_SHOWN:
+            lines.append(f"| … | | | {len(groups) - DUPLICATE_GROUPS_SHOWN} more group(s) in the JSON report |")
+    return lines
+
+
 def _fresh_cell(f) -> str:
     return "-" if not f else f"{f['median']:.1f}/{f['max']:.1f}"
 
@@ -644,6 +700,7 @@ def render_markdown(current: dict, problems: list[str], day: str, advisories: li
         lines += ["", "**Known blocked (never red):** " + "; ".join(kb)]
     if advisories:
         lines += ["", "**Advisory (never red):**", ""] + [f"- {a}" for a in advisories]
+    lines += render_possible_duplicates(current.get("possible_duplicates"))
     stale = current.get("stale_courses") or {}
     if stale:
         lines += ["", "**Stale course dates (live course, next date already past):**", ""]
@@ -733,6 +790,10 @@ def main() -> int:
         hub_confs = _fetch_all(cl, "conferences", "id,source_id,event_type,start_date,end_date,archived,is_on_demand",
                                archived=False)
         future_sessions = _fetch_future_sessions(cl, today)
+        try:  # NT-1 possible duplicates: any failure = section absent, never red
+            dup_confs = _fetch_all(cl, "conferences", "id,source_id,conference_name,start_date,archived", archived=False)
+        except Exception:  # noqa: BLE001
+            dup_confs = None
         prov_line, prov_n = provenance_check(cl)
     except Exception as e:
         # A transient DB / network error says nothing about coverage: never red.
@@ -752,6 +813,8 @@ def main() -> int:
     current = compute_coverage(sources, confs, tiers)
     current["date"] = day
     attach_course_hubs(current, compute_course_hubs(hub_ids, hub_confs, future_sessions, today))
+    if dup_confs is not None:   # NT-1: report-only, never added to problems
+        current["possible_duplicates"] = possible_duplicates(dup_confs)
     bp = Path(args.baseline)
     baseline = json.loads(bp.read_text()) if bp.exists() else None
     previous = load_previous(Path(args.out_dir), day)
@@ -780,7 +843,8 @@ def main() -> int:
             fh.write(md)
     if args.update_baseline:
         clean = {k: v for k, v in current.items() if k not in ("regressions", "advisories", "stale_courses",
-                                                           "description_failing_ids", "description_failing_by_source")}
+                                                           "description_failing_ids", "description_failing_by_source",
+                                                           "possible_duplicates")}
         bp.write_text(json.dumps(clean, indent=2))
         print(f"baseline updated: {bp}")
         return 0

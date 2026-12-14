@@ -1,14 +1,19 @@
-"""EV-D7 (owner 2026-12-14): the scraper's insert guard against same-source duplicates after a site move.
+"""EV-D7 (owner 2026-12-14), simplified by NT-1 (owner night 2026-12-14): the scraper's insert guard against same-source
+duplicates after a site move.
 
 RCPCH (31) moved its course pages: the old address answers 301 to the new one and the listing links only the new one, so
 the new address was inserted as a second row (1884/3622, 1887/3625). Before a contract-on scrape inserts a row it now looks
-for the stored live row of the SAME source that is this event (same title key + start date, or the read landed on a stored
-address) and updates that row instead - its source_url moves to the new address - unless a safety rule says the two are
-different events (city / venue differ, both addresses listed, course hubs / courses with sessions, ambiguous, other source).
-Mocked agent and fake database (test_scraper_contract harness); nothing reaches the network or the production database.
+for the stored live row of the SAME source whose old address REDIRECTS to the new row's address (the only fold rule since
+NT-1) and updates that row instead - its source_url moves to the new address. The title + start-date fold (M2) and the
+"landed on a stored address" rule (M1) are gone: same title + date without a redirect is two rows (listed for the owner as
+"possible duplicates" by coverage_report.py). Safety rules kept: both addresses listed, course hubs / sessions, ambiguous,
+other source, fresh re-read, failed read.
+Mocked agent and fake database (test_scraper_contract harness); every redirect check is faked - nothing reaches the network
+or the production database.
 """
 import copy
 import logging
+import types
 
 import pytest
 
@@ -28,8 +33,14 @@ def on(monkeypatch):
     for k in ("FRESHNESS_MAX_SECONDS", "AI_CALLS_PER_SOURCE", "FRESHNESS_MAX_ROWS"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(scraper_mod, "_mismatch_ids", lambda sid: set())
+    monkeypatch.setattr(scraper_mod, "_resolve_final_url", lambda u: u)     # default: no address redirects (no network)
     scraper_mod.SHAPES.clear()
     return monkeypatch
+
+
+def _redirects(mp, mapping):
+    """The stored old addresses in `mapping` answer a redirect to their new address; every other address answers itself."""
+    mp.setattr(scraper_mod, "_resolve_final_url", lambda u: mapping.get(u, u))
 
 
 def _row(url=OLD, rid=1884, **kw):
@@ -76,8 +87,13 @@ def _shell(url=NEW, title=TITLE):
     return {"title": title, "booking_url": url}
 
 
+def _inserted(world):
+    return [c[1][0] for c in world.of("insert_conference")]
+
+
 # ---------------------------------------------------------------- positive: the RCPCH move
 def test_new_address_of_a_stored_event_updates_that_row(on, caplog):
+    _redirects(on, {OLD: NEW})
     with caplog.at_level(logging.INFO):
         world, agent, summary = _run(on, [_row()], {NEW: _new_detail(), OLD: _new_detail(OLD)}, [_shell()])
     assert world.of("insert_conference") == []
@@ -98,48 +114,46 @@ def test_new_address_of_a_stored_event_updates_that_row(on, caplog):
 def test_an_unchanged_detail_hash_still_moves_the_address(on):
     # the stored hash equal to tonight's must not turn the fold-in into a no-write (the address has to move)
     on.setattr(scraper_mod, "detail_hash", lambda payload, fingerprint=None: "old")    # == the stored detail_hash
+    _redirects(on, {OLD: NEW})
     world, agent, _ = _run(on, [_row(detail_hash="old")], {NEW: _new_detail()}, [_shell()])
     (_, (cid, changes), _kw), = world.of("update_conference")
     assert cid == 1884 and changes["source_url"] == NEW
 
 
-def test_redirect_landing_on_a_stored_address_updates_that_row(on):
-    # M1: the listing's new URL lands (after redirects) on the stored address; the title was reworded, the date is the same
+def test_landing_on_a_stored_address_without_the_old_address_redirecting_is_inserted(on):
+    # NT-1: the M1 "landed" rule is gone - only the stored OLD address redirecting to the new one folds
     det = _new_detail(conference_name="Common cardiac problems (online course)", _page_url=OLD)
-    world, agent, summary = _run(on, [_row()], {NEW: det}, [_shell()])
-    assert world.of("insert_conference") == []
-    (_, (cid, changes), _kw), = world.of("update_conference")
-    assert cid == 1884 and changes["source_url"] == NEW
-
-
-# ---------------------------------------------------------------- negatives (Level 2 safety rules)
-def _inserted(world):
-    return [c[1][0] for c in world.of("insert_conference")]
-
-
-def test_different_city_is_a_different_event(on):
-    rows = [_row(city="Pune", venue_name=None, event_format="in_person")]
-    world, _, summary = _run(on, rows, {NEW: _new_detail(city="Abu Dhabi", event_format="in_person")}, [_shell()])
-    assert len(_inserted(world)) == 1 and summary["conferences_inserted"] == 1
-    assert world.of("update_conference") == []
-
-
-def test_different_venue_is_a_different_event(on):
-    rows = [_row(city="London", venue_name="RCPCH, Theobalds Road", event_format="in_person")]
-    det = _new_detail(city="London", venue_name="Manchester Central", event_format="in_person")
-    world, _, _ = _run(on, rows, {NEW: det}, [_shell()])
-    assert len(_inserted(world)) == 1
-
-
-def test_one_side_without_a_city_is_a_conflict(on):
-    # EV-FX1 HIGH-1 (owner 2026-12-14): a city on ONE side only is no longer "no conflict" - the title + date fold is refused
-    rows = [_row(city=None)]
-    world, _, _ = _run(on, rows, {NEW: _new_detail(city="London", event_format="online"), OLD: _new_detail(OLD)}, [_shell()])
-    assert len(_inserted(world)) == 1
+    world, agent, summary = _run(on, [_row()], {NEW: det, OLD: _new_detail(OLD)}, [_shell()])
+    assert len(world.of("insert_conference")) == 1
     assert all(c[1][1].get("source_url", OLD) == OLD for c in world.of("update_conference"))
 
 
+def test_same_title_and_date_without_a_redirect_is_two_rows(on):
+    # NT-1: the title + start-date fold (M2) is gone - same title key, same date, other URL, no redirect -> inserted
+    world, _, summary = _run(on, [_row()], {NEW: _new_detail(), OLD: _new_detail(OLD)}, [_shell()])
+    ins = _inserted(world)
+    assert len(ins) == 1 and ins[0]["source_url"] == NEW and summary["conferences_inserted"] == 1
+    assert all(c[1][1].get("source_url", OLD) == OLD for c in world.of("update_conference"))
+
+
+@pytest.mark.parametrize("stored,new", [
+    ({"city": "Pune", "event_format": "in_person"}, {"city": "Abu Dhabi", "event_format": "in_person"}),
+    ({"city": "London", "venue_name": "RCPCH, Theobalds Road", "event_format": "in_person"},
+     {"city": "London", "venue_name": "Manchester Central", "event_format": "in_person"}),
+    ({"city": None}, {"city": "London", "event_format": "in_person"}),
+])
+def test_a_redirect_folds_even_when_place_or_format_differ(on, stored, new):
+    # NT-1: the redirect is the evidence; place / format differences are field updates the data contract judges
+    _redirects(on, {OLD: NEW})
+    world, _, _ = _run(on, [_row(**stored)], {NEW: _new_detail(**new)}, [_shell()])
+    assert _inserted(world) == []
+    (_, (cid, changes), kw), = world.of("update_conference")
+    assert cid == 1884 and changes["source_url"] == NEW and kw["ctx"]["writer"] == "scraper"
+
+
+# ---------------------------------------------------------------- negatives (Level 2 safety rules)
 def test_both_addresses_on_todays_listing_are_two_events(on):
+    _redirects(on, {OLD: NEW})
     shells = [_shell(OLD), _shell(NEW)]
     world, agent, summary = _run(on, [_row(last_detail_at=tsc.stamp(-1))], {OLD: _new_detail(OLD), NEW: _new_detail()}, shells)
     ins = _inserted(world)
@@ -148,35 +162,41 @@ def test_both_addresses_on_todays_listing_are_two_events(on):
 
 
 def test_different_start_date_is_a_different_event(on):
+    _redirects(on, {OLD: NEW})
     world, _, _ = _run(on, [_row()], {NEW: _new_detail(start_date=tsc.iso(40), end_date=tsc.iso(40))}, [_shell()])
     assert len(_inserted(world)) == 1
 
 
 def test_two_candidates_are_ambiguous(on, caplog):
     rows = [_row(), _row(url=OLD + "-x", rid=1885)]
+    _redirects(on, {OLD: NEW, OLD + "-x": NEW})
     with caplog.at_level(logging.INFO):
         world, _, _ = _run(on, rows, {NEW: _new_detail()}, [_shell()])
     assert len(_inserted(world)) == 1
-    assert any("2 live rows match" in r.getMessage() for r in caplog.records)
+    assert any("2 live rows redirect to" in r.getMessage() for r in caplog.records)
 
 
 def test_course_hub_sources_never_fold(on):
+    _redirects(on, {OLD: NEW})
     world, _, _ = _run(on, [_row()], {NEW: _new_detail(), OLD: _new_detail(OLD)}, [_shell()], ext={"ALWAYS_REDETAIL": True})
     assert len(_inserted(world)) == 1
 
 
 def test_a_course_with_sessions_never_folds(on):
+    _redirects(on, {OLD: NEW})
     sess = [{"start_date": tsc.iso(5), "end_date": tsc.iso(5), "city": "Leeds", "_idx": 0}]
     world, _, _ = _run(on, [_row()], {NEW: _new_detail(sessions=sess)}, [_shell()])
     assert len(_inserted(world)) == 1
 
 
 def test_a_stored_course_with_future_sessions_never_folds(on):
+    _redirects(on, {OLD: NEW})
     world, _, _ = _run(on, [_row()], {NEW: _new_detail()}, [_shell()], live_extra={1884: {"next_session_date": tsc.iso(5)}})
     assert len(_inserted(world)) == 1
 
 
 def test_never_across_sources(on):
+    _redirects(on, {OLD: NEW})
     # OR-FW10: an identical event stored by ANOTHER source is never a candidate (only this source's live rows are read)
     world, _, _ = _run(on, [_row(source_id=60)], {NEW: _new_detail()}, [_shell()])
     ins = _inserted(world)
@@ -186,26 +206,28 @@ def test_never_across_sources(on):
 
 def test_fresh_row_owned_elsewhere_is_refused():
     # the fresh lookup re-checks the owner (OR-FW10) even if a stale live list named the row
-    class CX:
-        live_rows = {1884: _row()}
-        listed_keys = set()
+    cx = types.SimpleNamespace(live_rows={1884: _row()}, listed_keys=set(), deduped_ids=set(), redirect_cache={},
+                               redirect_probes=0, redirect_capped=0)
     fresh = _row(source_id=60)
-    orig = scraper_mod.get_conference_by_source_url
+    orig = scraper_mod.get_conference_by_source_url, scraper_mod._resolve_final_url
     scraper_mod.get_conference_by_source_url = lambda u: copy.deepcopy(fresh)
+    scraper_mod._resolve_final_url = lambda u: NEW if u == OLD else u
     try:
-        twin, why = scraper_mod._dedupe_twin({"id": SID}, CX(), {"conference_name": TITLE, "start_date": tsc.iso(5),
-                                                                "source_url": NEW}, None, NEW, NEW, False)
+        twin, why = scraper_mod._dedupe_twin({"id": SID}, cx, {"conference_name": TITLE, "start_date": tsc.iso(5),
+                                                               "source_url": NEW}, None, NEW, False)
     finally:
-        scraper_mod.get_conference_by_source_url = orig
+        scraper_mod.get_conference_by_source_url, scraper_mod._resolve_final_url = orig
     assert twin is None and why == "foreign"
 
 
 def test_archived_rows_are_not_candidates(on):
+    _redirects(on, {OLD: NEW})
     world, _, _ = _run(on, [_row(archived=True)], {NEW: _new_detail()}, [_shell()])
     assert len(_inserted(world)) == 1
 
 
 def test_a_failed_read_neither_inserts_nor_updates(on, caplog):
+    _redirects(on, {OLD: NEW})
     det = _new_detail(_detail_failed=True)
     with caplog.at_level(logging.WARNING):
         world, _, summary = _run(on, [_row(last_detail_at=tsc.stamp(-1))], {NEW: det}, [_shell()])
@@ -227,7 +249,7 @@ def test_unknown_live_rows_fail_open_to_the_old_insert():
         live_rows = None
         listed_keys = set()
     twin, why = scraper_mod._dedupe_twin({"id": SID}, CX(), {"conference_name": TITLE, "start_date": "2026-12-15"},
-                                         None, NEW, NEW, False)
+                                         None, NEW, False)
     assert twin is None and why == "live_rows_unknown"
 
 
@@ -246,10 +268,3 @@ def test_title_key_keeps_real_differences():
     assert database.dedupe_title_key("Level 3, England/Wales - January 2027") != \
         database.dedupe_title_key("Level 3, Scotland - January 2027")
     assert database.dedupe_title_key("") == "" and database.dedupe_title_key(None) == ""
-
-
-def test_place_conflict_rule():
-    assert scraper_mod._place_conflict({"city": "London"}, {"city": "london "}) is None
-    assert scraper_mod._place_conflict({"city": "London"}, {"city": None}) is None
-    assert scraper_mod._place_conflict({"city": "Pune"}, {"city": "Abu Dhabi"}) == "city"
-    assert scraper_mod._place_conflict({"venue_name": "A Hall"}, {"venue_name": "B Hall"}) == "venue_name"

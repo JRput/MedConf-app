@@ -42,15 +42,17 @@ def make_docx(rows):
 
 
 FEES = ["Registration Fees (USD)", "Member 450", "Non-member 650", "Trainee 250", "Page 2"]
+# NT-1 (owner night 2026-12-14): documents give labelled fee lines only - the plain-number form above stores nothing.
+FEES_LABELLED = ["Registration Fees", "Member: $450", "Non-member: $650", "Trainee: $250", "Page 2"]
 
 
 def test_pdf_text_roundtrip():
     assert "Non-member 650" in pdf_to_text(make_pdf(FEES))
 
 
-def test_pdf_plain_number_tiers():
-    trail = ex.AuditTrail()
-    tiers = ex._tiers_from_document_text(pdf_to_text(make_pdf(FEES)), trail)
+def test_pdf_plain_number_lines_give_no_tiers_labelled_lines_do():
+    assert ex._tiers_from_document_text(pdf_to_text(make_pdf(FEES)), ex.AuditTrail()) == []      # NT-1
+    tiers = ex._tiers_from_document_text(pdf_to_text(make_pdf(FEES_LABELLED)), ex.AuditTrail())
     got = {(t["tier_label"].split(" · ")[-1], t["price_gbp"], t["currency"]) for t in tiers}
     assert got == {("Member", 450.0, "USD"), ("Non-member", 650.0, "USD"), ("Trainee", 250.0, "USD")}
 
@@ -58,8 +60,7 @@ def test_pdf_plain_number_tiers():
 def test_year_and_no_currency_dropped():
     trail = ex.AuditTrail()
     assert ex._tiers_from_document_text("Registration fees\nMember 450\nNon-member 650\n", trail) == []
-    t = ex._tiers_from_document_text("Fees (EUR)\nCongress 2026\nStudent 90\n", trail)
-    assert [x["price_gbp"] for x in t] == [90.0]
+    assert ex._tiers_from_document_text("Fees (EUR)\nCongress 2026\nStudent 90\n", trail) == []      # NT-1
 
 
 def test_symbol_lines_use_text_sweep():
@@ -68,7 +69,10 @@ def test_symbol_lines_use_text_sweep():
 
 
 def test_docx_text_and_tiers():
+    # NT-1: a plain-number DOCX grid gives no tier; labelled cells ("Member: EUR 300") do
     text = docx_to_text(make_docx([["Delegate type", "Fee (EUR)"], ["Member", "300"], ["Student", "120"]]))
+    assert ex._tiers_from_document_text(text, ex.AuditTrail()) == []
+    text = docx_to_text(make_docx([["Registration fees"], ["Member: EUR 300"], ["Student: EUR 120"]]))
     t = ex._tiers_from_document_text(text, ex.AuditTrail())
     assert {(x["price_gbp"], x["currency"]) for x in t} == {(300.0, "EUR"), (120.0, "EUR")}
 
@@ -87,7 +91,7 @@ def test_find_fee_documents_filters():
 
 
 def test_follow_document_records_trail_and_one_per_event(monkeypatch):
-    pdf = make_pdf(FEES)
+    pdf = make_pdf(FEES_LABELLED)
     calls = []
     from remediator import pdf_text
     monkeypatch.setattr(ex, "_fetch_document_text",
