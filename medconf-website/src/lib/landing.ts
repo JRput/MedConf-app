@@ -20,11 +20,12 @@ import { SPECIALTY_PARENTS, canonicalSpecialty, type SpecialtyParent } from '@/l
 import { SOCIETIES, type SocietyInfo } from '@/lib/taxonomy/societies'
 import type { EventType } from '@/lib/types'
 import type { RpcClient } from '@/lib/preview'
+import { SCHEDULE_TYPES, isMultiLocation, multiLocationLine, type ScheduleType } from '@/lib/courses/schedule'
 
 export type LandingKind = 'specialty' | 'society'
 export type LandingFormat = 'in_person' | 'online' | 'hybrid'
 
-/** The ONLY keys a landing page may carry (owner decision 6: names, dates, places, society, format, type). */
+/** The ONLY keys a landing page may carry (owner decision 6: names, dates, places, society, format, type, location count/sample). */
 export const LANDING_FIELDS = [
   'id',
   'conference_name',
@@ -35,6 +36,12 @@ export const LANDING_FIELDS = [
   'event_format',
   'event_type',
   'society',
+  // Course-hub place display (same rule as event_preview: the sample only for schedule_type 'sessions').
+  'schedule_type',
+  'location_count',
+  'location_sample',
+  // A boolean flag only, never the cancellation sentence.
+  'may_be_cancelled',
 ] as const
 
 export interface LandingEvent {
@@ -47,6 +54,11 @@ export interface LandingEvent {
   event_format: LandingFormat | null
   event_type: EventType | null
   society: string | null
+  schedule_type: ScheduleType | null
+  location_count: number | null
+  /** Towns of a multi-location course; null unless schedule_type is 'sessions'. */
+  location_sample: string[] | null
+  may_be_cancelled: boolean
 }
 
 import { LANDING_CTA_TEXT } from '@/lib/landing-copy'
@@ -67,7 +79,7 @@ const day = (v: unknown): string | null => {
   return s && ISO_DAY.test(s) ? s : null
 }
 
-/** Copy ONLY the nine public keys (and validate their shapes). Null for a row that is not a usable event. */
+/** Copy ONLY the public keys (and validate their shapes). Null for a row that is not a usable event. */
 export function toLandingEvent(raw: unknown): LandingEvent | null {
   if (!raw || typeof raw !== 'object') return null
   const src = raw as Record<string, unknown>
@@ -76,6 +88,7 @@ export function toLandingEvent(raw: unknown): LandingEvent | null {
   const start = day(src.start_date)
   if (id === null || !name || !start) return null
   const end = day(src.end_date)
+  const st = SCHEDULE_TYPES.includes(src.schedule_type as ScheduleType) ? (src.schedule_type as ScheduleType) : null
   return {
     id,
     conference_name: name,
@@ -87,6 +100,13 @@ export function toLandingEvent(raw: unknown): LandingEvent | null {
     event_format: FORMATS.includes(src.event_format as LandingFormat) ? (src.event_format as LandingFormat) : null,
     event_type: TYPES.includes(src.event_type as EventType) ? (src.event_type as EventType) : null,
     society: str(src.society, 100),
+    schedule_type: st,
+    location_count: typeof src.location_count === 'number' && Number.isInteger(src.location_count) && src.location_count >= 0 ? src.location_count : null,
+    location_sample:
+      st === 'sessions' && Array.isArray(src.location_sample)
+        ? src.location_sample.filter((t): t is string => typeof t === 'string' && t.trim() !== '').map((t) => t.trim().slice(0, 120)).slice(0, 3)
+        : null,
+    may_be_cancelled: src.may_be_cancelled === true,
   }
 }
 
@@ -131,7 +151,10 @@ export function allLandingPages(): Array<{ kind: LandingKind; key: string; path:
 
 /** The members-only directory view of the same subject (signed-in visitors go there). */
 export function directoryHrefFor(kind: LandingKind, key: string): string {
-  return `/conferences?${kind === 'specialty' ? 'specialty' : 'society'}=${encodeURIComponent(key)}`
+  const base = `/conferences?${kind === 'specialty' ? 'specialty' : 'society'}=${encodeURIComponent(key)}`
+  // The leadership-management page lists non-clinical events (owner decision 1); the directory hides them
+  // unless ?nonclinical=1, so the same list needs the same switch.
+  return kind === 'specialty' && key === 'leadership-management' ? `${base}&nonclinical=1` : base
 }
 
 // ---------------------------------------------------------------- data
@@ -319,8 +342,13 @@ export function landingIntro(subject: string, stats: LandingStats, kind: Landing
 }
 
 /** "Leeds, United Kingdom" / "Online" / "Leeds, United Kingdom and online" / "Location to be confirmed". */
-export function placeLine(e: Pick<LandingEvent, 'city' | 'country' | 'event_format'>): string {
+export function placeLine(
+  e: Pick<LandingEvent, 'city' | 'country' | 'event_format'> & Partial<Pick<LandingEvent, 'schedule_type' | 'location_count' | 'location_sample'>>
+): string {
   if (e.event_format === 'online') return 'Online'
+  // A course whose sessions run in several cities has no single place: "N locations · e.g. …".
+  if (isMultiLocation(e) && e.location_count) return multiLocationLine(e.location_count, e.location_sample)
+  if (e.schedule_type === 'local_centres' && e.location_count) return `Run at ${e.location_count.toLocaleString('en-GB')} local centres`
   const place = [e.city, e.country && e.country !== e.city ? e.country : null].filter(Boolean).join(', ')
   if (e.event_format === 'hybrid') return place ? `${place} and online` : 'Hybrid (in person and online)'
   return place || 'Location to be confirmed'
@@ -330,8 +358,10 @@ export function placeLine(e: Pick<LandingEvent, 'city' | 'country' | 'event_form
  * schema.org ItemList of Events for the page: name, dates, location by format, url. No offers, no prices,
  * no organiser URLs (the anonymous rule).
  */
-export function landingJsonLd(events: LandingEvent[], opts: { name: string; pageUrl: string; siteUrl: string }): Record<string, unknown> {
+export function landingJsonLd(allEvents: LandingEvent[], opts: { name: string; pageUrl: string; siteUrl: string }): Record<string, unknown> {
   const site = opts.siteUrl.replace(/\/+$/, '')
+  // An event whose own page carries a cancellation notice is not presented as a normal scheduled event.
+  const events = allEvents.filter((e) => !e.may_be_cancelled)
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -434,6 +464,6 @@ export function buildLandingModel(input: {
     title: `${heading} — MedConf`,
     description,
     index: count >= LANDING_INDEX_MIN,
-    jsonLd: count > 0 ? jsonLdString(landingJsonLd(input.events, { name: heading, pageUrl, siteUrl: input.siteUrl })) : null,
+    jsonLd: input.events.some((e) => !e.may_be_cancelled) ? jsonLdString(landingJsonLd(input.events, { name: heading, pageUrl, siteUrl: input.siteUrl })) : null,
   }
 }

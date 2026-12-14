@@ -4,6 +4,7 @@ import {
   LANDING_FIELDS,
   allLandingPages,
   buildLandingModel,
+  directoryHrefFor,
   fetchLandingEvents,
   groupByMonth,
   jsonLdString,
@@ -59,6 +60,10 @@ const ev = (over: Partial<LandingEvent> = {}): LandingEvent => ({
   event_format: 'in_person',
   event_type: 'conference',
   society: 'RCP',
+  schedule_type: null,
+  location_count: null,
+  location_sample: null,
+  may_be_cancelled: false,
   ...over,
 })
 
@@ -72,7 +77,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('E5.1: the data path carries only the nine public fields', () => {
-  it('toLandingEvent copies exactly the nine keys', () => {
+  it('toLandingEvent copies exactly the public keys', () => {
     const out = toLandingEvent(LEAKY)!
     expect(Object.keys(out).sort()).toEqual([...LANDING_FIELDS].sort())
     const json = JSON.stringify(out)
@@ -222,6 +227,35 @@ describe('presentation helpers', () => {
     expect(placeLine({ city: 'Leeds', country: 'United Kingdom', event_format: 'online' })).toBe('Online')
     expect(placeLine({ city: 'Leeds', country: null, event_format: 'hybrid' })).toBe('Leeds and online')
     expect(placeLine({ city: null, country: null, event_format: 'in_person' })).toBe('Location to be confirmed')
+  })
+
+  it('place line: multi-location courses show "N locations · e.g. …"; local centres never show a town', () => {
+    const base = { city: null, country: 'United Kingdom', event_format: 'in_person' as const }
+    expect(placeLine({ ...base, schedule_type: 'sessions', location_count: 11, location_sample: ['Leeds', 'York', 'Hull'] })).toBe('11 locations · e.g. Leeds, York, Hull +8 more')
+    expect(placeLine({ ...base, schedule_type: 'sessions', location_count: 44, location_sample: null })).toBe('44 locations')
+    expect(placeLine({ ...base, schedule_type: 'sessions', location_count: 1, location_sample: ['Leeds'], city: 'Leeds' })).toBe('Leeds, United Kingdom')
+    expect(placeLine({ ...base, schedule_type: 'local_centres', location_count: 119, location_sample: null })).toBe('Run at 119 local centres')
+  })
+
+  it('toLandingEvent: the sample only for sessions, the flag strictly boolean, no sentence carried', () => {
+    const row = { ...LEAKY, schedule_type: 'sessions', location_count: 4, location_sample: ['A', 'B', 'C', 'D', 5], may_be_cancelled: true, cancel_notice: 'Cancelled!' }
+    expect(toLandingEvent(row)).toMatchObject({ location_count: 4, location_sample: ['A', 'B', 'C'], may_be_cancelled: true })
+    expect(JSON.stringify(toLandingEvent(row))).not.toContain('Cancelled!')
+    expect(toLandingEvent({ ...row, schedule_type: 'local_centres' })!.location_sample).toBeNull()
+    expect(toLandingEvent({ ...row, may_be_cancelled: 'yes' })!.may_be_cancelled).toBe(false)
+    expect(toLandingEvent(LEAKY)!.may_be_cancelled).toBe(false)
+  })
+
+  it('directory link: only the leadership-management page adds nonclinical=1', () => {
+    expect(directoryHrefFor('specialty', 'leadership-management')).toBe('/conferences?specialty=leadership-management&nonclinical=1')
+    expect(directoryHrefFor('specialty', 'oncology')).toBe('/conferences?specialty=oncology')
+    expect(directoryHrefFor('society', 'RCP')).toBe('/conferences?society=RCP')
+  })
+
+  it('JSON-LD leaves out an event flagged may-be-cancelled', () => {
+    const ld = landingJsonLd([ev({ id: 1 }), ev({ id: 2, may_be_cancelled: true })], { name: 'x', pageUrl: 'https://x.test/p', siteUrl: 'https://x.test' }) as { numberOfItems: number; itemListElement: Array<{ item: { url: string } }> }
+    expect(ld.numberOfItems).toBe(1)
+    expect(ld.itemListElement.map((i) => i.item.url)).toEqual(['https://x.test/conferences/1'])
   })
 
   it('JSON-LD ItemList of Events: name, dates, location by format, url; never an offer or price', () => {

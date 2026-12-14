@@ -155,9 +155,39 @@ describe('E5.1 specialty page (signed out)', () => {
   it('function missing (PGRST202): empty state, noindex, no throw', async () => {
     h.mode = 'missing'
     const html = renderToStaticMarkup(await SpecialtyLandingPage(spec('oncology')))
-    expect(html).toContain('There are no upcoming events in Oncology listed for the next 12 months')
+    expect(html).toContain('This list is unavailable right now — please try again shortly.')
+    expect(html).not.toContain('There are no upcoming')
     expect(html).not.toContain('application/ld+json')
     expect((await specialtyMetadata(spec('oncology'))).robots).toEqual({ index: false, follow: true })
+  })
+
+  it('function missing on a society page: the neutral unavailable message, not the empty state', async () => {
+    h.mode = 'missing'
+    const html = renderToStaticMarkup(await SocietyLandingPage(soc('RCGP')))
+    expect(html).toContain('This list is unavailable right now — please try again shortly.')
+    expect(html).not.toContain('There are no upcoming')
+  })
+
+  it('a function that returned 0 rows keeps the true empty state', async () => {
+    h.rows = []
+    const html = renderToStaticMarkup(await SpecialtyLandingPage(spec('oncology')))
+    expect(html).toContain('There are no upcoming events in Oncology listed for the next 12 months')
+    expect(html).not.toContain('unavailable right now')
+  })
+
+  it('multi-location rows show the location line; a flagged row shows the tag and is not in the JSON-LD', async () => {
+    h.rows = [
+      h.LEAKY(1, { city: null, schedule_type: 'sessions', location_count: 44, location_sample: ['Leeds', 'York', 'Hull'] }),
+      h.LEAKY(2, { may_be_cancelled: true, cancel_notice: 'This event has been cancelled' }),
+      h.LEAKY(3),
+    ]
+    const html = renderToStaticMarkup(await SpecialtyLandingPage(spec('oncology')))
+    expect(html).toContain('44 locations · e.g. Leeds, York, Hull +41 more')
+    expect(html).not.toContain('Location to be confirmed')
+    expect(html.match(/data-testid="may-be-cancelled"/g)).toHaveLength(1)
+    expect(html).not.toContain('has been cancelled')
+    const parsed = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1])
+    expect(parsed.itemListElement.map((i: { item: { url: string } }) => i.item.url.split('/').pop())).toEqual(['1', '3'])
   })
 
   it('a real error throws (ISR keeps the last good copy)', async () => {

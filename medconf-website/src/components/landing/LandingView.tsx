@@ -11,6 +11,7 @@ import { formatDateRange } from '@/lib/format'
 import { societyInfo } from '@/lib/taxonomy/societies'
 import { groupByMonth, placeLine, type LandingEvent } from '@/lib/landing'
 import { FormatBadge } from '@/components/domain/FormatBadge'
+import { MayBeCancelledTag } from '@/components/domain/MayBeCancelledTag'
 import { LandingCta } from '@/components/landing/LandingCta'
 
 const TYPE_LABEL: Record<string, string> = {
@@ -35,6 +36,7 @@ export function LandingView({
   pagePath,
   directoryHref,
   emptyText,
+  unavailable = false,
   showSociety,
   jsonLd,
   related,
@@ -54,6 +56,8 @@ export function LandingView({
   pagePath: string
   directoryHref: string
   emptyText: string
+  /** True when the list could not be read (function missing): shows a neutral notice, never the empty-state copy. */
+  unavailable?: boolean
   /** Specialty pages show each event's society; society pages do not repeat it. */
   showSociety: boolean
   /** Pre-serialised JSON-LD, or null when there is nothing to describe. */
@@ -83,7 +87,11 @@ export function LandingView({
             {intro && <p className="type-body text-fg-muted">{intro}</p>}
           </header>
 
-          {groups.length === 0 ? (
+          {unavailable ? (
+            <section aria-label="List unavailable" className="rounded-lg border border-dashed border-border px-5 py-6" data-testid="landing-unavailable">
+              <p className="type-body text-fg-muted">This list is unavailable right now — please try again shortly.</p>
+            </section>
+          ) : groups.length === 0 ? (
             <section aria-label="No upcoming events" className="rounded-lg border border-dashed border-border px-5 py-6">
               <p className="type-body text-fg-muted">{emptyText}</p>
               <p className="mt-3 type-small">
@@ -135,6 +143,7 @@ export function LandingView({
                                     <span className="font-medium text-fg">{society}</span>
                                   </>
                                 )}
+                                <MayBeCancelledTag show={e.may_be_cancelled} />
                               </span>
                             </span>
                             <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />

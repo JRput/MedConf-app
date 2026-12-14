@@ -4,7 +4,10 @@
 --
 --   public.landing_events(p_kind text, p_key text, p_specialty_raw text[] DEFAULT NULL)
 --
--- Returns ONLY: id, conference_name, start_date, end_date, city, country, event_format, event_type, society.
+-- Returns ONLY: id, conference_name, start_date, end_date, city, country, event_format, event_type, society,
+-- schedule_type, location_count, location_sample (ONLY when schedule_type = 'sessions' -- exactly the rule
+-- event_preview uses, so a local-centres course never exposes centre towns) and may_be_cancelled (a boolean
+-- flag only, never the cancel_notice sentence; same as event_preview / directory_events).
 -- Never fees, CPD points, deadlines, venue, URLs or descriptions (owner decision 6: the same rule as the event teaser).
 --
 --   p_kind = 'society'   : p_key = scraper_sources.society code (exact match, as the directory's ?society= filter).
@@ -42,7 +45,11 @@ RETURNS TABLE (
   country          text,
   event_format     text,
   event_type       text,
-  society          text
+  society          text,
+  schedule_type    text,
+  location_count   integer,
+  location_sample  text[],
+  may_be_cancelled boolean
 )
 LANGUAGE plpgsql
 STABLE
@@ -66,7 +73,10 @@ BEGIN
   IF p_kind = 'society' THEN
     RETURN QUERY
     SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
-           c.event_format, c.event_type, s.society
+           c.event_format, c.event_type, s.society,
+           c.schedule_type, c.location_count,
+           CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
+           (c.cancel_notice IS NOT NULL)
       FROM public.conferences c
       JOIN public.scraper_sources s ON s.id = c.source_id
      WHERE s.society = p_key
@@ -95,7 +105,10 @@ BEGIN
 
   RETURN QUERY
   SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
-         c.event_format, c.event_type, s.society
+         c.event_format, c.event_type, s.society,
+           c.schedule_type, c.location_count,
+           CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
+           (c.cancel_notice IS NOT NULL)
     FROM public.conferences c
     LEFT JOIN public.scraper_sources s ON s.id = c.source_id
    WHERE c.specialty = ANY (p_specialty_raw)
@@ -113,4 +126,4 @@ REVOKE ALL ON FUNCTION public.landing_events(text, text, text[]) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.landing_events(text, text, text[]) TO anon, authenticated;
 
 COMMENT ON FUNCTION public.landing_events(text, text, text[]) IS
-  'UX Brief E §5: public specialty/society landing pages. 9 public columns only (no fees, CPD, deadlines), max 200 rows, next 12 months, no on-demand/undated rows, clinical only except the leadership-management parent. Migration 20261213000008.';
+  'UX Brief E §5: public specialty/society landing pages. 13 public columns only (names, dates, places, society, format, type, location count/sample, may-be-cancelled flag; no fees, CPD, deadlines), max 200 rows, next 12 months, no on-demand/undated rows, clinical only except the leadership-management parent. Migration 20261213000008.';

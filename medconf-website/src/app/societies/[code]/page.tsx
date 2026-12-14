@@ -51,6 +51,7 @@ async function load(rawCode: string) {
   // A real error must not be cached as an empty page: throw so ISR keeps the last good copy.
   if (r.status === 'error') throw new Error('landing_events failed')
   const events: LandingEvent[] = r.status === 'ok' ? r.data : []
+  const unavailable = r.status === 'missing'
   const today = todayIso()
   const named = info.name !== info.short ? `${info.name} (${info.short})` : info.name
   const model = buildLandingModel({
@@ -63,7 +64,7 @@ async function load(rawCode: string) {
     today,
     siteUrl: SITE_URL,
   })
-  return { code, info, events, today, model }
+  return { code, info, events, today, model, unavailable }
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
@@ -85,7 +86,7 @@ export default async function SocietyLandingPage({ params }: { params: Promise<{
   const { code: rawCode } = await params
   const data = await load(rawCode)
   if (!data) notFound()
-  const { code, info, events, today, model } = data
+  const { code, info, events, today, model, unavailable } = data
   const subtitle = societySubtitle(info)
 
   return (
@@ -107,6 +108,7 @@ export default async function SocietyLandingPage({ params }: { params: Promise<{
       pagePath={model.path}
       directoryHref={directoryHrefFor('society', code)}
       emptyText={`There are no upcoming ${info.short} events listed for the next 12 months. New events are added as organisers publish them, so check back soon.`}
+      unavailable={unavailable}
       showSociety={false}
       jsonLd={model.jsonLd}
     />

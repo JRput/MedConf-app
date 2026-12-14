@@ -2635,7 +2635,7 @@ REVOKE ALL ON FUNCTION public.cpd_gone_date(date, text, timestamptz, timestamptz
 
 -- ============================================================
 -- UX Brief E §5 (2026-12-13, migration 20261213000008_landing_events): public specialty / society landing pages.
--- Anonymous-callable, bounded (200 rows, next 12 months), 9 public columns only (no fees, CPD points or deadlines).
+-- Anonymous-callable, bounded (200 rows, next 12 months), 13 public columns only (no fees, CPD points or deadlines).
 -- The website passes expandSpecialtyFilter([slug]) as p_specialty_raw (the taxonomy lives only in TypeScript, the
 -- same mechanism as directory_facets(p_specialty_raw)). Non-clinical rows only on the leadership-management parent.
 -- ============================================================
@@ -2649,7 +2649,11 @@ RETURNS TABLE (
   country          text,
   event_format     text,
   event_type       text,
-  society          text
+  society          text,
+  schedule_type    text,
+  location_count   integer,
+  location_sample  text[],
+  may_be_cancelled boolean
 )
 LANGUAGE plpgsql
 STABLE
@@ -2673,7 +2677,10 @@ BEGIN
   IF p_kind = 'society' THEN
     RETURN QUERY
     SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
-           c.event_format, c.event_type, s.society
+           c.event_format, c.event_type, s.society,
+           c.schedule_type, c.location_count,
+           CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
+           (c.cancel_notice IS NOT NULL)
       FROM public.conferences c
       JOIN public.scraper_sources s ON s.id = c.source_id
      WHERE s.society = p_key
@@ -2702,7 +2709,10 @@ BEGIN
 
   RETURN QUERY
   SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
-         c.event_format, c.event_type, s.society
+         c.event_format, c.event_type, s.society,
+           c.schedule_type, c.location_count,
+           CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
+           (c.cancel_notice IS NOT NULL)
     FROM public.conferences c
     LEFT JOIN public.scraper_sources s ON s.id = c.source_id
    WHERE c.specialty = ANY (p_specialty_raw)
@@ -2720,4 +2730,4 @@ REVOKE ALL ON FUNCTION public.landing_events(text, text, text[]) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.landing_events(text, text, text[]) TO anon, authenticated;
 
 COMMENT ON FUNCTION public.landing_events(text, text, text[]) IS
-  'UX Brief E §5: public specialty/society landing pages. 9 public columns only (no fees, CPD, deadlines), max 200 rows, next 12 months, no on-demand/undated rows, clinical only except the leadership-management parent. Migration 20261213000008.';
+  'UX Brief E §5: public specialty/society landing pages. 13 public columns only (names, dates, places, society, format, type, location count/sample, may-be-cancelled flag; no fees, CPD, deadlines), max 200 rows, next 12 months, no on-demand/undated rows, clinical only except the leadership-management parent. Migration 20261213000008.';

@@ -1,6 +1,6 @@
 -- GENERATED from 20261213000008_landing_events.sql + behaviour asserts. Rolled-back dry run: nothing persists.
 -- Regenerate rather than hand-edit if the migration changes (migration text below is byte-identical to the file).
--- READ-ONLY asserts on live rows (no fixture inserts, no temp tables): known rows appear, exactly the 9 public columns,
+-- READ-ONLY asserts on live rows (no fixture inserts, no temp tables): known rows appear, exactly the 13 public columns,
 -- anon + authenticated can execute and PUBLIC cannot, no non-clinical row on a clinical page, cap 200, window rules
 -- (live, dated, not on-demand, upcoming/running, starts within 12 months), invalid input -> zero rows.
 -- Run: cd medconf-scraper && ./.venv/bin/python apply_migration.py ../supabase/migrations/dry_run_20261213i_landing_events.sql
@@ -13,7 +13,10 @@ BEGIN;
 --
 --   public.landing_events(p_kind text, p_key text, p_specialty_raw text[] DEFAULT NULL)
 --
--- Returns ONLY: id, conference_name, start_date, end_date, city, country, event_format, event_type, society.
+-- Returns ONLY: id, conference_name, start_date, end_date, city, country, event_format, event_type, society,
+-- schedule_type, location_count, location_sample (ONLY when schedule_type = 'sessions' -- exactly the rule
+-- event_preview uses, so a local-centres course never exposes centre towns) and may_be_cancelled (a boolean
+-- flag only, never the cancel_notice sentence; same as event_preview / directory_events).
 -- Never fees, CPD points, deadlines, venue, URLs or descriptions (owner decision 6: the same rule as the event teaser).
 --
 --   p_kind = 'society'   : p_key = scraper_sources.society code (exact match, as the directory's ?society= filter).
@@ -51,7 +54,11 @@ RETURNS TABLE (
   country          text,
   event_format     text,
   event_type       text,
-  society          text
+  society          text,
+  schedule_type    text,
+  location_count   integer,
+  location_sample  text[],
+  may_be_cancelled boolean
 )
 LANGUAGE plpgsql
 STABLE
@@ -75,7 +82,10 @@ BEGIN
   IF p_kind = 'society' THEN
     RETURN QUERY
     SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
-           c.event_format, c.event_type, s.society
+           c.event_format, c.event_type, s.society,
+           c.schedule_type, c.location_count,
+           CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
+           (c.cancel_notice IS NOT NULL)
       FROM public.conferences c
       JOIN public.scraper_sources s ON s.id = c.source_id
      WHERE s.society = p_key
@@ -104,7 +114,10 @@ BEGIN
 
   RETURN QUERY
   SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
-         c.event_format, c.event_type, s.society
+         c.event_format, c.event_type, s.society,
+           c.schedule_type, c.location_count,
+           CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
+           (c.cancel_notice IS NOT NULL)
     FROM public.conferences c
     LEFT JOIN public.scraper_sources s ON s.id = c.source_id
    WHERE c.specialty = ANY (p_specialty_raw)
@@ -122,7 +135,7 @@ REVOKE ALL ON FUNCTION public.landing_events(text, text, text[]) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.landing_events(text, text, text[]) TO anon, authenticated;
 
 COMMENT ON FUNCTION public.landing_events(text, text, text[]) IS
-  'UX Brief E §5: public specialty/society landing pages. 9 public columns only (no fees, CPD, deadlines), max 200 rows, next 12 months, no on-demand/undated rows, clinical only except the leadership-management parent. Migration 20261213000008.';
+  'UX Brief E §5: public specialty/society landing pages. 13 public columns only (names, dates, places, society, format, type, location count/sample, may-be-cancelled flag; no fees, CPD, deadlines), max 200 rows, next 12 months, no on-demand/undated rows, clinical only except the leadership-management parent. Migration 20261213000008.';
 
 -- ---------------------------------------------------------------- behaviour asserts (read-only; no fixture writes)
 DO $$
@@ -146,11 +159,14 @@ DECLARE
   n_bad    integer;
   max_per_soc integer := 0;
   bad_inputs integer := 0;
+  n_sample_leak integer;
+  n_flag_wrong integer;
+  n_count_wrong integer;
 BEGIN
   -- 1. shape, security, grants
   IF pg_get_function_result('public.landing_events(text,text,text[])'::regprocedure)
-     <> 'TABLE(id integer, conference_name text, start_date date, end_date date, city text, country text, event_format text, event_type text, society text)'
-    THEN RAISE EXCEPTION 'FAIL: result columns are not exactly the 9 public fields: %',
+     <> 'TABLE(id integer, conference_name text, start_date date, end_date date, city text, country text, event_format text, event_type text, society text, schedule_type text, location_count integer, location_sample text[], may_be_cancelled boolean)'
+    THEN RAISE EXCEPTION 'FAIL: result columns are not exactly the 13 public fields: %',
          pg_get_function_result('public.landing_events(text,text,text[])'::regprocedure); END IF;
   IF NOT (SELECT p.prosecdef AND p.provolatile = 's'
             AND p.proconfig @> ARRAY['search_path=public, pg_temp']
@@ -252,6 +268,30 @@ BEGIN
               AND (c.start_date >= current_date OR c.end_date >= current_date)
               AND c.start_date <= (current_date + interval '12 months')::date);
   IF n_bad > 0 THEN RAISE EXCEPTION 'FAIL: % rows outside the window / archived / undated / on-demand', n_bad; END IF;
+
+  -- 7b. location_sample is NULL unless schedule_type = 'sessions' (the event_preview rule); may_be_cancelled is a
+  --     non-null boolean that equals (cancel_notice IS NOT NULL); location_count is the stored count.
+  SET LOCAL ROLE anon;
+  SELECT count(*) INTO n_sample_leak FROM (
+    SELECT l.* FROM public.landing_events('specialty', 'medicine-general', all_raw) l
+    UNION ALL SELECT l.* FROM public.landing_events('specialty', 'leadership-management', lead_raw) l
+    UNION ALL SELECT l.* FROM public.landing_events('society', k_soc) l) x
+   WHERE x.location_sample IS NOT NULL AND x.schedule_type IS DISTINCT FROM 'sessions';
+  SELECT count(*) INTO n_flag_wrong FROM (
+    SELECT l.* FROM public.landing_events('specialty', 'medicine-general', all_raw) l
+    UNION ALL SELECT l.* FROM public.landing_events('specialty', 'leadership-management', lead_raw) l
+    UNION ALL SELECT l.* FROM public.landing_events('society', k_soc) l) x
+   WHERE x.may_be_cancelled IS NULL;
+  RESET ROLE;
+  IF n_sample_leak > 0 THEN RAISE EXCEPTION 'FAIL: % rows expose location_sample without schedule_type = sessions', n_sample_leak; END IF;
+  IF n_flag_wrong > 0 THEN RAISE EXCEPTION 'FAIL: % rows with a NULL may_be_cancelled', n_flag_wrong; END IF;
+  SELECT count(*) INTO n_flag_wrong
+    FROM public.landing_events('specialty', 'medicine-general', all_raw) l JOIN public.conferences c ON c.id = l.id
+   WHERE l.may_be_cancelled IS DISTINCT FROM (c.cancel_notice IS NOT NULL);
+  SELECT count(*) INTO n_count_wrong
+    FROM public.landing_events('specialty', 'medicine-general', all_raw) l JOIN public.conferences c ON c.id = l.id
+   WHERE l.location_count IS DISTINCT FROM c.location_count OR l.schedule_type IS DISTINCT FROM c.schedule_type;
+  IF n_flag_wrong > 0 OR n_count_wrong > 0 THEN RAISE EXCEPTION 'FAIL: flag/count mismatch (% / %)', n_flag_wrong, n_count_wrong; END IF;
 
   -- 8. bad input
   IF bad_inputs <> 0 THEN RAISE EXCEPTION 'FAIL: invalid input returned % rows', bad_inputs; END IF;

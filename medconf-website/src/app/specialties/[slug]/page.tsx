@@ -37,6 +37,7 @@ async function load(slug: string) {
   // A real error must not be cached as an empty page: throw so ISR keeps the last good copy.
   if (r.status === 'error') throw new Error('landing_events failed')
   const events: LandingEvent[] = r.status === 'ok' ? r.data : []
+  const unavailable = r.status === 'missing'
   const today = todayIso()
   const model = buildLandingModel({
     kind: 'specialty',
@@ -48,7 +49,7 @@ async function load(slug: string) {
     today,
     siteUrl: SITE_URL,
   })
-  return { parent, events, today, model }
+  return { parent, events, today, model, unavailable }
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -70,7 +71,7 @@ export default async function SpecialtyLandingPage({ params }: { params: Promise
   const { slug } = await params
   const data = await load(slug)
   if (!data) notFound()
-  const { parent, events, today, model } = data
+  const { parent, events, today, model, unavailable } = data
 
   const others = SPECIALTY_PARENTS.filter((p) => p.slug !== parent.slug && landingSpecialty(p.slug)).map((p) => ({
     href: specialtyPagePath(p.slug),
@@ -87,6 +88,7 @@ export default async function SpecialtyLandingPage({ params }: { params: Promise
       pagePath={model.path}
       directoryHref={directoryHrefFor('specialty', parent.slug)}
       emptyText={`There are no upcoming events in ${parent.label} listed for the next 12 months. New events are added as organisers publish them, so check back soon.`}
+      unavailable={unavailable}
       showSociety
       jsonLd={model.jsonLd}
       related={{ title: 'Other specialties', links: others }}
