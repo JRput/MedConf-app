@@ -10,7 +10,18 @@ import { ArrowLeft, ChevronRight } from 'lucide-react'
  * reset — checked via `document.referrer` so this only ever points back
  * into our own site, never a stranger's URL.
  */
-export function Breadcrumb({ specialty, title, anonymous = false }: { specialty: string | null; title: string; anonymous?: boolean }) {
+export function Breadcrumb({
+  specialty,
+  title,
+  anonymous = false,
+  specialtyHref = null,
+}: {
+  specialty: string | null
+  title: string
+  anonymous?: boolean
+  /** Anonymous teaser: the public specialty page (UX Brief E §5) for this event's specialty, when one exists. */
+  specialtyHref?: string | null
+}) {
   const [backHref, setBackHref] = useState('/conferences')
 
   useEffect(() => {
@@ -38,7 +49,13 @@ export function Breadcrumb({ specialty, title, anonymous = false }: { specialty:
           <>
             <ChevronRight className="size-3.5 shrink-0 text-fg-subtle" aria-hidden />
             {anonymous ? (
-              <span className="shrink-0">{specialty}</span>
+              specialtyHref ? (
+                <Link href={specialtyHref} className="shrink-0 hover:text-fg">
+                  {specialty}
+                </Link>
+              ) : (
+                <span className="shrink-0">{specialty}</span>
+              )
             ) : (
             <Link
               href={`/conferences?specialty=${encodeURIComponent(specialty)}`}

@@ -1,0 +1,39 @@
+'use client'
+
+// src/components/landing/LandingCta.tsx
+//
+// The call to action on the public specialty/society pages. The page is static (ISR, no cookies), so the
+// server HTML always carries the sign-up card; once the session is known, a signed-in visitor sees a link
+// into the members-only directory view of the same subject instead. Plain links only: no gate dialog,
+// no analytics event.
+
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { PRESS } from '@/components/community/press'
+import { SignInActions } from '@/components/auth/SignInPrompt'
+import { useAuth } from '@/hooks/useAuth'
+import { LANDING_CTA_TEXT } from '@/lib/landing-copy'
+
+export function LandingCta({ next, directoryHref }: { next: string; directoryHref: string }) {
+  const { user } = useAuth()
+
+  if (user) {
+    return (
+      <section aria-label="Open in the directory" className="space-y-3 rounded-lg border border-border bg-surface p-5">
+        <p className="type-h3 text-fg-strong">You are signed in</p>
+        <p className="type-body text-fg-muted">The directory shows fees, CPD points and abstract deadlines for these events, with filters.</p>
+        <Button asChild size="lg" className={PRESS}>
+          <Link href={directoryHref}>Open in the directory</Link>
+        </Button>
+      </section>
+    )
+  }
+
+  return (
+    <section aria-label="Create a free account" className="space-y-3 rounded-lg border border-border bg-surface p-5">
+      <p className="type-h3 text-fg-strong">{LANDING_CTA_TEXT}</p>
+      <p className="type-body text-fg-muted">It takes a minute. You can also save events, get reminders and keep a CPD log.</p>
+      <SignInActions next={next} />
+    </section>
+  )
+}

@@ -1,0 +1,439 @@
+// src/lib/landing.ts
+//
+// Public specialty and society pages (UX Brief E §5, owner decision 6). Server-safe: no React hooks, no
+// 'use client'. Every anonymous read goes through ONE bounded SECURITY DEFINER function,
+// public.landing_events(p_kind, p_key, p_specialty_raw) (migration 20261213000008), which returns ONLY the
+// nine public fields below. toLandingEvent() copies exactly those keys, so a function that ever over-returns
+// (a fee, CPD points, a deadline) still cannot reach the page tree, the RSC payload or the JSON-LD.
+//
+// Specialty mapping: the taxonomy exists only in TypeScript. A parent slug is expanded to its raw
+// conferences.specialty values with the directory's own expandSpecialtyFilter() and passed to SQL as an
+// array, exactly as the directory does for directory_facets(p_specialty_raw).
+//
+// Failure policy (as lib/preview.ts): PGRST202 (function not deployed yet) = 'missing' -> the page renders
+// its empty state with noindex; any other error = 'error' -> the page throws so ISR keeps the last good copy.
+// Logs carry the error code only, never data.
+
+import { cache } from 'react'
+import { expandSpecialtyFilter } from '@/lib/directory-query'
+import { SPECIALTY_PARENTS, canonicalSpecialty, type SpecialtyParent } from '@/lib/taxonomy/specialties'
+import { SOCIETIES, type SocietyInfo } from '@/lib/taxonomy/societies'
+import type { EventType } from '@/lib/types'
+import type { RpcClient } from '@/lib/preview'
+
+export type LandingKind = 'specialty' | 'society'
+export type LandingFormat = 'in_person' | 'online' | 'hybrid'
+
+/** The ONLY keys a landing page may carry (owner decision 6: names, dates, places, society, format, type). */
+export const LANDING_FIELDS = [
+  'id',
+  'conference_name',
+  'start_date',
+  'end_date',
+  'city',
+  'country',
+  'event_format',
+  'event_type',
+  'society',
+] as const
+
+export interface LandingEvent {
+  id: number
+  conference_name: string
+  start_date: string
+  end_date: string | null
+  city: string | null
+  country: string | null
+  event_format: LandingFormat | null
+  event_type: EventType | null
+  society: string | null
+}
+
+import { LANDING_CTA_TEXT } from '@/lib/landing-copy'
+export { LANDING_CTA_TEXT }
+
+/** The function's row cap (LIMIT 200). A page with exactly this many rows says "the next 200". */
+export const LANDING_MAX = 200
+/** Fewer upcoming events than this: the page is noindex and left out of the sitemap. */
+export const LANDING_INDEX_MIN = 3
+
+const FORMATS: readonly LandingFormat[] = ['in_person', 'online', 'hybrid']
+const TYPES: readonly EventType[] = ['conference', 'course', 'workshop', 'degree']
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
+
+const str = (v: unknown, max = 500): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
+const day = (v: unknown): string | null => {
+  const s = typeof v === 'string' ? v.slice(0, 10) : null
+  return s && ISO_DAY.test(s) ? s : null
+}
+
+/** Copy ONLY the nine public keys (and validate their shapes). Null for a row that is not a usable event. */
+export function toLandingEvent(raw: unknown): LandingEvent | null {
+  if (!raw || typeof raw !== 'object') return null
+  const src = raw as Record<string, unknown>
+  const id = typeof src.id === 'number' && Number.isInteger(src.id) && src.id > 0 ? src.id : null
+  const name = str(src.conference_name)
+  const start = day(src.start_date)
+  if (id === null || !name || !start) return null
+  const end = day(src.end_date)
+  return {
+    id,
+    conference_name: name,
+    start_date: start,
+    // An end before the start is a data error: show the start date alone rather than a backwards range.
+    end_date: end && end >= start ? end : null,
+    city: str(src.city, 120),
+    country: str(src.country, 120),
+    event_format: FORMATS.includes(src.event_format as LandingFormat) ? (src.event_format as LandingFormat) : null,
+    event_type: TYPES.includes(src.event_type as EventType) ? (src.event_type as EventType) : null,
+    society: str(src.society, 100),
+  }
+}
+
+// ---------------------------------------------------------------- which pages exist
+
+/** A specialty page exists for every taxonomy parent except the catch-all "other". */
+export function landingSpecialty(slug: string | null | undefined): SpecialtyParent | null {
+  if (!slug || slug === 'other') return null
+  const parent = SPECIALTY_PARENTS.find((p) => p.slug === slug)
+  return parent && expandSpecialtyFilter([parent.slug]).length > 0 ? parent : null
+}
+
+/** A society page exists for every code in societies.ts except the 'Community' pseudo-society. */
+export function landingSociety(code: string | null | undefined): SocietyInfo | null {
+  if (!code || code === 'Community' || !Object.prototype.hasOwnProperty.call(SOCIETIES, code)) return null
+  return SOCIETIES[code]
+}
+
+export const specialtyPagePath = (slug: string) => `/specialties/${encodeURIComponent(slug)}`
+export const societyPagePath = (code: string) => `/societies/${encodeURIComponent(code)}`
+
+/** Public page for a RAW stored specialty value (mapped to its parent the way the directory maps it), or null. */
+export function specialtyPageForRaw(raw: string | null | undefined): string | null {
+  if (!raw) return null
+  const { parent } = canonicalSpecialty(raw)
+  return landingSpecialty(parent) ? specialtyPagePath(parent) : null
+}
+
+export function societyPageFor(code: string | null | undefined): string | null {
+  return landingSociety(code) ? societyPagePath(code as string) : null
+}
+
+/** Every page that can exist (bounded by the taxonomy files): the sitemap's candidate list. */
+export function allLandingPages(): Array<{ kind: LandingKind; key: string; path: string }> {
+  return [
+    ...SPECIALTY_PARENTS.filter((p) => landingSpecialty(p.slug)).map((p) => ({ kind: 'specialty' as const, key: p.slug, path: specialtyPagePath(p.slug) })),
+    ...Object.keys(SOCIETIES)
+      .filter((c) => landingSociety(c))
+      .map((c) => ({ kind: 'society' as const, key: c, path: societyPagePath(c) })),
+  ]
+}
+
+/** The members-only directory view of the same subject (signed-in visitors go there). */
+export function directoryHrefFor(kind: LandingKind, key: string): string {
+  return `/conferences?${kind === 'specialty' ? 'specialty' : 'society'}=${encodeURIComponent(key)}`
+}
+
+// ---------------------------------------------------------------- data
+
+export type LandingResult = { status: 'ok'; data: LandingEvent[] } | { status: 'missing' } | { status: 'error' }
+
+let warnedMissing = false
+/** Test hook. */
+export function resetLandingWarnings() {
+  warnedMissing = false
+}
+
+function argsFor(kind: LandingKind, key: string): Record<string, unknown> | null {
+  if (kind === 'specialty') {
+    if (!landingSpecialty(key)) return null
+    return { p_kind: 'specialty', p_key: key, p_specialty_raw: expandSpecialtyFilter([key]) }
+  }
+  if (!landingSociety(key)) return null
+  return { p_kind: 'society', p_key: key }
+}
+
+async function callLanding(supabase: RpcClient, args: Record<string, unknown>, range?: [number, number]): Promise<LandingResult> {
+  try {
+    const builder = supabase.rpc('landing_events', args)
+    const { data, error } = await (range && builder.range ? builder.range(range[0], range[1]) : builder)
+    if (!error) {
+      if (!Array.isArray(data)) {
+        console.error('[landing] landing_events returned a non-list')
+        return { status: 'error' }
+      }
+      const rows = data.map(toLandingEvent).filter((r): r is LandingEvent => r !== null).slice(0, LANDING_MAX)
+      return { status: 'ok', data: rows }
+    }
+    if (error.code === 'PGRST202') {
+      if (!warnedMissing) {
+        warnedMissing = true
+        console.warn('[landing] landing_events missing — public pages render empty and noindex')
+      }
+      return { status: 'missing' }
+    }
+    console.error('[landing] landing_events failed', error.code ?? 'unknown')
+  } catch {
+    console.error('[landing] landing_events threw')
+  }
+  return { status: 'error' }
+}
+
+/** Upcoming events for one page. Unknown slug/code -> ok with zero rows and no database call. */
+export async function fetchLandingEvents(supabase: RpcClient, kind: LandingKind, key: string): Promise<LandingResult> {
+  const args = argsFor(kind, key)
+  if (!args) return { status: 'ok', data: [] }
+  return callLanding(supabase, args)
+}
+
+/** Per-request dedupe: generateMetadata and the page share one RPC when they share a client. */
+export const fetchLandingEventsCached = cache(fetchLandingEvents)
+
+/** Sitemap check: does the page have at least LANDING_INDEX_MIN upcoming events? Reads 3 rows at most. */
+export async function landingHasMinimum(supabase: RpcClient, kind: LandingKind, key: string): Promise<'yes' | 'no' | 'missing' | 'error'> {
+  const args = argsFor(kind, key)
+  if (!args) return 'no'
+  const r = await callLanding(supabase, args, [0, LANDING_INDEX_MIN - 1])
+  if (r.status !== 'ok') return r.status
+  return r.data.length >= LANDING_INDEX_MIN ? 'yes' : 'no'
+}
+
+// ---------------------------------------------------------------- presentation helpers (pure)
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+/** An event already running is listed under the current month; everything else under its start month. */
+export function groupByMonth(events: LandingEvent[], today: string): Array<{ key: string; label: string; events: LandingEvent[] }> {
+  const groups = new Map<string, LandingEvent[]>()
+  for (const e of events) {
+    const anchor = e.start_date < today ? today : e.start_date
+    const key = anchor.slice(0, 7)
+    const list = groups.get(key) ?? []
+    list.push(e)
+    groups.set(key, list)
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, list]) => ({
+      key,
+      label: `${MONTHS[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`,
+      events: [...list].sort((a, b) => a.start_date.localeCompare(b.start_date) || a.id - b.id),
+    }))
+}
+
+function yearSpan(a: number, b: number): string {
+  if (a === b) return String(a)
+  const hi = String(b)
+  return `${a}–${Math.floor(a / 100) === Math.floor(b / 100) ? hi.slice(2) : hi}`
+}
+
+/**
+ * "2026–27" from the data: the first listed month (a running event counts as today) to the last start date.
+ * No events: the window itself (today to 12 months ahead).
+ */
+export function yearsLabel(events: LandingEvent[], today: string): string {
+  const thisYear = Number(today.slice(0, 4))
+  if (!events.length) return yearSpan(thisYear, thisYear + 1)
+  let lo = Infinity
+  let hi = -Infinity
+  for (const e of events) {
+    const y = Number((e.start_date < today ? today : e.start_date).slice(0, 4))
+    lo = Math.min(lo, y)
+    hi = Math.max(hi, y)
+  }
+  return yearSpan(lo, hi)
+}
+
+export function landingHeading(subject: string, years: string): string {
+  return `${subject} conferences, courses and CPD events ${years}`
+}
+
+const TYPE_WORDS: Record<EventType, [string, string]> = {
+  conference: ['conference', 'conferences'],
+  course: ['course', 'courses'],
+  workshop: ['workshop', 'workshops'],
+  degree: ['degree programme', 'degree programmes'],
+}
+
+const plural = (n: number, one: string, many: string) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`
+
+function listJoin(parts: string[]): string {
+  if (parts.length <= 1) return parts[0] ?? ''
+  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
+}
+
+export interface LandingStats {
+  total: number
+  byType: Partial<Record<EventType | 'other', number>>
+  online: number
+  cities: number
+  countries: number
+  societies: number
+}
+
+export function landingStats(events: LandingEvent[]): LandingStats {
+  const byType: LandingStats['byType'] = {}
+  const cities = new Set<string>()
+  const countries = new Set<string>()
+  const societies = new Set<string>()
+  let online = 0
+  for (const e of events) {
+    const t = e.event_type ?? 'other'
+    byType[t] = (byType[t] ?? 0) + 1
+    if (e.event_format === 'online') online++
+    else {
+      if (e.city) cities.add(e.city.toLowerCase())
+      if (e.country) countries.add(e.country.toLowerCase())
+    }
+    if (e.society) societies.add(e.society)
+  }
+  return { total: events.length, byType, online, cities: cities.size, countries: countries.size, societies: societies.size }
+}
+
+/**
+ * Short factual intro generated from the counts only (no fees, CPD or deadlines). `subject` reads
+ * "in Oncology" or "from the Royal College of General Practitioners".
+ */
+export function landingIntro(subject: string, stats: LandingStats, kind: LandingKind): string {
+  if (stats.total === 0) return ''
+  const capped = stats.total >= LANDING_MAX
+  const head = capped
+    ? `These are the next ${LANDING_MAX} upcoming events ${subject} on MedConf, starting in the next 12 months`
+    : `MedConf lists ${plural(stats.total, 'upcoming event', 'upcoming events')} ${subject} starting in the next 12 months`
+  const types = (['conference', 'course', 'workshop', 'degree'] as EventType[])
+    .filter((t) => stats.byType[t])
+    .map((t) => plural(stats.byType[t]!, TYPE_WORDS[t][0], TYPE_WORDS[t][1]))
+  const typed = types.length > 1 || (types.length === 1 && (stats.byType.other ?? 0) > 0) ? `: ${listJoin(types)}.` : '.'
+  const sentences = [`${head}${typed}`]
+  const inPerson = stats.total - stats.online
+  if (inPerson === 0) {
+    sentences.push(stats.total === 1 ? 'It is online.' : `All ${stats.total.toLocaleString('en-GB')} are online.`)
+  } else if (stats.cities > 0) {
+    const where = `${plural(stats.cities, 'city', 'cities')}${stats.countries > 1 ? ` across ${plural(stats.countries, 'country', 'countries')}` : ''}`
+    sentences.push(`They take place in ${where}${stats.online ? `, and ${stats.online.toLocaleString('en-GB')} ${stats.online === 1 ? 'is' : 'are'} online` : ''}.`)
+  } else if (stats.online) {
+    sentences.push(`${stats.online.toLocaleString('en-GB')} ${stats.online === 1 ? 'is' : 'are'} online.`)
+  }
+  if (kind === 'specialty' && stats.societies > 1) sentences.push(`They come from ${stats.societies.toLocaleString('en-GB')} societies and organisers.`)
+  return sentences.join(' ')
+}
+
+/** "Leeds, United Kingdom" / "Online" / "Leeds, United Kingdom and online" / "Location to be confirmed". */
+export function placeLine(e: Pick<LandingEvent, 'city' | 'country' | 'event_format'>): string {
+  if (e.event_format === 'online') return 'Online'
+  const place = [e.city, e.country && e.country !== e.city ? e.country : null].filter(Boolean).join(', ')
+  if (e.event_format === 'hybrid') return place ? `${place} and online` : 'Hybrid (in person and online)'
+  return place || 'Location to be confirmed'
+}
+
+/**
+ * schema.org ItemList of Events for the page: name, dates, location by format, url. No offers, no prices,
+ * no organiser URLs (the anonymous rule).
+ */
+export function landingJsonLd(events: LandingEvent[], opts: { name: string; pageUrl: string; siteUrl: string }): Record<string, unknown> {
+  const site = opts.siteUrl.replace(/\/+$/, '')
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: opts.name,
+    url: opts.pageUrl,
+    numberOfItems: events.length,
+    itemListElement: events.map((e, i) => {
+      const url = `${site}/conferences/${e.id}`
+      const place =
+        e.city || e.country
+          ? {
+              '@type': 'Place',
+              name: e.city ?? e.country,
+              address: {
+                '@type': 'PostalAddress',
+                ...(e.city ? { addressLocality: e.city } : {}),
+                ...(e.country ? { addressCountry: e.country } : {}),
+              },
+            }
+          : null
+      const virtual = { '@type': 'VirtualLocation', url }
+      const location = e.event_format === 'online' ? virtual : e.event_format === 'hybrid' ? (place ? [place, virtual] : virtual) : place
+      return {
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'Event',
+          name: e.conference_name,
+          startDate: e.start_date,
+          endDate: e.end_date ?? e.start_date,
+          eventAttendanceMode:
+            e.event_format === 'online'
+              ? 'https://schema.org/OnlineEventAttendanceMode'
+              : e.event_format === 'hybrid'
+                ? 'https://schema.org/MixedEventAttendanceMode'
+                : 'https://schema.org/OfflineEventAttendanceMode',
+          ...(location ? { location } : {}),
+          url,
+        },
+      }
+    }),
+  }
+}
+
+/** JSON for a <script type="application/ld+json">: every "<" escaped, so no scraped name can close the tag. */
+export function jsonLdString(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c')
+}
+
+/** Society page subtitle: what kind of body it is. */
+export const SOCIETY_KIND_LABEL: Record<SocietyInfo['kind'], string> = {
+  'royal-college': 'Royal college',
+  faculty: 'Faculty',
+  specialist: 'Specialist society',
+  international: 'International society',
+  defence: 'Medical defence organisation',
+  other: 'Organisation',
+}
+
+const COUNTRY_LABEL: Record<string, string> = { UK: 'United Kingdom', US: 'United States', EU: 'Europe', International: 'International' }
+
+/** "Royal college · United Kingdom"; the country is left out when unknown. */
+export function societySubtitle(info: SocietyInfo): string {
+  const country = COUNTRY_LABEL[info.country] ?? (info.country && info.country !== 'Unknown' ? info.country : null)
+  return [SOCIETY_KIND_LABEL[info.kind], country].filter(Boolean).join(' · ')
+}
+
+/** Shared page model for both routes: heading, intro, metadata copy, noindex, JSON-LD. Pure. */
+export function buildLandingModel(input: {
+  kind: LandingKind
+  key: string
+  /** H1 subject: the specialty label or the society short code. */
+  subject: string
+  /** Intro phrase: "in Oncology" / "from RCGP". */
+  introSubject: string
+  /** Words for the meta description: "Oncology" / "Royal College of General Practitioners (RCGP)". */
+  describe: string
+  events: LandingEvent[]
+  today: string
+  siteUrl: string
+}) {
+  const path = input.kind === 'specialty' ? specialtyPagePath(input.key) : societyPagePath(input.key)
+  const years = yearsLabel(input.events, input.today)
+  const heading = landingHeading(input.subject, years)
+  const stats = landingStats(input.events)
+  const intro = landingIntro(input.introSubject, stats, input.kind)
+  const count = stats.total
+  const lead =
+    count === 0
+      ? `Upcoming ${input.describe} conferences, courses and CPD events on MedConf`
+      : `${count >= LANDING_MAX ? `The next ${LANDING_MAX}` : count.toLocaleString('en-GB')} upcoming ${input.describe} ${count === 1 ? 'event' : 'conferences, courses and CPD events'} in the next 12 months, with dates and places`
+  const description = `${lead}. ${LANDING_CTA_TEXT}.`
+  const pageUrl = `${input.siteUrl.replace(/\/+$/, '')}${path}`
+  return {
+    path,
+    pageUrl,
+    years,
+    heading,
+    intro,
+    title: `${heading} — MedConf`,
+    description,
+    index: count >= LANDING_INDEX_MIN,
+    jsonLd: count > 0 ? jsonLdString(landingJsonLd(input.events, { name: heading, pageUrl, siteUrl: input.siteUrl })) : null,
+  }
+}

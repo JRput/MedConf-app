@@ -2,9 +2,10 @@
 // Pure route-gate helpers shared by middleware and the auth pages. No React.
 //
 // Gated = needs a signed-in user. The personal surfaces, the directory list
-// (exactly /conferences) and the societies pages are gated; the event detail
-// page (/conferences/<id>) stays a public teaser, as do /, /auth/*, /api/*
-// (the API route gates itself) and /design.
+// (exactly /conferences) and the societies list (/societies) are gated; the
+// event detail page (/conferences/<id>) stays a public teaser, as do /,
+// /auth/*, /api/* (the API route gates itself), /design and the public landing
+// pages /specialties/<slug> and /societies/<code> (UX Brief E §5).
 import { safeNextPath } from '@/lib/auth/password'
 
 export const PROTECTED_PATHS = ['/saved', '/settings', '/dashboard', '/onboarding', '/calendar', '/cpd', '/submit', '/admin']
@@ -14,8 +15,17 @@ export function isUnder(path: string, candidates: string[]): boolean {
   return candidates.some(p => path === p || path.startsWith(p + '/'))
 }
 
+/**
+ * Public society landing page: exactly one segment under /societies (`/societies/<code>`, optional trailing
+ * slash). `/societies` itself (the full list) stays gated, as does anything deeper. UX Brief E §5.
+ */
+export function isPublicSocietyPage(pathname: string): boolean {
+  return /^\/societies\/[^/]+\/?$/.test(pathname)
+}
+
 export function isGatedPath(pathname: string): boolean {
   if (pathname === '/conferences' || pathname === '/conferences/') return true
+  if (isPublicSocietyPage(pathname)) return false
   return isUnder(pathname, GATED_PREFIXES)
 }
 

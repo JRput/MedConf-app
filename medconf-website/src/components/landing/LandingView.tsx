@@ -1,0 +1,172 @@
+// src/components/landing/LandingView.tsx
+//
+// The body of the public specialty and society pages (UX Brief E §5). Server component, no hooks. Built
+// ONLY from LandingEvent (lib/landing.ts: id, name, dates, city, country, format, type, society), so fees,
+// CPD points and deadlines cannot reach the page: they are never fetched. Each row links to the event's
+// public teaser page.
+
+import Link from 'next/link'
+import { ChevronRight } from 'lucide-react'
+import { formatDateRange } from '@/lib/format'
+import { societyInfo } from '@/lib/taxonomy/societies'
+import { groupByMonth, placeLine, type LandingEvent } from '@/lib/landing'
+import { FormatBadge } from '@/components/domain/FormatBadge'
+import { LandingCta } from '@/components/landing/LandingCta'
+
+const TYPE_LABEL: Record<string, string> = {
+  conference: 'Conference',
+  course: 'Course',
+  workshop: 'Workshop',
+  degree: 'Degree',
+}
+
+const HOVER = '[@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface-hover'
+const LINK =
+  'rounded-sm text-brand-text underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:underline'
+
+export function LandingView({
+  heading,
+  crumb,
+  intro,
+  subtitle,
+  headerSlot,
+  events,
+  today,
+  pagePath,
+  directoryHref,
+  emptyText,
+  showSociety,
+  jsonLd,
+  related,
+}: {
+  heading: string
+  /** Last breadcrumb label (the specialty or society). */
+  crumb: string
+  intro: string
+  /** Society pages: full name, kind and country. */
+  subtitle?: React.ReactNode
+  /** Reserved for the signed-in Follow button (Brief E §3). */
+  headerSlot?: React.ReactNode
+  events: LandingEvent[]
+  /** YYYY-MM-DD: running events are listed under the current month. */
+  today: string
+  /** This page's own path, used as the sign-up `next`. */
+  pagePath: string
+  directoryHref: string
+  emptyText: string
+  /** Specialty pages show each event's society; society pages do not repeat it. */
+  showSociety: boolean
+  /** Pre-serialised JSON-LD, or null when there is nothing to describe. */
+  jsonLd: string | null
+  related?: { title: string; links: Array<{ href: string; label: string }> }
+}) {
+  const groups = groupByMonth(events, today)
+
+  return (
+    <div className="min-h-[calc(100vh-4rem)] bg-bg">
+      <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-10">
+        <nav aria-label="Breadcrumb" className="mb-5 flex min-w-0 items-center gap-1.5 type-small text-fg-muted">
+          <Link href="/" className={`shrink-0 ${LINK} text-fg-muted`}>
+            Home
+          </Link>
+          <ChevronRight className="size-3.5 shrink-0 text-fg-subtle" aria-hidden />
+          <span className="truncate text-fg-subtle" aria-current="page">
+            {crumb}
+          </span>
+        </nav>
+
+        <div className="max-w-3xl space-y-8">
+          <header className="space-y-3">
+            <h1 className="type-h1 text-fg-strong">{heading}</h1>
+            {subtitle}
+            {headerSlot}
+            {intro && <p className="type-body text-fg-muted">{intro}</p>}
+          </header>
+
+          {groups.length === 0 ? (
+            <section aria-label="No upcoming events" className="rounded-lg border border-dashed border-border px-5 py-6">
+              <p className="type-body text-fg-muted">{emptyText}</p>
+              <p className="mt-3 type-small">
+                <Link href="/" className={LINK}>
+                  See what is on across MedConf
+                </Link>
+              </p>
+            </section>
+          ) : (
+            <div className="space-y-8">
+              {groups.map((g) => (
+                <section key={g.key} aria-labelledby={`month-${g.key}`} className="space-y-3">
+                  <h2 id={`month-${g.key}`} className="flex flex-wrap items-baseline gap-x-3">
+                    <span className="type-h3 text-fg-strong">{g.label}</span>
+                    <span className="text-[0.8125rem] text-fg-muted">
+                      {g.events.length} {g.events.length === 1 ? 'event' : 'events'}
+                    </span>
+                  </h2>
+                  <ul className="overflow-hidden rounded-lg border border-border bg-surface">
+                    {g.events.map((e) => {
+                      const society = showSociety && e.society ? (societyInfo(e.society)?.short ?? e.society) : null
+                      return (
+                        <li key={e.id} className="border-b border-border-subtle last:border-b-0">
+                          <Link
+                            href={`/conferences/${e.id}`}
+                            className={`group flex min-h-[4rem] items-center justify-between gap-4 px-4 py-3 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${HOVER}`}
+                          >
+                            <span className="min-w-0">
+                              <span className="block text-[0.9375rem] leading-snug font-medium text-fg-strong">{e.conference_name}</span>
+                              <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-fg-muted">
+                                <span className="type-numeric">{formatDateRange(e.start_date, e.end_date)}</span>
+                                <span aria-hidden>·</span>
+                                <span>{placeLine(e)}</span>
+                                {e.event_type && TYPE_LABEL[e.event_type] && (
+                                  <>
+                                    <span aria-hidden>·</span>
+                                    <span>{TYPE_LABEL[e.event_type]}</span>
+                                  </>
+                                )}
+                                {e.event_format && e.event_format !== 'online' && (
+                                  <>
+                                    <span aria-hidden>·</span>
+                                    <FormatBadge format={e.event_format} />
+                                  </>
+                                )}
+                                {society && (
+                                  <>
+                                    <span aria-hidden>·</span>
+                                    <span className="font-medium text-fg">{society}</span>
+                                  </>
+                                )}
+                              </span>
+                            </span>
+                            <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+
+          <LandingCta next={pagePath} directoryHref={directoryHref} />
+
+          {related && related.links.length > 0 && (
+            <nav aria-label={related.title} className="space-y-3 border-t border-border-subtle pt-6">
+              <h2 className="type-mono-label text-fg-subtle">{related.title}</h2>
+              <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                {related.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className={`inline-flex min-h-11 items-center type-small ${LINK}`}>
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </div>
+      </div>
+      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />}
+    </div>
+  )
+}

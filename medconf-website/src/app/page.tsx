@@ -34,6 +34,7 @@ import { CLOSING_SOON_DAYS, homeStats, pickSocieties, relativeDaysLeft, relative
 import { fetchHomePreview, type HomePreview } from '@/lib/preview'
 import { BrowseTiles, type BrowseTile } from '@/components/home/BrowseTiles'
 import { HowItWorks } from '@/components/home/HowItWorks'
+import { societyPageFor, specialtyPagePath, landingSpecialty } from '@/lib/landing'
 
 export const revalidate = 3600
 
@@ -221,6 +222,8 @@ export default async function HomePage() {
   const specialtyTiles: BrowseTile[] = rankedSpecialties.slice(0, 12).map((p) => ({
     label: p.label,
     href: `/conferences?specialty=${encodeURIComponent(p.slug)}`,
+    // Signed out: the public specialty page (UX Brief E §5) instead of the sign-in gate.
+    publicHref: landingSpecialty(p.slug) ? specialtyPagePath(p.slug) : null,
     count: specialtyCounts[p.slug] ?? 0,
   }))
 
@@ -231,6 +234,8 @@ export default async function HomePage() {
     label: society,
     sub: societyInfo(society)?.name,
     href: `/conferences?society=${encodeURIComponent(society)}`,
+    // Signed out: the public society page (UX Brief E §5) instead of the sign-in gate.
+    publicHref: societyPageFor(society),
     count,
   }))
 

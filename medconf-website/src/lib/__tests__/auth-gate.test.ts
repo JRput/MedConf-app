@@ -4,13 +4,25 @@ import { MAX_NEXT_LENGTH, logGetUserError, isGatedPath, isProfileGatedPath, logi
 describe('isGatedPath', () => {
   it.each([
     '/saved', '/settings', '/dashboard', '/onboarding', '/calendar', '/cpd', '/cpd/', '/submit', '/admin', '/admin/moderation', '/admin/sources',
-    '/conferences', '/conferences/', '/societies', '/societies/', '/societies/RCGP',
+    '/conferences', '/conferences/', '/societies', '/societies/',
+    // deeper than one segment under /societies stays gated (only the landing page itself is public)
+    '/societies/RCGP/events', '/societies//', '/societies/RCGP/x/y',
   ])('gates %s', (p) => expect(isGatedPath(p)).toBe(true))
 
   it.each([
     '/', '/conferences/548', '/conferences/548/', '/auth/login', '/auth/signup', '/auth/callback',
     '/api/directory', '/design', '/email/unsubscribe', '/email/unsubscribe/done', '/api/email/unsubscribe', '/conferencesx', '/societiesx',
+    // UX Brief E §5: public specialty and society landing pages
+    '/societies/RCGP', '/societies/RCGP/', '/societies/Resus%20Council%20UK', '/specialties/oncology', '/specialties/oncology/', '/specialties',
   ])('leaves %s public', (p) => expect(isGatedPath(p)).toBe(false))
+
+  it('E5.2: /societies (the full list) is gated while /societies/<code> is public', () => {
+    expect(isGatedPath('/societies')).toBe(true)
+    expect(isGatedPath('/societies/')).toBe(true)
+    expect(isGatedPath('/societies/ESMO')).toBe(false)
+    expect(isProfileGatedPath('/societies/ESMO')).toBe(false)
+    expect(isProfileGatedPath('/specialties/oncology')).toBe(false)
+  })
 })
 
 describe('loginRedirectFor', () => {

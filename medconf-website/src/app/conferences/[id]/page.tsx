@@ -22,6 +22,7 @@ import { formatDateRange } from '@/lib/format'
 import { excerpt, publicEventFields, type PublicEventFields } from '@/lib/event-public'
 import { fetchEventPreview } from '@/lib/preview'
 import { EventTeaser } from '@/components/event/EventTeaser'
+import { specialtyPageForRaw } from '@/lib/landing'
 
 import { Breadcrumb } from '@/components/event/Breadcrumb'
 import { EventSidebar } from '@/components/event/EventSidebar'
@@ -176,7 +177,7 @@ function renderTeaser(pub: PublicEventFields) {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-bg">
       <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-10">
-        <Breadcrumb specialty={pub.specialty} title={pub.conference_name} anonymous />
+        <Breadcrumb specialty={pub.specialty} title={pub.conference_name} anonymous specialtyHref={specialtyPageForRaw(pub.specialty)} />
         <div className="mt-6">
           <EventTeaser event={pub} />
         </div>
