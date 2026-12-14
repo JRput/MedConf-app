@@ -228,6 +228,34 @@ def _fetch_httpx(url: str, headers: dict, timeout: float):
         return None, None
 
 
+def final_url(url: str, *, timeout: float = 15.0) -> Optional[str]:
+    """EV-FX1: the final URL of `url` after redirects, from ONE HEAD request with the scraper's normal agent
+    (DEFAULT_HEADERS), robots.txt honoured (robots_gate.allowed + Crawl-delay pacing). None when unknown: not http(s),
+    robots disallows it, safe-fetch mode (hop-validated GET only), a transport failure, or a final answer >= 400 (a
+    blocked / gone / erroring address says nothing about where the page moved). Never raises."""
+    if not isinstance(url, str) or not url.lower().startswith(("http://", "https://")) or safe_fetch.enabled():
+        return None
+    try:
+        import robots_gate
+        if not robots_gate.allowed(url):
+            return None
+        robots_gate.pace(url)
+    except Exception:  # noqa: BLE001
+        return None
+    try:
+        with httpx.Client(timeout=timeout, follow_redirects=True, headers=dict(DEFAULT_HEADERS)) as c:
+            resp = c.head(url)
+    except Exception as e:  # noqa: BLE001
+        logger.info(f"http_fetch: HEAD {url} failed: {type(e).__name__}")
+        return None
+    if resp.status_code >= 400:
+        return None
+    try:
+        return str(resp.url)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _has_expected_content(page: Any, body: str, expect_selector: Optional[str]) -> bool:
     """Sanity check that a browser-fetched page is real, not a challenge page
     with no recognisable marker (dermamedical.co.uk, ~80 kB)."""

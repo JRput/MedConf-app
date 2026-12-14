@@ -131,10 +131,12 @@ def test_different_venue_is_a_different_event(on):
     assert len(_inserted(world)) == 1
 
 
-def test_one_side_without_a_city_is_no_conflict(on):
+def test_one_side_without_a_city_is_a_conflict(on):
+    # EV-FX1 HIGH-1 (owner 2026-12-14): a city on ONE side only is no longer "no conflict" - the title + date fold is refused
     rows = [_row(city=None)]
-    world, _, _ = _run(on, rows, {NEW: _new_detail(city="London", event_format="online")}, [_shell()])
-    assert _inserted(world) == [] and world.of("update_conference")[0][1][0] == 1884
+    world, _, _ = _run(on, rows, {NEW: _new_detail(city="London", event_format="online"), OLD: _new_detail(OLD)}, [_shell()])
+    assert len(_inserted(world)) == 1
+    assert all(c[1][1].get("source_url", OLD) == OLD for c in world.of("update_conference"))
 
 
 def test_both_addresses_on_todays_listing_are_two_events(on):

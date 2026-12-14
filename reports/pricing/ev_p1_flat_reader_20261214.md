@@ -146,3 +146,28 @@ The tool now also prints how many UNCONFIRMED tiers have the amount absent from 
 - **The 631 unattributed tiers.** Accept "unknown", or re-check them by page instead of by method. The latter needs a rule for which page to read, since `evidence_url` is NULL on every one.
 - **`llm_full_context`.** This LLM-over-text pricing pass is still on. Should it be switched off too?
 - **Effect on new prices.** Pages that previously got a price from running text ("Registration fees: Member £120, Non-member £180") now get none. The coverage gate may show fee coverage falling for remediator-filled events. Under the data contract this is the intended outcome.
+
+## Fix wave EV-FX1 (review EV-R, 2026-12-14)
+
+**MEDIUM-3 closed.** The colon form glued site chrome into the label on whitespace-collapsed text. Now:
+- **Newline-preserving text on the routes this wave owns.** `fixers.pricing.fee_lines_text(html)` (a newline at every block
+  boundary, inline tags as spaces) and `fee_reading_text(text, html)`: a text that already has line breaks is read as given;
+  a collapsed text is replaced by the line text of its HTML only when re-deriving the collapsed text from that HTML gives the
+  same string (a window of a shared page, a sub-page text or a stripped copy is read as given). Used by `fix_pricing` steps 1
+  (row `_page_html`) and 3, `explorer._external_page_tiers`, the external / own-site registration sub-page walks, the main-page
+  labelled read, and `_rendered_fee_tiers` (no longer joins innerText lines with spaces).
+- **Colon-label rule (Level 2).** The label runs from the start of its line or the previous amount to the colon; an earlier
+  ":" / "|" / TAB in that stretch refuses it; at most 6 words; a site-chrome word (home, about, contact, menu, login, search,
+  news, cookies, privacy, basket, cart, account, skip, sitemap, newsletter, donate, careers, events, accessibility) refuses
+  it; a digit refuses it unless it is a year (19xx/20xx), a day count ("Day 2", "2-day") or a date ("1 March", "March 1"); a
+  leading section heading word (fees, prices, tickets, costs, rates, registration, ...) glued to a capitalised non-fee word is
+  dropped ("Fees Member" -> "Member"). The pipe / TAB (L2) and whole-line (L3) forms are unchanged.
+- **"surcharge"** joined the side-charge words (label and the words after the amount).
+
+Reviewer probes now: "Home About Events Contact Fee: £300 Book now" -> no tier (with markup lines: "Fee" £300); "Charity no:
+1234567 Fee: £100" -> no tier; "Fees Member: £300 Non-member: £400" -> Member £300 / Non-member £400; "Late booking surcharge:
+£25" -> no tier; "Tickets Consultant: £300 ..." -> Consultant / Trainee / Nurse. Tests: `test_ev_fx1.py` MEDIUM-3 section (12,
+the 8 storing-behaviour ones red on 5a9bcba, the 4 kept-label ones green on both). Residual (outside the write set): the remediator fetcher's own httpx text
+(`remediator/fetcher.py`) and promoted-pattern sub-page texts are still whitespace-collapsed when no matching HTML is at hand;
+the colon-label rule is the guard on those. Not changed (LOW-C, owner decisions): `fix_pricing` step 2's £0 "Standard" tier from
+free wording, `_tiers_from_document_text`'s plain-number fallback, `llm_full_context` LLM pricing.

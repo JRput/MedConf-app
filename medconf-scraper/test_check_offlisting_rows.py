@@ -4,8 +4,8 @@ from tools import check_offlisting_rows as t
 U = "https://example.org/events/x"
 
 
-def v(status=200, final=None, body="x", blocked=None, unreach=None, shared=False, cancel=None):
-    return t.classify(status, U, final or U, body, blocked, unreach, shared, cancel)[0]
+def v(status=200, final=None, body="x", blocked=None, unreach=None, shared=False, cancel=None, title_seen=True, own=True):
+    return t.classify(status, U, final or U, body, blocked, unreach, shared, cancel, title_seen=title_seen, own=own)[0]
 
 
 def test_gone():
@@ -26,7 +26,10 @@ def test_live_blocked_error_shared():
     assert v(shared=True) == t.LIVE_SHARED
 
 
-def test_own_page_prefers_booking_and_drops_fragment():
-    assert t.own_page({"booking_url": "https://a.org/p#x", "source_url": "https://s.org/#evt-1"}) == "https://a.org/p"
-    assert t.own_page({"source_url": "https://s.org/cal#evt-1"}) == "https://s.org/cal"
+def test_own_page_is_the_source_url_and_drops_fragment():
+    # EV-FX1 MEDIUM-2: the event's own page is its source_url (a booking / organiser URL is never judged first)
+    assert t.own_page({"booking_url": "https://a.org/p#x", "source_url": "https://s.org/ev/1"}) == "https://s.org/ev/1"
+    assert t.page_to_read({"booking_url": "https://a.org/p", "source_url": "https://s.org/ev/1"}) == ("https://s.org/ev/1", True)
+    assert t.page_to_read({"source_url": "https://s.org/cal#evt-1"}) == ("https://s.org/cal", False)
+    assert t.page_to_read({"source_url": "synthetic:abc", "booking_url": "https://a.org/p"}) == ("https://a.org/p", False)
     assert t.own_page({}) is None

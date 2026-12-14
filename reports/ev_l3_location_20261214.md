@@ -147,3 +147,16 @@ Dry run: **exit 0**. Rows read 8, rows to change 8, field changes 24, listing co
 | 5986 | in_person; venue "Cavendish Venues, 44 Hallam Street"; London / London / United Kingdom |
 | 5987 | in_person; venue "Wellcome Collecftion , 183 Euston Road"; London / London / United Kingdom |
 | scraper_sources 31 | base_url `/events` → `/news-events/events`; pagination_template `/events?page={n}` → `/news-events/events?page={n}` |
+
+## Fix wave EV-FX1 (review EV-R, 2026-12-14)
+
+**LOW-D closed.** `remediator/fixers/venue.location_says_online` is now online-ONLY: it collects every labelled location value
+(Venue: / Location: / Address: / held at windows outside the footer zone, and the line after a label-only line) and answers
+True only when one is an online marker and none names something real (a value with letters that is neither an online marker
+nor a notice such as TBC). "Location: Online\nVenue: RCP London" -> False (hybrid / unknown: the venue may be read);
+"Location: Online" or "Location\nOnline\nVenue: TBC" -> still True. `location.is_online_location` accepts a UK nation after the
+marker ("Online, Wales", "Online, Scotland", "Online, Northern Ireland", like "Online, Ireland" / "Online, England"; the
+gazetteer has no entry for the three nations); the multi-line "Location: Online\nVenue: RCP London" was already False there.
+Tests: `test_ev_fx1.py` LOW-D section (red on 5a9bcba for Wales / Scotland / Northern Ireland and the venue-line case). Dry run
+`DATA_CONTRACT_SOURCES=all tools/repair_online_location.py`: exit 0, rows read 8, rows to change 8, field changes 24, listing
+columns 2 - identical to the reviewer's run; nothing written.

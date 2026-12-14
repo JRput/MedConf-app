@@ -874,6 +874,12 @@ class _ContractRun:
         self.live_rows: Optional[Dict[Any, dict]] = None
         self.listed_keys: set = set()
         self.deduped_ids: set = set()
+        # EV-FX1: tonight's listing as (title key -> [start dates or None]) for the "more than one new candidate" rule, and
+        # the per-run M3 redirect cache (row id -> final URL of its stored address, None = unknown) + its request count
+        self.shell_title_dates: Dict[str, List[Optional[str]]] = {}
+        self.redirect_cache: Dict[Any, Optional[str]] = {}
+        self.redirect_probes = 0
+        self.redirect_capped = 0
         # FW5 (M-3 / H-2 / LOW e): the source's society tokens, listing host, every event title it lists (live rows + tonight's
         # shells) and which declared (organiser / booking) URLs several of its rows share
         self.society = evidence_mod.society_tokens(source.get("society"), source.get("source_name"), source.get("name"))
@@ -1713,22 +1719,40 @@ def _skip_foreign_row(source: Dict[str, Any], booking_url: str, existing: Option
 # the new address; every field change still goes through the data contract) and one line is logged:
 #   DEDUPE source N: #old updated instead of inserting '<title>'
 # Match rules (Level 2, recorded in reports/ev_d7_duplicates_20261214.md):
-#   M1 redirect: the page this read LANDED on (the browser's final URL after redirects, `_page_url`) is the stored source_url of
-#      a live row (the new listing address redirects to the stored one). The fetch layer exposes only the final URL of the
-#      read in hand, not the redirect history of other stored URLs, so "a stored URL now redirects to this new one" is not
-#      seen at insert time; M2 covers that case when the title and date are unchanged.
+#   M1 landed: the page this read LANDED on (the browser's final URL after redirects, `_page_url`) is the stored source_url of
+#      a live row (the new listing address redirects to the stored one) + the same title OR the same start date.
 #   M2 title + date: same dedupe_title_key (case / accents / whitespace / punctuation-insensitive) and same start_date.
+#   M3 old address redirects here (EV-FX1, owner item 7 "or a redirect from the old address"): a live row of this source that
+#      is NOT on tonight's listing, with the same start_date, whose stored source_url answers (HEAD, redirects followed, the
+#      scraper's normal agent, robots honoured: http_fetch.final_url) with a final URL equal to the new row's address. One
+#      request per row per run, cached on the run, at most DEDUPE_REDIRECT_CAP requests per source per run (Level 2: 25).
 # Safety (any one -> no match, the row is inserted as before):
 #   S1 same source only (live rows of this source; the fresh row is checked against OR-FW10 _row_owner_elsewhere), live only;
-#   S2 exactly one candidate (two or more = ambiguous, logged);
+#   S2 exactly one candidate (two or more stored = ambiguous, logged); for M2 also at most one shell on tonight's listing with
+#      this title key and date ("more than one new candidate"), and a row already folded tonight is never folded again;
 #   S3 the candidate's own address is NOT on today's listing (both addresses listed = two listed events);
 #   S4 course hubs (ALWAYS_REDETAIL) and courses with sessions (tonight's read has sessions, or the candidate has a future
 #      session / a sessions or local-centres schedule) - such rows legitimately share titles;
-#   S5 place conflict: both have a city and they differ, or both have a venue and they differ;
+#   S5 place conflict (M1): both have a city and they differ, or both have a venue and they differ;
+#   S5' fold conflict (M2 and M3, EV-FX1 HIGH-1 - BSSH 116 #3303 online vs #3661 in Manchester, SCCM 52 #3856 06:30 vs
+#      #3857 12:00): event_format known on both sides and different; start_time / end_time present on both and different;
+#      city or venue_name present on ONE side only, or different on both; M2 only: a generic title (_generic_title);
 #   S6 the candidate is unchanged since run start (fresh lookup by its stored URL, still live, same id);
 #   S7 a failed / error / unknown-layout read never updates the candidate; the copy is not inserted either.
 # Contract-off sources keep their pre-Brief-F behaviour byte for byte (the switch rule; production runs DATA_CONTRACT_SOURCES=all).
 DEDUPE_SESSION_SCHEDULES = ("sessions", "local_centres")
+DEDUPE_REDIRECT_CAP = 25
+# Level 2 (EV-FX1): a title is generic - never enough on its own to say two rows are one event - when fewer than 3
+# significant words remain after stop-words and numbers, or every remaining word is generic event / calendar vocabulary.
+DEDUPE_STOP_WORDS = frozenset("a an the and of for in on to at with by from or via into your our its is are be this "
+                              "that new".split())
+DEDUPE_GENERIC_WORDS = frozenset((
+    "webinar webinars study day days conference conferences course courses workshop workshops meeting meetings "
+    "masterclass masterclasses training event events seminar seminars symposium session sessions annual update updates "
+    "online virtual live programme program lecture lectures talk talks forum summit congress module modules part series "
+    "evening morning afternoon half full introduction intro introductory refresher basic advanced level edition "
+    "january february march april may june july august september october november december "
+    "jan feb mar apr jun jul aug sep sept oct nov dec monday tuesday wednesday thursday friday saturday sunday").split())
 
 
 def _place_key(v) -> str:
@@ -1741,6 +1765,76 @@ def _place_conflict(a: dict, b: dict) -> Optional[str]:
         if x and y and x != y:
             return k
     return None
+
+
+def _generic_title(title_key: str) -> bool:
+    """True when a dedupe title key is too generic to identify an event (see DEDUPE_GENERIC_WORDS)."""
+    words = [w for w in str(title_key or "").split() if w not in DEDUPE_STOP_WORDS and not w.isdigit()
+             and not re.fullmatch(r"\d+(?:st|nd|rd|th)", w)]
+    return len(words) < 3 or all(w in DEDUPE_GENERIC_WORDS for w in words)
+
+
+def _fmt_key(v) -> Optional[str]:
+    k = str(v or "").strip().casefold().replace("-", "_").replace(" ", "_")
+    return k if k and k not in ("unknown", "none", "null", "tbc") else None
+
+
+def _fold_conflict(new: dict, twin: dict) -> Optional[str]:
+    """Why two rows of one source that matched on date (+ title or redirect) are still different events, or None."""
+    a, b = _fmt_key(new.get("event_format")), _fmt_key(twin.get("event_format"))
+    if a and b and a != b:
+        return "format_differs"
+    norm = _db("_norm_time")
+    for k in ("start_time", "end_time"):
+        x, y = norm(new.get(k)), norm(twin.get(k))
+        if x and y and x != y:
+            return f"time_differs_{k}"
+    for k in ("city", "venue_name"):
+        x, y = _place_key(new.get(k)), _place_key(twin.get(k))
+        if x and y and x != y:
+            return f"place_conflict_{k}"
+        if bool(x) != bool(y):
+            return f"place_one_side_{k}"
+    return None
+
+
+def _resolve_final_url(url: str) -> Optional[str]:
+    """The final URL of `url` after redirects (one HEAD through http_fetch.final_url), None when unknown."""
+    from extractors import http_fetch
+    return http_fetch.final_url(url)
+
+
+def _redirect_twins(source: dict, cx, rows: List[dict], new_url: str, sd: str, own_keys: set) -> List[dict]:
+    """M3: live rows of this source off tonight's listing, dated `sd`, whose stored address now redirects to `new_url`."""
+    cache = getattr(cx, "redirect_cache", None)
+    target = _url_key(new_url)
+    if cache is None or not target or not sd:
+        return []
+    out: List[dict] = []
+    for r in sorted(rows, key=lambda r: str(r.get("id"))):
+        k = _url_key(r.get("source_url"))
+        if str(r.get("start_date") or "")[:10] != sd or not k or k == target or k in own_keys or k in cx.listed_keys:
+            continue
+        url = _readable_url(r)
+        if not url:
+            continue
+        rid = r.get("id")
+        if rid not in cache:
+            if cx.redirect_probes >= DEDUPE_REDIRECT_CAP:
+                cx.redirect_capped += 1
+                if cx.redirect_capped == 1:
+                    logger.info(f"DEDUPE source {source.get('id')}: redirect checks capped at {DEDUPE_REDIRECT_CAP} this run")
+                continue
+            cx.redirect_probes += 1
+            try:
+                cache[rid] = _resolve_final_url(url)
+            except Exception as e:  # noqa: BLE001
+                logger.info(f"DEDUPE source {source.get('id')}: redirect check of #{rid} failed ({type(e).__name__})")
+                cache[rid] = None
+        fin = cache.get(rid)
+        if fin and _url_key(fin) == target:
+            out.append(r)
+    return out
 
 
 def _dedupe_twin(source: dict, cx: Optional["_ContractRun"], cleaned: dict, sessions, booking_url: str,
@@ -1765,26 +1859,43 @@ def _dedupe_twin(source: dict, cx: Optional["_ContractRun"], cleaned: dict, sess
         # M1 also needs the same title OR the same start date: a redirect to a generic page that happens to be stored is no match
         cands = [r for r in rows if _url_key(r.get("source_url")) == pk
                  and ((tk and key(r.get("conference_name")) == tk) or (sd and str(r.get("start_date") or "")[:10] == sd))]
-    if not cands:
+    if not cands and tk and sd:
         rule = "title_date"
-        if not tk or not sd:
-            return None, "no_title_or_date"
         cands = [r for r in rows if str(r.get("start_date") or "")[:10] == sd and key(r.get("conference_name")) == tk]
+    if not cands and sd:
+        cands = _redirect_twins(source, cx, rows, new_url, sd, own_keys)
+        if cands:
+            rule = "old_address_redirects"
     if not cands:
-        return None, "none"
+        return None, ("none" if tk and sd else "no_title_or_date")
     if len(cands) > 1:
         logger.info(f"DEDUPE source {source.get('id')}: {len(cands)} live rows match "
                     f"'{str(cleaned.get('conference_name'))[:60]}' ({sorted(r.get('id') for r in cands)}); inserted as new")
         return None, "ambiguous"
     twin = cands[0]
+    if twin.get("id") in (getattr(cx, "deduped_ids", None) or set()):
+        return None, "already_folded"
     if _url_key(twin.get("source_url")) in cx.listed_keys:
         return None, "both_listed"
     if (isinstance(sessions, list) and sessions) or twin.get("next_session_date") \
             or twin.get("schedule_type") in DEDUPE_SESSION_SCHEDULES:
         return None, "course_sessions"
-    clash = _place_conflict(cleaned, twin)
-    if clash:
-        return None, f"place_conflict_{clash}"
+    if rule == "redirect":
+        clash = _place_conflict(cleaned, twin)
+        if clash:
+            return None, f"place_conflict_{clash}"
+    else:
+        if rule == "title_date":
+            if _generic_title(tk):
+                return None, "generic_title"
+            listed = (getattr(cx, "shell_title_dates", None) or {}).get(tk) or []
+            if sum(1 for d in listed if d in (None, sd)) > 1:
+                return None, "ambiguous_new"
+        clash = _fold_conflict(cleaned, twin)
+        if clash:
+            logger.info(f"DEDUPE source {source.get('id')}: #{twin.get('id')} kept, "
+                        f"'{str(cleaned.get('conference_name'))[:60]}' inserted as new ({rule}: {clash})")
+            return None, clash
     try:
         fresh = get_conference_by_source_url(twin.get("source_url"))
     except Exception as e:  # noqa: BLE001
@@ -2053,6 +2164,11 @@ def _contract_loop(agent, source, shells, cx: _ContractRun, existing_cache, hook
             if u and key and _url_key(u) != key:
                 cx.note_declared(key, u)
     cx.listed_keys = {k for k in (_url_key(sh.get("booking_url") or _synthesise_source_url(source, sh)) for sh in shells) if k}
+    _tkey = _db("dedupe_title_key")
+    for sh in shells:
+        tk = _tkey(sh.get("title"))
+        if tk:
+            cx.shell_title_dates.setdefault(tk, []).append(str(sh.get("start_date") or "")[:10] or None)
     for idx, shell in enumerate(shells):
         booking_url, new_hash, existing, via_hook, listing_trigger = _shell_decision(
             source, shell, existing_cache, refresh_days, hook_allowed_ids, always_redetail)

@@ -75,9 +75,9 @@ SESSION_DROP_MIN = 10      # ... when it is also at least this many sessions
 
 FRESHNESS_RED_DAYS = 10    # F1: a live row not successfully re-read for longer than this is red (enforced sources only)
 
-# EV-F2 (owner 2026-12-14): sources whose problem is KNOWN and outside our control. Every regression / freshness line for
-# one of these moves to the "Known blocked (never red)" line of the report and never turns the gate red; any other source
-# behaves exactly as before. Add an id only with the evidence for it.
+# EV-F2 (owner 2026-12-14): sources whose problem is KNOWN and outside our control. Their freshness ("not re-read") and
+# blocked / unreachable lines move to the "Known blocked (never red)" line of the report and never turn the gate red; their
+# metric regressions stay red (EV-FX1 MEDIUM-4); any other source behaves exactly as before. Add an id only with the evidence for it.
 KNOWN_BLOCKED = {
     69: "ERA - runner-IP block, 403 on 3/3 attempts (reports/coverage/q5_run_49125099514.md, Group G2; CLAUDE.md 'Runner blocks 2026-12-01')",
     78: "ARRS - member-gated listing, 302 to login.aspx (reports/coverage/q5_run_49125099514.md, Group H)",
@@ -431,21 +431,29 @@ def evaluate(baseline: dict | None, current: dict, recent_ids: list[int],
     return split_known_blocked(problems, advisories)
 
 
+# EV-FX1 MEDIUM-4: only the lines a known block EXPLAINS move - freshness ("not re-read") and blocked / unreachable lines.
+# A metric regression (venue / fees / city ... fell), a course-hub stale date or any other line of a known-blocked source
+# stays where it was (red stays red): the block does not explain wrong or missing data on rows that were read.
+_KNOWN_BLOCKED_KIND = re.compile(r"not re-read|\bblocked\b|\bunreachable\b", re.I)
+
+
+def _known_blocked_line(line: str) -> bool:
+    m = _SRC_LINE.match(line)
+    return bool(m) and int(m.group(1)) in KNOWN_BLOCKED and bool(_KNOWN_BLOCKED_KIND.search(line))
+
+
 def split_known_blocked(problems: list[str], advisories: list[str]) -> tuple[list[str], list[str]]:
-    """EV-F2: a line about a KNOWN_BLOCKED source ("source N ...") is never red: red lines move to the advisories with the
-    KNOWN_BLOCKED_PREFIX tag (the report prints them on the "Known blocked (never red)" line). Everything else is unchanged."""
+    """EV-F2 / EV-FX1: a freshness or blocked / unreachable line about a KNOWN_BLOCKED source ("source N ...") is never
+    red: it moves to the advisories with the KNOWN_BLOCKED_PREFIX tag (the report prints them on the "Known blocked (never
+    red)" line). Every other line - a known-blocked source's metric regression included - is unchanged."""
     keep: list[str] = []
     moved: list[str] = []
     for p in problems:
-        m = _SRC_LINE.match(p)
-        if m and int(m.group(1)) in KNOWN_BLOCKED:
+        if _known_blocked_line(p):
             moved.append(KNOWN_BLOCKED_PREFIX + p)
         else:
             keep.append(p)
-    adv: list[str] = []
-    for a in advisories:
-        m = _SRC_LINE.match(a)
-        adv.append(KNOWN_BLOCKED_PREFIX + a if m and int(m.group(1)) in KNOWN_BLOCKED else a)
+    adv = [KNOWN_BLOCKED_PREFIX + a if _known_blocked_line(a) else a for a in advisories]
     return keep, adv + moved
 
 

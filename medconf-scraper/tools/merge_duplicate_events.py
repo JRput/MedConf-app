@@ -231,7 +231,10 @@ def apply_pair(db, sb, plan: Dict[str, Any]) -> str:
     print(f"  references: {moved or 'none'}")
     if not db.patch_conference(keep["id"], fresh["keep_patch"], expected={"source_url": pair["old_url"], "archived": False},
                                ctx=ctx, existing=keep):                                     # step 5
-        return "survivor changed since read (address not moved; the scraper's insert guard moves it on its next read)"
+        return ("survivor changed since read (address not moved, dropped row already archived). On its next read the "
+                "scraper's insert guard folds the new address into the survivor ONLY if the survivor's old address redirects "
+                "there (M3) or title + date still match (M2) and no conflict rule refuses; otherwise it inserts a new row - "
+                "review this pair")
     if any(k.endswith(" skipped") for k in moved):
         return f"merged, but some reference moves did not land: {moved}"
     return "ok"

@@ -83,6 +83,12 @@ _VAT_TAIL_RE = re.compile(r"^\s*(?:\(|\+|plus\b|incl?\.?|excl?\.?|ex\.?|\-)?\s*(
 # no sentence punctuation, not ending in a function word ("Register now for £300"), and neither the label nor the words
 # right after the amount name a side charge (cancellation, deposit, refund ...). The D4-ACP page verdict
 # (label_shift.text_readers_refused) still applies first: a page whose label order it distrusts yields nothing.
+# EV-FX1 (MEDIUM-3, Level 2): every route hands this reader NEWLINE-PRESERVING text (`fee_lines_text(html)` from markup,
+# rendered innerText with only horizontal whitespace collapsed), and the COLON form L1 takes its label only from the start of
+# its line or right after the previous amount (never across an earlier ":" / "|" / TAB, so "Charity no: 1234567 Fee: £100"
+# is refused), at most 6 words, no site-chrome word (home, about, contact, menu, login, search, news, cookies, events ...),
+# no digit except a year, a day count ("Day 2", "2-day") or a date ("1 March") inside the label, and a leading section
+# heading word glued to a capitalised label is dropped ("Fees Member: £300" -> "Member"). "surcharge" is a side charge.
 # NOT labelled (refused): "Consultant £300 Trainee £200" in running text, "Cost £1400" mid-paragraph, "less the $75
 # cancellation fee", "Full Access $1,899 Hall Only $800" on one line. A <dt>/<dd> pair flattened to "Term £N" in the
 # middle of collapsed text is NOT read (no structure left in the text; a markup reader for it does not exist yet).
@@ -97,6 +103,88 @@ _LBL_FUNCTION_END_RE = re.compile(
 _LBL_CHARS_RE = re.compile(r"[A-Za-z0-9 ,/&()'’.+\-–]+")
 
 
+_LBL_SIDE_CHARGE_RE = re.compile(r"surcharge", re.I)
+_LBL_CHROME_WORDS = frozenset(
+    "home about contact menu login logout log-in sign-in search news cookies cookie privacy basket cart account skip "
+    "sitemap newsletter donate careers events accessibility".split())
+_LBL_HEADING_WORDS = frozenset("fees fee prices price pricing tickets ticket costs cost rates registration charges".split())
+_LBL_FEE_NOUNS = frozenset(
+    "fee fees price prices pricing cost costs rate rates charge charges type types category categories per for of the "
+    "and to a an".split())
+_LBL_MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|"
+              r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
+_LBL_ALLOWED_DIGITS_RE = re.compile(
+    r"\b(?:19|20)\d{2}\b"                                     # a year ("2027 rate")
+    r"|\bday\s*\d{1,2}\b|\b\d{1,2}\s*-?\s*days?\b"             # a day count ("Day 2", "2-day")
+    r"|\b\d{1,2}(?:st|nd|rd|th)?\s+" + _LBL_MONTH + r"\b"         # a date ("until 1 March")
+    r"|\b" + _LBL_MONTH + r"\s+\d{1,2}(?:st|nd|rd|th)?\b", re.I)
+
+
+def _is_side_charge(text: str) -> bool:
+    return bool(NON_FEE_CONTEXT_RE.search(text or "") or _LBL_SIDE_CHARGE_RE.search(text or ""))
+
+
+def fee_lines_text(html: Optional[str]) -> str:
+    """HTML -> text with a newline at every block boundary (p, div, li, tr, td, headings, br, dt / dd ...) and inline tags as
+    spaces: the text labelled_fee_tiers needs to see where a line starts (EV-FX1 MEDIUM-3). '' for no HTML."""
+    if not html:
+        return ""
+    import html as _html
+    h = re.sub(r"(?is)<(script|style|noscript|template)\b.*?</\1\s*>", " ", html)
+    h = re.sub(r"(?i)<br\s*/?>|</?(?:p|div|li|ul|ol|tr|td|th|thead|tbody|tfoot|table|caption|h[1-6]|section|article|"
+               r"header|footer|nav|aside|main|dl|dt|dd|form|fieldset|legend|option|select|button|blockquote|figure|"
+               r"figcaption|address|details|summary)\b[^>]*>", "\n", h)
+    h = re.sub(r"<[^>]+>", " ", h)
+    h = _html.unescape(h).replace("\u200b", "").replace("\xa0", " ")
+    h = re.sub(r"[ \t\r\f\v]+", " ", h)
+    return re.sub(r"\n(?:[ ]*\n)+", "\n", "\n".join(x.strip() for x in h.split("\n"))).strip()
+
+
+def _flat_variants(html: str):
+    """The two whitespace-collapsed texts this codebase derives from a page's HTML (remediator fetcher: script / style /
+    noscript bodies dropped except JSON-LD; explorer fetch: tags only), for fee_reading_text's same-page check."""
+    import html as _html
+    a = re.sub(r"<(script|style|noscript)\b(?![^>]*ld\+json)[^>]*>.*?</\1\s*>", " ", html, flags=re.S | re.I)
+    for h in (a, html):
+        yield re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", h))).strip()[:200000]
+
+
+def fee_reading_text(text: Optional[str], html: Optional[str]) -> str:
+    """The text labelled_fee_tiers should read (EV-FX1 MEDIUM-3): `text` itself when it already keeps its line breaks
+    (rendered innerText, documents) or there is no HTML; the newline-preserving `fee_lines_text(html)` when `text` is the
+    whitespace-collapsed text OF THAT SAME HTML (checked by re-deriving it - a window of the page, a sub-page's text or a
+    stripped copy fails the check and is read as given)."""
+    text = text or ""
+    if not text or "\n" in text or not html:
+        return text
+    try:
+        if any(v == text for v in _flat_variants(html)):
+            return fee_lines_text(html) or text
+    except Exception:  # noqa: BLE001
+        pass
+    return text
+
+
+def _colon_label(segment: str) -> Optional[str]:
+    """L1 label: `segment` runs from the start of its line (or the previous amount) to the colon (EV-FX1 rule above)."""
+    seg = re.split(r"[.;!?]\s+", segment)[-1]
+    if re.search(r"[|\t:]", seg):
+        return None                      # an earlier field / cell on the same line: the label start is unknown
+    seg = re.sub(r"\s+", " ", seg).strip(" -–—*•·")
+    words = seg.split()
+    if len(words) >= 2 and words[0].lower() in _LBL_HEADING_WORDS and words[1][:1].isupper() \
+            and words[1].lower() not in _LBL_FEE_NOUNS:
+        seg = " ".join(words[1:])        # "Fees Member" -> "Member" (a section heading glued to the label)
+        words = words[1:]
+    if not (1 <= len(words) <= 6):
+        return None
+    if any(w.lower().strip("(),'’") in _LBL_CHROME_WORDS for w in words):
+        return None
+    if re.search(r"\d", _LBL_ALLOWED_DIGITS_RE.sub(" ", seg)):
+        return None
+    return _labelled_label(seg)
+
+
 def _labelled_label(label: str) -> Optional[str]:
     label = re.sub(r"\s+", " ", label or "").strip(" -–—*•·")
     if not label or _LBL_SENTENCE_RE.search(label) or not _LBL_CHARS_RE.fullmatch(label):
@@ -107,7 +195,7 @@ def _labelled_label(label: str) -> Optional[str]:
     if _LBL_FUNCTION_END_RE.search(label):
         return None                      # the amount sits inside a sentence ("Register now for £300")
     label = clean_label(label)
-    if not label or NON_FEE_CONTEXT_RE.search(label) or is_centre_charge_text(label):
+    if not label or _is_side_charge(label) or is_centre_charge_text(label):
         return None
     return label[:200]
 
@@ -136,13 +224,17 @@ def labelled_fee_tiers(text: str, refused: Optional[list] = None) -> List[dict]:
             continue
         # the words right after the amount (to the next boundary) must not name a side charge ("$75 cancellation fee")
         tail = _LBL_BOUNDARY_RE.split(after, maxsplit=1)[0][:60]
-        if NON_FEE_CONTEXT_RE.search(tail):
+        if _is_side_charge(tail):
             continue
         label = None
         m = _LBL_SEP_RE.search(zone)
         if m and m.group(1).strip():
-            # L1 / L2: the label starts after the last sentence end of its zone ("... per day. Non-member: £400")
-            label = _labelled_label(re.split(r"[.;!?]\s+", m.group(1))[-1])
+            if m.group(2) == ":":
+                # L1 (EV-FX1): the label runs from its line start / the previous amount to the colon
+                label = _colon_label(zone[zone.rfind("\n", 0, m.start(2)) + 1: m.start(2)])
+            else:
+                # L2: the cell after the previous "|" / TAB, after the last sentence end of its zone
+                label = _labelled_label(re.split(r"[.;!?]\s+", m.group(1))[-1])
         if label is None and ("\n" in zone or start == 0):
             line_start = zone.rfind("\n") + 1                            # L3: the whole line is label + this amount
             line_end = text.find("\n", mny.span[1])
@@ -285,7 +377,7 @@ def fix_pricing(
     # 1. Labelled fee lines FIRST (EV-P1: never the flat text sweeps). A page that shows fee amounts is never free
     # (step 2 checks price_text_signal). (2026-10-18: ESMO ELCC/Breast 2027 were marked free because one table row
     # said "Press Representatives | Free of charge" beside nine EUR rows.)
-    tiers = labelled_fee_tiers(page_text or "")
+    tiers = labelled_fee_tiers(fee_reading_text(page_text, row.get("_page_html")))
     if tiers:
         return tiers, "labelled_line"
 
@@ -346,7 +438,7 @@ def fix_pricing(
         if not html:
             continue
         # Labelled fee lines on the fees page too (EV-P1: never the flat text sweeps)
-        tiers = labelled_fee_tiers(clean or "")
+        tiers = labelled_fee_tiers(fee_reading_text(clean, html))
         if tiers:
             return tiers, "labelled_line_fees_page"
         # Collect image URLs for vision LLM (budgeted + money-proximity filtered)

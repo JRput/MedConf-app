@@ -116,7 +116,12 @@ def is_online_location(text) -> bool:
         idx = _get().country_idx
     except Exception:  # noqa: BLE001 - no gazetteer: only the whole-marker form counts
         return False
-    return all(_is_marker(s) or _key(s) in idx for s in segs[1:])
+    return all(_is_marker(s) or _key(s) in idx or _key(s) in _UK_NATIONS for s in segs[1:])
+
+
+# EV-FX1 LOW-D: "Online, Wales" / "Online, Scotland" / "Online, Northern Ireland" name a UK nation, not a place, exactly
+# like "Online, Ireland" / "Online, England" (the country gazetteer has no entry for the three nations).
+_UK_NATIONS = frozenset({"england", "wales", "scotland", "northern ireland"})
 
 
 _TITLE_ONLINE = re.compile(

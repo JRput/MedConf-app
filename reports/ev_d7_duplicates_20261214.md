@@ -183,3 +183,33 @@ Not in the scan, because the titles differ: RCPCH 1900/3645, 1902/3648, 1906/365
   `./.venv/bin/python tools/merge_duplicate_events.py --group owner --apply`, then optionally `--group rcpch-redirects --apply`.
   Run with `DATA_CONTRACT_SOURCES=all` so the patches are judged as they are in production.
 - To restore the holding copies: `tools/restore_quarantine.py --run-id merge-duplicates-20261214`.
+
+## Fix wave EV-FX1 (review EV-R, 2026-12-14)
+
+**HIGH-1 closed - the title + date fold (M2) no longer folds different events.** `scraper._fold_conflict` refuses M2 (and
+M3) when: `event_format` is known on both sides and differs (unknown on either side is not a conflict); `start_time` or
+`end_time` is present on both and differs; `city` or `venue_name` is present on ONE side only, or differs on both. M2 alone is
+also refused for a generic title (`_generic_title`, Level 2: fewer than 3 significant words after stop-words and numbers, or
+every remaining word in `DEDUPE_GENERIC_WORDS` - webinar, study day, conference, course, workshop, meeting, masterclass,
+training, event, seminar, symposium, session, annual, update, online, virtual, lecture, module, ... plus month and weekday
+names), when tonight's listing has more than one shell with that title key and date (`ambiguous_new`), and for a row already
+folded tonight. Two or more stored candidates stay ambiguous (S2). The reviewer's probes now return: BSSH #3303 online vs
+in-person Manchester -> `format_differs`; SCCM #3856 06:30 vs 12:00 -> `time_differs_start_time`; "Webinar" ->
+`generic_title`. The RCPCH positive (same title, date, format, no city on either side) still folds. Changed existing test:
+`test_dedupe_guard.py::test_one_side_without_a_city_is_no_conflict` became `..._is_a_conflict` (owner rule now refuses it).
+M1 (the read landed on a stored address) keeps its S5 rule unchanged.
+
+**MEDIUM-1 closed - M3 "a redirect from the old address".** Before inserting, if M1/M2 found nothing, live rows of the same
+source that are NOT on tonight's listing, have the same `start_date` and a readable http(s) address are checked once each
+(`http_fetch.final_url`: one HEAD, redirects followed, the scraper's normal `DEFAULT_HEADERS` agent, `robots_gate.allowed` +
+Crawl-delay pacing; None on 4xx/5xx, transport failure, robots refusal or safe-fetch mode). A row whose stored address ends on
+the new row's address is folded (rule `old_address_redirects`), subject to S2-S7 and the conflict rules above except title
+equality and the generic-title rule (the redirect, not the title, is the evidence). Level 2: at most `DEDUPE_REDIRECT_CAP` =
+25 requests per source per run, cached per row on the run (`_ContractRun.redirect_cache`); the cap is logged once.
+`merge_duplicate_events.py`'s step-5 message now says the guard folds the address on the next read ONLY if the old address
+redirects there (M3) or title + date still match (M2) and no conflict rule refuses - otherwise a new row is inserted.
+
+Tests: `medconf-scraper/test_ev_fx1.py` HIGH-1 / MEDIUM-1 sections (16 + 9 tests; red on 5a9bcba except the 4 positive / stored-
+ambiguity guards, green now). Dry run `DATA_CONTRACT_SOURCES=all tools/merge_duplicate_events.py --group all`: exit 0, 11 pairs,
+11 checks OK, nothing written (same as the reviewer's run). Not changed (LOW-B, note only): the website has no route from a
+merged-away id to its survivor.

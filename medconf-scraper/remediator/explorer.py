@@ -768,7 +768,7 @@ def _external_page_tiers(text: Optional[str], html: Optional[str],
     """Fee tiers from a fetched external/registration page: matrix fee grid, plain markup fee tables, then LABELLED FEE
     LINES (EV-P1, fixers.pricing.labelled_fee_tiers; the flat / inline text sweeps never store). `lines` is the
     newline-structured text (rendered innerText) when available. Returns (tiers, method)."""
-    from .fixers.pricing import labelled_fee_tiers
+    from .fixers.pricing import labelled_fee_tiers, fee_reading_text
     from .fee_matrix import parse_fee_matrix, html_to_lines
     try:
         grid = parse_fee_matrix(lines or (html_to_lines(html) if html else ""))
@@ -782,7 +782,7 @@ def _external_page_tiers(text: Optional[str], html: Optional[str],
     if tt:
         return tt, "table"
     refused: list = []
-    t = labelled_fee_tiers(text or "", refused=refused)
+    t = labelled_fee_tiers(lines if lines and "\n" in lines else fee_reading_text(text, html), refused=refused)
     if refused:
         # D4-ACP (fix wave 2): the label order of this page is distrusted -> no text tier at all.
         logger.info(f"explorer: text readers refused ({refused[0]}) - markup table only")
@@ -1009,6 +1009,12 @@ def _follow_fee_document(html: Optional[str], base_url: str, budget: "ExploreBud
     return None
 
 
+def _fee_text(text: Optional[str], html: Optional[str]) -> str:
+    """EV-FX1 MEDIUM-3: the newline-preserving text for labelled_fee_tiers (fixers.pricing.fee_reading_text)."""
+    from .fixers.pricing import fee_reading_text
+    return fee_reading_text(text, html)
+
+
 def _rendered_fee_tiers(url: str, html: Optional[str], trail: "AuditTrail"):
     """Fee grids loaded by JavaScript (Scientex registration forms fetch their
     prices from an XHR) are absent from the static HTML. When a registration/
@@ -1024,7 +1030,8 @@ def _rendered_fee_tiers(url: str, html: Optional[str], trail: "AuditTrail"):
     r_text, r_html, _links = render_page(url)
     if not r_text:
         return [], ""
-    return _external_page_tiers(re.sub(r"[ \t\r\f\v]+", " ", r_text).replace("\n", " "), r_html or html, trail, lines=r_text)
+    # EV-FX1: the line breaks are kept (labelled fee lines need to see where a line starts)
+    return _external_page_tiers(re.sub(r"[ \t\r\f\v]+", " ", r_text), r_html or html, trail, lines=r_text)
 
 
 # --- Ticketing hosts: a source of fees, not a stop --------------------------
@@ -1449,7 +1456,7 @@ def _follow_registration_subpages(html: str, base_url: str, budget: "ExploreBudg
         if tt:
             trail.notes.append(f"external_subpage_table: {len(tt)} tiers from {url}")
             return _found(tt, url, "table", url, sub_html, sub_text)
-        tiers = _sweep(sub_text)
+        tiers = _sweep(_fee_text(sub_text, sub_html))
         if tiers:
             trail.notes.append(f"external_subpage_labelled: {len(tiers)} tiers from {url}")
             return _found(tiers, url, "labelled", url, sub_html, sub_text)
@@ -1872,7 +1879,7 @@ def _explore_for_pricing(
     # 1. Inventory: tabs already in page_text (fetcher expanded them).
     # Labelled fee lines on the main page (EV-P1: never the flat text sweeps)
     from .fixers.pricing import labelled_fee_tiers
-    tiers = labelled_fee_tiers(page_text or "")
+    tiers = labelled_fee_tiers(_fee_text(page_text, page_html))
     if tiers:
         trail.llm_reasoning = "Found prices via labelled fee lines on main page (tabs already expanded by fetcher)."
         trail.notes.append(f"labelled_main: {len(tiers)} tiers")
@@ -2071,7 +2078,7 @@ def _explore_for_pricing(
                     field="pricing", value=ttiers, method=f"subpage_table:{urlparse(url).path}",
                     audit_trail=trail, found=True, evidence_url=url, evidence_identity="strong",
                 )
-            tiers = labelled_fee_tiers(sub_text)
+            tiers = labelled_fee_tiers(_fee_text(sub_text, sub_html))
             if tiers:
                 trail.llm_reasoning = f"Found prices on sub-page {url} via labelled fee lines."
                 trail.notes.append(f"labelled_subpage: {len(tiers)} tiers from {url}")

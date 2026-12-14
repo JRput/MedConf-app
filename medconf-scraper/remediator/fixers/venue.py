@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Callable, Optional, Tuple
 
-from location import is_online_location
+from location import is_notice_value, is_online_location
 
 _NAV_PHRASES = {
     "register", "login", "log in", "sign up", "menu", "search", "cookies",
@@ -311,12 +311,12 @@ def location_says_online(page_text: str) -> bool:
     """EV-L3 (owner 2026-12-14): the event's OWN location field states it is online - a labelled value
     ("Location: Online", "Venue | Zoom", a label line "Location" followed by the line "Online") that is only an online
     marker (location.is_online_location, the shared vocabulary). Page prose ("an online resource") never counts, and
-    windows in the footer zone are skipped like every other prefix window."""
+    windows in the footer zone are skipped like every other prefix window.
+    EV-FX1 LOW-D: online-ONLY - when another labelled location / venue value on the page names something real
+    ("Location: Online" + "Venue: RCP London" = hybrid or unknown), this is False and the venue may be read."""
     if not page_text:
         return False
-    for w in _prefix_windows(page_text):
-        if is_online_location(w.strip(" .,;:|-\u2013")):
-            return True
+    values = [w.strip(" .,;:|-\u2013") for w in _prefix_windows(page_text)]
     lines = [ln.strip() for ln in page_text.splitlines()]
     cut = len(lines) * 0.85 if len(page_text) > 2000 else None
     for i, ln in enumerate(lines):
@@ -325,9 +325,12 @@ def location_says_online(page_text: str) -> bool:
         if not _LABEL_ONLY_RE.match(ln):
             continue
         nxt = next((x for x in lines[i + 1:i + 4] if x), "")
-        if nxt and is_online_location(nxt.strip(" .,;:|-\u2013")):
-            return True
-    return False
+        if nxt:
+            values.append(nxt.strip(" .,;:|-\u2013"))
+    if not any(is_online_location(v) for v in values):
+        return False
+    return not any(v and re.search(r"[A-Za-z]{3}", v) and not is_online_location(v) and not is_notice_value(v)
+                   for v in values)
 
 
 def fix_city(
