@@ -153,8 +153,14 @@ DENY_RULES: List[Tuple[str, "re.Pattern[str]"]] = [
     (FEE_REFUND_ADMIN, re.compile(
         r"\b(?:refunds?|refundable|cancell?ations?|cancel|administration\s+(?:charges?|fees?)|admin(?:istrative)?\s+(?:charges?|fees?)|"
         r"handling\s+(?:charges?|fees?)|transfer\s+fees?|substitutions?|name\s+changes?|change\s+fees?|no[- ]shows?|"
-        r"non[- ]attendance|late\s+payment|penalt\w+|processing\s+fees?|booking\s+fees?)\b", re.I)),
-    (FEE_DEPOSIT, re.compile(r"\bdeposits?\b", re.I)),
+        r"non[- ]attendance|late\s+payment|penalt\w+|processing\s+fees?|booking\s+fees?)\b|"
+        # Q1 (2026-12-14, ACEP 2563-2567 / CRF 2943-2944): "nonrefundable" written as one word, and a label that ENDS in a
+        # deduction ("Full conference registration, less the" $75 cancellation fee): the amount after "less the" / "minus"
+        # is the charge kept back from a refund, never the ticket price
+        r"\bnonrefundable\b|\b(?:less|minus)(?:\s+(?:the|an?|any|our))?\s*[:\-–—]?\s*$", re.I)),
+    # Q1: a card pre-authorisation hold ("A preauthorization hold of US $100", CRF) is a deposit, not a ticket
+    (FEE_DEPOSIT, re.compile(r"\bdeposits?\b|\bpre[- ]?authori[sz]\w*|\bauthori[sz]ation\s+holds?\b|"
+                             r"\b(?:card|credit[- ]card)\s+holds?\b|\bholds?\s+of\b", re.I)),
     # owner review 2026-12-11: "stand-alone" / "standalone" is a registration qualifier, not an exhibition stand (PCR #3415)
     (FEE_SPONSOR, re.compile(
         r"\b(?:sponsors?|sponsorship|sponsored|exhibit(?:s|or|ors|ion|ions|ing)?|booths?|stands?(?![\s-]*alone)|stand\s+space|advertis\w*|"
