@@ -737,10 +737,15 @@ def _apply_cancel_notice(source: dict, conference_id: Any, existing: Optional[di
 
 
 def _show_cancel_notice(source: dict, item: Dict[str, Any]) -> None:
-    """D3-T1's write of one found notice (unchanged): set + flag it, list it for main.py's CANCEL NOTICE lines."""
+    """D3-T1's write of one found notice outside a scrape run (unchanged): set + flag it, list it."""
+    _db("set_cancel_notice")(item["ctx"], item["conference_id"], item["notice"], source_id=source["id"],
+                             booking_url=item["booking_url"], stored=item["stored"])
+    _note_shown_notice(source, item)
+
+
+def _note_shown_notice(source: dict, item: Dict[str, Any]) -> None:
+    """List a written label for main.py's CANCEL NOTICE lines and log it (D3-T1 wording)."""
     cid, text = item["conference_id"], item["notice"]
-    _db("set_cancel_notice")(item["ctx"], cid, text, source_id=source["id"], booking_url=item["booking_url"],
-                             stored=item["stored"])
     CANCEL_NOTICES.append({"source_id": source["id"], "conference_id": cid, "title": item["name"],
                            "notice": text, "new": item["new"]})
     logger.warning(f"  {item['title']}: cancellation notice kept live + flagged #{cid} ({text!r})"
@@ -754,10 +759,11 @@ def _cancel_brake_open(source: Dict[str, Any]) -> None:
 
 
 def _cancel_brake_close(source: Dict[str, Any], summary: Dict[str, Any]) -> None:
-    """D4-BRK: decide the run's labels. Count = events this run would show a 'may be cancelled' label on (newly found or
-    re-confirmed). At most 3 AND at most 20 % of the source's live events -> each is written exactly as D3 did. More ->
-    NONE is shown: database.hold_cancel_notices records them for the owner (tools/held_changes.py approve --source N
-    --field cancel_notice), takes down the source's shown labels carrying a held sentence, and the run reports a possible
+    """D4-BRK: decide the run's labels through database.decide_cancel_notices - the ONE per-source decision (fix wave 1:
+    H1 same-sentence labels already shown / held count, H2 held / rejected labels are neither shown nor counted, H3
+    owner-approved labels never count and are never taken down). Under the limit each label is written exactly as D3 did.
+    Over it none is shown (bar owner-approved ones): they are held for the owner (tools/held_changes.py approve --source N
+    --field cancel_notice), the source's shown labels with a held sentence are taken down, and the run reports a possible
     site-wide notice. Never raises; never touches `archived`."""
     global _CANCEL_BUFFER
     buf, _CANCEL_BUFFER = _CANCEL_BUFFER, None
@@ -766,38 +772,28 @@ def _cancel_brake_close(source: Dict[str, Any], summary: Dict[str, Any]) -> None
     items = list(buf["items"].values())
     sid = source["id"]
     try:
-        live = _db("count_live_events")(sid)
-        trips = _db("cancel_brake_trips")(len(items), live)
-    except Exception as e:  # noqa: BLE001 - not countable: hold (the strictest answer), as the RD4 brake counts 0 live
-        logger.error(f"Source {sid}: live events not countable for the cancellation-label brake ({type(e).__name__}); "
-                     f"labels held")
-        live, trips = 0, True
-    if not trips:
-        for item in items:
-            try:
-                _show_cancel_notice(source, item)
-            except Exception as e:  # noqa: BLE001
-                logger.warning(f"  cancel_notice not applied for id={item['conference_id']}: {type(e).__name__}: {e}")
-        return
-    try:
-        rep = _db("hold_cancel_notices")(sid, [{"conference_id": i["conference_id"], "notice": i["notice"],
-                                               "booking_url": i["booking_url"], "title": i["name"]} for i in items], live)
-    except Exception as e:  # noqa: BLE001
-        rep = {"held": [], "taken_down": [], "sentences": [], "error": f"{type(e).__name__}"}
-        logger.error(f"Source {sid}: cancellation labels not held ({type(e).__name__}: {e}); none written")
-    try:
-        limit = _db("cancel_brake_limit")(live)
-    except Exception:  # noqa: BLE001
-        limit = 0
-    sentences = list(rep.get("sentences") or []) or list(dict.fromkeys(i["notice"] for i in items))
-    hold = {"source_id": sid, "n": len(items), "live": live, "limit": limit, "sentences": sentences,
+        res = _db("decide_cancel_notices")(sid, items, writer="scraper")
+    except Exception as e:  # noqa: BLE001 - never a label without the decision
+        logger.error(f"Source {sid}: cancellation-label decision failed ({type(e).__name__}: {e}); no label written")
+        res = {"shown": [], "dropped": [], "hold": {
+            "n": len(items), "proposed": len(items), "standing": 0, "pending": 0, "live": 0, "limit": 0,
+            "sentences": list(dict.fromkeys(i["notice"] for i in items)),
             "events": [{"conference_id": i["conference_id"], "title": i["name"]} for i in items],
-            "taken_down": list(rep.get("taken_down") or []), "error": rep.get("error")}
+            "taken_down": [], "error": f"decision failed ({type(e).__name__})"}}
+    for item in res.get("shown") or []:
+        _note_shown_notice(source, item)
+    for item in res.get("dropped") or []:
+        logger.info(f"  {item['title']}: cancellation label already held / rejected by the owner; not shown "
+                    f"#{item['conference_id']}")
+    if not res.get("hold"):
+        return
+    hold = {"source_id": sid, **res["hold"]}
     CANCEL_NOTICE_HOLDS.append(hold)
-    logger.warning(f"Source {sid}: cancellation-label brake: {len(items)} label(s) this run (live {live}, limit {limit}) "
-                   f"- none shown, held for the owner; {len(hold['taken_down'])} shown label(s) with the same sentence "
-                   f"taken down" + (f"; ERROR {hold['error']}" if hold["error"] else ""))
-    part = f"CANCEL NOTICE HELD {len(items)} of {live} live (possible site-wide notice)"
+    logger.warning(f"Source {sid}: cancellation-label brake: {hold['n']} label(s) (proposed tonight {hold['proposed']}, "
+                   f"already shown with the same sentence {hold['standing']}, already held {hold['pending']}; live "
+                   f"{hold['live']}, limit {hold['limit']}) - none shown, held for the owner; {len(hold['taken_down'])} "
+                   f"shown label(s) taken down" + (f"; ERROR {hold['error']}" if hold.get("error") else ""))
+    part = f"CANCEL NOTICE HELD {hold['n']} of {hold['live']} live (possible site-wide notice)"
     old = summary.get("error_details")
     summary["error_details"] = part + (f" | {old}" if old else "")
 

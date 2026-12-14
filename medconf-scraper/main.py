@@ -164,7 +164,7 @@ def cancel_notice_lines(source_id=None) -> list:
 def cancel_hold_lines(source_id=None) -> list:
     """D4-BRK run report: per source run whose cancellation labels the brake HELD (more than 3 events, or more than 20 % of
     the source's live events, in one run): one "CANCEL NOTICE HELD — possible site-wide notice: source N, K events (of L
-    live), sentence: ..." line (sentence <= 120 chars), then one line per held event and per shown label taken down (ids and
+    live; P proposed tonight, S already shown with the same sentence[, H already held]), sentence: ..." line (sentence <= 120 chars), then one line per held event and per shown label taken down (ids and
     titles only). Release with tools/held_changes.py approve --source N --field cancel_notice."""
     out = []
     for h in scraper.CANCEL_NOTICE_HOLDS:
@@ -174,8 +174,10 @@ def cancel_hold_lines(source_id=None) -> list:
         sentence = sentences[0] if sentences else "?"
         sentence = sentence if len(sentence) <= 120 else sentence[:119] + "…"
         more = f" (+{len(sentences) - 1} other sentence(s))" if len(sentences) > 1 else ""
+        counts = (f"{h.get('proposed', h.get('n'))} proposed tonight, {h.get('standing', 0)} already shown with the same "
+                  f"sentence" + (f", {h['pending']} already held" if h.get("pending") else ""))
         out.append(f"CANCEL NOTICE HELD — possible site-wide notice: source {h.get('source_id')}, {h.get('n')} events "
-                   f"(of {h.get('live')} live), sentence: {sentence}{more}")
+                   f"(of {h.get('live')} live; {counts}), sentence: {sentence}{more}")
         for e in h.get("events") or []:
             title = str(e.get("title") or "?")[:80].replace("'", "’")
             out.append(f"  held #{e.get('conference_id')} '{title}'")

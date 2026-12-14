@@ -102,8 +102,8 @@ def test_four_notices_in_one_run_none_shown_all_held_and_reported(monkeypatch, c
     assert nv["group"].endswith("|1|cancel_notice") and nv["taken_down"] is None
     assert scraper.CANCEL_NOTICES == [] and main.cancel_notice_lines(14) == []
     lines = main.cancel_hold_lines(14)
-    assert lines[0] == ("CANCEL NOTICE HELD — possible site-wide notice: source 14, 4 events (of 100 live), "
-                        f"sentence: {NOTE}")
+    assert lines[0] == ("CANCEL NOTICE HELD — possible site-wide notice: source 14, 4 events (of 100 live; 4 proposed "
+                        f"tonight, 0 already shown with the same sentence), sentence: {NOTE}")
     assert lines[1:] == [f"  held #{i} 'Event {i}'" for i in (1, 2, 3, 4)]
     assert main.cancel_hold_lines(15) == []
     assert s["error_details"] == "CANCEL NOTICE HELD 4 of 100 live (possible site-wide notice)"
@@ -140,7 +140,7 @@ def test_twenty_percent_rule_on_a_small_source(monkeypatch):
     run(sb, [(1, NOTE), (2, NOTE)])                                            # 2 of 8 = 25 %
     assert shown(sb) == {} and sorted(x["conference_id"] for x in label_holds(sb)) == [1, 2]
     assert main.cancel_hold_lines(14)[0].startswith("CANCEL NOTICE HELD — possible site-wide notice: source 14, 2 events "
-                                                    "(of 8 live)")
+                                                    "(of 8 live; 2 proposed tonight")
     sb = world(monkeypatch, live=8)
     run(sb, [(1, NOTE)])                                                       # 1 of 8 = 12.5 %
     assert shown(sb) == {1: NOTE} and label_holds(sb) == [] and main.cancel_hold_lines() == []
@@ -208,12 +208,10 @@ def test_a_read_row_whose_stored_label_differs_keeps_it_while_held(monkeypatch):
 
 # ============================================================================ release / reject through the approval tool
 def test_release_via_the_approval_path_writes_the_notice_as_set_cancel_notice_would(monkeypatch):
+    """Release = the column value + the 'cancel_notice_kept' flag set_cancel_notice writes (fix wave 1 L1: through a
+    compare-and-swap writer, _release_cancel_label)."""
     sb = world(monkeypatch, live=100, stored={50: NOTE})
     run(sb, [(i, NOTE) for i in (1, 2, 3, 4)])
-    calls = []
-    real = database.set_cancel_notice
-    monkeypatch.setattr(database, "set_cancel_notice",
-                        lambda ctx, cid, text, **k: calls.append((cid, text, k.get("booking_url"))) or real(ctx, cid, text, **k))
     rows = HC.select(sb, source=14, field="cancel_notice")
     assert len(rows) == 5
     dry = HC.approve(database, sb, rows, apply=False)
@@ -221,7 +219,7 @@ def test_release_via_the_approval_path_writes_the_notice_as_set_cancel_notice_wo
     res = HC.approve(database, sb, rows, apply=True)
     assert res["counts"] == {"applied": 5}
     assert shown(sb) == {i: NOTE for i in (1, 2, 3, 4, 50)} and label_flags(sb) == [1, 2, 3, 4, 50]
-    assert sorted(calls) == [(i, NOTE, f"https://x.org/e{i}") for i in (1, 2, 3, 4)] + [(50, NOTE, None)]
+    assert next(f for f in sb.tables["contract_flags"] if f["conference_id"] == 50)["detail"] == NOTE   # no booking url
     flag = next(f for f in sb.tables["contract_flags"] if f["conference_id"] == 1)
     assert flag["reason_code"] == "cancel_notice_kept" and flag["detail"] == f"{NOTE} (https://x.org/e1)"
     assert all(x["decision"] == "approved" for x in label_holds(sb, open_only=False))
@@ -257,8 +255,9 @@ def test_rejected_labels_are_not_recorded_again_by_the_next_tripped_run(monkeypa
     HC.reject(sb, HC.select(sb, source=14, field="cancel_notice"), apply=True, db=database)
     scraper.CANCEL_NOTICE_HOLDS.clear()
     run(sb, [(i, NOTE) for i in (1, 2, 3, 4)])
+    # fix wave 1 (H2): rejected labels are neither shown nor counted nor recorded again (nothing new to report)
     assert shown(sb) == {} and label_holds(sb) == [] and len(label_holds(sb, open_only=False)) == 4
-    assert main.cancel_hold_lines(14)[0].startswith("CANCEL NOTICE HELD")         # still reported, still not shown
+    assert main.cancel_hold_lines(14) == []
 
 
 def test_the_same_labels_held_again_are_not_duplicated(monkeypatch):
@@ -365,3 +364,171 @@ def test_health_markdown_lists_held_sources():
     md = sh.render_markdown("2026-12-14", {14: payload}, True, "dry", None)
     assert "Cancellation labels HELD (possible site-wide notice, not shown): 4 on 1 source(s)" in md
     assert f"| 14 | 4 | {NOTE} |" in md
+
+
+# ============================================================================ fix wave 1 (blind review D4-BRK)
+# Each test below is one of the reviewer's probes (scratchpad d4rev/test_d4_probe.py) or a finding, turned around: it FAILS on
+# 21e3d28 and passes after the fix.
+def test_fix1_h1_drip_bypass_weekly_rotation_never_labels_every_event(monkeypatch):
+    """Probe test_drip_bypass: 14 live far-off events behind a site-wide strip, the weekly rotation re-reads 2 a night.
+    21e3d28: every night is 2 labels (2*5 <= 14), the brake never trips and all 14 end up labelled."""
+    sb = world(monkeypatch, live=14)
+    for night in range(7):
+        run(sb, [(i, NOTE) for i in (night * 2 + 1, night * 2 + 2)])
+        assert len(shown(sb)) <= 2                     # at most the first night's two before the brake sees the strip
+    assert shown(sb) == {}
+    assert sorted(x["conference_id"] for x in label_holds(sb)) == list(range(1, 15))
+
+
+def test_fix1_h1_drip_on_a_21_event_source_reading_3_a_night(monkeypatch):
+    sb = world(monkeypatch, live=21)
+    run(sb, [(i, NOTE) for i in (1, 2, 3)])            # 3 labels, 15 <= 21: shown (nothing else carries the sentence)
+    assert shown(sb) == {1: NOTE, 2: NOTE, 3: NOTE}
+    run(sb, [(i, NOTE) for i in (4, 5, 6)])            # 3 proposed + 3 already shown = 6 > 3
+    assert shown(sb) == {} and sorted(x["conference_id"] for x in label_holds(sb)) == [1, 2, 3, 4, 5, 6]
+
+
+def test_fix1_h1_report_states_proposed_and_already_shown_counts(monkeypatch):
+    sb = world(monkeypatch, live=100, stored={5: NOTE, 6: NOTE})
+    s = run(sb, [(1, NOTE), (2, NOTE)])                # 21e3d28: 2 labels of 100 live -> shown
+    assert shown(sb) == {}
+    lines = main.cancel_hold_lines(14)
+    assert lines[0] == ("CANCEL NOTICE HELD — possible site-wide notice: source 14, 4 events (of 100 live; 2 proposed "
+                        f"tonight, 2 already shown with the same sentence), sentence: {NOTE}")
+    assert "  taken down #5 'Event 5'" in lines and "  taken down #6 'Event 6'" in lines
+    assert s["error_details"] == "CANCEL NOTICE HELD 4 of 100 live (possible site-wide notice)"
+
+
+def test_fix1_h1_a_single_new_label_with_other_sentences_stored_is_unchanged(monkeypatch):
+    sb = world(monkeypatch, live=10, stored={7: OTHER, 8: OTHER})
+    calls = []
+    real = database.set_cancel_notice
+    monkeypatch.setattr(database, "set_cancel_notice",
+                        lambda ctx, cid, text, **k: calls.append((cid, text, k)) or real(ctx, cid, text, **k))
+    run(sb, [(1, NOTE)])
+    assert calls == [(1, NOTE, {"source_id": 14, "booking_url": "https://x.org/e1", "stored": None})]
+    assert shown(sb) == {1: NOTE, 7: OTHER, 8: OTHER} and label_holds(sb) == []
+
+
+def test_fix1_h1_open_holds_with_the_sentence_keep_new_labels_held(monkeypatch):
+    sb = world(monkeypatch, live=100)
+    run(sb, [(i, NOTE) for i in (1, 2, 3, 4)])         # held, nothing shown
+    scraper.CANCEL_NOTICE_HOLDS.clear()
+    run(sb, [(5, NOTE)])                               # 1 proposed + 4 already held with the sentence
+    assert shown(sb) == {} and 5 in {x["conference_id"] for x in label_holds(sb)}
+    assert main.cancel_hold_lines(14)[0].startswith("CANCEL NOTICE HELD — possible site-wide notice: source 14, 5 events "
+                                                    "(of 100 live; 1 proposed tonight, 0 already shown with the same "
+                                                    "sentence, 4 already held)")
+
+
+def test_fix1_h2_rejected_label_is_not_reshown_below_the_limit(monkeypatch):
+    """Probe test_rejected_reshown_below_limit: 21e3d28 showed a rejected label again on a quiet night."""
+    sb = world(monkeypatch, live=100)
+    run(sb, [(i, NOTE) for i in (1, 2, 3, 4)])
+    HC.reject(sb, HC.select(sb, source=14, field="cancel_notice"), apply=True, db=database)
+    run(sb, [(1, NOTE)])
+    assert shown(sb) == {} and label_flags(sb) == []
+
+
+def test_fix1_h2_open_held_label_is_not_shown_below_the_limit(monkeypatch):
+    sb = world(monkeypatch, live=100)
+    run(sb, [(i, NOTE) for i in (1, 2, 3, 4)])
+    scraper.CANCEL_NOTICE_HOLDS.clear()
+    run(sb, [(1, NOTE)])                               # 21e3d28: 1 label of 100 live -> shown although it is held
+    assert shown(sb) == {} and len(label_holds(sb)) == 4 and main.cancel_hold_lines() == []
+
+
+def test_fix1_h3_approved_labels_are_not_taken_down_by_the_next_trip(monkeypatch):
+    """Probe test_approved_labels_taken_down_next_trip: a genuine mass cancellation the owner approved stays shown."""
+    sb = world(monkeypatch, live=100)
+    run(sb, [(i, NOTE) for i in range(1, 11)])         # 10 genuine cancellations: held
+    HC.approve(database, sb, HC.select(sb, source=14, field="cancel_notice"), apply=True)
+    assert len(shown(sb)) == 10
+    scraper.CANCEL_NOTICE_HOLDS.clear()
+    run(sb, [(i, NOTE) for i in (1, 2, 3, 4)])         # the next night re-reads 4 of them
+    assert shown(sb) == {i: NOTE for i in range(1, 11)} and label_holds(sb) == []
+    assert main.cancel_hold_lines() == []
+    run(sb, [(11, NOTE)])                              # a new one: approved labels do not count -> 1 of 100, shown
+    assert shown(sb).get(11) == NOTE
+
+
+def test_fix1_h3_an_approved_row_with_a_new_sentence_counts_again(monkeypatch):
+    sb = world(monkeypatch, live=100)
+    run(sb, [(i, NOTE) for i in range(1, 5)])
+    HC.approve(database, sb, HC.select(sb, source=14, field="cancel_notice"), apply=True)
+    conf(sb, 1)["cancel_notice"] = OTHER               # the stored label is no longer the approved sentence
+    scraper.CANCEL_NOTICE_HOLDS.clear()
+    run(sb, [(5, OTHER), (6, OTHER), (7, OTHER)])      # 3 proposed + #1 showing OTHER (not approved for it) = 4
+    assert 1 not in shown(sb) and all(shown(sb).get(i) == NOTE for i in (2, 3, 4))
+
+
+# ---- M2: the restore tool and the held un-archive approval go through the same decision
+from tools import unarchive_listing_drops as U  # noqa: E402
+from test_d3_fx2 import _arch, _fetch, _world  # noqa: E402
+
+D3_NOTE = "This event has been cancelled"
+
+
+def test_fix1_m2_restore_tool_label_goes_through_the_brake(monkeypatch):
+    sb = _world(monkeypatch, [_arch(1)])
+    for i in (1000, 1001, 1002):                       # three live events already show the strip sentence
+        conf(sb, i)["cancel_notice"] = D3_NOTE
+    lines = []
+    res = U.check_pages(sb, 30, [], True, out=lines.append, fetch=_fetch({"https://x.org/e1"}), plain_fetch=lambda u: 200)
+    assert dict(res["results"]) == {1: U.PAGE_OK} and res["stats"][14]["restored"] == 1
+    r = conf(sb, 1)
+    assert r["archived"] is False and r["last_detail_outcome"] == "ok"            # the restore itself is unchanged
+    assert r["cancel_notice"] is None                                             # 21e3d28: the label went live
+    assert all(conf(sb, i)["cancel_notice"] is None for i in (1000, 1001, 1002))  # the strip's labels taken down
+    assert sorted(h["conference_id"] for h in held(sb) if h.get("field") == "cancel_notice") == [1, 1000, 1001, 1002]
+    assert any(x.strip().startswith("CANCEL NOTICE HELD — possible site-wide notice: source 14, 4 events") for x in lines)
+
+
+def test_fix1_m2_restore_tool_single_label_is_shown_as_before(monkeypatch):
+    sb = _world(monkeypatch, [_arch(1)])
+    U.check_pages(sb, 30, [], True, out=lambda *_: None, fetch=_fetch({"https://x.org/e1"}), plain_fetch=lambda u: 200)
+    assert conf(sb, 1)["archived"] is False and conf(sb, 1)["cancel_notice"] == D3_NOTE
+
+
+# ---- L1 / L2: the release is compare-and-swapped and never lands on an archived row
+def test_fix1_l1_release_whose_write_does_not_land_is_not_applied(monkeypatch):
+    sb = world(monkeypatch, live=100)
+    run(sb, [(i, NOTE) for i in (1, 2, 3, 4)])
+    real = database._read_conference
+
+    def stale(cid, columns="*"):                       # the release reads NULL while another writer stored OTHER
+        row = real(cid, columns)
+        if cid == 2 and columns != "*" and "cancel_notice" in columns and row:
+            row = dict(row, cancel_notice=None)
+        return row
+    conf(sb, 2)["cancel_notice"] = OTHER
+    monkeypatch.setattr(database, "held_group_states",
+                        lambda entries: {e.get("id"): database.HELD_STATE_CURRENT for e in entries})
+    monkeypatch.setattr(database, "_read_conference", stale)
+    res = HC.approve(database, sb, HC.select(sb, source=14, field="cancel_notice"), apply=True)
+    assert res["counts"] == {"applied": 3, "changed_since": 1}
+    assert conf(sb, 2)["cancel_notice"] == OTHER                                  # 21e3d28: overwritten with NOTE
+    assert 2 not in label_flags(sb)
+
+
+def test_fix1_l1_release_error_leaves_the_entry_open_and_reported(monkeypatch, capsys):
+    sb = world(monkeypatch, live=100)
+    run(sb, [(i, NOTE) for i in (1, 2, 3, 4)])
+
+    # the column write cannot happen (21e3d28: set_cancel_notice skipped it softly, wrote the flag, and the entry was
+    # marked 'approved' with no label on the row)
+    monkeypatch.setattr(database, "_cancel_notice_column_exists", lambda: False)
+    res = HC.approve(database, sb, HC.select(sb, source=14, field="cancel_notice"), apply=True)
+    assert res["counts"] == {"error:RuntimeError": 4}
+    assert len(label_holds(sb)) == 4 and shown(sb) == {} and label_flags(sb) == []
+    assert "RuntimeError: conferences.cancel_notice is missing" in capsys.readouterr().out
+
+
+def test_fix1_l2_release_onto_a_row_archived_since_is_superseded(monkeypatch):
+    sb = world(monkeypatch, live=100)
+    run(sb, [(i, NOTE) for i in (1, 2, 3, 4)])
+    conf(sb, 3)["archived"] = True
+    res = HC.approve(database, sb, HC.select(sb, source=14, field="cancel_notice"), apply=True)
+    assert res["counts"] == {"applied": 3, "changed_since": 1}
+    assert conf(sb, 3)["cancel_notice"] is None and conf(sb, 3)["archived"] is True   # 21e3d28: written on the archived row
+    assert next(x for x in label_holds(sb, open_only=False) if x["conference_id"] == 3)["decision"] == "superseded"

@@ -27,9 +27,11 @@ D4-BRK (owner 2026-12-14): the cancellation-label brake holds a run's "may be ca
 them on more than 3 events, or more than 20 % of its live events, in one run (a possible site-wide notice). Each held label is
 an entry of field cancel_notice (reason cancel_notice_held, its own group per row). Release them with
     ./.venv/bin/python tools/held_changes.py approve --source N --field cancel_notice [--apply]
-which writes each label exactly as the nightly read would have (database.set_cancel_notice: the column + its flag), only while
-the row still holds the value it was held over; reject leaves them off the site (a later run that trips the brake again does
-not record the same label again; a run under the limit shows labels as usual).
+which writes each label as the nightly read would have (the column + its 'cancel_notice_kept' flag), compare-and-swapped on
+the value read and on archived = false (database._release_cancel_label): a row changed or archived since the hold is closed as
+'superseded'; a write error leaves the entry open and is printed. An approved label is never counted nor taken down by a later
+trip while the row still shows that sentence. reject keeps the label off the site: no later run shows or records it again
+(fix wave 1, H2), and the rejected sentence keeps counting for 30 days against new labels of that source.
 
 `list` prints values on YOUR terminal only - never run it inside a GitHub Actions job (the repo and its logs are public).
 """
