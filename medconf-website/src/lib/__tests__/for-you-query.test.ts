@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { CANDIDATE_CAP, CANDIDATE_PAGE, loadForYouBasis, queryForYou, ForYouProfileError } from '@/lib/for-you-query'
 import { EMPTY_BASIS, type ForYouBasis } from '@/lib/for-you'
+import { evalOr } from './fixtures/or-filter'
 import { rawSpecialtyValues } from '@/lib/directory-filter-spec'
 
 const TODAY = new Date('2026-12-14T09:00:00Z')
@@ -28,6 +29,7 @@ function fakeClient(tables: Record<string, Row[] | Error>) {
           if (op === 'in') return (val as unknown[]).includes(v)
           if (op === 'gte') return typeof v === 'string' && v >= (val as string)
           if (op === 'lte') return typeof v === 'string' && v <= (val as string)
+          if (op === 'or') return evalOr(r, col as string)
           throw new Error(`fake does not support ${op}`)
         })
       )
@@ -168,6 +170,18 @@ describe('queryForYou', () => {
     ])
   })
 
+  it('keeps undated and ongoing events (the All tab upcoming + ongoing groups), drops past ones', async () => {
+    const rows = [
+      ev(1, { start_date: '2027-01-10' }),
+      ev(2, { start_date: null }),
+      ev(3, { start_date: '2026-12-10', end_date: '2026-12-15' }),
+      ev(4, { start_date: '2026-12-10', end_date: '2026-12-12' }),
+    ]
+    const { client } = fakeClient({ directory_events: rows })
+    const p = await queryForYou(client, {}, BASIS, TODAY)
+    expect(p.rows.map((r) => r.id).sort()).toEqual([1, 2, 3])
+  })
+
   it('answers an empty page without querying when there is nothing to base the tab on', async () => {
     const { client, calls } = fakeClient({ directory_events: [ev(1)] })
     const page = await queryForYou(client, {}, EMPTY_BASIS, TODAY)
@@ -198,11 +212,19 @@ describe('loadForYouBasis', () => {
     expect(b.searches.map((s) => s.id)).toEqual(['s1'])
   })
 
-  it('tolerates a database without the new columns, follows or saved searches yet', async () => {
-    const missing = Object.assign(new Error('relation does not exist'), { code: '42P01' })
-    const { client } = fakeClient({ user_profiles: [{ id: 'u1', specialty: 'oncology' }], user_follows: missing, saved_searches: missing })
+  it('tolerates a database without the new profile columns yet (no follows / saved searches rows)', async () => {
+    const { client } = fakeClient({ user_profiles: [{ id: 'u1', specialty: 'oncology' }], user_follows: [], saved_searches: [] })
     const b = await loadForYouBasis(client, 'u1')
     expect(b).toEqual({ specialties: ['oncology'], hasPrimarySpecialty: true, societies: [], searches: [], home: { kind: 'none' } })
+  })
+
+  it('a follows or saved-search read ERROR throws (error state), never silently drops the branch; no rows is fine', async () => {
+    const down = Object.assign(new Error('relation does not exist'), { code: '42P01' })
+    const prof = [{ id: 'u1', specialty: null }]
+    await expect(loadForYouBasis(fakeClient({ user_profiles: prof, user_follows: down, saved_searches: [] }).client, 'u1')).rejects.toBeInstanceOf(ForYouProfileError)
+    await expect(loadForYouBasis(fakeClient({ user_profiles: prof, user_follows: [], saved_searches: down }).client, 'u1')).rejects.toBeInstanceOf(ForYouProfileError)
+    const ok = await loadForYouBasis(fakeClient({ user_profiles: prof, user_follows: [], saved_searches: [] }).client, 'u1')
+    expect(ok.societies).toEqual([])
   })
 
   it('throws when the profile cannot be read', async () => {

@@ -29,11 +29,11 @@ export function ForYouNotice({ summary }: { summary: ForYouSummary }) {
       </p>
       {!summary.hasPrimarySpecialty && (
         <p className="mt-1 text-[0.8125rem] text-fg-muted">
-          Add your specialty in{' '}
+          Add more interests in{' '}
           <Link href={FOR_YOU_SETTINGS_HREF} className="text-brand-text underline underline-offset-2">
             Settings
           </Link>{' '}
-          to see more events picked for you.
+          to fill this tab with more events picked for you.
         </p>
       )}
       <p className="mt-1 text-[0.75rem] text-fg-subtle">
@@ -51,7 +51,7 @@ export function ForYouEmpty() {
       <UserRound className="size-8 text-fg-subtle" aria-hidden />
       <p className="text-[0.9375rem] font-medium text-fg-strong">Tell us what you’re interested in</p>
       <p className="max-w-sm text-[0.8125rem] text-fg-muted">
-        Add your specialty to your profile and we’ll pick out upcoming events for you. You can also follow societies and
+        Add a specialty to your profile and we’ll pick out upcoming events for you. You can also follow societies and
         save searches.
       </p>
       <Button asChild size="sm">

@@ -54,6 +54,8 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false)
   const [fullName, setFullName] = useState('')
   const [specialtySlug, setSpecialtySlug] = useState<string | null>(null)
+  // The specialty as last SAVED: the interests section filters its extras against this, not the unsaved selection.
+  const [savedSpecialtySlug, setSavedSpecialtySlug] = useState<string | null>(null)
   const [grade, setGrade] = useState<string | null>(null)
   const [alertsOn, setAlertsOn] = useState(true)
   const [alertsBusy, setAlertsBusy] = useState(false)
@@ -79,6 +81,7 @@ export default function SettingsPage() {
       .then(({ data }) => {
         setFullName(data?.full_name ?? '')
         setSpecialtySlug(toSpecialtySlug(data?.specialty ?? null))
+        setSavedSpecialtySlug(toSpecialtySlug(data?.specialty ?? null))
         setGrade(data?.role ?? null)
         setLoading(false)
       })
@@ -209,6 +212,7 @@ export default function SettingsPage() {
       toast.error('Could not save your profile', { description: error.message })
       return
     }
+    setSavedSpecialtySlug(specialtySlug)
     toast.success('Profile updated')
   }
 
@@ -252,7 +256,7 @@ export default function SettingsPage() {
 
         <div id="interests" className="scroll-mt-20">
           <AccountSection title="Interests and location">
-            {user && <InterestsSection userId={user.id} primarySpecialty={specialtySlug} />}
+            {user && <InterestsSection userId={user.id} primarySpecialty={savedSpecialtySlug} />}
           </AccountSection>
         </div>
 

@@ -33,7 +33,7 @@ MediCon runs this website and is responsible for looking after your personal inf
 
 - Your email address and password (your password is stored securely and we can never see it)
 - Your name, specialty and grade, which you give us when you sign up and set up your profile. We use your name to greet you, and you can change it in Settings
-- If you choose to tell us: where you are based (a UK region, or a country outside the UK) and up to three more specialties you're interested in. Both are optional, and you can change or clear them in Settings
+- If you choose to tell us: where you are based (a UK region, or a country outside the UK) and up to three more specialties you're interested in. Both are optional, and you can change or clear them in Settings. Site admins can read your home region, as they can already read your name and specialty
 - Whether you want the weekly digest and reminder emails (both are off unless you switch them on in Settings)
 - Events you save, reminders you set, and the reminders we set automatically when you save an event (you can switch these off in Settings), and your personal calendar
 - Your CPD log: the events you record as attended or add yourself, CPD points, categories, certificate notes and the reflections you write, the month your appraisal year starts, and which "Did you attend?" prompts you dismissed. Please don't include patient information in your reflections

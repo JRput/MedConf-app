@@ -42,9 +42,8 @@ export class ForYouProfileError extends Error {}
 
 /**
  * The user's basis: profile specialty + additional specialties + home place (one `select('*')` so a database without
- * the Brief E §1 columns yet still answers), followed societies and saved searches. A follows / saved-search table
- * that is unavailable counts as empty (those features show their own error state in Settings); a profile read
- * failure throws (the tab then shows its error state).
+ * the Brief E §1 columns yet still answers), followed societies and saved searches. A profile, follows or
+ * saved-search read failure throws (the tab then shows its error state with Try again); no rows is just empty.
  */
 export async function loadForYouBasis(supabase: SupabaseClient, userId: string): Promise<ForYouBasis> {
   const [profileRes, follows, searches] = await Promise.all([
@@ -53,13 +52,17 @@ export async function loadForYouBasis(supabase: SupabaseClient, userId: string):
     listSavedSearches(supabase, userId),
   ])
   if (profileRes.error) throw new ForYouProfileError('profile_unavailable')
+  // A follows / saved-search read error is thrown too: silently dropping those branches would show the wrong
+  // (empty) state. A genuinely empty result (no rows) is fine.
+  if (follows.error !== null) throw new ForYouProfileError('follows_unavailable')
+  if (searches.error !== null) throw new ForYouProfileError('searches_unavailable')
   const row = (profileRes.data ?? null) as Record<string, unknown> | null
   const specialtyRaw = typeof row?.specialty === 'string' ? row.specialty : null
   return buildForYouBasis({
     primarySpecialty: profileSpecialtySlug(specialtyRaw),
     extraSpecialties: cleanExtraSpecialties(row?.extra_specialties, specialtyRaw),
-    follows: follows.data ?? [],
-    searches: (searches.data ?? []).map((s) => ({ id: s.id, name: s.name, query: s.query })),
+    follows: follows.data,
+    searches: searches.data.map((s) => ({ id: s.id, name: s.name, query: s.query })),
     home: homePlaceFromRow(row as { home_region?: unknown; home_country?: unknown } | null),
   })
 }

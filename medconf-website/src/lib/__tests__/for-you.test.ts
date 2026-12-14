@@ -15,11 +15,13 @@ import {
   homeRank,
   isBasisEmpty,
   parseDirectoryView,
+  upcomingOp,
   withView,
   type ForYouBasis,
   type ForYouCandidate,
 } from '@/lib/for-you'
 import { NO_HOME, type HomePlace } from '@/lib/profile/home-region'
+import { evalOr } from './fixtures/or-filter'
 
 const TODAY = new Date('2026-12-14T09:00:00Z')
 const QUERIES: string[] = [
@@ -109,7 +111,7 @@ describe('buildForYouBasis', () => {
 
 // ------------------------------------------------------------------------------------------------ E1.2 union rule
 
-/** A tiny evaluator for the operations the For you branches produce (no 'or' / 'fts' in these cases). */
+/** A tiny evaluator for the operations the For you branches produce (the 'or' is the upcoming group; no 'fts' in these cases). */
 function matches(row: Record<string, unknown>, ops: FilterOp[]): boolean {
   return ops.every((op) => {
     const v = row[op[1]]
@@ -122,6 +124,8 @@ function matches(row: Record<string, unknown>, ops: FilterOp[]): boolean {
         return typeof v === 'string' && v >= op[2]
       case 'lte':
         return typeof v === 'string' && v <= op[2]
+      case 'or':
+        return evalOr(row, op[1])
       default:
         throw new Error(`evaluator does not support ${op[0]}`)
     }
@@ -156,11 +160,14 @@ const ROWS = [
   EV(4, { specialty: 'Dermatology', event_type: 'course', cpd_accredited: true }), // saved search only
   EV(5, { specialty: 'Dermatology' }), //                          matches nothing
   EV(6, { specialty: ONC, start_date: '2026-12-13' }), //          past: never
-  EV(7, { specialty: ONC, start_date: null }), //                  undated: never (not known to be upcoming)
+  EV(7, { specialty: ONC, start_date: null }), //                  undated: in (the All tab's upcoming group includes Date TBC)
   EV(8, { specialty: ONC, is_non_clinical: true }), //             non-clinical: hidden by default
   EV(9, { specialty: LEAD, is_non_clinical: true }), //            non-clinical leadership event
   EV(10, { specialty: ONC, start_date: '2026-12-14' }), //         starts today: upcoming
   EV(11, { society: 'BAUS', is_non_clinical: true }), //           followed society, non-clinical
+  EV(12, { specialty: ONC, start_date: '2026-12-10', end_date: '2026-12-16' }), // ongoing: in
+  EV(13, { specialty: ONC, start_date: '2026-12-10', end_date: '2026-12-13' }), // ended: never
+  EV(14, { specialty: ONC, start_date: '2026-12-10', end_date: null }), //         started, no end: never
 ]
 const B = basis({
   specialties: ['oncology', 'cardiology'],
@@ -171,11 +178,11 @@ const B = basis({
 
 describe('E1.2 union rule: specialty OR additional specialties OR followed societies OR any saved search', () => {
   it('returns the union, upcoming only, non-clinical excluded', () => {
-    expect(forYouIds(ROWS, B)).toEqual([1, 2, 3, 4, 10])
+    expect(forYouIds(ROWS, B)).toEqual([1, 2, 3, 4, 7, 10, 12])
   })
 
   it('each branch contributes on its own', () => {
-    expect(forYouIds(ROWS, basis({ specialties: ['oncology'], hasPrimarySpecialty: true }))).toEqual([1, 10])
+    expect(forYouIds(ROWS, basis({ specialties: ['oncology'], hasPrimarySpecialty: true }))).toEqual([1, 7, 10, 12])
     expect(forYouIds(ROWS, basis({ specialties: ['cardiology'] }))).toEqual([2])
     expect(forYouIds(ROWS, basis({ societies: ['BAUS'] }))).toEqual([3])
     expect(forYouIds(ROWS, basis({ searches: B.searches }))).toEqual([4])
@@ -190,7 +197,7 @@ describe('E1.2 union rule: specialty OR additional specialties OR followed socie
   })
 
   it('non-clinical events appear when the user switched Non-clinical on', () => {
-    expect(forYouIds(ROWS, B, { nonClinical: true })).toEqual([1, 2, 3, 4, 8, 10, 11])
+    expect(forYouIds(ROWS, B, { nonClinical: true })).toEqual([1, 2, 3, 4, 7, 8, 10, 11, 12])
   })
 
   it('a leadership-management user sees non-clinical events in their specialties and followed societies (as the alert does)', () => {
@@ -200,6 +207,8 @@ describe('E1.2 union rule: specialty OR additional specialties OR followed socie
 
   it('a saved search that includes non-clinical events keeps them; one that does not, hides them', () => {
     const rows = [EV(1, { specialty: LEAD, is_non_clinical: true }), EV(2, { specialty: LEAD })]
+    // the directory's own Non-clinical switch also applies to a saved search
+    expect(forYouIds(rows, basis({ searches: [{ id: 'b', name: 'n', query: 'specialty=leadership-management' }] }), { nonClinical: true })).toEqual([1, 2])
     expect(forYouIds(rows, basis({ searches: [{ id: 'a', name: 'n', query: 'specialty=leadership-management&nonclinical=1' }] }))).toEqual([1, 2])
     expect(forYouIds(rows, basis({ searches: [{ id: 'b', name: 'n', query: 'specialty=leadership-management' }] }))).toEqual([2])
   })
@@ -209,16 +218,20 @@ describe('E1.2 union rule: specialty OR additional specialties OR followed socie
     const base = directoryFilterSpec({ ...f, nonClinical: true }, TODAY)
     const [spec, soc, saved] = forYouBranches(B, f, TODAY)
     expect(spec.kind).toBe('specialty')
-    expect(spec.ops).toEqual([...base, ['in', 'specialty', rawSpecialtyValues(['oncology', 'cardiology'])], ['eq', 'is_non_clinical', false], ['gte', 'start_date', '2026-12-14']])
-    expect(soc.ops).toEqual([...base, ['in', 'society', ['BAUS']], ['eq', 'is_non_clinical', false], ['gte', 'start_date', '2026-12-14']])
+    expect(spec.ops).toEqual([...base, ['in', 'specialty', rawSpecialtyValues(['oncology', 'cardiology'])], ['eq', 'is_non_clinical', false], upcomingOp('2026-12-14')])
+    expect(soc.ops).toEqual([...base, ['in', 'society', ['BAUS']], ['eq', 'is_non_clinical', false], upcomingOp('2026-12-14')])
     expect(saved.kind).toBe('saved_search')
     expect(saved.id).toBe('s1')
     expect(saved.ops).toEqual([
       ...base,
-      ...directoryFilterSpec(parseDirectoryUrl('type=course&cpd=1'), TODAY),
+      ...directoryFilterSpec({ ...parseDirectoryUrl('type=course&cpd=1'), nonClinical: true }, TODAY),
       ['eq', 'is_non_clinical', false],
-      ['gte', 'start_date', '2026-12-14'],
+      upcomingOp('2026-12-14'),
     ])
+  })
+
+  it('upcoming = the All tab group definition: start >= today OR undated OR ongoing (start < today and end >= today)', () => {
+    expect(upcomingOp('2026-12-14')).toEqual(['or', 'start_date.gte.2026-12-14,start_date.is.null,and(start_date.lt.2026-12-14,end_date.gte.2026-12-14)'])
   })
 
   it('a saved search the alert job would refuse never widens the tab', () => {

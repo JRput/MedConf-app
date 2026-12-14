@@ -5,7 +5,7 @@
 // directory imports the view helpers and the explanation text from here too.
 //
 // THE UNION RULE (E1.2). An event is "for you" when it passes EVERY filter currently set in the directory (the tab
-// switch keeps them, E1.1) AND it starts today or later (upcoming only) AND at least one of:
+// switch keeps them, E1.1) AND it is upcoming or ongoing (upcomingOp: the All tab's upcoming group plus its ongoing group, undated included) AND at least one of:
 //   1. its specialty is under the profile specialty or one of the (up to 3) additional specialties;
 //   2. its society is one the user follows;
 //   3. it matches one of the user's saved searches, with exactly the directory's filters for that search (the shared
@@ -100,13 +100,22 @@ export function isoToday(today: Date): string {
 }
 
 /**
+ * The All tab's "upcoming" group, exactly as directory-query.ts `withGroup('upcoming')` plus its "ongoing" group:
+ * starts today or later, OR has no start date (Date TBC; sorted last by compareForYou), OR has already started and has
+ * not ended (end_date >= today). Course hubs with local centres (no dates) and multi-day events in progress stay in.
+ */
+export function upcomingOp(todayIso: string): FilterOp {
+  return ['or', `start_date.gte.${todayIso},start_date.is.null,and(start_date.lt.${todayIso},end_date.gte.${todayIso})`]
+}
+
+/**
  * One operation list per branch of the union rule. Every list = the directory's own filters (the shared builder,
  * minus its non-clinical operation, which is re-added per branch) + the branch's own condition + upcoming only.
  */
 export function forYouBranches(basis: ForYouBasis, f: DirectoryFilters, today: Date = new Date()): ForYouBranch[] {
   // The directory's filters without the non-clinical op (directoryFilterSpec adds it only when nonClinical is false).
   const base = directoryFilterSpec({ ...f, nonClinical: true }, today)
-  const upcoming: FilterOp = ['gte', 'start_date', isoToday(today)]
+  const upcoming = upcomingOp(isoToday(today))
   const hideNonClinical: FilterOp = ['eq', 'is_non_clinical', false]
   const leadership = basis.specialties.includes(NON_CLINICAL_SPECIALTY)
   const nc = (allowedByProfile: boolean): FilterOp[] => (f.nonClinical || allowedByProfile ? [] : [hideNonClinical])
@@ -118,9 +127,9 @@ export function forYouBranches(basis: ForYouBasis, f: DirectoryFilters, today: D
   for (const s of basis.searches) {
     if (savedSearchProblem(s.query) !== null) continue
     const savedFilters = normaliseSavedSearchFilters(parseDirectoryUrl(s.query))
-    // The search's own spec hides non-clinical unless the search itself includes them.
-    const saved = directoryFilterSpec(savedFilters, today)
-    branches.push({ kind: 'saved_search', id: s.id, ops: [...base, ...saved, ...nc(savedFilters.nonClinical), upcoming] })
+    // The search's own spec hides non-clinical unless the search itself, or the directory's Non-clinical switch, includes them.
+    const saved = directoryFilterSpec({ ...savedFilters, nonClinical: true }, today)
+    branches.push({ kind: 'saved_search', id: s.id, ops: [...base, ...saved, ...nc(f.nonClinical || savedFilters.nonClinical), upcoming] })
   }
   return branches
 }
