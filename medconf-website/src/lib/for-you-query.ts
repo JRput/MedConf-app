@@ -19,6 +19,7 @@ import { queryFacets } from './directory-query'
 import { applyFilterSpec } from './directory-filter-spec'
 import { directoryEventForFilters, type DirectoryEventRow } from './directory'
 import { attachHeadlines, emptyDirectory } from './directory-source'
+import type { Grade } from './grade-pricing'
 import { listFollows } from './follows'
 import { listSavedSearches } from './saved-searches'
 import { cleanExtraSpecialties, homePlaceFromRow, profileSpecialtySlug } from './profile/home-region'
@@ -151,7 +152,7 @@ export async function resolveForYou(
   supabase: SupabaseClient,
   userId: string,
   filters: Partial<DirectoryFilters>,
-  opts: { fixture: boolean; wantFacets: boolean; withHeadlines?: boolean; today?: Date }
+  opts: { fixture: boolean; wantFacets: boolean; withHeadlines?: boolean; today?: Date; grade?: Grade | null | Promise<Grade | null> }
 ): Promise<{ page: DirectoryPage; facets: DirectoryFacets | null; usedFixture: boolean; forYou: ForYouSummary }> {
   if (opts.fixture) {
     const empty = emptyDirectory(filters, opts.wantFacets)
@@ -163,6 +164,6 @@ export async function resolveForYou(
     opts.wantFacets ? queryFacets(supabase, filters) : Promise.resolve(null),
   ])
   const { truncated, ...plain } = page
-  const withHeadlines = opts.withHeadlines ? await attachHeadlines(supabase, plain) : plain
+  const withHeadlines = opts.withHeadlines ? await attachHeadlines(supabase, plain, { grade: opts.grade }) : plain
   return { page: withHeadlines, facets, usedFixture: false, forYou: forYouSummary(basis, truncated) }
 }

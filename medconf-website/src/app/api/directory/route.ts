@@ -25,6 +25,7 @@ import { parseDirectoryUrl } from '@/lib/directory-url'
 import { publicDirectoryError, resolveDirectory, wantsFixture } from '@/lib/directory-source'
 import { parseDirectoryView } from '@/lib/for-you'
 import { resolveForYou } from '@/lib/for-you-query'
+import { fetchUserGrade } from '@/lib/user-grade'
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
@@ -63,16 +64,19 @@ export async function GET(request: Request) {
     ))
   }
 
+  // UX Brief E §2: the user's grade for "from £X for <grade>", read in parallel with the directory query; never throws.
+  const grade = fetchUserGrade(supabase, user.id)
+
   try {
     if (view === 'foryou') {
-      const { page, facets, usedFixture, forYou } = await resolveForYou(supabase, user.id, filters, { fixture, wantFacets, withHeadlines: true })
+      const { page, facets, usedFixture, forYou } = await resolveForYou(supabase, user.id, filters, { fixture, wantFacets, withHeadlines: true, grade })
       return finish(NextResponse.json(
         { ...page, facets, usedFixture, forYou },
         { headers: { 'Cache-Control': 'private, max-age=0, must-revalidate' } }
       ))
     }
 
-    const { page, facets, usedFixture } = await resolveDirectory(supabase, filters, { fixture, wantFacets, withHeadlines: true })
+    const { page, facets, usedFixture } = await resolveDirectory(supabase, filters, { fixture, wantFacets, withHeadlines: true, grade })
 
     return finish(NextResponse.json(
       { ...page, facets, usedFixture },

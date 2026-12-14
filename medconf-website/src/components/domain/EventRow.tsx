@@ -8,7 +8,7 @@ import { undatedLabel } from '@/lib/courses/schedule'
 import { DateBlock } from './DateBlock'
 import { EventTypeBadge } from './EventTypeBadge'
 import { FormatBadge } from './FormatBadge'
-import { PriceLabel } from './PriceLabel'
+import { EventPrice } from './EventPrice'
 import { CpdLabel } from './CpdLabel'
 import { SocietyChip } from './SocietyChip'
 import { EventStatus } from './EventStatus'
@@ -113,7 +113,7 @@ export function EventRow({
             {place && <span className="truncate">{place}</span>}
             <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} />
             <EarlyBirdLabel deadline={event.nextEarlyBirdDeadline} />
-            <PriceLabel min={event.priceMin} max={event.priceMax} currency={event.currency} href={event.organiserUrl} approxGbp={event.priceFromGbp} approxVisible />
+            <EventPrice event={event} />
             <EventStatus event={event} />
           </div>
           <HeadlineLine items={event.headline} className="mt-1" />
@@ -170,7 +170,7 @@ export function EventRow({
           <EarlyBirdLabel deadline={event.nextEarlyBirdDeadline} className="hidden md:inline-flex" />
           <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} className="hidden xl:inline-flex" />
           <EventStatus event={event} className="hidden md:inline-flex" />
-          <PriceLabel min={event.priceMin} max={event.priceMax} currency={event.currency} href={event.organiserUrl} approxGbp={event.priceFromGbp} approxVisible className="w-28 shrink-0 justify-end text-right" />
+          <EventPrice event={event} className="w-28 shrink-0 justify-end text-right" />
           <SaveToggle saved={saved} onToggle={onToggleSave} label={event.name} />
         </div>
       </div>

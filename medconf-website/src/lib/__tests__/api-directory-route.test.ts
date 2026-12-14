@@ -94,7 +94,9 @@ describe('GET /api/directory', () => {
       expect(await res.json()).not.toHaveProperty('forYou')
       expect(h.resolveDirectory).toHaveBeenCalledTimes(1)
       expect(h.resolveDirectory.mock.calls[0][1]).toEqual(parseDirectoryUrl('pageSize=5&specialty=oncology'))
-      expect(h.resolveDirectory.mock.calls[0][2]).toEqual({ fixture: false, wantFacets: true, withHeadlines: true })
+      // UX Brief E §2 adds only the user's grade (a pending profile read; this fake client has no profile → null).
+      expect(h.resolveDirectory.mock.calls[0][2]).toEqual({ fixture: false, wantFacets: true, withHeadlines: true, grade: expect.any(Promise) })
+      expect(await h.resolveDirectory.mock.calls[0][2].grade).toBeNull()
     }
     expect(h.resolveForYou).not.toHaveBeenCalled()
   })
@@ -108,7 +110,7 @@ describe('GET /api/directory', () => {
     expect(res.headers.get('cache-control')).toBe('private, max-age=0, must-revalidate')
     expect((await res.json()).forYou).toEqual(forYou)
     expect(h.resolveDirectory).not.toHaveBeenCalled()
-    expect(h.resolveForYou).toHaveBeenCalledWith(expect.anything(), 'u1', parseDirectoryUrl('pageSize=5&type=course'), { fixture: false, wantFacets: false, withHeadlines: true })
+    expect(h.resolveForYou).toHaveBeenCalledWith(expect.anything(), 'u1', parseDirectoryUrl('pageSize=5&type=course'), { fixture: false, wantFacets: false, withHeadlines: true, grade: expect.any(Promise) })
   })
 
   it('view=foryou with no user 401s without reading anything', async () => {

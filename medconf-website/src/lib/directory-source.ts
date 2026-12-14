@@ -15,6 +15,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { DEFAULT_FILTERS, queryDirectory, queryFacets, type DirectoryFacets, type DirectoryFilters, type DirectoryPage } from './directory-query'
 import { headlinesByEvent } from './headline-prices'
+import { gradePriceFrom, type Grade } from './grade-pricing'
 import { queryDirectoryFixture, queryFacetsFixture, FIXTURE_EVENTS } from './__fixtures__/directory'
 
 /**
@@ -58,12 +59,21 @@ const TIER_ROW_CAP = 1000
  * Brief F headline prices: ONE extra authenticated query for the tiers of the events on this page, then
  * `headline` set on each row that maps cleanly. Never throws and never blocks the directory: any error
  * (column or table problem, network) leaves the rows without a summary.
+ *
+ * UX Brief E §2: the same tier rows (no second query) also give `gradePrice` — "from £X for <grade>" — when the
+ * signed-in user's grade is known (`opts.grade`, a value or the pending profile read) and the event has a confident
+ * match. A grade read that fails is simply no grade.
  */
-export async function attachHeadlines(supabase: SupabaseClient, page: DirectoryPage): Promise<DirectoryPage> {
+export async function attachHeadlines(
+  supabase: SupabaseClient,
+  page: DirectoryPage,
+  opts: { grade?: Grade | null | Promise<Grade | null> } = {},
+): Promise<DirectoryPage> {
   const rows = page.rows.filter((r) => r.scheduleType !== 'local_centres')
   const ids = [...new Set(rows.map((r) => r.id))]
   if (ids.length === 0) return page
   try {
+    const gradeP = Promise.resolve(opts.grade ?? null).catch(() => null)
     const { data, error } = await supabase
       .from('pricing_tiers')
       .select('conference_id, session_id, tier_label, price_gbp, currency, is_early_bird, early_bird_deadline')
@@ -76,7 +86,30 @@ export async function attachHeadlines(supabase: SupabaseClient, page: DirectoryP
     // Hit the cap: the last event's tiers may be incomplete, and a partial set must never give a summary.
     const truncated = tierRows.length >= TIER_ROW_CAP ? tierRows[tierRows.length - 1].conference_id : null
     const byEvent = headlinesByEvent(tierRows, { truncatedConferenceId: truncated })
-    return { ...page, rows: page.rows.map((r) => (byEvent.has(r.id) ? { ...r, headline: byEvent.get(r.id)! } : r)) }
+    const grade = await gradeP
+    const gradeByEvent = new Map<number, NonNullable<ReturnType<typeof gradePriceFrom>>>()
+    if (grade && grade !== 'Other') {
+      const tiersByEvent = new Map<number, (typeof tierRows)[number][]>()
+      for (const t of tierRows) {
+        if (t.conference_id === truncated) continue // a partial set must never give a grade price either
+        const list = tiersByEvent.get(t.conference_id)
+        if (list) list.push(t)
+        else tiersByEvent.set(t.conference_id, [t])
+      }
+      for (const [id, tiers] of tiersByEvent) {
+        const gp = gradePriceFrom(grade, tiers)
+        if (gp) gradeByEvent.set(id, gp)
+      }
+    }
+    return {
+      ...page,
+      rows: page.rows.map((r) => {
+        const headline = byEvent.get(r.id)
+        const gradePrice = gradeByEvent.get(r.id)
+        if (!headline && !gradePrice) return r
+        return { ...r, ...(headline ? { headline } : {}), ...(gradePrice ? { gradePrice } : {}) }
+      }),
+    }
   } catch (err) {
     console.warn('[directory-source] headline prices unavailable', err instanceof Error ? err.message : err)
     return page
@@ -86,7 +119,7 @@ export async function attachHeadlines(supabase: SupabaseClient, page: DirectoryP
 export async function resolveDirectory(
   supabase: SupabaseClient,
   filters: Partial<DirectoryFilters>,
-  opts: { fixture: boolean; wantFacets: boolean; withHeadlines?: boolean }
+  opts: { fixture: boolean; wantFacets: boolean; withHeadlines?: boolean; grade?: Grade | null | Promise<Grade | null> }
 ): Promise<{ page: DirectoryPage; facets: DirectoryFacets | null; usedFixture: boolean }> {
   if (opts.fixture) {
     return {
@@ -101,7 +134,7 @@ export async function resolveDirectory(
       queryDirectory(supabase, filters),
       opts.wantFacets ? queryFacets(supabase, filters) : Promise.resolve(null),
     ])
-    return { page: opts.withHeadlines ? await attachHeadlines(supabase, page) : page, facets, usedFixture: false }
+    return { page: opts.withHeadlines ? await attachHeadlines(supabase, page, { grade: opts.grade }) : page, facets, usedFixture: false }
   } catch (err) {
     // The migration may not be applied yet in this environment (PGRST205
     // "directory_events not found") — degrade to the fixture rather than

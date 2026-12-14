@@ -51,6 +51,7 @@ import { showAttendControl } from '@/lib/cpd/attend-visibility'
 import { todayIso } from '@/lib/calendar'
 import { cancelNoticeHref, hasCancelNotice } from '@/lib/cancel-notice'
 import { CancelNotice } from '@/components/event/CancelNotice'
+import { fetchUserGrade } from '@/lib/user-grade'
 
 /**
  * `full: false` (anonymous render and metadata) fetches the conference row and
@@ -253,6 +254,8 @@ export default async function ConferenceDetailPage({
 
   // TODO(access-gate): the direct-read branch for anonymous visitors goes
   // away after Phase 2b; signed-in visitors always take it.
+  // UX Brief E §2: the signed-in user's grade, read alongside the event (never blocks or breaks the page).
+  const gradePromise = user ? fetchUserGrade(supabase, user.id) : Promise.resolve(null)
   const data = pub ? null : await fetchConferenceData(Number(id), supabase, !!user)
   if (!pub && !data) notFound()
 
@@ -266,7 +269,7 @@ export default async function ConferenceDetailPage({
   const { conference: c, communityFields } = overlayConference(scraped, facts)
   const tiers = pickTiers(scrapedTiers, communityTiers)
   const communityFieldList = [...communityFields]
-  const related = await fetchRelatedEvents(c, supabase)
+  const [related, grade] = await Promise.all([fetchRelatedEvents(c, supabase), gradePromise])
   const notice = buildScheduleNotice(c, sessions.length > 0, selectedRegions)
   const locationOverride = isMultiLocation(c) && c.location_count ? multiLocationLine(c.location_count, c.location_sample) : null
   // Brief F: headline prices from the scraped tiers only (community-reported fees are unconfirmed, so no summary for them).
@@ -334,6 +337,7 @@ export default async function ConferenceDetailPage({
                   organiserUrl={c.organiser_url ?? c.booking_url}
                   conference={c}
                   localCentresHref={notice?.kind === 'local_centres' ? (notice.cta?.href ?? null) : undefined}
+                  grade={grade}
                 />
                 <FieldCheckedNote label="Fees" date={feesChecked} />
               </section>
