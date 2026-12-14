@@ -4423,3 +4423,199 @@ def _cas_still_holds(conference_id: Any, cas: Optional[Dict[str, Any]]) -> bool:
         return False
     row = rows[0]
     return all(_brake_same_field(c, row.get(c), v) for c, v in cas.items())
+
+
+# ======================================================================================================================
+# EV-D7 DUPLICATE EVENTS (owner 2026-12-14): the same event stored twice by one source after a site move (RCPCH 1884/3622,
+# 1887/3625: the old course address answers 301 to the new one, the listing links only the new one, so the new address was
+# inserted as a second row while the old row kept being re-read through the redirect).
+#   * dedupe_title_key: the title key the scraper's insert guard (scraper._dedupe_twin) and the merge / scan tool
+#     (tools/merge_duplicate_events.py) share - case / accents / whitespace / punctuation-insensitive, '&' = 'and'.
+#   * conference_references / plan_reference_moves / apply_reference_moves: the user data that points at a conference id
+#     (saves, reminders, notifications incl. the conference_ids array, CPD entries and prompt dismissals, community
+#     contributions / facts / tiers), moved from a merged-away row to the surviving row with compare-and-swap. The row's own
+#     data (pricing_tiers, course_sessions, course_centres, course_session_history, contract_flags, event_page_text,
+#     description_backups, field_checks, data_quarantine, event_type_degree_backfill, contradiction_runs.row_ids) stays on
+#     the merged-away row, which is archived, never deleted (project convention): the survivor keeps its stored values.
+#   * hold_merged_event_copy: the holding copy (data_quarantine) of the merged-away row, its tiers and its sessions.
+# ======================================================================================================================
+import unicodedata as _unicodedata
+
+_TITLE_KEY_RX = re.compile(r"[^0-9a-z]+")
+
+
+def dedupe_title_key(title: Any) -> str:
+    """'How to Manage: Common cardiac problems' -> 'how to manage common cardiac problems'. Case, accents, whitespace and
+    punctuation are ignored; '&' reads as 'and'. '' for an empty title (never matches)."""
+    t = _unicodedata.normalize("NFKD", str(title or "")).casefold().replace("&", " and ")
+    t = "".join(ch for ch in t if not _unicodedata.combining(ch))
+    return " ".join(_TITLE_KEY_RX.sub(" ", t).split())
+
+
+# Tables whose rows are MOVED to the survivor (user data / community data that names the event).
+MERGE_MOVED_TABLES: Tuple[str, ...] = (
+    "user_reminders", "saved_conferences", "notifications", "cpd_entries", "cpd_prompt_dismissals",
+    "community_contributions", "community_facts", "community_tiers")
+NOTIFICATIONS_ARRAY = "notifications.conference_ids"
+# Tables whose rows STAY with the merged-away (archived) row: its own data and history. (table, id column, is_array)
+MERGE_KEPT_TABLES: Tuple[Tuple[str, str, bool], ...] = (
+    ("pricing_tiers", "conference_id", False), ("course_sessions", "course_id", False),
+    ("course_centres", "course_id", False), ("course_session_history", "course_id", False),
+    ("contract_flags", "conference_id", False), ("event_page_text", "conference_id", False),
+    ("description_backups", "conference_id", False), ("field_checks", "conference_id", False),
+    ("data_quarantine", "conference_id", False), ("event_type_degree_backfill", "conference_id", False),
+    ("contradiction_runs", "row_ids", True))
+_REF_COLUMNS: Dict[str, str] = {
+    "saved_conferences": "id,user_id,conference_id,saved_at",
+    "user_reminders": "id,user_id,conference_id,reminder_type,lead_time_days,source,status",
+    "notifications": "id,user_id,conference_id",
+    "cpd_entries": "id,user_id,conference_id",
+    "cpd_prompt_dismissals": "user_id,conference_id",
+    "community_contributions": "id,conference_id",
+    "community_facts": "id,conference_id",
+    "community_tiers": "id,conference_id",
+}
+MERGE_HOLD_REASON = "duplicate_merged"
+
+
+def conference_references(conference_id: int, client=None) -> Dict[str, Any]:
+    """Read-only: every row of MERGE_MOVED_TABLES naming `conference_id`, the notifications whose conference_ids array holds
+    it, and the row counts of MERGE_KEPT_TABLES. {"moved": {table: [rows]}, "kept": {table: count}}."""
+    cl = client or supabase
+    moved: Dict[str, List[Dict[str, Any]]] = {}
+    for t in MERGE_MOVED_TABLES:
+        moved[t] = list(cl.table(t).select(_REF_COLUMNS[t]).eq("conference_id", conference_id).execute().data or [])
+    moved[NOTIFICATIONS_ARRAY] = list(cl.table("notifications").select("id,user_id,conference_ids")
+                                      .contains("conference_ids", [str(conference_id)]).execute().data or [])
+    kept: Dict[str, int] = {}
+    for t, col, is_array in MERGE_KEPT_TABLES:
+        q = cl.table(t).select(col, count="exact")
+        q = q.contains(col, [str(conference_id)]) if is_array else q.eq(col, conference_id)
+        res = q.limit(1).execute()
+        kept[t] = int(getattr(res, "count", None) or 0)
+    return {"moved": moved, "kept": kept}
+
+
+def _uid8(v: Any) -> str:
+    return str(v or "")[:8]
+
+
+def plan_reference_moves(drop_id: int, keep_id: int, drop_refs: Dict[str, List[Dict[str, Any]]],
+                         keep_refs: Dict[str, List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
+    """The operations that move `drop_id`'s user data to `keep_id` (pure; Level 2 collision rules, ticket EV-D7):
+      * user_reminders: moved, unless the user already has the same (type, lead) reminder on the survivor (unique key):
+        then it is LEFT on the archived row (the reminder resync cancels reminders of archived events). Runs first, so
+        deleting a duplicate save below cancels nothing but those leftovers (saved_conferences AFTER DELETE trigger).
+      * saved_conferences: moved; a user who saved BOTH keeps one save - the survivor's - with the earlier saved_at
+        (set_saved_at when the dropped save is older), and the dropped save is deleted.
+      * notifications.conference_id: moved. notifications.conference_ids: drop_id replaced by keep_id (no duplicate id).
+      * cpd_entries: moved, unless the user has an entry on the survivor too (unique user + event): LEFT on the archived row
+        (two logs of one event - reflections are never merged or deleted automatically; reported).
+      * cpd_prompt_dismissals: moved; a duplicate (user already dismissed the survivor) is deleted.
+      * community_contributions / community_facts / community_tiers: moved.
+    Each op: {"table", "op": move|delete|set_saved_at|array_replace|leave, "id" or "user_id", ...}."""
+    ops: List[Dict[str, Any]] = []
+    keep_rem = {(r.get("user_id"), r.get("reminder_type"), r.get("lead_time_days")) for r in keep_refs.get("user_reminders", [])}
+    for r in drop_refs.get("user_reminders", []):
+        key = (r.get("user_id"), r.get("reminder_type"), r.get("lead_time_days"))
+        if key in keep_rem:
+            ops.append({"table": "user_reminders", "op": "leave", "id": r["id"], "user": _uid8(r.get("user_id")),
+                        "reason": "survivor has the same reminder (unique key); left on the archived row"})
+        else:
+            ops.append({"table": "user_reminders", "op": "move", "id": r["id"], "user": _uid8(r.get("user_id"))})
+    keep_saves = {r.get("user_id"): r for r in keep_refs.get("saved_conferences", [])}
+    for r in drop_refs.get("saved_conferences", []):
+        k = keep_saves.get(r.get("user_id"))
+        if k is None:
+            ops.append({"table": "saved_conferences", "op": "move", "id": r["id"], "user": _uid8(r.get("user_id"))})
+            continue
+        if r.get("saved_at") and (not k.get("saved_at") or str(r["saved_at"]) < str(k["saved_at"])):
+            ops.append({"table": "saved_conferences", "op": "set_saved_at", "id": k["id"], "user": _uid8(r.get("user_id")),
+                        "saved_at": r["saved_at"], "reason": "saved both: the survivor's save keeps the earlier saved_at"})
+        ops.append({"table": "saved_conferences", "op": "delete", "id": r["id"], "user": _uid8(r.get("user_id")),
+                    "reason": "saved both: one save kept (the survivor's)"})
+    for r in drop_refs.get("notifications", []):
+        ops.append({"table": "notifications", "op": "move", "id": r["id"]})
+    for r in drop_refs.get(NOTIFICATIONS_ARRAY, []):
+        old = list(r.get("conference_ids") or [])
+        new: List[Any] = []
+        for v in old:
+            v2 = keep_id if v == drop_id else v
+            if v2 not in new:
+                new.append(v2)
+        ops.append({"table": NOTIFICATIONS_ARRAY, "op": "array_replace", "id": r["id"], "old": old, "new": new})
+    keep_cpd = {r.get("user_id") for r in keep_refs.get("cpd_entries", [])}
+    for r in drop_refs.get("cpd_entries", []):
+        if r.get("user_id") in keep_cpd:
+            ops.append({"table": "cpd_entries", "op": "leave", "id": r["id"], "user": _uid8(r.get("user_id")),
+                        "reason": "user logged both events; left on the archived row (never merged automatically)"})
+        else:
+            ops.append({"table": "cpd_entries", "op": "move", "id": r["id"], "user": _uid8(r.get("user_id"))})
+    keep_dis = {r.get("user_id") for r in keep_refs.get("cpd_prompt_dismissals", [])}
+    for r in drop_refs.get("cpd_prompt_dismissals", []):
+        op = "delete" if r.get("user_id") in keep_dis else "move"
+        ops.append({"table": "cpd_prompt_dismissals", "op": op, "user_id": r.get("user_id"), "user": _uid8(r.get("user_id"))})
+    for t in ("community_contributions", "community_facts", "community_tiers"):
+        for r in drop_refs.get(t, []):
+            ops.append({"table": t, "op": "move", "id": r["id"]})
+    return ops
+
+
+def apply_reference_moves(ops: List[Dict[str, Any]], drop_id: int, keep_id: int, client=None) -> Dict[str, int]:
+    """Run plan_reference_moves' ops, each a compare-and-swap (the row must still name drop_id / still be later / still hold
+    drop_id in its array). Returns {"<table> <op>": landed count, "<table> <op> skipped": not landed}."""
+    cl = client or supabase
+    out: Dict[str, int] = {}
+
+    def note(op: Dict[str, Any], landed: bool) -> None:
+        k = f"{op['table']} {op['op']}" + ("" if landed else " skipped")
+        out[k] = out.get(k, 0) + 1
+
+    for op in ops:
+        t, kind = op["table"], op["op"]
+        if kind == "leave":
+            note(op, True)
+            continue
+        if t == NOTIFICATIONS_ARRAY:
+            res = (cl.table("notifications").update({"conference_ids": op["new"]}).eq("id", op["id"])
+                   .contains("conference_ids", [str(drop_id)]).execute())
+        elif t == "cpd_prompt_dismissals":
+            q = cl.table(t)
+            q = q.update({"conference_id": keep_id}) if kind == "move" else q.delete()
+            res = q.eq("user_id", op["user_id"]).eq("conference_id", drop_id).execute()
+        elif kind == "move":
+            res = cl.table(t).update({"conference_id": keep_id}).eq("id", op["id"]).eq("conference_id", drop_id).execute()
+        elif kind == "delete":
+            res = cl.table(t).delete().eq("id", op["id"]).eq("conference_id", drop_id).execute()
+        elif kind == "set_saved_at":
+            res = (cl.table(t).update({"saved_at": op["saved_at"]}).eq("id", op["id"]).eq("conference_id", keep_id)
+                   .gt("saved_at", op["saved_at"]).execute())
+        else:
+            raise ValueError(f"unknown reference op {kind!r}")
+        note(op, bool(res.data))
+    return out
+
+
+def hold_merged_event_copy(keep_id: int, drop_row: Dict[str, Any], tiers: List[Dict[str, Any]],
+                           sessions: List[Dict[str, Any]], *, run_id: str, writer: str, client=None) -> List[int]:
+    """The holding copy of a merged-away event (data_quarantine, reason 'duplicate_merged'), recorded BEFORE any merge write:
+    the whole conferences row (field NULL - restore never rewrites a whole row; the row itself stays, archived), each of its
+    pricing tiers and each course session (row_id = their own id; they stay on the archived row, so restore_quarantine reports
+    them 'present'). Fail closed: quarantine.record raises QuarantineUnavailable when nothing could be recorded."""
+    cl = client or supabase
+    cid = drop_row.get("id")
+    sid = drop_row.get("source_id")
+    note = {"merged_into": keep_id}
+    rows = [quarantine.make_row(run_id=run_id, source_id=sid, table_name="conferences", reason_code=MERGE_HOLD_REASON,
+                                writer=writer, row_id=cid, conference_id=cid, field=None,
+                                old_value={k: v for k, v in drop_row.items() if k not in ("search_vector", "pricing_tiers")},
+                                new_value=note)]
+    for t in tiers or []:
+        rows.append(quarantine.make_row(run_id=run_id, source_id=sid, table_name="pricing_tiers",
+                                        reason_code=MERGE_HOLD_REASON, writer=writer, row_id=t.get("id"), conference_id=cid,
+                                        old_value=t, new_value=note))
+    for s in sessions or []:
+        rows.append(quarantine.make_row(run_id=run_id, source_id=sid, table_name="course_sessions",
+                                        reason_code=MERGE_HOLD_REASON, writer=writer, row_id=s.get("id"), conference_id=cid,
+                                        old_value=s, new_value=note))
+    return quarantine.record(cl, rows, dedupe=False)

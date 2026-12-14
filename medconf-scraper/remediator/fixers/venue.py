@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 from typing import Callable, Optional, Tuple
 
+from location import is_notice_value, is_online_location
+
 _NAV_PHRASES = {
     "register", "login", "log in", "sign up", "menu", "search", "cookies",
     "privacy", "terms", "contact", "back to", "skip to", "newsletter",
@@ -80,9 +82,13 @@ def fix_venue(
 ) -> Tuple[Optional[str], Optional[str]]:
     if not page_text:
         return None, None
+    if location_says_online(page_text):
+        return None, None                      # EV-L3: "Location: Online" - the event has no venue
 
     # Heuristic first
     h = _heuristic_venue(page_text)
+    if h and is_online_location(h):
+        h = None                               # "Location: Online" is no venue (RCPCH #2997 venue "Online")
     if h:
         from extractors.tribe_events import sane_venue
         h = sane_venue(h)                 # never a footer / address blob (CROI, Euroanaesthesia 2026-10-14)
@@ -140,6 +146,10 @@ def main_content(page_text: str) -> str:
         line = raw.strip()
         if not line or _FOOTER_LINE_RE.match(line) or _BREADCRUMB_RE.match(line):
             continue
+        if _FOOTER_SIGNATURE_RE.search(line):
+            # EV-L3: site chrome / the organiser's office ("Registered office: 5-11 Theobalds Road London WC1X 8SH",
+            # "Incorporated by Royal Charter ...") is never a statement about the event's place
+            continue
         words = len(line.split())
         if words >= MIN_PROSE_WORDS or _LOCATION_LABEL_RE.search(line):
             out.append(line)
@@ -160,6 +170,8 @@ def city_in_location_context(city: str, text: str) -> bool:
         return False
     rx = re.compile(r"(?<![\w-])" + re.escape(city) + r"(?![\w-])", re.I)
     for line in text.splitlines():
+        if _FOOTER_SIGNATURE_RE.search(line):
+            continue                           # EV-L3: an organiser / registered-office address is not the event's place
         for m in rx.finditer(line):
             before = line[:m.start()]
             if _CITY_CUE_RE.search(before[-80:]):
@@ -194,7 +206,9 @@ _CITY_RE = re.compile(
 )
 _UK_POSTCODE_UPPER_RE = re.compile(r"\b([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\b")
 _FOOTER_SIGNATURE_RE = re.compile(
-    r"(?i)(registered (charity|office|company)|company (no|number)|all rights reserved|\u00a9)"
+    r"(?i)(registered (charity|office|company|address)|company (no|number)|all rights reserved|\u00a9|"
+    r"incorporated by royal charter|registered (?:as a charity )?in england|charity (?:no|number|reg)|"
+    r"vat (?:no|number|reg))"
 )
 _EMAIL_BEFORE_RE = re.compile(r"(?i)e-?mail\s*$")
 _SENTENCE_END_RE = re.compile(r"([A-Za-z0-9]+)\. (?=[A-Z])")
@@ -290,6 +304,35 @@ def _prefix_windows(page_text: str) -> list:
     return out
 
 
+_LABEL_ONLY_RE = re.compile(r"(?i)^\s*(?:venue|location|where|address|format|delivery)\s*[:|\-\u2013]?\s*$")
+
+
+def location_says_online(page_text: str) -> bool:
+    """EV-L3 (owner 2026-12-14): the event's OWN location field states it is online - a labelled value
+    ("Location: Online", "Venue | Zoom", a label line "Location" followed by the line "Online") that is only an online
+    marker (location.is_online_location, the shared vocabulary). Page prose ("an online resource") never counts, and
+    windows in the footer zone are skipped like every other prefix window.
+    EV-FX1 LOW-D: online-ONLY - when another labelled location / venue value on the page names something real
+    ("Location: Online" + "Venue: RCP London" = hybrid or unknown), this is False and the venue may be read."""
+    if not page_text:
+        return False
+    values = [w.strip(" .,;:|-\u2013") for w in _prefix_windows(page_text)]
+    lines = [ln.strip() for ln in page_text.splitlines()]
+    cut = len(lines) * 0.85 if len(page_text) > 2000 else None
+    for i, ln in enumerate(lines):
+        if cut is not None and i >= cut:
+            break
+        if not _LABEL_ONLY_RE.match(ln):
+            continue
+        nxt = next((x for x in lines[i + 1:i + 4] if x), "")
+        if nxt:
+            values.append(nxt.strip(" .,;:|-\u2013"))
+    if not any(is_online_location(v) for v in values):
+        return False
+    return not any(v and re.search(r"[A-Za-z]{3}", v) and not is_online_location(v) and not is_notice_value(v)
+                   for v in values)
+
+
 def fix_city(
     row: dict,
     page_text: str,
@@ -304,6 +347,10 @@ def fix_city(
         return c, "heuristic_city_in_venue"
 
     if not page_text:
+        return None, None
+    # EV-L3 (2026-12-14): the event's own location field says it is online ("Location\nOnline", "Venue: Zoom") - no city,
+    # whatever the rest of the page (footer "Registered office: 5-11 Theobalds Road London", organiser address) names.
+    if location_says_online(page_text):
         return None, None
 
     # 2. Known city right after a location prefix (never a bare word match:

@@ -23,7 +23,9 @@ ROW_1423 = {
     "source_url": HOST + "/events/conferences/detail/2026/12/02/default-calendar/"
                          "rehabilitation-10th-annual-forum-2026",
 }
-TABLE = ("<table><tr><th>Ticket</th><th>Fee</th></tr>"
+# EV-P1: a fee heading - the markup table reader (pricing_tables) reads a table under one; the flat text sweep that
+# read this headless table from the page text no longer stores
+TABLE = ("<h2>Registration fees</h2><table><tr><th>Ticket</th><th>Fee</th></tr>"
          "<tr><td>Whole conference member</td><td>£795</td></tr>"
          "<tr><td>Whole conference non-member</td><td>£995</td></tr>"
          "<tr><td>One day member</td><td>£450</td></tr></table>")
@@ -85,14 +87,14 @@ def test_congress_page_rejected_for_1423(monkeypatch):
 def test_own_path_page_is_strong_and_prices(monkeypatch):
     own = ROW_1752["source_url"] + "/registration"
     res = walk(ROW_1752, {own: page("Registration", "<p>Faculty of Medical Psychotherapy Annual Conference 2027</p>")}, monkeypatch, nav_href=own)
-    assert res.found and res.method.startswith(("subpage_table:", "subpage_text:"))
+    assert res.found and res.method.startswith(("subpage_table:", "subpage_labelled:"))
     assert res.method.endswith("/registration")
 
 
 def test_h1_equals_title_on_other_path_is_strong(monkeypatch):
     other = HOST + "/events/book-faculty-of-medical-psychotherapy"
     res = walk(ROW_1752, {other: page(ROW_1752["conference_name"])}, monkeypatch, nav_href=other)
-    assert res.found and res.method.startswith(("subpage_table:", "subpage_text:"))
+    assert res.found and res.method.startswith(("subpage_table:", "subpage_labelled:"))
 
 
 def test_external_host_unaffected(monkeypatch):

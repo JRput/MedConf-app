@@ -123,7 +123,7 @@ def test_two_hop_external_registration_subpage(monkeypatch):
     import remediator.explorer as ex
     landing = ('<html><a href="/programme">Programme</a><a href="/registration/">Registration</a>'
                '<a href="https://other.example.com/registration">Registration</a></html>')
-    fees = "<html><body>Registration fees: Delegate €450 Student €200</body></html>"
+    fees = "<html><body>Registration fees. Delegate: €450. Student: €200.</body></html>"   # EV-P1: labelled fee lines
     fetched = []
 
     class B:
@@ -135,7 +135,7 @@ def test_two_hop_external_registration_subpage(monkeypatch):
     out = ex._follow_registration_subpages(landing, "https://essic2026.org/", B(), trail, limit=2)
     assert out is not None
     tiers, url, method = out
-    assert url == "https://essic2026.org/registration/" and method == "text"
+    assert url == "https://essic2026.org/registration/" and method == "labelled"
     assert {t["currency"] for t in tiers} == {"EUR"}
     assert all("other.example.com" not in u for u in fetched)
     assert any(n.startswith("external_subpage_followed") for n in trail.notes)

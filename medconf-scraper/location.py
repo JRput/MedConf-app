@@ -98,6 +98,32 @@ def _has_marker_seg(text) -> bool:
     return bool(text) and any(_is_marker(sg) for sg in _SPLIT.split(str(text)))
 
 
+def is_online_location(text) -> bool:
+    """EV-L3 (2026-12-14): the event's OWN location / address field says the event is online - the whole value is an online
+    marker ("Online", "Location Online", "Virtual", "Webinar", "Zoom", "Microsoft Teams", "Online event", "Live stream"), or
+    its first segment is one and every other segment only names a country ("Virtual event, United Kingdom", RCPath
+    external-event Address line). A real place anywhere in the value ("London, Online", "Teams Valley Conference Centre")
+    is not this (hybrid / a venue name). Extractors call it on the labelled location field ONLY, never on page prose."""
+    if not text or not str(text).strip():
+        return False
+    t = re.sub(r"\s+", " ", str(text)).strip()
+    if _is_marker(t):
+        return True
+    segs = [s for s in _SPLIT.split(t) if s and s.strip(" .")]
+    if len(segs) < 2 or not _is_marker(segs[0]):
+        return False
+    try:
+        idx = _get().country_idx
+    except Exception:  # noqa: BLE001 - no gazetteer: only the whole-marker form counts
+        return False
+    return all(_is_marker(s) or _key(s) in idx or _key(s) in _UK_NATIONS for s in segs[1:])
+
+
+# EV-FX1 LOW-D: "Online, Wales" / "Online, Scotland" / "Online, Northern Ireland" name a UK nation, not a place, exactly
+# like "Online, Ireland" / "Online, England" (the country gazetteer has no entry for the three nations).
+_UK_NATIONS = frozenset({"england", "wales", "scotland", "northern ireland"})
+
+
 _TITLE_ONLINE = re.compile(
     r"\b(webinars?|e-?learning|on-?demand|live ?stream(?:ed)?|via zoom|on zoom|zoom webinar|"
     r"online (?:course|event|session|sessions|learning|taster|module|modules|conference|workshop|masterclass|training|meeting|teaching|symposium|series|seminar|lecture|webinar|talk)|"

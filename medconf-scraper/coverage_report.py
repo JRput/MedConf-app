@@ -75,6 +75,24 @@ SESSION_DROP_MIN = 10      # ... when it is also at least this many sessions
 
 FRESHNESS_RED_DAYS = 10    # F1: a live row not successfully re-read for longer than this is red (enforced sources only)
 
+# EV-F2 (owner 2026-12-14): sources whose problem is KNOWN and outside our control. Their freshness ("not re-read") and
+# blocked / unreachable lines move to the "Known blocked (never red)" line of the report and never turn the gate red; their
+# metric regressions stay red (EV-FX1 MEDIUM-4); any other source behaves exactly as before. Add an id only with the evidence for it.
+KNOWN_BLOCKED = {
+    69: "ERA - runner-IP block, 403 on 3/3 attempts (reports/coverage/q5_run_49125099514.md, Group G2; CLAUDE.md 'Runner blocks 2026-12-01')",
+    78: "ARRS - member-gated listing, 302 to login.aspx (reports/coverage/q5_run_49125099514.md, Group H)",
+    147: "AAP - runner-IP block (CLAUDE.md 'Runner blocks measured 2026-12-01')",
+    159: "EANS - runner-IP block (CLAUDE.md 'Runner blocks measured 2026-12-01')",
+    160: "ABN - runner-IP block (CLAUDE.md 'Runner blocks measured 2026-12-01')",
+    164: "FACE - runner-IP block (CLAUDE.md 'Runner blocks measured 2026-12-01')",
+    53: "Advance HE - runner-IP block (CLAUDE.md 'Runner blocks measured 2026-12-01')",
+    42: "ARVO - runner-IP block (CLAUDE.md 'Runner blocks measured 2026-12-01')",
+    40: "RCoA - inactive, Cloudflare blocks runner IPs (CLAUDE.md source list)",
+    72: "BIASP - inactive, runner IPs challenged (CLAUDE.md wave 2c batch 1)",
+}
+KNOWN_BLOCKED_PREFIX = "known blocked: "
+_SRC_LINE = re.compile(r"^source (\d+)\b")
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 COVERAGE_DIR = REPO_ROOT / "reports" / "coverage"
 BASELINE = COVERAGE_DIR / "baseline.json"
@@ -409,7 +427,34 @@ def evaluate(baseline: dict | None, current: dict, recent_ids: list[int],
     n_fail = (current.get("totals") or {}).get("description_failing_positive_check")
     if n_fail:                  # RED while any live description fails the positive check (no baseline, no second report needed)
         problems.append(f"live descriptions failing the positive check: {n_fail}")
-    return problems + hp, advisories + ha
+    problems, advisories = problems + hp, advisories + ha
+    return split_known_blocked(problems, advisories)
+
+
+# EV-FX1 MEDIUM-4: only the lines a known block EXPLAINS move - freshness ("not re-read") and blocked / unreachable lines.
+# A metric regression (venue / fees / city ... fell), a course-hub stale date or any other line of a known-blocked source
+# stays where it was (red stays red): the block does not explain wrong or missing data on rows that were read.
+_KNOWN_BLOCKED_KIND = re.compile(r"not re-read|\bblocked\b|\bunreachable\b", re.I)
+
+
+def _known_blocked_line(line: str) -> bool:
+    m = _SRC_LINE.match(line)
+    return bool(m) and int(m.group(1)) in KNOWN_BLOCKED and bool(_KNOWN_BLOCKED_KIND.search(line))
+
+
+def split_known_blocked(problems: list[str], advisories: list[str]) -> tuple[list[str], list[str]]:
+    """EV-F2 / EV-FX1: a freshness or blocked / unreachable line about a KNOWN_BLOCKED source ("source N ...") is never
+    red: it moves to the advisories with the KNOWN_BLOCKED_PREFIX tag (the report prints them on the "Known blocked (never
+    red)" line). Every other line - a known-blocked source's metric regression included - is unchanged."""
+    keep: list[str] = []
+    moved: list[str] = []
+    for p in problems:
+        if _known_blocked_line(p):
+            moved.append(KNOWN_BLOCKED_PREFIX + p)
+        else:
+            keep.append(p)
+    adv = [KNOWN_BLOCKED_PREFIX + a if _known_blocked_line(a) else a for a in advisories]
+    return keep, adv + moved
 
 
 def course_hub_ids(sources: list[dict]) -> list[int]:
@@ -593,6 +638,10 @@ def render_markdown(current: dict, problems: list[str], day: str, advisories: li
     lines += [f"- {p}" for p in problems]
     if provenance:
         lines += ["", f"**Provenance:** {provenance}"]
+    kb = [a[len(KNOWN_BLOCKED_PREFIX):] for a in (advisories or []) if a.startswith(KNOWN_BLOCKED_PREFIX)]
+    advisories = [a for a in (advisories or []) if not a.startswith(KNOWN_BLOCKED_PREFIX)]
+    if kb:
+        lines += ["", "**Known blocked (never red):** " + "; ".join(kb)]
     if advisories:
         lines += ["", "**Advisory (never red):**", ""] + [f"- {a}" for a in advisories]
     stale = current.get("stale_courses") or {}

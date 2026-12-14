@@ -38,6 +38,10 @@ clause of the gap that a reader still glues on (the flat reader only cuts at ". 
 pairs the wrong way), price-before-category layouts ("£270 Consultant £210 Fellow"), a qualifier wording outside the
 vocabulary above, fee images read by the vision pass, and markup-table / matrix readers (they read cells, not running text).
 tools/repair_fee_shift.py uses the same `shifted_label` to find stored tiers written this way.
+
+EV-P1 (2026-12-14): neither flat reader feeds a stored tier any more. The remediator stores text prices only through
+`fixers.pricing.labelled_fee_tiers` (labelled fee lines), which takes this same verdict first; the two readers are still
+run here (raw forms) so the verdict - and every page it refuses - is unchanged.
 """
 from __future__ import annotations
 
