@@ -17,7 +17,7 @@ import httpx
 import money
 from centre_charge import is_centre_charge_text
 
-from remediator.label_shift import guard_tiers
+from remediator.label_shift import clean_label, text_readers_refused
 from remediator.signals import NON_FEE_CONTEXT_RE, free_phrase_context, price_text_signal
 
 logger = logging.getLogger(__name__)
@@ -64,7 +64,7 @@ _PRICE_LABEL_WORDS = (
 _VAT_TAIL_RE = re.compile(r"^\s*(?:\(|\+|plus\b|incl?\.?|excl?\.?|ex\.?|\-)?\s*(?:incl\w*\.?\s+|excl\w*\.?\s+)?(?:VAT|GST|tax)\b", re.I)
 
 
-def _text_pricing_sweep(page_text: str) -> List[dict]:
+def _text_pricing_sweep(page_text: str, refused: Optional[list] = None) -> List[dict]:
     """Find pricing rows in three patterns (amounts read by `money.find_amounts`:
     symbol or ISO-code, prefix or suffix, "1.500,00 €", "S$465"; a tier whose
     currency the text does not state is dropped, never defaulted):
@@ -76,12 +76,28 @@ def _text_pricing_sweep(page_text: str) -> List[dict]:
     """
     if not page_text:
         return []
+    # D4-ACP (fix wave 2): the page-level verdict shared with explorer._flat_text_price_sweep - a qualifier / suffix
+    # category glued between a price and the next label ("£270 for 1 Day Student £500"), or a drifted label from EITHER
+    # text reader, makes the label order of this text uncertain: nothing is read from it (never a subset).
+    why = text_readers_refused(page_text)
+    if why:
+        logger.info(f"pricing text sweep: text readers refused on this text ({why})")
+        if refused is not None:
+            refused.append(why)
+        return []
+    return _text_pricing_sweep_raw(page_text)[0]
+
+
+def _text_pricing_sweep_raw(page_text: str):
+    """(tiers, line_form flags) without the D4-ACP verdict (label_shift.text_readers_refused reads it; never store it)."""
+    if not page_text:
+        return [], []
     tiers: List[dict] = []
-    contexts: List[Optional[str]] = []      # D4-ACP: the text each label was cut from (parallel to `tiers`)
+    line_form: List[bool] = []              # D4-ACP: one amount ending its own line cannot drift (backstop exempt)
     seen_keys: set = set()
 
-    def add(label: str, mny, ctx: Optional[str] = None) -> None:
-        label = label.strip()[:200]
+    def add(label: str, mny, line: bool = False) -> None:
+        label = clean_label(label.strip())[:200]
         if not label or len(label) < 3:
             return
         if is_centre_charge_text(label):
@@ -105,11 +121,16 @@ def _text_pricing_sweep(page_text: str) -> List[dict]:
             "is_early_bird": "early" in label.lower(),
             "early_bird_deadline": None,
         })
-        contexts.append(ctx)
+        line_form.append(line)
 
     # Pattern A & B — line-form: the line's single amount ends it (an optional
     # "+ VAT" note may follow) and everything before it is the label.
-    for line in page_text.splitlines():
+    line_starts, _pos = [], 0
+    for _raw in page_text.splitlines(keepends=True):     # the same line breaks splitlines() uses below
+        line_starts.append(_pos)
+        _pos += len(_raw)
+    read_lines: set = set()                 # D4-ACP: lines read as line-form - the inline pattern skips their amount
+    for line_no, line in enumerate(page_text.splitlines()):
         line = line.strip()
         if not line or not re.search(r"\d", line):
             continue
@@ -119,7 +140,10 @@ def _text_pricing_sweep(page_text: str) -> List[dict]:
         mny = found[0]
         if line[mny.span[1]:].strip() and not _VAT_TAIL_RE.match(line[mny.span[1]:]):
             continue
-        add(line[:mny.span[0]].rstrip(" \t|:-\u2013\u2014"), mny)
+        n0 = len(tiers)
+        add(line[:mny.span[0]].rstrip(" \t|:-\u2013\u2014"), mny, line=True)
+        if len(tiers) > n0:
+            read_lines.add(line_no)
 
     # Pattern C — inline "<label-word> £<amount>" within paragraphs. Many
     # WordPress / academic course sites flatten to one big line in
@@ -132,25 +156,16 @@ def _text_pricing_sweep(page_text: str) -> List[dict]:
         rf"(?<![A-Za-z])((?:[A-Za-z][A-Za-z-]{{2,30}}[ \t]+){{0,3}}(?:{label_alt}))\s*[:\-]?\s*$",   # same-line words only: no label may span a line break
         re.I,
     )
-    prev_end = 0
+    import bisect
     for mny in money.find_amounts(page_text):
-        w0 = max(0, mny.span[0] - 80)
-        window = page_text[w0: mny.span[0]]
+        if read_lines and bisect.bisect_right(line_starts, mny.span[0]) - 1 in read_lines:
+            continue                        # already read with its whole line as the label ("1 Day Student £500")
+        window = page_text[max(0, mny.span[0] - 80): mny.span[0]]
         m = tail_rx.search(window)
         if m:
-            # D4-ACP: the words between the previous price and this label, from their last clause end on, are judged
-            # with the label: "£270 for 1 Day Consultant Early Bird £470" keeps only "Day Consultant Early Bird", but it
-            # was cut from "for 1 Day Consultant Early Bird" (the previous price's qualifier).
-            start = w0 + m.start(1)
-            pre = page_text[max(prev_end, start - 60): start] if prev_end <= start else ""
-            pre = re.split(r"[.;,!?:]\s|\n", pre)[-1]
-            add(m.group(1), mny, ctx=(pre + m.group(1)).strip())
-        prev_end = mny.span[1]
+            add(m.group(1), mny)
 
-    # D4-ACP: a label (or the text it was cut from) that starts with the previous price's qualifier ("for 1 Day ...",
-    # "GBP Early Bird") means the label-before reading drifted on this page: the whole sweep is refused
-    # (remediator/label_shift.py, the one rule shared with tools/repair_fee_shift.py).
-    return guard_tiers(tiers, reader="pricing text sweep", log=logger.info, contexts=contexts)
+    return tiers, line_form
 
 
 def fix_pricing(

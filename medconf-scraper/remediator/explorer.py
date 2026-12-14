@@ -45,7 +45,7 @@ import httpx
 
 import money
 import safe_fetch
-from remediator.label_shift import guard_tiers
+from remediator.label_shift import clean_label, text_readers_refused
 
 logger = logging.getLogger(__name__)
 
@@ -676,17 +676,31 @@ _FLAT_ROLE_RE = re.compile(
     r"early|standard|regular|concession|industry|speaker|listener|visitor|attendee|physician)", re.I)
 _PRICE_FIRST_RE = re.compile(r"^\s*[-\u2013\u2014]\s*[A-Za-z]")
 
-# D4-ACP (2026-12-14, ACPGBI #2880): a label that starts with the previous price's qualifier ("for 1 Day ...", "GBP Early
-# Bird") means this label-before reader drifted on the page; remediator/label_shift.guard_tiers refuses the sweep (the
-# same rule tools/repair_fee_shift.py uses on stored tiers). Judged on the labels actually computed, inside the reader.
+# D4-ACP (2026-12-14, ACPGBI #2880; fix wave 2): a page that writes a qualifier AFTER its prices ("£270 for 1 Day",
+# "£210 (GBP)", "£300 Early Bird") glues it onto the next label. remediator/label_shift.page_drift is the page-level
+# verdict shared with fixers.pricing._text_pricing_sweep: when it trips, neither text reader returns anything for that
+# text. guard_tiers is the backstop on the final labels.
 
 
-def _flat_text_price_sweep(text: str, max_tiers: int = 40) -> list:
+def _flat_text_price_sweep(text: str, max_tiers: int = 40, refused: Optional[list] = None) -> list:
     """Tiers from flattened text where each price is preceded by its label
     ("Label - £N", "Label $ N"). Needs >=2 distinct labelled prices and a
     fee-context word shortly before the first one; sponsor budgets, refunds
     and holding fees are rejected. Never guesses a currency: the amount's
     own symbol / ISO code decides (`money.find_amounts`)."""
+    if not text or len(text) < 20:
+        return []
+    why = text_readers_refused(text)     # D4-ACP: the page-level verdict shared by both text readers (label_shift.py)
+    if why:
+        logger.info(f"explorer flat sweep: text readers refused on this text ({why})")
+        if refused is not None:
+            refused.append(why)
+        return []
+    return _flat_text_price_sweep_raw(text, max_tiers)
+
+
+def _flat_text_price_sweep_raw(text: str, max_tiers: int = 40) -> list:
+    """The flat sweep without the D4-ACP verdict (label_shift.text_readers_refused reads it; never call it to store)."""
     if not text or len(text) < 20:
         return []
     tiers: list = []
@@ -706,6 +720,7 @@ def _flat_text_price_sweep(text: str, max_tiers: int = 40) -> list:
         # leading deadline dates ("Ends: April 5, 2027 Speaker ...") are not part of the label
         label = re.sub(r"^\W*(?:(?:ends?|until|by|before|from|valid)\b\W*)?(?:[A-Z][a-z]{2,8}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]{2,8}\.?,?\s+\d{4})\W*", "", label)
         label = re.sub(r"\s+", " ", label).strip(" -\u2013\u2014:|,/*$\u00a3\u20ac")
+        label = clean_label(label)          # D4-ACP: "for one night Student" / "for one day, Student rate" -> the label
         if not re.fullmatch(r"[A-Za-z0-9 ,/&()'\u2019.+\-\u2013]+", label):
             continue  # script/JSON residue, not a fee label
         # leading digits-only/price residue e.g. "- Medic / Nurse" is price-first: skip
@@ -736,7 +751,6 @@ def _flat_text_price_sweep(text: str, max_tiers: int = 40) -> list:
         })
         if len(tiers) > max_tiers:
             return []
-    tiers = guard_tiers(tiers, reader="explorer flat sweep", log=logger.info)    # D4-ACP: drifted labels refuse the sweep
     if len(tiers) < 2 or first_start is None:
         return []
     role_hits = sum(1 for t in tiers if _FLAT_ROLE_RE.search(t["tier_label"]))
@@ -761,8 +775,17 @@ def _external_page_tiers(text: Optional[str], html: Optional[str],
         grid = []
     if grid:
         return grid, "matrix"
-    t = _text_pricing_sweep(text or "")
-    flat = _flat_text_price_sweep(text or "")
+    refused: list = []
+    t = _text_pricing_sweep(text or "", refused=refused)
+    flat = _flat_text_price_sweep(text or "", refused=refused)
+    if refused:
+        # D4-ACP (fix wave 2): one text reader distrusts the label order of this page -> neither text reader's result is
+        # used here; only a markup fee table may still be read.
+        logger.info(f"explorer: text readers refused ({refused[0]}) - markup table only")
+        if trail is not None:
+            trail.notes.append(f"text_readers_refused: {refused[0]}")
+        tt = _plain_table_tiers(html, trail)
+        return (tt, "table") if tt else ([], "")
     # The inline sweep can glue several prices into one junk label; the
     # flat sweep wins when it recovers more (cleanly labelled) tiers.
     if t and len(flat) <= len(t) and not any("\n" in x["tier_label"] for x in t):
@@ -916,10 +939,13 @@ def _tiers_from_document_text(text: str, trail: "AuditTrail") -> list:
     text. Every tier needs a label and a detected currency; years/page numbers
     are not prices; capped at PDF_MAX_TIERS."""
     from .fixers.pricing import _text_pricing_sweep
+    # D4-ACP (fix wave 2): the verdict is taken on the document as written - the VAT clean-up below cuts the rest of a line
+    # and would hide a qualifier glued after a price ("£270 inc. VAT, for 1 Day Student £500").
+    drifted = text_readers_refused(text or "")
     # "Consultant: £40 + VAT" -> drop the tax/unit suffix so line patterns match.
     text = re.sub(r"(?im)([£$€]\s*[\d,]+(?:\.\d+)?)\s*(?:\+|plus|incl?\.?|excl?\.?|ex\.?)?\s*(?:VAT|GST|tax)\b.*$", r"\1", text)
     tiers = []
-    for t in _text_pricing_sweep(text):
+    for t in ([] if drifted else _text_pricing_sweep(text)):
         # Inline sweep can span a line break; keep only the label's own line.
         label = (t.get("tier_label") or "").split("\n")[-1].strip()
         if len(re.findall(r"[A-Za-z]", label)) >= 3 and not any(

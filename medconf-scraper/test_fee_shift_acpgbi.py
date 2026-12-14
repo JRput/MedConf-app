@@ -5,10 +5,9 @@ Cause: the remediator explorer followed the event's organiser link (piers-online
 amount with the words between the PREVIOUS amount and this one. The page wrote a qualifier after its prices, which was glued
 onto the next price's label: "for 1 Day Consultant Early Bird", "GBP Early Bird" x4, amounts under the wrong category.
 
-The organiser page is unreachable from the build machine, so its exact layout is unknown. Fix wave 1 (review D4-ACP): the
-guard judges the LABELS each label-before reader computes (remediator/label_shift.py, one rule shared with
-tools/repair_fee_shift.py), inside `_flat_text_price_sweep` AND `fixers.pricing._text_pricing_sweep`, so every caller is
-covered and no layout can produce a stored label that starts with a previous price's qualifier.
+The organiser page is unreachable from the build machine, so its exact layout is unknown. Fix wave 1 put a label rule inside
+both text readers; fix wave 2 (test_fee_shift_wave2.py) made it a page-level verdict shared by both readers
+(remediator/label_shift.text_readers_refused). What is guaranteed is stated in remediator/label_shift.py.
 """
 import pytest
 
@@ -88,7 +87,7 @@ def test_every_drifted_2880_label_is_recognised_and_the_stored_set_is_refused():
 @pytest.mark.parametrize("label,q", [
     ("for 1 Day Consultant Early Bird", "for 1 Day"), ("for 2 Days Student Early Bird", "for 2 Days"),
     ("GBP Early Bird", "GBP"), ("(GBP) Early Bird Fellow/ SPR", "(GBP)"), ("Book now for 1 Day Fellow", "Book now for 1 Day"),
-    ("for the whole event Fellow/ SPR Early Bird", "for the whole event"), ("for one night Student", "for one night"),
+    ("for the whole event Fellow/ SPR Early Bird", "for the whole event"),
 ])
 def test_shifted_label(label, q):
     assert label_shift.shifted_label(label) == q
@@ -150,11 +149,13 @@ def test_correct_qualifier_after_price_pages_read_as_before(text):
 
 
 def test_one_hotel_line_does_not_refuse_the_page():
+    """Fix wave 2: a lodging qualifier is not a ticket scope - it is removed from the next label, every price is kept
+    (never a strictly smaller subset)."""
     tiers, _how = _external_page_tiers(HOTEL, None)
     got = _pairs(tiers)
-    assert {p for _l, p in got} >= {300.0, 400.0}             # the page keeps its prices ...
+    assert {p for _l, p in got} == {300.0, 400.0, 120.0, 150.0}
+    assert ("Student", 150.0) in got
     assert not any(label_shift.shifted_label(l) for l, _ in got)
-    assert 150.0 not in {p for _l, p in got}                  # ... only the price glued to "for one night" is dropped
 
 
 @pytest.mark.parametrize("text", [
