@@ -150,6 +150,8 @@ const RULES: readonly Rule[] = [
   { re: /\bfellows? of\b|\bfellows? trainees?\b/g, kind: 'none' },
   { re: /\bpost-?doctoral fellows?\b|\bresearch fellows?\b/g, kind: 'none' },
   { re: /\bnurse-led\b/g, kind: 'none' },
+  // E2-R3: "Any other student / trainee / participant" is a catch-all of a course's own audience, not a grade.
+  { re: /\b(?:any )?other (?:students?|trainees?|participants?|delegates?)\b/g, kind: 'none' },
   // Loose audiences.
   { re: /\ballied professionals?\b/g, kind: 'loose', looseFamily: 'nurse' },
   { re: /\bmedical staff\b/g, kind: 'loose', looseFamily: null },
@@ -423,6 +425,10 @@ export function analyseTierLabel(label: string | null | undefined, opts: { event
     const glossParts = glosses.map((g, gi) => ({ ...hitsIn(g, i, 'gloss', `g${gi}`, headGenericWord), text: g.trim() }))
     const glossHits = glossParts.flatMap((g) => g.hits)
     const headGrades = headHits.filter((h) => h.kind !== 'loose')
+    // E2-R3: a bracketed "only" gloss over two families ("SFO (Student Foundation Doctors Only)") matches nothing,
+    // whatever the head says (same rule as the unbracketed E2-FX2 HIGH-2 case).
+    const onlyGlossHits = glossParts.filter((g) => !INCLUSIVE_GLOSS_RE.test(g.text) && ONLY_RE.test(g.text)).flatMap((g) => g.hits.filter((h) => h.kind !== 'loose'))
+    if (familiesOf(onlyGlossHits).size >= 2) return EMPTY('only-ambiguous')
     if (headGrades.length === 0) {
       hits.push(...headHits, ...glossHits)
       continue
