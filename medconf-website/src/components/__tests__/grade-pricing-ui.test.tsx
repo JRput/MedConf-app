@@ -190,6 +190,14 @@ describe('directory "from £X for <grade>"', () => {
     expect(h3).not.toContain('£0')
   })
 
+  it('E2-FX2 MED-1: a member-only "from" with no non-member rate shows "Member rate"', () => {
+    const memberRate = { ...gp, min: 120, max: 120, count: 1, memberMin: null, nonMemberMin: null, memberRate: true }
+    const html = renderToStaticMarkup(<EventRow event={ev({ gradePrice: memberRate })} />)
+    expect(html).toContain('£120')
+    expect(html).toContain('>Member rate</span>')
+    expect(html).toContain('Member rate (no non-member rate listed for this grade)')
+  })
+
   it('E2-FX1 L1: a non-GBP grade price keeps the "approx. £" hint', () => {
     const eur = { ...gp, min: 255, max: 403, currency: 'EUR', memberMin: null, nonMemberMin: null, approxGbp: 215.4 }
     const html = renderToStaticMarkup(<EventRow event={ev({ currency: 'EUR', priceMin: 255, priceFromGbp: 215.4, gradePrice: eur })} />)

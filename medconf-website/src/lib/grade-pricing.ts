@@ -42,9 +42,10 @@
 //    "Resident" tier then stands only for the stages it mentions;
 //  - a tier that names residents / trainees but matches no grade (ESPID "Resident/Fellow") makes the event's trainee
 //    rates ambiguous: the training grades match nothing there;
-//  - a rate for another population (LMIC / eligible / developing countries, overseas, international, MCh/DNB) never
-//    matches; accepted-abstract / presenter / speaker / faculty rates may be marked but never give the directory's
-//    "from £X for <grade>", and a member-only £0 rate is never that "from" on its own (E2-FX1).
+//  - a rate for another population (LMIC / eligible / developing countries, overseas, international, non-UK,
+//    MCh/DNB) and a conditional rate (accepted abstract, presenter, speaker, faculty, participant, same institution,
+//    "& current … participant") never match; a member-only £0 rate is never the directory's "from" on its own, and a
+//    member-only "from" with no non-member rate for the grade is captioned "Member rate" (E2-FX1, E2-FX2).
 
 export const GRADE_VALUES = [
   'Medical Student',
@@ -141,8 +142,6 @@ const RULES: readonly Rule[] = [
   { re: /\bphysicians?['’]?\s*(?:associates?|assistants?)\b/g, kind: 'none' },
   { re: /\bphysician['’]s assistants?\b/g, kind: 'none' },
   { re: /\byoung physicians?\b/g, kind: 'none' },
-  // "Young Consultant" is a sub-rate for newly appointed consultants, not one every consultant can buy (BRS 4368).
-  { re: /\byoung consultants?\b/g, kind: 'none' },
   { re: /\b(?:student|trainee)\s+nurses?\b|\bnursing students?\b/g, kind: 'none' },
   { re: /\b(?:phd|doctoral|pre-?doctoral|post-?doctoral|graduate|postgraduate|post-graduate|pharmacy|nursing|non-medical|high school)\s+students?\b/g, kind: 'none' },
   { re: /\bsenior (?:doctors?|fellows?)\b/g, kind: 'none' },
@@ -204,6 +203,13 @@ const ONLY_RE = /\bonly\b/
 /** Whole-label vetoes: the ticket is for a non-clinical audience, an extra, or the label is junk. */
 const LABEL_VETO_RE =
   /\b(?:except|excluding|industry|industrial|exhibitors?|exhibition|press|media|journalists?|sponsors?|sponsoring|sponsored|guests?|accompanying|companions?|local|supervisors?|nurse-led|dinner|lunch|reception|banquet|gala|hotel|accommodation|billing|reimbursement|pharma|pharmaceutical|commercial|corporate|representatives?|reps?|military|fellowship|residency|post-residency|residents? of|all grades|available for|less the)\b/g
+
+/**
+ * Age- or career-stage-limited sub-rates ("Young Consultant", "Young Trainee", "Junior … (under 35)", "36 or younger"):
+ * not a rate every holder of the grade can buy, so the whole label matches nothing (E2-FX1 / FX2 LOW).
+ */
+const AGE_LIMITED_RE =
+  /\byoung (?:consultants?|trainees?|residents?|doctors?|physicians?|surgeons?|investigators?|radiologists?|members?|professionals?|scientists?)\b|\bunder \d{2}\b|\b\d{2} (?:years? )?(?:or|and) (?:younger|under)\b|\baged? (?:under|below|up to) \d{2}\b|[≤<]\s?\d{2}\b/
 
 /** Item vetoes: drop the hits of the list item the word sits in. */
 const ITEM_VETO_RE = /\b(?:retired|emeritus|patients?|carers?|caregivers?|advocates?|partners?|spouses?|directors?|coordinators?|administrators?|managers?|executives?)\b/
@@ -294,8 +300,16 @@ const ITEM_SPLIT_RE = /\s*(?:\/|,|;|&|\+|\band\b|\bor\b|\s-\s|:|\*)\s*/
  * Find the rule hits in one piece of text, honouring negation and item vetoes. `pure` = the text holds nothing
  * but matched phrases and separators ("st1 - 8", "fy1-2"), i.e. a gloss that only restates the stage.
  */
-function hitsIn(text: string, segment: number, part: 'head' | 'gloss', partKey: string): { hits: Hit[]; pure: boolean } {
-  if (part === 'gloss') {
+function hitsIn(
+  text: string,
+  segment: number,
+  part: 'head' | 'gloss',
+  partKey: string,
+  bareStage = false,
+): { hits: Hit[]; pure: boolean } {
+  // A bare "(FY)" / "(CT)" / "(ST)" / "(Core)" / "(Higher)" is a stage only under a generic trainee / resident head
+  // ("Resident Doctor (CT)"); "Registration (Core)", "Fee (Higher)", "Workshop (CT)" are not grades (E2-FX2 MED-2).
+  if (part === 'gloss' && bareStage) {
     const bare = text.trim()
     for (const [re, grade] of GLOSS_STAGE) {
       if (re.test(bare)) {
@@ -362,6 +376,15 @@ function originalSnippet(label: string, lower: string): string {
   return m ? m[0] : lower
 }
 
+/** The families a set of hits names (generic trainee / resident → trainee, bare student → student). */
+function familiesOf(hits: readonly Hit[]): Set<GradeFamily> {
+  return new Set(
+    hits.flatMap((h) =>
+      h.kind === 'trainee-generic' || h.kind === 'resident' ? ['trainee' as const] : h.kind === 'student-bare' ? ['student' as const] : h.grades.map((g) => FAMILY_OF[g]!),
+    ),
+  )
+}
+
 const EMPTY = (blocked: string | null): LabelAnalysis => ({ grades: {}, families: [], explicit: {}, blocked })
 
 /**
@@ -376,6 +399,8 @@ export function analyseTierLabel(label: string | null | undefined, opts: { event
   // 1. Whole-label vetoes.
   const veto = firstUnnegated(LABEL_VETO_RE, text)
   if (veto) return EMPTY(`veto:${veto}`)
+  const age = AGE_LIMITED_RE.exec(text)
+  if (age) return EMPTY(`veto:${age[0]}`)
 
   // 3. Segments, heads and glosses.
   const segments = text.split(/\s*(?:·|\||\t)\s*/).filter(Boolean)
@@ -394,13 +419,17 @@ export function analyseTierLabel(label: string | null | undefined, opts: { event
       continue
     }
     const headHits = hitsIn(head, i, 'head', 'h').hits
-    const glossParts = glosses.map((g, gi) => ({ ...hitsIn(g, i, 'gloss', `g${gi}`), text: g.trim() }))
+    const headGenericWord = headHits.some((h) => h.kind === 'trainee-generic' || h.kind === 'resident')
+    const glossParts = glosses.map((g, gi) => ({ ...hitsIn(g, i, 'gloss', `g${gi}`, headGenericWord), text: g.trim() }))
     const glossHits = glossParts.flatMap((g) => g.hits)
     const headGrades = headHits.filter((h) => h.kind !== 'loose')
     if (headGrades.length === 0) {
       hits.push(...headHits, ...glossHits)
       continue
     }
+    // E2-FX2 HIGH-2: an unbracketed "… Only" over two families ("Member - SFO Student Foundation Doctors Only") —
+    // only students? only foundation doctors? — matches nothing.
+    if (ONLY_RE.test(head) && familiesOf(headGrades).size >= 2) return EMPTY('only-ambiguous')
     // E2-FX1 H2: the bracket that restricts a head beats the head.
     //  - an inclusive gloss ("incl med students, FY, IMT, STR") is ignored (it lists who else may book);
     //  - a gloss with "only" that names a grade replaces the head ("SFO (Medical Students Only) … Trainee fee");
@@ -416,7 +445,7 @@ export function analyseTierLabel(label: string | null | undefined, opts: { event
     hits.push(...headHits)
     const headGeneric = headHits.some((h) => h.kind === 'trainee-generic' || h.kind === 'resident')
     const headStages = new Set(headHits.filter((h) => h.kind === 'trainee-specific').flatMap((h) => h.grades))
-    const headFamilies = new Set(headGrades.flatMap((h) => (h.kind === 'trainee-generic' || h.kind === 'resident' ? ['trainee' as const] : h.kind === 'student-bare' ? ['student' as const] : h.grades.map((g) => FAMILY_OF[g]!))))
+    const headFamilies = familiesOf(headGrades)
     const glossGrades = restricting.flatMap((g) => g.hits.filter((h) => h.kind !== 'loose'))
     const stageGloss = glossGrades.filter((h) => h.kind === 'trainee-specific')
     if (glossGrades.length > 0 && stageGloss.length === glossGrades.length && headGeneric) {
@@ -531,9 +560,10 @@ export interface GradeTier {
 
 /** Words that tie a generic trainee tier to a stage anyway ("resident doctors (incl Med students, FY, IMT, STR)"). */
 const STAGE_MENTION: Partial<Record<Grade, RegExp>> = {
-  'Foundation Doctor': /\b(?:fy\d?|f[12]|foundation)\b/i,
-  'Core Trainee': /\b(?:ct\d?|core|imt\d?)\b/i,
-  Registrar: /\b(?:st\d?|str|spr|registrars?|higher|specialty)\b/i,
+  // Shaped like the stage rules (E2-FX2 LOW): a bare "core" / "st" / "specialty" / "higher" is not a stage.
+  'Foundation Doctor': /\b(?:fy\s?[12]?|f[12]|foundation (?:year |programme )?(?:doctors?|trainees?|years?))\b/i,
+  'Core Trainee': /\b(?:ct\s?[1-3]|imt\s?[1-3]?|core (?:surgical |medical )?(?:trainees?|training|residents?))\b/i,
+  Registrar: /\b(?:st\s?[1-9]|str|spr|registrars?|gpst\d?|higher (?:specialty )?(?:trainees?|training|residents?)|(?:specialty|specialist) (?:trainees?|registrars?))\b/i,
 }
 
 /**
@@ -542,20 +572,30 @@ const STAGE_MENTION: Partial<Record<Grade, RegExp>> = {
  * MCh / DNB) — not the user's own rate by default (E2-FX1 H5 widened the LMIC rule).
  */
 const INCOME_RESTRICTED_RE =
-  /\blmics?\b|\blow[\s-]+income\b|\blower[\s-]+middle\b|\bmiddle[\s-]+income\b|\blow\/middle\b|\bdeveloping\b|\beligible countr|\bdc\b|\boverseas\b|\binternational\b|\bforeign\b|\bmch\b|\bdnb\b/i
+  /\blmics?\b|\blow[\s-]+income\b|\blower[\s-]+middle\b|\bmiddle[\s-]+income\b|\blow\/middle\b|\bdeveloping\b|\beligible countr|\bdc\b|\boverseas\b|\binternational\b|\bforeign\b|\bmch\b|\bdnb\b|\bnon[\s-]?uk\b|\boutside (?:the )?uk\b/i
 
 export function isIncomeRestricted(label: string | null | undefined): boolean {
   return INCOME_RESTRICTED_RE.test(label ?? '')
 }
 
 /**
- * A rate the user cannot simply buy: accepted-abstract / presenter / speaker / faculty / invited rates (E2-FX1 H5).
- * A badge on such a row may stay when the grade is right; it never feeds the directory's "from £X for <grade>".
+ * A rate the user cannot simply buy: accepted-abstract / presenter / speaker / faculty / invited rates (E2-FX1 H5), a
+ * participant / same-institution / second-registrant / group rate (E2-FX2 HIGH-1). Never badged (E2-FX2 MED-3) and
+ * never the directory's "from £X for <grade>".
  */
-const NOT_OPEN_RATE_RE = /\b(?:abstracts?|presenters?|presenting|speakers?|invited|authors?|faculty(?!\s+of\b))\b/i
+const NOT_OPEN_RATE_RE =
+  /\b(?:abstracts?|presenters?|presenting|speakers?|invited|authors?|faculty(?!\s+of\b))\b|(?<!\bfull |\bother )\bparticipants?\b|\bsame (?:institution|hospital|trust|department|organi[sz]ation|centre|center)\b|\b(?:second|additional|accompanying|extra) (?:registrants?|delegates?|attendees?|persons?|participants?|people)\b|\bgroups? (?:rates?|bookings?|registrations?|discounts?)\b|\bgroups? of \d/i
+
+/**
+ * A grade joined to a non-grade condition with "&" / "and" / "+" ("ESICM Member … & Current Datathon Participant"):
+ * the rate needs the condition too (E2-FX2 HIGH-1).
+ */
+const CONDITION_JOIN_RE =
+  /(?:\s&\s|\sand\s|\s\+\s)(?:\w+\s){0,3}?(?:current|existing|previous|past|returning|alumni|holders?|subscribers?|attendees?|participants?|registrants?)\b/i
 
 export function isConditionalRate(label: string | null | undefined): boolean {
-  return NOT_OPEN_RATE_RE.test(label ?? '')
+  const l = label ?? ''
+  return NOT_OPEN_RATE_RE.test(l) || CONDITION_JOIN_RE.test(l)
 }
 
 /** Resident / trainee wording (minus "fellow in training", a fellow grade of its own) — E2-FX1 H4. */
@@ -598,6 +638,9 @@ export function matchEventTiers<T extends GradeTier>(grade: Grade | string | nul
   // the profile does not say where the user trains, so "Your grade" on "Overseas Trainee" would be a guess (E2-FX1 H5;
   // before, it was kept when the grade had no unrestricted rate).
   kept = kept.filter((f) => !isIncomeRestricted(tiers[f.i].tier_label))
+  // Nor is a conditional rate (accepted abstract, presenter, speaker, faculty, same institution, "& current … participant"):
+  // the user cannot simply buy it (E2-FX2 MED-3, foreman decision — before, it kept a badge when the grade was right).
+  kept = kept.filter((f) => !isConditionalRate(tiers[f.i].tier_label))
   for (const f of kept) out.set(f.i, { token: f.token, reason: matchReason(f.token) })
   return out
 }
@@ -634,11 +677,17 @@ export interface GradePrice {
   membersOnly?: boolean
   /** A matching rate that is not member-only is free too (e.g. a free second day); `min` is still the lowest paid rate. */
   someFree?: boolean
+  /**
+   * E2-FX2 MED-1: every matching rate at `min` is a member-only rate and no non-member rate matched the grade — the
+   * caption says "Member rate" so "£120 for Registrar" is not read as the price a non-member pays.
+   */
+  memberRate?: boolean
   /** Pound value of `min` (directory "approx. £" hint for a non-GBP grade price); set by the directory loader. */
   approxGbp?: number | null
 }
 
-const NON_MEMBER_RE = /\bnon[\s-]?members?\b|\bnonmembers?\b|\bnot a member\b/i
+// "Non-member", "Nonmember", "Non ACNAP Members", "Non-BSIR Consultant Member" (one society word in between).
+const NON_MEMBER_RE = /\bnon[\s-]?(?:[a-z]{2,10}[\s-]+)?members?\b|\bnonmembers?\b|\bnot a member\b/i
 const MEMBER_RE = /\bmembers?\b/i
 
 function isMemberOnly(label: string): boolean {
@@ -697,6 +746,10 @@ export function gradePriceFrom(grade: Grade | string | null | undefined, tiers: 
     count: rows.length,
     memberMin: member.length > 0 && nonMember.length > 0 ? Math.min(...member) : null,
     nonMemberMin: member.length > 0 && nonMember.length > 0 ? Math.min(...nonMember) : null,
+  }
+  const atMin = paid.filter((r) => r.amount === out.min)
+  if (free.length === 0 && atMin.every((r) => isMemberOnly(r.label)) && !rows.some((r) => NON_MEMBER_RE.test(r.label))) {
+    out.memberRate = true
   }
   if (free.length > 0) {
     if (memberFree) out.memberFree = true

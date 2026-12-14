@@ -152,11 +152,12 @@ describe('H5 — rates the user cannot buy never give the directory price', () =
       expect(gradePriceFrom(g, tiersOf(2228)), g).toMatchObject({ min: 50, currency: 'USD' })
     }
   })
-  it('accepted-abstract / presenter rates may keep a correct badge but never give the "from" (VITALS 3228, PCR Tokyo 3412)', () => {
+  it('accepted-abstract / presenter rates are neither badged (E2-FX2 MED-3) nor the "from" (VITALS 3228, PCR Tokyo 3412)', () => {
     expect(isConditionalRate('Registration · Trainee Accepted Abstract')).toBe(true)
     expect(isConditionalRate('Registration · Presenters [Physicians] · Early')).toBe(true)
     expect(isConditionalRate('Faculty of Public Health member')).toBe(false)
-    expect(matched(3228, 'Registrar')).toContain('Registration · Trainee Accepted Abstract')
+    expect(matched(3228, 'Registrar')).toEqual(['Registration · BSIR Trainee Member'])
+    expect(matched(3412, 'Consultant').some((l) => /Presenters/.test(l))).toBe(false)
     expect(gradePriceFrom('Registrar', tiersOf(3228))).toMatchObject({ min: 230, max: 230 })
     expect(gradePriceFrom('Consultant', tiersOf(3228))).toMatchObject({ min: 330, max: 330 })
     expect(gradePriceFrom('Allied Health', tiersOf(3228))).toMatchObject({ min: 210, max: 210 })

@@ -263,23 +263,11 @@ exports[`event check — highlighted rows per grade on 33 real events > matches 
       "Registration · Radiographer Member · Early Fee [EUR 560]",
       "Registration · Radiographer Member · Late Fee [EUR 670]",
     ],
-    "Core Trainee": [
-      "Registration · Young Trainee Member · Late Fee [EUR 720]",
-      "Registration · Young Trainee Non-Member · Late Fee [EUR 820]",
-    ],
-    "Foundation Doctor": [
-      "Registration · Young Trainee Member · Late Fee [EUR 720]",
-      "Registration · Young Trainee Non-Member · Late Fee [EUR 820]",
-    ],
     "Medical Student": [
       "Registration · Student · Opening Fee [EUR 90]",
     ],
     "Nurse": [
       "Registration · Nurse/Nurse Practitioner · Opening Fee [EUR 360]",
-    ],
-    "Registrar": [
-      "Registration · Young Trainee Member · Late Fee [EUR 720]",
-      "Registration · Young Trainee Non-Member · Late Fee [EUR 820]",
     ],
   },
   "3036 ESPID (12 tiers)": {},
@@ -643,19 +631,15 @@ exports[`event check — highlighted rows per grade on 33 real events > matches 
   },
   "599 RCEM (14 tiers)": {
     "Allied Health": [
-      "Abstract presenter · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days [GBP 630]",
       "Early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days [GBP 960]",
       "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days [GBP 810]",
     ],
     "Consultant": [
-      "Abstract presenter · Face-to-face · Member · Associate specialist / consultant · 1 day [GBP 300]",
-      "Abstract presenter · Face-to-face · Non-member · Associate specialist / consultant · 1 day [GBP 550]",
       "Standard (from 5 Jan 2027) · Virtual · Non-member · Associate specialist / consultant · 1 day [GBP 570]",
       "Standard (from 5 Jan 2027) · Virtual · Non-member · Associate specialist / consultant · 2 days [GBP 775]",
       "Super early bird · Virtual · Member · Associate specialist / consultant · 3 days [GBP 600]",
     ],
     "Core Trainee": [
-      "Abstract presenter · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days [GBP 630]",
       "Early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days [GBP 960]",
       "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days [GBP 810]",
     ],
@@ -670,12 +654,10 @@ exports[`event check — highlighted rows per grade on 33 real events > matches 
       "Super early bird · Virtual · Member · Student / foundation doctor / retired · 3 days [GBP 180]",
     ],
     "Nurse": [
-      "Abstract presenter · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days [GBP 630]",
       "Early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days [GBP 960]",
       "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days [GBP 810]",
     ],
     "Registrar": [
-      "Abstract presenter · Face-to-face · Member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days [GBP 630]",
       "Early bird · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 3 days [GBP 960]",
       "Standard (from 5 Jan 2027) · Face-to-face · Non-member · Trainee / SAS doctor / ACP / nurse / AHP · 2 days [GBP 810]",
     ],

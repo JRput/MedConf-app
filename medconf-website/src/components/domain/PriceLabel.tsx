@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 import { formatMoney } from '@/lib/format'
 import type { GradePrice } from '@/lib/grade-pricing'
 
-type NoteFields = Pick<GradePrice, 'memberMin' | 'nonMemberMin' | 'currency' | 'memberFree' | 'membersOnly' | 'someFree'>
+type NoteFields = Pick<GradePrice, 'memberMin' | 'nonMemberMin' | 'currency' | 'memberFree' | 'membersOnly' | 'someFree' | 'memberRate'>
 
 /**
  * The member / non-member detail of a grade price, in full (title + screen readers): "Member from £150 · non-member
@@ -15,6 +15,7 @@ export function gradePriceNote(gp: NoteFields): string | null {
   if (gp.memberFree) {
     return gp.nonMemberMin !== null ? `Members: free · non-member from ${formatMoney(gp.nonMemberMin, gp.currency)}` : 'Members: free'
   }
+  if (gp.memberRate) return 'Member rate (no non-member rate listed for this grade)'
   if (gp.memberMin === null || gp.nonMemberMin === null) return null
   return `Member from ${formatMoney(gp.memberMin, gp.currency)} · non-member from ${formatMoney(gp.nonMemberMin, gp.currency)}`
 }
@@ -26,6 +27,7 @@ export function gradePriceCaption(gp: NoteFields): string | null {
   if (gp.memberFree) {
     return gp.nonMemberMin !== null ? `Members free · non-member ${formatMoney(gp.nonMemberMin, gp.currency)}` : 'Members free'
   }
+  if (gp.memberRate) return 'Member rate'
   if (gp.memberMin === null || gp.nonMemberMin === null) return null
   return `Member ${formatMoney(gp.memberMin, gp.currency)} · non-member ${formatMoney(gp.nonMemberMin, gp.currency)}`
 }
