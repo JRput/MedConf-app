@@ -11,9 +11,7 @@ Part 1 (fee_rules, fixed here): a label / text ending in a deduction ("less the"
 refund; "nonrefundable" (one word) is a refund / admin charge like "non-refundable"; a card pre-authorisation hold is a
 deposit. Ticket labels stay tickets.
 
-Part 2 (remediator/explorer.py, NOT edited here - another review is open on that file): the flat sweep itself still
-returns those tiers; the proposed diff is in reports/pricing/q1_wrong_prices_20261214.md. The xfail tests below turn
-green when it lands.
+Part 2 (reader): closed by EV-P1 (2026-12-14) - the flat sweep no longer stores anything; see the end of this file.
 """
 import pytest
 
@@ -110,22 +108,20 @@ def test_stored_tier_static_reason_flags_the_stored_labels():
 
 # ------------------------------------------------------------------------------------------- part 2: the reader itself
 
-_XFAIL = pytest.mark.xfail(strict=True, reason="remediator/explorer.py flat sweep not changed in this ticket (another review "
-                                               "is open on that file); proposed diff in reports/pricing/"
-                                               "q1_wrong_prices_20261214.md")
+# EV-P1 (2026-12-14): the two strict-xfail tests that waited for a `_flat_text_price_sweep` deny-list fix are moot - that
+# sweep no longer feeds any stored tier (it stays callable only for the label_shift verdict and the repair / recheck tools,
+# test_ev_p1_flat_reader_off.py). What matters is that no STORING path reads these sentences; asserted below on every
+# remediator text route (external / registration / nav pages, fix_pricing, documents).
+
+CARD_HOLD = ("Registration pricing Full Access $1,899 Hall Only $800 Cancellations: A preauthorization hold of US $100 "
+             "will be placed on your card. You will be charged a nonrefundable fee of US $100 per cancellation.")
 
 
-@_XFAIL
-def test_flat_sweep_reads_no_tier_from_a_cancellation_policy():
-    from remediator.explorer import _flat_text_price_sweep
-    labels = [t["tier_label"] for t in _flat_text_price_sweep("Registration fees and cancellation. " + ACEP_FAQ)]
-    assert not any("less the" in x for x in labels), labels
-
-
-@_XFAIL
-def test_flat_sweep_reads_no_tier_from_a_card_hold_notice():
-    from remediator.explorer import _flat_text_price_sweep
-    text = ("Registration pricing Full Access $1,899 Hall Only $800 Cancellations: A preauthorization hold of US $100 "
-            "will be placed on your card. You will be charged a nonrefundable fee of US $100 per cancellation.")
-    labels = [t["tier_label"] for t in _flat_text_price_sweep(text)]
-    assert labels == ["Full Access", "Hall Only"], labels
+@pytest.mark.parametrize("text", ["Registration fees and cancellation. " + ACEP_FAQ, CARD_HOLD])
+def test_no_storing_text_path_reads_a_cancellation_or_card_hold_sentence(text):
+    from remediator.explorer import AuditTrail, _external_page_tiers, _tiers_from_document_text
+    from remediator.fixers.pricing import fix_pricing, labelled_fee_tiers
+    assert labelled_fee_tiers(text) == []
+    assert _external_page_tiers(text, None) == ([], "")
+    assert fix_pricing({"source_url": ""}, text, lambda p: None) == (None, None)
+    assert _tiers_from_document_text(text, AuditTrail()) == []

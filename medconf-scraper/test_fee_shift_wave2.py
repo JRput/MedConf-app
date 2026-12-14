@@ -127,9 +127,12 @@ M1 = {
 
 @pytest.mark.parametrize("text", list(M1))
 def test_stated_tiers(text):
+    """The verdict lets these pages through and the old text readers (kept for the verdict) read exactly the stated tiers.
+    EV-P1 (2026-12-14): only the line-form page is LABELLED FEE LINES; the running-text pages store nothing."""
     assert label_shift.text_readers_refused(text) is None, label_shift.text_readers_refused(text)
+    assert M1[text] in (_pairs(_text_pricing_sweep(text)), _pairs(_flat_text_price_sweep(text)))
     tiers, _how = _external_page_tiers(text, None)
-    assert _pairs(tiers) == M1[text]
+    assert _pairs(tiers) == (M1[text] if "\n" in text else set())
 
 
 def test_line_form_page_reads_whole_and_without_fragment_duplicates():
@@ -174,4 +177,6 @@ def test_clean_label():
 def test_lodging_qualifier_keeps_every_price():
     text = "Registration fees Consultant £270 for 2 nights Fellow £210 for 3 nights Student £20"
     assert label_shift.text_readers_refused(text) is None
-    assert {p for _l, p in _pairs(_external_page_tiers(text, None)[0])} == {270.0, 210.0, 20.0}
+    got = max(_pairs(_text_pricing_sweep(text)), _pairs(_flat_text_price_sweep(text)), key=len)   # the old pick
+    assert {p for _l, p in got} == {270.0, 210.0, 20.0}
+    assert _external_page_tiers(text, None) == ([], "")          # EV-P1: running text, no labelled fee line
