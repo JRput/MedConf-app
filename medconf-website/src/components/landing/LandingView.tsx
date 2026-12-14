@@ -3,7 +3,8 @@
 // The body of the public specialty and society pages (UX Brief E §5). Server component, no hooks. Built
 // ONLY from LandingEvent (lib/landing.ts: id, name, dates, city, country, format, type, society), so fees,
 // CPD points and deadlines cannot reach the page: they are never fetched. Each row links to the event's
-// public teaser page.
+// public teaser page. Ticket R-T4: at most the next 10 events; when the subject has more, LandingTeaser adds
+// five blurred placeholder rows and the sign-in card ("N more … events in the next 12 months — …").
 
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
@@ -13,6 +14,7 @@ import { groupByMonth, placeLine, type LandingEvent } from '@/lib/landing'
 import { FormatBadge } from '@/components/domain/FormatBadge'
 import { MayBeCancelledTag } from '@/components/domain/MayBeCancelledTag'
 import { LandingCta } from '@/components/landing/LandingCta'
+import { LandingTeaser } from '@/components/landing/LandingTeaser'
 
 const TYPE_LABEL: Record<string, string> = {
   conference: 'Conference',
@@ -40,6 +42,7 @@ export function LandingView({
   showSociety,
   jsonLd,
   related,
+  moreText = null,
 }: {
   heading: string
   /** Last breadcrumb label (the specialty or society). */
@@ -63,8 +66,14 @@ export function LandingView({
   /** Pre-serialised JSON-LD, or null when there is nothing to describe. */
   jsonLd: string | null
   related?: { title: string; links: Array<{ href: string; label: string }> }
+  /**
+   * The owner's sign-in sentence when the subject has more events than are listed (buildLandingModel.moreText);
+   * null when every event is listed (no blurred rows, the usual LandingCta).
+   */
+  moreText?: string | null
 }) {
   const groups = groupByMonth(events, today)
+  const teaser = !unavailable && groups.length > 0 && !!moreText
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-bg">
@@ -106,9 +115,12 @@ export function LandingView({
                 <section key={g.key} aria-labelledby={`month-${g.key}`} className="space-y-3">
                   <h2 id={`month-${g.key}`} className="flex flex-wrap items-baseline gap-x-3">
                     <span className="type-h3 text-fg-strong">{g.label}</span>
-                    <span className="text-[0.8125rem] text-fg-muted">
-                      {g.events.length} {g.events.length === 1 ? 'event' : 'events'}
-                    </span>
+                    {/* A per-month count of the first 10 rows would read as the month's total: only on a full list. */}
+                    {!teaser && (
+                      <span className="text-[0.8125rem] text-fg-muted">
+                        {g.events.length} {g.events.length === 1 ? 'event' : 'events'}
+                      </span>
+                    )}
                   </h2>
                   <ul className="overflow-hidden rounded-lg border border-border bg-surface">
                     {g.events.map((e) => {
@@ -154,10 +166,11 @@ export function LandingView({
                   </ul>
                 </section>
               ))}
+              {teaser && <LandingTeaser text={moreText!} next={directoryHref} />}
             </div>
           )}
 
-          <LandingCta next={pagePath} directoryHref={directoryHref} />
+          <LandingCta next={pagePath} directoryHref={directoryHref} teaserShown={teaser} />
 
           {related && related.links.length > 0 && (
             <nav aria-label={related.title} className="space-y-3 border-t border-border-subtle pt-6">

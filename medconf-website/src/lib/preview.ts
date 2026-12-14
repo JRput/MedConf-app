@@ -51,6 +51,13 @@ export interface HomePreview {
   }>
   specialties: Array<{ specialty: string; count: number }>
   societies: Array<{ society: string; count: number }>
+  /**
+   * Ticket R-T4 (migration 20261214000020): counts with the public landing pages' row rules (dated, not on-demand,
+   * upcoming or running, starting within 12 months, clinical), per RAW specialty value and per society code — the
+   * homepage tiles show these so a tile equals the total on the page it opens. Absent on an older database.
+   */
+  landing_specialties?: Array<{ specialty: string; count: number }>
+  landing_societies?: Array<{ society: string; count: number }>
 }
 
 export type EventPreview = PublicEventFields

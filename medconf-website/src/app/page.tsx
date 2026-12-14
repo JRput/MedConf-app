@@ -34,7 +34,7 @@ import { CLOSING_SOON_DAYS, homeStats, pickSocieties, relativeDaysLeft, relative
 import { fetchHomePreview, type HomePreview } from '@/lib/preview'
 import { BrowseTiles, type BrowseTile } from '@/components/home/BrowseTiles'
 import { HowItWorks } from '@/components/home/HowItWorks'
-import { societyPageFor, specialtyPagePath, landingSpecialty } from '@/lib/landing'
+import { societyPageFor, specialtyPagePath, landingSpecialty, landingTileCounts } from '@/lib/landing'
 
 export const revalidate = 3600
 
@@ -77,6 +77,12 @@ interface HomeData {
   societyCount: number
   societyCounts: Record<string, number>
   specialtyCounts: Record<string, number>
+  /**
+   * "Browse by" tile counts (ticket R-T4): the total the public specialty / society page shows (landing_events'
+   * rules: dated, upcoming, next 12 months). The hero chips keep specialtyCounts: they open the directory.
+   */
+  specialtyTileCounts: Record<string, number>
+  societyTileCounts: Record<string, number>
   onlineThisMonth: number
   freeCount: number | null
   closingTeaser: TeaserRow[]
@@ -96,6 +102,13 @@ const societyName = (code: string | null) => (code ? (societyInfo(code)?.name ??
 function fromPreview(p: HomePreview): HomeData {
   const specialtyCounts = sumByParent(p.specialties, (raw) => canonicalSpecialty(raw === 'unspecified' ? null : raw).parent)
   const societyCounts = Object.fromEntries(p.societies.map((x) => [x.society, x.count]))
+  // A database without the landing_* keys (before migration 20261214000020): the tiles keep the old counts.
+  const specialtyTileCounts = Array.isArray(p.landing_specialties)
+    ? landingTileCounts(p.landing_specialties, SPECIALTY_PARENTS.map((x) => x.slug))
+    : specialtyCounts
+  const societyTileCounts = Array.isArray(p.landing_societies)
+    ? Object.fromEntries(p.landing_societies.map((x) => [x.society, x.count]))
+    : societyCounts
   return {
     usedFixture: false,
     eventCount: p.counts.events,
@@ -103,6 +116,8 @@ function fromPreview(p: HomePreview): HomeData {
     societyCount: p.counts.societies,
     societyCounts,
     specialtyCounts,
+    specialtyTileCounts,
+    societyTileCounts,
     onlineThisMonth: p.counts.online_this_month,
     freeCount: null, // the preview carries no price facet; the chip shows no count
     closingTeaser: p.closing_soon.flatMap((e) => {
@@ -157,6 +172,9 @@ async function fromDirectReads(supabase: ReturnType<typeof createServerClient>):
     societyCount: Object.keys(societyCounts).length,
     societyCounts,
     specialtyCounts: facets?.specialty ?? {},
+    // Fallback path only (home_preview missing): the directory's own counts.
+    specialtyTileCounts: facets?.specialty ?? {},
+    societyTileCounts: societyCounts,
     onlineThisMonth: onlineThisMonth.page.total,
     freeCount: facets?.band.free ?? null,
     closingTeaser: closingRows.flatMap((e) => {
@@ -199,7 +217,7 @@ export default async function HomePage() {
   const data = preview.status === 'ok' ? fromPreview(preview.data) : await fromDirectReads(supabase)
   const sourceCount = data.sourceCount
 
-  const { usedFixture, eventCount, societyCount, societyCounts, specialtyCounts, closingTeaser, closingWithin14 } = data
+  const { usedFixture, eventCount, societyCount, specialtyCounts, closingTeaser, closingWithin14 } = data
 
   const rankedSpecialties = SPECIALTY_PARENTS.filter((p) => p.slug !== 'other' && p.slug !== NON_CLINICAL_SPECIALTY && (specialtyCounts[p.slug] ?? 0) > 0).sort(
     (a, b) => (specialtyCounts[b.slug] ?? 0) - (specialtyCounts[a.slug] ?? 0)
@@ -219,16 +237,22 @@ export default async function HomePage() {
     { label: 'Free', href: '/conferences?price=free', count: data.freeCount },
   ]
 
-  const specialtyTiles: BrowseTile[] = rankedSpecialties.slice(0, 12).map((p) => ({
+  // Tiles open the public page (signed out), so they count and rank by what that page totals (ticket R-T4).
+  const { specialtyTileCounts, societyTileCounts } = data
+  const tileSpecialties = SPECIALTY_PARENTS.filter(
+    (p) => p.slug !== 'other' && p.slug !== NON_CLINICAL_SPECIALTY && (specialtyTileCounts[p.slug] ?? 0) > 0
+  ).sort((a, b) => (specialtyTileCounts[b.slug] ?? 0) - (specialtyTileCounts[a.slug] ?? 0))
+
+  const specialtyTiles: BrowseTile[] = tileSpecialties.slice(0, 12).map((p) => ({
     label: p.label,
     href: `/conferences?specialty=${encodeURIComponent(p.slug)}`,
     // Signed out: the public specialty page (UX Brief E §5) instead of the sign-in gate.
     publicHref: landingSpecialty(p.slug) ? specialtyPagePath(p.slug) : null,
-    count: specialtyCounts[p.slug] ?? 0,
+    count: specialtyTileCounts[p.slug] ?? 0,
   }))
 
   const societyTiles: BrowseTile[] = pickSocieties(
-    Object.entries(societyCounts).map(([society, count]) => ({ society, count })),
+    Object.entries(societyTileCounts).map(([society, count]) => ({ society, count })),
     { featured: FEATURED_SOCIETIES, limit: 8 }
   ).map(({ society, count }) => ({
     label: society,
