@@ -2500,7 +2500,7 @@ def hold_cancel_notices(source_id: Any, items: List[Dict[str, Any]], live: int,
 def cancel_brake_context(source_id: Any) -> Dict[str, Any]:
     """Everything the decision reads for one source: {"live", "stored" (rows with a label), "idx" (held_index of field
     cancel_notice), "entries" (held label entries incl. decided), "error"}. Never raises."""
-    out: Dict[str, Any] = {"live": 0, "stored": [], "idx": {}, "entries": [], "error": None}
+    out: Dict[str, Any] = {"live": 0, "stored": [], "idx": {}, "entries": [], "error": None, "held_read": False}
     try:
         out["live"] = int(count_live_events(source_id) or 0)
     except Exception as e:  # noqa: BLE001 - 0 live = the strictest limit
@@ -2512,6 +2512,7 @@ def cancel_brake_context(source_id: Any) -> Dict[str, Any]:
             out["idx"] = quarantine.held_index(supabase, source_id=source_id, field=CANCEL_NOTICE_FIELD)
             out["entries"] = [e for e in quarantine.fetch_held(supabase, source_id=source_id, field=CANCEL_NOTICE_FIELD,
                                                                include_decided=True) if _cancel_hold_entry(e)]
+            out["held_read"] = True     # D4-R3 LOW: approvals known -> a take-down may spare them (else never take down)
     except Exception as e:  # noqa: BLE001
         out["error"] = f"stored labels / held labels unreadable ({type(e).__name__})"
     return out
@@ -2634,7 +2635,7 @@ def decide_cancel_notices(source_id: Any, items: List[Dict[str, Any]], writer: s
     rep = hold_cancel_notices(source_id, [{"conference_id": i["conference_id"], "notice": i["notice"],
                                            "booking_url": i.get("booking_url"), "title": i.get("name")}
                                           for i in plan["counted"]], plan["live"], writer=writer,
-                              keep_ids=plan["approved"], count=plan["count"], take_down=not bctx.get("error"))
+                              keep_ids=plan["approved"], count=plan["count"], take_down=not bctx.get("error") and bool(bctx.get("held_read")))
     sentences = list(rep.get("sentences") or []) or list(dict.fromkeys(cancel_notice_text(i["notice"]) for i in plan["counted"]))
     out["hold"] = {"n": plan["count"], "proposed": len(plan["counted"]), "standing": len(plan["standing"]),
                    "pending": len(plan["pending"]), "live": plan["live"], "limit": plan["limit"], "sentences": sentences,
