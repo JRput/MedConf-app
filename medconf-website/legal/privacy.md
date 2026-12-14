@@ -14,7 +14,10 @@ last_updated: "14 December 2026"
   - Any new data, supplier type, cookie or tracking: update this page and cookies.md in the same change and bump last_updated.
   - Still owed before launch: the operator's legal name must appear somewhere on the site (with a postal address — UK
     e-commerce rules). Once it does, add "MediCon is run by <name>" to section 1.
-  - Digest/reminder emails (opt-in, unsubscribe link) are covered since 5 Dec 2026 (UX Brief C). FUTURE: marketing emails, sponsored listings, ads, affiliate tracking.
+  - Digest/reminder emails (opt-in, unsubscribe link) are covered since 5 Dec 2026 (UX Brief C).
+  - Google / LinkedIn sign-in (UX Brief E §4, 14 Dec 2026): section 2 bullet + section 5 paragraph. Supabase Auth keeps the
+    provider's identity data (incl. a picture URL) in auth.users / auth.identities; the site never reads or copies it.
+    No new cookie: the PKCE code-verifier cookie and mc_next are already in cookies.md. FUTURE: marketing emails, sponsored listings, ads, affiliate tracking.
 -->
 
 # Privacy Policy
@@ -32,6 +35,7 @@ MediCon runs this website and is responsible for looking after your personal inf
 **Information you give us**
 
 - Your email address and password (your password is stored securely and we can never see it)
+- **If you choose to sign in with Google or LinkedIn:** the email address, name and account ID that Google or LinkedIn hold for you, and whether they have confirmed your email address. We use the name only to fill in the name step when you set up your profile, and you can change it there or in Settings. Google and LinkedIn also send a link to your profile picture: our sign-in system keeps it with your sign-in details, but we don't show it, copy it into your profile or use it. We never receive your Google or LinkedIn password, your contacts or connections, and we can't post anything on your behalf
 - Your name, specialty and grade, which you give us when you sign up and set up your profile. We use your name to greet you, and you can change it in Settings
 - If you choose to tell us: where you are based (a UK region, or a country outside the UK) and up to three more specialties you're interested in. Both are optional, and you can change or clear them in Settings. Site admins can read your home region, as they can already read your name and specialty
 - Whether you want the weekly digest and reminder emails (both are off unless you switch them on in Settings)
@@ -79,6 +83,8 @@ We don't sell your personal information.
 We use a small number of trusted service providers to run MediCon — for website hosting, our database and sign-in system, sending account emails, sending the weekly digest and reminder emails you opt into, analytics (Google Analytics, only if you accept) and AI tools that check event details. They only use your information to provide their service to us.
 
 For the digest and reminder emails, an email service provider receives your email address and the event details in the email so that it can deliver it. It acts for us under a data processing agreement and does not use your information for its own purposes.
+
+If you sign in with Google or LinkedIn, they know that you used your account to sign in to MediCon, and their own privacy policies cover what they do. We don't send them anything about how you use MediCon.
 
 Some of these providers are based outside the UK, including in the US. When that's the case, we make sure appropriate safeguards are in place to protect your information.
 

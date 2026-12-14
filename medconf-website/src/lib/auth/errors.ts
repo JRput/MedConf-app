@@ -2,6 +2,9 @@
 // Fixed copy for the short error codes /auth/callback puts in `?error=`.
 // The callback never forwards free text into a URL, so a crafted link cannot
 // display attacker-chosen wording on our pages. Unknown codes map to null.
+// Google / LinkedIn round-trip failures arrive as `?error=oauth_*&provider=<google|linkedin>` (lib/auth/oauth.ts) and
+// are mapped here too, so every auth page has one mapper.
+import { oauthErrorMessage } from '@/lib/auth/oauth'
 
 const MESSAGES: Record<string, string> = {
   verify_failed:
@@ -9,9 +12,10 @@ const MESSAGES: Record<string, string> = {
   expired: 'That reset link has expired or was already used. Request a new one below.',
 }
 
-export function authErrorMessage(code: string | null | undefined): string | null {
+export function authErrorMessage(code: string | null | undefined, provider?: string | null): string | null {
   if (!code) return null
-  return Object.prototype.hasOwnProperty.call(MESSAGES, code) ? MESSAGES[code] : null
+  if (Object.prototype.hasOwnProperty.call(MESSAGES, code)) return MESSAGES[code]
+  return oauthErrorMessage(code, provider)
 }
 
 export const CONFIRM_FIRST = 'Confirm your email before signing in.'

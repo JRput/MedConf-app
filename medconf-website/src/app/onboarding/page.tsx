@@ -35,6 +35,7 @@ import { AuthField } from '@/components/auth/AuthCard'
 import { validateFullName, FULL_NAME_MAX } from '@/lib/profile/validate-name'
 import { HomeRegionField } from '@/components/account/HomeRegionField'
 import { NO_HOME, saveHomePlace, type HomePlace } from '@/lib/profile/home-region'
+import { providerFullName } from '@/lib/auth/oauth'
 
 export default function OnboardingPage() {
   // useSearchParams needs a Suspense boundary for static prerender.
@@ -87,7 +88,10 @@ function OnboardingWizard() {
           router.push(dest)
           return
         }
-        if (data?.full_name) setFullName(data.full_name)
+        // Name step prefill: the saved name, else (Google / LinkedIn sign-up, UX Brief E §4) the provider's name. Only
+        // the name is read from the provider's metadata; nothing else it sends is used or stored.
+        const prefill = data?.full_name || providerFullName(user.user_metadata)
+        if (prefill) setFullName(prefill)
         if (data?.specialty) setSpecialtySlug(data.specialty)
         if (data?.role) setGrade(data.role)
         setLoadingProfile(false)
