@@ -19,6 +19,8 @@ import { SpecialtyAlertToggle } from '@/components/settings/SpecialtyAlertToggle
 import { DeleteAccountSection } from '@/components/settings/DeleteAccountSection'
 import { AutoReminderToggles } from '@/components/settings/AutoReminderToggles'
 import { EmailToggles } from '@/components/settings/EmailToggles'
+import { SavedSearchesSection } from '@/components/settings/SavedSearchesSection'
+import { FollowedSocietiesSection } from '@/components/settings/FollowedSocietiesSection'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
 import { EMAIL_ERROR, emailPrefsFromRow, emailStatus, saveEmailPref, type EmailColumn, type EmailPrefs } from '@/lib/email/status'
 import {
@@ -167,7 +169,7 @@ export default function SettingsPage() {
       setAlertsError(SPECIALTY_ALERT_ERROR)
       return
     }
-    setAlertsStatus(next ? 'Specialty alerts are on.' : 'Specialty alerts are off.')
+    setAlertsStatus(next ? 'New-event alerts are on.' : 'New-event alerts are off.')
   }
 
   const handleDeleteAccount = async () => {
@@ -279,11 +281,23 @@ export default function SettingsPage() {
             />
             <Separator />
             <p className="type-small text-fg-muted">
-              In-app notifications for saved-event reminders and specialty alerts are on by default — see the bell icon. Emails are
+              In-app notifications for saved-event reminders and new-event alerts are on by default — see the bell icon. Emails are
               off unless you switch them on above.
             </p>
           </div>
         </AccountSection>
+
+        <div id="followed-societies" className="scroll-mt-20">
+          <AccountSection title="Societies you follow">
+            <FollowedSocietiesSection />
+          </AccountSection>
+        </div>
+
+        <div id="saved-searches" className="scroll-mt-20">
+          <AccountSection title="Saved searches">
+            {user && <SavedSearchesSection userId={user.id} />}
+          </AccountSection>
+        </div>
 
         <Separator />
 

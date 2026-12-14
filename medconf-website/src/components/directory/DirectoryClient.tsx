@@ -11,6 +11,7 @@ import { ActiveFilterChips } from './ActiveFilterChips'
 import { FilterSidebar } from './FilterSidebar'
 import { FilterSheet } from './FilterSheet'
 import { SortMenu } from './SortMenu'
+import { SaveSearchButton } from './SaveSearchButton'
 import { ResultsList } from './ResultsList'
 import { Pagination } from './Pagination'
 import { CommandPalette } from './CommandPalette'
@@ -154,7 +155,10 @@ export function DirectoryClient({
               <FilterSheet filters={filters} facets={data.facets} activeCount={activeFilterCount} onChange={patch} onClearAll={clearAll} />
               <ActiveFilterChips filters={filters} onChange={patch} />
             </div>
-            <SortMenu value={filters.sort} hasQuery={!!filters.q.trim()} onChange={(sort: DirectorySort) => patch({ sort })} />
+            <div className="flex flex-wrap items-center gap-2">
+              <SaveSearchButton filters={filters} />
+              <SortMenu value={filters.sort} hasQuery={!!filters.q.trim()} onChange={(sort: DirectorySort) => patch({ sort })} />
+            </div>
           </div>
 
           {signedOut ? (

@@ -29,6 +29,8 @@ import { EventSidebar } from '@/components/event/EventSidebar'
 import { AbstractsBlock } from '@/components/event/AbstractsBlock'
 import { OrganiserBlock } from '@/components/event/OrganiserBlock'
 import { HeaderAttribution } from '@/components/event/HeaderAttribution'
+import { FollowButton } from '@/components/societies/FollowButton'
+import { societyInfo } from '@/lib/taxonomy/societies'
 import { RelatedEvents } from '@/components/event/RelatedEvents'
 import { EventJsonLd } from '@/components/event/EventJsonLd'
 import { EventTypeBadge } from '@/components/domain/EventTypeBadge'
@@ -288,6 +290,8 @@ export default async function ConferenceDetailPage({
                 <EventTypeBadge type={c.event_type} isFlagship={c.is_flagship} isOnDemand={c.is_on_demand} />
                 {c.event_format && <FormatBadge format={c.event_format} />}
                 <HeaderAttribution organiserName={c.organiser_name} society={society} />
+                {/* Brief E §3: follow the listing society (signed-in page; renders nothing for 'Community'). */}
+                {society && <FollowButton code={society} name={societyInfo(society)?.name ?? society} next={`/conferences/${c.id}`} size="xs" />}
               </div>
               <h1 className="type-h1 text-fg-strong">{c.conference_name}</h1>
               {/* D3-T2: a cancellation notice on the organiser's page never archives the event; it is flagged here.

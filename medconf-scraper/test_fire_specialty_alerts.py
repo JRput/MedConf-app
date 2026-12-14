@@ -30,6 +30,8 @@ class Q:
             return Resp([{"id": u["id"], "email_new_conferences": True} for u in self.db.users])
         if self.table == "user_profiles":
             return Resp(self.db.users)
+        if self.table in ("user_follows", "saved_searches", "notifications"):  # UX brief E section 3 (covered by test_e3_alerts.py)
+            return Resp([])
         self.db.conf_queries.append(self.calls)
         a, b = self.rng
         return Resp(self.db.conferences[a:b + 1])

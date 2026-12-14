@@ -186,6 +186,12 @@ export interface NotificationItem {
   conference_id: number | null
   /** Ids a batched specialty alert advertises; null/absent on every other row. */
   conference_ids?: number[] | null
+  /**
+   * Sections of a batched new-events alert (UX Brief E §3, fire_specialty_alerts.py): specialty, societies you
+   * follow, saved searches. Absent before migration 20261214000000 and on every other row. Read through
+   * parseNotificationSections() (lib/notifications.ts), never trusted as-is.
+   */
+  sections?: unknown
   reminder_id: string | null
   read_at: string | null
   created_at: string

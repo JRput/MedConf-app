@@ -1,0 +1,152 @@
+{
+  "_comment": "Shared by src/lib/__tests__/saved-search-vectors.test.ts (TypeScript: directoryFilterSpec + savedSearchProblem) and medconf-scraper/test_e3_alerts.py (Python port in fire_specialty_alerts.py). Every supported query must produce exactly `spec` on both sides (an op value {\"$parents\": [...]} stands for the raw specialty values of those taxonomy parents, compared as a sorted list); every unsupported query must be refused with `problem` on both sides. `today` anchors date presets and the early-bird window. UX Brief E §3, E3.2.",
+  "today": "2026-12-14",
+  "wire": {
+    "_comment": "The decoded query parameters each client library (postgrest-js on the website, postgrest-py in the job) sends for this saved search, after `select`, in order.",
+    "query": "q=heart+failure&format=in_person&type=conference%2Ccourse&region=London&scope=uk&price=100-300&society=BCS%2CResus+Council+UK&cpd=1&earlybird=1&datePreset=this-month",
+    "params": [
+      ["event_format", "in.(in_person)"],
+      ["event_type", "in.(conference,course)"],
+      ["or", "(region.in.(\"London\"),location_regions.ov.{\"London\"})"],
+      ["place_scope", "eq.uk"],
+      ["is_non_clinical", "eq.false"],
+      ["society", "in.(BCS,Resus Council UK)"],
+      ["cpd_accredited", "eq.true"],
+      ["next_early_bird_deadline", "gte.2026-12-14"],
+      ["next_early_bird_deadline", "lte.2026-12-28"],
+      ["start_date", "lte.2026-12-31"],
+      ["or", "(end_date.gte.2026-12-14,and(end_date.is.null,start_date.gte.2026-12-14))"],
+      ["price_band", "eq.100-300"],
+      ["search_vector", "wfts(english).heart failure"]
+    ]
+  },
+  "supported": [
+    {
+      "name": "one specialty",
+      "query": "specialty=oncology",
+      "spec": [["in", "specialty", {"$parents": ["oncology"]}], ["eq", "is_non_clinical", false]]
+    },
+    {
+      "name": "two specialties",
+      "query": "specialty=oncology%2Ccardiology",
+      "spec": [["in", "specialty", {"$parents": ["oncology", "cardiology"]}], ["eq", "is_non_clinical", false]]
+    },
+    {
+      "name": "search text only",
+      "query": "q=immunotherapy",
+      "spec": [["eq", "is_non_clinical", false], ["fts", "search_vector", "immunotherapy"]]
+    },
+    {
+      "name": "search text with a space and a non-ASCII letter (percent-encoded)",
+      "query": "q=caf%C3%A9+heart",
+      "spec": [["eq", "is_non_clinical", false], ["fts", "search_vector", "café heart"]]
+    },
+    {
+      "name": "societies",
+      "query": "society=ESMO%2CASCO",
+      "spec": [["eq", "is_non_clinical", false], ["in", "society", ["ESMO", "ASCO"]]]
+    },
+    {
+      "name": "society code with a space",
+      "query": "society=Resus+Council+UK",
+      "spec": [["eq", "is_non_clinical", false], ["in", "society", ["Resus Council UK"]]]
+    },
+    {
+      "name": "format and type",
+      "query": "format=online%2Chybrid&type=course",
+      "spec": [["in", "event_format", ["online", "hybrid"]], ["in", "event_type", ["course"]], ["eq", "is_non_clinical", false]]
+    },
+    {
+      "name": "regions (or filter, quoted)",
+      "query": "region=London%2CScotland",
+      "spec": [["or", "region.in.(\"London\",\"Scotland\"),location_regions.ov.{\"London\",\"Scotland\"}"], ["eq", "is_non_clinical", false]]
+    },
+    {
+      "name": "region value with a double quote and a backslash is escaped",
+      "query": "region=O%22Brien%5Cx",
+      "spec": [["or", "region.in.(\"O\\\"Brien\\\\x\"),location_regions.ov.{\"O\\\"Brien\\\\x\"}"], ["eq", "is_non_clinical", false]]
+    },
+    {
+      "name": "scope and price band",
+      "query": "scope=uk&price=under-100",
+      "spec": [["eq", "place_scope", "uk"], ["eq", "is_non_clinical", false], ["eq", "price_band", "under-100"]]
+    },
+    {
+      "name": "international countries",
+      "query": "scope=international&countries=France%2CSpain",
+      "spec": [["eq", "place_scope", "international"], ["in", "country", ["France", "Spain"]], ["eq", "is_non_clinical", false]]
+    },
+    {
+      "name": "non-clinical included",
+      "query": "specialty=leadership-management&nonclinical=1",
+      "spec": [["in", "specialty", {"$parents": ["leadership-management"]}]]
+    },
+    {
+      "name": "CPD and abstracts open",
+      "query": "cpd=1&abstractsOpen=1",
+      "spec": [["eq", "is_non_clinical", false], ["eq", "cpd_accredited", true], ["eq", "abstract_open", true]]
+    },
+    {
+      "name": "early bird ending soon (14-day window from today)",
+      "query": "specialty=cardiology&earlybird=1",
+      "spec": [["in", "specialty", {"$parents": ["cardiology"]}], ["eq", "is_non_clinical", false], ["gte", "next_early_bird_deadline", "2026-12-14"], ["lte", "next_early_bird_deadline", "2026-12-28"]]
+    },
+    {
+      "name": "date preset this month",
+      "query": "datePreset=this-month&specialty=oncology",
+      "spec": [["in", "specialty", {"$parents": ["oncology"]}], ["eq", "is_non_clinical", false], ["lte", "start_date", "2026-12-31"], ["or", "end_date.gte.2026-12-14,and(end_date.is.null,start_date.gte.2026-12-14)"]]
+    },
+    {
+      "name": "date preset next 3 months (to the end of the second following month)",
+      "query": "q=sepsis&datePreset=next-3-months",
+      "spec": [["eq", "is_non_clinical", false], ["lte", "start_date", "2027-02-28"], ["or", "end_date.gte.2026-12-14,and(end_date.is.null,start_date.gte.2026-12-14)"], ["fts", "search_vector", "sepsis"]]
+    },
+    {
+      "name": "date preset this year",
+      "query": "datePreset=this-year&society=RCP",
+      "spec": [["eq", "is_non_clinical", false], ["in", "society", ["RCP"]], ["lte", "start_date", "2026-12-31"], ["or", "end_date.gte.2026-12-14,and(end_date.is.null,start_date.gte.2026-12-14)"]]
+    },
+    {
+      "name": "explicit dates",
+      "query": "dateFrom=2027-01-01&dateTo=2027-03-31&type=conference",
+      "spec": [["in", "event_type", ["conference"]], ["eq", "is_non_clinical", false], ["lte", "start_date", "2027-03-31"], ["or", "end_date.gte.2027-01-01,and(end_date.is.null,start_date.gte.2027-01-01)"]]
+    },
+    {
+      "name": "start date only",
+      "query": "dateFrom=2027-05-01&specialty=paediatrics",
+      "spec": [["in", "specialty", {"$parents": ["paediatrics"]}], ["eq", "is_non_clinical", false], ["or", "end_date.gte.2027-05-01,and(end_date.is.null,start_date.gte.2027-05-01)"]]
+    },
+    {
+      "name": "everything at once (order of the operations is the directory's)",
+      "query": "q=heart+failure&format=in_person&type=conference%2Ccourse&specialty=cardiology&region=London&scope=uk&price=100-300&society=BCS&cpd=1",
+      "spec": [["in", "event_format", ["in_person"]], ["in", "event_type", ["conference", "course"]], ["in", "specialty", {"$parents": ["cardiology"]}], ["or", "region.in.(\"London\"),location_regions.ov.{\"London\"}"], ["eq", "place_scope", "uk"], ["eq", "is_non_clinical", false], ["in", "society", ["BCS"]], ["eq", "cpd_accredited", true], ["eq", "price_band", "100-300"], ["fts", "search_vector", "heart failure"]]
+    }
+  ],
+  "unsupported": [
+    {"name": "empty", "query": "", "problem": "bad_query"},
+    {"name": "leading question mark", "query": "?specialty=oncology", "problem": "bad_query"},
+    {"name": "raw non-ASCII", "query": "q=café", "problem": "bad_query"},
+    {"name": "raw space", "query": "q=heart failure", "problem": "bad_query"},
+    {"name": "unknown format value (the directory would drop it and widen the search)", "query": "format=virtual", "problem": "bad_value"},
+    {"name": "unknown type value", "query": "type=webinar", "problem": "bad_value"},
+    {"name": "unknown specialty slug", "query": "specialty=not-a-specialty", "problem": "bad_value"},
+    {"name": "one good and one unknown specialty", "query": "specialty=oncology%2Cnot-a-specialty", "problem": "bad_value"},
+    {"name": "legacy price bucket", "query": "price=under-300", "problem": "bad_value"},
+    {"name": "price any", "query": "price=any&specialty=oncology", "problem": "bad_value"},
+    {"name": "bad scope", "query": "scope=europe", "problem": "bad_value"},
+    {"name": "bad preset", "query": "datePreset=next-week", "problem": "bad_value"},
+    {"name": "malformed date", "query": "dateFrom=2027-1-1", "problem": "bad_value"},
+    {"name": "flag not 1", "query": "cpd=true", "problem": "bad_value"},
+    {"name": "sort is not part of a saved search", "query": "specialty=oncology&sort=newest", "problem": "unknown_param"},
+    {"name": "page is not part of a saved search", "query": "specialty=oncology&page=2", "problem": "unknown_param"},
+    {"name": "legacy country param", "query": "country=uk", "problem": "unknown_param"},
+    {"name": "legacy maxPrice param", "query": "maxPrice=100", "problem": "unknown_param"},
+    {"name": "fixture param", "query": "specialty=oncology&fixture=1", "problem": "unknown_param"},
+    {"name": "repeated key", "query": "specialty=oncology&specialty=cardiology", "problem": "repeated_param"},
+    {"name": "empty value", "query": "specialty=", "problem": "empty_value"},
+    {"name": "search text of spaces only", "query": "q=+", "problem": "empty_value"},
+    {"name": "trailing comma", "query": "format=online%2C", "problem": "empty_value"},
+    {"name": "preset with explicit dates", "query": "datePreset=this-month&dateFrom=2027-01-01", "problem": "preset_with_dates"},
+    {"name": "only the non-clinical switch (would match everything)", "query": "nonclinical=1", "problem": "no_filter"}
+  ]
+}

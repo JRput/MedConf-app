@@ -229,7 +229,7 @@ function NotificationRow({ item, liveEvents, onClick }: { item: DisplayNotificat
             {more > 0 && ` + ${more} more`}
           </p>
         ) : (
-          item.body && <p className="mt-0.5 type-small text-fg-muted">{item.body}</p>
+          item.body && <p className="mt-0.5 type-small whitespace-pre-line text-fg-muted">{item.body}</p>
         )}
         <p className="mt-1 type-caption text-fg-subtle">{relativeTime(item.created_at)}</p>
       </div>
