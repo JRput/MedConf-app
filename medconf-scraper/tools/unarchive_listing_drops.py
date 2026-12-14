@@ -354,7 +354,7 @@ def check_pages(client, days: int, sources, apply: bool, out=print, fetch=None, 
                     labels.append({"ctx": ctx, "conference_id": r["id"], "notice": notices[r["id"]],
                                    "booking_url": own_url(r), "stored": "unknown", "name": r.get("conference_name")})
             # D4-BRK FIX1 (M2): the restored rows' labels go through the same per-source decision as the nightly read
-            # (database.decide_cancel_notices: more than 3 / 20 % of live, counting same-sentence labels already shown or
+            # (database.decide_cancel_notices: more than 3 labels, counting same-sentence labels already shown or
             # held) - the restores themselves are unchanged; only the labels may be held
             decide = getattr(db, "decide_cancel_notices", None)
             if labels and decide is not None:

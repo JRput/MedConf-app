@@ -68,7 +68,7 @@ def test_p3_purge_still_purges_non_label_copies(monkeypatch):
 
 # P4 NEW-2: weekly-rotation drip where only held rows + one new row read
 def test_p4_drip_rotation_with_held_reread(monkeypatch):
-    sb = world(monkeypatch, live=20)                     # limit = min(3, 4) = 3
+    sb = world(monkeypatch, live=20)                     # limit = 3 (flat, R-T3)
     run(sb, [(i, NOTE) for i in (1, 2, 3, 4)])            # trip
     for night, new in enumerate((5, 6, 7)):
         scraper.CANCEL_NOTICE_HOLDS.clear()

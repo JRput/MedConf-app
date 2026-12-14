@@ -24,7 +24,7 @@ a future date) is closed as 'superseded', not left open; reject on such a row cl
 identical to an older open one (parallel workers) is closed as 'superseded' by approve / reject --apply. `list` is read only.
 
 D4-BRK (owner 2026-12-14): the cancellation-label brake holds a run's "may be cancelled" labels when one source would show
-them on more than 3 events, or more than 20 % of its live events, in one run (a possible site-wide notice). Each held label is
+them on more than 3 events in one run (a possible site-wide notice). Each held label is
 an entry of field cancel_notice (reason cancel_notice_held, its own group per row). Release them with
     ./.venv/bin/python tools/held_changes.py approve --source N --field cancel_notice [--apply]
 which writes each label as the nightly read would have (the column + its 'cancel_notice_kept' flag), compare-and-swapped on
