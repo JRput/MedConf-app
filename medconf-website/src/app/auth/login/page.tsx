@@ -9,12 +9,16 @@ import { Button } from '@/components/ui/button'
 import { authErrorMessage, isUnconfirmedError, mapAuthError } from '@/lib/auth/errors'
 import { resolveNext } from '@/lib/auth/gate'
 import { AuthCard, AuthError, AuthField, AuthTerms } from '@/components/auth/AuthCard'
+import { SocialSignIn } from '@/components/auth/SocialSignIn'
+import { enabledProviders, socialPasswordHint } from '@/lib/auth/oauth'
 
 // Auth behaviour is unchanged from the pre-W5 page: useAuth().signIn, the
 // error message straight from Supabase, and a push to /conferences on
 // success (now to the validated ?next=, default /conferences). Only the presentation moved onto the design system — plus
 // per-field validation messages in place of the single "Please fill in all
-// fields" banner.
+// fields" banner. UX Brief E §4: "Continue with Google / LinkedIn" above the
+// form when their flags are on (SocialSignIn); the terms notice then sits under
+// those buttons, before either way of signing in.
 export default function LoginPage() {
   // useSearchParams needs a Suspense boundary for static prerender.
   return (
@@ -31,7 +35,10 @@ function LoginForm() {
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   // /auth/callback sends failures here as ?error=<code>; unknown codes render nothing.
   const searchParams = useSearchParams()
-  const urlError = authErrorMessage(searchParams.get('error')) ?? ''
+  // Google / LinkedIn failures come back as ?error=oauth_*&provider= (fixed copy only, lib/auth/oauth.ts).
+  const providers = enabledProviders()
+  const urlError = authErrorMessage(searchParams.get('error'), searchParams.get('provider'), providers) ?? ''
+  const [wrongPassword, setWrongPassword] = useState(false)
   const nextPath = resolveNext(searchParams)
   const rawNext = searchParams.get('next')
   const [localError, setLocalError] = useState<string | null>(null)
@@ -39,7 +46,10 @@ function LoginForm() {
   const error = localError ?? urlError
   const setError = (m: string) => {
     setLocalError(m)
-    if (!m) setUnconfirmed(false)
+    if (!m) {
+      setUnconfirmed(false)
+      setWrongPassword(false)
+    }
   }
   const [loading, setLoading] = useState(false)
   const safeRawNext = rawNext && nextPath === rawNext ? rawNext : ''
@@ -68,6 +78,8 @@ function LoginForm() {
     if (error) {
       setError(mapAuthError(error.message))
       setUnconfirmed(isUnconfirmedError(error.message))
+      // An OAuth-only account has no password: say how to get in, without saying whether the account exists.
+      setWrongPassword(error.message.toLowerCase().includes('invalid login credentials'))
       setLoading(false)
       return
     }
@@ -98,6 +110,7 @@ function LoginForm() {
         </>
       }
     >
+      <SocialSignIn from="login" next={safeRawNext} providers={providers} />
       <form onSubmit={handleLogin} noValidate className="space-y-4">
         <AuthField
           id="email"
@@ -130,6 +143,9 @@ function LoginForm() {
         />
 
         {error && <AuthError message={error} />}
+        {wrongPassword && socialPasswordHint(providers) && (
+          <p className="text-[0.8125rem] leading-relaxed text-fg-muted">{socialPasswordHint(providers)}</p>
+        )}
         {unconfirmed && (
           <Link href={resendHref} className="flex min-h-11 items-center text-[0.8125rem] font-medium text-brand-text hover:underline lg:block lg:min-h-0">
             Resend confirmation email
@@ -140,7 +156,7 @@ function LoginForm() {
           {loading ? 'Signing in…' : 'Sign in'}
         </Button>
 
-        <AuthTerms />
+        {providers.length === 0 && <AuthTerms />}
       </form>
     </AuthCard>
   )

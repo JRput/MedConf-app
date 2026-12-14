@@ -8,7 +8,8 @@ import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { setNextCookie } from '@/lib/auth/next-cookie'
 import { CONFIRM_FIRST } from '@/lib/auth/errors'
-import { signUpHref } from '@/lib/auth/urls'
+import { signInHref, signUpHref } from '@/lib/auth/urls'
+import { enabledProviders, existingAccountHint } from '@/lib/auth/oauth'
 import { AuthCard, AuthError, AuthField } from '@/components/auth/AuthCard'
 
 const COOLDOWN_SECONDS = 60
@@ -44,6 +45,7 @@ export function VerifyPanel({
   }, [cooldown])
 
   const known = initialEmail.length > 0
+  const fromSignUp = known && !reason
   const target = (known ? initialEmail : email).trim()
 
   const handleResend = async (e: React.FormEvent) => {
@@ -120,6 +122,15 @@ export function VerifyPanel({
           Nothing after a few minutes? Check your spam or quarantine folder. NHS mail filters are strict.
         </p>
       </div>
+      {/* Only straight after sign-up (address known, no reason): unconfirmed / expired users need the Resend button, not "sign in instead". */}
+      {fromSignUp && (
+        <p className="mt-3 text-[0.8125rem] leading-relaxed text-fg-muted">
+          {existingAccountHint(enabledProviders())}{' '}
+          <Link href={signInHref(next)} className="font-medium text-brand-text hover:underline max-lg:inline-flex max-lg:min-h-11 max-lg:items-center">
+            Sign in
+          </Link>
+        </p>
+      )}
 
       <form onSubmit={handleResend} noValidate className="mt-4 space-y-3">
         {!known && (

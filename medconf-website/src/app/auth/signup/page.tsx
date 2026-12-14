@@ -11,6 +11,8 @@ import { resolveNext } from '@/lib/auth/gate'
 import { mapAuthError } from '@/lib/auth/errors'
 import { clearNextCookie, setNextCookie } from '@/lib/auth/next-cookie'
 import { AuthCard, AuthError, AuthField, AuthTerms } from '@/components/auth/AuthCard'
+import { SocialSignIn } from '@/components/auth/SocialSignIn'
+import { enabledProviders, oauthErrorMessage } from '@/lib/auth/oauth'
 
 // Auth behaviour is unchanged from the pre-W5 page: useAuth().signUp (which
 // sets emailRedirectTo /auth/callback), the same 8-character minimum, and a
@@ -41,7 +43,12 @@ function SignUpForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
-  const [error, setError] = useState('')
+  const [localError, setError] = useState<string | null>(null)
+  // A failed Google / LinkedIn round trip started here comes back as ?error=oauth_*&provider= (fixed copy only).
+  // Only oauth_* codes of an ENABLED provider: this page showed no ?error= text before §4 and still shows none with the flags off.
+  const providers = enabledProviders()
+  const urlError = oauthErrorMessage(searchParams.get('error'), searchParams.get('provider'), providers) ?? ''
+  const error = localError ?? urlError
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -109,6 +116,7 @@ function SignUpForm() {
         </>
       }
     >
+      <SocialSignIn from="signup" next={nextPath} providers={providers} />
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <AuthField
           id="email"
@@ -145,7 +153,7 @@ function SignUpForm() {
           {loading ? 'Creating account…' : 'Create account'}
         </Button>
 
-        <AuthTerms variant="signup" />
+        {providers.length === 0 && <AuthTerms variant="signup" />}
       </form>
     </AuthCard>
   )

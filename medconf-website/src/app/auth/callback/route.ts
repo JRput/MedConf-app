@@ -29,12 +29,22 @@
 // Landing on /onboarding with no `next`: a valid same-device `mc_next` cookie
 // (set at signup) is forwarded as /onboarding?next=. The cookie is cleared by
 // onboarding on completion, not here (a verified user may still be mid-wizard).
+//
+// Google / LinkedIn (UX Brief E §4): the OAuth round trip comes back here as
+// ?via=<google|linkedin>&from=<login|signup>[&next=] plus either ?code= (PKCE,
+// handled exactly like an email `code` link: landingFor(null) sends the user
+// through /onboarding?next=, which forwards a completed profile straight on and
+// shows a new user the wizard with the name prefilled from the provider) or
+// ?error=&error_code=&error_description=. With `via` set, a failure goes back
+// to the page the user started on as ?error=oauth_*&provider=<via>[&next=]
+// (fixed copy in lib/auth/oauth.ts); the description is logged as a code only.
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import type { EmailOtpType } from '@supabase/supabase-js'
 import { safeNextPath } from '@/lib/auth/password'
 import { landingFor } from '@/lib/auth/gate'
+import { oauthErrorPath, oauthFailureCode, parseFrom, parseProvider } from '@/lib/auth/oauth'
 
 const OTP_TYPES: readonly EmailOtpType[] = ['signup', 'email', 'recovery', 'email_change', 'magiclink', 'invite']
 
@@ -58,12 +68,22 @@ export async function GET(request: NextRequest) {
       new URL(isRecovery ? '/auth/forgot-password?error=expired' : '/auth/verify?reason=expired', requestUrl)
     )
 
+  // Set only by our own OAuth redirectTo; anything else is treated as an email link.
+  const via = parseProvider(params.get('via'))
+  const oauthFailure = (input: Parameters<typeof oauthFailureCode>[0]) => {
+    const failCode = oauthFailureCode(input)
+    console.error('OAuth callback failed:', via, failCode)
+    return NextResponse.redirect(new URL(oauthErrorPath(parseFrom(params.get('from')), via!, failCode, params.get('next')), requestUrl))
+  }
+
   if (error) {
+    if (via) return oauthFailure({ error, errorCode: params.get('error_code'), description: errorDescription })
     console.error('Auth callback error:', error, errorDescription)
     return failure()
   }
 
   if (!code && !(tokenHash && type)) {
+    if (via) return oauthFailure({})
     return NextResponse.redirect(new URL('/auth/login', requestUrl))
   }
 
@@ -88,6 +108,10 @@ export async function GET(request: NextRequest) {
     : await supabase.auth.verifyOtp({ type: type!, token_hash: tokenHash! })
 
   if (authError) {
+    if (via) {
+      const e = authError as { code?: string; name?: string; message?: string }
+      return oauthFailure({ errorCode: e.code ?? null, name: e.name ?? null, description: e.message ?? null })
+    }
     console.error('Auth callback failed:', authError)
     // A PKCE recovery link opened on a different device arrives as ?code= with
     // no `type`; the reset destination tells us it was a recovery attempt.
