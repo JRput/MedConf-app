@@ -74,9 +74,17 @@ export async function fetchLiveEvents(client: EventsClient, ids: number[]): Prom
  * is rewritten (singular when 1); anything else is returned untouched.
  */
 const TITLE_SHAPE = /^(\d+)( new .+?)\s(conferences?|events?|courses?|workshops?)$/i
+/** The batched alert with several sections (UX Brief E §3): "N new events for you". */
+const FOR_YOU_SHAPE = /^(\d+) new (conferences?|events?|courses?|workshops?) for you$/i
 export function rewriteTitleWithLiveCount(title: string, liveCount: number): string {
+  if (liveCount < 1) return title
+  const f = FOR_YOU_SHAPE.exec(title)
+  if (f) {
+    const noun = f[2].toLowerCase().replace(/s$/, '')
+    return `${liveCount} new ${liveCount === 1 ? noun : `${noun}s`} for you`
+  }
   const m = TITLE_SHAPE.exec(title)
-  if (!m || liveCount < 1) return title
+  if (!m) return title
   const noun = m[3].toLowerCase().replace(/s$/, '')
   return `${liveCount}${m[2]} ${liveCount === 1 ? noun : `${noun}s`}`
 }

@@ -10,7 +10,7 @@ import type { NotificationItem } from '@/lib/types'
 import { AccountContainer, AccountPageHeader, AccountEmptyState } from '@/components/account/AccountPageHeader'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { notificationHref } from '@/lib/notifications'
+import { notificationHref, notificationSectionHref, notificationSectionTitle, parseNotificationSections } from '@/lib/notifications'
 import { displayTitle, fetchLiveEvents, filterLiveNotifications, referencedConferenceIds, type DisplayNotification, type LiveEvent } from '@/lib/notifications/live-filter'
 
 const MAX_LINKED_EVENTS = 5
@@ -158,6 +158,8 @@ function Row({ item, liveEvents, onClick }: { item: DisplayNotification; liveEve
   const named = (item.liveConferenceIds ?? []).map((id) => liveEvents.get(id)).filter((e): e is LiveEvent => !!e)
   const shown = named.slice(0, MAX_LINKED_EVENTS)
   const more = (item.liveConferenceIds?.length ?? 0) - shown.length
+  // Batched new-events alert (UX Brief E §3): one link per section (specialty / societies / saved search).
+  const sections = item.type === 'new_in_specialty' ? parseNotificationSections(item.sections) : []
 
   return (
     <div
@@ -172,6 +174,22 @@ function Row({ item, liveEvents, onClick }: { item: DisplayNotification; liveEve
         <Link href={href} onClick={onClick} className="block rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-lg:after:absolute max-lg:after:inset-0 max-lg:after:content-['']">
           <p className={cn('text-[0.875rem] leading-snug', unread ? 'font-medium text-fg-strong' : 'text-fg')}>{displayTitle(item)}</p>
         </Link>
+        {sections.length > 1 && (
+          <ul className="mt-1 space-y-0.5" aria-label="Sections">
+            {sections.map((sec, i) => (
+              <li key={`${sec.kind}-${i}`} className="type-small text-fg-muted">
+                <Link
+                  href={notificationSectionHref(sec)}
+                  onClick={onClick}
+                  className="inline-flex min-h-11 items-center font-medium text-brand-text underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-lg:relative max-lg:z-10 lg:min-h-0"
+                >
+                  {notificationSectionTitle(sec)}
+                </Link>
+                <span className="text-fg-subtle"> · {sec.count} new</span>
+              </li>
+            ))}
+          </ul>
+        )}
         {shown.length > 0 ? (
           <p className="mt-0.5 type-small text-fg-muted">
             {shown.map((e, i) => (
@@ -185,7 +203,7 @@ function Row({ item, liveEvents, onClick }: { item: DisplayNotification; liveEve
             {more > 0 && ` + ${more} more`}
           </p>
         ) : (
-          item.body && <p className="mt-0.5 type-small text-fg-muted">{item.body}</p>
+          item.body && <p className="mt-0.5 type-small whitespace-pre-line text-fg-muted">{item.body}</p>
         )}
         <p className="mt-1 type-caption text-fg-subtle">{absoluteTime(item.created_at)}</p>
       </div>

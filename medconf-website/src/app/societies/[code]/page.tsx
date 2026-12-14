@@ -20,6 +20,7 @@ import {
   type LandingEvent,
 } from '@/lib/landing'
 import { LandingView } from '@/components/landing/LandingView'
+import { FollowButton } from '@/components/societies/FollowButton'
 
 export const revalidate = 3600
 
@@ -100,9 +101,14 @@ export default async function SocietyLandingPage({ params }: { params: Promise<{
           {subtitle && <span className="text-fg-muted"> · {subtitle}</span>}
         </p>
       }
-      // FOLLOW SLOT (Brief E §3, not built in E-S5): the signed-in Follow / Unfollow button for this society
-      // (user_follows) goes here, as a client component that renders nothing for signed-out visitors.
-      headerSlot={null}
+      // Brief E §3: Follow / Unfollow (user_follows). A client component, so this page stays static (ISR, no
+      // cookies read on the server): signed in it toggles; signed out it links to sign-in and back here.
+      headerSlot={
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <FollowButton code={code} name={info.name} next={model.path} />
+          <p className="type-small text-fg-muted">Follow to get {info.short}&rsquo;s new events in your daily alerts.</p>
+        </div>
+      }
       events={events}
       today={today}
       pagePath={model.path}

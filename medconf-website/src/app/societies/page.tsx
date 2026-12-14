@@ -15,6 +15,7 @@ import { ArrowRight, Building2, Globe2, Shield, Stethoscope } from 'lucide-react
 import { resolveDirectory, getSocietyNextDates, wantsFixture } from '@/lib/directory-source'
 import { societiesByKind, type SocietyKind } from '@/lib/taxonomy/societies'
 import { formatDateRange } from '@/lib/format'
+import { FollowButton } from '@/components/societies/FollowButton'
 
 export const metadata = {
   title: 'Societies — MedConf',
@@ -71,7 +72,7 @@ export default async function SocietiesPage({
         <h1 className="type-h1 text-fg-strong">Browse by society</h1>
         <p className="mt-1.5 max-w-2xl text-[0.8125rem] text-fg-muted">
           Every royal college, faculty, specialist society and international congress MedConf tracks. Pick one to see
-          just its events.
+          just its events, or follow it to get its new events in your daily alerts.
         </p>
         {usedFixture && <p className="mt-2 type-mono-label text-warn-text">Showing sample data — live counts will appear once connected.</p>}
       </header>
@@ -95,21 +96,31 @@ export default async function SocietiesPage({
                   const count = facets?.society[s.short] ?? 0
                   const next = nextDates[s.short]
                   return (
-                    <Link
+                    <div
                       key={s.short}
-                      href={`/conferences?society=${encodeURIComponent(s.short)}`}
-                      className="group flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 transition-colors duration-150 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                      className="group relative flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 transition-colors duration-150 hover:bg-surface-hover has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-ring has-[h3_a:focus-visible]:ring-offset-2 has-[h3_a:focus-visible]:ring-offset-bg"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-[0.9375rem] font-medium leading-snug text-fg-strong">{s.name}</h3>
+                        <h3 className="text-[0.9375rem] font-medium leading-snug text-fg-strong">
+                          {/* The whole tile opens the society's events; the Follow button sits above that link. */}
+                          <Link
+                            href={`/conferences?society=${encodeURIComponent(s.short)}`}
+                            className="outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
+                          >
+                            {s.name}
+                          </Link>
+                        </h3>
                         <ArrowRight className="size-4 shrink-0 text-fg-subtle transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-brand-text" aria-hidden />
                       </div>
                       <p className="type-mono-label text-fg-subtle">{s.country}</p>
-                      <p className="mt-auto text-[0.8125rem] text-fg-muted">
-                        {count} upcoming event{count === 1 ? '' : 's'}
-                        {next && <span> · next {formatDateRange(next, null)}</span>}
-                      </p>
-                    </Link>
+                      <div className="mt-auto flex items-end justify-between gap-3">
+                        <p className="text-[0.8125rem] text-fg-muted">
+                          {count} upcoming event{count === 1 ? '' : 's'}
+                          {next && <span> · next {formatDateRange(next, null)}</span>}
+                        </p>
+                        <FollowButton code={s.short} name={s.name} next="/societies" />
+                      </div>
+                    </div>
                   )
                 })}
               </div>

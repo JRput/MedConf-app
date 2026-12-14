@@ -1,42 +1,59 @@
 """
 fire_specialty_alerts.py
 
-Runs daily (03:00 UTC) via GitHub Actions, AFTER the main scrape cron
-(02:00 UTC) so it sees any events the scrape just added.
+Runs daily (02:29 UTC) via GitHub Actions, after the main scrape cron, so it
+sees any events the scrape just added.
 
-For each opted-in user (notification_preferences.email_new_conferences=true),
-finds conferences/courses where:
-  - specialty matches the user's specialty
-  - created_at > user.last_specialty_alert_at  (the per-user watermark)
-  - not archived
-  - not non-clinical (`conferences.is_non_clinical`), unless the user's own
-    specialty is leadership-management (UX brief A section 2)
+For each opted-in user (notification_preferences.email_new_conferences=true —
+despite the name, the Settings switch "In-app alerts for new events") it
+builds ONE in-app notification per run with up to three kinds of section
+(UX brief E section 3, one notification per user per run):
 
-Each notification row also records `conference_ids` (every id counted, not
-just the three named in the body) so the website can hide the row once all of
-its events are deleted or archived (UX brief A section 1).
+  1. Specialty: conferences/courses whose specialty matches the user's
+     specialty (and each of user_profiles.extra_specialties when that column
+     exists — tolerated when absent), created after the per-user watermark
+     user_profiles.last_specialty_alert_at, not archived, and not non-clinical
+     (`conferences.is_non_clinical`) unless that specialty is
+     leadership-management (UX brief A section 2).
+  2. "From societies you follow" (public.user_follows): live directory events
+     of a followed society created after BOTH the watermark and the moment the
+     user followed it; non-clinical events excluded unless the user's
+     specialty is leadership-management.
+  3. "Your saved searches" (public.saved_searches): live directory events
+     matching the saved search with EXACTLY the directory's filters, created
+     after the watermark, the search's creation and its last alert. The
+     search's stored query (the directory's normalised URL params) is turned
+     into the directory's filter spec by directory_filter_spec() below — a
+     port of medconf-website/src/lib/directory-filter-spec.ts — and applied
+     to the same `directory_events` view. Both implementations run the shared
+     vectors in medconf-website/src/lib/__tests__/fixtures/saved-search-vectors.json
+     (vitest + test_e3_alerts.py), so drift fails CI. A query the port cannot
+     read exactly (unknown parameter, bad value, no filter...) is SKIPPED and
+     logged with the 8-character user id only — never widened, never guessed.
+
+Each notification row records `conference_ids` (every id counted across all
+sections, de-duplicated) so the website can hide the row once all of its
+events are deleted or archived (UX brief A section 1), and `sections` (jsonb,
+migration 20261214000000) so the website can link each section to its
+filtered directory. A notification with only one specialty section keeps the
+original shape ("3 new Cardiology events", body = up to three names) so the
+existing link contract holds; anything else is titled "N new events for you".
 
 Since W6 onboarding, `user_profiles.specialty` stores a canonical PARENT
-SLUG from medconf-website/src/lib/taxonomy/specialties.ts (e.g. "oncology"),
-not a raw `conferences.specialty` string — a plain `.ilike(specialty)`
-against the raw column would silently stop matching for any multi-word
-parent (e.g. "general-practice" never substring-matches "General Practice").
-specialty_taxonomy.py expands the stored value (slug, or a legacy raw label
-for users who onboarded before W6) into every raw value under that parent,
-and this module queries with `.in_(...)` against that expanded list. See
-specialty_taxonomy.py's module docstring for the full rationale.
+SLUG from medconf-website/src/lib/taxonomy/specialties.ts (e.g. "oncology").
+specialty_taxonomy.py expands the stored value (slug, or a legacy raw label)
+into every raw value under that parent and this module queries with `.in_()`.
 
-If any matches found, inserts ONE batched notification ("3 new Cardiology
-events") and advances the watermark to NOW().
+When anything fires, the watermark advances to NOW() and the saved searches
+that contributed get last_alerted_at = NOW(). Idempotent in the absence of
+new data. Tables / columns that are not deployed yet (user_follows,
+saved_searches, user_profiles.extra_specialties, notifications.sections) are
+treated as empty / absent; any OTHER read failure stops the run before a
+single write (so no watermark moves past events that were never checked).
 
-In-app only — no emails. The bell icon polls notifications for unread
-counts. Clicking the notification deep-links to
-/conferences?specialty=<...>&sort=newest. The title carries the parent's
-display label (e.g. "Oncology"); the website resolves that title text back
-to a parent slug for the link.
-
-Idempotent in the absence of new data: re-running on the same day with
-nothing fresh inserts no notifications.
+In-app only — no emails. The run log is public (public repository): user
+ids are printed as 8 characters, and no saved-search name, query or society
+choice is ever printed.
 
 Usage:
   python fire_specialty_alerts.py                  # normal run (writes)
@@ -45,46 +62,259 @@ Usage:
 """
 
 import argparse
+import calendar
 import os
+import re
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional
+from urllib.parse import parse_qsl
 
 from dotenv import load_dotenv
-from supabase import create_client, Client
 
-from specialty_taxonomy import TaxonomyLoadError, canonical_parent, parent_label, raw_values_for_profile_specialty
+from specialty_taxonomy import (
+    TaxonomyLoadError,
+    canonical_parent,
+    parent_label,
+    raw_values_for,
+    raw_values_for_profile_specialty,
+)
 
 PAGE_SIZE = 1000  # PostgREST caps a response at 1000 rows; page with .range()
+IN_CHUNK = 200  # ids per .in_() filter (URL length)
 NON_CLINICAL_SPECIALTY = "leadership-management"
+MAX_EXTRA_SPECIALTIES = 3  # UX brief E section 1
+MAX_SECTION_NAMES = 3
+DIRECTORY_COLS = "id, conference_name, event_type, society, created_at"
 
 
-def _supabase() -> Client:
+def _supabase():
+    from supabase import create_client
     load_dotenv()
     url = os.environ["SUPABASE_URL"]
     key = os.environ["SUPABASE_KEY"]  # service role bypasses RLS to write notifications
     return create_client(url, key)
 
 
+def short_id(uid) -> str:
+    """First 8 characters of a user id: enough to follow a log, not to identify (the run log is public)."""
+    return str(uid)[:8]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Saved-search filter spec: Python port of medconf-website/src/lib/directory-filter-spec.ts directoryFilterSpec()
+# and saved-searches.ts savedSearchProblem(). Shared vectors: saved-search-vectors.json (see module docstring).
+# ---------------------------------------------------------------------------------------------------------------
+
+SEARCH_FORMATS = {"in_person", "online", "hybrid"}
+SEARCH_TYPES = {"conference", "course", "workshop", "degree"}
+SEARCH_PRESETS = {"this-month", "next-3-months", "this-year"}
+SEARCH_PRICES = {"free", "under-100", "100-300", "300-500", "over-500"}
+SEARCH_SCOPES = {"uk", "international", "online"}
+SEARCH_FLAGS = {"nonclinical", "cpd", "abstractsOpen", "earlybird"}
+SEARCH_CSV_KEYS = {"format", "type", "specialty", "region", "countries", "society"}
+SEARCH_ALLOWED_KEYS = {"q", "datePreset", "dateFrom", "dateTo", "scope", "price"} | SEARCH_CSV_KEYS | SEARCH_FLAGS
+SEARCH_QUERY_MAX = 2000
+_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_PRINTABLE_ASCII = re.compile(r"^[!-~]+$")
+
+
+class UnsupportedSearch(ValueError):
+    """A stored query the port cannot match exactly like the directory; `reason` is a fixed code (safe to log)."""
+
+    def __init__(self, reason: str):
+        super().__init__(reason)
+        self.reason = reason
+
+
+def _is_parent_slug(slug: str) -> bool:
+    try:
+        return canonical_parent(slug) == slug
+    except TaxonomyLoadError:
+        return False
+
+
+def saved_search_problem(query) -> Optional[str]:
+    """Same rules and reason codes as savedSearchProblem() in medconf-website/src/lib/saved-searches.ts."""
+    if not isinstance(query, str) or not query or len(query) > SEARCH_QUERY_MAX \
+            or not _PRINTABLE_ASCII.match(query) or query.startswith("?"):
+        return "bad_query"
+    seen = set()
+    narrowing = False
+    for key, value in parse_qsl(query, keep_blank_values=True):
+        if key not in SEARCH_ALLOWED_KEYS:
+            return "unknown_param"
+        if key in seen:
+            return "repeated_param"
+        seen.add(key)
+        if not value.strip():
+            return "empty_value"
+        if key in SEARCH_CSV_KEYS:
+            items = [s.strip() for s in value.split(",")]
+            if any(not s for s in items):
+                return "empty_value"
+            if key == "format" and any(s not in SEARCH_FORMATS for s in items):
+                return "bad_value"
+            if key == "type" and any(s not in SEARCH_TYPES for s in items):
+                return "bad_value"
+            if key == "specialty" and any(not _is_parent_slug(s) for s in items):
+                return "bad_value"
+        elif key in SEARCH_FLAGS:
+            if value != "1":
+                return "bad_value"
+        elif key == "datePreset":
+            if value not in SEARCH_PRESETS:
+                return "bad_value"
+        elif key in ("dateFrom", "dateTo"):
+            if not _ISO_DATE.match(value):
+                return "bad_value"
+        elif key == "scope":
+            if value not in SEARCH_SCOPES:
+                return "bad_value"
+        elif key == "price":
+            if value not in SEARCH_PRICES:
+                return "bad_value"
+        if key != "nonclinical":
+            narrowing = True
+    if "datePreset" in seen and ("dateFrom" in seen or "dateTo" in seen):
+        return "preset_with_dates"
+    if not narrowing:
+        return "no_filter"
+    return None
+
+
+def _last_day_of_month(year: int, month: int) -> date:
+    """month may run past 12 (rolls into the next year), like new Date(y, m + k, 0) in JavaScript."""
+    year += (month - 1) // 12
+    month = (month - 1) % 12 + 1
+    return date(year, month, calendar.monthrange(year, month)[1])
+
+
+def resolve_date_preset(preset: str, today: date) -> tuple:
+    """Port of resolveDatePreset() (directory-filter-spec.ts), with the server in UTC as on Vercel."""
+    if preset == "this-month":
+        return today.isoformat(), _last_day_of_month(today.year, today.month).isoformat()
+    if preset == "next-3-months":
+        return today.isoformat(), _last_day_of_month(today.year, today.month + 2).isoformat()
+    if preset == "this-year":
+        return today.isoformat(), date(today.year, 12, 31).isoformat()
+    raise UnsupportedSearch("bad_value")
+
+
+def _pg_quote(v: str) -> str:
+    return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def region_or_filter(regions: list) -> str:
+    q = [_pg_quote(r) for r in regions]
+    return f"region.in.({','.join(q)}),location_regions.ov.{{{','.join(q)}}}"
+
+
+def directory_filter_spec(query: str, today: date) -> list:
+    """The directory's filter operations for a stored saved-search query (raises UnsupportedSearch)."""
+    problem = saved_search_problem(query)
+    if problem:
+        raise UnsupportedSearch(problem)
+    p = dict(parse_qsl(query, keep_blank_values=True))
+
+    def csv(key):
+        v = p.get(key)
+        return [s.strip() for s in v.split(",") if s.strip()] if v else []
+
+    fmt, typ, spec_slugs = csv("format"), csv("type"), csv("specialty")
+    region, countries, society = csv("region"), csv("countries"), csv("society")
+    raw_specialty = []
+    for slug in spec_slugs:
+        raw_specialty.extend(raw_values_for(slug))
+
+    ops = []
+    if fmt:
+        ops.append(["in", "event_format", fmt])
+    if typ:
+        ops.append(["in", "event_type", typ])
+    if raw_specialty:
+        ops.append(["in", "specialty", raw_specialty])
+    if region:
+        ops.append(["or", region_or_filter(region)])
+    if p.get("scope"):
+        ops.append(["eq", "place_scope", p["scope"]])
+    if countries:
+        ops.append(["in", "country", countries])
+    if p.get("nonclinical") != "1":
+        ops.append(["eq", "is_non_clinical", False])
+    if society:
+        ops.append(["in", "society", society])
+    if p.get("cpd") == "1":
+        ops.append(["eq", "cpd_accredited", True])
+    if p.get("abstractsOpen") == "1":
+        ops.append(["eq", "abstract_open", True])
+    if p.get("earlybird") == "1":
+        ops.append(["gte", "next_early_bird_deadline", today.isoformat()])
+        ops.append(["lte", "next_early_bird_deadline", (today + timedelta(days=14)).isoformat()])
+
+    if p.get("datePreset"):
+        d_from, d_to = resolve_date_preset(p["datePreset"], today)
+    else:
+        d_from, d_to = p.get("dateFrom"), p.get("dateTo")
+    if d_to:
+        ops.append(["lte", "start_date", d_to])
+    if d_from:
+        ops.append(["or", f"end_date.gte.{d_from},and(end_date.is.null,start_date.gte.{d_from})"])
+
+    if p.get("price"):
+        ops.append(["eq", "price_band", p["price"]])
+    q = (p.get("q") or "").strip()
+    if q:
+        ops.append(["fts", "search_vector", q])
+    return ops
+
+
+def apply_filter_spec(q, ops: list):
+    """Apply spec operations to a postgrest-py builder exactly as supabase-js applies them on the website."""
+    for op in ops:
+        kind, col = op[0], op[1]
+        if kind == "in":
+            q = q.in_(col, op[2])
+        elif kind == "eq":
+            v = op[2]
+            q = q.eq(col, ("true" if v else "false") if isinstance(v, bool) else v)
+        elif kind == "gte":
+            q = q.gte(col, op[2])
+        elif kind == "lte":
+            q = q.lte(col, op[2])
+        elif kind == "or":
+            q = q.or_(col)
+        elif kind == "fts":
+            # supabase-js textSearch(col, text, {type: 'websearch', config: 'english'}) -> col=wfts(english).text
+            q = q.filter(col, "wfts(english)", op[2])
+        else:  # pragma: no cover - the spec only produces the kinds above
+            raise UnsupportedSearch("bad_op")
+    return q
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Titles and bodies
+# ---------------------------------------------------------------------------------------------------------------
+
+def _noun(count: int, kinds: set) -> str:
+    if len(kinds) == 1:
+        kind = next(iter(kinds))
+        if kind == "course":
+            return "course" if count == 1 else "courses"
+        if kind == "workshop":
+            return "workshop" if count == 1 else "workshops"
+        return "conference" if count == 1 else "conferences"
+    return "event" if count == 1 else "events"
+
+
 def _format_title(count: int, specialty: str, kinds: set) -> str:
-    """Title shown in the bell + notifications list.
+    """Title shown in the bell + notifications list for a specialty-only alert.
 
     `kinds` is the set of event_type values present in the matched rows
     ({'conference','course','workshop'} subset). Pure batches use the
     specific noun; mixed batches collapse to 'events'.
     """
-    if len(kinds) == 1:
-        kind = next(iter(kinds))
-        if kind == "course":
-            noun = "course" if count == 1 else "courses"
-        elif kind == "workshop":
-            noun = "workshop" if count == 1 else "workshops"
-        else:
-            noun = "conference" if count == 1 else "conferences"
-    else:
-        noun = "event" if count == 1 else "events"
-
-    return f"{count} new {specialty} {noun}"
+    return f"{count} new {specialty} {_noun(count, kinds)}"
 
 
 def _format_body(rows: list, specialty: str) -> str:
@@ -99,6 +329,86 @@ def _format_body(rows: list, specialty: str) -> str:
     return head
 
 
+def _section_line(section: dict) -> str:
+    names = ", ".join(section["names"])
+    more = section["count"] - len(section["names"])
+    if more > 0:
+        names += f" + {more} more"
+    if section["kind"] == "society":
+        head = f"From societies you follow ({', '.join(section['key'])})"
+    elif section["kind"] == "saved_search":
+        head = f"Your saved search “{section['label']}”"
+    else:
+        head = section["label"]
+    return f"{head}: {names}"
+
+
+def build_notification(sections: list) -> Optional[dict]:
+    """title / body / conference_ids / sections for one user's run, or None when nothing matched."""
+    sections = [s for s in sections if s["rows"]]
+    if not sections:
+        return None
+    ids, rows = [], []
+    seen = set()
+    for s in sections:
+        for r in s["rows"]:
+            if r["id"] not in seen:
+                seen.add(r["id"])
+                ids.append(r["id"])
+                rows.append(r)
+    kinds = {r.get("event_type") or "conference" for r in rows}
+    public = []
+    for s in sections:
+        item = {
+            "kind": s["kind"],
+            "label": s["label"],
+            "key": s["key"],
+            "count": len(s["rows"]),
+            "names": [r["conference_name"] for r in s["rows"][:MAX_SECTION_NAMES]],
+        }
+        if s.get("id"):
+            item["id"] = s["id"]
+        public.append(item)
+
+    only = sections[0]
+    if len(sections) == 1 and only["kind"] == "specialty" and len(only["key"]) == 1:
+        # Original shape: the website resolves the specialty from the title for the link.
+        title = _format_title(len(ids), only["label"], kinds)
+        body = _format_body(rows, only["label"])
+    else:
+        title = f"{len(ids)} new {_noun(len(ids), kinds)} for you"
+        body = "\n".join(_section_line(p) for p in public)
+    return {"title": title, "body": body, "conference_ids": ids, "sections": public}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Reads
+# ---------------------------------------------------------------------------------------------------------------
+
+_MISSING_MARKERS = ("PGRST205", "PGRST204", "42P01", "42703", "does not exist", "Could not find")
+
+
+def _is_missing(exc: Exception) -> bool:
+    """A table / column that is not deployed yet (the migration is applied separately from the code)."""
+    text = f"{exc!r} {exc}"
+    return any(m in text for m in _MISSING_MARKERS)
+
+
+def _ts(value) -> Optional[datetime]:
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def _latest(*values) -> Optional[datetime]:
+    parsed = [v for v in (_ts(x) for x in values) if v]
+    return max(parsed) if parsed else None
+
+
 def _wants_non_clinical(specialty: str) -> bool:
     """True when the user's own specialty is the non-clinical parent (slug or legacy label)."""
     try:
@@ -107,7 +417,7 @@ def _wants_non_clinical(specialty: str) -> bool:
         return specialty.strip().lower() == NON_CLINICAL_SPECIALTY
 
 
-def _fetch_matches(sb: Client, specialty: str, raw_values: list, watermark: Optional[str]) -> list:
+def _fetch_matches(sb, specialty: str, raw_values: list, watermark: Optional[str]) -> list:
     """Every live matching conference (id, name, type), newest first, paged past the 1000-row cap."""
     out: list = []
     start = 0
@@ -139,96 +449,273 @@ def _fetch_matches(sb: Client, specialty: str, raw_values: list, watermark: Opti
         start += PAGE_SIZE
 
 
-def fire_alerts(sb: Client, dry_run: bool = False) -> dict:
-    now_iso = datetime.now(timezone.utc).isoformat()
+def _fetch_directory(sb, ops: list, after: Optional[datetime]) -> list:
+    """Live directory_events rows matching `ops`, created after `after`, newest first, paged."""
+    out: list = []
+    start = 0
+    while True:
+        q = apply_filter_spec(sb.table("directory_events").select(DIRECTORY_COLS), ops)
+        if after:
+            q = q.gt("created_at", after.isoformat())
+        page = q.order("created_at", desc=True).order("id", desc=True) \
+            .range(start, start + PAGE_SIZE - 1).execute().data or []
+        out.extend(page)
+        if len(page) < PAGE_SIZE:
+            return out
+        start += PAGE_SIZE
 
-    # Load opted-in users joined with their specialty + watermark
-    users_resp = sb.table("notification_preferences") \
-        .select("id, email_new_conferences") \
-        .eq("email_new_conferences", True) \
-        .execute()
 
-    user_ids = [u["id"] for u in (users_resp.data or [])]
-    if not user_ids:
-        print("No opted-in users.")
-        return {"users": 0, "alerts": 0, "matches": 0, "errors": 0}
+def _paged_in(sb, table: str, cols: str, col: str, ids: list, extra=None) -> list:
+    out: list = []
+    for i in range(0, len(ids), IN_CHUNK):
+        chunk = ids[i:i + IN_CHUNK]
+        start = 0
+        while True:
+            q = sb.table(table).select(cols).in_(col, chunk)
+            if extra:
+                q = extra(q)
+            page = q.range(start, start + PAGE_SIZE - 1).execute().data or []
+            out.extend(page)
+            if len(page) < PAGE_SIZE:
+                break
+            start += PAGE_SIZE
+    return out
 
-    profiles_resp = sb.table("user_profiles") \
-        .select("id, specialty, last_specialty_alert_at") \
-        .in_("id", user_ids) \
-        .execute()
 
-    users = [
-        u for u in (profiles_resp.data or [])
-        if u.get("specialty") and u["specialty"].strip() and u["specialty"].lower() != "other"
-    ]
-    print(f"Considering {len(users)} opted-in user(s) with a specialty set.")
+def _load_optional(label: str, fn):
+    """Rows from a table/column that may not be deployed yet: (rows, available). Other failures propagate."""
+    try:
+        return fn(), True
+    except Exception as e:  # noqa: BLE001
+        if _is_missing(e):
+            print(f"{label} not available yet ({type(e).__name__}); that section is skipped this run.")
+            return [], False
+        raise
 
-    alerts_fired = 0
-    matches_total = 0
-    errors = 0
 
-    for u in users:
-        specialty = u["specialty"]
-        watermark = u.get("last_specialty_alert_at")
+def _specialty_slugs(primary: Optional[str], extras) -> list:
+    """The user's specialty values to alert on: primary first, then up to 3 extra parent slugs, no duplicates."""
+    out, seen = [], set()
+    values = [primary] + list(extras or [])[:MAX_EXTRA_SPECIALTIES]
+    for v in values:
+        if not isinstance(v, str) or not v.strip() or v.strip().lower() == "other":
+            continue
+        try:
+            key = canonical_parent(v) or v
+        except TaxonomyLoadError:
+            key = v
+        if key.lower() in seen:
+            continue
+        seen.add(key.lower())
+        out.append(v)
+    return out
 
+
+# ---------------------------------------------------------------------------------------------------------------
+# The run
+# ---------------------------------------------------------------------------------------------------------------
+
+def _specialty_section(sb, values: list, watermark: Optional[str], uid: str) -> Optional[dict]:
+    rows, labels, keys, seen = [], [], [], set()
+    for specialty in values:
         try:
             raw_values = raw_values_for_profile_specialty(specialty)
         except TaxonomyLoadError as e:
             # Don't let a missing/stale specialties.json take down the whole
-            # cron run for every user — fall back to the pre-W2a behaviour
-            # for this user and keep going.
-            print(f"  user {u['id']}: taxonomy unavailable ({e}); falling back to raw ilike match")
+            # cron run for every user — fall back to the pre-W2a behaviour.
+            print(f"  user {short_id(uid)}: taxonomy unavailable ({type(e).__name__}); falling back to raw ilike match")
             raw_values = []
-
+        matched = _fetch_matches(sb, specialty, raw_values, watermark)
         try:
-            matches = _fetch_matches(sb, specialty, raw_values, watermark)
-        except Exception as e:
-            print(f"  user {u['id']}: query failed ({e})")
+            label = parent_label(specialty) or specialty
+            slug = canonical_parent(specialty) or specialty
+        except TaxonomyLoadError:
+            label, slug = specialty, specialty
+        if matched:
+            labels.append(label)
+            keys.append(slug)
+        for r in matched:
+            if r["id"] not in seen:
+                seen.add(r["id"])
+                rows.append(r)
+    if not rows:
+        return None
+    return {"kind": "specialty", "label": ", ".join(labels), "key": keys, "rows": rows}
+
+
+def _society_section(sb, follows: list, watermark: Optional[str], wants_nc: bool) -> Optional[dict]:
+    if not follows:
+        return None
+    bound = {}
+    for f in follows:
+        bound[f["society_code"]] = _latest(watermark, f.get("created_at"))
+    ops = [["in", "society", sorted(bound)]]
+    if not wants_nc:
+        ops.append(["eq", "is_non_clinical", False])
+    earliest = min((b for b in bound.values() if b), default=None) if all(bound.values()) else None
+    rows = []
+    for r in _fetch_directory(sb, ops, earliest):
+        b = bound.get(r.get("society"))
+        created = _ts(r.get("created_at"))
+        if b is None or (created and created > b):
+            rows.append(r)
+    if not rows:
+        return None
+    codes = []
+    for r in rows:
+        if r.get("society") not in codes:
+            codes.append(r.get("society"))
+    return {"kind": "society", "label": "From societies you follow", "key": codes, "rows": rows}
+
+
+def fire_alerts(sb, dry_run: bool = False, today: Optional[date] = None) -> dict:
+    now = datetime.now(timezone.utc)
+    now_iso = now.isoformat()
+    today = today or now.date()
+
+    # Opted-in users (paged: PostgREST returns at most 1000 rows per request).
+    user_ids, start = [], 0
+    while True:
+        page = sb.table("notification_preferences") \
+            .select("id, email_new_conferences") \
+            .eq("email_new_conferences", True) \
+            .range(start, start + PAGE_SIZE - 1) \
+            .execute().data or []
+        user_ids.extend(u["id"] for u in page)
+        if len(page) < PAGE_SIZE:
+            break
+        start += PAGE_SIZE
+    if not user_ids:
+        print("No opted-in users.")
+        return {"users": 0, "alerts": 0, "matches": 0, "errors": 0, "skipped_searches": 0}
+
+    # Every read happens before any write: a failure here stops the run with no watermark moved.
+    try:
+        profiles = _paged_in(sb, "user_profiles", "id, specialty, last_specialty_alert_at", "id", user_ids)
+        extras_rows, _ = _load_optional(
+            "user_profiles.extra_specialties",
+            lambda: _paged_in(sb, "user_profiles", "id, extra_specialties", "id", user_ids),
+        )
+        follow_rows, _ = _load_optional(
+            "user_follows",
+            lambda: _paged_in(sb, "user_follows", "user_id, society_code, created_at", "user_id", user_ids),
+        )
+        search_rows, _ = _load_optional(
+            "saved_searches",
+            lambda: _paged_in(sb, "saved_searches", "id, user_id, name, query, created_at, last_alerted_at", "user_id", user_ids),
+        )
+    except Exception as e:  # noqa: BLE001
+        print(f"Could not load users / follows / saved searches ({type(e).__name__}); nothing sent, no watermark moved.")
+        return {"users": 0, "alerts": 0, "matches": 0, "errors": 1, "skipped_searches": 0}
+
+    extras = {r["id"]: r.get("extra_specialties") for r in extras_rows if isinstance(r, dict) and r.get("id")}
+    follows: dict = {}
+    for r in follow_rows:
+        if isinstance(r, dict) and r.get("user_id") and isinstance(r.get("society_code"), str):
+            follows.setdefault(r["user_id"], []).append(r)
+    searches: dict = {}
+    for r in search_rows:
+        if isinstance(r, dict) and r.get("user_id") and r.get("id"):
+            searches.setdefault(r["user_id"], []).append(r)
+
+    users = []
+    seen_ids = set()
+    for p in profiles:
+        uid = p.get("id")
+        if not uid or uid in seen_ids:
+            continue
+        seen_ids.add(uid)
+        spec_values = _specialty_slugs(p.get("specialty"), extras.get(uid) if isinstance(extras.get(uid), list) else [])
+        if spec_values or follows.get(uid) or searches.get(uid):
+            users.append((p, spec_values))
+    print(f"Considering {len(users)} opted-in user(s) with a specialty, a followed society or a saved search.")
+
+    alerts_fired = matches_total = errors = skipped = 0
+    sections_supported = True
+
+    for p, spec_values in users:
+        uid = p["id"]
+        watermark = p.get("last_specialty_alert_at")
+        wants_nc = any(_wants_non_clinical(v) for v in spec_values)
+        sections = []
+        contributed_searches = []
+        try:
+            s = _specialty_section(sb, spec_values, watermark, uid) if spec_values else None
+            if s:
+                sections.append(s)
+            s = _society_section(sb, follows.get(uid, []), watermark, wants_nc)
+            if s:
+                sections.append(s)
+            for ss in sorted(searches.get(uid, []), key=lambda r: str(r.get("created_at") or "")):
+                try:
+                    ops = directory_filter_spec(ss.get("query"), today)
+                except UnsupportedSearch as e:
+                    skipped += 1
+                    print(f"  user {short_id(uid)}: a saved search was skipped (unsupported: {e.reason})")
+                    continue
+                except TaxonomyLoadError:
+                    skipped += 1
+                    print(f"  user {short_id(uid)}: a saved search was skipped (taxonomy unavailable)")
+                    continue
+                rows = _fetch_directory(sb, ops, _latest(watermark, ss.get("created_at"), ss.get("last_alerted_at")))
+                if rows:
+                    name = (ss.get("name") or "Saved search").strip() or "Saved search"
+                    sections.append({"kind": "saved_search", "label": name, "key": ss["query"], "id": ss["id"], "rows": rows})
+                    contributed_searches.append(ss["id"])
+        except Exception as e:  # noqa: BLE001
+            print(f"  user {short_id(uid)}: query failed ({type(e).__name__})")
             errors += 1
             continue
 
-        if not matches:
+        note = build_notification(sections)
+        if not note:
             continue
-
-        matches_total += len(matches)
-        kinds = {m.get("event_type") or "conference" for m in matches}
-
-        try:
-            label = parent_label(specialty) or specialty
-        except TaxonomyLoadError:
-            label = specialty
-        title = _format_title(len(matches), label, kinds)
-        body = _format_body(matches, label)
+        matches_total += len(note["conference_ids"])
 
         if dry_run:
             alerts_fired += 1
-            print(f"  [dry-run] user {u['id']}: would fire \"{title}\" ({len(matches)} match(es); raw_values={raw_values or '[ilike fallback]'})")
+            kinds = ", ".join(f"{s['kind']}={s['count']}" for s in note["sections"])
+            print(f"  [dry-run] user {short_id(uid)}: would fire one notification with {len(note['conference_ids'])} event(s) ({kinds})")
             continue
 
+        row = {
+            "user_id": uid,
+            "type": "new_in_specialty",
+            "title": note["title"],
+            "body": note["body"],
+            # No conference_id on a batched alert — the website links each section to its filtered directory.
+            "conference_id": None,
+            # Every id counted, so the website can drop dead ones.
+            "conference_ids": note["conference_ids"],
+        }
         try:
-            sb.table("notifications").insert({
-                "user_id": u["id"],
-                "type": "new_in_specialty",
-                "title": title,
-                "body": body,
-                # No conference_id on a batched alert — link lives in the
-                # NotificationBell click handler (deep-links to the
-                # specialty-filtered directory).
-                "conference_id": None,
-                # Every id counted, so the website can drop dead ones.
-                "conference_ids": [m["id"] for m in matches],
-            }).execute()
+            if sections_supported:
+                try:
+                    sb.table("notifications").insert({**row, "sections": note["sections"]}).execute()
+                except Exception as e:  # noqa: BLE001
+                    if not (_is_missing(e) and "sections" in str(e)):
+                        raise
+                    sections_supported = False
+                    print("notifications.sections not available yet; alerts are written without sections.")
+                    sb.table("notifications").insert(row).execute()
+            else:
+                sb.table("notifications").insert(row).execute()
 
             sb.table("user_profiles") \
                 .update({"last_specialty_alert_at": now_iso}) \
-                .eq("id", u["id"]) \
+                .eq("id", uid) \
                 .execute()
+            if contributed_searches:
+                sb.table("saved_searches") \
+                    .update({"last_alerted_at": now_iso}) \
+                    .in_("id", contributed_searches) \
+                    .execute()
 
             alerts_fired += 1
-            print(f"  user {u['id']}: {title}")
-        except Exception as e:
-            print(f"  user {u['id']}: insert failed ({e})")
+            kinds = ", ".join(f"{s['kind']}={s['count']}" for s in note["sections"])
+            print(f"  user {short_id(uid)}: one notification, {len(note['conference_ids'])} event(s) ({kinds})")
+        except Exception as e:  # noqa: BLE001
+            print(f"  user {short_id(uid)}: insert failed ({type(e).__name__})")
             errors += 1
 
     summary = {
@@ -236,6 +723,7 @@ def fire_alerts(sb: Client, dry_run: bool = False) -> dict:
         "alerts": alerts_fired,
         "matches": matches_total,
         "errors": errors,
+        "skipped_searches": skipped,
     }
     print(f"Done: {summary}")
     return summary

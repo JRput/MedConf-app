@@ -22,7 +22,7 @@ export function SpecialtyAlertToggle({
           <p id="specialty-alerts-label" className="text-[0.9375rem] font-medium text-fg">
             In-app alerts for new events in my specialty
           </p>
-          <p className="type-small text-fg-muted">A daily bell notification when new events match your specialty.</p>
+          <p className="type-small text-fg-muted">A daily bell notification when new events match your specialty, the societies you follow or your saved searches.</p>
         </div>
         <button
           type="button"

@@ -23,7 +23,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { directoryEventForFilters, type DirectoryEvent, type DirectoryEventRow } from './directory'
 import { canonicalSpecialty, rawValuesForParent } from './taxonomy/specialties'
-import { earlyBirdSoonWindow } from './reminders/labels'
+import { applyFilterSpec, directoryFilterSpec, effectiveDateRange } from './directory-filter-spec'
+
+// The filter builders moved to directory-filter-spec.ts (UX Brief E §3: one spec shared with the alert job).
+export { resolveDatePreset, regionOrFilter, sanitizeIlikeTerm, ilikeOrFilter } from './directory-filter-spec'
 
 export type DirectoryFormat = 'in_person' | 'online' | 'hybrid'
 export type DirectoryType = 'conference' | 'course' | 'workshop' | 'degree'
@@ -123,27 +126,6 @@ export const DEFAULT_FILTERS: DirectoryFilters = {
   pageSize: 30,
 }
 
-/** Resolve a datePreset into a concrete [from, to] ISO range, "today" anchored. */
-export function resolveDatePreset(preset: DatePreset, today = new Date()): { from: string; to: string } {
-  const y = today.getFullYear()
-  const m = today.getMonth()
-  const d = today.getDate()
-  const iso = (dt: Date) => dt.toISOString().slice(0, 10)
-  switch (preset) {
-    case 'this-month':
-      return { from: iso(new Date(y, m, d)), to: iso(new Date(y, m + 1, 0)) }
-    case 'next-3-months':
-      return { from: iso(new Date(y, m, d)), to: iso(new Date(y, m + 3, 0)) }
-    case 'this-year':
-      return { from: iso(new Date(y, m, d)), to: iso(new Date(y, 11, 31)) }
-  }
-}
-
-function effectiveDateRange(f: DirectoryFilters): { from: string | null; to: string | null } {
-  if (f.datePreset) return resolveDatePreset(f.datePreset)
-  return { from: f.dateFrom, to: f.dateTo }
-}
-
 /**
  * The DB column stores raw free-text specialty values; the taxonomy only
  * exists in TypeScript (specialties.ts). So filtering by a chosen parent
@@ -164,75 +146,13 @@ export interface DirectoryPage {
 
 /**
  * Apply every DirectoryFilters field except pagination/sort to a
- * `directory_events` query builder. Shared between queryDirectory (which
- * also paginates/sorts) and the facet RPC's parameter list (which needs
- * the same expanded specialty + date-range values).
+ * `directory_events` query builder, through the shared filter spec
+ * (directory-filter-spec.ts) — the same operations the saved-search alert job
+ * applies, so a saved search and the directory can never disagree.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function applyFilters(query: any, f: DirectoryFilters, rawSpecialty: string[], useIlikeSearch = false): any {
-  let q = query
-
-  if (f.format.length) q = q.in('event_format', f.format)
-  if (f.type.length) q = q.in('event_type', f.type)
-  if (rawSpecialty.length) q = q.in('specialty', rawSpecialty)
-  if (f.region.length) q = q.or(regionOrFilter(f.region))
-  if (f.scope) q = q.eq('place_scope', f.scope)
-  if (f.countryName.length) q = q.in('country', f.countryName)
-  if (!f.nonClinical) q = q.eq('is_non_clinical', false)
-  if (f.society.length) q = q.in('society', f.society)
-  if (f.cpd) q = q.eq('cpd_accredited', true)
-  if (f.abstractsOpen) q = q.eq('abstract_open', true)
-  if (f.earlyBirdSoon) {
-    // Mirrors directory_facets: next_early_bird_deadline between today and today + 14 days, inclusive.
-    const w = earlyBirdSoonWindow()
-    q = q.gte('next_early_bird_deadline', w.from).lte('next_early_bird_deadline', w.to)
-  }
-
-  const { from, to } = effectiveDateRange(f)
-  // Overlap semantics, not "starts inside the window": an event that started
-  // before `from` but is still running through it (end_date >= from) must
-  // stay — otherwise a long-running course/on-demand window vanishes from
-  // "This month" the moment it's already begun. A null end_date is a
-  // single/unknown-length event, so its own start_date stands in for its end.
-  if (to) q = q.lte('start_date', to)
-  if (from) q = q.or(`end_date.gte.${from},and(end_date.is.null,start_date.gte.${from})`)
-
-  // Price band on the GBP-equivalent of the cheapest tier (view column price_band). 'unknown'
-  // (no priced tier, or a currency with no rate) never matches a band; 'any' applies no filter.
-  if (f.price !== 'any') q = q.eq('price_band', f.price)
-
-  if (f.q.trim()) {
-    q = useIlikeSearch
-      ? q.or(ilikeOrFilter(f.q))
-      : q.textSearch('search_vector', f.q.trim(), { type: 'websearch', config: 'english' })
-  }
-
-  return q
-}
-
-/** Quote one value for a PostgREST list/array literal: wrap in double quotes, escape backslash and quote. */
-function pgQuote(v: string): string {
-  return `"${v.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
-}
-
-/**
- * Region filter: the course's own region IN (...) OR any of its session/centre regions overlaps the
- * selection (`location_regions` array overlap). Mirrors `region = ANY(p_region) OR location_regions && p_region`
- * in directory_facets / directory_relevance_ids, so counts and rows agree.
- */
-export function regionOrFilter(regions: readonly string[]): string {
-  const q = regions.map(pgQuote)
-  return `region.in.(${q.join(',')}),location_regions.ov.{${q.join(',')}}`
-}
-
-/** Strip characters that are structural in a PostgREST `.or()` filter string. */
-export function sanitizeIlikeTerm(term: string): string {
-  return term.replace(/[,()"\\]/g, ' ').trim()
-}
-
-export function ilikeOrFilter(raw: string): string {
-  const t = sanitizeIlikeTerm(raw)
-  return `conference_name.ilike.%${t}%,specialty.ilike.%${t}%,city.ilike.%${t}%`
+function applyFilters(query: any, f: DirectoryFilters, useIlikeSearch = false): any {
+  return applyFilterSpec(query, directoryFilterSpec(f), useIlikeSearch)
 }
 
 export interface DatePageSplit {
@@ -298,7 +218,7 @@ export async function queryDirectory(
   if (sort !== 'date' && sort !== 'relevance') {
     function build(useIlikeSearch: boolean) {
       let query = supabase.from('directory_events').select('*', { count: 'exact' })
-      query = applyFilters(query, f, rawSpecialty, useIlikeSearch)
+      query = applyFilters(query, f, useIlikeSearch)
 
       if (sort === 'newest') {
         query = query.order('created_at', { ascending: false })
@@ -347,7 +267,7 @@ export async function queryDirectory(
   async function countGroup(which: 'upcoming' | 'ongoing'): Promise<number> {
     function build(useIlike: boolean) {
       let query = supabase.from('directory_events').select('*', { count: 'exact', head: true })
-      query = applyFilters(query, f, rawSpecialty, useIlike)
+      query = applyFilters(query, f, useIlike)
       return withGroup(query, which)
     }
     let { count, error } = await build(useIlikeSearch)
@@ -362,7 +282,7 @@ export async function queryDirectory(
   async function fetchGroup(which: 'upcoming' | 'ongoing', range: { start: number; end: number } | null): Promise<DirectoryEventRow[]> {
     if (!range) return []
     let query = supabase.from('directory_events').select('*')
-    query = applyFilters(query, f, rawSpecialty, useIlikeSearch)
+    query = applyFilters(query, f, useIlikeSearch)
     query = withGroup(query, which)
     query = query.order(which === 'upcoming' ? 'start_date' : 'end_date', { ascending: true, nullsFirst: false })
     const { data, error } = await query.range(range.start, range.end)
