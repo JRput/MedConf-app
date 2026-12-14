@@ -126,7 +126,7 @@ describe('fetchLandingEvents', () => {
     const rpc = vi.fn()
     const client = { rpc } as unknown as RpcClient
     for (const [k, key] of [['specialty', 'other'], ['specialty', 'nope'], ['society', 'Community'], ['society', 'NOPE'], ['society', 'toString']] as const) {
-      expect(await fetchLandingEvents(client, k, key)).toEqual({ status: 'ok', data: [] })
+      expect(await fetchLandingEvents(client, k, key)).toEqual({ status: 'ok', data: [], total: 0 })
     }
     expect(rpc).not.toHaveBeenCalled()
   })
@@ -218,8 +218,9 @@ describe('presentation helpers', () => {
       'MedConf lists 3 upcoming events in Oncology starting in the next 12 months: 1 conference and 2 courses. They take place in 2 cities across 2 countries, and 1 is online. They come from 2 societies and organisers.'
     )
     expect(landingIntro('from RCP', landingStats([]), 'society')).toBe('')
-    const capped = landingIntro('in Oncology', landingStats(Array.from({ length: 200 }, (_, i) => ev({ id: i + 1 }))), 'specialty')
-    expect(capped).toMatch(/^These are the next 200 upcoming events in Oncology/)
+    // Ticket R-T4: only the first 10 of 137 are listed -> the total, and no breakdown built from 10 rows.
+    const partial = landingIntro('in Oncology', landingStats(Array.from({ length: 10 }, (_, i) => ev({ id: i + 1 }))), 'specialty', 137)
+    expect(partial).toBe('MedConf lists 137 upcoming events in Oncology starting in the next 12 months. The next 10 are listed below.')
   })
 
   it('place line by format', () => {

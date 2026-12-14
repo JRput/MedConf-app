@@ -14,7 +14,16 @@ import { SignInActions } from '@/components/auth/SignInPrompt'
 import { useAuth } from '@/hooks/useAuth'
 import { LANDING_CTA_TEXT } from '@/lib/landing-copy'
 
-export function LandingCta({ next, directoryHref }: { next: string; directoryHref: string }) {
+export function LandingCta({
+  next,
+  directoryHref,
+  teaserShown = false,
+}: {
+  next: string
+  directoryHref: string
+  /** The blurred teaser (LandingTeaser) carries the sign-up card: signed out, this card is then left out. */
+  teaserShown?: boolean
+}) {
   const { user } = useAuth()
 
   if (user) {
@@ -28,6 +37,8 @@ export function LandingCta({ next, directoryHref }: { next: string; directoryHre
       </section>
     )
   }
+
+  if (teaserShown) return null
 
   return (
     <section aria-label="Create a free account" className="space-y-3 rounded-lg border border-border bg-surface p-5">

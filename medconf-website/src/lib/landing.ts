@@ -2,9 +2,11 @@
 //
 // Public specialty and society pages (UX Brief E §5, owner decision 6). Server-safe: no React hooks, no
 // 'use client'. Every anonymous read goes through ONE bounded SECURITY DEFINER function,
-// public.landing_events(p_kind, p_key, p_specialty_raw) (migration 20261213000008), which returns ONLY the
-// nine public fields below. toLandingEvent() copies exactly those keys, so a function that ever over-returns
-// (a fee, CPD points, a deadline) still cannot reach the page tree, the RSC payload or the JSON-LD.
+// public.landing_events(p_kind, p_key, p_specialty_raw) (migrations 20261213000008 + 20261214000020), which
+// returns ONLY the public fields below for AT MOST the next 10 events, plus total_count (how many match). The
+// rows after the tenth are never fetched, so they cannot be read from the page source (ticket R-T4).
+// toLandingEvent() copies exactly the public keys, so a function that ever over-returns (a fee, CPD points, a
+// deadline) still cannot reach the page tree, the RSC payload or the JSON-LD.
 //
 // Specialty mapping: the taxonomy exists only in TypeScript. A parent slug is expanded to its raw
 // conferences.specialty values with the directory's own expandSpecialtyFilter() and passed to SQL as an
@@ -61,11 +63,8 @@ export interface LandingEvent {
   may_be_cancelled: boolean
 }
 
-import { LANDING_CTA_TEXT } from '@/lib/landing-copy'
-export { LANDING_CTA_TEXT }
-
-/** The function's row cap (LIMIT 200). A page with exactly this many rows says "the next 200". */
-export const LANDING_MAX = 200
+import { LANDING_CTA_TEXT, LANDING_SHOWN, landingMoreText } from '@/lib/landing-copy'
+export { LANDING_CTA_TEXT, LANDING_SHOWN }
 /** Fewer upcoming events than this: the page is noindex and left out of the sitemap. */
 export const LANDING_INDEX_MIN = 3
 
@@ -159,7 +158,19 @@ export function directoryHrefFor(kind: LandingKind, key: string): string {
 
 // ---------------------------------------------------------------- data
 
-export type LandingResult = { status: 'ok'; data: LandingEvent[] } | { status: 'missing' } | { status: 'error' }
+/**
+ * ok: `data` = at most LANDING_SHOWN rows (the next ones); `total` = how many events the page subject has in the
+ * window (the function's total_count). A function without total_count (before migration 20261214000020) -> total
+ * = the rows it returned, and still only LANDING_SHOWN of them are kept.
+ */
+export type LandingResult = { status: 'ok'; data: LandingEvent[]; total: number } | { status: 'missing' } | { status: 'error' }
+
+/** total_count from the first row; never below the rows kept; absent or malformed -> the number of rows returned. */
+export function landingTotal(raw: unknown[], kept: number): number {
+  const first = raw[0] as Record<string, unknown> | undefined
+  const t = first && typeof first.total_count === 'number' && Number.isInteger(first.total_count) && first.total_count >= 0 ? first.total_count : null
+  return Math.max(t ?? raw.length, kept)
+}
 
 let warnedMissing = false
 /** Test hook. */
@@ -185,8 +196,8 @@ async function callLanding(supabase: RpcClient, args: Record<string, unknown>, r
         console.error('[landing] landing_events returned a non-list')
         return { status: 'error' }
       }
-      const rows = data.map(toLandingEvent).filter((r): r is LandingEvent => r !== null).slice(0, LANDING_MAX)
-      return { status: 'ok', data: rows }
+      const rows = data.map(toLandingEvent).filter((r): r is LandingEvent => r !== null).slice(0, LANDING_SHOWN)
+      return { status: 'ok', data: rows, total: landingTotal(data, rows.length) }
     }
     if (error.code === 'PGRST202') {
       if (!warnedMissing) {
@@ -205,7 +216,7 @@ async function callLanding(supabase: RpcClient, args: Record<string, unknown>, r
 /** Upcoming events for one page. Unknown slug/code -> ok with zero rows and no database call. */
 export async function fetchLandingEvents(supabase: RpcClient, kind: LandingKind, key: string): Promise<LandingResult> {
   const args = argsFor(kind, key)
-  if (!args) return { status: 'ok', data: [] }
+  if (!args) return { status: 'ok', data: [], total: 0 }
   return callLanding(supabase, args)
 }
 
@@ -218,7 +229,28 @@ export async function landingHasMinimum(supabase: RpcClient, kind: LandingKind, 
   if (!args) return 'no'
   const r = await callLanding(supabase, args, [0, LANDING_INDEX_MIN - 1])
   if (r.status !== 'ok') return r.status
-  return r.data.length >= LANDING_INDEX_MIN ? 'yes' : 'no'
+  // Same rule as the page's own robots (buildLandingModel: total >= LANDING_INDEX_MIN).
+  return r.total >= LANDING_INDEX_MIN ? 'yes' : 'no'
+}
+
+/**
+ * Homepage specialty tiles (ticket R-T4): a parent's count is the sum of the per-RAW-value counts that
+ * home_preview().landing_specialties carries (counted with landing_events' row rules), over exactly the raw list
+ * the specialty page passes to landing_events (expandSpecialtyFilter([slug])). Each event has one specialty
+ * value, so the sum equals the page's total_count. Duplicate raw values are counted once.
+ */
+export function landingTileCounts(rawCounts: ReadonlyArray<{ specialty: string; count: number }>, slugs: readonly string[]): Record<string, number> {
+  const byRaw = new Map<string, number>()
+  for (const { specialty, count } of rawCounts) {
+    if (typeof specialty === 'string' && Number.isFinite(count)) byRaw.set(specialty, (byRaw.get(specialty) ?? 0) + count)
+  }
+  const out: Record<string, number> = {}
+  for (const slug of slugs) {
+    let n = 0
+    for (const raw of new Set(expandSpecialtyFilter([slug]))) n += byRaw.get(raw) ?? 0
+    out[slug] = n
+  }
+  return out
 }
 
 // ---------------------------------------------------------------- presentation helpers (pure)
@@ -252,11 +284,12 @@ function yearSpan(a: number, b: number): string {
 
 /**
  * "2026–27" from the data: the first listed month (a running event counts as today) to the last start date.
- * No events: the window itself (today to 12 months ahead).
+ * No events, or only the first LANDING_SHOWN of a longer list (`complete` false): the window itself (today to
+ * 12 months ahead), since the unseen events can start any time in it.
  */
-export function yearsLabel(events: LandingEvent[], today: string): string {
+export function yearsLabel(events: LandingEvent[], today: string, complete = true): string {
   const thisYear = Number(today.slice(0, 4))
-  if (!events.length) return yearSpan(thisYear, thisYear + 1)
+  if (!events.length || !complete) return yearSpan(thisYear, thisYear + 1)
   let lo = Infinity
   let hi = -Infinity
   for (const e of events) {
@@ -315,14 +348,16 @@ export function landingStats(events: LandingEvent[]): LandingStats {
 
 /**
  * Short factual intro generated from the counts only (no fees, CPD or deadlines). `subject` reads
- * "in Oncology" or "from the Royal College of General Practitioners".
+ * "in Oncology" or "from the Royal College of General Practitioners". `total` (default: the rows given) is the
+ * subject's full count; when it is larger than the rows shown, the breakdown by type and place would describe
+ * only the first rows, so the intro gives the total and says the next rows are listed.
  */
-export function landingIntro(subject: string, stats: LandingStats, kind: LandingKind): string {
-  if (stats.total === 0) return ''
-  const capped = stats.total >= LANDING_MAX
-  const head = capped
-    ? `These are the next ${LANDING_MAX} upcoming events ${subject} on MedConf, starting in the next 12 months`
-    : `MedConf lists ${plural(stats.total, 'upcoming event', 'upcoming events')} ${subject} starting in the next 12 months`
+export function landingIntro(subject: string, stats: LandingStats, kind: LandingKind, total: number = stats.total): string {
+  if (total === 0) return ''
+  if (total > stats.total) {
+    return `MedConf lists ${plural(total, 'upcoming event', 'upcoming events')} ${subject} starting in the next 12 months. The next ${stats.total.toLocaleString('en-GB')} are listed below.`
+  }
+  const head = `MedConf lists ${plural(stats.total, 'upcoming event', 'upcoming events')} ${subject} starting in the next 12 months`
   const types = (['conference', 'course', 'workshop', 'degree'] as EventType[])
     .filter((t) => stats.byType[t])
     .map((t) => plural(stats.byType[t]!, TYPE_WORDS[t][0], TYPE_WORDS[t][1]))
@@ -439,20 +474,26 @@ export function buildLandingModel(input: {
   introSubject: string
   /** Words for the meta description: "Oncology" / "Royal College of General Practitioners (RCGP)". */
   describe: string
+  /** The rows shown (at most LANDING_SHOWN). */
   events: LandingEvent[]
+  /** How many events the subject has in the window (the function's total_count); default: the rows given. */
+  total?: number
   today: string
   siteUrl: string
 }) {
   const path = input.kind === 'specialty' ? specialtyPagePath(input.key) : societyPagePath(input.key)
-  const years = yearsLabel(input.events, input.today)
+  const count = Math.max(input.total ?? input.events.length, input.events.length)
+  const complete = count <= input.events.length
+  const years = yearsLabel(input.events, input.today, complete)
   const heading = landingHeading(input.subject, years)
   const stats = landingStats(input.events)
-  const intro = landingIntro(input.introSubject, stats, input.kind)
-  const count = stats.total
+  const intro = landingIntro(input.introSubject, stats, input.kind, count)
+  // Owner's teaser (ticket R-T4): N = total − 10, only when more exist than the page lists.
+  const hidden = count > LANDING_SHOWN ? count - LANDING_SHOWN : 0
   const lead =
     count === 0
       ? `Upcoming ${input.describe} conferences, courses and CPD events on MedConf`
-      : `${count >= LANDING_MAX ? `The next ${LANDING_MAX}` : count.toLocaleString('en-GB')} upcoming ${input.describe} ${count === 1 ? 'event' : 'conferences, courses and CPD events'} in the next 12 months, with dates and places`
+      : `${count.toLocaleString('en-GB')} upcoming ${input.describe} ${count === 1 ? 'event' : 'conferences, courses and CPD events'} in the next 12 months, with dates and places`
   const description = `${lead}. ${LANDING_CTA_TEXT}.`
   const pageUrl = `${input.siteUrl.replace(/\/+$/, '')}${path}`
   return {
@@ -464,6 +505,11 @@ export function buildLandingModel(input: {
     title: `${heading} — MedConf`,
     description,
     index: count >= LANDING_INDEX_MIN,
+    total: count,
+    hidden,
+    /** The sign-in card's sentence over the blurred rows; null when every event is listed. */
+    moreText: hidden > 0 ? landingMoreText(hidden, input.subject) : null,
+    // Only the rows shown on the page (at most LANDING_SHOWN) are described.
     jsonLd: input.events.some((e) => !e.may_be_cancelled) ? jsonLdString(landingJsonLd(input.events, { name: heading, pageUrl, siteUrl: input.siteUrl })) : null,
   }
 }

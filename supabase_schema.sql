@@ -753,8 +753,33 @@ GRANT EXECUTE ON FUNCTION public.remediator_insert_tiers_if_empty(INTEGER, JSONB
 -- (both live in 20261002000000_directory_query_layer.sql, not in this file).
 -- The anonymous teaser is served only by these SECURITY DEFINER functions:
 -- ============================================
+-- Ticket R-T4 (2026-12-14, migration 20261214000020): the public specialty/society pages' date window, shared by
+-- landing_events (UX Brief E §5 section below) and home_preview's landing_* keys, so a homepage tile equals its page total.
+CREATE OR REPLACE FUNCTION public.landing_window(p_start date, p_end date, p_on_demand boolean)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SET search_path = pg_catalog
+AS $$
+  SELECT COALESCE(
+           p_start IS NOT NULL
+           AND COALESCE(p_on_demand, FALSE) = FALSE
+           AND (p_start >= current_date OR p_end >= current_date)
+           AND p_start <= (current_date + interval '12 months')::date,
+           FALSE)
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.landing_window(date, date, boolean) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.landing_window(date, date, boolean) TO service_role;
+
+COMMENT ON FUNCTION public.landing_window(date, date, boolean) IS
+  'Ticket R-T4: the public specialty/society pages'' date window (dated, not on-demand, upcoming or running, starts within 12 months). Shared by landing_events and home_preview (landing_* keys) so page totals and homepage tiles agree. Migration 20261214000020.';
+
 -- UX Brief A (2026-12-04, migration 20261204000004): live set excludes is_non_clinical; counts.events = clinical
 -- count; counts.non_clinical = live non-clinical events left out.
+-- Ticket R-T4 (2026-12-14, migration 20261214000020): + landing_specialties (per raw value, LIMIT 400) and
+-- landing_societies (LIMIT 200), counted with landing_events' clinical-page rules (landing_window); every other key
+-- unchanged. The homepage tiles use them (tile = public page total); the hero chips keep specialties / societies.
 CREATE OR REPLACE FUNCTION public.home_preview()
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   WITH live AS (
@@ -798,6 +823,25 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
     SELECT society, count(*) AS n FROM live
     WHERE society IS NOT NULL AND society <> ''
     GROUP BY society ORDER BY n DESC, society ASC LIMIT 40
+  ),
+  -- Ticket R-T4: the public pages' rows (landing_events, clinical page): same table rules + landing_window.
+  landing_live AS (
+    SELECT c.specialty, s.society
+    FROM public.conferences c
+    LEFT JOIN public.scraper_sources s ON s.id = c.source_id
+    WHERE c.archived = FALSE
+      AND c.is_non_clinical = FALSE
+      AND public.landing_window(c.start_date, c.end_date, c.is_on_demand)
+  ),
+  landing_spec AS (
+    SELECT specialty, count(*) AS n FROM landing_live
+    WHERE specialty IS NOT NULL AND specialty <> ''
+    GROUP BY specialty ORDER BY n DESC, specialty ASC LIMIT 400
+  ),
+  landing_soc AS (
+    SELECT society, count(*) AS n FROM landing_live
+    WHERE society IS NOT NULL AND society <> ''
+    GROUP BY society ORDER BY n DESC, society ASC LIMIT 200
   )
   SELECT jsonb_build_object(
     'counts', jsonb_build_object(
@@ -830,7 +874,13 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
       FROM spec), '[]'::jsonb),
     'societies', COALESCE((
       SELECT jsonb_agg(jsonb_build_object('society', society, 'count', n) ORDER BY n DESC, society ASC)
-      FROM soc), '[]'::jsonb)
+      FROM soc), '[]'::jsonb),
+    'landing_specialties', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object('specialty', specialty, 'count', n) ORDER BY n DESC, specialty ASC)
+      FROM landing_spec), '[]'::jsonb),
+    'landing_societies', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object('society', society, 'count', n) ORDER BY n DESC, society ASC)
+      FROM landing_soc), '[]'::jsonb)
   );
 $$;
 REVOKE ALL ON FUNCTION public.home_preview() FROM PUBLIC;
@@ -2646,11 +2696,14 @@ REVOKE ALL ON FUNCTION public.cpd_gone_date(date, text, timestamptz, timestamptz
 
 -- ============================================================
 -- UX Brief E §5 (2026-12-13, migration 20261213000008_landing_events): public specialty / society landing pages.
--- Anonymous-callable, bounded (200 rows, next 12 months), 13 public columns only (no fees, CPD points or deadlines).
+-- Anonymous-callable, bounded (at most the next 10 rows since ticket R-T4 / migration 20261214000020, plus total_count =
+-- how many match; next 12 months via landing_window), 13 public columns only (no fees, CPD points or deadlines).
 -- The website passes expandSpecialtyFilter([slug]) as p_specialty_raw (the taxonomy lives only in TypeScript, the
 -- same mechanism as directory_facets(p_specialty_raw)). Non-clinical rows only on the leadership-management parent.
 -- ============================================================
-CREATE OR REPLACE FUNCTION public.landing_events(p_kind text, p_key text, p_specialty_raw text[] DEFAULT NULL)
+DROP FUNCTION IF EXISTS public.landing_events(text, text, text[]);
+
+CREATE FUNCTION public.landing_events(p_kind text, p_key text, p_specialty_raw text[] DEFAULT NULL)
 RETURNS TABLE (
   id               integer,
   conference_name  text,
@@ -2664,7 +2717,8 @@ RETURNS TABLE (
   schedule_type    text,
   location_count   integer,
   location_sample  text[],
-  may_be_cancelled boolean
+  may_be_cancelled boolean,
+  total_count      integer
 )
 LANGUAGE plpgsql
 STABLE
@@ -2673,8 +2727,6 @@ SET search_path = public, pg_temp
 AS $$
 #variable_conflict use_column
 DECLARE
-  v_today   date := current_date;
-  v_horizon date := (current_date + interval '12 months')::date;
   v_leader  boolean := FALSE;
 BEGIN
   -- Input validation: anything unexpected is zero rows, never an error.
@@ -2691,18 +2743,16 @@ BEGIN
            c.event_format, c.event_type, s.society,
            c.schedule_type, c.location_count,
            CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
-           (c.cancel_notice IS NOT NULL)
+           (c.cancel_notice IS NOT NULL),
+           (count(*) OVER ())::integer
       FROM public.conferences c
       JOIN public.scraper_sources s ON s.id = c.source_id
      WHERE s.society = p_key
        AND c.archived = FALSE
        AND c.is_non_clinical = FALSE
-       AND COALESCE(c.is_on_demand, FALSE) = FALSE
-       AND c.start_date IS NOT NULL
-       AND (c.start_date >= v_today OR c.end_date >= v_today)
-       AND c.start_date <= v_horizon
+       AND public.landing_window(c.start_date, c.end_date, c.is_on_demand)
      ORDER BY c.start_date ASC, c.id ASC
-     LIMIT 200;
+     LIMIT 10;
     RETURN;
   END IF;
 
@@ -2721,27 +2771,25 @@ BEGIN
   RETURN QUERY
   SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
          c.event_format, c.event_type, s.society,
-           c.schedule_type, c.location_count,
-           CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
-           (c.cancel_notice IS NOT NULL)
+         c.schedule_type, c.location_count,
+         CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
+         (c.cancel_notice IS NOT NULL),
+         (count(*) OVER ())::integer
     FROM public.conferences c
     LEFT JOIN public.scraper_sources s ON s.id = c.source_id
    WHERE c.specialty = ANY (p_specialty_raw)
      AND c.archived = FALSE
      AND (v_leader OR c.is_non_clinical = FALSE)
-     AND COALESCE(c.is_on_demand, FALSE) = FALSE
-     AND c.start_date IS NOT NULL
-     AND (c.start_date >= v_today OR c.end_date >= v_today)
-     AND c.start_date <= v_horizon
+     AND public.landing_window(c.start_date, c.end_date, c.is_on_demand)
    ORDER BY c.start_date ASC, c.id ASC
-   LIMIT 200;
+   LIMIT 10;
 END $$;
 
 REVOKE ALL ON FUNCTION public.landing_events(text, text, text[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.landing_events(text, text, text[]) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.landing_events(text, text, text[]) TO anon, authenticated, service_role;
 
 COMMENT ON FUNCTION public.landing_events(text, text, text[]) IS
-  'UX Brief E §5: public specialty/society landing pages. 13 public columns only (names, dates, places, society, format, type, location count/sample, may-be-cancelled flag; no fees, CPD, deadlines), max 200 rows, next 12 months, no on-demand/undated rows, clinical only except the leadership-management parent. Migration 20261213000008.';
+  'UX Brief E §5 + ticket R-T4: public specialty/society landing pages. 13 public columns only (names, dates, places, society, format, type, location count/sample, may-be-cancelled flag; no fees, CPD, deadlines) plus total_count; at most 10 rows (the next 10), next 12 months (landing_window), clinical only except the leadership-management parent. Migrations 20261213000008, 20261214000020.';
 
 -- ============================================================
 -- UX Brief E §3 (2026-12-14, migration 20261214000000_follows_saved_searches): follow societies + saved searches.
