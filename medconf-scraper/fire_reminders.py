@@ -149,6 +149,17 @@ def build_notification(reminder_type: str, conf: dict, tiers: list, target: date
     return f"{name}: reminder {when}", _fmt_date(target)
 
 
+CANCEL_REMINDER_SUFFIX = "this event may have been cancelled, check the organiser's site"
+
+
+def with_cancel_notice(body: str, conf: dict) -> str:
+    """D4-FEED: a reminder for an event with a cancellation notice (conferences.cancel_notice IS NOT NULL) carries the
+    notice in its body (in-app text and email alike). Unflagged events: the body is returned unchanged."""
+    if conf.get("cancel_notice") is None:
+        return body
+    return f"{body} \u2014 {CANCEL_REMINDER_SUFFIX}" if body else CANCEL_REMINDER_SUFFIX.capitalize()
+
+
 def _chunks(seq, n=200):
     seq = list(seq)
     for i in range(0, len(seq), n):
@@ -365,7 +376,7 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
     conference_ids = list({r["conference_id"] for r in rows})
     conf_by_id = {c["id"]: c for c in _fetch_in(
         sb, "conferences",
-        "id, conference_name, archived, abstract_deadline, start_date, city, venue_name, event_format",
+        "id, conference_name, archived, abstract_deadline, start_date, city, venue_name, event_format, cancel_notice",
         "id", conference_ids)}
     tiers_by_conf, sessions_by_conf = {}, {}
     for t in _fetch_in(sb, "pricing_tiers",
@@ -448,6 +459,7 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
             # the body already shows the new date for abstract / early-bird copy; add it only when absent
             note = " (date changed)" if _fmt_date(changed_to) in body else f" (date changed to {_fmt_date(changed_to)})"
             body = f"{body}{note}".lstrip()
+        body = with_cancel_notice(body, conf)
 
         if dry_run:
             print(f"  - would fire reminder {r['id']} ({r['reminder_type']})"

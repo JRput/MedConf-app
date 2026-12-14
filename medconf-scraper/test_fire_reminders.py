@@ -504,3 +504,45 @@ def test_c_fire_log_has_no_titles_or_full_user_ids(monkeypatch, tmp_path, capsys
     run(db, dry_run=True)
     out = capsys.readouterr().out
     assert "ESMO" not in out and "7777-4b1a" not in out and "[TEST]" not in out
+
+
+# ---- D4-FEED: a may-be-cancelled event's reminders carry the notice (in-app + email); unflagged unchanged ----
+_NOTICE = "this event may have been cancelled, check the organiser's site"
+
+
+def test_d4_flagged_event_reminder_carries_notice_in_app():
+    db = FakeDB([rem("abstract_deadline", "2026-12-11")], [conf(abstract_deadline="2026-12-11", cancel_notice="Cancelled due to X")])
+    run(db)
+    n = db.inserts[0]
+    assert n["title"] == "Abstract deadline for ESMO 2027 in 7 days"
+    assert n["body"] == f"11 Dec 2026 — {_NOTICE}"
+
+
+def test_d4_flagged_event_with_empty_body_and_unflagged_unchanged():
+    r = rem("conference_start", "2026-12-07", lead=3)
+    db = FakeDB([dict(r)], [conf(start_date="2026-12-07", city=None, cancel_notice="x")])
+    run(db)
+    assert db.inserts[0]["body"] == _NOTICE.capitalize()
+    for c in (conf(start_date="2026-12-07"), conf(start_date="2026-12-07", cancel_notice=None)):
+        db = FakeDB([dict(r)], [c])
+        run(db)
+        assert db.inserts[0]["body"] == "Madrid"
+
+
+def test_d4_flagged_event_email_carries_notice(monkeypatch, tmp_path):
+    _email_cfg(monkeypatch, tmp_path, "live")
+    db = _email_db(opted_in=True)
+    db.data["conferences"][0]["cancel_notice"] = "Cancelled due to X"
+    run(db)
+    [(_, row, _kw)] = db.upserts
+    assert _NOTICE in row["payload"]["text"]
+    assert "may have been cancelled" in row["payload"]["html"]
+    assert row["subject"] == db.inserts[0]["title"]
+
+
+def test_d4_unflagged_event_email_has_no_notice(monkeypatch, tmp_path):
+    _email_cfg(monkeypatch, tmp_path, "live")
+    db = _email_db(opted_in=True)
+    run(db)
+    [(_, row, _kw)] = db.upserts
+    assert "cancelled" not in row["payload"]["text"] and "cancelled" not in row["payload"]["html"]
