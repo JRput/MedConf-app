@@ -62,7 +62,7 @@ KEPT_UNCONFIRMED = "stored_tiers_kept_unconfirmed"
 # FW10: database.STORED_PRICE_STILL_ON_PAGE - one of the conditions: a read that looked complete would have dropped a stored
 # price tonight's pages still show (detail "...; stored_price_still_on_page=N; stored_price_still_on_page_labels=a | b")
 STILL_ON_PAGE = "stored_price_still_on_page"
-BOOKKEEPING = frozenset({"updated_at", "last_seen_at", "last_detail_at", "last_detail_attempt_at", "last_detail_outcome",
+BOOKKEEPING = frozenset({"updated_at", "last_seen_at", "last_detail_at", "last_detail_attempt_at", "last_detail_outcome", "gone_on", "cancel_notice",
                          "detail_hash", "listing_hash", "remediation_attempted_at", "description_checked_at", "field_evidence"})
 DESCRIPTION_COLUMNS = frozenset({"description", "description_quality"})
 FILTER_NAMES = frozenset({"eq", "neq", "is_", "in_", "lt", "lte", "gt", "gte", "or_", "like", "ilike", "filter", "match",
