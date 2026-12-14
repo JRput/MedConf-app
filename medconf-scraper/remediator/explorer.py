@@ -675,6 +675,39 @@ _FLAT_ROLE_RE = re.compile(
     r"early|standard|regular|concession|industry|speaker|listener|visitor|attendee|physician)", re.I)
 _PRICE_FIRST_RE = re.compile(r"^\s*[-\u2013\u2014]\s*[A-Za-z]")
 
+# D4-ACP (2026-12-14, ACPGBI #2880 "1 Day Student \u00a3500", "Whole Event Consultant \u00a380"): the flat sweep and the inline text
+# sweep both pair an amount with the words BEFORE it. A page that writes a qualifier AFTER each price - its currency code
+# ("\u00a3270 (GBP)", "\u00a3270 GBP Early Bird" when the code is not read as part of the amount) or what the price buys
+# ("\u00a3270 for 1 Day", "\u00a3550 for the whole event") - has that qualifier glued to the NEXT price's label ("for 1 Day Consultant
+# Early Bird", "GBP Early Bird"), so labels and amounts drift apart. Such a page cannot be read with certainty by a
+# label-before reader: it is refused (correct beats complete); markup tables / matrix grids are unaffected.
+_PRICE_TAIL_RE = re.compile(
+    r"^[\s\-\u2013\u2014:|,/*]*(?:"
+    r"\(?\s*(?:" + "|".join(sorted(money.KNOWN_CODES)) + r")\s*\)?(?![A-Za-z])"
+    r"|(?i:for\s+(?:\d+|one|two|three|four|five|six|seven|a|each)\s+(?:full\s+|half\s+)?(?:days?|nights?|sessions?|modules?)\b)"
+    r"|(?i:for\s+(?:the\s+)?(?:whole|full|entire|complete)\s+(?:event|congress|meeting|course|conference|programme|program|week)\b)"
+    r")")
+_PRICE_TAIL_GAP = 120          # the flat sweep's label window: a qualifier further from the next price is not glued to it
+
+
+def _price_tail_layout(text: str) -> Optional[str]:
+    """The qualifier written right after a price and before the next price's label ("for 1 Day", "GBP") when the page
+    writes its prices that way, else None. See _PRICE_TAIL_RE."""
+    if not text:
+        return None
+    try:
+        found = money.find_amounts(text)
+    except Exception:  # noqa: BLE001
+        return None
+    for a, b in zip(found, found[1:]):
+        gap = text[a.span[1]:b.span[0]]
+        if len(gap) > _PRICE_TAIL_GAP:
+            continue
+        m = _PRICE_TAIL_RE.match(gap)
+        if m and re.search(r"[A-Za-z]{3}", gap[m.end():]):      # words follow the qualifier: they would be glued to it
+            return m.group(0).strip(" -\u2013\u2014:|,/*")
+    return None
+
 
 def _flat_text_price_sweep(text: str, max_tiers: int = 40) -> list:
     """Tiers from flattened text where each price is preceded by its label
@@ -684,6 +717,8 @@ def _flat_text_price_sweep(text: str, max_tiers: int = 40) -> list:
     own symbol / ISO code decides (`money.find_amounts`)."""
     if not text or len(text) < 20:
         return []
+    if _price_tail_layout(text):
+        return []                   # D4-ACP: qualifiers follow the prices - labels would drift onto the next amount
     tiers: list = []
     seen: set = set()
     prev_end = 0
@@ -755,6 +790,15 @@ def _external_page_tiers(text: Optional[str], html: Optional[str],
         grid = []
     if grid:
         return grid, "matrix"
+    tail = _price_tail_layout(text or "")
+    if tail:
+        # D4-ACP: the inline sweep reads the same label-before window as the flat sweep, so it drifts the same way on
+        # a page that writes "£270 for 1 Day" / "£270 (GBP)": neither text sweep is used; a markup fee table still is.
+        logger.info(f"explorer: prices followed by a qualifier ({tail!r}) - text sweeps refused, label order uncertain")
+        if trail is not None:
+            trail.notes.append(f"price_tail_layout: {tail!r} - text sweeps refused")
+        tt = _plain_table_tiers(html, trail)
+        return (tt, "table") if tt else ([], "")
     t = _text_pricing_sweep(text or "")
     flat = _flat_text_price_sweep(text or "")
     # The inline sweep can glue several prices into one junk label; the
