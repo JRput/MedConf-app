@@ -17,6 +17,7 @@ import httpx
 import money
 from centre_charge import is_centre_charge_text
 
+from remediator.label_shift import guard_tiers
 from remediator.signals import NON_FEE_CONTEXT_RE, free_phrase_context, price_text_signal
 
 logger = logging.getLogger(__name__)
@@ -76,9 +77,10 @@ def _text_pricing_sweep(page_text: str) -> List[dict]:
     if not page_text:
         return []
     tiers: List[dict] = []
+    contexts: List[Optional[str]] = []      # D4-ACP: the text each label was cut from (parallel to `tiers`)
     seen_keys: set = set()
 
-    def add(label: str, mny) -> None:
+    def add(label: str, mny, ctx: Optional[str] = None) -> None:
         label = label.strip()[:200]
         if not label or len(label) < 3:
             return
@@ -103,6 +105,7 @@ def _text_pricing_sweep(page_text: str) -> List[dict]:
             "is_early_bird": "early" in label.lower(),
             "early_bird_deadline": None,
         })
+        contexts.append(ctx)
 
     # Pattern A & B — line-form: the line's single amount ends it (an optional
     # "+ VAT" note may follow) and everything before it is the label.
@@ -129,13 +132,25 @@ def _text_pricing_sweep(page_text: str) -> List[dict]:
         rf"(?<![A-Za-z])((?:[A-Za-z][A-Za-z-]{{2,30}}[ \t]+){{0,3}}(?:{label_alt}))\s*[:\-]?\s*$",   # same-line words only: no label may span a line break
         re.I,
     )
+    prev_end = 0
     for mny in money.find_amounts(page_text):
-        window = page_text[max(0, mny.span[0] - 80): mny.span[0]]
+        w0 = max(0, mny.span[0] - 80)
+        window = page_text[w0: mny.span[0]]
         m = tail_rx.search(window)
         if m:
-            add(m.group(1), mny)
+            # D4-ACP: the words between the previous price and this label, from their last clause end on, are judged
+            # with the label: "£270 for 1 Day Consultant Early Bird £470" keeps only "Day Consultant Early Bird", but it
+            # was cut from "for 1 Day Consultant Early Bird" (the previous price's qualifier).
+            start = w0 + m.start(1)
+            pre = page_text[max(prev_end, start - 60): start] if prev_end <= start else ""
+            pre = re.split(r"[.;,!?:]\s|\n", pre)[-1]
+            add(m.group(1), mny, ctx=(pre + m.group(1)).strip())
+        prev_end = mny.span[1]
 
-    return tiers
+    # D4-ACP: a label (or the text it was cut from) that starts with the previous price's qualifier ("for 1 Day ...",
+    # "GBP Early Bird") means the label-before reading drifted on this page: the whole sweep is refused
+    # (remediator/label_shift.py, the one rule shared with tools/repair_fee_shift.py).
+    return guard_tiers(tiers, reader="pricing text sweep", log=logger.info, contexts=contexts)
 
 
 def fix_pricing(

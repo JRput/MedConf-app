@@ -1,20 +1,33 @@
 """D4-ACP (2026-12-14): ACPGBI #2880 (Portsmouth Colorectal Congress) showed "1 Day Student £500", "Whole Event Consultant £80".
 
 Cause: the remediator explorer followed the event's organiser link (piers-online.com/pcc-registration-2027, remediator run
-40858654015, 2026-10-29 11:05 UTC) and read it with `_external_page_tiers` -> `_flat_text_price_sweep`, which pairs every amount
-with the words between the PREVIOUS amount and this one. The page writes a qualifier AFTER each price (what the price buys -
-"for 1 Day" / "for 2 Days" - and its currency code), so each qualifier was glued to the NEXT price's label: "for 1 Day
-Consultant Early Bird", "GBP Early Bird" x4, and amounts landed under the wrong category / day count.
+40858654015, 2026-10-29 11:05 UTC) and read it with `_external_page_tiers` -> `_flat_text_price_sweep`, which labels every
+amount with the words between the PREVIOUS amount and this one. The page wrote a qualifier after its prices, which was glued
+onto the next price's label: "for 1 Day Consultant Early Bird", "GBP Early Bird" x4, amounts under the wrong category.
 
-The organiser page itself could not be saved (piers-online.com is unreachable from the build machine: the ISP answers with its
-block page / times out), so the page shape is rebuilt here from the 17 stored labels; no page text is copied.
+The organiser page is unreachable from the build machine, so its exact layout is unknown. Fix wave 1 (review D4-ACP): the
+guard judges the LABELS each label-before reader computes (remediator/label_shift.py, one rule shared with
+tools/repair_fee_shift.py), inside `_flat_text_price_sweep` AND `fixers.pricing._text_pricing_sweep`, so every caller is
+covered and no layout can produce a stored label that starts with a previous price's qualifier.
 """
 import pytest
 
-from remediator import explorer as ex
-from remediator.explorer import _external_page_tiers, _flat_text_price_sweep, _price_tail_layout
+from remediator import label_shift
+from remediator.explorer import _external_page_tiers, _flat_text_price_sweep
+from remediator.fixers.pricing import _text_pricing_sweep, fix_pricing
 
-# The shape the stored labels prove: "<category> <timeframe> £<amount> for <N> Day(s)" cards in a row.
+# The 17 tiers deleted from #2880 on 2026-12-14 (label, GBP amount), as stored.
+STORED_2880 = [
+    ("Whole Event Consultant", 80.0), ("Virtual Attendence Consultant/ Fellow/ SPR/ ACP/ Nurse", 80.0),
+    ("for 1 Day Consultant Early Bird", 270.0), ("GBP Early Bird", 210.0), ("GBP Early Bird", 100.0),
+    ("GBP Early Bird", 20.0), ("for 1 Day Fellow/ SPR", 30.0), ("for 1 Day Student", 500.0),
+    ("for 2 Days Consultant Early Bird", 470.0), ("for 2 Days Fellow/ SPR Early Bird", 330.0),
+    ("for 2 Days ACP/ Nurse Early Bird", 150.0), ("for 2 Days Student Early Bird", 20.0), ("GBP Early Bird", 550.0),
+    ("Whole Event Fellow/ SPR Early Bird", 380.0), ("Whole Event ACP/ Nurse Early Bird", 200.0),
+    ("Whole Event Student Early Bird", 20.0), ("Virtual Attendence Student", 20.0),
+]
+
+# A synthetic page in the shape the stored labels prove ("<category> £<amount> for <N> Day(s)" in a row).
 PCC_DAYS = (
     "Registration fees PCC 2027 "
     "Consultant Early Bird £270 for 1 Day Fellow/ SPR Early Bird £210 for 1 Day ACP/ Nurse Early Bird £100 for 1 Day "
@@ -24,50 +37,124 @@ PCC_DAYS = (
     "Consultant Early Bird £550 for the whole event Fellow/ SPR Early Bird £380 for the whole event "
     "Virtual Attendence Consultant/ Fellow/ SPR/ ACP/ Nurse £80 Virtual Attendence Student £20"
 )
-# ... and the currency-code tail: "£210 (GBP) Early Bird ..." -> the next label starts "GBP Early Bird".
-PCC_CODES = (
-    "Registration fees Consultant £270 (GBP) Early Bird Fellow/ SPR £210 (GBP) Early Bird ACP/ Nurse £100 (GBP) "
-    "Early Bird Student £20 (GBP)"
-)
+PCC_CODES = ("Registration fees Consultant £270 (GBP) Early Bird Fellow/ SPR £210 (GBP) Early Bird ACP/ Nurse £100 (GBP) "
+             "Early Bird Student £20 (GBP)")
+
+# Review D4-ACP HIGH-1: layouts whose label builder strips a card break / noise / CTA before the qualifier.
+BYPASS = [
+    "Registration fees Consultant Early Bird £270 Register Now for 1 Day Fellow Early Bird £210 Register Now for 1 Day Student £20",
+    "Registration fees Consultant Early Bird £270 Book now for 1 Day Fellow Early Bird £210 Book now for 1 Day Student £20",
+    "Registration fees Consultant Early Bird £270 per person for 1 Day Fellow Early Bird £210 per person for 1 Day Student £20",
+    "Registration fees Consultant £270 for 1 Day GBP Early Bird Fellow £210 for 1 Day GBP Early Bird Nurse £100",
+    "Registration fees Consultant Early Bird £270 inc VAT GBP Early Bird Fellow £210 inc VAT GBP Early Bird Student £20",
+]
+
+# Review D4-ACP MEDIUM-1: correct pages the earlier page-wide gap check refused; they must read as before.
+GOOD = {
+    "Registration fees Course fee £1,200 for 3 days including lunch. Early bird £1,000 for 3 days":
+        {("Registration fees Course fee", 1200.0), ("Early bird", 1000.0)},
+    "Tickets: Consultants - £180 for the full course. Trainees - £120 for the full course. Students - £60":
+        {("Consultants", 180.0), ("Trainees", 120.0), ("Students", 60.0)},
+    "Registration fees: Delegate rate £95 for one day, Student rate £45 for one day":
+        {("Delegate rate", 95.0), ("Student rate", 45.0)},
+    "Fees (all prices in GBP): Consultant £300 (GBP) inc. VAT; Trainee £150 (GBP) inc. VAT":
+        {("Consultant", 300.0), ("Trainee", 150.0)},
+}
+HOTEL = "Registration fees Member £300 Non-member £400 Hotel room £120 for one night Student £150"
 
 
 def _pairs(tiers):
-    return [(t["tier_label"], t["price_gbp"]) for t in tiers]
+    return {(t["tier_label"], t["price_gbp"]) for t in tiers}
 
 
-def test_mechanism_label_before_reader_glues_the_previous_qualifier(monkeypatch):
-    """Without the D4-ACP guard the flat sweep reproduces the stored defect: a 2-day price under a "for 1 Day" label, the
-    whole-event price under "for 2 Days", and labels that start with the previous price's currency code."""
-    monkeypatch.setattr(ex, "_price_tail_layout", lambda text: None)
-    got = _pairs(_flat_text_price_sweep(PCC_DAYS))
-    assert ("for 1 Day Consultant Early Bird", 470.0) in got          # 470 is the 2-day price
-    assert ("for 2 Days Consultant Early Bird", 550.0) in got         # 550 is the whole-event price
-    codes = _pairs(_flat_text_price_sweep(PCC_CODES))
-    assert any(label.startswith("(GBP) Early Bird") or label.startswith("GBP) Early Bird") for label, _ in codes), codes
+def _labels(text):
+    """Every label any label-before reader returns for this page (both sweeps + the explorer's pick)."""
+    out = [t["tier_label"] for t in _flat_text_price_sweep(text)]
+    out += [t["tier_label"] for t in _text_pricing_sweep(text)]
+    out += [t["tier_label"] for t in _external_page_tiers(text, None)[0]]
+    return out
 
 
-def test_flat_sweep_refuses_prices_followed_by_a_day_count():
-    assert _price_tail_layout(PCC_DAYS) == "for 1 Day"
+# ---------------------------------------------------------------------------------------------- the rule
+
+def test_every_drifted_2880_label_is_recognised_and_the_stored_set_is_refused():
+    drifted = [l for l, _ in STORED_2880 if l.startswith(("for ", "GBP "))]
+    assert len(drifted) == 11
+    assert all(label_shift.shifted_label(l) for l in drifted)
+    tiers = [{"tier_label": l, "price_gbp": p, "currency": "GBP"} for l, p in STORED_2880]
+    assert label_shift.guard_tiers(tiers) == []            # the 17 as one sweep result: refused whole
+
+
+@pytest.mark.parametrize("label,q", [
+    ("for 1 Day Consultant Early Bird", "for 1 Day"), ("for 2 Days Student Early Bird", "for 2 Days"),
+    ("GBP Early Bird", "GBP"), ("(GBP) Early Bird Fellow/ SPR", "(GBP)"), ("Book now for 1 Day Fellow", "Book now for 1 Day"),
+    ("for the whole event Fellow/ SPR Early Bird", "for the whole event"), ("for one night Student", "for one night"),
+])
+def test_shifted_label(label, q):
+    assert label_shift.shifted_label(label) == q
+
+
+@pytest.mark.parametrize("label", ["Whole Event Consultant", "Two-day pass", "Day delegate rate", "Member rate for 2 days",
+                                   "Early bird - GBP", "Full congress registration", "Consultant", "Gbp student"])
+def test_clean_labels_pass(label):
+    assert label_shift.shifted_label(label) is None
+
+
+# ---------------------------------------------------------------------------------------------- the readers
+
+def test_flat_sweep_refuses_the_2880_shape():
     assert _flat_text_price_sweep(PCC_DAYS) == []
-
-
-def test_flat_sweep_refuses_prices_followed_by_a_currency_code():
-    assert _price_tail_layout(PCC_CODES) == "(GBP)"
     assert _flat_text_price_sweep(PCC_CODES) == []
 
 
-def test_external_page_refuses_both_text_sweeps():
-    """The inline text sweep reads the same label-before window ("GBP Early Bird £210", "Whole Event Consultant £80"): it
-    must not take over when the flat sweep refuses."""
-    assert _external_page_tiers(PCC_DAYS, None) == ([], "")
-    assert _external_page_tiers(PCC_CODES, None) == ([], "")
+def test_external_page_never_returns_a_drifted_label():
+    for text in (PCC_DAYS, PCC_CODES):
+        tiers, _how = _external_page_tiers(text, None)
+        assert not any(label_shift.shifted_label(t["tier_label"]) for t in tiers), tiers
 
 
-def test_external_page_still_reads_a_markup_table_on_such_a_page():
+@pytest.mark.parametrize("text", BYPASS)
+def test_bypass_layouts_yield_no_drifted_label(text):
+    labels = _labels(text)
+    assert not any(label_shift.shifted_label(l) for l in labels), labels
+
+
+def test_text_sweep_judges_the_text_a_short_label_was_cut_from():
+    """Pattern C keeps only the last words before a price ("Day Consultant Early Bird"); the guard reads the clause it was
+    cut from ("for 1 Day Consultant Early Bird")."""
+    assert _text_pricing_sweep(PCC_DAYS) == []
+    assert _text_pricing_sweep(PCC_CODES) == []
+    assert _pairs(_text_pricing_sweep("Fees: Delegate rate £95 for one day, Student rate £45 for one day")) == {
+        ("Delegate rate", 95.0), ("Student rate", 45.0)}
+
+
+def test_text_sweep_guarded_for_every_caller():
+    """The guard sits inside _text_pricing_sweep: the own-page fixer path (fix_pricing) is covered too."""
+    page = "Fees\nConsultant £270\nGBP Early Bird £210\nfor 1 Day Student £500\n"
+    assert _text_pricing_sweep(page) == []
+    tiers, method = fix_pricing({"source_url": ""}, page, lambda p: None)
+    assert not tiers or not any(label_shift.shifted_label(t["tier_label"]) for t in tiers)
+
+
+def test_markup_table_still_read_on_such_a_page():
     html = ("<h2>Registration fees (GBP)</h2><table><tr><th>Category</th><th>Fee</th></tr>"
             "<tr><td>Consultant</td><td>£270</td></tr><tr><td>Student</td><td>£20</td></tr></table>")
-    tiers, how = _external_page_tiers(PCC_DAYS, html)
+    tiers, how = _external_page_tiers(PCC_DAYS, html)          # both text sweeps refuse -> the markup table is read
     assert how == "table" and {t["price_gbp"] for t in tiers} == {270.0, 20.0}
+
+
+@pytest.mark.parametrize("text", list(GOOD))
+def test_correct_qualifier_after_price_pages_read_as_before(text):
+    tiers, how = _external_page_tiers(text, None)
+    assert _pairs(tiers) == GOOD[text], (how, tiers)
+
+
+def test_one_hotel_line_does_not_refuse_the_page():
+    tiers, _how = _external_page_tiers(HOTEL, None)
+    got = _pairs(tiers)
+    assert {p for _l, p in got} >= {300.0, 400.0}             # the page keeps its prices ...
+    assert not any(label_shift.shifted_label(l) for l, _ in got)
+    assert 150.0 not in {p for _l, p in got}                  # ... only the price glued to "for one night" is dropped
 
 
 @pytest.mark.parametrize("text", [
@@ -79,15 +166,4 @@ def test_external_page_still_reads_a_markup_table_on_such_a_page():
     "Registration fees Day pass £100 Two-day pass £180 Whole congress £250",
 ])
 def test_label_before_pages_are_still_read(text):
-    assert _price_tail_layout(text) is None
     assert _flat_text_price_sweep(text)
-
-
-def test_qualifier_far_from_the_next_price_is_not_glued():
-    filler = "x " * 80
-    text = f"Registration fees Member £300 for 1 day {filler} Student £150 Trainee £120"
-    assert _price_tail_layout(text) is None
-
-
-def test_qualifier_after_the_last_price_is_harmless():
-    assert _price_tail_layout("Registration fees Member £300 Student £150 for 1 day") is None

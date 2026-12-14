@@ -23,7 +23,7 @@ def test_shifted_label_rule():
     assert R.shifted_label("GBP Early Bird") == "GBP"
     assert R.shifted_label("(GBP) Early Bird Fellow/ SPR") == "(GBP)"
     for ok in ("Whole Event Consultant", "Virtual Attendence Student", "Two-day pass", "Member", "Early bird - GBP",
-               "Formal dinner", "GBP", "Day rate", "Fellow"):
+               "Formal dinner", "Day rate", "Fellow"):
         assert R.shifted_label(ok) is None, ok
 
 

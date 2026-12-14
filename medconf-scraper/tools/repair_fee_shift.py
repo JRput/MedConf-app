@@ -6,7 +6,8 @@ the data contract, written_by NULL, no evidence_text):
   fee_shift       the page writes a qualifier AFTER each price ("£270 for 1 Day", "£210 (GBP)"); the label-before sweep glued
                   it onto the NEXT price, so labels and amounts drifted apart (ACPGBI #2880: "for 1 Day Student £500",
                   "Whole Event Consultant £80", "GBP Early Bird" x4). Detected on the stored labels with the same rule the
-                  fixed reader now refuses (explorer._PRICE_TAIL_RE): a label that STARTS with such a qualifier.
+                  fixed readers now refuse (remediator/label_shift.shifted_label, one rule): a label that STARTS with
+                  such a qualifier.
   membership_fee  ACPGBI's own "Membership Categories and Fees" page (/about/membership/categories.aspx) was replayed as a
                   promoted sub-page for unrelated events, so annual membership subscriptions show as event prices.
                   Detected by EVIDENCE: the stored (label, amount) pairs equal the pairs the same reader takes from that
@@ -49,14 +50,10 @@ TIER_COLS = "id,conference_id,tier_label,price_gbp,currency,is_early_bird,create
 # ------------------------------------------------------------------------------------------------ pure rules
 
 def shifted_label(label: str) -> Optional[str]:
-    """The qualifier a mis-read label starts with ("for 1 Day", "GBP"), else None. Same rule as the fixed reader."""
-    from remediator.explorer import _PRICE_TAIL_RE
-    m = _PRICE_TAIL_RE.match(label or "")
-    if not m or not m.group(0).strip(" -–—:|,/*"):
-        return None
-    if not re.search(r"[A-Za-z]{3}", (label or "")[m.end():]):     # "GBP" alone is no glued label
-        return None
-    return m.group(0).strip(" -–—:|,/*")
+    """The qualifier a mis-read label starts with ("for 1 Day", "GBP"), else None. ONE rule with the fixed readers
+    (remediator/label_shift.py)."""
+    from remediator.label_shift import shifted_label as _rule
+    return _rule(label)
 
 
 def _key(t: Dict[str, Any]) -> Tuple[str, float]:
@@ -155,15 +152,12 @@ def fixed_reading(url: Optional[str]) -> str:
     """What the FIXED explorer reader takes from the page the tiers came from (informational, never written)."""
     if not url:
         return "no external page"
-    from remediator.explorer import _external_page_tiers, _price_tail_layout
+    from remediator.explorer import _external_page_tiers
     html, status = read_page(url)
     if not html:
         return f"{url}: {status}"
-    txt = page_text(html)
-    tiers, how = _external_page_tiers(txt, html)
-    tail = _price_tail_layout(txt)
-    return (f"{url}: fixed reader -> {len(tiers)} tiers" + (f" via {how}" if how else "")
-            + (f" (prices followed by {tail!r}: refused)" if tail else ""))
+    tiers, how = _external_page_tiers(page_text(html), html)
+    return f"{url}: fixed reader -> {len(tiers)} tiers" + (f" via {how}" if how else "")
 
 
 def external_page(conf: Dict[str, Any]) -> Optional[str]:
@@ -187,7 +181,8 @@ def apply_event(db, sb, ev: Dict[str, Any]) -> Tuple[int, str]:
     conf = ev["conference"]
     cid, sid = conf["id"], conf.get("source_id")
     want = {t["id"]: t for t in ev["delete"]}
-    now = {t["id"]: t for t in (sb.table("pricing_tiers").select(TIER_COLS).eq("conference_id", cid).execute().data or [])}
+    # the full row ("*"), as database._quarantine_stored_tiers copies it: a restore puts back every column
+    now = {t["id"]: t for t in (sb.table("pricing_tiers").select("*").eq("conference_id", cid).execute().data or [])}
     changed = [i for i, t in want.items() if i not in now or _key(now[i]) != _key(t) or now[i].get("currency") != t.get("currency")]
     if changed:
         return 0, f"skipped: tiers changed since the read ({changed[:5]})"
