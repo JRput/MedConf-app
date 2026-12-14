@@ -427,10 +427,17 @@ def test_new_h2_held_restore_keeps_its_notice_and_approval_puts_it_live(monkeypa
     for i in ids:
         assert conf(sb, i)["archived"] is True and conf(sb, i)["cancel_notice"] is None
     assert HC.approve(database, sb, HC.select(sb, source=14, field="archived"), apply=True)["counts"] == {"applied": 7}
+    # D4-BRK FIX1 (M2): the restores are unchanged (all 7 live again); their 7 identical labels go through the label brake
+    # (approved one row at a time: the 4th same-sentence label trips it, the 3 shown before are taken down) and are held
     for i in ids:
         r = conf(sb, i)
-        assert r["archived"] is False and r["cancel_notice"] == "This event has been cancelled"   # de51490: None
+        assert r["archived"] is False and r["cancel_notice"] is None
         assert r["last_detail_outcome"] == "ok" and r["gone_on"] is None
+    labels = [h for h in held(sb) if h.get("field") == "cancel_notice" and not h.get("decided_at")]
+    assert sorted(h["conference_id"] for h in labels) == ids
+    # the owner's release of the held labels puts them live WITH the row (the D3-FX3 NEW-H2 outcome)
+    assert HC.approve(database, sb, HC.select(sb, source=14, field="cancel_notice"), apply=True)["counts"] == {"applied": 7}
+    assert all(conf(sb, i)["cancel_notice"] == "This event has been cancelled" for i in ids)    # de51490: None
     flags = [f for f in sb.tables["contract_flags"] if f.get("field") == "cancel_notice"]
     assert sorted(f["conference_id"] for f in flags) == ids
 

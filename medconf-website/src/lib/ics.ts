@@ -12,6 +12,7 @@
 // agree on UIDs, all-day handling and escaping.
 
 import type { Conference, CourseSession } from './types'
+import { CANCEL_NOTICE_TEXT, MAY_BE_CANCELLED_TAG, hasCancelNotice } from '@/lib/cancel-notice'
 import type { DirectoryEvent } from './directory'
 
 function pad(n: number): string {
@@ -103,14 +104,18 @@ export function nextCourseSession<S extends Pick<CourseSession, 'start_date' | '
 
 function fromConference(c: Conference, sessions?: readonly CourseSession[]): IcsEvent {
   const next = nextCourseSession(c, sessions)
+  // D4-BRK fix wave 1 (L3): the detail page's single-event export carries the same "(may be cancelled)" SUMMARY
+  // suffix and notice DESCRIPTION as the feed (fromDirectoryEvent) while conferences.cancel_notice is set; the
+  // event's own description follows the notice. Unflagged output is unchanged.
+  const flagged = hasCancelNotice(c.cancel_notice)
   return {
     id: c.id,
-    name: c.conference_name,
+    name: flagged ? `${c.conference_name} (${MAY_BE_CANCELLED_TAG.toLowerCase()})` : c.conference_name,
     startDate: next ? next.start_date : c.start_date,
     endDate: next ? (next.end_date ?? next.start_date) : c.end_date,
     abstractDeadline: c.abstract_deadline,
     location: [c.venue_name, c.city, c.region].filter(Boolean).join(', ') || (c.event_format === 'online' ? 'Online' : ''),
-    description: c.description,
+    description: flagged ? `${CANCEL_NOTICE_TEXT}.${c.description ? `\n\n${c.description}` : ''}` : c.description,
     url: c.booking_url,
   }
 }
@@ -118,7 +123,10 @@ function fromConference(c: Conference, sessions?: readonly CourseSession[]): Ics
 function fromDirectoryEvent(e: DirectoryEvent, siteUrl?: string): IcsEvent {
   return {
     id: e.id,
-    name: e.name,
+    // D4-FEED: a flagged event carries the notice in every entry's SUMMARY (abstract / early-bird build on name)
+    // and in the main entry's DESCRIPTION. Unflagged output is unchanged.
+    name: e.mayBeCancelled ? `${e.name} (${MAY_BE_CANCELLED_TAG.toLowerCase()})` : e.name,
+    description: e.mayBeCancelled ? `${CANCEL_NOTICE_TEXT}.` : null,
     startDate: e.startDate,
     endDate: e.endDate,
     abstractDeadline: e.abstractDeadline,

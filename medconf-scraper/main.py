@@ -161,14 +161,47 @@ def cancel_notice_lines(source_id=None) -> list:
     return out
 
 
+def cancel_hold_lines(source_id=None) -> list:
+    """D4-BRK run report: per source run whose cancellation labels the brake HELD (more than 3 events, or more than 20 % of
+    the source's live events, in one run): one "CANCEL NOTICE HELD — possible site-wide notice: source N, K events (of L
+    live; P proposed tonight, S already shown with the same sentence[, H already held]), sentence: ..." line (sentence <= 120 chars), then one line per held event and per shown label taken down (ids and
+    titles only). Release with tools/held_changes.py approve --source N --field cancel_notice."""
+    out = []
+    for h in scraper.CANCEL_NOTICE_HOLDS:
+        if source_id is not None and h.get("source_id") != source_id:
+            continue
+        sentences = [str(x) for x in h.get("sentences") or []]
+        sentence = sentences[0] if sentences else "?"
+        sentence = sentence if len(sentence) <= 120 else sentence[:119] + "…"
+        more = f" (+{len(sentences) - 1} other sentence(s))" if len(sentences) > 1 else ""
+        counts = (f"{h.get('proposed', h.get('n'))} proposed tonight, {h.get('standing', 0)} already shown with the same "
+                  f"sentence" + (f", {h['pending']} already held" if h.get("pending") else ""))
+        out.append(f"CANCEL NOTICE HELD — possible site-wide notice: source {h.get('source_id')}, {h.get('n')} events "
+                   f"(of {h.get('live')} live; {counts}), sentence: {sentence}{more}")
+        for e in h.get("events") or []:
+            title = str(e.get("title") or "?")[:80].replace("'", "’")
+            out.append(f"  held #{e.get('conference_id')} '{title}'")
+        for e in h.get("taken_down") or []:
+            title = str(e.get("title") or "?")[:80].replace("'", "’")
+            out.append(f"  taken down #{e.get('conference_id')} '{title}'")
+        if h.get("error"):
+            out.append(f"  ERROR: {h['error']} (no label written; proposed again next run)")
+    return out
+
+
 def log_cancel_notice_report(source_id=None, header: str = "") -> None:
     lines = cancel_notice_lines(source_id)
-    if not lines:
-        return
-    logger.warning(f"{header + ': ' if header else ''}{len(lines)} row(s) kept live on a cancellation notice "
-                   f"(flagged; the event page says 'may have been cancelled')")
-    for line in lines:
-        logger.warning(line)
+    if lines:
+        logger.warning(f"{header + ': ' if header else ''}{len(lines)} row(s) kept live on a cancellation notice "
+                       f"(flagged; the event page says 'may have been cancelled')")
+        for line in lines:
+            logger.warning(line)
+    held = cancel_hold_lines(source_id)
+    if held:
+        logger.warning(f"{header + ': ' if header else ''}cancellation labels HELD by the label brake (none shown) - "
+                       f"approve or reject with tools/held_changes.py --field cancel_notice")
+        for line in held:
+            logger.warning(line)
 
 
 def recheck_refusal(source_ids) -> list:
@@ -201,6 +234,10 @@ def run_source_group(source_ids: list[int], recheck_all: bool = False) -> int:
     n_notice = len(cancel_notice_lines())
     if n_notice:
         logger.warning(f"Group: {n_notice} row(s) kept live on a cancellation notice (listed per source above)")
+    held_sources = sorted({h.get("source_id") for h in scraper.CANCEL_NOTICE_HOLDS}, key=str)
+    if held_sources:
+        logger.warning(f"Group: cancellation labels HELD (possible site-wide notice) for source(s) {held_sources} "
+                       f"(listed per source above)")
     if failed:
         logger.error(f"Group finished with failures in source(s): {failed}"
                      + (f"; blocked by anti-bot (tolerated): {blocked}" if blocked else ""))

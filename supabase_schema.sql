@@ -2237,7 +2237,10 @@ GRANT EXECUTE ON FUNCTION public.reset_calendar_feed_token() TO authenticated;
 -- 12 months) or archived AND ended AND saved while live (saved_at::date <= COALESCE(end_date, start_date) + 1, the
 -- my_attendable_events rule) and ended within the last 12 months. Order: latest relevant date first, so a user with
 -- more than 500 saves keeps the upcoming ones (past events fall off first).
-CREATE OR REPLACE FUNCTION public.calendar_feed_events(p_token uuid)
+-- 20261214000010 (wave D4): + may_be_cancelled boolean (= cancel_notice IS NOT NULL) as the last column; return type
+-- change => DROP + CREATE; grants re-applied below unchanged.
+DROP FUNCTION IF EXISTS public.calendar_feed_events(uuid);
+CREATE FUNCTION public.calendar_feed_events(p_token uuid)
 RETURNS TABLE (
   id                       integer,
   conference_name          text,
@@ -2247,7 +2250,8 @@ RETURNS TABLE (
   region                   text,
   event_format             text,
   abstract_deadline        date,
-  next_early_bird_deadline date
+  next_early_bird_deadline date,
+  may_be_cancelled         boolean
 )
 LANGUAGE plpgsql
 VOLATILE
@@ -2293,7 +2297,8 @@ BEGIN
          c.region,
          c.event_format,
          c.abstract_deadline,
-         eb.next_early_bird_deadline
+         eb.next_early_bird_deadline,
+         (c.cancel_notice IS NOT NULL)
     FROM public.saved_conferences sc
     JOIN public.conferences c ON c.id = sc.conference_id
     LEFT JOIN LATERAL (

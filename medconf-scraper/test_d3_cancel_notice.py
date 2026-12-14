@@ -371,6 +371,10 @@ def notices(on):
     flags = []
     on.setattr(database, "record_contract_flag",
                lambda ctx, cid, field, code, detail="", **k: flags.append((cid, field, code)) or True, raising=False)
+    # D4-BRK: these runs exercise the label path UNDER the cancellation-label brake (1 label on a source with 100 live events);
+    # the brake itself is test_d4_cancel_brake.py (fix wave 1: the decision reads one context - no other label, no hold)
+    on.setattr(database, "cancel_brake_context",
+               lambda sid: {"live": 100, "stored": [], "idx": {}, "entries": [], "error": None}, raising=False)
     scraper.CANCEL_NOTICES.clear()
     yield calls, flags, on
     scraper.CANCEL_NOTICES.clear()

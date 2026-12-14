@@ -692,6 +692,14 @@ HUB_CANCEL_KEPT_FLAG = "hub_cancel_notice_kept_live_sessions"   # OB-T1 C (Level
 # D3-T1 (owner 2026-12-13): rows whose own-page read this process found a cancellation notice (kept live, cancel_notice set,
 # flagged). main.py logs one "CANCEL NOTICE source N #id '<title>' (<sentence>)" line per row in its run summary.
 CANCEL_NOTICES: List[Dict[str, Any]] = []
+# D4-BRK (owner 2026-12-14): one entry per source run whose labels the cancellation-label brake HELD (more than 3 events, or
+# more than 20 % of the source's live events, in one run): {source_id, n, live, limit, sentences, events: [{conference_id,
+# title}], taken_down: [{conference_id, title, notice}], error}. main.py prints "CANCEL NOTICE HELD - possible site-wide
+# notice: ..." lines from it.
+CANCEL_NOTICE_HOLDS: List[Dict[str, Any]] = []
+# The labels the current scrape_source() run would show, decided once at its end (_cancel_brake_close). None = no run open:
+# _apply_cancel_notice then writes at once (as D3).
+_CANCEL_BUFFER: Optional[Dict[str, Any]] = None
 
 
 def _apply_cancel_notice(source: dict, conference_id: Any, existing: Optional[dict], notice: str, booking_url: Optional[str],
@@ -699,26 +707,108 @@ def _apply_cancel_notice(source: dict, conference_id: Any, existing: Optional[di
     """D3-T1: after a SUCCESSFUL read of the event's own page - `notice` = the sentence it found (the row stays live, its
     cancel_notice is set and flagged) or '' (a complete read with no notice: a stored notice and its flag are cleared). Never
     called for a failed / blocked / unreachable / AI-deferred read (the stored notice is kept). Never touches `archived`.
-    Contract on or off. Never raises."""
+    Contract on or off. Never raises.
+    D4-BRK: inside a scrape_source() run a found notice is BUFFERED and written (or held) when the run ends
+    (_cancel_brake_close); a clear is written at once, as before."""
     try:
         stored = existing.get("cancel_notice") if existing is not None and "cancel_notice" in existing else (
             None if existing is None else "unknown")
         ctx = cx.ctx(corpus=[], authoritative=(), sessions=[]) if cx is not None else None
         text = _db("cancel_notice_text")(notice)
+        buf = _CANCEL_BUFFER if (_CANCEL_BUFFER is not None and _CANCEL_BUFFER.get("source_id") == source["id"]) else None
         if text:
             new = stored == "unknown" or _db("cancel_notice_text")(stored) != text
-            _db("set_cancel_notice")(ctx, conference_id, text, source_id=source["id"], booking_url=booking_url, stored=stored)
             name = (existing or {}).get("conference_name") or title
-            CANCEL_NOTICES.append({"source_id": source["id"], "conference_id": conference_id, "title": name,
-                                   "notice": text, "new": bool(new)})
-            logger.warning(f"  {title}: cancellation notice kept live + flagged #{conference_id} ({text!r})"
-                           + (" [new]" if new else ""))
+            item = {"ctx": ctx, "conference_id": conference_id, "notice": text, "booking_url": booking_url,
+                    "stored": stored, "name": name, "title": title, "new": bool(new)}
+            if buf is not None:
+                buf["items"].pop(conference_id, None)
+                buf["items"][conference_id] = item          # one label per event; the run's last read wins
+                buf.setdefault("cleared", {}).pop(conference_id, None)
+                return
+            _show_cancel_notice(source, item)
         elif existing is not None:
+            if buf is not None:
+                buf["items"].pop(conference_id, None)       # a later complete read of the same row found no notice
+                buf.setdefault("cleared", {})[conference_id] = True
             if stored not in (None, "unknown"):
                 logger.info(f"  {title}: cancellation notice gone from the own page; cleared #{conference_id}")
             _db("set_cancel_notice")(ctx, conference_id, None, source_id=source["id"], stored=stored)
+            if buf is None:
+                _db("close_cancel_holds")(source["id"], [conference_id])     # FIX2 (NEW-4)
     except Exception as e:  # noqa: BLE001
         logger.warning(f"  cancel_notice not applied for id={conference_id}: {type(e).__name__}: {e}")
+
+
+def _show_cancel_notice(source: dict, item: Dict[str, Any]) -> None:
+    """D3-T1's write of one found notice outside a scrape run (unchanged): set + flag it, list it."""
+    _db("set_cancel_notice")(item["ctx"], item["conference_id"], item["notice"], source_id=source["id"],
+                             booking_url=item["booking_url"], stored=item["stored"])
+    _note_shown_notice(source, item)
+
+
+def _note_shown_notice(source: dict, item: Dict[str, Any]) -> None:
+    """List a written label for main.py's CANCEL NOTICE lines and log it (D3-T1 wording)."""
+    cid, text = item["conference_id"], item["notice"]
+    CANCEL_NOTICES.append({"source_id": source["id"], "conference_id": cid, "title": item["name"],
+                           "notice": text, "new": item["new"]})
+    logger.warning(f"  {item['title']}: cancellation notice kept live + flagged #{cid} ({text!r})"
+                   + (" [new]" if item["new"] else ""))
+
+
+def _cancel_brake_open(source: Dict[str, Any]) -> None:
+    """D4-BRK: start buffering the run's cancellation labels (no database access)."""
+    global _CANCEL_BUFFER
+    _CANCEL_BUFFER = {"source_id": source["id"], "items": {}}
+
+
+def _cancel_brake_close(source: Dict[str, Any], summary: Dict[str, Any]) -> None:
+    """D4-BRK: decide the run's labels through database.decide_cancel_notices - the ONE per-source decision (fix wave 1:
+    H1 same-sentence labels already shown / held count, H2 held / rejected labels are neither shown nor counted, H3
+    owner-approved labels never count and are never taken down). Under the limit each label is written exactly as D3 did.
+    Over it none is shown (bar owner-approved ones): they are held for the owner (tools/held_changes.py approve --source N
+    --field cancel_notice), the source's shown labels with a held sentence are taken down, and the run reports a possible
+    site-wide notice. Never raises; never touches `archived`."""
+    global _CANCEL_BUFFER
+    buf, _CANCEL_BUFFER = _CANCEL_BUFFER, None
+    if not buf or buf.get("source_id") != source["id"]:
+        return
+    if buf.get("cleared"):
+        # FIX2 (NEW-4): rows whose complete read found no notice tonight - their open label holds are closed first, so
+        # they stop counting before tonight's decision (one read of the source's open label holds)
+        try:
+            _db("close_cancel_holds")(source["id"], list(buf["cleared"]))
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"Source {source['id']}: open label holds not closed ({type(e).__name__})")
+    if not buf.get("items"):
+        return
+    items = list(buf["items"].values())
+    sid = source["id"]
+    try:
+        res = _db("decide_cancel_notices")(sid, items, writer="scraper")
+    except Exception as e:  # noqa: BLE001 - never a label without the decision
+        logger.error(f"Source {sid}: cancellation-label decision failed ({type(e).__name__}: {e}); no label written")
+        res = {"shown": [], "dropped": [], "hold": {
+            "n": len(items), "proposed": len(items), "standing": 0, "pending": 0, "live": 0, "limit": 0,
+            "sentences": list(dict.fromkeys(i["notice"] for i in items)),
+            "events": [{"conference_id": i["conference_id"], "title": i["name"]} for i in items],
+            "taken_down": [], "error": f"decision failed ({type(e).__name__})"}}
+    for item in res.get("shown") or []:
+        _note_shown_notice(source, item)
+    for item in res.get("dropped") or []:
+        logger.info(f"  {item['title']}: cancellation label already held / rejected by the owner; not shown "
+                    f"#{item['conference_id']}")
+    if not res.get("hold"):
+        return
+    hold = {"source_id": sid, **res["hold"]}
+    CANCEL_NOTICE_HOLDS.append(hold)
+    logger.warning(f"Source {sid}: cancellation-label brake: {hold['n']} label(s) (proposed tonight {hold['proposed']}, "
+                   f"already shown with the same sentence {hold['standing']}, already held {hold['pending']}; live "
+                   f"{hold['live']}, limit {hold['limit']}) - none shown, held for the owner; {len(hold['taken_down'])} "
+                   f"shown label(s) taken down" + (f"; ERROR {hold['error']}" if hold.get("error") else ""))
+    part = f"CANCEL NOTICE HELD {hold['n']} of {hold['live']} live (possible site-wide notice)"
+    old = summary.get("error_details")
+    summary["error_details"] = part + (f" | {old}" if old else "")
 
 
 def source_unreachable(unreachable_reads: int, detail_reads: int) -> bool:
@@ -1624,6 +1714,7 @@ def scrape_source(source: Dict[str, Any], recheck_all: bool = False) -> Dict[str
     agent = AgentLoop(source)
     cx: Optional[_ContractRun] = None
     _brake_open(source)                              # RD4: changes to existing rows are staged until _brake_close
+    _cancel_brake_open(source)                       # D4-BRK: the run's cancellation labels are decided at its end
 
     try:
         agent.open_browser()
@@ -1781,6 +1872,7 @@ def scrape_source(source: Dict[str, Any], recheck_all: bool = False) -> Dict[str
         summary["errors_encountered"] += 1
         logger.exception(f"Source {source['id']}: scrape_source crashed")
     finally:
+        _cancel_brake_close(source, summary)         # D4-BRK: show the labels, or hold them all (possible site-wide notice)
         _brake_close(source, summary)                # RD4: write / hold the staged changes, report the braked fields
         agent.close_browser()
         description_scrape.report(desc_stats, source["id"])

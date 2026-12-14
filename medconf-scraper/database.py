@@ -2313,6 +2313,359 @@ def set_cancel_notice(ctx, conference_id: Any, text: Optional[str], source_id: A
     return wrote
 
 
+# ---- D4-BRK (owner 2026-12-14): the cancellation-label BRAKE. "If one source gets 'may be cancelled' on more than 3 events,
+# or more than 20 % of its live events, in the same night, hold those labels (don't show them) and list them in the nightly
+# report as a possible site-wide notice." A site-wide alert strip / noticeboard about ANOTHER event sits on every page of a
+# society's site and would label every event of that source; the detector (llm_agent.cancel_reading) is not changed.
+# DESIGN (Level 2, recorded in the ticket report):
+#  * One run = one scraper.scrape_source() call for the source. The scraper BUFFERS every notice its reads would show (new or
+#    re-confirmed) and decides once at the end of the run (scraper._cancel_brake_close). Below the limit every buffered notice
+#    is written exactly as before (set_cancel_notice, same arguments, same order).
+#  * Live = the source's archived = false rows counted when the run decides (this run's inserted rows included; a read
+#    failure counts 0 live rows = the strictest limit, as the RD4 brake).
+#  * Held = the RD4 holding records (data_quarantine, held_at set; migration 20261211000001), one entry per event:
+#    table 'conferences', field 'cancel_notice', reason_code CANCEL_HOLD_REASON, old_value = the value stored on the row
+#    once the brake acted (NULL when its label was taken down), new_value {"proposed"/"written": the sentence, "key",
+#    "group": "<run>|<row>|cancel_notice" (its own group: approving it never applies other held fields of the row),
+#    "held": {live, limit, changes}, "booking_url", "cancel_brake": true, "taken_down": the sentence cleared tonight or null}.
+#    tools/held_changes.py approve --source N --field cancel_notice releases them: apply_held_group writes each one through
+#    set_cancel_notice (column + 'cancel_notice_kept' flag) exactly as the nightly read would have.
+#  * Take-down: every live row of the source already SHOWING a label whose sentence (cancel_notice_text, case-folded) equals
+#    one of the held sentences is cleared (set_cancel_notice(None): column NULL + its flag cleared) - only after its hold
+#    record landed (no record -> nothing taken down, nothing lost). Labels with a different sentence are untouched.
+#  * Never touches `archived`.
+CANCEL_HOLD_REASON = "cancel_notice_held"
+CANCEL_BRAKE_MAX_EVENTS = 3              # "more than 3 events"
+CANCEL_BRAKE_SHARE_DIVISOR = 5           # "or more than 20 % of its live events" (n * 5 > live)
+
+
+def _release_cancel_label(ctx, conference_id: Any, text: Any, source_id: Any = None, booking_url: Optional[str] = None,
+                          expected: Any = None) -> bool:
+    """FIX1 L1: the owner's release of a held label - the same column value + 'cancel_notice_kept' flag as set_cancel_notice,
+    but the column write is conditioned on the value read (`expected`, NULL -> IS NULL) and on archived = false. False when
+    it did not land (row changed / archived since); raises on a database error (tools/held_changes.py then leaves the entry
+    open and reports it). The flag follows only a landed write."""
+    value = cancel_notice_text(text)
+    if not value:
+        return False
+    if not _cancel_notice_column_exists():
+        raise RuntimeError("conferences.cancel_notice is missing: a held label cannot be released")
+    q = supabase.table("conferences").update({"cancel_notice": value}).eq("id", conference_id).eq("archived", False)
+    q = q.is_(CANCEL_NOTICE_FIELD, "null") if expected is None else q.eq(CANCEL_NOTICE_FIELD, expected)
+    if not q.execute().data:
+        logger.warning(f"held label of id={conference_id} not released: row changed / archived since it was read")
+        return False
+    detail = value + (f" ({booking_url})" if booking_url else "")
+    if not record_contract_flag(ctx, conference_id, CANCEL_NOTICE_FIELD, CANCEL_NOTICE_FLAG, detail[:500],
+                                source_id=source_id):
+        logger.warning(f"held label of id={conference_id} released but its flag was not written")
+    return True
+
+
+def cancel_brake_trips(n: int, live: Any) -> bool:
+    """True when `n` labels in one run of one source are more than 3 or more than 20 % of `live` events."""
+    try:
+        lv = max(0, int(live or 0))
+    except (TypeError, ValueError):
+        lv = 0
+    return int(n) > CANCEL_BRAKE_MAX_EVENTS or int(n) * CANCEL_BRAKE_SHARE_DIVISOR > lv
+
+
+def cancel_brake_limit(live: Any) -> int:
+    """The largest number of labels one run of the source may still show: min(3, live // 5)."""
+    try:
+        lv = max(0, int(live or 0))
+    except (TypeError, ValueError):
+        lv = 0
+    return min(CANCEL_BRAKE_MAX_EVENTS, lv // CANCEL_BRAKE_SHARE_DIVISOR)
+
+
+def cancel_notice_norm(text: Any) -> Optional[str]:
+    """The comparison form of a notice: cancel_notice_text (whitespace collapsed, <= 300 chars) case-folded."""
+    t = cancel_notice_text(text)
+    return t.casefold() if t else None
+
+
+def count_live_events(source_id: Any) -> int:
+    """The source's archived = false rows now (paged ids). A read failure is 0 (logged): the strictest limit."""
+    return _live_count(source_id)
+
+
+def _cancel_notice_rows(source_id: Any) -> List[Dict[str, Any]]:
+    """Rows of the source carrying a cancel_notice (live or archived): {id, conference_name, cancel_notice, archived}."""
+    out: List[Dict[str, Any]] = []
+    offset = 0
+    while True:
+        batch = (supabase.table("conferences").select("id,conference_name,cancel_notice,archived")
+                 .eq("source_id", source_id).not_.is_("cancel_notice", "null")
+                 .order("id").range(offset, offset + 999).execute().data or [])
+        out += [r for r in batch if cancel_notice_text(r.get("cancel_notice"))]
+        if len(batch) < 1000:
+            return out
+        offset += 1000
+
+
+def hold_cancel_notices(source_id: Any, items: List[Dict[str, Any]], live: int,
+                        writer: str = "scraper", keep_ids: Optional[Iterable[Any]] = None,
+                        count: Optional[int] = None, take_down: bool = True) -> Dict[str, Any]:
+    """D4-BRK: hold one run's labels of a source that tripped the brake. `items` = [{conference_id, notice, booking_url,
+    title}] (one per event, the notices the run would have shown). Records one held entry per event (the items, plus every
+    live row of the source already showing one of the held sentences), then takes those shown labels down. Writes NO label.
+    Returns {"held": [ids recorded or already held], "taken_down": [{conference_id, title, notice}], "sentences": [...],
+    "recorded": n, "error": None | text}. Never raises.
+    FIX1 (H3): `keep_ids` = rows whose stored label the owner approved (never taken down); `count` = the brake's count
+    (proposals + same-sentence labels already shown / held, H1) recorded as held.changes."""
+    out: Dict[str, Any] = {"held": [], "taken_down": [], "sentences": [], "recorded": 0, "error": None}
+    run_id = current_run_id()
+    keep = {str(k) for k in (keep_ids or ())}
+    n = count if count is not None else len({i.get("conference_id") for i in items})
+    meta = {"live": int(live or 0), "limit": cancel_brake_limit(live), "changes": n}
+    held_norms = {cancel_notice_norm(i.get("notice")) for i in items} - {None}
+    seen_s: List[str] = []
+    for i in items:
+        t = cancel_notice_text(i.get("notice"))
+        if t and t.casefold() not in {s.casefold() for s in seen_s}:
+            seen_s.append(t)
+    out["sentences"] = seen_s
+    try:
+        stored_rows = _cancel_notice_rows(source_id)
+    except Exception as e:  # noqa: BLE001 - without the stored labels nothing is taken down and nothing is recorded
+        out["error"] = f"stored labels unreadable ({type(e).__name__})"
+        logger.error(f"CANCEL NOTICE HELD source {source_id}: {out['error']}; no label written, none taken down; "
+                     f"the run's notices are proposed again next run")
+        return out
+    stored = {r["id"]: r for r in stored_rows}
+    takedown = {r["id"]: r for r in stored_rows
+                if take_down and not r.get("archived") and cancel_notice_norm(r.get("cancel_notice")) in held_norms
+                and str(r["id"]) not in keep}          # FIX2 (NEW-3): take_down=False after an incomplete context read
+    entries: List[Tuple[Any, str, Optional[str]]] = []          # (conference_id, sentence, booking_url)
+    done: Set[Any] = set()
+    for i in items:
+        cid = i.get("conference_id")
+        t = cancel_notice_text(i.get("notice"))
+        if cid is None or not t or cid in done:
+            continue
+        done.add(cid)
+        entries.append((cid, t, i.get("booking_url")))
+    for cid, r in takedown.items():
+        if cid not in done:
+            done.add(cid)
+            entries.append((cid, cancel_notice_text(r.get("cancel_notice")), None))
+    try:
+        idx = quarantine.held_index(supabase, source_id=source_id, field=CANCEL_NOTICE_FIELD)
+    except Exception as e:  # noqa: BLE001 - more entries, never fewer
+        logger.warning(f"CANCEL NOTICE HELD source {source_id}: held entries unreadable ({type(e).__name__})")
+        idx = {}
+    rows = []
+    for cid, t, url in entries:
+        was = cancel_notice_text((stored.get(cid) or {}).get("cancel_notice"))
+        after = None if cid in takedown else was
+        key = _brake_key(t)
+        out["held"].append(cid)
+        if quarantine.held_seen(idx, "conferences", cid, CANCEL_NOTICE_FIELD, key, _brake_key(after)):
+            continue                                   # waiting already (same stored value) or rejected by the owner
+        rows.append(quarantine.make_row(
+            run_id=run_id, source_id=source_id, table_name="conferences", reason_code=CANCEL_HOLD_REASON, writer=writer,
+            row_id=cid, conference_id=cid, field=CANCEL_NOTICE_FIELD, old_value=after,
+            new_value={"proposed": t, "written": t, "key": key, "group": f"{run_id}|{cid}|{CANCEL_NOTICE_FIELD}",
+                       "held": meta, "booking_url": url, "cancel_brake": True,
+                       "taken_down": was if cid in takedown else None}))
+    try:
+        out["recorded"] = len(quarantine.record_held(supabase, rows)) if rows else 0
+    except Exception as e:  # noqa: BLE001 - QuarantineUnavailable or an insert failure: hold, but take nothing down
+        out["error"] = f"hold records not written ({type(e).__name__})"
+        out["held"] = []
+        logger.error(f"CANCEL NOTICE HELD source {source_id}: {out['error']} - no label written and none taken down "
+                     f"(apply migration 20261211000001); the run's notices are proposed again next run")
+        return out
+    for cid, r in sorted(takedown.items(), key=lambda kv: str(kv[0])):
+        if set_cancel_notice(None, cid, None, source_id=source_id, stored=r.get("cancel_notice")):
+            out["taken_down"].append({"conference_id": cid, "title": r.get("conference_name"),
+                                      "notice": cancel_notice_text(r.get("cancel_notice"))})
+    return out
+
+
+# ---- D4-BRK fix wave 1 (blind review): ONE per-source decision for every writer that would SHOW a label (the nightly
+# scraper run, tools/unarchive_listing_drops.py restores, an approved held un-archive - M2).
+#  * H1 (foreman Level 2): the count is the number of LIVE rows that would show a label with one of tonight's sentences
+#    after this decision = tonight's counted proposals + stored live labels with the same (normalised) sentence that were
+#    not re-read tonight + (Level 2, this ticket) live rows whose OPEN or REJECTED label hold carries the same sentence -
+#    so a strip re-read one or two pages a night (weekly rotation) trips, and keeps tripping after a hold took the earlier
+#    labels down. Owner-approved labels (H3) never count. Same > 3 / > 20 % rule.
+#  * H2 (the RD4 rule of _brake_flush): a proposal identical to an entry still held over the value stored now, or rejected
+#    by the owner, is neither shown nor counted (quarantine.held_seen).
+#  * H3: a row whose stored label equals a sentence the owner approved for it is left out of the count and is never taken
+#    down; re-reading it shows it as before.
+#  * Reads fail closed: if the stored labels / held entries cannot be read, nothing is shown (all held).
+def cancel_brake_context(source_id: Any) -> Dict[str, Any]:
+    """Everything the decision reads for one source: {"live", "stored" (rows with a label), "idx" (held_index of field
+    cancel_notice), "entries" (held label entries incl. decided), "error"}. Never raises."""
+    out: Dict[str, Any] = {"live": 0, "stored": [], "idx": {}, "entries": [], "error": None, "held_read": False}
+    try:
+        out["live"] = int(count_live_events(source_id) or 0)
+    except Exception as e:  # noqa: BLE001 - 0 live = the strictest limit
+        logger.error(f"CANCEL NOTICE source {source_id}: live events not countable ({type(e).__name__}); limit uses 0")
+        out["live"] = 0
+    try:
+        out["stored"] = _cancel_notice_rows(source_id)
+        if quarantine.held_available(supabase):
+            out["idx"] = quarantine.held_index(supabase, source_id=source_id, field=CANCEL_NOTICE_FIELD)
+            out["entries"] = [e for e in quarantine.fetch_held(supabase, source_id=source_id, field=CANCEL_NOTICE_FIELD,
+                                                               include_decided=True) if _cancel_hold_entry(e)]
+            out["held_read"] = True     # D4-R3 LOW: approvals known -> a take-down may spare them (else never take down)
+    except Exception as e:  # noqa: BLE001
+        out["error"] = f"stored labels / held labels unreadable ({type(e).__name__})"
+    return out
+
+
+def _live_ids(ids: Iterable[Any]) -> Optional[Set[str]]:
+    """str ids of `ids` that are archived = false now; None when unreadable."""
+    ids = sorted({i for i in ids if i is not None}, key=str)
+    out: Set[str] = set()
+    try:
+        for k in range(0, len(ids), 200):
+            for r in (supabase.table("conferences").select("id,archived").in_("id", ids[k:k + 200]).execute().data or []):
+                if not r.get("archived"):
+                    out.add(str(r.get("id")))
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"CANCEL NOTICE: live state of held rows unreadable ({type(e).__name__})")
+        return None
+    return out
+
+
+def cancel_brake_plan(source_id: Any, items: List[Dict[str, Any]], bctx: Dict[str, Any]) -> Dict[str, Any]:
+    """The decision (reads only `bctx`, plus the live state of rows that only a held label ties in). `items` = the labels a
+    writer would show: [{conference_id, notice, ...}] (one per event). Returns {"show": items to write when the brake does
+    not trip (in order), "exempt": approved items (always written), "counted": items that count, "dropped": items already
+    held / rejected, "standing": stored live rows with a counted sentence not re-read, "pending": ids tied in by a held
+    label, "approved": ids of rows showing an approved label, "count", "live", "limit", "trips"}."""
+    stored = {str(r.get("id")): r for r in bctx.get("stored") or []}
+    now = datetime.now(timezone.utc).isoformat()
+    approved: Dict[str, Set[str]] = {}
+    pending: Dict[str, Set[str]] = {}
+    raw_id: Dict[str, Any] = {}
+    for e in bctx.get("entries") or []:
+        cid = str(e.get("conference_id"))
+        raw_id[cid] = e.get("conference_id")
+        s = cancel_notice_norm(_held_nv(e).get("proposed"))
+        if not s:
+            continue
+        if e.get("decision") == "approved":
+            approved.setdefault(cid, set()).add(s)
+        elif not e.get("decided_at") or (e.get("decision") == "rejected"
+                                         and not (e.get("expires_at") and str(e["expires_at"]) < now)):
+            pending.setdefault(cid, set()).add(s)
+
+    def is_approved(cid: Any, text: Any) -> bool:
+        n = cancel_notice_norm(text)
+        return bool(n) and n in approved.get(str(cid), ())
+
+    show, exempt, counted, dropped = [], [], [], []
+    read = {str(i.get("conference_id")) for i in items}
+    for it in items:
+        cid, text = it.get("conference_id"), cancel_notice_text(it.get("notice"))
+        if not text:
+            continue
+        cur = cancel_notice_text((stored.get(str(cid)) or {}).get("cancel_notice"))
+        if quarantine.held_seen(bctx.get("idx") or {}, "conferences", cid, CANCEL_NOTICE_FIELD, _brake_key(text),
+                                _brake_key(cur)):
+            dropped.append(it)
+            continue
+        show.append(it)
+        if cur and cancel_notice_norm(cur) == cancel_notice_norm(text) and is_approved(cid, cur):
+            exempt.append(it)
+        else:
+            counted.append(it)
+    sentences = {cancel_notice_norm(i.get("notice")) for i in counted} - {None}
+    standing = [r for k, r in stored.items() if not r.get("archived") and k not in read
+                and cancel_notice_norm(r.get("cancel_notice")) in sentences and not is_approved(k, r.get("cancel_notice"))]
+    standing_ids = {str(r.get("id")) for r in standing}
+    tied = {k for k, ss in pending.items() if ss & sentences and k not in read and k not in standing_ids
+            and not is_approved(k, (stored.get(k) or {}).get("cancel_notice"))}
+    # FIX2 (NEW-2): a row re-read tonight whose proposal was dropped because its label is already held / rejected still
+    # carries the sentence - it counts like a held row that was not re-read (each live row once)
+    for it in dropped:
+        k = str(it.get("conference_id"))
+        if (cancel_notice_norm(it.get("notice")) in sentences and k not in standing_ids
+                and not is_approved(k, (stored.get(k) or {}).get("cancel_notice"))):
+            tied.add(k)
+            raw_id.setdefault(k, it.get("conference_id"))
+    pend: List[str] = []
+    if tied:
+        live_now = _live_ids(raw_id.get(k, k) for k in tied)
+        pend = sorted(tied if live_now is None else (tied & live_now))
+    live = int(bctx.get("live") or 0)
+    count = len({str(i.get("conference_id")) for i in counted}) + len(standing) + len(pend)
+    trips = bool(bctx.get("error")) or (count > 0 and cancel_brake_trips(count, live))
+    return {"show": show, "exempt": exempt, "counted": counted, "dropped": dropped, "standing": standing, "pending": pend,
+            "approved": sorted(k for k, r in stored.items() if is_approved(k, r.get("cancel_notice"))),
+            "count": count, "live": live, "limit": cancel_brake_limit(live), "trips": trips}
+
+
+def decide_cancel_notices(source_id: Any, items: List[Dict[str, Any]], writer: str = "scraper") -> Dict[str, Any]:
+    """D4-BRK: show or hold the labels one writer would show for ONE source. `items` = [{ctx, conference_id, notice,
+    booking_url, stored, name}] in write order. Under the limit every item not already held / rejected is written exactly as
+    D3 (set_cancel_notice(ctx, id, sentence, source_id, booking_url, stored)); over it only approved labels are written and
+    the rest is held (hold_cancel_notices). Returns {"shown": [items written], "dropped": [items], "hold": None | {n,
+    proposed, standing, pending, live, limit, sentences, events, taken_down, error}}. Never raises."""
+    out: Dict[str, Any] = {"shown": [], "dropped": [], "hold": None}
+    if not items:
+        return out
+    bctx = cancel_brake_context(source_id)
+    plan = cancel_brake_plan(source_id, items, bctx)
+    out["dropped"] = plan["dropped"]
+
+    def _write(it):
+        try:
+            set_cancel_notice(it.get("ctx"), it["conference_id"], it["notice"], source_id=source_id,
+                              booking_url=it.get("booking_url"), stored=it.get("stored", "unknown"))
+            out["shown"].append(it)
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"cancel_notice not applied for id={it.get('conference_id')}: {type(e).__name__}: {e}")
+
+    if not plan["trips"]:
+        for it in plan["show"]:
+            _write(it)
+        return out
+    for it in plan["exempt"]:
+        _write(it)
+    if bctx.get("error"):
+        # FIX2 (NEW-3): without a complete read the approvals are unknown - hold the proposals, take NOTHING down
+        logger.error(f"CANCEL NOTICE HELD source {source_id}: {bctx['error']}; no label written and none taken down")
+    rep = hold_cancel_notices(source_id, [{"conference_id": i["conference_id"], "notice": i["notice"],
+                                           "booking_url": i.get("booking_url"), "title": i.get("name")}
+                                          for i in plan["counted"]], plan["live"], writer=writer,
+                              keep_ids=plan["approved"], count=plan["count"], take_down=not bctx.get("error") and bool(bctx.get("held_read")))
+    sentences = list(rep.get("sentences") or []) or list(dict.fromkeys(cancel_notice_text(i["notice"]) for i in plan["counted"]))
+    out["hold"] = {"n": plan["count"], "proposed": len(plan["counted"]), "standing": len(plan["standing"]),
+                   "pending": len(plan["pending"]), "live": plan["live"], "limit": plan["limit"], "sentences": sentences,
+                   "events": [{"conference_id": i["conference_id"], "title": i.get("name")} for i in plan["counted"]],
+                   "taken_down": list(rep.get("taken_down") or []), "error": rep.get("error") or bctx.get("error")}
+    return out
+
+
+def close_cancel_holds(source_id: Any, conference_ids: Iterable[Any]) -> int:
+    """FIX2 (NEW-4): a complete read of the row's own page found NO notice - its OPEN label holds no longer stand: they are
+    closed as 'superseded' (they stop counting toward the brake and leave the owner's queue). Rejected / approved entries are
+    untouched. One read of the source's open label holds per call. Returns the number closed; fail soft (logged, 0)."""
+    want = {str(c) for c in conference_ids or () if c is not None}
+    if not want:
+        return 0
+    try:
+        if not quarantine.held_available(supabase):
+            return 0
+        ids = [r["id"] for r in quarantine.fetch_held(supabase, source_id=source_id, field=CANCEL_NOTICE_FIELD)
+               if _cancel_hold_entry(r) and quarantine.held_open(r) and str(r.get("conference_id")) in want]
+        if ids:
+            quarantine.mark_decided(supabase, ids, quarantine.SUPERSEDED)
+            logger.info(f"CANCEL NOTICE source {source_id}: {len(ids)} open label hold(s) closed - the page no longer "
+                        f"shows a notice")
+        return len(ids)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"CANCEL NOTICE source {source_id}: open label holds not closed ({type(e).__name__})")
+        return 0
+
+
 def stamp_remediation_attempt(conference_id: int) -> None:
     """The remediator's row-rotation bookkeeping: set `remediation_attempted_at` = now (UTC). Unconditional: no data
     contract, no compare-and-swap, no quarantine - it is a timestamp about the remediator's own visit, never a value about
@@ -3793,6 +4146,17 @@ def _held_nv(entry: Dict[str, Any]) -> Dict[str, Any]:
     return entry.get("new_value") if isinstance(entry.get("new_value"), dict) else {}
 
 
+# FIX2 (NEW-5): labels of approved held un-archives that the label brake did not show (held now, or already held /
+# rejected): [{conference_id, source_id, held, n, live, taken_down, error}]; tools/held_changes.py prints and clears them.
+LABEL_NOTES: List[Dict[str, Any]] = []
+
+
+def _cancel_hold_entry(entry: Dict[str, Any]) -> bool:
+    """D4-BRK: a cancellation label held by the label brake (hold_cancel_notices)."""
+    return (entry.get("table_name") == "conferences" and entry.get("field") == CANCEL_NOTICE_FIELD
+            and entry.get("reason_code") == CANCEL_HOLD_REASON)
+
+
 def _archive_still_due(row: Dict[str, Any], entry: Dict[str, Any]) -> bool:
     """RD6 (N4): a held archive of archive_stale_conferences may still be applied only while the archive rule still holds for
     the row NOW: not seen in the listing for `stale_days` (its last_seen_at older than the threshold), not re-read fine inside
@@ -3889,7 +4253,28 @@ def apply_held_group(entries: List[Dict[str, Any]]) -> Dict[Any, str]:
         return res
     cid = live[0].get("conference_id")
     ctx = tool_context(HELD_APPROVER, live[0].get("source_id"))
-    conf_entries = [e for e in live if e.get("table_name") == "conferences" and states[e.get("id")] == HELD_STATE_CURRENT]
+    # D4-BRK: a held cancellation label is released exactly as the nightly read would have shown it (set_cancel_notice:
+    # the column + its 'cancel_notice_kept' flag); the state check above proved the row still holds the value it was held over
+    label_entries = [e for e in live if _cancel_hold_entry(e) and states[e.get("id")] == HELD_STATE_CURRENT]
+    conf_entries = [e for e in live if e.get("table_name") == "conferences" and states[e.get("id")] == HELD_STATE_CURRENT
+                    and not _cancel_hold_entry(e)]
+    for e in label_entries:
+        nv = _held_nv(e)
+        row = _read_conference(cid, "id,source_id,cancel_notice,archived")
+        if row is None:
+            res.update({x.get("id"): HELD_MISSING for x in live})
+            return res
+        if row.get("archived") or not _brake_same_field(CANCEL_NOTICE_FIELD, row.get(CANCEL_NOTICE_FIELD), e.get("old_value")):
+            # FIX1 L2 (Level 2): a row archived since the hold is not shown - the entry is closed as superseded (never written
+            # onto an archived row); a later restore re-reads the page and its label goes through the brake again (M2)
+            res.update({x.get("id"): HELD_CHANGED for x in live})
+            return res
+        # FIX1 L1: compare-and-swap on the value read (and archived = false); a write that does not land is not 'applied'
+        if not _release_cancel_label(ctx, cid, nv.get("written", nv.get("proposed")),
+                                     source_id=e.get("source_id") or row.get("source_id"),
+                                     booking_url=nv.get("booking_url"), expected=row.get(CANCEL_NOTICE_FIELD)):
+            res.update({x.get("id"): HELD_CHANGED for x in live})
+            return res
     unarchive_entry = next((e for e in conf_entries if e.get("field") == "archived"
                             and _held_nv(e).get("written", _held_nv(e).get("proposed")) is False), None)
     if conf_entries:
@@ -3937,10 +4322,21 @@ def apply_held_group(entries: List[Dict[str, Any]]) -> Dict[Any, str]:
         if patch.get("archived") is False and mark_restored_live(cid):
             # D3-FX2 (H4): an approved un-archive is not undone by the next archive sweep. D3-FX3 (NEW-H2): the cancellation
             # notice the restore tool read on the page goes live WITH the row (flagged, "may have been cancelled")
+            # D4-BRK FIX1 (M2): the label goes through the same per-source decision as the nightly read (the restore itself
+            # is unchanged; only the label may be held)
             nv = _held_nv(unarchive_entry) if unarchive_entry is not None else {}
             if nv.get("cancel_notice"):
-                set_cancel_notice(ctx, cid, nv["cancel_notice"], source_id=row.get("source_id"),
-                                  booking_url=nv.get("booking_url"))
+                lab = decide_cancel_notices(row.get("source_id"), [{
+                    "ctx": ctx, "conference_id": cid, "notice": cancel_notice_text(nv["cancel_notice"]),
+                    "booking_url": nv.get("booking_url"), "stored": "unknown", "name": row.get("conference_name")}],
+                    writer=HELD_APPROVER) or {}
+                # FIX2 (NEW-5): a label the brake held (or found held / rejected already) is reported by held_changes.py
+                if lab.get("hold") or lab.get("dropped"):
+                    h = lab.get("hold") or {}
+                    LABEL_NOTES.append({"conference_id": cid, "source_id": row.get("source_id"),
+                                        "held": bool(lab.get("hold")), "n": h.get("n"), "live": h.get("live"),
+                                        "taken_down": [t.get("conference_id") for t in h.get("taken_down") or []],
+                                        "error": h.get("error")})
     for e in live:
         if e.get("table_name") == "conferences" or states[e.get("id")] == HELD_STATE_ALREADY:
             res[e.get("id")] = HELD_APPLIED

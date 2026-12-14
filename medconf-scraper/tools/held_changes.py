@@ -23,6 +23,19 @@ row changed since it was held (or a held archive whose archive rule no longer ho
 a future date) is closed as 'superseded', not left open; reject on such a row closes it as 'superseded' too. An open entry
 identical to an older open one (parallel workers) is closed as 'superseded' by approve / reject --apply. `list` is read only.
 
+D4-BRK (owner 2026-12-14): the cancellation-label brake holds a run's "may be cancelled" labels when one source would show
+them on more than 3 events, or more than 20 % of its live events, in one run (a possible site-wide notice). Each held label is
+an entry of field cancel_notice (reason cancel_notice_held, its own group per row). Release them with
+    ./.venv/bin/python tools/held_changes.py approve --source N --field cancel_notice [--apply]
+which writes each label as the nightly read would have (the column + its 'cancel_notice_kept' flag), compare-and-swapped on
+the value read and on archived = false (database._release_cancel_label): a row changed or archived since the hold is closed as
+'superseded'; a write error leaves the entry open and is printed. An approved label is never counted nor taken down by a later
+trip for as long as the row still shows that sentence: tools/purge_quarantine.py keeps the approved entry while that holds
+(fix wave 2). reject keeps the label off the site while the rejected entry is kept (30 days after the decision): no run shows
+or records it again in that time, and the rejected sentence counts against new labels of that source. An OPEN hold is closed
+as 'superseded' by the first complete read of its row that finds no notice (the strip has gone). An approved held un-archive
+whose label the brake does not show prints a "label of #N ... HELD" line; that label is then listed with --field cancel_notice.
+
 `list` prints values on YOUR terminal only - never run it inside a GitHub Actions job (the repo and its logs are public).
 """
 from __future__ import annotations
@@ -80,7 +93,9 @@ def describe(r: Dict[str, Any], dup_of: Optional[Any] = None) -> str:
     else:
         change = f"{_short(r.get('old_value'))} -> {_short(nv.get('written', nv.get('proposed')))}"
     tied = f" (held with {nv['tied_to']})" if nv.get("tied_to") else ""
-    dup = f" DUPLICATE of #{dup_of}" if dup_of is not None else ""
+    if nv.get("cancel_brake"):
+        tied += " (possible site-wide notice" + (", shown label taken down" if nv.get("taken_down") else "") + ")"
+    dup =f" DUPLICATE of #{dup_of}" if dup_of is not None else ""
     return (f"  #{r.get('id')} run={r.get('run_id')} conf={r.get('conference_id')} {r.get('field')}{tied}: {change} "
             f"[{r.get('reason_code')}] held {_age(r)} ago{dup}")
 
@@ -170,7 +185,26 @@ def approve(db, client, rows: List[Dict[str, Any]], apply: bool = False) -> Dict
             quarantine.mark_decided(client, done, "approved")
         if closed or dups:
             quarantine.mark_decided(client, closed + list(dups), quarantine.SUPERSEDED)
-    return {"apply": apply, "counts": dict(counts), "rows": out}
+    # D4-BRK fix wave 2 (NEW-5): an approved un-archive whose cancellation label the label brake did not show
+    notes = list(getattr(db, "LABEL_NOTES", None) or [])
+    if notes:
+        db.LABEL_NOTES.clear()
+        for n in notes:
+            print(label_note_line(n))
+    return {"apply": apply, "counts": dict(counts), "rows": out, "label_notes": notes}
+
+
+def label_note_line(n: Dict[str, Any]) -> str:
+    """One line per restored row whose label was not shown (ids and counts only)."""
+    if n.get("held"):
+        why = (f"HELD by the cancellation-label brake (possible site-wide notice: {n.get('n')} events of {n.get('live')} "
+               f"live" + (f"; {len(n['taken_down'])} shown label(s) taken down" if n.get("taken_down") else "") + ")")
+        if n.get("error"):
+            why += f" ERROR {n['error']}"
+    else:
+        why = "not shown: already held / rejected"
+    return (f"  label of #{n.get('conference_id')} (source {n.get('source_id')}) {why} - see "
+            f"tools/held_changes.py list --source {n.get('source_id')} / approve --field cancel_notice")
 
 
 def reject(client, rows: List[Dict[str, Any]], apply: bool = False, db=None) -> Dict[str, Any]:
