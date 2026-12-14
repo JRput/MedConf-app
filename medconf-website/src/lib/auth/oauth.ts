@@ -131,10 +131,15 @@ export function oauthFailureCode(input: {
 }
 
 /** Fixed copy for a short OAuth code; null for anything that is not one (or an unknown provider). */
-export function oauthErrorMessage(code: string | null | undefined, providerParam: string | null | undefined): string | null {
+export function oauthErrorMessage(
+  code: string | null | undefined,
+  providerParam: string | null | undefined,
+  enabled: ProviderKey[] = enabledProviders()
+): string | null {
   if (!code || !(OAUTH_ERROR_CODES as readonly string[]).includes(code)) return null
   const provider = parseProvider(providerParam)
-  if (!provider) return null
+  // With the provider's flag off (production today) a crafted ?error=oauth_*&provider= link shows nothing.
+  if (!provider || !enabled.includes(provider)) return null
   const p = PROVIDERS[provider].label
   switch (code as OAuthErrorCode) {
     case 'oauth_cancelled':

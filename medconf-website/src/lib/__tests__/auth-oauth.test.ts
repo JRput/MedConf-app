@@ -16,8 +16,11 @@ import {
   parseProvider,
   providerFullName,
   socialPasswordHint,
+  type ProviderKey,
 } from '../auth/oauth'
 import { authErrorMessage } from '../auth/errors'
+
+const ALL: ProviderKey[] = ['google', 'linkedin']
 
 describe('flags (E4.1)', () => {
   it('only exactly "on" (trimmed) enables a provider', () => {
@@ -124,7 +127,7 @@ describe('callback error mapping (E4.4)', () => {
   it('every code has fixed copy per provider, naming the provider where relevant, never raw text', () => {
     for (const code of OAUTH_ERROR_CODES) {
       for (const [p, label] of [['google', 'Google'], ['linkedin', 'LinkedIn']] as const) {
-        const m = oauthErrorMessage(code, p)
+        const m = oauthErrorMessage(code, p, ALL)
         expect(m, `${code}/${p}`).toBeTruthy()
         expect(m).not.toMatch(/supabase|oauth|error_code|provider_|identity_|_/i)
         if (!['oauth_signup_closed', 'oauth_blocked'].includes(code)) expect(m).toContain(label)
@@ -132,20 +135,28 @@ describe('callback error mapping (E4.4)', () => {
     }
   })
   it('specific wording for the linking and cancel cases', () => {
-    expect(oauthErrorMessage('oauth_cancelled', 'google')).toBe('Sign-in with Google was cancelled. Try again, or use your email address below.')
-    expect(oauthErrorMessage('oauth_linked_elsewhere', 'linkedin')).toMatch(/^That LinkedIn account is already linked to a different MedConf account\./)
-    expect(oauthErrorMessage('oauth_verify_email', 'linkedin')).toMatch(/confirm your email address first/)
+    expect(oauthErrorMessage('oauth_cancelled', 'google', ALL)).toBe('Sign-in with Google was cancelled. Try again, or use your email address below.')
+    expect(oauthErrorMessage('oauth_linked_elsewhere', 'linkedin', ALL)).toMatch(/^That LinkedIn account is already linked to a different MedConf account\./)
+    expect(oauthErrorMessage('oauth_verify_email', 'linkedin', ALL)).toMatch(/confirm your email address first/)
+  })
+  it('flag off: no oauth copy for that provider (a crafted link shows nothing)', () => {
+    expect(oauthErrorMessage('oauth_failed', 'google', [])).toBeNull()
+    expect(oauthErrorMessage('oauth_failed', 'linkedin', ['google'])).toBeNull()
+    expect(oauthErrorMessage('oauth_failed', 'google', ['google'])).toMatch(/Google/)
+    expect(authErrorMessage('oauth_failed', 'google', [])).toBeNull()
+    // default arg reads the env flags, which are unset under vitest
+    expect(oauthErrorMessage('oauth_failed', 'google')).toBeNull()
   })
   it('unknown code or unknown provider -> null (no attacker-chosen text)', () => {
-    expect(oauthErrorMessage('oauth_nope', 'google')).toBeNull()
-    expect(oauthErrorMessage('oauth_failed', 'github')).toBeNull()
-    expect(oauthErrorMessage('oauth_failed', null)).toBeNull()
-    expect(oauthErrorMessage('<script>', 'google')).toBeNull()
-    expect(oauthErrorMessage('toString', 'google')).toBeNull()
+    expect(oauthErrorMessage('oauth_nope', 'google', ALL)).toBeNull()
+    expect(oauthErrorMessage('oauth_failed', 'github', ALL)).toBeNull()
+    expect(oauthErrorMessage('oauth_failed', null, ALL)).toBeNull()
+    expect(oauthErrorMessage('<script>', 'google', ALL)).toBeNull()
+    expect(oauthErrorMessage('toString', 'google', ALL)).toBeNull()
   })
   it('the shared login mapper (authErrorMessage) resolves the OAuth codes and keeps the old ones', () => {
-    expect(authErrorMessage('oauth_cancelled', 'google')).toBe(oauthErrorMessage('oauth_cancelled', 'google'))
-    expect(authErrorMessage('oauth_cancelled')).toBeNull()
+    expect(authErrorMessage('oauth_cancelled', 'google', ALL)).toBe(oauthErrorMessage('oauth_cancelled', 'google', ALL))
+    expect(authErrorMessage('oauth_cancelled', undefined, ALL)).toBeNull()
     expect(authErrorMessage('expired', 'google')).toMatch(/reset link has expired/)
   })
 })

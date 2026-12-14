@@ -10,7 +10,7 @@
 // navigation, so no client-router cache survives the round trip). No third-party script: the marks are inline SVG.
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AuthError, AuthTerms } from '@/components/auth/AuthCard'
@@ -80,6 +80,14 @@ export function SocialSignIn({
   providers?: ProviderKey[]
 }) {
   const [pending, setPending] = useState<ProviderKey | null>(null)
+  // Back from the provider can restore this page from the back/forward cache with `pending` still set.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setPending(null)
+    }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [])
   const [error, setError] = useState('')
 
   if (providers.length === 0) return null
@@ -89,7 +97,7 @@ export function SocialSignIn({
     setPending(provider)
     if (next) setNextCookie(next)
     if (!(await providerSwitchedOn(provider))) {
-      setError(oauthErrorMessage('oauth_unavailable', provider) ?? oauthStartFailedMessage(provider))
+      setError(oauthErrorMessage('oauth_unavailable', provider, providers) ?? oauthStartFailedMessage(provider))
       setPending(null)
       return
     }

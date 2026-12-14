@@ -36,8 +36,8 @@ function LoginForm() {
   // /auth/callback sends failures here as ?error=<code>; unknown codes render nothing.
   const searchParams = useSearchParams()
   // Google / LinkedIn failures come back as ?error=oauth_*&provider= (fixed copy only, lib/auth/oauth.ts).
-  const urlError = authErrorMessage(searchParams.get('error'), searchParams.get('provider')) ?? ''
   const providers = enabledProviders()
+  const urlError = authErrorMessage(searchParams.get('error'), searchParams.get('provider'), providers) ?? ''
   const [wrongPassword, setWrongPassword] = useState(false)
   const nextPath = resolveNext(searchParams)
   const rawNext = searchParams.get('next')

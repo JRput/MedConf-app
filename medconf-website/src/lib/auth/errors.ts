@@ -4,7 +4,7 @@
 // display attacker-chosen wording on our pages. Unknown codes map to null.
 // Google / LinkedIn round-trip failures arrive as `?error=oauth_*&provider=<google|linkedin>` (lib/auth/oauth.ts) and
 // are mapped here too, so every auth page has one mapper.
-import { oauthErrorMessage } from '@/lib/auth/oauth'
+import { oauthErrorMessage, type ProviderKey } from '@/lib/auth/oauth'
 
 const MESSAGES: Record<string, string> = {
   verify_failed:
@@ -12,10 +12,10 @@ const MESSAGES: Record<string, string> = {
   expired: 'That reset link has expired or was already used. Request a new one below.',
 }
 
-export function authErrorMessage(code: string | null | undefined, provider?: string | null): string | null {
+export function authErrorMessage(code: string | null | undefined, provider?: string | null, enabled?: ProviderKey[]): string | null {
   if (!code) return null
   if (Object.prototype.hasOwnProperty.call(MESSAGES, code)) return MESSAGES[code]
-  return oauthErrorMessage(code, provider)
+  return oauthErrorMessage(code, provider, enabled)
 }
 
 export const CONFIRM_FIRST = 'Confirm your email before signing in.'

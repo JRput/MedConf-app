@@ -8,11 +8,11 @@ import Link from 'next/link'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { resolveNext } from '@/lib/auth/gate'
-import { authErrorMessage, mapAuthError } from '@/lib/auth/errors'
+import { mapAuthError } from '@/lib/auth/errors'
 import { clearNextCookie, setNextCookie } from '@/lib/auth/next-cookie'
 import { AuthCard, AuthError, AuthField, AuthTerms } from '@/components/auth/AuthCard'
 import { SocialSignIn } from '@/components/auth/SocialSignIn'
-import { enabledProviders } from '@/lib/auth/oauth'
+import { enabledProviders, oauthErrorMessage } from '@/lib/auth/oauth'
 
 // Auth behaviour is unchanged from the pre-W5 page: useAuth().signUp (which
 // sets emailRedirectTo /auth/callback), the same 8-character minimum, and a
@@ -45,10 +45,11 @@ function SignUpForm() {
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   const [localError, setError] = useState<string | null>(null)
   // A failed Google / LinkedIn round trip started here comes back as ?error=oauth_*&provider= (fixed copy only).
-  const urlError = authErrorMessage(searchParams.get('error'), searchParams.get('provider')) ?? ''
+  // Only oauth_* codes of an ENABLED provider: this page showed no ?error= text before §4 and still shows none with the flags off.
+  const providers = enabledProviders()
+  const urlError = oauthErrorMessage(searchParams.get('error'), searchParams.get('provider'), providers) ?? ''
   const error = localError ?? urlError
   const [loading, setLoading] = useState(false)
-  const providers = enabledProviders()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

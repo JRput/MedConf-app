@@ -51,6 +51,8 @@ describe('OAuth success', () => {
     exchange.mockResolvedValue({ error: null })
     expect(loc(await call('via=google&from=login&code=abc'))).toBe('/onboarding')
   })
+  // Not a regression test: the success landing ignores `next` unless it passes safeNextPath, and old code (no `via`
+  // handling) took the same path for a ?code= link, so this passes before and after §4. It pins the behaviour.
   it('an unsafe next is dropped', async () => {
     exchange.mockResolvedValue({ error: null })
     expect(loc(await call('via=google&from=login&next=%2F%2Fevil.example&code=abc'))).toBe('/onboarding')
