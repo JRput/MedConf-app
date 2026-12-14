@@ -2313,8 +2313,8 @@ def set_cancel_notice(ctx, conference_id: Any, text: Optional[str], source_id: A
     return wrote
 
 
-# ---- D4-BRK (owner 2026-12-14): the cancellation-label BRAKE. "If one source gets 'may be cancelled' on more than 3 events,
-# or more than 20 % of its live events, in the same night, hold those labels (don't show them) and list them in the nightly
+# ---- D4-BRK (owner 2026-12-14; share condition dropped 2026-12-14, R-T3): the cancellation-label BRAKE. "If one source gets
+# 'may be cancelled' on more than 3 events in the same night, hold those labels (don't show them) and list them in the nightly
 # report as a possible site-wide notice." A site-wide alert strip / noticeboard about ANOTHER event sits on every page of a
 # society's site and would label every event of that source; the detector (llm_agent.cancel_reading) is not changed.
 # DESIGN (Level 2, recorded in the ticket report):
@@ -2336,7 +2336,6 @@ def set_cancel_notice(ctx, conference_id: Any, text: Optional[str], source_id: A
 #  * Never touches `archived`.
 CANCEL_HOLD_REASON = "cancel_notice_held"
 CANCEL_BRAKE_MAX_EVENTS = 3              # "more than 3 events"
-CANCEL_BRAKE_SHARE_DIVISOR = 5           # "or more than 20 % of its live events" (n * 5 > live)
 
 
 def _release_cancel_label(ctx, conference_id: Any, text: Any, source_id: Any = None, booking_url: Optional[str] = None,
@@ -2362,22 +2361,9 @@ def _release_cancel_label(ctx, conference_id: Any, text: Any, source_id: Any = N
     return True
 
 
-def cancel_brake_trips(n: int, live: Any) -> bool:
-    """True when `n` labels in one run of one source are more than 3 or more than 20 % of `live` events."""
-    try:
-        lv = max(0, int(live or 0))
-    except (TypeError, ValueError):
-        lv = 0
-    return int(n) > CANCEL_BRAKE_MAX_EVENTS or int(n) * CANCEL_BRAKE_SHARE_DIVISOR > lv
-
-
-def cancel_brake_limit(live: Any) -> int:
-    """The largest number of labels one run of the source may still show: min(3, live // 5)."""
-    try:
-        lv = max(0, int(live or 0))
-    except (TypeError, ValueError):
-        lv = 0
-    return min(CANCEL_BRAKE_MAX_EVENTS, lv // CANCEL_BRAKE_SHARE_DIVISOR)
+def cancel_brake_trips(n: int) -> bool:
+    """True when `n` labels in one run of one source are more than 3 (no share-of-live condition)."""
+    return int(n) > CANCEL_BRAKE_MAX_EVENTS
 
 
 def cancel_notice_norm(text: Any) -> Optional[str]:
@@ -2419,7 +2405,7 @@ def hold_cancel_notices(source_id: Any, items: List[Dict[str, Any]], live: int,
     run_id = current_run_id()
     keep = {str(k) for k in (keep_ids or ())}
     n = count if count is not None else len({i.get("conference_id") for i in items})
-    meta = {"live": int(live or 0), "limit": cancel_brake_limit(live), "changes": n}
+    meta = {"live": int(live or 0), "limit": CANCEL_BRAKE_MAX_EVENTS, "changes": n}
     held_norms = {cancel_notice_norm(i.get("notice")) for i in items} - {None}
     seen_s: List[str] = []
     for i in items:
@@ -2491,7 +2477,7 @@ def hold_cancel_notices(source_id: Any, items: List[Dict[str, Any]], live: int,
 #    after this decision = tonight's counted proposals + stored live labels with the same (normalised) sentence that were
 #    not re-read tonight + (Level 2, this ticket) live rows whose OPEN or REJECTED label hold carries the same sentence -
 #    so a strip re-read one or two pages a night (weekly rotation) trips, and keeps tripping after a hold took the earlier
-#    labels down. Owner-approved labels (H3) never count. Same > 3 / > 20 % rule.
+#    labels down. Owner-approved labels (H3) never count. Same > 3 rule.
 #  * H2 (the RD4 rule of _brake_flush): a proposal identical to an entry still held over the value stored now, or rejected
 #    by the owner, is neither shown nor counted (quarantine.held_seen).
 #  * H3: a row whose stored label equals a sentence the owner approved for it is left out of the count and is never taken
@@ -2596,10 +2582,10 @@ def cancel_brake_plan(source_id: Any, items: List[Dict[str, Any]], bctx: Dict[st
         pend = sorted(tied if live_now is None else (tied & live_now))
     live = int(bctx.get("live") or 0)
     count = len({str(i.get("conference_id")) for i in counted}) + len(standing) + len(pend)
-    trips = bool(bctx.get("error")) or (count > 0 and cancel_brake_trips(count, live))
+    trips = bool(bctx.get("error")) or (count > 0 and cancel_brake_trips(count))
     return {"show": show, "exempt": exempt, "counted": counted, "dropped": dropped, "standing": standing, "pending": pend,
             "approved": sorted(k for k, r in stored.items() if is_approved(k, r.get("cancel_notice"))),
-            "count": count, "live": live, "limit": cancel_brake_limit(live), "trips": trips}
+            "count": count, "live": live, "limit": CANCEL_BRAKE_MAX_EVENTS, "trips": trips}
 
 
 def decide_cancel_notices(source_id: Any, items: List[Dict[str, Any]], writer: str = "scraper") -> Dict[str, Any]:
