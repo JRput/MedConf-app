@@ -1,0 +1,587 @@
+[
+ {
+  "id": 3316,
+  "name": "Advanced Cadaveric Trauma Course (ACTS)",
+  "url": "https://www.vascularsociety.org.uk/events/187/advanced-cadaveric-trauma-course-acts",
+  "start": "2026-12-14",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3317,
+  "name": "Basic Science Research Skills in Surgery",
+  "url": "https://www.vascularsociety.org.uk/events/196/basic-science-research-skills-in-surgery",
+  "start": "2026-12-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 Fee",
+    "GBP 90.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4627,
+  "name": "Series 2 - VS Monthly Webinar 4 - Workforce",
+  "url": "https://www.vascularsociety.org.uk/events/213/series-2--vs-monthly-webinar-4--workforce",
+  "start": "2026-12-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3318,
+  "name": "SRS2027 Abstract submissions are open",
+  "url": "https://www.vascularsociety.org.uk/events/189/srs2027-abstract-submissions-are-open",
+  "start": "2027-01-07",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3319,
+  "name": "Leipzig Interventional Course (LINC) 2027",
+  "url": "https://www.vascularsociety.org.uk/events/205/leipzig-interventional-course-linc-2027",
+  "start": "2027-01-26",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3320,
+  "name": "ASPIRE 8 - Preparation for Consultant Interviews & Practice",
+  "url": "https://www.vascularsociety.org.uk/events/164/aspire-8--preparation-for-consultant-interviews-practice",
+  "start": "2027-01-28",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "ASPIRE 8 Jan 2027 - Registration",
+    "",
+    "GBP 250.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 ASPIRE 8 Jan 2027",
+    "GBP 250.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3322,
+  "name": "Find Your Algorithm",
+  "url": "https://www.vascularsociety.org.uk/events/203/find-your-algorithm",
+  "start": "2027-03-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": [
+   [
+    "Physician",
+    "EUR 360.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3321,
+  "name": "ASPIRE 7 - Vascular FRCS Part 2 Exam Preparation Course",
+  "url": "https://www.vascularsociety.org.uk/events/199/aspire-7--vascular-frcs-part-2-exam-preparation-course",
+  "start": "2027-03-18",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "ASPIRE 7 - March 2027",
+    "",
+    "GBP 250.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 ASPIRE 7 - March 2027",
+    "GBP 250.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3323,
+  "name": "Charing Cross International Symposium",
+  "url": "https://www.vascularsociety.org.uk/events/192/charing-cross-international-symposium",
+  "start": "2027-04-06",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": [
+   [
+    "Registration Rates \u00b7 In Person Senior \u2013 3 Day \u00b7 Early Bird",
+    "GBP 895.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Senior \u2013 3 Day \u00b7 Standard",
+    "GBP 995.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Senior \u2013 3 Day \u00b7 Onsite",
+    "GBP 1,095.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Senior \u2013 1 Day \u00b7 Early Bird",
+    "GBP 450.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Senior \u2013 1 Day \u00b7 Standard",
+    "GBP 500.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Senior \u2013 1 Day \u00b7 Onsite",
+    "GBP 550.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Junior \u2013 3 Day \u00b7 Early Bird",
+    "GBP 415.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Junior \u2013 3 Day \u00b7 Standard",
+    "GBP 470.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Junior \u2013 3 Day \u00b7 Onsite",
+    "GBP 520.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Junior \u2013 1 Day \u00b7 Early Bird",
+    "GBP 210.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Junior \u2013 1 Day \u00b7 Standard",
+    "GBP 240.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Junior \u2013 1 Day \u00b7 Onsite",
+    "GBP 265.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Nurse/Technologist \u2013 3 Day \u00b7 Early Bird",
+    "GBP 175.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Nurse/Technologist \u2013 3 Day \u00b7 Standard",
+    "GBP 205.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Nurse/Technologist \u2013 3 Day \u00b7 Onsite",
+    "GBP 225.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Nurse/Technologist \u2013 1 Day \u00b7 Early Bird",
+    "GBP 95.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Nurse/Technologist \u2013 1 Day \u00b7 Standard",
+    "GBP 115.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 In Person Nurse/Technologist \u2013 1 Day \u00b7 Onsite",
+    "GBP 125.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 On Demand Senior \u00b7 Early Bird",
+    "GBP 725.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 On Demand Senior \u00b7 Standard",
+    "GBP 835.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 On Demand Senior \u00b7 Onsite",
+    "GBP 950.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 On Demand Junior \u00b7 Early Bird",
+    "GBP 310.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 On Demand Junior \u00b7 Standard",
+    "GBP 360.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 On Demand Junior \u00b7 Onsite",
+    "GBP 415.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 On Demand Nurse/Technologist \u00b7 Early Bird",
+    "GBP 100.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 On Demand Nurse/Technologist \u00b7 Standard",
+    "GBP 125.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration Rates \u00b7 On Demand Nurse/Technologist \u00b7 Onsite",
+    "GBP 135.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3324,
+  "name": "9th International Conference Cardiology & Cardiovascular Diseases",
+  "url": "https://www.vascularsociety.org.uk/events/188/9th-international-conference-cardiology-cardiovascular-diseases",
+  "start": "2027-04-09",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": [
+   [
+    "0 TOTAL AMOUNT DUE",
+    "EUR 699.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4020,
+  "name": "Basic Vascular Science Meeting",
+  "url": "https://www.vascularsociety.org.uk/events/210/basic-vascular-science-meeting",
+  "start": "2027-04-16",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3618,
+  "name": "Diabetic Foot Principles Course",
+  "url": "https://www.vascularsociety.org.uk/events/207/diabetic-foot-principles-course",
+  "start": "2027-04-19",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3325,
+  "name": "ASPIRE Early Years Consultant (EYC) Course",
+  "url": "https://www.vascularsociety.org.uk/events/198/aspire-early-years-consultant-eyc-course",
+  "start": "2027-04-22",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Registration - Deposit",
+    "",
+    "GBP 50.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Free (refundable deposit)",
+    "GBP 0.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 5964,
+  "name": "Edinburgh Aortic Summit 2027",
+  "url": "https://www.vascularsociety.org.uk/events/214/edinburgh-aortic-summit-2027",
+  "start": "2027-04-22",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": [
+   [
+    "In-person registration rates \u00b7 Consultant / Specialist \u00b7 Early bird 1 Dec 2026 \u2013 31 Jan 2027",
+    "GBP 229.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Consultant / Specialist \u00b7 Standard",
+    "GBP 279.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Consultant / Specialist \u00b7 Late",
+    "GBP 350.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Trainee / Fellow \u00b7 Early bird 1 Dec 2026 \u2013 31 Jan 2027",
+    "GBP 99.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Trainee / Fellow \u00b7 Standard",
+    "GBP 139.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Trainee / Fellow \u00b7 Late",
+    "GBP 179.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Nurse / Allied Health Professional \u00b7 Early bird 1 Dec 2026 \u2013 31 Jan 2027",
+    "GBP 79.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Nurse / Allied Health Professional \u00b7 Standard",
+    "GBP 119.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Nurse / Allied Health Professional \u00b7 Late",
+    "GBP 139.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Medical Student \u00b7 Early bird 1 Dec 2026 \u2013 31 Jan 2027",
+    "GBP 59.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Medical Student \u00b7 Standard",
+    "GBP 79.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Medical Student \u00b7 Late",
+    "GBP 89.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Non-sponsoring Industry Representative \u00b7 Early bird 1 Dec 2026 \u2013 31 Jan 2027",
+    "GBP 450.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Non-sponsoring Industry Representative \u00b7 Standard",
+    "GBP 450.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In-person registration rates \u00b7 Non-sponsoring Industry Representative \u00b7 Late",
+    "GBP 500.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4255,
+  "name": "RCSEd Surgical Safety Summit: Operating as One for Safer Healthcare",
+  "url": "https://www.vascularsociety.org.uk/events/211/rcsed-surgical-safety-summit-operating-as-one-for-safer-healthcare",
+  "start": "2027-04-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3326,
+  "name": "The BAS 2027 Annual Conference",
+  "url": "https://www.vascularsociety.org.uk/events/186/the-bas-2027-annual-conference",
+  "start": "2027-05-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3327,
+  "name": "ASPIRE 6 - Advanced Vascular Operations",
+  "url": "https://www.vascularsociety.org.uk/events/200/aspire-6--advanced-vascular-operations",
+  "start": "2027-07-01",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "ASPIRE 6 - July 27",
+    "",
+    "GBP 250.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 ASPIRE 6 - July 27",
+    "GBP 250.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3328,
+  "name": "ASPIRE 4 - Essential Operative Techniques",
+  "url": "https://www.vascularsociety.org.uk/events/172/aspire-4--essential-operative-techniques",
+  "start": "2027-09-21",
+  "outcome": "read complete",
+  "notes": [
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "ASPIRE 4 - 21st/22nd September 2027",
+    "",
+    "GBP 250.00",
+    "new"
+   ],
+   [
+    "ASPIRE 4 - 23rd/24th September 2027",
+    "",
+    "GBP 250.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 ASPIRE 4 - 21st/22nd September 2027",
+    "GBP 250.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 ASPIRE 4 - 23rd/24th September 2027",
+    "GBP 250.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3724,
+  "name": "ASPIRE 3 - Introduction to Vascular Surgical Training Course",
+  "url": "https://www.vascularsociety.org.uk/events/209/aspire-3--introduction-to-vascular-surgical-training-course",
+  "start": "2027-10-28",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "ASPIRE 3 - October 2027",
+    "",
+    "GBP 250.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 ASPIRE 3 - October 2027",
+    "GBP 250.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3329,
+  "name": "VSASM 2027",
+  "url": "https://www.vascularsociety.org.uk/events/155/vsasm-2027",
+  "start": "2027-11-24",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "section 'Prices' not found on the page"
+  ],
+  "rows": []
+ }
+]

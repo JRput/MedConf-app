@@ -140,6 +140,18 @@ PRICING_MAPS = {
                               "Congress registration fees for non-members": "Non-members",
                               " (1)": "", " (2)": "", " (3)": "", " (4)": ""},
                    checked=CHECKED, notes="one event per year; additional-fees table is not tickets; NO default_currency: with EUR set, the bank-details table (Bank Code: 4835) is read as a EUR 4835 tier"),
+    # BLIND TEST (owner 2026-12-15; structure only, amounts not looked at). Society for Acute Medicine (74). Event pages
+    # (/sam-events/<slug>/, site refuses plain fetches: 403) carry an "Event details / About this event" text block; where
+    # SAM shows a fee it is a "Cost: £N" line, not a table. Many events only link out ("More Information & Booking",
+    # "register here") to the organiser's own site (eventsforce, course providers). JSON-LD Event has no offers.
+    74: PricingMap(location="page", layout="lines", ignore=_NON_TICKET, checked=CHECKED,
+                   notes="blind test: 'Cost: £N' line on the event page; other events book on outside sites"),
+
+    # BLIND TEST (owner 2026-12-15; structure only). Vascular Society (117). Own events (/events/<n>/<slug>) have a
+    # "Prices" heading with a Ticket | Price table ("Please find a list of tickets for this event below") and a
+    # "Book online for this event" link to /book. Listed outside meetings have no Prices section.
+    117: PricingMap(location="page", section="Prices", layout="table", ignore=_NON_TICKET, checked=CHECKED,
+                    notes="blind test: Ticket | Price table under the 'Prices' heading on the event page"),
 }
 
 # Per-event fee pages the per-source map cannot express (ACEP: fee page two hops away, several events per page;

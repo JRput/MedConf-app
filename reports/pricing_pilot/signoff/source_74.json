@@ -1,0 +1,474 @@
+[
+ {
+  "id": 2829,
+  "name": "Acute Medicine & Critical Care Conference, 18-20 December 2026, Bangladesh",
+  "url": "https://www.acutemedicine.org.uk/sam-events/acute-medicine-critical-care-conference-18-20-december-2026-bangladesh/",
+  "start": "2026-12-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Conference & Workshop Registration Details: \u00b7 Overseas Participants",
+    "USD 50.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3714,
+  "name": "Patient Focused Photography course, multiple dates/locations",
+  "url": "https://www.acutemedicine.org.uk/sam-events/patient-focused-photography-course-multiple-dates-locations/",
+  "start": "2027-01-13",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4078,
+  "name": "SONIC FAMUS Course, 14 January 2027, Nottinghamshire",
+  "url": "https://www.acutemedicine.org.uk/sam-events/sonic-famus-course-14-january-2027-nottinghamshire/",
+  "start": "2027-01-14",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "",
+    "GBP 250.00",
+    "new"
+   ],
+   [
+    "Cost \u00b7 Standard",
+    "GBP 250.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3135,
+  "name": "FAMUS and RCEM POCUS, 18 & 19 January 2027, Cambridge & online",
+  "url": "https://www.acutemedicine.org.uk/sam-events/famus-and-rcem-pocus-18-19-january-2027-cambridge-online/",
+  "start": "2027-01-18",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Course Cost",
+    "",
+    "GBP 360.00",
+    "new"
+   ],
+   [
+    "Cost \u00b7 Standard",
+    "GBP 360.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4080,
+  "name": "FAMUS Course, 18 January 2027, London",
+  "url": "https://www.acutemedicine.org.uk/sam-events/famus-course-18-january-2027-london/",
+  "start": "2027-01-18",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "",
+    "GBP 395.00",
+    "new"
+   ],
+   [
+    "Cost \u00b7 Standard",
+    "GBP 395.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 2868,
+  "name": "FAMUS Course, 19 January 2027, Bradford",
+  "url": "https://www.acutemedicine.org.uk/sam-events/famus-course-19-january-2027-bradford/",
+  "start": "2027-01-19",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "",
+    "GBP 300.00",
+    "new"
+   ],
+   [
+    "Cost \u00b7 Standard",
+    "GBP 300.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3892,
+  "name": "FAMUS Course, 23 January 2027, Birmingham",
+  "url": "https://www.acutemedicine.org.uk/sam-events/famus-course-23-january-2027-birmingham/",
+  "start": "2027-01-23",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "",
+    "GBP 300.00",
+    "new"
+   ],
+   [
+    "Cost \u00b7 Standard",
+    "GBP 300.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4081,
+  "name": "FAMUS Course, 28 January 2027, London",
+  "url": "https://www.acutemedicine.org.uk/sam-events/famus-course-28-january-2027-london/",
+  "start": "2027-01-28",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "",
+    "GBP 395.00",
+    "new"
+   ],
+   [
+    "Cost \u00b7 Standard",
+    "GBP 395.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3683,
+  "name": "SAM/FPM Joint Meeting, 11 February 2027, London",
+  "url": "https://www.acutemedicine.org.uk/sam-events/sam-fpm-joint-meeting-11-february-2027-london/",
+  "start": "2027-02-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4082,
+  "name": "FAMUS Course, 12 February 2027, London",
+  "url": "https://www.acutemedicine.org.uk/sam-events/famus-course-12-february-2027-london/",
+  "start": "2027-02-12",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "",
+    "GBP 395.00",
+    "new"
+   ],
+   [
+    "Cost \u00b7 Standard",
+    "GBP 395.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4606,
+  "name": "Focused Heart and Lung Ultrasound Course, 22 February 2027, Peterborough",
+  "url": "https://www.acutemedicine.org.uk/sam-events/focused-heart-and-lung-ultrasound-course-22-february-2027-peterborough/",
+  "start": "2027-02-22",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4295,
+  "name": "FAMUS & FUSIC Heart Courses, 10 & 11 March 2027, Middlesbrough",
+  "url": "https://www.acutemedicine.org.uk/sam-events/famus-fusic-heart-courses-10-11-march-2027-middlesbrough/",
+  "start": "2027-03-10",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "",
+    "GBP 200.00",
+    "new"
+   ],
+   [
+    "Cost \u00b7 per course",
+    "GBP 200.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4103,
+  "name": "FAMUS Course, 13 March 2027, Birmingham",
+  "url": "https://www.acutemedicine.org.uk/sam-events/famus-course-13-march-2027-birmingham/",
+  "start": "2027-03-13",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "",
+    "GBP 250.00",
+    "new"
+   ],
+   [
+    "Cost \u00b7 Standard",
+    "GBP 250.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4083,
+  "name": "FAMUS Course, 18 March 2027, London",
+  "url": "https://www.acutemedicine.org.uk/sam-events/famus-course-18-march-2027-london/",
+  "start": "2027-03-18",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "",
+    "GBP 395.00",
+    "new"
+   ],
+   [
+    "Cost \u00b7 Standard",
+    "GBP 395.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4270,
+  "name": "GM POCUS Ultrasound Course, 22-24 March 2027, Manchester",
+  "url": "https://www.acutemedicine.org.uk/sam-events/gm-pocus-ultrasound-course-22-24-march-2027-manchester/",
+  "start": "2027-03-22",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Cost \u00b7 per course",
+    "GBP 200.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Cost \u00b7 all 3",
+    "GBP 500.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4306,
+  "name": "ECIM 2027, 31 March \u2013 3 April 2027, Paris",
+  "url": "https://www.acutemedicine.org.uk/sam-events/ecim-2027-31-march-3-april-2027-paris/",
+  "start": "2027-03-31",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 5983,
+  "name": "FAMUS & FUSIC Courses, 3 & 4 April 2027, Lancashire",
+  "url": "https://www.acutemedicine.org.uk/sam-events/famus-fusic-courses-3-4-april-2027-lancashire/",
+  "start": "2027-04-03",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Cost \u00b7 signing up for both courses",
+    "GBP 600.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2869,
+  "name": "FUSIC/FAMUS Course, 8 & 9 April 2027, Doncaster",
+  "url": "https://www.acutemedicine.org.uk/sam-events/fusic-famus-course-8-9-april-2027-doncaster/",
+  "start": "2027-04-08",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Cost \u00b7 per day Or",
+    "GBP 300.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Cost \u00b7 attending both days",
+    "GBP 500.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4607,
+  "name": "BSE-endorsed Level 1 Echocardiography Course, 10 April 2027, Peterborough",
+  "url": "https://www.acutemedicine.org.uk/sam-events/bse-endorsed-level-1-echocardiography-course-10-april-2027-peterborough/",
+  "start": "2027-04-10",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4401,
+  "name": "23rd Annual Critical Care Symposium, 29 & 30 April 2027, Manchester",
+  "url": "https://www.acutemedicine.org.uk/sam-events/23rd-annual-critical-care-symposium-29-30-april-2027-manchester/",
+  "start": "2027-04-29",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4400,
+  "name": "16th Ultrasound in Acute Care, 29 & 30 April 2027, Manchester",
+  "url": "https://www.acutemedicine.org.uk/sam-events/16th-ultrasound-in-acute-care-29-30-april-2027-manchester/",
+  "start": "2027-04-29",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4351,
+  "name": "SAM Ultrasound Course, 5 May 2027, Liverpool",
+  "url": "https://www.acutemedicine.org.uk/sam-events/sam-ultrasound-course-5-may-2027-liverpool/",
+  "start": "2027-05-05",
+  "outcome": "read complete",
+  "notes": [
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "",
+    "GBP 100.00",
+    "new"
+   ],
+   [
+    "SAM Members",
+    "",
+    "GBP 200.00",
+    "new"
+   ],
+   [
+    "Cost \u00b7 SAM Members",
+    "GBP 100.00",
+    "",
+    "gone"
+   ],
+   [
+    "Cost \u00b7 non-SAM members",
+    "GBP 200.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4652,
+  "name": "scouseSAM, 6-7 May 2027, Liverpool & online",
+  "url": "https://www.acutemedicine.org.uk/sam-events/scousesam-6-7-may-2027-liverpool-online/",
+  "start": "2027-05-06",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4271,
+  "name": "POCUS Course, 22 May 2027, Wrexham",
+  "url": "https://www.acutemedicine.org.uk/sam-events/pocus-course-22-may-2027-wrexham/",
+  "start": "2027-05-22",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "",
+    "GBP 399.00",
+    "new"
+   ],
+   [
+    "Cost \u00b7 Standard",
+    "GBP 399.00",
+    "",
+    "gone"
+   ]
+  ]
+ }
+]
