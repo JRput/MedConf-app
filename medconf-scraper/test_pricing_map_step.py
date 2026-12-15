@@ -730,3 +730,48 @@ def test_bot_check_page_is_named_and_keeps_stored_prices():
     assert not res.complete and "event page is a bot check, not the page; stored prices kept" in res.notes
     ok = read_prices(MAPS[41], (_PF / "41" / "eeg.html").read_text(), "https://www.ficm.ac.uk/events/eeg-in-the-icu-0")
     assert ok.complete and [t["price_gbp"] for t in ok.tiers] == [55.0]
+
+
+# ---- RCPath 26 (Rai 15 Dec): "Book Now" to Eventbrite / RCPath's own booking pages ----
+@pytest.mark.parametrize("name,title,start,want", [
+    ("hmds", "Haematological Malignancy Diagnostic Service (HMDS) Course", "2027-01-07", [350.0, 400.0]),
+    ("myeloma", "Multiple Myeloma Preceptorship 2027", "2027-01-18", [30.0, 50.0]),
+])
+def test_rcpath_eventbrite_ticket_data(name, title, start, want):
+    from extractors.pricing_maps import MAPS
+    own = (_PF / "26" / f"{name}_event.html").read_text()
+    booking = (_PF / "26" / f"{name}_booking.html").read_text()
+    seen = []
+    res = read_prices(MAPS[26], own, f"https://www.rcpath.org/event/{name}.html",
+                      fetch=lambda u: (seen.append(u), (u, booking))[1], event={"conference_name": title, "start_date": start})
+    assert res.complete and res.location == "booking_page", res.notes
+    assert [(t["tier_label"], t["price_gbp"], t["currency"]) for t in res.tiers] == [
+        ("Ticket (from)", want[0], "GBP"), ("Ticket (up to)", want[1], "GBP")]
+    assert any(p.kind == "structured" for p in res.pages)
+    assert all("eventbrite.co.uk" in u for u in seen if "rcpath.org" not in u)
+
+
+def test_booking_site_not_on_the_map_list_is_not_read():
+    pm = PricingMap(location="booking_page", booking_link_texts=("book now",), booking_hosts=("eventbrite.co.uk",))
+    page = '<a href="https://us02web.zoom.us/webinar/register/WN_x">Book Now</a>'
+    res = read_prices(pm, page, "https://www.rcpath.org/event/x.html", fetch=lambda u: pytest.fail("fetched"),
+                      event={"conference_name": "Autopsy webinar"})
+    assert not res.complete and "booking link not found on the event page" in res.notes
+
+
+def test_booking_page_moved_to_another_site_is_not_used():
+    pm = PricingMap(location="booking_page", booking_link_texts=("book now",), booking_hosts=("eventbrite.co.uk",))
+    page = '<a href="https://www.eventbrite.co.uk/e/x">Book Now</a>'
+    res = read_prices(pm, page, "https://www.rcpath.org/event/x.html",
+                      fetch=lambda u: ("https://evil.example/x", "<table><tr><td>Delegate</td><td>£10</td></tr></table>"),
+                      event={"conference_name": "Course"})
+    assert not res.complete and any("a site this map does not allow" in n for n in res.notes)
+
+
+def test_production_booking_fetch_refuses_internal_addresses(monkeypatch):
+    from extractors import pricing_step as P
+    monkeypatch.setattr(P, "_default_fetch", lambda u: pytest.fail("fetched"))
+    pm = PricingMap(location="booking_page", booking_link_texts=("book now",))
+    page = '<a href="http://127.0.0.1/admin">Book Now</a>'
+    res = read_prices(pm, page, "https://www.rcpath.org/event/x.html", event={"conference_name": "Course"})
+    assert not res.complete and any("refused (ip literal)" in n for n in res.notes)

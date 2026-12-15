@@ -659,7 +659,7 @@ def _booking_link(pmap: PricingMap, html: str, page_url: str) -> Optional[str]:
         t = text.lower()
         if not href.startswith(("http://", "https://")) or _SKIP_LINK.search(href):
             continue
-        if _same_address(href, page_url):
+        if _same_address(href, page_url) or not _booking_host_ok(pmap, href):
             continue
         if any(w and w in t for w in wanted):
             return href.split("#")[0]
@@ -700,6 +700,72 @@ def _names_event(event: dict, text: str) -> Tuple[bool, str]:
     return False, f"title words {hit}/{len(set(words))}{', start date' if dated else ', no start date'}"
 
 
+def _booking_host_ok(pmap: PricingMap, href: str) -> bool:
+    hosts = [h.lower().lstrip(".") for h in (pmap.booking_hosts or ())]
+    if not hosts:
+        return True
+    h = _host(href)
+    return any(h == x or h.endswith("." + x) for x in hosts)
+
+
+def _safe_address(url: str) -> Tuple[bool, str]:
+    try:
+        import safe_fetch
+        return safe_fetch.check_url_safe(url)
+    except Exception as e:  # noqa: BLE001
+        return False, f"address check failed ({type(e).__name__})"
+
+
+def _jsonld_offers(body: str, pmap: PricingMap, event: dict) -> List[dict]:
+    """Ticket prices in the page's schema.org Event data (Eventbrite: an AggregateOffer lowPrice / highPrice, or named
+    Offers). Only an Event whose own name names this event; amounts with their priceCurrency, never a default."""
+    import json
+    out: List[dict] = []
+    for raw in re.findall(r"(?is)<script[^>]*application/ld\+json[^>]*>(.*?)</script>", body or ""):
+        try:
+            data = json.loads(_html.unescape(raw.strip()))
+        except ValueError:
+            continue
+        items = data if isinstance(data, list) else data.get("@graph", [data]) if isinstance(data, dict) else []
+        for it in items:
+            if not isinstance(it, dict) or "Event" not in str(it.get("@type") or ""):
+                continue
+            if not _names_event(event, str(it.get("name") or ""))[0]:
+                continue
+            offers = it.get("offers") or []
+            for o in offers if isinstance(offers, list) else [offers]:
+                if not isinstance(o, dict):
+                    continue
+                cur = str(o.get("priceCurrency") or "").upper() or None
+                if not cur:
+                    continue
+                if "AggregateOffer" in str(o.get("@type") or ""):
+                    lo, hi = _num(o.get("lowPrice")), _num(o.get("highPrice"))
+                    if lo is not None and hi is not None and lo != hi:
+                        out += [{"tier_label": "Ticket (from)", "price_gbp": lo, "currency": cur},
+                                {"tier_label": "Ticket (up to)", "price_gbp": hi, "currency": cur}]
+                    elif lo is not None or hi is not None:
+                        out.append({"tier_label": "Ticket", "price_gbp": lo if lo is not None else hi, "currency": cur})
+                else:
+                    p = _num(o.get("price"))
+                    if p is not None:
+                        out.append({"tier_label": str(o.get("name") or "Ticket").strip()[:120], "price_gbp": p,
+                                    "currency": cur})
+    for t in out:
+        t.setdefault("is_early_bird", bool(re.search(r"(?i)early", t["tier_label"])))
+        t.setdefault("early_bird_deadline", None)
+        t["_from_jsonld"] = True
+    return out
+
+
+def _num(v) -> Optional[float]:
+    try:
+        f = float(str(v).replace(",", ""))
+    except (TypeError, ValueError):
+        return None
+    return f if f >= 0 else None
+
+
 def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, event: dict) -> None:
     """Prices on an outside booking page that the event page links to with one of the map's link texts. Accepted
     only when the page names this event; read as fee tables, then 'label: amount' lines. Never raises (caller)."""
@@ -710,11 +776,25 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
     if not event.get("conference_name"):
         res.notes.append(f"booking page {target}: event details not given; not read")
         return
+    if fetch is _default_fetch:
+        ok, why = _safe_address(target)
+        if not ok:
+            res.notes.append(f"booking page {target} refused ({why})")
+            return
     got = fetch(target)
     got = None if got == NOT_FOUND else got
     final, body = got if isinstance(got, tuple) else (target, got)
     if not body:
         res.notes.append(f"booking page {target} could not be read")
+        return
+    if not _booking_host_ok(pmap, final):
+        res.notes.append(f"booking page {target} moved to {final}, a site this map does not allow; not used")
+        return
+    if fetch is _default_fetch and not _safe_address(final)[0]:
+        res.notes.append(f"booking page {target} moved to an internal address; not used")
+        return
+    if _is_challenge(body):
+        res.notes.append(f"booking page {final} is a bot check, not the page; stored prices kept")
         return
     import evidence as _ev
     text = _ev.text_from_html(body)
@@ -735,6 +815,7 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
         return
     part = _drop_hidden(body)
     raw = (_tables(_apply_currency_marks(part, pmap), pmap) or _lines(_apply_currency_marks(part, pmap), pmap)
+           or _jsonld_offers(body, pmap, event)
            or _image_tiers(part, final, pmap, _VISION[0]) or _ai_tiers(part, pmap, res, _AI[0]))
     tiers = _finish(raw, pmap, final, "strong")
     if not tiers:
@@ -742,6 +823,10 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
         return
     res.tiers, res.complete, res.location = tiers, True, "booking_page"
     res.pages.append(_ev.CapturedPage(url=final, text=text, html=body))
+    if any(t.get("_from_jsonld") for t in tiers):
+        # the event data the prices came from, as the contract's structured evidence (amount + priceCurrency)
+        blobs = re.findall(r"(?is)<script[^>]*application/ld\+json[^>]*>(.*?)</script>", body)
+        res.pages.append(_ev.CapturedPage(url=final, text="\n".join(b.strip() for b in blobs), kind="structured"))
     res.notes.append(f"read {len(tiers)} price(s) from booking page {final} ({why})")
 
 

@@ -49,6 +49,9 @@ class PricingMap:
     # outside booking page (another organiser's site): anchor texts on the EVENT page that lead to it. Read when the
     # mapped place gives no prices (or location='booking_page'); the page must name this event (title / date) or it is refused
     booking_link_texts: Tuple[str, ...] = ()
+    # the only booking sites this map may read (host or its subdomains, e.g. "eventbrite.co.uk"); empty = any site that
+    # names the event. Production fetches also refuse internal / private addresses
+    booking_hosts: Tuple[str, ...] = ()
     # fee tables published as PICTURES: when the mapped place has no text prices, its fee images are read by the vision
     # model (location='image' means the same on the event page). Only images inside the mapped place are sent.
     images: bool = False

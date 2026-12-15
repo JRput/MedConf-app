@@ -94,6 +94,10 @@ PRICING_MAPS = {
     # line. External events: fees on the organiser's site. Webinars: no fee shown.
     26: PricingMap(location="tab", section="Registration Fees", layout="lines", default_currency="GBP",
                    ignore=_NON_TICKET + ("administrative charge",), checked=CHECKED,
+                   # Rai 15 Dec: most events print no fee; "Book Now" goes to Eventbrite (ticket data in the page's
+                   # event data) or RCPath's own booking pages - read those two only (Zoom / forms carry no prices)
+                   booking_link_texts=("book now",),
+                   booking_hosts=("eventbrite.co.uk", "eventbrite.com", "rcpath.org"),
                    notes="label: £N lines inside a nested hidden accordion; some pages say 'Registration fees'"),
 
     # ALSG (24). One page per course type = a session table (date / location / centre / apply / phone / notes).
