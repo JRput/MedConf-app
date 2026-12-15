@@ -72,6 +72,59 @@ PRICING_MAPS = {
                    ignore=_NON_TICKET + ("per candidate registration", "manual", "volume", "per licence (excl"),
                    checked=CHECKED,
                    notes="prices are sentences, not tables; section heading differs per course page"),
+
+    # ---- round 2 (reports/pricing_pilot/research_2026-12-15b.md) ----
+
+    # FICM (41). Fees, when published, are one line on the event page itself, in the "Key details" sidebar / body
+    # ("Registration fee: £55", "Price: £75") or a "free" sentence. Not a table. Booking: eventsforce / RCoA events /
+    # Zoom / eventscloud (outside). Whole site is behind Cloudflare: one fresh browser context per page load.
+    41: PricingMap(location="page", default_currency="GBP", ignore=_NON_TICKET, checked=CHECKED,
+                   notes="price is a 'Registration fee: £N' / 'Price: £N' line, not a table"),
+
+    # EANM (51). Calendar event pages (/stec_event/<slug>/) are empty JS shells; EANM's own ESMIT courses link to the
+    # generic esmit.eanm.org home page, and the fee is on that other site's course page (Course Fee €950). Third-party
+    # entries: organisers' sites. Cannot be piloted.
+    51: PricingMap(location="booking_page", url_patterns=("https://esmit.eanm.org/",), ignore=_NON_TICKET,
+                   checked=CHECKED, notes="fees on esmit.eanm.org course pages (other site, not linked per event)"),
+
+    # RCPath (26). College events: a "Registration Fees" Bootstrap tab (div.tab-pane, display:none until clicked)
+    # whose content sits in a nested div.mobile-accordion-content that is ALSO display:none; fees are
+    # "<p><strong>Label:</strong> £N</p>" lines, not a table, next to a "£10.00 administrative charge" cancellation
+    # line. External events: fees on the organiser's site. Webinars: no fee shown.
+    26: PricingMap(location="tab", section="Registration Fees", default_currency="GBP",
+                   ignore=_NON_TICKET + ("administrative charge",), checked=CHECKED,
+                   notes="label: £N lines inside a nested hidden accordion; some pages say 'Registration fees'"),
+
+    # ALSG (24). One page per course type = a session table (date / location / centre / apply / phone / notes).
+    # Fees are set by each running centre; a fee appears only in a few Notes cells ("Cost of this two-day course is
+    # £650.", 1 of ~60 APLS rows); most sessions book through the centre or an outside site. Not a per-event fee.
+    24: PricingMap(location="booking_page", link_texts=("Apply Here",), checked=CHECKED,
+                   notes="centre-set per-session fees, mostly not published; keep the old Notes-cell reader"),
+
+    # RCSEng (2) (backup). Event page shows only a summary "From £85" / "Deposit: £10- £35" in the highlights
+    # sidebar; the fee breakdown is on rcseng.eventsair.com (outside booking site). Not piloted.
+    2: PricingMap(location="booking_page", link_texts=("Book now", "Register here"), ignore=_NON_TICKET,
+                  checked=CHECKED, notes="only a 'From £N' summary on the page; full fees on eventsair"),
+
+    # CRF (80) (backup). Each calendar card links to the meeting's own site (tctconference.com, thtmeeting.com ...).
+    # Fees live there: outside sites. Not piloted.
+    80: PricingMap(location="booking_page", link_texts=("REGISTER",), ignore=_NON_TICKET, checked=CHECKED,
+                   notes="fees on each meeting's own domain"),
+
+    # RCPE (30) (backup). Every event page has a "Fees" tab (<a href="#fees">) whose panel (div#fees, display:none
+    # until clicked) holds a real <table> "Fee £": Standard Fee / Fellow & Member / AHP / retired / LMIC / student.
+    # Free-place, voucher and cancellation notes follow as prose.
+    30: PricingMap(location="tab", section="Fees", default_currency="GBP", ignore=_NON_TICKET, checked=CHECKED),
+
+    # ESGO congress (21) (backup). Event page = congress.esgo.org home; fees on the same host at
+    # /attend/registration/: member and non-member tables (Early-bird until 17 Dec 2026 / Standard until
+    # 18 Feb 2027 / Onsite from 19 Feb 2027) and an "Additional fees" table (sustainability contribution,
+    # card-handling, workshops, run, networking). link_texts unsafe: a second "Registration" menu link goes to a
+    # draft page (/sample-page/registration2/) with older figures.
+    21: PricingMap(location="subpage", url_patterns=("{base}/attend/registration/",),
+                   ignore=_NON_TICKET + ("sustainability", "practice management", "workshop", "run & walk",
+                                         "networking", "press", "exhibition visitor"),
+                   checked=CHECKED, notes="one event per year; additional-fees table is not tickets; NO default_currency: with EUR set, the bank-details table (Bank Code: 4835) is read as a EUR 4835 tier"),
 }
 
 # Per-event fee pages the per-source map cannot express (ACEP: fee page two hops away, several events per page;

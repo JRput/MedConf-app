@@ -1,0 +1,42 @@
+URL: https://www.alsg.org/coursedates/courseview.php?coursetype=ATLS
+FINAL: https://www.alsg.org/coursedates/courseview.php?coursetype=ATLS
+STATUS: 200
+
+					Course Dates and Venues
+Please select course name and click search
+Course Type:	
+PLEASE CHOOSE COURSE TYPE
+APEx
+APLS 2 Day
+APLS Recertification
+ATLS
+CPRR
+CYP APEx
+HMIMMS
+HMIMMS Team Provider
+MIMMS 2 Day
+MIMMS Team Provider
+mMOET
+NAPSTaR
+PLS
+POET
+		
+
+
+Please refine your search by choosing a location and/or start date
+Location   	
+ANY
+Manchester
+		      	Start date on or after		
+
+
+
+
+
+No Course Information Found
+
+Start date	End date	Location	Centre/Venue	Apply Here	Telephone	Notes
+16-02-2027	17-02-2027	Manchester	Advanced Life Support Institute	https://bit.ly/IndexATLS	Booking is online only	This is a 2 day face to face course
+19-04-2027	20-04-2027	Manchester	Advanced Life Support Institute	https://bit.ly/IndexATLS	Booking is online only	This is a 2 day face to face course
+16-06-2027	17-06-2027	Manchester	Advanced Life Support Institute	https://bit.ly/IndexATLS	Booking is online only	This is a 2 day face to face course
+08-07-2027	09-07-2027	Manchester	Advanced Life Support Institute	https://bit.ly/IndexATLS	Booking is online only	This is a 2 day face to face course

@@ -1,0 +1,56 @@
+URL: https://www.alsg.org/coursedates/courseview.php?coursetype=PLS
+FINAL: https://www.alsg.org/coursedates/courseview.php?coursetype=PLS
+STATUS: 200
+
+					Course Dates and Venues
+Please select course name and click search
+Course Type:	
+PLEASE CHOOSE COURSE TYPE
+APEx
+APLS 2 Day
+APLS Recertification
+ATLS
+CPRR
+CYP APEx
+HMIMMS
+HMIMMS Team Provider
+MIMMS 2 Day
+MIMMS Team Provider
+mMOET
+NAPSTaR
+PLS
+POET
+		
+
+
+Please refine your search by choosing a location and/or start date
+Location   	
+ANY
+Croí Galway Ireland
+Dublin
+Education & Research centre UHBT, Bristol
+Limerick Ireland
+Mullingar Co Westmeath Ireland
+Portlaosie Co Laois
+		      	Start date on or after		
+
+
+
+
+
+The PLS course is a half day of pre-course on-line learning (VLE) and a 1-day face-to-face.
+
+
+Check your eligibility in the candidate information section of the factsheet:
+http://www.alsg.org/en/files/OFactsheet.pdf
+
+Click HERE Minimum software requirements
+
+
+Please use the information below to contact the centre for further information about the course. For courses held at the ALSG Centre for Training & Development, Manchester, you will be redirected to our VLE site where you can book, pay and secure your place immediately.
+
+Start date	End date	Location	Centre/Venue	Apply Here	Telephone	Notes
+10-02-2027	10-02-2027	Limerick Ireland	Castletroy hotel	redacted@example.invalid		www.criticalcaretraining.ie to book a place.
+19-02-2027	19-02-2027	Mullingar Co Westmeath Ireland	Bloomfield House Hotel	redacted@example.invalid		www.criticalcaretraining.ie to book a place.
+10-03-2027	10-03-2027	Croí Galway Ireland	Croí House Galway	redacted@example.invalid		www.criticalcaretraining.ie to book a place.
+19-03-2027	19-03-2027	Portlaosie Co Laois	The Killeshin Hotel	redacted@example.invalid		www.criticalcaretraining.ie to book a place.

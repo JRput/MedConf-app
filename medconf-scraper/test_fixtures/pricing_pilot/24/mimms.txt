@@ -1,0 +1,68 @@
+URL: https://www.alsg.org/coursedates/courseview.php?coursetype=MIMMS%202%20Day
+FINAL: https://www.alsg.org/coursedates/courseview.php?coursetype=MIMMS%202%20Day
+STATUS: 200
+
+					Course Dates and Venues
+Please select course name and click search
+Course Type:	
+PLEASE CHOOSE COURSE TYPE
+APEx
+APLS 2 Day
+APLS Recertification
+ATLS
+CPRR
+CYP APEx
+HMIMMS
+HMIMMS Team Provider
+MIMMS 2 Day
+MIMMS Team Provider
+mMOET
+NAPSTaR
+PLS
+POET
+		
+
+
+Please refine your search by choosing a location and/or start date
+Location   	
+ANY
+Abudhabi
+Cirencester
+Cirencester, Glos
+Enhanced Care Services, Southampton
+Hereford
+Lambda Medical
+Leeds
+Leeds, West Yorkshire
+London
+Loughborough
+PLAB Guide Training Centre
+Southampton
+Sydney Education
+West London
+		      	Start date on or after		
+
+
+
+
+
+No Course Information Found
+
+Start date	End date	Location	Centre/Venue	Apply Here	Telephone	Notes
+26-01-2027	27-01-2027	Hereford	Gravitas Medical Solutions Ltd	https://www.gravitasmed.co.uk/product/major-incident-medical-management-and-support-course-mimms	01432 675007	Alternate Payment Methods Accepted e.g. Purchase Orders
+27-01-2027	28-01-2027	Southampton	Enhanced Care Services	redacted@example.invalid		https://www.enhancedcareservices.co.uk/courses/
+30-01-2027	31-01-2027	Abudhabi		redacted@example.invalid		
+30-01-2027	31-01-2027	London	Disaster Management Training	https://www.disastermanagementtraining.co.uk	redacted@example.invalid	
+01-02-2027	02-02-2027	PLAB Guide Training Centre	PLAB Guide Training Centre	redacted@example.invalid	07743925359	
+04-02-2027	05-02-2027	Loughborough	Motion Rescue & Medical Training	redacted@example.invalid		
+23-02-2027	24-02-2027	Hereford	Gravitas Medical Solutions Ltd	https://www.gravitasmed.co.uk/product/major-incident-medical-management-and-support-course-mimms	01432 675007	Alternate Payment Methods Accepted
+23-02-2027	24-02-2027	Southampton	Enhanced Care Services	redacted@example.invalid		
+15-03-2027	16-03-2027	Leeds, West Yorkshire	Lambda Medical	redacted@example.invalid	01134505335	
+23-03-2027	24-03-2027	Hereford	Gravitas Medical Solutions Ltd	https://www.gravitasmed.co.uk/product/major-incident-medical-management-and-support-course-mimms	01432675007	Alternate Payment Methods Accepted e.g. Purchase Orders
+23-03-2027	24-03-2027	Southampton	Enhanced Care Services	redacted@example.invalid		
+17-04-2027	18-04-2027	West London	Disaster Management Training	www.disastermanagementtraining.co.uk	redacted@example.invalid	
+27-04-2027	28-04-2027	Hereford	Gravitas Medical Solutions Ltd	https://www.gravitasmed.co.uk/product/major-incident-medical-management-and-support-course-mimms	01432 675007	Alternate Payment Methods Accepted e.g. Purchase Orders
+01-06-2027	02-06-2027	Lambda Medical	Lambda Medical	redacted@example.invalid	01134505335	
+19-06-2027	20-06-2027	West London	Disaster Management Training	www.disastermanagementtraining.co.uk	redacted@example.invalid	
+22-06-2027	23-12-2026	Hereford	Gravitas Medical Solutions Ltd	https://www.gravitasmed.co.uk/product/major-incident-medical-management-and-support-course-mimms	01432 675007	Alternate Payment Methods Accepted e.g. Purchase Orders
+11-10-2027	12-10-2027	Leeds, West Yorkshire	Lambda Medical	redacted@example.invalid	01134505335	
