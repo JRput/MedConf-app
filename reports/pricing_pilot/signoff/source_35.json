@@ -1,0 +1,38 @@
+[
+ {
+  "id": 4343,
+  "name": "Virtual Town Hall Meeting with Dr Sheuli Porkess",
+  "url": "https://www.fpm.org.uk/event/virtual-town-hall-meeting-with-dr-sheuli-porkess-3/",
+  "start": "2027-02-08",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Annual PMST fee",
+    "GBP 1,365.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4589,
+  "name": "FPM Parliamentary Breakfast",
+  "url": "https://www.fpm.org.uk/event/fpm-parliamentary-breakfast/",
+  "start": "2027-03-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Annual PMST fee",
+    "GBP 1,365.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

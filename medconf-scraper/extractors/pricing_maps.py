@@ -7,7 +7,7 @@ that cannot use a map yet stay in pricing_maps_draft.py.
 """
 from extractors.pricing_maps_draft import PRICING_MAPS as _DRAFT
 
-PILOT_IDS = (17, 86, 21, 30, 41, 26, 74, 117)      # ESMO, EURETINA, ESGO congress, RCPE, FICM, RCPath; SAM, VascSoc (blind test)
+PILOT_IDS = (17, 86, 21, 30, 41, 26, 74, 117, 35, 81)      # ESMO, EURETINA, ESGO congress, RCPE, FICM, RCPath; SAM, VascSoc (blind test)
 
 MAPS = {sid: _DRAFT[sid] for sid in PILOT_IDS}
 
