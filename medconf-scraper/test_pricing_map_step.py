@@ -387,3 +387,29 @@ def test_signoff_sheet_keeps_every_stored_price_when_labels_repeat():
     rows = compare(stored, [t("Student · Early-bird rate", 225)])
     assert sorted(r[3] for r in rows) == ["gone", "same"]
     assert [r[1] for r in rows if r[3] == "gone"] == ["EUR 125.00"]
+
+
+def _esmo_grid(rows_html):
+    return ('<html><body><table><tr><td>Registration fees</td><td>Early registration fee<br>until 7 January 2027</td>'
+            '<td>Late registration fee</td></tr>' + rows_html + '</table></body></html>')
+
+
+def test_esmo_amount_with_a_stray_space_after_the_comma_is_read_whole():
+    # ESMO GU Asia 2027 prints "HKD 2, 230.00" for Member in Training: it was read as HKD 2
+    from extractors.pricing_maps import MAPS
+    html = _esmo_grid('<tr><td>ESMO Member in Training</td><td>HKD 2, 230.00</td><td>HKD 2, 500.00</td></tr>'
+                      '<tr><td>ESMO Member</td><td>HKD 4,500.00</td><td>HKD 5,350.00</td></tr>')
+    res = read_prices(MAPS[17], "<html></html>", "https://www.esmo.org/meeting-calendar/x", fetch=lambda u: (u, html))
+    got = {t["tier_label"]: t["price_gbp"] for t in res.tiers}
+    assert got == {"Early registration · ESMO Member in Training": 2230.0, "Late registration · ESMO Member in Training": 2500.0,
+                   "Early registration · ESMO Member": 4500.0, "Late registration · ESMO Member": 5350.0}
+
+
+def test_esmo_travel_reimbursement_table_is_never_read_as_tickets():
+    # ESMO ADC course 2027: with no /registration page the event page's travel refund grid was read (EUR 70 / 150)
+    from extractors.pricing_maps import MAPS
+    from extractors.pricing_step import NOT_FOUND
+    html = ('<html><body><table><tr><td>Distance</td><td>Reimbursement per return trip</td></tr>'
+            '<tr><td>Up to 100 km</td><td>€ 70</td></tr><tr><td>101 > 399 km</td><td>€ 150</td></tr></table></body></html>')
+    res = read_prices(MAPS[17], html, "https://www.esmo.org/meeting-calendar/x", fetch=lambda u: NOT_FOUND)
+    assert not res.complete and res.tiers == []

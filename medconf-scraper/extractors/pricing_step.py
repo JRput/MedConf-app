@@ -314,6 +314,7 @@ def _grid_name(lines: List[str]) -> str:
         name = re.split(r"(?i)\s+(?:until|up to|from|before|by)\b", name)[0]
     keep = [name] + [ln for ln in lines[1:] if not _DATE_RE.search(ln) and not re.match(r"(?i)\(.*\)$", ln)]
     out = " / ".join(x.strip(" :*") for x in keep if x.strip(" :*"))
+    out = re.sub(r"(?i)\b(registration)\s+fees?$", r"\1", out)      # "Early registration fee" -> "Early registration"
     return re.sub(r"\*+", "", out).strip()
 
 
@@ -346,7 +347,8 @@ def _grid_tiers(tables_html: str) -> List[dict]:
             if not label:
                 continue
             for k in range(1, len(head)):
-                text = " ".join(row[k])
+                # "HKD 2, 230.00" (ESMO GU Asia 2027): a stray space after the thousands comma inside one amount
+                text = re.sub(r"(\d{1,3}),\s+(\d{3}\.\d{2})\b", r"\1,\2", " ".join(row[k]))
                 found = [m for m in money.find_amounts(text, context=text) if m.currency and m.high is None]
                 if len(found) != 1:
                     continue
