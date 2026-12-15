@@ -311,6 +311,18 @@ def _page_data(html: str, pmap: PricingMap) -> List[dict]:
     return tiers
 
 
+_TIMEFRAME_RE = re.compile(r"(?i)^(?:super[- ]early|early(?:[- ]?bird)?|late|full|standard|regular|on[- ]?site|advance)"
+                           r"(?:\s+(?:registration|rate|fee|price))?\b")
+
+
+def _timeframe_first(label: str) -> str:
+    """'ESMO Member · Early registration' -> 'Early registration · ESMO Member' (only when the last part is a timeframe)."""
+    parts = [p.strip() for p in label.split(" · ")]
+    if len(parts) >= 2 and _TIMEFRAME_RE.match(parts[-1]) and not _TIMEFRAME_RE.match(parts[0]):
+        parts = [parts[-1]] + parts[:-1]
+    return " · ".join(parts)
+
+
 def _finish(tiers: List[dict], pmap: PricingMap, url: str, identity: str) -> List[dict]:
     out, seen = [], set()
     ignore = [w.lower() for w in pmap.ignore]
@@ -320,6 +332,8 @@ def _finish(tiers: List[dict], pmap: PricingMap, url: str, identity: str) -> Lis
         label = str(t.get("tier_label") or "")
         if any(w in label.lower() for w in ignore):
             continue
+        if pmap.timeframe_first:
+            label = _timeframe_first(label)
         for old, new in (pmap.label_map or {}).items():
             label = label.replace(old, new)
         t = dict(t, tier_label=label)

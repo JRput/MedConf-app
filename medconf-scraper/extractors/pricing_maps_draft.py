@@ -53,7 +53,7 @@ PRICING_MAPS = {
     # with dates in the header) + an "Other registration fees" table (badges, media: not tickets).
     # Preceptorships have no /registration page (404): application-based, registration + hotel included; their
     # "travel grant" EUR table is NOT a price.
-    17: PricingMap(location="subpage", layout="payload_table", page_fallback=True, currency_marks={"R": "ZAR"}, url_patterns=("{url}/registration",), default_currency="EUR",
+    17: PricingMap(location="subpage", layout="payload_table", page_fallback=True, currency_marks={"R": "ZAR"}, timeframe_first=True, url_patterns=("{url}/registration",), default_currency="EUR",
                    ignore=_NON_TICKET, checked=CHECKED,
                    notes="no /registration page (404, summits and preceptorships) -> the event page is read; rand amounts \"R 2200\""),
 

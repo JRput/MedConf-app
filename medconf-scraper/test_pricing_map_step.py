@@ -282,7 +282,7 @@ def test_esmo_fee_tables_are_read_from_the_page_payload_without_javascript(page,
     drawn = _pilot(17, f"https://www.esmo.org/meeting-calendar/{url}", f"{page}.html", f"{page}_registration.html")
     assert res.complete and len(res.tiers) == n
     # same tickets and prices; the drawn page adds its own heading ("Registration fees and deadlines") in front
-    strip = lambda l: l.split("Registration fees and deadlines · ", 1)[-1]
+    strip = lambda l: l.replace("Registration fees and deadlines · ", "")
     assert sorted((t["tier_label"], t["price_gbp"]) for t in res.tiers) == \
         sorted((strip(t["tier_label"]), t["price_gbp"]) for t in drawn.tiers)
 
@@ -324,3 +324,12 @@ def test_currency_mark_is_this_maps_only():
     pm = PricingMap(location="subpage", url_patterns=("{url}/registration",), layout="payload_table", page_fallback=True)
     res = read_prices(pm, _SUMMIT, _SUMMIT_URL, fetch=lambda u: NOT_FOUND)
     assert all(t["currency"] != "ZAR" for t in res.tiers)
+
+
+def test_esmo_labels_put_the_timeframe_first_like_the_stored_prices():
+    from extractors.pricing_step import _timeframe_first
+    assert _timeframe_first("ESMO Member · Early registration") == "Early registration · ESMO Member"
+    assert _timeframe_first("Early registration · ESMO Member") == "Early registration · ESMO Member"
+    assert _timeframe_first("ESMO Member Industry · Onsite") == "Onsite · ESMO Member Industry"
+    assert _timeframe_first("Student") == "Student"
+    assert _timeframe_first("Lateral flow course · Member") == "Lateral flow course · Member"
