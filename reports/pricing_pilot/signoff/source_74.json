@@ -6,8 +6,8 @@
   "start": "2026-12-18",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "booking link not found on the event page"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
   "rows": [
    [
@@ -25,8 +25,8 @@
   "start": "2027-01-13",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "booking page https://www.patientfocused.co.uk/ does not name this event (title words 3/6, no start date); not used"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
   "rows": []
  },
@@ -181,8 +181,8 @@
   "start": "2027-02-11",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "booking page https://www.eventsforce.net/eventage/298/home could not be read"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
   "rows": []
  },
@@ -217,8 +217,8 @@
   "start": "2027-02-22",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "booking link not found on the event page"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
   "rows": []
  },
@@ -301,8 +301,8 @@
   "start": "2027-03-22",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "booking link not found on the event page"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
   "rows": [
    [
@@ -324,61 +324,12 @@
   "name": "ECIM 2027, 31 March \u2013 3 April 2027, Paris",
   "url": "https://www.acutemedicine.org.uk/sam-events/ecim-2027-31-march-3-april-2027-paris/",
   "start": "2027-03-31",
-  "outcome": "read complete",
+  "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "read 8 price(s) from booking page https://ecim2027.org/registration/ (title words 4/4, start date)"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
-  "rows": [
-   [
-    "Registration Fees (EURO) \u00b7 EFIM Member* \u00b7 Early Rate",
-    "",
-    "EUR 525.00",
-    "new"
-   ],
-   [
-    "Registration Fees (EURO) \u00b7 EFIM Member* \u00b7 Regular Rate",
-    "",
-    "EUR 575.00",
-    "new"
-   ],
-   [
-    "Registration Fees (EURO) \u00b7 Non-Member \u00b7 Early Rate",
-    "",
-    "EUR 575.00",
-    "new"
-   ],
-   [
-    "Registration Fees (EURO) \u00b7 Non-Member \u00b7 Regular Rate",
-    "",
-    "EUR 625.00",
-    "new"
-   ],
-   [
-    "Registration Fees (EURO) \u00b7 Young Internist** \u00b7 Early Rate",
-    "",
-    "EUR 300.00",
-    "new"
-   ],
-   [
-    "Registration Fees (EURO) \u00b7 Young Internist** \u00b7 Regular Rate",
-    "",
-    "EUR 350.00",
-    "new"
-   ],
-   [
-    "Registration Fees (EURO) \u00b7 Fellow*** \u00b7 Early Rate",
-    "",
-    "EUR 425.00",
-    "new"
-   ],
-   [
-    "Registration Fees (EURO) \u00b7 Fellow*** \u00b7 Regular Rate",
-    "",
-    "EUR 475.00",
-    "new"
-   ]
-  ]
+  "rows": []
  },
  {
   "id": 5983,
@@ -387,8 +338,8 @@
   "start": "2027-04-03",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "booking link not found on the event page"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
   "rows": [
    [
@@ -406,8 +357,8 @@
   "start": "2027-04-08",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "booking link not found on the event page"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
   "rows": [
    [
@@ -431,8 +382,8 @@
   "start": "2027-04-10",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "booking link not found on the event page"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
   "rows": []
  },
@@ -443,8 +394,8 @@
   "start": "2027-04-29",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "no prices parsed on booking page https://www.critcaresymposium.co.uk/"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
   "rows": []
  },
@@ -455,8 +406,8 @@
   "start": "2027-04-29",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "no prices parsed on booking page https://www.critcaresymposium.co.uk/"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
   "rows": []
  },
@@ -503,8 +454,8 @@
   "start": "2027-05-06",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "booking link not found on the event page"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
   "rows": []
  },

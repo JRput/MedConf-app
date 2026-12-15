@@ -6,11 +6,11 @@ Map: location `page`, section `Prices`, layout `table`.
 
 | Verdict | Count |
 | --- | --- |
-| same | 15 |
-| new | 20 |
+| same | 0 |
+| new | 7 |
 | changed | 0 |
 | gone | 7 |
-| incomplete events | 12 |
+| incomplete events | 16 |
 
 ## Advanced Cadaveric Trauma Course (ACTS) (2026-12-14)
 
@@ -18,7 +18,7 @@ Map: location `page`, section `Prices`, layout `table`.
 
 No prices stored and none read.
 
-Notes: section 'Prices' not found on the page; booking link not found on the event page
+Notes: section 'Prices' not found on the page
 
 ## Basic Science Research Skills in Surgery (2026-12-18)
 
@@ -28,7 +28,7 @@ Notes: section 'Prices' not found on the page; booking link not found on the eve
 | --- | --- | --- | --- |
 | Registration · Fee | GBP 90.00 | (kept) | kept |
 
-Notes: section 'Prices' not found on the page; booking page https://nstcsurg.org/courses/basic-science-research-skills-in-surgery/?course=register&date=Friday%2018%20December%202026 could not be read
+Notes: section 'Prices' not found on the page
 
 ## Series 2 - VS Monthly Webinar 4 - Workforce (2026-12-21)
 
@@ -36,7 +36,7 @@ Notes: section 'Prices' not found on the page; booking page https://nstcsurg.org
 
 No prices stored and none read.
 
-Notes: no prices parsed at the mapped page; stored prices kept; booking link not found on the event page
+Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped page; stored prices kept
 
 ## SRS2027 Abstract submissions are open (2027-01-07)
 
@@ -44,7 +44,7 @@ Notes: no prices parsed at the mapped page; stored prices kept; booking link not
 
 No prices stored and none read.
 
-Notes: section 'Prices' not found on the page; booking link not found on the event page
+Notes: section 'Prices' not found on the page
 
 ## Leipzig Interventional Course (LINC) 2027 (2027-01-26)
 
@@ -52,7 +52,7 @@ Notes: section 'Prices' not found on the page; booking link not found on the eve
 
 No prices stored and none read.
 
-Notes: section 'Prices' not found on the page; booking page https://app.leipzig-interventional.com/linc2027/registration could not be read
+Notes: section 'Prices' not found on the page
 
 ## ASPIRE 8 - Preparation for Consultant Interviews & Practice (2027-01-28)
 
@@ -67,13 +67,11 @@ Notes: read 1 price(s) from page
 
 ## GAS Summit 2027 (2027-01-29)
 
-[event page](https://www.vascularsociety.org.uk/events/215/gas-summit-2027) - read complete
+[event page](https://www.vascularsociety.org.uk/events/215/gas-summit-2027) - read incomplete: stored prices kept
 
-| Price | Stored now | New way | Verdict |
-| --- | --- | --- | --- |
-| Physicians (Onsite) |  | AED 1,103.00 | new |
+No prices stored and none read.
 
-Notes: section 'Prices' not found on the page; read 1 price(s) from booking page https://gulfaortasummit.com/registration/ (title words 2/2, start date)
+Notes: section 'Prices' not found on the page
 
 ## Find Your Algorithm (2027-03-18)
 
@@ -83,7 +81,7 @@ Notes: section 'Prices' not found on the page; read 1 price(s) from booking page
 | --- | --- | --- | --- |
 | Physician | EUR 360.00 | (kept) | kept |
 
-Notes: section 'Prices' not found on the page; no prices parsed on booking page https://fya-congress.com/registration/
+Notes: section 'Prices' not found on the page
 
 ## ASPIRE 7 - Vascular FRCS Part 2 Exam Preparation Course (2027-03-18)
 
@@ -130,7 +128,7 @@ Notes: read 1 price(s) from page
 | Registration Rates · On Demand Nurse/Technologist · Standard | GBP 125.00 | (kept) | kept |
 | Registration Rates · On Demand Nurse/Technologist · Onsite | GBP 135.00 | (kept) | kept |
 
-Notes: section 'Prices' not found on the page; booking link not found on the event page
+Notes: section 'Prices' not found on the page
 
 ## 9th International Conference Cardiology & Cardiovascular Diseases (2027-04-09)
 
@@ -140,7 +138,7 @@ Notes: section 'Prices' not found on the page; booking link not found on the eve
 | --- | --- | --- | --- |
 | 0 TOTAL AMOUNT DUE | EUR 699.00 | (kept) | kept |
 
-Notes: section 'Prices' not found on the page; booking link not found on the event page
+Notes: section 'Prices' not found on the page
 
 ## Basic Vascular Science Meeting (2027-04-16)
 
@@ -148,19 +146,15 @@ Notes: section 'Prices' not found on the page; booking link not found on the eve
 
 No prices stored and none read.
 
-Notes: section 'Prices' not found on the page; no prices parsed on booking page https://www.bvssm.com/
+Notes: section 'Prices' not found on the page
 
 ## Diabetic Foot Principles Course (2027-04-19)
 
-[event page](https://www.vascularsociety.org.uk/events/207/diabetic-foot-principles-course) - read complete
+[event page](https://www.vascularsociety.org.uk/events/207/diabetic-foot-principles-course) - read incomplete: stored prices kept
 
-| Price | Stored now | New way | Verdict |
-| --- | --- | --- | --- |
-| Cost |  | GBP 1,200.00 | new |
-| Cost |  | GBP 350.00 | new |
-| Cost |  | GBP 175.00 | new |
+No prices stored and none read.
 
-Notes: section 'Prices' not found on the page; read 3 price(s) from booking page https://www.bofas.org.uk/clinician/education/course-registration (title words 3/3, start date)
+Notes: section 'Prices' not found on the page
 
 ## ASPIRE Early Years Consultant (EYC) Course (2027-04-22)
 
@@ -175,45 +169,35 @@ Notes: read 1 price(s) from page
 
 ## Edinburgh Aortic Summit 2027 (2027-04-22)
 
-[event page](https://www.vascularsociety.org.uk/events/214/edinburgh-aortic-summit-2027) - read complete
+[event page](https://www.vascularsociety.org.uk/events/214/edinburgh-aortic-summit-2027) - read incomplete: stored prices kept
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| In-person registration rates · Consultant / Specialist · Early bird 1 Dec 2026 – 31 Jan 2027 | GBP 229.00 | GBP 229.00 | same |
-| In-person registration rates · Consultant / Specialist · Standard | GBP 279.00 | GBP 279.00 | same |
-| In-person registration rates · Consultant / Specialist · Late | GBP 350.00 | GBP 350.00 | same |
-| In-person registration rates · Trainee / Fellow · Early bird 1 Dec 2026 – 31 Jan 2027 | GBP 99.00 | GBP 99.00 | same |
-| In-person registration rates · Trainee / Fellow · Standard | GBP 139.00 | GBP 139.00 | same |
-| In-person registration rates · Trainee / Fellow · Late | GBP 179.00 | GBP 179.00 | same |
-| In-person registration rates · Nurse / Allied Health Professional · Early bird 1 Dec 2026 – 31 Jan 2027 | GBP 79.00 | GBP 79.00 | same |
-| In-person registration rates · Nurse / Allied Health Professional · Standard | GBP 119.00 | GBP 119.00 | same |
-| In-person registration rates · Nurse / Allied Health Professional · Late | GBP 139.00 | GBP 139.00 | same |
-| In-person registration rates · Medical Student · Early bird 1 Dec 2026 – 31 Jan 2027 | GBP 59.00 | GBP 59.00 | same |
-| In-person registration rates · Medical Student · Standard | GBP 79.00 | GBP 79.00 | same |
-| In-person registration rates · Medical Student · Late | GBP 89.00 | GBP 89.00 | same |
-| In-person registration rates · Additional Sponsor Representative · Early bird 1 Dec 2026 – 31 Jan 2027 |  | GBP 300.00 | new |
-| In-person registration rates · Additional Sponsor Representative · Standard |  | GBP 300.00 | new |
-| In-person registration rates · Additional Sponsor Representative · Late |  | GBP 300.00 | new |
-| In-person registration rates · Non-sponsoring Industry Representative · Early bird 1 Dec 2026 – 31 Jan 2027 | GBP 450.00 | GBP 450.00 | same |
-| In-person registration rates · Non-sponsoring Industry Representative · Standard | GBP 450.00 | GBP 450.00 | same |
-| In-person registration rates · Non-sponsoring Industry Representative · Late | GBP 500.00 | GBP 500.00 | same |
+| In-person registration rates · Consultant / Specialist · Early bird 1 Dec 2026 – 31 Jan 2027 | GBP 229.00 | (kept) | kept |
+| In-person registration rates · Consultant / Specialist · Standard | GBP 279.00 | (kept) | kept |
+| In-person registration rates · Consultant / Specialist · Late | GBP 350.00 | (kept) | kept |
+| In-person registration rates · Trainee / Fellow · Early bird 1 Dec 2026 – 31 Jan 2027 | GBP 99.00 | (kept) | kept |
+| In-person registration rates · Trainee / Fellow · Standard | GBP 139.00 | (kept) | kept |
+| In-person registration rates · Trainee / Fellow · Late | GBP 179.00 | (kept) | kept |
+| In-person registration rates · Nurse / Allied Health Professional · Early bird 1 Dec 2026 – 31 Jan 2027 | GBP 79.00 | (kept) | kept |
+| In-person registration rates · Nurse / Allied Health Professional · Standard | GBP 119.00 | (kept) | kept |
+| In-person registration rates · Nurse / Allied Health Professional · Late | GBP 139.00 | (kept) | kept |
+| In-person registration rates · Medical Student · Early bird 1 Dec 2026 – 31 Jan 2027 | GBP 59.00 | (kept) | kept |
+| In-person registration rates · Medical Student · Standard | GBP 79.00 | (kept) | kept |
+| In-person registration rates · Medical Student · Late | GBP 89.00 | (kept) | kept |
+| In-person registration rates · Non-sponsoring Industry Representative · Early bird 1 Dec 2026 – 31 Jan 2027 | GBP 450.00 | (kept) | kept |
+| In-person registration rates · Non-sponsoring Industry Representative · Standard | GBP 450.00 | (kept) | kept |
+| In-person registration rates · Non-sponsoring Industry Representative · Late | GBP 500.00 | (kept) | kept |
 
-Notes: section 'Prices' not found on the page; read 18 price(s) from booking page https://easummit.org.uk/registration (title words 3/3)
+Notes: section 'Prices' not found on the page
 
 ## RCSEd Surgical Safety Summit: Operating as One for Safer Healthcare (2027-04-27)
 
-[event page](https://www.vascularsociety.org.uk/events/211/rcsed-surgical-safety-summit-operating-as-one-for-safer-healthcare) - read complete
+[event page](https://www.vascularsociety.org.uk/events/211/rcsed-surgical-safety-summit-operating-as-one-for-safer-healthcare) - read incomplete: stored prices kept
 
-| Price | Stored now | New way | Verdict |
-| --- | --- | --- | --- |
-| Early Bird Conference Fee |  | GBP 170.00 | new |
-| Early Bird Conference Fee (Members) |  | GBP 155.00 | new |
-| Early Bird Conference Fee (RCSEd Affiliate Member) |  | GBP 95.00 | new |
-| Conference Fee |  | GBP 215.00 | new |
-| Conference Fee (Members) |  | GBP 195.00 | new |
-| Conference Fee (RCSEd Affiliate Member) |  | GBP 120.00 | new |
+No prices stored and none read.
 
-Notes: section 'Prices' not found on the page; read 6 price(s) from booking page https://services.rcsed.ac.uk/events-courses/event-details-rcsed-surgical-safety-summit-operating-as-one-for-safer-healthcare (title words 8/8)
+Notes: section 'Prices' not found on the page
 
 ## The BAS 2027 Annual Conference (2027-05-18)
 
@@ -221,7 +205,7 @@ Notes: section 'Prices' not found on the page; read 6 price(s) from booking page
 
 No prices stored and none read.
 
-Notes: section 'Prices' not found on the page; booking link not found on the event page
+Notes: section 'Prices' not found on the page
 
 ## ASPIRE 5 - Advanced Vascular Training Course (2027-05-20)
 
@@ -229,7 +213,7 @@ Notes: section 'Prices' not found on the page; booking link not found on the eve
 
 No prices stored and none read.
 
-Notes: section 'Prices' not found on the page; booking link not found on the event page
+Notes: section 'Prices' not found on the page
 
 ## ASPIRE 6 - Advanced Vascular Operations (2027-07-01)
 
@@ -272,4 +256,4 @@ Notes: read 1 price(s) from page
 
 No prices stored and none read.
 
-Notes: section 'Prices' not found on the page; booking link not found on the event page
+Notes: section 'Prices' not found on the page

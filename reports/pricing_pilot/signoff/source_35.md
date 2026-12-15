@@ -20,7 +20,7 @@ Map: location `page`, layout `lines`.
 | --- | --- | --- | --- |
 | Annual PMST fee | GBP 1,365.00 | (kept) | kept |
 
-Notes: no prices parsed at the mapped page; stored prices kept; no prices parsed on booking page https://portal.fpm.org.uk/events/virtual-town-hall-meeting-february-2027/
+Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped page; stored prices kept; ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://portal.fpm.org.uk/events/virtual-town-hall-meeting-february-2027/
 
 ## FPM Parliamentary Breakfast (2027-03-11)
 
@@ -30,4 +30,4 @@ Notes: no prices parsed at the mapped page; stored prices kept; no prices parsed
 | --- | --- | --- | --- |
 | Annual PMST fee | GBP 1,365.00 | (kept) | kept |
 
-Notes: no prices parsed at the mapped page; stored prices kept; booking link not found on the event page
+Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped page; stored prices kept; booking link not found on the event page

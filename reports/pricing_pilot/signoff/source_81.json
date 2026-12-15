@@ -6,6 +6,7 @@
   "start": "2027-02-03",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed at the mapped subpage; stored prices kept",
    "booking link not found on the event page"
   ],
@@ -18,7 +19,9 @@
   "start": "2027-05-12",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed at the mapped subpage; stored prices kept",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2"
   ],
   "rows": []
@@ -236,7 +239,9 @@
   "start": "2027-05-20",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed at the mapped subpage; stored prices kept",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed on booking page https://eadv.org/symposium/registration/"
   ],
   "rows": [
@@ -916,7 +921,9 @@
   "start": "2027-09-01",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed at the mapped subpage; stored prices kept",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed on booking page https://esdrmeeting.org/registration/"
   ],
   "rows": []
@@ -928,7 +935,9 @@
   "start": "2027-09-22",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed at the mapped subpage; stored prices kept",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed on booking page https://eadv.org/congress/registration/"
   ],
   "rows": [

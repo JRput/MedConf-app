@@ -18,7 +18,7 @@ Map: location `subpage`, layout `table`.
 
 No prices stored and none read.
 
-Notes: no prices parsed at the mapped subpage; stored prices kept; booking link not found on the event page
+Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped subpage; stored prices kept; booking link not found on the event page
 
 ## 7th World Congress of Dermoscopy (2027-05-12)
 
@@ -26,7 +26,7 @@ Notes: no prices parsed at the mapped subpage; stored prices kept; booking link 
 
 No prices stored and none read.
 
-Notes: no prices parsed at the mapped subpage; stored prices kept; no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2
+Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped subpage; stored prices kept; ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2
 
 ## 26th ESPD Congress (2027-05-13)
 
@@ -101,7 +101,7 @@ Notes: fee page https://www.ifpa-pso.com/ifpa-conference-2027/registration/ redi
 | Non Member Nurse · MID Rate | EUR 250.00 | (kept) | kept |
 | Non Member Nurse · Full Rate | EUR 350.00 | (kept) | kept |
 
-Notes: no prices parsed at the mapped subpage; stored prices kept; no prices parsed on booking page https://eadv.org/symposium/registration/
+Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped subpage; stored prices kept; ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://eadv.org/symposium/registration/
 
 ## 26th World Congress of Dermatology (2027-06-21)
 
@@ -209,7 +209,7 @@ Notes: fee page https://www.wcd2027guadalajara.org/registration/ redirected to h
 
 No prices stored and none read.
 
-Notes: no prices parsed at the mapped subpage; stored prices kept; no prices parsed on booking page https://esdrmeeting.org/registration/
+Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped subpage; stored prices kept; ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://esdrmeeting.org/registration/
 
 ## EADV Congress 2027 (2027-09-22)
 
@@ -221,7 +221,7 @@ Notes: no prices parsed at the mapped subpage; stored prices kept; no prices par
 | Virtual Ticket includes | EUR 700.00 | (kept) | kept |
 | EADV Nurse Member | EUR 80.00 | (kept) | kept |
 
-Notes: no prices parsed at the mapped subpage; stored prices kept; no prices parsed on booking page https://eadv.org/congress/registration/
+Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped subpage; stored prices kept; ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://eadv.org/congress/registration/
 
 ## 11th International Congress: Psoriasis from Gene to Clinic (2027-12-02)
 

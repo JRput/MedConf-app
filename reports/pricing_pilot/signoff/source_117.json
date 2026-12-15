@@ -6,8 +6,7 @@
   "start": "2026-12-14",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "booking link not found on the event page"
+   "section 'Prices' not found on the page"
   ],
   "rows": []
  },
@@ -18,8 +17,7 @@
   "start": "2026-12-18",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "booking page https://nstcsurg.org/courses/basic-science-research-skills-in-surgery/?course=register&date=Friday%2018%20December%202026 could not be read"
+   "section 'Prices' not found on the page"
   ],
   "rows": [
    [
@@ -37,8 +35,8 @@
   "start": "2026-12-21",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept",
-   "booking link not found on the event page"
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
   ],
   "rows": []
  },
@@ -49,8 +47,7 @@
   "start": "2027-01-07",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "booking link not found on the event page"
+   "section 'Prices' not found on the page"
   ],
   "rows": []
  },
@@ -61,8 +58,7 @@
   "start": "2027-01-26",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "booking page https://app.leipzig-interventional.com/linc2027/registration could not be read"
+   "section 'Prices' not found on the page"
   ],
   "rows": []
  },
@@ -95,19 +91,11 @@
   "name": "GAS Summit 2027",
   "url": "https://www.vascularsociety.org.uk/events/215/gas-summit-2027",
   "start": "2027-01-29",
-  "outcome": "read complete",
+  "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "read 1 price(s) from booking page https://gulfaortasummit.com/registration/ (title words 2/2, start date)"
+   "section 'Prices' not found on the page"
   ],
-  "rows": [
-   [
-    "Physicians (Onsite)",
-    "",
-    "AED 1,103.00",
-    "new"
-   ]
-  ]
+  "rows": []
  },
  {
   "id": 3322,
@@ -116,8 +104,7 @@
   "start": "2027-03-18",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "no prices parsed on booking page https://fya-congress.com/registration/"
+   "section 'Prices' not found on the page"
   ],
   "rows": [
    [
@@ -159,8 +146,7 @@
   "start": "2027-04-06",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "booking link not found on the event page"
+   "section 'Prices' not found on the page"
   ],
   "rows": [
    [
@@ -334,8 +320,7 @@
   "start": "2027-04-09",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "booking link not found on the event page"
+   "section 'Prices' not found on the page"
   ],
   "rows": [
    [
@@ -353,8 +338,7 @@
   "start": "2027-04-16",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "no prices parsed on booking page https://www.bvssm.com/"
+   "section 'Prices' not found on the page"
   ],
   "rows": []
  },
@@ -363,31 +347,11 @@
   "name": "Diabetic Foot Principles Course",
   "url": "https://www.vascularsociety.org.uk/events/207/diabetic-foot-principles-course",
   "start": "2027-04-19",
-  "outcome": "read complete",
+  "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "read 3 price(s) from booking page https://www.bofas.org.uk/clinician/education/course-registration (title words 3/3, start date)"
+   "section 'Prices' not found on the page"
   ],
-  "rows": [
-   [
-    "Cost",
-    "",
-    "GBP 1,200.00",
-    "new"
-   ],
-   [
-    "Cost",
-    "",
-    "GBP 350.00",
-    "new"
-   ],
-   [
-    "Cost",
-    "",
-    "GBP 175.00",
-    "new"
-   ]
-  ]
+  "rows": []
  },
  {
   "id": 3325,
@@ -418,119 +382,100 @@
   "name": "Edinburgh Aortic Summit 2027",
   "url": "https://www.vascularsociety.org.uk/events/214/edinburgh-aortic-summit-2027",
   "start": "2027-04-22",
-  "outcome": "read complete",
+  "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "read 18 price(s) from booking page https://easummit.org.uk/registration (title words 3/3)"
+   "section 'Prices' not found on the page"
   ],
   "rows": [
    [
     "In-person registration rates \u00b7 Consultant / Specialist \u00b7 Early bird 1 Dec 2026 \u2013 31 Jan 2027",
     "GBP 229.00",
-    "GBP 229.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Consultant / Specialist \u00b7 Standard",
     "GBP 279.00",
-    "GBP 279.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Consultant / Specialist \u00b7 Late",
     "GBP 350.00",
-    "GBP 350.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Trainee / Fellow \u00b7 Early bird 1 Dec 2026 \u2013 31 Jan 2027",
     "GBP 99.00",
-    "GBP 99.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Trainee / Fellow \u00b7 Standard",
     "GBP 139.00",
-    "GBP 139.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Trainee / Fellow \u00b7 Late",
     "GBP 179.00",
-    "GBP 179.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Nurse / Allied Health Professional \u00b7 Early bird 1 Dec 2026 \u2013 31 Jan 2027",
     "GBP 79.00",
-    "GBP 79.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Nurse / Allied Health Professional \u00b7 Standard",
     "GBP 119.00",
-    "GBP 119.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Nurse / Allied Health Professional \u00b7 Late",
     "GBP 139.00",
-    "GBP 139.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Medical Student \u00b7 Early bird 1 Dec 2026 \u2013 31 Jan 2027",
     "GBP 59.00",
-    "GBP 59.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Medical Student \u00b7 Standard",
     "GBP 79.00",
-    "GBP 79.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Medical Student \u00b7 Late",
     "GBP 89.00",
-    "GBP 89.00",
-    "same"
-   ],
-   [
-    "In-person registration rates \u00b7 Additional Sponsor Representative \u00b7 Early bird 1 Dec 2026 \u2013 31 Jan 2027",
-    "",
-    "GBP 300.00",
-    "new"
-   ],
-   [
-    "In-person registration rates \u00b7 Additional Sponsor Representative \u00b7 Standard",
-    "",
-    "GBP 300.00",
-    "new"
-   ],
-   [
-    "In-person registration rates \u00b7 Additional Sponsor Representative \u00b7 Late",
-    "",
-    "GBP 300.00",
-    "new"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Non-sponsoring Industry Representative \u00b7 Early bird 1 Dec 2026 \u2013 31 Jan 2027",
     "GBP 450.00",
-    "GBP 450.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Non-sponsoring Industry Representative \u00b7 Standard",
     "GBP 450.00",
-    "GBP 450.00",
-    "same"
+    "(kept)",
+    "kept"
    ],
    [
     "In-person registration rates \u00b7 Non-sponsoring Industry Representative \u00b7 Late",
     "GBP 500.00",
-    "GBP 500.00",
-    "same"
+    "(kept)",
+    "kept"
    ]
   ]
  },
@@ -539,49 +484,11 @@
   "name": "RCSEd Surgical Safety Summit: Operating as One for Safer Healthcare",
   "url": "https://www.vascularsociety.org.uk/events/211/rcsed-surgical-safety-summit-operating-as-one-for-safer-healthcare",
   "start": "2027-04-27",
-  "outcome": "read complete",
+  "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "read 6 price(s) from booking page https://services.rcsed.ac.uk/events-courses/event-details-rcsed-surgical-safety-summit-operating-as-one-for-safer-healthcare (title words 8/8)"
+   "section 'Prices' not found on the page"
   ],
-  "rows": [
-   [
-    "Early Bird Conference Fee",
-    "",
-    "GBP 170.00",
-    "new"
-   ],
-   [
-    "Early Bird Conference Fee (Members)",
-    "",
-    "GBP 155.00",
-    "new"
-   ],
-   [
-    "Early Bird Conference Fee (RCSEd Affiliate Member)",
-    "",
-    "GBP 95.00",
-    "new"
-   ],
-   [
-    "Conference Fee",
-    "",
-    "GBP 215.00",
-    "new"
-   ],
-   [
-    "Conference Fee (Members)",
-    "",
-    "GBP 195.00",
-    "new"
-   ],
-   [
-    "Conference Fee (RCSEd Affiliate Member)",
-    "",
-    "GBP 120.00",
-    "new"
-   ]
-  ]
+  "rows": []
  },
  {
   "id": 3326,
@@ -590,8 +497,7 @@
   "start": "2027-05-18",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "booking link not found on the event page"
+   "section 'Prices' not found on the page"
   ],
   "rows": []
  },
@@ -602,8 +508,7 @@
   "start": "2027-05-20",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "booking link not found on the event page"
+   "section 'Prices' not found on the page"
   ],
   "rows": []
  },
@@ -698,8 +603,7 @@
   "start": "2027-11-24",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "section 'Prices' not found on the page",
-   "booking link not found on the event page"
+   "section 'Prices' not found on the page"
   ],
   "rows": []
  }
