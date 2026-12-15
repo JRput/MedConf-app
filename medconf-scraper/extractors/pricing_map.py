@@ -24,7 +24,7 @@ from typing import Mapping, Optional, Tuple
 
 LOCATIONS = ("page", "tab", "subpage", "page_data", "pdf", "image", "booking_page", "none")
 LAYOUTS = ("table", "lines", "data", "payload_table")   # table: fee tables; lines: "Label: £N" lines; data: JSON-LD offers
-NOT_YET_READ = ("pdf", "image", "booking_page")
+NOT_YET_READ = ("pdf", "image")
 
 
 @dataclass(frozen=True)
@@ -46,6 +46,9 @@ class PricingMap:
     currency_marks: Mapping[str, str] = field(default_factory=dict)
     # labels read "Timeframe · Category" on this source ("Early registration · ESMO Member"), as its stored prices do
     timeframe_first: bool = False
+    # outside booking page (another organiser's site): anchor texts on the EVENT page that lead to it. Read when the
+    # mapped place gives no prices (or location='booking_page'); the page must name this event (title / date) or it is refused
+    booking_link_texts: Tuple[str, ...] = ()
 
     def __post_init__(self):
         if self.location not in LOCATIONS:
@@ -54,6 +57,8 @@ class PricingMap:
             raise ValueError(f"PricingMap.layout {self.layout!r} not in {LAYOUTS}")
         if self.location == "tab" and not self.section:
             raise ValueError("PricingMap(location='tab') needs `section` (the tab's text)")
+        if self.location == "booking_page" and not (self.booking_link_texts or self.link_texts or self.url_patterns):
+            raise ValueError("PricingMap(location='booking_page') needs booking_link_texts (or link_texts)")
         if self.location in ("subpage",) + NOT_YET_READ and not (self.link_texts or self.url_patterns):
             raise ValueError(f"PricingMap(location={self.location!r}) needs link_texts or url_patterns")
         if self.applies_to not in ("event", "shared"):
