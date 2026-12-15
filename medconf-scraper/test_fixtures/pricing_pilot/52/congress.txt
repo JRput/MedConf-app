@@ -101,7 +101,7 @@ Acquire and educate the most qualified leads in critical care at this premier ev
 Learn More
 Frequently Asked Questions
 
-If you still have questions after reviewing the FAQs, please contact SCCM Customer Service at +1 847 827-6888 or support@sccm.org.
+If you still have questions after reviewing the FAQs, please contact SCCM Customer Service at +1 847 827-6888 or redacted@example.invalid.
 
 When and where will the 2027 Critical Care Congress be held?
 Is accredited continuing education credit offered?
@@ -129,7 +129,7 @@ Society of Critical Care Medicine
 Mount Prospect, IL 60056 USA
 Phone: +1 847 827-6888
 Fax: +1 847 439-7226
-Email: support@sccm.org
+Email: redacted@example.invalid
 Contact Us
 About SCCM
 Newsroom

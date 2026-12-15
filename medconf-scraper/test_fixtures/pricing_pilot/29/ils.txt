@@ -51,15 +51,15 @@ You can book one of the many courses in the UK shown in the list below by contac
 Search
 Course centre town	Course centre	Organiser
 Ashton-Under-Lyne	Tameside and Glossop Integrated Care NHS FT	Course Administrator
-resus@tgh.nhs.uk
+redacted@example.invalid
 Aylesbury	Buckinghamshire Healthcare NHS Trust	Course Organiser
-bht.resuscitation.training@nhs.net
+redacted@example.invalid
 Aylesbury	NES Healthcare UK	Course Admin
-training@neshealthcare.co.uk
+redacted@example.invalid
 Barnsley	Barnsley Hospital	Course Admin
-bhnft.resuscitation@nhs.net
+redacted@example.invalid
 Batley	Resuscitation Education Services Ltd.	Course Administrator
-admin@resusedserv.com
+redacted@example.invalid
 Pagination
 Current page
 1

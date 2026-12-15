@@ -71,11 +71,11 @@ You will be asked if you would like to register yourself or someone else. Please
 
 Cancellation Policy
 
-All cancellations must be sent to registration@euretina.org. Participants have the right to cancel the registration within 14 days of receipt of the registration invoice. The right to cancel is lost if the participant attends the congress within the 14 days.
+All cancellations must be sent to redacted@example.invalid. Participants have the right to cancel the registration within 14 days of receipt of the registration invoice. The right to cancel is lost if the participant attends the congress within the 14 days.
 
 Name Changes
 
-Name changes to an existing registration are possible. A handling fee of €50 will be charged per request. Requests must be sent to registration@euretina.org including the name of the cancelled participant as well as the name and email address of the new participant. Requests will only be accepted by email and by 20 February 2027.
+Name changes to an existing registration are possible. A handling fee of €50 will be charged per request. Requests must be sent to redacted@example.invalid including the name of the cancelled participant as well as the name and email address of the new participant. Requests will only be accepted by email and by 20 February 2027.
 
 Correction of spelling mistakes or swapping first and last name due to incorrect submission will incur a charge of €10.
 
@@ -85,7 +85,7 @@ Our team is available to assist with all matters related to registration, accoun
 
 Please contact us using one of the options below and we will reply as soon as possible:
 
-Email: registration@euretina.org
+Email: redacted@example.invalid
 Phone: +41 61 686 77 93 (during standard business hours) 
 
 European Society of Retina Specialists c/o Congrex Switzerland
@@ -96,7 +96,7 @@ Switzerland
 T +41 61 686 77 91
 F +41 61 686 77 88
 
-General Enquires: euretina@euretina.org
+General Enquires: redacted@example.invalid
 
 Euretina 2026 Vienna
 

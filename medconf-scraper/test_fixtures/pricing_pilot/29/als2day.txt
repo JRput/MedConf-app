@@ -33,7 +33,7 @@ Dudley
 A to E Training and Solutions Ltd (Dudley)
 Saturday 19 December 2026
 admin
-admin@a-ets.com
+redacted@example.invalid
 08001123205
 
 Search for more courses
@@ -60,7 +60,7 @@ Course centre town	Course centre	Start date	Organiser	Availability
 Dudley	A to E Training and Solutions Ltd (Dudley)	Saturday
 19 Dec. '26	admin
 08001123205
-admin@a-ets.com	
+redacted@example.invalid	
 
 Candidates: places available
 Faculty: required
@@ -69,7 +69,7 @@ Faculty: required
 Manchester	2222 Training Ltd	Tuesday
 29 Dec. '26	Angela Brownbill
 07410562068
-2222training@gmail.com	
+redacted@example.invalid	
 
 Candidates: places available
 Faculty: required
@@ -78,15 +78,15 @@ Faculty: required
 Manchester	2222 Training Ltd	Tuesday
 5 Jan. '27	Angela Brownbill
 07410562068
-2222training@gmail.com	
+redacted@example.invalid	
 
 Candidates: places available
 Faculty: required
 
 
 Dudley	A to E Training and Solutions Ltd (Dudley)	Saturday
-9 Jan. '27	admin@a-ets.com
-admin@a-ets.com	
+9 Jan. '27	redacted@example.invalid
+redacted@example.invalid	
 
 Candidates: places available
 Faculty: required
@@ -95,7 +95,7 @@ Faculty: required
 Runcorn	Warrington & Halton Teaching Hospitals Foundation Trust	Monday
 11 Jan. '27	Lynette Bewley
 01928753043
-ncm.rcukcourses@nhs.net	
+redacted@example.invalid	
 
 Candidates: places available
 

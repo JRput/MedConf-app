@@ -41,17 +41,79 @@ class PriceRead:
                 "notes": self.notes[:6]}
 
 
-def _default_fetch(url: str) -> Optional[str]:
-    """Same fetch the sub-page follower uses (size / time capped, block pages refused), behind robots.txt."""
+def _default_fetch(url: str):
+    """(final_url, html) or None: one GET following redirects, behind robots.txt, body <= 2 MB, read within
+    FETCH_TIMEOUT_S, error / bot-block pages refused. The final URL lets the step refuse a fee page that moved."""
     try:
         import robots_gate
         if not robots_gate.allowed(url):
             logger.info(f"  pricing step: robots.txt disallows {url}")
             return None
+        robots_gate.pace(url)
     except Exception:  # noqa: BLE001 - robots check unavailable: be conservative
         return None
-    from extractors import discovery
-    return discovery._fetch_html(url, FETCH_TIMEOUT_S)
+    try:
+        import time
+        import httpx
+        from extractors import http_fetch
+        limit, deadline = 2_000_000, time.monotonic() + FETCH_TIMEOUT_S
+        with httpx.Client(timeout=FETCH_TIMEOUT_S, follow_redirects=True,
+                          headers=dict(getattr(http_fetch, "DEFAULT_HEADERS", {}) or {})) as c:
+            with c.stream("GET", url) as r:
+                buf = bytearray()
+                for chunk in r.iter_bytes():
+                    buf += chunk
+                    if len(buf) > limit or time.monotonic() > deadline:
+                        return None
+                if r.status_code >= 400:
+                    return None
+                text = bytes(buf).decode(r.encoding or "utf-8", errors="replace")
+                looks = getattr(http_fetch, "_looks_blocked", None)
+                if looks and looks(r.status_code, text):
+                    return None
+                return str(r.url), text
+    except Exception as e:  # noqa: BLE001
+        logger.info(f"  pricing step: fetch failed {url}: {type(e).__name__}")
+        return None
+
+
+def _same_address(a: str, b: str) -> bool:
+    """Same page for redirect purposes: http/https, a leading www. and a trailing slash do not count."""
+    pa, pb = urlparse(a or ""), urlparse(b or "")
+    return (_host(a) == _host(b) and (pa.path.rstrip("/") or "/") == (pb.path.rstrip("/") or "/")
+            and pa.query == pb.query)
+
+
+_HIDDEN_CLASS = re.compile(r"(?:^|\s)(?:hidden|d-none|is-hidden|visually-hidden|sr-only|screen-reader-text)(?:\s|$)", re.I)
+_HIDDEN_STYLE = re.compile(r"(?:display\s*:\s*none|visibility\s*:\s*hidden)", re.I)
+
+
+def _is_hidden(attrs: dict) -> bool:
+    return ("hidden" in attrs or str(attrs.get("aria-hidden") or "").lower() == "true"
+            or bool(_HIDDEN_CLASS.search(attrs.get("class") or "")) or bool(_HIDDEN_STYLE.search(attrs.get("style") or "")))
+
+
+def _drop_hidden(html: str, keep_root: bool = False) -> str:
+    """The HTML without elements a reader does not see (hidden attribute, aria-hidden, display:none, a 'hidden' class).
+    `keep_root`: the part is a mapped section whose own root may be a hidden (inactive) tab panel - keep that root."""
+    sp = _Spans(html)
+    cut, end = [], -1
+    for k, (tag, attrs, st, en, _p) in enumerate(sp.els):
+        if en is None or st < end:
+            continue                                   # inside an element already cut
+        if keep_root and k == 0 and st <= 0 and en >= len(html.rstrip()) - 1:
+            continue
+        if _is_hidden(attrs):
+            cut.append((st, en))
+            end = en
+    if not cut:
+        return html
+    out, pos = [], 0
+    for st, en in cut:
+        out.append(html[pos:st])
+        pos = en
+    out.append(html[pos:])
+    return "".join(out)
 
 
 def _host(u: str) -> str:
@@ -250,6 +312,7 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
             if part is None:
                 res.notes.append(f"section {pmap.section!r} not found on the page")
                 return res
+        part = _drop_hidden(part, keep_root=bool(pmap.section))
         raw = _page_data(part, pmap) if pmap.layout == "data" else _tables(part, pmap, bool(pmap.section))
         res.tiers = _finish(raw, pmap, url, "own_page")
         res.complete = True
@@ -264,9 +327,14 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
         if _host(target) != _host(url):
             res.notes.append(f"mapped fee page {target} is on another site; not followed")
             return res
-        body = fetch(target)
+        got = fetch(target)
+        final, body = got if isinstance(got, tuple) else (target, got)
         if not body:
             res.notes.append(f"fee page {target} could not be read")
+            return res
+        if not _same_address(final, target):
+            # EURETINA: /euretinai-2027/registration/ redirects to the 2023 meeting's fee page
+            res.notes.append(f"fee page {target} redirected to {final}; not used")
             return res
         part = body
         if pmap.section:
@@ -274,6 +342,7 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
             if part is None:
                 res.notes.append(f"section {pmap.section!r} not found on {target}")
                 return res
+        part = _drop_hidden(part, keep_root=bool(pmap.section))
         raw = _page_data(part, pmap) if pmap.layout == "data" else _tables(part, pmap, bool(pmap.section))
         res.tiers = _finish(raw, pmap, target, "strong")
         res.complete = True

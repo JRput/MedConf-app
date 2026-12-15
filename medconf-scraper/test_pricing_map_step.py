@@ -183,3 +183,42 @@ def test_without_map_owned_the_old_rule_holds(monkeypatch, on):
     stored = [_st("Delegate", 250, 7)]
     sb, _ = _run(monkeypatch, stored, proposals=[])
     assert unchanged(sb, stored)
+
+
+# ---- pilot fixtures (saved live pages, 2026-12-15; reports/pricing_pilot/research_2026-12-15.md) ----
+from pathlib import Path  # noqa: E402
+
+from extractors.pricing_maps_draft import PRICING_MAPS  # noqa: E402
+
+_PF = Path(__file__).parent / "test_fixtures" / "pricing_pilot"
+
+
+def _pilot(sid, url, page, reg, final=None):
+    body = (_PF / str(sid) / reg).read_text() if reg else None
+    return read_prices(PRICING_MAPS[sid], (_PF / str(sid) / page).read_text(), url,
+                       fetch=lambda u: (final or u, body) if body else None)
+
+
+def test_euretina_hidden_stale_table_is_not_read():
+    res = _pilot(86, "https://euretina.org/sfm-2027/", "sfm27.html", "sfm27_registration.html")
+    assert res.complete and sorted(t["price_gbp"] for t in res.tiers) == [40, 80, 650]
+
+
+def test_euretina_redirected_fee_page_is_refused():
+    res = _pilot(86, "https://euretina.org/euretinai-2027/", "ai27.html", "ai27_registration.html",
+                 final="https://euretina.org/eis23/registration/")
+    assert not res.complete and res.tiers == [] and "redirected" in res.notes[-1]
+
+
+@pytest.mark.parametrize("page,n", [("tat27", 18), ("sarc27", 27)])
+def test_esmo_congress_fee_pages_read_in_full(page, n):
+    url = {"tat27": "esmo-targeted-anticancer-therapies-congress-2027",
+           "sarc27": "esmo-sarcoma-and-rare-cancers-congress-2027"}[page]
+    res = _pilot(17, f"https://www.esmo.org/meeting-calendar/{url}", f"{page}.html", f"{page}_registration.html")
+    assert res.complete and len(res.tiers) == n and all(t["currency"] == "EUR" for t in res.tiers)
+
+
+def test_hidden_inactive_tab_panel_is_still_read_when_mapped():
+    html = TABS.replace('<div id="p2">', '<div id="p2" hidden>')
+    res = read_prices(PricingMap(location="tab", section="Fees & Registration"), html, "https://x.org/c")
+    assert res.complete and {t["price_gbp"] for t in res.tiers} == {300}
