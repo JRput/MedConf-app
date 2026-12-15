@@ -624,6 +624,15 @@ def _date_forms(iso: Optional[str]) -> List[str]:
             f"{d} {mon[:3]} {y}", f"{y}-{m:02d}-{d:02d}", f"{d} {mon}", f"{d}st {mon}", f"{d}nd {mon}", f"{d}rd {mon}"]
 
 
+def _under_page(target: str, page_url: str) -> bool:
+    """The target sits strictly under the event page's own path on the same host (IFPA: the event page
+    /ifpa-conference-2027 and its sign-up page /ifpa-conference-2027/registration/register, which never repeats the
+    event's name). A bare host page (path '/') roots nothing: a society home page is not one event."""
+    base = (urlparse(page_url or "").path or "/").rstrip("/")
+    path = urlparse(target or "").path or "/"
+    return bool(base) and _host(target) == _host(page_url) and path.startswith(base + "/") and path.rstrip("/") != base
+
+
 def _names_event(event: dict, text: str) -> Tuple[bool, str]:
     """The outside page is about THIS event: most of the title's distinctive words, or one of them with the start
     date, appear on it. Never just 'a page with prices'."""
@@ -668,7 +677,7 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
     except Exception as e:  # noqa: BLE001 - identity check unavailable: refuse
         res.notes.append(f"booking page {final}: identity check failed ({type(e).__name__}); not used")
         return
-    ok, why = _names_event(event, text)
+    ok, why = (True, "a page under the event page") if _under_page(final, url) else _names_event(event, text)
     if not ok:
         res.notes.append(f"booking page {final} does not name this event ({why}); not used")
         return

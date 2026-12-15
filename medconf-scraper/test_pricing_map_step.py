@@ -609,3 +609,33 @@ def test_partial_set_without_map_owned_keeps_the_old_rule(monkeypatch, on):
     page = _page("Delegate: £250")
     sb, _ = _run(monkeypatch, [], proposals=[tier("Delegate", 250), tier("Student", 90)], corpus=[page])
     assert now(sb) == [("Delegate", 250.0)]
+
+
+# ---- EADV 81, 8th World Psoriasis (IFPA): the sign-up page under the event page never repeats the event's name ----
+def test_booking_page_under_the_event_page_needs_no_name():
+    from extractors.pricing_maps_draft import _NON_TICKET
+    own = (_PF / "81" / "ifpa_event.html").read_text()
+    signup = (_PF / "81" / "ifpa_signup.html").read_text()
+    url = "https://www.ifpa-pso.com/ifpa-conference-2027"
+    final = url + "/registration/register"
+    pm = PricingMap(location="subpage", url_patterns=("{url}/registration/",), layout="table", ignore=_NON_TICKET,
+                    booking_link_texts=("registration", "register"))
+    res = read_prices(pm, own, url, fetch=lambda u: (final, signup),
+                      event={"conference_name": "8th World Psoriasis & Psoriatic Arthritis Conference",
+                             "start_date": "2027-06-30"})
+    assert res.complete and res.location == "booking_page", res.notes
+    assert len(res.tiers) == 12 and {t["currency"] for t in res.tiers} == {"SEK"}
+    assert ("Student · Early fee", 4000.0) in [(t["tier_label"], t["price_gbp"]) for t in res.tiers]
+
+
+@pytest.mark.parametrize("target,page,ok", [
+    ("https://www.ifpa-pso.com/ifpa-conference-2027/registration/register", "https://www.ifpa-pso.com/ifpa-conference-2027", True),
+    ("https://ifpa-pso.com/ifpa-conference-2027/registration", "https://www.ifpa-pso.com/ifpa-conference-2027/", True),
+    ("https://www.ifpa-pso.com/ifpa-conference-2027", "https://www.ifpa-pso.com/ifpa-conference-2027", False),
+    ("https://www.ifpa-pso.com/ifpa-conference-2027-old/register", "https://www.ifpa-pso.com/ifpa-conference-2027", False),
+    ("https://www.ifpa-pso.com/register", "https://www.ifpa-pso.com/", False),           # a home page roots nothing
+    ("https://tickets.example.com/ifpa-conference-2027/register", "https://www.ifpa-pso.com/ifpa-conference-2027", False),
+])
+def test_under_page(target, page, ok):
+    from extractors.pricing_step import _under_page
+    assert _under_page(target, page) is ok
