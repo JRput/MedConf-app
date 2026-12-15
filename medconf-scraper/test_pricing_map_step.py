@@ -494,3 +494,38 @@ def test_text_prices_win_over_pictures(monkeypatch):
     pm = PricingMap(location="subpage", url_patterns=("{url}/registration",), images=True)
     res = read_prices(pm, "<html></html>", "https://www.ids-wcd2027.com", fetch=lambda u: (u, page))
     assert res.complete and [t["price_gbp"] for t in res.tiers] == [500]
+
+
+# ---- AI reader, last resort (Rai 2026-12-15: EADV fee tables the rules could not link to their heading) ----
+def _ai_map(**kw):
+    return PricingMap(location="subpage", url_patterns=("{url}/registration/",), ai=True, **kw)
+
+
+def test_ai_reader_checks_on_a_page_the_rules_cannot_read(monkeypatch):
+    from extractors import pricing_step as P
+    page = ('<html><body><h2>Ticket types and fees</h2><p>Symposium ticket gives access to all sessions.</p>'
+            '<ul><li>EADV Member: early € 300, late € 450</li><li>Non Member Delegate: early € 900</li></ul>'
+            '<p>Gala dinner € 95</p></body></html>')
+    answer = ('{"tiers": ['
+              '{"label": "Symposium ticket · EADV Member · Early", "amount_text": "€ 300"},'
+              '{"label": "Symposium ticket · EADV Member · Late", "amount_text": "€ 450"},'
+              '{"label": "Symposium ticket · Non Member Delegate · Early", "amount_text": "€ 900"},'
+              '{"label": "Symposium ticket · EADV Member · Onsite", "amount_text": "€ 500"},'
+              '{"label": "Gala dinner", "amount_text": "€ 95"},'
+              '{"label": "Student", "amount_text": "€ 900"}]}')
+    monkeypatch.setattr(P, "_AI", [lambda prompt: answer])
+    res = read_prices(_ai_map(), "<html></html>", "https://eadv.org/symposium", fetch=lambda u: (u, page),
+                      event={"conference_name": "EADV Symposium 2027", "start_date": "2027-05-20"})
+    assert res.complete, res.notes
+    got = sorted((t["tier_label"], t["price_gbp"]) for t in res.tiers)
+    assert got == [("Symposium ticket · EADV Member · Early", 300.0), ("Symposium ticket · EADV Member · Late", 450.0),
+                   ("Symposium ticket · Non Member Delegate · Early", 900.0)]
+    assert "3 dropped" in " ".join(res.notes)
+
+
+def test_ai_is_not_asked_without_the_map_setting(monkeypatch):
+    from extractors import pricing_step as P
+    monkeypatch.setattr(P, "_AI", [lambda prompt: pytest.fail("AI asked")])
+    page = '<html><body><p>The course costs £250 for members.</p></body></html>'
+    res = read_prices(PricingMap(location="page"), page, "https://x.org/e")
+    assert not res.complete

@@ -35,6 +35,7 @@ class PriceRead:
     complete: bool = False
     pages: list = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
+    event: dict = field(default_factory=dict, repr=False)
 
     def summary(self) -> dict:
         return {"location": self.location, "complete": self.complete, "tiers": len(self.tiers),
@@ -406,6 +407,82 @@ def _image_tiers(part: str, base_url: str, pmap: PricingMap, vision_read=None) -
     return tiers
 
 
+_AI = [None]              # tests put a stand-in AI reader here
+AI_TEXT_LIMIT = 15_000
+_AI_PROMPT = """You read a conference web page and list its REGISTRATION TICKET prices.
+Event: {event}
+Return ONLY JSON: {{"tiers": [{{"label": "...", "amount_text": "...", "early_bird_deadline": "YYYY-MM-DD or null"}}]}}
+Rules:
+- Only prices a delegate pays to attend this event (member / non-member / student / day ticket / virtual, with early / standard / late / onsite rates).
+- NOT: hotels, dinners, social events, exhibitors, sponsors, press, membership, refunds, deposits, travel, workshops sold as extras, other events.
+- label: "<table or ticket title> · <category> · <rate period>", using only words printed on the page; leave out parts the page does not give.
+- amount_text: copy the amount EXACTLY as printed, with its currency symbol or code (e.g. "€ 300", "£1,365.00", "USD 850").
+- If the page shows no ticket prices, return {{"tiers": []}}.
+PAGE TEXT:
+{text}"""
+
+
+def _ai_call(prompt: str) -> str:
+    import llm_client
+    from vision import _client_get
+    resp = llm_client.chat_completion(_client_get(), chain="text", messages=[{"role": "user", "content": prompt}],
+                                      max_tokens=3000, temperature=0)
+    return resp.choices[0].message.content or ""
+
+
+def _squash(t: str) -> str:
+    return re.sub(r"\s+", " ", (t or "").replace("\u00a0", " ")).strip().lower()
+
+
+def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List[dict]:
+    """Last resort when the rules read nothing at the mapped place: an AI lists the ticket prices of that page's text.
+    Kept only when (1) the amount appears on the page exactly as the AI copied it, with a currency, (2) a word of its
+    label appears within 300 characters of that amount, (3) the label is not a non-ticket charge. Never raises."""
+    if not pmap.ai:
+        return []
+    try:
+        import json
+        import money
+        import fee_rules
+        import evidence as _ev
+        text = _ev.text_from_html(part or "")
+        if not text.strip():
+            return []
+        page = _squash(text)
+        ev = res.event or {}
+        prompt = _AI_PROMPT.format(event=f"{ev.get('conference_name') or '?'} ({ev.get('start_date') or 'date unknown'})",
+                                   text=text[:AI_TEXT_LIMIT])
+        raw = (ai_call or _ai_call)(prompt)
+        m = re.search(r"\{.*\}", raw or "", re.S)
+        items = (json.loads(m.group(0)).get("tiers") if m else None) or []
+    except Exception as e:  # noqa: BLE001
+        res.notes.append(f"ai reader failed: {type(e).__name__}")
+        return []
+    out, dropped = [], 0
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        label = re.sub(r"\s+", " ", str(it.get("label") or "")).strip(" ·")
+        amount_text = re.sub(r"\s+", " ", str(it.get("amount_text") or "")).strip()
+        at = _squash(amount_text)
+        pos = page.find(at) if at else -1
+        found = [x for x in money.find_amounts(amount_text, context=amount_text) if x.high is None]
+        cur = (found[0].currency if found and found[0].currency else pmap.default_currency) if len(found) == 1 else None
+        words = [w for w in re.findall(r"[a-z]{3,}", label.lower()) if w not in _STOP]
+        near = page[max(0, pos - 300): pos + len(at) + 300] if pos >= 0 else ""
+        if (not label or pos < 0 or not cur or not words or not any(re.search(rf"\b{re.escape(w)}", near) for w in words)
+                or fee_rules.deny_reason(label, amount=found[0].amount)):
+            dropped += 1
+            continue
+        dl = it.get("early_bird_deadline")
+        dl = dl if isinstance(dl, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", dl) and dl in text else None
+        out.append({"tier_label": label[:120], "price_gbp": found[0].amount, "currency": cur,
+                    "is_early_bird": bool(re.search(r"(?i)early", label)), "early_bird_deadline": dl,
+                    "_from_ai": True})
+    res.notes.append(f"ai reader: {len(out)} price(s) kept, {dropped} dropped by the on-page checks")
+    return out
+
+
 def _raw(part: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
     part = _apply_currency_marks(part, pmap)
     if pmap.layout == "data":
@@ -469,7 +546,7 @@ def _finish(tiers: List[dict], pmap: PricingMap, url: str, identity: str) -> Lis
 def read_prices(pmap: PricingMap, page_html: Optional[str], page_url: str,
                 fetch: Optional[Callable[[str], Optional[str]]] = None, event: Optional[dict] = None) -> PriceRead:
     """`event` (conference_name, start_date, end_date) is needed only to accept an outside booking page."""
-    res = PriceRead(location=getattr(pmap, "location", "?"))
+    res = PriceRead(location=getattr(pmap, "location", "?"), event=dict(event or {}))
     try:
         _read(pmap, page_html or "", page_url or "", fetch or _default_fetch, res)
         if not res.complete and (pmap.booking_link_texts or pmap.location == "booking_page") and page_html:
@@ -565,7 +642,7 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
         return
     part = _drop_hidden(body)
     raw = (_tables(_apply_currency_marks(part, pmap), pmap) or _lines(_apply_currency_marks(part, pmap), pmap)
-           or _image_tiers(part, final, pmap, _VISION[0]))
+           or _image_tiers(part, final, pmap, _VISION[0]) or _ai_tiers(part, pmap, res, _AI[0]))
     tiers = _finish(raw, pmap, final, "strong")
     if not tiers:
         res.notes.append(f"no prices parsed on booking page {final}")
@@ -587,8 +664,8 @@ def _read_own_page(pmap: PricingMap, html: str, url: str, res: PriceRead, use_se
         # a mapped section is read whole (a tab panel and its own accordion boxes are hidden until clicked);
         # elsewhere content a reader does not see is dropped (EURETINA's stale hidden fee table)
         part = _drop_hidden(part)
-    res.tiers = _finish(_raw(part, pmap, bool(section)) or _image_tiers(part, url, pmap, _VISION[0]), pmap, url,
-                        "own_page")
+    res.tiers = _finish(_raw(part, pmap, bool(section)) or _image_tiers(part, url, pmap, _VISION[0])
+                        or _ai_tiers(part, pmap, res, _AI[0]), pmap, url, "own_page")
     res.complete = True
     return True
 
@@ -610,8 +687,8 @@ def _read_fee_page(pmap: PricingMap, target: str, got, res: PriceRead) -> bool:
             return False
     else:
         part = _drop_hidden(part)
-    res.tiers = _finish(_raw(part, pmap, bool(pmap.section)) or _image_tiers(part, final, pmap, _VISION[0]), pmap,
-                        target, "strong")
+    res.tiers = _finish(_raw(part, pmap, bool(pmap.section)) or _image_tiers(part, final, pmap, _VISION[0])
+                        or _ai_tiers(part, pmap, res, _AI[0]), pmap, target, "strong")
     res.complete = True
     try:
         import evidence as _ev

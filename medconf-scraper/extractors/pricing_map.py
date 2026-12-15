@@ -52,6 +52,9 @@ class PricingMap:
     # fee tables published as PICTURES: when the mapped place has no text prices, its fee images are read by the vision
     # model (location='image' means the same on the event page). Only images inside the mapped place are sent.
     images: bool = False
+    # last resort: when the mapped place has no prices the rules can read, an AI reads that page's text. Every price it
+    # gives must appear on the page (amount as printed, label words nearby) and pass the non-ticket deny list
+    ai: bool = False
 
     def __post_init__(self):
         if self.location not in LOCATIONS:
