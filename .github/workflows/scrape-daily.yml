@@ -25,12 +25,6 @@ on:
         description: 'Quarantine run id for this run (QUARANTINE_RUN_ID), e.g. recheck-20261211; empty = the default scraper-<date>'
         type: string
         default: ''
-      # Test run of a hand-picked set of sources (owner 2026-12-15, pricing-map pilot): only group A's job does any work, and it
-      # scrapes exactly these ids (digits and commas only); every other group skips all its steps. Empty = the normal groups.
-      sources:
-        description: 'Test run: scrape ONLY these source ids, e.g. 17,86,21,30,41,26 (empty = every group as normal)'
-        type: string
-        default: ''
 
 # One scrape run at a time (2026-12-11): a manual --recheck-all run takes hours and the scraper's own tier replace is not
 # compare-and-swap, so a scheduled run must queue behind it instead of overlapping it. Never cancel a running scrape.
@@ -185,11 +179,9 @@ jobs:
 
     steps:
       - name: Check out repository
-        if: ${{ !inputs.sources || matrix.group == 'A' }}
         uses: actions/checkout@v4
 
       - name: Set up Python 3.11
-        if: ${{ !inputs.sources || matrix.group == 'A' }}
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -197,18 +189,15 @@ jobs:
           cache-dependency-path: medconf-scraper/requirements.txt
 
       - name: Install Python dependencies
-        if: ${{ !inputs.sources || matrix.group == 'A' }}
         working-directory: medconf-scraper
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Install Playwright Chromium
-        if: ${{ !inputs.sources || matrix.group == 'A' }}
         run: python -m playwright install --with-deps chromium
 
       - name: Scrape group ${{ matrix.group }} (${{ matrix.source_names }})
-        if: ${{ !inputs.sources || matrix.group == 'A' }}
         working-directory: medconf-scraper
         env:
           KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
@@ -244,21 +233,10 @@ jobs:
           QUARANTINE_DAYS: '90'
           # Manual dispatch only (empty on schedule / plain dispatch = unset, database.py strips and falls back to its default).
           QUARANTINE_RUN_ID: ${{ inputs.run_id }}
-          # Test-run source list from the dispatch form (empty on schedule); passed through env, never pasted into the script.
-          ONLY_SOURCES: ${{ inputs.sources }}
-        run: |
-          IDS="${{ matrix.source_ids }}"
-          if [ -n "$ONLY_SOURCES" ]; then
-            if ! printf '%s' "$ONLY_SOURCES" | grep -Eq '^[0-9]+(,[0-9]+)*$'; then
-              echo "::error::sources must be ids separated by commas, e.g. 17,86,21"; exit 1
-            fi
-            IDS="$ONLY_SOURCES"
-            echo "Test run: only sources $IDS"
-          fi
-          python main.py --run-now --sources "$IDS"${{ inputs.recheck_all && ' --recheck-all' || '' }}
+        run: python main.py --run-now --sources "${{ matrix.source_ids }}"${{ inputs.recheck_all && ' --recheck-all' || '' }}
 
       - name: Upload scraper logs as build artifact
-        if: ${{ always() && (!inputs.sources || matrix.group == 'A') }}    # upload even when the scrape step fails
+        if: always()    # upload even when the scrape step fails
         uses: actions/upload-artifact@v4
         with:
           name: log-group-${{ matrix.group }}-${{ github.run_id }}
