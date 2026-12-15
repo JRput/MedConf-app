@@ -12,3 +12,9 @@ Sheets made with `tools/pricing_signoff.py --source N --limit 40` on the live si
 | 26 RCPath | 40 | 3 | 0 | 0 | 0 | 37 | "Registration Fees" section not found on 37 pages (known from research). 3 matched. |
 
 No price was read wrongly: there is no 'changed' row, and every 'new' price checked is a real ticket.
+
+## Re-run after main 0ad452c, 919196b, 616ecd5 (19:10)
+
+- RCPE (30): 73 same, 0 new, 0 changed, 0 gone, 7 incomplete (diploma ceremonies and two "Modern Medicine" pages with no Fees section). Clean.
+- ESMO (17): 40 events, 8 read complete, 32 incomplete (no fee table on most smaller meetings). Raw verdicts 0 same / 164 new / 0 changed / 153 gone, but this is label order only ("ESMO Member · Early registration" vs stored "Early registration · ESMO Member"): per event the price sets are identical for 883, 884, 887, 890, 891, 893. Sarcoma 2027 (889): stored set is garbled (e.g. "registration fee - Early" EUR 50); the new 27 prices match the live table. Antibody-drug conjugates (1138): incomplete, kept.
+- ESMO Summit Africa 2027 (886): WRONG. The rand table has two cells in the first column (deadline + date) and one price column shared by Nurses / Radiographers / Students, so columns shift. The new way read only 4 prices (ZAR 1,050 / 1,050 / 1,450 / 950, the last column) labelled by deadline. Live values: Members R 2200 / 2500 / 2650 / 1750, In training R 2000 / 2200 / 2500 / 1250, Non-members R 2650 / 2850 / 3000 / 1750, Nurses / Radiographers / Students R 1050 / 1050 / 1450 / 950. ESMO stays compare-only.

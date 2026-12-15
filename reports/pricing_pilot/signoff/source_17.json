@@ -4,172 +4,334 @@
   "name": "ESMO Immuno-Oncology & Advanced Therapies Congress 2026",
   "url": "https://www.esmo.org/meeting-calendar/esmo-immuno-oncology-advanced-therapies-congress-2026",
   "start": "2026-12-14",
-  "outcome": "read incomplete: stored prices kept",
+  "outcome": "read complete",
   "notes": [
-   "no prices parsed at the mapped subpage; stored prices kept"
+   "read 27 price(s) from subpage"
   ],
   "rows": [
    [
+    "ESMO Member \u00b7 Early registration",
+    "",
+    "EUR 495.00",
+    "new"
+   ],
+   [
+    "ESMO Member \u00b7 Late registration",
+    "",
+    "EUR 585.00",
+    "new"
+   ],
+   [
+    "ESMO Member \u00b7 Full registration",
+    "",
+    "EUR 745.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Early registration",
+    "",
+    "EUR 780.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Late registration",
+    "",
+    "EUR 860.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Full registration",
+    "",
+    "EUR 950.00",
+    "new"
+   ],
+   [
+    "ESMO Member Developing Countries \u00b7 Early registration",
+    "",
+    "EUR 240.00",
+    "new"
+   ],
+   [
+    "ESMO Member Developing Countries \u00b7 Late registration",
+    "",
+    "EUR 270.00",
+    "new"
+   ],
+   [
+    "ESMO Member Developing Countries \u00b7 Full registration",
+    "",
+    "EUR 375.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Early registration",
+    "",
+    "EUR 240.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Late registration",
+    "",
+    "EUR 270.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Full registration",
+    "",
+    "EUR 310.00",
+    "new"
+   ],
+   [
+    "ESMO Member Undergraduate Student \u00b7 Early registration",
+    "",
+    "EUR 205.00",
+    "new"
+   ],
+   [
+    "ESMO Member Undergraduate Student \u00b7 Late registration",
+    "",
+    "EUR 235.00",
+    "new"
+   ],
+   [
+    "ESMO Member Undergraduate Student \u00b7 Full registration",
+    "",
+    "EUR 275.00",
+    "new"
+   ],
+   [
+    "ESMO Member Nurse \u00b7 Early registration",
+    "",
+    "EUR 220.00",
+    "new"
+   ],
+   [
+    "ESMO Member Nurse \u00b7 Late registration",
+    "",
+    "EUR 250.00",
+    "new"
+   ],
+   [
+    "ESMO Member Nurse \u00b7 Full registration",
+    "",
+    "EUR 290.00",
+    "new"
+   ],
+   [
+    "ESMO Member Patient Advocate \u00b7 Early registration",
+    "",
+    "EUR 205.00",
+    "new"
+   ],
+   [
+    "ESMO Member Patient Advocate \u00b7 Late registration",
+    "",
+    "EUR 235.00",
+    "new"
+   ],
+   [
+    "ESMO Member Patient Advocate \u00b7 Full registration",
+    "",
+    "EUR 275.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Early registration",
+    "",
+    "EUR 750.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Late registration",
+    "",
+    "EUR 865.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Full registration",
+    "",
+    "EUR 970.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Early registration",
+    "",
+    "EUR 1,040.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Late registration",
+    "",
+    "EUR 1,150.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Full registration",
+    "",
+    "EUR 1,270.00",
+    "new"
+   ],
+   [
     "Early registration \u00b7 ESMO Member",
     "EUR 495.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member",
     "EUR 585.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member",
     "EUR 745.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Industry",
     "EUR 780.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Industry",
     "EUR 860.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Industry",
     "EUR 950.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Developing Countries",
     "EUR 240.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Developing Countries",
     "EUR 270.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Developing Countries",
     "EUR 375.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member in Training",
     "EUR 240.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member in Training",
     "EUR 270.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member in Training",
     "EUR 310.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Undergraduate Student",
     "EUR 205.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Undergraduate Student",
     "EUR 235.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Undergraduate Student",
     "EUR 275.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Nurse",
     "EUR 220.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Nurse",
     "EUR 250.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Nurse",
     "EUR 290.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Patient Advocate",
     "EUR 205.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Patient Advocate",
     "EUR 235.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Patient Advocate",
     "EUR 275.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 Non-Member Academia & Other (non-Industry)",
     "EUR 750.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 Non-Member Academia & Other (non-Industry)",
     "EUR 865.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 Non-Member Academia & Other (non-Industry)",
     "EUR 970.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 Non-Member Industry",
     "EUR 1,040.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 Non-Member Industry",
     "EUR 1,150.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 Non-Member Industry",
     "EUR 1,270.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ]
   ]
  },
@@ -180,7 +342,8 @@
   "start": "2027-01-10",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hr-her2-metastatic-breast-cancer-molecular-testing-treatment-selection-and-sequencing-2027-istanbul/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hr-her2-metastatic-breast-cancer-molecular-testing-treatment-selection-and-sequencing-2027-istanbul/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -191,7 +354,8 @@
   "start": "2027-01-13",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-hong-kong-sar/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-hong-kong-sar/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -200,106 +364,202 @@
   "name": "ESMO Genitourinary Cancers Asia 2027",
   "url": "https://www.esmo.org/meeting-calendar/esmo-genitourinary-cancers-asia-2027",
   "start": "2027-01-15",
-  "outcome": "read incomplete: stored prices kept",
+  "outcome": "read complete",
   "notes": [
-   "no prices parsed at the mapped subpage; stored prices kept"
+   "read 16 price(s) from subpage"
   ],
   "rows": [
    [
+    "ESMO Member \u00b7 Early registration fee",
+    "",
+    "HKD 4,500.00",
+    "new"
+   ],
+   [
+    "ESMO Member \u00b7 Late registration fee",
+    "",
+    "HKD 5,350.00",
+    "new"
+   ],
+   [
+    "ESMO Member \u00b7 Full registration fee",
+    "",
+    "HKD 6,100.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Early registration fee",
+    "",
+    "HKD 7,105.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Late registration fee",
+    "",
+    "HKD 7,885.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Full registration fee",
+    "",
+    "HKD 8,795.00",
+    "new"
+   ],
+   [
+    "ESMO Member Developing Countries \u00b7 Early registration fee",
+    "",
+    "HKD 2,230.00",
+    "new"
+   ],
+   [
+    "ESMO Member Developing Countries \u00b7 Late registration fee",
+    "",
+    "HKD 2,500.00",
+    "new"
+   ],
+   [
+    "ESMO Member Developing Countries \u00b7 Full registration fee",
+    "",
+    "HKD 3,040.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Full registration fee",
+    "",
+    "HKD 2,860.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Early registration fee",
+    "",
+    "HKD 6,760.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Late registration fee",
+    "",
+    "HKD 7,885.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Full registration fee",
+    "",
+    "HKD 8,825.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Early registration fee",
+    "",
+    "HKD 9,480.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Late registration fee",
+    "",
+    "HKD 10,520.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Full registration fee",
+    "",
+    "HKD 11,735.00",
+    "new"
+   ],
+   [
     "Early registration \u00b7 ESMO Member",
     "HKD 4,500.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member",
     "HKD 5,350.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member",
     "HKD 6,100.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Industry",
     "HKD 7,105.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Industry",
     "HKD 7,885.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Industry",
     "HKD 8,795.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Developing Countries",
     "HKD 2,230.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Developing Countries",
     "HKD 2,500.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Developing Countries",
     "HKD 3,040.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "ESMO Member in Training HKD 2, 230.00 HKD 2, 500.00",
     "HKD 2,860.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 Non-Member Academia & Other (non-Industry)",
     "HKD 6,760.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 Non-Member Academia & Other (non-Industry)",
     "HKD 7,885.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 Non-Member Academia & Other (non-Industry)",
     "HKD 8,825.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 Non-Member Industry",
     "HKD 9,480.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 Non-Member Industry",
     "HKD 10,520.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 Non-Member Industry",
     "HKD 11,735.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ]
   ]
  },
@@ -310,7 +570,8 @@
   "start": "2027-01-18",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-optimising-long-term-outcomes-in-advanced-metastatic-egfr-mutated-nsclc-2027-singapore/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-optimising-long-term-outcomes-in-advanced-metastatic-egfr-mutated-nsclc-2027-singapore/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -321,18 +582,8 @@
   "start": "2027-01-20",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-non-pharmacological-interventions-in-oncology-care-2027/registration could not be read"
-  ],
-  "rows": []
- },
- {
-  "id": 2039,
-  "name": "ESMO Guidelines: Real World Cases \u2013 Webinar Series: Early Breast Cancer 2027",
-  "url": "https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-series-early-breast-cancer-2027",
-  "start": "2027-01-27",
-  "outcome": "read incomplete: stored prices kept",
-  "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-series-early-breast-cancer-2027/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-non-pharmacological-interventions-in-oncology-care-2027/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -343,7 +594,20 @@
   "start": "2027-01-27",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-early-breast-cancer-2027/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-early-breast-cancer-2027/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2039,
+  "name": "ESMO Guidelines: Real World Cases \u2013 Webinar Series: Early Breast Cancer 2027",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-series-early-breast-cancer-2027",
+  "start": "2027-01-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-series-early-breast-cancer-2027/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -354,7 +618,8 @@
   "start": "2027-02-03",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-pancreatic-cancer-targeting-the-undruggable-kras-and-beyond-2027/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-pancreatic-cancer-targeting-the-undruggable-kras-and-beyond-2027/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -365,7 +630,8 @@
   "start": "2027-02-04",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -376,7 +642,8 @@
   "start": "2027-02-04",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -385,129 +652,263 @@
   "name": "ESMO Summit Africa 2027",
   "url": "https://www.esmo.org/meeting-calendar/esmo-summit-africa-2027",
   "start": "2027-02-05",
-  "outcome": "read incomplete: stored prices kept",
+  "outcome": "read complete",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-summit-africa-2027/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-summit-africa-2027/registration does not exist; read the event page",
+   "read 4 price(s) from subpage"
   ],
-  "rows": []
+  "rows": [
+   [
+    "Registration \u00b7 Early registration: up to 14 December 2026",
+    "",
+    "ZAR 1,050.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Late registration: up to 30 January 2027",
+    "",
+    "ZAR 1,050.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 On-site registration",
+    "",
+    "ZAR 1,450.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Individual day Registration",
+    "",
+    "ZAR 950.00",
+    "new"
+   ]
+  ]
  },
  {
   "id": 887,
   "name": "ESMO Targeted Anticancer Therapies Congress 2027",
   "url": "https://www.esmo.org/meeting-calendar/esmo-targeted-anticancer-therapies-congress-2027",
   "start": "2027-02-22",
-  "outcome": "read incomplete: stored prices kept",
+  "outcome": "read complete",
   "notes": [
-   "no prices parsed at the mapped subpage; stored prices kept"
+   "read 18 price(s) from subpage"
   ],
   "rows": [
    [
+    "ESMO Member \u00b7 Early registration",
+    "",
+    "EUR 510.00",
+    "new"
+   ],
+   [
+    "ESMO Member \u00b7 Late registration",
+    "",
+    "EUR 600.00",
+    "new"
+   ],
+   [
+    "ESMO Member \u00b7 Full registration",
+    "",
+    "EUR 680.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Early registration",
+    "",
+    "EUR 800.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Late registration",
+    "",
+    "EUR 890.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Full registration",
+    "",
+    "EUR 980.00",
+    "new"
+   ],
+   [
+    "ESMO Member from Developing Countries \u00b7 Early registration",
+    "",
+    "EUR 245.00",
+    "new"
+   ],
+   [
+    "ESMO Member from Developing Countries \u00b7 Late registration",
+    "",
+    "EUR 275.00",
+    "new"
+   ],
+   [
+    "ESMO Member from Developing Countries \u00b7 Full registration",
+    "",
+    "EUR 340.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Early registration",
+    "",
+    "EUR 245.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Late registration",
+    "",
+    "EUR 275.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Full registration",
+    "",
+    "EUR 315.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & other non-industry* \u00b7 Early registration",
+    "",
+    "EUR 770.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & other non-industry* \u00b7 Late registration",
+    "",
+    "EUR 890.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & other non-industry* \u00b7 Full registration",
+    "",
+    "EUR 990.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Early registration",
+    "",
+    "EUR 1,070.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Late registration",
+    "",
+    "EUR 1,190.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Full registration",
+    "",
+    "EUR 1,310.00",
+    "new"
+   ],
+   [
     "Early registration \u00b7 ESMO Member",
     "EUR 510.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member",
     "EUR 600.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member",
     "EUR 680.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Industry",
     "EUR 800.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Industry",
     "EUR 890.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Industry",
     "EUR 980.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member from Developing Countries",
     "EUR 245.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member from Developing Countries",
     "EUR 275.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member from Developing Countries",
     "EUR 340.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member in Training",
     "EUR 245.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member in Training",
     "EUR 275.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member in Training",
     "EUR 315.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 Non-Member Academia & other non-industry",
     "EUR 770.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 Non-Member Academia & other non-industry",
     "EUR 890.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 Non-Member Academia & other non-industry",
     "EUR 990.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 Non-Member Industry",
     "EUR 1,070.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 Non-Member Industry",
     "EUR 1,190.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 Non-Member Industry",
     "EUR 1,310.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ]
   ]
  },
@@ -518,7 +919,8 @@
   "start": "2027-02-24",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-non-small-cell-lung-cancer-2027-helsinki/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-non-small-cell-lung-cancer-2027-helsinki/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -529,7 +931,8 @@
   "start": "2027-03-02",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-sarcomas-2027-lugano/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-sarcomas-2027-lugano/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -540,7 +943,8 @@
   "start": "2027-03-03",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-oesophageal-cancer-precision-in-radiotherapy-surgery-and-systemic-therapy-2027/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-oesophageal-cancer-precision-in-radiotherapy-surgery-and-systemic-therapy-2027/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -549,262 +953,292 @@
   "name": "ESMO Sarcoma and Rare Cancers Congress 2027",
   "url": "https://www.esmo.org/meeting-calendar/esmo-sarcoma-and-rare-cancers-congress-2027",
   "start": "2027-03-04",
-  "outcome": "read incomplete: stored prices kept",
+  "outcome": "read complete",
   "notes": [
-   "no prices parsed at the mapped subpage; stored prices kept"
+   "read 27 price(s) from subpage"
   ],
   "rows": [
    [
-    "Registration fee \u2014 Early registration",
+    "ESMO Member \u00b7 Early registration",
+    "",
     "EUR 310.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "Registration fee \u2014 Late registration",
+    "ESMO Member \u00b7 Late registration",
+    "",
     "EUR 440.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "Registration fee \u2014 Full registration",
+    "ESMO Member \u00b7 Full registration",
+    "",
     "EUR 590.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "Registration fee",
+    "ESMO Member Industry \u00b7 Early registration",
+    "",
     "EUR 355.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member \u2014 Early registration",
-    "EUR 310.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "ESMO Member \u2014 Late registration",
-    "EUR 440.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "ESMO Member \u2014 Full registration",
-    "EUR 590.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "ESMO Member",
-    "EUR 355.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "ESMO Member \u2014 Early registration",
-    "EUR 355.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "ESMO Member \u2014 Late registration",
+    "ESMO Member Industry \u00b7 Late registration",
+    "",
     "EUR 485.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member \u2014 Full registration",
+    "ESMO Member Industry \u00b7 Full registration",
+    "",
     "EUR 620.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member",
+    "ESMO Member from Developing Countries \u00b7 Early registration",
+    "",
     "EUR 125.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member \u2014 Early registration",
-    "EUR 125.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "ESMO Member \u2014 Late registration",
+    "ESMO Member from Developing Countries \u00b7 Late registration",
+    "",
     "EUR 160.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member \u2014 Full registration",
+    "ESMO Member from Developing Countries \u00b7 Full registration",
+    "",
     "EUR 295.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member in Training \u2014 Early registration",
+    "ESMO Member in Training \u00b7 Early registration",
+    "",
     "EUR 125.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member in Training \u2014 Late registration",
+    "ESMO Member in Training \u00b7 Late registration",
+    "",
     "EUR 160.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member in Training \u2014 Full registration",
+    "ESMO Member in Training \u00b7 Full registration",
+    "",
     "EUR 210.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member in Training",
+    "ESMO Member Undergraduate Student \u00b7 Early registration",
+    "",
     "EUR 90.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member \u2014 Early registration",
-    "EUR 90.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "ESMO Member \u2014 Late registration",
+    "ESMO Member Undergraduate Student \u00b7 Late registration",
+    "",
     "EUR 125.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member \u2014 Full registration",
+    "ESMO Member Undergraduate Student \u00b7 Full registration",
+    "",
     "EUR 170.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member",
+    "ESMO Member Nurse \u00b7 Early registration",
+    "",
     "EUR 105.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member \u2014 Early registration",
-    "EUR 105.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "ESMO Member \u2014 Late registration",
+    "ESMO Member Nurse \u00b7 Late registration",
+    "",
     "EUR 140.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member \u2014 Full registration",
+    "ESMO Member Nurse \u00b7 Full registration",
+    "",
     "EUR 185.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member",
+    "ESMO Member Patient Advocate \u00b7 Early registration",
+    "",
     "EUR 90.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "ESMO Member",
-    "EUR 395.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Patient Advocate \u2014 Early registration",
-    "EUR 90.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Patient Advocate \u2014 Late registration",
+    "ESMO Member Patient Advocate \u00b7 Late registration",
+    "",
     "EUR 125.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "Patient Advocate \u2014 Full registration",
+    "ESMO Member Patient Advocate \u00b7 Full registration",
+    "",
     "EUR 170.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "Patient Advocate",
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Early registration",
+    "",
     "EUR 395.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "Non-Member \u2014 Early registration",
-    "EUR 395.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Non-Member \u2014 Late registration",
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Late registration",
+    "",
     "EUR 550.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "Non-Member \u2014 Full registration",
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Full registration",
+    "",
     "EUR 730.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "Non-Member",
+    "Non-Member Industry** \u00b7 Early registration",
+    "",
     "EUR 475.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "Non-Member \u2014 Early registration",
-    "EUR 475.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Non-Member \u2014 Late registration",
+    "Non-Member Industry** \u00b7 Late registration",
+    "",
     "EUR 645.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
-    "Non-Member \u2014 Full registration",
+    "Non-Member Industry** \u00b7 Full registration",
+    "",
     "EUR 825.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "registration fee \u2014 Early registration",
-    "EUR 90.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "registration fee \u2014 Late registration",
-    "EUR 300.00",
-    "(kept)",
-    "kept"
+    "new"
    ],
    [
     "registration fee \u2014 Early registration",
     "EUR 50.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
+   ],
+   [
+    "registration fee \u2014 Late registration",
+    "EUR 300.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration fee \u2014 Full registration",
+    "EUR 590.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration fee",
+    "EUR 355.00",
+    "",
+    "gone"
+   ],
+   [
+    "ESMO Member \u2014 Early registration",
+    "EUR 105.00",
+    "",
+    "gone"
+   ],
+   [
+    "ESMO Member \u2014 Late registration",
+    "EUR 140.00",
+    "",
+    "gone"
+   ],
+   [
+    "ESMO Member \u2014 Full registration",
+    "EUR 185.00",
+    "",
+    "gone"
+   ],
+   [
+    "ESMO Member",
+    "EUR 395.00",
+    "",
+    "gone"
+   ],
+   [
+    "ESMO Member in Training \u2014 Early registration",
+    "EUR 125.00",
+    "",
+    "gone"
+   ],
+   [
+    "ESMO Member in Training \u2014 Late registration",
+    "EUR 160.00",
+    "",
+    "gone"
+   ],
+   [
+    "ESMO Member in Training \u2014 Full registration",
+    "EUR 210.00",
+    "",
+    "gone"
+   ],
+   [
+    "ESMO Member in Training",
+    "EUR 90.00",
+    "",
+    "gone"
+   ],
+   [
+    "Patient Advocate \u2014 Early registration",
+    "EUR 90.00",
+    "",
+    "gone"
+   ],
+   [
+    "Patient Advocate \u2014 Late registration",
+    "EUR 125.00",
+    "",
+    "gone"
+   ],
+   [
+    "Patient Advocate \u2014 Full registration",
+    "EUR 170.00",
+    "",
+    "gone"
+   ],
+   [
+    "Patient Advocate",
+    "EUR 395.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Member \u2014 Early registration",
+    "EUR 475.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Member \u2014 Late registration",
+    "EUR 645.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Member \u2014 Full registration",
+    "EUR 825.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Member",
+    "EUR 475.00",
+    "",
+    "gone"
    ]
   ]
  },
@@ -813,118 +1247,226 @@
   "name": "ESMO Novel Cancer Therapies 2027",
   "url": "https://www.esmo.org/meeting-calendar/esmo-novel-cancer-therapies-2027",
   "start": "2027-03-08",
-  "outcome": "read incomplete: stored prices kept",
+  "outcome": "read complete",
   "notes": [
-   "no prices parsed at the mapped subpage; stored prices kept"
+   "read 18 price(s) from subpage"
   ],
   "rows": [
    [
+    "ESMO Member \u00b7 Early registration fee",
+    "",
+    "EUR 300.00",
+    "new"
+   ],
+   [
+    "ESMO Member \u00b7 Late registration fee",
+    "",
+    "EUR 430.00",
+    "new"
+   ],
+   [
+    "ESMO Member \u00b7 Full registration fee",
+    "",
+    "EUR 580.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Early registration fee",
+    "",
+    "EUR 345.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Late registration fee",
+    "",
+    "EUR 475.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Full registration fee",
+    "",
+    "EUR 610.00",
+    "new"
+   ],
+   [
+    "ESMO Member Developing Countries \u00b7 Early registration fee",
+    "",
+    "EUR 120.00",
+    "new"
+   ],
+   [
+    "ESMO Member Developing Countries \u00b7 Late registration fee",
+    "",
+    "EUR 150.00",
+    "new"
+   ],
+   [
+    "ESMO Member Developing Countries \u00b7 Full registration fee",
+    "",
+    "EUR 290.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Early registration fee",
+    "",
+    "EUR 120.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Late registration fee",
+    "",
+    "EUR 150.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Full registration fee",
+    "",
+    "EUR 200.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Early registration fee",
+    "",
+    "EUR 380.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Late registration fee",
+    "",
+    "EUR 540.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Full registration fee",
+    "",
+    "EUR 720.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Early registration fee",
+    "",
+    "EUR 460.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Late registration fee",
+    "",
+    "EUR 630.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Full registration fee",
+    "",
+    "EUR 810.00",
+    "new"
+   ],
+   [
     "Early registration \u00b7 ESMO Member",
     "EUR 300.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member",
     "EUR 430.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member",
     "EUR 580.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Industry",
     "EUR 345.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Industry",
     "EUR 475.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Industry",
     "EUR 610.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Developing Countries",
     "EUR 120.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Developing Countries",
     "EUR 150.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Developing Countries",
     "EUR 290.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member in Training",
     "EUR 120.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member in Training",
     "EUR 150.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member in Training",
     "EUR 200.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 Non-Member Academia & Other (non-Industry)",
     "EUR 380.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 Non-Member Academia & Other (non-Industry)",
     "EUR 540.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 Non-Member Academia & Other (non-Industry)",
     "EUR 720.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 Non-Member Industry",
     "EUR 460.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 Non-Member Industry",
     "EUR 630.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 Non-Member Industry",
     "EUR 810.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ]
   ]
  },
@@ -935,7 +1477,8 @@
   "start": "2027-03-10",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-the-christie-preceptorship-on-lung-cancer-2027-manchester/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-the-christie-preceptorship-on-lung-cancer-2027-manchester/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -946,7 +1489,8 @@
   "start": "2027-03-11",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-antibody-drug-conjugates-2027-lugano/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-antibody-drug-conjugates-2027-lugano/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": [
    [
@@ -1132,189 +1676,352 @@
   ]
  },
  {
+  "id": 891,
+  "name": "European Lung Cancer Congress 2027",
+  "url": "https://www.esmo.org/meeting-calendar/european-lung-cancer-congress-2027",
+  "start": "2027-03-17",
+  "outcome": "read complete",
+  "notes": [
+   "read 27 price(s) from subpage"
+  ],
+  "rows": [
+   [
+    "ESMO / IASLC / ESTS / ESTRO Member \u00b7 Early registration",
+    "",
+    "EUR 360.00",
+    "new"
+   ],
+   [
+    "ESMO / IASLC / ESTS / ESTRO Member \u00b7 Late registration",
+    "",
+    "EUR 505.00",
+    "new"
+   ],
+   [
+    "ESMO / IASLC / ESTS / ESTRO Member \u00b7 Full registration",
+    "",
+    "EUR 765.00",
+    "new"
+   ],
+   [
+    "ESMO / IASLC / ESTS / ESTRO Member Industry \u00b7 Early registration",
+    "",
+    "EUR 555.00",
+    "new"
+   ],
+   [
+    "ESMO / IASLC / ESTS / ESTRO Member Industry \u00b7 Late registration",
+    "",
+    "EUR 740.00",
+    "new"
+   ],
+   [
+    "ESMO / IASLC / ESTS / ESTRO Member Industry \u00b7 Full registration",
+    "",
+    "EUR 845.00",
+    "new"
+   ],
+   [
+    "ESMO / IASLC / ESTS / ESTRO Member Developing Countries \u00b7 Early registration",
+    "",
+    "EUR 150.00",
+    "new"
+   ],
+   [
+    "ESMO / IASLC / ESTS / ESTRO Member Developing Countries \u00b7 Late registration",
+    "",
+    "EUR 180.00",
+    "new"
+   ],
+   [
+    "ESMO / IASLC / ESTS / ESTRO Member Developing Countries \u00b7 Full registration",
+    "",
+    "EUR 380.00",
+    "new"
+   ],
+   [
+    "ESMO / IASLC / ESTS / ESTRO Member in Training \u00b7 Early registration",
+    "",
+    "EUR 150.00",
+    "new"
+   ],
+   [
+    "ESMO / IASLC / ESTS / ESTRO Member in Training \u00b7 Late registration",
+    "",
+    "EUR 180.00",
+    "new"
+   ],
+   [
+    "ESMO / IASLC / ESTS / ESTRO Member in Training \u00b7 Full registration",
+    "",
+    "EUR 230.00",
+    "new"
+   ],
+   [
+    "ESMO/ IASLC Member Undergraduate Student \u00b7 Early registration",
+    "",
+    "EUR 90.00",
+    "new"
+   ],
+   [
+    "ESMO/ IASLC Member Undergraduate Student \u00b7 Late registration",
+    "",
+    "EUR 120.00",
+    "new"
+   ],
+   [
+    "ESMO/ IASLC Member Undergraduate Student \u00b7 Full registration",
+    "",
+    "EUR 170.00",
+    "new"
+   ],
+   [
+    "ESMO/ IASLC Member Nurse \u00b7 Early registration",
+    "",
+    "EUR 130.00",
+    "new"
+   ],
+   [
+    "ESMO/ IASLC Member Nurse \u00b7 Late registration",
+    "",
+    "EUR 160.00",
+    "new"
+   ],
+   [
+    "ESMO/ IASLC Member Nurse \u00b7 Full registration",
+    "",
+    "EUR 200.00",
+    "new"
+   ],
+   [
+    "ESMO/ IASLC Member Patient Advocate \u00b7 Early registration",
+    "",
+    "EUR 90.00",
+    "new"
+   ],
+   [
+    "ESMO/ IASLC Member Patient Advocate \u00b7 Late registration",
+    "",
+    "EUR 120.00",
+    "new"
+   ],
+   [
+    "ESMO/ IASLC Member Patient Advocate \u00b7 Full registration",
+    "",
+    "EUR 170.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Early registration",
+    "",
+    "EUR 615.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Late registration",
+    "",
+    "EUR 855.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non-Industry)* \u00b7 Full registration",
+    "",
+    "EUR 1,010.00",
+    "new"
+   ],
+   [
+    "Non-member Industry** \u00b7 Early registration",
+    "",
+    "EUR 735.00",
+    "new"
+   ],
+   [
+    "Non-member Industry** \u00b7 Late registration",
+    "",
+    "EUR 990.00",
+    "new"
+   ],
+   [
+    "Non-member Industry** \u00b7 Full registration",
+    "",
+    "EUR 1,130.00",
+    "new"
+   ],
+   [
+    "Early registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member",
+    "EUR 360.00",
+    "",
+    "gone"
+   ],
+   [
+    "Late registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member",
+    "EUR 505.00",
+    "",
+    "gone"
+   ],
+   [
+    "Full registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member",
+    "EUR 765.00",
+    "",
+    "gone"
+   ],
+   [
+    "Early registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member Industry",
+    "EUR 555.00",
+    "",
+    "gone"
+   ],
+   [
+    "Late registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member Industry",
+    "EUR 740.00",
+    "",
+    "gone"
+   ],
+   [
+    "Full registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member Industry",
+    "EUR 845.00",
+    "",
+    "gone"
+   ],
+   [
+    "Early registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member Developing Countries",
+    "EUR 150.00",
+    "",
+    "gone"
+   ],
+   [
+    "Late registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member Developing Countries",
+    "EUR 180.00",
+    "",
+    "gone"
+   ],
+   [
+    "Full registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member Developing Countries",
+    "EUR 380.00",
+    "",
+    "gone"
+   ],
+   [
+    "Early registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member in Training",
+    "EUR 150.00",
+    "",
+    "gone"
+   ],
+   [
+    "Late registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member in Training",
+    "EUR 180.00",
+    "",
+    "gone"
+   ],
+   [
+    "Full registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member in Training",
+    "EUR 230.00",
+    "",
+    "gone"
+   ],
+   [
+    "Early registration \u00b7 ESMO / IASLC Member Undergraduate Student",
+    "EUR 90.00",
+    "",
+    "gone"
+   ],
+   [
+    "Late registration \u00b7 ESMO / IASLC Member Undergraduate Student",
+    "EUR 120.00",
+    "",
+    "gone"
+   ],
+   [
+    "Full registration \u00b7 ESMO / IASLC Member Undergraduate Student",
+    "EUR 170.00",
+    "",
+    "gone"
+   ],
+   [
+    "Early registration \u00b7 ESMO / IASLC Member Nurse",
+    "EUR 130.00",
+    "",
+    "gone"
+   ],
+   [
+    "Late registration \u00b7 ESMO / IASLC Member Nurse",
+    "EUR 160.00",
+    "",
+    "gone"
+   ],
+   [
+    "Full registration \u00b7 ESMO / IASLC Member Nurse",
+    "EUR 200.00",
+    "",
+    "gone"
+   ],
+   [
+    "Early registration \u00b7 ESMO / IASLC Member Patient Advocate",
+    "EUR 90.00",
+    "",
+    "gone"
+   ],
+   [
+    "Late registration \u00b7 ESMO / IASLC Member Patient Advocate",
+    "EUR 120.00",
+    "",
+    "gone"
+   ],
+   [
+    "Full registration \u00b7 ESMO / IASLC Member Patient Advocate",
+    "EUR 170.00",
+    "",
+    "gone"
+   ],
+   [
+    "Early registration \u00b7 Non-Member Academia & Other (non-Industry)",
+    "EUR 615.00",
+    "",
+    "gone"
+   ],
+   [
+    "Late registration \u00b7 Non-Member Academia & Other (non-Industry)",
+    "EUR 855.00",
+    "",
+    "gone"
+   ],
+   [
+    "Full registration \u00b7 Non-Member Academia & Other (non-Industry)",
+    "EUR 1,010.00",
+    "",
+    "gone"
+   ],
+   [
+    "Early registration \u00b7 Non-member Industry",
+    "EUR 735.00",
+    "",
+    "gone"
+   ],
+   [
+    "Late registration \u00b7 Non-member Industry",
+    "EUR 990.00",
+    "",
+    "gone"
+   ],
+   [
+    "Full registration \u00b7 Non-member Industry",
+    "EUR 1,130.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
   "id": 5960,
   "name": "ESMO Therapeutic Landscapes Webinar: Genomic Testing and Liquid Biopsy in Colorectal Cancer 2027",
   "url": "https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-webinar-genomic-testing-and-liquid-biopsy-in-colorectal-cancer-2027",
   "start": "2027-03-17",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-webinar-genomic-testing-and-liquid-biopsy-in-colorectal-cancer-2027/registration could not be read"
-  ],
-  "rows": []
- },
- {
-  "id": 891,
-  "name": "European Lung Cancer Congress 2027",
-  "url": "https://www.esmo.org/meeting-calendar/european-lung-cancer-congress-2027",
-  "start": "2027-03-17",
-  "outcome": "read incomplete: stored prices kept",
-  "notes": [
+   "fee page https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-webinar-genomic-testing-and-liquid-biopsy-in-colorectal-cancer-2027/registration does not exist; read the event page",
    "no prices parsed at the mapped subpage; stored prices kept"
   ],
-  "rows": [
-   [
-    "Early registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member",
-    "EUR 360.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Late registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member",
-    "EUR 505.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Full registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member",
-    "EUR 765.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Early registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member Industry",
-    "EUR 555.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Late registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member Industry",
-    "EUR 740.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Full registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member Industry",
-    "EUR 845.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Early registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member Developing Countries",
-    "EUR 150.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Late registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member Developing Countries",
-    "EUR 180.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Full registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member Developing Countries",
-    "EUR 380.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Early registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member in Training",
-    "EUR 150.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Late registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member in Training",
-    "EUR 180.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Full registration \u00b7 ESMO / IASLC / ESTS / ESTRO Member in Training",
-    "EUR 230.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Early registration \u00b7 ESMO / IASLC Member Undergraduate Student",
-    "EUR 90.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Late registration \u00b7 ESMO / IASLC Member Undergraduate Student",
-    "EUR 120.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Full registration \u00b7 ESMO / IASLC Member Undergraduate Student",
-    "EUR 170.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Early registration \u00b7 ESMO / IASLC Member Nurse",
-    "EUR 130.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Late registration \u00b7 ESMO / IASLC Member Nurse",
-    "EUR 160.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Full registration \u00b7 ESMO / IASLC Member Nurse",
-    "EUR 200.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Early registration \u00b7 ESMO / IASLC Member Patient Advocate",
-    "EUR 90.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Late registration \u00b7 ESMO / IASLC Member Patient Advocate",
-    "EUR 120.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Full registration \u00b7 ESMO / IASLC Member Patient Advocate",
-    "EUR 170.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Early registration \u00b7 Non-Member Academia & Other (non-Industry)",
-    "EUR 615.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Late registration \u00b7 Non-Member Academia & Other (non-Industry)",
-    "EUR 855.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Full registration \u00b7 Non-Member Academia & Other (non-Industry)",
-    "EUR 1,010.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Early registration \u00b7 Non-member Industry",
-    "EUR 735.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Late registration \u00b7 Non-member Industry",
-    "EUR 990.00",
-    "(kept)",
-    "kept"
-   ],
-   [
-    "Full registration \u00b7 Non-member Industry",
-    "EUR 1,130.00",
-    "(kept)",
-    "kept"
-   ]
-  ]
+  "rows": []
  },
  {
   "id": 1620,
@@ -1323,7 +2030,8 @@
   "start": "2027-03-23",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-the-evolving-role-of-cdk4-6-inhibitors-in-hormone-receptor-positive-her2-negative-early-and-advanced-breast-cancer-2027-lugano/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-the-evolving-role-of-cdk4-6-inhibitors-in-hormone-receptor-positive-her2-negative-early-and-advanced-breast-cancer-2027-lugano/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -1334,40 +2042,8 @@
   "start": "2027-03-24",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-prostate-cancer-localised-locoregional-2027/registration could not be read"
-  ],
-  "rows": []
- },
- {
-  "id": 1139,
-  "name": "ESMO Preceptorship on Breast Cancer 2027: Mexico City",
-  "url": "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-mexico-city",
-  "start": "2027-04-07",
-  "outcome": "read incomplete: stored prices kept",
-  "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-mexico-city/registration could not be read"
-  ],
-  "rows": []
- },
- {
-  "id": 1140,
-  "name": "ESMO Preceptorship on Prostate Cancer 2027: Mexico City",
-  "url": "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-mexico-city",
-  "start": "2027-04-07",
-  "outcome": "read incomplete: stored prices kept",
-  "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-mexico-city/registration could not be read"
-  ],
-  "rows": []
- },
- {
-  "id": 4597,
-  "name": "ESMO Deep Dive: Upper Digestive Cancers Webinar: Gastric Cancer: Tumour Biology from Perioperative to Metastatic Disease 2027",
-  "url": "https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-gastric-cancer-tumour-biology-from-perioperative-to-metastatic-disease-2027",
-  "start": "2027-04-07",
-  "outcome": "read incomplete: stored prices kept",
-  "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-gastric-cancer-tumour-biology-from-perioperative-to-metastatic-disease-2027/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-prostate-cancer-localised-locoregional-2027/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -1378,7 +2054,44 @@
   "start": "2027-04-07",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-lung-cancer-2027-mexico-city/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-lung-cancer-2027-mexico-city/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 1139,
+  "name": "ESMO Preceptorship on Breast Cancer 2027: Mexico City",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-mexico-city",
+  "start": "2027-04-07",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-mexico-city/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 1140,
+  "name": "ESMO Preceptorship on Prostate Cancer 2027: Mexico City",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-mexico-city",
+  "start": "2027-04-07",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-mexico-city/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4597,
+  "name": "ESMO Deep Dive: Upper Digestive Cancers Webinar: Gastric Cancer: Tumour Biology from Perioperative to Metastatic Disease 2027",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-gastric-cancer-tumour-biology-from-perioperative-to-metastatic-disease-2027",
+  "start": "2027-04-07",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-gastric-cancer-tumour-biology-from-perioperative-to-metastatic-disease-2027/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -1389,7 +2102,8 @@
   "start": "2027-04-09",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-summit-latin-america-2027/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-summit-latin-america-2027/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -1400,7 +2114,8 @@
   "start": "2027-04-20",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-eanm-advanced-course-on-diagnostic-and-therapeutic-applications-of-nuclear-medicine-in-oncology-2027-beijing/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-eanm-advanced-course-on-diagnostic-and-therapeutic-applications-of-nuclear-medicine-in-oncology-2027-beijing/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -1411,18 +2126,8 @@
   "start": "2027-04-21",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-webinar-rare-cancers-and-tumour-agnostic-therapy-grading-and-generating-the-evidence-2027/registration could not be read"
-  ],
-  "rows": []
- },
- {
-  "id": 1043,
-  "name": "ESMO Advanced Course on the Evolving Role of CDK4/6 Inhibitors in Hormone Receptor Positive HER2 Negative Early and Advanced Breast Cancer 2027: Beijing",
-  "url": "https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-the-evolving-role-of-cdk4-6-inhibitors-in-hormone-receptor-positive-her2-negative-early-and-advanced-breast-cancer-2027-beijing",
-  "start": "2027-04-23",
-  "outcome": "read incomplete: stored prices kept",
-  "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-the-evolving-role-of-cdk4-6-inhibitors-in-hormone-receptor-positive-her2-negative-early-and-advanced-breast-cancer-2027-beijing/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-webinar-rare-cancers-and-tumour-agnostic-therapy-grading-and-generating-the-evidence-2027/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -1433,7 +2138,20 @@
   "start": "2027-04-23",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-the-evolving-role-of-cdk4-6-inhibitors-in-hr-her2-early-and-advanced-breast-cancer-2027-beijing/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-the-evolving-role-of-cdk4-6-inhibitors-in-hr-her2-early-and-advanced-breast-cancer-2027-beijing/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 1043,
+  "name": "ESMO Advanced Course on the Evolving Role of CDK4/6 Inhibitors in Hormone Receptor Positive HER2 Negative Early and Advanced Breast Cancer 2027: Beijing",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-the-evolving-role-of-cdk4-6-inhibitors-in-hormone-receptor-positive-her2-negative-early-and-advanced-breast-cancer-2027-beijing",
+  "start": "2027-04-23",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-the-evolving-role-of-cdk4-6-inhibitors-in-hormone-receptor-positive-her2-negative-early-and-advanced-breast-cancer-2027-beijing/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -1444,18 +2162,8 @@
   "start": "2027-04-28",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-pancreatic-cancer-express-update-2027/registration could not be read"
-  ],
-  "rows": []
- },
- {
-  "id": 3118,
-  "name": "ESMO Preceptorship on Skin Tumours 2027: Lugano",
-  "url": "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-skin-tumours-2027-lugano",
-  "start": "2027-05-05",
-  "outcome": "read incomplete: stored prices kept",
-  "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-skin-tumours-2027-lugano/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-pancreatic-cancer-express-update-2027/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -1466,7 +2174,20 @@
   "start": "2027-05-05",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-biliary-tract-cancer-molecular-diagnosis-driving-treatment-sequencing-2027/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-biliary-tract-cancer-molecular-diagnosis-driving-treatment-sequencing-2027/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3118,
+  "name": "ESMO Preceptorship on Skin Tumours 2027: Lugano",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-skin-tumours-2027-lugano",
+  "start": "2027-05-05",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-skin-tumours-2027-lugano/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -1477,7 +2198,8 @@
   "start": "2027-05-07",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-coloreactal-cancer-2027-lugano/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-coloreactal-cancer-2027-lugano/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -1488,7 +2210,8 @@
   "start": "2027-05-07",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-colorectal-cancer-2027-lugano/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-colorectal-cancer-2027-lugano/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -1499,7 +2222,8 @@
   "start": "2027-05-10",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-milan/registration could not be read"
+   "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-milan/registration does not exist; read the event page",
+   "no prices parsed at the mapped subpage; stored prices kept"
   ],
   "rows": []
  },
@@ -1508,172 +2232,334 @@
   "name": "ESMO Breast Cancer 2027",
   "url": "https://www.esmo.org/meeting-calendar/esmo-breast-cancer-2027",
   "start": "2027-05-12",
-  "outcome": "read incomplete: stored prices kept",
+  "outcome": "read complete",
   "notes": [
-   "no prices parsed at the mapped subpage; stored prices kept"
+   "read 27 price(s) from subpage"
   ],
   "rows": [
    [
+    "ESMO Member \u00b7 Early registration",
+    "",
+    "EUR 365.00",
+    "new"
+   ],
+   [
+    "ESMO Member \u00b7 Late registration",
+    "",
+    "EUR 510.00",
+    "new"
+   ],
+   [
+    "ESMO Member \u00b7 Full registration",
+    "",
+    "EUR 750.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Early registration",
+    "",
+    "EUR 530.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Late registration",
+    "",
+    "EUR 690.00",
+    "new"
+   ],
+   [
+    "ESMO Member Industry \u00b7 Full registration",
+    "",
+    "EUR 815.00",
+    "new"
+   ],
+   [
+    "ESMO Member Developing Countries \u00b7 Early registration",
+    "",
+    "EUR 160.00",
+    "new"
+   ],
+   [
+    "ESMO Member Developing Countries \u00b7 Late registration",
+    "",
+    "EUR 190.00",
+    "new"
+   ],
+   [
+    "ESMO Member Developing Countries \u00b7 Full registration",
+    "",
+    "EUR 375.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Early registration",
+    "",
+    "EUR 160.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Late registration",
+    "",
+    "EUR 190.00",
+    "new"
+   ],
+   [
+    "ESMO Member in Training \u00b7 Full registration",
+    "",
+    "EUR 240.00",
+    "new"
+   ],
+   [
+    "ESMO Member Undergraduate Student \u00b7 Early registration",
+    "",
+    "EUR 95.00",
+    "new"
+   ],
+   [
+    "ESMO Member Undergraduate Student \u00b7 Late registration",
+    "",
+    "EUR 125.00",
+    "new"
+   ],
+   [
+    "ESMO Member Undergraduate Student \u00b7 Full registration",
+    "",
+    "EUR 180.00",
+    "new"
+   ],
+   [
+    "ESMO Member Patient Advocate \u00b7 Early registration",
+    "",
+    "EUR 95.00",
+    "new"
+   ],
+   [
+    "ESMO Member Patient Advocate \u00b7 Late registration",
+    "",
+    "EUR 125.00",
+    "new"
+   ],
+   [
+    "ESMO Member Patient Advocate \u00b7 Full registration",
+    "",
+    "EUR 180.00",
+    "new"
+   ],
+   [
+    "ESMO Member Nurse \u00b7 Early registration",
+    "",
+    "EUR 140.00",
+    "new"
+   ],
+   [
+    "ESMO Member Nurse \u00b7 Late registration",
+    "",
+    "EUR 175.00",
+    "new"
+   ],
+   [
+    "ESMO Member Nurse \u00b7 Full registration",
+    "",
+    "EUR 210.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non Industry)* \u00b7 Early registration",
+    "",
+    "EUR 590.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non Industry)* \u00b7 Late registration",
+    "",
+    "EUR 800.00",
+    "new"
+   ],
+   [
+    "Non-Member Academia & Other (non Industry)* \u00b7 Full registration",
+    "",
+    "EUR 970.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Early registration",
+    "",
+    "EUR 710.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Late registration",
+    "",
+    "EUR 925.00",
+    "new"
+   ],
+   [
+    "Non-Member Industry** \u00b7 Full registration",
+    "",
+    "EUR 1,090.00",
+    "new"
+   ],
+   [
     "Early registration \u00b7 ESMO Member",
     "EUR 365.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member",
     "EUR 510.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member",
     "EUR 750.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Industry",
     "EUR 530.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Industry",
     "EUR 690.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Industry",
     "EUR 815.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Developing Countries",
     "EUR 160.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Developing Countries",
     "EUR 190.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Developing Countries",
     "EUR 375.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member in Training",
     "EUR 160.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member in Training",
     "EUR 190.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member in Training",
     "EUR 240.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Undergraduate Student",
     "EUR 95.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Undergraduate Student",
     "EUR 125.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Undergraduate Student",
     "EUR 180.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Patient Advocate",
     "EUR 95.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Patient Advocate",
     "EUR 125.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Patient Advocate",
     "EUR 180.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 ESMO Member Nurse",
     "EUR 140.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 ESMO Member Nurse",
     "EUR 175.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 ESMO Member Nurse",
     "EUR 210.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 Non-Member Academia & Other (non Industry)",
     "EUR 590.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 Non-Member Academia & Other (non Industry)",
     "EUR 800.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 Non-Member Academia & Other (non Industry)",
     "EUR 970.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Early registration \u00b7 Non-Member Industry",
     "EUR 710.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Late registration \u00b7 Non-Member Industry",
     "EUR 925.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ],
    [
     "Full registration \u00b7 Non-Member Industry",
     "EUR 1,090.00",
-    "(kept)",
-    "kept"
+    "",
+    "gone"
    ]
   ]
  }

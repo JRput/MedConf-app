@@ -6,10 +6,10 @@ Map: location `tab`, section `Fees`, layout `table`.
 
 | Verdict | Count |
 | --- | --- |
-| same | 0 |
-| new | 73 |
+| same | 73 |
+| new | 0 |
 | changed | 0 |
-| gone | 73 |
+| gone | 0 |
 | incomplete events | 7 |
 
 ## Joint Pain and Swelling (2026-12-15)
@@ -18,12 +18,9 @@ Map: location `tab`, section `Fees`, layout `table`.
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · RCPE Fellow/ RCPE Member |  | GBP 0.00 | new |
-| Registration fees · Standard Fee (all non-RCPE Members) |  | GBP 20.00 | new |
-| Registration fees · To view this EMU at a live-link site only on the date of the live event (all delegates) |  | GBP 0.00 | new |
-| RCPE Fellow/ RCPE Member | GBP 0.00 |  | gone |
-| Standard Fee (all non-RCPE Members) | GBP 20.00 |  | gone |
-| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 |  | gone |
+| RCPE Fellow/ RCPE Member | GBP 0.00 | GBP 0.00 | same |
+| Standard Fee (all non-RCPE Members) | GBP 20.00 | GBP 20.00 | same |
+| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 3 price(s) from tab
 
@@ -33,18 +30,12 @@ Notes: read 3 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · Standard Fee |  | GBP 145.00 | new |
-| Registration fees · RCPE Fellow, Collegiate & Associate Member |  | GBP 95.00 | new |
-| Registration fees · Allied Health Professional |  | GBP 95.00 | new |
-| Registration fees · RCPE retired Fellow and RCPE Foundation Member |  | GBP 45.00 | new |
-| Registration fees · RCPE Fellow in low or lower-middle income country |  | GBP 0.00 | new |
-| Registration fees · RCPE Student Member |  | GBP 0.00 | new |
-| Standard Fee | GBP 145.00 |  | gone |
-| RCPE Fellow, Collegiate & Associate Member | GBP 95.00 |  | gone |
-| Allied Health Professional | GBP 95.00 |  | gone |
-| RCPE retired Fellow and RCPE Foundation Member | GBP 45.00 |  | gone |
-| RCPE Fellow in low or lower-middle income country | GBP 0.00 |  | gone |
-| RCPE Student Member | GBP 0.00 |  | gone |
+| Standard Fee | GBP 145.00 | GBP 145.00 | same |
+| RCPE Fellow, Collegiate & Associate Member | GBP 95.00 | GBP 95.00 | same |
+| Allied Health Professional | GBP 95.00 | GBP 95.00 | same |
+| RCPE retired Fellow and RCPE Foundation Member | GBP 45.00 | GBP 45.00 | same |
+| RCPE Fellow in low or lower-middle income country | GBP 0.00 | GBP 0.00 | same |
+| RCPE Student Member | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 6 price(s) from tab
 
@@ -54,12 +45,9 @@ Notes: read 6 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · RCPE Fellow/ RCPE Member |  | GBP 0.00 | new |
-| Registration fees · Standard Fee (all non-RCPE Members) |  | GBP 20.00 | new |
-| Registration fees · To view this EMU at a live-link site only on the date of the live event (all delegates) |  | GBP 0.00 | new |
-| RCPE Fellow/ RCPE Member | GBP 0.00 |  | gone |
-| Standard Fee (all non-RCPE Members) | GBP 20.00 |  | gone |
-| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 |  | gone |
+| RCPE Fellow/ RCPE Member | GBP 0.00 | GBP 0.00 | same |
+| Standard Fee (all non-RCPE Members) | GBP 20.00 | GBP 20.00 | same |
+| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 3 price(s) from tab
 
@@ -69,18 +57,12 @@ Notes: read 3 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · Standard Fee |  | GBP 275.00 | new |
-| Registration fees · RCPE Fellow, Collegiate & Associate Member |  | GBP 175.00 | new |
-| Registration fees · Allied Health Professional |  | GBP 175.00 | new |
-| Registration fees · RCPE retired Fellow and RCPE Foundation Member |  | GBP 80.00 | new |
-| Registration fees · RCPE Fellow in low or lower-middle income country |  | GBP 0.00 | new |
-| Registration fees · RCPE Student Member |  | GBP 0.00 | new |
-| Standard Fee | GBP 275.00 |  | gone |
-| RCPE Fellow, Collegiate & Associate Member | GBP 175.00 |  | gone |
-| Allied Health Professional | GBP 175.00 |  | gone |
-| RCPE retired Fellow and RCPE Foundation Member | GBP 80.00 |  | gone |
-| RCPE Fellow in low or lower-middle income country | GBP 0.00 |  | gone |
-| RCPE Student Member | GBP 0.00 |  | gone |
+| Standard Fee | GBP 275.00 | GBP 275.00 | same |
+| RCPE Fellow, Collegiate & Associate Member | GBP 175.00 | GBP 175.00 | same |
+| Allied Health Professional | GBP 175.00 | GBP 175.00 | same |
+| RCPE retired Fellow and RCPE Foundation Member | GBP 80.00 | GBP 80.00 | same |
+| RCPE Fellow in low or lower-middle income country | GBP 0.00 | GBP 0.00 | same |
+| RCPE Student Member | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 6 price(s) from tab
 
@@ -90,14 +72,10 @@ Notes: read 6 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · RCPE Fellow / Member |  | GBP 10.00 | new |
-| Registration fees · Standard Fee |  | GBP 20.00 | new |
-| Registration fees · Allied Health Professional |  | GBP 10.00 | new |
-| Registration fees · RCPE Student Member |  | GBP 0.00 | new |
-| Allied Health Professional | GBP 10.00 |  | gone |
-| RCPE Student Member | GBP 0.00 |  | gone |
-| RCPE Fellow / Member | GBP 10.00 |  | gone |
-| Standard Fee | GBP 20.00 |  | gone |
+| RCPE Fellow / Member | GBP 10.00 | GBP 10.00 | same |
+| Standard Fee | GBP 20.00 | GBP 20.00 | same |
+| Allied Health Professional | GBP 10.00 | GBP 10.00 | same |
+| RCPE Student Member | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 4 price(s) from tab
 
@@ -107,14 +85,10 @@ Notes: read 4 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · RCPE Fellow / Member |  | GBP 15.00 | new |
-| Registration fees · Standard Fee |  | GBP 25.00 | new |
-| Registration fees · Allied Health Professional |  | GBP 15.00 | new |
-| Registration fees · RCPE Student Member |  | GBP 0.00 | new |
-| RCPE Fellow / Member | GBP 15.00 |  | gone |
-| Standard Fee | GBP 25.00 |  | gone |
-| Allied Health Professional | GBP 15.00 |  | gone |
-| RCPE Student Member | GBP 0.00 |  | gone |
+| RCPE Fellow / Member | GBP 15.00 | GBP 15.00 | same |
+| Standard Fee | GBP 25.00 | GBP 25.00 | same |
+| Allied Health Professional | GBP 15.00 | GBP 15.00 | same |
+| RCPE Student Member | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 4 price(s) from tab
 
@@ -124,14 +98,10 @@ Notes: read 4 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · RCPE Fellow / Member |  | GBP 15.00 | new |
-| Registration fees · Standard Fee |  | GBP 25.00 | new |
-| Registration fees · Allied Health Professional |  | GBP 15.00 | new |
-| Registration fees · RCPE Student Member |  | GBP 0.00 | new |
-| RCPE Fellow / Member | GBP 15.00 |  | gone |
-| Standard Fee | GBP 25.00 |  | gone |
-| Allied Health Professional | GBP 15.00 |  | gone |
-| RCPE Student Member | GBP 0.00 |  | gone |
+| RCPE Fellow / Member | GBP 15.00 | GBP 15.00 | same |
+| Standard Fee | GBP 25.00 | GBP 25.00 | same |
+| Allied Health Professional | GBP 15.00 | GBP 15.00 | same |
+| RCPE Student Member | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 4 price(s) from tab
 
@@ -141,12 +111,9 @@ Notes: read 4 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · RCPE Fellow/ RCPE Member |  | GBP 0.00 | new |
-| Registration fees · Standard Fee (all non-RCPE Members) |  | GBP 20.00 | new |
-| Registration fees · To view this EMU at a live-link site only on the date of the live event (all delegates) |  | GBP 0.00 | new |
-| RCPE Fellow/ RCPE Member | GBP 0.00 |  | gone |
-| Standard Fee (all non-RCPE Members) | GBP 20.00 |  | gone |
-| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 |  | gone |
+| RCPE Fellow/ RCPE Member | GBP 0.00 | GBP 0.00 | same |
+| Standard Fee (all non-RCPE Members) | GBP 20.00 | GBP 20.00 | same |
+| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 3 price(s) from tab
 
@@ -156,10 +123,8 @@ Notes: read 3 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · RCPE Fellow/ RCPE Member |  | GBP 0.00 | new |
-| Registration fees · Standard Fee (all non-RCPE Members) including 10% discount for booking all five EMUs |  | GBP 90.00 | new |
-| RCPE Fellow/ RCPE Member | GBP 0.00 |  | gone |
-| Standard Fee (all non-RCPE Members) including 10% discount for booking all five EMUs | GBP 90.00 |  | gone |
+| RCPE Fellow/ RCPE Member | GBP 0.00 | GBP 0.00 | same |
+| Standard Fee (all non-RCPE Members) including 10% discount for booking all five EMUs | GBP 90.00 | GBP 90.00 | same |
 
 Notes: read 2 price(s) from tab
 
@@ -169,20 +134,13 @@ Notes: read 2 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · Standard Fee |  | GBP 275.00 | new |
-| Registration fees · RCPE Collegiate, Associate & Student & Foundation Member |  | GBP 0.00 | new |
-| Registration fees · RCPE Fellow |  | GBP 175.00 | new |
-| Registration fees · Allied Health Professional |  | GBP 175.00 | new |
-| Registration fees · RCPE Retired Fellow |  | GBP 80.00 | new |
-| Registration fees · RCPE Fellow in low or lower-middle income country |  | GBP 0.00 | new |
-| Registration fees · Standard Fee - student |  | GBP 25.00 | new |
-| Standard Fee | GBP 275.00 |  | gone |
-| RCPE Collegiate, Associate & Student & Foundation Member | GBP 0.00 |  | gone |
-| RCPE Fellow | GBP 175.00 |  | gone |
-| Allied Health Professional | GBP 175.00 |  | gone |
-| RCPE Retired Fellow | GBP 80.00 |  | gone |
-| RCPE Fellow in low or lower-middle income country | GBP 0.00 |  | gone |
-| Standard Fee - student | GBP 25.00 |  | gone |
+| Standard Fee | GBP 275.00 | GBP 275.00 | same |
+| RCPE Collegiate, Associate & Student & Foundation Member | GBP 0.00 | GBP 0.00 | same |
+| RCPE Fellow | GBP 175.00 | GBP 175.00 | same |
+| Allied Health Professional | GBP 175.00 | GBP 175.00 | same |
+| RCPE Retired Fellow | GBP 80.00 | GBP 80.00 | same |
+| RCPE Fellow in low or lower-middle income country | GBP 0.00 | GBP 0.00 | same |
+| Standard Fee - student | GBP 25.00 | GBP 25.00 | same |
 
 Notes: read 7 price(s) from tab
 
@@ -203,18 +161,12 @@ Notes: no prices parsed at the mapped tab; stored prices kept
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · Standard Fee |  | GBP 275.00 | new |
-| Registration fees · RCPE Fellow, Collegiate & Associate Member |  | GBP 175.00 | new |
-| Registration fees · Allied Health Professional |  | GBP 175.00 | new |
-| Registration fees · RCPE retired Fellow and RCPE Foundation Member |  | GBP 80.00 | new |
-| Registration fees · RCPE Fellow in low or lower-middle income country |  | GBP 0.00 | new |
-| Registration fees · RCPE Student Member |  | GBP 0.00 | new |
-| Standard Fee | GBP 275.00 |  | gone |
-| RCPE Fellow, Collegiate & Associate Member | GBP 175.00 |  | gone |
-| Allied Health Professional | GBP 175.00 |  | gone |
-| RCPE retired Fellow and RCPE Foundation Member | GBP 80.00 |  | gone |
-| RCPE Fellow in low or lower-middle income country | GBP 0.00 |  | gone |
-| RCPE Student Member | GBP 0.00 |  | gone |
+| Standard Fee | GBP 275.00 | GBP 275.00 | same |
+| RCPE Fellow, Collegiate & Associate Member | GBP 175.00 | GBP 175.00 | same |
+| Allied Health Professional | GBP 175.00 | GBP 175.00 | same |
+| RCPE retired Fellow and RCPE Foundation Member | GBP 80.00 | GBP 80.00 | same |
+| RCPE Fellow in low or lower-middle income country | GBP 0.00 | GBP 0.00 | same |
+| RCPE Student Member | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 6 price(s) from tab
 
@@ -224,14 +176,10 @@ Notes: read 6 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · Consultant |  | GBP 120.00 | new |
-| Registration fees · Non consultant |  | GBP 80.00 | new |
-| Registration fees · Medical Students |  | GBP 15.00 | new |
-| Registration fees · Med Chi Society Member - Jim Petrie Lecture only |  | GBP 0.00 | new |
-| Consultant | GBP 120.00 |  | gone |
-| Non consultant | GBP 80.00 |  | gone |
-| Medical Students | GBP 15.00 |  | gone |
-| Med Chi Society Member - Jim Petrie Lecture only | GBP 0.00 |  | gone |
+| Consultant | GBP 120.00 | GBP 120.00 | same |
+| Non consultant | GBP 80.00 | GBP 80.00 | same |
+| Medical Students | GBP 15.00 | GBP 15.00 | same |
+| Med Chi Society Member - Jim Petrie Lecture only | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 4 price(s) from tab
 
@@ -241,12 +189,9 @@ Notes: read 4 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · RCPE Fellow/ RCPE Member |  | GBP 0.00 | new |
-| Registration fees · Standard Fee (all non-RCPE Members) |  | GBP 20.00 | new |
-| Registration fees · To view this EMU at a live-link site only on the date of the live event (all delegates) |  | GBP 0.00 | new |
-| RCPE Fellow/ RCPE Member | GBP 0.00 |  | gone |
-| Standard Fee (all non-RCPE Members) | GBP 20.00 |  | gone |
-| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 |  | gone |
+| RCPE Fellow/ RCPE Member | GBP 0.00 | GBP 0.00 | same |
+| Standard Fee (all non-RCPE Members) | GBP 20.00 | GBP 20.00 | same |
+| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 3 price(s) from tab
 
@@ -266,12 +211,9 @@ Notes: section 'Fees' not found on the page
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · RCPE Fellow/ RCPE Member |  | GBP 0.00 | new |
-| Registration fees · Standard Fee (all non-RCPE Members) |  | GBP 20.00 | new |
-| Registration fees · To view this EMU at a live-link site only on the date of the live event (all delegates) |  | GBP 0.00 | new |
-| RCPE Fellow/ RCPE Member | GBP 0.00 |  | gone |
-| Standard Fee (all non-RCPE Members) | GBP 20.00 |  | gone |
-| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 |  | gone |
+| RCPE Fellow/ RCPE Member | GBP 0.00 | GBP 0.00 | same |
+| Standard Fee (all non-RCPE Members) | GBP 20.00 | GBP 20.00 | same |
+| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 3 price(s) from tab
 
@@ -281,18 +223,12 @@ Notes: read 3 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · Standard Fee |  | GBP 275.00 | new |
-| Registration fees · RCPE Fellow, Collegiate & Associate Member |  | GBP 175.00 | new |
-| Registration fees · Allied Health Professional |  | GBP 175.00 | new |
-| Registration fees · RCPE retired Fellow and RCPE Foundation Member |  | GBP 80.00 | new |
-| Registration fees · RCPE Fellow in low or lower-middle income country |  | GBP 0.00 | new |
-| Registration fees · RCPE Student Member |  | GBP 0.00 | new |
-| Standard Fee | GBP 275.00 |  | gone |
-| RCPE Fellow, Collegiate & Associate Member | GBP 175.00 |  | gone |
-| Allied Health Professional | GBP 175.00 |  | gone |
-| RCPE retired Fellow and RCPE Foundation Member | GBP 80.00 |  | gone |
-| RCPE Fellow in low or lower-middle income country | GBP 0.00 |  | gone |
-| RCPE Student Member | GBP 0.00 |  | gone |
+| Standard Fee | GBP 275.00 | GBP 275.00 | same |
+| RCPE Fellow, Collegiate & Associate Member | GBP 175.00 | GBP 175.00 | same |
+| Allied Health Professional | GBP 175.00 | GBP 175.00 | same |
+| RCPE retired Fellow and RCPE Foundation Member | GBP 80.00 | GBP 80.00 | same |
+| RCPE Fellow in low or lower-middle income country | GBP 0.00 | GBP 0.00 | same |
+| RCPE Student Member | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 6 price(s) from tab
 
@@ -302,12 +238,9 @@ Notes: read 6 price(s) from tab
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · RCPE Fellow/ RCPE Member |  | GBP 0.00 | new |
-| Registration fees · Standard Fee (all non-RCPE Members) |  | GBP 20.00 | new |
-| Registration fees · To view this EMU at a live-link site only on the date of the live event (all delegates) |  | GBP 0.00 | new |
-| RCPE Fellow/ RCPE Member | GBP 0.00 |  | gone |
-| Standard Fee (all non-RCPE Members) | GBP 20.00 |  | gone |
-| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 |  | gone |
+| RCPE Fellow/ RCPE Member | GBP 0.00 | GBP 0.00 | same |
+| Standard Fee (all non-RCPE Members) | GBP 20.00 | GBP 20.00 | same |
+| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 3 price(s) from tab
 
@@ -338,12 +271,9 @@ Notes: section 'Fees' not found on the page
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · RCPE Fellow/ RCPE Member |  | GBP 0.00 | new |
-| Registration fees · Standard Fee (all non-RCPE Members) |  | GBP 20.00 | new |
-| Registration fees · To view this EMU at a live-link site only on the date of the live event (all delegates) |  | GBP 0.00 | new |
-| RCPE Fellow/ RCPE Member | GBP 0.00 |  | gone |
-| Standard Fee (all non-RCPE Members) | GBP 20.00 |  | gone |
-| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 |  | gone |
+| RCPE Fellow/ RCPE Member | GBP 0.00 | GBP 0.00 | same |
+| Standard Fee (all non-RCPE Members) | GBP 20.00 | GBP 20.00 | same |
+| To view this EMU at a live-link site only on the date of the live event (all delegates) | GBP 0.00 | GBP 0.00 | same |
 
 Notes: read 3 price(s) from tab
 
@@ -372,12 +302,9 @@ Notes: no prices parsed at the mapped tab; stored prices kept
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fees · Standard Fee |  | GBP 260.00 | new |
-| Registration fees · RCPE Fellows, Collegiate Members & Associate Members |  | GBP 180.00 | new |
-| Registration fees · RCPE Foundation Member |  | GBP 165.00 | new |
-| Standard Fee | GBP 260.00 |  | gone |
-| RCPE Fellows, Collegiate Members & Associate Members | GBP 180.00 |  | gone |
-| RCPE Foundation Member | GBP 165.00 |  | gone |
+| Standard Fee | GBP 260.00 | GBP 260.00 | same |
+| RCPE Fellows, Collegiate Members & Associate Members | GBP 180.00 | GBP 180.00 | same |
+| RCPE Foundation Member | GBP 165.00 | GBP 165.00 | same |
 
 Notes: read 3 price(s) from tab
 
