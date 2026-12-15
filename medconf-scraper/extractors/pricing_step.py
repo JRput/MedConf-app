@@ -869,8 +869,9 @@ def browser_render(page, wait_s: float = 8.0) -> Callable[[str], Optional[tuple]
         ctx = p = None
         try:
             import time
-            from extractors import http_fetch
-            ctx = page.context.browser.new_context(user_agent=getattr(http_fetch, "DEFAULT_USER_AGENT", None))
+            # the browser's own user agent: a borrowed Chrome string on a different browser build gets its HTTP/2
+            # stream reset by some organisers' firewalls (Hartley Taylor, BSAC: ERR_HTTP2_PROTOCOL_ERROR)
+            ctx = page.context.browser.new_context()
             p = ctx.new_page()
             p.set_default_timeout(int(FETCH_TIMEOUT_S * 1000))
             p.goto(url, wait_until="domcontentloaded", timeout=int(FETCH_TIMEOUT_S * 1500))
