@@ -41,6 +41,9 @@ class PriceRead:
                 "notes": self.notes[:6]}
 
 
+NOT_FOUND = "__pricing_step_not_found__"   # fetch result: the page answered 404/410 (it does not exist)
+
+
 def _default_fetch(url: str):
     """(final_url, html) or None: one GET following redirects, behind robots.txt, body <= 2 MB, read within
     FETCH_TIMEOUT_S, error / bot-block pages refused. The final URL lets the step refuse a fee page that moved."""
@@ -65,6 +68,8 @@ def _default_fetch(url: str):
                     buf += chunk
                     if len(buf) > limit or time.monotonic() > deadline:
                         return None
+                if r.status_code in (404, 410):
+                    return NOT_FOUND
                 if r.status_code >= 400:
                     return None
                 text = bytes(buf).decode(r.encoding or "utf-8", errors="replace")
@@ -237,13 +242,25 @@ def _target_url(pmap: PricingMap, html: str, page_url: str) -> Optional[str]:
     return None
 
 
+_SECTION_MARK = "<h2>Registration fees</h2>"
+_SECTION_PREFIX = "Registration fees · "
+
+
 def _tables(html: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
     """Fee tables. Inside a mapped section the map has already said "these are the fees", so the shared parser gets a
     fee heading in front of the section (it otherwise reads only tables under a fee-worded heading or header row)."""
     from extractors.pricing_tables import parse_pricing_tables
-    if in_section:
-        html = "<h2>Registration fees</h2>" + html
-    return parse_pricing_tables(html, default_currency=pmap.default_currency or "", allow_zero=True)
+    if not in_section:
+        return parse_pricing_tables(html, default_currency=pmap.default_currency or "", allow_zero=True)
+    tiers = parse_pricing_tables(_SECTION_MARK + html, default_currency=pmap.default_currency or "", allow_zero=True)
+    # The added heading is ours, not the organiser's: never let it become part of a ticket label (it would make every
+    # stored label look new, e.g. "Registration fees · Standard Fee" against the stored "Standard Fee").
+    for t in tiers:
+        for key in ("tier_label", "_grid_row_label"):
+            label = str(t.get(key) or "")
+            if label.startswith(_SECTION_PREFIX):
+                t[key] = label[len(_SECTION_PREFIX):].strip()
+    return tiers
 
 
 def _lines(html: str, pmap: PricingMap) -> List[dict]:
@@ -254,12 +271,36 @@ def _lines(html: str, pmap: PricingMap) -> List[dict]:
     return labelled_fee_tiers(_ev.text_from_html(html))
 
 
-def _raw(part: str, pmap: PricingMap) -> List[dict]:
+def _apply_currency_marks(text: str, pmap: PricingMap) -> str:
+    """The map's own amount prefixes, written as their ISO code ("R 2200" -> "ZAR 2200"): only directly before a number,
+    never site-wide - the mark is this source's, named in its map."""
+    for mark, code in (pmap.currency_marks or {}).items():
+        text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(mark)}(?:\s|&nbsp;|\\u00a0)?(?=\d)", f"{code} ", text or "")
+    return text
+
+
+_PAYLOAD_TABLE_RE = re.compile(r"(?is)<table\b.*?</table>")
+
+
+def _payload_tables(html: str) -> str:
+    """The fee tables a JavaScript site carries inside its page payload (e.g. ESMO's Nuxt data: the table HTML sits in a
+    script as an escaped string and is only drawn by JavaScript). Unescapes the string and returns its <table>s."""
+    decoded = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), html or "")
+    decoded = decoded.replace("\\n", " ").replace("\\t", " ").replace('\\"', '"').replace("\\/", "/")
+    return "\n".join(_PAYLOAD_TABLE_RE.findall(decoded))
+
+
+def _raw(part: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
+    part = _apply_currency_marks(part, pmap)
     if pmap.layout == "data":
         return _page_data(part, pmap)
     if pmap.layout == "lines":
         return _lines(part, pmap)
-    return _tables(part, pmap, bool(pmap.section))
+    if pmap.layout == "payload_table":
+        # the drawn tables when the page was rendered; otherwise the same tables from the page's payload (never both)
+        return (_tables(part, pmap, in_section)
+                or _tables(_apply_currency_marks(_payload_tables(part), pmap), pmap, in_section))
+    return _tables(part, pmap, in_section)
 
 
 def _page_data(html: str, pmap: PricingMap) -> List[dict]:
@@ -306,6 +347,50 @@ def read_prices(pmap: PricingMap, page_html: Optional[str], page_url: str,
         return res
 
 
+def _read_own_page(pmap: PricingMap, html: str, url: str, res: PriceRead, use_section: bool = True) -> bool:
+    part = html
+    section = pmap.section if use_section else None
+    if section:
+        part = _section_html(html, section)
+        if part is None:
+            res.notes.append(f"section {section!r} not found on the page")
+            return False
+    else:
+        # a mapped section is read whole (a tab panel and its own accordion boxes are hidden until clicked);
+        # elsewhere content a reader does not see is dropped (EURETINA's stale hidden fee table)
+        part = _drop_hidden(part)
+    res.tiers = _finish(_raw(part, pmap, bool(section)), pmap, url, "own_page")
+    res.complete = True
+    return True
+
+
+def _read_fee_page(pmap: PricingMap, target: str, got, res: PriceRead) -> bool:
+    final, body = got if isinstance(got, tuple) else (target, got)
+    if not body:
+        res.notes.append(f"fee page {target} could not be read")
+        return False
+    if not _same_address(final, target):
+        # EURETINA: /euretinai-2027/registration/ redirects to the 2023 meeting's fee page
+        res.notes.append(f"fee page {target} redirected to {final}; not used")
+        return False
+    part = body
+    if pmap.section:
+        part = _section_html(body, pmap.section)
+        if part is None:
+            res.notes.append(f"section {pmap.section!r} not found on {target}")
+            return False
+    else:
+        part = _drop_hidden(part)
+    res.tiers = _finish(_raw(part, pmap, bool(pmap.section)), pmap, target, "strong")
+    res.complete = True
+    try:
+        import evidence as _ev
+        res.pages.append(_ev.CapturedPage(url=target, text=_ev.text_from_html(body), html=body))
+    except Exception:  # noqa: BLE001
+        pass
+    return True
+
+
 def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> PriceRead:
     loc = pmap.location
     if loc == "none":
@@ -322,18 +407,8 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
         res.notes.append("event page not read")
         return res
     if loc in ("page", "tab"):
-        part = html
-        if pmap.section:
-            part = _section_html(html, pmap.section)
-            if part is None:
-                res.notes.append(f"section {pmap.section!r} not found on the page")
-                return res
-        if not pmap.section:
-            # a mapped section is read whole (a tab panel and its own accordion boxes are hidden until clicked);
-            # elsewhere content a reader does not see is dropped (EURETINA's stale hidden fee table)
-            part = _drop_hidden(part)
-        res.tiers = _finish(_raw(part, pmap), pmap, url, "own_page")
-        res.complete = True
+        if not _read_own_page(pmap, html, url, res):
+            return res
     elif loc == "page_data":
         res.tiers = _finish(_page_data(html, pmap), pmap, url, "own_page")
         res.complete = True
@@ -346,31 +421,14 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
             res.notes.append(f"mapped fee page {target} is on another site; not followed")
             return res
         got = fetch(target)
-        final, body = got if isinstance(got, tuple) else (target, got)
-        if not body:
-            res.notes.append(f"fee page {target} could not be read")
-            return res
-        if not _same_address(final, target):
-            # EURETINA: /euretinai-2027/registration/ redirects to the 2023 meeting's fee page
-            res.notes.append(f"fee page {target} redirected to {final}; not used")
-            return res
-        part = body
-        if pmap.section:
-            part = _section_html(body, pmap.section)
-            if part is None:
-                res.notes.append(f"section {pmap.section!r} not found on {target}")
+        if got == NOT_FOUND and pmap.page_fallback:
+            # the map says: no fee page means the fees sit on the event page itself (only a real 404/410, never a
+            # failed fetch - a congress's fee page that timed out must not be replaced by a partial event-page table)
+            res.notes.append(f"fee page {target} does not exist; read the event page")
+            if not _read_own_page(pmap, html, url, res, use_section=False):
                 return res
-        if not pmap.section:
-            # a mapped section is read whole (a tab panel and its own accordion boxes are hidden until clicked);
-            # elsewhere content a reader does not see is dropped (EURETINA's stale hidden fee table)
-            part = _drop_hidden(part)
-        res.tiers = _finish(_raw(part, pmap), pmap, target, "strong")
-        res.complete = True
-        try:
-            import evidence as _ev
-            res.pages.append(_ev.CapturedPage(url=target, text=_ev.text_from_html(body), html=body))
-        except Exception:  # noqa: BLE001
-            pass
+        elif not _read_fee_page(pmap, target, None if got == NOT_FOUND else got, res):
+            return res
     if res.complete and not res.tiers:
         # nothing parsed at the mapped place: a layout change or a miss, never proof the prices are gone. Only
         # location='none' says an event has no prices; this read keeps the stored ones

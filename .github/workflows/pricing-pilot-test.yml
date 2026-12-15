@@ -3,7 +3,8 @@ name: Pricing pilot test group
 # Manual only (owner request 2026-12-15): scrape the 6 pricing-map pilot sources as one separate group, with the
 # pricing map in COMPARE mode. Compare mode runs the new pricing step and logs what it found next to the old way's
 # prices; it saves no prices from the new way. Everything else in the scrape (dates, venues, descriptions, old-way
-# prices) is saved exactly as in the nightly run, which already covers these sources in groups B, D, E and I.
+# prices) is saved as in the nightly run (groups B, D, E and I), except that new descriptions are left to the nightly
+# run: DESCRIPTION_AT_SCRAPE is on in the nightly scrape step only (owner decision 2026-12-06, test_description_safety_net).
 #
 # Sources: 17 ESMO, 86 EURETINA, 21 ESGO congress, 30 RCPE, 41 FICM, 26 RCPath.
 # PRICING_MAP_SOURCES is pinned empty here, so this run can never switch the new way ON.
@@ -52,8 +53,6 @@ jobs:
           SCRAPER_MAX_STEPS: '30'
           SCRAPER_DELAY_SECONDS: '2'
           SCRAPER_TIMEOUT_MS: '30000'
-          DESCRIPTION_AT_SCRAPE: '1'
-          DESCRIPTION_SCRAPE_MAX_SECONDS: '300'
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
           PRICING_MAP_SOURCES: ''
           PRICING_COMPARE_SOURCES: '17,86,21,30,41,26'
