@@ -1221,6 +1221,14 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
     # FW7 (NEW-H1): discovery could not read a fee / registration candidate tonight (fetch failed / timed out). Used ONLY as
     # the contract tier write's `partial_read` below (never the ALWAYS_REDETAIL keep-stored rule above it)
     fee_read_incomplete = _fees_read_incomplete(disc)
+    # Pricing fix (Dec 2026): a source on PRICING_MAP_SOURCES / PRICING_COMPARE_SOURCES. An incomplete pricing-step read
+    # keeps the stored tiers exactly like an incomplete discovery fee read; the compare line goes to the run log
+    if merged.pop("_pricing_read_incomplete", False) is True:
+        fee_read_incomplete = True
+    pmap_info = merged.pop("_pricing_map", None)
+    if pmap_info:
+        logger.info(f"  pricing_map {merged.get('conference_name', '?')[:50]!r}: "
+                    f"{json.dumps(pmap_info, default=str)[:2000]}")
     if disc and (disc.get("filled") or disc.get("deferred") or disc.get("evidence")):
         logger.info(f"  discovery_evidence {merged.get('conference_name', '?')[:50]!r}: "
                     f"{json.dumps(disc, default=str)[:1500]}")

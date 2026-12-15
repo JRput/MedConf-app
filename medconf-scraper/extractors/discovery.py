@@ -1377,8 +1377,8 @@ def _pdf_links(html: str, page_url: str) -> List[Tuple[str, str]]:
 def missing_fields(row: dict) -> List[str]:
     """Which of fees / venue / abstract the row still lacks."""
     out = []
-    if not row.get("pricing_tiers"):
-        out.append(FIELD_FEES)
+    if not row.get("pricing_tiers") and not row.get("_pricing_map_owned"):
+        out.append(FIELD_FEES)       # a source on PRICING_MAP_SOURCES: the pricing step owns fees, discovery never looks
     fmt = (row.get("event_format") or "").lower()
     if fmt != "online" and not (row.get("venue_name") and row.get("city")):
         out.append(FIELD_VENUE)

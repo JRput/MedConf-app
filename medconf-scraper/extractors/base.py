@@ -87,6 +87,9 @@ class BaseExtractor(ABC):
     verified_empty: Optional[str] = None
     DISCOVERY_ENABLED: bool = True
     DISCOVERY_HINTS: Optional["DiscoveryHints"] = None
+    # Pricing fix (Dec 2026): where this site keeps its fees (extractors/pricing_map.py). Used only while the source is on
+    # PRICING_MAP_SOURCES or PRICING_COMPARE_SOURCES (pricing_switch.py); None = the old way.
+    PRICING_MAP: Optional[Any] = None
     FORBIDDEN_HOSTS: tuple = ()
     ALWAYS_REDETAIL: bool = False
     DETAIL_NAVIGATION: bool = True

@@ -227,6 +227,8 @@ jobs:
           # Brief F: the ONE data-contract switch, a repository variable (Settings > Variables). Unset = off. The foreman sets it
           # (a comma list of source ids, or the agreed value) at release; the same variable feeds the remediator workflow.
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
+          PRICING_MAP_SOURCES: ${{ vars.PRICING_MAP_SOURCES }}
+          PRICING_COMPARE_SOURCES: ${{ vars.PRICING_COMPARE_SOURCES }}
           # Holding-table (data_quarantine) copies made during the trial period are kept 90 days, so they outlive the owner's review.
           QUARANTINE_DAYS: '90'
           # Manual dispatch only (empty on schedule / plain dispatch = unset, database.py strips and falls back to its default).
@@ -283,6 +285,8 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
+          PRICING_MAP_SOURCES: ${{ vars.PRICING_MAP_SOURCES }}
+          PRICING_COMPARE_SOURCES: ${{ vars.PRICING_COMPARE_SOURCES }}
         run: python coverage_report.py
 
       - name: Save coverage reports
@@ -437,6 +441,8 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
+          PRICING_MAP_SOURCES: ${{ vars.PRICING_MAP_SOURCES }}
+          PRICING_COMPARE_SOURCES: ${{ vars.PRICING_COMPARE_SOURCES }}
         run: python source_health_report.py
 
       - name: Purge expired quarantine rows

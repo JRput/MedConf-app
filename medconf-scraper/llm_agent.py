@@ -1343,7 +1343,12 @@ class AgentLoop:
             self._stamp_own_page_fields(merged, booking_url)
             if navigates:      # both read the browser's held page: nothing of this event when it was never loaded
                 self._ensure_submission_info(merged, booking_url)
+                owned = self._pricing_map_mode() == "on"
+                if owned:
+                    merged["_pricing_map_owned"] = True     # discovery leaves fees to the pricing step
                 self._discover_missing(merged, booking_url)
+                merged.pop("_pricing_map_owned", None)
+                self._apply_pricing_map(merged, booking_url, page_html, page_url, captured)
             if captured:       # contract sources only (popped by scraper.py; classified there by page identity)
                 merged["_captured_pages"] = list(captured)
             return merged
@@ -1644,6 +1649,50 @@ class AgentLoop:
                         f"deadline={deadline} note={note}")
         except Exception as e:
             logger.warning(f"  submission guarantee skipped: {e}")
+
+    def _pricing_map_mode(self) -> Optional[str]:
+        """'on' | 'compare' | None for this source (pricing_switch.py); None when the reader has no PRICING_MAP."""
+        try:
+            if getattr(self.extractor, "PRICING_MAP", None) is None:
+                return None
+            import pricing_switch
+            sid = (getattr(self, "source", None) or {}).get("id")
+            if pricing_switch.pricing_map_on(sid):
+                return "on"
+            if pricing_switch.pricing_compare_on(sid):
+                return "compare"
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"  pricing switch unreadable: {e}")
+        return None
+
+    def _apply_pricing_map(self, merged: Dict[str, Any], url: str, page_html: Optional[str], page_url: Optional[str],
+                           captured) -> None:
+        """Pricing fix (Dec 2026). 'on': the pricing step's tiers REPLACE the reader's fees; an incomplete read
+        leaves `pricing_tiers` absent so the stored prices are kept. 'compare': nothing changes; both results ride
+        on `_pricing_map` for the run log. Touches only `pricing_tiers`. Never raises."""
+        mode = self._pricing_map_mode()
+        if not mode:
+            return
+        try:
+            from extractors.pricing_step import read_prices
+            res = read_prices(self.extractor.PRICING_MAP, page_html, page_url or url)
+            old = [dict(t) for t in (merged.get("pricing_tiers") or []) if isinstance(t, dict)]
+            info = {"mode": mode, **res.summary(),
+                    "new": [(t.get("tier_label"), t.get("price_gbp"), t.get("currency")) for t in res.tiers],
+                    "old": [(t.get("tier_label"), t.get("price_gbp"), t.get("currency")) for t in old]}
+            merged["_pricing_map"] = info
+            if mode != "on":
+                return
+            if res.complete:
+                merged["pricing_tiers"] = res.tiers
+                for p in res.pages:
+                    if captured is not None:
+                        captured.append(p)
+            else:
+                merged.pop("pricing_tiers", None)            # incomplete read: the stored prices are kept
+                merged["_pricing_read_incomplete"] = True
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"  pricing step skipped: {e}")
 
     def _discover_missing(self, merged: Dict[str, Any], url: str) -> None:
         """Scrape-time sub-page discovery (ticket X3): for fees / venue / abstract
