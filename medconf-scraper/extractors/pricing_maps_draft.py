@@ -144,26 +144,26 @@ PRICING_MAPS = {
     # (/sam-events/<slug>/, site refuses plain fetches: 403) carry an "Event details / About this event" text block; where
     # SAM shows a fee it is a "Cost: £N" line, not a table. Many events only link out ("More Information & Booking",
     # "register here") to the organiser's own site (eventsforce, course providers). JSON-LD Event has no offers.
-    74: PricingMap(location="page", layout="lines", ignore=_NON_TICKET, checked=CHECKED,
+    74: PricingMap(images=True, location="page", layout="lines", ignore=_NON_TICKET, checked=CHECKED,
                    notes="blind test: 'Cost: £N' line on the event page; other events book on outside sites"),
 
     # BLIND TEST (owner 2026-12-15; structure only). Vascular Society (117). Own events (/events/<n>/<slug>) have a
     # "Prices" heading with a Ticket | Price table ("Please find a list of tickets for this event below") and a
     # "Book online for this event" link to /book. Listed outside meetings have no Prices section.
-    117: PricingMap(location="page", section="Prices", layout="table", ignore=_NON_TICKET, checked=CHECKED,
+    117: PricingMap(images=True, location="page", section="Prices", layout="table", ignore=_NON_TICKET, checked=CHECKED,
                     notes="blind test: Ticket | Price table under the 'Prices' heading on the event page"),
 
     # BLIND TEST 3 (owner 2026-12-15; structure only, own site only). FPM (35). Event pages (/event/<slug>/) show no
     # fee: a "Register Now" button goes to portal.fpm.org.uk (another host, not followed) and a members-only note. Read
     # as "label: £N" lines in case a page prints one.
-    35: PricingMap(location="page", layout="lines", ignore=_NON_TICKET, checked=CHECKED,
+    35: PricingMap(images=True, location="page", layout="lines", ignore=_NON_TICKET, checked=CHECKED,
                    booking_link_texts=("register now",),
                    notes="blind test: no fee on the event page; tickets on portal.fpm.org.uk"),
 
     # BLIND TEST 3. EADV (81). EADV's own meetings (eadv.org/symposium/, eadv.org/congress/) keep fees on a same-site
     # /registration/ page: "Ticket types and fees" tables (member / non-member categories). Most calendar entries are
     # other organisers' congresses whose event link is their own site: left out (own site only).
-    81: PricingMap(location="subpage", url_patterns=("{url}/registration/",),
+    81: PricingMap(images=True, location="subpage", url_patterns=("{url}/registration/",),
                    layout="table", ignore=_NON_TICKET,
                    booking_link_texts=("registration", "register"),
                    checked=CHECKED, notes="blind test: fee tables on the same-site /registration/ page"),
