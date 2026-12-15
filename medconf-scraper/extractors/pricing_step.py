@@ -18,7 +18,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, List, Optional
 from urllib.parse import urljoin, urlparse
 
 from extractors.pricing_map import NOT_YET_READ, PricingMap
@@ -422,111 +422,15 @@ def _finish(tiers: List[dict], pmap: PricingMap, url: str, identity: str) -> Lis
 
 
 def read_prices(pmap: PricingMap, page_html: Optional[str], page_url: str,
-                fetch: Optional[Callable[[str], Optional[str]]] = None, event: Optional[dict] = None) -> PriceRead:
-    """`event` (conference_name, start_date, end_date) is needed only to accept an outside booking page."""
+                fetch: Optional[Callable[[str], Optional[str]]] = None) -> PriceRead:
     res = PriceRead(location=getattr(pmap, "location", "?"))
     try:
-        _read(pmap, page_html or "", page_url or "", fetch or _default_fetch, res)
-        if not res.complete and (pmap.booking_link_texts or pmap.location == "booking_page") and page_html:
-            _read_booking(pmap, page_html, page_url or "", fetch or _default_fetch, res, event or {})
-        return res
+        return _read(pmap, page_html or "", page_url or "", fetch or _default_fetch, res)
     except Exception as e:  # noqa: BLE001
         res.tiers, res.complete = [], False
         res.notes.append(f"error: {type(e).__name__}: {str(e)[:120]}")
         logger.warning(f"  pricing step failed on {page_url}: {e}")
         return res
-
-
-_SKIP_LINK = re.compile(r"(?i)\.(?:pdf|jpe?g|png|gif|docx?|xlsx?|ics)(?:[?#]|$)")
-_STOP = {"the", "and", "for", "with", "from", "into", "your", "day", "days", "course", "conference", "meeting", "event",
-         "annual", "update", "study", "workshop", "symposium", "society", "national", "international", "2025", "2026",
-         "2027", "2028", "2029"}
-_MONTHS_FULL = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
-                "november", "december")
-
-
-def _booking_link(pmap: PricingMap, html: str, page_url: str) -> Optional[str]:
-    if pmap.location == "booking_page" and pmap.url_patterns and not (pmap.booking_link_texts or pmap.link_texts):
-        return _target_url(pmap, html, page_url)
-    wanted = [w.lower() for w in (pmap.booking_link_texts or pmap.link_texts)]
-    for href, text in _anchors(html, page_url):
-        t = text.lower()
-        if not href.startswith(("http://", "https://")) or _SKIP_LINK.search(href):
-            continue
-        if _same_address(href, page_url):
-            continue
-        if any(w and w in t for w in wanted):
-            return href.split("#")[0]
-    return None
-
-
-def _date_forms(iso: Optional[str]) -> List[str]:
-    try:
-        y, m, d = (int(x) for x in str(iso)[:10].split("-"))
-    except (TypeError, ValueError):
-        return []
-    mon = _MONTHS_FULL[m - 1]
-    return [f"{d} {mon} {y}", f"{d}{'th'} {mon}", f"{mon} {d}, {y}", f"{d:02d}/{m:02d}/{y}", f"{d}/{m}/{y}",
-            f"{d} {mon[:3]} {y}", f"{y}-{m:02d}-{d:02d}", f"{d} {mon}", f"{d}st {mon}", f"{d}nd {mon}", f"{d}rd {mon}"]
-
-
-def _names_event(event: dict, text: str) -> Tuple[bool, str]:
-    """The outside page is about THIS event: most of the title's distinctive words, or one of them with the start
-    date, appear on it. Never just 'a page with prices'."""
-    low = " ".join((text or "").lower().split())
-    words = [w for w in re.findall(r"[a-z0-9]{3,}", str(event.get("conference_name") or "").lower()) if w not in _STOP]
-    if not words:
-        return False, "event has no distinctive title words"
-    hit = sum(1 for w in set(words) if re.search(rf"\b{re.escape(w)}\b", low))
-    share = hit / len(set(words))
-    dated = any(f.lower() in low for f in _date_forms(event.get("start_date")))
-    if share >= 0.6 or (dated and hit >= 1):
-        return True, f"title words {hit}/{len(set(words))}{', start date' if dated else ''}"
-    return False, f"title words {hit}/{len(set(words))}{', start date' if dated else ', no start date'}"
-
-
-def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, event: dict) -> None:
-    """Prices on an outside booking page that the event page links to with one of the map's link texts. Accepted
-    only when the page names this event; read as fee tables, then 'label: amount' lines. Never raises (caller)."""
-    target = _booking_link(pmap, html, url)
-    if not target:
-        res.notes.append("booking link not found on the event page")
-        return
-    if not event.get("conference_name"):
-        res.notes.append(f"booking page {target}: event details not given; not read")
-        return
-    got = fetch(target)
-    got = None if got == NOT_FOUND else got
-    final, body = got if isinstance(got, tuple) else (target, got)
-    if not body:
-        res.notes.append(f"booking page {target} could not be read")
-        return
-    import evidence as _ev
-    text = _ev.text_from_html(body)
-    try:
-        from extractors.discovery import page_identity, REJECTED
-        row = {"conference_name": event.get("conference_name"), "start_date": event.get("start_date"),
-               "end_date": event.get("end_date")}
-        verdict, why = page_identity(row, final, body, text, own=())
-        if verdict == REJECTED:
-            res.notes.append(f"booking page {final} is about another event ({why}); not used")
-            return
-    except Exception as e:  # noqa: BLE001 - identity check unavailable: refuse
-        res.notes.append(f"booking page {final}: identity check failed ({type(e).__name__}); not used")
-        return
-    ok, why = _names_event(event, text)
-    if not ok:
-        res.notes.append(f"booking page {final} does not name this event ({why}); not used")
-        return
-    part = _drop_hidden(body)
-    raw = _tables(_apply_currency_marks(part, pmap), pmap) or _lines(_apply_currency_marks(part, pmap), pmap)
-    tiers = _finish(raw, pmap, final, "strong")
-    if not tiers:
-        res.notes.append(f"no prices parsed on booking page {final}")
-        return
-    res.tiers, res.complete, res.location = tiers, True, "booking_page"
-    res.pages.append(_ev.CapturedPage(url=final, text=text, html=body))
-    res.notes.append(f"read {len(tiers)} price(s) from booking page {final} ({why})")
 
 
 def _read_own_page(pmap: PricingMap, html: str, url: str, res: PriceRead, use_section: bool = True) -> bool:
@@ -575,8 +479,6 @@ def _read_fee_page(pmap: PricingMap, target: str, got, res: PriceRead) -> bool:
 
 def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> PriceRead:
     loc = pmap.location
-    if loc == "booking_page":
-        return res                                  # read_prices goes straight to the booking page
     if loc == "none":
         res.complete = True
         res.notes.append("map: no prices on the event's own site")

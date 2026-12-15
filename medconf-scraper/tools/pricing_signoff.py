@@ -79,7 +79,7 @@ def main() -> int:
     if pmap is None:
         print(f"source {a.source} has no pricing map in extractors/pricing_maps.py")
         return 2
-    confs = (supabase.table("conferences").select("id,conference_name,source_url,start_date,end_date")
+    confs = (supabase.table("conferences").select("id,conference_name,source_url,start_date")
              .eq("source_id", a.source).eq("archived", False).order("start_date").limit(a.limit).execute().data or [])
     ids = [c["id"] for c in confs]
     tiers = defaultdict(list)
@@ -96,7 +96,7 @@ def main() -> int:
         for c in confs:
             url = c.get("source_url")
             html = render(url, page) if url else None
-            res = read_prices(pmap, html, url or "", event=c)
+            res = read_prices(pmap, html, url or "")
             stored = tiers.get(c["id"], [])
             if res.complete:
                 rows = compare(stored, res.tiers)

@@ -1680,8 +1680,7 @@ class AgentLoop:
             from extractors.pricing_step import read_prices
             from extractors.pricing_maps import map_for
             pmap = map_for((getattr(self, "source", None) or {}).get("id"), self.extractor)
-            res = read_prices(pmap, page_html, page_url or url,
-                              event={k: merged.get(k) for k in ("conference_name", "start_date", "end_date")})
+            res = read_prices(pmap, page_html, page_url or url)
             old = [dict(t) for t in (merged.get("pricing_tiers") or []) if isinstance(t, dict)]
             info = {"mode": mode, **res.summary(),
                     "new": [(t.get("tier_label"), t.get("price_gbp"), t.get("currency")) for t in res.tiers],
