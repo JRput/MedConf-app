@@ -367,11 +367,31 @@ MAX_FEE_IMAGES = 3
 VISION_TIMEOUT_S = 90
 
 
+class ImageReadFailed(Exception):
+    """A fee picture could not be read in full: the read is incomplete and the stored prices are kept."""
+
+
 def _vision_read(urls: List[str]) -> List[dict]:
+    """Every picture must give prices, within one VISION_TIMEOUT_S budget for all of them. A fee table split over
+    several pictures is one table: one picture failing (or the time running out) fails the whole read, never a
+    partial set (standard rates gone, early-bird kept)."""
+    import time
     import vision
-    return vision.call_with_hard_timeout(
-        lambda: vision.extract_pricing_from_images(urls, fetch_timeout=30, call_timeout=VISION_TIMEOUT_S),
-        VISION_TIMEOUT_S) or []
+    out: List[dict] = []
+    deadline = time.time() + VISION_TIMEOUT_S
+    for i, u in enumerate(urls, 1):
+        left = deadline - time.time()
+        if left < 5:
+            raise ImageReadFailed(f"time ran out before picture {i} of {len(urls)}")
+        try:
+            got = vision.call_with_hard_timeout(
+                lambda: vision.extract_pricing_from_images([u], fetch_timeout=min(30.0, left), call_timeout=left), left)
+        except Exception as e:  # noqa: BLE001 - a timeout or model error is a failed picture
+            raise ImageReadFailed(f"picture {i} of {len(urls)}: {type(e).__name__}") from e
+        if not got:
+            raise ImageReadFailed(f"picture {i} of {len(urls)} gave no prices")
+        out.extend(got)
+    return out
 
 
 def _image_tiers(part: str, base_url: str, pmap: PricingMap, vision_read=None) -> List[dict]:
@@ -584,8 +604,12 @@ def read_prices(pmap: PricingMap, page_html: Optional[str], page_url: str,
         if not res.complete and (pmap.booking_link_texts or pmap.location == "booking_page") and page_html:
             _read_booking(pmap, page_html, page_url or "", fetch or _default_fetch, res, event or {})
         return res
+    except ImageReadFailed as e:
+        res.tiers, res.complete, res.pages = [], False, []
+        res.notes.append(f"picture read failed ({e}); stored prices kept")
+        return res
     except Exception as e:  # noqa: BLE001
-        res.tiers, res.complete = [], False
+        res.tiers, res.complete, res.pages = [], False, []
         res.notes.append(f"error: {type(e).__name__}: {str(e)[:120]}")
         logger.warning(f"  pricing step failed on {page_url}: {e}")
         return res

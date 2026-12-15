@@ -131,6 +131,8 @@ class EvidenceText:
     headings: Tuple[str, ...] = ()        # the page's real (main-content) headings; () = unknown
     main: Optional[str] = None            # FW5 (H-1): the page's MAIN content as text (main_text: nav / footer / aside /
                                           # site-chrome header removed); None = unknown (built from text only)
+    column_headers: bool = False          # pricing fix (Dec 2026): a pricing-map page whose table rows are one line each
+                                          # (cells tab-separated): a grid price may take its category from its column header
 
 
 @dataclass(frozen=True)
@@ -410,8 +412,40 @@ _FREE_NOT_PRICE_RX = re.compile(
     r"\bfree\s+(?:wi-?fi|parking|shuttle|transfers?|gifts?|resources?|downloads?|trials?|guides?|e-?books?|newsletters?)\b", re.I)
 
 
+def _column_header_hit(text: str, ls: int, le: int, start: int, label: str, dist: Sequence[str],
+                       gen: Sequence[str]) -> Optional[str]:
+    """Pricing fix (Dec 2026), map pages only: a grid whose categories are its COLUMNS (ESMO Summit Africa: rows
+    'Early registration', columns 'ESMO Members' / 'Non-ESMO Members'). The amount's own column header (walking up
+    through the table's price rows to the first line with the same number of tab cells and no priced cell; a line with
+    another cell count ends the table) must carry a distinctive word of the label, every
+    distinctive word must sit in that header or the row's own first cell, and the row's first cell must carry a word of
+    the label, and every word of the header must be in the label. Never a word from anywhere else on the page."""
+    cells = text[ls:le].split("\t")
+    if len(cells) < 3:
+        return None
+    idx = text[ls:start].count("\t")
+    if idx < 1 or idx >= len(cells):
+        return None
+    for a, b in _prev_lines(text, ls, 12):
+        row = text[a:b].split("\t")
+        if len(row) != len(cells):
+            return None                      # left the table before its header row
+        if any(m.currency for c in row[1:] for m in money.find_amounts(c, context=c)):
+            continue                         # another price row of the same table
+        head, own = row[idx], cells[0]
+        if not any(_tokens_in(head, [t]) for t in dist):
+            return None
+        label_words = {_stem(w) for w in re.findall(r"[a-z]{3,}", fold(label))}
+        if not all(_stem(w) in label_words for w in re.findall(r"[a-z]{3,}", fold(head))):
+            return None                      # 'Non-ESMO Members' is not the column of an 'ESMO Members' price
+        if not all(_tokens_in(head, [t]) or _tokens_in(own, [t]) for t in dist):
+            return None
+        return _tokens_in(own, list(dist) + list(gen)) and _tokens_in(head, dist)
+    return None
+
+
 def _money_label(text: str, start: int, end: int, label: Optional[str], grid_row: bool,
-                 structured: bool) -> Tuple[bool, Optional[str]]:
+                 structured: bool, column_headers: bool = False) -> Tuple[bool, Optional[str]]:
     if structured:
         return True, label
     ls, le = _line_bounds(text, start)
@@ -421,6 +455,8 @@ def _money_label(text: str, start: int, end: int, label: Optional[str], grid_row
         dist, gen = label_tokens(label)
         if grid_row:
             hit = _tokens_in(own_line, dist) if dist else _tokens_in(own_line, gen)
+            if hit is None and column_headers and dist:
+                hit = _column_header_hit(text, ls, le, start, label, dist, gen)
             return (hit is not None), hit
         segments = [own_before] + [text[a:b] for a, b in _prev_lines(text, ls, 3)] + [text[end:le]]
         toks = dist or gen                 # a distinctive word must match when the label has one
@@ -601,7 +637,7 @@ def _iter_money(field, value, corpus, label_hint, currency):
                 if amount == 0 and not structured and not grid_row:
                     ok, hit = _zero_label(text, s, en, zero_toks, zero_gen)
                 else:
-                    ok, hit = _money_label(text, s, en, label, grid_row, structured)
+                    ok, hit = _money_label(text, s, en, label, grid_row, structured, e.column_headers)
                 if ok:
                     yield _ev(field, value, text, s, en, e, "amount", hit)
 

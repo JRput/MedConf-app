@@ -514,13 +514,13 @@ def _captured_corpus(captured, row: dict, own_urls, declared_urls=(), *, shell_t
         main = evidence_mod.main_text(html) if html else None
         if _url_key(url) in own_keys:
             out.append(evidence_mod.EvidenceText(url, "own_page", "structured" if kind == "structured" else "page", text,
-                                                 heads, main))
+                                                 heads, main, column_headers=getattr(c, "map_page", False) is True))
             continue
         if getattr(c, "map_page", False) is True and _same_host_as(url, own_urls):
             # Pricing fix (Dec 2026): the fee page the source's reviewed pricing map names, on the event page's own host
             # (ESGO: congress.esgo.org/attend/registration/ for the congress home page). The map, not page_identity,
             # ties it to the event; a page on another host still goes through the rules below.
-            out.append(evidence_mod.EvidenceText(url, "strong", "subpage", text, heads, main))
+            out.append(evidence_mod.EvidenceText(url, "strong", "subpage", text, heads, main, column_headers=True))
             continue
         try:
             verdict, why = discovery.page_identity(row, url, html, text, own=own_paths, shell_titles=others)

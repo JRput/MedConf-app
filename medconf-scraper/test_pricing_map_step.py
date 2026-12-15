@@ -639,3 +639,71 @@ def test_booking_page_under_the_event_page_needs_no_name():
 def test_under_page(target, page, ok):
     from extractors.pricing_step import _under_page
     assert _under_page(target, page) is ok
+
+
+# ---- a picture that fails keeps the stored prices (review 15 Dec: partial sets and timeouts) ----
+def test_one_failed_picture_fails_the_whole_picture_read(monkeypatch):
+    import vision
+    from extractors import pricing_step as P
+    answers = {"a.png": [{"tier_label": "Early · Member", "price_gbp": 600.0, "currency": "EUR"}], "b.png": []}
+    monkeypatch.setattr(vision, "extract_pricing_from_images", lambda urls, **kw: answers[urls[0]])
+    with pytest.raises(P.ImageReadFailed, match="picture 2 of 2 gave no prices"):
+        P._vision_read(["a.png", "b.png"])
+
+
+def test_picture_timeout_fails_the_read(monkeypatch):
+    import vision
+    from extractors import pricing_step as P
+
+    def slow(fn, seconds):
+        raise TimeoutError("call exceeded")
+    monkeypatch.setattr(vision, "call_with_hard_timeout", slow)
+    with pytest.raises(P.ImageReadFailed, match="TimeoutError"):
+        P._vision_read(["a.png"])
+
+
+def test_failed_picture_read_keeps_stored_prices_and_skips_the_ai(monkeypatch):
+    from extractors import pricing_step as P
+
+    def fail(urls):
+        raise P.ImageReadFailed("picture 2 of 3 gave no prices")
+    monkeypatch.setattr(P, "_VISION", [fail])
+    monkeypatch.setattr(P, "_AI", [lambda prompt: pytest.fail("AI asked after a failed picture")])
+    monkeypatch.setattr("robots_gate.allowed", lambda u: True)
+    pm = PricingMap(location="subpage", url_patterns=("{url}/registration",), images=True, ai=True)
+    res = read_prices(pm, "<html></html>", "https://www.ids-wcd2027.com", fetch=lambda u: (u, _IMG_PAGE))
+    assert not res.complete and not res.tiers and not res.pages
+    assert "picture read failed (picture 2 of 3 gave no prices); stored prices kept" in res.notes
+
+
+# ---- ESMO Summit Africa: categories are the grid's COLUMNS; the contract may read them from the column header ----
+def test_summit_africa_rand_grid_passes_the_contract():
+    from extractors.pricing_step import NOT_FOUND
+    own = (_PF / "17" / "summit_africa27_raw.html").read_text()
+    res, v, codes = _contract_verdict(17, own, "https://www.esmo.org/meeting-calendar/esmo-summit-africa-2027",
+                                      "ESMO Summit Africa 2027", lambda u: NOT_FOUND)
+    assert len(res.tiers) == 16 and len(v.kept) == 16, codes
+
+
+_COLS = ("Deadlines\tESMO Members\tNon-ESMO Members\tStudents\n"
+         "Early registration\tZAR 2200\tZAR 2650\tZAR 1050\n"
+         "Late registration\tZAR 2500\tZAR 2850\tZAR 1150\n")
+
+
+@pytest.mark.parametrize("label,amount,ok", [
+    ("Late registration · ESMO Members", 2500, True),
+    ("Early registration · Non-ESMO Members", 2650, True),
+    ("Early registration · Non-ESMO Members", 2200, False),    # the ESMO Members column
+    ("Late registration · Students", 2500, False),             # another column's price
+    ("Late registration · Students", 1150, True),
+])
+def test_column_header_rule(label, amount, ok):
+    import evidence as ev
+    t = ev.EvidenceText("https://x.org/e", "own_page", "page", _COLS, column_headers=True)
+    assert bool(ev.find_all("fee", float(amount), [t], label_hint=label, currency="ZAR")) is ok
+
+
+def test_column_header_rule_is_only_for_map_pages():
+    import evidence as ev
+    t = ev.EvidenceText("https://x.org/e", "own_page", "page", _COLS)
+    assert not ev.find_all("fee", 2500.0, [t], label_hint="Late registration · ESMO Members", currency="ZAR")
