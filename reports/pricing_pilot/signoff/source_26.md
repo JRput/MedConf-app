@@ -7,10 +7,10 @@ Map: location `tab`, section `Registration Fees`, layout `lines`.
 | Verdict | Count |
 | --- | --- |
 | same | 9 |
-| new | 5 |
+| new | 4 |
 | changed | 0 |
 | gone | 0 |
-| incomplete events | 33 |
+| incomplete events | 32 |
 
 ## Beyond the Microscope: Skills that Strengthen Practice (2026-12-17)
 
@@ -96,7 +96,8 @@ Notes: section 'Registration Fees' not found on the page; booking link not found
 
 No prices stored and none read.
 
-Notes: section 'Registration Fees' not found on the page; booking page https://hartleytaylor.co.uk/ashj-registration/ could not be read
+Notes: section 'Registration Fees' not found on the page; booking page https://hartleytaylor.co.uk/ashj-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/ashj-registration/
+Call log:); booking page https://hartleytaylor.co.uk/ashj-registration/ could not be read
 
 ## Medical Examiner Virtual Training (2027-01-20)
 
@@ -126,11 +127,13 @@ Notes: section 'Registration Fees' not found on the page; booking link not found
 
 ## British Association Of Urological Pathologists Virtual Advanced Bladder Pathology Course (2027-01-25)
 
-[event page](https://www.rcpath.org/event/british-association-of-urological-pathologists-virtual-advanced-bladder-pathology-course.html) - read incomplete: stored prices kept
+[event page](https://www.rcpath.org/event/british-association-of-urological-pathologists-virtual-advanced-bladder-pathology-course.html) - read complete
 
-No prices stored and none read.
+| Price | Stored now | New way | Verdict |
+| --- | --- | --- | --- |
+| Individual Price · Delegate · Standard |  | GBP 160.00 | new |
 
-Notes: section 'Registration Fees' not found on the page; no prices parsed on booking page https://www.baup.org.uk/events-calendar/course/on-line-course/bladder-course-jan-2027-crs058 (plain fetch); no prices parsed on booking page https://www.baup.org.uk/events-calendar/course/on-line-course/bladder-course-jan-2027-crs058 (browser)
+Notes: section 'Registration Fees' not found on the page; ai reader: 1 price(s) kept, 0 dropped by the on-page checks; read 1 price(s) from booking page https://www.baup.org.uk/events-calendar/course/on-line-course/bladder-course-jan-2027-crs058 (title words 8/8; plain fetch)
 
 ## Chronic Lymphocytic Leukemia (CLL)  Basics Course 2027 From Diagnosis to Complex Management Day 3 (2027-01-25)
 
@@ -138,7 +141,7 @@ Notes: section 'Registration Fees' not found on the page; no prices parsed on bo
 
 No prices stored and none read.
 
-Notes: section 'Registration Fees' not found on the page; no prices parsed on booking page https://www.eventbrite.co.uk/e/the-complete-cll-course-basics-to-latest-updates-in-the-management-of-cll-registration-2005535835672?aff=oddtdtcreator (plain fetch); no prices parsed on booking page https://www.eventbrite.co.uk/e/the-complete-cll-course-basics-to-latest-updates-in-the-management-of-cll-registration-2005535835672?aff=oddtdtcreator (browser)
+Notes: section 'Registration Fees' not found on the page; ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://www.eventbrite.co.uk/e/the-complete-cll-course-basics-to-latest-updates-in-the-management-of-cll-registration-2005535835672?aff=oddtdtcreator (plain fetch); ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://www.eventbrite.co.uk/e/the-complete-cll-course-basics-to-latest-updates-in-the-management-of-cll-registration-2005535835672?aff=oddtdtcreator (browser)
 
 ## South West Lymphoma Group (2027-01-27)
 
@@ -146,7 +149,8 @@ Notes: section 'Registration Fees' not found on the page; no prices parsed on bo
 
 No prices stored and none read.
 
-Notes: section 'Registration Fees' not found on the page; booking page https://hartleytaylor.co.uk/swll-registration/ could not be read
+Notes: section 'Registration Fees' not found on the page; booking page https://hartleytaylor.co.uk/swll-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/swll-registration/
+Call log:); booking page https://hartleytaylor.co.uk/swll-registration/ could not be read
 
 ## 128th Meeting of the British Neuropathological Society (2027-01-27)
 
@@ -154,7 +158,9 @@ Notes: section 'Registration Fees' not found on the page; booking page https://h
 
 No prices stored and none read.
 
-Notes: section 'Registration Fees' not found on the page; booking page https://www.bns.org.uk/society-meetings/ could not be read
+Notes: section 'Registration Fees' not found on the page; booking page https://www.bns.org.uk/society-meetings/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.bns.org.uk/society-meetings/
+Call log:
+  - n); booking page https://www.bns.org.uk/society-meetings/ could not be read
 
 ## Festival of Genomics and Biodata (2027-01-27)
 
@@ -164,7 +170,7 @@ Notes: section 'Registration Fees' not found on the page; booking page https://w
 | --- | --- | --- | --- |
 | Standard | GBP 0.00 | (kept) | kept |
 
-Notes: section 'Registration Fees' not found on the page; no prices parsed on booking page https://festivalofgenomics.com/london/tickets (plain fetch); no prices parsed on booking page https://festivalofgenomics.com/london/tickets (browser)
+Notes: section 'Registration Fees' not found on the page; ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://festivalofgenomics.com/london/tickets (plain fetch); ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://festivalofgenomics.com/london/tickets (browser)
 
 ## Liver Pathology Bitesize Webinars - An approach to the medical liver biopsy (2027-01-27)
 
@@ -180,7 +186,8 @@ Notes: section 'Registration Fees' not found on the page; booking link not found
 
 No prices stored and none read.
 
-Notes: section 'Registration Fees' not found on the page; booking page https://hartleytaylor.co.uk/itc0-registration/ could not be read
+Notes: section 'Registration Fees' not found on the page; booking page https://hartleytaylor.co.uk/itc0-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/itc0-registration/
+Call log:); booking page https://hartleytaylor.co.uk/itc0-registration/ could not be read
 
 ## An approach to the paediatric liver biopsy (2027-01-28)
 
@@ -199,10 +206,8 @@ Notes: section 'Registration Fees' not found on the page; booking link not found
 | Non-members |  | GBP 225.00 | new |
 | Registered nurses |  | GBP 160.00 | new |
 | Delegates from low- and middle-income countries |  | GBP 85.00 | new |
-| Exhibition package plus coffee station sponsorship |  | GBP 2,000.00 | new |
-| Exhibition package plus drinks reception sponsorship |  | GBP 2,500.00 | new |
 
-Notes: section 'Registration Fees' not found on the page; read 5 price(s) from booking page https://www.rstmh.org/events/52nd-topics-infection-registration-open (title words 3/3, start date; plain fetch)
+Notes: section 'Registration Fees' not found on the page; read 3 price(s) from booking page https://www.rstmh.org/events/52nd-topics-infection-registration-open (title words 3/3, start date; plain fetch)
 
 ## CLL and Lymphomas in Practice Preceptorship 2027 (2027-02-01)
 
@@ -236,7 +241,8 @@ Notes: section 'Registration Fees' not found on the page; booking link not found
 
 No prices stored and none read.
 
-Notes: section 'Registration Fees' not found on the page; booking page https://hartleytaylor.co.uk/carp-registration/ could not be read
+Notes: section 'Registration Fees' not found on the page; booking page https://hartleytaylor.co.uk/carp-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/carp-registration/
+Call log:); booking page https://hartleytaylor.co.uk/carp-registration/ could not be read
 
 ## UK Myeloma Society Spring Day (2027-03-03)
 
@@ -244,7 +250,7 @@ Notes: section 'Registration Fees' not found on the page; booking page https://h
 
 No prices stored and none read.
 
-Notes: section 'Registration Fees' not found on the page; booking page https://collaborativeconferences.co.uk/ukmk-registration/ could not be read
+Notes: section 'Registration Fees' not found on the page; booking page https://collaborativeconferences.co.uk/ukmk-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://collaborativeconferences.co.uk/ukmk-registration); booking page https://collaborativeconferences.co.uk/ukmk-registration/ could not be read
 
 ## UK Chronic Lymphocytic Leukemia (CLL) Forum Annual Scientific Day (2027-03-04)
 
@@ -252,7 +258,7 @@ Notes: section 'Registration Fees' not found on the page; booking page https://c
 
 No prices stored and none read.
 
-Notes: section 'Registration Fees' not found on the page; booking page https://collaborativeconferences.co.uk/cllk-registration/ could not be read
+Notes: section 'Registration Fees' not found on the page; booking page https://collaborativeconferences.co.uk/cllk-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://collaborativeconferences.co.uk/cllk-registration); booking page https://collaborativeconferences.co.uk/cllk-registration/ could not be read
 
 ## North West Myeloid Update Day (2027-03-04)
 
@@ -260,7 +266,8 @@ Notes: section 'Registration Fees' not found on the page; booking page https://c
 
 No prices stored and none read.
 
-Notes: section 'Registration Fees' not found on the page; booking page https://hartleytaylor.co.uk/nmu1-registration/ could not be read
+Notes: section 'Registration Fees' not found on the page; booking page https://hartleytaylor.co.uk/nmu1-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/nmu1-registration/
+Call log:); booking page https://hartleytaylor.co.uk/nmu1-registration/ could not be read
 
 ## Pathology Study Day (2027-03-08)
 
@@ -287,7 +294,9 @@ Notes: section 'Registration Fees' not found on the page; booking link not found
 
 No prices stored and none read.
 
-Notes: section 'Registration Fees' not found on the page; booking page https://bsac.org.uk/opat-global-summit-2027/ could not be read
+Notes: section 'Registration Fees' not found on the page; booking page https://bsac.org.uk/opat-global-summit-2027/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://bsac.org.uk/opat-global-summit-2027/
+Call log:
+ ); booking page https://bsac.org.uk/opat-global-summit-2027/ could not be read
 
 ## Haemostasis & Haemoglobinopathies Bootcamp (2027-03-13)
 
@@ -311,7 +320,8 @@ Notes: section 'Registration Fees' not found on the page; booking link not found
 
 No prices stored and none read.
 
-Notes: section 'Registration Fees' not found on the page; booking page https://hartleytaylor.co.uk/alf7-registration/ could not be read
+Notes: section 'Registration Fees' not found on the page; booking page https://hartleytaylor.co.uk/alf7-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/alf7-registration/
+Call log:); booking page https://hartleytaylor.co.uk/alf7-registration/ could not be read
 
 ## Fungal Update (2027-03-19)
 

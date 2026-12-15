@@ -143,6 +143,7 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
+   "booking page https://hartleytaylor.co.uk/ashj-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/ashj-registration/\nCall log:)",
    "booking page https://hartleytaylor.co.uk/ashj-registration/ could not be read"
   ],
   "rows": []
@@ -194,13 +195,20 @@
   "name": "British Association Of Urological Pathologists Virtual Advanced Bladder Pathology Course",
   "url": "https://www.rcpath.org/event/british-association-of-urological-pathologists-virtual-advanced-bladder-pathology-course.html",
   "start": "2027-01-25",
-  "outcome": "read incomplete: stored prices kept",
+  "outcome": "read complete",
   "notes": [
    "section 'Registration Fees' not found on the page",
-   "no prices parsed on booking page https://www.baup.org.uk/events-calendar/course/on-line-course/bladder-course-jan-2027-crs058 (plain fetch)",
-   "no prices parsed on booking page https://www.baup.org.uk/events-calendar/course/on-line-course/bladder-course-jan-2027-crs058 (browser)"
+   "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+   "read 1 price(s) from booking page https://www.baup.org.uk/events-calendar/course/on-line-course/bladder-course-jan-2027-crs058 (title words 8/8; plain fetch)"
   ],
-  "rows": []
+  "rows": [
+   [
+    "Individual Price \u00b7 Delegate \u00b7 Standard",
+    "",
+    "GBP 160.00",
+    "new"
+   ]
+  ]
  },
  {
   "id": 4612,
@@ -210,7 +218,9 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed on booking page https://www.eventbrite.co.uk/e/the-complete-cll-course-basics-to-latest-updates-in-the-management-of-cll-registration-2005535835672?aff=oddtdtcreator (plain fetch)",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed on booking page https://www.eventbrite.co.uk/e/the-complete-cll-course-basics-to-latest-updates-in-the-management-of-cll-registration-2005535835672?aff=oddtdtcreator (browser)"
   ],
   "rows": []
@@ -223,6 +233,7 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
+   "booking page https://hartleytaylor.co.uk/swll-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/swll-registration/\nCall log:)",
    "booking page https://hartleytaylor.co.uk/swll-registration/ could not be read"
   ],
   "rows": []
@@ -235,6 +246,7 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
+   "booking page https://www.bns.org.uk/society-meetings/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.bns.org.uk/society-meetings/\nCall log:\n  - n)",
    "booking page https://www.bns.org.uk/society-meetings/ could not be read"
   ],
   "rows": []
@@ -247,7 +259,9 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed on booking page https://festivalofgenomics.com/london/tickets (plain fetch)",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
    "no prices parsed on booking page https://festivalofgenomics.com/london/tickets (browser)"
   ],
   "rows": [
@@ -279,6 +293,7 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
+   "booking page https://hartleytaylor.co.uk/itc0-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/itc0-registration/\nCall log:)",
    "booking page https://hartleytaylor.co.uk/itc0-registration/ could not be read"
   ],
   "rows": []
@@ -303,7 +318,7 @@
   "outcome": "read complete",
   "notes": [
    "section 'Registration Fees' not found on the page",
-   "read 5 price(s) from booking page https://www.rstmh.org/events/52nd-topics-infection-registration-open (title words 3/3, start date; plain fetch)"
+   "read 3 price(s) from booking page https://www.rstmh.org/events/52nd-topics-infection-registration-open (title words 3/3, start date; plain fetch)"
   ],
   "rows": [
    [
@@ -322,18 +337,6 @@
     "Delegates from low- and middle-income countries",
     "",
     "GBP 85.00",
-    "new"
-   ],
-   [
-    "Exhibition package plus coffee station sponsorship",
-    "",
-    "GBP 2,000.00",
-    "new"
-   ],
-   [
-    "Exhibition package plus drinks reception sponsorship",
-    "",
-    "GBP 2,500.00",
     "new"
    ]
   ]
@@ -389,6 +392,7 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
+   "booking page https://hartleytaylor.co.uk/carp-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/carp-registration/\nCall log:)",
    "booking page https://hartleytaylor.co.uk/carp-registration/ could not be read"
   ],
   "rows": []
@@ -401,6 +405,7 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
+   "booking page https://collaborativeconferences.co.uk/ukmk-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://collaborativeconferences.co.uk/ukmk-registration)",
    "booking page https://collaborativeconferences.co.uk/ukmk-registration/ could not be read"
   ],
   "rows": []
@@ -413,6 +418,7 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
+   "booking page https://collaborativeconferences.co.uk/cllk-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://collaborativeconferences.co.uk/cllk-registration)",
    "booking page https://collaborativeconferences.co.uk/cllk-registration/ could not be read"
   ],
   "rows": []
@@ -425,6 +431,7 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
+   "booking page https://hartleytaylor.co.uk/nmu1-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/nmu1-registration/\nCall log:)",
    "booking page https://hartleytaylor.co.uk/nmu1-registration/ could not be read"
   ],
   "rows": []
@@ -474,6 +481,7 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
+   "booking page https://bsac.org.uk/opat-global-summit-2027/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://bsac.org.uk/opat-global-summit-2027/\nCall log:\n )",
    "booking page https://bsac.org.uk/opat-global-summit-2027/ could not be read"
   ],
   "rows": []
@@ -510,6 +518,7 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
+   "booking page https://hartleytaylor.co.uk/alf7-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/alf7-registration/\nCall log:)",
    "booking page https://hartleytaylor.co.uk/alf7-registration/ could not be read"
   ],
   "rows": []
