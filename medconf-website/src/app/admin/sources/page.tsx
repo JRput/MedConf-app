@@ -45,6 +45,9 @@ function Sources() {
             <Button variant="ghost" size="sm" asChild>
               <Link href="/admin/moderation" prefetch={false}>Moderation</Link>
             </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/admin/flags" prefetch={false}>Flags</Link>
+            </Button>
             <Button variant="outline" size="sm" onClick={refresh} disabled={loading}>
               Refresh
             </Button>
