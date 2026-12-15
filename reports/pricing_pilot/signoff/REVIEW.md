@@ -22,3 +22,9 @@ No price was read wrongly: there is no 'changed' row, and every 'new' price chec
 ## Correction, ESGO (19:20)
 
 The stored ESGO set is 59 prices and already holds BOTH the member and the non-member rates; only the label lacks "member" / "non-member", so the same label appears twice (e.g. "Student · Early-bird rate" EUR 125 and EUR 225). The sign-off tool matches by label and keeps one price per label, so it showed 41 stored rows and suggested the member rates were missing. They are not. Switching ESGO on changes: labels gain "ESGO members" / "non-members"; 11 rows drop: press 3, exhibition visitor badge 3, add-on fees 5 (congress partner and industry-other stay). Tool fix needed: compare by (label, price) or keep duplicate labels.
+
+## Re-run on main f55a8a5 (19:25) and switch-on
+
+- RCPE 30: 73 same, 7 incomplete. EURETINA 86: 3 new (SFM 2027), 5 incomplete. ESGO 21: 48 new / 59 gone = same 48 prices relabelled "ESGO members" / "Non-members", 11 non-ticket rows dropped (owner wants these dropped).
+- ESMO 17: 90 same, 122 new, 115 gone, 29 incomplete. Summit Africa: all 16 ZAR prices in the right columns. Wrong: GU Asia "HKD 2, 230.00" (typo on ESMO's page) read as HKD 2.00 (twice); ADC course (1138) reads the travel reimbursement table (EUR 70 / 150) as tickets after the event-page fallback.
+- Owner switched on 86, 21, 30 at 19:35 (PRICING_MAP_SOURCES=86,21,30). ESMO, FICM, RCPath stay compare-only.

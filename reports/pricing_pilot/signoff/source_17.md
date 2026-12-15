@@ -6,11 +6,11 @@ Map: location `subpage`, layout `payload_table`.
 
 | Verdict | Count |
 | --- | --- |
-| same | 0 |
-| new | 164 |
+| same | 90 |
+| new | 122 |
 | changed | 0 |
-| gone | 153 |
-| incomplete events | 32 |
+| gone | 115 |
+| incomplete events | 29 |
 
 ## ESMO Immuno-Oncology & Advanced Therapies Congress 2026 (2026-12-14)
 
@@ -18,60 +18,33 @@ Map: location `subpage`, layout `payload_table`.
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| ESMO Member · Early registration |  | EUR 495.00 | new |
-| ESMO Member · Late registration |  | EUR 585.00 | new |
-| ESMO Member · Full registration |  | EUR 745.00 | new |
-| ESMO Member Industry · Early registration |  | EUR 780.00 | new |
-| ESMO Member Industry · Late registration |  | EUR 860.00 | new |
-| ESMO Member Industry · Full registration |  | EUR 950.00 | new |
-| ESMO Member Developing Countries · Early registration |  | EUR 240.00 | new |
-| ESMO Member Developing Countries · Late registration |  | EUR 270.00 | new |
-| ESMO Member Developing Countries · Full registration |  | EUR 375.00 | new |
-| ESMO Member in Training · Early registration |  | EUR 240.00 | new |
-| ESMO Member in Training · Late registration |  | EUR 270.00 | new |
-| ESMO Member in Training · Full registration |  | EUR 310.00 | new |
-| ESMO Member Undergraduate Student · Early registration |  | EUR 205.00 | new |
-| ESMO Member Undergraduate Student · Late registration |  | EUR 235.00 | new |
-| ESMO Member Undergraduate Student · Full registration |  | EUR 275.00 | new |
-| ESMO Member Nurse · Early registration |  | EUR 220.00 | new |
-| ESMO Member Nurse · Late registration |  | EUR 250.00 | new |
-| ESMO Member Nurse · Full registration |  | EUR 290.00 | new |
-| ESMO Member Patient Advocate · Early registration |  | EUR 205.00 | new |
-| ESMO Member Patient Advocate · Late registration |  | EUR 235.00 | new |
-| ESMO Member Patient Advocate · Full registration |  | EUR 275.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Early registration |  | EUR 750.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Late registration |  | EUR 865.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Full registration |  | EUR 970.00 | new |
-| Non-Member Industry** · Early registration |  | EUR 1,040.00 | new |
-| Non-Member Industry** · Late registration |  | EUR 1,150.00 | new |
-| Non-Member Industry** · Full registration |  | EUR 1,270.00 | new |
-| Early registration · ESMO Member | EUR 495.00 |  | gone |
-| Late registration · ESMO Member | EUR 585.00 |  | gone |
-| Full registration · ESMO Member | EUR 745.00 |  | gone |
-| Early registration · ESMO Member Industry | EUR 780.00 |  | gone |
-| Late registration · ESMO Member Industry | EUR 860.00 |  | gone |
-| Full registration · ESMO Member Industry | EUR 950.00 |  | gone |
-| Early registration · ESMO Member Developing Countries | EUR 240.00 |  | gone |
-| Late registration · ESMO Member Developing Countries | EUR 270.00 |  | gone |
-| Full registration · ESMO Member Developing Countries | EUR 375.00 |  | gone |
-| Early registration · ESMO Member in Training | EUR 240.00 |  | gone |
-| Late registration · ESMO Member in Training | EUR 270.00 |  | gone |
-| Full registration · ESMO Member in Training | EUR 310.00 |  | gone |
-| Early registration · ESMO Member Undergraduate Student | EUR 205.00 |  | gone |
-| Late registration · ESMO Member Undergraduate Student | EUR 235.00 |  | gone |
-| Full registration · ESMO Member Undergraduate Student | EUR 275.00 |  | gone |
-| Early registration · ESMO Member Nurse | EUR 220.00 |  | gone |
-| Late registration · ESMO Member Nurse | EUR 250.00 |  | gone |
-| Full registration · ESMO Member Nurse | EUR 290.00 |  | gone |
-| Early registration · ESMO Member Patient Advocate | EUR 205.00 |  | gone |
-| Late registration · ESMO Member Patient Advocate | EUR 235.00 |  | gone |
-| Full registration · ESMO Member Patient Advocate | EUR 275.00 |  | gone |
-| Early registration · Non-Member Academia & Other (non-Industry) | EUR 750.00 |  | gone |
-| Late registration · Non-Member Academia & Other (non-Industry) | EUR 865.00 |  | gone |
-| Full registration · Non-Member Academia & Other (non-Industry) | EUR 970.00 |  | gone |
-| Early registration · Non-Member Industry | EUR 1,040.00 |  | gone |
-| Late registration · Non-Member Industry | EUR 1,150.00 |  | gone |
-| Full registration · Non-Member Industry | EUR 1,270.00 |  | gone |
+| Early registration · ESMO Member | EUR 495.00 | EUR 495.00 | same |
+| Late registration · ESMO Member | EUR 585.00 | EUR 585.00 | same |
+| Full registration · ESMO Member | EUR 745.00 | EUR 745.00 | same |
+| Early registration · ESMO Member Industry | EUR 780.00 | EUR 780.00 | same |
+| Late registration · ESMO Member Industry | EUR 860.00 | EUR 860.00 | same |
+| Full registration · ESMO Member Industry | EUR 950.00 | EUR 950.00 | same |
+| Early registration · ESMO Member Developing Countries | EUR 240.00 | EUR 240.00 | same |
+| Late registration · ESMO Member Developing Countries | EUR 270.00 | EUR 270.00 | same |
+| Full registration · ESMO Member Developing Countries | EUR 375.00 | EUR 375.00 | same |
+| Early registration · ESMO Member in Training | EUR 240.00 | EUR 240.00 | same |
+| Late registration · ESMO Member in Training | EUR 270.00 | EUR 270.00 | same |
+| Full registration · ESMO Member in Training | EUR 310.00 | EUR 310.00 | same |
+| Early registration · ESMO Member Undergraduate Student | EUR 205.00 | EUR 205.00 | same |
+| Late registration · ESMO Member Undergraduate Student | EUR 235.00 | EUR 235.00 | same |
+| Full registration · ESMO Member Undergraduate Student | EUR 275.00 | EUR 275.00 | same |
+| Early registration · ESMO Member Nurse | EUR 220.00 | EUR 220.00 | same |
+| Late registration · ESMO Member Nurse | EUR 250.00 | EUR 250.00 | same |
+| Full registration · ESMO Member Nurse | EUR 290.00 | EUR 290.00 | same |
+| Early registration · ESMO Member Patient Advocate | EUR 205.00 | EUR 205.00 | same |
+| Late registration · ESMO Member Patient Advocate | EUR 235.00 | EUR 235.00 | same |
+| Full registration · ESMO Member Patient Advocate | EUR 275.00 | EUR 275.00 | same |
+| Early registration · Non-Member Academia & Other (non-Industry) | EUR 750.00 | EUR 750.00 | same |
+| Late registration · Non-Member Academia & Other (non-Industry) | EUR 865.00 | EUR 865.00 | same |
+| Full registration · Non-Member Academia & Other (non-Industry) | EUR 970.00 | EUR 970.00 | same |
+| Early registration · Non-Member Industry | EUR 1,040.00 | EUR 1,040.00 | same |
+| Late registration · Non-Member Industry | EUR 1,150.00 | EUR 1,150.00 | same |
+| Full registration · Non-Member Industry | EUR 1,270.00 | EUR 1,270.00 | same |
 
 Notes: read 27 price(s) from subpage
 
@@ -97,22 +70,24 @@ Notes: fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-pros
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| ESMO Member · Early registration fee |  | HKD 4,500.00 | new |
-| ESMO Member · Late registration fee |  | HKD 5,350.00 | new |
-| ESMO Member · Full registration fee |  | HKD 6,100.00 | new |
-| ESMO Member Industry · Early registration fee |  | HKD 7,105.00 | new |
-| ESMO Member Industry · Late registration fee |  | HKD 7,885.00 | new |
-| ESMO Member Industry · Full registration fee |  | HKD 8,795.00 | new |
-| ESMO Member Developing Countries · Early registration fee |  | HKD 2,230.00 | new |
-| ESMO Member Developing Countries · Late registration fee |  | HKD 2,500.00 | new |
-| ESMO Member Developing Countries · Full registration fee |  | HKD 3,040.00 | new |
-| ESMO Member in Training · Full registration fee |  | HKD 2,860.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Early registration fee |  | HKD 6,760.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Late registration fee |  | HKD 7,885.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Full registration fee |  | HKD 8,825.00 | new |
-| Non-Member Industry** · Early registration fee |  | HKD 9,480.00 | new |
-| Non-Member Industry** · Late registration fee |  | HKD 10,520.00 | new |
-| Non-Member Industry** · Full registration fee |  | HKD 11,735.00 | new |
+| Early registration fee · ESMO Member |  | HKD 4,500.00 | new |
+| Late registration fee · ESMO Member |  | HKD 5,350.00 | new |
+| Full registration fee · ESMO Member |  | HKD 6,100.00 | new |
+| Early registration fee · ESMO Member Industry |  | HKD 7,105.00 | new |
+| Late registration fee · ESMO Member Industry |  | HKD 7,885.00 | new |
+| Full registration fee · ESMO Member Industry |  | HKD 8,795.00 | new |
+| Early registration fee · ESMO Member Developing Countries |  | HKD 2,230.00 | new |
+| Late registration fee · ESMO Member Developing Countries |  | HKD 2,500.00 | new |
+| Full registration fee · ESMO Member Developing Countries |  | HKD 3,040.00 | new |
+| Early registration fee · ESMO Member in Training |  | HKD 2.00 | new |
+| Late registration fee · ESMO Member in Training |  | HKD 2.00 | new |
+| Full registration fee · ESMO Member in Training |  | HKD 2,860.00 | new |
+| Early registration fee · Non-Member Academia & Other (non-Industry) |  | HKD 6,760.00 | new |
+| Late registration fee · Non-Member Academia & Other (non-Industry) |  | HKD 7,885.00 | new |
+| Full registration fee · Non-Member Academia & Other (non-Industry) |  | HKD 8,825.00 | new |
+| Early registration fee · Non-Member Industry |  | HKD 9,480.00 | new |
+| Late registration fee · Non-Member Industry |  | HKD 10,520.00 | new |
+| Full registration fee · Non-Member Industry |  | HKD 11,735.00 | new |
 | Early registration · ESMO Member | HKD 4,500.00 |  | gone |
 | Late registration · ESMO Member | HKD 5,350.00 |  | gone |
 | Full registration · ESMO Member | HKD 6,100.00 |  | gone |
@@ -130,7 +105,7 @@ Notes: fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-pros
 | Late registration · Non-Member Industry | HKD 10,520.00 |  | gone |
 | Full registration · Non-Member Industry | HKD 11,735.00 |  | gone |
 
-Notes: read 16 price(s) from subpage
+Notes: read 18 price(s) from subpage
 
 ## ESMO Advanced Course on Optimising Long-Term Outcomes in Advanced/Metastatic EGFR-Mutated NSCLC 2027: Singapore (2027-01-18)
 
@@ -174,19 +149,53 @@ Notes: fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-diges
 
 ## ESMO Advanced Course on HIV-Related Malignancies 2027: Cape Town (2027-02-04)
 
-[event page](https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town) - read incomplete: stored prices kept
+[event page](https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town) - read complete
 
-No prices stored and none read.
+| Price | Stored now | New way | Verdict |
+| --- | --- | --- | --- |
+| Early registration · ESMO Members |  | ZAR 2,200.00 | new |
+| Early registration · ESMO Members in Training |  | ZAR 2,000.00 | new |
+| Early registration · Non-ESMO Members |  | ZAR 2,650.00 | new |
+| Early registration · Nurses / Radiographers / Medical Students Undergraduates |  | ZAR 1,050.00 | new |
+| Late registration · ESMO Members |  | ZAR 2,500.00 | new |
+| Late registration · ESMO Members in Training |  | ZAR 2,200.00 | new |
+| Late registration · Non-ESMO Members |  | ZAR 2,850.00 | new |
+| Late registration · Nurses / Radiographers / Medical Students Undergraduates |  | ZAR 1,050.00 | new |
+| On-site registration · ESMO Members |  | ZAR 2,650.00 | new |
+| On-site registration · ESMO Members in Training |  | ZAR 2,500.00 | new |
+| On-site registration · Non-ESMO Members |  | ZAR 3,000.00 | new |
+| On-site registration · Nurses / Radiographers / Medical Students Undergraduates |  | ZAR 1,450.00 | new |
+| Individual day Registration · ESMO Members |  | ZAR 1,750.00 | new |
+| Individual day Registration · ESMO Members in Training |  | ZAR 1,250.00 | new |
+| Individual day Registration · Non-ESMO Members |  | ZAR 1,750.00 | new |
+| Individual day Registration · Nurses / Radiographers / Medical Students Undergraduates |  | ZAR 950.00 | new |
 
-Notes: fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town/registration does not exist; read the event page; no prices parsed at the mapped subpage; stored prices kept
+Notes: fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town/registration does not exist; read the event page; read 16 price(s) from subpage
 
 ## ESMO Preceptorship on Breast Cancer 2027: Cape Town (2027-02-04)
 
-[event page](https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town) - read incomplete: stored prices kept
+[event page](https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town) - read complete
 
-No prices stored and none read.
+| Price | Stored now | New way | Verdict |
+| --- | --- | --- | --- |
+| Early registration · ESMO Members |  | ZAR 2,200.00 | new |
+| Early registration · ESMO Members in Training |  | ZAR 2,000.00 | new |
+| Early registration · Non-ESMO Members |  | ZAR 2,650.00 | new |
+| Early registration · Nurses / Radiographers / Medical Students Undergraduates |  | ZAR 1,050.00 | new |
+| Late registration · ESMO Members |  | ZAR 2,500.00 | new |
+| Late registration · ESMO Members in Training |  | ZAR 2,200.00 | new |
+| Late registration · Non-ESMO Members |  | ZAR 2,850.00 | new |
+| Late registration · Nurses / Radiographers / Medical Students Undergraduates |  | ZAR 1,050.00 | new |
+| On-site registration · ESMO Members |  | ZAR 2,650.00 | new |
+| On-site registration · ESMO Members in Training |  | ZAR 2,500.00 | new |
+| On-site registration · Non-ESMO Members |  | ZAR 3,000.00 | new |
+| On-site registration · Nurses / Radiographers / Medical Students Undergraduates |  | ZAR 1,450.00 | new |
+| Individual day Registration · ESMO Members |  | ZAR 1,750.00 | new |
+| Individual day Registration · ESMO Members in Training |  | ZAR 1,250.00 | new |
+| Individual day Registration · Non-ESMO Members |  | ZAR 1,750.00 | new |
+| Individual day Registration · Nurses / Radiographers / Medical Students Undergraduates |  | ZAR 950.00 | new |
 
-Notes: fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town/registration does not exist; read the event page; no prices parsed at the mapped subpage; stored prices kept
+Notes: fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town/registration does not exist; read the event page; read 16 price(s) from subpage
 
 ## ESMO Summit Africa 2027 (2027-02-05)
 
@@ -194,12 +203,24 @@ Notes: fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-brea
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration · Early registration: up to 14 December 2026 |  | ZAR 1,050.00 | new |
-| Registration · Late registration: up to 30 January 2027 |  | ZAR 1,050.00 | new |
-| Registration · On-site registration |  | ZAR 1,450.00 | new |
-| Registration · Individual day Registration |  | ZAR 950.00 | new |
+| Early registration · ESMO Members |  | ZAR 2,200.00 | new |
+| Early registration · ESMO Members in Training |  | ZAR 2,000.00 | new |
+| Early registration · Non-ESMO Members |  | ZAR 2,650.00 | new |
+| Early registration · Nurses / Radiographers / Medical Students Undergraduates |  | ZAR 1,050.00 | new |
+| Late registration · ESMO Members |  | ZAR 2,500.00 | new |
+| Late registration · ESMO Members in Training |  | ZAR 2,200.00 | new |
+| Late registration · Non-ESMO Members |  | ZAR 2,850.00 | new |
+| Late registration · Nurses / Radiographers / Medical Students Undergraduates |  | ZAR 1,050.00 | new |
+| On-site registration · ESMO Members |  | ZAR 2,650.00 | new |
+| On-site registration · ESMO Members in Training |  | ZAR 2,500.00 | new |
+| On-site registration · Non-ESMO Members |  | ZAR 3,000.00 | new |
+| On-site registration · Nurses / Radiographers / Medical Students Undergraduates |  | ZAR 1,450.00 | new |
+| Individual day Registration · ESMO Members |  | ZAR 1,750.00 | new |
+| Individual day Registration · ESMO Members in Training |  | ZAR 1,250.00 | new |
+| Individual day Registration · Non-ESMO Members |  | ZAR 1,750.00 | new |
+| Individual day Registration · Nurses / Radiographers / Medical Students Undergraduates |  | ZAR 950.00 | new |
 
-Notes: fee page https://www.esmo.org/meeting-calendar/esmo-summit-africa-2027/registration does not exist; read the event page; read 4 price(s) from subpage
+Notes: fee page https://www.esmo.org/meeting-calendar/esmo-summit-africa-2027/registration does not exist; read the event page; read 16 price(s) from subpage
 
 ## ESMO Targeted Anticancer Therapies Congress 2027 (2027-02-22)
 
@@ -207,42 +228,24 @@ Notes: fee page https://www.esmo.org/meeting-calendar/esmo-summit-africa-2027/re
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| ESMO Member · Early registration |  | EUR 510.00 | new |
-| ESMO Member · Late registration |  | EUR 600.00 | new |
-| ESMO Member · Full registration |  | EUR 680.00 | new |
-| ESMO Member Industry · Early registration |  | EUR 800.00 | new |
-| ESMO Member Industry · Late registration |  | EUR 890.00 | new |
-| ESMO Member Industry · Full registration |  | EUR 980.00 | new |
-| ESMO Member from Developing Countries · Early registration |  | EUR 245.00 | new |
-| ESMO Member from Developing Countries · Late registration |  | EUR 275.00 | new |
-| ESMO Member from Developing Countries · Full registration |  | EUR 340.00 | new |
-| ESMO Member in Training · Early registration |  | EUR 245.00 | new |
-| ESMO Member in Training · Late registration |  | EUR 275.00 | new |
-| ESMO Member in Training · Full registration |  | EUR 315.00 | new |
-| Non-Member Academia & other non-industry* · Early registration |  | EUR 770.00 | new |
-| Non-Member Academia & other non-industry* · Late registration |  | EUR 890.00 | new |
-| Non-Member Academia & other non-industry* · Full registration |  | EUR 990.00 | new |
-| Non-Member Industry** · Early registration |  | EUR 1,070.00 | new |
-| Non-Member Industry** · Late registration |  | EUR 1,190.00 | new |
-| Non-Member Industry** · Full registration |  | EUR 1,310.00 | new |
-| Early registration · ESMO Member | EUR 510.00 |  | gone |
-| Late registration · ESMO Member | EUR 600.00 |  | gone |
-| Full registration · ESMO Member | EUR 680.00 |  | gone |
-| Early registration · ESMO Member Industry | EUR 800.00 |  | gone |
-| Late registration · ESMO Member Industry | EUR 890.00 |  | gone |
-| Full registration · ESMO Member Industry | EUR 980.00 |  | gone |
-| Early registration · ESMO Member from Developing Countries | EUR 245.00 |  | gone |
-| Late registration · ESMO Member from Developing Countries | EUR 275.00 |  | gone |
-| Full registration · ESMO Member from Developing Countries | EUR 340.00 |  | gone |
-| Early registration · ESMO Member in Training | EUR 245.00 |  | gone |
-| Late registration · ESMO Member in Training | EUR 275.00 |  | gone |
-| Full registration · ESMO Member in Training | EUR 315.00 |  | gone |
-| Early registration · Non-Member Academia & other non-industry | EUR 770.00 |  | gone |
-| Late registration · Non-Member Academia & other non-industry | EUR 890.00 |  | gone |
-| Full registration · Non-Member Academia & other non-industry | EUR 990.00 |  | gone |
-| Early registration · Non-Member Industry | EUR 1,070.00 |  | gone |
-| Late registration · Non-Member Industry | EUR 1,190.00 |  | gone |
-| Full registration · Non-Member Industry | EUR 1,310.00 |  | gone |
+| Early registration · ESMO Member | EUR 510.00 | EUR 510.00 | same |
+| Late registration · ESMO Member | EUR 600.00 | EUR 600.00 | same |
+| Full registration · ESMO Member | EUR 680.00 | EUR 680.00 | same |
+| Early registration · ESMO Member Industry | EUR 800.00 | EUR 800.00 | same |
+| Late registration · ESMO Member Industry | EUR 890.00 | EUR 890.00 | same |
+| Full registration · ESMO Member Industry | EUR 980.00 | EUR 980.00 | same |
+| Early registration · ESMO Member from Developing Countries | EUR 245.00 | EUR 245.00 | same |
+| Late registration · ESMO Member from Developing Countries | EUR 275.00 | EUR 275.00 | same |
+| Full registration · ESMO Member from Developing Countries | EUR 340.00 | EUR 340.00 | same |
+| Early registration · ESMO Member in Training | EUR 245.00 | EUR 245.00 | same |
+| Late registration · ESMO Member in Training | EUR 275.00 | EUR 275.00 | same |
+| Full registration · ESMO Member in Training | EUR 315.00 | EUR 315.00 | same |
+| Early registration · Non-Member Academia & other non-industry | EUR 770.00 | EUR 770.00 | same |
+| Late registration · Non-Member Academia & other non-industry | EUR 890.00 | EUR 890.00 | same |
+| Full registration · Non-Member Academia & other non-industry | EUR 990.00 | EUR 990.00 | same |
+| Early registration · Non-Member Industry | EUR 1,070.00 | EUR 1,070.00 | same |
+| Late registration · Non-Member Industry | EUR 1,190.00 | EUR 1,190.00 | same |
+| Full registration · Non-Member Industry | EUR 1,310.00 | EUR 1,310.00 | same |
 
 Notes: read 18 price(s) from subpage
 
@@ -276,40 +279,59 @@ Notes: fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-diges
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| ESMO Member · Early registration |  | EUR 310.00 | new |
-| ESMO Member · Late registration |  | EUR 440.00 | new |
-| ESMO Member · Full registration |  | EUR 590.00 | new |
-| ESMO Member Industry · Early registration |  | EUR 355.00 | new |
-| ESMO Member Industry · Late registration |  | EUR 485.00 | new |
-| ESMO Member Industry · Full registration |  | EUR 620.00 | new |
-| ESMO Member from Developing Countries · Early registration |  | EUR 125.00 | new |
-| ESMO Member from Developing Countries · Late registration |  | EUR 160.00 | new |
-| ESMO Member from Developing Countries · Full registration |  | EUR 295.00 | new |
-| ESMO Member in Training · Early registration |  | EUR 125.00 | new |
-| ESMO Member in Training · Late registration |  | EUR 160.00 | new |
-| ESMO Member in Training · Full registration |  | EUR 210.00 | new |
-| ESMO Member Undergraduate Student · Early registration |  | EUR 90.00 | new |
-| ESMO Member Undergraduate Student · Late registration |  | EUR 125.00 | new |
-| ESMO Member Undergraduate Student · Full registration |  | EUR 170.00 | new |
-| ESMO Member Nurse · Early registration |  | EUR 105.00 | new |
-| ESMO Member Nurse · Late registration |  | EUR 140.00 | new |
-| ESMO Member Nurse · Full registration |  | EUR 185.00 | new |
-| ESMO Member Patient Advocate · Early registration |  | EUR 90.00 | new |
-| ESMO Member Patient Advocate · Late registration |  | EUR 125.00 | new |
-| ESMO Member Patient Advocate · Full registration |  | EUR 170.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Early registration |  | EUR 395.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Late registration |  | EUR 550.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Full registration |  | EUR 730.00 | new |
-| Non-Member Industry** · Early registration |  | EUR 475.00 | new |
-| Non-Member Industry** · Late registration |  | EUR 645.00 | new |
-| Non-Member Industry** · Full registration |  | EUR 825.00 | new |
+| Early registration · ESMO Member |  | EUR 310.00 | new |
+| Late registration · ESMO Member |  | EUR 440.00 | new |
+| Full registration · ESMO Member |  | EUR 590.00 | new |
+| Early registration · ESMO Member Industry |  | EUR 355.00 | new |
+| Late registration · ESMO Member Industry |  | EUR 485.00 | new |
+| Full registration · ESMO Member Industry |  | EUR 620.00 | new |
+| Early registration · ESMO Member from Developing Countries |  | EUR 125.00 | new |
+| Late registration · ESMO Member from Developing Countries |  | EUR 160.00 | new |
+| Full registration · ESMO Member from Developing Countries |  | EUR 295.00 | new |
+| Early registration · ESMO Member in Training |  | EUR 125.00 | new |
+| Late registration · ESMO Member in Training |  | EUR 160.00 | new |
+| Full registration · ESMO Member in Training |  | EUR 210.00 | new |
+| Early registration · ESMO Member Undergraduate Student |  | EUR 90.00 | new |
+| Late registration · ESMO Member Undergraduate Student |  | EUR 125.00 | new |
+| Full registration · ESMO Member Undergraduate Student |  | EUR 170.00 | new |
+| Early registration · ESMO Member Nurse |  | EUR 105.00 | new |
+| Late registration · ESMO Member Nurse |  | EUR 140.00 | new |
+| Full registration · ESMO Member Nurse |  | EUR 185.00 | new |
+| Early registration · ESMO Member Patient Advocate |  | EUR 90.00 | new |
+| Late registration · ESMO Member Patient Advocate |  | EUR 125.00 | new |
+| Full registration · ESMO Member Patient Advocate |  | EUR 170.00 | new |
+| Early registration · Non-Member Academia & Other (non-Industry) |  | EUR 395.00 | new |
+| Late registration · Non-Member Academia & Other (non-Industry) |  | EUR 550.00 | new |
+| Full registration · Non-Member Academia & Other (non-Industry) |  | EUR 730.00 | new |
+| Early registration · Non-Member Industry |  | EUR 475.00 | new |
+| Late registration · Non-Member Industry |  | EUR 645.00 | new |
+| Full registration · Non-Member Industry |  | EUR 825.00 | new |
+| Registration fee — Early registration | EUR 310.00 |  | gone |
+| registration fee — Early registration | EUR 90.00 |  | gone |
 | registration fee — Early registration | EUR 50.00 |  | gone |
+| Registration fee — Late registration | EUR 440.00 |  | gone |
 | registration fee — Late registration | EUR 300.00 |  | gone |
 | Registration fee — Full registration | EUR 590.00 |  | gone |
 | Registration fee | EUR 355.00 |  | gone |
+| ESMO Member — Early registration | EUR 310.00 |  | gone |
+| ESMO Member — Early registration | EUR 355.00 |  | gone |
+| ESMO Member — Early registration | EUR 125.00 |  | gone |
+| ESMO Member — Early registration | EUR 90.00 |  | gone |
 | ESMO Member — Early registration | EUR 105.00 |  | gone |
+| ESMO Member — Late registration | EUR 440.00 |  | gone |
+| ESMO Member — Late registration | EUR 485.00 |  | gone |
+| ESMO Member — Late registration | EUR 160.00 |  | gone |
+| ESMO Member — Late registration | EUR 125.00 |  | gone |
 | ESMO Member — Late registration | EUR 140.00 |  | gone |
+| ESMO Member — Full registration | EUR 590.00 |  | gone |
+| ESMO Member — Full registration | EUR 620.00 |  | gone |
+| ESMO Member — Full registration | EUR 295.00 |  | gone |
+| ESMO Member — Full registration | EUR 170.00 |  | gone |
 | ESMO Member — Full registration | EUR 185.00 |  | gone |
+| ESMO Member | EUR 355.00 |  | gone |
+| ESMO Member | EUR 125.00 |  | gone |
+| ESMO Member | EUR 105.00 |  | gone |
+| ESMO Member | EUR 90.00 |  | gone |
 | ESMO Member | EUR 395.00 |  | gone |
 | ESMO Member in Training — Early registration | EUR 125.00 |  | gone |
 | ESMO Member in Training — Late registration | EUR 160.00 |  | gone |
@@ -319,8 +341,11 @@ Notes: fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-diges
 | Patient Advocate — Late registration | EUR 125.00 |  | gone |
 | Patient Advocate — Full registration | EUR 170.00 |  | gone |
 | Patient Advocate | EUR 395.00 |  | gone |
+| Non-Member — Early registration | EUR 395.00 |  | gone |
 | Non-Member — Early registration | EUR 475.00 |  | gone |
+| Non-Member — Late registration | EUR 550.00 |  | gone |
 | Non-Member — Late registration | EUR 645.00 |  | gone |
+| Non-Member — Full registration | EUR 730.00 |  | gone |
 | Non-Member — Full registration | EUR 825.00 |  | gone |
 | Non-Member | EUR 475.00 |  | gone |
 
@@ -332,24 +357,24 @@ Notes: read 27 price(s) from subpage
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| ESMO Member · Early registration fee |  | EUR 300.00 | new |
-| ESMO Member · Late registration fee |  | EUR 430.00 | new |
-| ESMO Member · Full registration fee |  | EUR 580.00 | new |
-| ESMO Member Industry · Early registration fee |  | EUR 345.00 | new |
-| ESMO Member Industry · Late registration fee |  | EUR 475.00 | new |
-| ESMO Member Industry · Full registration fee |  | EUR 610.00 | new |
-| ESMO Member Developing Countries · Early registration fee |  | EUR 120.00 | new |
-| ESMO Member Developing Countries · Late registration fee |  | EUR 150.00 | new |
-| ESMO Member Developing Countries · Full registration fee |  | EUR 290.00 | new |
-| ESMO Member in Training · Early registration fee |  | EUR 120.00 | new |
-| ESMO Member in Training · Late registration fee |  | EUR 150.00 | new |
-| ESMO Member in Training · Full registration fee |  | EUR 200.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Early registration fee |  | EUR 380.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Late registration fee |  | EUR 540.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Full registration fee |  | EUR 720.00 | new |
-| Non-Member Industry** · Early registration fee |  | EUR 460.00 | new |
-| Non-Member Industry** · Late registration fee |  | EUR 630.00 | new |
-| Non-Member Industry** · Full registration fee |  | EUR 810.00 | new |
+| Early registration fee · ESMO Member |  | EUR 300.00 | new |
+| Late registration fee · ESMO Member |  | EUR 430.00 | new |
+| Full registration fee · ESMO Member |  | EUR 580.00 | new |
+| Early registration fee · ESMO Member Industry |  | EUR 345.00 | new |
+| Late registration fee · ESMO Member Industry |  | EUR 475.00 | new |
+| Full registration fee · ESMO Member Industry |  | EUR 610.00 | new |
+| Early registration fee · ESMO Member Developing Countries |  | EUR 120.00 | new |
+| Late registration fee · ESMO Member Developing Countries |  | EUR 150.00 | new |
+| Full registration fee · ESMO Member Developing Countries |  | EUR 290.00 | new |
+| Early registration fee · ESMO Member in Training |  | EUR 120.00 | new |
+| Late registration fee · ESMO Member in Training |  | EUR 150.00 | new |
+| Full registration fee · ESMO Member in Training |  | EUR 200.00 | new |
+| Early registration fee · Non-Member Academia & Other (non-Industry) |  | EUR 380.00 | new |
+| Late registration fee · Non-Member Academia & Other (non-Industry) |  | EUR 540.00 | new |
+| Full registration fee · Non-Member Academia & Other (non-Industry) |  | EUR 720.00 | new |
+| Early registration fee · Non-Member Industry |  | EUR 460.00 | new |
+| Late registration fee · Non-Member Industry |  | EUR 630.00 | new |
+| Full registration fee · Non-Member Industry |  | EUR 810.00 | new |
 | Early registration · ESMO Member | EUR 300.00 |  | gone |
 | Late registration · ESMO Member | EUR 430.00 |  | gone |
 | Full registration · ESMO Member | EUR 580.00 |  | gone |
@@ -381,42 +406,44 @@ Notes: fee page https://www.esmo.org/meeting-calendar/esmo-the-christie-precepto
 
 ## ESMO Advanced Course on Antibody-Drug Conjugates: Disease-Focused Management and Ongoing Development 2027: Lugano (2027-03-11)
 
-[event page](https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-antibody-drug-conjugates-2027-lugano) - read incomplete: stored prices kept
+[event page](https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-antibody-drug-conjugates-2027-lugano) - read complete
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Registration fee — Early registration | EUR 300.00 | (kept) | kept |
-| Registration fee — Late registration | EUR 430.00 | (kept) | kept |
-| Registration fee — Full registration | EUR 580.00 | (kept) | kept |
-| Registration fee | EUR 345.00 | (kept) | kept |
-| ESMO Member — Early registration | EUR 300.00 | (kept) | kept |
-| ESMO Member — Late registration | EUR 430.00 | (kept) | kept |
-| ESMO Member — Full registration | EUR 580.00 | (kept) | kept |
-| ESMO Member | EUR 345.00 | (kept) | kept |
-| ESMO Member — Early registration | EUR 345.00 | (kept) | kept |
-| ESMO Member — Late registration | EUR 475.00 | (kept) | kept |
-| ESMO Member — Full registration | EUR 610.00 | (kept) | kept |
-| ESMO Member | EUR 120.00 | (kept) | kept |
-| ESMO Member Developing Countries — Early registration | EUR 120.00 | (kept) | kept |
-| ESMO Member Developing Countries — Late registration | EUR 150.00 | (kept) | kept |
-| ESMO Member Developing Countries — Full registration | EUR 290.00 | (kept) | kept |
-| ESMO Member Developing Countries | EUR 120.00 | (kept) | kept |
-| ESMO Member in Training — Early registration | EUR 120.00 | (kept) | kept |
-| ESMO Member in Training — Late registration | EUR 150.00 | (kept) | kept |
-| ESMO Member in Training — Full registration | EUR 200.00 | (kept) | kept |
-| ESMO Member in Training | EUR 380.00 | (kept) | kept |
-| Non-Member — Early registration | EUR 380.00 | (kept) | kept |
-| Non-Member — Late registration | EUR 540.00 | (kept) | kept |
-| Non-Member — Full registration | EUR 720.00 | (kept) | kept |
-| Non-Member | EUR 460.00 | (kept) | kept |
-| Non-Member — Early registration | EUR 460.00 | (kept) | kept |
-| Non-Member — Late registration | EUR 630.00 | (kept) | kept |
-| Non-Member — Full registration | EUR 810.00 | (kept) | kept |
-| registration fee — Early registration | EUR 85.00 | (kept) | kept |
-| registration fee — Late registration | EUR 300.00 | (kept) | kept |
-| registration fee — Early registration | EUR 50.00 | (kept) | kept |
+| Up to 100 km · Reimbursement per return trip |  | EUR 70.00 | new |
+| 101 > 399 km · Reimbursement per return trip |  | EUR 150.00 | new |
+| Registration fee — Early registration | EUR 300.00 |  | gone |
+| registration fee — Early registration | EUR 85.00 |  | gone |
+| registration fee — Early registration | EUR 50.00 |  | gone |
+| Registration fee — Late registration | EUR 430.00 |  | gone |
+| registration fee — Late registration | EUR 300.00 |  | gone |
+| Registration fee — Full registration | EUR 580.00 |  | gone |
+| Registration fee | EUR 345.00 |  | gone |
+| ESMO Member — Early registration | EUR 300.00 |  | gone |
+| ESMO Member — Early registration | EUR 345.00 |  | gone |
+| ESMO Member — Late registration | EUR 430.00 |  | gone |
+| ESMO Member — Late registration | EUR 475.00 |  | gone |
+| ESMO Member — Full registration | EUR 580.00 |  | gone |
+| ESMO Member — Full registration | EUR 610.00 |  | gone |
+| ESMO Member | EUR 345.00 |  | gone |
+| ESMO Member | EUR 120.00 |  | gone |
+| ESMO Member Developing Countries — Early registration | EUR 120.00 |  | gone |
+| ESMO Member Developing Countries — Late registration | EUR 150.00 |  | gone |
+| ESMO Member Developing Countries — Full registration | EUR 290.00 |  | gone |
+| ESMO Member Developing Countries | EUR 120.00 |  | gone |
+| ESMO Member in Training — Early registration | EUR 120.00 |  | gone |
+| ESMO Member in Training — Late registration | EUR 150.00 |  | gone |
+| ESMO Member in Training — Full registration | EUR 200.00 |  | gone |
+| ESMO Member in Training | EUR 380.00 |  | gone |
+| Non-Member — Early registration | EUR 380.00 |  | gone |
+| Non-Member — Early registration | EUR 460.00 |  | gone |
+| Non-Member — Late registration | EUR 540.00 |  | gone |
+| Non-Member — Late registration | EUR 630.00 |  | gone |
+| Non-Member — Full registration | EUR 720.00 |  | gone |
+| Non-Member — Full registration | EUR 810.00 |  | gone |
+| Non-Member | EUR 460.00 |  | gone |
 
-Notes: fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-antibody-drug-conjugates-2027-lugano/registration does not exist; read the event page; no prices parsed at the mapped subpage; stored prices kept
+Notes: fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-antibody-drug-conjugates-2027-lugano/registration does not exist; read the event page; read 2 price(s) from subpage
 
 ## European Lung Cancer Congress 2027 (2027-03-17)
 
@@ -424,45 +451,33 @@ Notes: fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-an
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| ESMO / IASLC / ESTS / ESTRO Member · Early registration |  | EUR 360.00 | new |
-| ESMO / IASLC / ESTS / ESTRO Member · Late registration |  | EUR 505.00 | new |
-| ESMO / IASLC / ESTS / ESTRO Member · Full registration |  | EUR 765.00 | new |
-| ESMO / IASLC / ESTS / ESTRO Member Industry · Early registration |  | EUR 555.00 | new |
-| ESMO / IASLC / ESTS / ESTRO Member Industry · Late registration |  | EUR 740.00 | new |
-| ESMO / IASLC / ESTS / ESTRO Member Industry · Full registration |  | EUR 845.00 | new |
-| ESMO / IASLC / ESTS / ESTRO Member Developing Countries · Early registration |  | EUR 150.00 | new |
-| ESMO / IASLC / ESTS / ESTRO Member Developing Countries · Late registration |  | EUR 180.00 | new |
-| ESMO / IASLC / ESTS / ESTRO Member Developing Countries · Full registration |  | EUR 380.00 | new |
-| ESMO / IASLC / ESTS / ESTRO Member in Training · Early registration |  | EUR 150.00 | new |
-| ESMO / IASLC / ESTS / ESTRO Member in Training · Late registration |  | EUR 180.00 | new |
-| ESMO / IASLC / ESTS / ESTRO Member in Training · Full registration |  | EUR 230.00 | new |
-| ESMO/ IASLC Member Undergraduate Student · Early registration |  | EUR 90.00 | new |
-| ESMO/ IASLC Member Undergraduate Student · Late registration |  | EUR 120.00 | new |
-| ESMO/ IASLC Member Undergraduate Student · Full registration |  | EUR 170.00 | new |
-| ESMO/ IASLC Member Nurse · Early registration |  | EUR 130.00 | new |
-| ESMO/ IASLC Member Nurse · Late registration |  | EUR 160.00 | new |
-| ESMO/ IASLC Member Nurse · Full registration |  | EUR 200.00 | new |
-| ESMO/ IASLC Member Patient Advocate · Early registration |  | EUR 90.00 | new |
-| ESMO/ IASLC Member Patient Advocate · Late registration |  | EUR 120.00 | new |
-| ESMO/ IASLC Member Patient Advocate · Full registration |  | EUR 170.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Early registration |  | EUR 615.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Late registration |  | EUR 855.00 | new |
-| Non-Member Academia & Other (non-Industry)* · Full registration |  | EUR 1,010.00 | new |
-| Non-member Industry** · Early registration |  | EUR 735.00 | new |
-| Non-member Industry** · Late registration |  | EUR 990.00 | new |
-| Non-member Industry** · Full registration |  | EUR 1,130.00 | new |
-| Early registration · ESMO / IASLC / ESTS / ESTRO Member | EUR 360.00 |  | gone |
-| Late registration · ESMO / IASLC / ESTS / ESTRO Member | EUR 505.00 |  | gone |
-| Full registration · ESMO / IASLC / ESTS / ESTRO Member | EUR 765.00 |  | gone |
-| Early registration · ESMO / IASLC / ESTS / ESTRO Member Industry | EUR 555.00 |  | gone |
-| Late registration · ESMO / IASLC / ESTS / ESTRO Member Industry | EUR 740.00 |  | gone |
-| Full registration · ESMO / IASLC / ESTS / ESTRO Member Industry | EUR 845.00 |  | gone |
-| Early registration · ESMO / IASLC / ESTS / ESTRO Member Developing Countries | EUR 150.00 |  | gone |
-| Late registration · ESMO / IASLC / ESTS / ESTRO Member Developing Countries | EUR 180.00 |  | gone |
-| Full registration · ESMO / IASLC / ESTS / ESTRO Member Developing Countries | EUR 380.00 |  | gone |
-| Early registration · ESMO / IASLC / ESTS / ESTRO Member in Training | EUR 150.00 |  | gone |
-| Late registration · ESMO / IASLC / ESTS / ESTRO Member in Training | EUR 180.00 |  | gone |
-| Full registration · ESMO / IASLC / ESTS / ESTRO Member in Training | EUR 230.00 |  | gone |
+| Early registration · ESMO / IASLC / ESTS / ESTRO Member | EUR 360.00 | EUR 360.00 | same |
+| Late registration · ESMO / IASLC / ESTS / ESTRO Member | EUR 505.00 | EUR 505.00 | same |
+| Full registration · ESMO / IASLC / ESTS / ESTRO Member | EUR 765.00 | EUR 765.00 | same |
+| Early registration · ESMO / IASLC / ESTS / ESTRO Member Industry | EUR 555.00 | EUR 555.00 | same |
+| Late registration · ESMO / IASLC / ESTS / ESTRO Member Industry | EUR 740.00 | EUR 740.00 | same |
+| Full registration · ESMO / IASLC / ESTS / ESTRO Member Industry | EUR 845.00 | EUR 845.00 | same |
+| Early registration · ESMO / IASLC / ESTS / ESTRO Member Developing Countries | EUR 150.00 | EUR 150.00 | same |
+| Late registration · ESMO / IASLC / ESTS / ESTRO Member Developing Countries | EUR 180.00 | EUR 180.00 | same |
+| Full registration · ESMO / IASLC / ESTS / ESTRO Member Developing Countries | EUR 380.00 | EUR 380.00 | same |
+| Early registration · ESMO / IASLC / ESTS / ESTRO Member in Training | EUR 150.00 | EUR 150.00 | same |
+| Late registration · ESMO / IASLC / ESTS / ESTRO Member in Training | EUR 180.00 | EUR 180.00 | same |
+| Full registration · ESMO / IASLC / ESTS / ESTRO Member in Training | EUR 230.00 | EUR 230.00 | same |
+| Early registration · ESMO/ IASLC Member Undergraduate Student |  | EUR 90.00 | new |
+| Late registration · ESMO/ IASLC Member Undergraduate Student |  | EUR 120.00 | new |
+| Full registration · ESMO/ IASLC Member Undergraduate Student |  | EUR 170.00 | new |
+| Early registration · ESMO/ IASLC Member Nurse |  | EUR 130.00 | new |
+| Late registration · ESMO/ IASLC Member Nurse |  | EUR 160.00 | new |
+| Full registration · ESMO/ IASLC Member Nurse |  | EUR 200.00 | new |
+| Early registration · ESMO/ IASLC Member Patient Advocate |  | EUR 90.00 | new |
+| Late registration · ESMO/ IASLC Member Patient Advocate |  | EUR 120.00 | new |
+| Full registration · ESMO/ IASLC Member Patient Advocate |  | EUR 170.00 | new |
+| Early registration · Non-Member Academia & Other (non-Industry) | EUR 615.00 | EUR 615.00 | same |
+| Late registration · Non-Member Academia & Other (non-Industry) | EUR 855.00 | EUR 855.00 | same |
+| Full registration · Non-Member Academia & Other (non-Industry) | EUR 1,010.00 | EUR 1,010.00 | same |
+| Early registration · Non-member Industry | EUR 735.00 | EUR 735.00 | same |
+| Late registration · Non-member Industry | EUR 990.00 | EUR 990.00 | same |
+| Full registration · Non-member Industry | EUR 1,130.00 | EUR 1,130.00 | same |
 | Early registration · ESMO / IASLC Member Undergraduate Student | EUR 90.00 |  | gone |
 | Late registration · ESMO / IASLC Member Undergraduate Student | EUR 120.00 |  | gone |
 | Full registration · ESMO / IASLC Member Undergraduate Student | EUR 170.00 |  | gone |
@@ -472,12 +487,6 @@ Notes: fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-an
 | Early registration · ESMO / IASLC Member Patient Advocate | EUR 90.00 |  | gone |
 | Late registration · ESMO / IASLC Member Patient Advocate | EUR 120.00 |  | gone |
 | Full registration · ESMO / IASLC Member Patient Advocate | EUR 170.00 |  | gone |
-| Early registration · Non-Member Academia & Other (non-Industry) | EUR 615.00 |  | gone |
-| Late registration · Non-Member Academia & Other (non-Industry) | EUR 855.00 |  | gone |
-| Full registration · Non-Member Academia & Other (non-Industry) | EUR 1,010.00 |  | gone |
-| Early registration · Non-member Industry | EUR 735.00 |  | gone |
-| Late registration · Non-member Industry | EUR 990.00 |  | gone |
-| Full registration · Non-member Industry | EUR 1,130.00 |  | gone |
 
 Notes: read 27 price(s) from subpage
 
@@ -631,59 +640,32 @@ Notes: fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-brea
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| ESMO Member · Early registration |  | EUR 365.00 | new |
-| ESMO Member · Late registration |  | EUR 510.00 | new |
-| ESMO Member · Full registration |  | EUR 750.00 | new |
-| ESMO Member Industry · Early registration |  | EUR 530.00 | new |
-| ESMO Member Industry · Late registration |  | EUR 690.00 | new |
-| ESMO Member Industry · Full registration |  | EUR 815.00 | new |
-| ESMO Member Developing Countries · Early registration |  | EUR 160.00 | new |
-| ESMO Member Developing Countries · Late registration |  | EUR 190.00 | new |
-| ESMO Member Developing Countries · Full registration |  | EUR 375.00 | new |
-| ESMO Member in Training · Early registration |  | EUR 160.00 | new |
-| ESMO Member in Training · Late registration |  | EUR 190.00 | new |
-| ESMO Member in Training · Full registration |  | EUR 240.00 | new |
-| ESMO Member Undergraduate Student · Early registration |  | EUR 95.00 | new |
-| ESMO Member Undergraduate Student · Late registration |  | EUR 125.00 | new |
-| ESMO Member Undergraduate Student · Full registration |  | EUR 180.00 | new |
-| ESMO Member Patient Advocate · Early registration |  | EUR 95.00 | new |
-| ESMO Member Patient Advocate · Late registration |  | EUR 125.00 | new |
-| ESMO Member Patient Advocate · Full registration |  | EUR 180.00 | new |
-| ESMO Member Nurse · Early registration |  | EUR 140.00 | new |
-| ESMO Member Nurse · Late registration |  | EUR 175.00 | new |
-| ESMO Member Nurse · Full registration |  | EUR 210.00 | new |
-| Non-Member Academia & Other (non Industry)* · Early registration |  | EUR 590.00 | new |
-| Non-Member Academia & Other (non Industry)* · Late registration |  | EUR 800.00 | new |
-| Non-Member Academia & Other (non Industry)* · Full registration |  | EUR 970.00 | new |
-| Non-Member Industry** · Early registration |  | EUR 710.00 | new |
-| Non-Member Industry** · Late registration |  | EUR 925.00 | new |
-| Non-Member Industry** · Full registration |  | EUR 1,090.00 | new |
-| Early registration · ESMO Member | EUR 365.00 |  | gone |
-| Late registration · ESMO Member | EUR 510.00 |  | gone |
-| Full registration · ESMO Member | EUR 750.00 |  | gone |
-| Early registration · ESMO Member Industry | EUR 530.00 |  | gone |
-| Late registration · ESMO Member Industry | EUR 690.00 |  | gone |
-| Full registration · ESMO Member Industry | EUR 815.00 |  | gone |
-| Early registration · ESMO Member Developing Countries | EUR 160.00 |  | gone |
-| Late registration · ESMO Member Developing Countries | EUR 190.00 |  | gone |
-| Full registration · ESMO Member Developing Countries | EUR 375.00 |  | gone |
-| Early registration · ESMO Member in Training | EUR 160.00 |  | gone |
-| Late registration · ESMO Member in Training | EUR 190.00 |  | gone |
-| Full registration · ESMO Member in Training | EUR 240.00 |  | gone |
-| Early registration · ESMO Member Undergraduate Student | EUR 95.00 |  | gone |
-| Late registration · ESMO Member Undergraduate Student | EUR 125.00 |  | gone |
-| Full registration · ESMO Member Undergraduate Student | EUR 180.00 |  | gone |
-| Early registration · ESMO Member Patient Advocate | EUR 95.00 |  | gone |
-| Late registration · ESMO Member Patient Advocate | EUR 125.00 |  | gone |
-| Full registration · ESMO Member Patient Advocate | EUR 180.00 |  | gone |
-| Early registration · ESMO Member Nurse | EUR 140.00 |  | gone |
-| Late registration · ESMO Member Nurse | EUR 175.00 |  | gone |
-| Full registration · ESMO Member Nurse | EUR 210.00 |  | gone |
-| Early registration · Non-Member Academia & Other (non Industry) | EUR 590.00 |  | gone |
-| Late registration · Non-Member Academia & Other (non Industry) | EUR 800.00 |  | gone |
-| Full registration · Non-Member Academia & Other (non Industry) | EUR 970.00 |  | gone |
-| Early registration · Non-Member Industry | EUR 710.00 |  | gone |
-| Late registration · Non-Member Industry | EUR 925.00 |  | gone |
-| Full registration · Non-Member Industry | EUR 1,090.00 |  | gone |
+| Early registration · ESMO Member | EUR 365.00 | EUR 365.00 | same |
+| Late registration · ESMO Member | EUR 510.00 | EUR 510.00 | same |
+| Full registration · ESMO Member | EUR 750.00 | EUR 750.00 | same |
+| Early registration · ESMO Member Industry | EUR 530.00 | EUR 530.00 | same |
+| Late registration · ESMO Member Industry | EUR 690.00 | EUR 690.00 | same |
+| Full registration · ESMO Member Industry | EUR 815.00 | EUR 815.00 | same |
+| Early registration · ESMO Member Developing Countries | EUR 160.00 | EUR 160.00 | same |
+| Late registration · ESMO Member Developing Countries | EUR 190.00 | EUR 190.00 | same |
+| Full registration · ESMO Member Developing Countries | EUR 375.00 | EUR 375.00 | same |
+| Early registration · ESMO Member in Training | EUR 160.00 | EUR 160.00 | same |
+| Late registration · ESMO Member in Training | EUR 190.00 | EUR 190.00 | same |
+| Full registration · ESMO Member in Training | EUR 240.00 | EUR 240.00 | same |
+| Early registration · ESMO Member Undergraduate Student | EUR 95.00 | EUR 95.00 | same |
+| Late registration · ESMO Member Undergraduate Student | EUR 125.00 | EUR 125.00 | same |
+| Full registration · ESMO Member Undergraduate Student | EUR 180.00 | EUR 180.00 | same |
+| Early registration · ESMO Member Patient Advocate | EUR 95.00 | EUR 95.00 | same |
+| Late registration · ESMO Member Patient Advocate | EUR 125.00 | EUR 125.00 | same |
+| Full registration · ESMO Member Patient Advocate | EUR 180.00 | EUR 180.00 | same |
+| Early registration · ESMO Member Nurse | EUR 140.00 | EUR 140.00 | same |
+| Late registration · ESMO Member Nurse | EUR 175.00 | EUR 175.00 | same |
+| Full registration · ESMO Member Nurse | EUR 210.00 | EUR 210.00 | same |
+| Early registration · Non-Member Academia & Other (non Industry) | EUR 590.00 | EUR 590.00 | same |
+| Late registration · Non-Member Academia & Other (non Industry) | EUR 800.00 | EUR 800.00 | same |
+| Full registration · Non-Member Academia & Other (non Industry) | EUR 970.00 | EUR 970.00 | same |
+| Early registration · Non-Member Industry | EUR 710.00 | EUR 710.00 | same |
+| Late registration · Non-Member Industry | EUR 925.00 | EUR 925.00 | same |
+| Full registration · Non-Member Industry | EUR 1,090.00 | EUR 1,090.00 | same |
 
 Notes: read 27 price(s) from subpage

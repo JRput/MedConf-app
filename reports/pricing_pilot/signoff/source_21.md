@@ -9,7 +9,7 @@ Map: location `subpage`, layout `table`.
 | same | 0 |
 | new | 48 |
 | changed | 0 |
-| gone | 41 |
+| gone | 59 |
 | incomplete events | 0 |
 
 ## ESGO 2027 Congress (2027-02-25)
@@ -18,74 +18,92 @@ Map: location `subpage`, layout `table`.
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Congress registration fees for ESGO members · ESGO Member - Individual professional · Early-bird rate |  | EUR 550.00 | new |
-| Congress registration fees for ESGO members · ESGO Member - Individual professional · Standard rate |  | EUR 700.00 | new |
-| Congress registration fees for ESGO members · ESGO Member - Individual professional · Onsite rate |  | EUR 950.00 | new |
-| Congress registration fees for ESGO members · Student (1) · Early-bird rate |  | EUR 125.00 | new |
-| Congress registration fees for ESGO members · Student (1) · Standard rate |  | EUR 225.00 | new |
-| Congress registration fees for ESGO members · Student (1) · Onsite rate |  | EUR 375.00 | new |
-| Congress registration fees for ESGO members · Resident (2) · Early-bird rate |  | EUR 175.00 | new |
-| Congress registration fees for ESGO members · Resident (2) · Standard rate |  | EUR 275.00 | new |
-| Congress registration fees for ESGO members · Resident (2) · Onsite rate |  | EUR 425.00 | new |
-| Congress registration fees for ESGO members · Fellow (2) · Early-bird rate |  | EUR 225.00 | new |
-| Congress registration fees for ESGO members · Fellow (2) · Standard rate |  | EUR 325.00 | new |
-| Congress registration fees for ESGO members · Fellow (2) · Onsite rate |  | EUR 475.00 | new |
-| Congress registration fees for ESGO members · Nurse · Early-bird rate |  | EUR 175.00 | new |
-| Congress registration fees for ESGO members · Nurse · Standard rate |  | EUR 275.00 | new |
-| Congress registration fees for ESGO members · Nurse · Onsite rate |  | EUR 425.00 | new |
-| Congress registration fees for ESGO members · Country List A (3) · Early-bird rate |  | EUR 310.00 | new |
-| Congress registration fees for ESGO members · Country List A (3) · Standard rate |  | EUR 410.00 | new |
-| Congress registration fees for ESGO members · Country List A (3) · Onsite rate |  | EUR 560.00 | new |
-| Congress registration fees for ESGO members · Country List B (3) · Early-bird rate |  | EUR 160.00 | new |
-| Congress registration fees for ESGO members · Country List B (3) · Standard rate |  | EUR 260.00 | new |
-| Congress registration fees for ESGO members · Country List B (3) · Onsite rate |  | EUR 410.00 | new |
-| Congress registration fees for ESGO members · Industry Registration - Congress partner (4) · Early-bird rate |  | EUR 950.00 | new |
-| Congress registration fees for ESGO members · Industry Registration - Congress partner (4) · Standard rate |  | EUR 1,100.00 | new |
-| Congress registration fees for ESGO members · Industry Registration - Congress partner (4) · Onsite rate |  | EUR 1,300.00 | new |
-| Congress registration fees for non-members · Individual professional · Early-bird rate |  | EUR 850.00 | new |
-| Congress registration fees for non-members · Individual professional · Standard rate |  | EUR 1,000.00 | new |
-| Congress registration fees for non-members · Individual professional · Onsite rate |  | EUR 1,250.00 | new |
-| Congress registration fees for non-members · Student (1) · Early-bird rate |  | EUR 225.00 | new |
-| Congress registration fees for non-members · Student (1) · Standard rate |  | EUR 325.00 | new |
-| Congress registration fees for non-members · Student (1) · Onsite rate |  | EUR 475.00 | new |
-| Congress registration fees for non-members · Resident (2) · Early-bird rate |  | EUR 275.00 | new |
-| Congress registration fees for non-members · Resident (2) · Standard rate |  | EUR 375.00 | new |
-| Congress registration fees for non-members · Resident (2) · Onsite rate |  | EUR 525.00 | new |
-| Congress registration fees for non-members · Fellow (2) · Early-bird rate |  | EUR 325.00 | new |
-| Congress registration fees for non-members · Fellow (2) · Standard rate |  | EUR 425.00 | new |
-| Congress registration fees for non-members · Fellow (2) · Onsite rate |  | EUR 575.00 | new |
-| Congress registration fees for non-members · Nurse · Early-bird rate |  | EUR 275.00 | new |
-| Congress registration fees for non-members · Nurse · Standard rate |  | EUR 375.00 | new |
-| Congress registration fees for non-members · Nurse · Onsite rate |  | EUR 525.00 | new |
-| Congress registration fees for non-members · Country List A (3) · Early-bird rate |  | EUR 410.00 | new |
-| Congress registration fees for non-members · Country List A (3) · Standard rate |  | EUR 510.00 | new |
-| Congress registration fees for non-members · Country List A (3) · Onsite rate |  | EUR 660.00 | new |
-| Congress registration fees for non-members · Country List B (3) · Early-bird rate |  | EUR 240.00 | new |
-| Congress registration fees for non-members · Country List B (3) · Standard rate |  | EUR 340.00 | new |
-| Congress registration fees for non-members · Country List B (3) · Onsite rate |  | EUR 490.00 | new |
-| Congress registration fees for non-members · Industry Registration - other (4) · Early-bird rate |  | EUR 1,250.00 | new |
-| Congress registration fees for non-members · Industry Registration - other (4) · Standard rate |  | EUR 1,400.00 | new |
-| Congress registration fees for non-members · Industry Registration - other (4) · Onsite rate |  | EUR 1,600.00 | new |
+| ESGO members · ESGO Member - Individual professional · Early-bird rate |  | EUR 550.00 | new |
+| ESGO members · ESGO Member - Individual professional · Standard rate |  | EUR 700.00 | new |
+| ESGO members · ESGO Member - Individual professional · Onsite rate |  | EUR 950.00 | new |
+| ESGO members · Student · Early-bird rate |  | EUR 125.00 | new |
+| ESGO members · Student · Standard rate |  | EUR 225.00 | new |
+| ESGO members · Student · Onsite rate |  | EUR 375.00 | new |
+| ESGO members · Resident · Early-bird rate |  | EUR 175.00 | new |
+| ESGO members · Resident · Standard rate |  | EUR 275.00 | new |
+| ESGO members · Resident · Onsite rate |  | EUR 425.00 | new |
+| ESGO members · Fellow · Early-bird rate |  | EUR 225.00 | new |
+| ESGO members · Fellow · Standard rate |  | EUR 325.00 | new |
+| ESGO members · Fellow · Onsite rate |  | EUR 475.00 | new |
+| ESGO members · Nurse · Early-bird rate |  | EUR 175.00 | new |
+| ESGO members · Nurse · Standard rate |  | EUR 275.00 | new |
+| ESGO members · Nurse · Onsite rate |  | EUR 425.00 | new |
+| ESGO members · Country List A · Early-bird rate |  | EUR 310.00 | new |
+| ESGO members · Country List A · Standard rate |  | EUR 410.00 | new |
+| ESGO members · Country List A · Onsite rate |  | EUR 560.00 | new |
+| ESGO members · Country List B · Early-bird rate |  | EUR 160.00 | new |
+| ESGO members · Country List B · Standard rate |  | EUR 260.00 | new |
+| ESGO members · Country List B · Onsite rate |  | EUR 410.00 | new |
+| ESGO members · Industry Registration - Congress partner · Early-bird rate |  | EUR 950.00 | new |
+| ESGO members · Industry Registration - Congress partner · Standard rate |  | EUR 1,100.00 | new |
+| ESGO members · Industry Registration - Congress partner · Onsite rate |  | EUR 1,300.00 | new |
+| Non-members · Individual professional · Early-bird rate |  | EUR 850.00 | new |
+| Non-members · Individual professional · Standard rate |  | EUR 1,000.00 | new |
+| Non-members · Individual professional · Onsite rate |  | EUR 1,250.00 | new |
+| Non-members · Student · Early-bird rate |  | EUR 225.00 | new |
+| Non-members · Student · Standard rate |  | EUR 325.00 | new |
+| Non-members · Student · Onsite rate |  | EUR 475.00 | new |
+| Non-members · Resident · Early-bird rate |  | EUR 275.00 | new |
+| Non-members · Resident · Standard rate |  | EUR 375.00 | new |
+| Non-members · Resident · Onsite rate |  | EUR 525.00 | new |
+| Non-members · Fellow · Early-bird rate |  | EUR 325.00 | new |
+| Non-members · Fellow · Standard rate |  | EUR 425.00 | new |
+| Non-members · Fellow · Onsite rate |  | EUR 575.00 | new |
+| Non-members · Nurse · Early-bird rate |  | EUR 275.00 | new |
+| Non-members · Nurse · Standard rate |  | EUR 375.00 | new |
+| Non-members · Nurse · Onsite rate |  | EUR 525.00 | new |
+| Non-members · Country List A · Early-bird rate |  | EUR 410.00 | new |
+| Non-members · Country List A · Standard rate |  | EUR 510.00 | new |
+| Non-members · Country List A · Onsite rate |  | EUR 660.00 | new |
+| Non-members · Country List B · Early-bird rate |  | EUR 240.00 | new |
+| Non-members · Country List B · Standard rate |  | EUR 340.00 | new |
+| Non-members · Country List B · Onsite rate |  | EUR 490.00 | new |
+| Non-members · Industry Registration - other · Early-bird rate |  | EUR 1,250.00 | new |
+| Non-members · Industry Registration - other · Standard rate |  | EUR 1,400.00 | new |
+| Non-members · Industry Registration - other · Onsite rate |  | EUR 1,600.00 | new |
 | valid for either onsite or virtual participation · ESGO Member - Individual professional · Early-bird rate | EUR 550.00 |  | gone |
 | valid for either onsite or virtual participation · ESGO Member - Individual professional · Standard rate | EUR 700.00 |  | gone |
 | valid for either onsite or virtual participation · ESGO Member - Individual professional · Onsite rate | EUR 950.00 |  | gone |
+| valid for either onsite or virtual participation · Student · Early-bird rate | EUR 125.00 |  | gone |
 | valid for either onsite or virtual participation · Student · Early-bird rate | EUR 225.00 |  | gone |
+| valid for either onsite or virtual participation · Student · Standard rate | EUR 225.00 |  | gone |
 | valid for either onsite or virtual participation · Student · Standard rate | EUR 325.00 |  | gone |
+| valid for either onsite or virtual participation · Student · Onsite rate | EUR 375.00 |  | gone |
 | valid for either onsite or virtual participation · Student · Onsite rate | EUR 475.00 |  | gone |
+| valid for either onsite or virtual participation · Resident · Early-bird rate | EUR 175.00 |  | gone |
 | valid for either onsite or virtual participation · Resident · Early-bird rate | EUR 275.00 |  | gone |
+| valid for either onsite or virtual participation · Resident · Standard rate | EUR 275.00 |  | gone |
 | valid for either onsite or virtual participation · Resident · Standard rate | EUR 375.00 |  | gone |
+| valid for either onsite or virtual participation · Resident · Onsite rate | EUR 425.00 |  | gone |
 | valid for either onsite or virtual participation · Resident · Onsite rate | EUR 525.00 |  | gone |
+| valid for either onsite or virtual participation · Fellow · Early-bird rate | EUR 225.00 |  | gone |
 | valid for either onsite or virtual participation · Fellow · Early-bird rate | EUR 325.00 |  | gone |
+| valid for either onsite or virtual participation · Fellow · Standard rate | EUR 325.00 |  | gone |
 | valid for either onsite or virtual participation · Fellow · Standard rate | EUR 425.00 |  | gone |
+| valid for either onsite or virtual participation · Fellow · Onsite rate | EUR 475.00 |  | gone |
 | valid for either onsite or virtual participation · Fellow · Onsite rate | EUR 575.00 |  | gone |
+| valid for either onsite or virtual participation · Nurse · Early-bird rate | EUR 175.00 |  | gone |
 | valid for either onsite or virtual participation · Nurse · Early-bird rate | EUR 275.00 |  | gone |
+| valid for either onsite or virtual participation · Nurse · Standard rate | EUR 275.00 |  | gone |
 | valid for either onsite or virtual participation · Nurse · Standard rate | EUR 375.00 |  | gone |
+| valid for either onsite or virtual participation · Nurse · Onsite rate | EUR 425.00 |  | gone |
 | valid for either onsite or virtual participation · Nurse · Onsite rate | EUR 525.00 |  | gone |
+| valid for either onsite or virtual participation · Country List A · Early-bird rate | EUR 310.00 |  | gone |
 | valid for either onsite or virtual participation · Country List A · Early-bird rate | EUR 410.00 |  | gone |
+| valid for either onsite or virtual participation · Country List A · Standard rate | EUR 410.00 |  | gone |
 | valid for either onsite or virtual participation · Country List A · Standard rate | EUR 510.00 |  | gone |
+| valid for either onsite or virtual participation · Country List A · Onsite rate | EUR 560.00 |  | gone |
 | valid for either onsite or virtual participation · Country List A · Onsite rate | EUR 660.00 |  | gone |
+| valid for either onsite or virtual participation · Country List B · Early-bird rate | EUR 160.00 |  | gone |
 | valid for either onsite or virtual participation · Country List B · Early-bird rate | EUR 240.00 |  | gone |
+| valid for either onsite or virtual participation · Country List B · Standard rate | EUR 260.00 |  | gone |
 | valid for either onsite or virtual participation · Country List B · Standard rate | EUR 340.00 |  | gone |
+| valid for either onsite or virtual participation · Country List B · Onsite rate | EUR 410.00 |  | gone |
 | valid for either onsite or virtual participation · Country List B · Onsite rate | EUR 490.00 |  | gone |
 | valid for either onsite or virtual participation · Industry Registration - Congress partner · Early-bird rate | EUR 950.00 |  | gone |
 | valid for either onsite or virtual participation · Industry Registration - Congress partner · Standard rate | EUR 1,100.00 |  | gone |
