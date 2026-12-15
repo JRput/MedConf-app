@@ -290,6 +290,75 @@ def _payload_tables(html: str) -> str:
     return "\n".join(_PAYLOAD_TABLE_RE.findall(decoded))
 
 
+_ROW_RE = re.compile(r"(?is)<tr\b[^>]*>(.*?)</tr>")
+_CELL_RE = re.compile(r"(?is)<t[dh]\b[^>]*>(.*?)</t[dh]>")
+_DATE_RE = re.compile(r"(?i)\b(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|"
+                      r"october|november|december)\s+(\d{4})\b")
+_MONTH_NO = {m: i for i, m in enumerate(("january", "february", "march", "april", "may", "june", "july", "august",
+                                         "september", "october", "november", "december"), 1)}
+_PLAIN_COLUMN = {"fee", "fees", "price", "prices", "amount", "cost", "rate"}
+
+
+def _cell_lines(cell: str) -> List[str]:
+    h = re.sub(r"(?i)<br\s*/?>", "\n", cell)
+    h = _html.unescape(re.sub(r"(?s)<[^>]+>", " ", h)).replace("\u00a0", " ")
+    return [ln for ln in (re.sub(r"\s+", " ", x).strip() for x in h.split("\n")) if ln]
+
+
+def _grid_name(lines: List[str]) -> str:
+    """A grid header / row label: its words without the date line or the trailing 'until ...' and footnote marks."""
+    if not lines:
+        return ""
+    name = re.split(r"(?i)\s+(?:until|up to|from|before|by)\s+\d", lines[0])[0]
+    if _DATE_RE.search(name) and len(lines) == 1:
+        name = re.split(r"(?i)\s+(?:until|up to|from|before|by)\b", name)[0]
+    keep = [name] + [ln for ln in lines[1:] if not _DATE_RE.search(ln) and not re.match(r"(?i)\(.*\)$", ln)]
+    out = " / ".join(x.strip(" :*") for x in keep if x.strip(" :*"))
+    return re.sub(r"\*+", "", out).strip()
+
+
+def _grid_date(lines: List[str]) -> Optional[str]:
+    for ln in lines:
+        m = _DATE_RE.search(ln)
+        if m and re.search(r"(?i)until|up to|by|before", ln):
+            return f"{int(m.group(3)):04d}-{_MONTH_NO[m.group(2).lower()]:02d}-{int(m.group(1)):02d}"
+    return None
+
+
+def _grid_tiers(tables_html: str) -> List[dict]:
+    """Fee grids: a header row of column names over rows of 'label | amount | amount ...' with one amount per cell, read
+    as 'row · column' (ESMO congresses: member grade x deadline; ESMO summits: deadline x member grade). Every cell is
+    read in its own column - the shared parser kept only the last column of a grid whose header row has no <th>."""
+    import money
+    out: List[dict] = []
+    for table in _PAYLOAD_TABLE_RE.findall(tables_html or ""):
+        rows = [[_cell_lines(c) for c in _CELL_RE.findall(r)] for r in _ROW_RE.findall(table)]
+        rows = [r for r in rows if any(r)]
+        if len(rows) < 2 or len(rows[0]) < 2:
+            continue
+        head = rows[0]
+        if any(money.find_amounts(" ".join(c), context=" ".join(c)) for c in head[1:]):
+            continue
+        for row in rows[1:]:
+            if len(row) != len(head):
+                continue
+            label = _grid_name(row[0])
+            if not label:
+                continue
+            for k in range(1, len(head)):
+                text = " ".join(row[k])
+                found = [m for m in money.find_amounts(text, context=text) if m.currency and m.high is None]
+                if len(found) != 1:
+                    continue
+                col = _grid_name(head[k])
+                tier_label = label if (not col or col.lower() in _PLAIN_COLUMN) else f"{label} · {col}"
+                early = bool(re.search(r"(?i)early", tier_label))
+                out.append({"tier_label": tier_label[:120], "price_gbp": found[0].amount,
+                            "currency": found[0].currency, "is_early_bird": early,
+                            "early_bird_deadline": (_grid_date(head[k]) or _grid_date(row[0])) if early else None})
+    return out
+
+
 def _raw(part: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
     part = _apply_currency_marks(part, pmap)
     if pmap.layout == "data":
@@ -298,8 +367,9 @@ def _raw(part: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
         return _lines(part, pmap)
     if pmap.layout == "payload_table":
         # the drawn tables when the page was rendered; otherwise the same tables from the page's payload (never both)
-        return (_tables(part, pmap, in_section)
-                or _tables(_apply_currency_marks(_payload_tables(part), pmap), pmap, in_section))
+        drawn = "\n".join(_PAYLOAD_TABLE_RE.findall(part))
+        tables = drawn or _apply_currency_marks(_payload_tables(part), pmap)
+        return _grid_tiers(tables) or _tables(tables, pmap, in_section)
     return _tables(part, pmap, in_section)
 
 
@@ -311,6 +381,18 @@ def _page_data(html: str, pmap: PricingMap) -> List[dict]:
     return tiers
 
 
+_TIMEFRAME_RE = re.compile(r"(?i)^(?:super[- ]early|early(?:[- ]?bird)?|late|full|standard|regular|on[- ]?site|advance)"
+                           r"(?:\s+(?:registration|rate|fee|price))?\b")
+
+
+def _timeframe_first(label: str) -> str:
+    """'ESMO Member · Early registration' -> 'Early registration · ESMO Member' (only when the last part is a timeframe)."""
+    parts = [p.strip() for p in label.split(" · ")]
+    if len(parts) >= 2 and _TIMEFRAME_RE.match(parts[-1]) and not _TIMEFRAME_RE.match(parts[0]):
+        parts = [parts[-1]] + parts[:-1]
+    return " · ".join(parts)
+
+
 def _finish(tiers: List[dict], pmap: PricingMap, url: str, identity: str) -> List[dict]:
     out, seen = [], set()
     ignore = [w.lower() for w in pmap.ignore]
@@ -320,6 +402,8 @@ def _finish(tiers: List[dict], pmap: PricingMap, url: str, identity: str) -> Lis
         label = str(t.get("tier_label") or "")
         if any(w in label.lower() for w in ignore):
             continue
+        if pmap.timeframe_first:
+            label = _timeframe_first(label)
         for old, new in (pmap.label_map or {}).items():
             label = label.replace(old, new)
         t = dict(t, tier_label=label)

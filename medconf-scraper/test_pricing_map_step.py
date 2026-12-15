@@ -282,7 +282,7 @@ def test_esmo_fee_tables_are_read_from_the_page_payload_without_javascript(page,
     drawn = _pilot(17, f"https://www.esmo.org/meeting-calendar/{url}", f"{page}.html", f"{page}_registration.html")
     assert res.complete and len(res.tiers) == n
     # same tickets and prices; the drawn page adds its own heading ("Registration fees and deadlines") in front
-    strip = lambda l: l.split("Registration fees and deadlines · ", 1)[-1]
+    strip = lambda l: l.replace("Registration fees and deadlines · ", "")
     assert sorted((t["tier_label"], t["price_gbp"]) for t in res.tiers) == \
         sorted((strip(t["tier_label"]), t["price_gbp"]) for t in drawn.tiers)
 
@@ -324,3 +324,66 @@ def test_currency_mark_is_this_maps_only():
     pm = PricingMap(location="subpage", url_patterns=("{url}/registration",), layout="payload_table", page_fallback=True)
     res = read_prices(pm, _SUMMIT, _SUMMIT_URL, fetch=lambda u: NOT_FOUND)
     assert all(t["currency"] != "ZAR" for t in res.tiers)
+
+
+def test_esmo_labels_put_the_timeframe_first_like_the_stored_prices():
+    from extractors.pricing_step import _timeframe_first
+    assert _timeframe_first("ESMO Member · Early registration") == "Early registration · ESMO Member"
+    assert _timeframe_first("Early registration · ESMO Member") == "Early registration · ESMO Member"
+    assert _timeframe_first("ESMO Member Industry · Onsite") == "Onsite · ESMO Member Industry"
+    assert _timeframe_first("Student") == "Student"
+    assert _timeframe_first("Lateral flow course · Member") == "Lateral flow course · Member"
+
+
+# ---- ESMO Summit Africa 2027, live pages saved 2026-12-15 (rand grid: deadlines down, member grades across) ----
+_AFRICA = [("Early registration", [2200, 2000, 2650, 1050]), ("Late registration", [2500, 2200, 2850, 1050]),
+           ("On-site registration", [2650, 2500, 3000, 1450]), ("Individual day Registration", [1750, 1250, 1750, 950])]
+
+
+@pytest.mark.parametrize("page", ["summit_africa27_raw.html", "summit_africa27.html"])
+def test_esmo_summit_africa_reads_every_column_of_the_rand_grid(page):
+    from extractors.pricing_maps import MAPS
+    from extractors.pricing_step import NOT_FOUND
+    res = read_prices(MAPS[17], (_PF / "17" / page).read_text(),
+                      "https://www.esmo.org/meeting-calendar/esmo-summit-africa-2027", fetch=lambda u: NOT_FOUND)
+    assert res.complete, res.notes
+    cols = ["ESMO Members", "ESMO Members in Training", "Non-ESMO Members",
+            "Nurses / Radiographers / Medical Students Undergraduates"]
+    want = sorted((f"{row} · {c}", float(p)) for row, prices in _AFRICA for c, p in zip(cols, prices))
+    assert sorted((t["tier_label"], t["price_gbp"]) for t in res.tiers) == want
+    assert {t["currency"] for t in res.tiers} == {"ZAR"}
+    assert {t["early_bird_deadline"] for t in res.tiers if t["is_early_bird"]} == {"2026-12-14"}
+
+
+def test_esmo_summit_latin_america_with_no_fees_published_keeps_stored():
+    from extractors.pricing_maps import MAPS
+    from extractors.pricing_step import NOT_FOUND
+    res = read_prices(MAPS[17], (_PF / "17" / "summit_latam27_raw.html").read_text(),
+                      "https://www.esmo.org/meeting-calendar/esmo-summit-latin-america-2027", fetch=lambda u: NOT_FOUND)
+    assert not res.complete and res.tiers == []
+
+
+def test_esmo_congress_labels_and_deadlines_match_the_stored_style():
+    res = _pilot(17, "https://www.esmo.org/meeting-calendar/esmo-targeted-anticancer-therapies-congress-2027",
+                 "tat27.html", "tat27_registration.html")
+    got = {t["tier_label"]: (t["price_gbp"], t["early_bird_deadline"]) for t in res.tiers}
+    assert got["Early registration · ESMO Member"] == (510.0, "2027-01-07")
+    assert got["Full registration · Non-Member Industry"] == (1310.0, None)
+
+
+def test_esgo_labels_say_member_or_non_member_without_footnote_marks():
+    res = _pilot2(21, "https://congress.esgo.org/", "congress.html", "congress_registration.html")
+    got = {t["tier_label"]: t["price_gbp"] for t in res.tiers}
+    assert got["ESGO members · Student · Early-bird rate"] == 125
+    assert got["Non-members · Student · Early-bird rate"] == 225
+    assert not any("(1)" in l or "Congress registration fees" in l for l in got)
+
+
+def test_signoff_sheet_keeps_every_stored_price_when_labels_repeat():
+    # 2026-12-15: ESGO stores "Student · Early-bird rate" twice (members EUR 125, non-members EUR 225); the sheet kept one
+    from tools.pricing_signoff import compare
+    t = lambda l, p: {"tier_label": l, "price_gbp": p, "currency": "EUR"}
+    stored = [t("Student · Early-bird rate", 125), t("Student · Early-bird rate", 225)]
+    rows = compare(stored, [t("Student · Early-bird rate", 225)])
+    assert sorted(r[3] for r in rows) == ["gone", "same"]
+    assert [r[1] for r in rows if r[3] == "gone"] == ["EUR 125.00"]

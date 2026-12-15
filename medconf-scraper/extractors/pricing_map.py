@@ -44,6 +44,8 @@ class PricingMap:
     page_fallback: bool = False
     # amount prefixes this site uses that are not standard currency marks, e.g. {"R": "ZAR"} (ESMO Summit Africa "R 2200")
     currency_marks: Mapping[str, str] = field(default_factory=dict)
+    # labels read "Timeframe · Category" on this source ("Early registration · ESMO Member"), as its stored prices do
+    timeframe_first: bool = False
 
     def __post_init__(self):
         if self.location not in LOCATIONS:

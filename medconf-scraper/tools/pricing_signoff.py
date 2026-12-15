@@ -32,19 +32,24 @@ def _fmt(t):
 
 
 def compare(stored, new):
-    """[(label, stored, new, verdict)] matched by label; then by amount."""
-    rows, left = [], {(_key(t)[0]): t for t in stored}
+    """[(label, stored, new, verdict)] matched by label (the same price first when a label appears more than once -
+    ESGO lists "Student · Early-bird rate" for members AND non-members), every stored price kept in the sheet."""
+    rows, left = [], defaultdict(list)
+    for t in stored:
+        left[_key(t)[0]].append(t)
     for t in new:
         lab = _key(t)[0]
-        old = left.pop(lab, None)
+        pool = left.get(lab) or []
+        old = next((o for o in pool if _key(o)[1:] == _key(t)[1:]), None) or (pool[0] if pool else None)
         if old is None:
             rows.append((t.get("tier_label"), "", _fmt(t), "new"))
-        elif _key(old)[1:] == _key(t)[1:]:
-            rows.append((t.get("tier_label"), _fmt(old), _fmt(t), "same"))
-        else:
-            rows.append((t.get("tier_label"), _fmt(old), _fmt(t), "changed"))
-    for old in left.values():
-        rows.append((old.get("tier_label"), _fmt(old), "", "gone"))
+            continue
+        pool.remove(old)
+        verdict = "same" if _key(old)[1:] == _key(t)[1:] else "changed"
+        rows.append((t.get("tier_label"), _fmt(old), _fmt(t), verdict))
+    for pool in left.values():
+        for old in pool:
+            rows.append((old.get("tier_label"), _fmt(old), "", "gone"))
     return rows
 
 
