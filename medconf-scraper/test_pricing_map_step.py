@@ -377,3 +377,13 @@ def test_esgo_labels_say_member_or_non_member_without_footnote_marks():
     assert got["ESGO members · Student · Early-bird rate"] == 125
     assert got["Non-members · Student · Early-bird rate"] == 225
     assert not any("(1)" in l or "Congress registration fees" in l for l in got)
+
+
+def test_signoff_sheet_keeps_every_stored_price_when_labels_repeat():
+    # 2026-12-15: ESGO stores "Student · Early-bird rate" twice (members EUR 125, non-members EUR 225); the sheet kept one
+    from tools.pricing_signoff import compare
+    t = lambda l, p: {"tier_label": l, "price_gbp": p, "currency": "EUR"}
+    stored = [t("Student · Early-bird rate", 125), t("Student · Early-bird rate", 225)]
+    rows = compare(stored, [t("Student · Early-bird rate", 225)])
+    assert sorted(r[3] for r in rows) == ["gone", "same"]
+    assert [r[1] for r in rows if r[3] == "gone"] == ["EUR 125.00"]
