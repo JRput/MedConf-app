@@ -453,3 +453,44 @@ def test_booking_page_needs_the_event_details():
     res = read_prices(_BOOK_MAP, _EV_PAGE, "https://www.acutemedicine.org.uk/e/famus",
                       fetch=lambda u: pytest.fail("fetched without event details"))
     assert not res.complete and res.tiers == []
+
+
+# ---- fee tables published as pictures (Rai 2026-12-15: World Congress of Dermoscopy) ----
+_IMG_PAGE = ('<html><body><h2>Registration Fees</h2><img src="/img/tarifs-d-inscriptions.png" alt="registration fees" '
+             'width="900" height="600"><p>Gala dinner optional.</p></body></html>')
+
+
+def _fake_vision(seen):
+    def read(urls):
+        seen.extend(urls)
+        return [{"tier_label": "Early · Member", "price_gbp": 600.0, "currency": "EUR", "is_early_bird": True,
+                 "early_bird_deadline": None}]
+    return read
+
+
+def test_fee_picture_is_read_when_the_map_says_so(monkeypatch):
+    from extractors import pricing_step as P
+    seen = []
+    monkeypatch.setattr(P, "_VISION", [_fake_vision(seen)])
+    monkeypatch.setattr("robots_gate.allowed", lambda u: True)
+    pm = PricingMap(location="subpage", url_patterns=("{url}/registration",), images=True)
+    res = read_prices(pm, "<html></html>", "https://www.ids-wcd2027.com", fetch=lambda u: (u, _IMG_PAGE))
+    assert res.complete and [t["price_gbp"] for t in res.tiers] == [600.0]
+    assert seen == ["https://www.ids-wcd2027.com/img/tarifs-d-inscriptions.png"]
+
+
+def test_fee_picture_is_not_sent_without_the_map_setting(monkeypatch):
+    from extractors import pricing_step as P
+    monkeypatch.setattr(P, "_VISION", [lambda urls: pytest.fail("vision called")])
+    pm = PricingMap(location="subpage", url_patterns=("{url}/registration",))
+    res = read_prices(pm, "<html></html>", "https://www.ids-wcd2027.com", fetch=lambda u: (u, _IMG_PAGE))
+    assert not res.complete
+
+
+def test_text_prices_win_over_pictures(monkeypatch):
+    from extractors import pricing_step as P
+    monkeypatch.setattr(P, "_VISION", [lambda urls: pytest.fail("vision called")])
+    page = _IMG_PAGE.replace("<p>Gala", "<table><tr><td>Member</td><td>€500</td></tr></table><p>Gala")
+    pm = PricingMap(location="subpage", url_patterns=("{url}/registration",), images=True)
+    res = read_prices(pm, "<html></html>", "https://www.ids-wcd2027.com", fetch=lambda u: (u, page))
+    assert res.complete and [t["price_gbp"] for t in res.tiers] == [500]

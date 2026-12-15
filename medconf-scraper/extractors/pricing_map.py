@@ -24,7 +24,7 @@ from typing import Mapping, Optional, Tuple
 
 LOCATIONS = ("page", "tab", "subpage", "page_data", "pdf", "image", "booking_page", "none")
 LAYOUTS = ("table", "lines", "data", "payload_table")   # table: fee tables; lines: "Label: £N" lines; data: JSON-LD offers
-NOT_YET_READ = ("pdf", "image")
+NOT_YET_READ = ("pdf",)
 
 
 @dataclass(frozen=True)
@@ -49,6 +49,9 @@ class PricingMap:
     # outside booking page (another organiser's site): anchor texts on the EVENT page that lead to it. Read when the
     # mapped place gives no prices (or location='booking_page'); the page must name this event (title / date) or it is refused
     booking_link_texts: Tuple[str, ...] = ()
+    # fee tables published as PICTURES: when the mapped place has no text prices, its fee images are read by the vision
+    # model (location='image' means the same on the event page). Only images inside the mapped place are sent.
+    images: bool = False
 
     def __post_init__(self):
         if self.location not in LOCATIONS:

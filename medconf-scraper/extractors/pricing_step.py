@@ -361,6 +361,51 @@ def _grid_tiers(tables_html: str) -> List[dict]:
     return out
 
 
+_VISION = [None]          # tests put a stand-in vision reader here
+MAX_FEE_IMAGES = 3
+VISION_TIMEOUT_S = 90
+
+
+def _vision_read(urls: List[str]) -> List[dict]:
+    import vision
+    return vision.call_with_hard_timeout(
+        lambda: vision.extract_pricing_from_images(urls, fetch_timeout=30, call_timeout=VISION_TIMEOUT_S),
+        VISION_TIMEOUT_S) or []
+
+
+def _image_tiers(part: str, base_url: str, pmap: PricingMap, vision_read=None) -> List[dict]:
+    """Fee tables drawn as pictures inside the mapped place: at most MAX_FEE_IMAGES fee images (under a fee heading,
+    money words nearby, or a fee word in alt/src), robots-checked, read by the vision model."""
+    if not (pmap.images or pmap.location == "image"):
+        return []
+    try:
+        import safe_fetch
+        if safe_fetch.enabled():
+            return []
+    except Exception:  # noqa: BLE001
+        pass
+    from remediator.image_scan import select_fee_images
+    urls = []
+    for c in select_fee_images(part or "", base_url, strict=False):
+        u = c.src
+        if not u.startswith("data:"):
+            try:
+                import robots_gate
+                if not robots_gate.allowed(u):
+                    continue
+            except Exception:  # noqa: BLE001
+                continue
+        urls.append(u)
+        if len(urls) >= MAX_FEE_IMAGES:
+            break
+    if not urls:
+        return []
+    tiers = (vision_read or _vision_read)(urls)
+    for t in tiers:
+        t.setdefault("_from_image", True)
+    return tiers
+
+
 def _raw(part: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
     part = _apply_currency_marks(part, pmap)
     if pmap.layout == "data":
@@ -519,7 +564,8 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
         res.notes.append(f"booking page {final} does not name this event ({why}); not used")
         return
     part = _drop_hidden(body)
-    raw = _tables(_apply_currency_marks(part, pmap), pmap) or _lines(_apply_currency_marks(part, pmap), pmap)
+    raw = (_tables(_apply_currency_marks(part, pmap), pmap) or _lines(_apply_currency_marks(part, pmap), pmap)
+           or _image_tiers(part, final, pmap, _VISION[0]))
     tiers = _finish(raw, pmap, final, "strong")
     if not tiers:
         res.notes.append(f"no prices parsed on booking page {final}")
@@ -541,7 +587,8 @@ def _read_own_page(pmap: PricingMap, html: str, url: str, res: PriceRead, use_se
         # a mapped section is read whole (a tab panel and its own accordion boxes are hidden until clicked);
         # elsewhere content a reader does not see is dropped (EURETINA's stale hidden fee table)
         part = _drop_hidden(part)
-    res.tiers = _finish(_raw(part, pmap, bool(section)), pmap, url, "own_page")
+    res.tiers = _finish(_raw(part, pmap, bool(section)) or _image_tiers(part, url, pmap, _VISION[0]), pmap, url,
+                        "own_page")
     res.complete = True
     return True
 
@@ -563,7 +610,8 @@ def _read_fee_page(pmap: PricingMap, target: str, got, res: PriceRead) -> bool:
             return False
     else:
         part = _drop_hidden(part)
-    res.tiers = _finish(_raw(part, pmap, bool(pmap.section)), pmap, target, "strong")
+    res.tiers = _finish(_raw(part, pmap, bool(pmap.section)) or _image_tiers(part, final, pmap, _VISION[0]), pmap,
+                        target, "strong")
     res.complete = True
     try:
         import evidence as _ev
@@ -590,7 +638,7 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
     if not html:
         res.notes.append("event page not read")
         return res
-    if loc in ("page", "tab"):
+    if loc in ("page", "tab", "image"):
         if not _read_own_page(pmap, html, url, res):
             return res
     elif loc == "page_data":
