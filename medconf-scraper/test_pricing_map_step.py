@@ -413,3 +413,43 @@ def test_esmo_travel_reimbursement_table_is_never_read_as_tickets():
             '<tr><td>Up to 100 km</td><td>€ 70</td></tr><tr><td>101 > 399 km</td><td>€ 150</td></tr></table></body></html>')
     res = read_prices(MAPS[17], html, "https://www.esmo.org/meeting-calendar/x", fetch=lambda u: NOT_FOUND)
     assert not res.complete and res.tiers == []
+
+
+# ---- outside booking pages (Rai 2026-12-15: read prices on another organiser's site) ----
+_EV_PAGE = ('<html><body><h1>FAMUS Lancashire</h1><p>Course details.</p>'
+            '<a href="https://booking.example.org/famus-lancs">Book your place</a></body></html>')
+_EV = {"conference_name": "FAMUS & FUSIC Heart Lancashire", "start_date": "2027-02-11"}
+_BOOK_MAP = PricingMap(location="page", layout="lines", booking_link_texts=("book your place",))
+
+
+def test_booking_page_that_names_the_event_is_read():
+    book = ('<html><body><h1>FAMUS &amp; FUSIC Heart - Lancashire</h1><p>11 February 2027</p>'
+            '<table><tr><th>Ticket</th><th>Price</th></tr><tr><td>Delegate</td><td>£300</td></tr>'
+            '<tr><td>Both courses</td><td>£600</td></tr></table></body></html>')
+    res = read_prices(_BOOK_MAP, _EV_PAGE, "https://www.acutemedicine.org.uk/e/famus", event=_EV,
+                      fetch=lambda u: (u, book))
+    assert res.complete and res.location == "booking_page", res.notes
+    assert sorted(t["price_gbp"] for t in res.tiers) == [300, 600]
+    assert all(t["evidence_identity"] == "strong" and t["evidence_url"].startswith("https://booking.example.org")
+               for t in res.tiers)
+
+
+def test_booking_page_about_another_event_is_refused():
+    other = ('<html><body><h1>Cardiac Echo Masterclass</h1><p>3 March 2027</p>'
+             '<table><tr><th>Ticket</th><th>Price</th></tr><tr><td>Delegate</td><td>£450</td></tr></table></body></html>')
+    res = read_prices(_BOOK_MAP, _EV_PAGE, "https://www.acutemedicine.org.uk/e/famus", event=_EV,
+                      fetch=lambda u: (u, other))
+    assert not res.complete and res.tiers == [] and "not used" in res.notes[-1]
+
+
+def test_booking_page_is_not_followed_when_the_own_page_has_prices():
+    own = _EV_PAGE.replace("<p>Course details.</p>", "<p>Cost: £250</p>")
+    res = read_prices(_BOOK_MAP, own, "https://www.acutemedicine.org.uk/e/famus", event=_EV,
+                      fetch=lambda u: pytest.fail("booking page fetched"))
+    assert res.complete and [t["price_gbp"] for t in res.tiers] == [250]
+
+
+def test_booking_page_needs_the_event_details():
+    res = read_prices(_BOOK_MAP, _EV_PAGE, "https://www.acutemedicine.org.uk/e/famus",
+                      fetch=lambda u: pytest.fail("fetched without event details"))
+    assert not res.complete and res.tiers == []
