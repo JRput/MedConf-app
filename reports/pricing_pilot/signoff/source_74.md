@@ -7,10 +7,10 @@ Map: location `page`, layout `lines`.
 | Verdict | Count |
 | --- | --- |
 | same | 0 |
-| new | 13 |
+| new | 22 |
 | changed | 0 |
-| gone | 13 |
-| incomplete events | 12 |
+| gone | 18 |
+| incomplete events | 7 |
 
 ## Acute Medicine & Critical Care Conference, 18-20 December 2026, Bangladesh (2026-12-18)
 
@@ -117,11 +117,13 @@ Notes: read 1 price(s) from page
 
 ## Focused Heart and Lung Ultrasound Course, 22 February 2027, Peterborough (2027-02-22)
 
-[event page](https://www.acutemedicine.org.uk/sam-events/focused-heart-and-lung-ultrasound-course-22-february-2027-peterborough/) - read incomplete: stored prices kept
+[event page](https://www.acutemedicine.org.uk/sam-events/focused-heart-and-lung-ultrasound-course-22-february-2027-peterborough/) - read complete
 
-No prices stored and none read.
+| Price | Stored now | New way | Verdict |
+| --- | --- | --- | --- |
+| Focused Heart and Lung Ultrasound Course · Clinicians · £350 |  | GBP 350.00 | new |
 
-Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped page; stored prices kept
+Notes: ai reader: 1 price(s) kept, 0 dropped by the on-page checks; read 1 price(s) from page
 
 ## FAMUS & FUSIC Heart Courses, 10 & 11 March 2027, Middlesbrough (2027-03-10)
 
@@ -158,14 +160,16 @@ Notes: read 1 price(s) from page
 
 ## GM POCUS Ultrasound Course, 22-24 March 2027, Manchester (2027-03-22)
 
-[event page](https://www.acutemedicine.org.uk/sam-events/gm-pocus-ultrasound-course-22-24-march-2027-manchester/) - read incomplete: stored prices kept
+[event page](https://www.acutemedicine.org.uk/sam-events/gm-pocus-ultrasound-course-22-24-march-2027-manchester/) - read complete
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Cost · per course | GBP 200.00 | (kept) | kept |
-| Cost · all 3 | GBP 500.00 | (kept) | kept |
+| GM POCUS Ultrasound Course · Delegate · £200 per course |  | GBP 200.00 | new |
+| GM POCUS Ultrasound Course · Delegate · £500 for all 3 |  | GBP 500.00 | new |
+| Cost · per course | GBP 200.00 |  | gone |
+| Cost · all 3 | GBP 500.00 |  | gone |
 
-Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped page; stored prices kept
+Notes: ai reader: 2 price(s) kept, 0 dropped by the on-page checks; read 2 price(s) from page
 
 ## ECIM 2027, 31 March – 3 April 2027, Paris (2027-03-31)
 
@@ -177,32 +181,39 @@ Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices pa
 
 ## FAMUS & FUSIC Courses, 3 & 4 April 2027, Lancashire (2027-04-03)
 
-[event page](https://www.acutemedicine.org.uk/sam-events/famus-fusic-courses-3-4-april-2027-lancashire/) - read incomplete: stored prices kept
+[event page](https://www.acutemedicine.org.uk/sam-events/famus-fusic-courses-3-4-april-2027-lancashire/) - read complete
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Cost · signing up for both courses | GBP 600.00 | (kept) | kept |
+| FAMUS Course · Delegate · £350 |  | GBP 350.00 | new |
+| FAMUS & FUSIC Courses · Delegate · £600 |  | GBP 600.00 | new |
+| Cost · signing up for both courses | GBP 600.00 |  | gone |
 
-Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped page; stored prices kept
+Notes: ai reader: 2 price(s) kept, 0 dropped by the on-page checks; read 2 price(s) from page
 
 ## FUSIC/FAMUS Course, 8 & 9 April 2027, Doncaster (2027-04-08)
 
-[event page](https://www.acutemedicine.org.uk/sam-events/fusic-famus-course-8-9-april-2027-doncaster/) - read incomplete: stored prices kept
+[event page](https://www.acutemedicine.org.uk/sam-events/fusic-famus-course-8-9-april-2027-doncaster/) - read complete
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| Cost · per day Or | GBP 300.00 | (kept) | kept |
-| Cost · attending both days | GBP 500.00 | (kept) | kept |
+| FUSIC/FAMUS Course · Delegate · £300 per day |  | GBP 300.00 | new |
+| FUSIC/FAMUS Course · Delegate · £500 if attending both days |  | GBP 500.00 | new |
+| Cost · per day Or | GBP 300.00 |  | gone |
+| Cost · attending both days | GBP 500.00 |  | gone |
 
-Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped page; stored prices kept
+Notes: ai reader: 2 price(s) kept, 0 dropped by the on-page checks; read 2 price(s) from page
 
 ## BSE-endorsed Level 1 Echocardiography Course, 10 April 2027, Peterborough (2027-04-10)
 
-[event page](https://www.acutemedicine.org.uk/sam-events/bse-endorsed-level-1-echocardiography-course-10-april-2027-peterborough/) - read incomplete: stored prices kept
+[event page](https://www.acutemedicine.org.uk/sam-events/bse-endorsed-level-1-echocardiography-course-10-april-2027-peterborough/) - read complete
 
-No prices stored and none read.
+| Price | Stored now | New way | Verdict |
+| --- | --- | --- | --- |
+| BSE-endorsed Level 1 Echocardiography Course · Clinicians · £450 · early |  | GBP 450.00 | new |
+| BSE-endorsed Level 1 Echocardiography Course · Clinicians · £500 · standard |  | GBP 500.00 | new |
 
-Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped page; stored prices kept
+Notes: ai reader: 2 price(s) kept, 0 dropped by the on-page checks; read 2 price(s) from page
 
 ## 16th Ultrasound in Acute Care, 29 & 30 April 2027, Manchester (2027-04-29)
 

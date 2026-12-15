@@ -7,18 +7,39 @@ Map: location `subpage`, layout `table`.
 | Verdict | Count |
 | --- | --- |
 | same | 5 |
-| new | 96 |
+| new | 202 |
 | changed | 0 |
-| gone | 36 |
-| incomplete events | 7 |
+| gone | 57 |
+| incomplete events | 3 |
 
 ## 6th International Conference of the European Hidradenitis Suppurativa Foundation (EHSF) e.V. (2027-02-03)
 
-[event page](https://ehsf-conference.com/) - read incomplete: stored prices kept
+[event page](https://ehsf-conference.com/) - read complete
 
-No prices stored and none read.
+| Price | Stored now | New way | Verdict |
+| --- | --- | --- | --- |
+| on site attendance · Member (EHSF/EADV) · Early Bird |  | EUR 200.00 | new |
+| on site attendance · Member (EHSF/EADV) · Late/On-site Fee |  | EUR 320.00 | new |
+| on site attendance + media library access · Member (EHSF/EADV) · Late/On-site Fee |  | EUR 380.00 | new |
+| on site attendance · Non-Member · Early Bird |  | EUR 380.00 | new |
+| on site attendance · Non-Member · Late/On-site Fee |  | EUR 540.00 | new |
+| on site attendance + media library access · Non-Member · Late/On-site Fee |  | EUR 620.00 | new |
+| on site attendance + media library access · Patient organisation representatives · Early Bird |  | EUR 100.00 | new |
+| on site attendance + media library access · Patient organisation representatives · Late/On-site Fee |  | EUR 100.00 | new |
+| on site attendance · Industry representatives (not exhibitor) · Late/On-site Fee |  | EUR 560.00 | new |
+| on site attendance + media library access · Industry representatives (not exhibitor) · Late/On-site Fee |  | EUR 640.00 | new |
+| on site attendance · PhD (non-physician) Students · Early Bird |  | EUR 100.00 | new |
+| on site attendance · PhD (non-physician) Students · Late/On-site Fee |  | EUR 200.00 | new |
+| on site attendance + media library access · PhD (non-physician) Students · Late/On-site Fee |  | EUR 250.00 | new |
+| on site attendance + media library access · Undergraduate Student · Early Bird |  | EUR 75.00 | new |
+| on site attendance + media library access · Undergraduate Student · Late/On-site Fee |  | EUR 100.00 | new |
+| on site attendance + media library access · Nurses · Early Bird |  | EUR 110.00 | new |
+| on site attendance · Nurses · Late/On-site Fee |  | EUR 75.00 | new |
+| on site attendance + media library access · Nurses · Late/On-site Fee |  | EUR 135.00 | new |
+| on site attendance + media library access · Press · Early Bird |  | EUR 80.00 | new |
+| on site attendance + media library access · Press · Late/On-site Fee |  | EUR 80.00 | new |
 
-Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped subpage; stored prices kept; booking link not found on the event page
+Notes: ai reader: 20 price(s) kept, 23 dropped by the on-page checks; read 20 price(s) from subpage
 
 ## 7th World Congress of Dermoscopy (2027-05-12)
 
@@ -26,7 +47,7 @@ Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices pa
 
 No prices stored and none read.
 
-Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped subpage; stored prices kept; ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2
+Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped subpage; stored prices kept; ai reader: 0 price(s) kept, 9 dropped by the on-page checks; no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2
 
 ## 26th ESPD Congress (2027-05-13)
 
@@ -78,30 +99,58 @@ Notes: fee page https://www.ifpa-pso.com/ifpa-conference-2027/registration/ redi
 
 ## EADV Symposium 2027 (2027-05-20)
 
-[event page](https://eadv.org/symposium/) - read incomplete: stored prices kept
+[event page](https://eadv.org/symposium/) - read complete
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| EADV Member · EARLY BIRD | EUR 300.00 | (kept) | kept |
-| EADV Member · MID Rate | EUR 450.00 | (kept) | kept |
-| EADV Member · Full Rate | EUR 500.00 | (kept) | kept |
-| EADV Senior Member · EARLY BIRD | EUR 150.00 | (kept) | kept |
-| EADV Senior Member · MID Rate | EUR 225.00 | (kept) | kept |
-| EADV Senior Member · Full Rate | EUR 250.00 | (kept) | kept |
-| EADV Student MemberEADV Resident MemberEADV Nurse Member · EARLY BIRD | EUR 80.00 | (kept) | kept |
-| EADV Student MemberEADV Resident MemberEADV Nurse Member · MID Rate | EUR 80.00 | (kept) | kept |
-| EADV Student MemberEADV Resident MemberEADV Nurse Member · Full Rate | EUR 80.00 | (kept) | kept |
-| Non Member (DELEGATE) · EARLY BIRD | EUR 900.00 | (kept) | kept |
-| Non Member (DELEGATE) · MID Rate | EUR 1,350.00 | (kept) | kept |
-| Non Member (DELEGATE) · Full Rate | EUR 1,500.00 | (kept) | kept |
-| Non Member (INDUSTRY) · EARLY BIRD | EUR 900.00 | (kept) | kept |
-| Non Member (INDUSTRY) · MID Rate | EUR 1,350.00 | (kept) | kept |
-| Non Member (INDUSTRY) · Full Rate | EUR 1,500.00 | (kept) | kept |
-| Non Member Nurse · EARLY BIRD | EUR 150.00 | (kept) | kept |
-| Non Member Nurse · MID Rate | EUR 250.00 | (kept) | kept |
-| Non Member Nurse · Full Rate | EUR 350.00 | (kept) | kept |
+| Symposium Ticket · EADV Member · EARLY BIRD |  | EUR 300.00 | new |
+| Symposium Ticket · EADV Member · MID RATE |  | EUR 450.00 | new |
+| Symposium Ticket · EADV Member · FULL RATE |  | EUR 500.00 | new |
+| Symposium Ticket · EADV Junior Fellow Member · EARLY BIRD |  | EUR 150.00 | new |
+| Symposium Ticket · EADV Junior Fellow Member · FULL RATE |  | EUR 250.00 | new |
+| Symposium Ticket · EADV Senior Member · EARLY BIRD |  | EUR 150.00 | new |
+| Symposium Ticket · EADV Senior Member · FULL RATE |  | EUR 250.00 | new |
+| Symposium Ticket · EADV Student Member · EARLY BIRD |  | EUR 80.00 | new |
+| Symposium Ticket · EADV Resident Member · EARLY BIRD |  | EUR 80.00 | new |
+| Symposium Ticket · EADV Nurse Member · EARLY BIRD |  | EUR 80.00 | new |
+| Symposium Ticket · Non Member (DELEGATE) · EARLY BIRD |  | EUR 900.00 | new |
+| Symposium Ticket · Non Member (DELEGATE) · MID RATE |  | EUR 1,350.00 | new |
+| Symposium Ticket · Non Member (DELEGATE) · FULL RATE |  | EUR 1,500.00 | new |
+| Symposium Ticket · Non Member (INDUSTRY) · EARLY BIRD |  | EUR 900.00 | new |
+| Symposium Ticket · Non Member (INDUSTRY) · MID RATE |  | EUR 1,350.00 | new |
+| Symposium Ticket · Non Member (INDUSTRY) · FULL RATE |  | EUR 1,500.00 | new |
+| Symposium Ticket · Nurse · EARLY BIRD |  | EUR 150.00 | new |
+| Symposium Ticket · Nurse · MID RATE |  | EUR 250.00 | new |
+| Symposium Ticket · Nurse · FULL RATE |  | EUR 350.00 | new |
+| 1-Day Ticket · EADV Member · EARLY BIRD |  | EUR 150.00 | new |
+| 1-Day Ticket · EADV Member · MID RATE |  | EUR 225.00 | new |
+| 1-Day Ticket · EADV Member · FULL RATE |  | EUR 250.00 | new |
+| 1-Day Ticket · Non Member (DELEGATE) · EARLY BIRD |  | EUR 300.00 | new |
+| 1-Day Ticket · Non Member (DELEGATE) · MID RATE |  | EUR 450.00 | new |
+| 1-Day Ticket · Non Member (DELEGATE) · FULL RATE |  | EUR 500.00 | new |
+| 1-Day Ticket · Non Member (INDUSTRY) · EARLY BIRD |  | EUR 300.00 | new |
+| 1-Day Ticket · Non Member (INDUSTRY) · MID RATE |  | EUR 450.00 | new |
+| 1-Day Ticket · Non Member (INDUSTRY) · FULL RATE |  | EUR 500.00 | new |
+| EADV Member · EARLY BIRD | EUR 300.00 |  | gone |
+| EADV Member · MID Rate | EUR 450.00 |  | gone |
+| EADV Member · Full Rate | EUR 500.00 |  | gone |
+| EADV Senior Member · EARLY BIRD | EUR 150.00 |  | gone |
+| EADV Senior Member · MID Rate | EUR 225.00 |  | gone |
+| EADV Senior Member · Full Rate | EUR 250.00 |  | gone |
+| EADV Student MemberEADV Resident MemberEADV Nurse Member · EARLY BIRD | EUR 80.00 |  | gone |
+| EADV Student MemberEADV Resident MemberEADV Nurse Member · MID Rate | EUR 80.00 |  | gone |
+| EADV Student MemberEADV Resident MemberEADV Nurse Member · Full Rate | EUR 80.00 |  | gone |
+| Non Member (DELEGATE) · EARLY BIRD | EUR 900.00 |  | gone |
+| Non Member (DELEGATE) · MID Rate | EUR 1,350.00 |  | gone |
+| Non Member (DELEGATE) · Full Rate | EUR 1,500.00 |  | gone |
+| Non Member (INDUSTRY) · EARLY BIRD | EUR 900.00 |  | gone |
+| Non Member (INDUSTRY) · MID Rate | EUR 1,350.00 |  | gone |
+| Non Member (INDUSTRY) · Full Rate | EUR 1,500.00 |  | gone |
+| Non Member Nurse · EARLY BIRD | EUR 150.00 |  | gone |
+| Non Member Nurse · MID Rate | EUR 250.00 |  | gone |
+| Non Member Nurse · Full Rate | EUR 350.00 |  | gone |
 
-Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped subpage; stored prices kept; ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://eadv.org/symposium/registration/
+Notes: ai reader: 28 price(s) kept, 0 dropped by the on-page checks; read 28 price(s) from subpage
 
 ## 26th World Congress of Dermatology (2027-06-21)
 
@@ -205,23 +254,82 @@ Notes: fee page https://www.wcd2027guadalajara.org/registration/ redirected to h
 
 ## 26th World Congress of Dermatology (2027-09-01)
 
-[event page](https://esdrmeeting.org/) - read incomplete: stored prices kept
-
-No prices stored and none read.
-
-Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped subpage; stored prices kept; ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://esdrmeeting.org/registration/
-
-## EADV Congress 2027 (2027-09-22)
-
-[event page](https://eadv.org/congress/) - read incomplete: stored prices kept
+[event page](https://esdrmeeting.org/) - read complete
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| 1-day ticket includes | EUR 400.00 | (kept) | kept |
-| Virtual Ticket includes | EUR 700.00 | (kept) | kept |
-| EADV Nurse Member | EUR 80.00 | (kept) | kept |
+| Registration · ESDR and ISID Members · Early Fees |  | EUR 530.00 | new |
+| Registration · Non Members · Early Fees |  | EUR 855.00 | new |
+| Registration · Student/Resident/postdocs/fellows (ESDR/ISID Members) · Early Fees |  | EUR 235.00 | new |
+| Registration · Eastern Europe or LMI countries* (ESDR/ISID Members) · Early Fees |  | EUR 235.00 | new |
+| Registration · Student/Resident/postdocs/fellows (Non Members) · Early Fees |  | EUR 400.00 | new |
+| Registration · Eastern Europe or LMI countries* (Non Members) · Early Fees |  | EUR 400.00 | new |
+| Networking event · Friday 11 September · Early Fees |  | EUR 49.00 | new |
+| Registration · ESDR and ISID Members · Late Fees |  | EUR 725.00 | new |
+| Registration · Non Members · Late Fees |  | EUR 985.00 | new |
+| Registration · Student/Resident/postdocs/fellows (ESDR/ISID Members) · Late Fees |  | EUR 395.00 | new |
+| Registration · Eastern Europe or LMI countries* (ESDR/ISID Members) · Late Fees |  | EUR 395.00 | new |
+| Registration · Student/Resident/postdocs/fellows (Non Members) · Late Fees |  | EUR 525.00 | new |
+| Registration · Eastern Europe or LMI countries* (Non Members) · Late Fees |  | EUR 525.00 | new |
+| Networking event · Friday 11 September · Late Fees |  | EUR 60.00 | new |
 
-Notes: ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed at the mapped subpage; stored prices kept; ai reader: 0 price(s) kept, 0 dropped by the on-page checks; no prices parsed on booking page https://eadv.org/congress/registration/
+Notes: ai reader: 0 price(s) kept, 16 dropped by the on-page checks; no prices parsed at the mapped subpage; stored prices kept; ai reader: 14 price(s) kept, 2 dropped by the on-page checks; read 14 price(s) from booking page https://esdrmeeting.org/registration/ (title words 1/4, start date)
+
+## EADV Congress 2027 (2027-09-22)
+
+[event page](https://eadv.org/congress/) - read complete
+
+| Price | Stored now | New way | Verdict |
+| --- | --- | --- | --- |
+| Full Ticket · EADV Member · EARLY BIRD |  | EUR 465.00 | new |
+| Full Ticket · EADV Member · MID RATE |  | EUR 580.00 | new |
+| Full Ticket · EADV Member · FULL RATE |  | EUR 700.00 | new |
+| Full Ticket · EADV Junior Fellow Member · EARLY BIRD |  | EUR 465.00 | new |
+| Full Ticket · EADV Junior Fellow Member · MID RATE |  | EUR 580.00 | new |
+| Full Ticket · EADV Junior Fellow Member · FULL RATE |  | EUR 700.00 | new |
+| Full Ticket · EADV Senior Member · EARLY BIRD |  | EUR 200.00 | new |
+| Full Ticket · EADV Senior Member · MID RATE |  | EUR 250.00 | new |
+| Full Ticket · EADV Senior Member · FULL RATE |  | EUR 300.00 | new |
+| Full Ticket · EADV Student Member / Resident Member / Nurse Member · EARLY BIRD |  | EUR 80.00 | new |
+| Full Ticket · EADV Student Member / Resident Member / Nurse Member · MID RATE |  | EUR 80.00 | new |
+| Full Ticket · EADV Student Member / Resident Member / Nurse Member · FULL RATE |  | EUR 80.00 | new |
+| Full Ticket · Non Member (DELEGATE) · EARLY BIRD |  | EUR 1,400.00 | new |
+| Full Ticket · Non Member (DELEGATE) · MID RATE |  | EUR 1,740.00 | new |
+| Full Ticket · Non Member (DELEGATE) · FULL RATE |  | EUR 2,085.00 | new |
+| Full Ticket · Non Member (INDUSTRY) · EARLY BIRD |  | EUR 1,400.00 | new |
+| Full Ticket · Non Member (INDUSTRY) · MID RATE |  | EUR 1,740.00 | new |
+| Full Ticket · Non Member (INDUSTRY) · FULL RATE |  | EUR 2,085.00 | new |
+| Full Ticket · Nurse · EARLY BIRD |  | EUR 200.00 | new |
+| Full Ticket · Nurse · MID RATE |  | EUR 300.00 | new |
+| Full Ticket · Nurse · FULL RATE |  | EUR 400.00 | new |
+| 1-day Ticket · EADV Member · EARLY BIRD |  | EUR 225.00 | new |
+| 1-day Ticket · EADV Member · MID RATE |  | EUR 275.00 | new |
+| 1-day Ticket · EADV Member · FULL RATE |  | EUR 335.00 | new |
+| 1-day Ticket · Non Member (DELEGATE) · EARLY BIRD |  | EUR 465.00 | new |
+| 1-day Ticket · Non Member (DELEGATE) · MID RATE |  | EUR 580.00 | new |
+| 1-day Ticket · Non Member (DELEGATE) · FULL RATE |  | EUR 700.00 | new |
+| 1-day Ticket · Non Member (INDUSTRY) · EARLY BIRD |  | EUR 465.00 | new |
+| 1-day Ticket · Non Member (INDUSTRY) · MID RATE |  | EUR 580.00 | new |
+| 1-day Ticket · Non Member (INDUSTRY) · FULL RATE |  | EUR 700.00 | new |
+| Virtual Ticket · EADV Member · EARLY BIRD |  | EUR 250.00 | new |
+| Virtual Ticket · EADV Member · FULL RATE |  | EUR 400.00 | new |
+| Virtual Ticket · EADV Junior Fellow Member · EARLY BIRD |  | EUR 125.00 | new |
+| Virtual Ticket · EADV Junior Fellow Member · FULL RATE |  | EUR 200.00 | new |
+| Virtual Ticket · EADV Senior Member · EARLY BIRD |  | EUR 80.00 | new |
+| Virtual Ticket · EADV Senior Member · FULL RATE |  | EUR 125.00 | new |
+| Virtual Ticket · EADV Student Member / Resident Member / EADV Nurse Member · EARLY BIRD |  | EUR 80.00 | new |
+| Virtual Ticket · EADV Student Member / Resident Member / EADV Nurse Member · FULL RATE |  | EUR 80.00 | new |
+| Virtual Ticket · Non Member (DELEGATE) · EARLY BIRD |  | EUR 750.00 | new |
+| Virtual Ticket · Non Member (DELEGATE) · FULL RATE |  | EUR 1,200.00 | new |
+| Virtual Ticket · Non Member (INDUSTRY) · EARLY BIRD |  | EUR 750.00 | new |
+| Virtual Ticket · Non Member (INDUSTRY) · FULL RATE |  | EUR 1,200.00 | new |
+| Virtual Ticket · Non Member Nurse · EARLY BIRD |  | EUR 130.00 | new |
+| Virtual Ticket · Non Member Nurse · FULL RATE |  | EUR 250.00 | new |
+| 1-day ticket includes | EUR 400.00 |  | gone |
+| Virtual Ticket includes | EUR 700.00 |  | gone |
+| EADV Nurse Member | EUR 80.00 |  | gone |
+
+Notes: ai reader: 44 price(s) kept, 0 dropped by the on-page checks; read 44 price(s) from subpage
 
 ## 11th International Congress: Psoriasis from Gene to Clinic (2027-12-02)
 
