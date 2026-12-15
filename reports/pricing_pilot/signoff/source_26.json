@@ -143,7 +143,8 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
-   "booking page https://hartleytaylor.co.uk/ashj-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/ashj-registration/\nCall log:)",
+   "ai reader: 0 price(s) kept, 16 dropped by the on-page checks",
+   "no prices parsed on booking page https://hartleytaylor.co.uk/ashj-registration/ (browser)",
    "booking page https://hartleytaylor.co.uk/ashj-registration/ could not be read"
   ],
   "rows": []
@@ -203,7 +204,7 @@
   ],
   "rows": [
    [
-    "Individual Price \u00b7 Delegate \u00b7 Standard",
+    "Individual Price \u00b7 Delegate \u00b7 standard",
     "",
     "GBP 160.00",
     "new"
@@ -233,7 +234,8 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
-   "booking page https://hartleytaylor.co.uk/swll-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/swll-registration/\nCall log:)",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://hartleytaylor.co.uk/swll-registration/ (browser)",
    "booking page https://hartleytaylor.co.uk/swll-registration/ could not be read"
   ],
   "rows": []
@@ -243,13 +245,79 @@
   "name": "128th Meeting of the British Neuropathological Society",
   "url": "https://www.rcpath.org/event/128th-meeting-of-the-british-neuropathological-society.html",
   "start": "2027-01-27",
-  "outcome": "read incomplete: stored prices kept",
+  "outcome": "read complete",
   "notes": [
    "section 'Registration Fees' not found on the page",
-   "booking page https://www.bns.org.uk/society-meetings/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.bns.org.uk/society-meetings/\nCall log:\n  - n)",
-   "booking page https://www.bns.org.uk/society-meetings/ could not be read"
+   "read 11 price(s) from booking page https://www.bns.org.uk/society-meetings/ (title words 3/3; browser)"
   ],
-  "rows": []
+  "rows": [
+   [
+    "Early BNS Member",
+    "",
+    "GBP 330.00",
+    "new"
+   ],
+   [
+    "Early Non Member",
+    "",
+    "GBP 495.00",
+    "new"
+   ],
+   [
+    "Early Post-docs, clinical trainees, nurses and retired",
+    "",
+    "GBP 220.00",
+    "new"
+   ],
+   [
+    "Early PhD Students, undergraduates",
+    "",
+    "GBP 165.00",
+    "new"
+   ],
+   [
+    "Late BNS Member",
+    "",
+    "GBP 385.00",
+    "new"
+   ],
+   [
+    "Late Non Member",
+    "",
+    "GBP 550.00",
+    "new"
+   ],
+   [
+    "Late Post-docs, clinical trainees, nurses and retired",
+    "",
+    "GBP 275.00",
+    "new"
+   ],
+   [
+    "Late PhD Students, undergraduates",
+    "",
+    "GBP 220.00",
+    "new"
+   ],
+   [
+    "One Day BNS Non-Member \u2013 Wed 27 Jan",
+    "",
+    "GBP 330.00",
+    "new"
+   ],
+   [
+    "One Day BNS Non-Member \u2013 Thurs 28 Jan",
+    "",
+    "GBP 330.00",
+    "new"
+   ],
+   [
+    "One Day BNS Non-Member \u2013 Fri 29 Jan",
+    "",
+    "GBP 330.00",
+    "new"
+   ]
+  ]
  },
  {
   "id": 4218,
@@ -293,7 +361,8 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
-   "booking page https://hartleytaylor.co.uk/itc0-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/itc0-registration/\nCall log:)",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://hartleytaylor.co.uk/itc0-registration/ (browser)",
    "booking page https://hartleytaylor.co.uk/itc0-registration/ could not be read"
   ],
   "rows": []
@@ -392,7 +461,8 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
-   "booking page https://hartleytaylor.co.uk/carp-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/carp-registration/\nCall log:)",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://hartleytaylor.co.uk/carp-registration/ (browser)",
    "booking page https://hartleytaylor.co.uk/carp-registration/ could not be read"
   ],
   "rows": []
@@ -402,26 +472,58 @@
   "name": "UK Myeloma Society Spring Day",
   "url": "https://www.rcpath.org/event/uk-myeloma-society-spring-day-3.html",
   "start": "2027-03-03",
-  "outcome": "read incomplete: stored prices kept",
+  "outcome": "read complete",
   "notes": [
    "section 'Registration Fees' not found on the page",
-   "booking page https://collaborativeconferences.co.uk/ukmk-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://collaborativeconferences.co.uk/ukmk-registration)",
-   "booking page https://collaborativeconferences.co.uk/ukmk-registration/ could not be read"
+   "ai reader: 4 price(s) kept, 0 dropped by the on-page checks",
+   "read 4 price(s) from booking page https://collaborativeconferences.co.uk/ukmk-registration/ (title words 2/2, start date; browser)"
   ],
-  "rows": []
+  "rows": [
+   [
+    "Standard \u00b7 Delegate \u00b7 Standard",
+    "",
+    "GBP 85.00",
+    "new"
+   ],
+   [
+    "Standard \u00b7 Nurse/Scientist/Pharmacist \u00b7 Standard",
+    "",
+    "GBP 60.00",
+    "new"
+   ],
+   [
+    "Late \u00b7 Delegate \u00b7 Late",
+    "",
+    "GBP 140.00",
+    "new"
+   ],
+   [
+    "Late \u00b7 Nurse/Scientist/Pharmacist \u00b7 Late",
+    "",
+    "GBP 95.00",
+    "new"
+   ]
+  ]
  },
  {
   "id": 4509,
   "name": "UK Chronic Lymphocytic Leukemia (CLL) Forum Annual Scientific Day",
   "url": "https://www.rcpath.org/event/uk-chronic-lymphocytic-leukemia-cll-forum-annual-scientific-day-4.html",
   "start": "2027-03-04",
-  "outcome": "read incomplete: stored prices kept",
+  "outcome": "read complete",
   "notes": [
    "section 'Registration Fees' not found on the page",
-   "booking page https://collaborativeconferences.co.uk/cllk-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://collaborativeconferences.co.uk/cllk-registration)",
-   "booking page https://collaborativeconferences.co.uk/cllk-registration/ could not be read"
+   "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+   "read 1 price(s) from booking page https://collaborativeconferences.co.uk/cllk-registration/ (title words 3/6, start date; browser)"
   ],
-  "rows": []
+  "rows": [
+   [
+    "Healthcare professional \u00b7 Standar",
+    "",
+    "GBP 30.00",
+    "new"
+   ]
+  ]
  },
  {
   "id": 4333,
@@ -431,7 +533,8 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
-   "booking page https://hartleytaylor.co.uk/nmu1-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/nmu1-registration/\nCall log:)",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://hartleytaylor.co.uk/nmu1-registration/ (browser)",
    "booking page https://hartleytaylor.co.uk/nmu1-registration/ could not be read"
   ],
   "rows": []
@@ -478,13 +581,74 @@
   "name": "British Society for Antimicrobial Chemotherapy (BSAC) Global Outpatient parenteral antimicrobial therapy (OPAT) Summit 2027",
   "url": "https://www.rcpath.org/event/british-society-for-antimicrobial-chemotherapy-bsac-global-outpatient-parenteral-antimicrobial-therapy-opat-summit-2027.html",
   "start": "2027-03-11",
-  "outcome": "read incomplete: stored prices kept",
+  "outcome": "read complete",
   "notes": [
    "section 'Registration Fees' not found on the page",
-   "booking page https://bsac.org.uk/opat-global-summit-2027/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://bsac.org.uk/opat-global-summit-2027/\nCall log:\n )",
-   "booking page https://bsac.org.uk/opat-global-summit-2027/ could not be read"
+   "ai reader: 10 price(s) kept, 0 dropped by the on-page checks",
+   "read 10 price(s) from booking page https://bsac.org.uk/opat-global-summit-2027/ (title words 10/10, start date; browser)"
   ],
-  "rows": []
+  "rows": [
+   [
+    "One day \u00b7 BSAC Members (NHS/not for profit) \u00b7 Standard",
+    "",
+    "GBP 80.00",
+    "new"
+   ],
+   [
+    "Full conference \u00b7 BSAC Members (NHS/not for profit) \u00b7 Standard",
+    "",
+    "GBP 140.00",
+    "new"
+   ],
+   [
+    "One day \u00b7 Non-members (NHS/not for profit) \u00b7 Standard",
+    "",
+    "GBP 140.00",
+    "new"
+   ],
+   [
+    "Full conference \u00b7 Non-members (NHS/not for profit) \u00b7 Standard",
+    "",
+    "GBP 240.00",
+    "new"
+   ],
+   [
+    "One day \u00b7 Commercial \u00b7 Standard",
+    "",
+    "GBP 350.00",
+    "new"
+   ],
+   [
+    "Full Conference \u00b7 Commercial \u00b7 Standard",
+    "",
+    "GBP 450.00",
+    "new"
+   ],
+   [
+    "One day \u00b7 Standard",
+    "",
+    "GBP 25.00",
+    "new"
+   ],
+   [
+    "Full conference \u00b7 Standard",
+    "",
+    "GBP 50.00",
+    "new"
+   ],
+   [
+    "One day \u00b7 Student & LMIC concessions Non-members (NHS/not for profit) \u00b7 Standard",
+    "",
+    "GBP 50.00",
+    "new"
+   ],
+   [
+    "Full conference \u00b7 Student & LMIC concessions Non-members (NHS/not for profit) \u00b7 Standard",
+    "",
+    "GBP 100.00",
+    "new"
+   ]
+  ]
  },
  {
   "id": 3757,
@@ -518,7 +682,8 @@
   "outcome": "read incomplete: stored prices kept",
   "notes": [
    "section 'Registration Fees' not found on the page",
-   "booking page https://hartleytaylor.co.uk/alf7-registration/: browser load failed (Error: Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://hartleytaylor.co.uk/alf7-registration/\nCall log:)",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://hartleytaylor.co.uk/alf7-registration/ (browser)",
    "booking page https://hartleytaylor.co.uk/alf7-registration/ could not be read"
   ],
   "rows": []
