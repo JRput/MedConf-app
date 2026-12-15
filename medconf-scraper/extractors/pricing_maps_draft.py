@@ -157,12 +157,15 @@ PRICING_MAPS = {
     # fee: a "Register Now" button goes to portal.fpm.org.uk (another host, not followed) and a members-only note. Read
     # as "label: £N" lines in case a page prints one.
     35: PricingMap(location="page", layout="lines", ignore=_NON_TICKET, checked=CHECKED,
+                   booking_link_texts=("register now",),
                    notes="blind test: no fee on the event page; tickets on portal.fpm.org.uk"),
 
     # BLIND TEST 3. EADV (81). EADV's own meetings (eadv.org/symposium/, eadv.org/congress/) keep fees on a same-site
     # /registration/ page: "Ticket types and fees" tables (member / non-member categories). Most calendar entries are
     # other organisers' congresses whose event link is their own site: left out (own site only).
-    81: PricingMap(location="subpage", url_patterns=("{url}/registration/",), layout="table", ignore=_NON_TICKET,
+    81: PricingMap(location="subpage", url_patterns=("{url}/registration/",), section="Ticket types and fees",
+                   layout="table", ignore=_NON_TICKET,
+                   booking_link_texts=("registration", "register"),
                    checked=CHECKED, notes="blind test: fee tables on the same-site /registration/ page"),
 }
 

@@ -6,7 +6,8 @@
   "start": "2027-02-08",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept"
+   "no prices parsed at the mapped page; stored prices kept",
+   "no prices parsed on booking page https://portal.fpm.org.uk/events/virtual-town-hall-meeting-february-2027/"
   ],
   "rows": [
    [
@@ -24,7 +25,8 @@
   "start": "2027-03-11",
   "outcome": "read incomplete: stored prices kept",
   "notes": [
-   "no prices parsed at the mapped page; stored prices kept"
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
   ],
   "rows": [
    [
