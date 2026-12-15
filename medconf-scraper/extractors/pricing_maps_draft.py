@@ -124,6 +124,10 @@ PRICING_MAPS = {
     21: PricingMap(location="subpage", url_patterns=("{base}/attend/registration/",),
                    ignore=_NON_TICKET + ("sustainability", "practice management", "workshop", "run & walk",
                                          "networking", "press", "exhibition visitor"),
+                   # short group names for the site's tabs, footnote markers "(1)".."(4)" dropped
+                   label_map={"Congress registration fees for ESGO members": "ESGO members",
+                              "Congress registration fees for non-members": "Non-members",
+                              " (1)": "", " (2)": "", " (3)": "", " (4)": ""},
                    checked=CHECKED, notes="one event per year; additional-fees table is not tickets; NO default_currency: with EUR set, the bank-details table (Bank Code: 4835) is read as a EUR 4835 tier"),
 }
 
