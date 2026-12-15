@@ -798,3 +798,23 @@ def test_browser_is_not_used_without_the_map_setting():
     res = read_prices(pm, page, "https://www.rcpath.org/event/x.html", fetch=lambda u: None,
                       event={"conference_name": "X course"}, render=lambda u: pytest.fail("browser used"))
     assert not res.complete
+
+
+# ---- Rai 15 Dec: "£160 + VAT (£192)" -> MedConf shows the price including VAT ----
+@pytest.mark.parametrize("amount_text,want", [
+    ("£160 + VAT (£192)", 192.0),     # the whole printed price
+    ("£160", 192.0),                  # only the ex-VAT figure copied
+    ("£192", 192.0),
+    ("£110 + VAT", None),             # no VAT-inclusive figure: never stored as the whole price
+])
+def test_ai_price_including_vat(monkeypatch, amount_text, want):
+    from extractors import pricing_step as P
+    page = ('<html><body><h2>Registration fees</h2><table><tr><th></th><th>2-Day Attendance</th></tr>'
+            '<tr><td>Consultant</td><td>£160 + VAT (£192)</td></tr><tr><td>Trainee</td><td>£110 + VAT</td></tr>'
+            '</table></body></html>')
+    label = "Consultant · 2-Day Attendance" if "110" not in amount_text else "Trainee · 2-Day Attendance"
+    answer = '{"tiers": [{"label": "%s", "amount_text": "%s"}]}' % (label, amount_text)
+    monkeypatch.setattr(P, "_AI", [lambda prompt: answer])
+    monkeypatch.setattr(P, "_tables", lambda *a, **k: [])
+    res = read_prices(_ai_map(), "<html></html>", "https://hartleytaylor.co.uk/ashj", fetch=lambda u: (u, page))
+    assert [t["price_gbp"] for t in res.tiers] == ([want] if want else []), res.notes

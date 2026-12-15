@@ -503,8 +503,7 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
             continue
         label = re.sub(r"\s+", " ", str(it.get("label") or "")).strip(" ·")
         amount_text = re.sub(r"\s+", " ", str(it.get("amount_text") or "")).strip()
-        at = _squash(amount_text)
-        pos = page.find(at) if at else -1
+        amount_text, at, pos = _vat_inclusive(amount_text, page)
         found = [x for x in money.find_amounts(amount_text, context=amount_text) if x.high is None]
         cur = (found[0].currency if found and found[0].currency else pmap.default_currency) if len(found) == 1 else None
         words = [w for w in re.findall(r"[a-z]{3,}", label.lower()) if w not in _STOP]
@@ -522,6 +521,34 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
     res.notes.append(f"ai reader: {len(out)} price(s) kept, {dropped} dropped by the on-page checks"
                      + (f", {tidied} repeat(s) removed" if tidied else ""))
     return out
+
+
+_VAT_RX = re.compile(r"(?i)^\s*\+\s*vat\b")
+_VAT_INC_RX = re.compile(r"(?i)^\s*\+\s*vat\s*\(\s*(?:inc\w*\s+vat\s*)?([£€$]\s?\d[\d,]*(?:\.\d{1,2})?)\s*\)")
+
+
+def _vat_inclusive(amount_text: str, page: str) -> Tuple[str, str, int]:
+    """Rai 15 Dec: where a page prints a price before VAT and with VAT ("£160 + VAT (£192)"), MedConf shows the
+    price INCLUDING VAT. Returns (amount_text, squashed amount, position on the page); position -1 drops the price:
+    a '+ VAT' price with no VAT-inclusive figure beside it is never stored as if it were the whole price."""
+    m = re.search(r"(?i)\+\s*vat\s*\(\s*([£€$]\s?\d[\d,]*(?:\.\d{1,2})?)\s*\)", amount_text or "")
+    if m:
+        amount_text = m.group(1)                           # the AI copied the whole "£160 + VAT (£192)"
+    elif re.search(r"(?i)\+\s*vat", amount_text or ""):
+        return amount_text, _squash(amount_text), -1
+    at = _squash(amount_text)
+    pos = page.find(at) if at else -1
+    if pos >= 0:
+        after = page[pos + len(at): pos + len(at) + 40]
+        inc = _VAT_INC_RX.match(after)
+        if inc:                                            # the AI copied only the ex-VAT "£160"
+            amount_text = inc.group(1)
+            at2 = _squash(amount_text)
+            pos = page.find(at2, pos)
+            at = at2
+        elif _VAT_RX.match(after):
+            pos = -1
+    return amount_text, at, pos
 
 
 _SENTENCE_RX = re.compile(r"(?i)[.!?;](?:\s|$)|\b(?:must|please|should|will|can|may|include|including|required)\b")
