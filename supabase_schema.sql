@@ -2991,3 +2991,20 @@ ALTER TABLE public.user_profiles ADD CONSTRAINT user_profiles_extra_specialties_
              -- exactly one separator per boundary: no element may itself contain a comma
              AND char_length(array_to_string(extra_specialties, ','))
                  - char_length(replace(array_to_string(extra_specialties, ','), ',', '')) = cardinality(extra_specialties) - 1));
+
+-- ============================================================
+-- Admin event flags (2026-12-15) -- full definition, RLS and the admin_event_flags(p_status) read function in
+-- supabase/migrations/20261215000000_event_flags.sql. Admin-only (every policy requires is_admin()); the owner flags
+-- wrong event details from the event page; /admin/flags lists them grouped by source. The scraper never touches it.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.event_flags (
+  id              bigserial    PRIMARY KEY,
+  conference_id   integer      NOT NULL REFERENCES public.conferences(id) ON DELETE CASCADE,
+  fields          text[]       NOT NULL,   -- title|description|dates|venue|format|pricing|abstracts|cpd|links|specialty|other
+  note            text,                    -- <= 2000
+  status          text         NOT NULL DEFAULT 'open',   -- open|fixed|dismissed
+  resolution_note text,
+  created_by      uuid         DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at      timestamptz  NOT NULL DEFAULT now(),
+  resolved_at     timestamptz              -- set exactly when status <> 'open'
+);

@@ -27,7 +27,7 @@ beforeEach(() => {
 const req = (path: string) => new NextRequest(`http://localhost:3000${path}`)
 const location = (res: Response) => res.headers.get('location')
 
-describe.each(['/admin/sources', '/admin/moderation'])('middleware %s', (path) => {
+describe.each(['/admin/sources', '/admin/moderation', '/admin/flags'])('middleware %s', (path) => {
   it('sends a signed-out visitor to login with next', async () => {
     const res = await middleware(req(path))
     expect(res.status).toBe(307)

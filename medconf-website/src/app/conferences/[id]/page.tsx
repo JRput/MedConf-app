@@ -52,6 +52,7 @@ import { todayIso } from '@/lib/calendar'
 import { cancelNoticeHref, hasCancelNotice } from '@/lib/cancel-notice'
 import { CancelNotice } from '@/components/event/CancelNotice'
 import { fetchUserGrade } from '@/lib/user-grade'
+import { FlagEventButton } from '@/components/admin/FlagEventButton'
 
 /**
  * `full: false` (anonymous render and metadata) fetches the conference row and
@@ -301,6 +302,8 @@ export default async function ConferenceDetailPage({
                   Notice and link both come from the scraped row (never a community-supplied URL). */}
               {hasCancelNotice(scraped.cancel_notice) && <CancelNotice href={cancelNoticeHref(scraped)} />}
               <CheckedLine conference={c} />
+              {/* Admin-only (renders nothing for everyone else): flag wrong details for review. */}
+              <FlagEventButton conferenceId={c.id} conferenceName={c.conference_name} />
             </header>
 
             {isBlankDescription(c.description) ? (

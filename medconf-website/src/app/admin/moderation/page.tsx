@@ -45,6 +45,9 @@ function Queue() {
             <Button variant="ghost" size="sm" asChild>
               <Link href="/admin/sources" prefetch={false}>Source health</Link>
             </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/admin/flags" prefetch={false}>Flags</Link>
+            </Button>
             <Button variant="outline" size="sm" onClick={refresh} disabled={loading}>
               Refresh
             </Button>
