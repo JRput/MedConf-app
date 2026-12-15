@@ -78,7 +78,7 @@ PRICING_MAPS = {
     # FICM (41). Fees, when published, are one line on the event page itself, in the "Key details" sidebar / body
     # ("Registration fee: £55", "Price: £75") or a "free" sentence. Not a table. Booking: eventsforce / RCoA events /
     # Zoom / eventscloud (outside). Whole site is behind Cloudflare: one fresh browser context per page load.
-    41: PricingMap(location="page", default_currency="GBP", ignore=_NON_TICKET, checked=CHECKED,
+    41: PricingMap(location="page", layout="lines", default_currency="GBP", ignore=_NON_TICKET, checked=CHECKED,
                    notes="price is a 'Registration fee: £N' / 'Price: £N' line, not a table"),
 
     # EANM (51). Calendar event pages (/stec_event/<slug>/) are empty JS shells; EANM's own ESMIT courses link to the
@@ -91,7 +91,7 @@ PRICING_MAPS = {
     # whose content sits in a nested div.mobile-accordion-content that is ALSO display:none; fees are
     # "<p><strong>Label:</strong> £N</p>" lines, not a table, next to a "£10.00 administrative charge" cancellation
     # line. External events: fees on the organiser's site. Webinars: no fee shown.
-    26: PricingMap(location="tab", section="Registration Fees", default_currency="GBP",
+    26: PricingMap(location="tab", section="Registration Fees", layout="lines", default_currency="GBP",
                    ignore=_NON_TICKET + ("administrative charge",), checked=CHECKED,
                    notes="label: £N lines inside a nested hidden accordion; some pages say 'Registration fees'"),
 

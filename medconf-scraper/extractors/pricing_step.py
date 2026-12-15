@@ -243,7 +243,23 @@ def _tables(html: str, pmap: PricingMap, in_section: bool = False) -> List[dict]
     from extractors.pricing_tables import parse_pricing_tables
     if in_section:
         html = "<h2>Registration fees</h2>" + html
-    return parse_pricing_tables(html, default_currency=pmap.default_currency or "")
+    return parse_pricing_tables(html, default_currency=pmap.default_currency or "", allow_zero=True)
+
+
+def _lines(html: str, pmap: PricingMap) -> List[dict]:
+    """'Label: £N' / 'Label £N' fee lines (the remediator's strict labelled-line reader: one amount per label, the
+    currency printed with the amount, side charges refused)."""
+    import evidence as _ev
+    from remediator.fixers.pricing import labelled_fee_tiers
+    return labelled_fee_tiers(_ev.text_from_html(html))
+
+
+def _raw(part: str, pmap: PricingMap) -> List[dict]:
+    if pmap.layout == "data":
+        return _page_data(part, pmap)
+    if pmap.layout == "lines":
+        return _lines(part, pmap)
+    return _tables(part, pmap, bool(pmap.section))
 
 
 def _page_data(html: str, pmap: PricingMap) -> List[dict]:
@@ -312,9 +328,11 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
             if part is None:
                 res.notes.append(f"section {pmap.section!r} not found on the page")
                 return res
-        part = _drop_hidden(part, keep_root=bool(pmap.section))
-        raw = _page_data(part, pmap) if pmap.layout == "data" else _tables(part, pmap, bool(pmap.section))
-        res.tiers = _finish(raw, pmap, url, "own_page")
+        if not pmap.section:
+            # a mapped section is read whole (a tab panel and its own accordion boxes are hidden until clicked);
+            # elsewhere content a reader does not see is dropped (EURETINA's stale hidden fee table)
+            part = _drop_hidden(part)
+        res.tiers = _finish(_raw(part, pmap), pmap, url, "own_page")
         res.complete = True
     elif loc == "page_data":
         res.tiers = _finish(_page_data(html, pmap), pmap, url, "own_page")
@@ -342,9 +360,11 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
             if part is None:
                 res.notes.append(f"section {pmap.section!r} not found on {target}")
                 return res
-        part = _drop_hidden(part, keep_root=bool(pmap.section))
-        raw = _page_data(part, pmap) if pmap.layout == "data" else _tables(part, pmap, bool(pmap.section))
-        res.tiers = _finish(raw, pmap, target, "strong")
+        if not pmap.section:
+            # a mapped section is read whole (a tab panel and its own accordion boxes are hidden until clicked);
+            # elsewhere content a reader does not see is dropped (EURETINA's stale hidden fee table)
+            part = _drop_hidden(part)
+        res.tiers = _finish(_raw(part, pmap), pmap, target, "strong")
         res.complete = True
         try:
             import evidence as _ev

@@ -222,3 +222,37 @@ def test_hidden_inactive_tab_panel_is_still_read_when_mapped():
     html = TABS.replace('<div id="p2">', '<div id="p2" hidden>')
     res = read_prices(PricingMap(location="tab", section="Fees & Registration"), html, "https://x.org/c")
     assert res.complete and {t["price_gbp"] for t in res.tiers} == {300}
+
+
+# ---- round 2 pilot fixtures ----
+def _pilot2(sid, url, page, reg=None):
+    from extractors.pricing_maps import MAPS
+    body = (_PF / str(sid) / reg).read_text() if reg else None
+    return read_prices(MAPS[sid], (_PF / str(sid) / page).read_text(), url,
+                       fetch=lambda u: (u, body) if body else None)
+
+
+def test_rcpe_free_tiers_are_kept():
+    res = _pilot2(30, "https://www.rcpe.ac.uk/college/events/acute-dermatology", "derm.html")
+    assert res.complete and sorted(t["price_gbp"] for t in res.tiers) == [0, 0, 45, 95, 95, 145]
+
+
+def test_ficm_fee_line():
+    res = _pilot2(41, "https://www.ficm.ac.uk/events/eeg-in-the-icu-0", "eeg.html")
+    assert res.complete and [(t["price_gbp"], t["currency"]) for t in res.tiers] == [(55, "GBP")]
+
+
+def test_rcpath_fee_line_inside_nested_hidden_box():
+    res = _pilot2(26, "https://www.rcpath.org/event/medical-examiner-virtual-training-2.html", "mevt.html")
+    assert res.complete and [t["price_gbp"] for t in res.tiers] == [155]
+
+
+def test_esgo_48_tiers_and_no_bank_code():
+    res = _pilot2(21, "https://congress.esgo.org/", "congress.html", "congress_registration.html")
+    assert res.complete and len(res.tiers) == 48 and 4835 not in {t["price_gbp"] for t in res.tiers}
+
+
+def test_pricing_tables_default_still_drops_zero():
+    from extractors.pricing_tables import parse_pricing_tables
+    html = "<h2>Registration fees</h2><table><tr><td>Student</td><td>£0</td></tr><tr><td>Delegate</td><td>£90</td></tr></table>"
+    assert [t["price_gbp"] for t in parse_pricing_tables(html)] == [90]

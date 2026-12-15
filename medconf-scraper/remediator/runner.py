@@ -611,7 +611,8 @@ def _remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) 
         _cls = EXTRACTOR_REGISTRY.get(int(source.get("id") or 0))
         # same test as the scrape hook (llm_agent._pricing_map_mode / _apply_pricing_map): only a source whose reader has
         # a map, navigates to its event pages and is under the data contract has a pricing step that owns its prices
-        if (pricing_switch.pricing_map_on(source.get("id")) and getattr(_cls, "PRICING_MAP", None) is not None
+        from extractors.pricing_maps import map_for
+        if (pricing_switch.pricing_map_on(source.get("id")) and map_for(source.get("id"), _cls) is not None
                 and getattr(_cls, "DETAIL_NAVIGATION", True) is not False
                 and data_contract.contract_on(source.get("id"))):
             gaps_per_row = [(r, [g for g in gs if g != "pricing"]) for r, gs in gaps_per_row]

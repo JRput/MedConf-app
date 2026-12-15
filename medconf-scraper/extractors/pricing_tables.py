@@ -112,7 +112,7 @@ _CELL_LEFTOVER_RE = re.compile(
     r"(?i)[\s*+\u2020\u2021]*(?:\(?\s*(?:\+|plus|excl\.?|incl\.?|ex\.?|inc\.?)?\s*(?:vat|tax)\s*\)?)?[\s*+\u2020\u2021]*")
 
 
-def _cell_money(cell: str) -> Optional[money.Money]:
+def _cell_money(cell: str, allow_zero: bool = False) -> Optional[money.Money]:
     """The single price a table cell holds ('1 200,00', '550.00', '1.500 EUR', '£1,234.50',
     'S$465') or None. Ranges, labels with prose, zero and implausible amounts are not prices."""
     if not cell:
@@ -123,6 +123,8 @@ def _cell_money(cell: str) -> Optional[money.Money]:
     leftover = cell[:m.span[0]] + cell[m.span[1]:]
     if not _CELL_LEFTOVER_RE.fullmatch(leftover):
         return None
+    if m.amount == 0 and allow_zero:
+        return m            # pricing step only: a mapped fee table's "£0" row (free for students, LMIC members)
     if not (m.amount > 0 and money.plausible(m.amount, m.currency)):
         return None
     return m
@@ -254,6 +256,7 @@ def parse_pricing_tables(
     *,
     default_currency: str = "",
     max_tiers: int = 60,
+    allow_zero: bool = False,
 ) -> List[Dict[str, Any]]:
     """Extract pricing tiers from any HTML page that renders fees as
     <table> rows under a fee-related heading.
@@ -264,6 +267,9 @@ def parse_pricing_tables(
 
     Returns a list of dicts ready for pricing_tiers insertion:
         {tier_label, price_gbp, currency, is_early_bird, early_bird_deadline}
+
+    `allow_zero` (pricing step only, default off): a £0 cell in a fee table is kept as a free tier. Every other caller
+    keeps the old rule (zero is not a price: the Oct 2026 "Free" mix-ups).
     """
     if not html:
         return []
@@ -327,7 +333,7 @@ def parse_pricing_tables(
             for d in _dual_amounts(cell):
                 if d.currency == currency:
                     return (d.amount if d.amount > 0 and money.plausible(d.amount, d.currency) else None), currency
-            m = _cell_money(cell)
+            m = _cell_money(cell, allow_zero)
             if m is None:
                 return None, currency
             own = money.explicit_currency(cell) if (m.currency and m.currency != currency) else None

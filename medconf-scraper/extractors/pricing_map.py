@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from typing import Mapping, Optional, Tuple
 
 LOCATIONS = ("page", "tab", "subpage", "page_data", "pdf", "image", "booking_page", "none")
-LAYOUTS = ("table", "data")
+LAYOUTS = ("table", "lines", "data")   # table: fee tables; lines: "Label: £N" lines; data: JSON-LD offers
 NOT_YET_READ = ("pdf", "image", "booking_page")
 
 

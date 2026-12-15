@@ -1653,7 +1653,8 @@ class AgentLoop:
     def _pricing_map_mode(self) -> Optional[str]:
         """'on' | 'compare' | None for this source (pricing_switch.py); None when the reader has no PRICING_MAP."""
         try:
-            if getattr(self.extractor, "PRICING_MAP", None) is None:
+            from extractors.pricing_maps import map_for
+            if map_for((getattr(self, "source", None) or {}).get("id"), self.extractor) is None:
                 return None
             if not getattr(self, "contract", False):
                 return None          # the save rules the step relies on (keep on incomplete read, copies) are contract-only
@@ -1677,7 +1678,9 @@ class AgentLoop:
             return
         try:
             from extractors.pricing_step import read_prices
-            res = read_prices(self.extractor.PRICING_MAP, page_html, page_url or url)
+            from extractors.pricing_maps import map_for
+            pmap = map_for((getattr(self, "source", None) or {}).get("id"), self.extractor)
+            res = read_prices(pmap, page_html, page_url or url)
             old = [dict(t) for t in (merged.get("pricing_tiers") or []) if isinstance(t, dict)]
             info = {"mode": mode, **res.summary(),
                     "new": [(t.get("tier_label"), t.get("price_gbp"), t.get("currency")) for t in res.tiers],
@@ -1688,7 +1691,7 @@ class AgentLoop:
             if res.complete:
                 merged["pricing_tiers"] = res.tiers
                 merged["_pricing_map_complete"] = True       # scraper.py: this read may replace the stored set
-                if self.extractor.PRICING_MAP.location == "none":
+                if pmap.location == "none":
                     merged["_pricing_map_none"] = True       # the map says no prices: the stored set may be emptied
                 for p in res.pages:
                     if captured is not None:
