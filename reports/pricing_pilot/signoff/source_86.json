@@ -1,0 +1,87 @@
+[
+ {
+  "id": 3007,
+  "name": "Special Focus Meeting 2027 - Inherited Retinal Diseases",
+  "url": "https://euretina.org/sfm-2027/",
+  "start": "2027-02-26",
+  "outcome": "read complete",
+  "notes": [
+   "read 3 price(s) from subpage"
+  ],
+  "rows": [
+   [
+    "Registration Fees \u00b7 Ophthalmologist",
+    "",
+    "EUR 80.00",
+    "new"
+   ],
+   [
+    "Registration Fees \u00b7 Trainee*",
+    "",
+    "EUR 40.00",
+    "new"
+   ],
+   [
+    "Registration Fees \u00b7 Corporate",
+    "",
+    "EUR 650.00",
+    "new"
+   ]
+  ]
+ },
+ {
+  "id": 3009,
+  "name": "EuretinAI - AI in Retina",
+  "url": "https://euretina.org/euretinai-2027/",
+  "start": "2027-04-09",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "fee page https://euretina.org/euretinai-2027/registration/ redirected to https://euretina.org/eis23/registration/; not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3010,
+  "name": "Euretina Innovation Spotlight (EIS)",
+  "url": "https://euretina.org/future-meetings/#euretina-innovation-spotlight-eis-2027",
+  "start": "2027-09-15",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped subpage; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3011,
+  "name": "27th Euretina Congress",
+  "url": "https://euretina.org/copenhagen-27/",
+  "start": "2027-09-16",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "fee page https://euretina.org/copenhagen-27/registration/ redirected to https://euretina.org/eis23/registration/; not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3012,
+  "name": "28th Euretina Congress",
+  "url": "https://euretina.org/future-meetings/#28th-euretina-congress-2028",
+  "start": "2028-09-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped subpage; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3014,
+  "name": "29th Euretina Congress",
+  "url": "https://euretina.org/future-meetings/#29th-euretina-congress-2029",
+  "start": "2029-09-13",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped subpage; stored prices kept"
+  ],
+  "rows": []
+ }
+]

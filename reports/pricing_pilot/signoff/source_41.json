@@ -1,0 +1,64 @@
+[
+ {
+  "id": 3469,
+  "name": "Preparing for Your First ICM Consultant Job",
+  "url": "https://www.ficm.ac.uk/events/preparing-for-your-first-icm-consultant-job-a-practical-guide-to-job-planning",
+  "start": "2026-12-14",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3068,
+  "name": "Preparing for Your First ICM Consultant Job webinar",
+  "url": "https://www.ficm.ac.uk/events/your-first-icm-consultant-job-webinar-0",
+  "start": "2026-12-14",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3893,
+  "name": "College of ICM Clinical Leads Meeting 2027",
+  "url": "https://www.ficm.ac.uk/events/college-of-icm-clinical-leads-meeting-2027",
+  "start": "2027-01-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2030,
+  "name": "Getting Ready for the Applied Clinical Reasoning Exam",
+  "url": "https://www.ficm.ac.uk/events/getting-ready-for-the-applied-clinical-reasoning-examination-acre-1",
+  "start": "2027-02-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 1991,
+  "name": "EEG in the ICU",
+  "url": "https://www.ficm.ac.uk/events/eeg-in-the-icu-0",
+  "start": "2027-03-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Registration fee",
+    "GBP 55.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]
