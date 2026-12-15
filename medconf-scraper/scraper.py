@@ -441,6 +441,19 @@ def _main_h1(html: str) -> str:
     return ""
 
 
+def _same_host_as(url, urls) -> bool:
+    from urllib.parse import urlsplit
+
+    def host(u):
+        try:
+            h = (urlsplit(u).hostname or "").lower()
+        except ValueError:
+            return ""
+        return h[4:] if h.startswith("www.") else h
+    h = host(url)
+    return bool(h) and any(host(u) == h for u in (urls or ()) if u)
+
+
 def _captured_corpus(captured, row: dict, own_urls, declared_urls=(), *, shell_titles=(), shared_urls=(),
                      ignore=()) -> list:
     """Fix wave 3 (C2): the pages the extractor fetched itself (evidence.capture_pages), each with its identity:
@@ -502,6 +515,12 @@ def _captured_corpus(captured, row: dict, own_urls, declared_urls=(), *, shell_t
         if _url_key(url) in own_keys:
             out.append(evidence_mod.EvidenceText(url, "own_page", "structured" if kind == "structured" else "page", text,
                                                  heads, main))
+            continue
+        if getattr(c, "map_page", False) is True and _same_host_as(url, own_urls):
+            # Pricing fix (Dec 2026): the fee page the source's reviewed pricing map names, on the event page's own host
+            # (ESGO: congress.esgo.org/attend/registration/ for the congress home page). The map, not page_identity,
+            # ties it to the event; a page on another host still goes through the rules below.
+            out.append(evidence_mod.EvidenceText(url, "strong", "subpage", text, heads, main))
             continue
         try:
             verdict, why = discovery.page_identity(row, url, html, text, own=own_paths, shell_titles=others)

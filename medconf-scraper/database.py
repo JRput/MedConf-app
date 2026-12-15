@@ -1524,6 +1524,10 @@ STORED_TIERS_KEPT_UNCONFIRMED = "stored_tiers_kept_unconfirmed"
 # the extractor did not say which page it came from) - never proof that the stored price is wrong. Level 2: FEE_NO_PROVENANCE
 # counts as unsure too (a tier without its page is a reader gap, not a withdrawn price).
 _UNSURE_REFUSAL_CODES = frozenset(data_contract.EVIDENCE_MISS_CODES | {data_contract.FEE_NO_PROVENANCE})
+# Pricing fix (Dec 2026): a pricing-map read is written whole or not at all - an unsure refusal or a refused grid in it
+# keeps the stored prices (none, for a new event)
+_MAP_SET_REFUSAL_CODES = _UNSURE_REFUSAL_CODES | frozenset({fee_rules.GRID_LABEL_CONFLICT, fee_rules.GRID_ROW_COUNT_MISMATCH,
+                                                           fee_rules.GRID_LABEL_NOT_OWN_ROW})
 
 
 # FW10 (owner rule 2026-12-09, "no genuine ticket price lost"): the safety net of a COMPLETE read. A stored tier whose amount is
@@ -1726,6 +1730,10 @@ def _stored_tiers_unconfirmed(old: List[Dict[str, Any]], kept: List[Dict[str, An
     if miss:
         why.append("evidence_miss_refusal")
         n["evidence_miss_refusal"] = len(miss)
+    grid = [code for _t, code, _d in rejected if code in _MAP_SET_REFUSAL_CODES and code not in _UNSURE_REFUSAL_CODES]
+    if map_owned and grid:
+        why.append("map_grid_refused")
+        n["map_grid_refused"] = len(grid)
     if partial_read:
         why.append("partial_read")
     if not ctx.page_read:
@@ -1802,6 +1810,13 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
     if not old:
         # (a) nothing stored: tonight's kept proposals are new values that passed the contract
         quarantine.record(supabase, copies)
+        if map_owned and any(code in _MAP_SET_REFUSAL_CODES for _t, code, _d in rejected):
+            # Pricing fix (Dec 2026): a pricing-map read is one set; when part of it could not be confirmed on the page,
+            # none of it is written (12 of 16 rand rows refused would have shown 4 prices as the whole fee table)
+            _log_rejection(ctx, source_id, f"conference={conference_id} new tiers={len(kept)}", "pricing_tiers", None,
+                           STORED_TIERS_KEPT_UNCONFIRMED, f"map_owned partial set not written; refused={len(rejected)}")
+            return {"kept": 0, "kept_stored": 0, "removed": 0, "refused": len(rejected), "identical": 0,
+                    "unconfirmed": 0}
         rows = _tier_rows_contract(conference_id, kept, writer)
         if rows and bs is not None:
             _brake_stage_tiers(bs, conference_id, source_id, ctx, counted=True, old=[], rows=rows, reason=HELD_FILL)

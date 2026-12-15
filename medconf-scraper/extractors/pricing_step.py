@@ -18,7 +18,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 from urllib.parse import urljoin, urlparse
 
 from extractors.pricing_map import NOT_YET_READ, PricingMap
@@ -547,9 +547,13 @@ def _finish(tiers: List[dict], pmap: PricingMap, url: str, identity: str) -> Lis
             continue
         if pmap.timeframe_first:
             label = _timeframe_first(label)
+        t = dict(t)
         for old, new in (pmap.label_map or {}).items():
             label = label.replace(old, new)
-        t = dict(t, tier_label=label)
+            for k in ("_grid_row_label", "_grid_col_label"):    # the contract's grid check compares them with the label
+                if isinstance(t.get(k), str):
+                    t[k] = t[k].replace(old, new)
+        t["tier_label"] = label
         if not t.get("currency"):
             continue                                   # never a price without its currency
         key = (label, t.get("price_gbp"), t.get("currency"))
@@ -559,6 +563,15 @@ def _finish(tiers: List[dict], pmap: PricingMap, url: str, identity: str) -> Lis
         t.setdefault("evidence_url", url)
         t.setdefault("evidence_identity", identity)
         out.append(t)
+    # rows the map ignores (press, exhibitor) leave their grid: the grid's row count is the rows still in it, so the
+    # contract's row-count check (labels vs rows) still holds for what is saved
+    rows: Dict[str, set] = {}
+    for t in out:
+        if t.get("_grid_id") is not None and t.get("_grid_row") is not None:
+            rows.setdefault(str(t["_grid_id"]), set()).add(t["_grid_row"])
+    for t in out:
+        if t.get("_grid_id") is not None and t.get("_grid_rows") is not None and str(t["_grid_id"]) in rows:
+            t["_grid_rows"] = len(rows[str(t["_grid_id"])])
     return out
 
 
@@ -671,6 +684,30 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
     res.notes.append(f"read {len(tiers)} price(s) from booking page {final} ({why})")
 
 
+def _evidence_page(url: str, html: str, pmap: PricingMap):
+    """The page as the data contract should quote it: the map's own currency marks written as codes ("R 2200" ->
+    "ZAR 2200") and, for a payload_table map, the fee tables decoded from the page payload added as text. The amounts
+    and labels are the page's own; only this source's reviewed map is applied. Marked map_page for scraper.py."""
+    import evidence as _ev
+    marked = _apply_currency_marks(html or "", pmap)
+    text = _ev.text_from_html(_one_line_cells(marked))
+    if pmap.layout == "payload_table" and not _PAYLOAD_TABLE_RE.search(marked):
+        tables = _apply_currency_marks(_payload_tables(html or ""), pmap)
+        if tables:
+            text = f"{text}\n{_ev.text_from_html(_one_line_cells(tables))}"
+    return _ev.CapturedPage(url=url, text=text, html=marked, map_page=True)
+
+
+_CELL_BLOCK_RE = re.compile(r"(?is)</?(?:p|div|br|span|ul|ol|li|h[1-6])\b[^>]*>")
+
+
+def _one_line_cells(html: str) -> str:
+    """A table row as one line of text, as a browser shows it (ESGO wraps each row name in a <p>, which would put the
+    name on its own line, away from its prices)."""
+    return re.sub(r"(?is)(<t[dh]\b[^>]*>)(.*?)(</t[dh]>)",
+                  lambda m: m.group(1) + " ".join(_CELL_BLOCK_RE.sub(" ", m.group(2)).split()) + m.group(3), html or "")
+
+
 def _read_own_page(pmap: PricingMap, html: str, url: str, res: PriceRead, use_section: bool = True) -> bool:
     part = html
     section = pmap.section if use_section else None
@@ -686,6 +723,10 @@ def _read_own_page(pmap: PricingMap, html: str, url: str, res: PriceRead, use_se
     res.tiers = _finish(_raw(part, pmap, bool(section)) or _image_tiers(part, url, pmap, _VISION[0])
                         or _ai_tiers(part, pmap, res, _AI[0]), pmap, url, "own_page")
     res.complete = True
+    try:
+        res.pages.append(_evidence_page(url, html, pmap))
+    except Exception:  # noqa: BLE001
+        pass
     return True
 
 
@@ -711,7 +752,7 @@ def _read_fee_page(pmap: PricingMap, target: str, got, res: PriceRead) -> bool:
     res.complete = True
     try:
         import evidence as _ev
-        res.pages.append(_ev.CapturedPage(url=target, text=_ev.text_from_html(body), html=body))
+        res.pages.append(_evidence_page(target, body, pmap))
     except Exception:  # noqa: BLE001
         pass
     return True

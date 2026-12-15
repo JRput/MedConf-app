@@ -558,3 +558,54 @@ def test_ai_call_turns_thinking_off_and_flags_an_empty_reply(monkeypatch):
     with pytest.raises(P._AIEmptyReply, match="finish=length"):
         P._ai_call("prompt")
     assert seen["extra_body"] == {"chat_template_kwargs": {"thinking": False}}
+
+
+# ---- the contract can quote what the step read (scrape 20:53 15 Dec: every ESGO tier and the ZAR tiers refused) ----
+def _contract_verdict(sid, own, url, name, fetch):
+    import collections
+    import data_contract as dc
+    import scraper
+    from extractors.pricing_maps import MAPS
+    res = read_prices(MAPS[sid], own, url, fetch=fetch, event={"conference_name": name, "start_date": "2027-02-24"})
+    row = {"conference_name": name, "source_url": url, "start_date": "2027-02-24", "source_id": sid}
+    corpus = scraper._captured_corpus(res.pages, row, [url])
+    v = dc.check_tiers(res.tiers, row, dc.ContractContext(source_id=sid, writer="scraper", corpus=corpus))
+    return res, v, collections.Counter(code for _t, code, _d in v.rejected)
+
+
+def test_esgo_fee_page_named_by_the_map_is_evidence_for_its_prices():
+    own = (_PF / "21" / "congress.html").read_text()
+    reg = (_PF / "21" / "congress_registration.html").read_text()
+    res, v, codes = _contract_verdict(21, own, "https://congress.esgo.org/", "ESGO 2027 Congress",
+                                      lambda u: (u, reg))
+    assert len(res.tiers) == 48 and len(v.kept) == 48, codes
+
+
+def test_map_page_on_another_host_is_not_trusted_by_the_map_alone():
+    import scraper
+    from evidence import CapturedPage
+    page = CapturedPage(url="https://tickets.example.com/esgo", text="Members 550 €", html="<p>Members 550 €</p>",
+                        map_page=True)
+    row = {"conference_name": "ESGO 2027 Congress", "source_url": "https://congress.esgo.org/"}
+    assert scraper._captured_corpus([page], row, ["https://congress.esgo.org/"]) == []
+
+
+def test_esmo_fee_page_tiers_pass_the_contract():
+    own = (_PF / "17" / "sarc27.html").read_text()
+    reg = (_PF / "17" / "sarc27_registration.html").read_text()
+    res, v, codes = _contract_verdict(17, own, "https://www.esmo.org/meeting-calendar/esmo-sarcoma-and-rare-cancers-congress-2027",
+                                      "ESMO Sarcoma and Rare Cancers Congress 2027", lambda u: (u, reg))
+    assert res.tiers and len(v.kept) == len(res.tiers), codes
+
+
+def test_map_owned_partial_set_is_not_written_for_a_new_event(monkeypatch, on):
+    """12 of 16 Summit Africa rand rows could not be confirmed: the 4 left would have looked like the whole fee table"""
+    page = _page("Delegate: £250")
+    sb, _ = _run(monkeypatch, [], proposals=[tier("Delegate", 250), tier("Student", 90)], corpus=[page], map_owned=True)
+    assert now(sb) == []
+
+
+def test_partial_set_without_map_owned_keeps_the_old_rule(monkeypatch, on):
+    page = _page("Delegate: £250")
+    sb, _ = _run(monkeypatch, [], proposals=[tier("Delegate", 250), tier("Student", 90)], corpus=[page])
+    assert now(sb) == [("Delegate", 250.0)]

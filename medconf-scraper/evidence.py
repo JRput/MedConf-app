@@ -1372,6 +1372,7 @@ class CapturedPage:
     text: str
     html: str = ""
     kind: str = "page"            # 'page' (an HTML page) | 'structured' (an API payload / table rendered as text)
+    map_page: bool = False        # read by the pricing step at the place the source's reviewed pricing map names
 
 
 _CAPTURE: "_contextvars.ContextVar[Optional[list]]" = _contextvars.ContextVar("evidence_capture", default=None)
