@@ -1,0 +1,2 @@
+Live rand table (rendered 2026-12-15), 5 columns: Deadlines | ESMO Members | ESMO Members in Training* | Non-ESMO Members | Nurses / Radiographers / Medical Students Undergraduates** (one header cell, line breaks inside); each deadline cell also holds its date on a second line.
+Rows: Early (to 14 Dec 2026) R 2200 / 2000 / 2650 / 1050; Late (to 30 Jan 2027) R 2500 / 2200 / 2850 / 1050; On-site R 2650 / 2500 / 3000 / 1450; Individual day R 1750 / 1250 / 1750 / 950.
