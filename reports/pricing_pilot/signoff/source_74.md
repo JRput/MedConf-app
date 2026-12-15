@@ -7,10 +7,10 @@ Map: location `page`, layout `lines`.
 | Verdict | Count |
 | --- | --- |
 | same | 0 |
-| new | 13 |
+| new | 21 |
 | changed | 0 |
 | gone | 13 |
-| incomplete events | 12 |
+| incomplete events | 11 |
 
 ## Acute Medicine & Critical Care Conference, 18-20 December 2026, Bangladesh (2026-12-18)
 
@@ -20,7 +20,7 @@ Map: location `page`, layout `lines`.
 | --- | --- | --- | --- |
 | Conference & Workshop Registration Details: · Overseas Participants | USD 50.00 | (kept) | kept |
 
-Notes: no prices parsed at the mapped page; stored prices kept
+Notes: no prices parsed at the mapped page; stored prices kept; booking link not found on the event page
 
 ## Patient Focused Photography course, multiple dates/locations (2027-01-13)
 
@@ -28,7 +28,7 @@ Notes: no prices parsed at the mapped page; stored prices kept
 
 No prices stored and none read.
 
-Notes: no prices parsed at the mapped page; stored prices kept
+Notes: no prices parsed at the mapped page; stored prices kept; booking page https://www.patientfocused.co.uk/ does not name this event (title words 3/6, no start date); not used
 
 ## SONIC FAMUS Course, 14 January 2027, Nottinghamshire (2027-01-14)
 
@@ -102,7 +102,7 @@ Notes: read 1 price(s) from page
 
 No prices stored and none read.
 
-Notes: no prices parsed at the mapped page; stored prices kept
+Notes: no prices parsed at the mapped page; stored prices kept; booking page https://www.eventsforce.net/eventage/298/home could not be read
 
 ## FAMUS Course, 12 February 2027, London (2027-02-12)
 
@@ -121,7 +121,7 @@ Notes: read 1 price(s) from page
 
 No prices stored and none read.
 
-Notes: no prices parsed at the mapped page; stored prices kept
+Notes: no prices parsed at the mapped page; stored prices kept; booking link not found on the event page
 
 ## FAMUS & FUSIC Heart Courses, 10 & 11 March 2027, Middlesbrough (2027-03-10)
 
@@ -165,15 +165,24 @@ Notes: read 1 price(s) from page
 | Cost · per course | GBP 200.00 | (kept) | kept |
 | Cost · all 3 | GBP 500.00 | (kept) | kept |
 
-Notes: no prices parsed at the mapped page; stored prices kept
+Notes: no prices parsed at the mapped page; stored prices kept; booking link not found on the event page
 
 ## ECIM 2027, 31 March – 3 April 2027, Paris (2027-03-31)
 
-[event page](https://www.acutemedicine.org.uk/sam-events/ecim-2027-31-march-3-april-2027-paris/) - read incomplete: stored prices kept
+[event page](https://www.acutemedicine.org.uk/sam-events/ecim-2027-31-march-3-april-2027-paris/) - read complete
 
-No prices stored and none read.
+| Price | Stored now | New way | Verdict |
+| --- | --- | --- | --- |
+| Registration Fees (EURO) · EFIM Member* · Early Rate |  | EUR 525.00 | new |
+| Registration Fees (EURO) · EFIM Member* · Regular Rate |  | EUR 575.00 | new |
+| Registration Fees (EURO) · Non-Member · Early Rate |  | EUR 575.00 | new |
+| Registration Fees (EURO) · Non-Member · Regular Rate |  | EUR 625.00 | new |
+| Registration Fees (EURO) · Young Internist** · Early Rate |  | EUR 300.00 | new |
+| Registration Fees (EURO) · Young Internist** · Regular Rate |  | EUR 350.00 | new |
+| Registration Fees (EURO) · Fellow*** · Early Rate |  | EUR 425.00 | new |
+| Registration Fees (EURO) · Fellow*** · Regular Rate |  | EUR 475.00 | new |
 
-Notes: no prices parsed at the mapped page; stored prices kept
+Notes: no prices parsed at the mapped page; stored prices kept; read 8 price(s) from booking page https://ecim2027.org/registration/ (title words 4/4, start date)
 
 ## FAMUS & FUSIC Courses, 3 & 4 April 2027, Lancashire (2027-04-03)
 
@@ -183,7 +192,7 @@ Notes: no prices parsed at the mapped page; stored prices kept
 | --- | --- | --- | --- |
 | Cost · signing up for both courses | GBP 600.00 | (kept) | kept |
 
-Notes: no prices parsed at the mapped page; stored prices kept
+Notes: no prices parsed at the mapped page; stored prices kept; booking link not found on the event page
 
 ## FUSIC/FAMUS Course, 8 & 9 April 2027, Doncaster (2027-04-08)
 
@@ -194,7 +203,7 @@ Notes: no prices parsed at the mapped page; stored prices kept
 | Cost · per day Or | GBP 300.00 | (kept) | kept |
 | Cost · attending both days | GBP 500.00 | (kept) | kept |
 
-Notes: no prices parsed at the mapped page; stored prices kept
+Notes: no prices parsed at the mapped page; stored prices kept; booking link not found on the event page
 
 ## BSE-endorsed Level 1 Echocardiography Course, 10 April 2027, Peterborough (2027-04-10)
 
@@ -202,15 +211,7 @@ Notes: no prices parsed at the mapped page; stored prices kept
 
 No prices stored and none read.
 
-Notes: no prices parsed at the mapped page; stored prices kept
-
-## 23rd Annual Critical Care Symposium, 29 & 30 April 2027, Manchester (2027-04-29)
-
-[event page](https://www.acutemedicine.org.uk/sam-events/23rd-annual-critical-care-symposium-29-30-april-2027-manchester/) - read incomplete: stored prices kept
-
-No prices stored and none read.
-
-Notes: no prices parsed at the mapped page; stored prices kept
+Notes: no prices parsed at the mapped page; stored prices kept; booking link not found on the event page
 
 ## 16th Ultrasound in Acute Care, 29 & 30 April 2027, Manchester (2027-04-29)
 
@@ -218,7 +219,15 @@ Notes: no prices parsed at the mapped page; stored prices kept
 
 No prices stored and none read.
 
-Notes: no prices parsed at the mapped page; stored prices kept
+Notes: no prices parsed at the mapped page; stored prices kept; no prices parsed on booking page https://www.critcaresymposium.co.uk/
+
+## 23rd Annual Critical Care Symposium, 29 & 30 April 2027, Manchester (2027-04-29)
+
+[event page](https://www.acutemedicine.org.uk/sam-events/23rd-annual-critical-care-symposium-29-30-april-2027-manchester/) - read incomplete: stored prices kept
+
+No prices stored and none read.
+
+Notes: no prices parsed at the mapped page; stored prices kept; no prices parsed on booking page https://www.critcaresymposium.co.uk/
 
 ## SAM Ultrasound Course, 5 May 2027, Liverpool (2027-05-05)
 
@@ -239,7 +248,7 @@ Notes: read 2 price(s) from page
 
 No prices stored and none read.
 
-Notes: no prices parsed at the mapped page; stored prices kept
+Notes: no prices parsed at the mapped page; stored prices kept; booking link not found on the event page
 
 ## POCUS Course, 22 May 2027, Wrexham (2027-05-22)
 

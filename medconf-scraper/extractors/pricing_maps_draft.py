@@ -145,12 +145,18 @@ PRICING_MAPS = {
     # SAM shows a fee it is a "Cost: £N" line, not a table. Many events only link out ("More Information & Booking",
     # "register here") to the organiser's own site (eventsforce, course providers). JSON-LD Event has no offers.
     74: PricingMap(location="page", layout="lines", ignore=_NON_TICKET, checked=CHECKED,
+                   # link wording on SAM events that book elsewhere: "More Information & Booking", "View more information
+                   # and register here", "Register at <www.address>" (the link text is the bare address)
+                   booking_link_texts=("more information & booking", "register here", "www."),
                    notes="blind test: 'Cost: £N' line on the event page; other events book on outside sites"),
 
     # BLIND TEST (owner 2026-12-15; structure only). Vascular Society (117). Own events (/events/<n>/<slug>) have a
     # "Prices" heading with a Ticket | Price table ("Please find a list of tickets for this event below") and a
     # "Book online for this event" link to /book. Listed outside meetings have no Prices section.
     117: PricingMap(location="page", section="Prices", layout="table", ignore=_NON_TICKET, checked=CHECKED,
+                    # outside meetings: "Book online for this event" / "Further details about this event" lead to the
+                    # organiser's site ("register" alone would match the site menu's "Registration and Programme")
+                    booking_link_texts=("book online for this event", "further details about this event"),
                     notes="blind test: Ticket | Price table under the 'Prices' heading on the event page"),
 }
 
