@@ -103,6 +103,37 @@ def test_page_data_offers():
     assert res.complete and labels(res) == [("Registration · Delegate", 250.0, "EUR")]
 
 
+TABS = """<ul role="tablist"><li><button aria-controls="p1">Programme</button></li>
+<li><button aria-controls="p2">Fees &amp; Registration</button></li><li><button aria-controls="p3">Accommodation</button></li></ul>
+<div id="p1"><p>Day 1</p></div>
+<div id="p2"><table><tr><th>Category</th><th>Fee</th></tr><tr><td>Delegate</td><td>£300</td></tr></table></div>
+<div id="p3"><table><tr><th>Room</th><th>Rate</th></tr><tr><td>Single room</td><td>£150</td></tr></table></div>"""
+
+
+def test_tab_reads_only_the_controlled_panel_and_decodes_entities():
+    res = read_prices(PricingMap(location="tab", section="Fees & Registration"), TABS, "https://x.org/c")
+    assert res.complete and {t["price_gbp"] for t in res.tiers} == {300}
+
+
+def test_accordion_details():
+    html = ("<details><summary>Registration fees</summary><table><tr><th>Category</th><th>Fee</th></tr>"
+            "<tr><td>Delegate</td><td>€200</td></tr></table></details><table><tr><th>Fee</th></tr><tr><td>Dinner</td>"
+            "<td>€90</td></tr></table>")
+    res = read_prices(PricingMap(location="tab", section="registration  FEES"), html, "https://x.org/c")
+    assert res.complete and {t["price_gbp"] for t in res.tiers} == {200}
+
+
+def test_nothing_parsed_at_the_mapped_place_is_incomplete():
+    res = read_prices(PricingMap(location="page"), "<h1>C</h1><p>Fees: see below</p>", "https://x.org/c")
+    assert not res.complete and res.tiers == []
+
+
+def test_shared_fee_page_not_read_yet():
+    pm = PricingMap(location="subpage", url_patterns=("{base}/fees",), applies_to="shared")
+    res = read_prices(pm, FEES, "https://x.org/c", fetch=lambda u: pytest.fail("fetched"))
+    assert not res.complete
+
+
 def test_never_raises():
     res = read_prices(PricingMap(location="page"), None, "https://x.org/c")
     assert not res.complete
@@ -114,11 +145,17 @@ from test_fw5_review_fixes import URL, on, tier  # noqa: E402,F401
 import database  # noqa: E402
 
 
-def test_map_owned_empty_complete_read_removes_with_a_copy(monkeypatch, on):
+def test_map_none_removes_stored_prices_with_a_copy(monkeypatch, on):
     """the map says there are no prices on the event's own site: the stored (remediator-found) prices go, copied first"""
     stored = [_st("Delegate", 250, 7, evidence_url=URL + "/other", evidence_identity="strong")]
-    sb, res = _run(monkeypatch, stored, proposals=[], map_owned=True)
+    sb, res = _run(monkeypatch, stored, proposals=[], map_owned=True, map_none=True)
     assert now(sb) == [] and removed(sb) == {"Delegate": database.REPLACED_BY_CONTRACT}
+
+
+def test_map_owned_empty_without_map_none_keeps(monkeypatch, on):
+    stored = [_st("Delegate", 250, 7)]
+    sb, _ = _run(monkeypatch, stored, proposals=[], map_owned=True)
+    assert unchanged(sb, stored)
 
 
 def test_map_owned_does_not_keep_a_wrong_price_still_printed_on_the_page(monkeypatch, on):
@@ -138,7 +175,7 @@ def test_map_owned_still_keeps_on_an_incomplete_read(monkeypatch, on):
 def test_map_owned_keeps_when_every_proposal_was_refused(monkeypatch, on):
     """the step proposed prices and the contract refused them all: never an empty set from that"""
     stored = [_st("Delegate", 250, 7)]
-    sb, _ = _run(monkeypatch, stored, proposals=[tier("Hotel room per night", 120)], map_owned=True)
+    sb, _ = _run(monkeypatch, stored, proposals=[tier("Hotel room per night", 120)], map_owned=True, map_none=True)
     assert now(sb) == [("Delegate", 250.0)]
 
 

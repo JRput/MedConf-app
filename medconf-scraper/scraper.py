@@ -1226,6 +1226,7 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
     if merged.pop("_pricing_read_incomplete", False) is True:
         fee_read_incomplete = True
     map_complete = merged.pop("_pricing_map_complete", False) is True
+    map_none = merged.pop("_pricing_map_none", False) is True
     pmap_info = merged.pop("_pricing_map", None)
     if pmap_info:
         logger.info(f"  pricing_map {merged.get('conference_name', '?')[:50]!r}: "
@@ -1601,7 +1602,8 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
             if map_complete and not tiers_rejected:
                 # pricing fix (Dec 2026): a complete read of the mapped place owns this event's prices
                 replace_pricing_tiers(conference_id, tiers, ctx=ctx, conf=conf_row, carried=carried,
-                                      partial_read=walk_incomplete or fee_read_incomplete, map_owned=True)
+                                      partial_read=walk_incomplete or fee_read_incomplete, map_owned=True,
+                                      map_none=map_none)
             elif not tiers_rejected and (tiers or carried or not (refresh_days or keep_stored)):
                 # FW8: an incomplete fee walk (extractor `_walk_incomplete` / a failed discovery fee fetch) keeps the stored
                 # tiers unchanged and flagged; tonight's kept tiers wait for a complete read

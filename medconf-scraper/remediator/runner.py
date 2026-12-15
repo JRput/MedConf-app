@@ -607,7 +607,13 @@ def _remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) 
     gaps_per_row = order_gap_rows(gaps_per_row)
     try:   # pricing fix (Dec 2026): the nightly scrape's pricing step owns this source's prices
         import pricing_switch
-        if pricing_switch.pricing_map_on(source.get("id")):
+        from extractors import EXTRACTOR_REGISTRY
+        _cls = EXTRACTOR_REGISTRY.get(int(source.get("id") or 0))
+        # same test as the scrape hook (llm_agent._pricing_map_mode / _apply_pricing_map): only a source whose reader has
+        # a map, navigates to its event pages and is under the data contract has a pricing step that owns its prices
+        if (pricing_switch.pricing_map_on(source.get("id")) and getattr(_cls, "PRICING_MAP", None) is not None
+                and getattr(_cls, "DETAIL_NAVIGATION", True) is not False
+                and data_contract.contract_on(source.get("id"))):
             gaps_per_row = [(r, [g for g in gs if g != "pricing"]) for r, gs in gaps_per_row]
             gaps_per_row = [(r, gs) for r, gs in gaps_per_row if gs]
             logger.info(f"remediator: source {source.get('id')} is on PRICING_MAP_SOURCES: pricing skipped")

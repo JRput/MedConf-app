@@ -1655,6 +1655,8 @@ class AgentLoop:
         try:
             if getattr(self.extractor, "PRICING_MAP", None) is None:
                 return None
+            if not getattr(self, "contract", False):
+                return None          # the save rules the step relies on (keep on incomplete read, copies) are contract-only
             import pricing_switch
             sid = (getattr(self, "source", None) or {}).get("id")
             if pricing_switch.pricing_map_on(sid):
@@ -1685,7 +1687,9 @@ class AgentLoop:
                 return
             if res.complete:
                 merged["pricing_tiers"] = res.tiers
-                merged["_pricing_map_complete"] = True       # scraper.py: this read may replace / empty the stored set
+                merged["_pricing_map_complete"] = True       # scraper.py: this read may replace the stored set
+                if self.extractor.PRICING_MAP.location == "none":
+                    merged["_pricing_map_none"] = True       # the map says no prices: the stored set may be emptied
                 for p in res.pages:
                     if captured is not None:
                         captured.append(p)

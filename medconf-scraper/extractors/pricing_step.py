@@ -17,6 +17,7 @@ import html as _html
 import logging
 import re
 from dataclasses import dataclass, field
+from html.parser import HTMLParser
 from typing import Callable, List, Optional
 from urllib.parse import urljoin, urlparse
 
@@ -24,7 +25,6 @@ from extractors.pricing_map import NOT_YET_READ, PricingMap
 
 logger = logging.getLogger("medconf-scraper")
 
-SECTION_MAX_CHARS = 60_000
 FETCH_TIMEOUT_S = 20.0
 
 
@@ -59,14 +59,103 @@ def _host(u: str) -> str:
     return h[4:] if h.startswith("www.") else h
 
 
+_VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+
+def _norm_text(t: str) -> str:
+    return re.sub(r"\s+", " ", _html.unescape(t or "")).strip().lower()
+
+
+class _Spans(HTMLParser):
+    """Element spans [start, end) by character offset, with attrs and parent index. Tolerant of unclosed tags."""
+
+    def __init__(self, html: str):
+        super().__init__(convert_charrefs=False)
+        self.src = html
+        self._lines = [0]
+        for m in re.finditer("\n", html):
+            self._lines.append(m.end())
+        self.els: list = []          # [tag, attrs, start, end, parent]
+        self._stack: list = []
+        try:
+            self.feed(html)
+            self.close()
+        except Exception:  # noqa: BLE001
+            pass
+        for i in self._stack:
+            self.els[i][3] = len(html)
+
+    def _off(self) -> int:
+        line, col = self.getpos()
+        return self._lines[line - 1] + col
+
+    def handle_starttag(self, tag, attrs):
+        parent = self._stack[-1] if self._stack else None
+        self.els.append([tag, dict(attrs), self._off(), None, parent])
+        if tag in _VOID:
+            self.els[-1][3] = self._off() + len(self.get_starttag_text() or "")
+        else:
+            self._stack.append(len(self.els) - 1)
+
+    def handle_startendtag(self, tag, attrs):
+        parent = self._stack[-1] if self._stack else None
+        start = self._off()
+        self.els.append([tag, dict(attrs), start, start + len(self.get_starttag_text() or ""), parent])
+
+    def handle_endtag(self, tag):
+        for k in range(len(self._stack) - 1, -1, -1):
+            if self.els[self._stack[k]][0] == tag:
+                end = self._off()
+                end = self.src.find(">", end) + 1 or end
+                for i in self._stack[k:]:
+                    self.els[i][3] = end
+                del self._stack[k:]
+                return
+
+    def text(self, i: int) -> str:
+        tag, _a, st, en, _p = self.els[i]
+        return re.sub(r"<[^>]+>", " ", self.src[st:en])
+
+
 def _section_html(html: str, section: str) -> Optional[str]:
-    """The HTML from the first element whose own text is `section` (a tab button, a heading, a panel title)."""
-    pat = re.compile(r">\s*(?:<[^>]+>\s*)*" + re.escape(section).replace(r"\ ", r"\s+") + r"\s*(?:<[^>]+>\s*)*<",
-                     re.I)
-    m = pat.search(html or "")
-    if not m:
+    """The HTML of the part of the page `section` names, matched on its visible text (entities decoded, whitespace and
+    case ignored): the panel a tab / link controls (aria-controls, href="#id"); for a heading, everything up to the next
+    heading of the same or a higher level; otherwise the element that contains the matched label (an accordion's
+    <details>, a panel with a title). None when the text is not on the page."""
+    if not html or not section:
         return None
-    return html[m.start():m.start() + SECTION_MAX_CHARS]
+    want = _norm_text(section)
+    sp = _Spans(html)
+    hits = [i for i, e in enumerate(sp.els) if e[3] is not None and _norm_text(sp.text(i)) == want]
+    if not hits:
+        return None
+    i = min(hits, key=lambda k: sp.els[k][3] - sp.els[k][2])             # the innermost element with that text
+    tag, attrs, st, en, parent = sp.els[i]
+    # a tab / link label (the matched element or one of its two nearest ancestors): the panel it controls
+    k, target = i, None
+    for _ in range(3):
+        a = sp.els[k][1]
+        href = a.get("href") or ""
+        target = a.get("aria-controls") or (href[1:] if href.startswith("#") and len(href) > 1 else None)
+        if target or sp.els[k][4] is None:
+            break
+        k = sp.els[k][4]
+    if target:
+        for e in sp.els:
+            if e[1].get("id") == target and e[3]:
+                return html[e[2]:e[3]]
+        return None
+    m = re.fullmatch(r"h([1-6])", tag)
+    if m:
+        level = int(m.group(1))
+        nxt = re.compile(r"<h([1-%d])\b" % level, re.I).search(html, en)
+        stop = nxt.start() if nxt else len(html)
+        if parent is not None and sp.els[parent][3]:
+            stop = min(stop, sp.els[parent][3])
+        return html[en:stop]
+    if parent is not None and sp.els[parent][3]:
+        return html[sp.els[parent][2]:sp.els[parent][3]]
+    return None
 
 
 def _anchors(html: str, base: str):
@@ -86,8 +175,12 @@ def _target_url(pmap: PricingMap, html: str, page_url: str) -> Optional[str]:
     return None
 
 
-def _tables(html: str, pmap: PricingMap) -> List[dict]:
+def _tables(html: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
+    """Fee tables. Inside a mapped section the map has already said "these are the fees", so the shared parser gets a
+    fee heading in front of the section (it otherwise reads only tables under a fee-worded heading or header row)."""
     from extractors.pricing_tables import parse_pricing_tables
+    if in_section:
+        html = "<h2>Registration fees</h2>" + html
     return parse_pricing_tables(html, default_currency=pmap.default_currency or "")
 
 
@@ -144,6 +237,9 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
     if loc in NOT_YET_READ:
         res.notes.append(f"map: {loc} reading not built yet; stored prices kept")
         return res
+    if pmap.applies_to == "shared":
+        res.notes.append("map: shared fee page matching not built yet; stored prices kept")
+        return res
     if not html:
         res.notes.append("event page not read")
         return res
@@ -154,7 +250,7 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
             if part is None:
                 res.notes.append(f"section {pmap.section!r} not found on the page")
                 return res
-        raw = _page_data(part, pmap) if pmap.layout == "data" else _tables(part, pmap)
+        raw = _page_data(part, pmap) if pmap.layout == "data" else _tables(part, pmap, bool(pmap.section))
         res.tiers = _finish(raw, pmap, url, "own_page")
         res.complete = True
     elif loc == "page_data":
@@ -178,7 +274,7 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
             if part is None:
                 res.notes.append(f"section {pmap.section!r} not found on {target}")
                 return res
-        raw = _page_data(part, pmap) if pmap.layout == "data" else _tables(part, pmap)
+        raw = _page_data(part, pmap) if pmap.layout == "data" else _tables(part, pmap, bool(pmap.section))
         res.tiers = _finish(raw, pmap, target, "strong")
         res.complete = True
         try:
@@ -186,5 +282,12 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
             res.pages.append(_ev.CapturedPage(url=target, text=_ev.text_from_html(body), html=body))
         except Exception:  # noqa: BLE001
             pass
+    if res.complete and not res.tiers:
+        # nothing parsed at the mapped place: a layout change or a miss, never proof the prices are gone. Only
+        # location='none' says an event has no prices; this read keeps the stored ones
+        res.complete = False
+        res.pages = []
+        res.notes.append(f"no prices parsed at the mapped {loc}; stored prices kept")
+        return res
     res.notes.append(f"read {len(res.tiers)} price(s) from {loc}")
     return res
