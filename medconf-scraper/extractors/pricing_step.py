@@ -803,9 +803,11 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
             rendered = render(target)
         except Exception as e:  # noqa: BLE001
             rendered = None
-            res.notes.append(f"booking page {target}: browser load failed ({type(e).__name__})")
+            res.notes.append(f"booking page {target}: browser load failed ({type(e).__name__}: {str(e)[:100]})")
         if rendered and _booking_body(pmap, url, target, rendered, res, event, production, how="browser"):
             return
+        if not rendered and not any("browser load failed" in n for n in res.notes):
+            res.notes.append(f"booking page {target}: browser showed nothing")
     if not got:
         res.notes.append(f"booking page {target} could not be read")
 
@@ -871,7 +873,7 @@ def browser_render(page, wait_s: float = 8.0) -> Callable[[str], Optional[tuple]
             ctx = page.context.browser.new_context(user_agent=getattr(http_fetch, "DEFAULT_USER_AGENT", None))
             p = ctx.new_page()
             p.set_default_timeout(int(FETCH_TIMEOUT_S * 1000))
-            p.goto(url, wait_until="load", timeout=int(FETCH_TIMEOUT_S * 1000))
+            p.goto(url, wait_until="domcontentloaded", timeout=int(FETCH_TIMEOUT_S * 1500))
             last, end = "", time.monotonic() + wait_s
             while time.monotonic() < end:
                 body = p.content()
@@ -881,8 +883,8 @@ def browser_render(page, wait_s: float = 8.0) -> Callable[[str], Optional[tuple]
                 p.wait_for_timeout(1000)
             return (p.url, last[:2_000_000]) if last else None
         except Exception as e:  # noqa: BLE001
-            logger.info(f"  pricing step: browser load of {url} failed: {type(e).__name__}")
-            return None
+            logger.info(f"  pricing step: browser load of {url} failed: {type(e).__name__}: {str(e)[:160]}")
+            raise                                   # _read_booking notes why
         finally:
             for x in (p, ctx):
                 try:

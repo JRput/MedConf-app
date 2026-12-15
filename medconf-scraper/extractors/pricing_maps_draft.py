@@ -93,7 +93,9 @@ PRICING_MAPS = {
     # "<p><strong>Label:</strong> £N</p>" lines, not a table, next to a "£10.00 administrative charge" cancellation
     # line. External events: fees on the organiser's site. Webinars: no fee shown.
     26: PricingMap(location="tab", section="Registration Fees", layout="lines", default_currency="GBP",
-                   ignore=_NON_TICKET + ("administrative charge",), checked=CHECKED,
+                   ignore=_NON_TICKET + ("administrative charge", "sponsorship", "exhibition package", "exhibitor"),
+                   checked=CHECKED,
+                   ai=True,     # booking pages print fees as sentences or "£160 + VAT (£192)" grids the rules miss
                    # Rai 15 Dec: most events print no fee; "Book Now" goes to Eventbrite (ticket data in the page's
                    # event data) or RCPath's own booking pages - read those two only (Zoom / forms carry no prices)
                    booking_link_texts=("book now",),
