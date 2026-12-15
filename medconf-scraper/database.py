@@ -1702,7 +1702,8 @@ def _stored_prices_still_on_page(old: List[Dict[str, Any]], kept: List[Dict[str,
 
 
 def _stored_tiers_unconfirmed(old: List[Dict[str, Any]], kept: List[Dict[str, Any]], rejected, conf: Dict[str, Any], ctx,
-                              purge_only: bool, partial_read: bool) -> Tuple[List[str], Dict[str, Any]]:
+                              purge_only: bool, partial_read: bool,
+                              map_owned: bool = False, proposed: int = 0) -> Tuple[List[str], Dict[str, Any]]:
     """FW8: the conditions under which tonight's read may NOT replace the stored tiers `old` (stored + carried).
     ([], {}) = a COMPLETE, successful read: the event's own page read and not degraded, the page identifies the event, the
     fee walk complete (`partial_read` False), every stored tier's page read tonight (_evidence_page_read), >= 1 tier kept and
@@ -1712,9 +1713,15 @@ def _stored_tiers_unconfirmed(old: List[Dict[str, Any]], kept: List[Dict[str, An
     evidence_page_not_read, stored_price_still_on_page (+ `stored_price_still_on_page_labels`, the tier labels)."""
     why: List[str] = []
     n: Dict[str, Any] = {}
+    # Pricing fix (Dec 2026), `map_owned`: a COMPLETE read of the place the source's pricing map names is the authority on
+    # that event's prices. It may empty the stored set (the map names no prices / the mapped place shows none - but never
+    # when it proposed prices the contract then refused), and stored prices it no longer reads are replaced even when they
+    # came from a page it does not read (remediator sub-pages) or are still printed somewhere on tonight's pages (FW10:
+    # cancellation fees and other non-ticket amounts stay printed). Page read, event identified, partial read and unsure
+    # refusals still keep the stored set.
     if purge_only:
         why.append("purge_only")
-    elif not kept:
+    elif not kept and not (map_owned and proposed == 0):
         why.append("empty_kept_set")
     miss = [code for _t, code, _d in rejected if code in _UNSURE_REFUSAL_CODES]
     if miss:
@@ -1726,11 +1733,11 @@ def _stored_tiers_unconfirmed(old: List[Dict[str, Any]], kept: List[Dict[str, An
         why.append("page_not_read")
     elif not ctx.identifies_event(conf.get("conference_name")):
         why.append("event_not_identified")
-    unread = sum(1 for x in old if not _evidence_page_read(x, conf, ctx, partial_read))
+    unread = 0 if map_owned else sum(1 for x in old if not _evidence_page_read(x, conf, ctx, partial_read))
     if unread:
         why.append("evidence_page_not_read")
         n["evidence_page_not_read"] = unread
-    if not why:
+    if not why and not map_owned:
         shown = _stored_prices_still_on_page(old, kept, rejected, conf, ctx)
         if shown:
             why.append(STORED_PRICE_STILL_ON_PAGE)
@@ -1743,7 +1750,7 @@ def _stored_tiers_unconfirmed(old: List[Dict[str, Any]], kept: List[Dict[str, An
 
 def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=None, conf: Optional[Dict[str, Any]] = None,
                           carried: Optional[List[Dict[str, Any]]] = None, purge_only: bool = False,
-                          partial_read: bool = False) -> Dict[str, int]:
+                          partial_read: bool = False, map_owned: bool = False) -> Dict[str, int]:
     """Contract-on tier write of the scraper. FW8 owner rule 2026-12-09 (supersedes the FW5 / FW6 / FW7 / FW7b stored-tier
     rules): NEW values are saved only when they pass the contract; STORED values are never removed because a run could not
     confirm them. check_tiers runs BEFORE anything is deleted; refused proposals are always copied (old_value NULL).
@@ -1766,6 +1773,8 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
     `carried`: stored tiers of replaced course sessions (replace_course_sessions; already copied `session_replaced` and
     gone with their session by the cascade). They count as stored: on (c) they are re-inserted unchanged on their new
     session; on (b) they are replaced. Deletes only the copied ids (S-M5).
+    `map_owned` (pricing fix, Dec 2026): the tiers come from a COMPLETE pricing-step read of a source on PRICING_MAP_SOURCES;
+    see _stored_tiers_unconfirmed for what that relaxes.
     Returns counts {kept, kept_stored, removed, refused, identical, unconfirmed}. OFF: the old delete + insert."""
     tiers = list(tiers or [])
     carried = list(carried or [])
@@ -1801,7 +1810,8 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
             supabase.table("pricing_tiers").insert(rows).execute()
         return {"kept": len(kept), "kept_stored": 0, "removed": 0, "refused": len(rejected), "identical": 0,
                 "unconfirmed": 0}
-    why, counts = _stored_tiers_unconfirmed(old, kept, rejected, conf, ctx, purge_only, partial_read)
+    why, counts = _stored_tiers_unconfirmed(old, kept, rejected, conf, ctx, purge_only, partial_read,
+                                            map_owned=map_owned, proposed=len(tiers))
     if why:
         # (c) the read was not complete or the check was unsure: the stored tiers stay exactly as they are
         quarantine.record(supabase, copies)

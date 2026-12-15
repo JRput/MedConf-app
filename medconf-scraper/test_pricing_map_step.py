@@ -106,3 +106,43 @@ def test_page_data_offers():
 def test_never_raises():
     res = read_prices(PricingMap(location="page"), None, "https://x.org/c")
     assert not res.complete
+
+
+# ---- save rule (database.replace_pricing_tiers, map_owned) ----
+from test_fw8_stored_rule import _run, _st, _page, now, removed, unchanged, flags  # noqa: E402
+from test_fw5_review_fixes import URL, on, tier  # noqa: E402,F401
+import database  # noqa: E402
+
+
+def test_map_owned_empty_complete_read_removes_with_a_copy(monkeypatch, on):
+    """the map says there are no prices on the event's own site: the stored (remediator-found) prices go, copied first"""
+    stored = [_st("Delegate", 250, 7, evidence_url=URL + "/other", evidence_identity="strong")]
+    sb, res = _run(monkeypatch, stored, proposals=[], map_owned=True)
+    assert now(sb) == [] and removed(sb) == {"Delegate": database.REPLACED_BY_CONTRACT}
+
+
+def test_map_owned_does_not_keep_a_wrong_price_still_printed_on_the_page(monkeypatch, on):
+    """ACEP-type: a stored cancellation fee is still printed on the page; the map's read replaces it (FW10 keeps it otherwise)"""
+    stored = [_st("Full rate", 600, 7), _st("Non-sponsors industry rate", 360, 8)]
+    page = _page("Full rate for Drs with CCT: £600", "Non-sponsors industry rate: £360")
+    sb, _ = _run(monkeypatch, stored, proposals=[tier("Full rate for Drs with CCT", 600)], corpus=[page], map_owned=True)
+    assert now(sb) == [("Full rate for Drs with CCT", 600.0)]
+
+
+def test_map_owned_still_keeps_on_an_incomplete_read(monkeypatch, on):
+    stored = [_st("Delegate", 250, 7)]
+    sb, _ = _run(monkeypatch, stored, proposals=[], map_owned=True, partial_read=True)
+    assert unchanged(sb, stored)
+
+
+def test_map_owned_keeps_when_every_proposal_was_refused(monkeypatch, on):
+    """the step proposed prices and the contract refused them all: never an empty set from that"""
+    stored = [_st("Delegate", 250, 7)]
+    sb, _ = _run(monkeypatch, stored, proposals=[tier("Hotel room per night", 120)], map_owned=True)
+    assert now(sb) == [("Delegate", 250.0)]
+
+
+def test_without_map_owned_the_old_rule_holds(monkeypatch, on):
+    stored = [_st("Delegate", 250, 7)]
+    sb, _ = _run(monkeypatch, stored, proposals=[])
+    assert unchanged(sb, stored)

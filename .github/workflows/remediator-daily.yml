@@ -281,8 +281,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
-          PRICING_MAP_SOURCES: ${{ vars.PRICING_MAP_SOURCES }}
-          PRICING_COMPARE_SOURCES: ${{ vars.PRICING_COMPARE_SOURCES }}
           # Holding-table (data_quarantine) copies made during the trial period are kept 90 days, so they outlive the owner's review.
           QUARANTINE_DAYS: '90'
         run: python -m remediator --source 1000
@@ -322,8 +320,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
-          PRICING_MAP_SOURCES: ${{ vars.PRICING_MAP_SOURCES }}
-          PRICING_COMPARE_SOURCES: ${{ vars.PRICING_COMPARE_SOURCES }}
         run: python tools/description_fact_check.py --apply --examples 0
 
   # Code-only description safety net (owner update 3, ticket E4, 2026-12-06): every live description is checked with the same positive
@@ -363,6 +359,4 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
-          PRICING_MAP_SOURCES: ${{ vars.PRICING_MAP_SOURCES }}
-          PRICING_COMPARE_SOURCES: ${{ vars.PRICING_COMPARE_SOURCES }}
         run: python tools/description_safety_net.py --apply

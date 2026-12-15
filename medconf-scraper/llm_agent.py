@@ -1685,6 +1685,7 @@ class AgentLoop:
                 return
             if res.complete:
                 merged["pricing_tiers"] = res.tiers
+                merged["_pricing_map_complete"] = True       # scraper.py: this read may replace / empty the stored set
                 for p in res.pages:
                     if captured is not None:
                         captured.append(p)

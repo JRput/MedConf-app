@@ -285,8 +285,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
-          PRICING_MAP_SOURCES: ${{ vars.PRICING_MAP_SOURCES }}
-          PRICING_COMPARE_SOURCES: ${{ vars.PRICING_COMPARE_SOURCES }}
         run: python coverage_report.py
 
       - name: Save coverage reports
@@ -441,8 +439,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
-          PRICING_MAP_SOURCES: ${{ vars.PRICING_MAP_SOURCES }}
-          PRICING_COMPARE_SOURCES: ${{ vars.PRICING_COMPARE_SOURCES }}
         run: python source_health_report.py
 
       - name: Purge expired quarantine rows
