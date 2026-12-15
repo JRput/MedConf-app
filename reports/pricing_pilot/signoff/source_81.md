@@ -2,15 +2,15 @@
 
 Checked 2026-12-15 on the live site, 10 live events (read-only).
 
-Map: location `subpage`, section `Ticket types and fees`, layout `table`.
+Map: location `subpage`, layout `table`.
 
 | Verdict | Count |
 | --- | --- |
-| same | 14 |
-| new | 145 |
+| same | 5 |
+| new | 96 |
 | changed | 0 |
-| gone | 48 |
-| incomplete events | 5 |
+| gone | 36 |
+| incomplete events | 7 |
 
 ## 6th International Conference of the European Hidradenitis Suppurativa Foundation (EHSF) e.V. (2027-02-03)
 
@@ -18,7 +18,7 @@ Map: location `subpage`, section `Ticket types and fees`, layout `table`.
 
 No prices stored and none read.
 
-Notes: section 'Ticket types and fees' not found on https://ehsf-conference.com/registration/; booking link not found on the event page
+Notes: no prices parsed at the mapped subpage; stored prices kept; booking link not found on the event page
 
 ## 7th World Congress of Dermoscopy (2027-05-12)
 
@@ -26,7 +26,7 @@ Notes: section 'Ticket types and fees' not found on https://ehsf-conference.com/
 
 No prices stored and none read.
 
-Notes: section 'Ticket types and fees' not found on https://www.ids-wcd2027.com/registration/; no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2
+Notes: no prices parsed at the mapped subpage; stored prices kept; no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2
 
 ## 26th ESPD Congress (2027-05-13)
 
@@ -53,7 +53,7 @@ Notes: section 'Ticket types and fees' not found on https://www.ids-wcd2027.com/
 | Registration Fees · Accompanying Person**** · Standard Registration |  | EUR 60.00 | new |
 | Registration Fees · Accompanying Person**** · Onsite Registration |  | EUR 70.00 | new |
 
-Notes: section 'Ticket types and fees' not found on https://www.espd.info/espd2027/registration/; read 18 price(s) from booking page https://www.espd.info/espd2027/espd2027_registration_guidelines (title words 2/3)
+Notes: no prices parsed at the mapped subpage; stored prices kept; read 18 price(s) from booking page https://www.espd.info/espd2027/espd2027_registration_guidelines (title words 2/3)
 
 ## 8th World Psoriasis & Psoriatic Arthritis Conference (2027-05-20)
 
@@ -78,45 +78,30 @@ Notes: fee page https://www.ifpa-pso.com/ifpa-conference-2027/registration/ redi
 
 ## EADV Symposium 2027 (2027-05-20)
 
-[event page](https://eadv.org/symposium/) - read complete
+[event page](https://eadv.org/symposium/) - read incomplete: stored prices kept
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| EADV Member · Early Bird | EUR 300.00 | EUR 300.00 | same |
-| EADV Member · Mid Rate | EUR 450.00 | EUR 450.00 | same |
-| EADV Member · Full Rate | EUR 500.00 | EUR 500.00 | same |
-| EADV Junior Fellow Member EADV Senior Member · Early Bird |  | EUR 150.00 | new |
-| EADV Junior Fellow Member EADV Senior Member · Mid Rate |  | EUR 225.00 | new |
-| EADV Junior Fellow Member EADV Senior Member · Full Rate |  | EUR 250.00 | new |
-| EADV Student Member EADV Resident Member EADV Nurse Member · Early Bird |  | EUR 80.00 | new |
-| EADV Student Member EADV Resident Member EADV Nurse Member · Mid Rate |  | EUR 80.00 | new |
-| EADV Student Member EADV Resident Member EADV Nurse Member · Full Rate |  | EUR 80.00 | new |
-| Non Member (DELEGATE) · Early Bird | EUR 900.00 | EUR 900.00 | same |
-| Non Member (DELEGATE) · Mid Rate | EUR 1,350.00 | EUR 1,350.00 | same |
-| Non Member (DELEGATE) · Full Rate | EUR 1,500.00 | EUR 1,500.00 | same |
-| Non Member (INDUSTRY) · Early Bird | EUR 900.00 | EUR 900.00 | same |
-| Non Member (INDUSTRY) · Mid Rate | EUR 1,350.00 | EUR 1,350.00 | same |
-| Non Member (INDUSTRY) · Full Rate | EUR 1,500.00 | EUR 1,500.00 | same |
-| Nurse · Early Bird |  | EUR 150.00 | new |
-| Nurse · Mid Rate |  | EUR 250.00 | new |
-| Nurse · Full Rate |  | EUR 350.00 | new |
-| EADV Member · Early Bird |  | EUR 150.00 | new |
-| EADV Member · Mid Rate |  | EUR 225.00 | new |
-| EADV Member · Full Rate |  | EUR 250.00 | new |
-| Non Member (DELEGATE) Non Member (INDUSTRY) · Early Bird |  | EUR 300.00 | new |
-| Non Member (DELEGATE) Non Member (INDUSTRY) · Mid Rate |  | EUR 450.00 | new |
-| Non Member (DELEGATE) Non Member (INDUSTRY) · Full Rate |  | EUR 500.00 | new |
-| EADV Senior Member · EARLY BIRD | EUR 150.00 |  | gone |
-| EADV Senior Member · MID Rate | EUR 225.00 |  | gone |
-| EADV Senior Member · Full Rate | EUR 250.00 |  | gone |
-| EADV Student MemberEADV Resident MemberEADV Nurse Member · EARLY BIRD | EUR 80.00 |  | gone |
-| EADV Student MemberEADV Resident MemberEADV Nurse Member · MID Rate | EUR 80.00 |  | gone |
-| EADV Student MemberEADV Resident MemberEADV Nurse Member · Full Rate | EUR 80.00 |  | gone |
-| Non Member Nurse · EARLY BIRD | EUR 150.00 |  | gone |
-| Non Member Nurse · MID Rate | EUR 250.00 |  | gone |
-| Non Member Nurse · Full Rate | EUR 350.00 |  | gone |
+| EADV Member · EARLY BIRD | EUR 300.00 | (kept) | kept |
+| EADV Member · MID Rate | EUR 450.00 | (kept) | kept |
+| EADV Member · Full Rate | EUR 500.00 | (kept) | kept |
+| EADV Senior Member · EARLY BIRD | EUR 150.00 | (kept) | kept |
+| EADV Senior Member · MID Rate | EUR 225.00 | (kept) | kept |
+| EADV Senior Member · Full Rate | EUR 250.00 | (kept) | kept |
+| EADV Student MemberEADV Resident MemberEADV Nurse Member · EARLY BIRD | EUR 80.00 | (kept) | kept |
+| EADV Student MemberEADV Resident MemberEADV Nurse Member · MID Rate | EUR 80.00 | (kept) | kept |
+| EADV Student MemberEADV Resident MemberEADV Nurse Member · Full Rate | EUR 80.00 | (kept) | kept |
+| Non Member (DELEGATE) · EARLY BIRD | EUR 900.00 | (kept) | kept |
+| Non Member (DELEGATE) · MID Rate | EUR 1,350.00 | (kept) | kept |
+| Non Member (DELEGATE) · Full Rate | EUR 1,500.00 | (kept) | kept |
+| Non Member (INDUSTRY) · EARLY BIRD | EUR 900.00 | (kept) | kept |
+| Non Member (INDUSTRY) · MID Rate | EUR 1,350.00 | (kept) | kept |
+| Non Member (INDUSTRY) · Full Rate | EUR 1,500.00 | (kept) | kept |
+| Non Member Nurse · EARLY BIRD | EUR 150.00 | (kept) | kept |
+| Non Member Nurse · MID Rate | EUR 250.00 | (kept) | kept |
+| Non Member Nurse · Full Rate | EUR 350.00 | (kept) | kept |
 
-Notes: read 24 price(s) from subpage
+Notes: no prices parsed at the mapped subpage; stored prices kept; no prices parsed on booking page https://eadv.org/symposium/registration/
 
 ## 26th World Congress of Dermatology (2027-06-21)
 
@@ -224,53 +209,19 @@ Notes: fee page https://www.wcd2027guadalajara.org/registration/ redirected to h
 
 No prices stored and none read.
 
-Notes: section 'Ticket types and fees' not found on https://esdrmeeting.org/registration/; no prices parsed on booking page https://esdrmeeting.org/registration/
+Notes: no prices parsed at the mapped subpage; stored prices kept; no prices parsed on booking page https://esdrmeeting.org/registration/
 
 ## EADV Congress 2027 (2027-09-22)
 
-[event page](https://eadv.org/congress/) - read complete
+[event page](https://eadv.org/congress/) - read incomplete: stored prices kept
 
 | Price | Stored now | New way | Verdict |
 | --- | --- | --- | --- |
-| EADV Member · Early Bird |  | EUR 465.00 | new |
-| EADV Member · Mid Rate |  | EUR 580.00 | new |
-| EADV Member · Full Rate |  | EUR 700.00 | new |
-| EADV Junior Fellow Member EADV Senior Member · Early Bird |  | EUR 200.00 | new |
-| EADV Junior Fellow Member EADV Senior Member · Mid Rate |  | EUR 250.00 | new |
-| EADV Junior Fellow Member EADV Senior Member · Full Rate |  | EUR 300.00 | new |
-| EADV Student Member EADV Resident Member EADV Nurse Member · Early Bird |  | EUR 80.00 | new |
-| EADV Student Member EADV Resident Member EADV Nurse Member · Mid Rate |  | EUR 80.00 | new |
-| EADV Student Member EADV Resident Member EADV Nurse Member · Full Rate |  | EUR 80.00 | new |
-| Non Member (DELEGATE) · Early Bird |  | EUR 1,400.00 | new |
-| Non Member (DELEGATE) · Mid Rate |  | EUR 1,740.00 | new |
-| Non Member (DELEGATE) · Full Rate |  | EUR 2,085.00 | new |
-| Non Member (INDUSTRY) · Early Bird |  | EUR 1,400.00 | new |
-| Non Member (INDUSTRY) · Mid Rate |  | EUR 1,740.00 | new |
-| Non Member (INDUSTRY) · Full Rate |  | EUR 2,085.00 | new |
-| Nurse · Early Bird |  | EUR 200.00 | new |
-| Nurse · Mid Rate |  | EUR 300.00 | new |
-| Nurse · Full Rate |  | EUR 400.00 | new |
-| EADV Member · Early Bird |  | EUR 225.00 | new |
-| EADV Member · Mid Rate |  | EUR 275.00 | new |
-| EADV Member · Full Rate |  | EUR 335.00 | new |
-| Non Member (DELEGATE) Non Member (INDUSTRY) · Early Bird |  | EUR 465.00 | new |
-| Non Member (DELEGATE) Non Member (INDUSTRY) · Mid Rate |  | EUR 580.00 | new |
-| Non Member (DELEGATE) Non Member (INDUSTRY) · Full Rate |  | EUR 700.00 | new |
-| EADV Member · Early Bird |  | EUR 250.00 | new |
-| EADV Member · Full Rate |  | EUR 400.00 | new |
-| EADV Junior Fellow Member EADV Senior Member · Early Bird |  | EUR 125.00 | new |
-| EADV Junior Fellow Member EADV Senior Member · Full Rate |  | EUR 200.00 | new |
-| Non Member (DELEGATE) · Early Bird |  | EUR 750.00 | new |
-| Non Member (DELEGATE) · Full Rate |  | EUR 1,200.00 | new |
-| Non Member (INDUSTRY) · Early Bird |  | EUR 750.00 | new |
-| Non Member (INDUSTRY) · Full Rate |  | EUR 1,200.00 | new |
-| Non Member Nurse · Early Bird |  | EUR 130.00 | new |
-| Non Member Nurse · Full Rate |  | EUR 250.00 | new |
-| 1-day ticket includes | EUR 400.00 |  | gone |
-| Virtual Ticket includes | EUR 700.00 |  | gone |
-| EADV Nurse Member | EUR 80.00 |  | gone |
+| 1-day ticket includes | EUR 400.00 | (kept) | kept |
+| Virtual Ticket includes | EUR 700.00 | (kept) | kept |
+| EADV Nurse Member | EUR 80.00 | (kept) | kept |
 
-Notes: read 34 price(s) from subpage
+Notes: no prices parsed at the mapped subpage; stored prices kept; no prices parsed on booking page https://eadv.org/congress/registration/
 
 ## 11th International Congress: Psoriasis from Gene to Clinic (2027-12-02)
 
@@ -307,7 +258,7 @@ Notes: read 34 price(s) from subpage
 | Pharmaceutical Rep ***	£695	£795 | GBP 895.00 |  | gone |
 | Non-Sponsoring Pharmaceutical Rep	£795	£895 | GBP 995.00 |  | gone |
 
-Notes: section 'Ticket types and fees' not found on https://psoriasisg2c.com/registration/; read 24 price(s) from booking page https://psoriasisg2c.com/registration/ (title words 4/5)
+Notes: read 24 price(s) from subpage
 
 ## 4th World Congress on Rare Skin Diseases (2028-04-05)
 
