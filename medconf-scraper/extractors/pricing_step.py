@@ -624,13 +624,15 @@ def _finish(tiers: List[dict], pmap: PricingMap, url: str, identity: str) -> Lis
 
 
 def read_prices(pmap: PricingMap, page_html: Optional[str], page_url: str,
-                fetch: Optional[Callable[[str], Optional[str]]] = None, event: Optional[dict] = None) -> PriceRead:
-    """`event` (conference_name, start_date, end_date) is needed only to accept an outside booking page."""
+                fetch: Optional[Callable[[str], Optional[str]]] = None, event: Optional[dict] = None,
+                render: Optional[Callable[[str], Optional[tuple]]] = None) -> PriceRead:
+    """`event` (conference_name, start_date, end_date) is needed only to accept an outside booking page. `render`
+    (url -> (final_url, html) loaded in a real browser) is used only for booking pages of a map with booking_render."""
     res = PriceRead(location=getattr(pmap, "location", "?"), event=dict(event or {}))
     try:
         _read(pmap, page_html or "", page_url or "", fetch or _default_fetch, res)
         if not res.complete and (pmap.booking_link_texts or pmap.location == "booking_page") and page_html:
-            _read_booking(pmap, page_html, page_url or "", fetch or _default_fetch, res, event or {})
+            _read_booking(pmap, page_html, page_url or "", fetch or _default_fetch, res, event or {}, render)
         return res
     except ImageReadFailed as e:
         res.tiers, res.complete, res.pages = [], False, []
@@ -766,9 +768,12 @@ def _num(v) -> Optional[float]:
     return f if f >= 0 else None
 
 
-def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, event: dict) -> None:
+def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, event: dict, render=None) -> None:
     """Prices on an outside booking page that the event page links to with one of the map's link texts. Accepted
-    only when the page names this event; read as fee tables, then 'label: amount' lines. Never raises (caller)."""
+    only when the page names this event; read as fee tables, then 'label: amount' lines, then the page's event data.
+    `render` (url -> (final_url, html) from a real browser) is tried when the map says its booking pages need one and the
+    plain fetch failed or showed no prices (RCPath's own booking pages fill their prices in with JavaScript; some
+    organisers' sites refuse plain downloads). Never raises (caller)."""
     target = _booking_link(pmap, html, url)
     if not target:
         res.notes.append("booking link not found on the event page")
@@ -776,26 +781,50 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
     if not event.get("conference_name"):
         res.notes.append(f"booking page {target}: event details not given; not read")
         return
-    if fetch is _default_fetch:
+    production = fetch is _default_fetch
+    if production:
         ok, why = _safe_address(target)
         if not ok:
             res.notes.append(f"booking page {target} refused ({why})")
             return
     got = fetch(target)
     got = None if got == NOT_FOUND else got
+    if got and _booking_body(pmap, url, target, got, res, event, production):
+        return
+    if pmap.booking_render and render is not None:
+        try:
+            import robots_gate
+            if not robots_gate.allowed(target):
+                res.notes.append(f"booking page {target}: robots.txt disallows it")
+                return
+        except Exception:  # noqa: BLE001
+            return
+        try:
+            rendered = render(target)
+        except Exception as e:  # noqa: BLE001
+            rendered = None
+            res.notes.append(f"booking page {target}: browser load failed ({type(e).__name__})")
+        if rendered and _booking_body(pmap, url, target, rendered, res, event, production, how="browser"):
+            return
+    if not got:
+        res.notes.append(f"booking page {target} could not be read")
+
+
+def _booking_body(pmap: PricingMap, url: str, target: str, got, res: PriceRead, event: dict, production: bool,
+                  how: str = "plain fetch") -> bool:
+    """True when this copy of the booking page gave prices (res filled); False leaves res for another try."""
     final, body = got if isinstance(got, tuple) else (target, got)
     if not body:
-        res.notes.append(f"booking page {target} could not be read")
-        return
+        return False
     if not _booking_host_ok(pmap, final):
         res.notes.append(f"booking page {target} moved to {final}, a site this map does not allow; not used")
-        return
-    if fetch is _default_fetch and not _safe_address(final)[0]:
+        return False
+    if production and not _safe_address(final)[0]:
         res.notes.append(f"booking page {target} moved to an internal address; not used")
-        return
+        return False
     if _is_challenge(body):
-        res.notes.append(f"booking page {final} is a bot check, not the page; stored prices kept")
-        return
+        res.notes.append(f"booking page {final} is a bot check ({how}); not used")
+        return False
     import evidence as _ev
     text = _ev.text_from_html(body)
     try:
@@ -805,29 +834,63 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
         verdict, why = page_identity(row, final, body, text, own=())
         if verdict == REJECTED:
             res.notes.append(f"booking page {final} is about another event ({why}); not used")
-            return
+            return False
     except Exception as e:  # noqa: BLE001 - identity check unavailable: refuse
         res.notes.append(f"booking page {final}: identity check failed ({type(e).__name__}); not used")
-        return
+        return False
     ok, why = (True, "a page under the event page") if _under_page(final, url) else _names_event(event, text)
     if not ok:
         res.notes.append(f"booking page {final} does not name this event ({why}); not used")
-        return
+        return False
     part = _drop_hidden(body)
     raw = (_tables(_apply_currency_marks(part, pmap), pmap) or _lines(_apply_currency_marks(part, pmap), pmap)
            or _jsonld_offers(body, pmap, event)
            or _image_tiers(part, final, pmap, _VISION[0]) or _ai_tiers(part, pmap, res, _AI[0]))
     tiers = _finish(raw, pmap, final, "strong")
     if not tiers:
-        res.notes.append(f"no prices parsed on booking page {final}")
-        return
+        res.notes.append(f"no prices parsed on booking page {final} ({how})")
+        return False
     res.tiers, res.complete, res.location = tiers, True, "booking_page"
     res.pages.append(_ev.CapturedPage(url=final, text=text, html=body))
     if any(t.get("_from_jsonld") for t in tiers):
         # the event data the prices came from, as the contract's structured evidence (amount + priceCurrency)
         blobs = re.findall(r"(?is)<script[^>]*application/ld\+json[^>]*>(.*?)</script>", body)
         res.pages.append(_ev.CapturedPage(url=final, text="\n".join(b.strip() for b in blobs), kind="structured"))
-    res.notes.append(f"read {len(tiers)} price(s) from booking page {final} ({why})")
+    res.notes.append(f"read {len(tiers)} price(s) from booking page {final} ({why}; {how})")
+    return True
+
+
+def browser_render(page, wait_s: float = 8.0) -> Callable[[str], Optional[tuple]]:
+    """A `render` for read_prices: loads the URL in a fresh browser context beside `page` (never navigates `page`
+    itself) and returns (final_url, html) once the body stops changing, or None."""
+    def render(url: str) -> Optional[tuple]:
+        ctx = p = None
+        try:
+            import time
+            from extractors import http_fetch
+            ctx = page.context.browser.new_context(user_agent=getattr(http_fetch, "DEFAULT_USER_AGENT", None))
+            p = ctx.new_page()
+            p.set_default_timeout(int(FETCH_TIMEOUT_S * 1000))
+            p.goto(url, wait_until="load", timeout=int(FETCH_TIMEOUT_S * 1000))
+            last, end = "", time.monotonic() + wait_s
+            while time.monotonic() < end:
+                body = p.content()
+                if body == last:
+                    break
+                last = body
+                p.wait_for_timeout(1000)
+            return (p.url, last[:2_000_000]) if last else None
+        except Exception as e:  # noqa: BLE001
+            logger.info(f"  pricing step: browser load of {url} failed: {type(e).__name__}")
+            return None
+        finally:
+            for x in (p, ctx):
+                try:
+                    if x is not None:
+                        x.close()
+                except Exception:  # noqa: BLE001
+                    pass
+    return render
 
 
 def _evidence_page(url: str, html: str, pmap: PricingMap):

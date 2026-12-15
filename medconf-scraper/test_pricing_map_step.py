@@ -775,3 +775,26 @@ def test_production_booking_fetch_refuses_internal_addresses(monkeypatch):
     page = '<a href="http://127.0.0.1/admin">Book Now</a>'
     res = read_prices(pm, page, "https://www.rcpath.org/event/x.html", event={"conference_name": "Course"})
     assert not res.complete and any("refused (ip literal)" in n for n in res.notes)
+
+
+def test_booking_page_is_loaded_in_a_browser_when_the_plain_fetch_shows_no_prices(monkeypatch):
+    monkeypatch.setattr("robots_gate.allowed", lambda u: True)
+    pm = PricingMap(location="booking_page", booking_link_texts=("book now",), booking_hosts=("rcpath.org",),
+                    booking_render=True)
+    page = '<a href="https://www.rcpath.org/profession/conferences/events/event-booking-page.mevt-2.html">Book Now</a>'
+    shell = "<html><h1>Medical Examiner Virtual Training</h1><div id='app'></div></html>"
+    filled = "<html><h1>Medical Examiner Virtual Training</h1><p>Delegate fee: £135</p></html>"
+    seen = []
+    res = read_prices(pm, page, "https://www.rcpath.org/event/mevt-2.html", fetch=lambda u: (u, shell),
+                      event={"conference_name": "Medical Examiner Virtual Training"},
+                      render=lambda u: (seen.append(u), (u, filled))[1])
+    assert res.complete and [(t["tier_label"], t["price_gbp"]) for t in res.tiers] == [("Delegate fee", 135.0)], res.notes
+    assert seen and any("(plain fetch)" in n for n in res.notes) and any("browser" in n for n in res.notes)
+
+
+def test_browser_is_not_used_without_the_map_setting():
+    pm = PricingMap(location="booking_page", booking_link_texts=("book now",))
+    page = '<a href="https://www.rcpath.org/x.html">Book Now</a>'
+    res = read_prices(pm, page, "https://www.rcpath.org/event/x.html", fetch=lambda u: None,
+                      event={"conference_name": "X course"}, render=lambda u: pytest.fail("browser used"))
+    assert not res.complete

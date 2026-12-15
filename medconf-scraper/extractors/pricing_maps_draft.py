@@ -97,7 +97,11 @@ PRICING_MAPS = {
                    # Rai 15 Dec: most events print no fee; "Book Now" goes to Eventbrite (ticket data in the page's
                    # event data) or RCPath's own booking pages - read those two only (Zoom / forms carry no prices)
                    booking_link_texts=("book now",),
-                   booking_hosts=("eventbrite.co.uk", "eventbrite.com", "rcpath.org"),
+                   # Rai 15 Dec 22:57: also the organisers' and societies' sites that publish fees (survey of 40 events)
+                   booking_hosts=("eventbrite.co.uk", "eventbrite.com", "rcpath.org", "hartleytaylor.co.uk",
+                                  "collaborativeconferences.co.uk", "baup.org.uk", "rstmh.org", "bns.org.uk",
+                                  "bsac.org.uk", "festivalofgenomics.com"),
+                   booking_render=True,       # RCPath's own booking pages and several organisers need a browser
                    notes="label: £N lines inside a nested hidden accordion; some pages say 'Registration fees'"),
 
     # ALSG (24). One page per course type = a session table (date / location / centre / apply / phone / notes).

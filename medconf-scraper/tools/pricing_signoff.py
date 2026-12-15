@@ -74,7 +74,7 @@ def main() -> int:
 
     from database import supabase
     from extractors.pricing_maps import MAPS
-    from extractors.pricing_step import read_prices
+    from extractors.pricing_step import read_prices, browser_render
     pmap = MAPS.get(a.source)
     if pmap is None:
         print(f"source {a.source} has no pricing map in extractors/pricing_maps.py")
@@ -96,7 +96,8 @@ def main() -> int:
         for c in confs:
             url = c.get("source_url")
             html = render(url, page) if url else None
-            res = read_prices(pmap, html, url or "", event=c)
+            res = read_prices(pmap, html, url or "", event=c,
+                              render=browser_render(page) if pmap.booking_render else None)
             stored = tiers.get(c["id"], [])
             if res.complete:
                 rows = compare(stored, res.tiers)

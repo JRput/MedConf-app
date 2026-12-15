@@ -1677,11 +1677,13 @@ class AgentLoop:
         if not mode:
             return
         try:
-            from extractors.pricing_step import read_prices
+            from extractors.pricing_step import read_prices, browser_render
             from extractors.pricing_maps import map_for
             pmap = map_for((getattr(self, "source", None) or {}).get("id"), self.extractor)
+            bpage = getattr(getattr(self, "browser", None), "page", None)
             res = read_prices(pmap, page_html, page_url or url,
-                              event={k: merged.get(k) for k in ("conference_name", "start_date", "end_date")})
+                              event={k: merged.get(k) for k in ("conference_name", "start_date", "end_date")},
+                              render=browser_render(bpage) if (bpage is not None and pmap.booking_render) else None)
             old = [dict(t) for t in (merged.get("pricing_tiers") or []) if isinstance(t, dict)]
             info = {"mode": mode, **res.summary(),
                     "new": [(t.get("tier_label"), t.get("price_gbp"), t.get("currency")) for t in res.tiers],

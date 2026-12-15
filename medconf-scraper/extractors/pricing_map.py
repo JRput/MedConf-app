@@ -52,6 +52,9 @@ class PricingMap:
     # the only booking sites this map may read (host or its subdomains, e.g. "eventbrite.co.uk"); empty = any site that
     # names the event. Production fetches also refuse internal / private addresses
     booking_hosts: Tuple[str, ...] = ()
+    # the booking pages fill their prices in with JavaScript or refuse plain downloads: when the plain fetch gives no
+    # prices, load the page in a real browser (only where the caller has one: the nightly scrape and the sign-off tool)
+    booking_render: bool = False
     # fee tables published as PICTURES: when the mapped place has no text prices, its fee images are read by the vision
     # model (location='image' means the same on the event page). Only images inside the mapped place are sent.
     images: bool = False
