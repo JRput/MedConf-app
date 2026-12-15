@@ -707,3 +707,17 @@ def test_column_header_rule_is_only_for_map_pages():
     import evidence as ev
     t = ev.EvidenceText("https://x.org/e", "own_page", "page", _COLS)
     assert not ev.find_all("fee", 2500.0, [t], label_hint="Late registration · ESMO Members", currency="ZAR")
+
+
+def test_ai_tidy_drops_repeats_and_sentence_labels():
+    from extractors.pricing_step import _ai_tidy
+    t = lambda label, amt: {"tier_label": label, "price_gbp": amt, "currency": "EUR"}
+    out, removed = _ai_tidy([
+        t("EADV Member · Early", 300.0), t("Symposium ticket · EADV Member · Early", 300.0),
+        t("EADV Member · Late", 450.0),                                   # no longer twin: kept
+        t("Students · Applicants must include a copy of student ID", 235.0),
+        t("Applicants must include a copy of student ID.", 99.0),
+        t("Symposium ticket · EADV Member · Early", 300.0)])
+    assert [(x["tier_label"], x["price_gbp"]) for x in out] == [
+        ("Symposium ticket · EADV Member · Early", 300.0), ("EADV Member · Late", 450.0), ("Students", 235.0)]
+    assert removed == 3

@@ -518,8 +518,36 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
         out.append({"tier_label": label[:120], "price_gbp": found[0].amount, "currency": cur,
                     "is_early_bird": bool(re.search(r"(?i)early", label)), "early_bird_deadline": dl,
                     "_from_ai": True})
-    res.notes.append(f"ai reader: {len(out)} price(s) kept, {dropped} dropped by the on-page checks")
+    out, tidied = _ai_tidy(out)
+    res.notes.append(f"ai reader: {len(out)} price(s) kept, {dropped} dropped by the on-page checks"
+                     + (f", {tidied} repeat(s) removed" if tidied else ""))
     return out
+
+
+_SENTENCE_RX = re.compile(r"(?i)[.!?;](?:\s|$)|\b(?:must|please|should|will|can|may|include|including|required)\b")
+
+
+def _ai_tidy(tiers: List[dict]) -> Tuple[List[dict], int]:
+    """AI labels as a reader expects them: a label part that is a sentence ("Applicants must include a copy of student
+    ID") is dropped (no part left: the price is dropped), and a price whose label parts are all inside a longer label
+    for the same amount is the same row read twice ("EADV Member · Early" beside "Symposium ticket · EADV Member · Early")."""
+    clean = []
+    for t in tiers:
+        parts = [p.strip() for p in str(t.get("tier_label") or "").split("·")]
+        parts = [p for p in parts if p and len(p.split()) <= 8 and not _SENTENCE_RX.search(p)]
+        if parts:
+            clean.append(dict(t, tier_label=" · ".join(parts)))
+    out, removed = [], len(tiers) - len(clean)
+    for t in clean:
+        mine = {p.lower() for p in t["tier_label"].split(" · ")}
+        longer = any(o is not t and o.get("price_gbp") == t.get("price_gbp") and o.get("currency") == t.get("currency")
+                     and mine < {p.lower() for p in o["tier_label"].split(" · ")} for o in clean)
+        if longer or any(o["tier_label"] == t["tier_label"] and o.get("price_gbp") == t.get("price_gbp")
+                         and o.get("currency") == t.get("currency") for o in out):
+            removed += 1
+            continue
+        out.append(t)
+    return out, removed
 
 
 def _raw(part: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
