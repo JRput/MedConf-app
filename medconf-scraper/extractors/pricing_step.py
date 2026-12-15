@@ -266,11 +266,25 @@ def _lines(html: str, pmap: PricingMap) -> List[dict]:
     return labelled_fee_tiers(_ev.text_from_html(html))
 
 
+_PAYLOAD_TABLE_RE = re.compile(r"(?is)<table\b.*?</table>")
+
+
+def _payload_tables(html: str) -> str:
+    """The fee tables a JavaScript site carries inside its page payload (e.g. ESMO's Nuxt data: the table HTML sits in a
+    script as an escaped string and is only drawn by JavaScript). Unescapes the string and returns its <table>s."""
+    decoded = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), html or "")
+    decoded = decoded.replace("\\n", " ").replace("\\t", " ").replace('\\"', '"').replace("\\/", "/")
+    return "\n".join(_PAYLOAD_TABLE_RE.findall(decoded))
+
+
 def _raw(part: str, pmap: PricingMap) -> List[dict]:
     if pmap.layout == "data":
         return _page_data(part, pmap)
     if pmap.layout == "lines":
         return _lines(part, pmap)
+    if pmap.layout == "payload_table":
+        # the drawn tables when the page was rendered; otherwise the same tables from the page's payload (never both)
+        return _tables(part, pmap, bool(pmap.section)) or _tables(_payload_tables(part), pmap, bool(pmap.section))
     return _tables(part, pmap, bool(pmap.section))
 
 

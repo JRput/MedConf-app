@@ -53,7 +53,7 @@ PRICING_MAPS = {
     # with dates in the header) + an "Other registration fees" table (badges, media: not tickets).
     # Preceptorships have no /registration page (404): application-based, registration + hotel included; their
     # "travel grant" EUR table is NOT a price.
-    17: PricingMap(location="subpage", url_patterns=("{url}/registration",), default_currency="EUR",
+    17: PricingMap(location="subpage", layout="payload_table", url_patterns=("{url}/registration",), default_currency="EUR",
                    ignore=_NON_TICKET, checked=CHECKED,
                    notes="preceptorships: no fee page (404) -> read incomplete, stored kept"),
 

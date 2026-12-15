@@ -265,3 +265,23 @@ def test_added_section_heading_never_becomes_part_of_a_label():
     html = ("<table><tr><td>Standard Fee</td><td>£145</td></tr><tr><td>RCPE Student Member</td><td>£0</td></tr></table>")
     labels = sorted(t["tier_label"] for t in _tables(html, pm, in_section=True))
     assert labels == ["RCPE Student Member", "Standard Fee"], labels
+
+
+@pytest.mark.parametrize("page,n", [("tat27", 18), ("sarc27", 27)])
+def test_esmo_fee_tables_are_read_from_the_page_payload_without_javascript(page, n):
+    # ESMO sign-off 2026-12-15: a plain fetch of /registration has no drawn <table>; the tables sit escaped in the Nuxt
+    # payload. Strip the drawn tables from the saved page: the step must read the same tiers from the payload alone.
+    import re as _re
+    url = {"tat27": "esmo-targeted-anticancer-therapies-congress-2027",
+           "sarc27": "esmo-sarcoma-and-rare-cancers-congress-2027"}[page]
+    reg = _re.sub(r"(?is)<table\b.*?</table>", "", (_PF / "17" / f"{page}_registration.html").read_text())
+    assert "<table" not in reg
+    from extractors.pricing_maps import MAPS
+    res = read_prices(MAPS[17], (_PF / "17" / f"{page}.html").read_text(),
+                      f"https://www.esmo.org/meeting-calendar/{url}", fetch=lambda u: (u, reg))
+    drawn = _pilot(17, f"https://www.esmo.org/meeting-calendar/{url}", f"{page}.html", f"{page}_registration.html")
+    assert res.complete and len(res.tiers) == n
+    # same tickets and prices; the drawn page adds its own heading ("Registration fees and deadlines") in front
+    strip = lambda l: l.split("Registration fees and deadlines · ", 1)[-1]
+    assert sorted((t["tier_label"], t["price_gbp"]) for t in res.tiers) == \
+        sorted((strip(t["tier_label"]), t["price_gbp"]) for t in drawn.tiers)
