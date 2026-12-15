@@ -28,3 +28,13 @@ The stored ESGO set is 59 prices and already holds BOTH the member and the non-m
 - RCPE 30: 73 same, 7 incomplete. EURETINA 86: 3 new (SFM 2027), 5 incomplete. ESGO 21: 48 new / 59 gone = same 48 prices relabelled "ESGO members" / "Non-members", 11 non-ticket rows dropped (owner wants these dropped).
 - ESMO 17: 90 same, 122 new, 115 gone, 29 incomplete. Summit Africa: all 16 ZAR prices in the right columns. Wrong: GU Asia "HKD 2, 230.00" (typo on ESMO's page) read as HKD 2.00 (twice); ADC course (1138) reads the travel reimbursement table (EUR 70 / 150) as tickets after the event-page fallback.
 - Owner switched on 86, 21, 30 at 19:35 (PRICING_MAP_SOURCES=86,21,30). ESMO, FICM, RCPath stay compare-only.
+
+## ESMO re-run on main eeed4f2 (19:50)
+
+40 events: 123 same, 87 new, 0 changed, 52 gone, 30 incomplete. 11 events read, all checked against the live pages:
+- Same prices: Immuno-Oncology, Targeted Therapies, Novel Therapies, Breast, Lung (Lung: 9 labels differ only in "ESMO/ IASLC" vs "ESMO / IASLC").
+- GU Asia: Member in Training now HKD 2,230 / 2,500 (stored had one garbled row). Other 15 same.
+- Summit Africa, HIV course Cape Town, Breast Preceptorship Cape Town: 16 ZAR prices each, all columns right (the two courses carry the Summit's fee table on their own pages). Nothing stored before.
+- Sarcoma: 27 prices exactly as ESMO's table; replaces 42 stored rows with wrong categories and two prices not on the page (EUR 50, 300).
+- ADC course: travel reimbursement no longer read; incomplete, stored kept.
+No wrong price and no wrong category found.
