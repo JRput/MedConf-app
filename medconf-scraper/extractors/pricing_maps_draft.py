@@ -17,7 +17,8 @@ CHECKED = "2026-12-15"
 
 # Labels that are never a ticket price on these sites (cancellation, name change, badges, hotel, grants ...).
 _NON_TICKET = ("cancellation", "name change", "handling", "spelling", "hotel", "accommodation", "dinner",
-               "membership", "travel grant", "badge", "third party media", "eligible amount")
+               "membership", "travel grant", "badge", "third party media", "eligible amount",
+               "reimbursement")   # ESMO courses: "Up to 100 km · Reimbursement per return trip" (travel refunds, not tickets)
 
 PRICING_MAPS = {
     # ACEP (59). The event page (/master-calendar/<slug>) carries no fees and does not link to the fee page.
