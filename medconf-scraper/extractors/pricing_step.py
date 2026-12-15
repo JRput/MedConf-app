@@ -425,9 +425,20 @@ PAGE TEXT:
 def _ai_call(prompt: str) -> str:
     import llm_client
     from vision import _client_get
+    # Thinking off, as llm_agent does: with it on, the model spends the whole token budget on reasoning and the
+    # reply comes back empty (finish_reason "length").
     resp = llm_client.chat_completion(_client_get(), chain="text", messages=[{"role": "user", "content": prompt}],
-                                      max_tokens=3000, temperature=0)
-    return resp.choices[0].message.content or ""
+                                      max_tokens=3000, temperature=0,
+                                      extra_body={"chat_template_kwargs": {"thinking": False}})
+    choice = resp.choices[0]
+    content = choice.message.content or ""
+    if not content.strip():
+        raise _AIEmptyReply(f"finish={getattr(choice, 'finish_reason', None)}")
+    return content
+
+
+class _AIEmptyReply(Exception):
+    """The model answered with no text (e.g. it ran out of tokens while thinking)."""
 
 
 def _squash(t: str) -> str:
@@ -453,8 +464,16 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
         prompt = _AI_PROMPT.format(event=f"{ev.get('conference_name') or '?'} ({ev.get('start_date') or 'date unknown'})",
                                    text=text[:AI_TEXT_LIMIT])
         raw = (ai_call or _ai_call)(prompt)
-        m = re.search(r"\{.*\}", raw or "", re.S)
-        items = (json.loads(m.group(0)).get("tiers") if m else None) or []
+        if not (raw or "").strip():
+            raise _AIEmptyReply("no text")
+        m = re.search(r"\{.*\}", raw, re.S)
+        if not m:
+            res.notes.append("ai reader failed: no JSON in the reply")
+            return []
+        items = json.loads(m.group(0)).get("tiers") or []
+    except _AIEmptyReply as e:
+        res.notes.append(f"ai reader failed: empty reply ({e})")
+        return []
     except Exception as e:  # noqa: BLE001
         res.notes.append(f"ai reader failed: {type(e).__name__}")
         return []

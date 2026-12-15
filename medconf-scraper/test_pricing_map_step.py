@@ -529,3 +529,32 @@ def test_ai_is_not_asked_without_the_map_setting(monkeypatch):
     page = '<html><body><p>The course costs £250 for members.</p></body></html>'
     res = read_prices(PricingMap(location="page"), page, "https://x.org/e")
     assert not res.complete
+
+
+def test_ai_empty_reply_is_reported_and_keeps_stored_prices(monkeypatch):
+    # Blind test 6: the model spent its whole budget thinking and answered with no text; that was logged as "0 kept".
+    from extractors import pricing_step as P
+    page = '<html><body><h2>Fees</h2><p>Members € 300</p></body></html>'
+    monkeypatch.setattr(P, "_AI", [lambda prompt: ""])
+    res = read_prices(_ai_map(), "<html></html>", "https://eadv.org/symposium", fetch=lambda u: (u, page))
+    assert not res.complete and not res.tiers
+    assert "ai reader failed: empty reply" in " ".join(res.notes)
+
+
+def test_ai_call_turns_thinking_off_and_flags_an_empty_reply(monkeypatch):
+    import types
+    import llm_client
+    import vision
+    from extractors import pricing_step as P
+    seen = {}
+
+    def fake(client, **kw):
+        seen.update(kw)
+        msg = types.SimpleNamespace(content=seen.get("reply", ""))
+        return types.SimpleNamespace(choices=[types.SimpleNamespace(message=msg, finish_reason="length")])
+
+    monkeypatch.setattr(llm_client, "chat_completion", fake)
+    monkeypatch.setattr(vision, "_client_get", lambda: None)
+    with pytest.raises(P._AIEmptyReply, match="finish=length"):
+        P._ai_call("prompt")
+    assert seen["extra_body"] == {"chat_template_kwargs": {"thinking": False}}
