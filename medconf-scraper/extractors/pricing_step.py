@@ -769,6 +769,15 @@ def _one_line_cells(html: str) -> str:
                   lambda m: m.group(1) + " ".join(_CELL_BLOCK_RE.sub(" ", m.group(2)).split()) + m.group(3), html or "")
 
 
+def _is_challenge(html: str) -> bool:
+    """A bot check ("Just a moment...", Cloudflare) served instead of the page (FICM EEG in the ICU, 15 Dec)."""
+    try:
+        import evidence as _ev
+        return bool(_ev._CHALLENGE_TEXT_RX.search(_ev.text_from_html(html or "")[:5000]))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _read_own_page(pmap: PricingMap, html: str, url: str, res: PriceRead, use_section: bool = True) -> bool:
     part = html
     section = pmap.section if use_section else None
@@ -795,6 +804,9 @@ def _read_fee_page(pmap: PricingMap, target: str, got, res: PriceRead) -> bool:
     final, body = got if isinstance(got, tuple) else (target, got)
     if not body:
         res.notes.append(f"fee page {target} could not be read")
+        return False
+    if _is_challenge(body):
+        res.notes.append(f"fee page {target} is a bot check, not the page; stored prices kept")
         return False
     if not _same_address(final, target):
         # EURETINA: /euretinai-2027/registration/ redirects to the 2023 meeting's fee page
@@ -835,6 +847,9 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
         return res
     if not html:
         res.notes.append("event page not read")
+        return res
+    if _is_challenge(html):
+        res.notes.append("event page is a bot check, not the page; stored prices kept")
         return res
     if loc in ("page", "tab", "image"):
         if not _read_own_page(pmap, html, url, res):

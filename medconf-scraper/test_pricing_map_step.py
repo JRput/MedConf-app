@@ -721,3 +721,12 @@ def test_ai_tidy_drops_repeats_and_sentence_labels():
     assert [(x["tier_label"], x["price_gbp"]) for x in out] == [
         ("Symposium ticket · EADV Member · Early", 300.0), ("EADV Member · Late", 450.0), ("Students", 235.0)]
     assert removed == 3
+
+
+def test_bot_check_page_is_named_and_keeps_stored_prices():
+    from extractors.pricing_maps import MAPS
+    page = (_PF / "41" / "eeg_signoff.html").read_text()
+    res = read_prices(MAPS[41], page, "https://www.ficm.ac.uk/events/eeg-in-the-icu-0")
+    assert not res.complete and "event page is a bot check, not the page; stored prices kept" in res.notes
+    ok = read_prices(MAPS[41], (_PF / "41" / "eeg.html").read_text(), "https://www.ficm.ac.uk/events/eeg-in-the-icu-0")
+    assert ok.complete and [t["price_gbp"] for t in ok.tiers] == [55.0]
