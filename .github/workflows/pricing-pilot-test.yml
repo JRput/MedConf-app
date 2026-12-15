@@ -1,0 +1,70 @@
+name: Pricing pilot test group
+
+# Manual only (owner request 2026-12-15): scrape the 6 pricing-map pilot sources as one separate group, with the
+# pricing map in COMPARE mode. Compare mode runs the new pricing step and logs what it found next to the old way's
+# prices; it saves no prices from the new way. Everything else in the scrape (dates, venues, descriptions, old-way
+# prices) is saved exactly as in the nightly run, which already covers these sources in groups B, D, E and I.
+#
+# Sources: 17 ESMO, 86 EURETINA, 21 ESGO congress, 30 RCPE, 41 FICM, 26 RCPath.
+# PRICING_MAP_SOURCES is pinned empty here, so this run can never switch the new way ON.
+on:
+  workflow_dispatch:
+
+# Same queue as the nightly scrape: never run alongside it.
+concurrency:
+  group: scrape-sources
+  cancel-in-progress: false
+
+jobs:
+  pricing-pilot:
+    name: Pricing pilot group (ESMO EURETINA ESGO RCPE FICM RCPath)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install Python dependencies
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Scrape the pilot group (pricing map in compare mode)
+        working-directory: medconf-scraper
+        env:
+          KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
+          KIMI_BASE_URL: https://integrate.api.nvidia.com/v1
+          KIMI_MODEL_CHAIN: "nvidia/nemotron-3.5-lightning-30b-a3b,mistralai/mistral-large-4-1t-a52b,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+          KIMI_VISION_MODEL_CHAIN: "nvidia/nemotron-3.5-super-vl-120b-a12b,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,mistralai/mistral-large-4-1t-a52b"
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SCRAPER_MAX_STEPS: '30'
+          SCRAPER_DELAY_SECONDS: '2'
+          SCRAPER_TIMEOUT_MS: '30000'
+          DESCRIPTION_AT_SCRAPE: '1'
+          DESCRIPTION_SCRAPE_MAX_SECONDS: '300'
+          DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
+          PRICING_MAP_SOURCES: ''
+          PRICING_COMPARE_SOURCES: '17,86,21,30,41,26'
+          QUARANTINE_DAYS: '90'
+        run: python main.py --run-now --sources "17,86,21,30,41,26"
+
+      - name: Upload scraper logs as build artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-pricing-pilot-${{ github.run_id }}
+          path: medconf-scraper/*.log
+          if-no-files-found: ignore
+          retention-days: 14
