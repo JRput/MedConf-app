@@ -1,0 +1,678 @@
+[
+ {
+  "id": 1913,
+  "name": "Educational Supervisor workshop and accreditation",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/educational-supervisor/",
+  "start": "2027-01-12",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Educational Supervisor workshop and accreditation \u00b7 Non-member \u00b7 (all grades) \u00b7 \u00a3595",
+    "",
+    "GBP 595.00",
+    "new"
+   ],
+   [
+    "Educational Supervisor workshop and accreditation \u00b7 Member - consultant or equivalent SAS grades \u00b7 \u00a3495",
+    "",
+    "GBP 495.00",
+    "new"
+   ],
+   [
+    "Educational Supervisor workshop and accreditation \u00b7 Member - resident doctor or equivalent SAS grades \u00b7 \u00a3475",
+    "",
+    "GBP 475.00",
+    "new"
+   ],
+   [
+    "Non-member \u00b7 (all grades)",
+    "GBP 595.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Consultant or equivalent SAS grades",
+    "GBP 495.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Resident doctor or equivalent SAS grades",
+    "GBP 475.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1692,
+  "name": "On-the-job teaching",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/on-the-job-teaching/",
+  "start": "2027-01-20",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "On-the-job teaching \u00b7 Non-member \u00b7 (all grades)",
+    "",
+    "GBP 331.00",
+    "new"
+   ],
+   [
+    "On-the-job teaching \u00b7 Member \u00b7 consultant or equivalent SAS grades",
+    "",
+    "GBP 270.00",
+    "new"
+   ],
+   [
+    "On-the-job teaching \u00b7 Member \u00b7 resident doctor or equivalent SAS grades",
+    "",
+    "GBP 230.00",
+    "new"
+   ],
+   [
+    "Non-member \u00b7 (all grades)",
+    "GBP 331.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Consultant or equivalent SAS grades",
+    "GBP 270.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Resident doctor or equivalent SAS grades",
+    "GBP 230.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4090,
+  "name": "On-the-job teaching and clinical supervision discounted 2-day package",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/on-the-job-teaching-and-clinical-supervision-discounted-2-day-package/",
+  "start": "2027-01-20",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "On-the-job teaching and clinical supervision discounted 2-day package \u00b7 Non-member (all grades) \u00b7 Standard",
+    "",
+    "GBP 595.00",
+    "new"
+   ],
+   [
+    "On-the-job teaching and clinical supervision discounted 2-day package \u00b7 Member \u2013 consultant or equivalent SAS grades \u00b7 S",
+    "",
+    "GBP 495.00",
+    "new"
+   ],
+   [
+    "On-the-job teaching and clinical supervision discounted 2-day package \u00b7 Member \u2013 resident doctor or equivalent SAS grade",
+    "",
+    "GBP 410.00",
+    "new"
+   ],
+   [
+    "Non-member (all grades)",
+    "GBP 595.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Consultant or equivalent SAS grades",
+    "GBP 495.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Resident doctor or equivalent SAS grades",
+    "GBP 410.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1693,
+  "name": "Clinical supervision",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/clinical-supervision/",
+  "start": "2027-01-21",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Non-member - (all grades) \u00b7 Non-member \u00b7 Standard",
+    "",
+    "GBP 331.00",
+    "new"
+   ],
+   [
+    "Member - consultant or equivalent SAS grades \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 270.00",
+    "new"
+   ],
+   [
+    "Member - resident doctor or equivalent SAS grades \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 230.00",
+    "new"
+   ],
+   [
+    "Non-member \u00b7 (all grades)",
+    "GBP 331.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Consultant or equivalent SAS grades",
+    "GBP 270.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Resident doctor or equivalent SAS grades",
+    "GBP 230.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1694,
+  "name": "Aspiring women leaders",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/aspiring-women-leaders-6/",
+  "start": "2027-01-25",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 1 price(s) kept, 0 dropped by the on-page checks, 2 repeat(s) removed",
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Non-member - (all grades) : \u00a3295",
+    "",
+    "GBP 295.00",
+    "new"
+   ],
+   [
+    "Non-member \u00b7 (all grades)",
+    "GBP 295.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Consultant or equivalent SAS grades",
+    "GBP 239.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Resident doctor or equivalent SAS grades",
+    "GBP 199.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1761,
+  "name": "Educational Supervisor workshop and accreditation",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/educational-supervisor-23/",
+  "start": "2027-01-27",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Educational Supervisor workshop and accreditation \u00b7 Non-member \u00b7 (all grades) \u00b7 \u00a3595",
+    "",
+    "GBP 595.00",
+    "new"
+   ],
+   [
+    "Educational Supervisor workshop and accreditation \u00b7 Member - consultant or equivalent SAS grades \u00b7 \u00a3495",
+    "",
+    "GBP 495.00",
+    "new"
+   ],
+   [
+    "Educational Supervisor workshop and accreditation \u00b7 Member - resident doctor or equivalent SAS grades \u00b7 \u00a3475",
+    "",
+    "GBP 475.00",
+    "new"
+   ],
+   [
+    "Non-member \u00b7 (all grades)",
+    "GBP 595.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Consultant or equivalent SAS grades",
+    "GBP 495.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Resident doctor or equivalent SAS grades",
+    "GBP 475.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4291,
+  "name": "New consultants forum - January",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/new-consultants-forum-january-2027/",
+  "start": "2027-01-28",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "New consultants forum - January \u00b7 RCP subscribing member \u00b7 Standard fee",
+    "",
+    "GBP 0.00",
+    "new"
+   ],
+   [
+    "New consultants forum - January \u00b7 non-subscribing member \u00b7 Standard fee",
+    "",
+    "GBP 20.00",
+    "new"
+   ],
+   [
+    "Standard fee: non-subscribing member",
+    "GBP 20.00",
+    "",
+    "gone"
+   ],
+   [
+    "RCP subscribing member",
+    "GBP 0.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1762,
+  "name": "Navigating the Portfolio Pathway",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/navigating-the-portfolio-pathway-1/",
+  "start": "2027-02-04",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Non-Member (all grades) \u00b7 Non-member \u00b7 Standard",
+    "",
+    "GBP 150.00",
+    "new"
+   ],
+   [
+    "Member - consultant or equivalent SAS grades \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 125.00",
+    "new"
+   ],
+   [
+    "Member - resident doctor or equivalent SAS grades \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 100.00",
+    "new"
+   ],
+   [
+    "Non-Member (all grades)",
+    "GBP 150.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Consultant or equivalent SAS grades",
+    "GBP 125.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Resident doctor or equivalent SAS grades",
+    "GBP 100.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1936,
+  "name": "Effective teaching skills",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/effective-teaching-skills-13/",
+  "start": "2027-02-08",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Non-member - (all grades) : \u00a3540 \u00b7 Non-member \u00b7 Standard",
+    "",
+    "GBP 540.00",
+    "new"
+   ],
+   [
+    "Member \u00b7 Standard",
+    "",
+    "GBP 445.00",
+    "new"
+   ],
+   [
+    "Member \u00b7 Standard",
+    "",
+    "GBP 399.00",
+    "new"
+   ],
+   [
+    "Non-member \u00b7 (all grades)",
+    "GBP 540.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Consultant or equivalent SAS grades",
+    "GBP 445.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Resident doctor or equivalent SAS grades",
+    "GBP 399.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 2036,
+  "name": "Educational Supervisor workshop and accreditation",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/educational-supervisor-24/",
+  "start": "2027-02-11",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Educational Supervisor workshop and accreditation \u00b7 Non-member \u00b7 (all grades) \u00b7 \u00a3595",
+    "",
+    "GBP 595.00",
+    "new"
+   ],
+   [
+    "Educational Supervisor workshop and accreditation \u00b7 Member - consultant or equivalent SAS grades \u00b7 \u00a3495",
+    "",
+    "GBP 495.00",
+    "new"
+   ],
+   [
+    "Educational Supervisor workshop and accreditation \u00b7 Member - resident doctor or equivalent SAS grades \u00b7 \u00a3475",
+    "",
+    "GBP 475.00",
+    "new"
+   ],
+   [
+    "Non-member \u00b7 (all grades)",
+    "GBP 595.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Consultant or equivalent SAS grades",
+    "GBP 495.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Resident doctor or equivalent SAS grades",
+    "GBP 475.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4635,
+  "name": "Senior Physicians' Society - Food",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/senior-physicians-society-food/",
+  "start": "2027-02-15",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Ticket prices \u00b7 standard",
+    "",
+    "GBP 73.00",
+    "new"
+   ],
+   [
+    "Ticket prices \u00b7 Not a society member \u00b7 standard",
+    "",
+    "GBP 63.00",
+    "new"
+   ],
+   [
+    "Society member, widow(er) of a society member, and retired fellow and member of the RCP",
+    "GBP 73.00",
+    "",
+    "gone"
+   ],
+   [
+    "Not a society member",
+    "GBP 63.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3485,
+  "name": "Advanced educational supervisory skills",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/advanced-educational-supervisory-skills-5/",
+  "start": "2027-02-16",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Non-member - all grades \u00b7 \u00a3295 \u00b7 standard",
+    "",
+    "GBP 295.00",
+    "new"
+   ],
+   [
+    "Member - consultant or equivalent SAS grades \u00b7 \u00a3249 \u00b7 standard",
+    "",
+    "GBP 249.00",
+    "new"
+   ],
+   [
+    "Non-member \u00b7 All grades",
+    "GBP 295.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Consultant or equivalent SAS grades",
+    "GBP 249.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 717,
+  "name": "Update in medicine - Southampton 2027",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/update-in-medicine-southampton-2027/",
+  "start": "2027-02-24",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking page https://www.facebook.com/RoyalCollegeofPhysicians: robots.txt disallows it"
+  ],
+  "rows": [
+   [
+    "RCP subscribing members and fellows (consultant / SAS)",
+    "GBP 125.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Standard non-member rate (consultant / SAS)",
+    "GBP 285.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCP subscribing members \u00b7 Resident doctors IMT/STR",
+    "GBP 75.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCP subscribing members \u00b7 FY doctors / med students",
+    "GBP 75.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCP subscribing retired members and fellows",
+    "GBP 75.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Standard non-member rate resident doctors (incl Med students, FY, IMT, STR)",
+    "GBP 185.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Standard non-member rate (allied health professionals)",
+    "GBP 285.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Refugee doctor",
+    "GBP 75.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2626,
+  "name": "Educational Supervisor workshop and accreditation",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/educational-supervisor-25/",
+  "start": "2027-02-24",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Educational Supervisor workshop and accreditation \u00b7 Non-member \u00b7 (all grades) \u00b7 \u00a3595",
+    "",
+    "GBP 595.00",
+    "new"
+   ],
+   [
+    "Educational Supervisor workshop and accreditation \u00b7 Member - consultant or equivalent SAS grades \u00b7 \u00a3495",
+    "",
+    "GBP 495.00",
+    "new"
+   ],
+   [
+    "Educational Supervisor workshop and accreditation \u00b7 Member - resident doctor or equivalent SAS grades \u00b7 \u00a3475",
+    "",
+    "GBP 475.00",
+    "new"
+   ],
+   [
+    "Non-member \u00b7 (all grades)",
+    "GBP 595.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Consultant or equivalent SAS grades",
+    "GBP 495.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 Resident doctor or equivalent SAS grades",
+    "GBP 475.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4637,
+  "name": "Appraisal for revalidation - Royal Papworth Hospital",
+  "url": "https://www.rcp.ac.uk/events-and-education/events/appraisal-for-revalidation/",
+  "start": "2027-02-26",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Zero rate : \u00a30 \u00b7 Delegate \u00b7 Standard",
+    "",
+    "GBP 0.00",
+    "new"
+   ],
+   [
+    "Zero rate",
+    "GBP 0.00",
+    "",
+    "gone"
+   ]
+  ]
+ }
+]

@@ -169,6 +169,12 @@ PRICING_MAPS = {
                    checked=CHECKED, notes="blind test: fee tables on the same-site /registration/ page"),
 }
 
+# Blind test (branch pricing-map/blind-test only, never main): one generic map, no per-site tuning.
+_GENERIC_BLIND = PricingMap(location="page", layout="table", ignore=_NON_TICKET, ai=True,
+                            booking_link_texts=("book now", "book", "register", "registration", "tickets", "buy tickets"),
+                            booking_render=True, checked=None, notes="blind test: generic map")
+PRICING_MAPS.update({i: _GENERIC_BLIND for i in (37, 59, 52, 4, 3, 58, 60, 31)})
+
 # Per-event fee pages the per-source map cannot express (ACEP: fee page two hops away, several events per page;
 # Resus: a different accordion heading on each page). (event page URL) -> (fee page URL or None, section or None)
 EVENT_FEE_PAGES = {

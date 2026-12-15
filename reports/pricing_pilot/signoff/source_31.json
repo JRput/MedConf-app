@@ -1,0 +1,568 @@
+[
+ {
+  "id": 1884,
+  "name": "How to Manage: Common cardiac problems",
+  "url": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/how-manage-common-cardiac-problems-0",
+  "start": "2026-12-15",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 4 price(s) kept, 0 dropped by the on-page checks",
+   "read 4 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Members (Junior, Ordinary, Fellow, Affiliate, Associate): Consultant \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 145.00",
+    "new"
+   ],
+   [
+    "Member \u00b7 Standard",
+    "",
+    "GBP 115.00",
+    "new"
+   ],
+   [
+    "Non-Members: Trainees, SAS Doctors, Nurses & AHPs \u00b7 Non-member \u00b7 Standard",
+    "",
+    "GBP 115.00",
+    "new"
+   ],
+   [
+    "Non-Members: All other non-members \u00b7 Non-member \u00b7 Standard",
+    "",
+    "GBP 210.00",
+    "new"
+   ],
+   [
+    "Members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Consultant",
+    "GBP 145.00",
+    "",
+    "gone"
+   ],
+   [
+    "Members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Trainees, SAS Doctor, Nurse & AHPs",
+    "GBP 115.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Members \u00b7 Trainees, SAS Doctors, Nurses & AHPs",
+    "GBP 115.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Members \u00b7 All other non-members",
+    "GBP 210.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1793,
+  "name": "Grand Round webinars 2026-27",
+  "url": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-webinar/grand-round-webinars-2026-27",
+  "start": "2026-12-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking page https://www.rcpch.ac.uk/user/signup does not name this event (title words 1/3, no start date); not used",
+   "booking page https://www.rcpch.ac.uk/user/signup does not name this event (title words 1/3, no start date); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2068,
+  "name": "MRCPCH Clinical exam preparation (in-person)",
+  "url": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/mrcpch-clinical-exam-preparation-person",
+  "start": "2027-01-06",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "MRCPCH Clinical exam preparation (in-person) \u00b7 Delegates \u00b7 Standard",
+    "",
+    "GBP 375.00",
+    "new"
+   ],
+   [
+    "Kingdom Spaces available Fee",
+    "GBP 375.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1887,
+  "name": "Statement and Report Writing: Level 3, England/Wales - January 2027",
+  "url": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/statement-report-writing-level-3-englandwales-january-2027",
+  "start": "2027-01-12",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate):",
+    "",
+    "GBP 305.00",
+    "new"
+   ],
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate):",
+    "",
+    "GBP 350.00",
+    "new"
+   ],
+   [
+    "Non members:",
+    "",
+    "GBP 455.00",
+    "new"
+   ],
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Trainee and non-consultant",
+    "GBP 305.00",
+    "",
+    "gone"
+   ],
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Consultant",
+    "GBP 350.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non members \u00b7 All non-members",
+    "GBP 455.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4565,
+  "name": "National Neonatal Audit Programme data validation webinar",
+  "url": "https://www.rcpch.ac.uk/news-events/events/national-neonatal-audit-programme-data-validation-webinar",
+  "start": "2027-01-12",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://www.rcpch.ac.uk/user/signup (plain fetch)",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://www.rcpch.ac.uk/user/signup (browser)"
+  ],
+  "rows": [
+   [
+    "Standard",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2024,
+  "name": "Safeguarding, neurodevelopmental disorders and neurodisability (Level 3)",
+  "url": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/safeguarding-neurodevelopmental-disorders-neurodisability",
+  "start": "2027-01-20",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "member \u00b7 standard",
+    "",
+    "GBP 120.00",
+    "new"
+   ],
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate): Consultant \u00b7 member \u00b7 standard",
+    "",
+    "GBP 150.00",
+    "new"
+   ],
+   [
+    "Non members \u00b7 non-member \u00b7 standard",
+    "",
+    "GBP 215.00",
+    "new"
+   ],
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Trainee and non-consultant",
+    "GBP 120.00",
+    "",
+    "gone"
+   ],
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Consultant",
+    "GBP 150.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non members \u00b7 All non-members",
+    "GBP 215.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3547,
+  "name": "State of Child Health Summit: From evidence to action",
+  "url": "https://www.rcpch.ac.uk/news-events/events/state-child-health-summit",
+  "start": "2027-01-21",
+  "outcome": "read complete",
+  "notes": [
+   "read 5 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Fees \u00b7 Members - in the RCPCH Paediatric Influencing Network",
+    "GBP 30.00",
+    "GBP 30.00",
+    "same"
+   ],
+   [
+    "Fees \u00b7 Members - consultants",
+    "GBP 135.00",
+    "GBP 135.00",
+    "same"
+   ],
+   [
+    "Fees \u00b7 Members - trainees/resident doctors, allied health professionals and nurses",
+    "GBP 90.00",
+    "GBP 90.00",
+    "same"
+   ],
+   [
+    "Fees \u00b7 Members - medical students",
+    "GBP 57.00",
+    "GBP 57.00",
+    "same"
+   ],
+   [
+    "Fees \u00b7 Non-members",
+    "GBP 185.00",
+    "GBP 185.00",
+    "same"
+   ]
+  ]
+ },
+ {
+  "id": 3628,
+  "name": "Effective Educational Supervision - January",
+  "url": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/effective-educational-supervision-january",
+  "start": "2027-01-26",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 4 price(s) kept, 0 dropped by the on-page checks",
+   "read 4 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Consultant \u00b7 Members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Standard",
+    "",
+    "GBP 150.00",
+    "new"
+   ],
+   [
+    "Trainees, SAS Doctor, Nurse & AHPs \u00b7 Members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Standard",
+    "",
+    "GBP 120.00",
+    "new"
+   ],
+   [
+    "Trainees, SAS Doctors, Nurses & AHPs \u00b7 Non-Members \u00b7 Standard",
+    "",
+    "GBP 120.00",
+    "new"
+   ],
+   [
+    "All other non-members \u00b7 Non-Members \u00b7 Standard",
+    "",
+    "GBP 215.00",
+    "new"
+   ],
+   [
+    "Members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Consultant",
+    "GBP 150.00",
+    "",
+    "gone"
+   ],
+   [
+    "Members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Trainees, SAS Doctor, Nurse & AHPs",
+    "GBP 120.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Members \u00b7 Trainees, SAS Doctors, Nurses & AHPs",
+    "GBP 120.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Members \u00b7 All other non-members",
+    "GBP 215.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1890,
+  "name": "Effective Educational Supervision (online) - January",
+  "url": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/effective-educational-supervision-online-january-0",
+  "start": "2027-01-26",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 4 price(s) kept, 0 dropped by the on-page checks",
+   "read 4 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Consultant \u00b7 Members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Standard",
+    "",
+    "GBP 150.00",
+    "new"
+   ],
+   [
+    "Trainees, SAS Doctor, Nurse & AHPs \u00b7 Members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Standard",
+    "",
+    "GBP 120.00",
+    "new"
+   ],
+   [
+    "Trainees, SAS Doctors, Nurses & AHPs \u00b7 Non-Members \u00b7 Standard",
+    "",
+    "GBP 120.00",
+    "new"
+   ],
+   [
+    "All other non-members \u00b7 Non-Members \u00b7 Standard",
+    "",
+    "GBP 215.00",
+    "new"
+   ],
+   [
+    "Members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Consultant",
+    "GBP 150.00",
+    "",
+    "gone"
+   ],
+   [
+    "Members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Trainees, SAS Doctor, Nurse & AHPs",
+    "GBP 120.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Members \u00b7 Trainees, SAS Doctors, Nurses & AHPs",
+    "GBP 120.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Members \u00b7 All other non-members",
+    "GBP 215.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1820,
+  "name": "Trainee Research Network Education Seminars (TREES)",
+  "url": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/trainee-research-network-education-seminars-trees",
+  "start": "2027-01-26",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking page https://www.rcpch.ac.uk/user/signup does not name this event (title words 2/6, no start date); not used",
+   "booking page https://www.rcpch.ac.uk/user/signup does not name this event (title words 2/6, no start date); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3081,
+  "name": "RCPCH-GAPRUKI Journal Club",
+  "url": "https://www.rcpch.ac.uk/news-events/events/rcpch-gapruki-journal-club",
+  "start": "2027-01-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking page https://www.rcpch.ac.uk/user/signup does not name this event (title words 1/4, no start date); not used",
+   "booking page https://www.rcpch.ac.uk/user/signup does not name this event (title words 1/4, no start date); not used"
+  ],
+  "rows": [
+   [
+    "Standard",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3457,
+  "name": "How to Manage: Gastroenterology",
+  "url": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/how-manage-gastroenterology",
+  "start": "2027-02-01",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 4 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://www.rcpch.ac.uk/user/signup (plain fetch)",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://www.rcpch.ac.uk/user/signup (browser)"
+  ],
+  "rows": [
+   [
+    "Members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Consultant",
+    "GBP 150.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Trainees, SAS Doctor, Nurse & AHPs",
+    "GBP 120.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Members \u00b7 Trainees, SAS Doctors, Nurses & AHPs",
+    "GBP 120.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Members \u00b7 All other non-members",
+    "GBP 215.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3633,
+  "name": "Safeguarding in the digital world (Level 3)",
+  "url": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/safeguarding-digital-world-level-3",
+  "start": "2027-02-01",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Trainee and non-consultant \u00b7 Standard",
+    "",
+    "GBP 120.00",
+    "new"
+   ],
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Consultant \u00b7 Standard",
+    "",
+    "GBP 150.00",
+    "new"
+   ],
+   [
+    "Non-members \u00b7 All non-members \u00b7 Standard",
+    "",
+    "GBP 215.00",
+    "new"
+   ],
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Trainee and non-consultant",
+    "GBP 120.00",
+    "",
+    "gone"
+   ],
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Consultant",
+    "GBP 150.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-members \u00b7 All non-members",
+    "GBP 215.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1892,
+  "name": "Safeguarding in the digital world (Level 3) - online",
+  "url": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/safeguarding-digital-world-level-3-online",
+  "start": "2027-02-01",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://www.rcpch.ac.uk/user/signup (plain fetch)",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://www.rcpch.ac.uk/user/signup (browser)"
+  ],
+  "rows": [
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Trainee and non-consultant",
+    "GBP 120.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCPCH members (Junior, Ordinary, Fellow, Affiliate, Associate) \u00b7 Consultant",
+    "GBP 150.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-members \u00b7 All non-members",
+    "GBP 215.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2847,
+  "name": "NPDA Annual Conference 2027",
+  "url": "https://www.rcpch.ac.uk/news-events/events/npda-annual-conference-2027",
+  "start": "2027-02-12",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking page https://www.rcpch.ac.uk/user/signup does not name this event (title words 0/1, no start date); not used",
+   "booking page https://www.rcpch.ac.uk/user/signup does not name this event (title words 0/1, no start date); not used"
+  ],
+  "rows": [
+   [
+    "Standard",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]
