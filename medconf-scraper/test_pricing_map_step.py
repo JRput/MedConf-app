@@ -285,3 +285,42 @@ def test_esmo_fee_tables_are_read_from_the_page_payload_without_javascript(page,
     strip = lambda l: l.split("Registration fees and deadlines · ", 1)[-1]
     assert sorted((t["tier_label"], t["price_gbp"]) for t in res.tiers) == \
         sorted((strip(t["tier_label"]), t["price_gbp"]) for t in drawn.tiers)
+
+
+# ---- ESMO summits (Rai, 2026-12-15: ESMO Summit Africa 2027 shows rand fees on the event page; /registration is 404) ----
+_SUMMIT = ('<html><body><h1>ESMO Summit Africa 2027</h1><script>window.__NUXT__={body:"\\u003Ctable\\u003E'
+           '\\u003Ctr\\u003E\\u003Cth\\u003ERegistration fees\\u003C/th\\u003E\\u003Cth\\u003EEarly registration until 14 December 2026\\u003C/th\\u003E\\u003C/tr\\u003E'
+           '\\u003Ctr\\u003E\\u003Ctd\\u003EESMO Member\\u003C/td\\u003E\\u003Ctd\\u003ER 2200\\u003C/td\\u003E\\u003C/tr\\u003E'
+           '\\u003Ctr\\u003E\\u003Ctd\\u003ENon-member\\u003C/td\\u003E\\u003Ctd\\u003ER 2650\\u003C/td\\u003E\\u003C/tr\\u003E'
+           '\\u003C/table\\u003E"}</script></body></html>')
+_SUMMIT_URL = "https://www.esmo.org/meeting-calendar/esmo-summit-africa-2027"
+
+
+def test_esmo_summit_without_a_fee_page_reads_rand_fees_from_the_event_page():
+    from extractors.pricing_maps import MAPS
+    from extractors.pricing_step import NOT_FOUND
+    res = read_prices(MAPS[17], _SUMMIT, _SUMMIT_URL, fetch=lambda u: NOT_FOUND)
+    assert res.complete, res.notes
+    assert sorted((t["price_gbp"], t["currency"]) for t in res.tiers) == [(2200, "ZAR"), (2650, "ZAR")]
+    assert all(t["evidence_identity"] == "own_page" for t in res.tiers)
+
+
+def test_esmo_fee_page_that_failed_to_load_is_never_replaced_by_the_event_page():
+    from extractors.pricing_maps import MAPS
+    res = read_prices(MAPS[17], _SUMMIT, _SUMMIT_URL, fetch=lambda u: None)
+    assert not res.complete and res.tiers == []
+
+
+def test_no_page_fallback_unless_the_map_says_so():
+    from extractors.pricing_step import NOT_FOUND
+    pm = PricingMap(location="subpage", url_patterns=("{url}/registration",), layout="payload_table",
+                    currency_marks={"R": "ZAR"})
+    res = read_prices(pm, _SUMMIT, _SUMMIT_URL, fetch=lambda u: NOT_FOUND)
+    assert not res.complete and res.tiers == []
+
+
+def test_currency_mark_is_this_maps_only():
+    from extractors.pricing_step import NOT_FOUND
+    pm = PricingMap(location="subpage", url_patterns=("{url}/registration",), layout="payload_table", page_fallback=True)
+    res = read_prices(pm, _SUMMIT, _SUMMIT_URL, fetch=lambda u: NOT_FOUND)
+    assert all(t["currency"] != "ZAR" for t in res.tiers)

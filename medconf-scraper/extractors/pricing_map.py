@@ -40,6 +40,10 @@ class PricingMap:
     applies_to: str = "event"                      # 'event' | 'shared' (one fee page covers several events)
     checked: Optional[str] = None                  # ISO date the map was verified against the live site
     notes: str = ""
+    # subpage only: when the fee page does not exist (404/410), the fees are on the event page itself (ESMO summits)
+    page_fallback: bool = False
+    # amount prefixes this site uses that are not standard currency marks, e.g. {"R": "ZAR"} (ESMO Summit Africa "R 2200")
+    currency_marks: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self):
         if self.location not in LOCATIONS:

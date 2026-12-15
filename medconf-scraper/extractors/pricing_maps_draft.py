@@ -53,9 +53,9 @@ PRICING_MAPS = {
     # with dates in the header) + an "Other registration fees" table (badges, media: not tickets).
     # Preceptorships have no /registration page (404): application-based, registration + hotel included; their
     # "travel grant" EUR table is NOT a price.
-    17: PricingMap(location="subpage", layout="payload_table", url_patterns=("{url}/registration",), default_currency="EUR",
+    17: PricingMap(location="subpage", layout="payload_table", page_fallback=True, currency_marks={"R": "ZAR"}, url_patterns=("{url}/registration",), default_currency="EUR",
                    ignore=_NON_TICKET, checked=CHECKED,
-                   notes="preceptorships: no fee page (404) -> read incomplete, stored kept"),
+                   notes="no /registration page (404, summits and preceptorships) -> the event page is read; rand amounts \"R 2200\""),
 
     # SCCM (52). No fees on sccm.org. Congress + pre-Congress courses: fees on congress2027.eventscribe.net (outside
     # booking site; renders fine in Playwright today). Hosted trainings: the host hospital's own site. The
