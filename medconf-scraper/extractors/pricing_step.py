@@ -237,13 +237,25 @@ def _target_url(pmap: PricingMap, html: str, page_url: str) -> Optional[str]:
     return None
 
 
+_SECTION_MARK = "<h2>Registration fees</h2>"
+_SECTION_PREFIX = "Registration fees · "
+
+
 def _tables(html: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
     """Fee tables. Inside a mapped section the map has already said "these are the fees", so the shared parser gets a
     fee heading in front of the section (it otherwise reads only tables under a fee-worded heading or header row)."""
     from extractors.pricing_tables import parse_pricing_tables
-    if in_section:
-        html = "<h2>Registration fees</h2>" + html
-    return parse_pricing_tables(html, default_currency=pmap.default_currency or "", allow_zero=True)
+    if not in_section:
+        return parse_pricing_tables(html, default_currency=pmap.default_currency or "", allow_zero=True)
+    tiers = parse_pricing_tables(_SECTION_MARK + html, default_currency=pmap.default_currency or "", allow_zero=True)
+    # The added heading is ours, not the organiser's: never let it become part of a ticket label (it would make every
+    # stored label look new, e.g. "Registration fees · Standard Fee" against the stored "Standard Fee").
+    for t in tiers:
+        for key in ("tier_label", "_grid_row_label"):
+            label = str(t.get(key) or "")
+            if label.startswith(_SECTION_PREFIX):
+                t[key] = label[len(_SECTION_PREFIX):].strip()
+    return tiers
 
 
 def _lines(html: str, pmap: PricingMap) -> List[dict]:

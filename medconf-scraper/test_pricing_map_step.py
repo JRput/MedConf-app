@@ -256,3 +256,12 @@ def test_pricing_tables_default_still_drops_zero():
     from extractors.pricing_tables import parse_pricing_tables
     html = "<h2>Registration fees</h2><table><tr><td>Student</td><td>£0</td></tr><tr><td>Delegate</td><td>£90</td></tr></table>"
     assert [t["price_gbp"] for t in parse_pricing_tables(html)] == [90]
+
+
+def test_added_section_heading_never_becomes_part_of_a_label():
+    # RCPE sign-off 2026-12-15: every label came out as "Registration fees · Standard Fee" against stored "Standard Fee"
+    from extractors.pricing_step import _tables
+    pm = PricingMap(location="tab", section="Fees")
+    html = ("<table><tr><td>Standard Fee</td><td>£145</td></tr><tr><td>RCPE Student Member</td><td>£0</td></tr></table>")
+    labels = sorted(t["tier_label"] for t in _tables(html, pm, in_section=True))
+    assert labels == ["RCPE Student Member", "Standard Fee"], labels
