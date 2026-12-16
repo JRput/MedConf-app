@@ -729,34 +729,48 @@ class RCoAExtractor(BaseExtractor):
                 continue
             srcs.append(src)
             names.append(_image_name(src, img.get("alt") or ""))
-        data_urls = self._as_data_urls(srcs) if srcs else []
-        if data_urls and len(data_urls) == len(srcs):
-            # 1a) Local OCR (Tesseract) — reads these tables word for word where the hosted vision models return
-            # nothing (16 Dec 2026). Used only when EVERY picture gives a certain grid; else vision is tried.
-            from .fee_picture_ocr import read_fee_picture
-            per_picture = [read_fee_picture(u) for u in data_urls]
-            if all(per_picture):
-                tiers = [t for found in per_picture for t in found]
-                logger.info(f"  RCoA: {len(tiers)} price(s) read from {len(data_urls)} fee picture(s) by OCR")
-                return tiers, _tier_evidence_text(tiers, names)
-        if data_urls and VISION_ATTEMPTS > 0:
-            from vision import extract_pricing_from_images
-            logger.info(f"  RCoA: sending {len(data_urls)} fee image(s) to vision LLM")
-            # The hosted vision model is erratic on these tables — it
-            # returns an empty body or truncated JSON on a noticeable
-            # share of calls, then reads the SAME image correctly on a
-            # retry (measured 2026-09-26). Re-ask before giving up.
-            for attempt in range(VISION_ATTEMPTS):
-                tiers = [t for t in (extract_pricing_from_images(data_urls) or [])
-                         if t.get("price_gbp") not in (None, "") and t.get("tier_label")]
-                if tiers:
-                    return tiers, _tier_evidence_text(tiers, names)
-                logger.warning(
-                    f"  RCoA: vision returned no tiers (attempt {attempt + 1}"
-                    f"/{VISION_ATTEMPTS})")
+        if srcs:
+            # 1) Fee pictures, ALL OR NOTHING: each picture is read on its own (local OCR first, then the AI vision
+            # reader), and one picture that can't be read means no prices from the pictures at all, so the stored
+            # set is kept. (16 Dec 2026: one combined vision call over Anaesthesia 2027's two pictures returned
+            # only the online table: the event would have shown online prices only.)
+            data_urls = self._as_data_urls(srcs)
+            if len(data_urls) != len(srcs):
+                logger.warning("  RCoA: a fee picture could not be fetched; no prices from the pictures this run")
+                return [], None
+            tiers = []
+            for u, name in zip(data_urls, names):
+                found = self._read_one_picture(u, name)
+                if not found:
+                    logger.warning(f"  RCoA: fee picture not readable ({name.split(' | ')[0]}); "
+                                   "no prices from the pictures this run")
+                    return [], None
+                tiers.extend(found)
+            return tiers, _tier_evidence_text(tiers, names)
 
         # 2) Prose fees — "£75.00 (Members: …) and £95.00 (Non-members)"
         return self._prose_tiers(tabs.get(label) or ""), None
+
+    @staticmethod
+    def _read_one_picture(data_url: str, name: str) -> List[Dict[str, Any]]:
+        """One fee picture: local OCR (Tesseract / the Mac's own text recognition; sure grids only), else the AI
+        vision reader, re-asked once (it returns empty answers on a share of calls, measured 2026-09-26)."""
+        from .fee_picture_ocr import read_fee_picture
+        tiers = read_fee_picture(data_url)
+        if tiers:
+            logger.info(f"  RCoA: {len(tiers)} price(s) read by OCR from {name.split(' | ')[0]}")
+            return tiers
+        if VISION_ATTEMPTS <= 0:
+            return []
+        from vision import extract_pricing_from_images
+        for attempt in range(VISION_ATTEMPTS):
+            tiers = [t for t in (extract_pricing_from_images([data_url]) or [])
+                     if t.get("price_gbp") not in (None, "") and t.get("tier_label")]
+            if tiers:
+                logger.info(f"  RCoA: {len(tiers)} price(s) read by the vision model from {name.split(' | ')[0]}")
+                return tiers
+            logger.warning(f"  RCoA: vision returned no tiers (attempt {attempt + 1}/{VISION_ATTEMPTS})")
+        return []
 
     def _as_data_urls(self, srcs: List[str]) -> List[str]:
         """Fetch the fee images as `data:` URLs for the vision LLM.
