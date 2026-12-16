@@ -128,3 +128,19 @@ def test_apple_backend_reads_both_pictures_when_on_a_mac():
     from PIL import Image
     img = m._image_from((FIX / "rcoa_fee_picture_updates_jan_2027.png").read_bytes())
     assert len(table_from_words(m._apple_words(img), "apple")) == 15
+
+
+@ocr
+def test_taller_word_boxes_keep_the_group_heading_out():
+    # Apple's recogniser (Rai's Mac) draws taller boxes than tesseract; with 3 price heights as the stop gap the
+    # 'Members and Fellows of RCoA' heading leaked into the trainee column (Mac test 16 Dec). Same words, taller boxes.
+    import extractors.fee_picture_ocr as m
+    for name, n in (("rcoa_fee_picture_team_2027.png", 3), ("rcoa_fee_picture_updates_jan_2027.png", 15)):
+        img = m._image_from((FIX / name).read_bytes())
+        words = m._ocr_words(img) if available_backend() == "tesseract" else m._apple_words(img)
+        for scale in (1.0, 1.5, 1.9):
+            tall = [dict(w, h=w["h"] * scale, conf=max(w["conf"], 50)) for w in words]
+            tiers = table_from_words(tall, "apple")
+            assert len(tiers) == n
+            assert not any(t["tier_label"].startswith("Members and") or "RCoA" in t["tier_label"] for t in tiers)
+            assert any(t["tier_label"].endswith("Anaesthetists in Training/MTI Doctor/Parental Leave") for t in tiers)
