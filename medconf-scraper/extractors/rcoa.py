@@ -238,6 +238,14 @@ def _parse_date_range(text: Optional[str]) -> tuple[Optional[str], Optional[str]
     return None, None
 
 
+def _on_demand_shape(start: Optional[str], end: Optional[str], today: str) -> tuple:
+    """(start, end, is_on_demand). A course whose start has passed but whose end has not (RCoA's flexible-access
+    FRCA revision courses) is on-demand: start carries the access deadline, no end (RCEM catch-up shape)."""
+    if start and end and start < today <= end:
+        return end, None, True
+    return start, end, False
+
+
 def _parse_start_time(text: Optional[str]) -> Optional[str]:
     """"| 09:00 - 16:30" -> "09:00"."""
     if not text:
@@ -577,12 +585,18 @@ class RCoAExtractor(BaseExtractor):
                 if latest and latest < today:
                     continue
 
+                # Open-access course already running (FRCA revision courses, "1 July to 28 February 2027"):
+                # the listing card gives the same on-demand shape as extract_detail — start = access deadline.
+                # The shared merge takes the LISTING start first, so a card start of 1 July 2026 made the
+                # on-demand row look finished and its archived row was never revived (RCoA flag, 16 Dec 2026).
+                start, end, on_demand = _on_demand_shape(start, end, today)
                 category = _clean_text(c.get("category")) or None
                 shells.append({
                     "title": title,
                     "booking_url": url_c,
                     "start_date": start,
                     "end_date": end,
+                    "is_on_demand": on_demand,
                     "date_text": _clean_text(c.get("date_text")) or None,
                     "location_hint": _clean_text(c.get("subtitle")) or None,
                     "description_hint": _clean_text(c.get("summary")) or None,
@@ -644,10 +658,9 @@ class RCoAExtractor(BaseExtractor):
         # courses): booking is open now, content runs until the exam date.
         # Same shape as RCEM's on-demand catch-up — start_date carries the
         # access deadline so the event doesn't read as already finished.
-        today = date.today().isoformat()
-        if start and end and start < today <= end:
+        start, end, on_demand = _on_demand_shape(start, end, date.today().isoformat())
+        if on_demand or shell.get("is_on_demand"):
             result["is_on_demand"] = True
-            start, end = end, None
 
         result["start_date"] = start
         result["end_date"] = end
