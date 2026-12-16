@@ -1,0 +1,116 @@
+"""Fee-table pictures read by local OCR (extractors/fee_picture_ocr.py), built for RCoA (source 40, flag 2026-12-16).
+
+The two fixtures are crops of RCoA's live Pricing-tab pictures as shown on 16 Dec 2026 (TEAM 2027 and Anaesthetic
+Updates 26-28 Jan 2027). The OCR tests need the `tesseract` program and skip without it; the grid tests feed
+word boxes directly and always run.
+"""
+import shutil
+from pathlib import Path
+
+import pytest
+
+from extractors.fee_picture_ocr import table_from_words, read_fee_picture
+from extractors.rcoa import _tier_evidence_text
+
+FIX = Path(__file__).parent / "test_fixtures"
+
+
+def _have_ocr():
+    try:
+        import pytesseract  # noqa: F401
+        import PIL  # noqa: F401
+    except ImportError:
+        return False
+    return shutil.which("tesseract") is not None
+
+
+ocr = pytest.mark.skipif(not _have_ocr(), reason="tesseract / pytesseract not installed")
+
+
+def _w(text, x, y, conf=95, h=24, width=None):
+    width = width or max(20, 14 * len(text))
+    return {"text": text, "conf": conf, "x": x, "y": y, "h": h, "width": width, "left": x - width / 2}
+
+
+def _as_dict(tiers):
+    return {t["tier_label"]: t["price_gbp"] for t in tiers}
+
+
+@ocr
+def test_team_picture():
+    tiers = read_fee_picture((FIX / "rcoa_fee_picture_team_2027.png").read_bytes())
+    assert _as_dict(tiers) == {
+        "Member/Fellow": 490.0,
+        "Anaesthetists in Training/MTI Doctor/Parental Leave": 490.0,
+        "Non-Members": 490.0,
+    }
+    assert {t["currency"] for t in tiers} == {"GBP"}
+
+
+@ocr
+def test_anaesthetic_updates_picture_all_fifteen_prices():
+    tiers = read_fee_picture((FIX / "rcoa_fee_picture_updates_jan_2027.png").read_bytes())
+    got = _as_dict(tiers)
+    assert len(got) == 15
+    cols = ["Member/Fellow", "Anaesthetists in Training/MTI Doctor/Parental Leave",
+            "Senior Fellows and Members Club", "Student/Foundation Year", "Non-Members"]
+    rows = {"One day only in-person": [280, 140, 140, 70, 350],
+            "Two days only in-person": [460, 230, 230, 115, 575],
+            "All three days in-person": [640, 320, 320, 160, 800]}
+    for row, amounts in rows.items():
+        for col, amount in zip(cols, amounts):
+            assert got[f"{row} · {col}"] == amount
+    # the group heading over several columns never leaks into a label
+    assert not any("RCoA" in label for label in got)
+
+
+@ocr
+def test_ocr_prices_pass_the_data_contract():
+    tiers = read_fee_picture((FIX / "rcoa_fee_picture_updates_jan_2027.png").read_bytes())
+    ev = _tier_evidence_text(tiers, ["Updates 26-27 Pricing table | "])
+    for t in tiers:
+        assert f"{t['tier_label']}: £{t['price_gbp']:,.2f}" in ev
+
+
+def test_group_heading_above_a_gap_is_left_out():
+    words = [_w("Members", 700, 100), _w("and", 820, 100), _w("Fellows", 940, 100),       # spans both columns
+             _w("Member", 500, 300), _w("Non-Members", 900, 300),
+             _w("Fee", 150, 480), _w("£100", 500, 480), _w("£150", 900, 480)]
+    assert _as_dict(table_from_words(words)) == {"Member": 100.0, "Non-Members": 150.0}
+
+
+def test_low_confidence_price_refuses_the_table():
+    words = [_w("Member", 500, 300), _w("Non-Members", 900, 300),
+             _w("£100", 500, 480), _w("£150", 900, 480, conf=41)]
+    assert table_from_words(words) == []
+
+
+def test_column_without_heading_refuses_the_table():
+    words = [_w("Member", 500, 300), _w("£100", 500, 480), _w("£150", 900, 480)]
+    assert table_from_words(words) == []
+
+
+def test_unlabelled_row_in_multi_row_table_refuses_the_table():
+    words = [_w("Member", 500, 300), _w("Day", 150, 480), _w("£100", 500, 480), _w("£180", 500, 680)]
+    assert table_from_words(words) == []
+
+
+def test_non_pound_amounts_refuse_the_table():
+    words = [_w("Member", 500, 300), _w("£100", 500, 480), _w("€120", 900, 480), _w("Euro", 900, 300)]
+    assert table_from_words(words) == []
+
+
+def test_no_prices_no_tiers():
+    assert table_from_words([_w("Pricing", 500, 300), _w("TBC", 500, 480)]) == []
+
+
+def test_missing_ocr_returns_nothing(monkeypatch):
+    import builtins
+    real = builtins.__import__
+
+    def fake(name, *a, **k):
+        if name == "pytesseract":
+            raise ImportError("no pytesseract")
+        return real(name, *a, **k)
+    monkeypatch.setattr(builtins, "__import__", fake)
+    assert read_fee_picture(b"not an image") == []

@@ -690,7 +690,7 @@ class RCoAExtractor(BaseExtractor):
     # Pricing
     # ------------------------------------------------------------------ #
     def _pricing(self, data: Dict[str, Any], shell: Optional[Dict[str, Any]] = None) -> tuple:
-        """(tiers, evidence_text) from the Pricing tab: fee-table pictures (vision) else prose. Pictures that name
+        """(tiers, evidence_text) from the Pricing tab: fee-table pictures (OCR, then vision) else prose. Pictures that name
         another edition's month are skipped (image_is_for_this_edition)."""
         shell = shell or {}
         tabs = data.get("panel_text") or {}
@@ -716,23 +716,31 @@ class RCoAExtractor(BaseExtractor):
                 continue
             srcs.append(src)
             names.append(_image_name(src, img.get("alt") or ""))
-        if srcs and VISION_ATTEMPTS > 0:
-            data_urls = self._as_data_urls(srcs)
-            if data_urls:
-                from vision import extract_pricing_from_images
-                logger.info(f"  RCoA: sending {len(data_urls)} fee image(s) to vision LLM")
-                # The hosted vision model is erratic on these tables — it
-                # returns an empty body or truncated JSON on a noticeable
-                # share of calls, then reads the SAME image correctly on a
-                # retry (measured 2026-09-26). Re-ask before giving up.
-                for attempt in range(VISION_ATTEMPTS):
-                    tiers = [t for t in (extract_pricing_from_images(data_urls) or [])
-                             if t.get("price_gbp") not in (None, "") and t.get("tier_label")]
-                    if tiers:
-                        return tiers, _tier_evidence_text(tiers, names)
-                    logger.warning(
-                        f"  RCoA: vision returned no tiers (attempt {attempt + 1}"
-                        f"/{VISION_ATTEMPTS})")
+        data_urls = self._as_data_urls(srcs) if srcs else []
+        if data_urls and len(data_urls) == len(srcs):
+            # 1a) Local OCR (Tesseract) — reads these tables word for word where the hosted vision models return
+            # nothing (16 Dec 2026). Used only when EVERY picture gives a certain grid; else vision is tried.
+            from .fee_picture_ocr import read_fee_picture
+            per_picture = [read_fee_picture(u) for u in data_urls]
+            if all(per_picture):
+                tiers = [t for found in per_picture for t in found]
+                logger.info(f"  RCoA: {len(tiers)} price(s) read from {len(data_urls)} fee picture(s) by OCR")
+                return tiers, _tier_evidence_text(tiers, names)
+        if data_urls and VISION_ATTEMPTS > 0:
+            from vision import extract_pricing_from_images
+            logger.info(f"  RCoA: sending {len(data_urls)} fee image(s) to vision LLM")
+            # The hosted vision model is erratic on these tables — it
+            # returns an empty body or truncated JSON on a noticeable
+            # share of calls, then reads the SAME image correctly on a
+            # retry (measured 2026-09-26). Re-ask before giving up.
+            for attempt in range(VISION_ATTEMPTS):
+                tiers = [t for t in (extract_pricing_from_images(data_urls) or [])
+                         if t.get("price_gbp") not in (None, "") and t.get("tier_label")]
+                if tiers:
+                    return tiers, _tier_evidence_text(tiers, names)
+                logger.warning(
+                    f"  RCoA: vision returned no tiers (attempt {attempt + 1}"
+                    f"/{VISION_ATTEMPTS})")
 
         # 2) Prose fees — "£75.00 (Members: …) and £95.00 (Non-members)"
         return self._prose_tiers(tabs.get(label) or ""), None

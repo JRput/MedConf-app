@@ -70,3 +70,37 @@ def test_only_other_editions_pictures_means_no_vision_call(monkeypatch):
 
 def test_image_name():
     assert _image_name(TEAM, "alt").startswith("Pricing table template - TEAM 2026 | alt")
+
+
+def test_ocr_reads_the_picture_before_vision(monkeypatch):
+    import base64
+    import vision
+    from pathlib import Path
+    from test_fee_picture_ocr import ocr
+    if ocr.args[0]:
+        import pytest
+        pytest.skip("tesseract / pytesseract not installed")
+    png = (Path(__file__).parent / "test_fixtures" / "rcoa_fee_picture_team_2027.png").read_bytes()
+    e = RCoAExtractor({"id": 40})
+    monkeypatch.setattr(e, "_as_data_urls",
+                        lambda srcs: ["data:image/png;base64," + base64.b64encode(png).decode()] * len(srcs))
+    monkeypatch.setattr(vision, "extract_pricing_from_images", lambda urls: (_ for _ in ()).throw(AssertionError("called")))
+    tiers, ev = e._pricing(_team_data(), {"start_date": "2026-12-17"})
+    assert {t["tier_label"]: t["price_gbp"] for t in tiers} == {
+        "Member/Fellow": 490.0, "Anaesthetists in Training/MTI Doctor/Parental Leave": 490.0, "Non-Members": 490.0}
+    assert "£45" not in ev                       # the admin charge in the terms text is never a ticket
+
+
+def test_one_unreadable_picture_means_ocr_is_not_used(monkeypatch):
+    import extractors.fee_picture_ocr as ocr_mod
+    import vision
+    e = RCoAExtractor({"id": 40})
+    data = _team_data()
+    data["panel_imgs"]["Pricing"].append({"src": TEAM.replace("TEAM", "TEAM%20extra"), "alt": ""})
+    monkeypatch.setattr(e, "_as_data_urls", lambda srcs: ["a", "b"])
+    monkeypatch.setattr(ocr_mod, "read_fee_picture",
+                        lambda u: [{"tier_label": "Member/Fellow", "price_gbp": 490.0, "currency": "GBP"}] if u == "a" else [])
+    calls = []
+    monkeypatch.setattr(vision, "extract_pricing_from_images", lambda urls: calls.append(urls) or [])
+    tiers, ev = e._pricing(data, {"start_date": "2026-12-17"})
+    assert calls and tiers == [] and ev is None   # never a partial set from one of two pictures
