@@ -9,7 +9,7 @@ inactive (scraper_sources.active = false) and is run from the Mac when Rai asks.
 Dry run: opens the RCoA listing and every event page in the same browser the scraper uses, reads dates, location, CPD
 and fee pictures (vision), and compares with what MedConf stores now: new events, events no longer listed, and per
 event the stored vs newly read prices. Descriptions are not generated in the dry run (no text model calls).
---apply: scrape_source() for source 40 exactly as main.py --run-now does for an active source (same data contract,
+--apply: scrape_source(recheck_all=True) for source 40 as main.py --run-now --recheck-all does for an active source (same data contract,
 same database.py writes), then logs the run. Run with the production environment (DATA_CONTRACT_SOURCES=all).
 """
 from __future__ import annotations
@@ -96,7 +96,9 @@ def apply() -> int:
         print("source 40 not found")
         return 1
     t0 = time.time()
-    summary = finish_shape(scrape_source(src[0]))
+    # recheck_all: re-read every event page each run (RCoA is ~25 events, minutes). Without it a stored event whose page
+    # hasn't changed is skipped, so a fixed picture reader would only reach it at its weekly re-read (16 Dec 2026).
+    summary = finish_shape(scrape_source(src[0], recheck_all=True))
     log_scrape_run(summary)
     print({k: summary.get(k) for k in ("status", "events_found", "events_new", "events_updated", "events_skipped",
                                        "error_message") if k in summary})
