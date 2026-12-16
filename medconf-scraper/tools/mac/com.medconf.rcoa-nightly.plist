@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Nightly RCoA refresh on Rai's Mac (tools/mac/rcoa_nightly.sh). Install:
+       cp com.medconf.rcoa-nightly.plist ~/Library/LaunchAgents/   (replace SCRIPT_PATH first)
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.medconf.rcoa-nightly.plist
+     Remove: launchctl bootout gui/$(id -u)/com.medconf.rcoa-nightly ; rm ~/Library/LaunchAgents/com.medconf.rcoa-nightly.plist
+     launchd runs a calendar job missed while the Mac slept once it wakes; the extra 09:00 / 13:00 / 19:00 slots only
+     matter when the Mac was off overnight (the script runs at most once a day). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.medconf.rcoa-nightly</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>SCRIPT_PATH</string></array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Hour</key><integer>13</integer><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Hour</key><integer>19</integer><key>Minute</key><integer>0</integer></dict>
+  </array>
+  <key>ProcessType</key><string>Background</string>
+  <key>LowPriorityIO</key><true/>
+  <key>Nice</key><integer>10</integer>
+  <key>StandardOutPath</key><string>/tmp/medconf-rcoa-launchd.log</string>
+  <key>StandardErrorPath</key><string>/tmp/medconf-rcoa-launchd.log</string>
+</dict>
+</plist>
