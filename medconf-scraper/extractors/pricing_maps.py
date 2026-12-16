@@ -6,10 +6,17 @@ Each map was checked against the live site (reports/pricing_pilot/research_2026-
 that cannot use a map yet stay in pricing_maps_draft.py.
 """
 from extractors.pricing_maps_draft import PRICING_MAPS as _DRAFT
+from extractors.pricing_maps_test import TEST_MAPS as _TESTED
 
 PILOT_IDS = (17, 86, 21, 30, 41, 26)      # ESMO, EURETINA, ESGO congress, RCPE, FICM, RCPath
 
+# Rai 16 Dec 2026 21:25: switched on after the read-only test of the 48 shortlisted sources, where every price these
+# maps read was checked on the live page and none made a stored price worse (reports/pricing_pilot/test48_serial/
+# ACCURACY.md on the test branch). The maps are the ones that test used (extractors/pricing_maps_test.py).
+TESTED_IDS = (60, 51, 122, 66, 58, 74, 7)  # ERS, EANM, BASL, BAPRAS, BSH, SAM, RCEM (On-Demand)
+
 MAPS = {sid: _DRAFT[sid] for sid in PILOT_IDS}
+MAPS.update({sid: _TESTED[sid] for sid in TESTED_IDS})
 
 
 def map_for(source_id, extractor=None):

@@ -841,7 +841,7 @@ def test_test_maps_cover_the_48_and_never_reach_the_nightly_scrape():
     assert len(TEST_SOURCES) == 48 == len(set(TEST_SOURCES)) == len(TEST_MAPS)
     assert all(m is not None and m.ai for sid, m in TEST_MAPS.items() if sid not in (59, 37, 51, 21, 29, 26, 2, 52, 24))
     # the live table is unchanged by the test table
-    assert set(MAPS) == {17, 86, 21, 30, 41, 26}
+    assert set(MAPS) == {17, 86, 21, 30, 41, 26, 60, 51, 122, 66, 58, 74, 7}
     wf = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github/workflows/pricing-test-48.yml").read_text())
     ran = [int(x) for g in wf["jobs"]["sheets"]["strategy"]["matrix"]["include"] for x in g["sources"].split()]
     assert sorted(ran + list(RUNNER_BLOCKED)) == sorted(TEST_SOURCES)
