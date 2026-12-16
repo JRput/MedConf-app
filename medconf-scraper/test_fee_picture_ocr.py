@@ -179,3 +179,26 @@ def test_airway_picture():
         "Anaesthetists in Training/MTI Doctors/Parental Leave": 260.0,
         "Non-Members": 435.0,
     }                                                       # '£90*' (footnoted) is not a price
+
+
+def test_apple_crop_reread_keeps_only_words_inside_the_unsure_box(monkeypatch):
+    # Mac 16 Dec: the 2x crop of 'Doctors/fental' re-read 5 sure words; the padded crop also caught the lines above and
+    # below, already in the list. Crop-coordinate words below are the Mac's full-picture values mapped into the crop.
+    import extractors.fee_picture_ocr as m
+    from PIL import Image
+    box = (669, 222)
+    crop_words = [("Anaesthetists", 808.2, 238.0, 26.0, 187.0), ("in", 919.4, 238.0, 26.0, 31.0),
+                  ("Training/MTI", 823.5, 277.0, 32.7, 190.0), ("Doctors/Parental", 824.5, 308.5, 27.0, 250.0),
+                  ("Leave", 823.0, 344.0, 25.8, 94.0)]
+
+    def fake(img, retry_unsure=True):
+        return [{"text": t, "conf": 100, "left": (x - w / 2 - box[0]) * 2, "width": w * 2,
+                 "x": (x - box[0]) * 2, "y": (y - box[1]) * 2, "h": h * 2} for t, x, y, h, w in crop_words]
+    monkeypatch.setattr(m, "_apple_words", fake)
+    words = [{"text": t, "conf": c, "x": x, "y": y, "h": h, "width": w, "left": x - w / 2}
+             for t, c, x, y, h, w in AIRWAY_APPLE_WORDS]
+    fixed = m._apple_retry_unsure(Image.new("L", (2000, 646), 255), words)
+    tiers = table_from_words(fixed, "apple")
+    assert _as_dict(tiers) == {"Member/Fellow": 345.0,
+                               "Anaesthetists in Training/MTI Doctors/Parental Leave": 260.0,
+                               "Non-Members": 435.0}
