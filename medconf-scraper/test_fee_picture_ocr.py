@@ -4,12 +4,11 @@ The two fixtures are crops of RCoA's live Pricing-tab pictures as shown on 16 De
 Updates 26-28 Jan 2027). The OCR tests need the `tesseract` program and skip without it; the grid tests feed
 word boxes directly and always run.
 """
-import shutil
 from pathlib import Path
 
 import pytest
 
-from extractors.fee_picture_ocr import table_from_words, read_fee_picture
+from extractors.fee_picture_ocr import available_backend, table_from_words, read_fee_picture
 from extractors.rcoa import _tier_evidence_text
 
 FIX = Path(__file__).parent / "test_fixtures"
@@ -17,14 +16,13 @@ FIX = Path(__file__).parent / "test_fixtures"
 
 def _have_ocr():
     try:
-        import pytesseract  # noqa: F401
         import PIL  # noqa: F401
     except ImportError:
         return False
-    return shutil.which("tesseract") is not None
+    return available_backend() is not None
 
 
-ocr = pytest.mark.skipif(not _have_ocr(), reason="tesseract / pytesseract not installed")
+ocr = pytest.mark.skipif(not _have_ocr(), reason="no OCR on this machine (tesseract or macOS text recognition)")
 
 
 def _w(text, x, y, conf=95, h=24, width=None):
@@ -109,8 +107,24 @@ def test_missing_ocr_returns_nothing(monkeypatch):
     real = builtins.__import__
 
     def fake(name, *a, **k):
-        if name == "pytesseract":
-            raise ImportError("no pytesseract")
+        if name in ("pytesseract", "Vision", "Quartz"):
+            raise ImportError(f"no {name}")
         return real(name, *a, **k)
     monkeypatch.setattr(builtins, "__import__", fake)
+    assert available_backend() is None
     assert read_fee_picture(b"not an image") == []
+
+
+def test_apple_confidence_scale_is_accepted_but_tesseract_scale_is_strict():
+    words = [_w("Member", 500, 300), _w("£100", 500, 480, conf=50)]
+    assert _as_dict(table_from_words(words, "apple")) == {"Member": 100.0}
+    assert table_from_words(words, "tesseract") == []
+
+
+def test_apple_backend_reads_both_pictures_when_on_a_mac():
+    import extractors.fee_picture_ocr as m
+    if available_backend() != "apple":
+        pytest.skip("macOS text recognition not available here")
+    from PIL import Image
+    img = m._image_from((FIX / "rcoa_fee_picture_updates_jan_2027.png").read_bytes())
+    assert len(table_from_words(m._apple_words(img), "apple")) == 15
