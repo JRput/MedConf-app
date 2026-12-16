@@ -184,15 +184,25 @@ def table_from_words(words: List[Dict[str, Any]], backend: str = "tesseract") ->
         return i if abs(row_ys[i] - y) <= tol else None
 
     # Column labels: the contiguous block of words just above the first price row, inside the column.
+    # A heading higher up that spans several columns ('Members and Fellows of RCoA') sits a clear gap above the
+    # column headings: the block stops at a gap wider than 2.2 heading-word heights, or twice the widest line gap
+    # already inside the block. (Heading-word height, not price height: Apple's recogniser draws taller price boxes,
+    # and 3 price heights let the group heading in — Mac test 16 Dec.)
     text_words = [w for w in words if not _PRICE_RE.match(w["text"]) and _WORD_RE.search(w["text"])]
+    header_band = [w for w in text_words if w["y"] < first_row_top]
+    hh = median(w["h"] for w in header_band) if header_band else h
     col_labels: List[str] = []
     for ci, cx in enumerate(col_xs):
-        above = sorted((w for w in text_words if w["y"] < first_row_top and col_of(w["x"]) == ci),
-                       key=lambda w: -w["y"])
+        above = sorted((w for w in header_band if col_of(w["x"]) == ci), key=lambda w: -w["y"])
         block: List[Dict[str, Any]] = []
+        widest = 0.0
         for w in above:
-            if block and min(b["y"] for b in block) - w["y"] > 3 * h:
-                break                                    # a heading higher up (spans columns) — not this column's
+            if block:
+                gap = min(b["y"] for b in block) - w["y"]
+                if gap > 2.2 * hh or (widest > 0.5 * hh and gap > 2 * widest):
+                    break
+                if gap > hh / 2:
+                    widest = max(widest, gap)
             block.append(w)
         col_labels.append(_line_text(block))
     if not all(col_labels):
