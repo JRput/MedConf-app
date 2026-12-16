@@ -122,11 +122,17 @@ def _apple_retry_unsure(img, words: List[Dict[str, Any]]) -> List[Dict[str, Any]
             again = _apple_words(crop, retry_unsure=False)
         except Exception:
             again = []
-        if again and all(a["conf"] >= 50 for a in again):
-            for a in again:                                    # back to full-picture coordinates
-                left = box[0] + a["left"] / 2
-                out.append({**a, "left": left, "width": a["width"] / 2, "x": left + a["width"] / 4,
-                            "y": box[1] + a["y"] / 2, "h": a["h"] / 2})
+        mapped = []
+        for a in again:                                        # back to full-picture coordinates
+            left = box[0] + a["left"] / 2
+            mapped.append({**a, "left": left, "width": a["width"] / 2, "x": left + a["width"] / 4,
+                           "y": box[1] + a["y"] / 2, "h": a["h"] / 2})
+        # the padded crop also catches neighbouring lines, already in the list: keep only words whose centre lies
+        # inside the unsure word's own box (Mac test 16 Dec: 'Anaesthetists in' and 'Leave' came back twice)
+        inside = [a for a in mapped if abs(a["y"] - w["y"]) <= w["h"] / 2
+                  and w["left"] <= a["x"] <= w["left"] + w["width"]]
+        if inside and all(a["conf"] >= 50 for a in inside):
+            out.extend(inside)
         else:
             out.append(w)
     return out
