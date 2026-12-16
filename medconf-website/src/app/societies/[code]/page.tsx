@@ -21,6 +21,7 @@ import {
 } from '@/lib/landing'
 import { LandingView } from '@/components/landing/LandingView'
 import { FollowButton } from '@/components/societies/FollowButton'
+import { FlagSocietyButton } from '@/components/admin/FlagEventButton'
 
 export const revalidate = 3600
 
@@ -110,6 +111,8 @@ export default async function SocietyLandingPage({ params }: { params: Promise<{
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <FollowButton code={code} name={info.name} next={model.path} />
           <p className="type-small text-fg-muted">Follow to get {info.short}&rsquo;s new events in your daily alerts.</p>
+          {/* Admin-only (client component; renders nothing for everyone else and nothing in the static HTML) */}
+          <FlagSocietyButton society={code} name={info.name} />
         </div>
       }
       events={events}

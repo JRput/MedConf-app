@@ -4,12 +4,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createSupabaseClient } from '@/lib/supabase'
 import {
-  flagInsertRow,
   flagStatusPatch,
   flagsErrorMessage,
   parseFlags,
   type EventFlag,
-  type FlagDraft,
   type FlagStatus,
 } from '@/lib/admin/flags'
 
@@ -64,48 +62,4 @@ export function useEventFlags(status: FlagStatus, enabled = true) {
   )
 
   return { flags, loading, error, refresh: load, setStatus }
-}
-
-/** Open-flag count for one event plus a way to add a flag (used by the event page's admin Flag button). */
-export function useFlagEvent(conferenceId: number, enabled: boolean) {
-  const supabase = useMemo(() => createSupabaseClient(), [])
-  const [openCount, setOpenCount] = useState<number | null>(null)
-  const [version, setVersion] = useState(0)
-
-  useEffect(() => {
-    if (!enabled) return
-    let cancelled = false
-    ;(async () => {
-      try {
-        const { count, error } = await supabase
-          .from('event_flags')
-          .select('id', { count: 'exact', head: true })
-          .eq('conference_id', conferenceId)
-          .eq('status', 'open')
-        if (!cancelled) setOpenCount(error ? null : (count ?? 0))
-      } catch {
-        if (!cancelled) setOpenCount(null)
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [enabled, supabase, conferenceId, version])
-
-  /** Returns an error message, or null when saved. */
-  const submit = useCallback(
-    async (draft: FlagDraft): Promise<string | null> => {
-      try {
-        const { error } = await supabase.from('event_flags').insert(flagInsertRow(conferenceId, draft))
-        if (error) return flagsErrorMessage(error)
-        setVersion((v) => v + 1)
-        return null
-      } catch {
-        return flagsErrorMessage(null)
-      }
-    },
-    [supabase, conferenceId]
-  )
-
-  return { openCount, submit }
 }

@@ -12,6 +12,7 @@ import { CpdLabel } from './CpdLabel'
 import { SocietyChip } from './SocietyChip'
 import { EventStatus } from './EventStatus'
 import { SaveToggle } from './SaveToggle'
+import { FlagIcon } from '@/components/admin/FlagIcon'
 import { EarlyBirdLabel } from './EarlyBirdLabel'
 import { HeadlineLine } from './HeadlineLine'
 import { MayBeCancelledTag } from './MayBeCancelledTag'
@@ -61,7 +62,11 @@ export function EventCardCompact({
               entirely instead of just losing top billing. */}
           {ongoing && <span className="type-mono-label text-[0.6875rem] text-fg-subtle">{formatDateRange(event.startDate, event.endDate)}</span>}
         </div>
-        <SaveToggle saved={saved} onToggle={onToggleSave} label={event.name} className="-mt-1.5 -mr-1.5" />
+        <div className="-mt-1.5 -mr-1.5 flex shrink-0 items-center">
+          {/* Admin-only (renders nothing for everyone else) */}
+          <FlagIcon kind="event" conferenceId={event.id} name={event.name} />
+          <SaveToggle saved={saved} onToggle={onToggleSave} label={event.name} />
+        </div>
       </div>
 
       <h3

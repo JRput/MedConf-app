@@ -15,12 +15,13 @@ import {
   FLAG_FIELD_LABEL,
   FLAG_STATUSES,
   FLAG_STATUS_LABEL,
-  groupFlagsBySource,
+  groupFlags,
   type EventFlag,
   type FlagField,
   type FlagStatus,
 } from '@/lib/admin/flags'
 import { formatDateRange } from '@/lib/format'
+import { societyPageFor } from '@/lib/landing'
 
 // Admin-only, gated like /admin/moderation and /admin/sources: the middleware sends signed-out visitors to
 // login and non-admins to /dashboard; this page re-checks with useIsAdmin, and the data function and the
@@ -47,7 +48,7 @@ export default function FlagsPage() {
 function Flags() {
   const [tab, setTab] = useState<FlagStatus>('open')
   const { flags, loading, error, refresh, setStatus } = useEventFlags(tab)
-  const groups = groupFlagsBySource(flags)
+  const groups = groupFlags(flags)
 
   const move = async (f: EventFlag, next: FlagStatus) => {
     const err = await setStatus(f.id, next)
@@ -59,7 +60,7 @@ function Flags() {
     <AccountContainer>
       <AccountPageHeader
         title="Flagged events"
-        subtitle="Events you flagged as wrong, grouped by source. Each source is reviewed and its scraping fixed, then its flags are closed."
+        subtitle="Events and whole societies you flagged as wrong, grouped by society. Each society's sources are reviewed and their scraping fixed, then the flags are closed."
         action={
           <div className="flex shrink-0 items-center gap-2">
             <Button variant="ghost" size="sm" asChild>
@@ -105,17 +106,14 @@ function Flags() {
         ) : (
           <div className="space-y-6">
             <p className="type-small text-fg-muted">
-              {flags.length} {flags.length === 1 ? 'flag' : 'flags'} across {groups.length} {groups.length === 1 ? 'source' : 'sources'}
+              {flags.length} {flags.length === 1 ? 'flag' : 'flags'} across {groups.length} {groups.length === 1 ? 'society' : 'societies'}
             </p>
             {groups.map((g) => (
-              <section key={g.sourceId ?? 'none'} className="space-y-2" aria-label={g.sourceName}>
+              <section key={g.society ?? g.label} className="space-y-2" aria-label={g.label}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border-subtle pb-1.5">
-                  <h2 className="type-h3 text-fg-strong">
-                    {g.sourceName}
-                    {g.sourceId !== null && <span className="ml-2 font-mono type-caption text-fg-subtle">#{g.sourceId}</span>}
-                  </h2>
+                  <h2 className="type-h3 text-fg-strong">{g.label}</h2>
                   <p className="type-caption text-fg-muted">
-                    {g.flags.length} {g.flags.length === 1 ? 'flag' : 'flags'}
+                    {g.societyFlags.length + g.eventFlags.length} {g.societyFlags.length + g.eventFlags.length === 1 ? 'flag' : 'flags'}
                     {' · '}
                     {(Object.entries(g.fieldCounts) as [FlagField, number][])
                       .sort((a, b) => b[1] - a[1])
@@ -123,8 +121,12 @@ function Flags() {
                       .join(', ')}
                   </p>
                 </div>
+                {g.sources.length > 0 && <p className="type-caption text-fg-subtle">Sources: {g.sources.map((x) => `#${x}`).join(' · ')}</p>}
                 <ul className="divide-y divide-border-subtle">
-                  {g.flags.map((f) => (
+                  {g.societyFlags.map((f) => (
+                    <FlagRow key={f.id} flag={f} onMove={move} />
+                  ))}
+                  {g.eventFlags.map((f) => (
                     <FlagRow key={f.id} flag={f} onMove={move} />
                   ))}
                 </ul>
@@ -143,9 +145,18 @@ function FlagRow({ flag: f, onMove }: { flag: EventFlag; onMove: (f: EventFlag, 
     <li className="flex flex-col gap-3 py-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <Link href={`/conferences/${f.conferenceId}`} className="type-body font-medium text-fg-strong hover:text-brand-text hover:underline">
-            {f.conferenceName}
-          </Link>
+          {f.kind === 'society' ? (
+            <>
+              <span className="rounded-sm bg-brand-subtle px-1.5 py-0.5 type-caption font-medium text-brand-text">Whole society</span>
+              <Link href={societyPageFor(f.flagSociety) ?? `/conferences?society=${encodeURIComponent(f.flagSociety ?? '')}`} className="type-body font-medium text-fg-strong hover:text-brand-text hover:underline">
+                {f.flagSociety}
+              </Link>
+            </>
+          ) : (
+            <Link href={`/conferences/${f.conferenceId}`} className="type-body font-medium text-fg-strong hover:text-brand-text hover:underline">
+              {f.conferenceName}
+            </Link>
+          )}
           {f.startDate && <span className="type-caption text-fg-subtle">{formatDateRange(f.startDate, null)}</span>}
           {f.archived && <span className="rounded-sm bg-surface-muted px-1.5 type-caption text-fg-subtle">Archived</span>}
         </div>

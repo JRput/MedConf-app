@@ -15,6 +15,7 @@ import { FormatBadge } from '@/components/domain/FormatBadge'
 import { MayBeCancelledTag } from '@/components/domain/MayBeCancelledTag'
 import { LandingCta } from '@/components/landing/LandingCta'
 import { LandingTeaser } from '@/components/landing/LandingTeaser'
+import { FlagIcon } from '@/components/admin/FlagIcon'
 
 const TYPE_LABEL: Record<string, string> = {
   conference: 'Conference',
@@ -126,10 +127,10 @@ export function LandingView({
                     {g.events.map((e) => {
                       const society = showSociety && e.society ? (societyInfo(e.society)?.short ?? e.society) : null
                       return (
-                        <li key={e.id} className="border-b border-border-subtle last:border-b-0">
+                        <li key={e.id} className="flex items-center border-b border-border-subtle last:border-b-0">
                           <Link
                             href={`/conferences/${e.id}`}
-                            className={`group flex min-h-[4rem] items-center justify-between gap-4 px-4 py-3 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${HOVER}`}
+                            className={`group flex min-h-[4rem] min-w-0 flex-1 items-center justify-between gap-4 px-4 py-3 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${HOVER}`}
                           >
                             <span className="min-w-0">
                               <span className="block text-[0.9375rem] leading-snug font-medium text-fg-strong">{e.conference_name}</span>
@@ -160,6 +161,8 @@ export function LandingView({
                             </span>
                             <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />
                           </Link>
+                          {/* Admin-only flag (client component: renders nothing for everyone else) */}
+                          <FlagIcon kind="event" conferenceId={e.id} name={e.conference_name} className="mr-2" />
                         </li>
                       )
                     })}

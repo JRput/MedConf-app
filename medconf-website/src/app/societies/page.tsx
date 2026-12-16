@@ -16,6 +16,7 @@ import { resolveDirectory, getSocietyNextDates, wantsFixture } from '@/lib/direc
 import { societiesByKind, type SocietyKind } from '@/lib/taxonomy/societies'
 import { formatDateRange } from '@/lib/format'
 import { FollowButton } from '@/components/societies/FollowButton'
+import { FlagIcon } from '@/components/admin/FlagIcon'
 
 export const metadata = {
   title: 'Societies — MedConf',
@@ -118,7 +119,11 @@ export default async function SocietiesPage({
                           {count} upcoming event{count === 1 ? '' : 's'}
                           {next && <span> · next {formatDateRange(next, null)}</span>}
                         </p>
-                        <FollowButton code={s.short} name={s.name} next="/societies" />
+                        <div className="flex shrink-0 items-center gap-1">
+                          {/* Admin-only: flag the whole society (renders nothing for everyone else) */}
+                          <FlagIcon kind="society" society={s.short} name={s.name} />
+                          <FollowButton code={s.short} name={s.name} next="/societies" />
+                        </div>
                       </div>
                     </div>
                   )
