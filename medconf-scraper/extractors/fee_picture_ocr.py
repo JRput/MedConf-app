@@ -71,7 +71,7 @@ def _clusters(values: List[float], gap: float) -> List[List[float]]:
 
 
 def _tidy(text: str) -> str:
-    text = re.sub(r"(?<=[A-Z]{2})[l!|1](?=\b|/|$)", "I", text)      # 'Training/MTl' / 'MT!' → 'MTI'
+    text = re.sub(r"(?<=[A-Z]{2})[l!|](?=\b|/|$)", "I", text)       # (never 1: "ST1" stays) 'Training/MTl' / 'MT!' → 'MTI'
     text = re.sub(r"\s*/\s*", "/", text)                              # 'Doctor/ Parental' → 'Doctor/Parental'
     return re.sub(r"\s+", " ", text).strip(" ·:-")
 
