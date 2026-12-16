@@ -1,0 +1,482 @@
+[
+ {
+  "id": 4586,
+  "name": "The Edinburgh Hand Course",
+  "url": "https://www.bssh.ac.uk/about/events/4919/the_edinburgh_hand_course",
+  "start": "2027-02-01",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Full Fee",
+    "GBP 325.00",
+    "GBP 325.00",
+    "same"
+   ],
+   [
+    "RCSEd Members/Affilliate Fee",
+    "GBP 300.00",
+    "GBP 300.00",
+    "same"
+   ]
+  ]
+ },
+ {
+  "id": 4028,
+  "name": "European Board of Hand Surgery (EBHS) Diploma Preparation Course",
+  "url": "https://www.bssh.ac.uk/about/events/4913/european_board_of_hand_surgery_ebhs_diploma_preparation_course",
+  "start": "2027-02-04",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Registration fee \u00b7 Delegate \u00b7 Standard",
+    "",
+    "GBP 100.00",
+    "new"
+   ],
+   [
+    "Registration fee",
+    "GBP 100.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3303,
+  "name": "BSSH Instructional Course - Nerve and Tendon",
+  "url": "https://www.bssh.ac.uk/about/events/4714/bssh_instructional_course_nerve_and_tendon",
+  "start": "2027-02-05",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3661,
+  "name": "BSSH Instructional Course - Nerve and Tendon",
+  "url": "https://www.bssh.ac.uk/about/events/4905/bssh_instructional_course__nerve_and_tendon",
+  "start": "2027-02-05",
+  "outcome": "read complete",
+  "notes": [
+   "read 9 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 Consultant (BSSH Member)",
+    "",
+    "GBP 275.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Consultant (Non-Member)",
+    "",
+    "GBP 325.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Trainee",
+    "",
+    "GBP 215.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Therapist",
+    "",
+    "GBP 100.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 STASH - Student",
+    "",
+    "GBP 80.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Consultant (BSSH Member)",
+    "",
+    "GBP 325.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Consultant (Non-Member)",
+    "",
+    "GBP 375.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Trainee",
+    "",
+    "GBP 280.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Therapist",
+    "",
+    "GBP 175.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Consultant (BSSH Member) \u00b7 Full Meeting 2 Days",
+    "GBP 475.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Consultant (BSSH Member) \u00b7 Full Meeting 2 Days",
+    "GBP 525.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Consultant (BSSH Member) \u00b7 1 Day",
+    "GBP 275.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Consultant (BSSH Member) \u00b7 1 Day",
+    "GBP 325.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Consultant (Non-Member) \u00b7 Full Meeting 2 Days",
+    "GBP 575.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Consultant (Non-Member) \u00b7 Full Meeting 2 Days",
+    "GBP 600.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Consultant (Non-Member) \u00b7 1 Day",
+    "GBP 325.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Consultant (Non-Member) \u00b7 1 Day",
+    "GBP 375.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Trainee \u00b7 Full Meeting 2 Days",
+    "GBP 400.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Trainee \u00b7 Full Meeting 2 Days",
+    "GBP 450.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Trainee \u00b7 1 Day",
+    "GBP 215.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Trainee \u00b7 1 Day",
+    "GBP 280.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Therapist \u00b7 Full Meeting 2 Days",
+    "GBP 150.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Therapist \u00b7 Full Meeting 2 Days",
+    "GBP 250.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Therapist \u00b7 1 Day",
+    "GBP 100.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Therapist \u00b7 1 Day",
+    "GBP 175.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 STASH - Student \u00b7 Full Meeting 2 Days",
+    "GBP 100.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 STASH - Student \u00b7 1 Day",
+    "GBP 80.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration",
+    "GBP 130.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3304,
+  "name": "Pulvertaft Fracture Fixation Course 2027",
+  "url": "https://www.bssh.ac.uk/about/events/4855/pulvertaft_fracture_fixation_course_2027",
+  "start": "2027-03-17",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "read 1 price(s) from booking page https://bookwhen.com/phcrdh/e/ev-sjtmd-20270319000000 (title words 3/3; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Ticket",
+    "",
+    "GBP 180.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 2-day Hand Fracture Fixation Course",
+    "GBP 580.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 3-day Hand & Wrist Fixation course COMBINED",
+    "GBP 740.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3305,
+  "name": "Pulvertaft Wrist Fracture Fixation Course 2027",
+  "url": "https://www.bssh.ac.uk/about/events/4856/pulvertaft_wrist_fracture_fixation_course_2027",
+  "start": "2027-03-19",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "read 1 price(s) from booking page https://bookwhen.com/phcrdh/e/ev-sjtmd-20270319000000 (title words 4/4, start date; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Ticket",
+    "",
+    "GBP 180.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Wrist Fixation 1-day course",
+    "GBP 180.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3306,
+  "name": "Hand & Wrist Arthroplasty Course",
+  "url": "https://www.bssh.ac.uk/about/events/4892/hand__wrist_arthroplasty_course",
+  "start": "2027-05-10",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://bssh.eventsair.com/bssh-hand-wrist-arthroplasty-course/arthro2027/Site/Register (plain fetch)"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 BSSH member consultant \u00b7 Early rate",
+    "GBP 375.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSSH member consultant \u00b7 Standard rate",
+    "GBP 400.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSSH member trainee / SAS / SpR \u00b7 Early rate",
+    "GBP 295.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSSH member trainee / SAS / SpR \u00b7 Standard rate",
+    "GBP 320.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSSH member allied health professional \u00b7 Early rate",
+    "GBP 170.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSSH member allied health professional \u00b7 Standard rate",
+    "GBP 195.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-member consultant \u00b7 Early rate",
+    "GBP 425.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-member consultant \u00b7 Standard rate",
+    "GBP 450.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-member trainee / SAS / SpR \u00b7 Early rate",
+    "GBP 345.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-member trainee / SAS / SpR \u00b7 Standard rate",
+    "GBP 370.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-member allied health professional \u00b7 Early rate",
+    "GBP 200.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-member allied health professional \u00b7 Standard rate",
+    "GBP 225.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-medical academic \u00b7 Early rate",
+    "GBP 125.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-medical academic \u00b7 Standard rate",
+    "GBP 150.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSSH member consultant \u00b7 Early rate",
+    "GBP 1,075.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSSH member consultant \u00b7 Standard rate",
+    "GBP 1,100.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSSH member trainee / SAS / SpR \u00b7 Early rate",
+    "GBP 995.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSSH member trainee / SAS / SpR \u00b7 Standard rate",
+    "GBP 1,020.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-member consultant \u00b7 Early rate",
+    "GBP 1,125.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-member consultant \u00b7 Standard rate",
+    "GBP 1,150.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-member trainee / SAS / SpR \u00b7 Early rate",
+    "GBP 1,045.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-member trainee / SAS / SpR \u00b7 Standard rate",
+    "GBP 1,070.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Consultant or Senior fellow \u00b7 Rate",
+    "GBP 800.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3307,
+  "name": "BSSH Autumn Scientific Meeting 2027",
+  "url": "https://www.bssh.ac.uk/about/events/4759/bssh_autumn_scientific_meeting_2027",
+  "start": "2027-09-08",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3897,
+  "name": "BSSH Scientific Meeting 2027",
+  "url": "https://www.bssh.ac.uk/about/events/4759/bssh_scientific_meeting_2027",
+  "start": "2027-09-08",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ }
+]

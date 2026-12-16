@@ -1,0 +1,361 @@
+[
+ {
+  "id": 3413,
+  "name": "SASCI-AfricaPCR",
+  "url": "https://www.pcronline.com/Courses/SASCI-AfricaPCR",
+  "start": "2027-01-29",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking page https://form.jotform.com/262722123624551 is about another event (extends_title_with_event_word); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3411,
+  "name": "GulfPCR-GIM",
+  "url": "https://www.pcronline.com/Courses/GulfPCR-GIM",
+  "start": "2027-01-29",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 Nurses and Allied Professionals \u00b7 Early",
+    "USD 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Nurses and Allied Professionals \u00b7 Regular",
+    "USD 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Fellows \u00b7 Early",
+    "USD 400.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Fellows \u00b7 Regular",
+    "USD 500.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Physicians \u00b7 Early",
+    "USD 750.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Physicians \u00b7 Regular",
+    "USD 900.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3412,
+  "name": "PCR Tokyo Valves",
+  "url": "https://www.pcronline.com/Courses/PCR-Tokyo-Valves",
+  "start": "2027-02-19",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 Physicians \u00b7 Early",
+    "EUR 42,000.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Fellows \u00b7 Early",
+    "EUR 7,500.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Fellows \u00b7 Regular",
+    "EUR 12,000.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Students & Medical Staff \u00b7 Early",
+    "EUR 4,200.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Students & Medical Staff \u00b7 Regular",
+    "EUR 7,500.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Presenters [Physicians] \u00b7 Early",
+    "EUR 38,000.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Presenters [Fellows] \u00b7 Early",
+    "EUR 6,500.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Presenters [Fellows] \u00b7 Regular",
+    "EUR 12,000.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Presenters [Medical Staff & Student] \u00b7 Early",
+    "EUR 3,200.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Presenters [Medical Staff & Student] \u00b7 Regular",
+    "EUR 7,500.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3414,
+  "name": "AVAM",
+  "url": "https://www.pcronline.com/Courses/AVAM",
+  "start": "2027-04-15",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3415,
+  "name": "PCR Innovators Day",
+  "url": "https://www.pcronline.com/Courses/PCR-Innovators-Day",
+  "start": "2027-05-17",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 Innovators Day stand-alone \u00b7 Physicians, Fellows, NAPs \u00b7 Early",
+    "EUR 675.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Innovators Day stand-alone \u00b7 Physicians, Fellows, NAPs \u00b7 Regular",
+    "EUR 750.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Innovators Day stand-alone \u00b7 Physicians, Fellows, NAPs \u00b7 Late",
+    "EUR 825.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3493,
+  "name": "PCR Fellows Course | Paris",
+  "url": "https://www.pcronline.com/Courses/PCR-Fellows-Course/Paris",
+  "start": "2027-05-17",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 Fellows \u00b7 Early",
+    "EUR 275.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Fellows \u00b7 Regular",
+    "EUR 325.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Fellows \u00b7 Late",
+    "EUR 375.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Physicians \u00b7 Early",
+    "EUR 450.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Physicians \u00b7 Regular",
+    "EUR 500.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Physicians \u00b7 Late",
+    "EUR 550.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3416,
+  "name": "EuroPCR",
+  "url": "https://www.pcronline.com/Courses/EuroPCR",
+  "start": "2027-05-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 Nurses and Allied Professionals/Fellows \u00b7 Early",
+    "EUR 475.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Nurses and Allied Professionals/Fellows \u00b7 Regular",
+    "EUR 625.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Nurses and Allied Professionals/Fellows \u00b7 Late",
+    "EUR 775.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Digital \u00b7 Nurses and Allied Professionals/Fellows",
+    "EUR 350.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Physicians \u00b7 Early",
+    "EUR 1,350.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Physicians \u00b7 Regular",
+    "EUR 1,475.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Physicians \u00b7 Late",
+    "EUR 1,650.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Digital \u00b7 Physicians",
+    "EUR 500.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3408,
+  "name": "Alfieri\u2019s Bootcamp",
+  "url": "https://www.pcronline.com/Courses/Alfieri-s-Bootcamp",
+  "start": "2027-06-14",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 Physicians",
+    "EUR 4,148.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3417,
+  "name": "PCR Rio Valves",
+  "url": "https://www.pcronline.com/Courses/PCR-Rio-Valves",
+  "start": "2027-09-23",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3410,
+  "name": "PCR London Valves",
+  "url": "https://www.pcronline.com/Courses/PCR-London-Valves",
+  "start": "2027-11-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 Nurses and Allied Professionals / Fellows \u00b7 Late",
+    "EUR 775.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Physicians \u00b7 Late",
+    "EUR 1,490.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Digital Package",
+    "EUR 500.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

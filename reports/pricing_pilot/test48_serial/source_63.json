@@ -1,0 +1,208 @@
+[
+ {
+  "id": 4645,
+  "name": "How to bypass a broken file predictably",
+  "url": "https://www.fdiworlddental.org/how-bypass-broken-file-predictably-0",
+  "start": "2026-12-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3713,
+  "name": "Problem-solving in modern dentistry",
+  "url": "https://www.fdiworlddental.org/problem-solving-modern-dentistry",
+  "start": "2027-03-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3712,
+  "name": "Symposium Szeged 2027",
+  "url": "https://www.fdiworlddental.org/symposium-szeged-2027",
+  "start": "2027-04-22",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4566,
+  "name": "31th Congress of Balkan Stomatological Society (BaSS)",
+  "url": "https://www.fdiworlddental.org/31th-congress-balkan-stomatological-society-bass",
+  "start": "2027-05-13",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4239,
+  "name": "2027 IADR/APR General Session & Exhibition",
+  "url": "https://www.fdiworlddental.org/2027-iadrapr-general-session-exhibition",
+  "start": "2027-06-23",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3710,
+  "name": "Malaysia-International Dental Exhibition and Conference (MIDEC) 2027",
+  "url": "https://www.fdiworlddental.org/malaysia-international-dental-exhibition-and-conference-midec-2027",
+  "start": "2027-08-20",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3896,
+  "name": "Hong Kong International Dental Expo And Symposium (HKIDEAS) 2027",
+  "url": "https://www.fdiworlddental.org/hong-kong-international-dental-expo-and-symposium-hkideas-2027",
+  "start": "2027-08-20",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2712,
+  "name": "FDI World Dental Congress 2027",
+  "url": "https://www.fdiworlddental.org/fdi-world-dental-congress-2027",
+  "start": "2027-10-21",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed on booking page https://2027.world-dental-congress.org/FDI (plain fetch)",
+   "ai reader: 12 price(s) kept, 9 dropped by the on-page checks",
+   "read 12 price(s) from booking page https://2027.world-dental-congress.org/FDI (title words 4/4; browser)"
+  ],
+  "rows": [
+   [
+    "Congress Registrations \u00b7 International \u00b7 Non-Member \u00b7 Dentists Delgates \u00b7 EARLY BIRD",
+    "",
+    "USD 530.00",
+    "new"
+   ],
+   [
+    "Congress Registrations \u00b7 International \u00b7 Non-Member \u00b7 Dentists Delgates \u00b7 LATE FEE",
+    "",
+    "USD 590.00",
+    "new"
+   ],
+   [
+    "Congress Registrations \u00b7 International \u00b7 Non-Member \u00b7 Dentists Delgates \u00b7 ONSITE",
+    "",
+    "USD 650.00",
+    "new"
+   ],
+   [
+    "Congress Registrations \u00b7 International \u00b7 Non-Member \u00b7 Young Dentist \u00b7 EARLY BIRD",
+    "",
+    "USD 295.00",
+    "new"
+   ],
+   [
+    "Congress Registrations \u00b7 International \u00b7 Non-Member \u00b7 Young Dentist \u00b7 LATE FEE",
+    "",
+    "USD 325.00",
+    "new"
+   ],
+   [
+    "Congress Registrations \u00b7 International \u00b7 Non-Member \u00b7 Young Dentist \u00b7 ONSITE",
+    "",
+    "USD 385.00",
+    "new"
+   ],
+   [
+    "Congress Registrations \u00b7 Student Delegate \u00b7 EARLY BIRD",
+    "",
+    "USD 205.00",
+    "new"
+   ],
+   [
+    "Congress Registrations \u00b7 Student Delegate \u00b7 LATE FEE",
+    "",
+    "USD 225.00",
+    "new"
+   ],
+   [
+    "Congress Registrations \u00b7 Student Delegate \u00b7 ONSITE",
+    "",
+    "USD 255.00",
+    "new"
+   ],
+   [
+    "Congress Registrations \u00b7 Dental Auxiliaries/ Dental technicians/ Dental Hygienist \u00b7 EARLY BIRD",
+    "",
+    "USD 260.00",
+    "new"
+   ],
+   [
+    "Congress Registrations \u00b7 Dental Auxiliaries/ Dental technicians/ Dental Hygienist \u00b7 LATE FEE",
+    "",
+    "USD 295.00",
+    "new"
+   ],
+   [
+    "Congress Registrations \u00b7 Dental Auxiliaries/ Dental technicians/ Dental Hygienist \u00b7 ONSITE",
+    "",
+    "USD 335.00",
+    "new"
+   ]
+  ]
+ },
+ {
+  "id": 4316,
+  "name": "2028 IADR/AADOCR/CADR General Session",
+  "url": "https://www.fdiworlddental.org/2028-iadraadocrcadr-general-session",
+  "start": "2028-03-15",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 6015,
+  "name": "2029 IADR/APR General Session and Exhibition",
+  "url": "https://www.fdiworlddental.org/2029-iadrapr-general-session-and-exhibition",
+  "start": "2029-06-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ }
+]

@@ -1,0 +1,249 @@
+[
+ {
+  "id": 3560,
+  "name": "BASL School of Hepatology (face to face event) Registration now open",
+  "url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent820",
+  "start": "2027-01-22",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 1 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "BASL School of Hepatology \u00b7 Non-member \u00b7 Standard",
+    "",
+    "GBP 72.00",
+    "new"
+   ],
+   [
+    "BASL School of Hepatology \u00b7 BASL member \u00b7 Standard",
+    "",
+    "GBP 55.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 BASL medically qualified members in training",
+    "GBP 0.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Non-member",
+    "GBP 72.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4309,
+  "name": "BASL Wilson's Disease Special Interest Group Annual Meeting - Register Now",
+  "url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent824",
+  "start": "2027-01-29",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Annual BASL Wilson\u2019s Disease SIG Meeting \u00b7 BASL member \u00b7 Standard",
+    "",
+    "GBP 46.00",
+    "new"
+   ],
+   [
+    "Annual BASL Wilson\u2019s Disease SIG Meeting \u00b7 Non-member \u00b7 Standard",
+    "",
+    "GBP 46.00",
+    "new"
+   ]
+  ]
+ },
+ {
+  "id": 4219,
+  "name": "International Hepatology Ultrasound Course - Royal Free Hospital",
+  "url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent823",
+  "start": "2027-02-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Day Registration",
+    "GBP 95.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "One Day Registration",
+    "GBP 75.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "One Day Registration",
+    "GBP 135.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non- members",
+    "GBP 70.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3384,
+  "name": "BLTG Webinar - Psychological support for patients and carers",
+  "url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent805",
+  "start": "2027-02-24",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Day Registration",
+    "GBP 95.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "One Day Registration",
+    "GBP 75.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "One Day Registration",
+    "GBP 135.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non- members",
+    "GBP 70.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3385,
+  "name": "BASL Basic Science Retreat Meeting",
+  "url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent791",
+  "start": "2027-03-01",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 delegate \u00b7 \u00a3350",
+    "",
+    "GBP 350.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Standard",
+    "GBP 350.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3522,
+  "name": "HCC-UK Annual Meeting",
+  "url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent819",
+  "start": "2027-03-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Day Registration",
+    "GBP 95.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "One Day Registration",
+    "GBP 75.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "One Day Registration",
+    "GBP 135.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non- members",
+    "GBP 70.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4398,
+  "name": "HBP Surgery Week 2027 and 66th Annual Congress of the Korean Association of HBP Surgery",
+  "url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent825",
+  "start": "2027-03-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3386,
+  "name": "BASL X-tra Online Conference",
+  "url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent817",
+  "start": "2027-04-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Day Registration",
+    "GBP 95.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "One Day Registration",
+    "GBP 75.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "One Day Registration",
+    "GBP 135.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non- members",
+    "GBP 70.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

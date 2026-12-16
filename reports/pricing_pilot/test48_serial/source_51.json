@@ -1,0 +1,396 @@
+[
+ {
+  "id": 2254,
+  "name": "6th Caribbean Biomedical Research Days CBRD-2027",
+  "url": "https://eanm.org/stec_event/6th-caribbean-biomedical-research-days-cbrd-2027/",
+  "start": "2027-01-13",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking page https://esmit.eanm.org/ does not name this event (title words 0/5, no start date); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2258,
+  "name": "17th International Conference on Pathology, Digital Pathology & Cancer",
+  "url": "https://eanm.org/stec_event/17th-international-conference-on-pathology-digital-pathology-cancer/",
+  "start": "2027-02-01",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking page https://esmit.eanm.org/ is about another event (heading_names_other_event); not used"
+  ],
+  "rows": [
+   [
+    "In person \u00b7 Final \u00b7 Student Fee (ID card required)",
+    "USD 250.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Speaker/Poster Package",
+    "USD 100.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Delegate/Listener Package",
+    "USD 90.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Student Fee (ID card required)",
+    "USD 70.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 EarlyBird \u00b7 Speaker/Poster Package",
+    "USD 200.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 EarlyBird \u00b7 Delegate/Listener Package",
+    "USD 150.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 EarlyBird \u00b7 Speaker/Poster/Delegate 1 Day Entry",
+    "USD 125.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 EarlyBird \u00b7 30 CME/CPD Credits + Attendance",
+    "USD 400.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 EarlyBird \u00b7 Student Fee (Student ID card required)",
+    "USD 125.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 Final \u00b7 Speaker/Poster Package",
+    "USD 599.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 Final \u00b7 Delegate/Listener Package",
+    "USD 499.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 Final \u00b7 Speaker/Poster/Delegate 1 Day Entry",
+    "USD 300.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 Final \u00b7 30 CME/CPD Credits + Attendance",
+    "USD 800.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2261,
+  "name": "6th International Dental, Advanced Dentistry, Oral Health Conference & Exhibition",
+  "url": "https://eanm.org/stec_event/6th-international-dental-advanced-dentistry-oral-health-conference-exhibition/",
+  "start": "2027-02-04",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking page https://esmit.eanm.org/ is about another event (heading_names_other_event); not used"
+  ],
+  "rows": [
+   [
+    "In person \u00b7 Early Bird \u00b7 Speaker/Poster/Delegate 1 day entry",
+    "USD 125.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 Early Bird \u00b7 Speaker/Poster",
+    "USD 200.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 Early Bird \u00b7 Delegate Package",
+    "USD 150.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 Early Bird \u00b7 30 CME/CPD Credits + Attendance",
+    "USD 400.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 Early Bird \u00b7 Student Fee (Student ID card required)",
+    "USD 110.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 Final Fee \u00b7 Speaker/Poster/Delegate 1 Day Entry",
+    "USD 300.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 Final Fee \u00b7 Speaker/Poster/Delegate Package",
+    "USD 598.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 Final Fee \u00b7 30 CME/CPD Credits + Attendance",
+    "USD 800.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person \u00b7 Final Fee \u00b7 Student Fee (Student ID card required)",
+    "USD 250.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Speaker/Poster Package",
+    "USD 100.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Delegate/Listener Package",
+    "USD 90.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2266,
+  "name": "ESMIT Live Webinar \u201cBest Practices and Pitfalls of Using LLMs in Nuclear Medicine\u201d",
+  "url": "https://eanm.org/stec_event/esmit-live-webinar-best-practices-and-pitfalls-of-using-llms-in-nuclear-medicine/",
+  "start": "2027-02-05",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 10/10, start date; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Ticket",
+    "",
+    "EUR 0.00",
+    "new"
+   ]
+  ]
+ },
+ {
+  "id": 2268,
+  "name": "ESMIT Live Webinar \u201cLutetium-177 PSMA Therapy & Diagnostic Imaging: The Technologist\u2019s Role in Theranostic Workflows\u201d",
+  "url": "https://eanm.org/stec_event/esmit-live-webinar-lutetium-177-psma-therapy-diagnostic-imaging-the-technologists-role-in-theranostic-workflows/",
+  "start": "2027-02-26",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 13/13, start date; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Ticket",
+    "",
+    "EUR 0.00",
+    "new"
+   ]
+  ]
+ },
+ {
+  "id": 2272,
+  "name": "ESMIT Live Webinar \u201cNetworks in Nuclear Medicine: What, Why, How?\u201d",
+  "url": "https://eanm.org/stec_event/esmit-live-webinar-networks-in-nuclear-medicine-what-why-how/",
+  "start": "2027-03-12",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 9/9, start date; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Ticket",
+    "",
+    "EUR 0.00",
+    "new"
+   ]
+  ]
+ },
+ {
+  "id": 2275,
+  "name": "ESMIT Onsite Course \u201cNuclear Medicine in Breast Cancer\u201d",
+  "url": "https://eanm.org/stec_event/esmit-onsite-course-breast-cancer/",
+  "start": "2027-03-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed on booking page https://esmit.eanm.org/ (plain fetch)"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3084,
+  "name": "Val d\u2019Is\u00e8re Vilgrain, the Essence of Imaging, 3rd edition",
+  "url": "https://eanm.org/stec_event/val-disere-vilgrain-the-essence-of-imaging-3rd-edition/",
+  "start": "2027-03-22",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking page https://esmit.eanm.org/ does not name this event (title words 1/6, no start date); not used"
+  ],
+  "rows": [
+   [
+    "Vilgrain Full congress registration",
+    "EUR 950.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "registration",
+    "EUR 450.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3554,
+  "name": "EORTC Summit on Clinical Cancer Research",
+  "url": "https://eanm.org/stec_event/eortc-summit-on-clinical-cancer-research/",
+  "start": "2027-03-23",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking page https://esmit.eanm.org/ does not name this event (title words 2/5, no start date); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3818,
+  "name": "2027 Trinational Congress of Nuclear Medicine",
+  "url": "https://eanm.org/stec_event/2027-trinational-congress-of-nuclear-medicine/",
+  "start": "2027-04-07",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking page https://esmit.eanm.org/ is about another event (heading_names_other_event); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2280,
+  "name": "18th International Conference on Pathology & Laboratory Medicine",
+  "url": "https://eanm.org/stec_event/18th-international-conference-on-pathology-laboratory-medicine/",
+  "start": "2027-04-12",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking page https://esmit.eanm.org/ is about another event (heading_names_other_event); not used"
+  ],
+  "rows": [
+   [
+    "Speaker/Poster 1 Day Entry",
+    "USD 200.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Delegate/Listener 1 Day Entry",
+    "USD 150.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Speaker/Poster Package",
+    "USD 399.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Delegate/Listener Package",
+    "USD 349.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Student Fee (ID card required)",
+    "USD 199.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Package A ( 30 CME Credits )",
+    "USD 899.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Package B ( 30 CME Credits )",
+    "USD 1,099.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Co-Author",
+    "USD 150.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2284,
+  "name": "ESMIT Live Webinar \u201cNon-oncological PET applications\u201d",
+  "url": "https://eanm.org/stec_event/esmit-live-webinar-non-oncological-pet-applications/",
+  "start": "2027-04-16",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed on booking page https://esmit.eanm.org/ (plain fetch)"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2287,
+  "name": "NMN Symposium: Precision Medicine",
+  "url": "https://eanm.org/stec_event/nmn-symposium-precision-medicine/",
+  "start": "2027-04-22",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking page https://esmit.eanm.org/ does not name this event (title words 1/3, no start date); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2290,
+  "name": "ESMIT Live Webinar \u201cDevelopments of dosimetry in combined MRT and EBRT\u201d",
+  "url": "https://eanm.org/stec_event/esmit-live-webinar-developments-of-dosimetry-in-combined-mrt-and-ebrt/",
+  "start": "2027-04-23",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking page https://esmit.eanm.org/ does not name this event (title words 3/8, no start date); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2294,
+  "name": "MELODI Workshop 2027 \u2013 Radiation-Induced Cancer Mechanisms: What Do We Really Know?",
+  "url": "https://eanm.org/stec_event/melodi-workshop-2027-radiation-induced-cancer-mechanisms-what-do-we-really-know/",
+  "start": "2027-04-26",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking page https://esmit.eanm.org/ does not name this event (title words 3/8, no start date); not used"
+  ],
+  "rows": []
+ }
+]

@@ -1,0 +1,656 @@
+[
+ {
+  "id": 2228,
+  "name": "IDWeek 2027",
+  "url": "https://www.idweek.org/registration/",
+  "start": "2027-10-06",
+  "outcome": "read complete",
+  "notes": [
+   "read 53 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Registration Rates \u00b7 Member \u00b7 Advance",
+    "",
+    "USD 900.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member \u00b7 Regular",
+    "",
+    "USD 1,050.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member \u00b7 Onsite",
+    "",
+    "USD 1,310.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member - DC \u00b7 Advance",
+    "",
+    "USD 425.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member - DC \u00b7 Regular",
+    "",
+    "USD 505.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member - DC \u00b7 Onsite",
+    "",
+    "USD 685.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Trainee* \u00b7 Advance",
+    "",
+    "USD 455.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Trainee* \u00b7 Regular",
+    "",
+    "USD 480.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Trainee* \u00b7 Onsite",
+    "",
+    "USD 610.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Trainee - DC \u00b7 Advance",
+    "",
+    "USD 215.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Trainee - DC \u00b7 Regular",
+    "",
+    "USD 240.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Trainee - DC \u00b7 Onsite",
+    "",
+    "USD 365.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Resident* \u00b7 Advance",
+    "",
+    "USD 50.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Resident* \u00b7 Regular",
+    "",
+    "USD 50.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Resident* \u00b7 Onsite",
+    "",
+    "USD 50.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Medical Student* \u00b7 Advance",
+    "",
+    "USD 0.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Medical Student* \u00b7 Regular",
+    "",
+    "USD 0.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Medical Student* \u00b7 Onsite",
+    "",
+    "USD 0.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Doctor of Philosophy (PhD) Student/Candidate* \u00b7 Advance",
+    "",
+    "USD 50.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Doctor of Philosophy (PhD) Student/Candidate* \u00b7 Regular",
+    "",
+    "USD 50.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Member Doctor of Philosophy (PhD) Student/Candidate* \u00b7 Onsite",
+    "",
+    "USD 50.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember \u00b7 Advance",
+    "",
+    "USD 1,455.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember \u00b7 Regular",
+    "",
+    "USD 1,610.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember \u00b7 Onsite",
+    "",
+    "USD 1,920.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember - DC \u00b7 Advance",
+    "",
+    "USD 710.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember - DC \u00b7 Regular",
+    "",
+    "USD 815.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember - DC \u00b7 Onsite",
+    "",
+    "USD 1,020.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Trainee* \u00b7 Advance",
+    "",
+    "USD 670.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Trainee* \u00b7 Regular",
+    "",
+    "USD 700.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Trainee* \u00b7 Onsite",
+    "",
+    "USD 830.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Trainee - DC* \u00b7 Advance",
+    "",
+    "USD 320.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Trainee - DC* \u00b7 Regular",
+    "",
+    "USD 340.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Trainee - DC* \u00b7 Onsite",
+    "",
+    "USD 475.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Resident* \u00b7 Advance",
+    "",
+    "USD 100.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Resident* \u00b7 Regular",
+    "",
+    "USD 100.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Resident* \u00b7 Onsite",
+    "",
+    "USD 100.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Medical Student \u00b7 Advance",
+    "",
+    "USD 50.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Medical Student \u00b7 Regular",
+    "",
+    "USD 50.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Medical Student \u00b7 Onsite",
+    "",
+    "USD 50.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Doctor of Philosophy (PhD) Student/Candidate* \u00b7 Advance",
+    "",
+    "USD 100.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Doctor of Philosophy (PhD) Student/Candidate* \u00b7 Regular",
+    "",
+    "USD 100.00",
+    "new"
+   ],
+   [
+    "Registration Rates \u00b7 Nonmember Doctor of Philosophy (PhD) Student/Candidate* \u00b7 Onsite",
+    "",
+    "USD 100.00",
+    "new"
+   ],
+   [
+    "Workshop Rates \u00b7 Vincent T. Andriole ID Board Review Course",
+    "",
+    "USD 110.00",
+    "new"
+   ],
+   [
+    "Workshop Rates \u00b7 Best Practices for Antibiotic Stewardship Programs",
+    "",
+    "USD 95.00",
+    "new"
+   ],
+   [
+    "Workshop Rates \u00b7 Clinical Diagnostics **",
+    "",
+    "USD 50.00",
+    "new"
+   ],
+   [
+    "Workshop Rates \u00b7 Diagnostic Stewardship 2.0: Biomarkers, Advanced Diagnostics & AI",
+    "",
+    "USD 85.00",
+    "new"
+   ],
+   [
+    "Workshop Rates \u00b7 Fellows' Day Workshop**",
+    "",
+    "USD 85.00",
+    "new"
+   ],
+   [
+    "Workshop Rates \u00b7 Pediatric Fellows' Day**",
+    "",
+    "USD 85.00",
+    "new"
+   ],
+   [
+    "Workshop Rates \u00b7 TB Workshop",
+    "",
+    "USD 85.00",
+    "new"
+   ],
+   [
+    "Workshop Rates \u00b7 Infectious Disease Clinical Bootcamp for APPs",
+    "",
+    "USD 75.00",
+    "new"
+   ],
+   [
+    "Workshop Rates \u00b7 Pus, Slough and Drainage: Oh My! Hands-on Introduction to Wound Care for the ID Clinician**",
+    "",
+    "USD 95.00",
+    "new"
+   ],
+   [
+    "Workshop Rates \u00b7 A Bug Worth Catching: Enhancing Clinical Teaching in Infectious Diseases**",
+    "",
+    "USD 75.00",
+    "new"
+   ],
+   [
+    "Workshop Rates \u00b7 Bug Meets Bot: Practical AI for Infectious Disease",
+    "",
+    "USD 85.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Member \u00b7 Advance (Before August 1)",
+    "USD 900.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member \u00b7 Advance (Before August 1) \u00b7 Hotel-block discount",
+    "USD 850.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 1,050.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member \u00b7 Regular (Aug 1 - Sep 18) \u00b7 Hotel-block discount",
+    "USD 1,000.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 1,310.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member \u00b7 Onsite (Sep 19 - Nov 30) \u00b7 Hotel-block discount",
+    "USD 1,260.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member - DC \u00b7 Advance (Before August 1)",
+    "USD 425.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member - DC \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 505.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member - DC \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 685.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Trainee \u00b7 Advance (Before August 1)",
+    "USD 455.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Trainee \u00b7 Advance (Before August 1) \u00b7 Hotel-block discount",
+    "USD 405.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Trainee \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 480.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Trainee \u00b7 Regular (Aug 1 - Sep 18) \u00b7 Hotel-block discount",
+    "USD 430.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Trainee \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 610.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Trainee \u00b7 Onsite (Sep 19 - Nov 30) \u00b7 Hotel-block discount",
+    "USD 560.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Trainee - DC \u00b7 Advance (Before August 1)",
+    "USD 215.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Trainee - DC \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 240.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Trainee - DC \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 365.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Resident \u00b7 Advance (Before August 1)",
+    "USD 50.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Resident \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 50.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Resident \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 50.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Medical Student \u00b7 Advance (Before August 1)",
+    "USD 0.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Medical Student \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 0.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Medical Student \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 0.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Doctor of Philosophy (PhD) Student/Candidate \u00b7 Advance (Before August 1)",
+    "USD 50.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Doctor of Philosophy (PhD) Student/Candidate \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 50.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Member Doctor of Philosophy (PhD) Student/Candidate \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 50.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember \u00b7 Advance (Before August 1)",
+    "USD 1,455.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember \u00b7 Advance (Before August 1) \u00b7 Hotel-block discount",
+    "USD 1,405.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 1,610.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember \u00b7 Regular (Aug 1 - Sep 18) \u00b7 Hotel-block discount",
+    "USD 1,560.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 1,920.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember \u00b7 Onsite (Sep 19 - Nov 30) \u00b7 Hotel-block discount",
+    "USD 1,870.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember - DC \u00b7 Advance (Before August 1)",
+    "USD 710.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember - DC \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 815.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember - DC \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 1,020.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Trainee \u00b7 Advance (Before August 1)",
+    "USD 670.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Trainee \u00b7 Advance (Before August 1) \u00b7 Hotel-block discount",
+    "USD 620.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Trainee \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 700.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Trainee \u00b7 Regular (Aug 1 - Sep 18) \u00b7 Hotel-block discount",
+    "USD 650.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Trainee \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 830.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Trainee \u00b7 Onsite (Sep 19 - Nov 30) \u00b7 Hotel-block discount",
+    "USD 780.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Trainee - DC \u00b7 Advance (Before August 1)",
+    "USD 320.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Trainee - DC \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 340.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Trainee - DC \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 475.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Resident \u00b7 Advance (Before August 1)",
+    "USD 100.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Resident \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 100.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Resident \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 100.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Medical Student \u00b7 Advance (Before August 1)",
+    "USD 50.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Medical Student \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 50.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Medical Student \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 50.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Doctor of Philosophy (PhD) Student/Candidate \u00b7 Advance (Before August 1)",
+    "USD 100.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Doctor of Philosophy (PhD) Student/Candidate \u00b7 Regular (Aug 1 - Sep 18)",
+    "USD 100.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Nonmember Doctor of Philosophy (PhD) Student/Candidate \u00b7 Onsite (Sep 19 - Nov 30)",
+    "USD 100.00",
+    "",
+    "gone"
+   ]
+  ]
+ }
+]

@@ -1,0 +1,62 @@
+[
+ {
+  "id": 3154,
+  "name": "Residents Day with BAAPS Council 2027",
+  "url": "https://baaps.org.uk/about/events/2081/residents_day_with_baaps_council_2027",
+  "start": "2027-01-08",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3155,
+  "name": "BAAPS Support Non-Surgical Residents Day",
+  "url": "https://baaps.org.uk/about/events/2156/baaps_support_nonsurgical_residents_day",
+  "start": "2027-01-09",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4320,
+  "name": "Foundation for CCT: Non-Surgical Residents Day",
+  "url": "https://baaps.org.uk/about/events/2156/foundation_for_cct_nonsurgical_residents_day",
+  "start": "2027-01-09",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3456,
+  "name": "BAAPS ST3 Interview Course 2027",
+  "url": "https://baaps.org.uk/about/events/2049/baaps_st3_interview_course_2027",
+  "start": "2027-01-22",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4229,
+  "name": "IMCAS WORLD 2027",
+  "url": "https://baaps.org.uk/about/events/2186/imcas_world_2027",
+  "start": "2027-01-28",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ }
+]

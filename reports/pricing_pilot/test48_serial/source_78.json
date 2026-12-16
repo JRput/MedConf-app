@@ -1,0 +1,52 @@
+[
+ {
+  "id": 2928,
+  "name": "ARRS 2027 Annual Meeting",
+  "url": "https://arrs.org/am27",
+  "start": "2027-05-02",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2929,
+  "name": "ARRS 2028 Annual Meeting",
+  "url": "https://www.arrs.org/ARRSLIVE/ARRSLIVE/Education/upcoming_events.aspx#arrs-2028-annual-meeting",
+  "start": "2028-04-30",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Standard",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2930,
+  "name": "ARRS 2029 Annual Meeting",
+  "url": "https://www.arrs.org/ARRSLIVE/ARRSLIVE/Education/upcoming_events.aspx#arrs-2029-annual-meeting",
+  "start": "2029-04-30",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Standard",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

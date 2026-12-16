@@ -1,0 +1,513 @@
+[
+ {
+  "id": 1418,
+  "name": "Care of the Critically Ill Surgical Patient (CCrISP)",
+  "url": "https://rcpsg.ac.uk/education/care-of-the-critically-ill-surgical-patient-CCrISP",
+  "start": "2027-01-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 2 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 610.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 690.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1346,
+  "name": "MRCS Part B Preparation Course",
+  "url": "https://rcpsg.ac.uk/education/mrcs-part-b-preparation-course",
+  "start": "2027-01-14",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Members \u00a3499 \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 499.00",
+    "new"
+   ],
+   [
+    "Non-members \u00a3550 \u00b7 Non-member \u00b7 Standard",
+    "",
+    "GBP 550.00",
+    "new"
+   ],
+   [
+    "Member",
+    "GBP 499.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-member",
+    "GBP 550.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1351,
+  "name": "Training the Clinical Trainer",
+  "url": "https://rcpsg.ac.uk/education/training-the-clinical-trainer",
+  "start": "2027-01-14",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Members \u00a3395 \u00b7 Member \u00b7 standard",
+    "",
+    "GBP 395.00",
+    "new"
+   ],
+   [
+    "Non-members \u00a3495 \u00b7 Non-member \u00b7 standard",
+    "",
+    "GBP 495.00",
+    "new"
+   ],
+   [
+    "Member",
+    "GBP 395.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-member",
+    "GBP 495.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1375,
+  "name": "IMPACT",
+  "url": "https://rcpsg.ac.uk/education/impact",
+  "start": "2027-01-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 1 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 545.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 725.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3663,
+  "name": "Microbiome, Sunlight and Nature",
+  "url": "https://rcpsg.ac.uk/education/microbiome-sunlight-and-nature",
+  "start": "2027-01-26",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 1361,
+  "name": "Active Bystander Training for Tackling Sexual Misconduct in Healthcare",
+  "url": "https://rcpsg.ac.uk/education/active-bystander-training-for-tackling-sexual-misconduct-in-healthcare",
+  "start": "2027-01-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 1419,
+  "name": "Head and Neck Dissection Course",
+  "url": "https://rcpsg.ac.uk/education/head-and-neck-dissection-course",
+  "start": "2027-01-27",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 Member",
+    "",
+    "GBP 700.00",
+    "new"
+   ],
+   [
+    "Non-member \u00b7 Non-member",
+    "",
+    "GBP 785.00",
+    "new"
+   ],
+   [
+    "Member",
+    "GBP 700.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-member",
+    "GBP 785.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1384,
+  "name": "Basic Surgical Skills Course",
+  "url": "https://rcpsg.ac.uk/education/basic-surgical-skills-course",
+  "start": "2027-01-28",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Members \u00a3525 \u00b7 Member \u00b7 standard",
+    "",
+    "GBP 525.00",
+    "new"
+   ],
+   [
+    "Non-members \u00a3580 \u00b7 Non-member \u00b7 standard",
+    "",
+    "GBP 580.00",
+    "new"
+   ],
+   [
+    "Member",
+    "GBP 525.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-member",
+    "GBP 580.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1754,
+  "name": "Ortho and Trauma ST Interview Preparation Course",
+  "url": "https://rcpsg.ac.uk/education/ortho-and-trauma-st-interview-prep-course",
+  "start": "2027-01-29",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Register and save \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 95.00",
+    "new"
+   ],
+   [
+    "Register and save \u00b7 Non-member \u00b7 Standard",
+    "",
+    "GBP 145.00",
+    "new"
+   ],
+   [
+    "Member",
+    "GBP 95.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-member",
+    "GBP 145.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1755,
+  "name": "Scottish Orthodontic Conference",
+  "url": "https://rcpsg.ac.uk/education/scottish-orthodontic-conference",
+  "start": "2027-01-29",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Members \u00a3115 \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 115.00",
+    "new"
+   ],
+   [
+    "Non-members \u00a3220 \u00b7 Non-member \u00b7 Standard",
+    "",
+    "GBP 220.00",
+    "new"
+   ],
+   [
+    "Member",
+    "GBP 115.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-member",
+    "GBP 220.00",
+    "",
+    "gone"
+   ],
+   [
+    "Trainee",
+    "GBP 130.00",
+    "",
+    "gone"
+   ],
+   [
+    "AHP",
+    "GBP 140.00",
+    "",
+    "gone"
+   ],
+   [
+    "DCP",
+    "GBP 140.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1756,
+  "name": "Urology ST3 Interview Preparation Course",
+  "url": "https://rcpsg.ac.uk/education/urology-st3-interview-preparation-course",
+  "start": "2027-02-03",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Members \u00a395 \u00b7 Member \u00b7 standard",
+    "",
+    "GBP 95.00",
+    "new"
+   ],
+   [
+    "Non Members \u00a3145 \u00b7 Non-member \u00b7 standard",
+    "",
+    "GBP 145.00",
+    "new"
+   ],
+   [
+    "Member",
+    "GBP 95.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non Member",
+    "GBP 145.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1354,
+  "name": "Focus on Neurology for PACES Candidates",
+  "url": "https://rcpsg.ac.uk/education/focus-on-neurology-for-paces-candidates",
+  "start": "2027-02-03",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Members \u00a399 \u00b7 Member \u00b7 standard",
+    "",
+    "GBP 99.00",
+    "new"
+   ],
+   [
+    "Non-members \u00a3140 \u00b7 Non-member \u00b7 standard",
+    "",
+    "GBP 140.00",
+    "new"
+   ],
+   [
+    "Member",
+    "GBP 99.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-member",
+    "GBP 140.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1367,
+  "name": "Developing the Clinical Trainer: Teaching Skills for Early Stage Trainees",
+  "url": "https://rcpsg.ac.uk/education/developing-the-clinical-trainer",
+  "start": "2027-02-03",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 110.00",
+    "new"
+   ],
+   [
+    "Non-member \u00b7 Non-member \u00b7 Standard",
+    "",
+    "GBP 180.00",
+    "new"
+   ],
+   [
+    "Member",
+    "GBP 110.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-member",
+    "GBP 180.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1426,
+  "name": "Principles of Casting for Orthopaedic Trainees Course",
+  "url": "https://rcpsg.ac.uk/education/principles-of-casting-for-orthopaedic-trainees-course",
+  "start": "2027-02-05",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Members \u00a3149.00 \u00b7 Member \u00b7 standard",
+    "",
+    "GBP 149.00",
+    "new"
+   ],
+   [
+    "Non-members \u00a3199.00 \u00b7 Non-member \u00b7 standard",
+    "",
+    "GBP 199.00",
+    "new"
+   ],
+   [
+    "Member",
+    "GBP 149.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-member",
+    "GBP 199.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 2629,
+  "name": "Prostate Cancer Training and Update Day",
+  "url": "https://rcpsg.ac.uk/education/prostate-cancer-training-and-update-day",
+  "start": "2027-02-05",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Fees \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 10.00",
+    "new"
+   ],
+   [
+    "Fees \u00b7 Non-member \u00b7 Standard",
+    "",
+    "GBP 10.00",
+    "new"
+   ],
+   [
+    "Fees \u00b7 Trainees \u00b7 Standard",
+    "",
+    "GBP 10.00",
+    "new"
+   ],
+   [
+    "Member",
+    "GBP 10.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-member",
+    "GBP 10.00",
+    "",
+    "gone"
+   ],
+   [
+    "Trainee",
+    "GBP 10.00",
+    "",
+    "gone"
+   ]
+  ]
+ }
+]

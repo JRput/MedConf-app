@@ -1,0 +1,320 @@
+[
+ {
+  "id": 3228,
+  "name": "VITALS 2027: Vascular Innovations and Technological Advancements Learning Symposium",
+  "url": "https://www.bsir.org/events/VITALS/",
+  "start": "2027-03-11",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "ai reader: 9 price(s) kept, 2 dropped by the on-page checks",
+   "read 9 price(s) from booking page https://www.bsir.org/events/VITALS/vitals-2027-registration/ (a page under the event page; plain fetch)"
+  ],
+  "rows": [
+   [
+    "BSIR Consultant Member \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 330.00",
+    "new"
+   ],
+   [
+    "BSIR Trainee Member \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 230.00",
+    "new"
+   ],
+   [
+    "BSIR Nurses & Radiographers Member \u00b7 Member \u00b7 Standard",
+    "",
+    "GBP 210.00",
+    "new"
+   ],
+   [
+    "Non-Member \u00b7 Non-Member \u00b7 Standard",
+    "",
+    "GBP 750.00",
+    "new"
+   ],
+   [
+    "Trainee Accepted Abstract \u00b7 Abstract \u00b7 Standard",
+    "",
+    "GBP 0.00",
+    "new"
+   ],
+   [
+    "AHP Accepted Abstract \u00b7 Abstract \u00b7 Standard",
+    "",
+    "GBP 0.00",
+    "new"
+   ],
+   [
+    "BSIR Consultant Member Accepted Abstract \u00b7 Abstract \u00b7 Standard",
+    "",
+    "GBP 170.00",
+    "new"
+   ],
+   [
+    "Non-BSIR Consultant Member Accepted Abstract \u00b7 Non-Member \u00b7 Standard",
+    "",
+    "GBP 400.00",
+    "new"
+   ],
+   [
+    "BSIR Staff Member \u00b7 Staff \u00b7 Standard",
+    "",
+    "GBP 0.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 BSIR Consultant Member",
+    "GBP 330.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 BSIR Trainee Member",
+    "GBP 230.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 BSIR Nurses & Radiographers Member",
+    "GBP 210.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Non-Member",
+    "GBP 750.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Trainee Accepted Abstract",
+    "GBP 0.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 AHP Accepted Abstract",
+    "GBP 0.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 BSIR Consultant Member Accepted Abstract",
+    "GBP 170.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Non-BSIR Consultant Member Accepted Abstract",
+    "GBP 400.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration \u00b7 Additional Sponsoring Industry",
+    "GBP 675.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3694,
+  "name": "BSIR Nurses & Radiographers CPD Event 2027",
+  "url": "https://www.bsir.org/events/bsirnr-cpd-event/",
+  "start": "2027-03-13",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3229,
+  "name": "BSIR Advanced Skills Course 2027",
+  "url": "https://www.bsir.org/events/bsir-advanced-skills-course/",
+  "start": "2027-04-26",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3736,
+  "name": "BSIR Paediatric IR UK Annual Meeting 2027",
+  "url": "https://www.bsir.org/events/bsir-paediatric-ir-uk-annual-meeting/",
+  "start": "2027-05-17",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3738,
+  "name": "Paediatric IR UK and Vascular Anomalies Two-Day Event 2027",
+  "url": "https://www.bsir.org/events/paediatric-ir-uk-and-vascular-anomalies-two-day-event/",
+  "start": "2027-05-17",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3737,
+  "name": "Vascular Anomalies Annual Meeting 2027",
+  "url": "https://www.bsir.org/events/vascular-anomalies-annual-meeting/",
+  "start": "2027-05-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Standard Package",
+    "GBP 900.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3230,
+  "name": "BSIR IOUK Annual Meeting 2027",
+  "url": "https://www.bsir.org/events/bsir-iouk-annual-meeting/",
+  "start": "2027-06-10",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3226,
+  "name": "BSIR Annual Scientific Meeting 2027",
+  "url": "https://www.bsir.org/events/bsir-asm/",
+  "start": "2027-11-10",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 BSIR Member \u00b7 Early fee",
+    "GBP 450.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSIR Member \u00b7 Regular fee",
+    "GBP 510.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Conference registration \u00b7 Early fee",
+    "GBP 750.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Conference registration \u00b7 Regular fee",
+    "GBP 810.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSIR Trainee Member \u00b7 Early fee",
+    "GBP 225.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSIR Trainee Member \u00b7 Regular fee",
+    "GBP 280.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Trainee/Resident \u00b7 Early fee",
+    "GBP 385.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Trainee/Resident \u00b7 Regular fee",
+    "GBP 440.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Nurse/Radiographer Member \u00b7 Early fee",
+    "GBP 385.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Nurse/Radiographer Member \u00b7 Regular fee",
+    "GBP 440.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Nurse/Radiographer \u00b7 Early fee",
+    "GBP 425.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Nurse/Radiographer \u00b7 Regular fee",
+    "GBP 480.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSIR Junior Member (Student/Foundation Doctor) \u00b7 Early fee",
+    "GBP 65.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 BSIR Junior Member (Student/Foundation Doctor) \u00b7 Regular fee",
+    "GBP 90.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Undergraduate Medical Student/Foundation Doctor \u00b7 Early fee",
+    "GBP 120.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Undergraduate Medical Student/Foundation Doctor \u00b7 Regular fee",
+    "GBP 150.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]
