@@ -285,10 +285,64 @@ _PAYLOAD_TABLE_RE = re.compile(r"(?is)<table\b.*?</table>")
 
 def _payload_tables(html: str) -> str:
     """The fee tables a JavaScript site carries inside its page payload (e.g. ESMO's Nuxt data: the table HTML sits in a
-    script as an escaped string and is only drawn by JavaScript). Unescapes the string and returns its <table>s."""
+    script as an escaped string and is only drawn by JavaScript). Unescapes the string and returns its <table>s.
+    A Nuxt page (__NUXT_DATA__) gives only the tables of the page's OWN content item: the payload also carries the full
+    record of every related-content card (ESMO's Cape Town courses carried Summit Africa's rand fee table, 16 Dec)."""
+    m = re.search(r'(?is)<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>', html or "")
+    if m:
+        return "\n".join(_nuxt_own_tables(m.group(1)))
     decoded = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), html or "")
     decoded = decoded.replace("\\n", " ").replace("\\t", " ").replace('\\"', '"').replace("\\/", "/")
     return "\n".join(_PAYLOAD_TABLE_RE.findall(decoded))
+
+
+def _nuxt_own_tables(raw: str) -> List[str]:
+    """Nuxt devalue payload: a flat JSON array whose containers hold indices into it. From the page's own item
+    (state 'page' -> 'item') walk down, never into another titled content item (a related event / course record).
+    Anything unexpected gives no tables (fail closed)."""
+    import json
+    try:
+        arr = json.loads(_html.unescape(raw.strip()))
+    except ValueError:
+        return []
+    if not isinstance(arr, list):
+        return []
+
+    def node(i):
+        return arr[i] if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(arr) else None
+
+    root = None
+    for v in arr:
+        if isinstance(v, dict) and "page" in v and "dataLoaded" in v:
+            page = node(v.get("page"))
+            if isinstance(page, dict) and "item" in page:
+                root = page.get("item")
+                break
+    if root is None:
+        return []
+
+    def titled_item(v) -> bool:
+        if not (isinstance(v, dict) and "elements" in v and "system" in v):
+            return False
+        el = node(v.get("elements"))
+        return isinstance(el, dict) and "title" in el
+
+    out, seen, stack = [], set(), [root]
+    while stack:
+        i = stack.pop()
+        if i in seen:
+            continue
+        seen.add(i)
+        v = node(i)
+        if isinstance(v, str):
+            if "<table" in v:
+                out.extend(_PAYLOAD_TABLE_RE.findall(v))
+            continue
+        if i != root and titled_item(v):
+            continue                                    # another page's record (related content): not this event's
+        kids = v.values() if isinstance(v, dict) else v if isinstance(v, list) else ()
+        stack.extend(k for k in kids if isinstance(k, int) and not isinstance(k, bool))
+    return out
 
 
 _ROW_RE = re.compile(r"(?is)<tr\b[^>]*>(.*?)</tr>")

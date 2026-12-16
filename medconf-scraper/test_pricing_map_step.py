@@ -818,3 +818,14 @@ def test_ai_price_including_vat(monkeypatch, amount_text, want):
     monkeypatch.setattr(P, "_tables", lambda *a, **k: [])
     res = read_prices(_ai_map(), "<html></html>", "https://hartleytaylor.co.uk/ashj", fetch=lambda u: (u, page))
     assert [t["price_gbp"] for t in res.tiers] == ([want] if want else []), res.notes
+
+
+# ---- ESMO 16 Dec: a related-content card carries another event's whole record, fee table included ----
+@pytest.mark.parametrize("page", ["capetown_breast_raw.html", "capetown_hiv_raw.html"])
+def test_esmo_related_event_fee_table_is_not_this_events(page):
+    from extractors.pricing_maps import MAPS
+    from extractors.pricing_step import NOT_FOUND, _payload_tables
+    html = (_PF / "17" / page).read_text()
+    assert _payload_tables(html) == ""
+    res = read_prices(MAPS[17], html, "https://www.esmo.org/meeting-calendar/cape-town-course", fetch=lambda u: NOT_FOUND)
+    assert not res.complete and not res.tiers
