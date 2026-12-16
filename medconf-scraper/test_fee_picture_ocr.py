@@ -144,3 +144,38 @@ def test_taller_word_boxes_keep_the_group_heading_out():
             assert len(tiers) == n
             assert not any(t["tier_label"].startswith("Members and") or "RCoA" in t["tier_label"] for t in tiers)
             assert any(t["tier_label"].endswith("Anaesthetists in Training/MTI Doctor/Parental Leave") for t in tiers)
+
+
+AIRWAY_APPLE_WORDS = [  # Apple's read of the Airway workshop 2026-27 picture on Rai's Mac, 16 Dec (text, conf, x, y, h, w)
+    ("Member/Fellow", 100, 479.1, 290.7, 32.3, 226.1), ("Course", 100, 114.0, 497.2, 34.5, 115.8),
+    ("price", 100, 219.9, 496.2, 34.2, 88.5), ("£345", 100, 479.1, 495.3, 43.1, 102.3),
+    ("Members", 100, 784.2, 99.4, 49.7, 201.8), ("and", 100, 934.1, 99.5, 49.0, 85.8),
+    ("Fellows", 100, 1056.6, 99.5, 49.0, 147.0), ("of", 100, 1157.7, 99.5, 49.0, 42.9),
+    ("RCoA", 100, 1246.8, 99.4, 49.7, 123.1), ("Anaesthetists", 100, 807.2, 238.4, 35.3, 187.8),
+    ("in", 100, 921.1, 238.4, 35.3, 31.2), ("Doctors/fental", 30, 825.0, 290.7, 75.4, 250.3),
+    ("Leave", 100, 822.3, 341.8, 32.8, 94.4), ("Senior", 100, 1079.1, 273.4, 35.3, 96.3),
+    ("Fellows", 100, 1184.1, 273.5, 35.0, 105.0), ("and", 100, 1271.9, 273.4, 35.3, 61.8),
+    ("Members", 100, 1132.0, 307.0, 38.0, 137.5), ("Club", 100, 1240.7, 307.0, 38.0, 70.4),
+    ("£260", 100, 825.0, 493.9, 51.9, 105.4), ("Student/Foundation", 100, 1510.1, 270.5, 35.0, 285.3),
+    ("Year", 100, 1514.1, 308.2, 35.0, 72.7), ("£90*", 100, 1515.5, 491.2, 51.1, 107.7),
+    ("Non-Members", 100, 1835.8, 266.5, 32.3, 210.0), ("£435", 100, 1833.1, 492.6, 53.8, 107.7),
+]
+
+
+def test_fused_unsure_heading_refuses_the_table():
+    words = [{"text": t, "conf": c, "x": x, "y": y, "h": h, "width": w, "left": x - w / 2}
+             for t, c, x, y, h, w in AIRWAY_APPLE_WORDS]
+    assert table_from_words(words, "apple") == []           # never 'Anaesthetists in Doctors/fental Leave'
+    # the same fused box with a confident score is still refused: it is two lines tall
+    sure = [dict(w, conf=100) for w in words]
+    assert table_from_words(sure, "apple") == []
+
+
+@ocr
+def test_airway_picture():
+    tiers = read_fee_picture((FIX / "rcoa_fee_picture_airway_2027.png").read_bytes())
+    assert _as_dict(tiers) == {
+        "Member/Fellow": 345.0,
+        "Anaesthetists in Training/MTI Doctors/Parental Leave": 260.0,
+        "Non-Members": 435.0,
+    }                                                       # '£90*' (footnoted) is not a price
