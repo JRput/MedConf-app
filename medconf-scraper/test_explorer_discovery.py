@@ -266,36 +266,21 @@ def test_pricing_follows_eventbrite_link_and_reads_offers(monkeypatch):
     assert (res.evidence_url, res.evidence_identity) == (eb, "strong")
 
 
-# ---------------------------------------------------------------- 7. LLM sees sub-pages
-def test_llm_final_step_sees_subpage_text(monkeypatch):
-    reg = "https://www.soc.org/events/2027/annual-meeting/registration"
-    main = '<html><body><p>Society Annual Meeting 2027</p><a href="%s">Registration</a></body></html>' % reg
-    sub = ("<html><body><h1>Society Annual Meeting 2027</h1>"
-           "<p>Delegates pay one hundred and twenty pounds for members.</p></body></html>")
-    fake_pages(monkeypatch, {BASE: main, reg: sub})
-    seen = []
-    explorer.explore_for_pricing(row=ROW, page_text="Society Annual Meeting 2027", page_html=main,
-                                 base_url=BASE, llm_call=lambda p: seen.append(p) or None)
-    assert any("one hundred and twenty pounds" in p for p in seen)
-
-
-def test_llm_subpage_text_is_capped(monkeypatch):
+# ---------------------------------------------------------------- 7. the AI pricing pass is off (Rai 16 Dec 2026)
+def test_pricing_explorer_never_asks_the_ai_for_fees(monkeypatch):
     regs = [f"https://www.soc.org/events/2027/annual-meeting/registration{i}" for i in range(3)]
     main = ('<html><body><p>Society Annual Meeting 2027</p>'
             + "".join(f'<a href="{u}">Registration {i}</a>' for i, u in enumerate(regs)) + "</body></html>")
     pages = {BASE: main}
     for i, u in enumerate(regs):
-        pages[u] = ("<html><body><p>Society Annual Meeting 2027 MARK%d </p><p>%s</p></body></html>"
-                    % (i, ("filler words here " * 2000)))
+        pages[u] = ("<html><body><p>Society Annual Meeting 2027 MARK%d </p><p>Delegates pay one hundred and twenty "
+                    "pounds.</p></body></html>" % i)
     fake_pages(monkeypatch, pages)
     seen = []
-    explorer.explore_for_pricing(row=ROW, page_text="Society Annual Meeting 2027", page_html=main,
-                                 base_url=BASE, llm_call=lambda p: seen.append(p) or None)
-    final = [p for p in seen if "REGISTRATION FEES" in p][-1]
-    body = final.split("PAGE TEXT:")[1]
-    assert "MARK0" in body and "MARK1" in body
-    assert len(body) <= 8000 + 20000 + 600  # main page cap + sub-page cap + separators
-    assert body.count("filler words here") * len("filler words here ") <= 20000 + 200
+    res = explorer.explore_for_pricing(row=ROW, page_text="Society Annual Meeting 2027", page_html=main,
+                                       base_url=BASE, llm_call=lambda p: seen.append(p) or None)
+    assert not res.found and res.method == "not_found"
+    assert not any("REGISTRATION FEES" in p for p in seen)
 
 
 # ---------------------------------------------------------------- 8. abstracts

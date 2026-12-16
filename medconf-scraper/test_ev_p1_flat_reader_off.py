@@ -234,10 +234,12 @@ def test_nt1_llm_full_context_never_yields_tiers(monkeypatch):
            "<p>Delegates pay one hundred and twenty pounds, that is 120 GBP in total.</p></body></html>")
     fake_pages(monkeypatch, {PSB: main, reg: sub})
     seen = '{"tiers":[{"tier_label":"Delegate","price":120,"currency":"GBP"}],"reasoning":"registration page"}'
+    asked = []
     res = explorer.explore_for_pricing(row={**ROW, "source_url": PSB}, page_text="x", page_html=main, base_url=PSB,
-                                       llm_call=lambda p: seen)
+                                       llm_call=lambda p: asked.append(p) or seen)
     assert not res.found and res.value is None and res.method != "llm_full_context"
-    assert any(str(n).startswith("not_stored_llm:") for n in res.audit_trail.notes)
+    # Rai 16 Dec 2026: the AI pricing pass is off - the AI is never asked for registration fees
+    assert not any("REGISTRATION FEES" in p for p in asked)
 
 
 def test_nt1_no_code_path_returns_llm_full_context_tiers():

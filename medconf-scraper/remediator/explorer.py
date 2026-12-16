@@ -2296,81 +2296,11 @@ def _explore_for_pricing(
                         evidence_url=nav_ev[0], evidence_identity=nav_ev[1],
                     )
 
-    # 4. LLM with full context: ask if anywhere we've collected mentions money
-    title = row.get("conference_name") or ""
-    context = accumulated_text
-    if not context:
-        trail.llm_reasoning = "No page text available."
-        return ExploreResult(
-            field="pricing", value=None, method="not_found",
-            audit_trail=trail, found=False, external_url=external_seen,
-        )
-    prompt = f"""You are looking for REGISTRATION FEES for a medical event.
-
-EVENT: {title}
-
-I have searched the main event page (with all tabs expanded) and {len(trail.subpages_fetched)} sub-page(s). The accumulated text follows.
-
-If there is ANY registration-fee information (member rates, non-member rates, day passes, etc), extract it as JSON:
-{{"tiers": [{{"tier_label": "...", "price": <number>, "currency": "<ISO 4217 code the page states, or null>", "is_early_bird": false, "early_bird_deadline": null}}, ...], "reasoning": "where you found it"}}
-
-Currency: use the code the page states ({money.prompt_symbol_table()}). If the page does not state a currency, use null; never assume GBP.
-
-If you genuinely see NO fee information anywhere, respond with:
-{{"tiers": [], "reasoning": "what you DID see — be specific about what sections were present (e.g. 'page has Overview, Programme, Speakers tabs but no Fees section')"}}
-
-Do not invent prices. If a price is approximate or ranged, capture both bounds.
-
-PAGE TEXT:
-{context}
-"""
-    raw = llm_call(prompt)
-    if not raw:
-        trail.llm_reasoning = "LLM call failed (rate limit or 5xx)."
-        return ExploreResult(
-            field="pricing", value=None, method="not_found",
-            audit_trail=trail, found=False, external_url=external_seen,
-        )
-    try:
-        # Strip code fences
-        s = raw.strip()
-        if s.startswith("```"):
-            parts = s.split("```")
-            if len(parts) >= 3:
-                s = parts[1]
-                if s.startswith("json"):
-                    s = s[4:]
-                s = s.strip()
-        m = re.search(r"\{.*\}", s, re.DOTALL)
-        if m:
-            s = m.group(0)
-        parsed = json.loads(s)
-    except Exception as e:
-        trail.llm_reasoning = f"LLM JSON parse failed: {e}"
-        return ExploreResult(
-            field="pricing", value=None, method="not_found",
-            audit_trail=trail, found=False, external_url=external_seen,
-        )
-    trail.llm_reasoning = parsed.get("reasoning", "")[:300]
-    parsed_tiers = parsed.get("tiers", [])
-    if not parsed_tiers:
-        return ExploreResult(
-            field="pricing", value=None, method="not_found",
-            audit_trail=trail, found=False, external_url=external_seen,
-        )
-    out_tiers = _llm_tiers_to_schema(parsed_tiers)
-    if not out_tiers:
-        return ExploreResult(
-            field="pricing", value=None, method="not_found",
-            audit_trail=trail, found=False, external_url=external_seen,
-        )
-    # NT-1 (owner night 2026-12-14, clear-source rule): the AI pricing pass never stores a price. What it saw is recorded
-    # in the audit trail (report JSON) for the owner as `not_stored_llm: ...` - with the eligible page whose text holds
-    # the amounts when there is one - and the result is not_found, so no writer ever receives these tiers.
-    _lev = _locate_evidence(out_tiers, evidence_sources)
-    seen = "; ".join(f"{t.get('tier_label')} {t.get('price_gbp')} {t.get('currency') or '?'}" for t in out_tiers[:10])
-    where = f"located on {_lev[0]} ({_lev[1]})" if _lev else "not locatable on any eligible page"
-    trail.notes.append(f"not_stored_llm: {len(out_tiers)} tier(s) seen by the AI pass, {where}: {seen}"[:600])
+    # 4. The AI pricing pass (llm_full_context) is OFF (Rai 16 Dec 2026). Since NT-1 (14 Dec) it stored nothing and only
+    # logged what it saw, yet asked the AI about every unpriced event (~200 calls a night, mostly refused on the shared rate
+    # limit the abstract / description steps need). Pricing now comes from the per-source pricing maps; nothing here asks
+    # the AI for prices.
+    trail.llm_reasoning = "AI pricing pass off (no AI call)."
     return ExploreResult(
         field="pricing", value=None, method="not_found",
         audit_trail=trail, found=False, external_url=external_seen,
