@@ -3,6 +3,7 @@ each live event page in a real browser, runs the source's pricing map and writes
 the database.
 
     cd medconf-scraper && ./.venv/bin/python tools/pricing_signoff.py --source 17 [--limit 40]
+    ... --maps test --out ../reports/pricing_pilot/test48   (the 48 shortlisted sources' test maps, 16 Dec 2026)
 
 Output: reports/pricing_pilot/signoff/source_<id>.md (+ .json). Per event: what is stored now (old way) next to what
 the pricing map reads, and a verdict per price: same / new / changed / gone. 'Read incomplete' means the new way would
@@ -70,14 +71,22 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", type=int, required=True)
     ap.add_argument("--limit", type=int, default=40)
+    ap.add_argument("--maps", choices=("live", "test"), default="live",
+                    help="live = extractors/pricing_maps.MAPS; test = extractors/pricing_maps_test.TEST_MAPS")
+    ap.add_argument("--budget-seconds", type=int, default=0, help="stop opening new events after this long (0 = no limit)")
+    ap.add_argument("--out", default=None, help="output folder (default reports/pricing_pilot/signoff)")
     a = ap.parse_args()
+    out = Path(a.out).resolve() if a.out else OUT
 
     from database import supabase
-    from extractors.pricing_maps import MAPS
     from extractors.pricing_step import read_prices, browser_render
+    if a.maps == "test":
+        from extractors.pricing_maps_test import TEST_MAPS as MAPS
+    else:
+        from extractors.pricing_maps import MAPS
     pmap = MAPS.get(a.source)
     if pmap is None:
-        print(f"source {a.source} has no pricing map in extractors/pricing_maps.py")
+        print(f"source {a.source} has no pricing map ({a.maps} maps)")
         return 2
     confs = (supabase.table("conferences").select("id,conference_name,source_url,start_date,end_date")
              .eq("source_id", a.source).eq("archived", False).order("start_date").limit(a.limit).execute().data or [])
@@ -93,12 +102,31 @@ def main() -> int:
     with sync_playwright() as pw:
         br = pw.chromium.launch(headless=True)
         page = br.new_page()
+        import time
+        t0, skipped = time.monotonic(), 0
         for c in confs:
+            if a.budget_seconds and time.monotonic() - t0 > a.budget_seconds:
+                skipped += 1
+                continue
             url = c.get("source_url")
-            html = render(url, page) if url else None
-            res = read_prices(pmap, html, url or "", event=c,
-                              render=browser_render(page) if pmap.booking_render else None)
             stored = tiers.get(c["id"], [])
+            try:
+                html = render(url, page) if url else None
+                res = read_prices(pmap, html, url or "", event=c,
+                                  render=browser_render(page) if pmap.booking_render else None)
+            except Exception as e:  # noqa: BLE001 - one broken event page never stops the sheet
+                print(f"  {c['id']}: browser failed ({type(e).__name__}); new browser page")
+                try:
+                    page.close()
+                except Exception:  # noqa: BLE001
+                    pass
+                page = br.new_page()
+                events.append({"id": c["id"], "name": c["conference_name"], "url": url, "start": c.get("start_date"),
+                               "outcome": "read incomplete: stored prices kept",
+                               "notes": [f"browser failed ({type(e).__name__})"],
+                               "rows": [(t.get("tier_label"), _fmt(t), "(kept)", "kept") for t in stored]})
+                counts["incomplete_events"] += 1
+                continue
             if res.complete:
                 rows = compare(stored, res.tiers)
                 for r in rows:
@@ -113,9 +141,10 @@ def main() -> int:
             print(f"  {c['id']} {str(c['conference_name'])[:50]!r}: {outcome}, {len(res.tiers)} read, {len(stored)} stored")
         br.close()
 
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     md = [f"# Pricing sign-off: source {a.source}", "",
-          f"Checked {date.today().isoformat()} on the live site, {len(events)} live events (read-only).", "",
+          f"Checked {date.today().isoformat()} on the live site, {len(events)} live events (read-only)."
+          + (f" {skipped} more not opened (time budget)." if skipped else ""), "",
           f"Map: location `{pmap.location}`" + (f", section `{pmap.section}`" if pmap.section else "")
           + f", layout `{pmap.layout}`.", "",
           "| Verdict | Count |", "| --- | --- |"]
@@ -131,9 +160,9 @@ def main() -> int:
         if e["notes"]:
             md.append("")
             md.append("Notes: " + "; ".join(e["notes"]))
-    (OUT / f"source_{a.source}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    (OUT / f"source_{a.source}.json").write_text(json.dumps(events, indent=1, default=str), encoding="utf-8")
-    print(f"wrote {OUT / f'source_{a.source}.md'}")
+    (out / f"source_{a.source}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (out / f"source_{a.source}.json").write_text(json.dumps(events, indent=1, default=str), encoding="utf-8")
+    print(f"wrote {out / f'source_{a.source}.md'}")
     return 0
 
 

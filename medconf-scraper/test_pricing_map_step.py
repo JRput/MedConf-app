@@ -829,3 +829,49 @@ def test_esmo_related_event_fee_table_is_not_this_events(page):
     assert _payload_tables(html) == ""
     res = read_prices(MAPS[17], html, "https://www.esmo.org/meeting-calendar/cape-town-course", fetch=lambda u: NOT_FOUND)
     assert not res.complete and not res.tiers
+
+
+# ------------------------------------------------------------------ test maps for the 48 shortlisted sources (16 Dec)
+
+def test_test_maps_cover_the_48_and_never_reach_the_nightly_scrape():
+    from extractors.pricing_maps_test import TEST_MAPS, TEST_SOURCES, RUNNER_BLOCKED
+    from extractors.pricing_maps import MAPS
+    import yaml
+    from pathlib import Path
+    assert len(TEST_SOURCES) == 48 == len(set(TEST_SOURCES)) == len(TEST_MAPS)
+    assert all(m is not None and m.ai for sid, m in TEST_MAPS.items() if sid not in (59, 37, 51, 21, 29, 26, 2, 52, 24))
+    # the live table is unchanged by the test table
+    assert set(MAPS) == {17, 86, 21, 30, 41, 26}
+    wf = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github/workflows/pricing-test-48.yml").read_text())
+    ran = [int(x) for g in wf["jobs"]["sheets"]["strategy"]["matrix"]["include"] for x in g["sources"].split()]
+    assert sorted(ran + list(RUNNER_BLOCKED)) == sorted(TEST_SOURCES)
+    text = (Path(__file__).resolve().parent.parent / ".github/workflows/pricing-test-48.yml").read_text()
+    for forbidden in ("main.py", "PRICING_MAP_SOURCES", "PRICING_COMPARE_SOURCES", "DATA_CONTRACT_SOURCES", "--apply"):
+        assert forbidden not in text, forbidden
+
+
+def test_starter_maps_only_read_the_booking_sites_the_survey_named():
+    from extractors.pricing_maps_test import TEST_MAPS
+    from extractors.pricing_step import _booking_host_ok
+    rcsed = TEST_MAPS[116]
+    assert _booking_host_ok(rcsed, "https://bssh.eventsair.com/x") and not _booking_host_ok(rcsed, "https://evil.example/x")
+    own = TEST_MAPS[124]
+    assert _booking_host_ok(own, "https://www.bsir.org/events/x/register") and not _booking_host_ok(own, "https://zoom.us/")
+    assert TEST_MAPS[3].booking_link_texts == () and "lunch" in TEST_MAPS[3].ignore
+
+
+def test_test_summary_counts_without_verdicts(tmp_path):
+    import json
+    from tools.pricing_test_summary import summarise, main
+    ev = [{"name": "A", "outcome": "read complete", "rows": [["Std", "GBP 10.00", "GBP 10.00", "same"]]},
+          {"name": "B", "outcome": "read complete", "rows": [["Std", "", "GBP 20.00", "new"]]},
+          {"name": "C", "outcome": "read complete", "rows": [["Std", "GBP 5.00", "GBP 6.00", "changed"]]},
+          {"name": "D", "outcome": "read complete", "rows": []},
+          {"name": "E", "outcome": "read incomplete: stored prices kept", "rows": [["Std", "GBP 1.00", "(kept)", "kept"]]}]
+    s = summarise(ev)
+    assert (s["events"], s["complete"], s["same_set"], s["new_on_empty"], s["differ"], s["both_none"], s["incomplete"]) \
+        == (5, 4, 1, 1, 1, 1, 1)
+    (tmp_path / "source_3.json").write_text(json.dumps(ev))
+    assert main(str(tmp_path)) == 0
+    out = (tmp_path / "SUMMARY.md").read_text()
+    assert "| 3 |" in out and "No sheet" in out
