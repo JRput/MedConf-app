@@ -91,9 +91,11 @@ MAX_LISTING_PAGES = 8       # safety cap; real listing is 4 pages (page=0..3)
 # correct on retry) but each failed attempt burns up to 90 s; 3 attempts x
 # 30 events made a run take hours. One attempt here; the nightly
 # remediator's pricing explorer retries the gaps within its vision budget.
-VISION_ATTEMPTS = 0   # 2026-09-28: 0/14 successes in a real run (timeouts + empty
-                      # JSON), ~4 min per event. Scrape leaves pricing to the
-                      # nightly remediator's bounded image path. Set >0 to re-enable.
+VISION_ATTEMPTS = 2   # 2026-09-28: set to 0 (0/14 successes, timeouts + empty JSON on the
+                      # then model chain). 2026-12-16 (Rai's RCoA flags): back on, two tries
+                      # per event, because RCoA's fees are ONLY published as table pictures.
+                      # RCoA is not on the nightly GitHub scrape (Cloudflare blocks the runner);
+                      # it is run from Rai's Mac on request (tools/rcoa_refresh.py).
 NAV_ATTEMPTS = 2            # navigate() rotates context on challenge; retry once
 
 _CHALLENGE_TITLE = re.compile(r"just a moment|attention required", re.I)
@@ -438,6 +440,56 @@ _IMAGE_TO_DATA_URL_JS = """
 """
 
 
+_MONTH_WORDS = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3, "apr": 4, "april": 4, "may": 5,
+    "jun": 6, "june": 6, "jul": 7, "july": 7, "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+_MONTH_WORD_RE = re.compile(r"(?<![a-z])(" + "|".join(sorted(_MONTH_WORDS, key=len, reverse=True)) + r")(?![a-z])", re.I)
+
+
+def _image_name(src: str, alt: str = "") -> str:
+    """The fee picture's file name (decoded, no extension) plus its alt text, e.g.
+    'NEW Pricing table for Sept Updates 2026 | '."""
+    from urllib.parse import unquote
+    fname = unquote((src or "").split("?")[0].rsplit("/", 1)[-1])
+    fname = re.sub(r"\.(jpe?g|png|gif|webp)$", "", fname, flags=re.I).replace("_", " ")
+    return f"{fname} | {alt or ''}"
+
+
+def image_is_for_this_edition(src: str, alt: str, start_date: Optional[str], end_date: Optional[str] = None) -> bool:
+    """False when the fee picture names a month the event does not run in (RCoA flag 2026-12-16: the January 2027
+    Anaesthetic Updates Pricing tab also carries 'NEW Pricing table for Sept Updates 2026.jpg'). A picture that names
+    no month, or an event with no dates, is kept."""
+    months = {_MONTH_WORDS[m.group(1).lower()] for m in _MONTH_WORD_RE.finditer(_image_name(src, alt))}
+    if not months or not start_date:
+        return True
+    try:
+        s = date.fromisoformat(str(start_date)[:10])
+        e = date.fromisoformat(str(end_date)[:10]) if end_date else s
+    except ValueError:
+        return True
+    run, d = set(), date(s.year, s.month, 1)
+    while d <= e and len(run) < 13:
+        run.add(d.month)
+        d = date(d.year + (d.month == 12), d.month % 12 + 1, 1)
+    return bool(months & run)
+
+
+def _tier_evidence_text(tiers: List[Dict[str, Any]], names: List[str]) -> str:
+    """The fee picture as read, one 'label: £amount' line per price, so the data contract finds each price next to
+    its label (kind 'structured', identity own_page: the picture sits in the event page's own Pricing tab)."""
+    lines = ["Fee table picture in the Pricing tab: " + "; ".join(n.split(" | ")[0] for n in names)]
+    for t in tiers:
+        try:
+            amount = f"{float(t.get('price_gbp')):,.2f}"
+        except (TypeError, ValueError):
+            continue
+        sym = "£" if (t.get("currency") or "GBP").upper() == "GBP" else f"{t.get('currency')} "
+        lines.append(f"{_clean_text(t.get('tier_label'))}: {sym}{amount}")
+    return "\n".join(lines)
+
+
 class RCoAExtractor(BaseExtractor):
     """Royal College of Anaesthetists — /events (Drupal, Cloudflare-challenged)."""
 
@@ -577,7 +629,7 @@ class RCoAExtractor(BaseExtractor):
             logger.warning(f"RCoA: detail parse failed for {url}: {e}")
             return self._shell_only(shell)
 
-        tiers = self._pricing(data)
+        tiers, fee_evidence = self._pricing(data, shell)
 
         details = {k.lower(): v for k, v in (data.get("details") or {}).items()}
         result: Dict[str, Any] = {}
@@ -625,6 +677,9 @@ class RCoAExtractor(BaseExtractor):
 
         if tiers:
             result["pricing_tiers"] = tiers
+            if fee_evidence:
+                result["_evidence_texts"] = [{"url": url, "identity": "own_page", "kind": "structured",
+                                              "text": fee_evidence}]
 
         # --- soft fields ------------------------------------------------------
         overview = (data.get("panel_text") or {}).get("Overview") or data.get("overview_body") or ""
@@ -634,16 +689,21 @@ class RCoAExtractor(BaseExtractor):
     # ------------------------------------------------------------------ #
     # Pricing
     # ------------------------------------------------------------------ #
-    def _pricing(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Fees from the Pricing tab: fee-table images (vision) else prose."""
+    def _pricing(self, data: Dict[str, Any], shell: Optional[Dict[str, Any]] = None) -> tuple:
+        """(tiers, evidence_text) from the Pricing tab: fee-table pictures (vision) else prose. Pictures that name
+        another edition's month are skipped (image_is_for_this_edition)."""
+        shell = shell or {}
         tabs = data.get("panel_text") or {}
         imgs_by_tab = data.get("panel_imgs") or {}
         label = next((k for k in tabs if re.search(r"pricing|fees?\b", k, re.I)), None)
         if not label:
-            return []
+            return [], None
+        start, end = _parse_date_range(data.get("date_text") or (data.get("details") or {}).get("Date"))
+        start, end = start or shell.get("start_date"), end or shell.get("end_date")
 
         # 1) Fee-table screenshots
         srcs: List[str] = []
+        names: List[str] = []
         for img in imgs_by_tab.get(label) or []:
             src = (img.get("src") or "").strip()
             low = src.lower()
@@ -651,7 +711,11 @@ class RCoAExtractor(BaseExtractor):
                 continue
             if any(k in low for k in ("logo", "icon", "favicon", ".svg", "sprite")):
                 continue
+            if not image_is_for_this_edition(src, img.get("alt") or "", start, end):
+                logger.info(f"  RCoA: fee picture for another edition skipped: {_image_name(src, img.get('alt') or '')}")
+                continue
             srcs.append(src)
+            names.append(_image_name(src, img.get("alt") or ""))
         if srcs and VISION_ATTEMPTS > 0:
             data_urls = self._as_data_urls(srcs)
             if data_urls:
@@ -662,15 +726,16 @@ class RCoAExtractor(BaseExtractor):
                 # share of calls, then reads the SAME image correctly on a
                 # retry (measured 2026-09-26). Re-ask before giving up.
                 for attempt in range(VISION_ATTEMPTS):
-                    tiers = extract_pricing_from_images(data_urls)
+                    tiers = [t for t in (extract_pricing_from_images(data_urls) or [])
+                             if t.get("price_gbp") not in (None, "") and t.get("tier_label")]
                     if tiers:
-                        return tiers
+                        return tiers, _tier_evidence_text(tiers, names)
                     logger.warning(
                         f"  RCoA: vision returned no tiers (attempt {attempt + 1}"
                         f"/{VISION_ATTEMPTS})")
 
         # 2) Prose fees — "£75.00 (Members: …) and £95.00 (Non-members)"
-        return self._prose_tiers(tabs.get(label) or "")
+        return self._prose_tiers(tabs.get(label) or ""), None
 
     def _as_data_urls(self, srcs: List[str]) -> List[str]:
         """Fetch the fee images as `data:` URLs for the vision LLM.
