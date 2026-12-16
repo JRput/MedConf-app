@@ -60,9 +60,9 @@ def _apple_words(img, retry_unsure: bool = True) -> List[Dict[str, Any]]:
     """Words from macOS's own text recognition (Vision framework), in the same shape as _ocr_words: one dict per
     word with its box in image pixels (top-left origin) and a 0-100 confidence.
 
-    An unsure word (confidence under 50) is read again from a 2x crop of its box: Apple sometimes fuses two lines of
+    An unsure word (confidence 50 or under) is read again from a 2x crop of its box: Apple sometimes fuses two lines of
     a tall heading cell into one low-confidence box (Airway workshop 2027: 'Training/MTI' + 'Doctors/Parental' came
-    back as 'Doctors/fental', conf 30). The crop's words replace it only when every one of them is sure; otherwise
+    back as 'Doctors/fental', conf 30). The crop's words replace it only when every one of them is surer; otherwise
     the unsure word stays and table_from_words refuses a label or price built on it."""
     from io import BytesIO
 
@@ -110,7 +110,7 @@ def _apple_words(img, retry_unsure: bool = True) -> List[Dict[str, Any]]:
 def _apple_retry_unsure(img, words: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     for w in words:
-        if w["conf"] >= 50:
+        if w["conf"] > 50:
             out.append(w)
             continue
         pad = 0.4 * w["h"]
@@ -131,7 +131,9 @@ def _apple_retry_unsure(img, words: List[Dict[str, Any]]) -> List[Dict[str, Any]
         # inside the unsure word's own box (Mac test 16 Dec: 'Anaesthetists in' and 'Leave' came back twice)
         inside = [a for a in mapped if abs(a["y"] - w["y"]) <= w["h"] / 2
                   and w["left"] <= a["x"] <= w["left"] + w["width"]]
-        if inside and all(a["conf"] >= 50 for a in inside):
+        # used only when the re-read is surer than the first read (Apple scores 30 / 50 / 100): a '£' first read as
+        # '€' at 50 (Anaesthesia 2027 pictures, 16 Dec) comes back as '£' at 100
+        if inside and all(a["conf"] > w["conf"] and a["conf"] >= 50 for a in inside):
             out.extend(inside)
         else:
             out.append(w)

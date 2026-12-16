@@ -202,3 +202,36 @@ def test_apple_crop_reread_keeps_only_words_inside_the_unsure_box(monkeypatch):
     assert _as_dict(tiers) == {"Member/Fellow": 345.0,
                                "Anaesthetists in Training/MTI Doctors/Parental Leave": 260.0,
                                "Non-Members": 435.0}
+
+
+@ocr
+def test_anaesthesia_2027_both_pictures():
+    # RCoA Anaesthesia 2027: in-person and online tables in two pictures (Mac fixtures, 16 Dec)
+    got = {}
+    for name in ("inperson", "online"):
+        got.update(_as_dict(read_fee_picture((FIX / f"rcoa_fee_picture_anaesthesia2027_{name}.png").read_bytes())))
+    assert len(got) == 30
+    assert got["Three days in person · Non-Members"] == 835.0
+    assert got["One day online · Student/Foundation Year"] == 50.0
+    assert got["Two days in person · Anaesthetists in Training/MTI Doctor"] == 265.0
+
+
+def test_euro_misread_in_a_pound_table_refuses_until_reread():
+    # Apple's first read of the online picture: some '£' cells read as '€' at confidence 50 (Mac, 16 Dec)
+    words = [_w("Member", 480, 290), _w("Non-Members", 1830, 207), _w("Day", 150, 490),
+             _w("€190", 480, 495, conf=50), _w("£250", 1830, 495)]
+    assert table_from_words(words, "apple") == []
+    fixed = [dict(w, text="£190", conf=100) if w["text"] == "€190" else w for w in words]
+    assert _as_dict(table_from_words(fixed, "apple")) == {"Member": 190.0, "Non-Members": 250.0}
+
+
+def test_apple_reread_used_only_when_surer(monkeypatch):
+    import extractors.fee_picture_ocr as m
+    from PIL import Image
+    w = {"text": "€190", "conf": 50, "x": 480, "y": 495, "h": 40, "width": 80, "left": 440}
+    for reread_conf, expected in ((100, "£190"), (50, "€190")):
+        monkeypatch.setattr(m, "_apple_words", lambda img, retry_unsure=True, c=reread_conf: [
+            {"text": "£190", "conf": c, "left": (440 - 424) * 2, "width": 160, "x": (480 - 424) * 2,
+             "y": (495 - 459) * 2, "h": 80}])
+        out = m._apple_retry_unsure(Image.new("L", (2000, 1126), 255), [w])
+        assert [x["text"] for x in out] == [expected]
