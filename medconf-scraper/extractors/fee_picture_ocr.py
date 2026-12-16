@@ -148,7 +148,9 @@ def _line_text(words: List[Dict[str, Any]]) -> str:
     h = median(w["h"] for w in words)
     lines: List[List[Dict[str, Any]]] = []
     for w in sorted(words, key=lambda w: w["y"]):
-        if lines and abs(w["y"] - lines[-1][0]["y"]) <= h / 2:
+        # words of one printed line share (almost) the same centre; a third of a word height keeps the next line
+        # apart even when the recogniser draws tall boxes (Apple; half a height merged two heading lines)
+        if lines and abs(w["y"] - lines[-1][0]["y"]) <= h / 3:
             lines[-1].append(w)
         else:
             lines.append([w])
