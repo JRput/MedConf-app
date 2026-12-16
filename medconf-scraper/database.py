@@ -1705,9 +1705,13 @@ def _stored_prices_still_on_page(old: List[Dict[str, Any]], kept: List[Dict[str,
     return out
 
 
+MAP_AI_FEWER = "map_ai_fewer"
+
+
 def _stored_tiers_unconfirmed(old: List[Dict[str, Any]], kept: List[Dict[str, Any]], rejected, conf: Dict[str, Any], ctx,
                               purge_only: bool, partial_read: bool,
-                              map_owned: bool = False, map_none: bool = False) -> Tuple[List[str], Dict[str, Any]]:
+                              map_owned: bool = False, map_none: bool = False,
+                              map_ai: bool = False) -> Tuple[List[str], Dict[str, Any]]:
     """FW8: the conditions under which tonight's read may NOT replace the stored tiers `old` (stored + carried).
     ([], {}) = a COMPLETE, successful read: the event's own page read and not degraded, the page identifies the event, the
     fee walk complete (`partial_read` False), every stored tier's page read tonight (_evidence_page_read), >= 1 tier kept and
@@ -1734,6 +1738,11 @@ def _stored_tiers_unconfirmed(old: List[Dict[str, Any]], kept: List[Dict[str, An
     if map_owned and grid:
         why.append("map_grid_refused")
         n["map_grid_refused"] = len(grid)
+    if map_owned and map_ai and len(kept) < len(old):
+        # Rai 16 Dec 2026 (guard): the AI reader can list only some of a page's prices (a headline "From £60", only the
+        # member rate). A set it read with FEWER prices than are stored never replaces the stored set
+        why.append(MAP_AI_FEWER)
+        n[MAP_AI_FEWER] = f"{len(kept)}<{len(old)}"
     if partial_read:
         why.append("partial_read")
     if not ctx.page_read:
@@ -1757,7 +1766,8 @@ def _stored_tiers_unconfirmed(old: List[Dict[str, Any]], kept: List[Dict[str, An
 
 def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=None, conf: Optional[Dict[str, Any]] = None,
                           carried: Optional[List[Dict[str, Any]]] = None, purge_only: bool = False,
-                          partial_read: bool = False, map_owned: bool = False, map_none: bool = False) -> Dict[str, int]:
+                          partial_read: bool = False, map_owned: bool = False, map_none: bool = False,
+                          map_ai: bool = False) -> Dict[str, int]:
     """Contract-on tier write of the scraper. FW8 owner rule 2026-12-09 (supersedes the FW5 / FW6 / FW7 / FW7b stored-tier
     rules): NEW values are saved only when they pass the contract; STORED values are never removed because a run could not
     confirm them. check_tiers runs BEFORE anything is deleted; refused proposals are always copied (old_value NULL).
@@ -1782,6 +1792,7 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
     session; on (b) they are replaced. Deletes only the copied ids (S-M5).
     `map_owned` (pricing fix, Dec 2026): the tiers come from a COMPLETE pricing-step read of a source on PRICING_MAP_SOURCES;
     `map_none`: that map says the event's own site publishes no prices. See _stored_tiers_unconfirmed for both.
+    `map_ai`: the AI reader gave (some of) those tiers; a kept set smaller than the stored set then keeps the stored set.
     Returns counts {kept, kept_stored, removed, refused, identical, unconfirmed}. OFF: the old delete + insert."""
     tiers = list(tiers or [])
     carried = list(carried or [])
@@ -1825,7 +1836,8 @@ def replace_pricing_tiers(conference_id: int, tiers: List[Dict[str, Any]], ctx=N
         return {"kept": len(kept), "kept_stored": 0, "removed": 0, "refused": len(rejected), "identical": 0,
                 "unconfirmed": 0}
     why, counts = _stored_tiers_unconfirmed(old, kept, rejected, conf, ctx, purge_only, partial_read,
-                                            map_owned=map_owned, map_none=map_none and not tiers)
+                                            map_owned=map_owned, map_none=map_none and not tiers,
+                                            map_ai=map_ai)
     if why:
         # (c) the read was not complete or the check was unsure: the stored tiers stay exactly as they are
         quarantine.record(supabase, copies)

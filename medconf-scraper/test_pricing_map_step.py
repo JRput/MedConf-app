@@ -882,3 +882,47 @@ def test_pricing_test_groups_run_one_at_a_time():
     from pathlib import Path
     wf = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github/workflows/pricing-test-48.yml").read_text())
     assert wf["jobs"]["sheets"]["strategy"]["max-parallel"] == 1
+
+
+# ------------------------------------------------------------------ guard (Rai 16 Dec 2026): an AI read never shrinks a stored set
+
+def test_ai_set_smaller_than_the_stored_set_keeps_the_stored_set(monkeypatch, on):
+    """RCSEd-type: the AI read only the headline rate; the stored full + member rates stay, flagged"""
+    stored = [_st("Full fee", 585, 7), _st("Member fee", 470, 8), _st("Trainee fee", 300, 9)]
+    page = _page("Course Fee £585", "Member fee: £470", "Trainee fee: £300")
+    sb, res = _run(monkeypatch, stored, proposals=[tier("Course Fee", 585)], corpus=[page], map_owned=True, map_ai=True)
+    assert unchanged(sb, stored) and res["unconfirmed"] == 1
+
+
+def test_ai_set_as_large_as_the_stored_set_replaces_it(monkeypatch, on):
+    """ERS-type: stored 'Free', the page and the AI read say EUR 10 - the fix goes through"""
+    stored = [_st("Delegate", 250, 7)]
+    sb, _ = _run(monkeypatch, stored, proposals=[tier("Delegate", 275)], map_owned=True, map_ai=True)
+    assert now(sb) == [("Delegate", 275.0)]
+
+
+def test_rules_read_smaller_set_still_replaces(monkeypatch, on):
+    """the guard is for AI reads only: a coded table read of fewer prices still owns the event (withdrawn category)"""
+    stored = [_st("Delegate", 250, 7), _st("Student", 100, 8)]
+    sb, _ = _run(monkeypatch, stored, proposals=[tier("Delegate", 275)], map_owned=True)
+    assert now(sb) == [("Delegate", 275.0)]
+
+
+def test_ai_tiers_are_marked_and_the_agent_passes_the_mark(monkeypatch):
+    from extractors import pricing_step as P
+    from extractors.pricing_step import PriceRead
+    import llm_agent
+    page = '<html><body><h2>Fees</h2><p>EADV Member: early € 300</p></body></html>'
+    monkeypatch.setattr(P, "_AI", [lambda prompt: '{"tiers": [{"label": "EADV Member · Early", "amount_text": "€ 300"}]}'])
+    res = read_prices(_ai_map(), "<html></html>", "https://eadv.org/symposium", fetch=lambda u: (u, page),
+                      event={"conference_name": "EADV Symposium 2027", "start_date": "2027-05-20"})
+    assert res.complete and all(t.get("_from_ai") for t in res.tiers)
+
+    agent = llm_agent.AgentLoop.__new__(llm_agent.AgentLoop)
+    agent.source, agent.extractor, agent.browser = {"id": 60}, None, None
+    monkeypatch.setattr(agent, "_pricing_map_mode", lambda: "on", raising=False)
+    for tiers, want in ((res.tiers, True), ([{"tier_label": "Delegate", "price_gbp": 10, "currency": "EUR"}], False)):
+        monkeypatch.setattr(P, "read_prices", lambda *a, _t=tiers, **k: PriceRead("page", tiers=list(_t), complete=True))
+        merged = {"conference_name": "X"}
+        agent._apply_pricing_map(merged, "https://x.org/e", "<html></html>", "https://x.org/e", [])
+        assert merged.get("_pricing_map_complete") is True and bool(merged.get("_pricing_map_ai")) is want

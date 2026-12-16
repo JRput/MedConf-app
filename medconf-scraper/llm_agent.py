@@ -1694,6 +1694,8 @@ class AgentLoop:
             if res.complete:
                 merged["pricing_tiers"] = res.tiers
                 merged["_pricing_map_complete"] = True       # scraper.py: this read may replace the stored set
+                if any(t.get("_from_ai") for t in res.tiers):
+                    merged["_pricing_map_ai"] = True         # database: an AI set smaller than the stored set is not written
                 if pmap.location == "none":
                     merged["_pricing_map_none"] = True       # the map says no prices: the stored set may be emptied
                 for p in res.pages:
