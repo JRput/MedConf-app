@@ -104,3 +104,44 @@ def test_one_unreadable_picture_means_ocr_is_not_used(monkeypatch):
     monkeypatch.setattr(vision, "extract_pricing_from_images", lambda urls: calls.append(urls) or [])
     tiers, ev = e._pricing(data, {"start_date": "2026-12-17"})
     assert calls and tiers == [] and ev is None   # never a partial set from one of two pictures
+
+
+def test_two_pictures_one_unreadable_gives_no_prices(monkeypatch):
+    # Anaesthesia 2027 (16 Dec): in-person + online tables; a combined vision call returned only the online one.
+    import extractors.fee_picture_ocr as ocr_mod
+    import vision
+    e = RCoAExtractor({"id": 40})
+    data = _team_data()
+    data["panel_imgs"]["Pricing"] = [{"src": TEAM.replace("TEAM", "Slide1"), "alt": ""},
+                                     {"src": TEAM.replace("TEAM", "Slide2"), "alt": ""}]
+    monkeypatch.setattr(e, "_as_data_urls", lambda srcs: ["in-person", "online"])
+    monkeypatch.setattr(ocr_mod, "read_fee_picture", lambda u: [])
+    online = [{"tier_label": "One day online · Member/Fellow", "price_gbp": 190.0, "currency": "GBP"}]
+    asked = []
+    monkeypatch.setattr(vision, "extract_pricing_from_images",
+                        lambda urls: asked.append(list(urls)) or (online if urls == ["online"] else []))
+    tiers, ev = e._pricing(data, {"start_date": "2027-05-12"})
+    assert tiers == [] and ev is None
+    assert all(len(u) == 1 for u in asked)                  # one picture per call, never a combined read
+
+
+def test_two_pictures_both_read_gives_both_tables(monkeypatch):
+    import extractors.fee_picture_ocr as ocr_mod
+    e = RCoAExtractor({"id": 40})
+    data = _team_data()
+    data["panel_imgs"]["Pricing"] = [{"src": TEAM.replace("TEAM", "Slide1"), "alt": ""},
+                                     {"src": TEAM.replace("TEAM", "Slide2"), "alt": ""}]
+    monkeypatch.setattr(e, "_as_data_urls", lambda srcs: ["in-person", "online"])
+    monkeypatch.setattr(ocr_mod, "read_fee_picture", lambda u: [
+        {"tier_label": f"One day {u} · Member/Fellow", "price_gbp": 280.0 if u == "in-person" else 190.0,
+         "currency": "GBP"}])
+    tiers, ev = e._pricing(data, {"start_date": "2027-05-12"})
+    assert {t["tier_label"] for t in tiers} == {"One day in-person · Member/Fellow", "One day online · Member/Fellow"}
+
+
+def test_picture_that_cannot_be_fetched_gives_no_prices(monkeypatch):
+    e = RCoAExtractor({"id": 40})
+    data = _team_data()
+    data["panel_imgs"]["Pricing"].append({"src": TEAM.replace("TEAM", "Slide2"), "alt": ""})
+    monkeypatch.setattr(e, "_as_data_urls", lambda srcs: ["only-one"])
+    assert e._pricing(data, {"start_date": "2026-12-17"}) == ([], None)
