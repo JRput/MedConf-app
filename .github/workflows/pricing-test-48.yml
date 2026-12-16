@@ -5,6 +5,8 @@ name: Pricing test (48 shortlisted sources)
 # source's TEST map (extractors/pricing_maps_test.py) and writes a sheet of stored prices next to what the new way read
 # (tools/pricing_signoff.py). It saves nothing to the database and changes no switch; the nightly scrape is untouched.
 # ARVO 42 and ARRS 78 block GitHub's runners: they are run from the owner's Mac.
+# Groups run ONE AT A TIME (owner 2026-12-16): all share one AI key, and the first run's 8 parallel groups hit its
+# rate limit (225 events lost their AI read).
 on:
   workflow_dispatch:
     inputs:
@@ -24,6 +26,7 @@ jobs:
     timeout-minutes: 100
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
           - group: "1"

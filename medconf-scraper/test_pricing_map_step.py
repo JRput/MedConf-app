@@ -875,3 +875,10 @@ def test_test_summary_counts_without_verdicts(tmp_path):
     assert main(str(tmp_path)) == 0
     out = (tmp_path / "SUMMARY.md").read_text()
     assert "| 3 |" in out and "No sheet" in out
+
+
+def test_pricing_test_groups_run_one_at_a_time():
+    import yaml
+    from pathlib import Path
+    wf = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github/workflows/pricing-test-48.yml").read_text())
+    assert wf["jobs"]["sheets"]["strategy"]["max-parallel"] == 1
