@@ -48,8 +48,11 @@ when the standard header paragraph isn't found.
      "Price Options" / fee heading (webinars, DPM training courses) —
      parsed by `_extract_prose_pricing()`.
   3. No price stated at all (bookings closed pages, member-portal-gated
-     pricing, free-to-attend social events) — `pricing_tiers` stays `[]`,
+     pricing, "Bookings will open shortly") — `pricing_tiers` stays `[]`,
      never fabricated.
+  4. A one-sentence free event ("This is a free members-only event.") —
+     one £0 tier, `_free_event_tier()` (added 2026-12-16 for Rai's flag on
+     the Virtual Town Hall, which carried a £1,365 PMST training fee).
 
 Multi-date courses: "Understanding Real-World Studies and Evidence" states
 "This course will take place online on the following dates:" followed by
@@ -160,6 +163,16 @@ PROSE_PRICE_LINE_RE = re.compile(
 )
 
 SKIP_TITLE_RE = re.compile(r"sponsorship|on\s*demand", re.I)
+
+# "Location: House of Lords, London, SW1A 0PW (this is an in-person event only)" in the page's key-facts list
+# (FPM Parliamentary Breakfast, flagged 2026-12-16): the address runs up to a bracketed note or the next
+# "Label:" fact, read only when neither address pattern above matched.
+LOCATION_LINE_RE = re.compile(
+    r"\bLocation:\s*([^()]{3,160}?)\s*(?:\(|(?:\s[A-Z][a-z]+(?:\s[a-z]+)?:)|$)"
+)
+# "This is a free members-only event." (Virtual Town Hall, flagged 2026-12-16): FPM states a free event in one
+# sentence and no fee table. Read as one £0 tier so a complete read replaces a stored price that is not on the page.
+FREE_EVENT_RE = re.compile(r"\bThis is a free (members[- ]only )?event\b", re.I)
 
 
 def _strip_tags(fragment: str) -> str:
@@ -383,6 +396,8 @@ class FPMExtractor(BaseExtractor):
         tiers = self._extract_table_pricing(detail_html)
         if not tiers:
             tiers = self._extract_prose_pricing(detail_html)
+        if not tiers:
+            tiers = self._free_event_tier(body_text)
         result["pricing_tiers"] = tiers
 
         # 5. CPD — no numeric points ever published; accredited flag only.
@@ -502,6 +517,11 @@ class FPMExtractor(BaseExtractor):
                 addr_text = m2.group(1).strip()
 
         if not addr_text:
+            m3 = LOCATION_LINE_RE.search(body_text)
+            if m3 and not re.match(r"(?i)\s*(online|virtual|tbc|to be confirmed)\b", m3.group(1)):
+                addr_text = m3.group(1).strip(" ,.;")
+
+        if not addr_text:
             # No street address found even though listing badges say
             # in-person/hybrid — keep the listing's format signal but
             # leave venue/city/region null rather than guess.
@@ -531,6 +551,17 @@ class FPMExtractor(BaseExtractor):
             "region": region,
             "_postcode": postcode_m.group(1) if postcode_m else None,
         }
+
+    @staticmethod
+    def _free_event_tier(body_text: str) -> List[Dict[str, Any]]:
+        """Pricing layout 4: 'This is a free [members-only] event.' with no fee table or fee lines -> one £0 tier
+        ('FPM members · Free' for a members-only event, else 'All attendees · Free')."""
+        m = FREE_EVENT_RE.search(body_text or "")
+        if not m:
+            return []
+        label = "FPM members · Free" if m.group(1) else "All attendees · Free"
+        return [{"tier_label": label, "price_gbp": 0.0, "currency": "GBP",
+                 "is_early_bird": False, "early_bird_deadline": None}]
 
     # ------------------------------------------------------------------ #
     # Pricing layout 1 — proper <table> under a Ticket Prices heading,
