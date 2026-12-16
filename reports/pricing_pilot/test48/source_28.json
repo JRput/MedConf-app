@@ -1,0 +1,371 @@
+[
+ {
+  "id": 1470,
+  "name": "Course Details - Basic Surgical Skills",
+  "url": "https://services.rcsed.ac.uk/events-courses/course-details-basic-surgical-skills/",
+  "start": "2027-01-01",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course Fee",
+    "GBP 585.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Course Fee for RCSEd Members/Affiliates: &nbsp; .00",
+    "GBP 527.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1528,
+  "name": "Course Details | The Edinburgh MRCS OSCE Preparation Course",
+  "url": "https://services.rcsed.ac.uk/events-courses/course-details-the-edinburgh-mrcs-osce-preparation-course-edinburgh/",
+  "start": "2027-01-09",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course fee",
+    "GBP 545.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Course fee if registered for the MRCS Part B examination prior to booking this course - please email to book this fee: e",
+    "GBP 500.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCSEd Affiliate fee",
+    "GBP 500.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCSEd Affiliate Fee if registered for MRCS Part B Examination prior to booking this course&nbsp; -&nbsp; please email to",
+    "GBP 450.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3646,
+  "name": "Course Details - Oncoplastic Breast Surgery Course (Ajman University UAE)",
+  "url": "https://services.rcsed.ac.uk/events-courses/course-details-oncoplastic-breast-surgery-course-ajman-university-uae/",
+  "start": "2027-01-23",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course fee \u00b7 From",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1524,
+  "name": "The Edinburgh Hand Course",
+  "url": "https://services.rcsed.ac.uk/events-courses/the-edinburgh-hand-course/",
+  "start": "2027-02-01",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Full Fee",
+    "GBP 325.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCSEd Members/Affilliate Fee",
+    "GBP 300.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2619,
+  "name": "Course Details - Essentials in Robotic Surgery (Medtronic Hugo RAS System) - Afternoon Session",
+  "url": "https://services.rcsed.ac.uk/events-courses/essentials-in-robotic-surgery-medtronic-hugo-ras-system-afternoon-session/",
+  "start": "2027-02-02",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Full Fee",
+    "GBP 75.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCSEd Member &amp; Affiliate Fee",
+    "GBP 60.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2620,
+  "name": "Essentials in Robotic Surgery (Medtronic Hugo RAS System) - Morning Session",
+  "url": "https://services.rcsed.ac.uk/events-courses/essentials-in-robotic-surgery-medtronic-hugo-ras-system-morning-session/",
+  "start": "2027-02-02",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Full Fee",
+    "GBP 75.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCSEd Member &amp; Affiliate Fee",
+    "GBP 60.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1471,
+  "name": "Basic Surgical Skills (Cardiff)",
+  "url": "https://services.rcsed.ac.uk/events-courses/basic-surgical-skills-cardiff/",
+  "start": "2027-02-06",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course Fee",
+    "GBP 585.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2617,
+  "name": "DeVISER \u2013 Definitive Vascular Injury Surgical Evaluation and Reconstruction",
+  "url": "https://services.rcsed.ac.uk/events-courses/deviser-definitive-vascular-injury-surgical-evaluation-and-reconstruction/",
+  "start": "2027-02-08",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Full Fee",
+    "GBP 485.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCSEd Member/Fellow Fee",
+    "GBP 437.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1531,
+  "name": "Training the Trainers: Trainer Development Course",
+  "url": "https://services.rcsed.ac.uk/events-courses/training-the-trainers-trainer-development-course/",
+  "start": "2027-02-10",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course Fee",
+    "GBP 495.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Course Fee for RCSEd Member/Fellow&nbsp;",
+    "GBP 446.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1489,
+  "name": "Future Surgeons: Key Skills",
+  "url": "https://services.rcsed.ac.uk/events-courses/course-details-future-surgeons-key-skills/",
+  "start": "2027-02-15",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course Fee",
+    "GBP 180.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Course Fee for RCSEd Member/Affiliate",
+    "GBP 162.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2621,
+  "name": "Course Details - True Cut: How to Recover After Adverse Events",
+  "url": "https://services.rcsed.ac.uk/events-courses/true-cut-how-to-recover-after-adverse-events/",
+  "start": "2027-02-26",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Full Fee",
+    "GBP 180.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCSEd Fellows and Members Fee",
+    "GBP 162.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1465,
+  "name": "BAETS Thyroid Masterclass",
+  "url": "https://services.rcsed.ac.uk/events-courses/baets-thyroid-masterclass/",
+  "start": "2027-03-01",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course Fee",
+    "GBP 250.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCSEd Member/Affiliate",
+    "GBP 225.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1525,
+  "name": "The Edinburgh Head and Neck Course - Module I (Resectional Tactics in Head and Neck Surgery)",
+  "url": "https://services.rcsed.ac.uk/events-courses/the-edinburgh-head-and-neck-course-module-i-resectional-tactics-in-head-and-neck-surgery/",
+  "start": "2027-03-01",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course Fee Course Fee for RCSEd Members/Fellows",
+    "GBP 1,290.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1463,
+  "name": "BAETS Parathyroid Masterclass",
+  "url": "https://services.rcsed.ac.uk/events-courses/baets-parathyroid-masterclass/",
+  "start": "2027-03-02",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course Fee",
+    "GBP 250.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "RCSEd Member/Affiliate",
+    "GBP 225.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "If booked in conjunction with BAETS Thyroid MasterClass",
+    "GBP 70.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1526,
+  "name": "The Edinburgh Head and Neck Course - Module II (Head and Neck Reconstruction)",
+  "url": "https://services.rcsed.ac.uk/events-courses/the-edinburgh-head-and-neck-course-module-ii-head-and-neck-reconstruction/",
+  "start": "2027-03-03",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course Fee Course Fee for RCSEd Members/Fellows",
+    "GBP 1,750.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

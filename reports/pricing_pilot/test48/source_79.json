@@ -1,0 +1,149 @@
+[
+ {
+  "id": 2931,
+  "name": "Online Cytology Course for Colposcopists",
+  "url": "https://www.bsccp.org.uk/events/online-cytology-course-for-colposcopists",
+  "start": "2027-02-04",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Any other student",
+    "GBP 1,200.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "charge Any other student",
+    "GBP 400.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Any other participant",
+    "GBP 110.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "charge Any other participant",
+    "GBP 200.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Course fee",
+    "GBP 550.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Course Requirements Course fee",
+    "GBP 200.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Course Requirements Course fee",
+    "GBP 100.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3061,
+  "name": "Basic Cervical Histopathology Virtual Course 2027",
+  "url": "https://www.bsccp.org.uk/events/basic-cervical-histopathology-virtual-course-2027",
+  "start": "2027-02-10",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "The BSCCP will now be charging an accreditation fee of Basic Course",
+    "GBP 250.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Advanced Course",
+    "GBP 500.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2934,
+  "name": "BSCCP Online OSCE Preparation Course",
+  "url": "https://www.bsccp.org.uk/events/bsccp-virtual-osce-preparation-course",
+  "start": "2027-02-23",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "read 1 price(s) from booking page https://www.eventbrite.co.uk/e/bsccp-online-osce-preparation-course-tuesday-23022027-tickets-2002062201940?aff=oddtdtcreator (title words 4/4, start date; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Ticket",
+    "",
+    "GBP 320.00",
+    "new"
+   ],
+   [
+    "Course Fee",
+    "GBP 320.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3735,
+  "name": "BSCCP Basic Colposcopy Course",
+  "url": "https://www.bsccp.org.uk/events/bsccp-basic-colposcopy-course-2",
+  "start": "2027-02-25",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2935,
+  "name": "BSCCP 2027 Annual Scientific Meeting",
+  "url": "https://www.bsccp.org.uk/events/bsccp-annual-scientific-meeting-19th-21st-april-2027-london",
+  "start": "2027-04-19",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "The BSCCP will now be charging an accreditation fee of Basic Course",
+    "GBP 250.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Advanced Course",
+    "GBP 500.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

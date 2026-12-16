@@ -1,0 +1,158 @@
+[
+ {
+  "id": 2959,
+  "name": "Skin Boosters Course",
+  "url": "https://interfaceaesthetics.co.uk/courses/skin-boosters-course/",
+  "start": "2026-12-19",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course fee \u00b7 From",
+    "GBP 949.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2957,
+  "name": "Foundation Botox and Fillers Course for Healthcare Professionals",
+  "url": "https://interfaceaesthetics.co.uk/courses/foundation-course-in-injectables/",
+  "start": "2027-01-09",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2958,
+  "name": "Advanced Toxin & Cannula Skills Course",
+  "url": "https://interfaceaesthetics.co.uk/courses/advanced-toxin-cannula-skills-course/",
+  "start": "2027-01-10",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course fee \u00b7 From",
+    "GBP 1,150.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2960,
+  "name": "Advanced Biostimulators Training",
+  "url": "https://interfaceaesthetics.co.uk/courses/advanced-biostimulators-masterclass/",
+  "start": "2027-01-17",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2961,
+  "name": "Polynucleotides Masterclass",
+  "url": "https://interfaceaesthetics.co.uk/courses/polynucleotides-course/",
+  "start": "2027-01-24",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2965,
+  "name": "Lower Face Contouring Course",
+  "url": "https://interfaceaesthetics.co.uk/courses/lower-face-contouring-masterclass/",
+  "start": "2027-02-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course fee \u00b7 From",
+    "GBP 1,200.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2964,
+  "name": "Perioral Rejuvenation & Lip Filler Course",
+  "url": "https://interfaceaesthetics.co.uk/courses/lips-perioral-rejuvenation-masterclass/",
+  "start": "2027-03-06",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Perioral Rejuvenation & Lip Filler Course \u00b7 Course \u00b7 From \u00a3 1,150.00",
+    "",
+    "GBP 1,150.00",
+    "new"
+   ],
+   [
+    "Course fee \u00b7 From",
+    "GBP 1,150.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 2963,
+  "name": "Periorbital Rejuvenation Training",
+  "url": "https://interfaceaesthetics.co.uk/courses/periorbital-rejuvenation-masterclass/",
+  "start": "2027-04-10",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Periorbital Rejuvenation Training \u00b7 Healthcare Professional \u00b7 From \u00a3 1,150.00",
+    "",
+    "GBP 1,150.00",
+    "new"
+   ]
+  ]
+ },
+ {
+  "id": 2962,
+  "name": "Non-Surgical Rhinoplasty (NSR) Course",
+  "url": "https://interfaceaesthetics.co.uk/courses/non-surgical-rhinoplasty-nsr-masterclass/",
+  "start": "2027-05-15",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Course fee \u00b7 From",
+    "GBP 1,200.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

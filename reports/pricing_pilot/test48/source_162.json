@@ -1,0 +1,334 @@
+[
+ {
+  "id": 4004,
+  "name": "ESGE Days 2027",
+  "url": "https://www.esgedays.org/",
+  "start": "2027-04-29",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "read 29 price(s) from booking page https://esgedays.org/registration/registration-fees (title words 1/1; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Early Bird (bookable until March 16, 2027)",
+    "",
+    "EUR 580.00",
+    "new"
+   ],
+   [
+    "Standard (bookable from March 17, 2027)",
+    "",
+    "EUR 730.00",
+    "new"
+   ],
+   [
+    "Late / On-Site Rate (walk-in registration)",
+    "",
+    "EUR 835.00",
+    "new"
+   ],
+   [
+    "(bookable until May 1, 2027)",
+    "",
+    "EUR 295.00",
+    "new"
+   ],
+   [
+    "Early Bird (bookable until March 16, 2027)",
+    "",
+    "EUR 210.00",
+    "new"
+   ],
+   [
+    "Standard (bookable from March 17, 2027)",
+    "",
+    "EUR 240.00",
+    "new"
+   ],
+   [
+    "Late / On-Site Rate (walk-in registration)",
+    "",
+    "EUR 265.00",
+    "new"
+   ],
+   [
+    "(bookable until May 1, 2027)",
+    "",
+    "EUR 85.00",
+    "new"
+   ],
+   [
+    "Early Bird (bookable until March 16, 2027)",
+    "",
+    "EUR 290.00",
+    "new"
+   ],
+   [
+    "Standard (bookable from March 17, 2027)",
+    "",
+    "EUR 440.00",
+    "new"
+   ],
+   [
+    "Late / On-Site Rate (walk-in registration)",
+    "",
+    "EUR 495.00",
+    "new"
+   ],
+   [
+    "(bookable until May 1, 2027)",
+    "",
+    "EUR 125.00",
+    "new"
+   ],
+   [
+    "Early Bird (bookable until March 16, 2027)",
+    "",
+    "EUR 150.00",
+    "new"
+   ],
+   [
+    "Standard (bookable from March 17, 2027)",
+    "",
+    "EUR 185.00",
+    "new"
+   ],
+   [
+    "Late / On-Site Rate (walk-in registration)",
+    "",
+    "EUR 210.00",
+    "new"
+   ],
+   [
+    "(bookable until May 1, 2027)",
+    "",
+    "EUR 65.00",
+    "new"
+   ],
+   [
+    "Early Bird (bookable until March 16, 2027)",
+    "",
+    "EUR 75.00",
+    "new"
+   ],
+   [
+    "Standard (bookable from March 17, 2027)",
+    "",
+    "EUR 85.00",
+    "new"
+   ],
+   [
+    "Late / On-Site Rate (walk-in registration)",
+    "",
+    "EUR 95.00",
+    "new"
+   ],
+   [
+    "(bookable until May 1, 2027)",
+    "",
+    "EUR 45.00",
+    "new"
+   ],
+   [
+    "Early Bird (bookable until March 16, 2027)",
+    "",
+    "EUR 350.00",
+    "new"
+   ],
+   [
+    "Standard (bookable from March 17, 2027)",
+    "",
+    "EUR 450.00",
+    "new"
+   ],
+   [
+    "Late / On-Site Rate (walk-in registration)",
+    "",
+    "EUR 550.00",
+    "new"
+   ],
+   [
+    "(bookable until May 1, 2027)",
+    "",
+    "EUR 250.00",
+    "new"
+   ],
+   [
+    "Late / On-Site Rate (walk-in registration)",
+    "",
+    "EUR 205.00",
+    "new"
+   ],
+   [
+    "Late / On-Site Rate (walk-in registration)",
+    "",
+    "EUR 85.00",
+    "new"
+   ],
+   [
+    "Late / On-Site Rate (walk-in registration)",
+    "",
+    "EUR 160.00",
+    "new"
+   ],
+   [
+    "Late / On-Site Rate (walk-in registration)",
+    "",
+    "EUR 45.00",
+    "new"
+   ],
+   [
+    "Late / On-Site Rate (walk-in registration)",
+    "",
+    "EUR 315.00",
+    "new"
+   ],
+   [
+    "Core programme \u00b7 Non-Member Fee \u00b7 In-person \u00b7 Early bird (until 16 March 2027)",
+    "EUR 580.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Non-Member Fee \u00b7 In-person \u00b7 Standard (from 17 March 2027)",
+    "EUR 730.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Non-Member Fee \u00b7 In-person \u00b7 Late / on-site",
+    "EUR 835.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Non-Member Fee \u00b7 Virtual \u00b7 until 1 May 2027",
+    "EUR 295.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Nurse Standard Fee \u00b7 In-person \u00b7 Early bird (until 16 March 2027)",
+    "EUR 210.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Nurse Standard Fee \u00b7 In-person \u00b7 Standard (from 17 March 2027)",
+    "EUR 240.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Nurse Standard Fee \u00b7 In-person \u00b7 Late / on-site",
+    "EUR 265.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Nurse Standard Fee \u00b7 Virtual \u00b7 until 1 May 2027",
+    "EUR 85.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Member (ESGE, SPED) \u00b7 In-person \u00b7 Early bird (until 16 March 2027)",
+    "EUR 290.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Member (ESGE, SPED) \u00b7 In-person \u00b7 Standard (from 17 March 2027)",
+    "EUR 440.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Member (ESGE, SPED) \u00b7 In-person \u00b7 Late / on-site",
+    "EUR 495.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Member (ESGE, SPED) \u00b7 Virtual \u00b7 until 1 May 2027",
+    "EUR 125.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Trainee Member (ESGE, SPED) \u00b7 In-person \u00b7 Early bird (until 16 March 2027)",
+    "EUR 150.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Trainee Member (ESGE, SPED) \u00b7 In-person \u00b7 Standard (from 17 March 2027)",
+    "EUR 185.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Trainee Member (ESGE, SPED) \u00b7 In-person \u00b7 Late / on-site",
+    "EUR 210.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Trainee Member (ESGE, SPED) \u00b7 Virtual \u00b7 until 1 May 2027",
+    "EUR 65.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Individual ESGENA Member \u00b7 In-person \u00b7 Early bird (until 16 March 2027)",
+    "EUR 150.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Individual ESGENA Member \u00b7 In-person \u00b7 Standard (from 17 March 2027)",
+    "EUR 185.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Individual ESGENA Member \u00b7 In-person \u00b7 Late / on-site",
+    "EUR 210.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Individual ESGENA Member \u00b7 Virtual \u00b7 until 1 May 2027",
+    "EUR 65.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Student \u00b7 In-person \u00b7 Early bird (until 16 March 2027)",
+    "EUR 75.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Student \u00b7 In-person \u00b7 Standard (from 17 March 2027)",
+    "EUR 85.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Student \u00b7 In-person \u00b7 Late / on-site",
+    "EUR 95.00",
+    "",
+    "gone"
+   ],
+   [
+    "Core programme \u00b7 Student \u00b7 Virtual \u00b7 until 1 May 2027",
+    "EUR 45.00",
+    "",
+    "gone"
+   ]
+  ]
+ }
+]

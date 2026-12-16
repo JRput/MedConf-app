@@ -1,0 +1,95 @@
+[
+ {
+  "id": 2606,
+  "name": "NSCLC Back to Basics: Getting ready for your first MDM",
+  "url": "https://btog.org/nsclc-back-to-basics-getting-ready-for-your-first-mdm/",
+  "start": "2027-01-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 2 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Industry (non-sponsor)",
+    "GBP 750.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1628,
+  "name": "25th BTOG Annual Conference 2027",
+  "url": "https://btog.org/25th-btog-annual-conference-2027/",
+  "start": "2027-03-03",
+  "outcome": "read complete",
+  "notes": [
+   "read 3 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 Concessionary rate for All Nurses, AHPs, Screening and Clinical Trial Personnel and All Drs before CCT co",
+    "",
+    "GBP 330.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Full rate for Drs with CCT - Consultants, Academic Professors and other senior personnel",
+    "",
+    "GBP 600.00",
+    "new"
+   ],
+   [
+    "Registration \u00b7 Non-profit and patient group rate",
+    "",
+    "GBP 330.00",
+    "new"
+   ],
+   [
+    "Concessionary rate for All Nurses, AHPs, Screening and Clinical Trial Personnel and All Drs before CCT completion including Medical Students",
+    "GBP 330.00",
+    "",
+    "gone"
+   ],
+   [
+    "Full rate for Drs with CCT - Consultants, Academic Professors and other senior personnel",
+    "GBP 600.00",
+    "",
+    "gone"
+   ],
+   [
+    "Per day charge for concessionary and full rate",
+    "GBP 220.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-profit and patient group rate",
+    "GBP 330.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-sponsors industry rate",
+    "GBP 360.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1627,
+  "name": "BTOG ESMO 2026 Update Webcast",
+  "url": "https://btog.org/btog-esmo-update-webinar/",
+  "start": null,
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ }
+]

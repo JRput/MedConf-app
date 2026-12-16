@@ -1,0 +1,170 @@
+[
+ {
+  "id": 2760,
+  "name": "The Surgical Research Society - 2027 Annual Meeting",
+  "url": "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/the-surgical-research-society---2027-annual-meeting",
+  "start": "2027-01-07",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "the lower limb Cost",
+    "GBP 750.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2761,
+  "name": "My Plastic Surgery Course - January 2027",
+  "url": "https://www.bapras.org.uk/professionals/training-and-education/my-plastic-surgery-course-essential-plastic-surgery-skills-for-junior-doctors---january-2026",
+  "start": "2027-01-14",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+   "read 2 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Delegate \u00b7 Early Bird",
+    "",
+    "GBP 500.00",
+    "new"
+   ],
+   [
+    "Delegate \u00b7 Standard",
+    "",
+    "GBP 550.00",
+    "new"
+   ],
+   [
+    "Registration Fees \u00b7 Jan 2027 Course \u00b7 Early bird",
+    "GBP 500.00",
+    "",
+    "gone"
+   ],
+   [
+    "Registration Fees \u00b7 Jan 2027 Course \u00b7 After early bird",
+    "GBP 550.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 4025,
+  "name": "West Midland FRCS Plast Viva Course 2027",
+  "url": "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/west-midland-frcs-plast-viva-course-2027",
+  "start": "2027-01-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Course Fees \u00b7 Candidate",
+    "GBP 250.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Course Fees \u00b7 Only, Observer",
+    "GBP 100.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2762,
+  "name": "National Microvascular Course - Newcastle",
+  "url": "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/national-microvascular-course---newcastle",
+  "start": "2027-02-04",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "read 1 price(s) from booking page https://nstcsurg.org/courses/national-microvascular/ (title words 2/2; browser)"
+  ],
+  "rows": [
+   [
+    "Course Fees",
+    "",
+    "GBP 625.00",
+    "new"
+   ]
+  ]
+ },
+ {
+  "id": 4686,
+  "name": "BAPRAS Undergraduate Day 2027",
+  "url": "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/bapras-undergraduate-day-2027",
+  "start": "2027-03-20",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4687,
+  "name": "AEC 6.2 - Hand Surgery",
+  "url": "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/aec-6.2---hand-surgery",
+  "start": "2027-04-22",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2763,
+  "name": "MY Plastic Surgery Course Essential Plastic Surgery Skills for Resident Doctors - June 2027",
+  "url": "https://www.bapras.org.uk/professionals/training-and-education/my-plastic-surgery-course-essential-plastic-surgery-skills-for-junior-doctors---june-2027",
+  "start": "2027-06-17",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4688,
+  "name": "AEC 6.3 - Cleft lip and ear reconstruction",
+  "url": "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/aec-6.3---cleft-lip-ear-reconstruction",
+  "start": "2027-10-06",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4689,
+  "name": "BAPRAS Congress 2027",
+  "url": "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/bapras-congress-2027",
+  "start": "2027-12-01",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ }
+]

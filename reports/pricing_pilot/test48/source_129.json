@@ -1,0 +1,213 @@
+[
+ {
+  "id": 3300,
+  "name": "British Skull Base Society Meeting 2027",
+  "url": "https://www.sbns.org.uk/event-calendar/british-skull-base-society-meeting-2027.html",
+  "start": "2027-01-28",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking page https://uk.aesculap-academy.com/eventdetails/500181/500184 is about another event (heading_names_other_event); not used",
+   "booking page https://uk.aesculap-academy.com/eventdetails/500181/500184 is about another event (heading_names_other_event); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3708,
+  "name": "Queen Square Vascular Neurosurgery Course 2027",
+  "url": "https://www.sbns.org.uk/event-calendar/queen-square-vascular-neurosurgery-course-2027.html",
+  "start": "2027-01-29",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "read 1 price(s) from booking page https://www.qssimulationcentre.com/coursecal/vascular-neurosurgery-course-2 (title words 4/4, start date; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Price",
+    "",
+    "GBP 250.00",
+    "new"
+   ],
+   [
+    "(external)",
+    "GBP 100.00",
+    "",
+    "gone"
+   ],
+   [
+    "(internal NHNN)",
+    "GBP 10.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3475,
+  "name": "Vascular Neurosurgery Course 2027",
+  "url": "https://www.sbns.org.uk/event-calendar/vascular-neurosurgery-course-2027.html",
+  "start": "2027-01-29",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "read 1 price(s) from booking page https://www.qssimulationcentre.com/coursecal/vascular-neurosurgery-course-2 (title words 2/2, start date; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Price",
+    "",
+    "GBP 250.00",
+    "new"
+   ],
+   [
+    "(external)",
+    "GBP 100.00",
+    "",
+    "gone"
+   ],
+   [
+    "(internal NHNN)",
+    "GBP 10.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 3489,
+  "name": "The British Neurovascular Group Meeting 2027",
+  "url": "https://www.sbns.org.uk/event-calendar/the-british-neurovascular-group-meeting-2027.html",
+  "start": "2027-02-04",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking page https://uk.aesculap-academy.com/eventdetails/500512/500515 is about another event (heading_names_other_event); not used",
+   "booking page https://uk.aesculap-academy.com/eventdetails/500512/500515 is about another event (heading_names_other_event); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3891,
+  "name": "Queen Square Lateral Skull Base Approaches Course",
+  "url": "https://www.sbns.org.uk/event-calendar/queen-square-lateral-skull-base-approaches-course.html",
+  "start": "2027-02-06",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3943,
+  "name": "Queen Square Neurosurgery Consultant Interview Masterclass",
+  "url": "https://www.sbns.org.uk/event-calendar/queen-square-neurosurgery-consultant-interview-masterclass.html",
+  "start": "2027-02-10",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "read 1 price(s) from booking page https://www.qssimulationcentre.com/coursecal/neurosurgery-consultant-interview-masterclass (title words 6/6, start date; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Price",
+    "GBP 225.00",
+    "GBP 225.00",
+    "same"
+   ]
+  ]
+ },
+ {
+  "id": 6024,
+  "name": "Sir Victor Horsley Memorial Lecture \u2013 Dr Peter Dirks",
+  "url": "https://www.sbns.org.uk/event-calendar/sir-victor-horsley-memorial-lecture-dr-peter-dirks.html",
+  "start": "2027-02-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4021,
+  "name": "An Introduction to Advanced Techniques in Endoscopic Sinus Surgery",
+  "url": "https://www.sbns.org.uk/event-calendar/an-introduction-to-advanced-techniques-in-endoscopic-sinus-surgery.html",
+  "start": "2027-03-02",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking page https://uk.aesculap-academy.com/eventdetails/502705/502707 is about another event (heading_names_other_event); not used",
+   "booking page https://uk.aesculap-academy.com/eventdetails/502705/502707 is about another event (heading_names_other_event); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4436,
+  "name": "British Paediatric Neurosurgery Group Meeting",
+  "url": "https://www.sbns.org.uk/event-calendar/british-paediatric-neurosurgery-group-meeting.html",
+  "start": "2027-03-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4024,
+  "name": "Queen Square AVM Convergence Multimodal Management of Cerebral Arteriovenous Malformations",
+  "url": "https://www.sbns.org.uk/event-calendar/queen-square-avm-convergence-multimodal-management-of-cerebral-arteriovenous-malformations.html",
+  "start": "2027-04-12",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3291,
+  "name": "Glasgow 2027",
+  "url": "https://www.sbns.org.uk/event-calendar/sbns-glasgow.html",
+  "start": "2027-04-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Standard",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3544,
+  "name": "Leeds 2027",
+  "url": "https://www.sbns.org.uk/event-calendar/sbns-leeds-2027.html",
+  "start": "2027-10-12",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ }
+]

@@ -1,0 +1,63 @@
+[
+ {
+  "id": 3026,
+  "name": "BESS 2027 Manchester: Annual Scientific Meeting and Instructional Course",
+  "url": "https://bess.ac.uk/courses-and-events/#bess-2027-manchester-annual-scientific-meeting-and-instructi",
+  "start": "2027-06-30",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Media Package Quantity Price",
+    "GBP 400.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "media posts Quantity Price",
+    "GBP 75.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4323,
+  "name": "BESS 2027 Manchester: Annual Scientific Meeting and Instructional Course",
+  "url": "https://bess.ac.uk/bess-2027/",
+  "start": "2027-06-30",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4325,
+  "name": "BOA Annual Congress",
+  "url": "https://app.medall.org/event-listings/njr-training-session",
+  "start": "2027-09-14",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4324,
+  "name": "SECEC Annual Congress",
+  "url": "https://congress.secec.eu/",
+  "start": "2027-09-15",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ }
+]

@@ -1,0 +1,282 @@
+[
+ {
+  "id": 3660,
+  "name": "9th Digital Critical Care Datathon",
+  "url": "https://www.esicm.org/events/9th-digital-critical-care-datathon/",
+  "start": "2027-01-08",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2765,
+  "name": "Intensive Care Innovation",
+  "url": "https://www.esicm.org/events/intensive-care-innovation2027/",
+  "start": "2027-02-04",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "read 2 price(s) from booking page https://www.humanitasedu.it/event/intensive-care-innovation-2027/ (title words 3/3; plain fetch)"
+  ],
+  "rows": [
+   [
+    "NON-Member",
+    "EUR 560.00",
+    "EUR 560.00",
+    "same"
+   ],
+   [
+    "NON-Member & Current Datathon Participant",
+    "EUR 460.00",
+    "EUR 460.00",
+    "same"
+   ],
+   [
+    "ESICM Member (2027 membership required)",
+    "EUR 350.00",
+    "",
+    "gone"
+   ],
+   [
+    "ESICM Member N&AHP (2027 membership required)",
+    "EUR 150.00",
+    "",
+    "gone"
+   ],
+   [
+    "ESICM Member (2027 membership required) & Current Datathon Participant",
+    "EUR 250.00",
+    "",
+    "gone"
+   ],
+   [
+    "ESICM Member N&AHP (2027 membership required) & Current Datathon Participant",
+    "EUR 50.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 2766,
+  "name": "Euro-Brazil",
+  "url": "https://www.esicm.org/events/euro-brazil2027/",
+  "start": "2027-04-08",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2767,
+  "name": "Euro-Japan Forum",
+  "url": "https://www.esicm.org/events/euro-japan-forum-2027/",
+  "start": "2027-05-12",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "CONGRESS FEES \u00b7 Physician",
+    "EUR 450.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 *From Low and Lower Middle Income Country (LMIC) Physician",
+    "EUR 380.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 **N&AHP (including N&AHP Plus) / *From Low and Lower Middle Income Country (LMIC) **N&AHP",
+    "EUR 90.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 Physician In Training",
+    "EUR 300.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 *From Low and Lower Middle Income Country (LMIC) Physician In Training",
+    "EUR 300.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 Physician and other Non-Member",
+    "EUR 600.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 Physician in Training",
+    "EUR 470.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 **N&AHP",
+    "EUR 150.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 Medical Student",
+    "EUR 90.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2768,
+  "name": "LIVES Physiology \u2013 Transbiology",
+  "url": "https://www.esicm.org/events/lives-physiology-transbiology/",
+  "start": "2027-06-03",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "CONGRESS FEES \u00b7 Physician",
+    "EUR 450.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 *From Low and Lower Middle Income Country (LMIC) Physician",
+    "EUR 380.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 **N&AHP (including N&AHP Plus) / *From Low and Lower Middle Income Country (LMIC) **N&AHP",
+    "EUR 90.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 Physician In Training",
+    "EUR 300.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 *From Low and Lower Middle Income Country (LMIC) Physician In Training",
+    "EUR 300.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 Physician and other Non-Member",
+    "EUR 600.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 Physician in Training",
+    "EUR 470.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 **N&AHP",
+    "EUR 150.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 Medical Student",
+    "EUR 90.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2769,
+  "name": "40th Annual Congress \u2013 Copenhagen",
+  "url": "https://www.esicm.org/events/40th-annual-congress-copenhagen/",
+  "start": "2027-09-25",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "CONGRESS FEES \u00b7 Physician",
+    "EUR 450.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 *From Low and Lower Middle Income Country (LMIC) Physician",
+    "EUR 380.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 **N&AHP (including N&AHP Plus) / *From Low and Lower Middle Income Country (LMIC) **N&AHP",
+    "EUR 90.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 Physician In Training",
+    "EUR 300.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 *From Low and Lower Middle Income Country (LMIC) Physician In Training",
+    "EUR 300.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 Physician and other Non-Member",
+    "EUR 600.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 Physician in Training",
+    "EUR 470.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 **N&AHP",
+    "EUR 150.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "CONGRESS FEES \u00b7 Medical Student",
+    "EUR 90.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

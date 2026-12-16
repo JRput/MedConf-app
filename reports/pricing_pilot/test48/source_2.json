@@ -1,0 +1,73 @@
+[
+ {
+  "id": 4414,
+  "name": "Interview Skills Masterclass Part 2: Building Strong Answers: Clinical, Portfolio, Management and Ethics Stations",
+  "url": "https://www.rcseng.ac.uk/news-and-events/events/calendar/interview-skills-masterclass-january-2027/",
+  "start": "2027-01-20",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed on booking page https://rcseng.eventsair.com/interview-skills-masterclass---20-january-2027/ism2027/Site/Register (plain fetch)"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2632,
+  "name": "SAS Conference 2027",
+  "url": "https://www.rcseng.ac.uk/news-and-events/events/calendar/sas-conference-2027/",
+  "start": "2027-01-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed on booking page https://rcseng.eventsair.com/rcs-england-sas-conference-2027/2027-sas-conference/Site/Register (plain fetch)"
+  ],
+  "rows": [
+   [
+    "Standard",
+    "GBP 85.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4659,
+  "name": "International Women's Day Reception 2027",
+  "url": "https://www.rcseng.ac.uk/news-and-events/events/calendar/international-womens-day-reception-2027/",
+  "start": "2027-03-08",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed on booking page https://rcseng.eventsair.com/iwd-2027/iwd2027/Site/Register (plain fetch)"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 10.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member",
+    "GBP 35.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4660,
+  "name": "Dental Research Symposium: unlocking clinical research: funding, ethics and trial design essentials",
+  "url": "https://www.rcseng.ac.uk/news-and-events/events/calendar/dental-research-symposium/",
+  "start": "2027-04-23",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed on booking page https://rcseng.eventsair.com/research-symposium-day-2027/research/Site/Register (plain fetch)"
+  ],
+  "rows": [
+   [
+    "Standard",
+    "GBP 45.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

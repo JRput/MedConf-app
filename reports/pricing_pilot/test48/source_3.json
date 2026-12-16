@@ -1,0 +1,1185 @@
+[
+ {
+  "id": 1030,
+  "name": "Dermatology clinical cases: December",
+  "url": "https://www.rsm.ac.uk/events/dermatology/2026-27/dev03/",
+  "start": "2026-12-17",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Show Virtual / In Person rates \u00b7 \u00a30.00",
+    "",
+    "GBP 0.00",
+    "new"
+   ],
+   [
+    "Member \u00b7 RSM Fellow",
+    "GBP 0.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 RSM Associate",
+    "GBP 0.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor",
+    "GBP 0.00",
+    "",
+    "gone"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow",
+    "GBP 0.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors",
+    "GBP 84.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors",
+    "GBP 80.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor",
+    "GBP 50.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor",
+    "GBP 47.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1697,
+  "name": "Christmas Carols Concert 2026",
+  "url": "https://www.rsm.ac.uk/events/club/2026-27/xcv01/",
+  "start": "2026-12-17",
+  "outcome": "read complete",
+  "notes": [
+   "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+   "read 1 price(s) from page"
+  ],
+  "rows": [
+   [
+    "Christmas Carol Concert 2026 \u00b7 RSM Member \u00b7 Standard",
+    "",
+    "GBP 149.00",
+    "new"
+   ],
+   [
+    "Member \u00b7 RSM Member",
+    "GBP 149.00",
+    "",
+    "gone"
+   ],
+   [
+    "Non-Member \u00b7 Guest",
+    "GBP 149.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1953,
+  "name": "Applied Therapeutics in Palliative Medicine: A course for doctors",
+  "url": "https://www.rsm.ac.uk/events/palliative-care/2026-2027/plv02/",
+  "start": "2027-01-12",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 RSM Member \u00b7 Day 1",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Member \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Member \u00b7 Day 2",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Member \u00b7 Day 3",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Member \u00b7 Day 4",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Member \u00b7 Day 5",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Member \u00b7 Day 6",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Day 1",
+    "GBP 750.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Day 2",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Day 3",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Day 4",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Day 5",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Day 6",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 792,
+  "name": "Two revolutions in medicine: The history of open-heart surgery and beta cell therapy",
+  "url": "https://www.rsm.ac.uk/events/history-of-medicine/2026-27/hsv02/",
+  "start": "2027-01-13",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 RSM Member \u00b7 Meeting",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Student \u00b7 Meeting",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Meeting",
+    "GBP 44.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Student \u00b7 Meeting",
+    "GBP 8.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Meeting",
+    "GBP 25.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Student \u00b7 Meeting",
+    "GBP 6.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1992,
+  "name": "Inheritance Tax changes in April 2027: what you need to know",
+  "url": "https://www.rsm.ac.uk/events/partner-symposium/2026-27/syv04/",
+  "start": "2027-01-13",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 RSM Member",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1129,
+  "name": "Neurology - London School of Paediatrics day",
+  "url": "https://www.rsm.ac.uk/events/paediatrics-and-child-health/2026-27/pdv05/",
+  "start": "2027-01-14",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 RSM Resident Doctor",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor",
+    "GBP 55.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 London School of Paediatrics",
+    "GBP 45.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1010,
+  "name": "Winter meeting 2027: Urology updates in Salen",
+  "url": "https://www.rsm.ac.uk/events/urology/2026-27/urv04/",
+  "start": "2027-01-16",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 605,
+  "name": "The human experimental model: Disease biology, discovery and translation",
+  "url": "https://www.rsm.ac.uk/events/pathology/2026-27/ptv01/",
+  "start": "2027-01-19",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 RSM Associate \u00b7 Day 1",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Associate \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Associate \u00b7 Day 2",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Student \u00b7 Day 1",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Student \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Student \u00b7 Day 2",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow \u00b7 Day 1",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow \u00b7 Day 2",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor \u00b7 Day 1",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor \u00b7 Day 2",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow \u00b7 Day 1",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow \u00b7 Day 2",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors \u00b7 Day 1",
+    "GBP 319.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors \u00b7 Day 2",
+    "GBP 319.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Path Soc Ordinary \u00b7 Day 1",
+    "GBP 184.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Path Soc Ordinary \u00b7 Day 2",
+    "GBP 184.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Other HCPs \u00b7 Day 1",
+    "GBP 102.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Other HCPs \u00b7 Day 2",
+    "GBP 102.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor \u00b7 Day 1",
+    "GBP 102.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor \u00b7 Day 2",
+    "GBP 102.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Path Soc Retired \u00b7 Day 1",
+    "GBP 61.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Path Soc Retired \u00b7 Day 2",
+    "GBP 61.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Path Soc Concessionary \u00b7 Day 1",
+    "GBP 58.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Path Soc Concessionary \u00b7 Day 2",
+    "GBP 58.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Student \u00b7 Day 1",
+    "GBP 48.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Student \u00b7 Day 2",
+    "GBP 48.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Path Soc Student / Foundation Doctors \u00b7 Day 1",
+    "GBP 30.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Path Soc Student / Foundation Doctors \u00b7 Day 2",
+    "GBP 30.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1938,
+  "name": "RSM Ophthalmology Section Presidential Address: Why you should never stop asking why?",
+  "url": "https://www.rsm.ac.uk/events/ophthalmology/2026-27/opv02/",
+  "start": "2027-01-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 RSM Fellow",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Associate",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Student",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors",
+    "GBP 84.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Other HCPs",
+    "GBP 50.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor",
+    "GBP 50.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Student",
+    "GBP 26.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 614,
+  "name": "Manchester Gut-Directed Hypnotherapy Course",
+  "url": "https://www.rsm.ac.uk/events/hypnosis-and-psychosomatic-medicine/2026-27/hyv01/",
+  "start": "2027-01-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 RSM Member \u00b7 Day 1 (Virtual)",
+    "GBP 1,190.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Member \u00b7 Day 2 (Virtual)",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Member \u00b7 Day 3 (Virtual)",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Member \u00b7 Day 4 (Virtual)",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Member \u00b7 Day 5 (Virtual)",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Member \u00b7 Day 6 (In person)",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Day 1 (Virtual)",
+    "GBP 1,700.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Day 2 (Virtual)",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Day 3 (Virtual)",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Day 4 (Virtual)",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Day 5 (Virtual)",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Day 6 (In person)",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2130,
+  "name": "General day 2: Right heart and pulmonary hypertension",
+  "url": "https://www.rsm.ac.uk/events/cardiology/2026-27/cdv02/",
+  "start": "2027-01-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 RSM Associate \u00b7 Meeting",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Associate \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow \u00b7 Meeting",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor \u00b7 Meeting",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow \u00b7 Meeting",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Student \u00b7 Meeting",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Student \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors",
+    "GBP 141.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Other HCPs",
+    "GBP 84.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor",
+    "GBP 84.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Student",
+    "GBP 44.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1032,
+  "name": "Dermatology 2027 and the future and Dermatology clinical cases: January",
+  "url": "https://www.rsm.ac.uk/events/dermatology/2026-27/dev04/",
+  "start": "2027-01-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 RSM Associate \u00b7 Dermatology 2027 and the future",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Associate \u00b7 Dermatology clinical cases: January",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow \u00b7 Dermatology 2027 and the future",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow \u00b7 Dermatology clinical cases: January",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor \u00b7 Dermatology 2027 and the future",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor \u00b7 Dermatology clinical cases: January",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow \u00b7 Dermatology 2027 and the future",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow \u00b7 Dermatology clinical cases: January",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors \u00b7 Dermatology 2027 and the future",
+    "GBP 42.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors \u00b7 Dermatology clinical cases: January",
+    "GBP 42.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor \u00b7 Dermatology 2027 and the future",
+    "GBP 25.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor \u00b7 Dermatology clinical cases: January",
+    "GBP 25.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors \u00b7 Dermatology 2027 and the future",
+    "GBP 40.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors \u00b7 Dermatology clinical cases: January",
+    "GBP 40.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor \u00b7 Dermatology 2027 and the future",
+    "GBP 23.50",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor \u00b7 Dermatology clinical cases: January",
+    "GBP 23.50",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1670,
+  "name": "Trauma Symposium 2027",
+  "url": "https://www.rsm.ac.uk/events/orthopaedics/2026-27/orv02/",
+  "start": "2027-02-01",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 RSM Student \u00b7 Day 1",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Associate \u00b7 Day 1",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Associate \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Associate \u00b7 Day 2",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow \u00b7 Day 1",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow \u00b7 Day 2",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor \u00b7 Day 1",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor \u00b7 Day 2",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow \u00b7 Day 1",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow \u00b7 Day 2",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Student \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Student \u00b7 Day 2",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors \u00b7 Day 1",
+    "GBP 141.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors \u00b7 Day 2",
+    "GBP 141.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Other HCPs \u00b7 Day 1",
+    "GBP 84.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Other HCPs \u00b7 Day 2",
+    "GBP 84.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor \u00b7 Day 1",
+    "GBP 50.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor \u00b7 Day 2",
+    "GBP 50.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Student \u00b7 Day 1",
+    "GBP 25.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Student \u00b7 Day 2",
+    "GBP 25.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2120,
+  "name": "Sleep and ageing: Recognising, assessing and managing sleep disorders in later life",
+  "url": "https://www.rsm.ac.uk/events/sleep-medicine/2026-27/slv02/",
+  "start": "2027-02-02",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 RSM Associate \u00b7 Meeting",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Associate \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow \u00b7 Meeting",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor \u00b7 Meeting",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Resident Doctor \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow \u00b7 Meeting",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Student \u00b7 Meeting",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Student \u00b7 Lunch (optional)",
+    "GBP 35.75",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors",
+    "GBP 141.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Other HCPs",
+    "GBP 84.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor",
+    "GBP 84.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Student",
+    "GBP 44.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3959,
+  "name": "Medicine and Me: Language, Identity and Visible Difference",
+  "url": "https://www.rsm.ac.uk/events/medicine-and-me/2026-27/mmv01/",
+  "start": "2027-02-03",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member \u00b7 RSM Resident Doctor",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Fellow",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Associate",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Retired Fellow",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Member \u00b7 RSM Student",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Consultant / GP / SAS Doctors",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Patient / Carer / Relative",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Resident Doctor",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Non Healthcare Professional",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Member \u00b7 Student",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

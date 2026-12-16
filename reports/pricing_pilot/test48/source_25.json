@@ -1,0 +1,375 @@
+[
+ {
+  "id": 1418,
+  "name": "Care of the Critically Ill Surgical Patient (CCrISP)",
+  "url": "https://rcpsg.ac.uk/education/care-of-the-critically-ill-surgical-patient-CCrISP",
+  "start": "2027-01-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 610.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 690.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1346,
+  "name": "MRCS Part B Preparation Course",
+  "url": "https://rcpsg.ac.uk/education/mrcs-part-b-preparation-course",
+  "start": "2027-01-14",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 499.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 550.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1351,
+  "name": "Training the Clinical Trainer",
+  "url": "https://rcpsg.ac.uk/education/training-the-clinical-trainer",
+  "start": "2027-01-14",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 395.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 495.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1375,
+  "name": "IMPACT",
+  "url": "https://rcpsg.ac.uk/education/impact",
+  "start": "2027-01-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 545.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 725.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3663,
+  "name": "Microbiome, Sunlight and Nature",
+  "url": "https://rcpsg.ac.uk/education/microbiome-sunlight-and-nature",
+  "start": "2027-01-26",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 1361,
+  "name": "Active Bystander Training for Tackling Sexual Misconduct in Healthcare",
+  "url": "https://rcpsg.ac.uk/education/active-bystander-training-for-tackling-sexual-misconduct-in-healthcare",
+  "start": "2027-01-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 1419,
+  "name": "Head and Neck Dissection Course",
+  "url": "https://rcpsg.ac.uk/education/head-and-neck-dissection-course",
+  "start": "2027-01-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 700.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 785.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1384,
+  "name": "Basic Surgical Skills Course",
+  "url": "https://rcpsg.ac.uk/education/basic-surgical-skills-course",
+  "start": "2027-01-28",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 525.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 580.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1754,
+  "name": "Ortho and Trauma ST Interview Preparation Course",
+  "url": "https://rcpsg.ac.uk/education/ortho-and-trauma-st-interview-prep-course",
+  "start": "2027-01-29",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 95.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 145.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1755,
+  "name": "Scottish Orthodontic Conference",
+  "url": "https://rcpsg.ac.uk/education/scottish-orthodontic-conference",
+  "start": "2027-01-29",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 115.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 220.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Trainee",
+    "GBP 130.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "AHP",
+    "GBP 140.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "DCP",
+    "GBP 140.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1756,
+  "name": "Urology ST3 Interview Preparation Course",
+  "url": "https://rcpsg.ac.uk/education/urology-st3-interview-preparation-course",
+  "start": "2027-02-03",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 95.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non Member",
+    "GBP 145.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1354,
+  "name": "Focus on Neurology for PACES Candidates",
+  "url": "https://rcpsg.ac.uk/education/focus-on-neurology-for-paces-candidates",
+  "start": "2027-02-03",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 99.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 140.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1367,
+  "name": "Developing the Clinical Trainer: Teaching Skills for Early Stage Trainees",
+  "url": "https://rcpsg.ac.uk/education/developing-the-clinical-trainer",
+  "start": "2027-02-03",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 110.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 180.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 1426,
+  "name": "Principles of Casting for Orthopaedic Trainees Course",
+  "url": "https://rcpsg.ac.uk/education/principles-of-casting-for-orthopaedic-trainees-course",
+  "start": "2027-02-05",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 149.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 199.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2629,
+  "name": "Prostate Cancer Training and Update Day",
+  "url": "https://rcpsg.ac.uk/education/prostate-cancer-training-and-update-day",
+  "start": "2027-02-05",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Member",
+    "GBP 10.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-member",
+    "GBP 10.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Trainee",
+    "GBP 10.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

@@ -1,0 +1,289 @@
+[
+ {
+  "id": 3147,
+  "name": "BPNA Conference 2027",
+  "url": "https://bpna.org.uk/conference/2027/",
+  "start": "2027-01-06",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "ai reader failed: RateLimitError",
+   "no prices parsed on booking page https://bpna.org.uk/bpna_reg.php (plain fetch)",
+   "ai reader failed: RateLimitError",
+   "no prices parsed on booking page https://bpna.org.uk/bpna_reg.php (browser)"
+  ],
+  "rows": [
+   [
+    "In person (full conference) \u00b7 Physician high income countries \u00b7 Member \u00b7 Early bird rate until 2 Nov",
+    "GBP 561.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 Physician high income countries \u00b7 Member \u00b7 Standard rate from 3 Nov",
+    "GBP 616.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 Physician high income countries \u00b7 Member \u00b7 Late rate from 14 Dec",
+    "GBP 677.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 Physician high income countries \u00b7 Non-member \u00b7 Early bird rate until 2 Nov",
+    "GBP 662.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 Physician high income countries \u00b7 Non-member \u00b7 Standard rate from 3 Nov",
+    "GBP 727.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 Physician high income countries \u00b7 Non-member \u00b7 Late rate from 14 Dec",
+    "GBP 798.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 AHP/Trainees/Patient Advocate/PhD student \u00b7 Member \u00b7 Early bird rate until 2 Nov",
+    "GBP 444.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 AHP/Trainees/Patient Advocate/PhD student \u00b7 Member \u00b7 Standard rate from 3 Nov",
+    "GBP 490.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 AHP/Trainees/Patient Advocate/PhD student \u00b7 Member \u00b7 Late rate from 14 Dec",
+    "GBP 540.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 AHP/Trainees/Patient Advocate/PhD student \u00b7 Non-member \u00b7 Early bird rate until 2 Nov",
+    "GBP 525.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 AHP/Trainees/Patient Advocate/PhD student \u00b7 Non-member \u00b7 Standard rate from 3 Nov",
+    "GBP 576.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 AHP/Trainees/Patient Advocate/PhD student \u00b7 Non-member \u00b7 Late rate from 14 Dec",
+    "GBP 631.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 Medical student & physician low and middle income countries \u00b7 Early bird rate until 2 Nov",
+    "GBP 187.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 Medical student & physician low and middle income countries \u00b7 Standard rate from 3 Nov",
+    "GBP 207.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 Medical student & physician low and middle income countries \u00b7 Late rate from 14 Dec",
+    "GBP 227.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 Industry representative - (pharmaceutical companies or commercial entities) \u00b7 Early bird rate until 2 Nov",
+    "GBP 763.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 Industry representative - (pharmaceutical companies or commercial entities) \u00b7 Standard rate from 3 Nov",
+    "GBP 838.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (full conference) \u00b7 Industry representative - (pharmaceutical companies or commercial entities) \u00b7 Late rate from 14 Dec",
+    "GBP 924.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (day rate) \u00b7 Medical student & physician low and middle income rate \u00b7 Early bird rate until 2 Nov",
+    "GBP 66.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (day rate) \u00b7 Medical student & physician low and middle income rate \u00b7 Standard rate from 3 Nov",
+    "GBP 71.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (day rate) \u00b7 Medical student & physician low and middle income rate \u00b7 Late rate from 14 Dec",
+    "GBP 81.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (day rate) \u00b7 Standard day rate \u00b7 Early bird rate until 2 Nov",
+    "GBP 222.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (day rate) \u00b7 Standard day rate \u00b7 Standard rate from 3 Nov",
+    "GBP 247.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (day rate) \u00b7 Standard day rate \u00b7 Late rate from 14 Dec",
+    "GBP 268.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (day rate) \u00b7 Industry representative \u00b7 Early bird rate until 2 Nov",
+    "GBP 258.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (day rate) \u00b7 Industry representative \u00b7 Standard rate from 3 Nov",
+    "GBP 283.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "In person (day rate) \u00b7 Industry representative \u00b7 Late rate from 14 Dec",
+    "GBP 313.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Physician high income countries \u00b7 Member \u00b7 Early bird rate until 2 Nov",
+    "GBP 125.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Physician high income countries \u00b7 Member \u00b7 Standard rate from 3 Nov",
+    "GBP 138.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Physician high income countries \u00b7 Member \u00b7 Late rate from 14 Dec",
+    "GBP 151.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Physician high income countries \u00b7 Non-member \u00b7 Early bird rate until 2 Nov",
+    "GBP 145.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Physician high income countries \u00b7 Non-member \u00b7 Standard rate from 3 Nov",
+    "GBP 160.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Physician high income countries \u00b7 Non-member \u00b7 Late rate from 14 Dec",
+    "GBP 175.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 AHP/Trainees/Patient Advocate/PhD student \u00b7 Member \u00b7 Early bird rate until 2 Nov",
+    "GBP 100.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 AHP/Trainees/Patient Advocate/PhD student \u00b7 Member \u00b7 Standard rate from 3 Nov",
+    "GBP 110.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 AHP/Trainees/Patient Advocate/PhD student \u00b7 Member \u00b7 Late rate from 14 Dec",
+    "GBP 121.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 AHP/Trainees/Patient Advocate/PhD student \u00b7 Non-member \u00b7 Early bird rate until 2 Nov",
+    "GBP 120.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 AHP/Trainees/Patient Advocate/PhD student \u00b7 Non-member \u00b7 Standard rate from 3 Nov",
+    "GBP 132.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 AHP/Trainees/Patient Advocate/PhD student \u00b7 Non-member \u00b7 Late rate from 14 Dec",
+    "GBP 145.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Medical student & physician low and middle income countries \u00b7 Early bird rate until 2 Nov",
+    "GBP 40.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Medical student & physician low and middle income countries \u00b7 Standard rate from 3 Nov",
+    "GBP 44.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Medical student & physician low and middle income countries \u00b7 Late rate from 14 Dec",
+    "GBP 48.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Industry representative (non-exhibitor) \u00b7 Early bird rate until 2 Nov",
+    "GBP 170.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Industry representative (non-exhibitor) \u00b7 Standard rate from 3 Nov",
+    "GBP 187.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Virtual \u00b7 Industry representative (non-exhibitor) \u00b7 Late rate from 14 Dec",
+    "GBP 206.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

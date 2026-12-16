@@ -1,0 +1,579 @@
+[
+ {
+  "id": 3148,
+  "name": "ACC Scientific Session 2027",
+  "url": "https://accscientificsession.acc.org/",
+  "start": "2027-04-10",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 ACC Fellow in Training Member",
+    "USD 399.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 ACC Resident Member",
+    "USD 349.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 ACC Student Member",
+    "USD 349.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 Nonmember Physician",
+    "USD 749.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 Nonmember Cardiovascular Team",
+    "USD 449.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 Nonmember Cardiovascular Administrator",
+    "USD 449.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 Nonmember Fellow in Training",
+    "USD 499.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 Nonmember Resident",
+    "USD 449.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 Nonmember Student",
+    "USD 449.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 Industry/Other",
+    "USD 799.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 Low Income Countries",
+    "USD 299.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC Expo Only (In-Person) \u00b7 ACC Member",
+    "USD 799.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Physician Member \u00b7 Early Bird Until Dec. 2",
+    "USD 1,399.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Physician Member \u00b7 Advance Until Feb. 24",
+    "USD 1,549.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Physician Member \u00b7 Regular Until Apr. 12",
+    "USD 1,649.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Cardiovascular Team Member \u00b7 Early Bird Until Dec. 2",
+    "USD 849.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Cardiovascular Team Member \u00b7 Advance Until Feb. 24",
+    "USD 899.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Cardiovascular Team Member \u00b7 Regular Until Apr. 12",
+    "USD 949.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Cardiovascular Administrator Member \u00b7 Early Bird Until Dec. 2",
+    "USD 849.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Cardiovascular Administrator Member \u00b7 Advance Until Feb. 24",
+    "USD 899.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Cardiovascular Administrator Member \u00b7 Regular Until Apr. 12",
+    "USD 949.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Fellow in Training Member \u00b7 Early Bird Until Dec. 2",
+    "USD 899.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Fellow in Training Member \u00b7 Advance Until Feb. 24",
+    "USD 949.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Fellow in Training Member \u00b7 Regular Until Apr. 12",
+    "USD 999.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Resident Member \u00b7 Early Bird Until Dec. 2",
+    "USD 799.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Resident Member \u00b7 Advance Until Feb. 24",
+    "USD 849.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Resident Member \u00b7 Regular Until Apr. 12",
+    "USD 899.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Student Member \u00b7 Early Bird Until Dec. 2",
+    "USD 799.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Student Member \u00b7 Advance Until Feb. 24",
+    "USD 849.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 ACC Student Member \u00b7 Regular Until Apr. 12",
+    "USD 899.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Physician \u00b7 Early Bird Until Dec. 2",
+    "USD 1,899.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Physician \u00b7 Advance Until Feb. 24",
+    "USD 2,199.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Physician \u00b7 Regular Until Apr. 12",
+    "USD 2,399.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Cardiovascular Team \u00b7 Early Bird Until Dec. 2",
+    "USD 1,099.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Cardiovascular Team \u00b7 Advance Until Feb. 24",
+    "USD 1,199.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Cardiovascular Team \u00b7 Regular Until Apr. 12",
+    "USD 1,299.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Cardiovascular Administrator \u00b7 Early Bird Until Dec. 2",
+    "USD 1,099.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Cardiovascular Administrator \u00b7 Advance Until Feb. 24",
+    "USD 1,199.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Cardiovascular Administrator \u00b7 Regular Until Apr. 12",
+    "USD 1,299.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Fellow in Training \u00b7 Early Bird Until Dec. 2",
+    "USD 1,099.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Fellow in Training \u00b7 Advance Until Feb. 24",
+    "USD 1,199.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Fellow in Training \u00b7 Regular Until Apr. 12",
+    "USD 1,299.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Resident \u00b7 Early Bird Until Dec. 2",
+    "USD 1,099.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Resident \u00b7 Advance Until Feb. 24",
+    "USD 1,199.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Resident \u00b7 Regular Until Apr. 12",
+    "USD 1,299.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Student \u00b7 Early Bird Until Dec. 2",
+    "USD 1,099.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Student \u00b7 Advance Until Feb. 24",
+    "USD 1,199.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Nonmember Student \u00b7 Regular Until Apr. 12",
+    "USD 1,299.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Industry/Other \u00b7 Early Bird Until Dec. 2",
+    "USD 1,999.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Industry/Other \u00b7 Advance Until Feb. 24",
+    "USD 2,249.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC PLUS (In-Person) \u00b7 Industry/Other \u00b7 Regular Until Apr. 12",
+    "USD 2,499.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Physician Member \u00b7 Early Bird Until Dec. 2",
+    "USD 999.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Physician Member \u00b7 Advance Until Feb. 24",
+    "USD 1,149.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Physician Member \u00b7 Regular Until Apr. 12",
+    "USD 1,249.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Cardiovascular Team Member \u00b7 Early Bird Until Dec. 2",
+    "USD 449.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Cardiovascular Team Member \u00b7 Advance Until Feb. 24",
+    "USD 499.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Cardiovascular Team Member \u00b7 Regular Until Apr. 12",
+    "USD 549.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Cardiovascular Administrator Member \u00b7 Early Bird Until Dec. 2",
+    "USD 449.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Cardiovascular Administrator Member \u00b7 Advance Until Feb. 24",
+    "USD 499.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Cardiovascular Administrator Member \u00b7 Regular Until Apr. 12",
+    "USD 549.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Fellow in Training Member \u00b7 Early Bird Until Dec. 2",
+    "USD 499.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Fellow in Training Member \u00b7 Advance Until Feb. 24",
+    "USD 549.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Fellow in Training Member \u00b7 Regular Until Apr. 12",
+    "USD 599.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Resident Member \u00b7 Early Bird Until Dec. 2",
+    "USD 399.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Resident Member \u00b7 Advance Until Feb. 24",
+    "USD 449.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Resident Member \u00b7 Regular Until Apr. 12",
+    "USD 499.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Student Member \u00b7 Early Bird Until Dec. 2",
+    "USD 399.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Student Member \u00b7 Advance Until Feb. 24",
+    "USD 449.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 ACC Student Member \u00b7 Regular Until Apr. 12",
+    "USD 499.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Physician \u00b7 Early Bird Until Dec. 2",
+    "USD 1,499.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Physician \u00b7 Advance Until Feb. 24",
+    "USD 1,799.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Physician \u00b7 Regular Until Apr. 12",
+    "USD 1,999.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Cardiovascular Team \u00b7 Early Bird Until Dec. 2",
+    "USD 699.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Cardiovascular Team \u00b7 Advance Until Feb. 24",
+    "USD 799.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Cardiovascular Team \u00b7 Regular Until Apr. 12",
+    "USD 899.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Cardiovascular Administrator \u00b7 Early Bird Until Dec. 2",
+    "USD 699.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Cardiovascular Administrator \u00b7 Advance Until Feb. 24",
+    "USD 799.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Cardiovascular Administrator \u00b7 Regular Until Apr. 12",
+    "USD 899.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Fellow in Training \u00b7 Early Bird Until Dec. 2",
+    "USD 699.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Fellow in Training \u00b7 Advance Until Feb. 24",
+    "USD 799.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Fellow in Training \u00b7 Regular Until Apr. 12",
+    "USD 899.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Resident \u00b7 Early Bird Until Dec. 2",
+    "USD 699.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Resident \u00b7 Advance Until Feb. 24",
+    "USD 799.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Resident \u00b7 Regular Until Apr. 12",
+    "USD 899.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Student \u00b7 Early Bird Until Dec. 2",
+    "USD 699.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Student \u00b7 Advance Until Feb. 24",
+    "USD 799.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Nonmember Student \u00b7 Regular Until Apr. 12",
+    "USD 899.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Industry/Other \u00b7 Early Bird Until Dec. 2",
+    "USD 1,599.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Industry/Other \u00b7 Advance Until Feb. 24",
+    "USD 1,849.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC (In-Person) \u00b7 Industry/Other \u00b7 Regular Until Apr. 12",
+    "USD 2,099.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 ACC Physician Member",
+    "USD 649.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 ACC Cardiovascular Team Member",
+    "USD 349.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC@Home (Virtual) \u00b7 ACC Cardiovascular Administrator Member",
+    "USD 349.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "ACC.27-WCC Expo Only (In-Person) \u00b7 Nonmember",
+    "USD 999.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

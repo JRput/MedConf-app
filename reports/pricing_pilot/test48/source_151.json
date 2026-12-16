@@ -1,0 +1,41 @@
+[
+ {
+  "id": 3812,
+  "name": "Digital Health Rewired 2027",
+  "url": "https://digitalhealthrewired.com/",
+  "start": "2027-03-16",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 8 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking page https://digitalhealthrewired.com/source-attribution-tracker moved to https://forms.reg.buzz/digital-health-rewired-visitor-2027/?lb_source=___campaign-source-attribution-tracker&utm_source=&utm_medium=&utm_campaign=&tracesourcecode=campaign-source-attribution-tracker, a site this map does not allow; not used",
+   "booking page https://digitalhealthrewired.com/source-attribution-tracker could not be read"
+  ],
+  "rows": [
+   [
+    "Two-day pass \u00b7 Public and third sector \u00b7 Free",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Two-day pass \u00b7 Private sector \u00b7 Book ahead (+VAT)",
+    "GBP 789.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Two-day pass \u00b7 Private sector \u00b7 On the door (+VAT)",
+    "GBP 999.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Two-day pass \u00b7 Start-up company (+VAT)",
+    "GBP 199.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

@@ -1,0 +1,280 @@
+[
+ {
+  "id": 4285,
+  "name": "Insight Webinar with IPC Partners - Candidozyma auris screening: is it worth it?",
+  "url": "https://www.his.org.uk/training-events/ipc-partners-insight-webinars/journals-club-with-ipc-partners-candidozyma-auris-screening-is-it-worth-it/",
+  "start": "2027-01-20",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4567,
+  "name": "HIS Innovation Forum - Preventing and managing Pseudomonas risk at healthcare water outlets",
+  "url": "https://www.his.org.uk/training-events/upcoming-webinars/2026/his-innovation-forum-webinar-pseudomonas-control-at-outlets/",
+  "start": "2027-02-03",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 Free",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3715,
+  "name": "IPC Training Day - Public Health Aspects of IPC, including implications of travel",
+  "url": "https://www.his.org.uk/training-events/trainee-education-programme/2027/ipc-training-day-public-health-aspects-of-ipc-including-implications-of-travel/",
+  "start": "2027-02-24",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 HIS Trainee or Associate trainee member",
+    "GBP 25.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 HIS Full or Associate member",
+    "GBP 100.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-members",
+    "GBP 200.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4286,
+  "name": "Insight Webinar with IPC Partners - Integrating planetary health into infection prevention and control",
+  "url": "https://www.his.org.uk/training-events/ipc-partners-insight-webinars/insight-webinar-with-ipc-partners-integrating-planetary-health-into-infection-prevention-and-control/",
+  "start": "2027-03-10",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4185,
+  "name": "Outbreaks training course",
+  "url": "https://www.his.org.uk/training-events/outbreaks-training-course/2027/outbreaks-training-course-11-march-2027/",
+  "start": "2027-03-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Delegate fees \u00b7 HIS Members",
+    "GBP 125.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Delegate fees \u00b7 Non-members",
+    "GBP 225.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3364,
+  "name": "HIS/UKHSA Foundation course in IPC (March 2027)",
+  "url": "https://www.his.org.uk/training-events/hisukhsa-foundation-course/2027/hisukhsa-foundation-course-in-ipc-mar-2027/",
+  "start": "2027-03-15",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Delegate fees \u00b7 HIS members",
+    "GBP 600.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Delegate fees \u00b7 Non-members",
+    "GBP 750.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4287,
+  "name": "Insight Webinar with IPC Partners - Pandemics: prediction, prevention, and preparedness",
+  "url": "https://www.his.org.uk/training-events/ipc-partners-insight-webinars/insight-webinar-with-ipc-partners-pandemics-prediction-prevention-and-preparedness/",
+  "start": "2027-04-14",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4288,
+  "name": "Insight Webinar with IPC Partners - Ventilation and infection transmitted through the air",
+  "url": "https://www.his.org.uk/training-events/ipc-partners-insight-webinars/insight-webinar-with-ipc-partners-ventilation-and-infection-transmitted-through-the-air/",
+  "start": "2027-05-05",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3888,
+  "name": "Water and wastewater safety in healthcare | Live online sessions",
+  "url": "https://www.his.org.uk/training-events/water-safety-in-healthcare/2027/water-safety-in-healthcare-may-2027/",
+  "start": "2027-05-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Delegate fees \u00b7 HIS members",
+    "GBP 500.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Delegate fees \u00b7 Non-members",
+    "GBP 650.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3365,
+  "name": "HIS Annual Conference (HISCON) 2027",
+  "url": "https://www.his.org.uk/training-events/annual-conference/his-annual-conference-2027/",
+  "start": "2027-06-08",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 Full & Associate Members \u00b7 \u00a3230",
+    "GBP 295.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Trainee and Associate Trainee members \u00b7 \u00a3180",
+    "GBP 240.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-members \u00b7 \u00a3355",
+    "GBP 480.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4187,
+  "name": "IPC Training Day - Environmental aspects of IPC: risks and solutions",
+  "url": "https://www.his.org.uk/training-events/trainee-education-programme/2027/ipc-training-day-environmental-aspects-of-ipc-risks-and-solutions/",
+  "start": "2027-06-22",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 HIS Trainee or Associate trainee member",
+    "GBP 25.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 HIS Full or Associate member",
+    "GBP 100.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-members",
+    "GBP 200.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4257,
+  "name": "IPC Training Day - IPC in adult and paediatric critical care",
+  "url": "https://www.his.org.uk/training-events/trainee-education-programme/2027/ipc-training-day-ipc-in-adult-and-paediatric-critical-care/",
+  "start": "2027-09-08",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": [
+   [
+    "Registration \u00b7 HIS Trainee or Associate trainee member",
+    "GBP 25.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 HIS Full or Associate member",
+    "GBP 100.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Registration \u00b7 Non-members",
+    "GBP 200.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4389,
+  "name": "Building Safer Hospitals 2027",
+  "url": "https://www.his.org.uk/training-events/building-safer-hospitals-2027/",
+  "start": "2027-11-05",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ }
+]

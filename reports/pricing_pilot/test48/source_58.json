@@ -1,0 +1,327 @@
+[
+ {
+  "id": 4312,
+  "name": "Haematological Malignancy Diagnostic Service (HMDS) Course (6)",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/haematological-malignancy-diagnostic-service-hmds-course-6",
+  "start": "2027-01-07",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4055,
+  "name": "Multiple Myeloma Preceptorship 2027",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/multiple-myeloma-preceptorship-2027",
+  "start": "2027-01-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Ticket (from)",
+    "GBP 30.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Ticket (up to)",
+    "GBP 50.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4057,
+  "name": "Post ASH Significant Highlights (6)",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/post-ash-significant-highlights-6",
+  "start": "2027-01-19",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2505,
+  "name": "Return to Work Day 2027",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/return-to-work-day-2027",
+  "start": "2027-01-19",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Consultants \u00b7 BSH members",
+    "GBP 40.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Consultants \u00b7 Non-members",
+    "GBP 80.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Trainees \u00b7 BSH members",
+    "GBP 20.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Trainees \u00b7 Non-members",
+    "GBP 40.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2507,
+  "name": "2027 BSH Paediatric Special Interest Group Meeting",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/2027-bsh-paediatric-special-interest-group-meeting",
+  "start": "2027-01-22",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Consultants \u00b7 BSH members",
+    "GBP 80.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Consultants \u00b7 Non-members",
+    "GBP 160.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-consultants \u00b7 BSH members",
+    "GBP 45.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-consultants \u00b7 Non-members",
+    "GBP 90.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4511,
+  "name": "Advancing understanding of Exercise Immunology in CLL",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/advancing-understanding-of-exercise-immunology-in-cll",
+  "start": "2027-01-26",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Delegate \u00b7 Standard",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4311,
+  "name": "ST3 Mini Induction Workshop",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/st3-mini-induction-workshop",
+  "start": "2027-01-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Delegate \u00b7 Standard",
+    "GBP 0.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4058,
+  "name": "Innovations in Transplant and Cellular Therapy",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/innovations-in-transplant-and-cellular-therapy",
+  "start": "2027-01-28",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4059,
+  "name": "CLL and Lymphomas in Practice Preceptorship 2027",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/cll-and-lymphomas-in-practice-preceptorship-2027",
+  "start": "2027-02-01",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4060,
+  "name": "UCLH: Challenges in MPN - Medical",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/uclh-challenges-in-mpn-medical",
+  "start": "2027-02-24",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Registration fee",
+    "GBP 15.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4061,
+  "name": "UCLH: Challenges in MPN - Nursing",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/uclh-challenges-in-mpn-nursing",
+  "start": "2027-02-25",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Registration fee",
+    "GBP 15.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 4063,
+  "name": "OB Shock: Hemorrhage, Hemodynamics & Hemostasis, Advanced Obstetric Workshop",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/ob-shock-hemorrhage-hemodynamics-hemostasis-advanced-obstetric-workshop",
+  "start": "2027-02-26",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3528,
+  "name": "New Consultant's Day",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/new-consultants-day",
+  "start": "2027-03-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Delegates \u00b7 BSH members",
+    "GBP 70.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Delegates \u00b7 Non-members",
+    "GBP 140.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 3555,
+  "name": "New Consultant's Day 2027",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/new-consultants-day-2027",
+  "start": "2027-03-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "Delegates \u00b7 BSH members",
+    "GBP 70.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Delegates \u00b7 Non-members",
+    "GBP 140.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "id": 2866,
+  "name": "BSG BSH Disorders of Iron Metabolism 2027",
+  "url": "https://b-s-h.org.uk/education/conference-and-events/events/bsg-bsh-disorders-of-iron-metabolism-2027",
+  "start": "2027-03-16",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept",
+   "booking link not found on the event page"
+  ],
+  "rows": [
+   [
+    "BSH Members",
+    "GBP 50.00",
+    "(kept)",
+    "kept"
+   ],
+   [
+    "Non-Members",
+    "GBP 100.00",
+    "(kept)",
+    "kept"
+   ]
+  ]
+ }
+]

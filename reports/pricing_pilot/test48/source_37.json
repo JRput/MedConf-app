@@ -1,0 +1,261 @@
+[
+ {
+  "id": 3113,
+  "name": "CholeSafe 2",
+  "url": "https://www.acpgbi.org.uk/events/1907/cholesafe_2",
+  "start": "2026-12-17",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking page https://www.augis.org/Events/Event-Booking/EventId/121 does not name this event (title words 0/1, no start date); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 3689,
+  "name": "14th Dilemmas & Debates in Colorectal Surgery (DDCRS): Where the Future of Colorectal Surgery Takes",
+  "url": "https://www.acpgbi.org.uk/events/1912/14th_dilemmas_debates_in_colorectal_surgery_ddcrs_where_the_future_of_colorectal_surgery_takes",
+  "start": "2027-01-06",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4393,
+  "name": "GIRFT webinar: Shared decision-making and patient consent for elective surgery",
+  "url": "https://www.acpgbi.org.uk/events/1931/girft_webinar_shared_decisionmaking_and_patient_consent_for_elective_surgery",
+  "start": "2027-01-20",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4344,
+  "name": "Pelican OReCO 2 (Optimising Rectal Cancer Outcomes) Workshop",
+  "url": "https://www.acpgbi.org.uk/events/1930/pelican_oreco_2_optimising_rectal_cancer_outcomes_workshop",
+  "start": "2027-01-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4631,
+  "name": "HANS (Homerton Anal Neoplasia Service) HRA course",
+  "url": "https://www.acpgbi.org.uk/events/1936/hans_homerton_anal_neoplasia_service_hra_course",
+  "start": "2027-01-30",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4683,
+  "name": "Endometriosis Workshop - 11th February 2027",
+  "url": "https://www.acpgbi.org.uk/events/1937/endometriosis_workshop_11th_february_2027",
+  "start": "2027-02-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4345,
+  "name": "EYCN Annual Career Development Day",
+  "url": "https://www.acpgbi.org.uk/events/1928/eycn_annual_career_development_day",
+  "start": "2027-02-26",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed on booking page https://www.acpgbi.org.uk/events/1928/eycn_annual_career_development_day/book (plain fetch)"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4076,
+  "name": "From Priorities to Protocols: Diverticular Disease Sandpit",
+  "url": "https://www.acpgbi.org.uk/events/1919/from_priorities_to_protocols_diverticular_disease_sandpit",
+  "start": "2027-03-09",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from booking page https://www.eventbrite.co.uk/e/from-priorities-to-protocols-diverticular-disease-sandpit-tickets-2004705068826 (title words 5/5, start date; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Ticket",
+    "",
+    "GBP 0.00",
+    "new"
+   ]
+  ]
+ },
+ {
+  "id": 3824,
+  "name": "Joint RSM Coloproctology Section President's Day & ACPGBI East Anglia Chapter Meeting",
+  "url": "https://www.acpgbi.org.uk/events/1914/joint_rsm_coloproctology_section_presidents_day_acpgbi_east_anglia_chapter_meeting",
+  "start": "2027-03-12",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking page https://www.rsm.ac.uk/events/coloproctology/2026-27/cov03/ is about another event (other_year_path); not used"
+  ],
+  "rows": []
+ },
+ {
+  "id": 1886,
+  "name": "Colorectal THRIVE 2027 - Congress Where Surgeons THRIVE",
+  "url": "https://www.acpgbi.org.uk/events/1870/colorectal_thrive_2027_congress_where_surgeons_thrive",
+  "start": "2027-03-15",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4569,
+  "name": "Liverpool International Colorectal Meeting",
+  "url": "https://www.acpgbi.org.uk/events/1933/liverpool_international_colorectal_meeting",
+  "start": "2027-04-01",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from booking page https://liverpoolcolorectalmeeting.com/ (title words 2/2, start date; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Both days",
+    "",
+    "GBP 150.00",
+    "new"
+   ],
+   [
+    "Two-day pass",
+    "GBP 150.00",
+    "",
+    "gone"
+   ],
+   [
+    "Thursday 1 & Friday 2 April One-day pass",
+    "GBP 100.00",
+    "",
+    "gone"
+   ],
+   [
+    "Thursday 1 April only",
+    "GBP 100.00",
+    "",
+    "gone"
+   ],
+   [
+    "Friday 2 April only",
+    "GBP 100.00",
+    "",
+    "gone"
+   ]
+  ]
+ },
+ {
+  "id": 1970,
+  "name": "World Congress on Nursing and Health Care",
+  "url": "https://www.acpgbi.org.uk/events/1848/world_congress_on_nursing_and_health_care",
+  "start": "2027-04-05",
+  "outcome": "read complete",
+  "notes": [
+   "read 8 price(s) from booking page https://nursinghealthcareconferences.com/registration (title words 5/5, start date; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Type of Participation & Pricing \u00b7 Speaker (In-Person)",
+    "USD 899.00",
+    "USD 899.00",
+    "same"
+   ],
+   [
+    "Type of Participation & Pricing \u00b7 Poster Presentation (In-Person)",
+    "USD 829.00",
+    "USD 829.00",
+    "same"
+   ],
+   [
+    "Type of Participation & Pricing \u00b7 Speaker/Poster (Virtual)",
+    "USD 499.00",
+    "USD 499.00",
+    "same"
+   ],
+   [
+    "Type of Participation & Pricing \u00b7 Delegate / Listener (In-Person)",
+    "USD 999.00",
+    "USD 999.00",
+    "same"
+   ],
+   [
+    "Type of Participation & Pricing \u00b7 Delegate / Listener (Virtual)",
+    "USD 599.00",
+    "USD 599.00",
+    "same"
+   ],
+   [
+    "Type of Participation & Pricing \u00b7 Student (In-Person)",
+    "USD 699.00",
+    "USD 699.00",
+    "same"
+   ],
+   [
+    "Type of Participation & Pricing \u00b7 Student (Virtual)",
+    "USD 449.00",
+    "USD 449.00",
+    "same"
+   ],
+   [
+    "Type of Participation & Pricing \u00b7 Exhibitor",
+    "",
+    "USD 1,699.00",
+    "new"
+   ]
+  ]
+ },
+ {
+  "id": 1965,
+  "name": "ACPGBI 2027  Advanced Coloproctology Course",
+  "url": "https://www.acpgbi.org.uk/events/1880/acpgbi_2027_advanced_coloproctology_course",
+  "start": "2027-04-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "booking link not found on the event page"
+  ],
+  "rows": []
+ },
+ {
+  "id": 2879,
+  "name": "Spotlight course",
+  "url": "https://www.acpgbi.org.uk/events/1898/spotlight_course",
+  "start": "2027-04-27",
+  "outcome": "read complete",
+  "notes": [
+   "read 1 price(s) from booking page https://www.eventbrite.co.uk/e/spotlight-course-equipping-surgeons-with-the-skills-to-present-research-tickets-2002717877082?utm_experiment=test_share_listing&aff=ebdsshios&sg=6fcad09ea05765580af6d1806d1e1da026930748bb8f0faea424d5efa36a363c4a37d58946b77e550f91a057161feccc021ab1b316a6e936e9adab67899a41ba3a6143dfe0a35917d4cbb7e7 (title words 1/1, start date; plain fetch)"
+  ],
+  "rows": [
+   [
+    "Ticket",
+    "",
+    "GBP 0.00",
+    "new"
+   ]
+  ]
+ },
+ {
+  "id": 2880,
+  "name": "Portsmouth Colorectal Congress",
+  "url": "https://www.acpgbi.org.uk/events/1900/portsmouth_colorectal_congress",
+  "start": "2027-05-11",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "no prices parsed on booking page https://piers-online.com/pcc-registration-2027 (plain fetch)"
+  ],
+  "rows": []
+ }
+]

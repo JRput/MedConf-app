@@ -1,0 +1,74 @@
+[
+ {
+  "id": 3595,
+  "name": "Migration and Public Health: Launch Event",
+  "url": "https://www.fph.org.uk/events-courses-exams/migration-and-public-health-launch-event/",
+  "start": "2027-01-12",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4071,
+  "name": "The Frailty and Dementia Modern Service Framework (MSF): Implications for Public Health",
+  "url": "https://www.fph.org.uk/events-courses-exams/the-frailty-and-dementia-modern-service-framework-msf-implications-for-public-health/",
+  "start": "2027-01-21",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4072,
+  "name": "Public Health and Children, Young People and Families Social Care SIG: Launch Event",
+  "url": "https://www.fph.org.uk/events-courses-exams/public-health-and-children-young-people-and-families-social-care-sig-launch-event/",
+  "start": "2027-01-27",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 6030,
+  "name": "Costing our Future: How can we pay for prevention?",
+  "url": "https://www.fph.org.uk/events-courses-exams/costing-our-future-how-can-we-pay-for-prevention/",
+  "start": "2027-02-18",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4036,
+  "name": "Workshop: How Will Proposed Public Sector Reforms in Scotland Affect Public Health?",
+  "url": "https://www.fph.org.uk/events-courses-exams/workshop-how-will-proposed-public-sector-reforms-in-scotland-affect-public-health/",
+  "start": "2027-02-24",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ },
+ {
+  "id": 4588,
+  "name": "Academic Public Health SIG: Making an Impact with Public Health Messaging on Social Media",
+  "url": "https://www.fph.org.uk/events-courses-exams/academic-public-health-sig-making-an-impact-with-public-health-messaging-on-social-media/",
+  "start": "2027-03-04",
+  "outcome": "read incomplete: stored prices kept",
+  "notes": [
+   "ai reader failed: RateLimitError",
+   "no prices parsed at the mapped page; stored prices kept"
+  ],
+  "rows": []
+ }
+]
