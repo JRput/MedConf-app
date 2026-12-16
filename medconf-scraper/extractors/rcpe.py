@@ -53,9 +53,10 @@ often via Eventbrite), "Evening Medical Updates" (block-booking parent —
 each individual EMU date is ALSO its own separate listing row/detail page,
 so the parent isn't turned into a course+sessions row here — it's just
 another single-date conference row), "College Meetings & Ceremonies"
-(MRCP(UK) Diploma Ceremonies — real scheduled/bookable events with dates
-and venues, kept rather than filtered as junk; flagged in concerns since
-they carry no CPD value).
+(MRCP(UK) Diploma Ceremonies). Ceremonies are NOT listed: the owner ruled on
+2026-12-16 that a diploma ceremony is not a course or conference, so any
+listing card whose title names a ceremony is skipped (`is_ceremony`). Other
+"College Meetings" cards are still listed.
 """
 
 import re
@@ -105,6 +106,14 @@ _UK_REGIONS = {
     "oxford": "South East England", "brighton": "South East England", "leicester": "East Midlands",
     "nottingham": "East Midlands", "southampton": "South East England",
 }
+
+
+_CEREMONY_RE = re.compile(r"\bceremon(?:y|ies)\b", re.I)
+
+
+def is_ceremony(title: Optional[str]) -> bool:
+    """True for a ceremony card (e.g. 'MRCP(UK) Diploma Ceremony'): RCPE only, never listed (owner, 2026-12-16)."""
+    return bool(_CEREMONY_RE.search(title or ""))
 
 
 def _infer_uk_region(city: str) -> Optional[str]:
@@ -271,6 +280,9 @@ class RCPEExtractor(BaseExtractor):
                     seen_urls.add(booking_url)
                     found_new = True
                     title = _clean(title_m.group(1))
+                    if is_ceremony(title):
+                        logger.info(f"RCPE: skipping ceremony card (not a course or conference): {title!r}")
+                        continue
                     type_m = re.search(r'tag-lozenge">\s*([^<]+)<', row_html)
                     event_type_hint = _clean(type_m.group(1)) if type_m else None
                     icons = _parse_icon_details(row_html)
