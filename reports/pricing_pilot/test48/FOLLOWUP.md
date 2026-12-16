@@ -139,17 +139,21 @@ Where the missed fees are: on the event page itself 114, on a linked fee/booking
 
 ## B. The 66 events where the new way changed prices
 
+Correction (21:45): the first version of this section read amounts like '1,150.00' as 150 (a bug in my checking script, not in either scraper); the figures below are after the fix.
+
 Each event's stored (old) and new amounts were compared with the amounts on the live page and its fee/booking links. Non-ticket rows (lunch, exhibitor, sponsorship, membership subscription, speaker/poster packages, PMST) count as wrong.
 
-**Totals:** BOTH RIGHT (same amounts, labels differ) 25, NEW 19, OLD 9, NEITHER 7, BOTH PARTLY 6.
+**Totals:** BOTH RIGHT (same amounts, labels differ) 26, NEW 23, OLD 9, BOTH PARTLY 4, NEITHER 4.
 
 | id | source | event | verdict | stored (old) | new way | amounts on the page |
 |---|---|---|---|---|---|---|
 | 579 | Royal College of Emergency Medicine (O | Annual Conference 2026 Boxset | NEW | 60, 120, 215, 650, 725 | 60, 120, 215, 465, 650, 725, 900, 975 | 60, 120, 215, 444, 465, 502, 543, 630 |
+| 1097 | ESGO Congress | ESGO 2027 Congress | NEW | 10, 15, 50, 55, 125, 160, 175, 225 | 125, 160, 175, 225, 240, 260, 275, 310 | 10, 20, 50, 55, 65, 125, 160, 175 |
 | 5984 | Royal College of Pathologists | British Association Of Urological Pathologist | NEW | none | 160 | 160 |
 | 4076 | ACPGBI Events | From Priorities to Protocols: Diverticular Di | NEW | none | 0 | none |
 | 2879 | ACPGBI Events | Spotlight course | NEW | none | 0 | none |
 | 4331 | ESP Events | EScoP Course on Uropathology | NEW | 360, 400, 410, 460 | 400, 440 | 400, 435, 440, 485 |
+| 2192 | EAU (European Association of Urology)  | ORSI Academy: Basic Skills Course - Beginner  | NEW | none | 3540 | 3450, 3540 |
 | 2266 | EANM Calendar of Events | ESMIT Live Webinar “Best Practices and Pitfal | NEW | none | 0 | none |
 | 2268 | EANM Calendar of Events | ESMIT Live Webinar “Lutetium-177 PSMA Therapy | NEW | none | 0 | none |
 | 2272 | EANM Calendar of Events | ESMIT Live Webinar “Networks in Nuclear Medic | NEW | none | 0 | none |
@@ -160,7 +164,9 @@ Each event's stored (old) and new amounts were compared with the amounts on the 
 | 2762 | BAPRAS Courses, Meetings and Events | National Microvascular Course - Newcastle | NEW | none | 625 | 625 |
 | 4283 | EADV Events Calendar | 26th ESPD Congress | NEW | 250, 320, 480, 590 | 60, 70, 250, 300, 320, 350, 370, 420 | 20, 60, 70, 250, 300, 320, 350, 370 |
 | 4305 | EADV Events Calendar | 26th World Congress of Dermatology | NEW | none | 49, 60, 235, 395, 400, 525, 530, 725 | 49, 60, 70, 235, 395, 400, 525, 530 |
+| 4335 | EADV Events Calendar | EADV Congress 2027 | NEW | 80, 400, 700 | 80, 125, 130, 200, 225, 250, 275, 300 | 80, 100, 125, 130, 200, 225, 250, 275 |
 | 2951 | EADV Events Calendar | 11th International Congress: Psoriasis from G | NEW | 475, 695, 895, 995 | 325, 395, 475, 495, 595, 695, 795, 895 | 25, 325, 395, 475, 495, 595, 695 |
+| 2963 | Interface Aesthetics Courses | Periorbital Rejuvenation Training | NEW | none | 1150 | 1150 |
 | 3304 | BSSH | Pulvertaft Fracture Fixation Course 2027 | NEW | 580, 740 | 180 | none |
 | 4309 | BASL | BASL Wilson's Disease Special Interest Group  | NEW | none | 46, 72 | 55, 350 |
 | 4004 | ESGE Days | ESGE Days 2027 | NEW | 45, 65, 75, 85, 95, 125, 150, 185 | 45, 65, 75, 85, 95, 125, 150, 160 | 45, 65, 70, 75, 85, 95, 125, 150 |
@@ -170,19 +176,14 @@ Each event's stored (old) and new amounts were compared with the amounts on the 
 | 4328 | ESP Events | EScoP Course on Lung and Thymic Pathology | OLD | 400, 435, 440, 485 | 400, 440 | 400, 435, 440, 485 |
 | 4330 | ESP Events | EScoP Course on Neuroendocrine Pathology | OLD | 400, 435, 440, 485 | 400, 440 | 400, 435, 440, 485 |
 | 4334 | ESP Events | EScoP Course on Liver and Pancreas Pathology | OLD | 400, 435, 440, 485 | 400, 440 | 400, 435, 440, 485 |
+| 2228 | IDWeek | IDWeek 2027 | OLD | 0, 50, 100, 215, 240, 320, 340, 365 | 0, 50, 75, 85, 95, 100, 110, 215 | 0, 25, 50, 55, 75, 85, 100, 110 |
 | 2765 | ESICM Congresses and Events | Intensive Care Innovation | OLD | 50, 150, 250, 350, 460, 560 | 460, 560 | 0, 50, 150, 250, 350, 460, 560 |
-| 4335 | EADV Events Calendar | EADV Congress 2027 | OLD | 80, 400, 700 | 80, 85, 125, 130, 200, 225, 250, 275 | 80, 100, 125, 130, 200, 225, 250, 275 |
 | 3661 | BSSH | BSSH Instructional Course - Nerve and Tendon | OLD | 80, 100, 130, 150, 175, 215, 250, 275 | 80, 100, 175, 215, 275, 280, 325, 375 | 80, 100, 130, 150, 175, 215, 250, 275 |
-| 1097 | ESGO Congress | ESGO 2027 Congress | BOTH PARTLY | 0, 10, 15, 50, 55, 100, 125, 160 | 0, 100, 125, 160, 175, 225, 240, 250 | 10, 20, 50, 55, 65, 125, 160, 175 |
-| 1970 | ACPGBI Events | World Congress on Nursing and Health Care | BOTH PARTLY | 449, 499, 599, 699, 829, 899, 999 | 449, 499, 599, 699, 829, 899, 999 | 0, 299, 399, 499, 599, 699, 799, 899 |
-| 2228 | IDWeek | IDWeek 2027 | BOTH PARTLY | 0, 20, 50, 100, 215, 240, 260, 310 | 0, 20, 50, 75, 85, 95, 100, 110 | 0, 25, 50, 55, 75, 85, 100, 110 |
-| 2950 | EADV Events Calendar | 26th World Congress of Dermatology | BOTH PARTLY | 0, 85, 110, 150, 200, 300, 450, 800 | 0, 60, 85, 100, 110, 150, 200, 250 | 1, 2, 3, 25, 45, 60, 85, 150 |
+| 1970 | ACPGBI Events | World Congress on Nursing and Health Care | BOTH PARTLY | 449, 499, 599, 699, 829, 899, 999 | 449, 499, 599, 699, 829, 899, 999, 1699 | 0, 299, 399, 499, 599, 699, 799, 899 |
+| 2950 | EADV Events Calendar | 26th World Congress of Dermatology | BOTH PARTLY | 85, 150, 200, 450, 800, 1000, 1110, 1300 | 60, 85, 150, 200, 250, 300, 450, 500 | 1, 2, 3, 25, 45, 60, 85, 150 |
 | 3560 | BASL | BASL School of Hepatology (face to face event | BOTH PARTLY | 0, 72 | 72 | 55, 350 |
 | 3994 | ESE Events & Key Dates | 41st ESE Postgraduate Training Course - Porto | BOTH PARTLY | 95, 145, 180, 210, 250, 265, 370, 395 | 95, 145, 210, 250, 370 | 20, 95, 145, 210, 250, 370 |
-| 4031 | ESP Events | 39th European Congress of Pathology | NEITHER | none | 125, 170, 200, 240, 255, 315, 415, 455 | 12 |
-| 2192 | EAU (European Association of Urology)  | ORSI Academy: Basic Skills Course - Beginner  | NEITHER | none | 540 | 3450, 3540 |
-| 2964 | Interface Aesthetics Courses | Perioral Rejuvenation & Lip Filler Course | NEITHER | 150 | 150 | 1150 |
-| 2963 | Interface Aesthetics Courses | Periorbital Rejuvenation Training | NEITHER | none | 150 | 1150 |
+| 4031 | ESP Events | 39th European Congress of Pathology | NEITHER | none | 170, 200, 240, 255, 315, 415, 455, 495 | 12 |
 | 3321 | Vascular Society | ASPIRE 7 - Vascular FRCS Part 2 Exam Preparat | NEITHER | 250 | 250 | 2027 |
 | 3708 | SBNS Event Calendar | Queen Square Vascular Neurosurgery Course 202 | NEITHER | 10, 100 | 250 | none |
 | 3475 | SBNS Event Calendar | Vascular Neurosurgery Course 2027 | NEITHER | 10, 100 | 250 | none |
@@ -207,6 +208,7 @@ Each event's stored (old) and new amounts were compared with the amounts on the 
 | 4083 | SAM events | FAMUS Course, 18 March 2027, London | BOTH RIGHT (same amounts, labels differ) | 395 | 395 | 395 |
 | 4270 | SAM events | GM POCUS Ultrasound Course, 22-24 March 2027, | BOTH RIGHT (same amounts, labels differ) | 200, 500 | 200, 500 | 200, 500 |
 | 2934 | BSCCP Events | BSCCP Online OSCE Preparation Course | BOTH RIGHT (same amounts, labels differ) | 320 | 320 | 320 |
+| 2964 | Interface Aesthetics Courses | Perioral Rejuvenation & Lip Filler Course | BOTH RIGHT (same amounts, labels differ) | 1150 | 1150 | 1150 |
 | 4586 | BSSH | The Edinburgh Hand Course | BOTH RIGHT (same amounts, labels differ) | 300, 325 | 300, 325 | 300, 325 |
 | 4028 | BSSH | European Board of Hand Surgery (EBHS) Diploma | BOTH RIGHT (same amounts, labels differ) | 100 | 100 | 100 |
 | 3305 | BSSH | Pulvertaft Wrist Fracture Fixation Course 202 | BOTH RIGHT (same amounts, labels differ) | 180 | 180 | none |
