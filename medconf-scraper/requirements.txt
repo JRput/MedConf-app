@@ -7,7 +7,9 @@ python-dotenv>=1.0.0
 
 pypdf>=4.0.0
 
-# Fee-table pictures read by local OCR (extractors/fee_picture_ocr.py; needs the `tesseract` program too —
-# without it the reader returns nothing and the extractor falls back to its other readers)
+# Fee-table pictures read by local OCR (extractors/fee_picture_ocr.py). Linux/GitHub: pytesseract + the
+# `tesseract` program; macOS: the built-in text recognition through pyobjc (no system install). With neither,
+# the reader returns nothing and the extractor falls back to its other readers.
 Pillow>=10.0.0
 pytesseract>=0.3.10
+pyobjc-framework-Vision>=10.0; sys_platform == "darwin"

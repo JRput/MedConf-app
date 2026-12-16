@@ -15,8 +15,13 @@ How a table is rebuilt (fail-closed — any doubt returns [] so the caller keeps
     multi-row table with an unlabelled row, or anything that is not '£'.
 
 Use: `read_fee_picture(image_bytes)` → list of tier dicts (tier_label, price_gbp, currency 'GBP', is_early_bird,
-early_bird_deadline). Needs `pytesseract` + `Pillow` and the `tesseract` program; when any is missing it logs once
-and returns [] (the caller falls back to its other readers).
+early_bird_deadline).
+
+Text recognisers, first available wins (`available_backend()`):
+  * 'tesseract' — `pytesseract` + the `tesseract` program (Linux / GitHub: `apt install tesseract-ocr`);
+  * 'apple'     — macOS's built-in text recognition (Vision framework) through `pyobjc-framework-Vision`, a small
+                  pip install with nothing system-wide (Rai's Mac: Homebrew can't install tesseract on macOS 14).
+With neither, the reader logs once and returns [] (the caller falls back to its other readers).
 """
 from __future__ import annotations
 
@@ -30,9 +35,69 @@ from logger import logger
 _PRICE_RE = re.compile(r"^£(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?$")
 _WORD_RE = re.compile(r"[A-Za-z]{2,}")
 _GENERIC_ROW_RE = re.compile(r"^(?:course |event |registration |ticket )?(?:price|fee|fees|cost)s?$", re.I)
-_MIN_PRICE_CONF = 60
+_MIN_PRICE_CONF = {"tesseract": 60, "apple": 30}   # Apple's confidence is coarse (0.3 / 0.5 / 1.0 → 30 / 50 / 100)
 _TARGET_WIDTH = 2000          # pictures are scaled up to about this width before OCR (small text reads better)
 _warned_missing = False
+
+
+def available_backend() -> Optional[str]:
+    """'tesseract', 'apple' or None — the first text recogniser that works on this machine."""
+    try:
+        import pytesseract
+        pytesseract.get_tesseract_version()
+        return "tesseract"
+    except Exception:
+        pass
+    try:
+        import Vision  # noqa: F401  (pyobjc-framework-Vision, macOS only)
+        import Quartz  # noqa: F401
+        return "apple"
+    except Exception:
+        return None
+
+
+def _apple_words(img) -> List[Dict[str, Any]]:
+    """Words from macOS's own text recognition (Vision framework), in the same shape as _ocr_words: one dict per
+    word with its box in image pixels (top-left origin) and a 0-100 confidence."""
+    from io import BytesIO
+
+    import Quartz
+    import Vision
+    from Foundation import NSData
+
+    buf = BytesIO()
+    img.save(buf, format="PNG")
+    raw = buf.getvalue()
+    source = Quartz.CGImageSourceCreateWithData(NSData.dataWithBytes_length_(raw, len(raw)), None)
+    cg = Quartz.CGImageSourceCreateImageAtIndex(source, 0, None)
+    request = Vision.VNRecognizeTextRequest.alloc().init()
+    request.setRecognitionLevel_(Vision.VNRequestTextRecognitionLevelAccurate)
+    request.setUsesLanguageCorrection_(False)
+    handler = Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(cg, None)
+    ok, err = handler.performRequests_error_([request], None)
+    if not ok:
+        raise RuntimeError(f"Vision text recognition failed: {err}")
+    W, H = img.width, img.height
+    words: List[Dict[str, Any]] = []
+    for obs in request.results() or []:
+        cands = obs.topCandidates_(1)
+        if not cands:
+            continue
+        cand = cands[0]
+        text = str(cand.string())
+        conf = float(cand.confidence()) * 100
+        for m in re.finditer(r"\S+", text):
+            # NSString ranges count UTF-16 units; every character on these tables (incl. '£') is one unit
+            box, _err = cand.boundingBoxForRange_error_((m.start(), m.end() - m.start()), None)
+            if box is None:
+                continue
+            bb = box.boundingBox()                          # normalised, origin bottom-left
+            left, width = bb.origin.x * W, bb.size.width * W
+            height = bb.size.height * H
+            top = (1 - bb.origin.y - bb.size.height) * H
+            words.append({"text": m.group(0), "conf": conf, "left": left, "width": width,
+                          "x": left + width / 2, "y": top + height / 2, "h": height})
+    return words
 
 
 def _ocr_words(img) -> List[Dict[str, Any]]:
@@ -90,12 +155,12 @@ def _line_text(words: List[Dict[str, Any]]) -> str:
     return _tidy(" ".join(" ".join(x["text"] for x in sorted(line, key=lambda w: w["x"])) for line in lines))
 
 
-def table_from_words(words: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def table_from_words(words: List[Dict[str, Any]], backend: str = "tesseract") -> List[Dict[str, Any]]:
     """Rebuild the fee grid from OCR words (see module docstring). [] when the grid is not certain."""
     prices = [w for w in words if _PRICE_RE.match(w["text"])]
     if not prices:
         return []
-    if any(w["conf"] < _MIN_PRICE_CONF for w in prices):
+    if any(w["conf"] < _MIN_PRICE_CONF[backend] for w in prices):
         logger.info("  fee picture OCR: a price was read with low confidence — table not used")
         return []
     if any(re.match(r"^(?:[$€]|US\$|EUR|USD)\d", w["text"]) for w in words):
@@ -185,13 +250,18 @@ def _image_from(data: Any):
 def read_fee_picture(data: Any) -> List[Dict[str, Any]]:
     """Fee tiers from one picture (bytes or a data: URL). [] when OCR is unavailable or the grid is uncertain."""
     global _warned_missing
-    try:
-        import pytesseract  # noqa: F401
-        img = _image_from(data)
-        words = _ocr_words(img)
-    except Exception as e:  # missing package / tesseract program / unreadable picture
+    backend = available_backend()
+    if backend is None:
         if not _warned_missing:
-            logger.warning(f"  fee picture OCR unavailable or failed: {type(e).__name__}: {e}")
+            logger.warning("  fee picture OCR unavailable (no tesseract, no macOS text recognition)")
             _warned_missing = True
         return []
-    return table_from_words(words)
+    try:
+        img = _image_from(data)
+        words = _ocr_words(img) if backend == "tesseract" else _apple_words(img)
+    except Exception as e:  # unreadable picture / recogniser failure
+        logger.warning(f"  fee picture OCR ({backend}) failed: {type(e).__name__}: {e}")
+        return []
+    tiers = table_from_words(words, backend)
+    logger.info(f"  fee picture OCR ({backend}): {len(tiers)} price(s)")
+    return tiers
