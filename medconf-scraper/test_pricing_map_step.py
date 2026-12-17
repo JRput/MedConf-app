@@ -926,3 +926,15 @@ def test_ai_tiers_are_marked_and_the_agent_passes_the_mark(monkeypatch):
         merged = {"conference_name": "X"}
         agent._apply_pricing_map(merged, "https://x.org/e", "<html></html>", "https://x.org/e", [])
         assert merged.get("_pricing_map_complete") is True and bool(merged.get("_pricing_map_ai")) is want
+
+
+def test_ai_free_label_never_carries_a_price(monkeypatch):
+    """ERS 17 Dec 2026: 'Free for ERS members' paired with the non-members' EUR 10 is dropped; the real rows stay"""
+    from extractors import pricing_step as P
+    page = ('<html><body><h2>Registration</h2><p>Free for ERS members. Non-members: € 10.</p></body></html>')
+    answer = ('{"tiers": [{"label": "Free for ERS members · Member · Free", "amount_text": "€ 10"},'
+              '{"label": "Non-members", "amount_text": "€ 10"}]}')
+    monkeypatch.setattr(P, "_AI", [lambda prompt: answer])
+    res = read_prices(_ai_map(), "<html></html>", "https://ers.org/webinar", fetch=lambda u: (u, page),
+                      event={"conference_name": "ERS webinar Airway diseases", "start_date": "2027-02-01"})
+    assert [(t["tier_label"], t["price_gbp"]) for t in res.tiers] == [("Non-members", 10.0)]

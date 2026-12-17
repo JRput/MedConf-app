@@ -519,10 +519,16 @@ def _squash(t: str) -> str:
     return re.sub(r"\s+", " ", (t or "").replace("\u00a0", " ")).strip().lower()
 
 
+# a label that says the ticket is free can never carry a price (ERS 17 Dec 2026: the AI paired "Free for ERS members" with the
+# non-members' EUR 10)
+_FREE_LABEL_RX = re.compile(r"(?i)\b(free|no charge|free of charge|complimentary|no fee)\b")
+
+
 def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List[dict]:
     """Last resort when the rules read nothing at the mapped place: an AI lists the ticket prices of that page's text.
     Kept only when (1) the amount appears on the page exactly as the AI copied it, with a currency, (2) a word of its
-    label appears within 300 characters of that amount, (3) the label is not a non-ticket charge. Never raises."""
+    label appears within 300 characters of that amount, (3) the label is not a non-ticket charge, (4) a label that says
+    free never carries an amount above 0. Never raises."""
     if not pmap.ai:
         return []
     try:
@@ -563,7 +569,8 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
         words = [w for w in re.findall(r"[a-z]{3,}", label.lower()) if w not in _STOP]
         near = page[max(0, pos - 300): pos + len(at) + 300] if pos >= 0 else ""
         if (not label or pos < 0 or not cur or not words or not any(re.search(rf"\b{re.escape(w)}", near) for w in words)
-                or fee_rules.deny_reason(label, amount=found[0].amount)):
+                or fee_rules.deny_reason(label, amount=found[0].amount)
+                or (found[0].amount > 0 and _FREE_LABEL_RX.search(label))):
             dropped += 1
             continue
         dl = it.get("early_bird_deadline")
