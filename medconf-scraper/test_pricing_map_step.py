@@ -1060,3 +1060,21 @@ def test_plain_tables_refused_when_one_label_has_two_prices():
     t = ("<table><tr><th>CATEGORIES</th><th>EARLY BIRD</th></tr><tr><td>EADV Member</td><td>€465</td></tr></table>"
          "<table><tr><th>CATEGORIES</th><th>EARLY BIRD</th></tr><tr><td>EADV Member</td><td>€225</td></tr></table>")
     assert _plain_price_tables(t, TEST_MAPS[81]) == []
+
+
+def test_ai_rows_beyond_what_the_page_prints_are_not_used(monkeypatch):
+    """BSH 4311, 18 Dec 2026: the page prints 'Delegate £0.00 per Attendee' once; the AI made it a member AND a
+    non-member row. More rows at an amount than the page prints = made-up rows: the read is not used, stored kept"""
+    from extractors import pricing_step as P
+    from extractors.pricing_maps import MAPS
+    page = (_PF / "58" / "4311_st3_induction_event_render.html").read_text()
+    answer = ('{"tiers": [{"label": "Delegate · Member · Standard", "amount_text": "£0.00"},'
+              '{"label": "Delegate · Non-Member · Standard", "amount_text": "£0.00"}]}')
+    monkeypatch.setattr(P, "_AI", [lambda prompt: answer])
+    res = read_prices(MAPS[58], page, "https://b-s-h.org.uk/events/st3-mini-induction/", fetch=lambda u: P.NOT_FOUND)
+    assert res.tiers == [] and not res.complete
+    assert any("more rows than the page prints" in n for n in res.notes)
+    one = '{"tiers": [{"label": "Delegate", "amount_text": "£0.00"}]}'
+    monkeypatch.setattr(P, "_AI", [lambda prompt: one])
+    res = read_prices(MAPS[58], page, "https://b-s-h.org.uk/events/st3-mini-induction/", fetch=lambda u: P.NOT_FOUND)
+    assert [(t["tier_label"], t["price_gbp"]) for t in res.tiers] == [("Delegate", 0.0)]
