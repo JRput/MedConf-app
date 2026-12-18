@@ -107,10 +107,18 @@ def _apple_words(img, retry_unsure: bool = True) -> List[Dict[str, Any]]:
     return words
 
 
+_EURO_AMOUNT_RE = re.compile(r"^€\d")
+
+
 def _apple_retry_unsure(img, words: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    # A '€' amount in a picture that is otherwise in '£' is re-read too, whatever its score: Apple read one '£240' of
+    # Anaesthesia 2027's online table as '€240' at full confidence (17 Dec); the 2x crop reads it '£240'. If the crop
+    # still says '€', the word stays and the table is refused (mixed currencies) as before.
+    pounds = sum(1 for w in words if _PRICE_RE.match(w["text"]))
     out: List[Dict[str, Any]] = []
     for w in words:
-        if w["conf"] > 50:
+        euro_in_pound_table = pounds >= 2 and bool(_EURO_AMOUNT_RE.match(w["text"]))
+        if w["conf"] > 50 and not euro_in_pound_table:
             out.append(w)
             continue
         pad = 0.4 * w["h"]
@@ -133,7 +141,11 @@ def _apple_retry_unsure(img, words: List[Dict[str, Any]]) -> List[Dict[str, Any]
                   and w["left"] <= a["x"] <= w["left"] + w["width"]]
         # used only when the re-read is surer than the first read (Apple scores 30 / 50 / 100): a '£' first read as
         # '€' at 50 (Anaesthesia 2027 pictures, 16 Dec) comes back as '£' at 100
-        if inside and all(a["conf"] > w["conf"] and a["conf"] >= 50 for a in inside):
+        if euro_in_pound_table:
+            better = bool(inside) and all(a["conf"] >= 50 and not _EURO_AMOUNT_RE.match(a["text"]) for a in inside)
+        else:
+            better = bool(inside) and all(a["conf"] > w["conf"] and a["conf"] >= 50 for a in inside)
+        if better:
             out.extend(inside)
         else:
             out.append(w)

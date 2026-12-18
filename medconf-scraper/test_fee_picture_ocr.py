@@ -235,3 +235,19 @@ def test_apple_reread_used_only_when_surer(monkeypatch):
              "y": (495 - 459) * 2, "h": 80}])
         out = m._apple_retry_unsure(Image.new("L", (2000, 1126), 255), [w])
         assert [x["text"] for x in out] == [expected]
+
+
+def test_apple_sure_euro_in_a_pound_table_is_reread(monkeypatch):
+    # Anaesthesia 2027 online picture (Mac, 17 Dec): '€240' at confidence 100 among '£' cells; the crop reads '£240'
+    import extractors.fee_picture_ocr as m
+    from PIL import Image
+    words = [{"text": "£95", "conf": 100, "x": 824, "y": 492, "h": 38, "width": 61, "left": 793},
+             {"text": "£180", "conf": 100, "x": 824, "y": 686, "h": 38, "width": 78, "left": 785},
+             {"text": "€240", "conf": 100, "x": 1165.7, "y": 885.1, "h": 46.4, "width": 81.4, "left": 1125.0}]
+    for reread, expected in (("£240", "£240"), ("€240", "€240")):
+        def fake(img, retry_unsure=True, t=reread):
+            return [{"text": t, "conf": 100, "left": 18 * 2, "width": 81.4 * 2, "x": (18 + 40.7) * 2,
+                     "y": (885.1 - (885.1 - 23.2 - 18.56)) * 2, "h": 46.4 * 2}]
+        monkeypatch.setattr(m, "_apple_words", fake)
+        out = m._apple_retry_unsure(Image.new("L", (2000, 1126), 255), words)
+        assert [x["text"] for x in out] == ["£95", "£180", expected]
