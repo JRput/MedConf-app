@@ -23,6 +23,10 @@ on:
         description: 'Label for this run (shown in the run title)'
         type: string
         default: 'switchon'
+      only_groups:
+        description: 'Run only these groups (comma-separated, e.g. F,G); empty = all'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -83,9 +87,11 @@ jobs:
 
     steps:
       - name: Check out repository
+        if: ${{ (inputs.only_groups == '' || contains(format(',{0},', inputs.only_groups), format(',{0},', matrix.group))) }}
         uses: actions/checkout@v4
 
       - name: Set up Python 3.11
+        if: ${{ (inputs.only_groups == '' || contains(format(',{0},', inputs.only_groups), format(',{0},', matrix.group))) }}
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -93,15 +99,18 @@ jobs:
           cache-dependency-path: medconf-scraper/requirements.txt
 
       - name: Install Python dependencies
+        if: ${{ (inputs.only_groups == '' || contains(format(',{0},', inputs.only_groups), format(',{0},', matrix.group))) }}
         working-directory: medconf-scraper
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Install Playwright Chromium
+        if: ${{ (inputs.only_groups == '' || contains(format(',{0},', inputs.only_groups), format(',{0},', matrix.group))) }}
         run: python -m playwright install --with-deps chromium
 
       - name: Pre-flight group ${{ matrix.group }} (read-only, nothing is written to production)
+        if: ${{ (inputs.only_groups == '' || contains(format(',{0},', inputs.only_groups), format(',{0},', matrix.group))) }}
         working-directory: medconf-scraper
         env:
           GROUP: ${{ matrix.group }}
@@ -127,7 +136,7 @@ jobs:
       # Runs even when the pre-flight step failed (a partial report is still worth reading); exits 2 and writes nothing when
       # no pre-flight file exists. Only the digest directory is ever uploaded.
       - name: Redacted digest for group ${{ matrix.group }}
-        if: ${{ always() }}
+        if: ${{ always() && (inputs.only_groups == '' || contains(format(',{0},', inputs.only_groups), format(',{0},', matrix.group))) }}
         working-directory: medconf-scraper
         env:
           GROUP: ${{ matrix.group }}
@@ -135,14 +144,14 @@ jobs:
 
       # Pricing sheet: event titles and prices only (public facts from organisers' pages) - printed to the log as well
       - name: Pricing sheet for group ${{ matrix.group }}
-        if: ${{ always() }}
+        if: ${{ always() && (inputs.only_groups == '' || contains(format(',{0},', inputs.only_groups), format(',{0},', matrix.group))) }}
         working-directory: medconf-scraper
         env:
           GROUP: ${{ matrix.group }}
         run: python -m tools.pricing_dryrun --from-json "/tmp/pf/pf_${GROUP}.json" --out "digest/pricing_${GROUP}.md"
 
       - name: Upload the redacted digest (only medconf-scraper/digest/)
-        if: ${{ always() }}
+        if: ${{ always() && (inputs.only_groups == '' || contains(format(',{0},', inputs.only_groups), format(',{0},', matrix.group))) }}
         uses: actions/upload-artifact@v4
         with:
           name: preflight-digest-${{ matrix.group }}

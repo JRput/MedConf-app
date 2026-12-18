@@ -654,8 +654,11 @@ def run_source(source_id: int, rec_client: RecordingClient, *, max_rows: Optiona
         report["seconds"] = round(time.monotonic() - started, 1)
         analyse(report, rec, hooks, baseline, database.contract_stats().get(source_id, {}))
     except Exception as e:  # noqa: BLE001
+        import traceback
         report["status"] = report.get("status") or "preflight_error"
         report["error"] = f"{type(e).__name__}: {e}"
+        report["traceback"] = traceback.format_exc()[-3000:]
+        print(f"[preflight] source {source_id} analysis error:\n{report['traceback']}", flush=True)
         report["seconds"] = round(time.monotonic() - started, 1)
     finally:
         hooks.uninstall()
@@ -883,7 +886,7 @@ def analyse(report: Dict[str, Any], rec: Recorder, hooks: RunHooks, baseline: Di
                                          "new": None, "detail": _detail_for(hooks, cid, "course_sessions", None, code)})
     report["reasons"] = {code: {"conferences": dict(v["conferences"]), "pricing_tiers": dict(v["pricing_tiers"]),
                                 "course_sessions": dict(v["course_sessions"]), "examples": v["examples"]}
-                         for code, v in sorted(reasons.items())}
+                         for code, v in sorted(reasons.items(), key=lambda kv: str(kv[0]))}
     report["contract_stats"] = dict(sorted(stats.items(), key=lambda kv: -kv[1]))
     report["quarantine_copies"] = len(qrows)
 
@@ -1040,7 +1043,11 @@ def render_markdown(result: Dict[str, Any]) -> str:
                  f"{len(s.get('flags') or [])} |")
     L.append("")
     for s in result["sources"]:
-        L += _render_source(s)
+        try:
+            L += _render_source(s)
+        except Exception as e:  # noqa: BLE001 - an incomplete source report never loses the whole group's report
+            L += [f"## Source {s.get('source_id')} {s.get('source_name') or ''}", "",
+                  f"**Report incomplete:** {s.get('error') or ''} (render: {type(e).__name__}: {e})", ""]
     return "\n".join(L) + "\n"
 
 
@@ -1148,12 +1155,12 @@ def _render_source(s: Dict[str, Any]) -> List[str]:
 def write_reports(result: Dict[str, Any], prefix: Path) -> Dict[str, str]:
     prefix.parent.mkdir(parents=True, exist_ok=True)
     md, js, jl = Path(f"{prefix}.md"), Path(f"{prefix}.json"), Path(f"{prefix}.jsonl")
-    md.write_text(render_markdown(result), encoding="utf-8")
     slim = copy.deepcopy(result)
     for s in slim["sources"]:
         s.pop("ops", None)
         s.pop("quarantine", None)
     js.write_text(json.dumps(slim, indent=1, default=str, ensure_ascii=False), encoding="utf-8")
+    md.write_text(render_markdown(result), encoding="utf-8")
     with jl.open("w", encoding="utf-8") as fh:
         for s in result["sources"]:
             for o in s.get("ops") or []:
