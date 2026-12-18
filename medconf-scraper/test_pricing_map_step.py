@@ -964,3 +964,76 @@ def test_amount_first_pairs_on_one_line_keep_their_own_labels():
     # a normal labelled line is untouched
     assert P._amount_first_lines("Delegate: £275\nStudent: £100") == "Delegate: £275\nStudent: £100"
     assert P._amount_first_lines("Members £100 | see website") == "Members £100 | see website"
+
+
+# ---- plain price tables with no fee heading (RCEM 18 Dec: Boxset Member | Non-member columns, merged first column,
+# '| | Both days' heading; the step fell through to the AI reader, which baked amounts / 'standard' into labels) ----
+_RCEM = _PF.parent
+
+
+def _rcem_read(name):
+    from extractors.pricing_maps_test import TEST_MAPS
+    from extractors.pricing_step import NOT_FOUND
+    res = read_prices(TEST_MAPS[7], (_RCEM / f"rcem_{name}_2026-12-18.html").read_text(), "https://rcem.ac.uk/e/",
+                      fetch=lambda u: NOT_FOUND)
+    return res, [(t["tier_label"], t["price_gbp"], t["currency"]) for t in res.tiers]
+
+
+def test_plain_table_member_and_non_member_columns_each_keep_their_price():
+    res, got = _rcem_read("boxset")
+    assert res.complete and not any(t.get("_from_ai") for t in res.tiers)
+    assert got == [
+        ("Associate specialist / specialist / consultant · Member", 725.0, "GBP"),
+        ("Associate specialist / specialist / consultant · Non-member", 975.0, "GBP"),
+        ("Resident doctor / specialty doctor / ACP / tACP / nurse / allied health professional · Member", 650.0, "GBP"),
+        ("Resident doctor / specialty doctor / ACP / tACP / nurse / allied health professional · Non-member", 900.0, "GBP"),
+        ("Student / foundation doctor / retired clinician · Member", 215.0, "GBP"),
+        ("Student / foundation doctor / retired clinician · Non-member", 465.0, "GBP"),
+        ("LMIC · Member all grades except student / retired", 120.0, "GBP"),
+        ("LMIC · Member student / retired", 60.0, "GBP"),
+    ]
+
+
+def test_plain_table_merged_first_column_and_column_heading_stay_in_the_label():
+    _res, emsas = _rcem_read("emsas_conf")
+    assert emsas[0] == ("Virtual fees full conference · Non-member all grades except student / retired", 480.0, "GBP")
+    assert emsas[3] == ("Virtual fees full conference · Member student / retired", 190.0, "GBP")
+    _res, cam = _rcem_read("cambridge_trauma")
+    assert cam == [("Non-member all grades except student / retired · Both days", 470.0, "GBP"),
+                   ("Non-member student / retired · Both days", 420.0, "GBP"),
+                   ("Member all grades except student / retired · Both days", 230.0, "GBP"),
+                   ("Member student / retired · Both days", 180.0, "GBP")]
+
+
+def test_plain_two_column_table_labels_are_the_page_words():
+    _res, got = _rcem_read("airx")
+    assert got == [("Non-member all grades except student / retired", 240.0, "GBP"),
+                   ("Non-member student / retired", 215.0, "GBP"),
+                   ("Member all grades except student / retired", 120.0, "GBP"),
+                   ("Member student / retired", 95.0, "GBP")]
+
+
+@pytest.mark.parametrize("name", ["airx", "boxset", "cambridge_trauma", "emsas_conf", "greened", "obstetric", "transition"])
+def test_plain_table_prices_pass_the_contract(name):
+    import collections
+    import data_contract as dc
+    import scraper
+    res, _got = _rcem_read(name)
+    row = {"conference_name": "RCEM event", "source_url": "https://rcem.ac.uk/e/", "start_date": "2027-02-24",
+           "source_id": 7}
+    corpus = scraper._captured_corpus(res.pages, row, ["https://rcem.ac.uk/e/"])
+    v = dc.check_tiers(res.tiers, row, dc.ContractContext(source_id=7, writer="scraper", corpus=corpus))
+    assert res.tiers and len(v.kept) == len(res.tiers), collections.Counter(c for _t, c, _d in v.rejected)
+
+
+@pytest.mark.parametrize("table,why", [
+    ("<tr><td>Delegate</td><td>£100</td><td>£150</td></tr>", "two prices, no column names"),
+    ("<tr><th></th><th>Member</th></tr><tr><td>Non-member delegate</td><td>£100</td></tr>", "member column, non-member row"),
+    ("<tr><td>Delegate</td><td>£100 + VAT</td></tr>", "ex-VAT price"),
+    ("<tr><td>Delegate</td><td>Book by May for £100</td></tr>", "amount inside prose"),
+    ("<tr><td></td><td>£100</td></tr>", "unlabelled price"),
+])
+def test_plain_table_a_price_it_cannot_label_leaves_the_table_alone(table, why):
+    from extractors.pricing_step import _plain_price_tables
+    from extractors.pricing_maps_test import TEST_MAPS
+    assert _plain_price_tables(f"<table>{table}</table>", TEST_MAPS[7]) == [], why
