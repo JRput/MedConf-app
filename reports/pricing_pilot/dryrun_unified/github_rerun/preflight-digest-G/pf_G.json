@@ -1,0 +1,550 @@
+{
+ "stamp": "20261218T170818Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 60,
+   "source_name": "ERS - European Respiratory Society events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 58,
+    "unchanged": 51,
+    "written": 7,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 7,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 1,
+    "replaced_by_contract": 6
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 4,
+     "replaced": 0,
+     "added": 8
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 2670,
+     "title": "Beyond silicosis: artificial stone dust as a new global clinical emergency",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Fees · Free",
+        "amount": 0.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Free for ERS members · Member · Free",
+        "amount": 0.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "€10 for non-members · Non-member · Standard",
+        "amount": 10.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3610,
+     "title": "Airway diseases: year in review 2026",
+     "tiers": {
+      "removed": [
+       {
+        "label": "€10 for non-members · Non-member · Standard",
+        "amount": 10.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Free for ERS members · Member · Free",
+        "amount": 0.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4250,
+     "title": "Optimising patients for curative-intent therapy: prehabilitation, risk reduction",
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "Free for ERS members · Member · Free",
+        "amount": 0.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4314,
+     "title": "When IPF meets lung cancer: translating the new ERS clinical practice guideline",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Fees · Free",
+        "amount": 0.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Free for ERS members · Member · Free",
+        "amount": 0.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "€10 for non-members · Non-member · Standard",
+        "amount": 10.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4406,
+     "title": "Journal Club – Advances in bronchoscopic diagnosis of lung lesions",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Fees · Free",
+        "amount": 0.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Free for ERS members · Member · Free",
+        "amount": 0.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4408,
+     "title": "Who is fit for surgery, radiotherapy, or combined modality? Evidence-based pathw",
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "Free for ERS members · Member · Free",
+        "amount": 0.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 4322,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 71,
+    "contract_flags.delete": 2,
+    "contract_flags.insert": 1,
+    "contract_flags.update": 1,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 29,
+    "pricing_tiers.delete": 6,
+    "pricing_tiers.insert": 6
+   }
+  },
+  {
+   "source_id": 61,
+   "source_name": "BSGE events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 41,
+    "unchanged": 36,
+    "written": 4,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2699,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 2700,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 2703,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 3013,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 46,
+    "contract_flags.update": 4,
+    "other.insert": 1,
+    "other.update": 14,
+    "other.upsert": 5
+   }
+  },
+  {
+   "source_id": 62,
+   "source_name": "BCIS events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 9,
+    "unchanged": 9,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 9,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 63,
+   "source_name": "FDI World Dental Federation events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 20,
+    "unchanged": 16,
+    "written": 4,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 12,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 12
+   },
+   "field_counts": {
+    "city": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 3
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 6076,
+     "title": null,
+     "changes": [
+      {
+       "field": "city",
+       "kind": "added",
+       "before": null,
+       "after": "Ouagadougou",
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": 6077,
+     "title": null,
+     "changes": [
+      {
+       "field": "city",
+       "kind": "added",
+       "before": null,
+       "after": "Ouagadougou",
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": 6078,
+     "title": null,
+     "changes": [
+      {
+       "field": "city",
+       "kind": "added",
+       "before": null,
+       "after": "Ouagadougou",
+       "reasons": []
+      }
+     ]
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2712,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 6076,
+     "field": "event_format",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 6077,
+     "field": "event_format",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 6078,
+     "field": "event_format",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 27,
+    "contract_flags.update": 6,
+    "other.insert": 1,
+    "other.upsert": 13
+   }
+  },
+  {
+   "source_id": 64,
+   "source_name": "ECCO event calendar",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 15,
+    "unchanged": 11,
+    "written": 2,
+    "blocked": 0,
+    "failed": 2,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2728,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2728,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 4646,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "stored_price_still_on_page"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 19,
+    "contract_flags.delete": 1,
+    "contract_flags.insert": 3,
+    "contract_flags.update": 3,
+    "other.insert": 1,
+    "other.update": 1,
+    "other.upsert": 4
+   }
+  },
+  {
+   "source_id": 65,
+   "source_name": "EASL Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 27,
+    "unchanged": 27,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 27,
+    "other.insert": 1,
+    "other.update": 3,
+    "other.upsert": 10
+   }
+  },
+  {
+   "source_id": 66,
+   "source_name": "BAPRAS Courses, Meetings and Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 23,
+    "unchanged": 22,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 2762,
+     "title": "National Microvascular Course - Newcastle",
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "Course Fees",
+        "amount": 625.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 25,
+    "other.insert": 1,
+    "other.update": 5,
+    "other.upsert": 4,
+    "pricing_tiers.insert": 1
+   }
+  }
+ ],
+ "totals": {
+  "sources": 7,
+  "events_losing_all_tiers": 0,
+  "field_counts": {
+   "city": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 3
+   },
+   "pricing_tiers": {
+    "removed": 4,
+    "replaced": 0,
+    "added": 9
+   }
+  }
+ }
+}

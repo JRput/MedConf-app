@@ -1,0 +1,415 @@
+{
+ "stamp": "20261218T161913Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 30,
+   "source_name": "RCPE Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 43,
+    "unchanged": 25,
+    "written": 10,
+    "blocked": 7,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 11,
+    "flags": 1
+   },
+   "flags": [
+    "15/43 = 35% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {
+    "fee_no_evidence": 5,
+    "fee_not_ticket_section": 4,
+    "specialty_fill_only": 2
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 1873,
+     "field": "cpd_points",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1889,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1889,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 1889,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1899,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1899,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 1899,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1901,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1901,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 1901,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1905,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1905,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 1905,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1907,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1907,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 1907,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2060,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2060,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4246,
+     "field": "cpd_points",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4563,
+     "field": "cpd_points",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 54,
+    "contract_flags.update": 20,
+    "other.insert": 1,
+    "other.update": 9,
+    "other.upsert": 25
+   }
+  },
+  {
+   "source_id": 31,
+   "source_name": "RCPCH Events & Courses",
+   "status": "success",
+   "error": "BRAKE conference_name 5 held (live 43, limit 4); organiser_name 5 held (live 43, limit 4)",
+   "summary": {
+    "read": 72,
+    "unchanged": 49,
+    "written": 11,
+    "blocked": 0,
+    "failed": 12,
+    "deferred": 1,
+    "new_rows_refused": 0,
+    "quarantine_copies": 15,
+    "flags": 1
+   },
+   "flags": [
+    "22/72 = 31% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {
+    "fee_no_evidence": 1,
+    "filled": 5,
+    "replaced": 5,
+    "specialty_fill_only": 2,
+    "url_listing_page": 2
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3739,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 90,
+    "contract_flags.update": 2,
+    "other.insert": 1,
+    "other.update": 16,
+    "other.upsert": 36
+   }
+  },
+  {
+   "source_id": 32,
+   "source_name": "RCOphth Courses & Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 34,
+    "unchanged": 18,
+    "written": 3,
+    "blocked": 0,
+    "failed": 13,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 5,
+    "flags": 1
+   },
+   "flags": [
+    "13/34 = 38% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {
+    "location_city_as_venue": 3,
+    "no_evidence": 2
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 4022,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 5757,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 6010,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 50,
+    "contract_flags.update": 3,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 18,
+    "pricing_tiers.delete": 1,
+    "pricing_tiers.insert": 1
+   }
+  },
+  {
+   "source_id": 33,
+   "source_name": "Faculty of Public Health",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 30,
+    "unchanged": 30,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 30,
+    "other.insert": 1,
+    "other.upsert": 6
+   }
+  },
+  {
+   "source_id": 35,
+   "source_name": "FPM Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 11,
+    "unchanged": 10,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 12,
+    "contract_flags.update": 1,
+    "other.insert": 1,
+    "other.update": 1,
+    "other.upsert": 2
+   }
+  },
+  {
+   "source_id": 36,
+   "source_name": "ESC Congress Calendar",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 10,
+    "unchanged": 10,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 10,
+    "other.insert": 1,
+    "other.upsert": 8
+   }
+  },
+  {
+   "source_id": 37,
+   "source_name": "ACPGBI Events",
+   "status": "failed",
+   "error": "No event cards extracted from listing",
+   "summary": {
+    "read": 0,
+    "unchanged": 0,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "run status 'failed'"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "other.insert": 1
+   }
+  },
+  {
+   "source_id": 41,
+   "source_name": "FICM Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 20,
+    "unchanged": 13,
+    "written": 0,
+    "blocked": 0,
+    "failed": 7,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "14/20 = 70% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 20,
+    "other.insert": 1,
+    "other.upsert": 5
+   }
+  }
+ ],
+ "totals": {
+  "sources": 8,
+  "events_losing_all_tiers": 0,
+  "field_counts": {}
+ }
+}

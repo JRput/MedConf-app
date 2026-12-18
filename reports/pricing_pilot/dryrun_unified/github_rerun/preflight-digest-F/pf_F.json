@@ -1,0 +1,1920 @@
+{
+ "stamp": "20261218T170814Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 46,
+   "source_name": "BAETS Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 5,
+    "unchanged": 5,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 5,
+    "other.insert": 1,
+    "other.upsert": 3
+   }
+  },
+  {
+   "source_id": 47,
+   "source_name": "AANS Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 10,
+    "unchanged": 10,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 10,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 5
+   }
+  },
+  {
+   "source_id": 48,
+   "source_name": "AAGL Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 7,
+    "unchanged": 7,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 7,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 4
+   }
+  },
+  {
+   "source_id": 49,
+   "source_name": "ESP Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 20,
+    "unchanged": 15,
+    "written": 5,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 30,
+    "flags": 2
+   },
+   "flags": [
+    "would lose 8/16 = 50% of prices (all stored tiers of the source)",
+    "would lose 8/16 = 50% of prices (of the events the run touched)"
+   ],
+   "reason_counts": {
+    "fee_no_evidence": 14,
+    "replaced_by_contract": 16
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 16,
+     "replaced": 0,
+     "added": 8
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 4328,
+     "title": "EScoP Course on Lung and Thymic Pathology",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration Fees · ESP Members* (course programme only)",
+        "amount": 400.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration Fees · Non-Members (course programme only)",
+        "amount": 440.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration Fees · ESP Members* (incl. networking dinner)",
+        "amount": 435.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration Fees · Non-Members (incl. networking dinner)",
+        "amount": 485.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "What is included in the fees? · ESP Members* (course programme only)",
+        "amount": 400.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "What is included in the fees? · Non-Members (course programme only)",
+        "amount": 440.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4330,
+     "title": "EScoP Course on Neuroendocrine Pathology",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration Fees · ESP Members* (course programme only)",
+        "amount": 400.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration Fees · Non-Members (course programme only)",
+        "amount": 440.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration Fees · ESP Members* (incl. networking dinner)",
+        "amount": 435.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration Fees · Non-Members (incl. networking dinner)",
+        "amount": 485.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "What is included in the fees? · ESP Members* (course programme only)",
+        "amount": 400.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "What is included in the fees? · Non-Members (course programme only)",
+        "amount": 440.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4331,
+     "title": "EScoP Course on Uropathology",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration Fees · ESP Members* (course programme only)",
+        "amount": 360.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration Fees · Non-Members (course programme only)",
+        "amount": 410.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration Fees · ESP Members* (incl. networking dinner)",
+        "amount": 400.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration Fees · Non-Members (incl. networking dinner)",
+        "amount": 460.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "What is included in the fees? · ESP Members* (course programme only)",
+        "amount": 400.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "What is included in the fees? · Non-Members (course programme only)",
+        "amount": 440.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4334,
+     "title": "EScoP Course on Liver and Pancreas Pathology",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration Fees · ESP Members* (course programme only)",
+        "amount": 400.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration Fees · Non-Members (course programme only)",
+        "amount": 440.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration Fees · ESP Members* (incl. networking dinner)",
+        "amount": 435.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration Fees · Non-Members (incl. networking dinner)",
+        "amount": 485.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "What is included in the fees? · ESP Members* (course programme only)",
+        "amount": 400.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "What is included in the fees? · Non-Members (course programme only)",
+        "amount": 440.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 4031,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4331,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 29,
+    "contract_flags.delete": 1,
+    "contract_flags.update": 1,
+    "other.insert": 1,
+    "other.update": 4,
+    "other.upsert": 3,
+    "pricing_tiers.delete": 4,
+    "pricing_tiers.insert": 4
+   }
+  },
+  {
+   "source_id": 50,
+   "source_name": "EAU (European Association of Urology) Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 87,
+    "unchanged": 34,
+    "written": 11,
+    "blocked": 0,
+    "failed": 42,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 41,
+    "flags": 1
+   },
+   "flags": [
+    "84/87 = 97% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {
+    "fee_no_evidence": 1,
+    "fee_not_ticket_section": 4,
+    "replaced_by_contract": 36
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 36,
+     "replaced": 0,
+     "added": 36
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 2215,
+     "title": "EAU Talent Incubator Programme - Leadership & Communication",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · Urologist · EAU Member",
+        "amount": 640.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Urologist · Non-EAU Member",
+        "amount": 805.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Resident · EAU Member",
+        "amount": 375.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Resident · Non-EAU Member",
+        "amount": 480.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Urologist · EAU Member",
+        "amount": 640.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Urologist · Non-EAU Member",
+        "amount": 805.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Resident · EAU Member",
+        "amount": 375.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Resident · Non-EAU Member",
+        "amount": 480.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 4,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 2219,
+     "title": "Masterclass on Metabolics in stone disease",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · Urologist · EAU Member",
+        "amount": 160.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Urologist · Non-EAU Member",
+        "amount": 400.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Residents · EAU Member",
+        "amount": 110.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Residents · Non-EAU Member",
+        "amount": 270.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Urologist · EAU Member",
+        "amount": 160.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Urologist · Non-EAU Member",
+        "amount": 400.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Residents · EAU Member",
+        "amount": 110.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Residents · Non-EAU Member",
+        "amount": 270.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 4,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 2220,
+     "title": "Masterclass on Non-muscle-invasive bladder cancer",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · Urologist · EAU Member",
+        "amount": 160.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Urologist · Non-EAU Member",
+        "amount": 400.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Residents · EAU Member",
+        "amount": 110.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Residents · Non-EAU Member",
+        "amount": 270.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Urologist · EAU Member",
+        "amount": 160.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Urologist · Non-EAU Member",
+        "amount": 400.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Residents · EAU Member",
+        "amount": 110.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Residents · Non-EAU Member",
+        "amount": 270.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 4,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 2223,
+     "title": "Masterclass on Muscle-invasive bladder cancer",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · Urologist · EAU Member",
+        "amount": 160.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Urologist · Non-EAU Member",
+        "amount": 400.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Residents · EAU Member",
+        "amount": 110.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Residents · Non-EAU Member",
+        "amount": 270.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Urologist · EAU Member",
+        "amount": 160.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Urologist · Non-EAU Member",
+        "amount": 400.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Residents · EAU Member",
+        "amount": 110.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Residents · Non-EAU Member",
+        "amount": 270.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 4,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 2224,
+     "title": "EAU Talent Incubator Programme - Effective Performance & Personal Success",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · Urologist · EAU Member",
+        "amount": 640.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Urologist · Non-EAU Member",
+        "amount": 805.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Resident · EAU Member",
+        "amount": 375.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Resident · Non-EAU Member",
+        "amount": 480.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Urologist · EAU Member",
+        "amount": 640.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Urologist · Non-EAU Member",
+        "amount": 805.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Resident · EAU Member",
+        "amount": 375.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Resident · Non-EAU Member",
+        "amount": 480.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 4,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 2225,
+     "title": "Masterclass on Operative management of benign prostatic obstruction",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · Urologists · EAU Member",
+        "amount": 160.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Urologists · Non-EAU Member",
+        "amount": 400.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Residents · EAU Member",
+        "amount": 110.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Residents · Non-EAU Member",
+        "amount": 270.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Urologists · EAU Member",
+        "amount": 160.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Urologists · Non-EAU Member",
+        "amount": 400.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Residents · EAU Member",
+        "amount": 110.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Residents · Non-EAU Member",
+        "amount": 270.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 4,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 2227,
+     "title": "EAU Talent Incubator Programme - New technology & RWE",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · Urologist · EAU Member",
+        "amount": 620.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Urologist · Non-EAU Member",
+        "amount": 780.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Resident · EAU Member",
+        "amount": 365.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Resident · Non-EAU Member",
+        "amount": 465.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Urologist · EAU Member",
+        "amount": 620.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Urologist · Non-EAU Member",
+        "amount": 780.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Resident · EAU Member",
+        "amount": 365.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Resident · Non-EAU Member",
+        "amount": 465.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 4,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 2615,
+     "title": "Masterclass on Urolithiasis",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · Urologists · EAU Member",
+        "amount": 160.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Urologists · Non-EAU Member",
+        "amount": 400.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Residents · EAU Member",
+        "amount": 110.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Residents · Non-EAU Member",
+        "amount": 270.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Urologists · EAU Member",
+        "amount": 160.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Urologists · Non-EAU Member",
+        "amount": 400.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Residents · EAU Member",
+        "amount": 110.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Residents · Non-EAU Member",
+        "amount": 270.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 4,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3601,
+     "title": "Masterclass on Prostate biopsy",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · Urologists · EAU Member",
+        "amount": 160.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Urologists · Non-EAU Member",
+        "amount": 400.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Residents · EAU Member",
+        "amount": 110.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Residents · Non-EAU Member",
+        "amount": 270.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Urologists · EAU Member",
+        "amount": 160.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Urologists · Non-EAU Member",
+        "amount": 400.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Residents · EAU Member",
+        "amount": 110.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Residents · Non-EAU Member",
+        "amount": 270.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 4,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2192,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2200,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 2215,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2227,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2615,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 108,
+    "contract_flags.update": 4,
+    "other.insert": 1,
+    "other.upsert": 29,
+    "pricing_tiers.delete": 9,
+    "pricing_tiers.insert": 9
+   }
+  },
+  {
+   "source_id": 51,
+   "source_name": "EANM Calendar of Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 51,
+    "unchanged": 45,
+    "written": 6,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 8,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 3,
+    "replaced": 2,
+    "specialty_fill_only": 1,
+    "url_listing_page": 2
+   },
+   "field_counts": {
+    "abstract_deadline": {
+     "removed": 0,
+     "replaced": 1,
+     "added": 0
+    },
+    "abstract_open": {
+     "removed": 0,
+     "replaced": 1,
+     "added": 0
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 2258,
+     "title": "17th International Conference on Pathology, Digital Pathology & Cancer",
+     "changes": [
+      {
+       "field": "abstract_deadline",
+       "kind": "replaced",
+       "before": "2026-12-15",
+       "after": "2026-12-31",
+       "reasons": [
+        "replaced"
+       ]
+      },
+      {
+       "field": "abstract_open",
+       "kind": "replaced",
+       "before": false,
+       "after": true,
+       "reasons": [
+        "replaced"
+       ]
+      }
+     ]
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2258,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 2266,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2268,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2272,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2280,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 58,
+    "contract_flags.update": 3,
+    "other.insert": 1,
+    "other.update": 32,
+    "other.upsert": 13
+   }
+  },
+  {
+   "source_id": 52,
+   "source_name": "SCCM Conference Calendar",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 86,
+    "unchanged": 33,
+    "written": 51,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 11,
+    "new_rows_refused": 0,
+    "quarantine_copies": 9,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "normaliser_refused": 1,
+    "replaced": 2,
+    "url_not_http": 6
+   },
+   "field_counts": {
+    "cpd_accredited": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 6
+    },
+    "event_format": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 6
+    },
+    "start_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 6
+    },
+    "end_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 6
+    },
+    "abstract_open": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 6
+    },
+    "is_sold_out": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 6
+    },
+    "booking_url": {
+     "removed": 0,
+     "replaced": 1,
+     "added": 6
+    },
+    "organiser_url": {
+     "removed": 0,
+     "replaced": 1,
+     "added": 6
+    },
+    "archived": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 6
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": -6,
+     "title": "The Future of POCUS Education",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-12",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-12",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://us06web.zoom.us/webinar/register/WN_zJE0JX49RJyKbebLWPlJ3Q",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://us06web.zoom.us/webinar/register/WN_zJE0JX49RJyKbebLWPlJ3Q",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": -5,
+     "title": "Neuroscience section Roundtable",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-01-29",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-01-29",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://us06web.zoom.us/webinar/register/WN_kQcDgDZ8QTWNRor_xaCUmg",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://us06web.zoom.us/webinar/register/WN_kQcDgDZ8QTWNRor_xaCUmg",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": -4,
+     "title": "Sedation Off, Awake, Rehabilitate: Rethinking Recovery in the ICU",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-01-26",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-01-26",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://us06web.zoom.us/webinar/register/WN_7y37k1IfQUGWleb7RlUEOA",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://us06web.zoom.us/webinar/register/WN_7y37k1IfQUGWleb7RlUEOA",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": -3,
+     "title": "ARDS at 60: From a Global Definition to Personalized Care",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-01-22",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-01-22",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://us06web.zoom.us/webinar/register/WN_lzGADtUlRMScwXjqFxHIvg",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://us06web.zoom.us/webinar/register/WN_lzGADtUlRMScwXjqFxHIvg",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": -2,
+     "title": "Reflection and Staff Resilience in the ICU",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-01-19",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-01-19",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://us06web.zoom.us/webinar/register/WN_UzHGDwGaR7-6A-HasybyRQ",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://us06web.zoom.us/webinar/register/WN_UzHGDwGaR7-6A-HasybyRQ",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": -1,
+     "title": "Pediatric Procedural Sedation: Safety, Science and the Sedation Team",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-01-08",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-01-08",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://us06web.zoom.us/webinar/register/WN_sbm-jXO7QEC4wASzkCrPxg",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://us06web.zoom.us/webinar/register/WN_sbm-jXO7QEC4wASzkCrPxg",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": 4577,
+     "title": null,
+     "changes": [
+      {
+       "field": "booking_url",
+       "kind": "replaced",
+       "before": "https://cce.geisinger.edu/content/fundamentals-critical-care-medicine-pediatric-april-29-30-2027",
+       "after": "https://cce.geisinger.edu/content/fundamentals-critical-care-medicine-pediatric-april-29-30-2027#group-tabs-node-course-default3",
+       "reasons": [
+        "replaced"
+       ]
+      },
+      {
+       "field": "organiser_url",
+       "kind": "replaced",
+       "before": "https://cce.geisinger.edu/content/fundamentals-critical-care-medicine-pediatric-april-29-30-2027",
+       "after": "https://cce.geisinger.edu/content/fundamentals-critical-care-medicine-pediatric-april-29-30-2027#group-tabs-node-course-default3",
+       "reasons": [
+        "replaced"
+       ]
+      }
+     ]
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2352,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2359,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2359,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 2359,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2367,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2367,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 2367,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2388,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 2388,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2414,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2414,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 3481,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3845,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3846,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3847,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3848,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3855,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3855,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3856,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3856,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3857,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3857,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3858,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3858,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3859,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3859,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3860,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3860,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3861,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3861,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3862,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3862,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3863,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3863,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3866,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3868,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3869,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3870,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3872,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3874,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3876,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3877,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3879,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3880,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3881,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3882,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3883,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3885,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4115,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4115,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4391,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4572,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4572,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4576,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4577,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.insert": 6,
+    "conferences.update": 133,
+    "contract_flags.update": 102,
+    "other.insert": 2,
+    "other.update": 58,
+    "other.upsert": 24
+   }
+  }
+ ],
+ "totals": {
+  "sources": 7,
+  "events_losing_all_tiers": 0,
+  "field_counts": {
+   "abstract_deadline": {
+    "removed": 0,
+    "replaced": 1,
+    "added": 0
+   },
+   "abstract_open": {
+    "removed": 0,
+    "replaced": 1,
+    "added": 6
+   },
+   "archived": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 6
+   },
+   "booking_url": {
+    "removed": 0,
+    "replaced": 1,
+    "added": 6
+   },
+   "cpd_accredited": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 6
+   },
+   "end_date": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 6
+   },
+   "event_format": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 6
+   },
+   "is_sold_out": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 6
+   },
+   "organiser_url": {
+    "removed": 0,
+    "replaced": 1,
+    "added": 6
+   },
+   "pricing_tiers": {
+    "removed": 52,
+    "replaced": 0,
+    "added": 44
+   },
+   "start_date": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 6
+   }
+  }
+ }
+}

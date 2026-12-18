@@ -1,0 +1,144 @@
+{
+ "stamp": "20261218T170740Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 155,
+   "source_name": "British Cardiovascular Society (BCS)",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 10,
+    "unchanged": 8,
+    "written": 0,
+    "blocked": 0,
+    "failed": 2,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "4/10 = 40% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 10,
+    "other.insert": 1,
+    "other.update": 5,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 156,
+   "source_name": "NHS England Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 43,
+    "unchanged": 16,
+    "written": 0,
+    "blocked": 0,
+    "failed": 27,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "27/43 = 63% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 70,
+    "other.insert": 1,
+    "other.update": 1,
+    "other.upsert": 15
+   }
+  },
+  {
+   "source_id": 157,
+   "source_name": "IMCAS",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 4,
+    "unchanged": 4,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 4,
+    "other.insert": 1,
+    "other.upsert": 4
+   }
+  },
+  {
+   "source_id": 158,
+   "source_name": "Orthopaedic Research Society (ORS)",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 4,
+    "unchanged": 3,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 5,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 5
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3804,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3804,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 5,
+    "contract_flags.update": 2,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 2
+   }
+  }
+ ],
+ "totals": {
+  "sources": 4,
+  "events_losing_all_tiers": 0,
+  "field_counts": {}
+ }
+}

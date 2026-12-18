@@ -1,0 +1,178 @@
+{
+ "stamp": "20261218T170051Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 134,
+   "source_name": "EULAR Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 21,
+    "unchanged": 20,
+    "written": 0,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 22,
+    "other.insert": 1,
+    "other.update": 12
+   }
+  },
+  {
+   "source_id": 135,
+   "source_name": "PCR Courses",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 13,
+    "unchanged": 13,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 13,
+    "other.insert": 1,
+    "other.update": 3,
+    "other.upsert": 7
+   }
+  },
+  {
+   "source_id": 136,
+   "source_name": "SIU Events and Congress",
+   "status": "success",
+   "error": "listing verified empty: SIU events grid parsed; no upcoming events and the latest congress has ended",
+   "summary": {
+    "read": 0,
+    "unchanged": 0,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "other.insert": 1
+   }
+  },
+  {
+   "source_id": 137,
+   "source_name": "ESHRE Campus and Annual Meeting",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 14,
+    "unchanged": 11,
+    "written": 0,
+    "blocked": 0,
+    "failed": 3,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "6/14 = 43% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 14,
+    "other.insert": 1,
+    "other.upsert": 11
+   }
+  },
+  {
+   "source_id": 139,
+   "source_name": "ASH Meetings",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 8,
+    "unchanged": 7,
+    "written": 0,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 8,
+    "other.insert": 1,
+    "other.update": 4,
+    "other.upsert": 3
+   }
+  },
+  {
+   "source_id": 143,
+   "source_name": "AUGIS Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 9,
+    "unchanged": 3,
+    "written": 0,
+    "blocked": 0,
+    "failed": 6,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "6/9 = 67% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 9,
+    "other.insert": 1,
+    "other.update": 3
+   }
+  }
+ ],
+ "totals": {
+  "sources": 6,
+  "events_losing_all_tiers": 0,
+  "field_counts": {}
+ }
+}

@@ -1,0 +1,681 @@
+{
+ "stamp": "20261218T164911Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 75,
+   "source_name": "AAOS Annual Meeting & Courses",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 11,
+    "unchanged": 10,
+    "written": 0,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 12,
+    "other.insert": 1,
+    "other.update": 1,
+    "other.upsert": 6
+   }
+  },
+  {
+   "source_id": 76,
+   "source_name": "The Ultrasound Site Courses",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 12,
+    "unchanged": 7,
+    "written": 0,
+    "blocked": 0,
+    "failed": 5,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "5/12 = 42% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 15,
+    "other.insert": 1,
+    "other.upsert": 7
+   }
+  },
+  {
+   "source_id": 77,
+   "source_name": "Endocrine Society Meetings",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 6,
+    "unchanged": 3,
+    "written": 0,
+    "blocked": 0,
+    "failed": 3,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "3/6 = 50% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 6,
+    "other.insert": 1,
+    "other.update": 3
+   }
+  },
+  {
+   "source_id": 78,
+   "source_name": "ARRS Meetings & Courses",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 7,
+    "unchanged": 3,
+    "written": 0,
+    "blocked": 0,
+    "failed": 4,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "4/7 = 57% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 7,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 79,
+   "source_name": "BSCCP Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 7,
+    "unchanged": 5,
+    "written": 1,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 1,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "replaced_by_contract": 1
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 1,
+     "replaced": 0,
+     "added": 1
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 2934,
+     "title": "BSCCP Online OSCE Preparation Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Course Fee",
+        "amount": 320.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Course Fee · delegate · standard",
+        "amount": 320.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 10,
+    "other.insert": 1,
+    "other.upsert": 5,
+    "pricing_tiers.delete": 1,
+    "pricing_tiers.insert": 1
+   }
+  },
+  {
+   "source_id": 80,
+   "source_name": "CRF Events Calendar",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 12,
+    "unchanged": 3,
+    "written": 8,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 2,
+    "new_rows_refused": 0,
+    "quarantine_copies": 25,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 19,
+    "fee_not_ticket_section": 4,
+    "url_listing_page": 2
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 14
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 2940,
+     "title": "TCT Plus LATAM Valves 2027",
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "Member · Physician · EARLY-BIRD Through Jan. 6, 2027",
+        "amount": 820.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Member · Nurse* · – · EARLY-BIRD Through Jan. 6, 2027",
+        "amount": 490.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Member · Nurse* · – · STANDARD Jan. 7–Feb. 16, 2027",
+        "amount": 490.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Member · Nurse* · – · LATE Starting Feb. 17, 2027",
+        "amount": 490.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Member · Echocardiographer (DIC Member) · – · EARLY-BIRD Through Jan. 6, 2027",
+        "amount": 750.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Non-Member · Physician · EARLY-BIRD Through Jan. 6, 2027",
+        "amount": 3500.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Non-Member · Nurse / Allied Health Professional · – · EARLY-BIRD Through Jan. 6, 2027",
+        "amount": 1100.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Non-Member · Echocardiographer (Non-DIC Member) · – · EARLY-BIRD Through Jan. 6, 2027",
+        "amount": 980.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Medical Student · Medical Student** · – · EARLY-BIRD Through Jan. 6, 2027",
+        "amount": 275.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Medical Student · Medical Student** · – · STANDARD Jan. 7–Feb. 16, 2027",
+        "amount": 275.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Medical Student · Medical Student** · – · LATE Starting Feb. 17, 2027",
+        "amount": 275.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Option · DIC - Echo Practice Workstation Only (Available to Echocardiographers Only) · Echocardiographer (DIC Member)...",
+        "amount": 550.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Option · DIC - Echo Practice Workstation Only (Available to Echocardiographers Only) · Echocardiographer (Non-DIC Mem...",
+        "amount": 1250.0,
+        "currency": "BRL"
+       },
+       {
+        "label": "Option · Full Access + DIC Course · Echocardiographer (DIC Member) · EARLY-BIRD",
+        "amount": 1210.0,
+        "currency": "BRL"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 14,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2941,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3056,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3057,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3057,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 22,
+    "contract_flags.delete": 1,
+    "contract_flags.insert": 11,
+    "contract_flags.update": 11,
+    "other.insert": 1,
+    "other.update": 4,
+    "other.upsert": 8,
+    "pricing_tiers.insert": 1
+   }
+  },
+  {
+   "source_id": 81,
+   "source_name": "EADV Events Calendar",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 13,
+    "unchanged": 2,
+    "written": 6,
+    "blocked": 0,
+    "failed": 5,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 94,
+    "flags": 1
+   },
+   "flags": [
+    "7/13 = 54% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {
+    "fee_no_evidence": 59,
+    "fee_social": 8,
+    "grid_label_conflict": 12,
+    "grid_row_count_mismatch": 15
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2950,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 2951,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_grid_refused"
+     ]
+    },
+    {
+     "conference_id": 2953,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 4283,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4283,
+     "field": "abstract_open",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4283,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4283,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "map_grid_refused"
+     ]
+    },
+    {
+     "conference_id": 4335,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4335,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 21,
+    "contract_flags.delete": 1,
+    "contract_flags.insert": 5,
+    "contract_flags.update": 9,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 6,
+    "pricing_tiers.delete": 1,
+    "pricing_tiers.insert": 1
+   }
+  },
+  {
+   "source_id": 82,
+   "source_name": "ATACC Group Courses",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 2,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "2/2 = 100% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 3,
+    "other.insert": 1,
+    "other.update": 1
+   }
+  },
+  {
+   "source_id": 83,
+   "source_name": "Interface Aesthetics Courses",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 10,
+    "unchanged": 1,
+    "written": 9,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 11,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 11
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2957,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2958,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 2959,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 2960,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2961,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2962,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 2962,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2963,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2964,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 2965,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 19,
+    "contract_flags.update": 6,
+    "other.insert": 1,
+    "other.upsert": 9
+   }
+  },
+  {
+   "source_id": 84,
+   "source_name": "BDIAP Meetings",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 5,
+    "unchanged": 4,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 5,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 4,
+    "replaced": 1
+   },
+   "field_counts": {
+    "cpd_points": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "cpd_accredited": {
+     "removed": 0,
+     "replaced": 1,
+     "added": 0
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 2967,
+     "title": "Molecular Pathology Study Days",
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 7,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "replaced",
+       "before": false,
+       "after": true,
+       "reasons": [
+        "replaced"
+       ]
+      }
+     ]
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2967,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2967,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 2967,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 7,
+    "contract_flags.update": 3,
+    "other.insert": 1,
+    "other.update": 1,
+    "other.upsert": 2
+   }
+  }
+ ],
+ "totals": {
+  "sources": 10,
+  "events_losing_all_tiers": 0,
+  "field_counts": {
+   "cpd_accredited": {
+    "removed": 0,
+    "replaced": 1,
+    "added": 0
+   },
+   "cpd_points": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   },
+   "pricing_tiers": {
+    "removed": 1,
+    "replaced": 0,
+    "added": 15
+   }
+  }
+ }
+}

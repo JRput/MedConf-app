@@ -1,0 +1,1215 @@
+{
+ "stamp": "20261218T161904Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 54,
+   "source_name": "IFOS (International Federation of ORL Societies)",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 20,
+    "unchanged": 20,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 20,
+    "other.insert": 1,
+    "other.upsert": 11
+   }
+  },
+  {
+   "source_id": 55,
+   "source_name": "IDWeek",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 0,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 19,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 18,
+    "specialty_fill_only": 1
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2228,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2228,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 2,
+    "contract_flags.update": 2,
+    "other.insert": 1,
+    "other.update": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 56,
+   "source_name": "ISUOG",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 30,
+    "unchanged": 19,
+    "written": 7,
+    "blocked": 0,
+    "failed": 4,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 119,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "grid_label_conflict": 60,
+    "no_evidence": 1,
+    "replaced_by_contract": 56,
+    "url_listing_page": 2
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 56,
+     "replaced": 0,
+     "added": 56
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 2517,
+     "title": "Mastering Doppler and ultrasound imaging in obstetrics",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · ISUOG Members · Standard",
+        "amount": 232.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-members · Standard",
+        "amount": 325.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Standard",
+        "amount": 145.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer · Standard",
+        "amount": 171.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Standard",
+        "amount": 98.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member · Standard",
+        "amount": 131.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Standard",
+        "amount": 31.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member · Standard",
+        "amount": 54.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Registration · ISUOG Members",
+        "amount": 232.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-members",
+        "amount": 325.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer",
+        "amount": 145.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer",
+        "amount": 171.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member",
+        "amount": 98.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member",
+        "amount": 131.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member",
+        "amount": 31.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member",
+        "amount": 54.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 8,
+      "after_count": 8,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 2528,
+     "title": "The perfect match: sonography and surgery for endometriosis",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · ISUOG Members · Early Bird",
+        "amount": 185.6,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Members · Standard",
+        "amount": 232.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-members · Early Bird",
+        "amount": 272.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-members · Standard",
+        "amount": 325.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Early Bird",
+        "amount": 116.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Standard",
+        "amount": 145.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer · Early Bird",
+        "amount": 139.2,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer · Standard",
+        "amount": 171.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Early Bird",
+        "amount": 78.4,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Standard",
+        "amount": 98.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member · Early Bird",
+        "amount": 107.2,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member · Standard",
+        "amount": 131.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Early Bird",
+        "amount": 24.8,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Standard",
+        "amount": 31.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member · Early Bird",
+        "amount": 45.8,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member · Standard",
+        "amount": 54.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Registration · ISUOG Members · Early Bird Discount",
+        "amount": 185.6,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Members · Standard price",
+        "amount": 232.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-members* · Early Bird Discount",
+        "amount": 272.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-members* · Standard price",
+        "amount": 325.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Early Bird Discount",
+        "amount": 116.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Standard price",
+        "amount": 145.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer* · Early Bird Discount",
+        "amount": 139.2,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer* · Standard price",
+        "amount": 171.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Early Bird Discount",
+        "amount": 78.4,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Standard price",
+        "amount": 98.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member* · Early Bird Discount",
+        "amount": 107.2,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member* · Standard price",
+        "amount": 131.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Early Bird Discount",
+        "amount": 24.8,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Standard price",
+        "amount": 31.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member* · Early Bird Discount",
+        "amount": 45.8,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member* · Standard price",
+        "amount": 54.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 16,
+      "after_count": 16,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4293,
+     "title": "Emergency gynecology: From ultrasound to clinical decision-making",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · ISUOG Members · Early Bird",
+        "amount": 185.6,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Members · Standard",
+        "amount": 232.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-members · Early Bird",
+        "amount": 272.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-members · Standard",
+        "amount": 325.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Early Bird",
+        "amount": 116.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Standard",
+        "amount": 145.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer · Early Bird",
+        "amount": 139.2,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer · Standard",
+        "amount": 171.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Early Bird",
+        "amount": 78.4,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Standard",
+        "amount": 98.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member · Early Bird",
+        "amount": 107.2,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member · Standard",
+        "amount": 131.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Early Bird",
+        "amount": 24.8,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Standard",
+        "amount": 31.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member · Early Bird",
+        "amount": 45.8,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member · Standard",
+        "amount": 54.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Registration · ISUOG Members · Early Bird Discount",
+        "amount": 185.6,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Members · Standard price",
+        "amount": 232.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-members* · Early Bird Discount",
+        "amount": 272.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-members* · Standard price",
+        "amount": 325.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Early Bird Discount",
+        "amount": 116.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Standard price",
+        "amount": 145.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer* · Early Bird Discount",
+        "amount": 139.2,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer* · Standard price",
+        "amount": 171.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Early Bird Discount",
+        "amount": 78.4,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Standard price",
+        "amount": 98.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member* · Early Bird Discount",
+        "amount": 107.2,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member* · Standard price",
+        "amount": 131.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Early Bird Discount",
+        "amount": 24.8,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Standard price",
+        "amount": 31.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member* · Early Bird Discount",
+        "amount": 45.8,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member* · Standard price",
+        "amount": 54.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 16,
+      "after_count": 16,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4697,
+     "title": "First trimester ultrasound: from early diagnosis to prediction and prevention",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · ISUOG Members · Early Bird",
+        "amount": 185.6,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Members · Standard",
+        "amount": 232.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-members · Early Bird",
+        "amount": 272.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-members · Standard",
+        "amount": 325.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Early Bird",
+        "amount": 116.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Standard",
+        "amount": 145.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer · Early Bird",
+        "amount": 139.2,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer · Standard",
+        "amount": 171.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Early Bird",
+        "amount": 78.4,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Standard",
+        "amount": 98.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member · Early Bird",
+        "amount": 107.2,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member · Standard",
+        "amount": 131.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Early Bird",
+        "amount": 24.8,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Standard",
+        "amount": 31.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member · Early Bird",
+        "amount": 45.8,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member · Standard",
+        "amount": 54.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Registration · ISUOG Members · Early Bird Discount",
+        "amount": 185.6,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Members · Standard price",
+        "amount": 232.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-members* · Early Bird Discount",
+        "amount": 272.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-members* · Standard price",
+        "amount": 325.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Early Bird Discount",
+        "amount": 116.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Member - Trainee/Sonographer · Standard price",
+        "amount": 145.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer* · Early Bird Discount",
+        "amount": 139.2,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · ISUOG Non-member - Trainee/Sonographer* · Standard price",
+        "amount": 171.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Early Bird Discount",
+        "amount": 78.4,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Member · Standard price",
+        "amount": 98.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member* · Early Bird Discount",
+        "amount": 107.2,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Middle Income Country ISUOG Non-member* · Standard price",
+        "amount": 131.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Early Bird Discount",
+        "amount": 24.8,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Member · Standard price",
+        "amount": 31.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member* · Early Bird Discount",
+        "amount": 45.8,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Lower Resources Country Non-Member* · Standard price",
+        "amount": 54.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 16,
+      "after_count": 16,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2531,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2531,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "map_grid_refused"
+     ]
+    },
+    {
+     "conference_id": 4191,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 4262,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "map_grid_refused"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 45,
+    "contract_flags.update": 4,
+    "other.insert": 1,
+    "other.update": 6,
+    "other.upsert": 12,
+    "pricing_tiers.delete": 4,
+    "pricing_tiers.insert": 4
+   }
+  },
+  {
+   "source_id": 57,
+   "source_name": "IHI",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 24,
+    "unchanged": 23,
+    "written": 0,
+    "blocked": 1,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 24,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 15
+   }
+  },
+  {
+   "source_id": 58,
+   "source_name": "British Society for Haematology (BSH)",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 46,
+    "unchanged": 37,
+    "written": 8,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 10,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 4,
+    "replaced_by_contract": 6
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 6,
+     "replaced": 0,
+     "added": 6
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 3528,
+     "title": "New Consultant's Day",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Delegates · BSH members",
+        "amount": 70.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Delegates · Non-members",
+        "amount": 140.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "New Consultant's Day 2027 · Delegates · £70.00 (BSH members)",
+        "amount": 70.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "New Consultant's Day 2027 · Delegates · £140.00 (non members)",
+        "amount": 140.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3555,
+     "title": "New Consultant's Day 2027",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Delegates · BSH members",
+        "amount": 70.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Delegates · Non-members",
+        "amount": 140.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "New Consultant's Day 2027 · Delegates · BSH members · Standard",
+        "amount": 70.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "New Consultant's Day 2027 · Delegates · non members · Standard",
+        "amount": 140.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 6007,
+     "title": "IMT Day London 2027",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Delegate ticket · BSH member · standard",
+        "amount": 40.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Delegate ticket · non member · standard",
+        "amount": 80.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Delegates · BSH member · standard",
+        "amount": 40.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Delegates · non member · standard",
+        "amount": 80.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3528,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4055,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4055,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 4055,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4311,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 6009,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 58,
+    "contract_flags.delete": 1,
+    "contract_flags.update": 6,
+    "other.insert": 1,
+    "other.update": 6,
+    "other.upsert": 16,
+    "pricing_tiers.delete": 3,
+    "pricing_tiers.insert": 3
+   }
+  },
+  {
+   "source_id": 59,
+   "source_name": "ACEP Event Calendar",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 105,
+    "unchanged": 46,
+    "written": 11,
+    "blocked": 0,
+    "failed": 48,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 36,
+    "flags": 1
+   },
+   "flags": [
+    "48/105 = 46% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {
+    "fee_no_evidence": 30,
+    "no_evidence": 2,
+    "replaced": 3,
+    "specialty_fill_only": 1
+   },
+   "field_counts": {
+    "booking_url": {
+     "removed": 0,
+     "replaced": 3,
+     "added": 0
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 3926,
+     "title": null,
+     "changes": [
+      {
+       "field": "booking_url",
+       "kind": "replaced",
+       "before": "https://hospitalprocedures.org/course-registration/",
+       "after": "https://hospitalprocedures.org/",
+       "reasons": [
+        "replaced"
+       ]
+      }
+     ]
+    },
+    {
+     "conference_id": 3928,
+     "title": null,
+     "changes": [
+      {
+       "field": "booking_url",
+       "kind": "replaced",
+       "before": "https://hospitalprocedures.org/course-registration/",
+       "after": "https://hospitalprocedures.org/",
+       "reasons": [
+        "replaced"
+       ]
+      }
+     ]
+    },
+    {
+     "conference_id": 4202,
+     "title": null,
+     "changes": [
+      {
+       "field": "booking_url",
+       "kind": "replaced",
+       "before": "https://www.ohacep.org/aws/OACEP/asset_manager/get_file/968728?ver=1",
+       "after": "http://www.ohacep.org/medstudents",
+       "reasons": [
+        "replaced"
+       ]
+      }
+     ]
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2561,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2561,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "stored_price_still_on_page"
+     ]
+    },
+    {
+     "conference_id": 3926,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3928,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4068,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4068,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 4069,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4069,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 4199,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 167,
+    "contract_flags.update": 16,
+    "other.insert": 1,
+    "other.update": 12,
+    "other.upsert": 44
+   }
+  }
+ ],
+ "totals": {
+  "sources": 6,
+  "events_losing_all_tiers": 0,
+  "field_counts": {
+   "booking_url": {
+    "removed": 0,
+    "replaced": 3,
+    "added": 0
+   },
+   "pricing_tiers": {
+    "removed": 62,
+    "replaced": 0,
+    "added": 62
+   }
+  }
+ }
+}

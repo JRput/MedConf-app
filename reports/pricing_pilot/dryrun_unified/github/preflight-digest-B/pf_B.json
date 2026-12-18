@@ -1,0 +1,1411 @@
+{
+ "stamp": "20261218T161915Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 17,
+   "source_name": "ESMO Meeting Calendar",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 39,
+    "unchanged": 36,
+    "written": 3,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 142,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {
+    "cpd_accredited": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "event_format": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "start_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "end_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "abstract_open": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "is_sold_out": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "booking_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "organiser_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "archived": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": -2,
+     "title": "ESMO Therapeutic Landscapes Webinar: Limits of Tumour-Agnostic Therapy: Tissue Context and Resistance 2027",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-05-12",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-05-12",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-webinar-limits-of-tumour-agnostic-therapy-tissue-context-and-resistance-2027",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-webinar-limits-of-tumour-agnostic-therapy-tissue-context-and-resistance-2027",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": -1,
+     "title": "ESMO Guidelines: Real World Cases Webinar: Prostate Cancer (Advanced/Metastatic) 2027",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-24",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-24",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-prostate-cancer-advanced-metastatic-2027",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-prostate-cancer-advanced-metastatic-2027",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ]
+    }
+   ],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.insert": 2,
+    "conferences.update": 40,
+    "contract_flags.update": 2,
+    "other.insert": 1,
+    "other.update": 7,
+    "other.upsert": 34
+   }
+  },
+  {
+   "source_id": 2,
+   "source_name": "Royal College of Surgeons of England",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 17,
+    "unchanged": 17,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 17,
+    "other.insert": 1,
+    "other.upsert": 4
+   }
+  },
+  {
+   "source_id": 3,
+   "source_name": "Royal Society of Medicine",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 51,
+    "unchanged": 3,
+    "written": 48,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 218,
+    "new_rows_refused": 0,
+    "quarantine_copies": 74,
+    "flags": 1
+   },
+   "flags": [
+    "would lose 51/60 = 85% of prices (of the events the run touched)"
+   ],
+   "reason_counts": {
+    "fee_no_evidence": 1,
+    "replaced_by_contract": 60,
+    "specialty_fill_only": 13
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 60,
+     "replaced": 0,
+     "added": 9
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 1011,
+     "title": "Endourology Day 2027",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member · RSM Associate",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Fellow",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Retired Fellow",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Student",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Consultant / GP / SAS Doctors",
+        "amount": 141.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Other HCPs",
+        "amount": 84.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Resident Doctor",
+        "amount": 84.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Student",
+        "amount": 44.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Consultant / GP / SAS Doctors",
+        "amount": 132.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Other HCPs",
+        "amount": 79.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Resident Doctor",
+        "amount": 79.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Student",
+        "amount": 41.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Show Virtual / In Person rates · £0.00",
+        "amount": 0.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 12,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1033,
+     "title": "Dermatology clinical cases: February and Michael Feiwel lecture",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member · RSM Fellow",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Member",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Resident Doctor",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Retired Fellow",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Consultant / GP / SAS Doctors",
+        "amount": 84.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Resident Doctor",
+        "amount": 50.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Consultant / GP / SAS Doctors",
+        "amount": 80.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Resident Doctor",
+        "amount": 47.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Show Virtual / In Person rates · £0.00 · RSM Member",
+        "amount": 0.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Show Virtual / In Person rates · £0.00 · RSM Resident Doctor",
+        "amount": 0.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 8,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1034,
+     "title": "Dermatology clinical cases, March and Gerald Levene oration",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member · RSM Resident Doctor",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Retired Fellow",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Fellow",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Associate",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Consultant / GP / SAS Doctors",
+        "amount": 84.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Resident Doctor",
+        "amount": 50.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Consultant / GP / SAS Doctors",
+        "amount": 80.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Resident Doctor",
+        "amount": 47.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Show Virtual / In Person rates · £0.00",
+        "amount": 0.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 8,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1035,
+     "title": "Dermatology clinical cases: April and trainee research prize presentations",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member · RSM Associate",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Fellow",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Retired Fellow",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Resident Doctor",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Consultant / GP / SAS Doctors",
+        "amount": 84.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Resident Doctor",
+        "amount": 50.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Consultant / GP / SAS Doctors",
+        "amount": 80.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Resident Doctor",
+        "amount": 47.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Show Virtual / In Person rates · £0.00",
+        "amount": 0.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 8,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3758,
+     "title": "Liver-gut axis: Role in cardiometabolic health and disease",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member · RSM Fellow",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Associate",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Retired Fellow",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Resident Doctor",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Student",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Consultant / GP / SAS Doctors",
+        "amount": 84.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Other HCPs",
+        "amount": 50.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Resident Doctor",
+        "amount": 50.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Student",
+        "amount": 26.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Consultant / GP / SAS Doctors",
+        "amount": 66.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Student",
+        "amount": 33.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Show Virtual / In Person rates · £0.00 · RSM Resident Doctor",
+        "amount": 0.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Show Virtual / In Person rates · £0.00 · RSM Student",
+        "amount": 0.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 11,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3910,
+     "title": "Rethinking functional neurological disorder: A transdiagnostic debate",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member · RSM Associate",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Retired Fellow",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Resident Doctor",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Fellow",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member · RSM Student",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Consultant / GP / SAS Doctors",
+        "amount": 84.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Resident Doctor",
+        "amount": 50.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Other HCPs",
+        "amount": 50.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Student",
+        "amount": 26.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Consultant / GP / SAS Doctors",
+        "amount": 80.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Other HCPs",
+        "amount": 47.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Resident Doctor",
+        "amount": 47.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member · Student",
+        "amount": 25.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Show Virtual / In Person rates · £0.00 · RSM Resident Doctor",
+        "amount": 0.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Show Virtual / In Person rates · £0.00 · RSM Student",
+        "amount": 0.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 13,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 1012,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1012,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 1013,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 1032,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 1049,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 1059,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 1060,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 1129,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 1146,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 1587,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 1588,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 1644,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 1670,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 1685,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 1686,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1921,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 1938,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 1953,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 1992,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 2120,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 2130,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 2625,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 2627,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 3471,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 3510,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 3692,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 3825,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 3959,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 4035,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 4075,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 4101,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 4228,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 4402,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 4403,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 4426,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 4581,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 4613,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 605,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 6090,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 614,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 792,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 794,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 795,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 106,
+    "contract_flags.delete": 6,
+    "contract_flags.insert": 27,
+    "contract_flags.update": 44,
+    "other.insert": 1,
+    "other.update": 42,
+    "other.upsert": 50,
+    "pricing_tiers.delete": 6,
+    "pricing_tiers.insert": 6
+   }
+  },
+  {
+   "source_id": 9,
+   "source_name": "Royal College of Obstetricians and Gynaecologists",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 48,
+    "unchanged": 46,
+    "written": 1,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 1,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 1
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3945,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 50,
+    "contract_flags.update": 1,
+    "other.insert": 1,
+    "other.update": 1,
+    "other.upsert": 18
+   }
+  },
+  {
+   "source_id": 10,
+   "source_name": "RCOG World Congress 2027",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 21,
+   "source_name": "ESGO Congress",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 22,
+   "source_name": "ESGO Courses",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 5,
+    "unchanged": 4,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 1,
+    "flags": 1
+   },
+   "flags": [
+    "would refuse 1/1 = 100% of its live events"
+   ],
+   "reason_counts": {
+    "title_navigation": 1
+   },
+   "field_counts": {},
+   "conferences": [
+    {
+     "conference_id": 2035,
+     "title": "Events",
+     "row_refused": [
+      "title_navigation"
+     ]
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2035,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 5,
+    "contract_flags.update": 1,
+    "other.insert": 1,
+    "other.update": 2
+   }
+  },
+  {
+   "source_id": 23,
+   "source_name": "SITC 41st Annual Meeting",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1
+   }
+  }
+ ],
+ "totals": {
+  "sources": 8,
+  "events_losing_all_tiers": 0,
+  "field_counts": {
+   "abstract_open": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 2
+   },
+   "archived": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 2
+   },
+   "booking_url": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 2
+   },
+   "cpd_accredited": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 2
+   },
+   "end_date": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 2
+   },
+   "event_format": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 2
+   },
+   "is_sold_out": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 2
+   },
+   "organiser_url": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 2
+   },
+   "pricing_tiers": {
+    "removed": 60,
+    "replaced": 0,
+    "added": 9
+   },
+   "start_date": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 2
+   }
+  }
+ }
+}

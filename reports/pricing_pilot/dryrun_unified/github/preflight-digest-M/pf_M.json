@@ -1,0 +1,382 @@
+{
+ "stamp": "20261218T165809Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 124,
+   "source_name": "BSIR Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 9,
+    "unchanged": 7,
+    "written": 1,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 1,
+    "new_rows_refused": 0,
+    "quarantine_copies": 8,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 8
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3228,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3228,
+     "field": "abstract_open",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3228,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 11,
+    "contract_flags.update": 3,
+    "other.insert": 1,
+    "other.upsert": 8
+   }
+  },
+  {
+   "source_id": 125,
+   "source_name": "BMFMS Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 23,
+    "unchanged": 16,
+    "written": 0,
+    "blocked": 0,
+    "failed": 7,
+    "deferred": 2,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "14/23 = 61% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 23,
+    "other.insert": 1,
+    "other.upsert": 10
+   }
+  },
+  {
+   "source_id": 126,
+   "source_name": "BTS Education and Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 42,
+    "unchanged": 30,
+    "written": 8,
+    "blocked": 0,
+    "failed": 4,
+    "deferred": 1,
+    "new_rows_refused": 0,
+    "quarantine_copies": 4,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 3,
+    "replaced_by_contract": 1
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 1,
+     "replaced": 0,
+     "added": 2
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 3251,
+     "title": "Interventional Bronchoscopy & Thoracoscopy",
+     "tiers": {
+      "removed": [
+       {
+        "label": "BTS member standard rate",
+        "amount": 175.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Delegate · BTS Members",
+        "amount": 520.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Delegate · Non-members",
+        "amount": 900.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3251,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3251,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3550,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3550,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 4182,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 6006,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 56,
+    "contract_flags.delete": 2,
+    "contract_flags.insert": 4,
+    "contract_flags.update": 6,
+    "other.insert": 1,
+    "other.update": 9,
+    "other.upsert": 25,
+    "pricing_tiers.delete": 3,
+    "pricing_tiers.insert": 3
+   }
+  },
+  {
+   "source_id": 127,
+   "source_name": "BSR Conferences, Courses and Webinars",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 12,
+    "unchanged": 11,
+    "written": 0,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 12,
+    "other.insert": 1,
+    "other.upsert": 8
+   }
+  },
+  {
+   "source_id": 128,
+   "source_name": "BAPM Meetings and Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 19,
+    "unchanged": 19,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 19,
+    "other.insert": 1,
+    "other.upsert": 4
+   }
+  },
+  {
+   "source_id": 129,
+   "source_name": "SBNS Event Calendar",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 20,
+    "unchanged": 15,
+    "written": 5,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 5,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "location_kept_fuller": 1,
+    "no_evidence": 1,
+    "replaced": 3
+   },
+   "field_counts": {
+    "venue_name": {
+     "removed": 0,
+     "replaced": 2,
+     "added": 0
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 4021,
+     "title": null,
+     "changes": [
+      {
+       "field": "venue_name",
+       "kind": "replaced",
+       "before": "Addenbrooke’s Hospital",
+       "after": "Addenbrooke’s Hospital, Cambridge",
+       "reasons": [
+        "replaced"
+       ]
+      }
+     ]
+    },
+    {
+     "conference_id": 4436,
+     "title": null,
+     "changes": [
+      {
+       "field": "venue_name",
+       "kind": "replaced",
+       "before": "The Imperial War Museum North, The Quays",
+       "after": "The Imperial War Museum North, The Quays, Manchester",
+       "reasons": [
+        "replaced"
+       ]
+      }
+     ]
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3291,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    },
+    {
+     "conference_id": 3291,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3300,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3300,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 6024,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 6024,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 28,
+    "contract_flags.delete": 3,
+    "contract_flags.insert": 2,
+    "contract_flags.update": 10,
+    "other.insert": 1,
+    "other.update": 3,
+    "other.upsert": 9
+   }
+  }
+ ],
+ "totals": {
+  "sources": 6,
+  "events_losing_all_tiers": 0,
+  "field_counts": {
+   "pricing_tiers": {
+    "removed": 1,
+    "replaced": 0,
+    "added": 2
+   },
+   "venue_name": {
+    "removed": 0,
+    "replaced": 2,
+    "added": 0
+   }
+  }
+ }
+}

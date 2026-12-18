@@ -1,0 +1,3412 @@
+{
+ "stamp": "20261218T172548Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 25,
+   "source_name": "Royal College of Physicians and Surgeons of Glasgow",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 87,
+    "unchanged": 40,
+    "written": 43,
+    "blocked": 4,
+    "failed": 0,
+    "deferred": 10,
+    "new_rows_refused": 0,
+    "quarantine_copies": 79,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 2,
+    "fee_not_ticket_section": 4,
+    "location_city_as_venue": 1,
+    "replaced": 4,
+    "replaced_by_contract": 59,
+    "specialty_fill_only": 9
+   },
+   "field_counts": {
+    "cpd_accredited": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "city": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "venue_name": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "region": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "country": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "event_format": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "start_date": {
+     "removed": 0,
+     "replaced": 1,
+     "added": 1
+    },
+    "end_date": {
+     "removed": 0,
+     "replaced": 1,
+     "added": 1
+    },
+    "abstract_open": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "is_sold_out": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "booking_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "organiser_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "schedule_type": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "archived": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "pricing_tiers": {
+     "removed": 59,
+     "replaced": 0,
+     "added": 61
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": -1,
+     "title": "GI Anastomosis Techniques Course",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "city",
+       "kind": "added",
+       "before": null,
+       "after": "Glasgow",
+       "reasons": []
+      },
+      {
+       "field": "venue_name",
+       "kind": "added",
+       "before": null,
+       "after": "Royal College of Physicians and Surgeons of Glasgow",
+       "reasons": []
+      },
+      {
+       "field": "region",
+       "kind": "added",
+       "before": null,
+       "after": "Scotland",
+       "reasons": []
+      },
+      {
+       "field": "country",
+       "kind": "added",
+       "before": null,
+       "after": "United Kingdom",
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "in_person",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-18",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-18",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://rcpsg.ac.uk/education/gi-anastomosis-techniques-course",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://rcpsg.ac.uk/education/gi-anastomosis-techniques-course",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ],
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "GI Anastomosis Techniques Course · Members · £225",
+        "amount": 225.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "GI Anastomosis Techniques Course · Non-members · £325",
+        "amount": 325.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1344,
+     "title": "The Clinical Learning Environment",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 65.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 105.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members · standard",
+        "amount": 65.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members · standard",
+        "amount": 105.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1346,
+     "title": "MRCS Part B Preparation Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 499.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 550.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £499 · Member · standard",
+        "amount": 499.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £550 · Non-member · standard",
+        "amount": 550.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1351,
+     "title": "Training the Clinical Trainer",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 395.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 495.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £395 · Member · standard",
+        "amount": 395.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £495 · Non-member · standard",
+        "amount": 495.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1353,
+     "title": "Royal College Advanced Certificate in Clinical Education",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 995.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 1200.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £995 · Member · Standard",
+        "amount": 995.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £1200 · Non-member · Standard",
+        "amount": 1200.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1354,
+     "title": "Focus on Neurology for PACES Candidates",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 99.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 140.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £99 · Member · standard",
+        "amount": 99.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £140 · Non-member · standard",
+        "amount": 140.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1358,
+     "title": null,
+     "changes": [
+      {
+       "field": "start_date",
+       "kind": "replaced",
+       "before": "2027-03-16",
+       "after": "2027-01-19",
+       "reasons": [
+        "replaced"
+       ]
+      },
+      {
+       "field": "end_date",
+       "kind": "replaced",
+       "before": "2027-03-16",
+       "after": "2027-05-26",
+       "reasons": [
+        "replaced"
+       ]
+      },
+      {
+       "field": "schedule_type",
+       "kind": "added",
+       "before": null,
+       "after": "sessions",
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": 1360,
+     "title": "Professional Development Certificate (PDC) in Travel Medicine",
+     "tiers": {
+      "removed": [
+       {
+        "label": "fees Medically qualified participant",
+        "amount": 1305.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-medically qualified participant",
+        "amount": 1097.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Medically qualified participant",
+        "amount": 1370.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-medically qualified participant",
+        "amount": 1150.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1367,
+     "title": "Developing the Clinical Trainer: Teaching Skills for Early Stage Trainees",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 110.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 180.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Member · Standard",
+        "amount": 110.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member · Standard",
+        "amount": 180.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1369,
+     "title": "MFDS Part 2 Preparation Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 240.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 295.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members · Standard",
+        "amount": 240.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members · Standard",
+        "amount": 295.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1371,
+     "title": "Endoscopic Ear Surgery Cadaver Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 1000.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 1100.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £1000 · Member · standard",
+        "amount": 1000.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £1100 · Non-member · standard",
+        "amount": 1100.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1375,
+     "title": "IMPACT",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 545.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 725.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Member · Standard",
+        "amount": 545.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member · Standard",
+        "amount": 725.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1377,
+     "title": "Emergency Head and Neck Surgery Cadaver Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 455.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 555.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £455 · Member · Standard",
+        "amount": 455.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £555 · Non-member · Standard",
+        "amount": 555.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1385,
+     "title": "Procedural Skills for Medical Trainees",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 200.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 250.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £200 · Member · standard",
+        "amount": 200.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £250 · Non-member · standard",
+        "amount": 250.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1403,
+     "title": "Advanced Surgery Cadaver Skills (ASiCS)",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 655.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 735.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Member · Member",
+        "amount": 655.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-Member · Non-Member",
+        "amount": 735.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1419,
+     "title": "Head and Neck Dissection Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 700.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 785.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Member: £700.00",
+        "amount": 700.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member: £785.00",
+        "amount": 785.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1426,
+     "title": "Principles of Casting for Orthopaedic Trainees Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 149.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 199.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £149.00 · Members · Standard",
+        "amount": 149.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £199.00 · Non-members · Standard",
+        "amount": 199.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1428,
+     "title": "Essentials of Local Anaesthesia in Podiatry",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 149.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 199.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £149 · Member · Standard",
+        "amount": 149.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £199 · Non-member · Standard",
+        "amount": 199.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1433,
+     "title": "Basic Orthopaedic Procedural Skills Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 149.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 199.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £149 · Member · standard",
+        "amount": 149.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £199 · Non-member · standard",
+        "amount": 199.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1455,
+     "title": "MRCS PART B OSCE Exam Preparation",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Standard",
+        "amount": 80.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "All of this content for just £80 · Digital learning resource · Standard",
+        "amount": 80.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1466,
+     "title": "RCPSG Postgraduate Diploma in Travel Medicine",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 4545.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 4545.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members · Postgraduate Diploma in Travel Medicine · Members",
+        "amount": 4545.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members · Postgraduate Diploma in Travel Medicine · Non-members",
+        "amount": 4545.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1754,
+     "title": "Ortho and Trauma ST Interview Preparation Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 95.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 145.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members · Standard",
+        "amount": 95.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members · Standard",
+        "amount": 145.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1756,
+     "title": "Urology ST3 Interview Preparation Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 95.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non Member",
+        "amount": 145.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members · Member · Standard",
+        "amount": 95.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non Members · Non Member · Standard",
+        "amount": 145.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1757,
+     "title": "General Surgery ST3 Interview Preparation Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 95.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 145.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members · standard",
+        "amount": 95.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members · standard",
+        "amount": 145.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 2093,
+     "title": "Advanced Ear Surgery Dissection Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 600.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 700.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members · Standard",
+        "amount": 600.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members · Standard",
+        "amount": 700.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3132,
+     "title": "Interactive Cardiology Conference",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 115.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 220.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Trainee",
+        "amount": 130.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "AHP",
+        "amount": 140.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Member: £115",
+        "amount": 115.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member: £220",
+        "amount": 220.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Trainee: £130",
+        "amount": 130.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "AHP: £140",
+        "amount": 140.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 4,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3723,
+     "title": "Scottish Bile Duct Stone MDT Summit",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 50.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non Member",
+        "amount": 70.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "AHP",
+        "amount": 60.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Trainee",
+        "amount": 55.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Member · £50 · standard",
+        "amount": 50.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non Member · £70 · standard",
+        "amount": 70.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "AHP · £60 · standard",
+        "amount": 60.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Trainees · £55 · standard",
+        "amount": 55.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 4,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3725,
+     "title": "Mentorship Training Programme",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 415.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 520.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £415.00 · Member · standard",
+        "amount": 415.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £520.00 · Non-member · standard",
+        "amount": 520.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4042,
+     "title": "Women in Health: The Power of Allyship",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 85.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 135.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £85 · Member · standard",
+        "amount": 85.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £135 · Non-member · standard",
+        "amount": 135.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4106,
+     "title": "Women in Health: The Power of Allyship",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 85.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 135.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Members £85 · Member · standard",
+        "amount": 85.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-members £135 · Non-member · standard",
+        "amount": 135.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 1397,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1424,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 1453,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 1462,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1755,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 2629,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 3130,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 3518,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 3723,
+     "field": "abstract_open",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.insert": 1,
+    "conferences.update": 159,
+    "contract_flags.delete": 3,
+    "contract_flags.insert": 6,
+    "contract_flags.update": 12,
+    "course_sessions.insert": 1,
+    "other.insert": 1,
+    "other.update": 31,
+    "other.upsert": 65,
+    "pricing_tiers.delete": 29,
+    "pricing_tiers.insert": 30
+   }
+  },
+  {
+   "source_id": 26,
+   "source_name": "Royal College of Pathologists",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 137,
+    "unchanged": 122,
+    "written": 15,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 28,
+    "new_rows_refused": 0,
+    "quarantine_copies": 46,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 31,
+    "location_kept_fuller": 3,
+    "replaced": 2,
+    "replaced_by_contract": 6,
+    "specialty_fill_only": 2,
+    "url_listing_page": 2
+   },
+   "field_counts": {
+    "cpd_points": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "cpd_accredited": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "city": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "venue_name": {
+     "removed": 0,
+     "replaced": 2,
+     "added": 2
+    },
+    "region": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "country": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "event_format": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "start_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "end_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "abstract_open": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "is_sold_out": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "booking_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "organiser_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "archived": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 2
+    },
+    "pricing_tiers": {
+     "removed": 3,
+     "replaced": 0,
+     "added": 2
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": -3,
+     "title": "Advances in Molecular Pathology",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 7,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": true,
+       "reasons": []
+      },
+      {
+       "field": "city",
+       "kind": "added",
+       "before": null,
+       "after": "London",
+       "reasons": []
+      },
+      {
+       "field": "venue_name",
+       "kind": "added",
+       "before": null,
+       "after": "10 Union Street",
+       "reasons": []
+      },
+      {
+       "field": "region",
+       "kind": "added",
+       "before": null,
+       "after": "London",
+       "reasons": []
+      },
+      {
+       "field": "country",
+       "kind": "added",
+       "before": null,
+       "after": "United Kingdom",
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "in_person",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-03-02",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-03-02",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.rcpath.org/event/advances-in-molecular-pathology.html",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.rcpath.org/event/advances-in-molecular-pathology.html",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": -2,
+     "title": "Basics of Molecular Pathology Study Day",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 7,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": true,
+       "reasons": []
+      },
+      {
+       "field": "city",
+       "kind": "added",
+       "before": null,
+       "after": "London",
+       "reasons": []
+      },
+      {
+       "field": "venue_name",
+       "kind": "added",
+       "before": null,
+       "after": "10 Union Street",
+       "reasons": []
+      },
+      {
+       "field": "region",
+       "kind": "added",
+       "before": null,
+       "after": "London",
+       "reasons": []
+      },
+      {
+       "field": "country",
+       "kind": "added",
+       "before": null,
+       "after": "United Kingdom",
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "in_person",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-03-01",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-03-01",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.rcpath.org/event/basics-of-molecular-pathology-study-day.html",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.rcpath.org/event/basics-of-molecular-pathology-study-day.html",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": 1325,
+     "title": "Pathology Study Day",
+     "changes": [
+      {
+       "field": "venue_name",
+       "kind": "replaced",
+       "before": "The Christie NHS FT , Education Centre (Dept 17), Wilmslow Road, Manchester, M20 4BX, United Kingdom Also of Interest 21st Annual Sickle Cell & Thalassaemia Conference 07 October 2026 London UK Comple",
+       "after": "The Christie NHS FT , Education Centre (Dept 17), Wilmslow Road",
+       "reasons": [
+        "replaced"
+       ]
+      }
+     ]
+    },
+    {
+     "conference_id": 4183,
+     "title": "Haematological Malignancy Diagnostic Service (HMDS) Course",
+     "changes": [
+      {
+       "field": "venue_name",
+       "kind": "replaced",
+       "before": "King's College London",
+       "after": "King's College",
+       "reasons": [
+        "replaced"
+       ]
+      }
+     ]
+    },
+    {
+     "conference_id": 5986,
+     "title": "52nd Topics in Infection",
+     "tiers": {
+      "removed": [
+       {
+        "label": "RSTMH members · General",
+        "amount": 130.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "RSTMH members · Early Career and Retired",
+        "amount": 100.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "RSTMH members · Student and Lifetime",
+        "amount": 90.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [],
+      "before_count": 6,
+      "after_count": 3,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 6029,
+     "title": "Post ASH Highlights for Scotland",
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "Post ASH Highlights for Scotland · Consultant · £50 + VAT",
+        "amount": 60.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Post ASH Highlights for Scotland · Resident Doctor, Nurse, AHP · £35 + VAT",
+        "amount": 42.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 1325,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 2877,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4183,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 4227,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 4509,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4579,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 5984,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    },
+    {
+     "conference_id": 5985,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.insert": 2,
+    "conferences.update": 154,
+    "contract_flags.delete": 1,
+    "contract_flags.insert": 1,
+    "contract_flags.update": 6,
+    "other.insert": 1,
+    "other.update": 9,
+    "other.upsert": 52,
+    "pricing_tiers.delete": 1,
+    "pricing_tiers.insert": 2
+   }
+  },
+  {
+   "source_id": 27,
+   "source_name": "Royal College of Psychiatrists",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 110,
+    "unchanged": 94,
+    "written": 9,
+    "blocked": 0,
+    "failed": 7,
+    "deferred": 52,
+    "new_rows_refused": 0,
+    "quarantine_copies": 44,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "grid_label_conflict": 10,
+    "normaliser_refused": 1,
+    "replaced": 2,
+    "replaced_by_contract": 29,
+    "specialty_fill_only": 2
+   },
+   "field_counts": {
+    "cpd_points": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "cpd_accredited": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "event_format": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "start_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "end_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "abstract_open": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "is_sold_out": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "booking_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "organiser_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "archived": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "pricing_tiers": {
+     "removed": 21,
+     "replaced": 0,
+     "added": 39
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": -4,
+     "title": "Medico-Legal Teaching for Residents in Forensic Psychiatry: Fitness to plead",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 3,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": true,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-25",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-25",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/02/25/default-calendar/medico-legal-teaching-for-residents-in-forensic-psychiatry--fitness-to-plead",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/02/25/default-calendar/medico-legal-teaching-for-residents-in-forensic-psychiatry--fitness-to-plead",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ],
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "Non-Member Fee",
+        "amount": 98.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Consultant Member Fee",
+        "amount": 74.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Residents in Higher Training Member Fee",
+        "amount": 56.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "SAS Psychiatrist Member Fee",
+        "amount": 56.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Subsidised/Retired Member Fee",
+        "amount": 56.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Residents in Core Training Member Fee",
+        "amount": 38.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Student and Foundation Doctor Associate Fee",
+        "amount": 38.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Allied Healthcare Professional Fee",
+        "amount": 38.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 8,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1432,
+     "title": "Faculty of Forensic Psychiatry Conference 2027",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Medical Student/Foundation Doctor associate fee · Wed",
+        "amount": 265.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Medical Student/Foundation Doctor associate fee · Thur",
+        "amount": 265.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Medical Student/Foundation Doctor associate fee · Fri half day",
+        "amount": 240.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Medical Student/Foundation Doctor associate fee · Whole conference",
+        "amount": 470.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Resident in Core Training Fee · Wed",
+        "amount": 265.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Resident in Core Training Fee · Thur",
+        "amount": 265.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Resident in Core Training Fee · Fri half day",
+        "amount": 240.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Resident in Core Training Fee · Whole conference",
+        "amount": 490.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Resident in Higher Training/Subsidised/SAS Fee · Wed",
+        "amount": 385.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Resident in Higher Training/Subsidised/SAS Fee · Thur",
+        "amount": 385.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Resident in Higher Training/Subsidised/SAS Fee · Fri half day",
+        "amount": 345.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Resident in Higher Training/Subsidised/SAS Fee · Whole conference",
+        "amount": 590.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Consultant Member Fee · Wed",
+        "amount": 415.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Consultant Member Fee · Thur",
+        "amount": 415.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Consultant Member Fee · Fri half day",
+        "amount": 375.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Consultant Member Fee · Whole conference",
+        "amount": 640.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member Fee · Wed",
+        "amount": 470.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member Fee · Thur",
+        "amount": 470.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member Fee · Fri half day",
+        "amount": 420.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-Member Fee · Whole conference",
+        "amount": 690.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Medical Student/Foundation Doctor associate fee · Student · Whole conference",
+        "amount": 470.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Medical Student/Foundation Doctor associate fee · Student · Wed",
+        "amount": 265.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Medical Student/Foundation Doctor associate fee · Student · Thur",
+        "amount": 265.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Medical Student/Foundation Doctor associate fee · Student · Fri half day",
+        "amount": 240.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Resident in Core Training Fee · Trainee · Whole conference",
+        "amount": 490.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Resident in Core Training Fee · Trainee · Wed",
+        "amount": 265.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Resident in Core Training Fee · Trainee · Thur",
+        "amount": 265.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Resident in Core Training Fee · Trainee · Fri half day",
+        "amount": 240.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Resident in Higher Training/Subsidised/SAS Fee · Trainee · Whole conference",
+        "amount": 590.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Resident in Higher Training/Subsidised/SAS Fee · Trainee · Wed",
+        "amount": 385.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Resident in Higher Training/Subsidised/SAS Fee · Trainee · Thur",
+        "amount": 385.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Resident in Higher Training/Subsidised/SAS Fee · Trainee · Fri half day",
+        "amount": 345.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Consultant Member Fee · Member · Whole conference",
+        "amount": 640.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Consultant Member Fee · Member · Wed",
+        "amount": 415.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Consultant Member Fee · Member · Thur",
+        "amount": 415.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Consultant Member Fee · Member · Fri half day",
+        "amount": 375.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-Member Fee · Non-member · Whole conference",
+        "amount": 690.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-Member Fee · Non-member · Wed",
+        "amount": 470.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-Member Fee · Non-member · Thur",
+        "amount": 470.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-Member Fee · Non-member · Fri half day",
+        "amount": 420.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 20,
+      "after_count": 20,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1441,
+     "title": "Faculty of Liaison Psychiatry Annual Conference 2027",
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "Non-Member one day early discounted rate",
+        "amount": 220.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-Member whole conference early discounted rate",
+        "amount": 595.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Consultant one day early discounted rate",
+        "amount": 200.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Consultant whole conference early discounted rate",
+        "amount": 540.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Resident in Core Training/Subsidised/Retired one day early discounted rate",
+        "amount": 110.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Resident in Core Training/Subsidised/Retired whole conference early discounted rate",
+        "amount": 300.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Resident in Higher Training/SAS Psychiatrist one day early discounted rate",
+        "amount": 150.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Resident in Higher Training/SAS Psychiatrist whole conference early discounted rate",
+        "amount": 405.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Student and FY Doctor one day early discounted rate",
+        "amount": 67.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Student and FY Doctor whole conference early discounted rate",
+        "amount": 150.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 10,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 5988,
+     "title": "EPSIG Trainee Engagement Event 2027 - Evolutionary Psychiatry: From Theory to Pr",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Non-Member",
+        "amount": 70.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Non-Member",
+        "amount": 65.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 1432,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1432,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1436,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "map_grid_refused",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1752,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.insert": 1,
+    "conferences.update": 124,
+    "contract_flags.update": 5,
+    "other.insert": 1,
+    "other.update": 6,
+    "other.upsert": 53,
+    "pricing_tiers.delete": 4,
+    "pricing_tiers.insert": 6
+   }
+  },
+  {
+   "source_id": 28,
+   "source_name": "Royal College of Surgeons of Edinburgh",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 93,
+    "unchanged": 28,
+    "written": 36,
+    "blocked": 0,
+    "failed": 29,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 47,
+    "flags": 1
+   },
+   "flags": [
+    "29/93 = 31% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {
+    "fee_label_not_ticket": 1,
+    "fee_no_evidence": 15,
+    "no_evidence": 2,
+    "normaliser_refused": 1,
+    "replaced_by_contract": 20,
+    "specialty_fill_only": 8
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 13,
+     "replaced": 0,
+     "added": 9
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 1469,
+     "title": "Basic Skills in Paediatric Surgery",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Course Fee: &nbsp;",
+        "amount": 325.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Course Fee",
+        "amount": 325.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1470,
+     "title": "Course Details - Basic Surgical Skills",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Course Fee for RCSEd Members/Affiliates: &nbsp; .00",
+        "amount": 527.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Course Fee for RCSEd Members/Affiliates: .00",
+        "amount": 527.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1491,
+     "title": "Informed Consent: Sharing the Decision (ICONS)",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Course Fee (Trainee): &nbsp; - Available on request- please contact [email]",
+        "amount": 150.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Course Fee (Trainee): - Available on request- please contact [email]",
+        "amount": 150.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 5,
+      "after_count": 5,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1505,
+     "title": "Preparation Course for the Tri-Collegiate Membership in Special Care Dentistry E",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Course Fee: &nbsp; (flat rate)",
+        "amount": 45.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Course Fee: (flat rate)",
+        "amount": 45.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1512,
+     "title": "RCSEd Mentor Development Programme",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Member",
+        "amount": 358.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member",
+        "amount": 65.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member",
+        "amount": 160.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member",
+        "amount": 230.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member",
+        "amount": 118.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Course fee · No charge to attend",
+        "amount": 0.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 5,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1516,
+     "title": "So You Want to be a Vascular Surgeon?",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Course fee · From",
+        "amount": 10.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Student · Standard",
+        "amount": 10.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1529,
+     "title": "The International Edinburgh MRCS OSCE Preparation Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Costs begin for this course at and may vary on location",
+        "amount": 350.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "MRCS OSCE Preparation Course · Delegates · From £350.00",
+        "amount": 350.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 1531,
+     "title": "Training the Trainers: Trainer Development Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Course Fee for RCSEd Member/Fellow&nbsp;",
+        "amount": 446.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Course Fee for RCSEd Member/Fellow",
+        "amount": 446.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3646,
+     "title": "Course Details - Oncoplastic Breast Surgery Course (Ajman University UAE)",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Course fee · From",
+        "amount": 0.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Oncoplastic Breast Surgery Course · Delegate · Standard · From ££1115.00",
+        "amount": 1115.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 1447,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1447,
+     "field": "event_format",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1447,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1468,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1469,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1470,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1471,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1483,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1484,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1486,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1486,
+     "field": "event_format",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1486,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1489,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1489,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1490,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1490,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1494,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1494,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1496,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1497,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1501,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1501,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1515,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1516,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1518,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1522,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1522,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1525,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1526,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1528,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 1528,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1529,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1531,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1932,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1932,
+     "field": "event_format",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1932,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 2617,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2618,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2618,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 2619,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2619,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 2619,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2620,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 2620,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2621,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 2621,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3641,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3641,
+     "field": "event_format",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3641,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 3644,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "map_ai_fewer"
+     ]
+    },
+    {
+     "conference_id": 4065,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 167,
+    "contract_flags.delete": 2,
+    "contract_flags.insert": 15,
+    "contract_flags.update": 51,
+    "other.insert": 1,
+    "other.update": 30,
+    "other.upsert": 49,
+    "pricing_tiers.delete": 9,
+    "pricing_tiers.insert": 9
+   }
+  },
+  {
+   "source_id": 29,
+   "source_name": "Resuscitation Council UK (Courses)",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 22,
+    "unchanged": 22,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 22,
+    "other.insert": 1,
+    "other.upsert": 22
+   }
+  },
+  {
+   "source_id": 34,
+   "source_name": "FOM Conferences & Events",
+   "status": "success",
+   "error": "listing verified empty: FOM listing page shows no upcoming events",
+   "summary": {
+    "read": 0,
+    "unchanged": 0,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "other.insert": 1
+   }
+  },
+  {
+   "source_id": 38,
+   "source_name": "ASGBI",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 3,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 2,
+    "deferred": 1,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "4/3 = 133% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 5,
+    "other.insert": 1,
+    "other.update": 1
+   }
+  },
+  {
+   "source_id": 39,
+   "source_name": "College of Sexual and Reproductive Healthcare (CoSRH)",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 5,
+    "unchanged": 2,
+    "written": 3,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 6,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "replaced_by_contract": 4,
+    "specialty_fill_only": 2
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 4,
+     "replaced": 0,
+     "added": 4
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 4349,
+     "title": "DCSRH Assessment Half Day Virtual",
+     "tiers": {
+      "removed": [
+       {
+        "label": "CoSRH members",
+        "amount": 353.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-members",
+        "amount": 353.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Pricing · CoSRH members",
+        "amount": 353.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Pricing · Non-members",
+        "amount": 353.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4618,
+     "title": "DCSRH Assessment Half Day Virtual",
+     "tiers": {
+      "removed": [
+       {
+        "label": "CoSRH members",
+        "amount": 353.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-members",
+        "amount": 353.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Pricing · CoSRH members",
+        "amount": 353.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Pricing · Non-members",
+        "amount": 353.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 10,
+    "contract_flags.update": 1,
+    "other.insert": 1,
+    "other.update": 3,
+    "other.upsert": 5,
+    "pricing_tiers.delete": 2,
+    "pricing_tiers.insert": 2
+   }
+  },
+  {
+   "source_id": 43,
+   "source_name": "International AIDS Society (IAS) Conferences",
+   "status": "blocked",
+   "error": "blocked by anti-bot challenge (https://www.iasociety.org); No event cards extracted from listing",
+   "summary": {
+    "read": 0,
+    "unchanged": 0,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "run status 'blocked'"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "other.insert": 1
+   }
+  },
+  {
+   "source_id": 45,
+   "source_name": "MDU Learn and Develop",
+   "status": "failed",
+   "error": "No event cards extracted from listing",
+   "summary": {
+    "read": 0,
+    "unchanged": 0,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "run status 'failed'"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "other.insert": 1
+   }
+  }
+ ],
+ "totals": {
+  "sources": 10,
+  "events_losing_all_tiers": 0,
+  "field_counts": {
+   "abstract_open": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 4
+   },
+   "archived": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 4
+   },
+   "booking_url": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 4
+   },
+   "city": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 3
+   },
+   "country": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 3
+   },
+   "cpd_accredited": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 4
+   },
+   "cpd_points": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 3
+   },
+   "end_date": {
+    "removed": 0,
+    "replaced": 1,
+    "added": 4
+   },
+   "event_format": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 4
+   },
+   "is_sold_out": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 4
+   },
+   "organiser_url": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 4
+   },
+   "pricing_tiers": {
+    "removed": 100,
+    "replaced": 0,
+    "added": 115
+   },
+   "region": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 3
+   },
+   "schedule_type": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   },
+   "start_date": {
+    "removed": 0,
+    "replaced": 1,
+    "added": 4
+   },
+   "venue_name": {
+    "removed": 0,
+    "replaced": 2,
+    "added": 3
+   }
+  }
+ }
+}

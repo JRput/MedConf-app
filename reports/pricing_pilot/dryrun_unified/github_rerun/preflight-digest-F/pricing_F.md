@@ -1,0 +1,39 @@
+# Pricing dry run
+
+Run 20261218T170814Z on branch `pricing/dryrun-unified` (3645829). Read-only: nothing was written to MedConf.
+Pricing switches used: new method saves for none; compare only for none.
+
+Fill the last column of each event table after opening the organiser's page: **better**, **same** or **worse** than what MedConf shows now. The change goes live only if nothing is worse.
+
+| Source | Live events | Events read | With a price now | With a price on the branch | Events whose prices change | Prices added | Prices removed | New events (with a price) | Stored prices kept unconfirmed | Other fields changed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BAETS Events (46) | 3 | 5 | 2 | 2 | 0 | 0 | 0 | 0 (0) | 0 | none |
+| AANS Events (47) | 7 | 10 | 0 | 0 | 0 | 0 | 0 | 0 (0) | 0 | none |
+| AAGL Events (48) | 6 | 7 | 1 | 1 | 0 | 0 | 0 | 0 (0) | 0 | none |
+| ESP Events (49) | 7 | 20 | 4 | 4 | 4 | 8 | 16 | 0 (0) | 1 | none |
+| EAU (European Association of Urology) Events (50) | 31 | 87 | 11 | 11 | 9 | 36 | 36 | 0 (0) | 2 | none |
+| EANM Calendar of Events (51) | 42 | 51 | 4 | 4 | 0 | 0 | 0 | 0 (0) | 5 | abstract_deadline 1, abstract_evidence_identity 1, abstract_evidence_url 1, abstract_open 1 |
+| SCCM Conference Calendar (52) | 82 | 86 | 7 | 7 | 0 | 0 | 0 | 6 (0) | 4 | abstract_open 6, archived 6, booking_url 7, conference_name 6, cpd_accredited 6, end_date 6, event_format 6, event_type 6, is_flagship 6, is_non_clinical 6, is_on_demand 6, is_sold_out 6, organiser_name 6, organiser_url 7, source_id 6, source_url 6, specialty 6, start_date 6, start_time 6 |
+
+## ESP Events (49)
+
+| Event | MedConf now | After the change | Organiser page |
+|---|---|---|---|
+| EScoP Course on Lung and Thymic Pathology [4328] | Registration Fees · ESP Members* (course programme only): EUR 400.00<br>Registration Fees · ESP Members* (incl. networking dinner): EUR 435.00<br>Registration Fees · Non-Members (course programme only): EUR 440.00<br>Registration Fees · Non-Members (incl. networking dinner): EUR 485.00 | What is included in the fees? · ESP Members* (course programme only): EUR 400.00<br>What is included in the fees? · Non-Members (course programme only): EUR 440.00 | |
+| EScoP Course on Neuroendocrine Pathology [4330] | Registration Fees · ESP Members* (course programme only): EUR 400.00<br>Registration Fees · ESP Members* (incl. networking dinner): EUR 435.00<br>Registration Fees · Non-Members (course programme only): EUR 440.00<br>Registration Fees · Non-Members (incl. networking dinner): EUR 485.00 | What is included in the fees? · ESP Members* (course programme only): EUR 400.00<br>What is included in the fees? · Non-Members (course programme only): EUR 440.00 | |
+| EScoP Course on Uropathology [4331] | Registration Fees · ESP Members* (course programme only): EUR 360.00<br>Registration Fees · ESP Members* (incl. networking dinner): EUR 400.00<br>Registration Fees · Non-Members (course programme only): EUR 410.00<br>Registration Fees · Non-Members (incl. networking dinner): EUR 460.00 | What is included in the fees? · ESP Members* (course programme only): EUR 400.00<br>What is included in the fees? · Non-Members (course programme only): EUR 440.00 | |
+| EScoP Course on Liver and Pancreas Pathology [4334] | Registration Fees · ESP Members* (course programme only): EUR 400.00<br>Registration Fees · ESP Members* (incl. networking dinner): EUR 435.00<br>Registration Fees · Non-Members (course programme only): EUR 440.00<br>Registration Fees · Non-Members (incl. networking dinner): EUR 485.00 | What is included in the fees? · ESP Members* (course programme only): EUR 400.00<br>What is included in the fees? · Non-Members (course programme only): EUR 440.00 | |
+
+## EAU (European Association of Urology) Events (50)
+
+| Event | MedConf now | After the change | Organiser page |
+|---|---|---|---|
+| EAU Talent Incubator Programme - Leadership & Communication [2215] | Registration · Resident · EAU Member: EUR 375.00<br>Registration · Resident · Non-EAU Member: EUR 480.00<br>Registration · Urologist · EAU Member: EUR 640.00<br>Registration · Urologist · Non-EAU Member: EUR 805.00 | Resident · EAU Member: EUR 375.00<br>Resident · Non-EAU Member: EUR 480.00<br>Urologist · EAU Member: EUR 640.00<br>Urologist · Non-EAU Member: EUR 805.00 | |
+| Masterclass on Metabolics in stone disease [2219] | Registration · Residents · EAU Member: EUR 110.00<br>Registration · Residents · Non-EAU Member: EUR 270.00<br>Registration · Urologist · EAU Member: EUR 160.00<br>Registration · Urologist · Non-EAU Member: EUR 400.00 | Residents · EAU Member: EUR 110.00<br>Residents · Non-EAU Member: EUR 270.00<br>Urologist · EAU Member: EUR 160.00<br>Urologist · Non-EAU Member: EUR 400.00 | |
+| Masterclass on Non-muscle-invasive bladder cancer [2220] | Registration · Residents · EAU Member: EUR 110.00<br>Registration · Residents · Non-EAU Member: EUR 270.00<br>Registration · Urologist · EAU Member: EUR 160.00<br>Registration · Urologist · Non-EAU Member: EUR 400.00 | Residents · EAU Member: EUR 110.00<br>Residents · Non-EAU Member: EUR 270.00<br>Urologist · EAU Member: EUR 160.00<br>Urologist · Non-EAU Member: EUR 400.00 | |
+| Masterclass on Muscle-invasive bladder cancer [2223] | Registration · Residents · EAU Member: EUR 110.00<br>Registration · Residents · Non-EAU Member: EUR 270.00<br>Registration · Urologist · EAU Member: EUR 160.00<br>Registration · Urologist · Non-EAU Member: EUR 400.00 | Residents · EAU Member: EUR 110.00<br>Residents · Non-EAU Member: EUR 270.00<br>Urologist · EAU Member: EUR 160.00<br>Urologist · Non-EAU Member: EUR 400.00 | |
+| EAU Talent Incubator Programme - Effective Performance & Personal Success [2224] | Registration · Resident · EAU Member: EUR 375.00<br>Registration · Resident · Non-EAU Member: EUR 480.00<br>Registration · Urologist · EAU Member: EUR 640.00<br>Registration · Urologist · Non-EAU Member: EUR 805.00 | Resident · EAU Member: EUR 375.00<br>Resident · Non-EAU Member: EUR 480.00<br>Urologist · EAU Member: EUR 640.00<br>Urologist · Non-EAU Member: EUR 805.00 | |
+| Masterclass on Operative management of benign prostatic obstruction [2225] | Registration · Residents · EAU Member: EUR 110.00<br>Registration · Residents · Non-EAU Member: EUR 270.00<br>Registration · Urologists · EAU Member: EUR 160.00<br>Registration · Urologists · Non-EAU Member: EUR 400.00 | Residents · EAU Member: EUR 110.00<br>Residents · Non-EAU Member: EUR 270.00<br>Urologists · EAU Member: EUR 160.00<br>Urologists · Non-EAU Member: EUR 400.00 | |
+| EAU Talent Incubator Programme - New technology & RWE [2227] | Registration · Resident · EAU Member: EUR 365.00<br>Registration · Resident · Non-EAU Member: EUR 465.00<br>Registration · Urologist · EAU Member: EUR 620.00<br>Registration · Urologist · Non-EAU Member: EUR 780.00 | Resident · EAU Member: EUR 365.00<br>Resident · Non-EAU Member: EUR 465.00<br>Urologist · EAU Member: EUR 620.00<br>Urologist · Non-EAU Member: EUR 780.00 | |
+| Masterclass on Urolithiasis [2615] | Registration · Residents · EAU Member: EUR 110.00<br>Registration · Residents · Non-EAU Member: EUR 270.00<br>Registration · Urologists · EAU Member: EUR 160.00<br>Registration · Urologists · Non-EAU Member: EUR 400.00 | Residents · EAU Member: EUR 110.00<br>Residents · Non-EAU Member: EUR 270.00<br>Urologists · EAU Member: EUR 160.00<br>Urologists · Non-EAU Member: EUR 400.00 | |
+| Masterclass on Prostate biopsy [3601] | Registration · Residents · EAU Member: EUR 110.00<br>Registration · Residents · Non-EAU Member: EUR 270.00<br>Registration · Urologists · EAU Member: EUR 160.00<br>Registration · Urologists · Non-EAU Member: EUR 400.00 | Residents · EAU Member: EUR 110.00<br>Residents · Non-EAU Member: EUR 270.00<br>Urologists · EAU Member: EUR 160.00<br>Urologists · Non-EAU Member: EUR 400.00 | |

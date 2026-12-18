@@ -1,0 +1,237 @@
+{
+ "stamp": "20261218T170359Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 148,
+   "source_name": "AMWC (Aesthetic & Anti-Aging Medicine World Congress)",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 0,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 2,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 2
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3809,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3809,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 2,
+    "contract_flags.update": 2,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 149,
+   "source_name": "BAD Annual Meeting",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 150,
+   "source_name": "BSPED Annual Meeting",
+   "status": "blocked",
+   "error": "blocked by anti-bot challenge (https://www.bsped.org.uk/meetings/forthcoming-meetings/); No event cards extracted from listing",
+   "summary": {
+    "read": 0,
+    "unchanged": 0,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "run status 'blocked'"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "other.insert": 1
+   }
+  },
+  {
+   "source_id": 151,
+   "source_name": "Digital Health Rewired",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 152,
+   "source_name": "ACR Convergence",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 153,
+   "source_name": "ATS International Conference",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.update": 1
+   }
+  },
+  {
+   "source_id": 154,
+   "source_name": "EULAR European Congress of Rheumatology",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 0,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 14,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 14
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3815,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3815,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 2,
+    "contract_flags.update": 2,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  }
+ ],
+ "totals": {
+  "sources": 7,
+  "events_losing_all_tiers": 0,
+  "field_counts": {}
+ }
+}

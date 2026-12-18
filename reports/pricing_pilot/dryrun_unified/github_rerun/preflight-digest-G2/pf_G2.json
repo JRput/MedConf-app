@@ -1,0 +1,551 @@
+{
+ "stamp": "20261218T170828Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 67,
+   "source_name": "ESICM Congresses and Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 7,
+    "unchanged": 6,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 6,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "grid_label_conflict": 6
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2765,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2765,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "map_grid_refused",
+      "map_ai_fewer"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 8,
+    "contract_flags.update": 2,
+    "other.insert": 1,
+    "other.upsert": 6
+   }
+  },
+  {
+   "source_id": 68,
+   "source_name": "APM Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 8,
+    "unchanged": 6,
+    "written": 2,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 3,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "location_notice_value": 1,
+    "re-read_of_2774:_page_dates_it_2027-12-08": 1,
+    "replaced": 1
+   },
+   "field_counts": {
+    "cpd_points": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "cpd_accredited": {
+     "removed": 0,
+     "replaced": 1,
+     "added": 0
+    },
+    "archived": {
+     "removed": 0,
+     "replaced": 1,
+     "added": 0
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 2774,
+     "title": "Stuck for ideas? A practical guide to introducing new therapeutic options",
+     "changes": [
+      {
+       "field": "archived",
+       "kind": "replaced",
+       "before": true,
+       "after": false,
+       "reasons": [
+        "re-read_of_2774:_page_dates_it_2027-12-08"
+       ]
+      }
+     ]
+    },
+    {
+     "conference_id": 2775,
+     "title": null,
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 8,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "replaced",
+       "before": false,
+       "after": true,
+       "reasons": [
+        "replaced"
+       ]
+      }
+     ]
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2774,
+     "field": "cpd_accredited",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 2774,
+     "field": "cpd_points",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 13,
+    "contract_flags.update": 2,
+    "other.insert": 1,
+    "other.upsert": 4
+   }
+  },
+  {
+   "source_id": 70,
+   "source_name": "EUSEM courses & events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 5,
+    "unchanged": 5,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 5,
+    "other.insert": 1,
+    "other.upsert": 4
+   }
+  },
+  {
+   "source_id": 71,
+   "source_name": "Derma Medical courses",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 14,
+    "unchanged": 11,
+    "written": 3,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 75,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "replaced": 75
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 20,
+    "course_sessions.delete": 3,
+    "course_sessions.insert": 3,
+    "other.insert": 1,
+    "other.upsert": 13
+   }
+  },
+  {
+   "source_id": 73,
+   "source_name": "BIA infection events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 13,
+    "unchanged": 12,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 2,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 2
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3704,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 14,
+    "contract_flags.update": 1,
+    "other.insert": 1,
+    "other.upsert": 6
+   }
+  },
+  {
+   "source_id": 74,
+   "source_name": "SAM events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 57,
+    "unchanged": 43,
+    "written": 14,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 8,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "replaced_by_contract": 8
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 8,
+     "replaced": 0,
+     "added": 9
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 4270,
+     "title": "GM POCUS Ultrasound Course, 22-24 March 2027, Manchester",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Cost · per course",
+        "amount": 200.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Cost · all 3",
+        "amount": 500.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "GM POCUS Ultrasound Course · Delegate · £200 per course",
+        "amount": 200.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "GM POCUS Ultrasound Course · Delegate · £500 for all 3",
+        "amount": 500.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4351,
+     "title": "SAM Ultrasound Course, 5 May 2027, Liverpool",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Cost · SAM Members",
+        "amount": 100.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Cost · non-SAM members",
+        "amount": 200.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "SAM Members",
+        "amount": 100.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "non-SAM members",
+        "amount": 200.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4606,
+     "title": "Focused Heart and Lung Ultrasound Course, 22 February 2027, Peterborough",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Focused Heart and Lung Ultrasound Course · Clinician · Standard",
+        "amount": 350.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Focused Heart and Lung Ultrasound Course · Clinician · £350",
+        "amount": 350.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4607,
+     "title": "BSE-endorsed Level 1 Echocardiography Course, 10 April 2027, Peterborough",
+     "tiers": {
+      "removed": [
+       {
+        "label": "BSE-endorsed Level 1 Echocardiography Course · Clinicians · £450 · early",
+        "amount": 450.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "BSE-endorsed Level 1 Echocardiography Course · Clinicians · £500 · standard",
+        "amount": 500.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "BSE-endorsed Level 1 Echocardiography Course · Delegate · Early",
+        "amount": 450.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "BSE-endorsed Level 1 Echocardiography Course · Delegate · Standard",
+        "amount": 500.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 5983,
+     "title": "FAMUS & FUSIC Courses, 3 & 4 April 2027, Lancashire",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Cost · signing up for both courses",
+        "amount": 600.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "FAMUS Course · Delegate · £350",
+        "amount": 350.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "FAMUS & FUSIC Courses · Delegate · £600",
+        "amount": 600.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 2869,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 3892,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set"
+     ]
+    },
+    {
+     "conference_id": 4080,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set"
+     ]
+    },
+    {
+     "conference_id": 4081,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set"
+     ]
+    },
+    {
+     "conference_id": 4082,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set"
+     ]
+    },
+    {
+     "conference_id": 4083,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set"
+     ]
+    },
+    {
+     "conference_id": 4103,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set"
+     ]
+    },
+    {
+     "conference_id": 4271,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set"
+     ]
+    },
+    {
+     "conference_id": 4295,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 76,
+    "contract_flags.update": 9,
+    "other.insert": 1,
+    "other.update": 19,
+    "other.upsert": 8,
+    "pricing_tiers.delete": 5,
+    "pricing_tiers.insert": 5
+   }
+  }
+ ],
+ "totals": {
+  "sources": 6,
+  "events_losing_all_tiers": 0,
+  "field_counts": {
+   "archived": {
+    "removed": 0,
+    "replaced": 1,
+    "added": 0
+   },
+   "cpd_accredited": {
+    "removed": 0,
+    "replaced": 1,
+    "added": 0
+   },
+   "cpd_points": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   },
+   "pricing_tiers": {
+    "removed": 8,
+    "replaced": 0,
+    "added": 9
+   }
+  }
+ }
+}

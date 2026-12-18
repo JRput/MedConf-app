@@ -1,0 +1,513 @@
+{
+ "stamp": "20261218T161934Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 18,
+   "source_name": "AACR Meetings & Workshops",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 51,
+    "unchanged": 46,
+    "written": 1,
+    "blocked": 0,
+    "failed": 4,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 1575,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read",
+      "evidence_page_not_read"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 56,
+    "contract_flags.update": 1,
+    "other.insert": 1,
+    "other.update": 14,
+    "other.upsert": 26
+   }
+  },
+  {
+   "source_id": 4,
+   "source_name": "Royal College of Physicians",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 154,
+    "unchanged": 124,
+    "written": 13,
+    "blocked": 0,
+    "failed": 17,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 1,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "specialty_fill_only": 1
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 6
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 5971,
+     "title": "Call the medical registrar 2027 - online",
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "RCP subscribing members (resident doctors )",
+        "amount": 30.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "RCP subscribing member and fellows (consultant/SAS doctor)",
+        "amount": 40.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-subscribing resident doctor or equivalent grade",
+        "amount": 80.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Standard non-member (consultant/SAS doctor)",
+        "amount": 140.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "RCP subscribing member · Non-subscribing resident doctor or equivalent grade · Free",
+        "amount": 60.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "RCP subscribing member · Non-subscribing consultant / SAS doctor / allied healthcare practitioner · Free",
+        "amount": 120.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 6,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 5971,
+     "field": "cpd_accredited",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 185,
+    "contract_flags.update": 2,
+    "other.insert": 1,
+    "other.update": 17,
+    "other.upsert": 63,
+    "pricing_tiers.insert": 1
+   }
+  },
+  {
+   "source_id": 5,
+   "source_name": "Royal College of Surgeons (Courses)",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 56,
+    "unchanged": 48,
+    "written": 2,
+    "blocked": 0,
+    "failed": 6,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 86,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "location_marker_venue": 1,
+    "replaced": 63,
+    "replaced_by_contract": 2,
+    "session_replaced": 20
+   },
+   "field_counts": {
+    "venue_name": {
+     "removed": 1,
+     "replaced": 0,
+     "added": 0
+    },
+    "pricing_tiers": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 21
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 502,
+     "title": "Advanced Trauma Life Support (ATLS) Provider course 11E",
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "Full price",
+        "amount": 1075.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 925.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 900.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 1050.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 950.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 800.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 700.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 740.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 795.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 770.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 865.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 755.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 880.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 850.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 750.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full price",
+        "amount": 999.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Fellow",
+        "amount": 899.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Affiliate",
+        "amount": 899.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Faculty",
+        "amount": 899.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "STM",
+        "amount": 899.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 20,
+      "after_count": 40,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 536,
+     "title": "Practice MRCS OSCE - Pathology course 02E",
+     "changes": [
+      {
+       "field": "venue_name",
+       "kind": "removed",
+       "before": "Virtual - online meeting London",
+       "after": null,
+       "reasons": [
+        "location_marker_venue"
+       ]
+      }
+     ],
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "Affiliate",
+        "amount": 135.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 3,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 536,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 536,
+     "field": "event_format",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 66,
+    "contract_flags.delete": 1,
+    "contract_flags.insert": 2,
+    "contract_flags.update": 2,
+    "course_sessions.delete": 1,
+    "course_sessions.insert": 1,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 45,
+    "pricing_tiers.delete": 1,
+    "pricing_tiers.insert": 2
+   }
+  },
+  {
+   "source_id": 11,
+   "source_name": "RCR Global AI Conference 2026",
+   "status": "partial",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 0,
+    "written": 0,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "1/1 = 100% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 2,
+    "other.insert": 1
+   }
+  },
+  {
+   "source_id": 12,
+   "source_name": "Royal College of Radiologists (Events Portal)",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 46,
+    "unchanged": 45,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 64,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 1700,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 1700,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 47,
+    "contract_flags.update": 3,
+    "other.insert": 1,
+    "other.upsert": 42
+   }
+  },
+  {
+   "source_id": 15,
+   "source_name": "ASCO Annual Meeting",
+   "status": "partial",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 0,
+    "written": 0,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "2/1 = 200% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 2,
+    "other.insert": 1
+   }
+  },
+  {
+   "source_id": 16,
+   "source_name": "ASCO Meetings-Education",
+   "status": "partial",
+   "error": null,
+   "summary": {
+    "read": 4,
+    "unchanged": 0,
+    "written": 0,
+    "blocked": 0,
+    "failed": 4,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "8/4 = 200% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 8,
+    "other.insert": 1
+   }
+  },
+  {
+   "source_id": 24,
+   "source_name": "Advanced Life Support Group (Courses)",
+   "status": "success",
+   "error": "BRAKE course_sessions 7 held (live 14, limit 4)",
+   "summary": {
+    "read": 14,
+    "unchanged": 3,
+    "written": 7,
+    "blocked": 0,
+    "failed": 4,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 9,
+    "flags": 1
+   },
+   "flags": [
+    "8/14 = 57% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {
+    "replaced": 7,
+    "session_start_after_end": 2
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 32,
+    "contract_flags.update": 6,
+    "other.insert": 1,
+    "other.update": 6,
+    "other.upsert": 4
+   }
+  }
+ ],
+ "totals": {
+  "sources": 8,
+  "events_losing_all_tiers": 0,
+  "field_counts": {
+   "pricing_tiers": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 27
+   },
+   "venue_name": {
+    "removed": 1,
+    "replaced": 0,
+    "added": 0
+   }
+  }
+ }
+}

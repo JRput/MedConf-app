@@ -1,0 +1,1694 @@
+{
+ "stamp": "20261218T161925Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 1,
+   "source_name": "RCGP Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 113,
+    "unchanged": 75,
+    "written": 37,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 916,
+    "new_rows_refused": 0,
+    "quarantine_copies": 16,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 1,
+    "location_marker_venue": 1,
+    "location_notice_value": 2,
+    "no_evidence": 3,
+    "replaced": 1,
+    "specialty_fill_only": 8
+   },
+   "field_counts": {
+    "cpd_accredited": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "venue_name": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "event_format": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "start_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "end_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "abstract_open": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "is_sold_out": {
+     "removed": 0,
+     "replaced": 1,
+     "added": 1
+    },
+    "booking_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "organiser_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "archived": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": -1,
+     "title": "Yorkshire CPD day - Bradford",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "venue_name",
+       "kind": "added",
+       "before": null,
+       "after": "Hollins Hall Hotel, Spa & Golf, Hollins Hall, Shipley",
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "in_person",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-03-19",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-03-19",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://engage.rcgp.org.uk/event/a2kWS000000alej?recordId=a2kWS000000alej&utm_source=rcgpwebsite&utm_medium=listing&utm_campaign=events",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://engage.rcgp.org.uk/event/a2kWS000000alej?recordId=a2kWS000000alej&utm_source=rcgpwebsite&utm_medium=listing&utm_campaign=events",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": 3613,
+     "title": null,
+     "changes": [
+      {
+       "field": "is_sold_out",
+       "kind": "replaced",
+       "before": false,
+       "after": true,
+       "reasons": [
+        "replaced"
+       ]
+      }
+     ]
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3070,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.insert": 1,
+    "conferences.update": 151,
+    "contract_flags.update": 16,
+    "other.insert": 1,
+    "other.update": 33,
+    "other.upsert": 112
+   }
+  },
+  {
+   "source_id": 6,
+   "source_name": "Royal College of Emergency Medicine (Events)",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 39,
+    "unchanged": 14,
+    "written": 3,
+    "blocked": 0,
+    "failed": 22,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 13,
+    "flags": 1
+   },
+   "flags": [
+    "22/39 = 56% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {
+    "replaced_by_contract": 12,
+    "specialty_fill_only": 1
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 12,
+     "replaced": 0,
+     "added": 16
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 3606,
+     "title": "EMTA conference 2027",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Non-member all grades except student / retired £280",
+        "amount": 560.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member student / retired £245",
+        "amount": 490.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member all grades except student / retired £155",
+        "amount": 310.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member student / retired £120",
+        "amount": 240.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Non-member all grades except student / retired · 2 days",
+        "amount": 560.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member all grades except student / retired · 1 day",
+        "amount": 280.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member student / retired · 2 days",
+        "amount": 490.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member student / retired · 1 day",
+        "amount": 245.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Member all grades except student / retired · 2 days",
+        "amount": 310.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Member all grades except student / retired · 1 day",
+        "amount": 155.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Member student / retired · 2 days",
+        "amount": 240.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Member student / retired · 1 day",
+        "amount": 120.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 8,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4394,
+     "title": "ACP conference 2027",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Non-member all grades except student / retired",
+        "amount": 560.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member student / retired",
+        "amount": 490.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member all grades except student / retired",
+        "amount": 310.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member student / retired",
+        "amount": 240.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member all grades except student / retired",
+        "amount": 280.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member student / retired",
+        "amount": 245.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member all grades except student / retired",
+        "amount": 155.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Member student / retired",
+        "amount": 120.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Full conference face to face (Tuesday 8 and Wednesday 9 June) · Non-member all grades except student / retired · Fee",
+        "amount": 560.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full conference face to face (Tuesday 8 and Wednesday 9 June) · Non-member student / retired · Fee",
+        "amount": 490.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full conference face to face (Tuesday 8 and Wednesday 9 June) · Member all grades except student / retired · Fee",
+        "amount": 310.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Full conference face to face (Tuesday 8 and Wednesday 9 June) · Member student / retired · Fee",
+        "amount": 240.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "1 day face to face (Tuesday 8 OR Wednesday 9 June) · Non-member all grades except student / retired · Fee",
+        "amount": 280.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "1 day face to face (Tuesday 8 OR Wednesday 9 June) · Non-member student / retired · Fee",
+        "amount": 245.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "1 day face to face (Tuesday 8 OR Wednesday 9 June) · Member all grades except student / retired · Fee",
+        "amount": 155.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "1 day face to face (Tuesday 8 OR Wednesday 9 June) · Member student / retired · Fee",
+        "amount": 120.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 8,
+      "after_count": 8,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 66,
+    "contract_flags.delete": 1,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 9,
+    "pricing_tiers.delete": 2,
+    "pricing_tiers.insert": 2
+   }
+  },
+  {
+   "source_id": 7,
+   "source_name": "Royal College of Emergency Medicine (On-Demand)",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 31,
+    "unchanged": 20,
+    "written": 3,
+    "blocked": 0,
+    "failed": 8,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 1,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "specialty_fill_only": 1
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 42,
+    "other.insert": 1,
+    "other.update": 3,
+    "other.upsert": 22
+   }
+  },
+  {
+   "source_id": 8,
+   "source_name": "RCEM Annual Conference 2027",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 13,
+   "source_name": "British Oncology Pharmacy Association",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 14,
+    "unchanged": 14,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 14,
+    "other.insert": 1,
+    "other.update": 1,
+    "other.upsert": 2
+   }
+  },
+  {
+   "source_id": 14,
+   "source_name": "British Thoracic Oncology Group",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 9,
+    "unchanged": 8,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 5,
+    "flags": 2
+   },
+   "flags": [
+    "would lose 2/6 = 33% of prices (all stored tiers of the source)",
+    "would lose 2/5 = 40% of prices (of the events the run touched)"
+   ],
+   "reason_counts": {
+    "replaced_by_contract": 5
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 5,
+     "replaced": 0,
+     "added": 3
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 1628,
+     "title": "25th BTOG Annual Conference 2027",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Concessionary rate for All Nurses, AHPs, Screening and Clinical Trial Personnel and All Drs before CCT completion inc...",
+        "amount": 330.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Full rate for Drs with CCT - Consultants, Academic Professors and other senior personnel",
+        "amount": 600.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Per day charge for concessionary and full rate",
+        "amount": 220.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-profit and patient group rate",
+        "amount": 330.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-sponsors industry rate",
+        "amount": 360.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Registration · Concessionary rate for All Nurses, AHPs, Screening and Clinical Trial Personnel and All Drs before CCT co",
+        "amount": 330.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Full rate for Drs with CCT - Consultants, Academic Professors and other senior personnel",
+        "amount": 600.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · Non-profit and patient group rate",
+        "amount": 330.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 5,
+      "after_count": 3,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 11,
+    "other.insert": 1,
+    "other.upsert": 3,
+    "pricing_tiers.delete": 1,
+    "pricing_tiers.insert": 1
+   }
+  },
+  {
+   "source_id": 19,
+   "source_name": "ESTRO Congresses",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 2,
+    "unchanged": 1,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 4,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "replaced_by_contract": 4
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 4,
+     "replaced": 0,
+     "added": 12
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 4313,
+     "title": "ESTRO IMPACT 2027",
+     "tiers": {
+      "removed": [
+       {
+        "label": "ESTRO member",
+        "amount": 680.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Non-member",
+        "amount": 1000.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "In training / RTT (flat rate)",
+        "amount": 390.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "All fees are in euros and include Danish VAT (25%).",
+        "amount": 490.0,
+        "currency": "EUR",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "ESTRO member · Early until 3 Sep 2027",
+        "amount": 680.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "ESTRO member · Late 4 Sep – 26 Nov 2027",
+        "amount": 850.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "ESTRO member · Desk 5–6 Dec 2027",
+        "amount": 1000.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Non-member · Early until 3 Sep 2027",
+        "amount": 930.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Non-member · Late 4 Sep – 26 Nov 2027",
+        "amount": 1160.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "Non-member · Desk 5–6 Dec 2027",
+        "amount": 1370.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "ESTRO member from an emerging country · Early until 3 Sep 2027",
+        "amount": 390.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "ESTRO member from an emerging country · Late 4 Sep – 26 Nov 2027",
+        "amount": 390.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "ESTRO member from an emerging country · Desk 5–6 Dec 2027",
+        "amount": 390.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "In training / RTT (flat rate) · Early until 3 Sep 2027",
+        "amount": 490.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "In training / RTT (flat rate) · Late 4 Sep – 26 Nov 2027",
+        "amount": 490.0,
+        "currency": "EUR"
+       },
+       {
+        "label": "In training / RTT (flat rate) · Desk 5–6 Dec 2027",
+        "amount": 490.0,
+        "currency": "EUR"
+       }
+      ],
+      "before_count": 4,
+      "after_count": 12,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 4,
+    "contract_flags.delete": 1,
+    "other.insert": 1,
+    "other.upsert": 2,
+    "pricing_tiers.delete": 1,
+    "pricing_tiers.insert": 1
+   }
+  },
+  {
+   "source_id": 20,
+   "source_name": "San Antonio Breast Cancer Symposium",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 44,
+   "source_name": "MDDUS Training & CPD",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 69,
+    "unchanged": 45,
+    "written": 14,
+    "blocked": 0,
+    "failed": 10,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 6,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "specialty_fill_only": 2,
+    "url_listing_page": 4
+   },
+   "field_counts": {
+    "cpd_points": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 8
+    },
+    "cpd_accredited": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 8
+    },
+    "event_format": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 8
+    },
+    "start_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 8
+    },
+    "end_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 8
+    },
+    "abstract_open": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 8
+    },
+    "is_sold_out": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 8
+    },
+    "booking_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 8
+    },
+    "organiser_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 8
+    },
+    "archived": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 8
+    },
+    "pricing_tiers": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 16
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": -9,
+     "title": "Professionalism: Fulfilling your duties as a dentist",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 5,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-11-09",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-11-09",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/november/professionalism-fulfilling-your-duties-as-a-dentist",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/november/professionalism-fulfilling-your-duties-as-a-dentist",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ],
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "MDDUS member",
+        "amount": 120.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member",
+        "amount": 175.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": -8,
+     "title": "Professionalism: Fulfilling your duties as a doctor",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 5,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": true,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-11-02",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-11-02",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/november/professionalism-fulfilling-your-duties-as-a-doctor",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/november/professionalism-fulfilling-your-duties-as-a-doctor",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ],
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "MDDUS member",
+        "amount": 120.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member",
+        "amount": 175.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": -7,
+     "title": "Professionalism: Fulfilling your duties as a doctor",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 5,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": true,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-09-02",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-09-02",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/september/professionalism-fulfilling-your-duties-as-a-doctor",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/september/professionalism-fulfilling-your-duties-as-a-doctor",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ],
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "MDDUS member",
+        "amount": 120.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member",
+        "amount": 175.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": -6,
+     "title": "Professionalism: Fulfilling your duties as a dentist",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 5,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-08-25",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-08-25",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/august/professionalism-fulfilling-your-duties-as-a-dentist",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/august/professionalism-fulfilling-your-duties-as-a-dentist",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ],
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "MDDUS member",
+        "amount": 120.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member",
+        "amount": 175.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": -5,
+     "title": "Professionalism: Fulfilling your duties as a doctor",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 5,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": true,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-06-02",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-06-02",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/june/professionalism-fulfilling-your-duties-as-a-doctor",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/june/professionalism-fulfilling-your-duties-as-a-doctor",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ],
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "MDDUS member",
+        "amount": 120.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member",
+        "amount": 175.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": -4,
+     "title": "Professionalism: Fulfilling your duties as a dentist",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 5,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-05-13",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-05-13",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/may/professionalism-fulfilling-your-duties-as-a-dentist",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/may/professionalism-fulfilling-your-duties-as-a-dentist",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ],
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "MDDUS member",
+        "amount": 120.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member",
+        "amount": 175.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": -3,
+     "title": "Professionalism: Fulfilling your duties as a dentist",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 5,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-10",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-10",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/february/professionalism-fulfilling-your-duties-as-a-dentist",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/february/professionalism-fulfilling-your-duties-as-a-dentist",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ],
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "MDDUS member",
+        "amount": 120.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member",
+        "amount": 175.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": -2,
+     "title": "Professionalism: Fulfilling your duties as a doctor",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_points",
+       "kind": "added",
+       "before": null,
+       "after": 5,
+       "reasons": []
+      },
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": true,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-02",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-02",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/february/professionalism-fulfilling-your-duties-as-a-doctor",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.mddus.com/training-and-cpd/events/2027/february/professionalism-fulfilling-your-duties-as-a-doctor",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ],
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "MDDUS member",
+        "amount": 120.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Non-member",
+        "amount": 175.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.insert": 8,
+    "conferences.update": 75,
+    "other.insert": 1,
+    "other.update": 13,
+    "other.upsert": 43,
+    "pricing_tiers.insert": 8
+   }
+  }
+ ],
+ "totals": {
+  "sources": 9,
+  "events_losing_all_tiers": 0,
+  "field_counts": {
+   "abstract_open": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 9
+   },
+   "archived": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 9
+   },
+   "booking_url": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 9
+   },
+   "cpd_accredited": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 9
+   },
+   "cpd_points": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 8
+   },
+   "end_date": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 9
+   },
+   "event_format": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 9
+   },
+   "is_sold_out": {
+    "removed": 0,
+    "replaced": 1,
+    "added": 9
+   },
+   "organiser_url": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 9
+   },
+   "pricing_tiers": {
+    "removed": 21,
+    "replaced": 0,
+    "added": 47
+   },
+   "start_date": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 9
+   },
+   "venue_name": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   }
+  }
+ }
+}

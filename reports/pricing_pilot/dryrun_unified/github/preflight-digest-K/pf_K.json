@@ -1,0 +1,334 @@
+{
+ "stamp": "20261218T165442Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 103,
+   "source_name": "EAN Congress",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 104,
+   "source_name": "AAIC",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 105,
+   "source_name": "AUA Annual Meeting",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 107,
+   "source_name": "RSNA Annual Meeting",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 108,
+   "source_name": "CHEST Annual Meeting",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.update": 1
+   }
+  },
+  {
+   "source_id": 109,
+   "source_name": "BOFAS Annual Scientific Meeting",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 2,
+    "unchanged": 2,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 2,
+    "other.insert": 1,
+    "other.update": 1
+   }
+  },
+  {
+   "source_id": 110,
+   "source_name": "BPNA Conference",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 0,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 6,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 3,
+    "fee_social": 3
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3147,
+     "field": "cpd_points",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3147,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 2,
+    "contract_flags.update": 2,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 111,
+   "source_name": "ACC Scientific Session",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 112,
+   "source_name": "ASN Kidney Week",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 0,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 37,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 36,
+    "normaliser_refused": 1
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3149,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3149,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3149,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 2,
+    "contract_flags.update": 3,
+    "other.insert": 1,
+    "other.update": 1
+   }
+  },
+  {
+   "source_id": 113,
+   "source_name": "ASA Annual Meeting",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 0,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3150,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "stored_price_still_on_page"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 2,
+    "contract_flags.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  }
+ ],
+ "totals": {
+  "sources": 10,
+  "events_losing_all_tiers": 0,
+  "field_counts": {}
+ }
+}

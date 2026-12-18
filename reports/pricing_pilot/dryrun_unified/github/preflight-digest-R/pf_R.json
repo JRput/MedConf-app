@@ -1,0 +1,212 @@
+{
+ "stamp": "20261218T170732Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 161,
+   "source_name": "WFNS Events",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 6,
+    "unchanged": 6,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 6,
+    "other.insert": 1,
+    "other.upsert": 5
+   }
+  },
+  {
+   "source_id": 162,
+   "source_name": "ESGE Days",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 0,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 30,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 29,
+    "no_evidence": 1
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 4004,
+     "field": "abstract_deadline",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 4004,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 4004,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 2,
+    "contract_flags.update": 3,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 163,
+   "source_name": "ESE Events & Key Dates",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 19,
+    "unchanged": 18,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 5,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "grid_label_conflict": 5
+   },
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3994,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "map_grid_refused"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 20,
+    "contract_flags.update": 1,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 13
+   }
+  },
+  {
+   "source_id": 165,
+   "source_name": "EHA Congress",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  },
+  {
+   "source_id": 166,
+   "source_name": "HIMSS Global Health Conference & Exhibition",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.update": 1
+   }
+  },
+  {
+   "source_id": 167,
+   "source_name": "ESSKA Congress",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 1,
+    "unchanged": 1,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 1,
+    "other.insert": 1,
+    "other.upsert": 1
+   }
+  }
+ ],
+ "totals": {
+  "sources": 6,
+  "events_losing_all_tiers": 0,
+  "field_counts": {}
+ }
+}

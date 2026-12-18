@@ -1,0 +1,1080 @@
+{
+ "stamp": "20261218T172608Z",
+ "contract_version": "2026-12-12.2",
+ "redaction": "whitelisted fields only; page content, free text and contacts are never copied; emails and phones scrubbed",
+ "sources": [
+  {
+   "source_id": 116,
+   "source_name": "BSSH",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 13,
+    "unchanged": 6,
+    "written": 5,
+    "blocked": 0,
+    "failed": 2,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 22,
+    "flags": 1
+   },
+   "flags": [
+    "would lose 10/20 = 50% of prices (of the events the run touched)"
+   ],
+   "reason_counts": {
+    "fee_no_evidence": 2,
+    "replaced_by_contract": 20
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 20,
+     "replaced": 0,
+     "added": 10
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 3305,
+     "title": "Pulvertaft Wrist Fracture Fixation Course 2027",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · Wrist Fixation 1-day course",
+        "amount": 180.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Ticket",
+        "amount": 180.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3661,
+     "title": "BSSH Instructional Course - Nerve and Tendon",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · Consultant (BSSH Member) · Full Meeting 2 Days",
+        "amount": 475.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Consultant (BSSH Member) · 1 Day",
+        "amount": 275.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Consultant (Non-Member) · Full Meeting 2 Days",
+        "amount": 575.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Consultant (Non-Member) · 1 Day",
+        "amount": 325.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Trainee · Full Meeting 2 Days",
+        "amount": 400.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Trainee · 1 Day",
+        "amount": 215.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Therapist · Full Meeting 2 Days",
+        "amount": 150.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Therapist · 1 Day",
+        "amount": 100.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · STASH - Student · Full Meeting 2 Days",
+        "amount": 100.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · STASH - Student · 1 Day",
+        "amount": 80.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Consultant (BSSH Member) · Full Meeting 2 Days",
+        "amount": 525.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Consultant (BSSH Member) · 1 Day",
+        "amount": 325.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Consultant (Non-Member) · Full Meeting 2 Days",
+        "amount": 600.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Consultant (Non-Member) · 1 Day",
+        "amount": 375.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Trainee · Full Meeting 2 Days",
+        "amount": 450.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Trainee · 1 Day",
+        "amount": 280.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Therapist · Full Meeting 2 Days",
+        "amount": 250.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Therapist · 1 Day",
+        "amount": 175.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration",
+        "amount": 130.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Early bird registration rates · Registration · Consultant (BSSH Member)",
+        "amount": 275.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Early bird registration rates · Registration · Consultant (Non-Member)",
+        "amount": 325.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Early bird registration rates · Registration · Trainee",
+        "amount": 215.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Early bird registration rates · Registration · Therapist",
+        "amount": 100.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Registration · STASH - Student",
+        "amount": 80.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Standard registration rates · Registration · Consultant (BSSH Member)",
+        "amount": 325.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Standard registration rates · Registration · Consultant (Non-Member)",
+        "amount": 375.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Standard registration rates · Registration · Trainee",
+        "amount": 280.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Standard registration rates · Registration · Therapist",
+        "amount": 175.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 19,
+      "after_count": 9,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3304,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal"
+     ]
+    },
+    {
+     "conference_id": 4586,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 21,
+    "contract_flags.delete": 2,
+    "contract_flags.insert": 1,
+    "contract_flags.update": 2,
+    "other.insert": 1,
+    "other.update": 5,
+    "other.upsert": 7,
+    "pricing_tiers.delete": 2,
+    "pricing_tiers.insert": 2
+   }
+  },
+  {
+   "source_id": 117,
+   "source_name": "Vascular Society",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 32,
+    "unchanged": 22,
+    "written": 10,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 11,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_deposit": 1,
+    "replaced_by_contract": 7,
+    "specialty_fill_only": 3
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 7,
+     "replaced": 0,
+     "added": 7
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 3320,
+     "title": "ASPIRE 8 - Preparation for Consultant Interviews & Practice",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · ASPIRE 8 Jan 2027",
+        "amount": 250.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "ASPIRE 8 Jan 2027 - Registration",
+        "amount": 250.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3321,
+     "title": "ASPIRE 7 - Vascular FRCS Part 2 Exam Preparation Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · ASPIRE 7 - March 2027",
+        "amount": 250.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "ASPIRE 7 - March 2027",
+        "amount": 250.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3327,
+     "title": "ASPIRE 6 - Advanced Vascular Operations",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · ASPIRE 6 - July 27",
+        "amount": 250.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "ASPIRE 6 - July 27",
+        "amount": 250.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3328,
+     "title": "ASPIRE 4 - Essential Operative Techniques",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · ASPIRE 4 - 21st/22nd September 2027",
+        "amount": 250.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · ASPIRE 4 - 23rd/24th September 2027",
+        "amount": 250.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "ASPIRE 4 - 21st/22nd September 2027",
+        "amount": 250.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "ASPIRE 4 - 23rd/24th September 2027",
+        "amount": 250.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3724,
+     "title": "ASPIRE 3 - Introduction to Vascular Surgical Training Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · ASPIRE 3 - October 2027",
+        "amount": 250.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "ASPIRE 3 - October 2027",
+        "amount": 250.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 5996,
+     "title": "ASPIRE 5 - Advanced Vascular Training Course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · ASPIRE 5 - Advanced Vascular Training Course - May 2027",
+        "amount": 250.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "ASPIRE 5 - Advanced Vascular Training Course - May 2027",
+        "amount": 250.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 1,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3316,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3316,
+     "field": "venue_name",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3317,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    },
+    {
+     "conference_id": 3320,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3320,
+     "field": "event_format",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3325,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3325,
+     "field": "event_format",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3325,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set"
+     ]
+    },
+    {
+     "conference_id": 3327,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 48,
+    "contract_flags.update": 11,
+    "other.insert": 1,
+    "other.update": 11,
+    "other.upsert": 20,
+    "pricing_tiers.delete": 6,
+    "pricing_tiers.insert": 6
+   }
+  },
+  {
+   "source_id": 118,
+   "source_name": "BAUS",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 49,
+    "unchanged": 43,
+    "written": 5,
+    "blocked": 0,
+    "failed": 1,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 28,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 6,
+    "fee_not_ticket_section": 4,
+    "grid_label_conflict": 12,
+    "no_evidence": 1,
+    "normaliser_refused": 1,
+    "replaced_by_contract": 2,
+    "specialty_fill_only": 2
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 2,
+     "replaced": 0,
+     "added": 2
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 3887,
+     "title": "FRCS Urol Revision Course Part 2 (March)",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Registration · Member / Non-Residential",
+        "amount": 1175.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Non-Member / Non-Residential",
+        "amount": 1385.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Prices · Member / Non-Residential",
+        "amount": 1175.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Prices · Non-Member / Non-Residential",
+        "amount": 1385.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3351,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "map_grid_refused"
+     ]
+    },
+    {
+     "conference_id": 4422,
+     "field": "city",
+     "reason_code": "stored_value_kept_unconfirmed"
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 56,
+    "contract_flags.update": 4,
+    "other.insert": 1,
+    "other.update": 16,
+    "other.upsert": 14,
+    "pricing_tiers.delete": 1,
+    "pricing_tiers.insert": 1
+   }
+  },
+  {
+   "source_id": 119,
+   "source_name": "HIS",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 22,
+    "unchanged": 18,
+    "written": 4,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 6,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "replaced_by_contract": 6
+   },
+   "field_counts": {
+    "pricing_tiers": {
+     "removed": 6,
+     "replaced": 0,
+     "added": 6
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": 3364,
+     "title": "HIS/UKHSA Foundation course in IPC (March 2027)",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Delegate fees · HIS members",
+        "amount": 600.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Delegate fees · Non-members",
+        "amount": 750.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Delegate fees · HIS members · standard",
+        "amount": 600.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Delegate fees · Non-members · standard",
+        "amount": 750.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 3888,
+     "title": "Water and wastewater safety in healthcare | Live online sessions",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Delegate fees · HIS members",
+        "amount": 500.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Delegate fees · Non-members",
+        "amount": 650.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Delegate fees · HIS member · standard",
+        "amount": 500.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Delegate fees · Non-member · standard",
+        "amount": 650.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    },
+    {
+     "conference_id": 4185,
+     "title": "Outbreaks training course",
+     "tiers": {
+      "removed": [
+       {
+        "label": "Delegate fees · HIS Members",
+        "amount": 125.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Delegate fees · Non-members",
+        "amount": 225.0,
+        "currency": "GBP",
+        "reason": "replaced_by_contract"
+       }
+      ],
+      "added": [
+       {
+        "label": "Outbreaks training course · HIS Members · Standard",
+        "amount": 125.0,
+        "currency": "GBP"
+       },
+       {
+        "label": "Outbreaks training course · Non-members · Standard",
+        "amount": 225.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 2,
+      "after_count": 2,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "conferences.update": 29,
+    "other.insert": 1,
+    "other.update": 4,
+    "other.upsert": 13,
+    "pricing_tiers.delete": 3,
+    "pricing_tiers.insert": 3
+   }
+  },
+  {
+   "source_id": 120,
+   "source_name": "BBTS",
+   "status": "success",
+   "error": "listing verified empty: events feed answered 200; no upcoming /events/bbts_events/ items",
+   "summary": {
+    "read": 0,
+    "unchanged": 0,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [],
+   "ops_seen": {
+    "other.insert": 1
+   }
+  },
+  {
+   "source_id": 121,
+   "source_name": "ABS",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 15,
+    "unchanged": 8,
+    "written": 2,
+    "blocked": 0,
+    "failed": 5,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 0,
+    "flags": 1
+   },
+   "flags": [
+    "5/15 = 33% of the reads were blocked / failed / degraded (the stored rows were kept, but the source is mostly unreadable from here)"
+   ],
+   "reason_counts": {},
+   "field_counts": {},
+   "conferences": [],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 4397,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "purge_only",
+      "partial_read"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.update": 22,
+    "contract_flags.update": 1,
+    "other.insert": 1,
+    "other.update": 2,
+    "other.upsert": 10
+   }
+  },
+  {
+   "source_id": 122,
+   "source_name": "BASL",
+   "status": "success",
+   "error": null,
+   "summary": {
+    "read": 10,
+    "unchanged": 7,
+    "written": 3,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0,
+    "new_rows_refused": 0,
+    "quarantine_copies": 1,
+    "flags": 0
+   },
+   "flags": [],
+   "reason_counts": {
+    "fee_no_evidence": 1
+   },
+   "field_counts": {
+    "cpd_accredited": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "event_format": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "start_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "end_date": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "abstract_open": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "is_sold_out": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "booking_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "organiser_url": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "archived": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    },
+    "pricing_tiers": {
+     "removed": 0,
+     "replaced": 0,
+     "added": 1
+    }
+   },
+   "conferences": [
+    {
+     "conference_id": -1,
+     "title": "BASL BSG Webinar: Think. Ask. Discover: Unlocking the World of Research",
+     "new_row": true,
+     "changes": [
+      {
+       "field": "cpd_accredited",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "event_format",
+       "kind": "added",
+       "before": null,
+       "after": "online",
+       "reasons": []
+      },
+      {
+       "field": "start_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-11",
+       "reasons": []
+      },
+      {
+       "field": "end_date",
+       "kind": "added",
+       "before": null,
+       "after": "2027-02-11",
+       "reasons": []
+      },
+      {
+       "field": "abstract_open",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "is_sold_out",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      },
+      {
+       "field": "booking_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent827",
+       "reasons": []
+      },
+      {
+       "field": "organiser_url",
+       "kind": "added",
+       "before": null,
+       "after": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent827",
+       "reasons": []
+      },
+      {
+       "field": "archived",
+       "kind": "added",
+       "before": null,
+       "after": false,
+       "reasons": []
+      }
+     ]
+    },
+    {
+     "conference_id": 6080,
+     "title": "BASL School of Hepatology Webinar - The Rise of Endohepatology: Innovation in Li",
+     "tiers": {
+      "removed": [],
+      "added": [
+       {
+        "label": "Registration · BASL Members and non-members",
+        "amount": 0.0,
+        "currency": "GBP"
+       }
+      ],
+      "before_count": 0,
+      "after_count": 1,
+      "before_known": true,
+      "loses_all_tiers": false
+     }
+    }
+   ],
+   "kept_unconfirmed": [
+    {
+     "conference_id": 3385,
+     "field": "abstract_open",
+     "reason_code": "stored_value_kept_unconfirmed"
+    },
+    {
+     "conference_id": 3385,
+     "field": "pricing_tiers",
+     "reason_code": "stored_tiers_kept_unconfirmed",
+     "conditions": [
+      "empty_kept_set",
+      "evidence_miss_refusal",
+      "map_ai_fewer"
+     ]
+    }
+   ],
+   "ops_seen": {
+    "conferences.insert": 1,
+    "conferences.update": 13,
+    "contract_flags.update": 3,
+    "other.insert": 2,
+    "other.update": 3,
+    "other.upsert": 9,
+    "pricing_tiers.insert": 1
+   }
+  }
+ ],
+ "totals": {
+  "sources": 7,
+  "events_losing_all_tiers": 0,
+  "field_counts": {
+   "abstract_open": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   },
+   "archived": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   },
+   "booking_url": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   },
+   "cpd_accredited": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   },
+   "end_date": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   },
+   "event_format": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   },
+   "is_sold_out": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   },
+   "organiser_url": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   },
+   "pricing_tiers": {
+    "removed": 35,
+    "replaced": 0,
+    "added": 26
+   },
+   "start_date": {
+    "removed": 0,
+    "replaced": 0,
+    "added": 1
+   }
+  }
+ }
+}
