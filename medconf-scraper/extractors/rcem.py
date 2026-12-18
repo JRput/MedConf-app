@@ -77,6 +77,64 @@ _ACCESS_DEADLINE_RE = re.compile(r"\b(?:available|accessible|on\s+demand)\s+unti
 _ON_DEMAND_NOTICE_RE = re.compile(r"\bnot\s+a\s+live\s+event\b|\bis\s+an\s+on[-\s]demand\s+event\b", re.I)
 
 
+
+# Every <table> on the page as a grid of cell texts: rowspan / colspan copied into each covered slot, empty cells kept
+# as '' (their position names the column), block children (<p>, <br>) separated by a space ("Virtual fees" +
+# "full conference").
+_TABLE_GRID_JS = r"""() => [...document.querySelectorAll('table')].map(table => {
+    const grid = [];
+    [...table.querySelectorAll('tr')].forEach((tr, ri) => {
+        grid[ri] = grid[ri] || [];
+        let ci = 0;
+        [...tr.children].filter(c => c.tagName === 'TD' || c.tagName === 'TH').forEach(cell => {
+            while (grid[ri][ci] !== undefined) ci++;
+            const parts = [];
+            const walk = n => {
+                if (n.nodeType === 3) { parts.push(n.textContent); return; }
+                if (n.nodeType !== 1) return;
+                const block = /^(P|DIV|BR|LI|H[1-6])$/.test(n.tagName);
+                if (block) parts.push(' ');
+                n.childNodes.forEach(walk);
+                if (block) parts.push(' ');
+            };
+            walk(cell);
+            const text = parts.join('').replace(/\s+/g, ' ').trim();
+            const rs = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
+            const cs = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
+            for (let r = 0; r < rs; r++) {
+                grid[ri + r] = grid[ri + r] || [];
+                for (let c = 0; c < cs; c++) grid[ri + r][ci + c] = text;
+            }
+            ci += cs;
+        });
+    });
+    return grid.map(r => Array.from(r || [], c => c === undefined ? '' : c));
+})"""
+
+_CAPTION_NOISE_RE = re.compile(r"\b(?:on[- ]demand|registration|fees?|rates?|prices?|costs?)\b", re.I)
+
+
+def _caption_prefix(cell: str) -> str:
+    """'LMIC On-demand fees' -> 'LMIC'; 'On-demand fees' -> '' (says nothing a price row needs)."""
+    left = _CAPTION_NOISE_RE.sub(" ", cell or "")
+    return re.sub(r"\s+", " ", left).strip(" -–:·")
+
+
+def _tokens(text: str) -> set:
+    t = re.sub(r"non[\s-]+member", "nonmember", (text or "").lower())
+    return set(re.findall(r"[a-z0-9]+", t))
+
+
+def _words_in(head: str, label: str) -> bool:
+    """Every word of the column heading is already in the row label ('Member' over 'Member student / retired')."""
+    h = _tokens(head)
+    return bool(h) and h <= _tokens(label)
+
+
+def _status_conflict(label: str, head: str) -> bool:
+    lt, ht = _tokens(label), _tokens(head)
+    return ("member" in ht and "nonmember" in lt) or ("nonmember" in ht and "member" in lt)
+
 class RCEMExtractor(BaseExtractor):
     SOURCE_TYPE = "course_hub"
 
@@ -732,49 +790,80 @@ class RCEMExtractor(BaseExtractor):
         return None, False
 
     def _extract_pricing(self, page: Page) -> List[Dict[str, Any]]:
-        """Parse pricing from the first table on the page.
+        """Parse pricing from every <table> on the page (see `_tiers_from_tables`).
 
-        RCEM detail pages render a single table where each row has a label
-        cell and a £-price cell. The label often contains "Member" / "Non-member"
-        / "student / retired" qualifiers.
-        """
+        Most RCEM pages publish one 2-column table (label | £price) whose labels already carry "Member" /
+        "Non-member" / "student / retired". Some carry a heading row naming the price columns ("On-demand fees |
+        Member | Non-member", "| | Both days") or a merged first column ("Virtual fees / full conference", rowspan):
+        the grid is read with rowspans expanded so each price gets its row AND column labels (RCEM flag
+        2026-12-18: the Annual Conference 2026 Boxset stored member prices under the non-member amount)."""
         try:
-            rows = page.evaluate(r"""() => {
-                const out = [];
-                document.querySelectorAll('table tr').forEach(tr => {
-                    const cells = [...tr.querySelectorAll('td, th')]
-                        .map(c => (c.textContent || '').replace(/\s+/g, ' ').trim())
-                        .filter(t => t.length > 0);
-                    if (cells.length >= 2) out.push(cells);
-                });
-                return out;
-            }""") or []
+            tables = page.evaluate(_TABLE_GRID_JS) or []
         except Exception as e:
             logger.warning(f"RCEM pricing extraction failed: {e}")
             return []
+        return self._tiers_from_tables(tables)
+
+    def _tiers_from_tables(self, tables: List[List[List[str]]]) -> List[Dict[str, Any]]:
+        tiers: List[Dict[str, Any]] = []
+        for grid in tables:
+            got = self._tiers_from_grid(grid)
+            if got is None:
+                logger.warning("RCEM pricing: a fee table's price columns could not be labelled; table skipped")
+                continue
+            tiers.extend(got)
+        return tiers
+
+    def _tiers_from_grid(self, grid: List[List[str]]) -> Optional[List[Dict[str, Any]]]:
+        """Tiers of one table grid (rows of cell texts, '' for an empty cell, rowspans/colspans expanded).
+        None = the table has prices that cannot be labelled with certainty (fail closed: nothing from it)."""
+        rows = [[re.sub(r"\s+", " ", c or "").strip() for c in r] for r in grid or []]
+
+        def price_of(cell: str) -> Optional[float]:
+            return self.parse_gbp(cell) if "£" in cell else None
+
+        priced = [i for i, r in enumerate(rows) if any(price_of(c) is not None for c in r)]
+        if not priced:
+            return []
+        # the heading row: the last unpriced row above the first priced row that names something
+        header: List[str] = []
+        for r in rows[:priced[0]]:
+            if any(c for c in r):
+                header = r
+        price_cols = {j for i in priced for j, c in enumerate(rows[i]) if price_of(c) is not None}
+        caption = ""
+        if header and 0 not in price_cols:
+            caption = _caption_prefix(header[0])
 
         tiers: List[Dict[str, Any]] = []
-        for cells in rows:
-            # Find the cell containing £ and the cell(s) that don't
-            price_cell = None
-            label_parts = []
-            for c in cells:
-                if "£" in c and price_cell is None:
-                    price_cell = c
-                else:
-                    label_parts.append(c)
-            if not price_cell:
-                continue
-            price = self.parse_gbp(price_cell)
-            if price is None:
-                continue
-            label = " ".join(label_parts).strip()[:120] or "Standard"
-            tiers.append({
-                "tier_label": label,
-                "price_gbp": price, "currency": "GBP",
-                "is_early_bird": "early" in label.lower(),
-                "early_bird_deadline": None,
-            })
+        for i in priced:
+            r = rows[i]
+            cols = [j for j, c in enumerate(r) if price_of(c) is not None]
+            label_cells = []
+            for j, c in enumerate(r):
+                if j in cols or not c:
+                    continue
+                if header and j < len(header) and c == header[j] and j in price_cols:
+                    continue
+                if c not in label_cells:
+                    label_cells.append(c)
+            row_label = " · ".join(label_cells)
+            heads = [header[j] if header and j < len(header) else "" for j in cols]
+            if len(cols) > 1 and (not all(heads) or len(set(h.lower() for h in heads)) != len(heads)):
+                return None          # two prices on one row and no column names to tell them apart
+            for j, head in zip(cols, heads):
+                if head and _status_conflict(row_label, head):
+                    return None      # a 'Member' column under a 'Non-member' row label (or the reverse)
+                parts = [p for p in (caption, row_label) if p]
+                if head and not _words_in(head, row_label):
+                    parts.append(head)
+                label = " · ".join(parts)[:120] or "Standard"
+                tiers.append({
+                    "tier_label": label,
+                    "price_gbp": price_of(r[j]), "currency": "GBP",
+                    "is_early_bird": "early" in label.lower(),
+                    "early_bird_deadline": None,
+                })
         return tiers
 
     def _extract_booking_url(self, page: Page) -> Optional[str]:
