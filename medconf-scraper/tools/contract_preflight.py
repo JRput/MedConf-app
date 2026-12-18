@@ -940,6 +940,13 @@ def analyse(report: Dict[str, Any], rec: Recorder, hooks: RunHooks, baseline: Di
         "events_changed": len(events), "examples": events[:EXAMPLES], "all": events,
         "removed_prices": removed_prices,
     }
+    # pricing dry run (18 Dec 2026): how many of the source's live events show a price now and would after this run
+    after_sets = {e["conference_id"]: e["after"] for e in events}
+    priced_before = {cid for cid, ts in base_tiers.items() if ts}
+    priced_after = {cid for cid in set(base_tiers) | set(after_sets)
+                    if (after_sets[cid] if cid in after_sets else base_tiers.get(cid))}
+    report["tiers"].update({"live_events": len(baseline.get("ids") or []), "priced_events_before": len(priced_before),
+                            "priced_events_after": len(priced_after)})
 
     # ---- FW8: stored tiers kept unconfirmed (flags, nothing removed: re-read next run)
     kept_unconfirmed = []

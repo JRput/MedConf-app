@@ -22,6 +22,20 @@ COMPARE_IDS = (50,)                        # EAU (plain member / non-member tabl
 MAPS = {sid: _DRAFT[sid] for sid in PILOT_IDS}
 MAPS.update({sid: _TESTED[sid] for sid in TESTED_IDS + COMPARE_IDS})
 
+# DRY-RUN BRANCH ONLY (pricing/dryrun-unified, 18 Dec 2026): every map we have is tried - the test maps of the 48
+# shortlisted sources, then the researched drafts. A map that cannot prove a price hands the event to the society's own
+# reader (llm_agent._pricing_fallback), unless the map refused something as unsafe.
+MAPS.update({sid: m for sid, m in _TESTED.items() if sid not in MAPS})
+MAPS.update({sid: m for sid, m in _DRAFT.items() if sid not in MAPS})
+
+# DRY-RUN BRANCH ONLY: every other active source gets the standard map - fee tables on the event's own page, the
+# non-ticket ignore list, no AI. When it proves nothing, the society's own reader decides (as above).
+from extractors.pricing_map import PricingMap  # noqa: E402
+from extractors.pricing_maps_test import _IGNORE as _STANDARD_IGNORE  # noqa: E402
+
+STANDARD_MAP = PricingMap(location="page", layout="table", ignore=_STANDARD_IGNORE,
+                          notes="dry-run standard map: fee tables on the event's own page, no AI")
+
 
 def map_for(source_id, extractor=None):
     """The map for this source: the extractor's own PRICING_MAP if it declares one, else this table's entry."""
@@ -29,6 +43,9 @@ def map_for(source_id, extractor=None):
     if own is not None:
         return own
     try:
-        return MAPS.get(int(source_id))
+        sid = int(source_id)
     except (TypeError, ValueError):
         return None
+    if sid in MAPS:
+        return MAPS[sid]
+    return STANDARD_MAP if sid not in (40, 1000) else None

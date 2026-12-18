@@ -1344,6 +1344,12 @@ class AgentLoop:
             if navigates:      # both read the browser's held page: nothing of this event when it was never loaded
                 self._ensure_submission_info(merged, booking_url)
                 owned = self._pricing_map_mode() == "on"
+                try:   # merge (18 Dec 2026): with the reader as fall-back, the sub-page follower may still fill its fees
+                    import pricing_switch
+                    if owned and pricing_switch.pricing_fallback_on((getattr(self, "source", None) or {}).get("id")):
+                        owned = False
+                except Exception:  # noqa: BLE001
+                    pass
                 if owned:
                     merged["_pricing_map_owned"] = True     # discovery leaves fees to the pricing step
                 self._discover_missing(merged, booking_url)
@@ -1702,10 +1708,41 @@ class AgentLoop:
                     if captured is not None:
                         captured.append(p)
             else:
-                merged.pop("pricing_tiers", None)            # incomplete read: the stored prices are kept
-                merged["_pricing_read_incomplete"] = True
+                fallback = self._pricing_fallback(old, pmap, res)
+                if fallback:
+                    # merge of the two methods (18 Dec 2026): the step found nothing and refused nothing - the reader's
+                    # own fresh result goes through the usual (non-map) save rules and the data contract
+                    merged["pricing_tiers"] = fallback
+                    info["fallback"] = len(fallback)
+                else:
+                    merged.pop("pricing_tiers", None)        # incomplete read: the stored prices are kept
+                    merged["_pricing_read_incomplete"] = True
+                    merged["_pricing_unproven"] = True       # scraper.py: an event with no stored prices is flagged
         except Exception as e:  # noqa: BLE001
             logger.warning(f"  pricing step skipped: {e}")
+
+    def _pricing_fallback(self, old, pmap, res) -> list:
+        """The source's own reader's tiers when PRICING_FALLBACK_SOURCES names the source and the step did not refuse
+        anything; tiers whose label carries one of the map's ignore words (lunch, dinner, membership, exhibitor ...) are
+        dropped. [] = no fallback."""
+        try:
+            import pricing_switch
+            if not pricing_switch.pricing_fallback_on((getattr(self, "source", None) or {}).get("id")):
+                return []
+        except Exception:  # noqa: BLE001
+            return []
+        if getattr(res, "refused", False) or not old:
+            return []
+        ignore = [w.lower() for w in (getattr(pmap, "ignore", ()) or ()) if w]
+        out = []
+        for t in old:
+            if t.get("price_gbp") is None:
+                continue
+            label = str(t.get("tier_label") or "").lower()
+            if any(w in label for w in ignore):
+                continue
+            out.append(t)
+        return out
 
     def _discover_missing(self, merged: Dict[str, Any], url: str) -> None:
         """Scrape-time sub-page discovery (ticket X3): for fees / venue / abstract

@@ -14,7 +14,7 @@ name: Contract pre-flight
 # Source lists = the scrape-daily.yml groups minus the ids that run elsewhere:
 #   - already on the contract: 14,17,1,29,53,18,5,74,51,59
 #   - blocked on the GitHub runner (run locally): 147,159,160,164,42,69
-run-name: Contract pre-flight (${{ inputs.run_label }})
+run-name: Pricing dry run (${{ inputs.run_label }})
 
 on:
   workflow_dispatch:
@@ -35,26 +35,27 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false   # one group failing must NOT cancel the others
+      max-parallel: 8    # pricing dry run: the AI reader shares one key (test48 lesson: 8+ parallel groups hit rate limits)
       matrix:
         include:
           - group: A
-            source_ids: "6,7,8,13,19,20,44"
+            source_ids: "1,6,7,8,13,14,19,20,44"
           - group: B
-            source_ids: "2,3,9,10,21,22,23"
+            source_ids: "17,2,3,9,10,21,22,23"
           - group: C
-            source_ids: "4,11,12,15,16,24"
+            source_ids: "18,4,5,11,12,15,16,24"
           - group: D
-            source_ids: "25,26,27,28,34,38,39,43,45"
+            source_ids: "25,26,27,28,29,34,38,39,43,45"
           - group: E
             source_ids: "30,31,32,33,35,36,37,41"
           - group: F
-            source_ids: "46,47,48,49,50,52"
+            source_ids: "46,47,48,49,50,51,52"
           - group: F2
-            source_ids: "54,55,56,57,58"
+            source_ids: "54,55,56,57,58,59"
           - group: G
             source_ids: "60,61,62,63,64,65,66"
           - group: G2
-            source_ids: "67,68,70,71,73"
+            source_ids: "67,68,70,71,73,74"
           - group: H
             source_ids: "75,76,77,78,79,80,81,82,83,84"
           - group: I
@@ -114,9 +115,14 @@ jobs:
           SCRAPER_MAX_STEPS: '30'
           SCRAPER_DELAY_SECONDS: '2'
           SCRAPER_TIMEOUT_MS: '30000'
+          # PRICING DRY RUN (branch pricing/dryrun-unified only): every source with a map tries it first; a map that
+          # cannot prove a price hands the event to the society reader unless it refused something as unsafe
+          PRICING_MAP_SOURCES: all
+          PRICING_FALLBACK_SOURCES: all
+          PRICING_COMPARE_SOURCES: ''
         run: |
           mkdir -p /tmp/pf
-          python -m tools.contract_preflight --sources "$SOURCES" --no-descriptions --limit-seconds-per-source 1200 --out "/tmp/pf/pf_${GROUP}"
+          python -m tools.contract_preflight --sources "$SOURCES" --no-descriptions --limit-seconds-per-source 900 --out "/tmp/pf/pf_${GROUP}"
 
       # Runs even when the pre-flight step failed (a partial report is still worth reading); exits 2 and writes nothing when
       # no pre-flight file exists. Only the digest directory is ever uploaded.
@@ -126,6 +132,14 @@ jobs:
         env:
           GROUP: ${{ matrix.group }}
         run: python -m tools.preflight_digest "/tmp/pf/pf_${GROUP}" "digest/pf_${GROUP}"
+
+      # Pricing sheet: event titles and prices only (public facts from organisers' pages) - printed to the log as well
+      - name: Pricing sheet for group ${{ matrix.group }}
+        if: ${{ always() }}
+        working-directory: medconf-scraper
+        env:
+          GROUP: ${{ matrix.group }}
+        run: python -m tools.pricing_dryrun --from-json "/tmp/pf/pf_${GROUP}.json" --out "digest/pricing_${GROUP}.md"
 
       - name: Upload the redacted digest (only medconf-scraper/digest/)
         if: ${{ always() }}

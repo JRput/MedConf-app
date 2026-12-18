@@ -19,6 +19,7 @@ logger = logging.getLogger("medconf-scraper")
 
 ENV_ON = "PRICING_MAP_SOURCES"
 ENV_COMPARE = "PRICING_COMPARE_SOURCES"
+ENV_FALLBACK = "PRICING_FALLBACK_SOURCES"
 _LOGGED: Set[str] = set()
 
 
@@ -62,3 +63,10 @@ def pricing_map_on(source_id) -> bool:
 def pricing_compare_on(source_id) -> bool:
     """Compare only: run the step, log its result, save nothing from it."""
     return _member(ENV_COMPARE, source_id) and not pricing_map_on(source_id)
+
+
+def pricing_fallback_on(source_id) -> bool:
+    """PRICING_FALLBACK_SOURCES (18 Dec 2026, merge of the two methods): on a source the step owns, when the step finds
+    no prices it did not refuse, the source's own reader's fresh result (map ignore words removed, then the data
+    contract's usual checks) is saved instead of keeping the stored set. Only meaningful with pricing_map_on."""
+    return _member(ENV_FALLBACK, source_id) and pricing_map_on(source_id)

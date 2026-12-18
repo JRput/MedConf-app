@@ -13,6 +13,7 @@ It never guesses: no link is followed and no document opened unless the map name
 Never raises."""
 from __future__ import annotations
 
+import contextvars
 import html as _html
 import logging
 import re
@@ -36,10 +37,29 @@ class PriceRead:
     pages: list = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
     event: dict = field(default_factory=dict, repr=False)
+    # The step REFUSED something it saw as unsafe (a hidden price tab, one label at two prices, AI rows the page does
+    # not print, another event's booking page, a bot check, a fee page that moved, a failed picture read): the old
+    # reader made exactly these mistakes, so its result must not fill in for this read (llm_agent fallback)
+    refused: bool = False
 
     def summary(self) -> dict:
         return {"location": self.location, "complete": self.complete, "tiers": len(self.tiers),
-                "notes": self.notes[:6]}
+                "notes": self.notes[:6], **({"refused": True} if self.refused else {})}
+
+
+_REFUSALS: "contextvars.ContextVar[Optional[List[str]]]" = contextvars.ContextVar("pricing_step_refusals", default=None)
+
+
+def _refused(why: str) -> None:
+    """Record a refusal from a helper that has no PriceRead (read_prices turns it into res.refused + a note)."""
+    got = _REFUSALS.get()
+    if got is not None:
+        got.append(why)
+
+
+def _refuse(res: "PriceRead", note: str) -> None:
+    res.refused = True
+    res.notes.append(note)
 
 
 NOT_FOUND = "__pricing_step_not_found__"   # fetch result: the page answered 404/410 (it does not exist)
@@ -252,8 +272,10 @@ def _tables(html: str, pmap: PricingMap, in_section: bool = False) -> List[dict]
     fee heading in front of the section (it otherwise reads only tables under a fee-worded heading or header row)."""
     from extractors.pricing_tables import parse_pricing_tables
     if not in_section:
-        return parse_pricing_tables(html, default_currency=pmap.default_currency or "", allow_zero=True)
-    tiers = parse_pricing_tables(_SECTION_MARK + html, default_currency=pmap.default_currency or "", allow_zero=True)
+        return parse_pricing_tables(html, default_currency=pmap.default_currency or "", allow_zero=True,
+                                    plain_fallback=False)
+    tiers = parse_pricing_tables(_SECTION_MARK + html, default_currency=pmap.default_currency or "", allow_zero=True,
+                                 plain_fallback=False)
     # The added heading is ours, not the organiser's: never let it become part of a ticket label (it would make every
     # stored label look new, e.g. "Registration fees · Standard Fee" against the stored "Standard Fee").
     for t in tiers:
@@ -611,7 +633,7 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
     if over:
         # BSH 18 Dec: the page prints "Delegate £0.00" once; the AI made it "Delegate · Member" AND "Delegate ·
         # Non-Member". More rows at an amount than the page prints it = rows the AI made up: the read is not used
-        res.notes.append(f"ai reader: {over} not used: more rows than the page prints that amount; stored prices kept")
+        _refuse(res, f"ai reader: {over} not used: more rows than the page prints that amount; stored prices kept")
         return []
     res.notes.append(f"ai reader: {len(out)} price(s) kept, {dropped} dropped by the on-page checks"
                      + (f", {tidied} repeat(s) removed" if tidied else ""))
@@ -815,6 +837,7 @@ def _plain_price_tables(html: str, pmap: PricingMap, whole: Optional[str] = None
     base = whole if whole is not None else html
     if len(_plain_tiers(base)) != len(_plain_tiers(_drop_hidden(base, keep_root=whole is None))):
         logger.info("  pricing step: hidden parts of the page (tabs) hold price tables; plain tables not read")
+        _refused("hidden parts of the page (tabs) hold price tables; plain tables not read")
         return []
     tiers = _plain_tiers(html)
     seen: Dict[str, set] = {}
@@ -822,6 +845,7 @@ def _plain_price_tables(html: str, pmap: PricingMap, whole: Optional[str] = None
         seen.setdefault(t["tier_label"].lower(), set()).add((t["price_gbp"], t["currency"]))
     if any(len(v) > 1 for v in seen.values()):
         logger.info("  pricing step: plain tables give one label two prices; plain tables not read")
+        _refused("plain tables give one label two prices; not read")
         return []
     _finish_grids(tiers)
     return tiers
@@ -906,20 +930,25 @@ def read_prices(pmap: PricingMap, page_html: Optional[str], page_url: str,
     """`event` (conference_name, start_date, end_date) is needed only to accept an outside booking page. `render`
     (url -> (final_url, html) loaded in a real browser) is used only for booking pages of a map with booking_render."""
     res = PriceRead(location=getattr(pmap, "location", "?"), event=dict(event or {}))
+    refusals: List[str] = []
+    token = _REFUSALS.set(refusals)
     try:
         _read(pmap, page_html or "", page_url or "", fetch or _default_fetch, res)
         if not res.complete and (pmap.booking_link_texts or pmap.location == "booking_page") and page_html:
             _read_booking(pmap, page_html, page_url or "", fetch or _default_fetch, res, event or {}, render)
-        return res
     except ImageReadFailed as e:
         res.tiers, res.complete, res.pages = [], False, []
-        res.notes.append(f"picture read failed ({e}); stored prices kept")
-        return res
+        _refuse(res, f"picture read failed ({e}); stored prices kept")
     except Exception as e:  # noqa: BLE001
         res.tiers, res.complete, res.pages = [], False, []
-        res.notes.append(f"error: {type(e).__name__}: {str(e)[:120]}")
+        _refuse(res, f"error: {type(e).__name__}: {str(e)[:120]}")
         logger.warning(f"  pricing step failed on {page_url}: {e}")
-        return res
+    finally:
+        _REFUSALS.reset(token)
+    if refusals and not res.complete:
+        res.refused = True
+        res.notes.extend(f"refused: {r}" for r in dict.fromkeys(refusals))
+    return res
 
 
 _SKIP_LINK = re.compile(r"(?i)\.(?:pdf|jpe?g|png|gif|docx?|xlsx?|ics)(?:[?#]|$)")
@@ -1102,7 +1131,7 @@ def _booking_body(pmap: PricingMap, url: str, target: str, got, res: PriceRead, 
         res.notes.append(f"booking page {target} moved to an internal address; not used")
         return False
     if _is_challenge(body):
-        res.notes.append(f"booking page {final} is a bot check ({how}); not used")
+        _refuse(res, f"booking page {final} is a bot check ({how}); not used")
         return False
     import evidence as _ev
     text = _ev.text_from_html(body)
@@ -1112,7 +1141,7 @@ def _booking_body(pmap: PricingMap, url: str, target: str, got, res: PriceRead, 
                "end_date": event.get("end_date")}
         verdict, why = page_identity(row, final, body, text, own=())
         if verdict == REJECTED:
-            res.notes.append(f"booking page {final} is about another event ({why}); not used")
+            _refuse(res, f"booking page {final} is about another event ({why}); not used")
             return False
     except Exception as e:  # noqa: BLE001 - identity check unavailable: refuse
         res.notes.append(f"booking page {final}: identity check failed ({type(e).__name__}); not used")
@@ -1234,11 +1263,11 @@ def _read_fee_page(pmap: PricingMap, target: str, got, res: PriceRead) -> bool:
         res.notes.append(f"fee page {target} could not be read")
         return False
     if _is_challenge(body):
-        res.notes.append(f"fee page {target} is a bot check, not the page; stored prices kept")
+        _refuse(res, f"fee page {target} is a bot check, not the page; stored prices kept")
         return False
     if not _same_address(final, target):
         # EURETINA: /euretinai-2027/registration/ redirects to the 2023 meeting's fee page
-        res.notes.append(f"fee page {target} redirected to {final}; not used")
+        _refuse(res, f"fee page {target} redirected to {final}; not used")
         return False
     part = body
     if pmap.section:
@@ -1277,7 +1306,7 @@ def _read(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead) -> Price
         res.notes.append("event page not read")
         return res
     if _is_challenge(html):
-        res.notes.append("event page is a bot check, not the page; stored prices kept")
+        _refuse(res, "event page is a bot check, not the page; stored prices kept")
         return res
     if loc in ("page", "tab", "image"):
         if not _read_own_page(pmap, html, url, res):
