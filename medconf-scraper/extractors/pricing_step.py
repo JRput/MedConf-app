@@ -269,7 +269,26 @@ def _lines(html: str, pmap: PricingMap) -> List[dict]:
     currency printed with the amount, side charges refused)."""
     import evidence as _ev
     from remediator.fixers.pricing import labelled_fee_tiers
-    return labelled_fee_tiers(_ev.text_from_html(html))
+    return labelled_fee_tiers(_amount_first_lines(_ev.text_from_html(html)))
+
+
+_AMT = r"(?:[£€$]|GBP|EUR|USD)\s?\d[\d,]*(?:\.\d{1,2})?"
+_AMOUNT_FIRST_RX = re.compile(rf"^(?:(?:cost|price|fees?)\s*:?\s*)?({_AMT})\s+([A-Za-z][^£€$|]{{1,80}}?)\s*$", re.I)
+
+
+def _amount_first_lines(text: str) -> str:
+    """A line of several 'amount label' pairs ("Cost: £100 SAM Members | £200 non-SAM members", SAM 18 Dec: read as
+    'SAM Members £200') is rewritten as one 'label: amount' line per pair, but only when EVERY '|'-separated part of
+    the line is such a pair. Other lines are left as they are."""
+    out = []
+    for line in (text or "").split("\n"):
+        parts = [p.strip() for p in line.split("|")]
+        hits = [_AMOUNT_FIRST_RX.match(p) for p in parts]
+        if len(parts) >= 2 and all(hits):
+            out += [f"{m.group(2).strip()}: {m.group(1)}" for m in hits]
+        else:
+            out.append(line)
+    return "\n".join(out)
 
 
 def _apply_currency_marks(text: str, pmap: PricingMap) -> str:
@@ -528,7 +547,7 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
     """Last resort when the rules read nothing at the mapped place: an AI lists the ticket prices of that page's text.
     Kept only when (1) the amount appears on the page exactly as the AI copied it, with a currency, (2) a word of its
     label appears within 300 characters of that amount, (3) the label is not a non-ticket charge, (4) a label that says
-    free never carries an amount above 0. Never raises."""
+    free never carries an amount above 0: it is kept at 0 when the page says free near the label's words. Never raises."""
     if not pmap.ai:
         return []
     try:
@@ -569,13 +588,22 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
         words = [w for w in re.findall(r"[a-z]{3,}", label.lower()) if w not in _STOP]
         near = page[max(0, pos - 300): pos + len(at) + 300] if pos >= 0 else ""
         if (not label or pos < 0 or not cur or not words or not any(re.search(rf"\b{re.escape(w)}", near) for w in words)
-                or fee_rules.deny_reason(label, amount=found[0].amount)
-                or (found[0].amount > 0 and _FREE_LABEL_RX.search(label))):
+                or fee_rules.deny_reason(label, amount=found[0].amount)):
             dropped += 1
             continue
+        amount = found[0].amount
+        if amount > 0 and _FREE_LABEL_RX.search(label):
+            # the label says free (ERS: "Free for ERS members" paired with the non-members' EUR 10): the row is kept at 0
+            # when the page itself says free next to the label's words, else dropped (18 Dec: dropping it lost the member row)
+            fm = _FREE_LABEL_RX.search(page)
+            if not fm or not any(re.search(rf"\b{re.escape(w)}", page[max(0, fm.start() - 200): fm.end() + 200])
+                                 for w in words if not _FREE_LABEL_RX.fullmatch(w)):
+                dropped += 1
+                continue
+            amount = 0.0
         dl = it.get("early_bird_deadline")
         dl = dl if isinstance(dl, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", dl) and dl in text else None
-        out.append({"tier_label": label[:120], "price_gbp": found[0].amount, "currency": cur,
+        out.append({"tier_label": label[:120], "price_gbp": amount, "currency": cur,
                     "is_early_bird": bool(re.search(r"(?i)early", label)), "early_bird_deadline": dl,
                     "_from_ai": True})
     out, tidied = _ai_tidy(out)
