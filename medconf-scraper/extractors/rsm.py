@@ -83,6 +83,14 @@ class RSMExtractor(BaseExtractor):
 
         # --- 1. Pricing tiers (deterministic HTML parsing) ---
         result["pricing_tiers"] = self._extract_pricing(page)
+        if result["pricing_tiers"]:
+            # The price tables put each category in a column heading or a tab (often a hidden 'Non - Member' tab), so
+            # in the page text a price can sit 4+ lines below its heading and the data contract cannot pair them
+            # (18 Dec: 'Non-Member · Other HCPs £105' / 'Student £55' refused). The DOM walk read each price from its
+            # own cell with that cell's tab / role / column: given as this extractor's structured read of the page.
+            result["_evidence_texts"] = [{
+                "url": getattr(page, "url", "") or shell.get("source_url") or "", "identity": "own_page",
+                "kind": "structured", "text": self.pricing_evidence_text(result["pricing_tiers"])}]
 
         # --- 2. Venue / location / format (deterministic with regex fallbacks) ---
         venue_info = self._extract_venue(page)
@@ -197,9 +205,14 @@ class RSMExtractor(BaseExtractor):
                         }).filter(it => it.label);
                     }
 
+                    // Section heading: 'Tickets (In Person)' / 'Tickets (Virtual)' when the page sells both.
+                    const sectionTitle = t.closest('section.o-section')?.querySelector('.o-section__title')
+                        ?.textContent.replace(/\\s+/g, ' ').trim() || null;
+
                     return {
                         accordionRole,
                         tabName,
+                        sectionTitle,
                         layoutDetected: itemsA.length > 0 ? 'A' : (itemsB.length > 0 ? 'B' : 'empty'),
                         items: itemsA.length > 0 ? itemsA : itemsB,
                     };
@@ -209,53 +222,79 @@ class RSMExtractor(BaseExtractor):
             logger.warning(f"RSM pricing extraction failed: {e}")
             return []
 
+        return self._tiers_from_tables(raw)
+
+    # "Lunch (optional)" / "Dinner" line items sit beside the day fees in RSM's price tables: optional extras, not tickets
+    # (18 Dec 2026: stored as fees on every multi-day event; on 2120/1953 lunch even looked like the non-member price).
+    _OPTIONAL_EXTRA_RE = re.compile(r"\blunch\b|\bdinner\b|\breception\b|\(\s*optional\s*\)", re.I)
+    _DAY_RE = re.compile(r"^day\s*\d+$", re.I)
+
+    @staticmethod
+    def pricing_evidence_text(tiers: List[Dict[str, Any]]) -> str:
+        return "\n".join(f"{t['tier_label']}: £{t['price_gbp']:,.2f}" for t in tiers)
+
+    @classmethod
+    def _tiers_from_tables(cls, raw: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Turn the page's price tables (as read by `_extract_pricing`'s DOM walk) into tiers.
+
+        - optional extras (lunch, dinner, receptions) are dropped;
+        - a role's per-day row whose later days are all £0 is ONE price for the whole meeting (1953 Applied
+          Therapeutics: "Day 1 £250, Day 2-6 £0.00" = £250 for the 6-day course) -> one row without the day;
+        - when the page sells both in-person and virtual tickets ("Tickets (In Person)" / "Tickets (Virtual)") each row
+          starts with its mode, so £84 in person and £80 virtual are not one label at two prices (1030)."""
+        def _mode(title: str) -> str:
+            m = re.search(r"\(([^)]+)\)", title or "")
+            return re.sub(r"\s+", " ", m.group(1)).strip().capitalize() if m else ""
+
+        modes = {_mode(t.get("sectionTitle") or "") for t in raw if t.get("items")}
+        use_mode = len(modes) > 1
+
+        def _norm_part(p: str) -> str:
+            return re.sub(r"\s*-\s*", "-", (p or "").strip())
+
+        def _label(parts: List[str]) -> str:
+            # PricingTable.tsx splits on ' · ' to build tabs + sub-filters. Normalise each part and drop duplicates so a
+            # Non-Member tab whose accordion role is also "Non - Member" doesn't produce "Non-Member · Non - Member".
+            seen_parts: set = set()
+            clean_parts: List[str] = []
+            for p in parts:
+                np = _norm_part(p)
+                if np and np.lower() not in seen_parts:
+                    seen_parts.add(np.lower())
+                    clean_parts.append(np)
+            return " · ".join(clean_parts)[:120]
+
         tiers: List[Dict[str, Any]] = []
         for table in raw:
             accordion_role = (table.get("accordionRole") or "").strip()
-            tab = (table.get("tabName") or "").strip()
-            tab_norm = re.sub(r"\s*-\s*", "-", tab)  # "Non - Member" → "Non-Member"
+            tab_norm = _norm_part(table.get("tabName") or "")  # "Non - Member" -> "Non-Member"
             layout = table.get("layoutDetected", "empty")
+            mode = _mode(table.get("sectionTitle") or "") if use_mode else ""
 
+            rows: List[tuple] = []   # (parts, price, day_label or None)
             for it in table["items"]:
-                price = self.parse_gbp(it.get("price_text") or "")
+                price = BaseExtractor.parse_gbp(it.get("price_text") or "")
                 if price is None:
                     continue
-
-                label = (it.get("label") or "").strip()
+                label = re.sub(r"\s+", " ", (it.get("label") or "")).strip()
                 col = (it.get("columnHeader") or "").strip()
-
+                if cls._OPTIONAL_EXTRA_RE.search(label) or (not label and cls._OPTIONAL_EXTRA_RE.search(col)):
+                    continue
                 if layout == "A":
-                    # Use accordion role + line-item label (e.g. Member - RSM Associate - Lunch)
                     role = accordion_role or "Unknown"
                     line_item = label if label else col
-                    parts = [tab_norm, role, line_item]
+                    rows.append(([mode, tab_norm, role], price, line_item))
                 elif layout == "B":
-                    # Role IS the column header / data-th. No accordion needed.
-                    role = label or col or "Unknown"
-                    parts = [tab_norm, role]
+                    rows.append(([mode, tab_norm, label or col or "Unknown"], price, None))
                 else:
-                    parts = [tab_norm, accordion_role, label or col]
+                    rows.append(([mode, tab_norm, accordion_role], price, label or col))
 
-                # PricingTable.tsx splits on ' · ' to build tabs +
-                # sub-filters. Emit that separator so multi-dimension
-                # RSM tiers (Member/Non-Member · Grade · Session) group
-                # cleanly instead of rendering as one flat 32-row wall.
-                # Normalise each part and drop duplicates so a Non-Member
-                # tab whose accordion role is also "Non - Member" doesn't
-                # produce "Non-Member · Non - Member".
-                def _norm_part(p: str) -> str:
-                    return re.sub(r"\s*-\s*", "-", (p or "").strip())
-                seen_parts: set = set()
-                clean_parts: List[str] = []
-                for p in parts:
-                    np = _norm_part(p)
-                    if np and np.lower() not in seen_parts:
-                        seen_parts.add(np.lower())
-                        clean_parts.append(np)
-                tier_label = " · ".join(clean_parts)
-
+            days = [r for r in rows if r[2] and cls._DAY_RE.match(r[2])]
+            if len(days) > 1 and len(days) == len(rows) and all(r[1] == 0 for r in days[1:]):
+                rows = [(days[0][0], days[0][1], None)]
+            for parts, price, line in rows:
                 tiers.append({
-                    "tier_label": tier_label[:120],
+                    "tier_label": _label(parts + ([line] if line else [])),
                     "price_gbp": price, "currency": "GBP",
                     "is_early_bird": False,
                     "early_bird_deadline": None,
