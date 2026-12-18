@@ -607,9 +607,36 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
                     "is_early_bird": bool(re.search(r"(?i)early", label)), "early_bird_deadline": dl,
                     "_from_ai": True})
     out, tidied = _ai_tidy(out)
+    over = _ai_amounts_overused(out, text)
+    if over:
+        # BSH 18 Dec: the page prints "Delegate £0.00" once; the AI made it "Delegate · Member" AND "Delegate ·
+        # Non-Member". More rows at an amount than the page prints it = rows the AI made up: the read is not used
+        res.notes.append(f"ai reader: {over} not used: more rows than the page prints that amount; stored prices kept")
+        return []
     res.notes.append(f"ai reader: {len(out)} price(s) kept, {dropped} dropped by the on-page checks"
                      + (f", {tidied} repeat(s) removed" if tidied else ""))
     return out
+
+
+def _ai_amounts_overused(tiers: List[dict], text: str) -> str:
+    """'' when every printed amount carries no more AI rows than the times the page prints it; else which amount.
+    A row at 0 for a label that says free (no printed £0) is not counted."""
+    import money
+    printed: Dict[tuple, int] = {}
+    for m in money.find_amounts(text or ""):
+        if m.high is None and m.currency:
+            key = (round(float(m.amount), 2), m.currency)
+            printed[key] = printed.get(key, 0) + 1
+    used: Dict[tuple, int] = {}
+    for t in tiers:
+        key = (round(float(t["price_gbp"]), 2), t["currency"])
+        if key[0] == 0 and key not in printed and _FREE_LABEL_RX.search(t["tier_label"]):
+            continue
+        used[key] = used.get(key, 0) + 1
+    for key, n in used.items():
+        if n > printed.get(key, 0):
+            return f"{n} rows at {key[1]} {key[0]:g} (printed {printed.get(key, 0)}x)"
+    return ""
 
 
 _VAT_RX = re.compile(r"(?i)^\s*\+\s*vat\b")
