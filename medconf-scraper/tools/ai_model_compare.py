@@ -310,7 +310,7 @@ def main() -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--runs", type=int, default=2)
     ap.add_argument("--out", default=str(ROOT / "reports" / "ai_compare"))
-    ap.add_argument("--mode", default="text", choices=("text", "pictures"))
+    ap.add_argument("--mode", default="text", choices=("text", "pictures", "synthetic"))
     a = ap.parse_args()
 
     if not os.environ.get("ANTHROPIC_API_KEY"):
@@ -322,6 +322,8 @@ def main() -> int:
     _HAIKU = _HaikuAsOpenAI()
     if a.mode == "pictures":
         return pictures_main(a)
+    if a.mode == "synthetic":
+        return synthetic_main(a)
 
     only = {int(x) for x in a.only.split(",") if x.strip()}
     tests = [t for t in TEST_SET if not only or t["id"] in only]
@@ -562,6 +564,45 @@ def pictures_main(a) -> int:
                        "calls": [c for c in METER.calls if c["step"] == "picture"]}
             (Path(a.out) / "pictures.json").write_text(json.dumps(payload, indent=1, default=str))
         browser.close()
+    return 0
+
+
+def synthetic_main(a) -> int:
+    """Fee tables drawn as pictures with KNOWN prices (reports/ai_compare/round3/syn*.png + truth.json): the picture
+    step of each model on the same image, twice. Real fee pictures were not found on the test events' pages."""
+    import vision
+    import llm_client
+    d = Path(a.out)
+    truth = json.loads((d / "truth.json").read_text())
+    models = ["haiku"] + [f"nvidia:{m}" for m in _NVIDIA_CHAINS["vision"]]
+    res = []
+    for fname, amounts in truth.items():
+        data = "data:image/png;base64," + base64.b64encode((d / fname).read_bytes()).decode()
+        want = {(round(float(x), 2), c) for x, c in amounts}
+        rec = {"file": fname, "truth": sorted(want), "reads": []}
+        for run in range(1, a.runs + 1):
+            for model in models:
+                if model == "haiku":
+                    _use_model("haiku")
+                else:
+                    _use_model("nvidia")
+                    llm_client._CHAINS["vision"] = [model.split(":", 1)[1]]
+                CURRENT.update(event=fname, model=model, run=run, step="synthetic")
+                k, t0 = len(METER.calls), time.monotonic()
+                try:
+                    tiers = vision.extract_pricing_from_images([data], fetch_timeout=30.0, call_timeout=120.0)
+                except Exception:  # noqa: BLE001
+                    tiers = []
+                errs = [c.get("error") for c in METER.calls[k:] if c.get("error")]
+                got = _amount_set(tiers)
+                rec["reads"].append({"model": model, "run": run, "seconds": round(time.monotonic() - t0, 2),
+                                     "grade": _grade(got, want), "amounts": sorted(got),
+                                     "tiers": [f"{t['tier_label']} = {t['price_gbp']:g} {t['currency']}" for t in tiers],
+                                     "error": errs[0] if errs else None})
+                print(f"{fname} {model:45} run {run}: {rec['reads'][-1]['grade']} {errs[:1]}")
+        res.append(rec)
+    (d / "synthetic.json").write_text(json.dumps({"results": res, "calls": [c for c in METER.calls
+                                                                              if c["step"] == "synthetic"]}, indent=1))
     return 0
 
 
