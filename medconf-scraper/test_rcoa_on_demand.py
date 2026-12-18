@@ -28,3 +28,10 @@ def test_merged_row_keeps_the_access_deadline_and_counts_as_future():
     out = AgentLoop.__new__(AgentLoop)._merge_shell_and_detail(shell, detail)
     assert out["start_date"] == "2027-02-28" and out["is_on_demand"] is True
     assert _future_found(out, [], [], "2026-12-16")
+
+
+def test_short_course_in_progress_keeps_its_dates():
+    # TEAM Worcester, 17-18 Dec 2026, read on its second day (18 Dec): an ordinary in-person course, not on-demand
+    assert _on_demand_shape("2026-12-17", "2026-12-18", "2026-12-18") == ("2026-12-17", "2026-12-18", False)
+    # a one-week course on its middle day keeps its dates too
+    assert _on_demand_shape("2026-12-14", "2026-12-20", "2026-12-16") == ("2026-12-14", "2026-12-20", False)
