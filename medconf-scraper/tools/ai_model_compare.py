@@ -310,6 +310,7 @@ def main() -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--runs", type=int, default=2)
     ap.add_argument("--out", default=str(ROOT / "reports" / "ai_compare"))
+    ap.add_argument("--mode", default="text", choices=("text", "pictures"))
     a = ap.parse_args()
 
     if not os.environ.get("ANTHROPIC_API_KEY"):
@@ -319,6 +320,8 @@ def main() -> int:
     _NVIDIA_CHAINS["text"] = list(llm_client._CHAINS["text"])
     _NVIDIA_CHAINS["vision"] = list(llm_client._CHAINS["vision"])
     _HAIKU = _HaikuAsOpenAI()
+    if a.mode == "pictures":
+        return pictures_main(a)
 
     only = {int(x) for x in a.only.split(",") if x.strip()}
     tests = [t for t in TEST_SET if not only or t["id"] in only]
@@ -451,6 +454,115 @@ def summary(p: dict) -> str:
     if errs:
         lines += ["", "## Errors", ""] + [f"- {c['model']} {c['step']} event {c['event']}: {c['error']}" for c in errs[:80]]
     return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# PICTURE test (owner 18 Dec, second round): real fee pictures. Every picture is saved next to the results so a person
+# can read it and grade both models by eye. Each NVIDIA vision model is also tried on its own, because production
+# stays on a model that answers 503 ("content safety screening is temporarily unavailable") instead of moving on.
+# ---------------------------------------------------------------------------------------------------------------------
+PICTURE_EVENTS = [
+    (81, "Dermoscopy"), (81, "Rare Skin"), (81, "Psoriasis"),
+    (35, "FPM Annual Conference"), (35, "Festive FPM"), (35, "Town Hall"),
+    (74, "FUSIC/FAMUS Course, 8 & 9 April 2027"), (74, "16th Ultrasound in Acute Care"),
+    (74, "23rd Annual Critical Care Symposium"), (74, "Level 1 Echocardiography, 5 December 2026"),
+]
+EXTRA_PAGES = ["https://www.ids-wcd2027.com/registration", "https://www.ids-wcd2027.com/en/registration",
+               "https://www.wcrsd.com/en/registration/"]
+MAX_PICS_PER_EVENT = 4
+
+
+def _candidate_pages(ev: dict) -> List[str]:
+    from urllib.parse import urlparse
+    pages = []
+    for u in (ev.get("source_url"), ev.get("organiser_url"), ev.get("booking_url")):
+        if not u or u in pages:
+            continue
+        pages.append(u)
+        pr = urlparse(u)
+        if (pr.path or "/").strip("/") == "":
+            root = f"{pr.scheme}://{pr.netloc}"
+            pages += [root + "/registration/", root + "/en/registration/"]
+    return pages
+
+
+def pictures_main(a) -> int:
+    import vision
+    import llm_client
+    from supabase import create_client
+    from playwright.sync_api import sync_playwright
+    from remediator.image_scan import select_fee_images
+    sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
+    events = []
+    for src, name in PICTURE_EVENTS:
+        got = sb.table("conferences").select("id,source_id,conference_name,source_url,organiser_url,booking_url") \
+            .eq("source_id", src).eq("archived", False).ilike("conference_name", f"%{name}%").limit(2).execute().data or []
+        for g in got:
+            ids = [g["id"]]
+            st = sb.table("pricing_tiers").select("tier_label,price_gbp,currency").in_("conference_id", ids).execute().data or []
+            events.append(dict(g, stored=[f"{t['tier_label']} = {t['price_gbp']} {t['currency']}" for t in st]))
+    events.append({"id": 0, "source_id": None, "conference_name": "extra fee pages", "source_url": None, "stored": [],
+                   "pages": EXTRA_PAGES})
+    out = Path(a.out) / "pictures"
+    out.mkdir(parents=True, exist_ok=True)
+    models = ["haiku"] + [f"nvidia:{m}" for m in _NVIDIA_CHAINS["vision"]]
+    results, t_all = [], time.monotonic()
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        seen = set()
+        for ev in events:
+            rec = {"id": ev["id"], "name": ev["conference_name"], "stored": ev["stored"], "pictures": []}
+            n = 0
+            for url in ev.get("pages") or _candidate_pages(ev):
+                html = _render(page, url)
+                if not html:
+                    continue
+                for c in select_fee_images(html, url, strict=False):
+                    if n >= MAX_PICS_PER_EVENT or c.src in seen:
+                        continue
+                    data = c.src if c.src.startswith("data:") else vision.fetch_image_as_data_url(c.src)
+                    if not data:
+                        continue
+                    seen.add(c.src)
+                    n += 1
+                    m = re.match(r"data:image/([a-z0-9.+-]+);base64,(.*)", data, re.S)
+                    if not m:
+                        continue
+                    raw = base64.b64decode(m.group(2))
+                    if len(raw) > 4_000_000:
+                        continue
+                    fname = f"ev{ev['id']}_{n}.{m.group(1).replace('jpeg', 'jpg').replace('svg+xml', 'svg')}"
+                    (out / fname).write_bytes(raw)
+                    pic = {"file": fname, "src": c.src[:200], "page": url, "heading": c.heading, "reads": []}
+                    print(f"[{ev['id']}] {fname} from {url} ({len(raw)} bytes)")
+                    for run in range(1, a.runs + 1):
+                        for model in models:
+                            if model == "haiku":
+                                _use_model("haiku")
+                            else:
+                                _use_model("nvidia")
+                                llm_client._CHAINS["vision"] = [model.split(":", 1)[1]]
+                            CURRENT.update(event=f"{ev['id']}:{fname}", model=model, run=run, step="picture")
+                            t0 = time.monotonic()
+                            k = len(METER.calls)
+                            try:
+                                tiers = vision.extract_pricing_from_images([data], fetch_timeout=30.0, call_timeout=120.0)
+                            except Exception as e:  # noqa: BLE001
+                                tiers = []
+                            errs = [c2.get("error") for c2 in METER.calls[k:] if c2.get("error")]
+                            pic["reads"].append({"model": model, "run": run, "seconds": round(time.monotonic() - t0, 2),
+                                                 "tiers": [f"{t['tier_label']} = {t['price_gbp']:g} {t['currency']}" for t in tiers],
+                                                 "error": errs[0] if errs else None})
+                            print(f"   {model:45} run {run}: {len(tiers)} prices {errs[:1]}")
+                    rec["pictures"].append(pic)
+            results.append(rec)
+            payload = {"generated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "models": models,
+                       "total_seconds": round(time.monotonic() - t_all, 1), "events": results,
+                       "calls": [c for c in METER.calls if c["step"] == "picture"]}
+            (Path(a.out) / "pictures.json").write_text(json.dumps(payload, indent=1, default=str))
+        browser.close()
+    return 0
 
 
 if __name__ == "__main__":
