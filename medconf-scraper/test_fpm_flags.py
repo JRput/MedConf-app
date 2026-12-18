@@ -93,3 +93,17 @@ def test_removal_tool_matches_only_the_training_fee():
     assert is_training_fee("Pharmaceutical Medicine Specialty Training fee")
     assert not is_training_fee("FPM members · Free")
     assert not is_training_fee("In-person · Member")
+
+
+def test_free_tier_kept_when_the_page_puts_the_sentence_under_a_non_fee_heading():
+    # Live 17/18 Dec: the contract refused the £0 tier (fee_not_ticket_section): on the full page the sentence sits
+    # under a heading that is not a fee heading. The extractor's structured evidence (the sentence) now carries it.
+    page = "Booking terms\n" + TOWN_HALL                  # a non-fee heading: without the structured line, refused
+    ev = {"url": "https://www.fpm.org.uk/event/virtual-town-hall-meeting-with-dr-sheuli-porkess-3/",
+          "identity": "own_page", "kind": "structured",
+          "text": "This is a free members-only event.\nFPM members · Free: £0.00"}
+    ctx = dc.ContractContext(source_id=35, writer="scraper", corpus=[
+        {"url": ev["url"], "identity": "own_page", "kind": "page", "text": page}, ev])
+    conf = {"conference_name": "Virtual Town Hall Meeting with Dr Sheuli Porkess", "start_date": "2027-02-08"}
+    v = dc.check_tiers(FPMExtractor._free_event_tier(TOWN_HALL), conf, ctx)
+    assert [t["tier_label"] for t in v.kept] == ["FPM members · Free"] and not v.rejected

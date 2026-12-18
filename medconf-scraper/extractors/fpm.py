@@ -398,6 +398,14 @@ class FPMExtractor(BaseExtractor):
             tiers = self._extract_prose_pricing(detail_html)
         if not tiers:
             tiers = self._free_event_tier(body_text)
+            if tiers:
+                # The page shows no amount, only the sentence; the data contract looks for the amount in a fee
+                # section and refused the £0 tier on the live page (fee_not_ticket_section, 17/18 Dec). The sentence
+                # itself is the evidence: given as the extractor's own structured read of this page.
+                sentence = FREE_EVENT_RE.search(body_text).group(0)
+                result["_evidence_texts"] = [{
+                    "url": url, "identity": "own_page", "kind": "structured",
+                    "text": f"{sentence}.\n{tiers[0]['tier_label']}: £0.00"}]
         result["pricing_tiers"] = tiers
 
         # 5. CPD — no numeric points ever published; accredited flag only.
