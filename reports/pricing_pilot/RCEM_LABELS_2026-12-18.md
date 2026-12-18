@@ -14,9 +14,9 @@ Read-only. Every live RCEM event with prices (22). Stored = what MedConf shows n
   - The £120/£60 rows are LMIC member rates but are labelled as ordinary member rates.
 - **1 event cannot be checked**: Preparing for ACP credentialing. Its page now returns 404 (on-demand item removed); 4 standard rates are still stored.
 - **Rejected new labels**:
-  - On 14 of the 18 they were worse: they repeated the amount or added '· standard' / '· member · standard'.
+  - On 13 of the 18 they were worse: they repeated the amount or added '· member · standard' / '· non-member · standard'.
   - On 2 they were better: EMSAS 'Virtual conference', Cambridge 'Both days'.
-  - On 2 they made no real difference: Obstetric medicine added 'Fees ·'; AI-Rx and Transforming adolescent added only '· standard'.
+  - On 3 they made no real difference: Obstetric medicine added 'Fees ·'; AI-Rx and Transforming adolescent added only '· standard'.
 
 ## Per event
 
