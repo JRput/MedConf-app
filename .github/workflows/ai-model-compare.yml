@@ -1,0 +1,72 @@
+name: AI model compare (NVIDIA vs Claude Haiku, read-only test)
+
+# Owner request 18 Dec 2026. Lives ONLY on the test branch below and is never merged. READ-ONLY: it reads the test
+# events from the database, opens their pages and asks both AI models for the prices; it saves nothing to the database
+# and changes no switch. Results (prices, timings, token counts; never the key) are committed back to this branch.
+on:
+  push:
+    branches: [claude/project-thread-wp7t5b]
+    paths:
+      - .github/workflows/ai-model-compare.yml
+      - medconf-scraper/tools/ai_model_compare.py
+  workflow_dispatch:
+
+concurrency:
+  group: ai-model-compare
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt anthropic
+          python -m playwright install --with-deps chromium
+
+      - name: Which keys are present (names only, never values)
+        env:
+          HAS_ANTHROPIC: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_CLAUDE: ${{ secrets.CLAUDE_API_KEY != '' }}
+          HAS_KIMI: ${{ secrets.KIMI_API_KEY != '' }}
+        run: |
+          mkdir -p medconf-scraper/reports/ai_compare
+          echo "ANTHROPIC_API_KEY present: $HAS_ANTHROPIC; CLAUDE_API_KEY present: $HAS_CLAUDE; KIMI_API_KEY present: $HAS_KIMI" \
+            | tee medconf-scraper/reports/ai_compare/keys.txt
+
+      - name: Compare (read-only)
+        working-directory: medconf-scraper
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
+          KIMI_BASE_URL: https://integrate.api.nvidia.com/v1
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.CLAUDE_API_KEY }}
+        run: |
+          timeout 155m python -m tools.ai_model_compare --runs 2 2>&1 | tee reports/ai_compare/log.txt
+
+      - name: Commit results to this branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          # the log can echo page text only; scrub anything that looks like a key, just in case
+          sed -i -E 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g; s/nvapi-[A-Za-z0-9_-]+/[redacted]/g' medconf-scraper/reports/ai_compare/* || true
+          git add medconf-scraper/reports/ai_compare
+          git commit -m "AI model compare: results (run ${{ github.run_id }})" || exit 0
+          git push origin HEAD:${{ github.ref_name }}
