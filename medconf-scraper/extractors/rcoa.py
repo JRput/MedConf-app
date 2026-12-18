@@ -238,11 +238,22 @@ def _parse_date_range(text: Optional[str]) -> tuple[Optional[str], Optional[str]
     return None, None
 
 
+# A dated course running for at most this many days is an ordinary event, even on its middle day (TEAM Worcester
+# 17-18 Dec 2026 was read on 18 Dec as on-demand from 18 Dec). Flexible-access FRCA revision courses run for months.
+_ON_DEMAND_MIN_SPAN_DAYS = 28
+
+
 def _on_demand_shape(start: Optional[str], end: Optional[str], today: str) -> tuple:
-    """(start, end, is_on_demand). A course whose start has passed but whose end has not (RCoA's flexible-access
-    FRCA revision courses) is on-demand: start carries the access deadline, no end (RCEM catch-up shape)."""
+    """(start, end, is_on_demand). A course whose start has passed but whose end has not, and which runs for more
+    than _ON_DEMAND_MIN_SPAN_DAYS (RCoA's flexible-access FRCA revision courses), is on-demand: start carries the
+    access deadline, no end (RCEM catch-up shape). A short course in progress keeps its own dates."""
     if start and end and start < today <= end:
-        return end, None, True
+        try:
+            span = (date.fromisoformat(end) - date.fromisoformat(start)).days
+        except ValueError:
+            return start, end, False
+        if span > _ON_DEMAND_MIN_SPAN_DAYS:
+            return end, None, True
     return start, end, False
 
 
