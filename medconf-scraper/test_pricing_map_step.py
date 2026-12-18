@@ -926,3 +926,41 @@ def test_ai_tiers_are_marked_and_the_agent_passes_the_mark(monkeypatch):
         merged = {"conference_name": "X"}
         agent._apply_pricing_map(merged, "https://x.org/e", "<html></html>", "https://x.org/e", [])
         assert merged.get("_pricing_map_complete") is True and bool(merged.get("_pricing_map_ai")) is want
+
+
+def test_ai_free_label_is_kept_at_zero_never_with_a_price(monkeypatch):
+    """ERS 17/18 Dec 2026: 'Free for ERS members' paired with the non-members' EUR 10 is stored at 0 (the page says free
+    next to 'ERS members'); the non-member row stays"""
+    from extractors import pricing_step as P
+    page = ('<html><body><h2>Registration</h2><p>Free for ERS members. Non-members: € 10.</p></body></html>')
+    answer = ('{"tiers": [{"label": "Free for ERS members · Member · Free", "amount_text": "€ 10"},'
+              '{"label": "Non-members", "amount_text": "€ 10"}]}')
+    monkeypatch.setattr(P, "_AI", [lambda prompt: answer])
+    res = read_prices(_ai_map(), "<html></html>", "https://ers.org/webinar", fetch=lambda u: (u, page),
+                      event={"conference_name": "ERS webinar Airway diseases", "start_date": "2027-02-01"})
+    assert sorted((t["tier_label"], t["price_gbp"]) for t in res.tiers) == [
+        ("Free for ERS members · Member · Free", 0.0), ("Non-members", 10.0)]
+
+
+def test_ai_free_label_without_free_on_the_page_is_dropped(monkeypatch):
+    from extractors import pricing_step as P
+    page = '<html><body><h2>Registration</h2><p>ERS members € 5. Non-members: € 10.</p></body></html>'
+    answer = '{"tiers": [{"label": "Free for ERS members", "amount_text": "€ 10"}, {"label": "Non-members", "amount_text": "€ 10"}]}'
+    monkeypatch.setattr(P, "_AI", [lambda prompt: answer])
+    res = read_prices(_ai_map(), "<html></html>", "https://ers.org/webinar", fetch=lambda u: (u, page),
+                      event={"conference_name": "ERS webinar Airway diseases", "start_date": "2027-02-01"})
+    assert [(t["tier_label"], t["price_gbp"]) for t in res.tiers] == [("Non-members", 10.0)]
+
+
+def test_amount_first_pairs_on_one_line_keep_their_own_labels():
+    """SAM 18 Dec 2026: 'Cost: £100 SAM Members | £200 non-SAM members' was stored as 'SAM Members £200'"""
+    from extractors import pricing_step as P
+    from extractors.pricing_maps import MAPS
+    html = '<html><body><h2>Event details</h2><p>Cost: £100 SAM Members | £200 non-SAM members</p></body></html>'
+    res = read_prices(MAPS[74], html, "https://www.acutemedicine.org.uk/sam-events/x/",
+                      event={"conference_name": "SAM Ultrasound Course", "start_date": "2027-05-05"})
+    assert sorted((t["tier_label"], t["price_gbp"]) for t in res.tiers) == [("SAM Members", 100.0),
+                                                                            ("non-SAM members", 200.0)]
+    # a normal labelled line is untouched
+    assert P._amount_first_lines("Delegate: £275\nStudent: £100") == "Delegate: £275\nStudent: £100"
+    assert P._amount_first_lines("Members £100 | see website") == "Members £100 | see website"

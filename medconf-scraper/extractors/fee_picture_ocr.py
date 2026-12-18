@@ -56,9 +56,14 @@ def available_backend() -> Optional[str]:
         return None
 
 
-def _apple_words(img) -> List[Dict[str, Any]]:
+def _apple_words(img, retry_unsure: bool = True) -> List[Dict[str, Any]]:
     """Words from macOS's own text recognition (Vision framework), in the same shape as _ocr_words: one dict per
-    word with its box in image pixels (top-left origin) and a 0-100 confidence."""
+    word with its box in image pixels (top-left origin) and a 0-100 confidence.
+
+    An unsure word (confidence 50 or under) is read again from a 2x crop of its box: Apple sometimes fuses two lines of
+    a tall heading cell into one low-confidence box (Airway workshop 2027: 'Training/MTI' + 'Doctors/Parental' came
+    back as 'Doctors/fental', conf 30). The crop's words replace it only when every one of them is surer; otherwise
+    the unsure word stays and table_from_words refuses a label or price built on it."""
     from io import BytesIO
 
     import Quartz
@@ -97,7 +102,54 @@ def _apple_words(img) -> List[Dict[str, Any]]:
             top = (1 - bb.origin.y - bb.size.height) * H
             words.append({"text": m.group(0), "conf": conf, "left": left, "width": width,
                           "x": left + width / 2, "y": top + height / 2, "h": height})
+    if retry_unsure:
+        words = _apple_retry_unsure(img, words)
     return words
+
+
+_EURO_AMOUNT_RE = re.compile(r"^€\d")
+
+
+def _apple_retry_unsure(img, words: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    # A '€' amount in a picture that is otherwise in '£' is re-read too, whatever its score: Apple read one '£240' of
+    # Anaesthesia 2027's online table as '€240' at full confidence (17 Dec); the 2x crop reads it '£240'. If the crop
+    # still says '€', the word stays and the table is refused (mixed currencies) as before.
+    pounds = sum(1 for w in words if _PRICE_RE.match(w["text"]))
+    out: List[Dict[str, Any]] = []
+    for w in words:
+        euro_in_pound_table = pounds >= 2 and bool(_EURO_AMOUNT_RE.match(w["text"]))
+        if w["conf"] > 50 and not euro_in_pound_table:
+            out.append(w)
+            continue
+        pad = 0.4 * w["h"]
+        box = (max(0, int(w["left"] - pad)), max(0, int(w["y"] - w["h"] / 2 - pad)),
+               min(img.width, int(w["left"] + w["width"] + pad)), min(img.height, int(w["y"] + w["h"] / 2 + pad)))
+        try:
+            crop = img.crop(box)
+            crop = crop.resize((crop.width * 2, crop.height * 2))
+            again = _apple_words(crop, retry_unsure=False)
+        except Exception:
+            again = []
+        mapped = []
+        for a in again:                                        # back to full-picture coordinates
+            left = box[0] + a["left"] / 2
+            mapped.append({**a, "left": left, "width": a["width"] / 2, "x": left + a["width"] / 4,
+                           "y": box[1] + a["y"] / 2, "h": a["h"] / 2})
+        # the padded crop also catches neighbouring lines, already in the list: keep only words whose centre lies
+        # inside the unsure word's own box (Mac test 16 Dec: 'Anaesthetists in' and 'Leave' came back twice)
+        inside = [a for a in mapped if abs(a["y"] - w["y"]) <= w["h"] / 2
+                  and w["left"] <= a["x"] <= w["left"] + w["width"]]
+        # used only when the re-read is surer than the first read (Apple scores 30 / 50 / 100): a '£' first read as
+        # '€' at 50 (Anaesthesia 2027 pictures, 16 Dec) comes back as '£' at 100
+        if euro_in_pound_table:
+            better = bool(inside) and all(a["conf"] >= 50 and not _EURO_AMOUNT_RE.match(a["text"]) for a in inside)
+        else:
+            better = bool(inside) and all(a["conf"] > w["conf"] and a["conf"] >= 50 for a in inside)
+        if better:
+            out.extend(inside)
+        else:
+            out.append(w)
+    return out
 
 
 def _ocr_words(img) -> List[Dict[str, Any]]:
@@ -157,6 +209,15 @@ def _line_text(words: List[Dict[str, Any]]) -> str:
     return _tidy(" ".join(" ".join(x["text"] for x in sorted(line, key=lambda w: w["x"])) for line in lines))
 
 
+def _unsure_label_word(w: Dict[str, Any], heading_h: float, backend: str) -> bool:
+    """A heading word that can't be trusted: Apple confidence under 50, or a box much taller than a heading line
+    (two lines fused into one box). Tesseract's per-word confidence on headings is too erratic to use (it gives
+    'Training/MTl' 0-10 while reading it right), so only the box height counts there."""
+    if backend == "apple" and w["conf"] < 50:
+        return True
+    return w["h"] > 1.8 * heading_h
+
+
 def table_from_words(words: List[Dict[str, Any]], backend: str = "tesseract") -> List[Dict[str, Any]]:
     """Rebuild the fee grid from OCR words (see module docstring). [] when the grid is not certain."""
     prices = [w for w in words if _PRICE_RE.match(w["text"])]
@@ -206,6 +267,9 @@ def table_from_words(words: List[Dict[str, Any]], backend: str = "tesseract") ->
                 if gap > hh / 2:
                     widest = max(widest, gap)
             block.append(w)
+        if any(_unsure_label_word(w, hh, backend) for w in block):
+            logger.info(f"  fee picture OCR: column heading {_line_text(block)!r} read unsurely — table not used")
+            return []
         col_labels.append(_line_text(block))
     if not all(col_labels):
         logger.info(f"  fee picture OCR: a price column has no heading ({col_labels}) — table not used")
@@ -219,6 +283,9 @@ def table_from_words(words: List[Dict[str, Any]], backend: str = "tesseract") ->
             ri = row_of(w["y"], 2.5 * h)
             if ri is not None:
                 row_words.setdefault(ri, []).append(w)
+    if any(_unsure_label_word(w, hh, backend) for ws in row_words.values() for w in ws):
+        logger.info("  fee picture OCR: a row label was read unsurely — table not used")
+        return []
     row_labels = [_line_text(row_words.get(ri, [])) for ri in range(len(row_ys))]
     if len(row_ys) > 1 and not all(row_labels):
         logger.info(f"  fee picture OCR: a price row has no label ({row_labels}) — table not used")
