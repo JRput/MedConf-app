@@ -765,11 +765,7 @@ def _grid_table_tiers(grid: List[List[str]], gid: str) -> Optional[List[dict]]:
     return tiers
 
 
-def _plain_price_tables(html: str, pmap: PricingMap) -> List[dict]:
-    """Price tables with no fee-worded heading (RCEM: a bare 'Non-member all grades | £240' table; 'On-demand fees |
-    Member | Non-member'; a merged 'Virtual fees full conference' first column; a '| | Both days' heading row). Read
-    only on a page the map names as the fee page, and only when the shared table parser found nothing there."""
-    from extractors.pricing_tables import _finish_grids
+def _plain_tiers(html: str) -> List[dict]:
     tiers: List[dict] = []
     for no, m in enumerate(re.finditer(r"(?is)<table\b[^>]*>(.*?)</table\s*>", html or ""), 1):
         got = _grid_table_tiers(_table_grid(m.group(1)), f"plain-table-{no}")
@@ -777,11 +773,34 @@ def _plain_price_tables(html: str, pmap: PricingMap) -> List[dict]:
             logger.info(f"  pricing step: plain table {no} has prices it cannot label; left to the next reader")
             continue
         tiers.extend(got)
+    return tiers
+
+
+def _plain_price_tables(html: str, pmap: PricingMap, whole: Optional[str] = None) -> List[dict]:
+    """Price tables with no fee-worded heading (RCEM: a bare 'Non-member all grades | £240' table; 'On-demand fees |
+    Member | Non-member'; a merged 'Virtual fees full conference' first column; a '| | Both days' heading row). Read
+    only on a page the map names as the fee page, and only when the shared table parser found nothing there.
+    `whole` = the page before hidden content was dropped. Fails closed for the whole page (the next reader decides):
+    - a hidden part holds price tables (RSM 18 Dec: the 'Non - Member' tab is hidden until clicked, so only the
+      member table, mostly £0, would be read and look complete);
+    - one label at two prices (EADV: in-person, virtual and one-day tables under one heading)."""
+    from extractors.pricing_tables import _finish_grids
+    base = whole if whole is not None else html
+    if len(_plain_tiers(base)) != len(_plain_tiers(_drop_hidden(base, keep_root=whole is None))):
+        logger.info("  pricing step: hidden parts of the page (tabs) hold price tables; plain tables not read")
+        return []
+    tiers = _plain_tiers(html)
+    seen: Dict[str, set] = {}
+    for t in tiers:
+        seen.setdefault(t["tier_label"].lower(), set()).add((t["price_gbp"], t["currency"]))
+    if any(len(v) > 1 for v in seen.values()):
+        logger.info("  pricing step: plain tables give one label two prices; plain tables not read")
+        return []
     _finish_grids(tiers)
     return tiers
 
 
-def _raw(part: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
+def _raw(part: str, pmap: PricingMap, in_section: bool = False, whole: Optional[str] = None) -> List[dict]:
     part = _apply_currency_marks(part, pmap)
     if pmap.layout == "data":
         return _page_data(part, pmap)
@@ -792,7 +811,7 @@ def _raw(part: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
         drawn = "\n".join(_PAYLOAD_TABLE_RE.findall(part))
         tables = drawn or _apply_currency_marks(_payload_tables(part), pmap)
         return _grid_tiers(tables) or _tables(tables, pmap, in_section)
-    return _tables(part, pmap, in_section) or _plain_price_tables(part, pmap)
+    return _tables(part, pmap, in_section) or _plain_price_tables(part, pmap, whole)
 
 
 def _page_data(html: str, pmap: PricingMap) -> List[dict]:
@@ -1172,7 +1191,7 @@ def _read_own_page(pmap: PricingMap, html: str, url: str, res: PriceRead, use_se
         # a mapped section is read whole (a tab panel and its own accordion boxes are hidden until clicked);
         # elsewhere content a reader does not see is dropped (EURETINA's stale hidden fee table)
         part = _drop_hidden(part)
-    res.tiers = _finish(_raw(part, pmap, bool(section)) or _image_tiers(part, url, pmap, _VISION[0])
+    res.tiers = _finish(_raw(part, pmap, bool(section), whole=None if section else html) or _image_tiers(part, url, pmap, _VISION[0])
                         or _ai_tiers(part, pmap, res, _AI[0]), pmap, url, "own_page")
     res.complete = True
     try:
@@ -1202,7 +1221,7 @@ def _read_fee_page(pmap: PricingMap, target: str, got, res: PriceRead) -> bool:
             return False
     else:
         part = _drop_hidden(part)
-    res.tiers = _finish(_raw(part, pmap, bool(pmap.section)) or _image_tiers(part, final, pmap, _VISION[0])
+    res.tiers = _finish(_raw(part, pmap, bool(pmap.section), whole=None if pmap.section else body) or _image_tiers(part, final, pmap, _VISION[0])
                         or _ai_tiers(part, pmap, res, _AI[0]), pmap, target, "strong")
     res.complete = True
     try:

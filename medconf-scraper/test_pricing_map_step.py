@@ -1037,3 +1037,26 @@ def test_plain_table_a_price_it_cannot_label_leaves_the_table_alone(table, why):
     from extractors.pricing_step import _plain_price_tables
     from extractors.pricing_maps_test import TEST_MAPS
     assert _plain_price_tables(f"<table>{table}</table>", TEST_MAPS[7]) == [], why
+
+
+def test_plain_tables_refused_when_a_hidden_tab_holds_another_price_table():
+    """RSM 18 Dec: the 'Non - Member' tab is hidden until clicked; reading only the visible member table (£0) would
+    look complete and lose every paid non-member rate."""
+    from extractors.pricing_maps_test import TEST_MAPS
+    from extractors.pricing_step import NOT_FOUND
+    page = ("<main><section class='o-tabs__tab'><h3>Member</h3><table>"
+            "<tr><td>RSM Fellow</td><td>£0</td></tr><tr><td>RSM Resident Doctor</td><td>£0</td></tr></table></section>"
+            "<section class='o-tabs__tab' hidden='hidden'><h3>Non - Member</h3><table>"
+            "<tr><td>Resident Doctor</td><td>£55</td></tr><tr><td>London School of Paediatrics</td><td>£45</td></tr>"
+            "</table></section></main>")
+    res = read_prices(TEST_MAPS[3], page, "https://www.rsm.ac.uk/events/x/", fetch=lambda u: NOT_FOUND)
+    assert not any(t["price_gbp"] == 0 and not t.get("_from_ai") for t in res.tiers)
+
+
+def test_plain_tables_refused_when_one_label_has_two_prices():
+    """EADV 18 Dec: in-person, virtual and one-day tables under one heading -> 'EADV Member · EARLY BIRD' at 3 prices."""
+    from extractors.pricing_step import _plain_price_tables
+    from extractors.pricing_maps_test import TEST_MAPS
+    t = ("<table><tr><th>CATEGORIES</th><th>EARLY BIRD</th></tr><tr><td>EADV Member</td><td>€465</td></tr></table>"
+         "<table><tr><th>CATEGORIES</th><th>EARLY BIRD</th></tr><tr><td>EADV Member</td><td>€225</td></tr></table>")
+    assert _plain_price_tables(t, TEST_MAPS[81]) == []
