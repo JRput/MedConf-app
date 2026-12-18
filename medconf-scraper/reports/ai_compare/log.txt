@@ -1,0 +1,673 @@
+2026-12-18 22:13:16 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:13:19 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:13:19 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:13:21 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:13:38 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:13:39 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:13:40 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:13:42 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:13:45 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:13:47 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:13:48 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:13:50 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:13:52 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:13:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:13:56 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:13:57 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:00 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:02 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:03 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:05 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:08 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:10 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:11 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:14 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:20 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:22 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:23 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:26 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:28 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:29 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:30 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:33 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:35 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:36 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:40 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:44 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:46 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:52 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:14:54 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:14:56 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:15:10 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:15:18 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:15:29 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:15:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:15:40 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:15:45 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:15:48 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:15:55 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:16:02 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:16:02 [INFO] HTTP Request: GET https://www.rsm.ac.uk/media/5481118/jk1_0450.jpg?center=0.55737704918032782,0.64833333333333332&amp;mode=crop&amp;width=540&amp;height=405&amp;rnd=134044967910000000 "HTTP/1.1 200 OK"
+2026-12-18 22:16:03 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-18 22:16:03 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-18 22:16:03 [WARNING] vision: no tiers extracted from https://www.rsm.ac.uk/media/5481118/jk1_0450.jpg?center=0.55737704918032782,0.64833333333333332&amp;mode=crop&amp;width=
+2026-12-18 22:16:10 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:16:10 [INFO] HTTP Request: GET https://www.rsm.ac.uk/media/5481118/jk1_0450.jpg?center=0.55737704918032782,0.64833333333333332&amp;mode=crop&amp;width=540&amp;height=405&amp;rnd=134044967910000000 "HTTP/1.1 200 OK"
+2026-12-18 22:16:10 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:16:16 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:16:16 [INFO] HTTP Request: GET https://www.rsm.ac.uk/media/5481118/jk1_0450.jpg?center=0.55737704918032782,0.64833333333333332&amp;mode=crop&amp;width=540&amp;height=405&amp;rnd=134044967910000000 "HTTP/1.1 200 OK"
+2026-12-18 22:16:16 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-18 22:16:16 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-18 22:16:16 [WARNING] vision: no tiers extracted from https://www.rsm.ac.uk/media/5481118/jk1_0450.jpg?center=0.55737704918032782,0.64833333333333332&amp;mode=crop&amp;width=
+2026-12-18 22:16:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:16:24 [INFO] HTTP Request: GET https://www.rsm.ac.uk/media/5481118/jk1_0450.jpg?center=0.55737704918032782,0.64833333333333332&amp;mode=crop&amp;width=540&amp;height=405&amp;rnd=134044967910000000 "HTTP/1.1 200 OK"
+2026-12-18 22:16:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:16:27 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:16:28 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:16:28 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:16:29 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:16:33 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:16:34 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:16:38 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:16:39 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:16:41 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:16:42 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:16:42 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:16:44 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+[2670] Beyond silicosis: artificial stone dust as a new global clinical emerg -> https://channel.ersnet.org/media-122261-beyond-silicosis-artificial-stone-dust-as-a-new-global-clinical-emergency-22-february-2027
+   text  nvidia run 1: right           1.8s [(0.0, 'EUR'), (10.0, 'EUR')]
+   text  haiku  run 1: partly right    2.2s [(10.0, 'EUR')]
+   text  nvidia run 2: partly right    0.7s [(10.0, 'EUR')]
+   text  haiku  run 2: partly right    2.0s [(10.0, 'EUR')]
+[4314] When IPF meets lung cancer: translating the new ERS clinical practice  -> https://channel.ersnet.org/media-122800-when-ipf-meets-lung-cancer-translating-the-new-ers-clinical-practice-guideline-into-clinical-practice-28-january-2027
+   text  nvidia run 1: right           0.8s [(0.0, 'EUR'), (10.0, 'EUR')]
+   text  haiku  run 1: partly right    1.6s [(10.0, 'EUR')]
+   text  nvidia run 2: right           0.7s [(0.0, 'EUR'), (10.0, 'EUR')]
+   text  haiku  run 2: partly right    1.6s [(10.0, 'EUR')]
+[4250] Optimising patients for curative-intent therapy: prehabilitation, risk -> https://channel.ersnet.org/media-122798-optimising-patients-for-curative-intent-therapy-prehabilitation-risk-reduction-comorbidities-and-shared-decision-making-14-january-2027
+   text  nvidia run 1: right           0.9s [(0.0, 'EUR'), (10.0, 'EUR')]
+   text  haiku  run 1: partly right    1.6s [(10.0, 'EUR')]
+   text  nvidia run 2: right           0.9s [(0.0, 'EUR'), (10.0, 'EUR')]
+   text  haiku  run 2: partly right    1.8s [(10.0, 'EUR')]
+[4408] Who is fit for surgery, radiotherapy, or combined modality? Evidence-b -> https://channel.ersnet.org/media-122806-who-is-fit-for-surgery-radiotherapy-or-combined-modality-evidence-based-pathways-from-the-2025-ers-ests-guideline-18-february-2027
+   text  nvidia run 1: right           0.7s [(0.0, 'EUR'), (10.0, 'EUR')]
+   text  haiku  run 1: partly right    1.6s [(10.0, 'EUR')]
+   text  nvidia run 2: blank           1.6s []
+   text  haiku  run 2: partly right    1.7s [(10.0, 'EUR')]
+[3610] Airway diseases: year in review 2026 -> https://channel.ersnet.org/media-122580-airway-diseases-year-in-review-2026-19-january-2027
+   text  nvidia run 1: right           0.8s [(0.0, 'EUR'), (10.0, 'EUR')]
+   text  haiku  run 1: partly right    2.1s [(10.0, 'EUR')]
+   text  nvidia run 2: blank           0.7s []
+   text  haiku  run 2: partly right    1.9s [(10.0, 'EUR')]
+[4406] Journal Club – Advances in bronchoscopic diagnosis of lung lesions -> https://channel.ersnet.org/media-122805-journal-club-advances-in-bronchoscopic-diagnosis-of-lung-lesions-12-january-2027
+   text  nvidia run 1: right           0.9s [(0.0, 'EUR'), (10.0, 'EUR')]
+   text  haiku  run 1: partly right    2.2s [(10.0, 'EUR')]
+   text  nvidia run 2: right           0.9s [(0.0, 'EUR'), (10.0, 'EUR')]
+   text  haiku  run 2: partly right    2.4s [(10.0, 'EUR')]
+[4351] SAM Ultrasound Course, 5 May 2027, Liverpool -> https://www.acutemedicine.org.uk/sam-events/sam-ultrasound-course-5-may-2027-liverpool/
+   text  nvidia run 1: right           0.8s [(100.0, 'GBP'), (200.0, 'GBP')]
+   text  haiku  run 1: right           1.9s [(100.0, 'GBP'), (200.0, 'GBP')]
+   text  nvidia run 2: right           1.0s [(100.0, 'GBP'), (200.0, 'GBP')]
+   text  haiku  run 2: right           1.5s [(100.0, 'GBP'), (200.0, 'GBP')]
+[4270] GM POCUS Ultrasound Course, 22-24 March 2027, Manchester -> https://www.acutemedicine.org.uk/sam-events/gm-pocus-ultrasound-course-22-24-march-2027-manchester/
+   text  nvidia run 1: right           1.1s [(200.0, 'GBP'), (500.0, 'GBP')]
+   text  haiku  run 1: right           1.6s [(200.0, 'GBP'), (500.0, 'GBP')]
+   text  nvidia run 2: right           0.8s [(200.0, 'GBP'), (500.0, 'GBP')]
+   text  haiku  run 2: right           1.4s [(200.0, 'GBP'), (500.0, 'GBP')]
+[4606] Focused Heart and Lung Ultrasound Course, 22 February 2027, Peterborou -> https://www.acutemedicine.org.uk/sam-events/focused-heart-and-lung-ultrasound-course-22-february-2027-peterborough/
+   text  nvidia run 1: right           0.5s [(350.0, 'GBP')]
+   text  haiku  run 1: right           1.2s [(350.0, 'GBP')]
+   text  nvidia run 2: right           0.5s [(350.0, 'GBP')]
+   text  haiku  run 2: right           1.4s [(350.0, 'GBP')]
+[4607] BSE-endorsed Level 1 Echocardiography Course, 10 April 2027, Peterboro -> https://www.acutemedicine.org.uk/sam-events/bse-endorsed-level-1-echocardiography-course-10-april-2027-peterborough/
+   text  nvidia run 1: right           1.3s [(450.0, 'GBP'), (500.0, 'GBP')]
+   text  haiku  run 1: right           2.7s [(450.0, 'GBP'), (500.0, 'GBP')]
+   text  nvidia run 2: right           1.3s [(450.0, 'GBP'), (500.0, 'GBP')]
+   text  haiku  run 2: right           2.1s [(450.0, 'GBP'), (500.0, 'GBP')]
+[5983] FAMUS & FUSIC Courses, 3 & 4 April 2027, Lancashire -> https://www.acutemedicine.org.uk/sam-events/famus-fusic-courses-3-4-april-2027-lancashire/
+   text  nvidia run 1: right           3.2s [(350.0, 'GBP'), (600.0, 'GBP')]
+   text  haiku  run 1: right           2.1s [(350.0, 'GBP'), (600.0, 'GBP')]
+   text  nvidia run 2: right           0.6s [(350.0, 'GBP'), (600.0, 'GBP')]
+   text  haiku  run 2: right           2.0s [(350.0, 'GBP'), (600.0, 'GBP')]
+[1011] Endourology Day 2027 -> https://www.rsm.ac.uk/events/urology/2026-27/urv05/
+   text  nvidia run 1: blank          10.9s []
+   text  haiku  run 1: right           8.6s [(0.0, 'GBP'), (41.0, 'GBP'), (44.0, 'GBP'), (79.0, 'GBP'), (84.0, 'GBP'), (132.0, 'GBP'), (141.0, 'GBP')]
+   text  nvidia run 2: blank          10.7s []
+   text  haiku  run 2: right           6.1s [(0.0, 'GBP'), (41.0, 'GBP'), (44.0, 'GBP'), (79.0, 'GBP'), (84.0, 'GBP'), (132.0, 'GBP'), (141.0, 'GBP')]
+[1033] Dermatology clinical cases: February and Michael Feiwel lecture -> https://www.rsm.ac.uk/events/dermatology/2026-27/dev05/
+   text  nvidia run 1: right           2.5s [(0.0, 'GBP'), (47.0, 'GBP'), (50.0, 'GBP'), (80.0, 'GBP'), (84.0, 'GBP')]
+   text  haiku  run 1: right           5.7s [(0.0, 'GBP'), (47.0, 'GBP'), (50.0, 'GBP'), (80.0, 'GBP'), (84.0, 'GBP')]
+   text  nvidia run 2: right           2.8s [(0.0, 'GBP'), (47.0, 'GBP'), (50.0, 'GBP'), (80.0, 'GBP'), (84.0, 'GBP')]
+   text  haiku  run 2: right           6.9s [(0.0, 'GBP'), (47.0, 'GBP'), (50.0, 'GBP'), (80.0, 'GBP'), (84.0, 'GBP')]
+[3758] Liver-gut axis: Role in cardiometabolic health and disease -> https://www.rsm.ac.uk/events/vascular-lipid-and-metabolic-medicine/2026-27/vav01/
+   text  nvidia run 1: right           4.5s [(0.0, 'GBP'), (26.0, 'GBP'), (33.0, 'GBP'), (50.0, 'GBP'), (66.0, 'GBP'), (84.0, 'GBP')]
+   pict  nvidia run 1: blank           1.4s []
+   text  haiku  run 1: right           6.8s [(0.0, 'GBP'), (26.0, 'GBP'), (33.0, 'GBP'), (50.0, 'GBP'), (66.0, 'GBP'), (84.0, 'GBP')]
+   pict  haiku  run 1: blank           0.6s []
+   text  nvidia run 2: blank           5.0s []
+   pict  nvidia run 2: blank           0.6s []
+   text  haiku  run 2: right           7.8s [(0.0, 'GBP'), (26.0, 'GBP'), (33.0, 'GBP'), (50.0, 'GBP'), (66.0, 'GBP'), (84.0, 'GBP')]
+   pict  haiku  run 2: blank           0.5s []
+[4328] EScoP Course on Lung and Thymic Pathology -> https://www.esp-pathology.org/event/escop-course-on-lung-and-thymic-pathology/
+   text  nvidia run 1: blank           0.3s []
+   text  haiku  run 1: blank           0.9s []
+   text  nvidia run 2: blank           0.2s []
+   text  haiku  run 2: blank           0.7s []
+[4330] EScoP Course on Neuroendocrine Pathology -> https://www.esp-pathology.org/event/escop-course-on-neuroendocrine-pathology/
+   text  nvidia run 1: right           2.7s [(400.0, 'EUR'), (435.0, 'EUR'), (440.0, 'EUR'), (485.0, 'EUR')]
+   text  haiku  run 1: blank           0.9s []
+   text  nvidia run 2: right           4.5s [(400.0, 'EUR'), (435.0, 'EUR'), (440.0, 'EUR'), (485.0, 'EUR')]
+   text  haiku  run 2: blank           1.1s []
+[4334] EScoP Course on Liver and Pancreas Pathology -> https://www.esp-pathology.org/event/escop-course-on-liver-and-pancreas-pathology/
+   text  nvidia run 1: blank           0.3s []
+   text  haiku  run 1: blank           1.2s []
+   text  nvidia run 2: blank           0.3s []
+   text  haiku  run 2: blank           1.5s []
+[1628] 25th BTOG Annual Conference 2027 -> https://btog.org/25th-btog-annual-conference-2027/2026-12-18 22:16:52 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:16:52 [INFO] HTTP Request: GET https://btog.org/wp-content/uploads/2026/06/abstracts-black-and-white.png "HTTP/1.1 200 OK"
+2026-12-18 22:16:53 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-18 22:16:53 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-18 22:16:53 [WARNING] vision: no tiers extracted from https://btog.org/wp-content/uploads/2026/06/abstracts-black-and-white.png
+2026-12-18 22:16:59 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:16:59 [INFO] HTTP Request: GET https://btog.org/wp-content/uploads/2026/06/abstracts-black-and-white.png "HTTP/1.1 200 OK"
+2026-12-18 22:17:00 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:17:05 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:17:06 [INFO] HTTP Request: GET https://btog.org/wp-content/uploads/2026/06/abstracts-black-and-white.png "HTTP/1.1 200 OK"
+2026-12-18 22:17:07 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-18 22:17:07 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-18 22:17:07 [WARNING] vision: no tiers extracted from https://btog.org/wp-content/uploads/2026/06/abstracts-black-and-white.png
+2026-12-18 22:17:13 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:17:14 [INFO] HTTP Request: GET https://btog.org/wp-content/uploads/2026/06/abstracts-black-and-white.png "HTTP/1.1 200 OK"
+2026-12-18 22:17:14 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:17:25 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:17:33 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:17:43 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:17:50 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:17:54 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:00 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:01 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:07 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:09 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:09 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:10 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:10 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:12 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:15 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:16 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:19 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:21 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:23 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:24 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:25 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:29 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:32 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:34 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:41 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:44 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:47 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:49 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:53 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:54 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:18:56 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:18:58 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:19:00 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:01 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:19:03 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:07 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:19:08 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:08 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:19:10 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:13 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:19:14 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:15 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:19:17 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:19 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:19:22 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:22 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:19:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:26 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:19:29 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:32 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:19:34 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:37 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:19:39 [INFO] HTTP Request: GET https://services.rcsed.ac.uk/media/1334099/screenshot-2026-09-18-104318.png?width=460&amp;height=96 "HTTP/1.1 200 OK"
+2026-12-18 22:19:39 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-18 22:19:39 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-18 22:19:39 [WARNING] vision: no tiers extracted from https://services.rcsed.ac.uk/media/1334099/screenshot-2026-09-18-104318.png?width=460&amp;height=96
+2026-12-18 22:19:40 [INFO] HTTP Request: GET https://services.rcsed.ac.uk/media/1334099/screenshot-2026-09-18-104318.png?width=0&amp;height=0 "HTTP/1.1 200 OK"
+2026-12-18 22:19:40 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-18 22:19:40 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-18 22:19:40 [WARNING] vision: no tiers extracted from https://services.rcsed.ac.uk/media/1334099/screenshot-2026-09-18-104318.png?width=0&amp;height=0
+2026-12-18 22:19:42 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:42 [INFO] HTTP Request: GET https://services.rcsed.ac.uk/media/1334099/screenshot-2026-09-18-104318.png?width=460&amp;height=96 "HTTP/1.1 200 OK"
+2026-12-18 22:19:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:43 [INFO] HTTP Request: GET https://services.rcsed.ac.uk/media/1334099/screenshot-2026-09-18-104318.png?width=0&amp;height=0 "HTTP/1.1 200 OK"
+2026-12-18 22:19:44 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:45 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:19:45 [INFO] HTTP Request: GET https://services.rcsed.ac.uk/media/1334099/screenshot-2026-09-18-104318.png?width=460&amp;height=96 "HTTP/1.1 200 OK"
+2026-12-18 22:19:45 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-18 22:19:45 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-18 22:19:45 [WARNING] vision: no tiers extracted from https://services.rcsed.ac.uk/media/1334099/screenshot-2026-09-18-104318.png?width=460&amp;height=96
+2026-12-18 22:19:46 [INFO] HTTP Request: GET https://services.rcsed.ac.uk/media/1334099/screenshot-2026-09-18-104318.png?width=0&amp;height=0 "HTTP/1.1 200 OK"
+2026-12-18 22:19:46 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-18 22:19:46 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-18 22:19:46 [WARNING] vision: no tiers extracted from https://services.rcsed.ac.uk/media/1334099/screenshot-2026-09-18-104318.png?width=0&amp;height=0
+2026-12-18 22:19:47 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+
+   text  nvidia run 1: partly right    3.5s [(220.0, 'GBP'), (330.0, 'GBP'), (600.0, 'GBP')]
+   pict  nvidia run 1: blank           1.4s []
+   text  haiku  run 1: partly right    5.8s [(220.0, 'GBP'), (330.0, 'GBP'), (600.0, 'GBP')]
+   pict  haiku  run 1: blank           1.4s []
+   text  nvidia run 2: blank           5.0s []
+   pict  nvidia run 2: blank           2.0s []
+   text  haiku  run 2: partly right    6.3s [(220.0, 'GBP'), (330.0, 'GBP'), (600.0, 'GBP')]
+   pict  haiku  run 2: blank           1.1s []
+[3661] BSSH Instructional Course - Nerve and Tendon -> https://www.bssh.ac.uk/about/events/4905/bssh_instructional_course__nerve_and_tendon
+   text  nvidia run 1: right           7.7s [(80.0, 'GBP'), (100.0, 'GBP'), (130.0, 'GBP'), (150.0, 'GBP'), (175.0, 'GBP'), (215.0, 'GBP'), (250.0, 'GBP'), (275.0, 'GBP'), (280.0, 'GBP'), (325.0, 'GBP'), (375.0, 'GBP'), (400.0, 'GBP'), (450.0, 'GBP'), (475.0, 'GBP'), (525.0, 'GBP'), (575.0, 'GBP'), (600.0, 'GBP')]
+   text  haiku  run 1: right           8.0s [(80.0, 'GBP'), (100.0, 'GBP'), (130.0, 'GBP'), (150.0, 'GBP'), (175.0, 'GBP'), (215.0, 'GBP'), (250.0, 'GBP'), (275.0, 'GBP'), (280.0, 'GBP'), (325.0, 'GBP'), (375.0, 'GBP'), (400.0, 'GBP'), (450.0, 'GBP'), (475.0, 'GBP'), (525.0, 'GBP'), (575.0, 'GBP'), (600.0, 'GBP')]
+   text  nvidia run 2: right          10.1s [(80.0, 'GBP'), (100.0, 'GBP'), (130.0, 'GBP'), (150.0, 'GBP'), (175.0, 'GBP'), (215.0, 'GBP'), (250.0, 'GBP'), (275.0, 'GBP'), (280.0, 'GBP'), (325.0, 'GBP'), (375.0, 'GBP'), (400.0, 'GBP'), (450.0, 'GBP'), (475.0, 'GBP'), (525.0, 'GBP'), (575.0, 'GBP'), (600.0, 'GBP')]
+   text  haiku  run 2: right           6.3s [(80.0, 'GBP'), (100.0, 'GBP'), (130.0, 'GBP'), (150.0, 'GBP'), (175.0, 'GBP'), (215.0, 'GBP'), (250.0, 'GBP'), (275.0, 'GBP'), (280.0, 'GBP'), (325.0, 'GBP'), (375.0, 'GBP'), (400.0, 'GBP'), (450.0, 'GBP'), (475.0, 'GBP'), (525.0, 'GBP'), (575.0, 'GBP'), (600.0, 'GBP')]
+[502] Advanced Trauma Life Support (ATLS) Provider course 11E -> https://www.rcseng.ac.uk/education-and-exams/courses/search/advanced-trauma-life-support-atls-provider-course-11e/
+   text  nvidia run 1: partly right    1.5s [(900.0, 'GBP'), (925.0, 'GBP'), (950.0, 'GBP'), (1050.0, 'GBP'), (1075.0, 'GBP')]
+   text  haiku  run 1: partly right    6.1s [(900.0, 'GBP'), (925.0, 'GBP'), (950.0, 'GBP'), (999.0, 'GBP'), (1050.0, 'GBP'), (1075.0, 'GBP')]
+   text  nvidia run 2: partly right    1.6s [(900.0, 'GBP'), (925.0, 'GBP'), (950.0, 'GBP'), (1050.0, 'GBP'), (1075.0, 'GBP')]
+   text  haiku  run 2: partly right    5.5s [(900.0, 'GBP'), (925.0, 'GBP'), (950.0, 'GBP'), (1050.0, 'GBP'), (1075.0, 'GBP')]
+[3305] Pulvertaft Wrist Fracture Fixation Course 2027 -> https://www.bssh.ac.uk/about/events/4856/pulvertaft_wrist_fracture_fixation_course_2027
+   text  nvidia run 1: blank           0.3s []
+   text  haiku  run 1: blank           0.8s []
+   text  nvidia run 2: blank           0.2s []
+   text  haiku  run 2: blank           0.8s []
+[536] Practice MRCS OSCE - Pathology course 02E -> https://www.rcseng.ac.uk/education-and-exams/courses/search/practice-mrcs-osce-pathology/
+   text  nvidia run 1: partly right    0.9s [(135.0, 'GBP')]
+   text  haiku  run 1: partly right    3.0s [(135.0, 'GBP')]
+   text  nvidia run 2: partly right    1.0s [(135.0, 'GBP')]
+   text  haiku  run 2: partly right    3.0s [(135.0, 'GBP')]
+[3251] Interventional Bronchoscopy & Thoracoscopy -> https://www.brit-thoracic.org.uk/education-and-events/bts-short-courses/interventional-bronchoscopy-thoracoscopy/
+   text  nvidia run 1: right           0.7s [(520.0, 'GBP'), (900.0, 'GBP')]
+   text  haiku  run 1: right           1.6s [(520.0, 'GBP'), (900.0, 'GBP')]
+   text  nvidia run 2: right           0.7s [(520.0, 'GBP'), (900.0, 'GBP')]
+   text  haiku  run 2: right           1.4s [(520.0, 'GBP'), (900.0, 'GBP')]
+[3606] EMTA conference 2027 -> https://rcem.ac.uk/face-to-face-events/emta-conference-2027/
+   text  nvidia run 1: right           2.1s [(120.0, 'GBP'), (155.0, 'GBP'), (240.0, 'GBP'), (245.0, 'GBP'), (280.0, 'GBP'), (310.0, 'GBP'), (490.0, 'GBP'), (560.0, 'GBP')]
+   text  haiku  run 1: right           3.0s [(120.0, 'GBP'), (155.0, 'GBP'), (240.0, 'GBP'), (245.0, 'GBP'), (280.0, 'GBP'), (310.0, 'GBP'), (490.0, 'GBP'), (560.0, 'GBP')]
+   text  nvidia run 2: right           2.0s [(120.0, 'GBP'), (155.0, 'GBP'), (240.0, 'GBP'), (245.0, 'GBP'), (280.0, 'GBP'), (310.0, 'GBP'), (490.0, 'GBP'), (560.0, 'GBP')]
+   text  haiku  run 2: right           2.6s [(120.0, 'GBP'), (155.0, 'GBP'), (240.0, 'GBP'), (245.0, 'GBP'), (280.0, 'GBP'), (310.0, 'GBP'), (490.0, 'GBP'), (560.0, 'GBP')]
+[4394] ACP conference 2027 -> https://rcem.ac.uk/face-to-face-events/acp-conference-2027/
+   text  nvidia run 1: right           2.8s [(120.0, 'GBP'), (155.0, 'GBP'), (240.0, 'GBP'), (245.0, 'GBP'), (280.0, 'GBP'), (310.0, 'GBP'), (490.0, 'GBP'), (560.0, 'GBP')]
+   text  haiku  run 1: right           2.6s [(120.0, 'GBP'), (155.0, 'GBP'), (240.0, 'GBP'), (245.0, 'GBP'), (280.0, 'GBP'), (310.0, 'GBP'), (490.0, 'GBP'), (560.0, 'GBP')]
+   text  nvidia run 2: right           2.9s [(120.0, 'GBP'), (155.0, 'GBP'), (240.0, 'GBP'), (245.0, 'GBP'), (280.0, 'GBP'), (310.0, 'GBP'), (490.0, 'GBP'), (560.0, 'GBP')]
+   text  haiku  run 2: right           2.5s [(120.0, 'GBP'), (155.0, 'GBP'), (240.0, 'GBP'), (245.0, 'GBP'), (280.0, 'GBP'), (310.0, 'GBP'), (490.0, 'GBP'), (560.0, 'GBP')]
+[1360] Professional Development Certificate (PDC) in Travel Medicine -> https://rcpsg.ac.uk/education/pdc-in-travel-medicine
+   text  nvidia run 1: blank           0.9s []
+   text  haiku  run 1: right           1.5s [(1150.0, 'GBP'), (1370.0, 'GBP')]
+   text  nvidia run 2: blank           0.2s []
+   text  haiku  run 2: right           1.3s [(1150.0, 'GBP'), (1370.0, 'GBP')]
+[1344] The Clinical Learning Environment -> https://rcpsg.ac.uk/education/the-clinical-learning-environment
+   text  nvidia run 1: right           0.6s [(65.0, 'GBP'), (105.0, 'GBP')]
+   text  haiku  run 1: right           1.5s [(65.0, 'GBP'), (105.0, 'GBP')]
+   text  nvidia run 2: right           0.9s [(65.0, 'GBP'), (105.0, 'GBP')]
+   text  haiku  run 2: right           2.1s [(65.0, 'GBP'), (105.0, 'GBP')]
+[1346] MRCS Part B Preparation Course -> https://rcpsg.ac.uk/education/mrcs-part-b-preparation-course
+   text  nvidia run 1: right           0.8s [(499.0, 'GBP'), (550.0, 'GBP')]
+   text  haiku  run 1: right           1.1s [(499.0, 'GBP'), (550.0, 'GBP')]
+   text  nvidia run 2: right           0.7s [(499.0, 'GBP'), (550.0, 'GBP')]
+   text  haiku  run 2: right           1.7s [(499.0, 'GBP'), (550.0, 'GBP')]
+[1351] Training the Clinical Trainer -> https://rcpsg.ac.uk/education/training-the-clinical-trainer
+   text  nvidia run 1: blank           0.7s []
+   text  haiku  run 1: right           1.6s [(395.0, 'GBP'), (495.0, 'GBP')]
+   text  nvidia run 2: blank           0.8s []
+   text  haiku  run 2: right           1.5s [(395.0, 'GBP'), (495.0, 'GBP')]
+[1512] RCSEd Mentor Development Programme -> https://services.rcsed.ac.uk/events-courses/rcsed-mentor-development-programme/
+   text  nvidia run 1: blank           0.3s []
+   text  haiku  run 1: blank           2.3s []
+   text  nvidia run 2: blank           0.2s []
+   text  haiku  run 2: right           2.3s [(0.0, 'GBP')]
+[3646] Course Details - Oncoplastic Breast Surgery Course (Ajman University U -> https://services.rcsed.ac.uk/events-courses/course-details-oncoplastic-breast-surgery-course-ajman-university-uae/
+   text  nvidia run 1: blank           0.4s []
+   text  haiku  run 1: blank           2.6s []
+   text  nvidia run 2: blank           2.7s []
+   text  haiku  run 2: right           2.0s [(1115.0, 'GBP')]
+[1469] Basic Skills in Paediatric Surgery -> https://services.rcsed.ac.uk/events-courses/basic-skills-in-paediatric-surgery
+   text  nvidia run 1: right           1.1s [(293.0, 'GBP'), (325.0, 'GBP')]
+   pict  nvidia run 1: blank           2.9s []
+   text  haiku  run 1: right           1.7s [(293.0, 'GBP'), (325.0, 'GBP')]
+   pict  haiku  run 1: blank           1.9s []
+   text  nvidia run 2: right           0.7s [(293.0, 'GBP'), (325.0, 'GBP')]
+   pict  nvidia run 2: blank           1.8s []
+   text  haiku  run 2: right           0.8s [(293.0, 'GBP'), (325.0, 'GBP')]2026-12-18 22:19:48 [INFO] HTTP Request: GET https://services.rcsed.ac.uk/media/1334099/screenshot-2026-09-18-104318.png?width=460&amp;height=96 "HTTP/1.1 200 OK"
+2026-12-18 22:19:48 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:49 [INFO] HTTP Request: GET https://services.rcsed.ac.uk/media/1334099/screenshot-2026-09-18-104318.png?width=0&amp;height=0 "HTTP/1.1 200 OK"
+2026-12-18 22:19:49 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:19:59 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:20:02 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:20:02 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:20:05 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:20:10 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:20:11 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:20:12 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:20:12 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:20:25 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:20:38 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:20:47 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:20:58 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:03 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:06 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:07 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:09 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:12 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:14 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:16 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:18 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:21 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:23 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:25 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:27 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:29 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:31 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:31 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:32 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:34 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:36 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:40 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:41 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:42 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:46 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:47 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:48 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:49 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:51 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:53 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:54 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:55 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:57 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:21:58 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:21:59 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:22:01 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:22:02 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:22:04 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:22:04 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:22:06 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:22:11 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:22:14 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:22:17 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:22:20 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:22:31 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:22:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:22:43 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:22:49 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:22:52 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+
+   pict  haiku  run 2: blank           1.8s []
+[1470] Course Details - Basic Surgical Skills -> https://services.rcsed.ac.uk/events-courses/course-details-basic-surgical-skills
+   text  nvidia run 1: partly right    0.7s [(585.0, 'GBP')]
+   text  haiku  run 1: right           2.4s [(527.0, 'GBP'), (585.0, 'GBP')]
+   text  nvidia run 2: partly right    0.6s [(585.0, 'GBP')]
+   text  haiku  run 2: right           2.2s [(527.0, 'GBP'), (585.0, 'GBP')]
+[4364] BSO (The British Society of Otology) Balance Course 2027 -> https://www.entuk.org/events/376/bso_the_british_society_of_otology_balance_course_2027
+   text  nvidia run 1: right           2.1s [(250.0, 'GBP'), (310.0, 'GBP')]
+   text  haiku  run 1: right           0.8s [(250.0, 'GBP'), (310.0, 'GBP')]
+   text  nvidia run 2: right           0.7s [(250.0, 'GBP'), (310.0, 'GBP')]
+   text  haiku  run 2: right           0.7s [(250.0, 'GBP'), (310.0, 'GBP')]
+[4368] BRS British Rhinological Society Juniors Day & Annual Meeting 2027 -> https://www.entuk.org/events/381/brs_british_rhinological_society_juniors_day_annual_meeting_2027
+   text  nvidia run 1: partly right   10.1s [(190.0, 'GBP'), (220.0, 'GBP')]
+   text  haiku  run 1: right          13.0s [(50.0, 'GBP'), (70.0, 'GBP'), (90.0, 'GBP'), (120.0, 'GBP'), (150.0, 'GBP'), (190.0, 'GBP'), (220.0, 'GBP'), (250.0, 'GBP')]
+   text  nvidia run 2: partly right    8.8s [(190.0, 'GBP'), (220.0, 'GBP')]
+   text  haiku  run 2: right          11.7s [(50.0, 'GBP'), (70.0, 'GBP'), (90.0, 'GBP'), (120.0, 'GBP'), (150.0, 'GBP'), (190.0, 'GBP'), (220.0, 'GBP'), (250.0, 'GBP')]
+[2215] EAU Talent Incubator Programme - Leadership & Communication -> https://uroweb.org/education-events/eau-talent-incubator-programme
+   text  nvidia run 1: right           2.3s [(375.0, 'EUR'), (480.0, 'EUR'), (640.0, 'EUR'), (805.0, 'EUR')]
+   text  haiku  run 1: right           2.7s [(375.0, 'EUR'), (480.0, 'EUR'), (640.0, 'EUR'), (805.0, 'EUR')]
+   text  nvidia run 2: right           1.4s [(375.0, 'EUR'), (480.0, 'EUR'), (640.0, 'EUR'), (805.0, 'EUR')]
+   text  haiku  run 2: right           2.3s [(375.0, 'EUR'), (480.0, 'EUR'), (640.0, 'EUR'), (805.0, 'EUR')]
+[2219] Masterclass on Metabolics in stone disease -> https://uroweb.org/education-events/masterclass-on-metabolics-in-stone-disease-2
+   text  nvidia run 1: blank           1.3s []
+   text  haiku  run 1: right           2.5s [(110.0, 'EUR'), (160.0, 'EUR'), (270.0, 'EUR'), (400.0, 'EUR')]
+   text  nvidia run 2: blank           1.3s []
+   text  haiku  run 2: right           2.7s [(110.0, 'EUR'), (160.0, 'EUR'), (270.0, 'EUR'), (400.0, 'EUR')]
+[2220] Masterclass on Non-muscle-invasive bladder cancer -> https://uroweb.org/education-events/masterclass-on-non-muscle-invasive-bladder-cancer-2
+   text  nvidia run 1: blank           1.4s []
+   text  haiku  run 1: right           1.8s [(110.0, 'EUR'), (160.0, 'EUR'), (270.0, 'EUR'), (400.0, 'EUR')]
+   text  nvidia run 2: blank           1.6s []
+   text  haiku  run 2: right           2.3s [(110.0, 'EUR'), (160.0, 'EUR'), (270.0, 'EUR'), (400.0, 'EUR')]
+[3320] ASPIRE 8 - Preparation for Consultant Interviews & Practice -> https://vascularsociety.org.uk/events/164/aspire-8--preparation-for-consultant-interviews-practice
+   text  nvidia run 1: right           0.5s [(250.0, 'GBP')]
+   text  haiku  run 1: right           1.2s [(250.0, 'GBP')]
+   text  nvidia run 2: right           0.4s [(250.0, 'GBP')]
+   text  haiku  run 2: right           1.1s [(250.0, 'GBP')]
+[3321] ASPIRE 7 - Vascular FRCS Part 2 Exam Preparation Course -> https://vascularsociety.org.uk/events/199/aspire-7--vascular-frcs-part-2-exam-preparation-course
+   text  nvidia run 1: right           0.6s [(250.0, 'GBP')]
+   text  haiku  run 1: right           1.0s [(250.0, 'GBP')]
+   text  nvidia run 2: blank           0.9s []
+   text  haiku  run 2: right           0.9s [(250.0, 'GBP')]
+[3364] HIS/UKHSA Foundation course in IPC (March 2027) -> https://www.his.org.uk/training-events/hisukhsa-foundation-course/2027/hisukhsa-foundation-course-in-ipc-mar-2027/
+   text  nvidia run 1: right           0.8s [(600.0, 'GBP'), (750.0, 'GBP')]
+   text  haiku  run 1: right           1.3s [(600.0, 'GBP'), (750.0, 'GBP')]
+   text  nvidia run 2: right           0.7s [(600.0, 'GBP'), (750.0, 'GBP')]
+   text  haiku  run 2: right           1.3s [(600.0, 'GBP'), (750.0, 'GBP')]
+[3888] Water and wastewater safety in healthcare | Live online sessions -> https://www.his.org.uk/training-events/water-safety-in-healthcare/2027/water-safety-in-healthcare-may-2027/
+   text  nvidia run 1: right           1.1s [(500.0, 'GBP'), (650.0, 'GBP')]
+   text  haiku  run 1: right           1.4s [(500.0, 'GBP'), (650.0, 'GBP')]
+   text  nvidia run 2: right           0.7s [(500.0, 'GBP'), (650.0, 'GBP')]
+   text  haiku  run 2: right           1.5s [(500.0, 'GBP'), (650.0, 'GBP')]
+[3528] New Consultant's Day -> https://b-s-h.org.uk/education/conference-and-events/events/new-consultants-day-2027
+   text  nvidia run 1: right           0.7s [(70.0, 'GBP'), (140.0, 'GBP')]
+   text  haiku  run 1: right           1.6s [(70.0, 'GBP'), (140.0, 'GBP')]
+   text  nvidia run 2: right           1.0s [(70.0, 'GBP'), (140.0, 'GBP')]
+   text  haiku  run 2: right           1.3s [(70.0, 'GBP'), (140.0, 'GBP')]
+[3555] New Consultant's Day 2027 -> https://b-s-h.org.uk/education/conference-and-events/events/new-consultants-day-2027
+   text  nvidia run 1: right           1.0s [(70.0, 'GBP'), (140.0, 'GBP')]
+   text  haiku  run 1: right           1.4s [(70.0, 'GBP'), (140.0, 'GBP')]
+   text  nvidia run 2: right           0.9s [(70.0, 'GBP'), (140.0, 'GBP')]
+   text  haiku  run 2: right           1.4s [(70.0, 'GBP'), (140.0, 'GBP')]
+[6007] IMT Day London 2027 -> https://b-s-h.org.uk/education/conference-and-events/events/imt-day-london-2027
+   text  nvidia run 1: right           0.7s [(40.0, 'GBP'), (80.0, 'GBP')]
+   text  haiku  run 1: right           1.5s [(40.0, 'GBP'), (80.0, 'GBP')]
+   text  nvidia run 2: right           0.6s [(40.0, 'GBP'), (80.0, 'GBP')]
+   text  haiku  run 2: right           1.8s [(40.0, 'GBP'), (80.0, 'GBP')]
+[2517] Mastering Doppler and ultrasound imaging in obstetrics -> https://www.isuog.org/event/mastering-doppler-and-ultrasound-imaging-in-obstetrics.html
+   text  nvidia run 1: right           2.8s [(31.0, 'GBP'), (54.0, 'GBP'), (98.0, 'GBP'), (131.0, 'GBP'), (145.0, 'GBP'), (171.0, 'GBP'), (232.0, 'GBP'), (325.0, 'GBP')]
+   text  haiku  run 1: right           3.6s [(31.0, 'GBP'), (54.0, 'GBP'), (98.0, 'GBP'), (131.0, 'GBP'), (145.0, 'GBP'), (171.0, 'GBP'), (232.0, 'GBP'), (325.0, 'GBP')]
+   text  nvidia run 2: right           2.8s [(31.0, 'GBP'), (54.0, 'GBP'), (98.0, 'GBP'), (131.0, 'GBP'), (145.0, 'GBP'), (171.0, 'GBP'), (232.0, 'GBP'), (325.0, 'GBP')]
+   text  haiku  run 2: right           3.4s [(31.0, 'GBP'), (54.0, 'GBP'), (98.0, 'GBP'), (131.0, 'GBP'), (145.0, 'GBP'), (171.0, 'GBP'), (232.0, 'GBP'), (325.0, 'GBP')]
+[2528] The perfect match: sonography and surgery for endometriosis -> https://www.isuog.org/event/the-perfect-match-sonography-and-surgery-for-endometriosis-2.html
+   text  nvidia run 1: right           9.0s [(24.8, 'GBP'), (31.0, 'GBP'), (45.8, 'GBP'), (54.0, 'GBP'), (78.4, 'GBP'), (98.0, 'GBP'), (107.2, 'GBP'), (116.0, 'GBP'), (131.0, 'GBP'), (139.2, 'GBP'), (145.0, 'GBP'), (171.0, 'GBP'), (185.6, 'GBP'), (232.0, 'GBP'), (272.0, 'GBP'), (325.0, 'GBP')]
+   text  haiku  run 1: right           5.9s [(24.8, 'GBP'), (31.0, 'GBP'), (45.8, 'GBP'), (54.0, 'GBP'), (78.4, 'GBP'), (98.0, 'GBP'), (107.2, 'GBP'), (116.0, 'GBP'), (131.0, 'GBP'), (139.2, 'GBP'), (145.0, 'GBP'), (171.0, 'GBP'), (185.6, 'GBP'), (232.0, 'GBP'), (272.0, 'GBP'), (325.0, 'GBP')]
+   text  nvidia run 2: blank           6.5s []
+   text  haiku  run 2: right           5.4s [(24.8, 'GBP'), (31.0, 'GBP'), (45.8, 'GBP'), (54.0, 'GBP'), (78.4, 'GBP'), (98.0, 'GBP'), (107.2, 'GBP'), (116.0, 'GBP'), (131.0, 'GBP'), (139.2, 'GBP'), (145.0, 'GBP'), (171.0, 'GBP'), (185.6, 'GBP'), (232.0, 'GBP'), (272.0, 'GBP'), (325.0, 'GBP')]
+[4349] DCSRH Assessment Half Day Virtual -> https://www.cosrh.org/Public/Event_Display.aspx?EventKey=FAHX270127
+   text  nvidia run 1: right           0.7s [(353.0, 'GBP')]2026-12-18 22:22:52 [INFO] HTTP Request: GET https://www.cosrh.org/images/COSRH/CoSRH.png?version=3D473B4A "HTTP/1.1 200 OK"
+2026-12-18 22:22:53 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-18 22:22:53 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-18 22:22:53 [WARNING] vision: no tiers extracted from https://www.cosrh.org/images/COSRH/CoSRH.png?version=3D473B4A
+2026-12-18 22:22:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:22:54 [INFO] HTTP Request: GET https://www.cosrh.org/images/COSRH/CoSRH.png?version=3D473B4A "HTTP/1.1 200 OK"
+2026-12-18 22:22:55 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:22:56 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:22:56 [INFO] HTTP Request: GET https://www.cosrh.org/images/COSRH/CoSRH.png?version=3D473B4A "HTTP/1.1 200 OK"
+2026-12-18 22:22:57 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-18 22:22:57 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-18 22:22:57 [WARNING] vision: no tiers extracted from https://www.cosrh.org/images/COSRH/CoSRH.png?version=3D473B4A
+2026-12-18 22:22:58 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:22:58 [INFO] HTTP Request: GET https://www.cosrh.org/images/COSRH/CoSRH.png?version=3D473B4A "HTTP/1.1 200 OK"
+2026-12-18 22:22:59 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:01 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:23:02 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:03 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:23:04 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:09 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:23:12 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:13 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:23:16 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:28 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:23:31 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:33 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:23:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:40 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:23:40 [INFO] HTTP Request: GET https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg "HTTP/1.1 200 OK"
+2026-12-18 22:23:41 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-18 22:23:41 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-18 22:23:41 [WARNING] vision: no tiers extracted from https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg
+2026-12-18 22:23:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:43 [INFO] HTTP Request: GET https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg "HTTP/1.1 200 OK"
+2026-12-18 22:23:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:44 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:23:44 [INFO] HTTP Request: GET https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg "HTTP/1.1 200 OK"
+2026-12-18 22:23:45 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-18 22:23:45 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-18 22:23:45 [WARNING] vision: no tiers extracted from https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg
+2026-12-18 22:23:46 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:46 [INFO] HTTP Request: GET https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg "HTTP/1.1 200 OK"
+2026-12-18 22:23:47 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:49 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:23:50 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:50 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:23:51 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:53 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:23:53 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-18 22:23:54 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-18 22:23:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+
+   pict  nvidia run 1: blank           0.5s []
+   text  haiku  run 1: right           1.6s [(353.0, 'GBP')]
+   pict  haiku  run 1: blank           0.6s []
+   text  nvidia run 2: right           0.8s [(353.0, 'GBP')]
+   pict  nvidia run 2: blank           0.9s []
+   text  haiku  run 2: right           1.5s [(353.0, 'GBP')]
+   pict  haiku  run 2: blank           0.6s []
+[2934] BSCCP Online OSCE Preparation Course -> https://www.bsccp.org.uk/events/bsccp-virtual-osce-preparation-course
+   text  nvidia run 1: right           0.5s [(320.0, 'GBP')]
+   text  haiku  run 1: right           1.0s [(320.0, 'GBP')]
+   text  nvidia run 2: right           1.2s [(320.0, 'GBP')]
+   text  haiku  run 2: blank           0.7s []
+[3887] FRCS Urol Revision Course Part 2 (March) -> https://www.baus.org.uk/professionals/events/4764/frcs_urol_revision_course_part_2_march
+   text  nvidia run 1: right           1.8s [(1175.0, 'GBP'), (1385.0, 'GBP')]
+   text  haiku  run 1: right           2.6s [(1175.0, 'GBP'), (1385.0, 'GBP')]
+   text  nvidia run 2: right           1.7s [(1175.0, 'GBP'), (1385.0, 'GBP')]
+   text  haiku  run 2: right           2.3s [(1175.0, 'GBP'), (1385.0, 'GBP')]
+[5971] Call the medical registrar 2027 - online -> https://www.rcp.ac.uk/events-and-education/events/call-the-medical-registrar-2027-online/
+   text  nvidia run 1: partly right    8.9s [(30.0, 'GBP'), (40.0, 'GBP'), (60.0, 'GBP'), (80.0, 'GBP'), (120.0, 'GBP'), (140.0, 'GBP')]
+   text  haiku  run 1: partly right    3.1s [(30.0, 'GBP'), (40.0, 'GBP'), (60.0, 'GBP'), (80.0, 'GBP'), (120.0, 'GBP'), (140.0, 'GBP')]
+   text  nvidia run 2: partly right    2.2s [(30.0, 'GBP'), (40.0, 'GBP'), (60.0, 'GBP'), (80.0, 'GBP'), (120.0, 'GBP'), (140.0, 'GBP')]
+   text  haiku  run 2: partly right    3.7s [(30.0, 'GBP'), (40.0, 'GBP'), (60.0, 'GBP'), (80.0, 'GBP'), (120.0, 'GBP'), (140.0, 'GBP')]
+[2869] FUSIC/FAMUS Course, 8 & 9 April 2027, Doncaster -> https://www.acutemedicine.org.uk/sam-events/fusic-famus-course-8-9-april-2027-doncaster/
+   text  nvidia run 1: right           0.8s [(300.0, 'GBP'), (500.0, 'GBP')]
+   pict  nvidia run 1: blank           0.3s []
+   text  haiku  run 1: right           1.9s [(300.0, 'GBP'), (500.0, 'GBP')]
+   pict  haiku  run 1: blank           0.5s []
+   text  nvidia run 2: right           1.4s [(300.0, 'GBP'), (500.0, 'GBP')]
+   pict  nvidia run 2: blank           0.3s []
+   text  haiku  run 2: right           1.4s [(300.0, 'GBP'), (500.0, 'GBP')]
+   pict  haiku  run 2: blank           0.5s []
+[4400] 16th Ultrasound in Acute Care, 29 & 30 April 2027, Manchester -> https://www.acutemedicine.org.uk/sam-events/16th-ultrasound-in-acute-care-29-30-april-2027-manchester/
+   text  nvidia run 1: blank           0.3s []
+   text  haiku  run 1: blank           0.7s []
+   text  nvidia run 2: blank           0.2s []
+   text  haiku  run 2: blank           0.9s []
+[4401] 23rd Annual Critical Care Symposium, 29 & 30 April 2027, Manchester -> https://www.acutemedicine.org.uk/sam-events/23rd-annual-critical-care-symposium-29-30-april-2027-manchester/
+   text  nvidia run 1: blank           0.2s []
+   text  haiku  run 1: blank           0.7s []
+   text  nvidia run 2: blank           0.2s []
+   text  haiku  run 2: blank           0.7s []
+# NVIDIA vs Claude Haiku 5.5: pricing AI head-to-head (2026-12-18 22:23 UTC)
+
+## text step
+
+| Model | Reads | Right | Partly right | Wrong | Blank | Errors | Same answer both runs | Avg s per read | Tokens in | Tokens out | Cost USD |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| nvidia | 108 | 66 | 12 | 0 | 30 | 0 | 47/54 | 1.9 | 269736 | 24179 | 0.0000 |
+| haiku | 108 | 73 | 20 | 0 | 15 | 0 | 50/54 | 2.6 | 422054 | 65009 | 0.0747 |
+
+## picture step
+
+| Model | Reads | Right | Partly right | Wrong | Blank | Errors | Same answer both runs | Avg s per read | Tokens in | Tokens out | Cost USD |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| nvidia | 10 | 0 | 0 | 0 | 10 | 0 | 5/5 | 1.2 | 0 | 0 | 0.0000 |
+| haiku | 10 | 0 | 0 | 0 | 10 | 0 | 5/5 | 0.9 | 18882 | 120 | 0.0019 |
+
+## Per event
+
+| Event | Known amounts | NVIDIA run 1 / 2 | Haiku run 1 / 2 |
+|---|---|---|---|
+| Beyond silicosis: artificial stone dust as a new global clin [2670] text | 0 EUR, 10 EUR | right / partly right | partly right / partly right |
+| When IPF meets lung cancer: translating the new ERS clinical [4314] text | 0 EUR, 10 EUR | right / right | partly right / partly right |
+| Optimising patients for curative-intent therapy: prehabilita [4250] text | 0 EUR, 10 EUR | right / right | partly right / partly right |
+| Who is fit for surgery, radiotherapy, or combined modality?  [4408] text | 0 EUR, 10 EUR | right / blank | partly right / partly right |
+| Airway diseases: year in review 2026 [3610] text | 0 EUR, 10 EUR | right / blank | partly right / partly right |
+| Journal Club – Advances in bronchoscopic diagnosis of lung l [4406] text | 0 EUR, 10 EUR | right / right | partly right / partly right |
+| SAM Ultrasound Course, 5 May 2027, Liverpool [4351] text | 100 GBP, 200 GBP | right / right | right / right |
+| GM POCUS Ultrasound Course, 22-24 March 2027, Manchester [4270] text | 200 GBP, 500 GBP | right / right | right / right |
+| Focused Heart and Lung Ultrasound Course, 22 February 2027,  [4606] text | 350 GBP | right / right | right / right |
+| BSE-endorsed Level 1 Echocardiography Course, 10 April 2027, [4607] text | 450 GBP, 500 GBP | right / right | right / right |
+| FAMUS & FUSIC Courses, 3 & 4 April 2027, Lancashire [5983] text | 350 GBP, 600 GBP | right / right | right / right |
+| Endourology Day 2027 [1011] text | 0 GBP, 41 GBP, 44 GBP, 79 GBP, 84 GBP, 132 GBP, 141 GBP | blank / blank | right / right |
+| Dermatology clinical cases: February and Michael Feiwel lect [1033] text | 0 GBP, 47 GBP, 50 GBP, 80 GBP, 84 GBP | right / right | right / right |
+| Liver-gut axis: Role in cardiometabolic health and disease [3758] text | 0 GBP, 26 GBP, 33 GBP, 50 GBP, 66 GBP, 84 GBP | right / blank | right / right |
+| Liver-gut axis: Role in cardiometabolic health and disease [3758] picture | 0 GBP, 26 GBP, 33 GBP, 50 GBP, 66 GBP, 84 GBP | blank / blank | blank / blank |
+| EScoP Course on Lung and Thymic Pathology [4328] text | 400 EUR, 435 EUR, 440 EUR, 485 EUR | blank / blank | blank / blank |
+| EScoP Course on Neuroendocrine Pathology [4330] text | 400 EUR, 435 EUR, 440 EUR, 485 EUR | right / right | blank / blank |
+| EScoP Course on Liver and Pancreas Pathology [4334] text | 400 EUR, 435 EUR, 440 EUR, 485 EUR | blank / blank | blank / blank |
+| 25th BTOG Annual Conference 2027 [1628] text | 220 GBP, 330 GBP, 360 GBP, 600 GBP | partly right / blank | partly right / partly right |
+| 25th BTOG Annual Conference 2027 [1628] picture | 220 GBP, 330 GBP, 360 GBP, 600 GBP | blank / blank | blank / blank |
+| BSSH Instructional Course - Nerve and Tendon [3661] text | 80 GBP, 100 GBP, 130 GBP, 150 GBP, 175 GBP, 215 GBP, 250 GBP, 275 GBP, 280 GBP, 325 GBP, 375 GBP, 400 GBP, 450 GBP, 475 GBP, 525 GBP, 575 GBP, 600 GBP | right / right | right / right |
+| Advanced Trauma Life Support (ATLS) Provider course 11E [502] text | 700 GBP, 740 GBP, 750 GBP, 755 GBP, 770 GBP, 795 GBP, 800 GBP, 850 GBP, 865 GBP, 880 GBP, 899 GBP, 900 GBP, 925 GBP, 950 GBP, 999 GBP, 1050 GBP, 1075 GBP | partly right / partly right | partly right / partly right |
+| Pulvertaft Wrist Fracture Fixation Course 2027 [3305] text | 180 GBP | blank / blank | blank / blank |
+| Practice MRCS OSCE - Pathology course 02E [536] text | 135 GBP, 225 GBP | partly right / partly right | partly right / partly right |
+| Interventional Bronchoscopy & Thoracoscopy [3251] text | 520 GBP, 900 GBP | right / right | right / right |
+| EMTA conference 2027 [3606] text | 120 GBP, 155 GBP, 240 GBP, 245 GBP, 280 GBP, 310 GBP, 490 GBP, 560 GBP | right / right | right / right |
+| ACP conference 2027 [4394] text | 120 GBP, 155 GBP, 240 GBP, 245 GBP, 280 GBP, 310 GBP, 490 GBP, 560 GBP | right / right | right / right |
+| Professional Development Certificate (PDC) in Travel Medicin [1360] text | 1150 GBP, 1370 GBP | blank / blank | right / right |
+| The Clinical Learning Environment [1344] text | 65 GBP, 105 GBP | right / right | right / right |
+| MRCS Part B Preparation Course [1346] text | 499 GBP, 550 GBP | right / right | right / right |
+| Training the Clinical Trainer [1351] text | 395 GBP, 495 GBP | blank / blank | right / right |
+| RCSEd Mentor Development Programme [1512] text | 0 GBP | blank / blank | blank / right |
+| Course Details - Oncoplastic Breast Surgery Course (Ajman Un [3646] text | 1115 GBP | blank / blank | blank / right |
+| Basic Skills in Paediatric Surgery [1469] text | 293 GBP, 325 GBP | right / right | right / right |
+| Basic Skills in Paediatric Surgery [1469] picture | 293 GBP, 325 GBP | blank / blank | blank / blank |
+| Course Details - Basic Surgical Skills [1470] text | 527 GBP, 585 GBP | partly right / partly right | right / right |
+| BSO (The British Society of Otology) Balance Course 2027 [4364] text | 250 GBP, 310 GBP | right / right | right / right |
+| BRS British Rhinological Society Juniors Day & Annual Meetin [4368] text | 50 GBP, 70 GBP, 90 GBP, 120 GBP, 150 GBP, 190 GBP, 220 GBP, 250 GBP | partly right / partly right | right / right |
+| EAU Talent Incubator Programme - Leadership & Communication [2215] text | 375 EUR, 480 EUR, 640 EUR, 805 EUR | right / right | right / right |
+| Masterclass on Metabolics in stone disease [2219] text | 110 EUR, 160 EUR, 270 EUR, 400 EUR | blank / blank | right / right |
+| Masterclass on Non-muscle-invasive bladder cancer [2220] text | 110 EUR, 160 EUR, 270 EUR, 400 EUR | blank / blank | right / right |
+| ASPIRE 8 - Preparation for Consultant Interviews & Practice [3320] text | 250 GBP | right / right | right / right |
+| ASPIRE 7 - Vascular FRCS Part 2 Exam Preparation Course [3321] text | 250 GBP | right / blank | right / right |
+| HIS/UKHSA Foundation course in IPC (March 2027) [3364] text | 600 GBP, 750 GBP | right / right | right / right |
+| Water and wastewater safety in healthcare | Live online sess [3888] text | 500 GBP, 650 GBP | right / right | right / right |
+| New Consultant's Day [3528] text | 70 GBP, 140 GBP | right / right | right / right |
+| New Consultant's Day 2027 [3555] text | 70 GBP, 140 GBP | right / right | right / right |
+| IMT Day London 2027 [6007] text | 40 GBP, 80 GBP | right / right | right / right |
+| Mastering Doppler and ultrasound imaging in obstetrics [2517] text | 31 GBP, 54 GBP, 98 GBP, 131 GBP, 145 GBP, 171 GBP, 232 GBP, 325 GBP | right / right | right / right |
+| The perfect match: sonography and surgery for endometriosis [2528] text | 24.8 GBP, 31 GBP, 45.8 GBP, 54 GBP, 78.4 GBP, 98 GBP, 107.2 GBP, 116 GBP, 131 GBP, 139.2 GBP, 145 GBP, 171 GBP, 185.6 GBP, 232 GBP, 272 GBP, 325 GBP | right / blank | right / right |
+| DCSRH Assessment Half Day Virtual [4349] text | 353 GBP | right / right | right / right |
+| DCSRH Assessment Half Day Virtual [4349] picture | 353 GBP | blank / blank | blank / blank |
+| BSCCP Online OSCE Preparation Course [2934] text | 320 GBP | right / right | right / blank |
+| FRCS Urol Revision Course Part 2 (March) [3887] text | 1175 GBP, 1385 GBP | right / right | right / right |
+| Call the medical registrar 2027 - online [5971] text | 0 GBP, 30 GBP, 40 GBP, 60 GBP, 80 GBP, 120 GBP, 140 GBP | partly right / partly right | partly right / partly right |
+| FUSIC/FAMUS Course, 8 & 9 April 2027, Doncaster [2869] text | 300 GBP, 500 GBP | right / right | right / right |
+| FUSIC/FAMUS Course, 8 & 9 April 2027, Doncaster [2869] picture | 300 GBP, 500 GBP | blank / blank | blank / blank |
+| 16th Ultrasound in Acute Care, 29 & 30 April 2027, Mancheste [4400] text |  | blank / blank | blank / blank |
+| 23rd Annual Critical Care Symposium, 29 & 30 April 2027, Man [4401] text |  | blank / blank | blank / blank |
+
+## Errors
+
+- nvidia picture event 3758: InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+- nvidia picture event 3758: InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+- nvidia picture event 1628: InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+- nvidia picture event 1628: InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+- nvidia picture event 1469: InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+- nvidia picture event 1469: InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+- nvidia picture event 1469: InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+- nvidia picture event 1469: InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+- nvidia picture event 4349: InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+- nvidia picture event 4349: InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+- nvidia picture event 2869: InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+- nvidia picture event 2869: InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+
