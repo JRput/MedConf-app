@@ -1078,3 +1078,15 @@ def test_ai_rows_beyond_what_the_page_prints_are_not_used(monkeypatch):
     monkeypatch.setattr(P, "_AI", [lambda prompt: one])
     res = read_prices(MAPS[58], page, "https://b-s-h.org.uk/events/st3-mini-induction/", fetch=lambda u: P.NOT_FOUND)
     assert [(t["tier_label"], t["price_gbp"]) for t in res.tiers] == [("Delegate", 0.0)]
+
+
+def test_rcem_map_labels_match_rcem_own_reader_word_for_word():
+    """Flag review 18 Dec: before RCEM moves to the new reader, its labels must be the ones RCEM's own reader stores
+    (no 'Fees ·' heading prefix on the obstetric page)."""
+    from extractors.pricing_maps import MAPS
+    from extractors.pricing_step import NOT_FOUND
+    res = read_prices(MAPS[7], (_RCEM / "rcem_obstetric_2026-12-18.html").read_text(), "https://rcem.ac.uk/e/",
+                      fetch=lambda u: NOT_FOUND)
+    assert [(t["tier_label"], t["price_gbp"]) for t in res.tiers] == [
+        ("Non-member all grades except student / retired", 240.0), ("Non-member student / retired", 215.0),
+        ("Member all grades except student / retired", 140.0), ("Member student / retired", 95.0)]

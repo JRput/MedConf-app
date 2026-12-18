@@ -11,6 +11,8 @@ sites may be read, whether those need a browser. No per-site tuning: the run sho
 """
 from __future__ import annotations
 
+import dataclasses
+
 from extractors.pricing_map import PricingMap
 from extractors.pricing_maps_draft import PRICING_MAPS as _DRAFT, _NON_TICKET
 
@@ -44,7 +46,8 @@ _STARTERS = {
     49: _starter("own page + espcongress.org", hosts=("espcongress.org",)),
     60: _starter("own page"),
     28: _starter("own page"),
-    7: _starter("own page"),
+    # RCEM: one page heads its table "Fees"; RCEM's own reader stores the row labels alone (flag review 18 Dec)
+    7: dataclasses.replace(_starter("own page"), label_map={"Fees · ": ""}),
     14: _starter("own page + eventscloud", hosts=("na.eventscloud.com",), render=True),
     66: _starter("own page + nstcsurg.org", hosts=("nstcsurg.org",), render=True),
     67: _starter("own page + humanitasedu.it", hosts=("humanitasedu.it",)),
