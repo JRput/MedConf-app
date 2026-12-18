@@ -1,0 +1,576 @@
+<!DOCTYPE html><html lang="en-GB"><head>
+	<!-- Google Tag Manager -->
+	<script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-VKVSZB704N&amp;cx=c&amp;gtm=4e6cg1"></script><script type="text/javascript" async="" src="https://www.google-analytics.com/analytics.js"></script><script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-7P0JGWQE20&amp;cx=c&amp;gtm=4e6cg1"></script><script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-TNP3QLW"></script><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-TNP3QLW');</script>
+	<!-- End Google Tag Manager -->
+
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<link rel="preconnect" href="https://www.bsccp.org.uk/">
+	<link rel="dns-prefetch" href="https://www.bsccp.org.uk/">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+	<link rel="mask-icon" href="/favicon/safari-pinned-tab.svg" color="#3d3051">
+	<meta name="msapplication-TileColor" content="#3d3051">
+	<meta name="theme-color" content="#ffffff">
+
+	<link rel="home" href="https://www.bsccp.org.uk/">
+
+	<link rel="stylesheet" href="/css/style.css" type="text/css" media="screen, projection">
+<title>BSCCP | BSCCP Online OSCE Preparation Course</title>
+<script>
+            if ((navigator.doNotTrack != "1" && 0) || !0) {
+                window.addEventListener("load", function(){
+                    window.cookieconsent.initialise({
+                        "palette": {
+                            "popup": {
+                                "background": "#3D3051",
+                                "text": "#ffffff",
+                                "link": "#fff"
+                            },
+                            "button": {
+                                "background":  "block" === "wire" ? "transparent" :  "#836aaa",
+                                "text": "block" === "wire" ? "#836aaa" : "#fff",
+                                "border":  "block" === "wire" ? "#836aaa" : undefined
+                            },
+                            "highlight": {
+                                "background":  "block" === "wire" ? "transparent" :  "#836aaa",
+                                "text": "block" === "wire" ? "#836aaa" : "#fff",
+                                "border":  "block" === "wire" ? "#836aaa" : undefined
+                            }
+                        },
+                        "position": "bottom" === "toppush" ? "top" : "bottom",
+                        "static": "bottom" === "toppush",
+                        "theme": "block",
+                        "type": "info",
+                        "content": {
+                            "message": "This website uses cookies to ensure you get the best experience on our website.&nbsp;",
+                            "dismiss": "Accept",
+                            "link": "Learn More",
+                            "href": "/cookies",
+                            "allow":"Allow cookies",
+                            "deny":"Decline",
+                            "target":"_self"
+                        },
+                        "revokable":0 === 1 ? true : false,
+                        "dismissOnScroll":0 > 0 ? 0 : false,
+                        "dismissOnTimeout":0 > 0 ? (0 * 1000) : false,
+                        "cookie": {
+                            "expiryDays":365 !== 0 ? 365 : 365,
+                            "secure":0 === 1 ? true : false
+                        },
+                        onInitialise: function (status) {
+                            var type = this.options.type;
+                            var didConsent = this.hasConsented();
+                            if (type == "opt-in" && didConsent) {
+                                // enable cookies
+                                if (typeof optInCookiesConsented === "function") {
+                                    optInCookiesConsented();
+                                    console.log("Opt in cookies consented");
+                                } else {
+                                    console.log("Opt in function not defined!");
+                                }
+                            }
+                            if (type == "opt-out" && !didConsent) {
+                                // disable cookies
+                                if (typeof optOutCookiesNotConsented === "function") {
+                                    optOutCookiesNotConsented();
+                                    console.log("Opt out cookies not consented");
+                                } else {
+                                    console.log("Opt out function not defined!");
+                                }
+                            }
+                        },
+                        onStatusChange: function(status, chosenBefore) {
+                            var type = this.options.type;
+                            var didConsent = this.hasConsented();
+                            if (type == "opt-in" && didConsent) {
+                                // enable cookies
+                                if (typeof optInCookiesConsented === "function") {
+                                    optInCookiesConsented();
+                                    console.log("Opt in cookies consented");
+                                } else {
+                                    console.log("Opt in function not defined!");
+                                }
+                            }
+                            if (type == "opt-out" && !didConsent) {
+                                // disable cookies
+                                if (typeof optOutCookiesNotConsented === "function") {
+                                    optOutCookiesNotConsented();
+                                    console.log("Opt out cookies not consented");
+                                } else {
+                                    console.log("Opt out function not defined!");
+                                }
+                            }
+                        },
+                        onRevokeChoice: function() {
+                            var type = this.options.type;
+                            if (type == "opt-in") {
+                                // disable cookies
+                                if (typeof optInCookiesRevoked === "function") {
+                                    optInCookiesRevoked();
+                                    console.log("Opt in cookies revoked");
+                                } else {
+                                    console.log("Opt in revoked function not defined!");
+                                }
+                            }
+                            if (type == "opt-out") {
+                                // enable cookies
+                                if (typeof optOutCookiesRevoked === "function") {
+                                    optOutCookiesRevoked();
+                                    console.log("Opt out cookies revoked");
+                                } else {
+                                    console.log("Opt out revoked function not defined!");
+                                }
+                            }
+                        }
+                    });
+                });
+            } else if (0) {
+                // disable cookies
+                if (typeof optOutCookiesNotConsented === "function") {
+                    optOutCookiesNotConsented();
+                    console.log("Opt out cookies not consented");
+                } else {
+                    console.log("Opt out function not defined!");
+                }
+            }
+        </script>
+<script>window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments)};
+gtag('js', new Date());
+gtag('config', 'G-VKVSZB704N', {'send_page_view': true,'anonymize_ip': false,'link_attribution': false,'allow_display_features': false});
+</script><meta name="generator" content="SEOmatic">
+<meta name="keywords" content="osce, online, preparation, bsccp, course">
+<meta name="description" content="BSCCP Online OSCE Preparation Course">
+<meta name="referrer" content="no-referrer-when-downgrade">
+<meta name="robots" content="all">
+<meta content="en_GB" property="og:locale">
+<meta content="BSCCP" property="og:site_name">
+<meta content="website" property="og:type">
+<meta content="https://www.bsccp.org.uk/events/bsccp-virtual-osce-preparation-course" property="og:url">
+<meta content="BSCCP Online OSCE Preparation Course" property="og:title">
+<meta content="BSCCP Online OSCE Preparation Course" property="og:description">
+<meta content="https://www.bsccp.org.uk/images/_1200x630_crop_center-center_82_none/Online-Healthcare-Service-948836700_1257x838_2022-11-22-093814_bpas.jpeg?mtime=1682457204" property="og:image">
+<meta content="1200" property="og:image:width">
+<meta content="630" property="og:image:height">
+<meta content="Prepare with Confidence for Your BSCCP OSCE Examination  Prepare with confidence for your BSCCP Colposcopy OSCE examination through this intensive one-day interactive preparation course, specifically designed to support candidates approaching their final OSCE assessment.  This highly popular course provides a structured and practical approach to the examination, helping candidates understand what to expect and how to perform effectively under exam conditions.   Who Should Attend?  This course is intended for:   BSCCP trainees preparing for the Colposcopy Exit OSCE  Candidates approaching their OSCE examination date  Trainees seeking additional structured exam preparation and practice   What the Course Includes  Participants will benefit from:   A structured approach to the BSCCP OSCE examination  Guidance on exam technique and station preparation  Interactive communication practice sessions  Case-based discussion exercises  Opportunities to improve confidence and clinical reasoning  Advice and support from experienced faculty familiar with the OSCE process   The course is specifically designed to help candidates develop the knowledge, communication skills, and structured approach required for success in the OSCE examination.   Why Attend?  The OSCE examination can be challenging and requires not only clinical knowledge, but also strong communication, organisation, and decision-making skills under pressure.  This course is designed to help candidates:   Understand the OSCE format and examiner expectations  Develop a clear and structured approach to OSCE stations  Practise communication in realistic scenarios  Improve confidence ahead of the examination  Enhance clinical reasoning and case discussion skills   Booking Information  Places are limited and demand for this course is consistently high. Due to the interactive nature of the course, early booking is strongly recommended to avoid disappointment.  Course Fee  £320 per delegate   Book Your Place  Please register via Eventbrite using the link below:   https://www.eventbrite.co.uk/e/bsccp-online-osce-preparation-course-tuesday-23022027-tickets-2002062201940?aff=oddtdtcreator" property="og:image:alt">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@https://twitter.com/thebsccp">
+<meta name="twitter:creator" content="@https://twitter.com/thebsccp">
+<meta name="twitter:title" content="BSCCP Online OSCE Preparation Course">
+<meta name="twitter:description" content="BSCCP Online OSCE Preparation Course">
+<meta name="twitter:image" content="https://www.bsccp.org.uk/images/_800x418_crop_center-center_82_none/Online-Healthcare-Service-948836700_1257x838_2022-11-22-093814_bpas.jpeg?mtime=1682457204">
+<meta name="twitter:image:width" content="800">
+<meta name="twitter:image:height" content="418">
+<meta name="twitter:image:alt" content="Prepare with Confidence for Your BSCCP OSCE Examination  Prepare with confidence for your BSCCP Colposcopy OSCE examination through this intensive one-day interactive preparation course, specifically designed to support candidates approaching their final OSCE assessment.  This highly popular course provides a structured and practical approach to the examination, helping candidates understand what to expect and how to perform effectively under exam conditions.   Who Should Attend?  This course is intended for:   BSCCP trainees preparing for the Colposcopy Exit OSCE  Candidates approaching their OSCE examination date  Trainees seeking additional structured exam preparation and practice   What the Course Includes  Participants will benefit from:   A structured approach to the BSCCP OSCE examination  Guidance on exam technique and station preparation  Interactive communication practice sessions  Case-based discussion exercises  Opportunities to improve confidence and clinical reasoning  Advice and support from experienced faculty familiar with the OSCE process   The course is specifically designed to help candidates develop the knowledge, communication skills, and structured approach required for success in the OSCE examination.   Why Attend?  The OSCE examination can be challenging and requires not only clinical knowledge, but also strong communication, organisation, and decision-making skills under pressure.  This course is designed to help candidates:   Understand the OSCE format and examiner expectations  Develop a clear and structured approach to OSCE stations  Practise communication in realistic scenarios  Improve confidence ahead of the examination  Enhance clinical reasoning and case discussion skills   Booking Information  Places are limited and demand for this course is consistently high. Due to the interactive nature of the course, early booking is strongly recommended to avoid disappointment.  Course Fee  £320 per delegate   Book Your Place  Please register via Eventbrite using the link below:   https://www.eventbrite.co.uk/e/bsccp-online-osce-preparation-course-tuesday-23022027-tickets-2002062201940?aff=oddtdtcreator">
+<link href="https://www.bsccp.org.uk/events/bsccp-virtual-osce-preparation-course" rel="canonical">
+<link href="https://www.bsccp.org.uk/" rel="home">
+<link type="text/plain" href="https://www.bsccp.org.uk/humans.txt" rel="author">
+<link href="https://www.bsccp.org.uk/cpresources/c6d6d4ac/css/cookieconsent.min.css?v=1774349960" rel="stylesheet"><style></style></head>
+<body><div role="dialog" aria-live="polite" aria-label="cookieconsent" aria-describedby="cookieconsent:desc" class="cc-window cc-banner cc-type-info cc-theme-block cc-bottom cc-color-override-957935846 " style=""><!--googleoff: all--><span id="cookieconsent:desc" class="cc-message">This website uses cookies to ensure you get the best experience on our website.&nbsp; <a aria-label="learn more about cookies" role="button" tabindex="0" class="cc-link" href="/cookies" rel="noopener noreferrer nofollow" target="_self">Learn More</a></span><div class="cc-compliance"><a href="javascript:void(0);" aria-label="dismiss cookie message" role="button" tabindex="0" class="cc-btn cc-dismiss">Accept</a></div><!--googleon: all--></div><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-VKVSZB704N"></script>
+
+	<!-- Google Tag Manager (noscript) -->
+	<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TNP3QLW"height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+	<!-- End Google Tag Manager (noscript) -->
+
+	<a class="skip-main" href="#main">Skip to main content</a>
+
+			<header class="header">
+
+	<div class="header__searchbar" style="display: none;">
+		<button class="header__searchbar-close js-search-toggle">
+			<img src="/img/icon-close.png" alt="Close Icon">
+		</button>
+		<div class="container">
+			<form class="form" action="/search" method="get">
+				<input type="text" name="q" placeholder="Search">
+				<input class="button" type="submit" value="Search">
+			</form>
+		</div>
+	</div>
+
+	<div class="header__container-upper container">
+					<div class="header__announcement">
+				<p class="header__announcement-title">Latest: </p>
+									<a href="https://scribehow.com/shared/How_to_access_the_BSCCP_Learningzone__-DaFhFpOQEGFo3UjDwsBuw" class="header__announcement-link">
+						<p>How to access your BSCCP Learningzone account</p>
+					</a>
+							</div>
+			</div>
+	<div class="header__container-lower">
+
+		
+		<button class="header__icon js-search-toggle"><img src="/img/icon-search.png" alt="Search Icon"></button>
+		
+
+		<a href="/" class="header__logo">
+			<img src="/img/logo-bsccp.svg" alt="">
+		</a>
+
+		<div class="header__buttons">
+							<a class="button button--two button__small" href="/member/login">Login</a>
+					</div>
+
+		
+
+
+
+<nav class="nav">
+	<div class="nav__actions">
+		<button class="nav__toggle js-nav-toggle"></button>
+		<button class="nav__back js-nav-back"></button>
+	</div>
+	<ul class="nav__list">
+
+				
+			<li class="nav__item  nav__item--dropdown nav__item--mega">
+				<a class="js-dropdown-toggle">About</a>
+
+									<button class="nav__dropdown-trigger js-dropdown-toggle"></button>
+					<div class="nav__dropdown">
+						<div class="nav__dropdown-wrapper">
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>About the BSCCP</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/about">Welcome to the BSCCP</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/about/history-of-the-bsccp">The History of the BSCCP</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-membership/vacancies-and-opportunities-bsccp-committees">Committees, Vacancies &amp; Opportunities</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>The Governance of the BSCCP</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/about/agm-minutes-finances">AGM Minutes / Finances</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/courses-and-exam-dates/annual-scientific-meetings-programmes-abstracts">Annual Scientific Meetings</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/about/bsccp-constitution">BSCCP Constitution</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/about/bsccp-policies">BSCCP Policies</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Useful information</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/about/bsccp-links">BSCCP Links</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="/news">News</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="/contact">Contact</a>
+											</li>
+																											</ul>
+							
+													</div>
+					</div>
+
+				
+			</li>
+				
+			<li class="nav__item  nav__item--dropdown nav__item--mega">
+				<a class="js-dropdown-toggle">Training &amp; Accreditation</a>
+
+									<button class="nav__dropdown-trigger js-dropdown-toggle"></button>
+					<div class="nav__dropdown">
+						<div class="nav__dropdown-wrapper">
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Training in Colposcopy</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-training-accreditation">The Colposcopy Training Programme</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-training-accreditation/programme-summary">Programme Steps</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-training-accreditation/colposcopy-training-programme-the-nuts-and-bolts">Detailed requirements of the programme</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-training-accreditation/osce-examination">The OSCE Examination</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-training-accreditation/advanced-skills-training-module-atsm-in-colposcopy">Advanced skills training module (ATSM) in colposcopy</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Colposcopy Reaccreditation</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-reaccreditation">Colposcopist Reaccreditation</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-reaccreditation/bsccp-audit-requirements">Reaccreditation process for colposcopists</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-reaccreditation/bsccp-criteria-for-reaccreditation-over-4-years">Reaccreditation for colposcopists - the over four years pathway</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-reaccreditation/bsccp-accreditation-of-overseas-colposcopists">BSCCP Accreditation of Overseas Colposcopists</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Trainers</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/certified-trainers">List of BSCCP Certified Trainers</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-colposcopy-trainers/certification-of-trainers">Certification of Trainers</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-colposcopy-trainers/recertification-of-trainers">Recertification of Trainers</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-colposcopy-trainers/lead-colposcopy-trainer">Lead Colposcopy Trainers</a>
+											</li>
+																											</ul>
+							
+													</div>
+					</div>
+
+				
+			</li>
+				
+			<li class="nav__item  nav__item--dropdown nav__item--mega">
+				<a class="js-dropdown-toggle">BSCCP Membership</a>
+
+									<button class="nav__dropdown-trigger js-dropdown-toggle"></button>
+					<div class="nav__dropdown">
+						<div class="nav__dropdown-wrapper">
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Members area</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/login">Login / Join</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-membership/vacancies-and-opportunities-bsccp-committees">BSCCP Execitive Committee</a>
+											</li>
+																																																		<li class="nav__heading"><h2>Research</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-membership/research-at-the-bsccp">Research at the BSCCP</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/research-at-the-bsccp/awards-and-scholarships">Awards and Scholarships</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>BSCCP events</h2></li>
+																																																		<li class="nav__item">
+												<a href="/events">Events Listing</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/courses-and-exam-dates/annual-scientific-meetings-programmes-abstracts">Programmes &amp; Abstracts for past Annual Scientific Meetings</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/courses-and-exam-dates/for-course-organisers">Information For Course Organisers</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Cervical Screening Programmes</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopy-and-the-cervical-screening-programmes">Colposcopy and the cervical screening programmes</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopy-and-the-cervical-screening-programmes/lead-colposcopist">The role of the Lead Colposcopist</a>
+											</li>
+																																																		<li class="nav__heading"><h2>Colposcopy Nurses</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-membership/uk-colposcopy-nurses-group">UK Colposcopy Nurses</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/uk-colposcopy-nurses-group/nurse-colposcopist-constitution">Nurse Colposcopist Constitution</a>
+											</li>
+																											</ul>
+							
+													</div>
+					</div>
+
+				
+			</li>
+				
+			<li class="nav__item  nav__item--dropdown ">
+				<a href="https://www.bsccp.org.uk/educational-resources">Learning resources</a>
+
+									<button class="nav__dropdown-trigger js-dropdown-toggle"></button>
+					<div class="nav__dropdown">
+						<div class="nav__dropdown-wrapper">
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Resources &amp; Information</h2></li>
+																																																		<li class="nav__item">
+												<a href="/resources">Educational Resources</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/educational-resources/image-gallery">Image Gallery</a>
+											</li>
+																											</ul>
+							
+															<ul class="nav__col nav__col--spacer"></ul>
+													</div>
+					</div>
+
+				
+			</li>
+				
+			<li class="nav__item  ">
+				<a href="https://www.bsccp.org.uk/accredited-colposcopists">Accredited Colposcopists</a>
+
+				
+			</li>
+				
+			<li class="nav__item  nav__item--dropdown nav__item--mega">
+				<a href="https://www.bsccp.org.uk/women">Information for patients</a>
+
+									<button class="nav__dropdown-trigger js-dropdown-toggle"></button>
+					<div class="nav__dropdown">
+						<div class="nav__dropdown-wrapper">
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Cervical cancer prevention</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/women/about-cervical-screening">About cervical screening</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/women/about-cervical-screening-tests">About cervical screening tests</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/women/about-hpv">About HPV</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Colposcopy</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/women/about-your-abnormal-screening-test">About your abnormal screening test</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/women/information-about-colposcopy">About colposcopy</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/information-about-colposcopy/treatment-at-colposcopy">Treatment at colposcopy</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/information-about-colposcopy/what-to-expect-after-treatment">What to expect after treatment</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Special Cases</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/glandular-abnormalities">Glandular abnormalities of the cervix</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/abnormal-smears-during-pregnancy">Abnormal smears during pregnancy</a>
+											</li>
+																											</ul>
+							
+													</div>
+					</div>
+
+				
+			</li>
+		
+		<li class="nav__mobile-buttons">
+							<a class="button button--two button__small" href="/member/login">Login</a>
+					</li>
+	</ul>
+	
+</nav>	</div>
+</header>
+
+	
+						
+	
+	
+
+	<nav class="breadcrumbs">
+		<ul class="breadcrumbs__container container">
+			<li class="breadcrumbs__item">
+				<a href="/">Home</a>
+			</li>
+			<li class="breadcrumbs__item">
+				<a href="/events">Events</a>
+			</li>
+			<li class="breadcrumbs__item">
+				<a href="/events/bsccp-virtual-osce-preparation-course">Bsccp Virtual Osce Preparation Course</a>
+			</li>
+								</ul>
+	</nav>
+
+	<main class="site-wrap" id="main">
+		
+	
+
+<div class="hero-plain">
+	<div class="hero-plain__container container">
+																																		
+			<div class="hero-plain__text hero-plain__text--event">
+									<h1 class="hero-plain__heading">BSCCP Online OSCE Preparation Course</h1>
+				
+				
+				
+									<p class="hero-plain__location">
+						<strong>Location: </strong>
+													Online - Tuesday 23rd February 2027
+											</p>
+				
+				
+				
+																												<a class="hero-plain__button button button--two" href="https://www.eventbrite.co.uk/e/bsccp-online-osce-preparation-course-tuesday-23022027-tickets-2002062201940?aff=oddtdtcreator">Register</a>
+																		</div>
+			</div>
+</div>
+																						
+		
+
+
+
+<div class="images">
+	<div class="images__container container container--two">
+		<div class="columns ">
+							<figure class="images__item">
+					<img src="/images/_900xAUTO_fit_center-center_95_none/Online-Healthcare-Service-948836700_1257x838_2022-11-22-093814_bpas.jpeg" alt="BSCCP Online OSCE Preparation Course">
+									</figure>
+			
+					</div>
+	</div>
+</div>
+		
+
+	
+<div class="copy">
+	<div class="copy__container container container--two">
+		<h1><span>Prepare with Confidence for Your BSCCP OSCE Examination</span></h1><p class="isSelectedEnd"><span>Prepare with confidence for your BSCCP Colposcopy OSCE examination through this intensive one-day interactive preparation course, specifically designed to support candidates approaching their final OSCE assessment.</span></p><p class="isSelectedEnd"><span>This highly popular course provides a structured and practical approach to the examination, helping candidates understand what to expect and how to perform effectively under exam conditions.</span></p><hr><h2><span>Who Should Attend?</span></h2><p class="isSelectedEnd"><span>This course is intended for:</span></p><ul><li data-list-item-id="eb8398c46a70f895f6dd82e75ab39eb37"><span>BSCCP trainees preparing for the Colposcopy Exit OSCE</span></li><li data-list-item-id="ed9e18dc094f335e772eb3afc8d771dc2"><span>Candidates approaching their OSCE examination date</span></li><li data-list-item-id="e90397518df7611c1a25a3c78d383d594"><span>Trainees seeking additional structured exam preparation and practice</span></li></ul><hr><h2><span>What the Course Includes</span></h2><p class="isSelectedEnd"><span>Participants will benefit from:</span></p><ul><li data-list-item-id="e159a536794a8c1346b14ac1ea4c3a26d"><span>A structured approach to the BSCCP OSCE examination</span></li><li data-list-item-id="e67659dd320d6ccc405f7c1e82dd4a36b"><span>Guidance on exam technique and station preparation</span></li><li data-list-item-id="e6cebd297d53e724ece299c3c23ce66c0"><span>Interactive communication practice sessions</span></li><li data-list-item-id="e71b932fb9a0a45e9a8d3e25badf893a4"><span>Case-based discussion exercises</span></li><li data-list-item-id="e5eedddaaae3db97556c91865caeec425"><span>Opportunities to improve confidence and clinical reasoning</span></li><li data-list-item-id="e4478c7a7941ffaacd645fdb9a66a39cf"><span>Advice and support from experienced faculty familiar with the OSCE process</span></li></ul><p class="isSelectedEnd"><span>The course is specifically designed to help candidates develop the knowledge, communication skills, and structured approach required for success in the OSCE examination.</span></p><hr><h2><span>Why Attend?</span></h2><p class="isSelectedEnd"><span>The OSCE examination can be challenging and requires not only clinical knowledge, but also strong communication, organisation, and decision-making skills under pressure.</span></p><p class="isSelectedEnd"><span>This course is designed to help candidates:</span></p><ul><li data-list-item-id="ee4599882b5da7200d12850d399e30647"><span>Understand the OSCE format and examiner expectations</span></li><li data-list-item-id="e8eac988f7277a1f0d942d5a665494270"><span>Develop a clear and structured approach to OSCE stations</span></li><li data-list-item-id="e4bbdfd85f5b0f399904db9c8e4fb1d42"><span>Practise communication in realistic scenarios</span></li><li data-list-item-id="eefdaecd6542aa0b11b292829e8b86069"><span>Improve confidence ahead of the examination</span></li><li data-list-item-id="e50de0e03fd4de78652c44594d4fee282"><span>Enhance clinical reasoning and case discussion skills</span></li></ul><hr><h2><span>Booking Information</span></h2><p class="isSelectedEnd"><span>Places are limited and demand for this course is consistently high. Due to the interactive nature of the course, early booking is strongly recommended to avoid disappointment.</span></p><h3><span>Course Fee</span></h3><p class="isSelectedEnd"><span>£320 per delegate</span></p><hr><h2><span>Book Your Place</span></h2><p class="isSelectedEnd"><span>Please register via Eventbrite using the link below:</span></p><p><a href="https://www.eventbrite.co.uk/e/bsccp-online-osce-preparation-course-tuesday-23022027-tickets-2002062201940?aff=oddtdtcreator"><span>https://www.eventbrite.co.uk/e/bsccp-online-osce-preparation-course-tuesday-23022027-tickets-2002062201940?aff=oddtdtcreator</span></a></p>
+	</div>
+</div>	
+	
+
+	</main>
+
+			<footer class="footer">
+	<div class="footer__container container">
+		<nav class="footer__nav">
+			<ul class="footer__nav-list">
+				<li class="footer__nav-item">
+					<a href="/cookies">Cookie Policy</a>
+				</li>
+				<li class="footer__nav-item">
+					<a href="/privacy">Privacy Policy</a>
+				</li>
+				<li class="footer__nav-item">
+					<a href="/terms-conditions">Terms &amp; Conditions</a>
+				</li>
+			</ul>
+		</nav>
+		<p class="footer__copyright">Copyright BSCCP 2026</p>
+	</div>
+</footer>	
+	<script src="/js/jquery.js"></script>
+	<script src="/js/app.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","author":{"@id":"https://www.bsccp.org.uk/#identity"},"copyrightHolder":{"@id":"https://www.bsccp.org.uk/#identity"},"copyrightYear":"2026","creator":{"@id":"https://www.bsccp.org.uk/#creator"},"dateCreated":"2023-04-18T15:20:43+01:00","dateModified":"2026-10-08T10:50:30+01:00","datePublished":"2026-05-28T09:00:00+01:00","description":"BSCCP Online OSCE Preparation Course","headline":"BSCCP Online OSCE Preparation Course","image":{"@type":"ImageObject","url":"https://www.bsccp.org.uk/images/_1200x630_crop_center-center_82_none/Online-Healthcare-Service-948836700_1257x838_2022-11-22-093814_bpas.jpeg?mtime=1682457204"},"inLanguage":"en-gb","mainEntityOfPage":"https://www.bsccp.org.uk/events/bsccp-virtual-osce-preparation-course","name":"BSCCP Online OSCE Preparation Course","publisher":{"@id":"https://www.bsccp.org.uk/#creator"},"url":"https://www.bsccp.org.uk/events/bsccp-virtual-osce-preparation-course"},{"@id":"https://www.bsccp.org.uk/#identity","@type":"LocalBusiness","address":{"@type":"PostalAddress","addressCountry":"UK","addressRegion":"Birmingham","postalCode":"B15 2TG"},"alternateName":"British Society for Colposcopy and Cervical Pathology","description":"The Society represents a common forum for the discussion and debate of all matters pertaining to the prevention of cancer of the cervix.","image":{"@type":"ImageObject","height":"48","url":"https://www.bsccp.org.uk/images/logo.svg","width":"450"},"logo":{"@type":"ImageObject","height":"64","width":"600"},"name":"BSCCP","priceRange":"$","telephone":"+44 (0) 121 335 8200","url":"https://www.bsccp.org.uk/"},{"@id":"https://www.bsccp.org.uk/#creator","@type":"LocalBusiness","address":{"@type":"PostalAddress","addressCountry":"UK","addressRegion":"Birmingham","postalCode":"BS15 2TG"},"alternateName":"British Society for Colposcopy and Cervical Pathology","description":"The Society represents a common forum for the discussion and debate of all matters pertaining to the prevention of cancer of the cervix.","image":{"@type":"ImageObject","height":"48","url":"https://www.bsccp.org.uk/images/logo.svg","width":"450"},"logo":{"@type":"ImageObject","height":"64","width":"600"},"name":"BSCCP","priceRange":"$","telephone":"+44 (0) 121 335 8200","url":"https://www.bsccp.org.uk/"},{"@type":"BreadcrumbList","description":"Breadcrumbs list","itemListElement":[{"@type":"ListItem","item":"https://www.bsccp.org.uk/","name":"Home","position":1},{"@type":"ListItem","item":"https://www.bsccp.org.uk/events","name":"Events Listing","position":2},{"@type":"ListItem","item":"https://www.bsccp.org.uk/events/bsccp-virtual-osce-preparation-course","name":"BSCCP Online OSCE Preparation Course","position":3}],"name":"Breadcrumbs"}]}</script><script src="https://www.bsccp.org.uk/cpresources/c6d6d4ac/js/cookieconsent.min.js?v=1774349960"></script>
+
+</body></html>

@@ -1,0 +1,573 @@
+<!DOCTYPE html><html lang="en-GB"><head>
+	<!-- Google Tag Manager -->
+	<script type="text/javascript" async="" src="https://www.google-analytics.com/analytics.js"></script><script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-7P0JGWQE20&amp;cx=c&amp;gtm=4e6cg1"></script><script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-TNP3QLW"></script><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-TNP3QLW');</script>
+	<!-- End Google Tag Manager -->
+
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+	<link rel="preconnect" href="https://www.bsccp.org.uk/">
+	<link rel="dns-prefetch" href="https://www.bsccp.org.uk/">
+
+	<link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+	<link rel="mask-icon" href="/favicon/safari-pinned-tab.svg" color="#3d3051">
+	<meta name="msapplication-TileColor" content="#3d3051">
+	<meta name="theme-color" content="#ffffff">
+
+	<link rel="home" href="https://www.bsccp.org.uk/">
+
+	<link rel="stylesheet" href="/css/style.css" type="text/css" media="screen, projection">
+<title>BSCCP | Basic Cervical Histopathology Virtual Course 2027</title>
+<script>
+            if ((navigator.doNotTrack != "1" && 0) || !0) {
+                window.addEventListener("load", function(){
+                    window.cookieconsent.initialise({
+                        "palette": {
+                            "popup": {
+                                "background": "#3D3051",
+                                "text": "#ffffff",
+                                "link": "#fff"
+                            },
+                            "button": {
+                                "background":  "block" === "wire" ? "transparent" :  "#836aaa",
+                                "text": "block" === "wire" ? "#836aaa" : "#fff",
+                                "border":  "block" === "wire" ? "#836aaa" : undefined
+                            },
+                            "highlight": {
+                                "background":  "block" === "wire" ? "transparent" :  "#836aaa",
+                                "text": "block" === "wire" ? "#836aaa" : "#fff",
+                                "border":  "block" === "wire" ? "#836aaa" : undefined
+                            }
+                        },
+                        "position": "bottom" === "toppush" ? "top" : "bottom",
+                        "static": "bottom" === "toppush",
+                        "theme": "block",
+                        "type": "info",
+                        "content": {
+                            "message": "This website uses cookies to ensure you get the best experience on our website.&nbsp;",
+                            "dismiss": "Accept",
+                            "link": "Learn More",
+                            "href": "/cookies",
+                            "allow":"Allow cookies",
+                            "deny":"Decline",
+                            "target":"_self"
+                        },
+                        "revokable":0 === 1 ? true : false,
+                        "dismissOnScroll":0 > 0 ? 0 : false,
+                        "dismissOnTimeout":0 > 0 ? (0 * 1000) : false,
+                        "cookie": {
+                            "expiryDays":365 !== 0 ? 365 : 365,
+                            "secure":0 === 1 ? true : false
+                        },
+                        onInitialise: function (status) {
+                            var type = this.options.type;
+                            var didConsent = this.hasConsented();
+                            if (type == "opt-in" && didConsent) {
+                                // enable cookies
+                                if (typeof optInCookiesConsented === "function") {
+                                    optInCookiesConsented();
+                                    console.log("Opt in cookies consented");
+                                } else {
+                                    console.log("Opt in function not defined!");
+                                }
+                            }
+                            if (type == "opt-out" && !didConsent) {
+                                // disable cookies
+                                if (typeof optOutCookiesNotConsented === "function") {
+                                    optOutCookiesNotConsented();
+                                    console.log("Opt out cookies not consented");
+                                } else {
+                                    console.log("Opt out function not defined!");
+                                }
+                            }
+                        },
+                        onStatusChange: function(status, chosenBefore) {
+                            var type = this.options.type;
+                            var didConsent = this.hasConsented();
+                            if (type == "opt-in" && didConsent) {
+                                // enable cookies
+                                if (typeof optInCookiesConsented === "function") {
+                                    optInCookiesConsented();
+                                    console.log("Opt in cookies consented");
+                                } else {
+                                    console.log("Opt in function not defined!");
+                                }
+                            }
+                            if (type == "opt-out" && !didConsent) {
+                                // disable cookies
+                                if (typeof optOutCookiesNotConsented === "function") {
+                                    optOutCookiesNotConsented();
+                                    console.log("Opt out cookies not consented");
+                                } else {
+                                    console.log("Opt out function not defined!");
+                                }
+                            }
+                        },
+                        onRevokeChoice: function() {
+                            var type = this.options.type;
+                            if (type == "opt-in") {
+                                // disable cookies
+                                if (typeof optInCookiesRevoked === "function") {
+                                    optInCookiesRevoked();
+                                    console.log("Opt in cookies revoked");
+                                } else {
+                                    console.log("Opt in revoked function not defined!");
+                                }
+                            }
+                            if (type == "opt-out") {
+                                // enable cookies
+                                if (typeof optOutCookiesRevoked === "function") {
+                                    optOutCookiesRevoked();
+                                    console.log("Opt out cookies revoked");
+                                } else {
+                                    console.log("Opt out revoked function not defined!");
+                                }
+                            }
+                        }
+                    });
+                });
+            } else if (0) {
+                // disable cookies
+                if (typeof optOutCookiesNotConsented === "function") {
+                    optOutCookiesNotConsented();
+                    console.log("Opt out cookies not consented");
+                } else {
+                    console.log("Opt out function not defined!");
+                }
+            }
+        </script>
+<script>window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments)};
+gtag('js', new Date());
+gtag('config', 'G-VKVSZB704N', {'send_page_view': true,'anonymize_ip': false,'link_attribution': false,'allow_display_features': false});
+</script><meta name="generator" content="SEOmatic">
+<meta name="keywords" content="histopathology, virtual, cervical, course, basic, 2027">
+<meta name="description" content="Basic Cervical Histopathology Virtual Course 2027">
+<meta name="referrer" content="no-referrer-when-downgrade">
+<meta name="robots" content="all">
+<meta content="en_GB" property="og:locale">
+<meta content="BSCCP" property="og:site_name">
+<meta content="website" property="og:type">
+<meta content="https://www.bsccp.org.uk/events/basic-cervical-histopathology-virtual-course-2027" property="og:url">
+<meta content="Basic Cervical Histopathology Virtual Course 2027" property="og:title">
+<meta content="Basic Cervical Histopathology Virtual Course 2027" property="og:description">
+<meta content="https://www.bsccp.org.uk/images/_1200x630_crop_center-center_82_none/placeholder.png?mtime=1682457166" property="og:image">
+<meta content="1200" property="og:image:width">
+<meta content="630" property="og:image:height">
+<meta content="The British Society of Colposcopy and Cervical Pathology and The British Association of Gynaecological Pathologists have put together this half day virtual course aimed at colposcopists, nurse colposcopists and early career pathologists. This comprehensive course covers all aspects of cervical histopathology including HPV associated and HPV independent lesions, their mimics and correlation of colposcopy impression with pathology. The course includes a mock MDM session which offers an interactive learning experience for participants. The course contains a virtual tour of a histopathology laboratory, fulfilling the BSCCP training requirement to attend a pathology laboratory. The course is eligible for up to 4 CPD points. Pre-course material provided to participants is eligible for up to 5 CPD points. Participants will be issued with a certificate on completion. All sessions will be moderated and there will be dedicated Q&amp;A time for each topic. Places are limited and are booked on a first come first serve basis, please register as soon as possible to avoid disappointment. Please note that all sessions for this course will be recorded for your convenience and available for 12 weeks after the course. While recordings will be available, we highly recommend attending the live event to ensure you have the best learning experience, as technical issues with recordings can occasionally occur.  Confirmation  Upon receipt of the registration and the corresponding payment, the BAGP administrator will send a confirmation to the participant within 72 hours which also serves as a receipt. Within the confirmation receipt there will be a link to register for the event via Zoom webinar.&nbsp; Please ensure this is completed as you will not be able join the webinar without it.   Cancellation Policy  In case of cancellation, please notify the BAGP Administrator via email redacted@example.invalid . A full refund will be given for cancellations received by 12 January 2027 less a processing charge of £20. After 13 January 2027, no refunds will be given ." property="og:image:alt">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@https://twitter.com/thebsccp">
+<meta name="twitter:creator" content="@https://twitter.com/thebsccp">
+<meta name="twitter:title" content="Basic Cervical Histopathology Virtual Course 2027">
+<meta name="twitter:description" content="Basic Cervical Histopathology Virtual Course 2027">
+<meta name="twitter:image" content="https://www.bsccp.org.uk/images/_800x418_crop_center-center_82_none/placeholder.png?mtime=1682457166">
+<meta name="twitter:image:width" content="800">
+<meta name="twitter:image:height" content="418">
+<meta name="twitter:image:alt" content="The British Society of Colposcopy and Cervical Pathology and The British Association of Gynaecological Pathologists have put together this half day virtual course aimed at colposcopists, nurse colposcopists and early career pathologists. This comprehensive course covers all aspects of cervical histopathology including HPV associated and HPV independent lesions, their mimics and correlation of colposcopy impression with pathology. The course includes a mock MDM session which offers an interactive learning experience for participants. The course contains a virtual tour of a histopathology laboratory, fulfilling the BSCCP training requirement to attend a pathology laboratory. The course is eligible for up to 4 CPD points. Pre-course material provided to participants is eligible for up to 5 CPD points. Participants will be issued with a certificate on completion. All sessions will be moderated and there will be dedicated Q&amp;A time for each topic. Places are limited and are booked on a first come first serve basis, please register as soon as possible to avoid disappointment. Please note that all sessions for this course will be recorded for your convenience and available for 12 weeks after the course. While recordings will be available, we highly recommend attending the live event to ensure you have the best learning experience, as technical issues with recordings can occasionally occur.  Confirmation  Upon receipt of the registration and the corresponding payment, the BAGP administrator will send a confirmation to the participant within 72 hours which also serves as a receipt. Within the confirmation receipt there will be a link to register for the event via Zoom webinar.&nbsp; Please ensure this is completed as you will not be able join the webinar without it.   Cancellation Policy  In case of cancellation, please notify the BAGP Administrator via email redacted@example.invalid . A full refund will be given for cancellations received by 12 January 2027 less a processing charge of £20. After 13 January 2027, no refunds will be given .">
+<link href="https://www.bsccp.org.uk/events/basic-cervical-histopathology-virtual-course-2027" rel="canonical">
+<link href="https://www.bsccp.org.uk/" rel="home">
+<link type="text/plain" href="https://www.bsccp.org.uk/humans.txt" rel="author">
+<link href="https://www.bsccp.org.uk/cpresources/c6d6d4ac/css/cookieconsent.min.css?v=1774349960" rel="stylesheet"><style></style></head>
+<body><div role="dialog" aria-live="polite" aria-label="cookieconsent" aria-describedby="cookieconsent:desc" class="cc-window cc-banner cc-type-info cc-theme-block cc-bottom cc-color-override-957935846 " style=""><!--googleoff: all--><span id="cookieconsent:desc" class="cc-message">This website uses cookies to ensure you get the best experience on our website.&nbsp; <a aria-label="learn more about cookies" role="button" tabindex="0" class="cc-link" href="/cookies" rel="noopener noreferrer nofollow" target="_self">Learn More</a></span><div class="cc-compliance"><a href="javascript:void(0);" aria-label="dismiss cookie message" role="button" tabindex="0" class="cc-btn cc-dismiss">Accept</a></div><!--googleon: all--></div><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-VKVSZB704N"></script>
+
+	<!-- Google Tag Manager (noscript) -->
+	<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TNP3QLW"height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+	<!-- End Google Tag Manager (noscript) -->
+
+	<a class="skip-main" href="#main">Skip to main content</a>
+
+			<header class="header">
+
+	<div class="header__searchbar" style="display: none;">
+		<button class="header__searchbar-close js-search-toggle">
+			<img src="/img/icon-close.png" alt="Close Icon">
+		</button>
+		<div class="container">
+			<form class="form" action="/search" method="get">
+				<input type="text" name="q" placeholder="Search">
+				<input class="button" type="submit" value="Search">
+			</form>
+		</div>
+	</div>
+
+	<div class="header__container-upper container">
+					<div class="header__announcement">
+				<p class="header__announcement-title">Latest: </p>
+									<a href="https://scribehow.com/shared/How_to_access_the_BSCCP_Learningzone__-DaFhFpOQEGFo3UjDwsBuw" class="header__announcement-link">
+						<p>How to access your BSCCP Learningzone account</p>
+					</a>
+							</div>
+			</div>
+	<div class="header__container-lower">
+
+		
+		<button class="header__icon js-search-toggle"><img src="/img/icon-search.png" alt="Search Icon"></button>
+		
+
+		<a href="/" class="header__logo">
+			<img src="/img/logo-bsccp.svg" alt="">
+		</a>
+
+		<div class="header__buttons">
+							<a class="button button--two button__small" href="/member/login">Login</a>
+					</div>
+
+		
+
+
+
+<nav class="nav">
+	<div class="nav__actions">
+		<button class="nav__toggle js-nav-toggle"></button>
+		<button class="nav__back js-nav-back"></button>
+	</div>
+	<ul class="nav__list">
+
+				
+			<li class="nav__item  nav__item--dropdown nav__item--mega">
+				<a class="js-dropdown-toggle">About</a>
+
+									<button class="nav__dropdown-trigger js-dropdown-toggle"></button>
+					<div class="nav__dropdown">
+						<div class="nav__dropdown-wrapper">
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>About the BSCCP</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/about">Welcome to the BSCCP</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/about/history-of-the-bsccp">The History of the BSCCP</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-membership/vacancies-and-opportunities-bsccp-committees">Committees, Vacancies &amp; Opportunities</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>The Governance of the BSCCP</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/about/agm-minutes-finances">AGM Minutes / Finances</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/courses-and-exam-dates/annual-scientific-meetings-programmes-abstracts">Annual Scientific Meetings</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/about/bsccp-constitution">BSCCP Constitution</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/about/bsccp-policies">BSCCP Policies</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Useful information</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/about/bsccp-links">BSCCP Links</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="/news">News</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="/contact">Contact</a>
+											</li>
+																											</ul>
+							
+													</div>
+					</div>
+
+				
+			</li>
+				
+			<li class="nav__item  nav__item--dropdown nav__item--mega">
+				<a class="js-dropdown-toggle">Training &amp; Accreditation</a>
+
+									<button class="nav__dropdown-trigger js-dropdown-toggle"></button>
+					<div class="nav__dropdown">
+						<div class="nav__dropdown-wrapper">
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Training in Colposcopy</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-training-accreditation">The Colposcopy Training Programme</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-training-accreditation/programme-summary">Programme Steps</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-training-accreditation/colposcopy-training-programme-the-nuts-and-bolts">Detailed requirements of the programme</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-training-accreditation/osce-examination">The OSCE Examination</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-training-accreditation/advanced-skills-training-module-atsm-in-colposcopy">Advanced skills training module (ATSM) in colposcopy</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Colposcopy Reaccreditation</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-reaccreditation">Colposcopist Reaccreditation</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-reaccreditation/bsccp-audit-requirements">Reaccreditation process for colposcopists</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-reaccreditation/bsccp-criteria-for-reaccreditation-over-4-years">Reaccreditation for colposcopists - the over four years pathway</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopist-reaccreditation/bsccp-accreditation-of-overseas-colposcopists">BSCCP Accreditation of Overseas Colposcopists</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Trainers</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/certified-trainers">List of BSCCP Certified Trainers</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-colposcopy-trainers/certification-of-trainers">Certification of Trainers</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-colposcopy-trainers/recertification-of-trainers">Recertification of Trainers</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-colposcopy-trainers/lead-colposcopy-trainer">Lead Colposcopy Trainers</a>
+											</li>
+																											</ul>
+							
+													</div>
+					</div>
+
+				
+			</li>
+				
+			<li class="nav__item  nav__item--dropdown nav__item--mega">
+				<a class="js-dropdown-toggle">BSCCP Membership</a>
+
+									<button class="nav__dropdown-trigger js-dropdown-toggle"></button>
+					<div class="nav__dropdown">
+						<div class="nav__dropdown-wrapper">
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Members area</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/login">Login / Join</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-membership/vacancies-and-opportunities-bsccp-committees">BSCCP Execitive Committee</a>
+											</li>
+																																																		<li class="nav__heading"><h2>Research</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-membership/research-at-the-bsccp">Research at the BSCCP</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/research-at-the-bsccp/awards-and-scholarships">Awards and Scholarships</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>BSCCP events</h2></li>
+																																																		<li class="nav__item">
+												<a href="/events">Events Listing</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/courses-and-exam-dates/annual-scientific-meetings-programmes-abstracts">Programmes &amp; Abstracts for past Annual Scientific Meetings</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/courses-and-exam-dates/for-course-organisers">Information For Course Organisers</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Cervical Screening Programmes</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopy-and-the-cervical-screening-programmes">Colposcopy and the cervical screening programmes</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/colposcopy-and-the-cervical-screening-programmes/lead-colposcopist">The role of the Lead Colposcopist</a>
+											</li>
+																																																		<li class="nav__heading"><h2>Colposcopy Nurses</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/bsccp-membership/uk-colposcopy-nurses-group">UK Colposcopy Nurses</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/uk-colposcopy-nurses-group/nurse-colposcopist-constitution">Nurse Colposcopist Constitution</a>
+											</li>
+																											</ul>
+							
+													</div>
+					</div>
+
+				
+			</li>
+				
+			<li class="nav__item  nav__item--dropdown ">
+				<a href="https://www.bsccp.org.uk/educational-resources">Learning resources</a>
+
+									<button class="nav__dropdown-trigger js-dropdown-toggle"></button>
+					<div class="nav__dropdown">
+						<div class="nav__dropdown-wrapper">
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Resources &amp; Information</h2></li>
+																																																		<li class="nav__item">
+												<a href="/resources">Educational Resources</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/educational-resources/image-gallery">Image Gallery</a>
+											</li>
+																											</ul>
+							
+															<ul class="nav__col nav__col--spacer"></ul>
+													</div>
+					</div>
+
+				
+			</li>
+				
+			<li class="nav__item  ">
+				<a href="https://www.bsccp.org.uk/accredited-colposcopists">Accredited Colposcopists</a>
+
+				
+			</li>
+				
+			<li class="nav__item  nav__item--dropdown nav__item--mega">
+				<a href="https://www.bsccp.org.uk/women">Information for patients</a>
+
+									<button class="nav__dropdown-trigger js-dropdown-toggle"></button>
+					<div class="nav__dropdown">
+						<div class="nav__dropdown-wrapper">
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Cervical cancer prevention</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/women/about-cervical-screening">About cervical screening</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/women/about-cervical-screening-tests">About cervical screening tests</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/women/about-hpv">About HPV</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Colposcopy</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/women/about-your-abnormal-screening-test">About your abnormal screening test</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/women/information-about-colposcopy">About colposcopy</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/information-about-colposcopy/treatment-at-colposcopy">Treatment at colposcopy</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/information-about-colposcopy/what-to-expect-after-treatment">What to expect after treatment</a>
+											</li>
+																											</ul>
+															<ul class="nav__col">
+																																								<li class="nav__heading"><h2>Special Cases</h2></li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/glandular-abnormalities">Glandular abnormalities of the cervix</a>
+											</li>
+																																																		<li class="nav__item">
+												<a href="https://www.bsccp.org.uk/abnormal-smears-during-pregnancy">Abnormal smears during pregnancy</a>
+											</li>
+																											</ul>
+							
+													</div>
+					</div>
+
+				
+			</li>
+		
+		<li class="nav__mobile-buttons">
+							<a class="button button--two button__small" href="/member/login">Login</a>
+					</li>
+	</ul>
+	
+</nav>	</div>
+</header>
+
+	
+						
+	
+	
+
+	<nav class="breadcrumbs">
+		<ul class="breadcrumbs__container container">
+			<li class="breadcrumbs__item">
+				<a href="/">Home</a>
+			</li>
+			<li class="breadcrumbs__item">
+				<a href="/events">Events</a>
+			</li>
+			<li class="breadcrumbs__item">
+				<a href="/events/basic-cervical-histopathology-virtual-course-2027">Basic Cervical Histopathology Virtual Course 2027</a>
+			</li>
+								</ul>
+	</nav>
+
+	<main class="site-wrap" id="main">
+		
+	
+
+<div class="hero-plain">
+	<div class="hero-plain__container container">
+																																		
+			<div class="hero-plain__text hero-plain__text--event">
+									<h1 class="hero-plain__heading">Basic Cervical Histopathology Virtual Course 2027</h1>
+				
+				
+				
+				
+									<p class="hero-plain__copy">10th February 2027 @ 12:45 pm - 5:30 pm</p>
+				
+				
+																												<a class="hero-plain__button button button--two" href="https://www.thebagp.org/event/basic-cervical-histopathology-virtual-course-2027/">Register</a>
+																		</div>
+			</div>
+</div>
+		
+
+	
+<div class="copy">
+	<div class="copy__container container container--two">
+		<p><br>The British Society of Colposcopy and Cervical Pathology and The British Association of Gynaecological Pathologists have put together this half day virtual course aimed at colposcopists, nurse colposcopists and early career pathologists. This comprehensive course covers all aspects of cervical histopathology including HPV associated and HPV independent lesions, their mimics and correlation of colposcopy impression with pathology. The course includes a mock MDM session which offers an interactive learning experience for participants. The course contains a virtual tour of a histopathology laboratory, fulfilling the BSCCP training requirement to attend a pathology laboratory. The course is eligible for up to 4 CPD points. Pre-course material provided to participants is eligible for up to 5 CPD points.</p><p>Participants will be issued with a certificate on completion.</p><p>All sessions will be moderated and there will be dedicated Q&amp;A time for each topic.</p><p>Places are limited and are booked on a first come first serve basis, please register as soon as possible to avoid disappointment.</p><p>Please note that all sessions for this course will be recorded for your convenience and available for 12 weeks after the course. While recordings will be available, we highly recommend attending the live event to ensure you have the best learning experience, as technical issues with recordings can occasionally occur.</p><p><span><strong>Confirmation</strong></span></p><p>Upon receipt of the registration and the corresponding payment, the BAGP administrator will send a confirmation to the participant within 72 hours which also serves as a receipt. Within the confirmation receipt there will be a link to register for the event via Zoom webinar.&nbsp; Please ensure this is completed as you will not be able join the webinar without it.</p><div class="neos-nodetypes-text"><p><span><strong>Cancellation Policy</strong></span></p><p>In case of cancellation, please notify the BAGP Administrator via email <a href="mailto:redacted@example.invalid">redacted@example.invalid</a>. A full refund will be given for cancellations received by 12 January 2027 less a processing charge of £20. <strong>After 13 January 2027, no refunds will be given</strong>.</p></div>
+	</div>
+</div>	
+			
+
+<div class="container container--two">
+	<ul class="columns columns--one">
+		
+			
+			<li class="card-two">
+								<div class="card-two__text">
+					<h2 class="card-two__heading">Basic Cervical 10 FEB 2027 CORRECT SIZE 1</h2>
+										<a class="card-two__button button" href="/downloads/Basic-Cervical-10-FEB-2027-CORRECT-SIZE-1.png">Download</a>
+				</div>
+			</li>
+			</ul>
+
+	</div>
+	
+
+	</main>
+
+			<footer class="footer">
+	<div class="footer__container container">
+		<nav class="footer__nav">
+			<ul class="footer__nav-list">
+				<li class="footer__nav-item">
+					<a href="/cookies">Cookie Policy</a>
+				</li>
+				<li class="footer__nav-item">
+					<a href="/privacy">Privacy Policy</a>
+				</li>
+				<li class="footer__nav-item">
+					<a href="/terms-conditions">Terms &amp; Conditions</a>
+				</li>
+			</ul>
+		</nav>
+		<p class="footer__copyright">Copyright BSCCP 2026</p>
+	</div>
+</footer>	
+	<script src="/js/jquery.js"></script>
+	<script src="/js/app.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","author":{"@id":"https://www.bsccp.org.uk/#identity"},"copyrightHolder":{"@id":"https://www.bsccp.org.uk/#identity"},"copyrightYear":"2026","creator":{"@id":"https://www.bsccp.org.uk/#creator"},"dateCreated":"2026-10-15T13:34:34+01:00","dateModified":"2026-10-15T13:39:45+01:00","datePublished":"2026-10-15T13:00:00+01:00","description":"Basic Cervical Histopathology Virtual Course 2027","headline":"Basic Cervical Histopathology Virtual Course 2027","image":{"@type":"ImageObject","url":"https://www.bsccp.org.uk/images/_1200x630_crop_center-center_82_none/placeholder.png?mtime=1682457166"},"inLanguage":"en-gb","mainEntityOfPage":"https://www.bsccp.org.uk/events/basic-cervical-histopathology-virtual-course-2027","name":"Basic Cervical Histopathology Virtual Course 2027","publisher":{"@id":"https://www.bsccp.org.uk/#creator"},"url":"https://www.bsccp.org.uk/events/basic-cervical-histopathology-virtual-course-2027"},{"@id":"https://www.bsccp.org.uk/#identity","@type":"LocalBusiness","address":{"@type":"PostalAddress","addressCountry":"UK","addressRegion":"Birmingham","postalCode":"B15 2TG"},"alternateName":"British Society for Colposcopy and Cervical Pathology","description":"The Society represents a common forum for the discussion and debate of all matters pertaining to the prevention of cancer of the cervix.","image":{"@type":"ImageObject","height":"48","url":"https://www.bsccp.org.uk/images/logo.svg","width":"450"},"logo":{"@type":"ImageObject","height":"64","width":"600"},"name":"BSCCP","priceRange":"$","telephone":"+44 (0) 121 335 8200","url":"https://www.bsccp.org.uk/"},{"@id":"https://www.bsccp.org.uk/#creator","@type":"LocalBusiness","address":{"@type":"PostalAddress","addressCountry":"UK","addressRegion":"Birmingham","postalCode":"BS15 2TG"},"alternateName":"British Society for Colposcopy and Cervical Pathology","description":"The Society represents a common forum for the discussion and debate of all matters pertaining to the prevention of cancer of the cervix.","image":{"@type":"ImageObject","height":"48","url":"https://www.bsccp.org.uk/images/logo.svg","width":"450"},"logo":{"@type":"ImageObject","height":"64","width":"600"},"name":"BSCCP","priceRange":"$","telephone":"+44 (0) 121 335 8200","url":"https://www.bsccp.org.uk/"},{"@type":"BreadcrumbList","description":"Breadcrumbs list","itemListElement":[{"@type":"ListItem","item":"https://www.bsccp.org.uk/","name":"Home","position":1},{"@type":"ListItem","item":"https://www.bsccp.org.uk/events","name":"Events Listing","position":2},{"@type":"ListItem","item":"https://www.bsccp.org.uk/events/basic-cervical-histopathology-virtual-course-2027","name":"Basic Cervical Histopathology Virtual Course 2027","position":3}],"name":"Breadcrumbs"}]}</script><script src="https://www.bsccp.org.uk/cpresources/c6d6d4ac/js/cookieconsent.min.js?v=1774349960"></script>
+
+</body></html>

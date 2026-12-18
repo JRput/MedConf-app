@@ -1,0 +1,911 @@
+<!DOCTYPE html><html lang="en" class="js history no-touchevents csstransitions flexbox fontawesome-i2svg-active fontawesome-i2svg-complete" xmlns:fb="http://ogp.me/ns/fb#"><head><style type="text/css">.turbo-progress-bar {
+  position: fixed;
+  display: block;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: #0076ff;
+  z-index: 2147483647;
+  transition:
+    width 300ms ease-out,
+    opacity 150ms 150ms ease-in;
+  transform: translate3d(0, 0, 0);
+}
+</style><meta class="foundation-mq-small"><meta class="foundation-mq-small-only"><meta class="foundation-mq-medium"><meta class="foundation-mq-medium-only"><meta class="foundation-mq-large"><meta class="foundation-mq-large-only"><meta class="foundation-mq-xlarge"><meta class="foundation-mq-xlarge-only"><meta class="foundation-mq-xxlarge"><meta class="foundation-data-attribute-namespace">
+  <script>
+//<![CDATA[
+
+    document.documentElement.className = document.documentElement.className.replace("no-js","js");
+
+//]]>
+</script>  <script src="https://cdn.bookwhen.com/assets/vendor/sentry-02b7d8b38a2a4004b4fde00951a611c88890023cc2fe0bd64b6fe94b4307aec0.js"></script>
+  
+
+  <script>
+//<![CDATA[
+
+    window.analyticsCapture  = "\n\n        <script src=\"https://www.googletagmanager.com/gtag/js?id=UA-265850-12\" async=\"async\"><\/script>\n\n      <script>\n//<![CDATA[\n\n        window.dataLayer = window.dataLayer || [];\n        function gtag(){dataLayer.push(arguments);}\n        gtag(\'js\', new Date());\n\n        window.systemGA4Key = \'UA-265850-12\';\n\n          gtag(\'config\', \'UA-265850-12\');\n\n\n\n//]]]]><![CDATA[>\n<\/script>\n    <script>\n//<![CDATA[\n\n  (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({\'gtm.start\':\n      new Date().getTime(),event:\'gtm.js\'});var f=d.getElementsByTagName(s)[0],\n    j=d.createElement(s),dl=l!=\'dataLayer\'?\'&l=\'+l:\'\';j.async=true;j.src=\n    \'https://www.googletagmanager.com/gtm.js?id=\'+i+dl;f.parentNode.insertBefore(j,f);\n  })(window,document,\'script\',\'dataLayer\',\'GTM-WRQQWVJ\');\n\n//]]]]><![CDATA[>\n<\/script>\n\n    <script>\n//<![CDATA[\n\n      window.isPublicPage = true;\n\n//]]]]><![CDATA[>\n<\/script>\n      <script>\n//<![CDATA[\n\n  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(\".\");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement(\"script\")).type=\"text/javascript\",p.async=!0,p.src=s.api_host+\"/static/array.js\",(r=t.getElementsByTagName(\"script\")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a=\"posthog\",u.people=u.people||[],u.toString=function(t){var e=\"posthog\";return\"posthog\"!==a&&(e+=\".\"+a),t||(e+=\" (stub)\"),e},u.people.toString=function(){return u.toString(1)+\".people (stub)\"},o=\"capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId\".split(\" \"),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]); posthog.init(\"phc_cHgfRBFWHt9Zr36jzysrOLSbj66i0xpLgk1pU3lF6J0\", { api_host: \"https://eu.i.posthog.com\", persistence: \"cookie\", capture_pageview: false, capture_pageleave: false, capture_dead_clicks: false })\n\n//]]]]><![CDATA[>\n<\/script>\n      <script>\n//<![CDATA[\n\n//]]]]><![CDATA[>\n<\/script>";
+
+    function startAnalytics() {
+      const template = document.createElement('template');
+      template.innerHTML = window.analyticsCapture;
+
+      // Re-initialize script elements.
+      template.content.querySelectorAll("script")
+        .forEach( oldScriptEl => {
+          const newScriptEl = document.createElement("script");
+
+          oldScriptEl.getAttributeNames().forEach( name => {
+            newScriptEl.setAttribute(name, oldScriptEl.getAttribute(name));
+          });
+
+          newScriptEl.innerHTML = oldScriptEl.innerHTML;
+          oldScriptEl.parentNode.replaceChild(newScriptEl, oldScriptEl);
+      });
+
+      // Insert into the head.
+      document.head.appendChild(template.content);
+    }
+
+//]]>
+</script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
+  <meta name="turbo-prefetch" content="false">
+
+  <style type="text/css">:host,:root{--fa-font-solid:normal 900 1em/1 "Font Awesome 6 Solid";--fa-font-regular:normal 400 1em/1 "Font Awesome 6 Regular";--fa-font-light:normal 300 1em/1 "Font Awesome 6 Light";--fa-font-thin:normal 100 1em/1 "Font Awesome 6 Thin";--fa-font-duotone:normal 900 1em/1 "Font Awesome 6 Duotone";--fa-font-sharp-solid:normal 900 1em/1 "Font Awesome 6 Sharp";--fa-font-brands:normal 400 1em/1 "Font Awesome 6 Brands"}svg:not(:host).svg-inline--fa,svg:not(:root).svg-inline--fa{overflow:visible;box-sizing:content-box}.svg-inline--fa{display:var(--fa-display,inline-block);height:1em;overflow:visible;vertical-align:-.125em}.svg-inline--fa.fa-2xs{vertical-align:.1em}.svg-inline--fa.fa-xs{vertical-align:0}.svg-inline--fa.fa-sm{vertical-align:-.0714285705em}.svg-inline--fa.fa-lg{vertical-align:-.2em}.svg-inline--fa.fa-xl{vertical-align:-.25em}.svg-inline--fa.fa-2xl{vertical-align:-.3125em}.svg-inline--fa.fa-pull-left{margin-right:var(--fa-pull-margin,.3em);width:auto}.svg-inline--fa.fa-pull-right{margin-left:var(--fa-pull-margin,.3em);width:auto}.svg-inline--fa.fa-li{width:var(--fa-li-width,2em);top:.25em}.svg-inline--fa.fa-fw{width:var(--fa-fw-width,1.25em)}.fa-layers svg.svg-inline--fa{bottom:0;left:0;margin:auto;position:absolute;right:0;top:0}.fa-layers-counter,.fa-layers-text{display:inline-block;position:absolute;text-align:center}.fa-layers{display:inline-block;height:1em;position:relative;text-align:center;vertical-align:-.125em;width:1em}.fa-layers svg.svg-inline--fa{-webkit-transform-origin:center center;transform-origin:center center}.fa-layers-text{left:50%;top:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);-webkit-transform-origin:center center;transform-origin:center center}.fa-layers-counter{background-color:var(--fa-counter-background-color,#ff253a);border-radius:var(--fa-counter-border-radius,1em);box-sizing:border-box;color:var(--fa-inverse,#fff);line-height:var(--fa-counter-line-height,1);max-width:var(--fa-counter-max-width,5em);min-width:var(--fa-counter-min-width,1.5em);overflow:hidden;padding:var(--fa-counter-padding,.25em .5em);right:var(--fa-right,0);text-overflow:ellipsis;top:var(--fa-top,0);-webkit-transform:scale(var(--fa-counter-scale,.25));transform:scale(var(--fa-counter-scale,.25));-webkit-transform-origin:top right;transform-origin:top right}.fa-layers-bottom-right{bottom:var(--fa-bottom,0);right:var(--fa-right,0);top:auto;-webkit-transform:scale(var(--fa-layers-scale,.25));transform:scale(var(--fa-layers-scale,.25));-webkit-transform-origin:bottom right;transform-origin:bottom right}.fa-layers-bottom-left{bottom:var(--fa-bottom,0);left:var(--fa-left,0);right:auto;top:auto;-webkit-transform:scale(var(--fa-layers-scale,.25));transform:scale(var(--fa-layers-scale,.25));-webkit-transform-origin:bottom left;transform-origin:bottom left}.fa-layers-top-right{top:var(--fa-top,0);right:var(--fa-right,0);-webkit-transform:scale(var(--fa-layers-scale,.25));transform:scale(var(--fa-layers-scale,.25));-webkit-transform-origin:top right;transform-origin:top right}.fa-layers-top-left{left:var(--fa-left,0);right:auto;top:var(--fa-top,0);-webkit-transform:scale(var(--fa-layers-scale,.25));transform:scale(var(--fa-layers-scale,.25));-webkit-transform-origin:top left;transform-origin:top left}.fa-1x{font-size:1em}.fa-2x{font-size:2em}.fa-3x{font-size:3em}.fa-4x{font-size:4em}.fa-5x{font-size:5em}.fa-6x{font-size:6em}.fa-7x{font-size:7em}.fa-8x{font-size:8em}.fa-9x{font-size:9em}.fa-10x{font-size:10em}.fa-2xs{font-size:.625em;line-height:.1em;vertical-align:.225em}.fa-xs{font-size:.75em;line-height:.0833333337em;vertical-align:.125em}.fa-sm{font-size:.875em;line-height:.0714285718em;vertical-align:.0535714295em}.fa-lg{font-size:1.25em;line-height:.05em;vertical-align:-.075em}.fa-xl{font-size:1.5em;line-height:.0416666682em;vertical-align:-.125em}.fa-2xl{font-size:2em;line-height:.03125em;vertical-align:-.1875em}.fa-fw{text-align:center;width:1.25em}.fa-ul{list-style-type:none;margin-left:var(--fa-li-margin,2.5em);padding-left:0}.fa-ul>li{position:relative}.fa-li{left:calc(var(--fa-li-width,2em) * -1);position:absolute;text-align:center;width:var(--fa-li-width,2em);line-height:inherit}.fa-border{border-color:var(--fa-border-color,#eee);border-radius:var(--fa-border-radius,.1em);border-style:var(--fa-border-style,solid);border-width:var(--fa-border-width,.08em);padding:var(--fa-border-padding,.2em .25em .15em)}.fa-pull-left{float:left;margin-right:var(--fa-pull-margin,.3em)}.fa-pull-right{float:right;margin-left:var(--fa-pull-margin,.3em)}.fa-beat{-webkit-animation-name:fa-beat;animation-name:fa-beat;-webkit-animation-delay:var(--fa-animation-delay,0s);animation-delay:var(--fa-animation-delay,0s);-webkit-animation-direction:var(--fa-animation-direction,normal);animation-direction:var(--fa-animation-direction,normal);-webkit-animation-duration:var(--fa-animation-duration,1s);animation-duration:var(--fa-animation-duration,1s);-webkit-animation-iteration-count:var(--fa-animation-iteration-count,infinite);animation-iteration-count:var(--fa-animation-iteration-count,infinite);-webkit-animation-timing-function:var(--fa-animation-timing,ease-in-out);animation-timing-function:var(--fa-animation-timing,ease-in-out)}.fa-bounce{-webkit-animation-name:fa-bounce;animation-name:fa-bounce;-webkit-animation-delay:var(--fa-animation-delay,0s);animation-delay:var(--fa-animation-delay,0s);-webkit-animation-direction:var(--fa-animation-direction,normal);animation-direction:var(--fa-animation-direction,normal);-webkit-animation-duration:var(--fa-animation-duration,1s);animation-duration:var(--fa-animation-duration,1s);-webkit-animation-iteration-count:var(--fa-animation-iteration-count,infinite);animation-iteration-count:var(--fa-animation-iteration-count,infinite);-webkit-animation-timing-function:var(--fa-animation-timing,cubic-bezier(.28,.84,.42,1));animation-timing-function:var(--fa-animation-timing,cubic-bezier(.28,.84,.42,1))}.fa-fade{-webkit-animation-name:fa-fade;animation-name:fa-fade;-webkit-animation-delay:var(--fa-animation-delay,0s);animation-delay:var(--fa-animation-delay,0s);-webkit-animation-direction:var(--fa-animation-direction,normal);animation-direction:var(--fa-animation-direction,normal);-webkit-animation-duration:var(--fa-animation-duration,1s);animation-duration:var(--fa-animation-duration,1s);-webkit-animation-iteration-count:var(--fa-animation-iteration-count,infinite);animation-iteration-count:var(--fa-animation-iteration-count,infinite);-webkit-animation-timing-function:var(--fa-animation-timing,cubic-bezier(.4,0,.6,1));animation-timing-function:var(--fa-animation-timing,cubic-bezier(.4,0,.6,1))}.fa-beat-fade{-webkit-animation-name:fa-beat-fade;animation-name:fa-beat-fade;-webkit-animation-delay:var(--fa-animation-delay,0s);animation-delay:var(--fa-animation-delay,0s);-webkit-animation-direction:var(--fa-animation-direction,normal);animation-direction:var(--fa-animation-direction,normal);-webkit-animation-duration:var(--fa-animation-duration,1s);animation-duration:var(--fa-animation-duration,1s);-webkit-animation-iteration-count:var(--fa-animation-iteration-count,infinite);animation-iteration-count:var(--fa-animation-iteration-count,infinite);-webkit-animation-timing-function:var(--fa-animation-timing,cubic-bezier(.4,0,.6,1));animation-timing-function:var(--fa-animation-timing,cubic-bezier(.4,0,.6,1))}.fa-flip{-webkit-animation-name:fa-flip;animation-name:fa-flip;-webkit-animation-delay:var(--fa-animation-delay,0s);animation-delay:var(--fa-animation-delay,0s);-webkit-animation-direction:var(--fa-animation-direction,normal);animation-direction:var(--fa-animation-direction,normal);-webkit-animation-duration:var(--fa-animation-duration,1s);animation-duration:var(--fa-animation-duration,1s);-webkit-animation-iteration-count:var(--fa-animation-iteration-count,infinite);animation-iteration-count:var(--fa-animation-iteration-count,infinite);-webkit-animation-timing-function:var(--fa-animation-timing,ease-in-out);animation-timing-function:var(--fa-animation-timing,ease-in-out)}.fa-shake{-webkit-animation-name:fa-shake;animation-name:fa-shake;-webkit-animation-delay:var(--fa-animation-delay,0s);animation-delay:var(--fa-animation-delay,0s);-webkit-animation-direction:var(--fa-animation-direction,normal);animation-direction:var(--fa-animation-direction,normal);-webkit-animation-duration:var(--fa-animation-duration,1s);animation-duration:var(--fa-animation-duration,1s);-webkit-animation-iteration-count:var(--fa-animation-iteration-count,infinite);animation-iteration-count:var(--fa-animation-iteration-count,infinite);-webkit-animation-timing-function:var(--fa-animation-timing,linear);animation-timing-function:var(--fa-animation-timing,linear)}.fa-spin{-webkit-animation-name:fa-spin;animation-name:fa-spin;-webkit-animation-delay:var(--fa-animation-delay,0s);animation-delay:var(--fa-animation-delay,0s);-webkit-animation-direction:var(--fa-animation-direction,normal);animation-direction:var(--fa-animation-direction,normal);-webkit-animation-duration:var(--fa-animation-duration,2s);animation-duration:var(--fa-animation-duration,2s);-webkit-animation-iteration-count:var(--fa-animation-iteration-count,infinite);animation-iteration-count:var(--fa-animation-iteration-count,infinite);-webkit-animation-timing-function:var(--fa-animation-timing,linear);animation-timing-function:var(--fa-animation-timing,linear)}.fa-spin-reverse{--fa-animation-direction:reverse}.fa-pulse,.fa-spin-pulse{-webkit-animation-name:fa-spin;animation-name:fa-spin;-webkit-animation-direction:var(--fa-animation-direction,normal);animation-direction:var(--fa-animation-direction,normal);-webkit-animation-duration:var(--fa-animation-duration,1s);animation-duration:var(--fa-animation-duration,1s);-webkit-animation-iteration-count:var(--fa-animation-iteration-count,infinite);animation-iteration-count:var(--fa-animation-iteration-count,infinite);-webkit-animation-timing-function:var(--fa-animation-timing,steps(8));animation-timing-function:var(--fa-animation-timing,steps(8))}@media (prefers-reduced-motion:reduce){.fa-beat,.fa-beat-fade,.fa-bounce,.fa-fade,.fa-flip,.fa-pulse,.fa-shake,.fa-spin,.fa-spin-pulse{-webkit-animation-delay:-1ms;animation-delay:-1ms;-webkit-animation-duration:1ms;animation-duration:1ms;-webkit-animation-iteration-count:1;animation-iteration-count:1;transition-delay:0s;transition-duration:0s}}@-webkit-keyframes fa-beat{0%,90%{-webkit-transform:scale(1);transform:scale(1)}45%{-webkit-transform:scale(var(--fa-beat-scale,1.25));transform:scale(var(--fa-beat-scale,1.25))}}@keyframes fa-beat{0%,90%{-webkit-transform:scale(1);transform:scale(1)}45%{-webkit-transform:scale(var(--fa-beat-scale,1.25));transform:scale(var(--fa-beat-scale,1.25))}}@-webkit-keyframes fa-bounce{0%{-webkit-transform:scale(1,1) translateY(0);transform:scale(1,1) translateY(0)}10%{-webkit-transform:scale(var(--fa-bounce-start-scale-x,1.1),var(--fa-bounce-start-scale-y,.9)) translateY(0);transform:scale(var(--fa-bounce-start-scale-x,1.1),var(--fa-bounce-start-scale-y,.9)) translateY(0)}30%{-webkit-transform:scale(var(--fa-bounce-jump-scale-x,.9),var(--fa-bounce-jump-scale-y,1.1)) translateY(var(--fa-bounce-height,-.5em));transform:scale(var(--fa-bounce-jump-scale-x,.9),var(--fa-bounce-jump-scale-y,1.1)) translateY(var(--fa-bounce-height,-.5em))}50%{-webkit-transform:scale(var(--fa-bounce-land-scale-x,1.05),var(--fa-bounce-land-scale-y,.95)) translateY(0);transform:scale(var(--fa-bounce-land-scale-x,1.05),var(--fa-bounce-land-scale-y,.95)) translateY(0)}57%{-webkit-transform:scale(1,1) translateY(var(--fa-bounce-rebound,-.125em));transform:scale(1,1) translateY(var(--fa-bounce-rebound,-.125em))}64%{-webkit-transform:scale(1,1) translateY(0);transform:scale(1,1) translateY(0)}100%{-webkit-transform:scale(1,1) translateY(0);transform:scale(1,1) translateY(0)}}@keyframes fa-bounce{0%{-webkit-transform:scale(1,1) translateY(0);transform:scale(1,1) translateY(0)}10%{-webkit-transform:scale(var(--fa-bounce-start-scale-x,1.1),var(--fa-bounce-start-scale-y,.9)) translateY(0);transform:scale(var(--fa-bounce-start-scale-x,1.1),var(--fa-bounce-start-scale-y,.9)) translateY(0)}30%{-webkit-transform:scale(var(--fa-bounce-jump-scale-x,.9),var(--fa-bounce-jump-scale-y,1.1)) translateY(var(--fa-bounce-height,-.5em));transform:scale(var(--fa-bounce-jump-scale-x,.9),var(--fa-bounce-jump-scale-y,1.1)) translateY(var(--fa-bounce-height,-.5em))}50%{-webkit-transform:scale(var(--fa-bounce-land-scale-x,1.05),var(--fa-bounce-land-scale-y,.95)) translateY(0);transform:scale(var(--fa-bounce-land-scale-x,1.05),var(--fa-bounce-land-scale-y,.95)) translateY(0)}57%{-webkit-transform:scale(1,1) translateY(var(--fa-bounce-rebound,-.125em));transform:scale(1,1) translateY(var(--fa-bounce-rebound,-.125em))}64%{-webkit-transform:scale(1,1) translateY(0);transform:scale(1,1) translateY(0)}100%{-webkit-transform:scale(1,1) translateY(0);transform:scale(1,1) translateY(0)}}@-webkit-keyframes fa-fade{50%{opacity:var(--fa-fade-opacity,.4)}}@keyframes fa-fade{50%{opacity:var(--fa-fade-opacity,.4)}}@-webkit-keyframes fa-beat-fade{0%,100%{opacity:var(--fa-beat-fade-opacity,.4);-webkit-transform:scale(1);transform:scale(1)}50%{opacity:1;-webkit-transform:scale(var(--fa-beat-fade-scale,1.125));transform:scale(var(--fa-beat-fade-scale,1.125))}}@keyframes fa-beat-fade{0%,100%{opacity:var(--fa-beat-fade-opacity,.4);-webkit-transform:scale(1);transform:scale(1)}50%{opacity:1;-webkit-transform:scale(var(--fa-beat-fade-scale,1.125));transform:scale(var(--fa-beat-fade-scale,1.125))}}@-webkit-keyframes fa-flip{50%{-webkit-transform:rotate3d(var(--fa-flip-x,0),var(--fa-flip-y,1),var(--fa-flip-z,0),var(--fa-flip-angle,-180deg));transform:rotate3d(var(--fa-flip-x,0),var(--fa-flip-y,1),var(--fa-flip-z,0),var(--fa-flip-angle,-180deg))}}@keyframes fa-flip{50%{-webkit-transform:rotate3d(var(--fa-flip-x,0),var(--fa-flip-y,1),var(--fa-flip-z,0),var(--fa-flip-angle,-180deg));transform:rotate3d(var(--fa-flip-x,0),var(--fa-flip-y,1),var(--fa-flip-z,0),var(--fa-flip-angle,-180deg))}}@-webkit-keyframes fa-shake{0%{-webkit-transform:rotate(-15deg);transform:rotate(-15deg)}4%{-webkit-transform:rotate(15deg);transform:rotate(15deg)}24%,8%{-webkit-transform:rotate(-18deg);transform:rotate(-18deg)}12%,28%{-webkit-transform:rotate(18deg);transform:rotate(18deg)}16%{-webkit-transform:rotate(-22deg);transform:rotate(-22deg)}20%{-webkit-transform:rotate(22deg);transform:rotate(22deg)}32%{-webkit-transform:rotate(-12deg);transform:rotate(-12deg)}36%{-webkit-transform:rotate(12deg);transform:rotate(12deg)}100%,40%{-webkit-transform:rotate(0);transform:rotate(0)}}@keyframes fa-shake{0%{-webkit-transform:rotate(-15deg);transform:rotate(-15deg)}4%{-webkit-transform:rotate(15deg);transform:rotate(15deg)}24%,8%{-webkit-transform:rotate(-18deg);transform:rotate(-18deg)}12%,28%{-webkit-transform:rotate(18deg);transform:rotate(18deg)}16%{-webkit-transform:rotate(-22deg);transform:rotate(-22deg)}20%{-webkit-transform:rotate(22deg);transform:rotate(22deg)}32%{-webkit-transform:rotate(-12deg);transform:rotate(-12deg)}36%{-webkit-transform:rotate(12deg);transform:rotate(12deg)}100%,40%{-webkit-transform:rotate(0);transform:rotate(0)}}@-webkit-keyframes fa-spin{0%{-webkit-transform:rotate(0);transform:rotate(0)}100%{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}@keyframes fa-spin{0%{-webkit-transform:rotate(0);transform:rotate(0)}100%{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}.fa-rotate-90{-webkit-transform:rotate(90deg);transform:rotate(90deg)}.fa-rotate-180{-webkit-transform:rotate(180deg);transform:rotate(180deg)}.fa-rotate-270{-webkit-transform:rotate(270deg);transform:rotate(270deg)}.fa-flip-horizontal{-webkit-transform:scale(-1,1);transform:scale(-1,1)}.fa-flip-vertical{-webkit-transform:scale(1,-1);transform:scale(1,-1)}.fa-flip-both,.fa-flip-horizontal.fa-flip-vertical{-webkit-transform:scale(-1,-1);transform:scale(-1,-1)}.fa-rotate-by{-webkit-transform:rotate(var(--fa-rotate-angle,none));transform:rotate(var(--fa-rotate-angle,none))}.fa-stack{display:inline-block;vertical-align:middle;height:2em;position:relative;width:2.5em}.fa-stack-1x,.fa-stack-2x{bottom:0;left:0;margin:auto;position:absolute;right:0;top:0;z-index:var(--fa-stack-z-index,auto)}.svg-inline--fa.fa-stack-1x{height:1em;width:1.25em}.svg-inline--fa.fa-stack-2x{height:2em;width:2.5em}.fa-inverse{color:var(--fa-inverse,#fff)}.fa-sr-only,.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}.fa-sr-only-focusable:not(:focus),.sr-only-focusable:not(:focus){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}.svg-inline--fa .fa-primary{fill:var(--fa-primary-color,currentColor);opacity:var(--fa-primary-opacity,1)}.svg-inline--fa .fa-secondary{fill:var(--fa-secondary-color,currentColor);opacity:var(--fa-secondary-opacity,.4)}.svg-inline--fa.fa-swap-opacity .fa-primary{opacity:var(--fa-secondary-opacity,.4)}.svg-inline--fa.fa-swap-opacity .fa-secondary{opacity:var(--fa-primary-opacity,1)}.svg-inline--fa mask .fa-primary,.svg-inline--fa mask .fa-secondary{fill:#000}.fa-duotone.fa-inverse,.fad.fa-inverse{color:var(--fa-inverse,#fff)}</style><link rel="apple-touch-icon" sizes="180x180" href="https://cdn.bookwhen.com/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="https://cdn.bookwhen.com/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="https://cdn.bookwhen.com/favicon-16x16.png" sizes="16x16">
+<link rel="manifest" href="https://cdn.bookwhen.com/manifest.json">
+<link rel="mask-icon" href="https://cdn.bookwhen.com/safari-pinned-tab.svg" color="#53b17b">
+<meta name="theme-color" content="#ffffff">
+
+
+
+    
+
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Event","name":"Wrist Fracture Fixation - 2027","description":"This is an accredited 1-day wrist fixation workshop aimed at plastic and orthopaedic consultants and trainees who deal with wrist fractures. (Please note that this course is preceded by a 2-day hand fixation workshop 17 &amp; 18 March).\n\nThe faculty consist of national and international hand surgeons, with a high faculty to delegate ratio. The course will consist of a balanced mix of lectures and practical sessions (using saw bones). Topics include:\n\nScaphoid fracture fixation\nVolar locking plate for distal radius fractures\nUlnar shortening\n\nThe course fee includes lunch and online course materials.\n\nIf you have any questions, please contact Jo Greenway; redacted@example.invalid (01332 786023) or Sandra Owdziej; redacted@example.invalid.","startDate":"2027-03-19","endDate":"2027-03-20","location":{"@type":"Place","name":"The Museum of Making at Derby Silk Mill","address":{"@type":"PostalAddress","streetAddress":"Silk Mill Lane","addressLocality":"Derby","postalCode":"DE1 3AF","addressCountry":"GB"}},"offers":{"@type":"Offer","url":"https://bookwhen.com/phcrdh/e/ev-sjtmd-20270319000000?r=gs","price":"180","priceCurrency":"GBP","availability":"https://schema.org/InStock"},"eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","image":["https://dlaqljgi7pm30.cloudfront.net/attachments/3sguknw1f3kx/z6e0juenng55/processed/v9vpd8lkmg5s/alt_ratio_16x9_1x_wrist-300x202.jpg","https://dlaqljgi7pm30.cloudfront.net/attachments/3sguknw1f3kx/z6e0juenng55/processed/v9vpd8lkmg5s/alt_ratio_4x3_1x_wrist-300x202.jpg","https://dlaqljgi7pm30.cloudfront.net/attachments/3sguknw1f3kx/z6e0juenng55/processed/v9vpd8lkmg5s/alt_ratio_1x1_1x_wrist-300x202.jpg"],"organizer":{"@type":"Organization","name":"Pulvertaft Hand Centre","url":"https://bookwhen.com/phcrdh?r=gs"}}
+  </script>
+
+
+
+  <title>Wrist Fracture Fixation - 2027 - Booking by Bookwhen</title>
+
+  
+
+
+
+<meta itemprop="image" content="https://dlaqljgi7pm30.cloudfront.net/images/3sguknw1f3kx/lrmg74p2r6qt/logo_version_1x_logo.jpg">
+
+<meta property="og:url" content="https://bookwhen.com/phcrdh/e/ev-sjtmd-20270319000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wrist Fracture Fixation - 2027 - Booking by Bookwhen">
+
+<meta property="og:image" content="https://dlaqljgi7pm30.cloudfront.net/images/3sguknw1f3kx/lrmg74p2r6qt/logo_version_1x_logo.jpg">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wrist Fracture Fixation - 2027 - Booking by Bookwhen">
+
+<meta name="twitter:image" content="https://dlaqljgi7pm30.cloudfront.net/images/3sguknw1f3kx/lrmg74p2r6qt/logo_version_1x_logo.jpg">
+
+
+  <link rel="preload" href="https://cdn.bookwhen.com/assets/inter-v13-latin-300-9397eb19af9b013b9939472e0a09550f654de5e0ee313a24247ff0043baa8e2c.woff2" as="font">
+  <link rel="preload" href="https://cdn.bookwhen.com/assets/inter-v13-latin-regular-1af4026ebf3b58fa364dcb0677988d6ba4fd8d2e2895996c906543baa0a0410f.woff2" as="font">
+  <link rel="preload" href="https://cdn.bookwhen.com/assets/inter-v13-latin-500-a0d1c48daac74ac67e9f1110f3290a10d1403791988738a35b784c9331b55e86.woff2" as="font">
+  <link rel="preload" href="https://cdn.bookwhen.com/assets/inter-v13-latin-600-4d439d886031d597f9c0d9cfc751837093e5e05c040b8246fd83f007850d9bfb.woff2" as="font">
+  <link rel="preload" href="https://cdn.bookwhen.com/assets/inter-v13-latin-700-c184ab65b4ffae06c12ab64feb787e0de86b2d9d1d9cd51401cc9b96d422a946.woff2" as="font">
+
+  <link rel="stylesheet" href="https://cdn.bookwhen.com/assets/public-7936dd38f00d2cc1ca06fd76e2c3549cb63c7bec482c02696489566b82a3bdcd.css" media="all">
+  <link rel="stylesheet" href="https://cdn.bookwhen.com/assets/bookwhen_ui-064e5fb5e4603a91522171026689ff3046226db99e706024d3448b14d0c6c512.css" media="all">
+  <link rel="stylesheet" href="https://cdn.bookwhen.com/assets/inter-8e989782b8b821256616d818b97cb42df0608d435b32be83509f500b5d7b47a7.css" media="all">
+
+  <script data-sentry-dsn="https://redacted@example.invalid/74874" data-release="2026-12-18-124721" data-environment="production">
+//<![CDATA[
+
+//]]>
+</script>
+
+  <script src="https://cdn.bookwhen.com/assets/fontawesome-2e426dd385f5c27ac454f187f4fe847d5ec40f8364fc552dc1ab8f47c5fa7497.js" defer="defer"></script>
+
+  <script type="importmap" data-turbo-track="reload">{
+  "imports": {
+    "@hotwired/stimulus": "https://cdn.bookwhen.com/assets/stimulus.min-16f5ff27fc00daf8243ccbcd3e9936fbd1cbd18a62e565437978640d43cfa9d2.js",
+    "@hotwired/stimulus-loading": "https://cdn.bookwhen.com/assets/stimulus-loading-4fe65617eba53d49c46ab6022776f5959fce7c724c0b05aed33d7857083fad0f.js",
+    "@hotwired/turbo-rails": "https://cdn.bookwhen.com/assets/turbo.min-7e02f895298798393298e09ed635d0af95246775bd76d0bde272e525b3a04e98.js",
+    "a11y-dialog": "https://cdn.bookwhen.com/assets/shared/vendor/redacted@example.invalid",
+    "js-cookie": "https://cdn.bookwhen.com/assets/shared/vendor/redacted@example.invalid",
+    "chart.js": "https://cdn.bookwhen.com/assets/vendor/redacted@example.invalid",
+    "@kurkle/color": "https://cdn.bookwhen.com/assets/vendor/redacted@example.invalid",
+    "admin/inactivity": "https://cdn.bookwhen.com/assets/admin/inactivity/index-a8ed4dcf1ff1a7be1a0f89e9f552189530a0e7bb9eed687e3020f567beea6708.js",
+    "admin": "https://cdn.bookwhen.com/assets/admin/index-9a981c1e1c7ce00fc75ed658ce8d9e4225e03676de77201331e3e5ae066aca12.js",
+    "admin/stimulus/application": "https://cdn.bookwhen.com/assets/admin/stimulus/application-0e257b0fcc85565ac16b11210a0aa83e231d91be5906f6636441853adb92fe85.js",
+    "admin/stimulus/controllers/calendar_event_type_selector_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/calendar_event_type_selector_controller-362bd3dc5af01784d3622f1648f2cbb0695ff234d5c78f0c7136a015ef1b72d9.js",
+    "admin/stimulus/controllers/calendar_highlight_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/calendar_highlight_controller-2fd21cd076a3a719aabbde6118f2a4c87db5fe79613f26e1f363d4f33e8529c5.js",
+    "admin/stimulus/controllers/disable_button_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/disable_button_controller-547f28e4264b4cdf4e6d7cc5f67562ff7ab937ec3e4df5ed36838fa55008a342.js",
+    "admin/stimulus/controllers/event_details_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/event_details_controller-fc6967caafba7ab993640baa41ed021750cf472c88ff3cf782cfa8b496bc5fb5.js",
+    "admin/stimulus/controllers/filter_stats_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/filter_stats_controller-1bf84994bec6647ad6ddeaa69469e8ff718b6df10d38603c20f778752719f626.js",
+    "admin/stimulus/controllers/flash_messages_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/flash_messages_controller-4f801df6bb375cbf8a62e22d5a5909c737d0f729617db7db586a9cd2eba67af2.js",
+    "admin/stimulus/controllers/form_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/form_controller-0dac1f9975223e463382b73227dde5f2ca987108c727ede4f7cd6f8b79e157a0.js",
+    "admin/stimulus/controllers/form_field_data_type_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/form_field_data_type_controller-931bd1aec267c92fd11359ec9a4c007aba1bca2c1bf11adfa8e75e42d0a7a98a.js",
+    "admin/stimulus/controllers/form_field_option_handler_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/form_field_option_handler_controller-1a97dd73c2b2ff72e6727d7e7ee66e6998df087e2edf7d26ce90de9c91670139.js",
+    "admin/stimulus/controllers/form_field_types_initial_setup_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/form_field_types_initial_setup_controller-6796d83ffe341408a205991c001b0f81084983d54d77e7b09c74a9a48349ea25.js",
+    "admin/stimulus/controllers/form_submit_prompt_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/form_submit_prompt_controller-954ce2f2b7ed72013a3cca428d5ac523097e1139239d637ad9e6eb1803033508.js",
+    "admin/stimulus/controllers/lock_duration_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/lock_duration_controller-e1a40d2bf87ae08adcbdbabebcfbefb0d57805302dfd5f19b885fa326ad17bd3.js",
+    "admin/stimulus/controllers/membership_cancellation_modal_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/membership_cancellation_modal_controller-ecbffb37b9e427b137a647af5410f8e083dbf574e19f1bbce5e9ec566e0def15.js",
+    "admin/stimulus/controllers/move_event_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/move_event_controller-cbb7a65856e55f1ee5d74b05115b69f000639e1902b21ff20bbb6b6a76e5334a.js",
+    "admin/stimulus/controllers/page_tracking_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/page_tracking_controller-7a47b8481658d5a8582aacb68a580a14554fe9ae6fa96150583663f9ca29181c.js",
+    "admin/stimulus/controllers/payment_filters_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/payment_filters_controller-55280f9660ee70607812b4d5395c3f6b4275324226c70e2d3879b824a7db789c.js",
+    "admin/stimulus/controllers/payment_settings_form_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/payment_settings_form_controller-dd29d06b891041c45d74de789f4ae923225132414d9cf41f1161dca19aa0df4c.js",
+    "admin/stimulus/controllers/payment_transaction_export_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/payment_transaction_export_controller-f1c38fed4b0efb468449c6cdfe28a1d219e379699fc2f2ade5d754c6ce97dc90.js",
+    "admin/stimulus/controllers/payment_transaction_graph_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/payment_transaction_graph_controller-7219afa0924badd906a54f89271c4d180bfe653372baef902c65af6894f3d5ea.js",
+    "admin/stimulus/controllers/poll_frame_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/poll_frame_controller-37b7f4df36074489fb5194607347e12eb86c08bd0a786043b5dc79d77e7e3d69.js",
+    "admin/stimulus/controllers/price_breakdown_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/price_breakdown_controller-e51c771fd9e64510caf5aee6b07681f4482305f586b81ca9581b6ce5b99adfbc.js",
+    "admin/stimulus/controllers/recovery_codes_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/recovery_codes_controller-425210cb6e2544e97e74ba94d4f7f745b447f1f87ce862aa4ad9dd5dac09f816.js",
+    "admin/stimulus/controllers/recurrence_end_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/recurrence_end_controller-62e34a3ab957abb8bc29d0d2b66a3dbb8459c9acbe13182ffa10e5f810fa4285.js",
+    "admin/stimulus/controllers/remove_group_member_form_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/remove_group_member_form_controller-a987b7878c67a2b5dfb1d2746a5981e471e1ec40acacb489f42901abbb03435e.js",
+    "admin/stimulus/controllers/reopen_popout_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/reopen_popout_controller-b6c5ff32c309b8d4f7e1ca20de107c8e1c9923094249add4e82eb7ce7aa8e371.js",
+    "admin/stimulus/controllers/reusable_payment_link_price_select_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/reusable_payment_link_price_select_controller-086220755b3356bd6d125f4c68d4fef5fcf397bae3ffab89bc2ff2ef8088e2ca.js",
+    "admin/stimulus/controllers/schedule_filter_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/schedule_filter_controller-eb0f3728566b16e701fc38fe23ded1accc055eaf3be08c4d76c51537970f89bd.js",
+    "admin/stimulus/controllers/scheduling_type_reveal_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/scheduling_type_reveal_controller-c3e3b245ccbd1f8d17dde024111989e4b21f27cb65ee9559ae3442a80d48c194.js",
+    "admin/stimulus/controllers/select_all_checkboxes_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/select_all_checkboxes_controller-07d533bd1229e1a1d5aaa017a8376fec5d0d41da2f171e102e28d2211ac058a3.js",
+    "admin/stimulus/controllers/show_date_picker_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/show_date_picker_controller-cb6ae7edf0fed88153631d45fe47aae6b747edc78eb489b3681eb9d044fda424.js",
+    "admin/stimulus/controllers/sidebar_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/sidebar_controller-b7c3cbc15f5dc999847c542f7482b72c8e0a52a4e83ae141d0c7d62112bcc9cc.js",
+    "admin/stimulus/controllers/sortable_list_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/sortable_list_controller-8043bfb000d1a7a9e33d8264c4a6f570bf73d2d514b78918628cafec502a3ae6.js",
+    "admin/stimulus/controllers/superuser_stripe_upgrade_account_bulk_actions_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/superuser_stripe_upgrade_account_bulk_actions_controller-67a84dad416326f6ef279b5fec9ddd21c3f19a9bdaf80ee1b1f8d649619f2192.js",
+    "admin/stimulus/controllers/tab_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/tab_controller-5a6052b97519c4e56c7fcb0f47f09fe8a67ac4ef0562a62647a44f0b45506b3f.js",
+    "admin/stimulus/controllers/table_sorter_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/table_sorter_controller-bcf8d1bed5ffab076cc5668529d541bb6c1724011c8f341caf2bffb00170ff14.js",
+    "admin/stimulus/controllers/typeahead_search_controller": "https://cdn.bookwhen.com/assets/admin/stimulus/controllers/typeahead_search_controller-95762d72870f4046c91d54ae1ced272987ce0cd5f6a6cd05fa7e57a2d6a86355.js",
+    "admin/stimulus": "https://cdn.bookwhen.com/assets/admin/stimulus/index-2e6c66aa2ae9a00ca9633ce492ad8e1b282c57efe12a7dbe53689ce4b9102902.js",
+    "user": "https://cdn.bookwhen.com/assets/user/index-98ab49c53f978decf525e59e11f58d96932c266e753b865efdaafb705e6e67bd.js",
+    "user/stimulus/application": "https://cdn.bookwhen.com/assets/user/stimulus/application-1281125902075089f6b55661cc8653f93905e3b34348726129815186057d91d9.js",
+    "user/stimulus/controllers/flash_messages_controller": "https://cdn.bookwhen.com/assets/user/stimulus/controllers/flash_messages_controller-b06d8134adbb77deae389c11fbf35be6e2582d9344dfeb2039dfb33fa828c968.js",
+    "user/stimulus/controllers/primary_nav_controller": "https://cdn.bookwhen.com/assets/user/stimulus/controllers/primary_nav_controller-bb15c04fb3b0ac5834a385f28832aa551d67652e44d16fc949d8e95018a97dbe.js",
+    "user/stimulus/controllers/site_header_controller": "https://cdn.bookwhen.com/assets/user/stimulus/controllers/site_header_controller-142ec121d025aaeb3945474922a764003abd8bea9052934b775879cb3e05e508.js",
+    "user/stimulus/controllers/sticky_banner_controller": "https://cdn.bookwhen.com/assets/user/stimulus/controllers/sticky_banner_controller-b490cc470768ca493a8de6b1d81958ea50a48177194d9fd39abd49309e3668ab.js",
+    "user/stimulus/controllers/ticket_transfer_filter_events_form_controller": "https://cdn.bookwhen.com/assets/user/stimulus/controllers/ticket_transfer_filter_events_form_controller-68ba4ca21fed11cf0a4c485ae69bbbc1f3cf8312598a14166d2cc7f6059df361.js",
+    "user/stimulus/controllers/tooltip_controller": "https://cdn.bookwhen.com/assets/user/stimulus/controllers/tooltip_controller-2ba08d6be33f1f5afb9848c0b0e30df53efd416c6ee05961283ab0abc277fab0.js",
+    "user/stimulus/controllers/update_stripe_payment_method_form_controller": "https://cdn.bookwhen.com/assets/user/stimulus/controllers/update_stripe_payment_method_form_controller-31e6224d87f04c6b95d89063aaf1b08a1a9d1c2566f2bbffeb0e6e8dbe5cf33f.js",
+    "user/stimulus": "https://cdn.bookwhen.com/assets/user/stimulus/index-ef652dad0511f27118246dd8f7ada1c5f7ebc2b76cd15c5e307ba80d60f046cd.js",
+    "shared/cookie_consent": "https://cdn.bookwhen.com/assets/shared/cookie_consent-294e1802026d92156662e6fb250af95957d72ec2a4d33d06a7d73a0b72122195.js",
+    "shared/global": "https://cdn.bookwhen.com/assets/shared/global-356562bba79db85bd3fd777b2d47b5ff63a8969a8c0db0cc65682b7d205617e7.js",
+    "shared/helpers/close_popout_menus": "https://cdn.bookwhen.com/assets/shared/helpers/close_popout_menus-b91d96ac9840b26176a32ceab8fb0bddc53372dae7eaa19f021212e278b6d628.js",
+    "shared/helpers/signal_importmap_ready": "https://cdn.bookwhen.com/assets/shared/helpers/signal_importmap_ready-fdecff01bf1983679806574c93a69d64125ea3a773a03c1930255f8835c0cb33.js",
+    "shared/helpers/turbo_request": "https://cdn.bookwhen.com/assets/shared/helpers/turbo_request-b07cbdcb2587b43dc923156bea855962959036dbad4d84f718754f15179f4b2f.js",
+    "shared/helpers/wait_for_dom_and_importmap": "https://cdn.bookwhen.com/assets/shared/helpers/wait_for_dom_and_importmap-443cc22927049a1c584590771d197546053b4ab94a9841a74cc6eda133f0630a.js",
+    "shared/stimulus/controllers/date_picker_controller": "https://cdn.bookwhen.com/assets/shared/stimulus/controllers/date_picker_controller-686d56ae47854b52fc2b0e637d12f34b539abf5e1130caf1c67634a1cf7a571b.js",
+    "shared/stimulus/controllers/dom_controller": "https://cdn.bookwhen.com/assets/shared/stimulus/controllers/dom_controller-b45e89243d40d8989f8791fac0d79308155c243eb1fac7d02ada5e692c31bf98.js",
+    "shared/stimulus/controllers/password_eye_controller": "https://cdn.bookwhen.com/assets/shared/stimulus/controllers/password_eye_controller-a5b0c9cd277638b4d329a6816b2bda5f46b765025ae571903f9235b83e1749ed.js",
+    "shared/stimulus/controllers/recaptcha_v2_controller": "https://cdn.bookwhen.com/assets/shared/stimulus/controllers/recaptcha_v2_controller-f653f274969d1adcd4c680dece874b7b826d70cdfc4606990ecf8271003e5a2b.js",
+    "shared/stimulus/controllers/recaptcha_v3_controller": "https://cdn.bookwhen.com/assets/shared/stimulus/controllers/recaptcha_v3_controller-ba60fefd12bafc8f66bb5e20f9665a7d85f8353e8987a8852f40f49acfabc1a1.js",
+    "shared/stimulus/controllers/reveal_controller": "https://cdn.bookwhen.com/assets/shared/stimulus/controllers/reveal_controller-2090cb866620b7c2240221af8368ef4a07b6473091d64633e457f5514a92a846.js",
+    "shared/stimulus/controllers/select2_controller": "https://cdn.bookwhen.com/assets/shared/stimulus/controllers/select2_controller-75927c3edb6f8123f1ab9c794996bbc894802b94ac4348b03240f04d285d821b.js",
+    "shared/stimulus/controllers/select2_tags_controller": "https://cdn.bookwhen.com/assets/shared/stimulus/controllers/select2_tags_controller-0020b83730ed6b6a04cf6a29ad06eb426d383bd9b8b1baa49191641f1d349f18.js",
+    "shared/stimulus/controllers/tooltip_controller": "https://cdn.bookwhen.com/assets/shared/stimulus/controllers/tooltip_controller-a2a20cf4b18d1722d1b6eb9aa32c7567ef13806c493a81e3f8a6295066a7a748.js",
+    "shared/stimulus/controllers/turbo_stream_trigger_hook_controller": "https://cdn.bookwhen.com/assets/shared/stimulus/controllers/turbo_stream_trigger_hook_controller-8baccf6f2c7b60b07204fb13f48ba6dc2be4e71a13d73bc53b552aac6f457d8f.js",
+    "shared/turbo": "https://cdn.bookwhen.com/assets/shared/turbo-a08096d111131aec29645aacc687beacf9fbd1f7a391b387328937a694f5f0b1.js",
+    "shared/vendor/redacted@example.invalid": "https://cdn.bookwhen.com/assets/shared/vendor/redacted@example.invalid",
+    "shared/vendor/js.cookie@3.0.0": "https://cdn.bookwhen.com/assets/shared/vendor/redacted@example.invalid",
+    "shared/vendor/modernizr": "https://cdn.bookwhen.com/assets/shared/vendor/modernizr-20980b9725108bce79303b4a3310a7adaf27840c244938ab7ff5dc1d2860a67b.js",
+    "public": "https://cdn.bookwhen.com/assets/public/index-7aefc8cd70ef6fdc8effe153cfe0e4951e42bc73863bab24b736a32012829253.js",
+    "public/stimulus/application": "https://cdn.bookwhen.com/assets/public/stimulus/application-0e257b0fcc85565ac16b11210a0aa83e231d91be5906f6636441853adb92fe85.js",
+    "public/stimulus/controllers/hidden_redirect_form_input_controller": "https://cdn.bookwhen.com/assets/public/stimulus/controllers/hidden_redirect_form_input_controller-d2c3ba03e0f6b182edede33caef192118562e62ed34a4e79f86c6282e4e0b1e3.js",
+    "public/stimulus/controllers/mobile_nav_controller": "https://cdn.bookwhen.com/assets/public/stimulus/controllers/mobile_nav_controller-59e0e64e98f61834511a1055f8428a56eeb57b8cbac9bd389243b7885ae8146c.js",
+    "public/stimulus/controllers/paypal_rest_payment_form_controller": "https://cdn.bookwhen.com/assets/public/stimulus/controllers/paypal_rest_payment_form_controller-6f1498e8a8a91a313e7a1602dc1036cb0d4cef88dae411bfa05ed70dbc439509.js",
+    "public/stimulus/controllers/stripe_buy_rate_checkout_form_controller": "https://cdn.bookwhen.com/assets/public/stimulus/controllers/stripe_buy_rate_checkout_form_controller-b4868c6a572849f1c1dcaacb37eac264051fea900bdeb95b729a74be70444de9.js",
+    "public/stimulus/controllers/ticket_info_list_component_controller": "https://cdn.bookwhen.com/assets/public/stimulus/controllers/ticket_info_list_component_controller-8cd5890d5fb2e08dd878af30ed8c5f60236673b61c0c83cbe9a09ad5d443918f.js",
+    "public/stimulus/controllers/ticket_info_list_item_controller": "https://cdn.bookwhen.com/assets/public/stimulus/controllers/ticket_info_list_item_controller-424ab849d60261638a5a5b12295db0b92ad22b57b934b01610cff5dfc8c9555f.js",
+    "public/stimulus": "https://cdn.bookwhen.com/assets/public/stimulus/index-bbb52c45dab41549b910d2eb0b05449f0bc04ef836e5509383e277fb5d2b8f94.js",
+    "components/bookwhen_ui/copy_to_clipboard_controller": "https://cdn.bookwhen.com/assets/components/bookwhen_ui/copy_to_clipboard_controller-1b4f3f67f7eb1edb44fc8c93829706a7a74bd575add7cbff4d9ddb1a6db119a1.js",
+    "components/bookwhen_ui/forms/attachment_field_controller": "https://cdn.bookwhen.com/assets/components/bookwhen_ui/forms/attachment_field_controller-ccb6efae7b3a1c5f81a548f978b820213353e540dd25629c569276d47eee256a.js",
+    "components/bookwhen_ui/popout_menu_controller": "https://cdn.bookwhen.com/assets/components/bookwhen_ui/popout_menu_controller-cd7869c627801be1b523764c51c04c685f651f0c8c15bf18f0c74a54ae3e052f.js",
+    "components/bookwhen_ui/search_field_controller": "https://cdn.bookwhen.com/assets/components/bookwhen_ui/search_field_controller-3205950a903174d6b65cb2ebfd643716b52c7d3765a93eaf54d77f72d6710c89.js",
+    "components/bookwhen_ui/tab_in_href_updater_controller": "https://cdn.bookwhen.com/assets/components/bookwhen_ui/tab_in_href_updater_controller-eb7e7e5db61369ed97f9e54a29cba516a5ec8679f92dab6a5811952625ab9554.js",
+    "components/bookwhen_ui/tabs_controller": "https://cdn.bookwhen.com/assets/components/bookwhen_ui/tabs_controller-fd0eb33acf5b8793829036fdee492a82c095aab268f38d9a45a3533ed8d394db.js",
+    "components/bookwhen_ui/toggle_switch_controller": "https://cdn.bookwhen.com/assets/components/bookwhen_ui/toggle_switch_controller-ffe7d1ac8a718d4feeb081ac4d081b6730f7043708fd3e6c877b945602493305.js",
+    "home": "https://cdn.bookwhen.com/assets/home/index-0b0f6ba21cb9f9bad0537758039f1c35f34d8659712aae8ca59d4b4e876d41bc.js"
+  }
+}</script>
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/stimulus.min-16f5ff27fc00daf8243ccbcd3e9936fbd1cbd18a62e565437978640d43cfa9d2.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/stimulus-loading-4fe65617eba53d49c46ab6022776f5959fce7c724c0b05aed33d7857083fad0f.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/turbo.min-7e02f895298798393298e09ed635d0af95246775bd76d0bde272e525b3a04e98.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/vendor/redacted@example.invalid">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/vendor/redacted@example.invalid">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/inactivity/index-a8ed4dcf1ff1a7be1a0f89e9f552189530a0e7bb9eed687e3020f567beea6708.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/index-9a981c1e1c7ce00fc75ed658ce8d9e4225e03676de77201331e3e5ae066aca12.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/application-0e257b0fcc85565ac16b11210a0aa83e231d91be5906f6636441853adb92fe85.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/calendar_event_type_selector_controller-362bd3dc5af01784d3622f1648f2cbb0695ff234d5c78f0c7136a015ef1b72d9.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/calendar_highlight_controller-2fd21cd076a3a719aabbde6118f2a4c87db5fe79613f26e1f363d4f33e8529c5.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/disable_button_controller-547f28e4264b4cdf4e6d7cc5f67562ff7ab937ec3e4df5ed36838fa55008a342.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/event_details_controller-fc6967caafba7ab993640baa41ed021750cf472c88ff3cf782cfa8b496bc5fb5.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/filter_stats_controller-1bf84994bec6647ad6ddeaa69469e8ff718b6df10d38603c20f778752719f626.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/flash_messages_controller-4f801df6bb375cbf8a62e22d5a5909c737d0f729617db7db586a9cd2eba67af2.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/form_controller-0dac1f9975223e463382b73227dde5f2ca987108c727ede4f7cd6f8b79e157a0.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/form_field_data_type_controller-931bd1aec267c92fd11359ec9a4c007aba1bca2c1bf11adfa8e75e42d0a7a98a.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/form_field_option_handler_controller-1a97dd73c2b2ff72e6727d7e7ee66e6998df087e2edf7d26ce90de9c91670139.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/form_field_types_initial_setup_controller-6796d83ffe341408a205991c001b0f81084983d54d77e7b09c74a9a48349ea25.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/form_submit_prompt_controller-954ce2f2b7ed72013a3cca428d5ac523097e1139239d637ad9e6eb1803033508.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/lock_duration_controller-e1a40d2bf87ae08adcbdbabebcfbefb0d57805302dfd5f19b885fa326ad17bd3.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/membership_cancellation_modal_controller-ecbffb37b9e427b137a647af5410f8e083dbf574e19f1bbce5e9ec566e0def15.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/move_event_controller-cbb7a65856e55f1ee5d74b05115b69f000639e1902b21ff20bbb6b6a76e5334a.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/page_tracking_controller-7a47b8481658d5a8582aacb68a580a14554fe9ae6fa96150583663f9ca29181c.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/payment_filters_controller-55280f9660ee70607812b4d5395c3f6b4275324226c70e2d3879b824a7db789c.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/payment_settings_form_controller-dd29d06b891041c45d74de789f4ae923225132414d9cf41f1161dca19aa0df4c.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/payment_transaction_export_controller-f1c38fed4b0efb468449c6cdfe28a1d219e379699fc2f2ade5d754c6ce97dc90.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/payment_transaction_graph_controller-7219afa0924badd906a54f89271c4d180bfe653372baef902c65af6894f3d5ea.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/poll_frame_controller-37b7f4df36074489fb5194607347e12eb86c08bd0a786043b5dc79d77e7e3d69.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/price_breakdown_controller-e51c771fd9e64510caf5aee6b07681f4482305f586b81ca9581b6ce5b99adfbc.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/recovery_codes_controller-425210cb6e2544e97e74ba94d4f7f745b447f1f87ce862aa4ad9dd5dac09f816.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/recurrence_end_controller-62e34a3ab957abb8bc29d0d2b66a3dbb8459c9acbe13182ffa10e5f810fa4285.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/remove_group_member_form_controller-a987b7878c67a2b5dfb1d2746a5981e471e1ec40acacb489f42901abbb03435e.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/reopen_popout_controller-b6c5ff32c309b8d4f7e1ca20de107c8e1c9923094249add4e82eb7ce7aa8e371.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/reusable_payment_link_price_select_controller-086220755b3356bd6d125f4c68d4fef5fcf397bae3ffab89bc2ff2ef8088e2ca.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/schedule_filter_controller-eb0f3728566b16e701fc38fe23ded1accc055eaf3be08c4d76c51537970f89bd.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/scheduling_type_reveal_controller-c3e3b245ccbd1f8d17dde024111989e4b21f27cb65ee9559ae3442a80d48c194.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/select_all_checkboxes_controller-07d533bd1229e1a1d5aaa017a8376fec5d0d41da2f171e102e28d2211ac058a3.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/show_date_picker_controller-cb6ae7edf0fed88153631d45fe47aae6b747edc78eb489b3681eb9d044fda424.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/sidebar_controller-b7c3cbc15f5dc999847c542f7482b72c8e0a52a4e83ae141d0c7d62112bcc9cc.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/sortable_list_controller-8043bfb000d1a7a9e33d8264c4a6f570bf73d2d514b78918628cafec502a3ae6.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/superuser_stripe_upgrade_account_bulk_actions_controller-67a84dad416326f6ef279b5fec9ddd21c3f19a9bdaf80ee1b1f8d649619f2192.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/tab_controller-5a6052b97519c4e56c7fcb0f47f09fe8a67ac4ef0562a62647a44f0b45506b3f.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/table_sorter_controller-bcf8d1bed5ffab076cc5668529d541bb6c1724011c8f341caf2bffb00170ff14.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/controllers/typeahead_search_controller-95762d72870f4046c91d54ae1ced272987ce0cd5f6a6cd05fa7e57a2d6a86355.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/admin/stimulus/index-2e6c66aa2ae9a00ca9633ce492ad8e1b282c57efe12a7dbe53689ce4b9102902.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/user/index-98ab49c53f978decf525e59e11f58d96932c266e753b865efdaafb705e6e67bd.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/user/stimulus/application-1281125902075089f6b55661cc8653f93905e3b34348726129815186057d91d9.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/user/stimulus/controllers/flash_messages_controller-b06d8134adbb77deae389c11fbf35be6e2582d9344dfeb2039dfb33fa828c968.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/user/stimulus/controllers/primary_nav_controller-bb15c04fb3b0ac5834a385f28832aa551d67652e44d16fc949d8e95018a97dbe.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/user/stimulus/controllers/site_header_controller-142ec121d025aaeb3945474922a764003abd8bea9052934b775879cb3e05e508.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/user/stimulus/controllers/sticky_banner_controller-b490cc470768ca493a8de6b1d81958ea50a48177194d9fd39abd49309e3668ab.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/user/stimulus/controllers/ticket_transfer_filter_events_form_controller-68ba4ca21fed11cf0a4c485ae69bbbc1f3cf8312598a14166d2cc7f6059df361.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/user/stimulus/controllers/tooltip_controller-2ba08d6be33f1f5afb9848c0b0e30df53efd416c6ee05961283ab0abc277fab0.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/user/stimulus/controllers/update_stripe_payment_method_form_controller-31e6224d87f04c6b95d89063aaf1b08a1a9d1c2566f2bbffeb0e6e8dbe5cf33f.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/user/stimulus/index-ef652dad0511f27118246dd8f7ada1c5f7ebc2b76cd15c5e307ba80d60f046cd.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/cookie_consent-294e1802026d92156662e6fb250af95957d72ec2a4d33d06a7d73a0b72122195.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/global-356562bba79db85bd3fd777b2d47b5ff63a8969a8c0db0cc65682b7d205617e7.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/helpers/close_popout_menus-b91d96ac9840b26176a32ceab8fb0bddc53372dae7eaa19f021212e278b6d628.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/helpers/signal_importmap_ready-fdecff01bf1983679806574c93a69d64125ea3a773a03c1930255f8835c0cb33.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/helpers/turbo_request-b07cbdcb2587b43dc923156bea855962959036dbad4d84f718754f15179f4b2f.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/helpers/wait_for_dom_and_importmap-443cc22927049a1c584590771d197546053b4ab94a9841a74cc6eda133f0630a.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/stimulus/controllers/date_picker_controller-686d56ae47854b52fc2b0e637d12f34b539abf5e1130caf1c67634a1cf7a571b.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/stimulus/controllers/dom_controller-b45e89243d40d8989f8791fac0d79308155c243eb1fac7d02ada5e692c31bf98.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/stimulus/controllers/password_eye_controller-a5b0c9cd277638b4d329a6816b2bda5f46b765025ae571903f9235b83e1749ed.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/stimulus/controllers/recaptcha_v2_controller-f653f274969d1adcd4c680dece874b7b826d70cdfc4606990ecf8271003e5a2b.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/stimulus/controllers/recaptcha_v3_controller-ba60fefd12bafc8f66bb5e20f9665a7d85f8353e8987a8852f40f49acfabc1a1.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/stimulus/controllers/reveal_controller-2090cb866620b7c2240221af8368ef4a07b6473091d64633e457f5514a92a846.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/stimulus/controllers/select2_controller-75927c3edb6f8123f1ab9c794996bbc894802b94ac4348b03240f04d285d821b.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/stimulus/controllers/select2_tags_controller-0020b83730ed6b6a04cf6a29ad06eb426d383bd9b8b1baa49191641f1d349f18.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/stimulus/controllers/tooltip_controller-a2a20cf4b18d1722d1b6eb9aa32c7567ef13806c493a81e3f8a6295066a7a748.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/stimulus/controllers/turbo_stream_trigger_hook_controller-8baccf6f2c7b60b07204fb13f48ba6dc2be4e71a13d73bc53b552aac6f457d8f.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/turbo-a08096d111131aec29645aacc687beacf9fbd1f7a391b387328937a694f5f0b1.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/shared/vendor/modernizr-20980b9725108bce79303b4a3310a7adaf27840c244938ab7ff5dc1d2860a67b.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/public/index-7aefc8cd70ef6fdc8effe153cfe0e4951e42bc73863bab24b736a32012829253.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/public/stimulus/application-0e257b0fcc85565ac16b11210a0aa83e231d91be5906f6636441853adb92fe85.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/public/stimulus/controllers/hidden_redirect_form_input_controller-d2c3ba03e0f6b182edede33caef192118562e62ed34a4e79f86c6282e4e0b1e3.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/public/stimulus/controllers/mobile_nav_controller-59e0e64e98f61834511a1055f8428a56eeb57b8cbac9bd389243b7885ae8146c.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/public/stimulus/controllers/paypal_rest_payment_form_controller-6f1498e8a8a91a313e7a1602dc1036cb0d4cef88dae411bfa05ed70dbc439509.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/public/stimulus/controllers/stripe_buy_rate_checkout_form_controller-b4868c6a572849f1c1dcaacb37eac264051fea900bdeb95b729a74be70444de9.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/public/stimulus/controllers/ticket_info_list_component_controller-8cd5890d5fb2e08dd878af30ed8c5f60236673b61c0c83cbe9a09ad5d443918f.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/public/stimulus/controllers/ticket_info_list_item_controller-424ab849d60261638a5a5b12295db0b92ad22b57b934b01610cff5dfc8c9555f.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/public/stimulus/index-bbb52c45dab41549b910d2eb0b05449f0bc04ef836e5509383e277fb5d2b8f94.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/components/bookwhen_ui/copy_to_clipboard_controller-1b4f3f67f7eb1edb44fc8c93829706a7a74bd575add7cbff4d9ddb1a6db119a1.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/components/bookwhen_ui/forms/attachment_field_controller-ccb6efae7b3a1c5f81a548f978b820213353e540dd25629c569276d47eee256a.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/components/bookwhen_ui/popout_menu_controller-cd7869c627801be1b523764c51c04c685f651f0c8c15bf18f0c74a54ae3e052f.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/components/bookwhen_ui/search_field_controller-3205950a903174d6b65cb2ebfd643716b52c7d3765a93eaf54d77f72d6710c89.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/components/bookwhen_ui/tab_in_href_updater_controller-eb7e7e5db61369ed97f9e54a29cba516a5ec8679f92dab6a5811952625ab9554.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/components/bookwhen_ui/tabs_controller-fd0eb33acf5b8793829036fdee492a82c095aab268f38d9a45a3533ed8d394db.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/components/bookwhen_ui/toggle_switch_controller-ffe7d1ac8a718d4feeb081ac4d081b6730f7043708fd3e6c877b945602493305.js">
+<link rel="modulepreload" href="https://cdn.bookwhen.com/assets/home/index-0b0f6ba21cb9f9bad0537758039f1c35f34d8659712aae8ca59d4b4e876d41bc.js">
+<script type="module">import "public"</script>
+
+  <script src="https://cdn.bookwhen.com/assets/public-b6044cdca68ccdc55542110607e18e4344b0bf40cd08da309bde8f202a4de2ab.js"></script><style></style>
+
+  
+
+
+  
+  
+  
+  
+
+
+  
+
+  <meta name="csrf-param" content="authenticity_token">
+<meta name="csrf-token" content="g1jac4ai9PSSc6P4iqYFQqGrnopyyhcmzXwdGFpz63XT1zSAGRu4aFIdvRME6Qwz4IMVSBXImFvGtd1IzqYsFA">
+
+</head>
+
+<body class="light_footer public_layout " data-first-day="1" data-turbo="false">
+
+  <noscript>
+  <div class="no_javascript">
+    <div class="row">
+      <div class="small-12 columns text-center">
+        Javascript must be enabled for Bookwhen to function properly.
+      </div>
+    </div>
+  </div>
+</noscript>
+
+
+  
+  <a class="skip-to-content-link" href="#page_content">
+  Skip to main content
+</a>
+
+
+  
+
+
+  <turbo-frame data-error-msg="Something went wrong! Please try again, refresh the page, or contact support." data-working-msg="Working..." id="flash">
+</turbo-frame>
+
+
+  <header class="page_header">
+  <div id="top_bar" class="top_bar bottom_shadow">
+  <div class="centred">
+    <div class="content_collapsed">
+      <nav class="top_bar_content" role="navigation">
+
+
+
+        <ul class="top-bar__nav-list">
+
+            <li class="basket_summary_button" data-item="top_bar_basket_button" data-url="/phcrdh/refresh_basket" style="display: none;"></li>
+
+          
+
+
+            <li class="login">
+              <a data-turbo="true" data-turbo-frame="modal" data-turbo-stream="true" class="top-bar__button" href="/phcrdh/user_sessions/new">
+                <svg class="svg-inline--fa fa-circle-user icon fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle-user" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M399 384.2C376.9 345.8 335.4 320 288 320H224c-47.4 0-88.9 25.8-111 64.2c35.2 39.2 86.2 63.8 143 63.8s107.8-24.7 143-63.8zM512 256c0 141.4-114.6 256-256 256S0 397.4 0 256S114.6 0 256 0S512 114.6 512 256zM256 272c39.8 0 72-32.2 72-72s-32.2-72-72-72s-72 32.2-72 72s32.2 72 72 72z"></path></svg><!-- <i class="fas fa-circle-user  icon fa-fw" aria-hidden="true"></i> -->
+                Log in
+</a>            </li>
+
+        </ul>
+
+      </nav>
+    </div>
+  </div>
+</div>
+
+  
+  <div class="page_banner has_logo_image" style="background-color: #f5f5f5;" data-area="top_section">
+    <div class="banner_image_container" data-area="banner_image"></div>
+    <div class="centred">
+      <div class="content_collapsed">
+
+        <div class="logo">
+          <span data-area="logo">
+            <img alt="Pulvertaft Hand Centre" srcset="https://dlaqljgi7pm30.cloudfront.net/images/3sguknw1f3kx/lrmg74p2r6qt/logo_version_1x_logo.jpg?v=20231221115247 1x" src="https://dlaqljgi7pm30.cloudfront.net/images/3sguknw1f3kx/lrmg74p2r6qt/logo.jpg?v=20231221115247">
+          </span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+</header>
+
+
+
+
+
+
+  <div id="page_content" class="page_content">
+
+    <section class="breadcrumb_bar" data-area="breadcrumb_bar">
+  <div class="centred">
+    <div class="content">
+
+
+          <nav aria-label="Secondary navigation"><ul class="bar_divider"><li class=""><a href="/phcrdh">Schedule</a></li><li class="current"><a href="/phcrdh">Event</a></li><li class="right hide_on_mobile"><a href="https://pulvertafthandcentre.org.uk/">Exit booking system</a></li></ul></nav>
+
+
+    </div>
+  </div>
+</section>
+
+
+    <div class="centred">
+      <div class="content_collapsed">
+        
+        
+        <div class="event_main">
+
+  <div class="centred">
+    <div class="content">
+
+      <div class="event_header">
+
+  <div class="event_facts">
+    <div class="event_title margin_bottom">
+      <h1 class="margin_bottom_none">
+        Wrist Fracture Fixation - 2027
+      </h1>
+
+      
+    </div>
+
+      <div class="event_header_info">
+        <svg class="svg-inline--fa fa-calendar fa-fw icon" aria-hidden="true" focusable="false" data-prefix="far" data-icon="calendar" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M152 64H296V24C296 10.75 306.7 0 320 0C333.3 0 344 10.75 344 24V64H384C419.3 64 448 92.65 448 128V448C448 483.3 419.3 512 384 512H64C28.65 512 0 483.3 0 448V128C0 92.65 28.65 64 64 64H104V24C104 10.75 114.7 0 128 0C141.3 0 152 10.75 152 24V64zM48 448C48 456.8 55.16 464 64 464H384C392.8 464 400 456.8 400 448V192H48V448z"></path></svg><!-- <i class="far fa-calendar fa-fw icon fa-fw" aria-hidden="true"></i> --> Friday, 19 March '27 &nbsp; 1 day
+      </div>
+
+      <div class="event_header_info">
+        <svg class="svg-inline--fa fa-location-dot fa-fw icon" aria-hidden="true" focusable="false" data-prefix="far" data-icon="location-dot" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" data-fa-i2svg=""><path fill="currentColor" d="M272 192C272 236.2 236.2 272 192 272C147.8 272 112 236.2 112 192C112 147.8 147.8 112 192 112C236.2 112 272 147.8 272 192zM192 160C174.3 160 160 174.3 160 192C160 209.7 174.3 224 192 224C209.7 224 224 209.7 224 192C224 174.3 209.7 160 192 160zM384 192C384 279.4 267 435 215.7 499.2C203.4 514.5 180.6 514.5 168.3 499.2C116.1 435 0 279.4 0 192C0 85.96 85.96 0 192 0C298 0 384 85.96 384 192H384zM192 48C112.5 48 48 112.5 48 192C48 204.4 52.49 223.6 63.3 249.2C73.78 274 88.66 301.4 105.8 329.1C134.2 375.3 167.2 419.1 192 451.7C216.8 419.1 249.8 375.3 278.2 329.1C295.3 301.4 310.2 274 320.7 249.2C331.5 223.6 336 204.4 336 192C336 112.5 271.5 48 192 48V48z"></path></svg><!-- <i class="far fa-map-marker-alt fa-fw icon fa-fw" aria-hidden="true"></i> --> The Museum of Making at Derby Silk Mill, Silk Mill Lane, Derby, DE1 3AF
+      </div>
+
+
+      <div class="event_header_info">
+        
+      </div>
+
+
+  </div>
+
+    <div class="event_image">
+      <img alt="Wrist Fracture Fixation - 2027" srcset="https://dlaqljgi7pm30.cloudfront.net/attachments/3sguknw1f3kx/z6e0juenng55/processed/v9vpd8lkmg5s/alt_ratio_16x9_1x_wrist-300x202.jpg?v=20260603134958 1x" src="https://dlaqljgi7pm30.cloudfront.net/attachments/3sguknw1f3kx/z6e0juenng55/processed/v9vpd8lkmg5s/alt_ratio_16x9_1x_wrist-300x202.jpg?v=20260603134958">
+    </div>
+
+</div>
+
+
+    </div>
+  </div>
+
+  <div class="right_margined">
+    <div class="left_column">
+
+      
+
+
+
+      
+
+      
+
+  <div id="event_details" class="section collapsable closed_mobile details_summary" data-area="collapsable">
+
+
+      <h2 class="section_title">      <button name="button" type="button" data-hook="collapsable" class="section_title_button">
+        Information
+        <svg class="svg-inline--fa fa-chevron-up fa-fw open icon" aria-hidden="true" focusable="false" data-prefix="far" data-icon="chevron-up" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M15.41 302.7l191.1-183.1C212 114.2 218 111.1 224 111.1s11.97 2.219 16.59 6.688l191.1 183.1c9.594 9.152 9.906 24.34 .7187 33.9c-9.125 9.625-24.38 9.938-33.91 .7187L224 169.2l-175.4 168c-9.5 9.219-24.78 8.906-33.91-.7187C5.502 327 5.814 311.8 15.41 302.7z"></path></svg><!-- <i class="far fa-chevron-up fa-fw open icon fa-fw" aria-hidden="true"></i> -->
+        <svg class="svg-inline--fa fa-chevron-down fa-fw closed icon" aria-hidden="true" focusable="false" data-prefix="far" data-icon="chevron-down" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M432.6 209.3l-191.1 183.1C235.1 397.8 229.1 400 224 400s-11.97-2.219-16.59-6.688L15.41 209.3C5.814 200.2 5.502 184.1 14.69 175.4c9.125-9.625 24.38-9.938 33.91-.7187L224 342.8l175.4-168c9.5-9.219 24.78-8.906 33.91 .7187C442.5 184.1 442.2 200.2 432.6 209.3z"></path></svg><!-- <i class="far fa-chevron-down fa-fw closed icon fa-fw" aria-hidden="true"></i> -->
+</button></h2>
+
+    <div class="section_contents">
+
+      <div class="information_section">
+
+          <h3 class="title">Details</h3>
+
+        <div class="markdown"><p>This is an accredited 1-day wrist fixation workshop aimed at plastic and orthopaedic consultants and trainees who deal with wrist fractures. (Please note that this course is preceded by a 2-day hand fixation workshop 17 &amp; 18 March).</p>
+
+<p>The faculty consist of national and international hand surgeons, with a high faculty to delegate ratio. The course will consist of a balanced mix of lectures and practical sessions (using saw bones). Topics include:</p>
+
+<p>Scaphoid fracture fixation<br>
+Volar locking plate for distal radius fractures<br>
+Ulnar shortening</p>
+
+<p>The course fee includes lunch and online course materials.</p>
+
+<p>If you have any questions, please contact Jo Greenway; <a href="mailto:redacted@example.invalid">redacted@example.invalid</a> (01332 786023) or Sandra Owdziej; <a href="mailto:redacted@example.invalid">redacted@example.invalid</a>.</p>
+</div>
+      </div>
+
+
+
+
+    </div>
+
+  </div>
+
+
+      <div class="section tickets_section">
+
+    <h2 class="section_title">Tickets</h2>
+
+
+  <div class="section_contents">
+
+
+      
+  <table class="tickets">
+
+    <thead>
+      <tr>
+        <th></th>
+        <th>
+          Cost
+        </th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+
+
+        <tr class="ticket">
+
+          <td class="info">
+            <div class="ticket_information">
+  <h4 class="ticket-summary-title__title">
+  <svg class="svg-inline--fa fa-ticket icon fa-fw" aria-hidden="true" focusable="false" data-prefix="far" data-icon="ticket" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" data-fa-i2svg=""><path fill="currentColor" d="M128 192C128 174.3 142.3 160 160 160H416C433.7 160 448 174.3 448 192V320C448 337.7 433.7 352 416 352H160C142.3 352 128 337.7 128 320V192zM400 208H176V304H400V208zM576 128V208C549.5 208 528 229.5 528 256C528 282.5 549.5 304 576 304V384C576 419.3 547.3 448 512 448H64C28.65 448 0 419.3 0 384V304C26.51 304 48 282.5 48 256C48 229.5 26.51 208 0 208V128C0 92.65 28.65 64 64 64H512C547.3 64 576 92.65 576 128zM48 172.8C76.69 189.4 96 220.5 96 256C96 291.5 76.69 322.6 48 339.2V384C48 392.8 55.16 400 64 400H512C520.8 400 528 392.8 528 384V339.2C499.3 322.6 480 291.5 480 256C480 220.5 499.3 189.4 528 172.8V128C528 119.2 520.8 112 512 112H64C55.16 112 48 119.2 48 128V172.8z"></path></svg><!-- <i class="far fa-ticket  icon fa-fw" aria-hidden="true"></i> -->
+  Wrist Fixation 1-day course
+</h4>
+
+
+  <div class="facts_summary">
+    <div class="facts_flex">
+
+
+    </div>
+
+
+
+      
+
+
+  </div>
+</div>
+
+          </td>
+
+          <td class="cost">
+              <span class="price">
+    <span class="currency_symbol">£</span>180.00
+  </span>
+
+
+
+          </td>
+
+          <td class="select_button">
+            <div class="booking_button" data-item="ti-sjtmd-20270319000000-te8f3" data-attrs="{&quot;button_type&quot;:&quot;ticket&quot;,&quot;basket_item_id&quot;:&quot;ti-sjtmd-20270319000000-te8f3&quot;,&quot;event_tickets&quot;:[&quot;ti-sjtmd-20270319000000-te8f3&quot;],&quot;available_spaces&quot;:14,&quot;available_tickets&quot;:14,&quot;event_max_tickets&quot;:10,&quot;class_pass_only&quot;:false,&quot;included_in_passes&quot;:false,&quot;member_exclusive&quot;:false,&quot;included_in_groups&quot;:false,&quot;customer_booked&quot;:false,&quot;unavailable&quot;:false,&quot;sold_out&quot;:false,&quot;reserved&quot;:false,&quot;cancelled&quot;:false,&quot;group_ticket&quot;:false,&quot;group_min&quot;:1,&quot;group_max&quot;:1,&quot;number_in_basket&quot;:0,&quot;next_increment&quot;:1,&quot;prev_increment&quot;:0,&quot;selected_tickets_count&quot;:0,&quot;increment_adds_ticket&quot;:true,&quot;attendee_count_for_event&quot;:0,&quot;ticket_count_for_event&quot;:0,&quot;ticket_redeemable_on_pass&quot;:false,&quot;ticket_redeemable_as_member&quot;:false}"><button type="button" class="button small" data-hook="update_cart_button" data-type="increment" data-method="post" data-url="/phcrdh/basket_items/ti-sjtmd-20270319000000-te8f3/increment">Add to basket</button></div>
+          </td>
+
+        </tr>
+
+    </tbody>
+
+  </table>
+
+
+
+
+  </div>
+
+    <div class="tickets_footer">
+      <a class="button secondary close_event_preview_button" data-hook="" href="/phcrdh">
+
+  Add more
+
+</a>
+
+  <a class="button right" data-hook="show_basket_button" disabled="disabled" href="/phcrdh/basket">
+
+    View basket
+
+</a>
+    </div>
+
+</div>
+
+
+    </div>
+
+    <div class="right_column">
+
+      
+
+
+  <div class="section map_section " data-area="collapsable">
+
+
+      <h2 class="section_title">
+          Location
+
+</h2>
+
+    <div class="section_contents">
+
+        <div class="map"><a target="_map" href="https://www.google.com/maps/search/?api=1&amp;query=52.92569%2C-1.475733&amp;query_place_id=ChIJtRe8ixXxeUgRCIOnSrwI9tY"><img alt="Map showing location of The Museum of Making at Derby Silk Mill" src="https://dlaqljgi7pm30.cloudfront.net/maps/3sguknw1f3kx/tr9xg7rfblw0/staticmap.png?v=20240112131402"><span class="sr-only">View location in Google Maps (opens in a new tab)</span></a></div>
+
+      <div class="address">
+
+        <div class="markdown"><p>The Museum of Making at Derby Silk Mill<br>
+Silk Mill Lane<br>
+Derby<br>
+DE1 3AF</p>
+</div>
+
+          <div class="more_info">
+            <div class="markdown"><p><a href="https://derbymuseums.org/museum-of-making/visit/">https://derbymuseums.org/museum-of-making/visit/</a></p>
+
+<p>Street car parks and parking cards can be validated at the Museum of Making to give a discounted rate of £2.70 for a day.</p>
+</div>
+          </div>
+
+          <div class="more_info">
+            <p class="bigger_text margin_bottom_xs">
+              Amenities
+            </p>
+
+            <ul class="bullet_list">
+                <li>
+                  Changing facilities
+                </li>
+
+
+
+
+                <li>
+                  Toilets
+                </li>
+
+
+
+            </ul>
+          </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+    </div>
+  </div>
+
+</div>
+
+      </div>
+    </div>
+
+    <turbo-frame id="modal"></turbo-frame>
+  </div>
+
+  <div id="bookwhen_confirm_modal" class="modal_container" aria-labelledby="bookwhen_confirm_modal_title" aria-hidden="true" data-a11y-dialog="bookwhen_confirm_modal" style="display: none;" aria-modal="true" tabindex="-1" role="dialog">
+  <div class="modal_overlay" data-a11y-dialog-hide=""></div>
+
+<div class="modal_content" role="document">
+
+  <div class="modal_header">
+    <h3 class="modal_title" id="modal_title">
+      
+    </h3>
+    <div class="modal_header__actions">
+      <button data-a11y-dialog-hide="" class="modal_action_button" aria-label="Close">
+        <svg class="svg-inline--fa fa-xmark icon fa-fw" aria-hidden="true" focusable="false" data-prefix="far" data-icon="xmark" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" data-fa-i2svg=""><path fill="currentColor" d="M312.1 375c9.369 9.369 9.369 24.57 0 33.94s-24.57 9.369-33.94 0L160 289.9l-119 119c-9.369 9.369-24.57 9.369-33.94 0s-9.369-24.57 0-33.94L126.1 256L7.027 136.1c-9.369-9.369-9.369-24.57 0-33.94s24.57-9.369 33.94 0L160 222.1l119-119c9.369-9.369 24.57-9.369 33.94 0s9.369 24.57 0 33.94L193.9 256L312.1 375z"></path></svg><!-- <i class="far fa-times  icon fa-fw" aria-hidden="true"></i> -->
+      </button>
+    </div>
+  </div>
+
+  <div class="modal_body">
+    
+    <div class="modal_buttons">
+      <button class="js-cancel cancel secondary">Cancel</button>
+      <button class="js-ok">OK</button>
+    </div>
+
+  </div>
+
+</div>
+</div>
+
+
+  <footer id="page_footer" class="page_footer">
+
+    <div class="business_content">
+
+      <div class="column contact">
+          <h2 class="footer__heading">
+            Contact
+          </h2>
+          <ul class="contact_details">
+
+              <li>
+                <svg class="svg-inline--fa fa-house fa-fw icon" aria-hidden="true" focusable="false" data-prefix="far" data-icon="house" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" data-fa-i2svg=""><path fill="currentColor" d="M567.5 229.7C577.6 238.3 578.9 253.4 570.3 263.5C561.7 273.6 546.6 274.9 536.5 266.3L512 245.5V432C512 476.2 476.2 512 432 512H144C99.82 512 64 476.2 64 432V245.5L39.53 266.3C29.42 274.9 14.28 273.6 5.7 263.5C-2.875 253.4-1.634 238.3 8.473 229.7L272.5 5.7C281.4-1.9 294.6-1.9 303.5 5.7L567.5 229.7zM144 464H192V312C192 289.9 209.9 272 232 272H344C366.1 272 384 289.9 384 312V464H432C449.7 464 464 449.7 464 432V204.8L288 55.47L112 204.8V432C112 449.7 126.3 464 144 464V464zM240 464H336V320H240V464z"></path></svg><!-- <i class="far fa-home fa-fw icon fa-fw" aria-hidden="true"></i> -->
+                <div class="text">
+                  Pulvertaft Hand Centre
+                </div>
+              </li>
+
+
+              <li>
+                <svg class="svg-inline--fa fa-location-dot fa-fw icon" aria-hidden="true" focusable="false" data-prefix="far" data-icon="location-dot" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" data-fa-i2svg=""><path fill="currentColor" d="M272 192C272 236.2 236.2 272 192 272C147.8 272 112 236.2 112 192C112 147.8 147.8 112 192 112C236.2 112 272 147.8 272 192zM192 160C174.3 160 160 174.3 160 192C160 209.7 174.3 224 192 224C209.7 224 224 209.7 224 192C224 174.3 209.7 160 192 160zM384 192C384 279.4 267 435 215.7 499.2C203.4 514.5 180.6 514.5 168.3 499.2C116.1 435 0 279.4 0 192C0 85.96 85.96 0 192 0C298 0 384 85.96 384 192H384zM192 48C112.5 48 48 112.5 48 192C48 204.4 52.49 223.6 63.3 249.2C73.78 274 88.66 301.4 105.8 329.1C134.2 375.3 167.2 419.1 192 451.7C216.8 419.1 249.8 375.3 278.2 329.1C295.3 301.4 310.2 274 320.7 249.2C331.5 223.6 336 204.4 336 192C336 112.5 271.5 48 192 48V48z"></path></svg><!-- <i class="far fa-map-marker-alt fa-fw icon fa-fw" aria-hidden="true"></i> -->
+                <div class="text">
+                  <p>Royal Derby Hospital
+<br>Kings Treatment Centre
+<br>Uttoxeter Road
+<br>Derby DE22 3NE</p>
+                </div>
+              </li>
+
+
+              <li>
+                <svg class="svg-inline--fa fa-envelope fa-fw icon" aria-hidden="true" focusable="false" data-prefix="far" data-icon="envelope" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M0 128C0 92.65 28.65 64 64 64H448C483.3 64 512 92.65 512 128V384C512 419.3 483.3 448 448 448H64C28.65 448 0 419.3 0 384V128zM48 128V150.1L220.5 291.7C241.1 308.7 270.9 308.7 291.5 291.7L464 150.1V127.1C464 119.2 456.8 111.1 448 111.1H64C55.16 111.1 48 119.2 48 127.1L48 128zM48 212.2V384C48 392.8 55.16 400 64 400H448C456.8 400 464 392.8 464 384V212.2L322 328.8C283.6 360.3 228.4 360.3 189.1 328.8L48 212.2z"></path></svg><!-- <i class="far fa-envelope fa-fw icon fa-fw" aria-hidden="true"></i> -->
+                <div class="text">
+                  <a href="mailto:redacted@example.invalid">redacted@example.invalid</a>
+                </div>
+              </li>
+
+              <li>
+                <div class="text">
+                  <a target="_blank" href="https://www.pulvertafthandcentre.org.uk/">https://www.pulvertafthandcentre.org.uk/</a>
+                </div>
+              </li>
+
+          </ul>
+      </div>
+
+      <div class="column social with_border">
+          &nbsp;
+      </div>
+
+
+      <div class="column payments with_border">
+          <h2 class="footer__heading">
+            Payments
+          </h2>
+
+            <div class="cards_accepted_text">
+              Cards accepted:
+            </div>
+            <div class="cards_accepted">
+              <svg class="svg-inline--fa fa-cc-visa icon fa-fw" aria-labelledby="svg-inline--fa-title-WU4R3BqhDbRG" data-prefix="fab" data-icon="cc-visa" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" data-fa-i2svg=""><title id="svg-inline--fa-title-WU4R3BqhDbRG">Visa</title><path fill="currentColor" d="M470.1 231.3s7.6 37.2 9.3 45H446c3.3-8.9 16-43.5 16-43.5-.2.3 3.3-9.1 5.3-14.9l2.8 13.4zM576 80v352c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V80c0-26.5 21.5-48 48-48h480c26.5 0 48 21.5 48 48zM152.5 331.2L215.7 176h-42.5l-39.3 106-4.3-21.5-14-71.4c-2.3-9.9-9.4-12.7-18.2-13.1H32.7l-.7 3.1c15.8 4 29.9 9.8 42.2 17.1l35.8 135h42.5zm94.4.2L272.1 176h-40.2l-25.1 155.4h40.1zm139.9-50.8c.2-17.7-10.6-31.2-33.7-42.3-14.1-7.1-22.7-11.9-22.7-19.2.2-6.6 7.3-13.4 23.1-13.4 13.1-.3 22.7 2.8 29.9 5.9l3.6 1.7 5.5-33.6c-7.9-3.1-20.5-6.6-36-6.6-39.7 0-67.6 21.2-67.8 51.4-.3 22.3 20 34.7 35.2 42.2 15.5 7.6 20.8 12.6 20.8 19.3-.2 10.4-12.6 15.2-24.1 15.2-16 0-24.6-2.5-37.7-8.3l-5.3-2.5-5.6 34.9c9.4 4.3 26.8 8.1 44.8 8.3 42.2.1 69.7-20.8 70-53zM528 331.4L495.6 176h-31.1c-9.6 0-16.9 2.8-21 12.9l-59.7 142.5H426s6.9-19.2 8.4-23.3H486c1.2 5.5 4.8 23.3 4.8 23.3H528z"></path></svg><!-- <i class="fab fa-cc-visa  icon fa-fw" title="Visa"></i> -->
+              <svg class="svg-inline--fa fa-cc-mastercard icon fa-fw" aria-labelledby="svg-inline--fa-title-Djjhxk4oqDf5" data-prefix="fab" data-icon="cc-mastercard" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" data-fa-i2svg=""><title id="svg-inline--fa-title-Djjhxk4oqDf5">Mastercard</title><path fill="currentColor" d="M482.9 410.3c0 6.8-4.6 11.7-11.2 11.7-6.8 0-11.2-5.2-11.2-11.7 0-6.5 4.4-11.7 11.2-11.7 6.6 0 11.2 5.2 11.2 11.7zm-310.8-11.7c-7.1 0-11.2 5.2-11.2 11.7 0 6.5 4.1 11.7 11.2 11.7 6.5 0 10.9-4.9 10.9-11.7-.1-6.5-4.4-11.7-10.9-11.7zm117.5-.3c-5.4 0-8.7 3.5-9.5 8.7h19.1c-.9-5.7-4.4-8.7-9.6-8.7zm107.8.3c-6.8 0-10.9 5.2-10.9 11.7 0 6.5 4.1 11.7 10.9 11.7 6.8 0 11.2-4.9 11.2-11.7 0-6.5-4.4-11.7-11.2-11.7zm105.9 26.1c0 .3.3.5.3 1.1 0 .3-.3.5-.3 1.1-.3.3-.3.5-.5.8-.3.3-.5.5-1.1.5-.3.3-.5.3-1.1.3-.3 0-.5 0-1.1-.3-.3 0-.5-.3-.8-.5-.3-.3-.5-.5-.5-.8-.3-.5-.3-.8-.3-1.1 0-.5 0-.8.3-1.1 0-.5.3-.8.5-1.1.3-.3.5-.3.8-.5.5-.3.8-.3 1.1-.3.5 0 .8 0 1.1.3.5.3.8.3 1.1.5s.2.6.5 1.1zm-2.2 1.4c.5 0 .5-.3.8-.3.3-.3.3-.5.3-.8 0-.3 0-.5-.3-.8-.3 0-.5-.3-1.1-.3h-1.6v3.5h.8V426h.3l1.1 1.4h.8l-1.1-1.3zM576 81v352c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V81c0-26.5 21.5-48 48-48h480c26.5 0 48 21.5 48 48zM64 220.6c0 76.5 62.1 138.5 138.5 138.5 27.2 0 53.9-8.2 76.5-23.1-72.9-59.3-72.4-171.2 0-230.5-22.6-15-49.3-23.1-76.5-23.1-76.4-.1-138.5 62-138.5 138.2zm224 108.8c70.5-55 70.2-162.2 0-217.5-70.2 55.3-70.5 162.6 0 217.5zm-142.3 76.3c0-8.7-5.7-14.4-14.7-14.7-4.6 0-9.5 1.4-12.8 6.5-2.4-4.1-6.5-6.5-12.2-6.5-3.8 0-7.6 1.4-10.6 5.4V392h-8.2v36.7h8.2c0-18.9-2.5-30.2 9-30.2 10.2 0 8.2 10.2 8.2 30.2h7.9c0-18.3-2.5-30.2 9-30.2 10.2 0 8.2 10 8.2 30.2h8.2v-23zm44.9-13.7h-7.9v4.4c-2.7-3.3-6.5-5.4-11.7-5.4-10.3 0-18.2 8.2-18.2 19.3 0 11.2 7.9 19.3 18.2 19.3 5.2 0 9-1.9 11.7-5.4v4.6h7.9V392zm40.5 25.6c0-15-22.9-8.2-22.9-15.2 0-5.7 11.9-4.8 18.5-1.1l3.3-6.5c-9.4-6.1-30.2-6-30.2 8.2 0 14.3 22.9 8.3 22.9 15 0 6.3-13.5 5.8-20.7.8l-3.5 6.3c11.2 7.6 32.6 6 32.6-7.5zm35.4 9.3l-2.2-6.8c-3.8 2.1-12.2 4.4-12.2-4.1v-16.6h13.1V392h-13.1v-11.2h-8.2V392h-7.6v7.3h7.6V416c0 17.6 17.3 14.4 22.6 10.9zm13.3-13.4h27.5c0-16.2-7.4-22.6-17.4-22.6-10.6 0-18.2 7.9-18.2 19.3 0 20.5 22.6 23.9 33.8 14.2l-3.8-6c-7.8 6.4-19.6 5.8-21.9-4.9zm59.1-21.5c-4.6-2-11.6-1.8-15.2 4.4V392h-8.2v36.7h8.2V408c0-11.6 9.5-10.1 12.8-8.4l2.4-7.6zm10.6 18.3c0-11.4 11.6-15.1 20.7-8.4l3.8-6.5c-11.6-9.1-32.7-4.1-32.7 15 0 19.8 22.4 23.8 32.7 15l-3.8-6.5c-9.2 6.5-20.7 2.6-20.7-8.6zm66.7-18.3H408v4.4c-8.3-11-29.9-4.8-29.9 13.9 0 19.2 22.4 24.7 29.9 13.9v4.6h8.2V392zm33.7 0c-2.4-1.2-11-2.9-15.2 4.4V392h-7.9v36.7h7.9V408c0-11 9-10.3 12.8-8.4l2.4-7.6zm40.3-14.9h-7.9v19.3c-8.2-10.9-29.9-5.1-29.9 13.9 0 19.4 22.5 24.6 29.9 13.9v4.6h7.9v-51.7zm7.6-75.1v4.6h.8V302h1.9v-.8h-4.6v.8h1.9zm6.6 123.8c0-.5 0-1.1-.3-1.6-.3-.3-.5-.8-.8-1.1-.3-.3-.8-.5-1.1-.8-.5 0-1.1-.3-1.6-.3-.3 0-.8.3-1.4.3-.5.3-.8.5-1.1.8-.5.3-.8.8-.8 1.1-.3.5-.3 1.1-.3 1.6 0 .3 0 .8.3 1.4 0 .3.3.8.8 1.1.3.3.5.5 1.1.8.5.3 1.1.3 1.4.3.5 0 1.1 0 1.6-.3.3-.3.8-.5 1.1-.8.3-.3.5-.8.8-1.1.3-.6.3-1.1.3-1.4zm3.2-124.7h-1.4l-1.6 3.5-1.6-3.5h-1.4v5.4h.8v-4.1l1.6 3.5h1.1l1.4-3.5v4.1h1.1v-5.4zm4.4-80.5c0-76.2-62.1-138.3-138.5-138.3-27.2 0-53.9 8.2-76.5 23.1 72.1 59.3 73.2 171.5 0 230.5 22.6 15 49.5 23.1 76.5 23.1 76.4.1 138.5-61.9 138.5-138.4z"></path></svg><!-- <i class="fab fa-cc-mastercard  icon fa-fw" title="Mastercard"></i> -->
+              <svg class="svg-inline--fa fa-cc-amex icon fa-fw" aria-labelledby="svg-inline--fa-title-09JrYPXALkBs" data-prefix="fab" data-icon="cc-amex" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" data-fa-i2svg=""><title id="svg-inline--fa-title-09JrYPXALkBs">Amex</title><path fill="currentColor" d="M48 480C21.49 480 0 458.5 0 432V80C0 53.49 21.49 32 48 32H528C554.5 32 576 53.49 576 80V82.43H500.5L483.5 130L466.6 82.43H369.4V145.6L341.3 82.43H262.7L181 267.1H246.8V430.9H450.5L482.4 395.8L514.3 430.9H576V432C576 458.5 554.5 480 528 480H48zM482.6 364L440.4 410.3H390.5L458 338.6L390.5 266.1H441.9L483.4 312.8L525.4 266.1H576L508 338.2L576 410.3H524.6L482.6 364zM576 296.9V380.2L536.7 338.3L576 296.9zM307.6 377.1H390.6V410.3H268.6V267.1H390.6V300.2H307.6V322.6H388.5V354.9H307.6V377.2V377.1zM537.3 145.7L500.4 246.3H466L429.2 146V246.3H390.5V103H451.7L483.6 192.3L515.8 103H576V246.3H537.3V145.7zM334.5 217.6H268.6L256.7 246.3H213.7L276.1 103H327.3L390.6 246.3H346.5L334.5 217.6zM301.5 138.5L282 185.4H320.9L301.5 138.5z"></path></svg><!-- <i class="fab fa-cc-amex  icon fa-fw" title="Amex"></i> -->
+            </div>
+
+            <p class="refund_policy">
+              View our <a href="/phcrdh/page/refund_policy">refund policy</a>.
+            </p>
+      </div>
+    </div>
+
+  <div class="bookwhen_content ">
+    <div class="column">
+      <div class="links">
+        <ul class="inline-list">
+          <li>
+            <a href="/booker-terms">Terms &amp; Conditions</a>
+          </li>
+          <li>
+            <a href="/privacy">Privacy Policy</a>
+          </li>
+          <li>
+            <a href="/accessibility-statement">Accessibility Statement</a>
+          </li>
+          <li>
+            <div id="language-selector" class="popout-container" data-controller="popout-menu" data-popout-menu-align-value="end" data-action="resize@window-&gt;popout-menu#positionMenu">
+  <button name="button" type="button" class="remove-button-style" aria-expanded="false" aria-controls="language-selector_menu" data-popout-menu-target="button" data-action="click-&gt;popout-menu#handleClick click@document-&gt;popout-menu#handleClickOutside keyup-&gt;popout-menu#handleKeyup">                <svg class="svg-inline--fa fa-earth-americas icon fa-fw" aria-hidden="true" focusable="false" data-prefix="far" data-icon="earth-americas" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M0 256C0 114.6 114.6 0 256 0C397.4 0 512 114.6 512 256C512 397.4 397.4 512 256 512C114.6 512 0 397.4 0 256zM256 464C370.9 464 464 370.9 464 256C464 141.1 370.9 48 256 48C141.1 48 48 141.1 48 256C48 370.9 141.1 464 256 464zM410.4 255.3L393.5 204.6C388.2 188.6 396.3 171.1 412 164.8L464 144L480 288L433 276.3C422.4 273.6 413.9 265.7 410.4 255.3L410.4 255.3zM67.07 209.4L48 176L64 128L144 48L248 16L268.8 52.42C275.5 64.16 274.1 78.85 265.3 89.12L249.6 107.5C239.4 119.3 239.3 136.8 249.3 148.8L262.9 165C268.3 171.5 268.8 180.8 264.1 187.9C259.3 195 250.3 198.1 242.2 195.4L218.1 187.7C211.9 185.3 204.3 185.9 197.7 189.2L191.7 192.1C182.7 196.7 178.4 207.1 181.6 216.7C183.1 221.4 186.4 225.4 190.7 227.8L225.2 247.6C234.9 253.1 245.9 255.1 256.1 255.1H300.1C312.8 255.1 325.1 261.1 334.1 270.1L337.9 273.9C346.9 282.9 352 295.2 352 307.9V316.1C352 333.4 342.8 349.3 327.8 357.8L318.6 363.1C304.1 371.4 293.4 384.1 288.8 401.1L287.3 406.5C282.8 422.3 270.3 434.8 254.5 439.3C239.2 443.7 223.1 432.2 223.1 416.3V385.9C223.1 374.9 217.8 364.9 207.1 360C198.2 355.1 191.1 345.1 191.1 334.1V294.2C191.1 276.3 180.2 260.6 162.1 255.7L105.1 239.2C88.99 234.6 75.36 223.9 67.07 209.4L67.07 209.4z"></path></svg><!-- <i class="far fa-globe-americas  icon fa-fw" aria-hidden="true"></i> -->
+                English
+</button>
+  <div id="language-selector_menu" role="menu" class="popout-menu" data-popout-menu-target="menu" hidden="hidden">
+    
+
+      <ul class="popout-menu__list">
+          <li class="popout-menu__link">
+                  <a rel="nofollow" href="/da/phcrdh/e/ev-sjtmd-20270319000000">Dansk</a>
+</li>
+          <li class="popout-menu__link">
+                  <a rel="nofollow" href="/de/phcrdh/e/ev-sjtmd-20270319000000">Deutsch</a>
+</li>
+          <li class="popout-menu__link">
+                  <a rel="nofollow" href="/es/phcrdh/e/ev-sjtmd-20270319000000">Español</a>
+</li>
+          <li class="popout-menu__link">
+                  <a rel="nofollow" href="/fr/phcrdh/e/ev-sjtmd-20270319000000">Français</a>
+</li>
+          <li class="popout-menu__link">
+                  <a rel="nofollow" href="/it/phcrdh/e/ev-sjtmd-20270319000000">Italiano</a>
+</li>
+          <li class="popout-menu__link">
+                  <a rel="nofollow" href="/hu/phcrdh/e/ev-sjtmd-20270319000000">Magyar</a>
+</li>
+          <li class="popout-menu__link">
+                  <a rel="nofollow" href="/nl/phcrdh/e/ev-sjtmd-20270319000000">Nederlands</a>
+</li>
+          <li class="popout-menu__link">
+                  <a rel="nofollow" href="/nb/phcrdh/e/ev-sjtmd-20270319000000">Norsk</a>
+</li>
+          <li class="popout-menu__link">
+                  <a rel="nofollow" href="/pl/phcrdh/e/ev-sjtmd-20270319000000">Polski</a>
+</li>
+          <li class="popout-menu__link">
+                  <a rel="nofollow" href="/sv/phcrdh/e/ev-sjtmd-20270319000000">Svenska</a>
+</li>
+      </ul>
+</div></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="column">
+      <div class="copyright">
+        Booking by <a target="_blank" href="https://bookwhen.com">Bookwhen</a> © 2026
+      </div>
+    </div>
+  </div>
+
+</footer>
+
+  <form class="cookie-banner" data-turbo="true" action="/config/cookies?from_host=bookwhen.com&amp;from_path=%2Fphcrdh%2Fe%2Fev-sjtmd-20270319000000" accept-charset="UTF-8" method="post"><input type="hidden" name="authenticity_token" value="g1jac4ai9PSSc6P4iqYFQqGrnopyyhcmzXwdGFpz63XT1zSAGRu4aFIdvRME6Qwz4IMVSBXImFvGtd1IzqYsFA" autocomplete="off">
+    <h3 class="cookie-banner__heading">Cookies on Bookwhen</h3>
+    <div class="markdown"><p>We use some essential cookies to make this website work.</p>
+
+<p>We’d like to set additional cookies to understand how you use Bookwhen. We also use cookies set by other sites to help us deliver content from their services.</p>
+</div>
+    <div class="cookie-banner__buttons">
+      <input type="hidden" name="set_all" id="set_all" value="true" autocomplete="off">
+      <button class="button dark js-accept-all-cookies" type="submit">Accept additional cookies</button>
+      <a class="button text js-manage-cookies" href="https://bookwhen.com/config/cookies?from_host=bookwhen.com&amp;from_path=%2Fphcrdh%2Fe%2Fev-sjtmd-20270319000000">Manage cookies</a>
+    </div>
+</form>
+  <turbo-frame id="analytics_frame"></turbo-frame>
+
+  <div id="cookies_modal" class="modal_container" aria-labelledby="cookies_modal_title" aria-hidden="true" aria-modal="true" tabindex="-1" role="dialog">
+    <div class="modal_overlay"></div>
+
+    <div class="modal_content" role="document">
+
+      <div class="modal_header">
+        <h3 class="modal_title" id="cookies_modal_title">
+          Manage your cookies
+        </h3>
+      </div>
+
+      <div class="modal_body">
+        <div class="bigger_text with_markdown margin_bottom">
+          <div class="markdown"><p>We use some essential cookies to make this website work. You can opt in to any additional cookies. For more information on how we use cookies, or to change your cookie preferences, see our <a target="_blank" href="https://bookwhen.com/privacy#cookies">Cookie Policy</a>.</p>
+</div>
+        </div>
+        <hr>
+        <h4 class="modal_subheading margin_bottom">Choose which cookies to accept</h4>
+
+        <form action="/config/cookies?from_host=bookwhen.com&amp;from_path=%2Fphcrdh%2Fe%2Fev-sjtmd-20270319000000" accept-charset="UTF-8" method="post"><input type="hidden" name="authenticity_token" value="g1jac4ai9PSSc6P4iqYFQqGrnopyyhcmzXwdGFpz63XT1zSAGRu4aFIdvRME6Qwz4IMVSBXImFvGtd1IzqYsFA" autocomplete="off">
+          <div class="c-checkbox ">
+    <input type="checkbox" name="essential_cookie" id="essential_cookie" value="essential" class="c-checkbox__input" disabled="disabled" checked="checked">
+
+      <label class="c-checkbox__label" for="essential_cookie">
+                      <span class="font-weight-medium">Essential</span>
+              <div>
+                These cookies are essential to our website working properly. We do not provide an option to turn off essential cookies because they are required to deliver security and enable core site functionality.
+
+              </div>
+
+</label></div>
+          <div class="c-checkbox ">
+    <input type="checkbox" name="analytics_cookie" id="analytics_cookie" value="analytics" class="c-checkbox__input">
+
+      <label class="c-checkbox__label" for="analytics_cookie">
+                      <span class="font-weight-medium">Analytics</span>
+              <div>
+                These cookies help us improve our website by collecting and reporting information on how you use it. The cookies collect information in a way that does not directly identify anyone.
+
+              </div>
+
+</label></div>
+          <div class="modal_buttons">
+            <button class="c-button c-button--primary js-save-cookies" type="button" data-a11y-dialog-hide="">Save and close</button>
+          </div>
+</form>      </div>
+    </div>
+  </div>
+
+
+
+  
+
+
+
+
+</body></html>

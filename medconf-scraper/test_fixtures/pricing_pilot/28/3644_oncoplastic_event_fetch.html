@@ -1,0 +1,1113 @@
+
+
+
+
+<!doctype html>
+<html xmlns:umbraco="http://umbraco.org" class="no-js" lang="en">
+	<head>        
+        <link rel="alternate" title="RCSEd News Feed" type="application/rss+xml" href="/rss" />
+        <link rel="alternate" title="RCSEd Press Releases Feed" type="application/rss+xml" href="/press_releases_rss" />
+        <link rel="alternate" title="RCSEd Press Statements Feed" type="application/rss+xml" href="/press_statements_rss" />
+	    <meta name="X-FRAME-OPTIONS" content="ALLOW-FROM" />
+       
+    	<meta charset="utf-8" />
+		<meta http-equiv="Content-Language" content="en" />
+    	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    	<title>Course Details | Oncoplastic Breast Surgery Course | RCSEd</title>
+		<meta name="keywords" content="RCSEd Courses, Courses, Royal College of Surgeons of Edinburgh Courses, Surgical Courses, Dental Courses, RCSEd Course Calendar, Courses Calendar, Course Information, CPD Courses, Continuous Professional Development, Online Courses, International Courses, Ophthalmology Courses, Perioperative Courses, Pre-hospital Care Courses, Royal College of Surgeons of Edinburgh Events, RCSEd Events, RCSEd Conferences, RCSEd Webinars, RCSEd External Events, RCSEd Symposia, Conferences, Webinars, External Events, Symposia, Surgical Events, Dental Events, Faculty Events, Healthcare Events, Surgical Conferences, Dental Conferences, Healthcare Conferences, Medical Conferences, Surgical Webinars, Dental Webinars, Faculty Webinars, Healthcare Webinars, Surgical Training, Dental Training, College Events" />
+        <meta name="description" content="The Royal College of Surgeons of Edinburgh (RCSEd) hosts a variety of surgical and dental events, from conferences and symposia to webinars and external events, supporting professional development worldwide. In addition, the College offers an extensive range of surgical and dental courses, available in Edinburgh, across the UK and online, supporting healthcare professionals at every stage of their careers. Explore the course calendar, accreditation opportunities and CPD resources to enhance your professional development." />        
+        
+        <link rel="icon" sizes="32x32" href="/favicon.ico" />
+        <link rel="shortcut icon" sizes="32x32" href="/favicon.ico" />
+            
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet" />
+        <link rel="canonical" href="https://services.rcsed.ac.uk/events-courses/course-details-oncoplastic-breast-surgery-course/" />
+        <link rel="stylesheet" type="text/css" href="/css/foundation.css" />
+		<link href="/bundles/css?v=d-NdvvkX6X97CBn4hTDBMzrFcVwlbWZuxz94A71_5po1" rel="stylesheet"/>
+
+        <script src="/bundles/headJS?v=rmWtOzkt7G-E8Fqa7tgg3ciD237R3p4TiMyAB4MlPZ01"></script>
+
+        <script src="https://ajax.aspnetcdn.com/ajax/jquery.validate/1.13.1/jquery.validate.min.js" integrity="sha384-sjPkI5PMV07CLe+7G2T7RoXXuInPfKFXLmXMZVObfN+m/3Lcrho/dVnTy2sxAj+k" crossorigin="anonymous"></script>
+        <script src="https://ajax.aspnetcdn.com/ajax/mvc/5.1/jquery.validate.unobtrusive.min.js" integrity="sha384-25k6pBZ2fUhwDc1+3NAKvjzihGFoC8UTFCYCINNm28DqC9bOwTAiLdiGpOuKCe66" crossorigin="anonymous"></script>
+        <script src="https://cdn.jwplayer.com/libraries/J8nBgQsw.js"></script>
+		<!--	Fix for IE8 and lower	-->
+		<!--[if lt IE 9]>
+			<script src="/scripts/vendor/html5shiv.js"></script>
+		  	<script src="/scripts/vendor/nwmatcher-1.2.5-min.js"></script>
+		  <script src="/scripts/vendor/selectivizr-1.0.3b.js"></script>
+		  <script src="/scripts/vendor/respond.min.js"></script>
+		<![endif]-->		
+	    
+        <script>       
+            var elasticSearchURL = "https://search.rcsed.ac.uk/GetElasticService.svc/";          
+        </script>
+        <script src="https://use.fontawesome.com/releases/v6.2.1/js/all.js" integrity="sha256-PrAGWuLoTJghkCUeIWpjfhI03fBwYSoDqBtwshkNS44=" crossorigin="anonymous"></script>
+        
+        <style>
+            .ui-autocomplete.ui-front.ui-menu.ui-widget.ui-widget-content.ui-corner-all {
+                z-index: 10000;
+            }
+        </style>
+        <script>
+    $(document).ready(function() {        
+        if ($("#ExamAndCourseSearch").length > 0) {
+            $.widget("custom.catcomplete", $.ui.autocomplete, {
+                _create: function() {
+                    this._super();
+                    this.widget().menu("option", "items", "> :not(.ui-autocomplete-category)");
+                },
+                _renderMenu: function(ul, items) {
+                    var that = this,
+                        currentCategory = "";
+                    $.each(items, function(index, item) {
+                        if (item.category !== currentCategory) {
+                            ul.append("<li class='ui-autocomplete-category'>" + item.category + "</li>");
+                            currentCategory = item.category;
+                        }
+                        var li = that._renderItemData(ul, item);
+                        if (item.category) {
+                            li.attr("aria-label", item.category + " : " + item.label);
+                        }
+                    });
+                }
+            });
+
+            $(function() {
+                var data = [];
+
+                $("#ExamAndCourseSearch").catcomplete({
+                    delay: 0,
+                    source: data
+                });
+            });
+            var ajaxRequest = "";
+            var arrayItem = new Array();            
+
+        }
+    });
+
+    function GotoExamButton() {
+        if ($("input[name=SearchType]:checked").length > 0) {
+            $(".examSearch small.error").hide();
+            $(".examSearch").closest(".columns").removeClass("error");
+            var searchType = "Exam";
+            if ($("#btndrop1").text() != "Exams") {
+                searchType = "Course";
+            }
+            window.location.replace("/courses-events-exams-search-results-page?Search=" + $("#ExamAndCourseSearch").val() + "&SearchType=" + searchType);
+        } else {
+            $(".examSearch small.error").show();
+            $(".examSearch").closest(".columns").addClass("error");
+        }
+    }
+</script>
+        
+        <script type="application/ld+json">
+		    {
+		        "@context": "http://schema.org",
+		        "@type": "Organization",
+                "@id": "https://www.rcsed.ac.uk/",
+                "name": "The Royal College of Surgeons of Edinburgh",
+                "image": "https://services.rcsed.ac.uk/media/415909/_mg_1468.jpg?width=960",
+                "telephone": "+44-1315271600",
+                "priceRange": "£-££",
+                "address": [ {
+                        "@type": "PostalAddress",            
+                        "streetAddress": "Nicolson Street",
+                        "addressLocality": "Edinburgh",
+                        "addressRegion": "Scotland",
+                        "addressCountry": "UK",
+                        "postalCode": "EH8 9DW"
+                    },
+                    {
+                        "@type": "PostalAddress",
+                        "streetAddress": "The Walker Building, 58 Oxford Street",
+                        "addressLocality": "Birmingham",
+                        "addressRegion": "England",
+                        "addressCountry": "UK",
+                        "postalCode": "B5 5NR"
+                    },
+                    {
+                        "@type": "PostalAddress",            
+                        "streetAddress": "Level 3, Medical Academies of Malaysia, 5 Jalan Kepimpinan, Jalan P8 H, Presint 8",
+                        "addressLocality": "Putrajaya",
+                        "addressRegion": "Malaysia",
+                        "addressCountry": "MY",
+                        "postalCode": "62250 Putrajaya"
+                    } ],
+		        "url": "https://www.rcsed.ac.uk",
+		        "sameAs" : [ 
+                    "https://www.facebook.com/rcsed",
+			        "https://www.twitter.com/RCSEd",
+			        "https://www.linkedin.com/company/the-royal-college-of-surgeons-of-edinburgh",
+			        "https://www.youtube.com/user/TheRCSEd"
+                ],
+		        "contactPoint" : [
+			    { 
+                    "@type" : "ContactPoint",
+			        "telephone" : "+44-1315271600",
+                    "faxNumber": "+44-1315576406",
+			        "contactType" : "customer service",
+                    "email": "redacted@example.invalid"
+			    },{ 
+                    "@type" : "ContactPoint",
+                    "telephone" : "+44-1216471560",
+			        "contactType" : "customer service",
+                    "email": "redacted@example.invalid"
+			    },{ 
+                    "@type" : "ContactPoint",
+			        "telephone" : "+60-391454926",
+			        "contactType" : "customer service",
+                    "email": "redacted@example.invalid"
+			    } ],            
+		        "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://services.rcsed.ac.uk/media/681539/rcsed-logo-1.gif"
+                }
+		    }
+	    </script>
+	    <script type="application/ld+json">
+		    {
+		        "@context": "http://schema.org",
+		        "@type": "LocalBusiness",
+                "@id": "https://www.rcsed.ac.uk/",
+                "name": "The Royal College of Surgeons of Edinburgh",
+                "image": "https://services.rcsed.ac.uk/media/415909/_mg_1468.jpg?width=960",
+                "telephone": "+44-1315271600",
+                "priceRange": "£-££",
+                "address": [ {
+                        "@type": "PostalAddress",            
+                        "streetAddress": "Nicolson Street",
+                        "addressLocality": "Edinburgh",
+                        "addressRegion": "Scotland",
+                        "addressCountry": "UK",
+                        "postalCode": "EH8 9DW"
+                    },
+                    {
+                        "@type": "PostalAddress",
+                        "streetAddress": "The Walker Building, 58 Oxford Street",
+                        "addressLocality": "Birmingham",
+                        "addressRegion": "England",
+                        "addressCountry": "UK",
+                        "postalCode": "B5 5NR"
+                    },
+                    {
+                        "@type": "PostalAddress",            
+                        "streetAddress": "Level 3, Medical Academies of Malaysia, 5 Jalan Kepimpinan, Jalan P8 H, Presint 8",
+                        "addressLocality": "Putrajaya",
+                        "addressRegion": "Malaysia",
+                        "addressCountry": "MY",
+                        "postalCode": "62250 Putrajaya"
+                    } ],
+		        "url": "https://www.rcsed.ac.uk",
+		        "sameAs" : [ 
+                    "https://www.facebook.com/rcsed",
+			        "https://www.twitter.com/RCSEd",
+			        "https://www.linkedin.com/company/the-royal-college-of-surgeons-of-edinburgh",
+			        "https://www.youtube.com/user/TheRCSEd"
+                ],
+		        "contactPoint" : [
+			    { 
+                    "@type" : "ContactPoint",
+			        "telephone" : "+44-1315271600",
+                    "faxNumber": "+44-1315576406",
+			        "contactType" : "customer service",
+                    "email": "redacted@example.invalid"
+			    },{ 
+                    "@type" : "ContactPoint",
+                    "telephone" : "+44-1216471560",
+			        "contactType" : "customer service",
+                    "email": "redacted@example.invalid"
+			    },{ 
+                    "@type" : "ContactPoint",
+			        "telephone" : "+60-391454926",
+			        "contactType" : "customer service",
+                    "email": "redacted@example.invalid"
+			    } ],            
+		        "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://services.rcsed.ac.uk/media/681539/rcsed-logo-1.gif"
+                }
+		    }
+	    </script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            var dl = window.dataLayer;
+
+            var cdTrackingAccountKey = "aotWLGFEXEWa4hd1eh31YQ";
+            var cdTrackingDomain = "rcsed.ac.uk";
+            dl.push({
+                'cdTrackingAccountKey': cdTrackingAccountKey,
+                'cdTrackingDomain': cdTrackingDomain,
+                'umbracoId': '34023'
+            });
+            
+        </script>
+        <!-- services Google Tag Manager -->
+        <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl+'&gtm_auth=ztzKyIYb0ELPejif9euWbQ&gtm_preview=env-43&gtm_cookies_win=x'; f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', 'GTM-K359HR76');</script>
+        <!-- End Google Tag Manager -->
+		
+    
+	
+    <script src="//code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+	
+
+        
+  	</head>
+	
+  	<body id="top" class="course details | oncoplastic breast surgery course">
+		<!-- services Google Tag Manager (noscript) -->
+        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K359HR76&gtm_auth=ztzKyIYb0ELPejif9euWbQ&gtm_preview=env-43&gtm_cookies_win=x" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+        <!-- End Google Tag Manager (noscript) -->
+		
+			<div class="row fullWidth header">
+				<div class="xlarge-8 large-10 small-12 columns xlarge-centered large-centered">
+					<div class="row hide-for-small-down">
+			            <div class="large-8 medium-9 large-push-4 medium-push-3 small-6 small-push-6 columns">
+                            <dl id="globalSecNav" class="sub-nav text-right right">
+                                
+                                        <dd class="show-for-medium-up"><a href="https://auth.rcsed.ac.uk/core/localregistration">Register</a></dd>			                    
+                                        <dd class="show-for-large-up"><a href="/contact-us-form">Contact Us</a></dd>
+                                        <dd class="show-for-large-up"><a href="http://www.shop.rcsed.ac.uk" target="_blank">RCSEd Shop</a></dd>
+                                        <dt class="show-for-medium-up has-separator"></dt>
+                                        <dd><a class="show-for-medium-up profile" href="/login" title="Login">Login<svg viewBox="0 0 32 32"><use xlink:href="/css/img/new-icons.svg#user"></use></svg></a></dd>
+                                        <dt class="show-for-medium-up has-separator"></dt>
+                                
+                            </dl>
+				            
+			            </div>
+			            <div class="large-4 medium-3 large-pull-8 medium-pull-9 small-6 small-pull-6 columns logo">
+				            <div><img src="/css/img/logo-2024-white.png" alt="RCSEd" title="RCSEd" /></div>
+			            </div>				
+		            </div>
+					<div class="hide-for-print row">
+						<div class="small-12 columns">
+							<div class="contain-to-grid sticky">
+								<nav class="top-bar hide-for-print" data-topbar data-options="sticky_on: large; mobile_show_parent_link: true">                        						
+									<ul class="title-area">
+										<li class="name">
+											<img src="/css/img/logo-2024-white.png" class="hide-for-medium-up" alt="RCSEd" title="RCSEd" />
+										</li>
+										<li class="toggle-topbar menu-icon">
+                                            <span class="small-nav">
+                                                
+                                                <a class="show-for-small-down" href="https://auth.rcsed.ac.uk/core/localregistration">Register</a>
+                                                <a class="show-for-small-down" href="/my-profile" title="My Profile"><span>My Profile</span><svg viewBox="0 0 32 32"><use xlink:href="/css/img/new-icons.svg#user"></use></svg></a>
+                                                <a class="show-for-small-down srch" href="/search" title="Search"><svg viewBox="0 0 32 32"><use xlink:href="/css/img/new-icons.svg#search"></use></svg></a>
+                                            
+                                            </span>
+											<a href="#"><span></span></a>
+										</li>
+									</ul>
+									<section class="top-bar-section">
+										<!-- Global Nav Bar -->
+                                        <ul class="left">
+							                <li><a href="https://www.rcsed.ac.uk">Home</a></li>
+            <li class="has-dropdown">
+                <a href="https://www.rcsed.ac.uk/the-college">The College<svg class="hide-for-large-down chev-down"> <use xlink:href="/css/img/new-icons.svg#chevron--down"></use> </svg><svg class="show-for-large-down chev-right"> <use xlink:href="/css/img/new-icons.svg#chevron--right"></use> </svg></a>
+                    <ul class="dropdown">
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/the-college/what-we-do">What We Do</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/the-college/our-history">Our History</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/the-college/leadership-steering">Leadership &amp; Steering</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/the-college/join-us">Join Us</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/the-college/our-offices">Our Offices</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/the-college/work-for-us">Work for Us</a>
+                            </li>
+                    </ul>
+            </li>
+            <li class="has-dropdown">
+                <a href="https://www.rcsed.ac.uk/faculties">Faculties<svg class="hide-for-large-down chev-down"> <use xlink:href="/css/img/new-icons.svg#chevron--down"></use> </svg><svg class="show-for-large-down chev-right"> <use xlink:href="/css/img/new-icons.svg#chevron--right"></use> </svg></a>
+                    <ul class="dropdown">
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/faculties/faculty-of-dental-surgery">Faculty of Dental Surgery</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/faculties/faculty-of-dental-trainers">Faculty of Dental Trainers</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/faculties/faculty-of-surgical-trainers">Faculty of Surgical Trainers</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/faculties/faculty-of-perioperative-care">Faculty of Perioperative Care</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/faculties/faculty-of-pre-hospital-care">Faculty of Pre-Hospital Care</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/faculties/faculty-of-remote-rural-and-humanitarian-healthcare">Faculty of Remote, Rural and Humanitarian Healthcare</a>
+                            </li>
+                    </ul>
+            </li>
+            <li class="has-dropdown">
+                <a href="https://www.rcsed.ac.uk/education-exams">Education &amp; Exams<svg class="hide-for-large-down chev-down"> <use xlink:href="/css/img/new-icons.svg#chevron--down"></use> </svg><svg class="show-for-large-down chev-right"> <use xlink:href="/css/img/new-icons.svg#chevron--right"></use> </svg></a>
+                    <ul class="dropdown">
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/education-exams/exams">Exams</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/education-exams/courses">Courses</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/education-exams/rcsed-educational-quality-assurance-services">RCSEd Educational Quality Assurance Services</a>
+                            </li>
+                    </ul>
+            </li>
+            <li class="has-dropdown">
+                <a href="https://www.rcsed.ac.uk/career-hub">Career Hub<svg class="hide-for-large-down chev-down"> <use xlink:href="/css/img/new-icons.svg#chevron--down"></use> </svg><svg class="show-for-large-down chev-right"> <use xlink:href="/css/img/new-icons.svg#chevron--right"></use> </svg></a>
+                    <ul class="dropdown">
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/career-hub/supported">SupportEd</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/career-hub/students">Students</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/career-hub/trainees">Trainees</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/career-hub/members-and-fellows">Members and Fellows</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/career-hub/international-students-and-trainees">International Students and Trainees</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/career-hub/learning-resources">Learning Resources</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/career-hub/professional-volunteer-appointments">Professional Volunteer Appointments</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/career-hub/funding-and-recognition-opportunities">Funding and Recognition Opportunities</a>
+                            </li>
+                    </ul>
+            </li>
+            <li class="has-dropdown">
+                <a href="https://www.rcsed.ac.uk/policy-guidelines">Policy &amp; Guidelines<svg class="hide-for-large-down chev-down"> <use xlink:href="/css/img/new-icons.svg#chevron--down"></use> </svg><svg class="show-for-large-down chev-right"> <use xlink:href="/css/img/new-icons.svg#chevron--right"></use> </svg></a>
+                    <ul class="dropdown">
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/policy-guidelines/patient-safety-group">Patient Safety Group</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/policy-guidelines/employment-wellbeing">Employment &amp; Wellbeing</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/policy-guidelines/lets-remove-it">Let&#39;s Remove It</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/policy-guidelines/sustainability">Sustainability</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/policy-guidelines/equity-diversity-and-inclusion">Equity, Diversity and Inclusion</a>
+                            </li>
+                    </ul>
+            </li>
+            <li class="has-dropdown">
+                <a href="https://www.rcsed.ac.uk/news-resources">News &amp; Resources<svg class="hide-for-large-down chev-down"> <use xlink:href="/css/img/new-icons.svg#chevron--down"></use> </svg><svg class="show-for-large-down chev-right"> <use xlink:href="/css/img/new-icons.svg#chevron--right"></use> </svg></a>
+                    <ul class="dropdown">
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/news-resources/rcsed-news">RCSEd News</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/news-resources/rcsed-blog">RCSEd Blog</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/news-resources/rcsed-press-statements">RCSEd Press Statements</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/news-resources/rcsed-press-releases">RCSEd Press Releases</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/news-resources/publications">Publications</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/news-resources/rcsed-podcast/podcast-library">RCSEd Podcast</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/news-resources/policy-and-public-affairs">Policy and Public Affairs</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/news-resources/reports-and-campaigns">Reports and Campaigns</a>
+                            </li>
+                            <li class="sub-link">
+                                <a href="https://www.rcsed.ac.uk/news-resources/rcsed-app">RCSEd App</a>
+                            </li>
+                    </ul>
+            </li>
+                                            
+                                        </ul>
+									</section>
+								</nav>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		
+			    
+	<div class="row fullWidth courseHubPage">
+        <div class="small-12 columns">
+			<span class="hide-for-print"><script type="application/ld+json">
+        {
+        "@context": "http://schema.org",
+        "@type": "BreadcrumbList",
+        "name": "RCSEd",
+        "itemListElement": [
+
+{
+"@type": "ListItem",
+"position": 2,
+"name": "Events & Courses",
+"item": "https://services.rcsed.ac.uk/"
+}
+        ,{
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Course Details | Oncoplastic Breast Surgery Course",
+        "item": "https://services.rcsed.ac.uk//events-courses/course-details-oncoplastic-breast-surgery-course/"
+        }
+        ]
+        }
+    </script>
+    <ul class="breadcrumbs">
+
+        
+            <li><a href="/events-courses">Events &amp; Courses</a> <svg viewBox="0 0 32 32" class="fill-current"> <use xlink:href="/css/img/new-icons.svg#chevron--right"></use> </svg></li>
+        <li class="current">Course Details | Oncoplastic Breast Surgery Course</li>
+
+    </ul></span>
+            <div>
+                <div>			
+			        <div class="row">					
+                        <section class="main-section"> 
+                            <div class="small-12 columns">
+                                <div class="row">
+                                    <div class="large-3 small-12 columns large-push-9">
+                                        <a class="button secondary allCourses" href="/events-courses/rcsed-courses-and-events"><svg viewBox="0 0 64 64"><use xlink:href="/css/img/new-icons.svg?v=tKeIMqVBY0qNbcEVM3E4A6Rt9Z3ObHNAog_zFwgyPHY#chevron--left"></use></svg> View all RCSEd Courses &amp; Events</a>
+                                    </div>       
+                                    <div class="large-9 small-12 columns large-pull-3">
+                                        <h1>
+                                            Course Details - Oncoplastic Breast Surgery Course
+                                        </h1>
+                                    </div>     
+                                </div>
+                            </div>
+							<div class='large-9 small-12 columns'>	
+                                
+
+<div class="row clearfix" data-equalizer="applyNow">			
+	<style>.examHubPage .hubBookBtn #drop4 li a { padding: 0.75rem 0.5rem; font-size: 1rem; color: #2ba6cb; }</style>
+				<div class="medium-6 small-12 columns">
+					<div class="panel keyFacts" data-equalizer-watch="applyNow">
+						<h2><i class="fas fa-list-alt"></i> Key Facts</h2>
+						<ul class="no-bullet">
+							<li><strong>When is this course held?</strong> <br class="show-for-small-down" />20 Oct 2027 (1 date)</li>                          
+							<li class="loc"><strong>Where is this course held?</strong> <br class="show-for-small-down" /><a href="#" data-dropdown="hover1" data-options="align:right;">View locations and dates</a>
+								<ul id="hover1" class="f-dropdown content medium" data-dropdown-content>
+									<li><strong>Edinburgh</strong><ul class="no-bullet"><li class="text-right"><a title="Book online for this date" href="https://applicationforms.rcsed.ac.uk/form/F2F/3d829383-fcf9-f111-a2d0-6045bdd19428">20 Oct 2027 - Book online</a></li></ul></li>
+								</ul>
+							</li>
+							<li><strong>How much does this course cost?</strong> <br class="show-for-small-down" />From £980.00 - <a href="#costs">View more information below</a></li>
+							<li><strong>Can I book online?:</strong> <br class="show-for-small-down" />Yes</li>                          
+							<li><strong>How many places are still available on this course?:</strong>  <br class="show-for-small-down" />20</li>                          							
+							<li><strong>Is CPD awarded for this course?</strong> <br class="show-for-small-down" />Yes, 12 Hours</li>  							
+							                            
+									<li><strong>Course/Event group:</strong> <span class="label info radius">Surgical Course</span> | <a href="/events-courses/rcsed-courses-and-events?courseGroup=surgical">See more Surgical Courses</a></li>
+							
+						</ul>
+						<a href="https://web.rcsed.ac.uk/cn/aotwl/coursereginterest?clk_coursename=Oncoplastic%20Breast%20Surgery%20Course&clk_coursedefid=6cda40f1-4521-f111-88b2-7c1e5209a004" target="_blank" class="button secondary">Notify me of future dates <svg viewBox="0 0 64 64"><use xlink:href="/css/img/new-icons.svg?v=tKeIMqVBY0qNbcEVM3E4A6Rt9Z3ObHNAog_zFwgyPHY#calendar"></use></svg></a>
+					</div>
+				</div>
+				<div class="small-12 columns hide-for-print hide-for-medium-up hubBookBtn">
+					<br />
+					<button data-dropdown="drop4" data-options="align:right" aria-controls="drop4" aria-expanded="false" class="info" style="margin-bottom: 0;">BOOK YOUR PLACE <svg viewBox="0 0 64 64"><use xlink:href="/css/img/new-icons.svg?v=tKeIMqVBY0qNbcEVM3E4A6Rt9Z3ObHNAog_zFwgyPHY#chevron--down"></use></svg></button><br />
+					<ul id="drop4" data-dropdown-content class="medium content f-dropdown drop-right" aria-hidden="true">
+						<li><strong>Edinburgh</strong><ul class="no-bullet"><li class="text-right"><a title="Book online for this date" href="https://applicationforms.rcsed.ac.uk/form/F2F/3d829383-fcf9-f111-a2d0-6045bdd19428">20 Oct 2027 - Book online</a></li></ul></li>
+					</ul>
+				</div>
+				<div class="hide-for-print medium-6 show-for-medium-up small-12 columns applyNow">                                        
+					<br class="show-for-small-down" />
+					<div data-equalizer-watch="applyNow">
+						<a data-equalizer-watch="applyNow" href="https://services.rcsed.ac.uk/the-college" target="_blank"><span>WHY CHOOSE RCSED?</span></a>
+					</div>
+				</div>
+			
+</div>
+ 
+<script>
+	$(document).ready(function () {
+		$(document).foundation("equalizer", "reflow"); 
+	});
+</script>
+                                <br />
+                                <div class="row hide-for-print clearfix toolbar">
+                                    <div class="small-12 columns text-center medium-text-right">
+                                        <style>.examHubPage .hubBookBtn #drop4 li a { padding: 0.75rem 0.5rem; font-size: 1rem; color: #2ba6cb; }</style>                    <button href="#" data-dropdown="drop3" data-options="align:right" aria-controls="drop3" aria-expanded="false" class="button radius info left show-for-medium-up hide-for-print" style="margin-bottom: 0;">BOOK YOUR PLACE <svg viewBox="0 0 64 64"><use xlink:href="/css/img/new-icons.svg?v=tKeIMqVBY0qNbcEVM3E4A6Rt9Z3ObHNAog_zFwgyPHY#chevron--down"></use></svg></button>
+                    <br class="show-for-large-up hide-for-print">
+                    <ul id="drop3" data-dropdown-content class="f-dropdown content medium" aria-hidden="true" tabindex="-1">
+                        <li><strong>Edinburgh</strong><ul class="no-bullet"><li class="text-right"><a title="Book online for this date" href="https://applicationforms.rcsed.ac.uk/form/F2F/3d829383-fcf9-f111-a2d0-6045bdd19428">20 Oct 2027 - Book online</a></li></ul></li>
+                    </ul>
+<script type="application/ld+json">
+    {
+        "@context": "http://schema.org",
+        "@type": "Course",
+        "name": "Oncoplastic Breast Surgery Course ",
+        "description": "",
+        "provider": {
+            "@type": "Organization",
+            "name": "The Royal College of Surgeons of Edinburgh",
+            "address": [ {
+                "@type": "PostalAddress",
+                "streetAddress": "Nicolson Street",
+                "addressLocality": "Edinburgh",
+                "addressRegion": "Scotland",
+                "addressCountry": "UK",
+                "postalCode": "EH8 9DW"
+            },
+            {
+                "@type": "PostalAddress",
+                "streetAddress": "The Walker Building, 58 Oxford Street",
+                "addressLocality": "Birmingham",
+                "addressRegion": "England",
+                "addressCountry": "UK",
+                "postalCode": "B5 5NR"
+            },
+            {
+                "@type": "PostalAddress",
+                "streetAddress": "Level 3, Medical Academies of Malaysia, 5 Jalan Kepimpinan, Jalan P8 H, Presint 8",
+                "addressLocality": "Putrajaya",
+                "addressRegion": "Malaysia",
+                "addressCountry": "MY",
+                "postalCode": "62250 Putrajaya"
+            } ],
+            "url": "https://www.rcsed.ac.uk",
+            "sameAs" : [ "https://www.facebook.com/rcsed",
+                "https://www.twitter.com/RCSEd",
+                "https://www.linkedin.com/company/the-royal-college-of-surgeons-of-edinburgh",
+                "https://www.youtube.com/user/TheRCSEd"],
+            "contactPoint" : [
+            {
+                "@type" : "ContactPoint",
+                "telephone" : "+44-1315271600",
+                "faxNumber": "+44-1315576406",
+                "contactType" : "customer service",
+                "email": "redacted@example.invalid"
+            },{
+                "@type" : "ContactPoint",
+                "telephone" : "+44-1216471560",
+                "contactType" : "customer service",
+                "email": "redacted@example.invalid"
+            },{
+                "@type" : "ContactPoint",
+                "telephone" : "+60-391454926",
+                "contactType" : "customer service",
+                "email": "redacted@example.invalid"
+            } ],
+            "logo": "https://www.rcsed.ac.uk/media/thrdizdm/rcsed-logo-169.png"
+        }
+    }
+</script>
+                                       <a class="printPage">Print this page <i class="fas fa-print fa-lg"></i></a>                                        
+                                        <dl class="tabs menu right" data-tab="">            
+                                            <dd class="tab-title active"><a id="viewTabs" href="javascript:void(0);">View tabs</a></dd>
+                                            <dd class="tab-title"><a id="viewFullPage" href="javascript:void(0);">View full page</a></dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="small-12 columns">
+                                        <div class="tabs-container">
+                                            <dl class="hide-for-print tabs menu examDetails" data-tab data-options="deep_linking:false" data-equalizer="tabs" data-equalizer-mq="large-only">
+                        <dd class='tab-title active'><a data-equalizer-watch="tabs" href="#panel1">RCSEd Course Overview</a></dd>
+                        <dd class='tab-title'><a data-equalizer-watch="tabs" href="#panel2">FAQs</a></dd>
+                                        <dd class="tab-title"><a data-equalizer-watch="tabs" href="#panel3">Outline Programme</a></dd>
+            </dl>
+            <div class="tabs-content examDetails">
+                        <div class='show-for-print content active' id="panel1">
+<h3><span class="TextRun SCXW105508793 BCX8" data-contrast="none"><span class="NormalTextRun SCXW105508793 BCX8">Oncoplastic Breast Surgery Course</span></span><span class="EOP SCXW105508793 BCX8" data-ccp-props="{&quot;335551550&quot;:2,&quot;335551620&quot;:2}"> </span></h3>
+<p><span data-contrast="none"><span>This two-day workshop provides a comprehensive introduction to oncoplastic surgical techniques and reconstruction, excluding free tissue transfer.</span></span><span data-ccp-props="{}"> </span></p>
+<p><span data-contrast="none"><span>Day 1</span></span><span data-contrast="none"><span><span> </span>focuses on supervised cadaveric dissection, offering delegates hands-on experience in key operative techniques.</span></span><span data-ccp-props="{}"> </span></p>
+<p><span data-contrast="none"><span>Day 2</span></span><span data-contrast="none"><span><span> </span>centres on operative video demonstrations and live model marking sessions, enabling participants to develop practical skills in surgical planning and oncoplastic marking.</span></span></p>
+<p><span data-contrast="none"><span>The course </span><span>will cover the below, as listed in the curriculum of general surgery, with special interest in breast surgery</span><span>:</span></span><span data-ccp-props="{&quot;335557856&quot;:16777215}"> </span></p>
+<ul>
+<li><span data-contrast="none"><span>Oncoplastic breast conservation surgery techniques</span></span></li>
+<li><span data-ccp-props="{&quot;335557856&quot;:16777215}"> </span><span>Implant based / Assisted reconstruction</span><span data-ccp-props="{&quot;335557856&quot;:16777215}"> </span></li>
+<li><span data-contrast="none"><span>Pedicled autogenous and implant<span> </span></span><span>assisted</span><span><span> </span>Latissimus Dorsi flap</span></span><span data-ccp-props="{&quot;335557856&quot;:16777215}"> </span></li>
+<li><span data-contrast="none"><span>Bilateral breast reductions</span></span><span data-ccp-props="{&quot;335557856&quot;:16777215}"> </span></li>
+<li><span data-contrast="none"><span>Therapeutic mammoplasty</span></span><span data-ccp-props="{&quot;335557856&quot;:16777215}"> </span></li>
+<li><span data-contrast="none"><span>Raising and using local perforator flaps</span></span><span data-ccp-props="{&quot;335557856&quot;:16777215}"> </span></li>
+</ul>
+<p> </p>
+<h3>Suitability </h3>
+<p><span data-ccp-props="{}"><span class="TextRun SCXW187049846 BCX8" data-contrast="none"><span class="NormalTextRun SCXW187049846 BCX8">This cours</span><span class="NormalTextRun SCXW187049846 BCX8">e</span><span class="NormalTextRun SCXW187049846 BCX8"><span> </span>is aimed at<span> </span></span><span class="NormalTextRun SCXW187049846 BCX8">Surgical<span> </span></span><span class="NormalTextRun SCXW187049846 BCX8">T</span><span class="NormalTextRun SCXW187049846 BCX8">rainees</span><span class="NormalTextRun SCXW187049846 BCX8"><span> </span>ST6 to ST8</span><span class="NormalTextRun SCXW187049846 BCX8">,<span> </span></span><span class="NormalTextRun SCXW187049846 BCX8">S</span><span class="NormalTextRun SCXW187049846 BCX8">taff<span> </span></span><span class="NormalTextRun SCXW187049846 BCX8">G</span><span class="NormalTextRun SCXW187049846 BCX8">rade<span> </span></span><span class="NormalTextRun SCXW187049846 BCX8">S</span><span class="NormalTextRun SCXW187049846 BCX8">urgeons and<span> </span></span><span class="NormalTextRun SCXW187049846 BCX8">C</span><span class="NormalTextRun SCXW187049846 BCX8">onsultants</span><span class="NormalTextRun SCXW187049846 BCX8">, with an interest in Breast Surgery.</span></span></span></p>
+<p> </p>
+<h3>Course Format</h3>
+<p><span data-contrast="none"><span>Day 1</span></span><span data-contrast="none"><span> will </span><span>comprise</span><span> a series of expert-led presentations and interactive tutorials delivered by faculty. These sessions will be complemented by supervised, hands-on cadaveric dissection, enabling delegates to practise and refine key surgical techniques in a structured learning environment.</span></span><span data-ccp-props="{}"> </span></p>
+<p><span data-ccp-props="{&quot;335551550&quot;:2,&quot;335551620&quot;:2}"> </span><span data-contrast="none"><span>Day 2</span></span><span data-contrast="none"><span><span> </span>will focus on oncoplastic surgical procedures, featuring live operative demonstrations via curated surgical video content. This will be accompanied by structured marking-up sessions, during which delegates will have the opportunity to practise pre-operative planning and procedural markings on volunteer models under faculty guidance.</span></span><span data-ccp-props="{}"> </span></p>
+<p> </p>
+<h3>Course Aims</h3>
+<p><span class="TextRun SCXW235642796 BCX8" data-contrast="none"><span class="NormalTextRun SCXW235642796 BCX8">To equip delegates with the knowledge and practical skills<span> </span></span><span class="NormalTextRun SCXW235642796 BCX8">required</span><span class="NormalTextRun SCXW235642796 BCX8"><span> </span>to develop and safely incorporate oncoplastic breast surgery techniques into their clinical practice.</span></span><span class="EOP SCXW235642796 BCX8" data-ccp-props="{}"> </span></p>
+<p> </p>
+<h3>Learning Outcomes</h3>
+<p><span data-contrast="none"><span>By the end of this course, delegates will be able to:</span></span><span data-ccp-props="{}"> </span></p>
+<ul>
+<li data-leveltext="" data-font="Symbol" data-listid="1" data-list-defn-props="{&quot;335552541&quot;:1,&quot;335559685&quot;:720,&quot;335559991&quot;:360,&quot;469769226&quot;:&quot;Symbol&quot;,&quot;469769242&quot;:[8226],&quot;469777803&quot;:&quot;left&quot;,&quot;469777804&quot;:&quot;&quot;,&quot;469777815&quot;:&quot;multilevel&quot;}" data-aria-posinset="1" data-aria-level="1"><span data-contrast="none"><span>Describe the principles underpinning oncoplastic breast surgery (excluding free tissue transfer).</span></span><span data-ccp-props="{}"> </span></li>
+</ul>
+<ul>
+<li data-leveltext="" data-font="Symbol" data-listid="1" data-list-defn-props="{&quot;335552541&quot;:1,&quot;335559685&quot;:720,&quot;335559991&quot;:360,&quot;469769226&quot;:&quot;Symbol&quot;,&quot;469769242&quot;:[8226],&quot;469777803&quot;:&quot;left&quot;,&quot;469777804&quot;:&quot;&quot;,&quot;469777815&quot;:&quot;multilevel&quot;}" data-aria-posinset="2" data-aria-level="1"><span data-contrast="none"><span>Demonstrate key operative techniques through supervised cadaveric dissection.</span></span><span data-ccp-props="{}"> </span></li>
+</ul>
+<ul>
+<li data-leveltext="" data-font="Symbol" data-listid="1" data-list-defn-props="{&quot;335552541&quot;:1,&quot;335559685&quot;:720,&quot;335559991&quot;:360,&quot;469769226&quot;:&quot;Symbol&quot;,&quot;469769242&quot;:[8226],&quot;469777803&quot;:&quot;left&quot;,&quot;469777804&quot;:&quot;&quot;,&quot;469777815&quot;:&quot;multilevel&quot;}" data-aria-posinset="3" data-aria-level="1"><span data-contrast="none"><span>Interpret operative video demonstrations to enhance procedural understanding.</span></span><span data-ccp-props="{}"> </span></li>
+</ul>
+<ul>
+<li data-leveltext="" data-font="Symbol" data-listid="1" data-list-defn-props="{&quot;335552541&quot;:1,&quot;335559685&quot;:720,&quot;335559991&quot;:360,&quot;469769226&quot;:&quot;Symbol&quot;,&quot;469769242&quot;:[8226],&quot;469777803&quot;:&quot;left&quot;,&quot;469777804&quot;:&quot;&quot;,&quot;469777815&quot;:&quot;multilevel&quot;}" data-aria-posinset="4" data-aria-level="1"><span data-contrast="none"><span>Perform<span> </span></span><span>accurate</span><span><span> </span>pre-operative planning and surgical marking for a range of oncoplastic procedures.</span></span><span data-ccp-props="{}"> </span></li>
+</ul>
+<ul>
+<li data-leveltext="" data-font="Symbol" data-listid="1" data-list-defn-props="{&quot;335552541&quot;:1,&quot;335559685&quot;:720,&quot;335559991&quot;:360,&quot;469769226&quot;:&quot;Symbol&quot;,&quot;469769242&quot;:[8226],&quot;469777803&quot;:&quot;left&quot;,&quot;469777804&quot;:&quot;&quot;,&quot;469777815&quot;:&quot;multilevel&quot;}" data-aria-posinset="5" data-aria-level="1"><span data-contrast="none"><span>Apply decision-making principles to<span> </span></span><span>appropriate patient</span><span><span> </span>selection and technique choice.</span></span><span data-ccp-props="{}"> </span></li>
+</ul>
+<h3>Course Application Process</h3>
+<p>Please do not arrange travel or accommodation until you receive a final confirmation email from the Education Team. After making payment, you will receive a PDF receipt. Your application will then be reviewed, and the Education Team will confirm your place.</p>
+<h3>Costs</h3>
+<p>Full Fee - £1100.00</p>
+<p>RCSEd Member Fee - £980.00</p>
+<h3>Cancellation Policy</h3>
+<p><span>Please ensure you read our cancellation policy before booking.  For our full terms and conditions regarding our cancellation policy, please view our Cancellation Policy which is available on the tab above.</span></p>
+<h3><span>Course Director</span></h3>
+<p><span data-contrast="none"><span>Mr M Hussien MS MD FRCS</span></span><span data-ccp-props="{&quot;335551550&quot;:2,&quot;335551620&quot;:2}"> </span></p>
+<p><span data-contrast="none"><span>Consultant oncoplastic breast surgeon </span></span><span data-ccp-props="{&quot;335551550&quot;:2,&quot;335551620&quot;:2}"> </span></p>
+<p><span data-contrast="none"><span>Norfolk and Norwich University Hospital</span></span></p>                        </div>
+                        <div class='show-for-print content' id="panel2">
+<h2>Frequently Asked Questions</h2>
+        <dl class="accordion" data-accordion data-options="multi_expand: true">
+                        <dd class="accordion-navigation">
+                            <a href="#faqpanel1"><div class="row collapse"><div class="small-11 columns">How do I contact the Education Section?</div><div class="small-1 columns text-right"><i class="hide-for-print fas fa-plus fa-xs"></i></div></div></a>
+                            <div id="faqpanel1" class="show-for-print content">
+                            <p>The Education Section is open Monday to Friday, 9am-5pm.  If you wish to contact a member of the team please see contact details below:</p>
+<p>Education mailbox:  redacted@example.invalid</p>
+<p>Phone number:  0131 527 1600</p>
+                            </div>
+                        </dd>
+                        <dd class="accordion-navigation">
+                            <a href="#faqpanel2"><div class="row collapse"><div class="small-11 columns">Will I receive CPD?</div><div class="small-1 columns text-right"><i class="hide-for-print fas fa-plus fa-xs"></i></div></div></a>
+                            <div id="faqpanel2" class="show-for-print content">
+                            <p><span>All RCSEd educational activity is awarded CPD hours. Please see individual course for specific award.</span></p>
+                            </div>
+                        </dd>
+                        <dd class="accordion-navigation">
+                            <a href="#faqpanel3"><div class="row collapse"><div class="small-11 columns">Will I receive a Certificate? </div><div class="small-1 columns text-right"><i class="hide-for-print fas fa-plus fa-xs"></i></div></div></a>
+                            <div id="faqpanel3" class="show-for-print content">
+                            <p>YES, RCSEd Certificates of attendance are awarded for all educational courses and are available after attending the course. You will be able to access the certificate on your RCSEd account.    </p>
+                            </div>
+                        </dd>
+                        <dd class="accordion-navigation">
+                            <a href="#faqpanel4"><div class="row collapse"><div class="small-11 columns">What is RCSEd’s course cancellation policy?</div><div class="small-1 columns text-right"><i class="hide-for-print fas fa-plus fa-xs"></i></div></div></a>
+                            <div id="faqpanel4" class="show-for-print content">
+                            <ul>
+<li><strong><u>What happens if RCSEd cancels a course I am booked on?</u></strong>
+<p>Occasionally, RCSEd may need to cancel a course due to unforeseen circumstances or if it is not financially viable to run. If this happens, we will notify you as soon as possible and issue a full refund of any course fees paid.</p>
+<p>Please note that RCSEd will not be liable for any additional costs such as travel or accommodation. We recommend arranging appropriate travel insurance to cover any non-refundable expenses.</p>
+</li>
+<li>
+<p><span style="text-decoration: underline;"><strong>What happens if I need to cancel my place on a course I am booked?</strong></span></p>
+<p>If you cancel within 48 hours of booking, you will receive a full (100%) refund.</p>
+<p>Cancellations made more than four weeks before the course date will be refunded, minus a 20% administration fee.</p>
+<p>If you cancel less than four weeks before the course date, after the course has started, or fail to notify us, the full course fee will be charged, and no refund will be given. However, if you have a valid reason and can provide supporting evidence, you may be eligible for an 80% refund, subject to approval.</p>
+<p>Please note that course places are non-transferable. Many of our courses have waiting lists, and we are committed to offering any available places to those on the list.</p>
+</li>
+</ul>
+<p>Should you have any further questions, the Education Team can be contacted on <strong>0131 527 1600 </strong>or by email to <a href="mailto:redacted@example.invalid">redacted@example.invalid</a><strong>.</strong></p>
+<ul>
+<li><strong><u>Can I cancel a course booking online? </u></strong></li>
+</ul>
+<p><em>        NO, cancellations must be made directly with the education team via phone or email. (Email:  </em><a href="mailto:redacted@example.invalid"><em>redacted@example.invalid</em></a><em> or phone 0131 527 1600)</em></p>
+<ul>
+<li><strong><u>Can I transfer to another date for the same course?</u></strong></li>
+</ul>
+<p><em>        No – we do not offer the option to defer or transfer your place to a later date or an alternative course.</em></p>
+<p> </p>
+                            </div>
+                        </dd>
+                        <dd class="accordion-navigation">
+                            <a href="#faqpanel5"><div class="row collapse"><div class="small-11 columns">How do I book a place on an RCSEd course? </div><div class="small-1 columns text-right"><i class="hide-for-print fas fa-plus fa-xs"></i></div></div></a>
+                            <div id="faqpanel5" class="show-for-print content">
+                            <p>You can book a place for all our courses by visiting the RCSEd Website, <a href="https://www.rcsed.ac.uk/events-courses">https://www.rcsed.ac.uk/events-courses</a> and selecting the course you wish to book.  Please note that you will need to register and create an account with the College of Surgeons in order to book.</p>
+<p>Please be aware that creating an account is free and open to non-members.</p>
+<p>For some regional and international courses, you will need to book directly with the centre.  Please check individual courses for details.</p>
+                            </div>
+                        </dd>
+                        <dd class="accordion-navigation">
+                            <a href="#faqpanel6"><div class="row collapse"><div class="small-11 columns">Can I reserve a place on a course before finalising the payment?</div><div class="small-1 columns text-right"><i class="hide-for-print fas fa-plus fa-xs"></i></div></div></a>
+                            <div id="faqpanel6" class="show-for-print content">
+                            <p><span data-teams="true">No, we do not reserve places on courses. Your place is confirmed only after payment and after receiving the confirmation email from the Courses &amp; Events Team. </span></p>
+                            </div>
+                        </dd>
+                        <dd class="accordion-navigation">
+                            <a href="#faqpanel7"><div class="row collapse"><div class="small-11 columns">What payment methods do RCSEd accept?</div><div class="small-1 columns text-right"><i class="hide-for-print fas fa-plus fa-xs"></i></div></div></a>
+                            <div id="faqpanel7" class="show-for-print content">
+                            <p>Visa and MasterCard are accepted on the RCSEd website.</p>
+<p>All course bookings will receive a booking confirmation email:  this email acts as your receipt.</p>
+<p><strong><u>Request an Invoice:</u></strong>  If your course fees will be paid by a third party (eg trust, hospital, charitable fund) and they wish to be invoiced then they must provide us with an official purchase order.  We are unable to process applications without this.</p>
+<p>The purchase order should be submitted with the application form and can be emailed to <a href="mailto:redacted@example.invalid">redacted@example.invalid</a>.  Please note that we can only invoice organisations and not individuals.  Please check with your hospital or trust, as some may require you to pay yourself and then claim the money back.</p>
+                            </div>
+                        </dd>
+                        <dd class="accordion-navigation">
+                            <a href="#faqpanel8"><div class="row collapse"><div class="small-11 columns">Do I receive a discount if I am a Member of RCSEd?</div><div class="small-1 columns text-right"><i class="hide-for-print fas fa-plus fa-xs"></i></div></div></a>
+                            <div id="faqpanel8" class="show-for-print content">
+                            <p>A 10% discount is applied to all educational courses and events organised directly through RCSEd, for Members, Fellows, Associates and Affiliates. Please select the required fee type at the time of registration.</p>
+                            </div>
+                        </dd>
+                        <dd class="accordion-navigation">
+                            <a href="#faqpanel9"><div class="row collapse"><div class="small-11 columns">Are you able to help me with my VISA application? </div><div class="small-1 columns text-right"><i class="hide-for-print fas fa-plus fa-xs"></i></div></div></a>
+                            <div id="faqpanel9" class="show-for-print content">
+                            <p>YES, RCSEd can provide you with a Visa support letter confirming the course details and fees paid by you.  This is only possible once you have booked your place on a course and RCSEd have received the full course fee.</p>
+                            </div>
+                        </dd>
+                        <dd class="accordion-navigation">
+                            <a href="#faqpanel10"><div class="row collapse"><div class="small-11 columns">If a course is fully booked what can I do?  Is there a waiting list?</div><div class="small-1 columns text-right"><i class="hide-for-print fas fa-plus fa-xs"></i></div></div></a>
+                            <div id="faqpanel10" class="show-for-print content">
+                            <p>If a course appears full and you wish to be placed on a waiting list then please contact the education team directly by email <a href="mailto:redacted@example.invalid">redacted@example.invalid</a> or phone <strong>0131 527 1600</strong>.</p>
+                            </div>
+                        </dd>
+                        <dd class="accordion-navigation">
+                            <a href="#faqpanel11"><div class="row collapse"><div class="small-11 columns">Do you provide lunch or refreshments?</div><div class="small-1 columns text-right"><i class="hide-for-print fas fa-plus fa-xs"></i></div></div></a>
+                            <div id="faqpanel11" class="show-for-print content">
+                            <p>YES, for all educational courses, refreshments are served throughout the day and lunch is provided if the duration is one day or more.</p>
+                            </div>
+                        </dd>
+        </dl>
+<p> </p>                        </div>
+                                        <div class="show-for-print content" id="panel3">
+                            
+
+        <div class="umb-grid">
+            <div class="row clearfix">
+                    <div class="medium-12 columns">
+    <div >
+        <div class="row clearfix">
+                <div class="medium-12 columns">
+                    <div >
+                                
+    
+
+    
+        <h2>Associated Documents</h2>        <ul class="small-block-grid-1 medium-block-grid-3 large-block-grid-2 documentList fa-ul">
+                <li class="pdf">
+                            <span class="fa-li"><i class="fas fa-file-pdf fa-2x" title="Adobe PDF Document"></i></span>
+                    <a rel="34022" data-id="34022" href="/media/1333982/course-programme-oct-26.pdf" data-eventcat="Link_Clicks" data-eventaction="Hub page: Oncoplastic Breast Surgery Course" data-eventlabel="Course Programme Oct 26.pdf, ID: 34022" target="_blank">Course Programme Oct 26.pdf</a><br />                    
+                </li>
+        </ul>
+    
+
+
+
+                    </div>
+                </div>
+        </div>
+    </div>
+                    </div>
+            </div>
+        </div>
+
+                        </div>
+            </div>
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+								
+                                <hr class="hide-for-print" />
+                                <div class="hide-for-print row">
+                                    <div class="small-12 columns small-only-text-center text-right">
+                                        <p class="totop"><a href="#top"><img src="/css/img/back_to_top.png" alt="back to top of page" title="back to top of page" /></a></p>
+                                    </div>
+                                    <div class="small-12 columns show-for-medium-down">
+                                        <hr />
+                                    </div>
+                                </div>
+				            </div><div class='large-3 small-12 columns'>
+                                
+                                <div class="row" data-equalizer="footerBlocks">
+                                    
+                                    <div class="large-12 medium-6 small-12 columns">
+                                        <div class="panel green" data-equalizer-watch="footerBlocks">
+                <h3>Get in touch</h3>
+                <p>If you have any questions about this course, please contact us and a member of our Education team will be happy to help you.</p>
+                
+                <p class="getInTouch">
+                    The Royal College of Surgeons of Edinburgh<br />
+                    Education Section
+                </p>
+                <p class="getInTouch">
+                    Phone: <a href="tel:+44 (0)131 527 1600">+44 (0)131 527 1600</a><br />
+                    Fax: +44 (0)131 557 6406
+                </p>
+                <p class="getInTouch">
+                    Email: <a href="mailto:redacted@example.invalid">redacted@example.invalid</a>
+                </p>
+            </div>
+                                    </div>																		                                
+                                    <div class="large-12 medium-6 small-12 columns end">
+                                                                                
+                                    </div>
+                                    <div class="large-12 medium-6 small-12 columns applyNow bottom show-for-small-down hide-for-print">                                        
+                                        <br class="show-for-small-down" />
+                                        <div>
+                                                                                            <a href="#"><span>WHY CHOOSE RCSED?</span></a>
+
+                                        </div>                                        
+                                        <br class="show-for-medium-down" />
+                                    </div>																		
+                                </div>
+                                                              
+				            </div> 
+                        </section>
+                    </div>
+                </div>
+			</div>			
+		</div>
+	</div>
+	
+	
+
+        <div class="hide-for-print row fullWidth">
+            <div class="small-12 columns">
+                <div id="footer" class="row footer">
+                    <div class="xlarge-8 large-10 small-12 columns xlarge-centered large-centered">
+                        <div class="row">
+                            <div class="large-2 medium-6 small-12 columns">
+                                <img src="/css/img/footer-logo-white.png" alt="RCSEd" title="RCSEd" />
+                            </div>
+                            <div class="large-10 medium-6 small-12 columns">
+        <div class="row">
+                <div class="large-4 medium-12 small-12 columns">
+                        <div class="address-link">
+                            <a href="https://www.google.com/maps/dir//Royal+College+of+Surgeons+of+Edinburgh,+Nicolson+St,+Edinburgh+EH8+9DW,+UK/@55.94664,-3.1853533,19z/data=!4m8!4m7!1m0!1m5!1m1!1s0x4887c78405016a5b:0x974f185520334d7f!2m2!1d-3.185054!2d55.9466839" target="_blank">The Royal College of Surgeons of Edinburgh</a>
+                            <svg viewBox="0 0 64 64"> <use xlink:href="/css/img/new-icons.svg#chevron--right"></use> </svg>
+                        </div>
+                    <div>
+                        <p>
+                                <span>Nicolson Street</span><span class="hide-for-medium-up">, </span><br class="hide-for-small-down" />
+                                                            <span>Edinburgh</span><span class="hide-for-medium-up">, </span><br class="hide-for-small-down" />
+                                                            <span>Scotland</span><span class="hide-for-medium-up">, </span>
+                                    <span>UK</span>
+                                                            <span>EH8 9DW</span><br />
+                            <span><a href="tel:+441315271600">T: +44 (0)131 527 1600</a></span><br />                            <span><a href="tel:+441315576406">F: +44 (0)131 557 6406</a></span><br />                            <a class="email" href="mailto:redacted@example.invalid">E: redacted@example.invalid</a><br />                        </p>
+                    </div>
+                </div>
+                <div class="large-4 medium-12 small-12 columns">
+                        <div class="address-link">
+                            <a href="https://www.google.com/maps/dir//Royal+College+of+Surgeons+of+Edinburgh,+Birmingham+Regional+Centre,+85-89+Colmore+Row,+Birmingham+B3+2BB,+UK/@52.4810453,-1.9010779,19z/data=!4m8!4m7!1m0!1m5!1m1!1s0x4870bc8c3963a687:0x18ff9d7a86313ee8!2m2!1d-1.9008268!2d52.481133" target="_blank">Birmingham Regional Centre</a>
+                            <svg viewBox="0 0 64 64"> <use xlink:href="/css/img/new-icons.svg#chevron--right"></use> </svg>
+                        </div>
+                    <div>
+                        <p>
+                                <span>The Walker Building</span><span class="hide-for-medium-up">, </span><br class="hide-for-small-down" />
+                                                            <span>58 Oxford Street</span><span class="hide-for-medium-up">, </span><br class="hide-for-small-down" />
+                                                            <span>Birmingham</span><span class="hide-for-medium-up">, </span>
+                                    <span>UK</span>
+                                                            <span>B5 5NR</span><br />
+                            <span><a href="tel:+441216471560">T: +44 (0)121 647 1560</a></span><br />                                                        <a class="email" href="mailto:redacted@example.invalid">E: redacted@example.invalid</a><br />                        </p>
+                    </div>
+                </div>
+                <div class="large-4 medium-12 small-12 columns">
+                        <div class="address-link">
+                            <a href="https://www.google.co.uk/maps/search/Level+3,+Medical+Academies+of+Malaysia,+5+Jalan+Kepimpinan,+Jalan+P8+H,+Presint+8,+62250+Putrajaya/@2.9214141,101.6740734,17z/data=!3m1!4b1?entry=ttu&g_ep=EgoyMDI0MTAyOS4wIKXMDSoASAFQAw%3D%3D" target="_blank">The Royal College of Surgeons of Edinburgh’s International Office</a>
+                            <svg viewBox="0 0 64 64"> <use xlink:href="/css/img/new-icons.svg#chevron--right"></use> </svg>
+                        </div>
+                    <div>
+                        <p>
+                                <span>Level 3, Medical Academies of Malaysia,<br />5 Jalan Kepimpinan, Jalan P8 H, Presint 8</span><span class="hide-for-medium-up">, </span><br class="hide-for-small-down" />
+                                                            <span>Kuala Lumpur</span><span class="hide-for-medium-up">, </span><br class="hide-for-small-down" />
+                                                            <span>Malaysia</span><span class="hide-for-medium-up">, </span>
+                                                            <span>62250 Putrajaya</span><br />
+                            <span><a href="tel:+60391454926">T: +60 3 914 54926</a></span><br />                                                        <a class="email" href="mailto:redacted@example.invalid">E: redacted@example.invalid</a><br />                        </p>
+                    </div>
+                </div>
+        </div>
+    </div>
+                        </div>
+                    </div>
+                </div>                        
+            </div>
+        </div>
+        <div class="hide-for-print row fullWidth topFooter">
+            <div class="small-12 columns">
+                <div class="row collapse">
+                    <div id="copyright" class="xlarge-8 large-10 small-12 columns xlarge-centered large-centered">
+                        <div class="row">
+                            <div class="medium-8 small-12 columns">
+                                <ul>
+<li><a href="https://www.rcsed.ac.uk/legal-stuff/privacy-policy">Privacy</a></li><li><a href="https://www.rcsed.ac.uk/legal-stuff/gdpr/">GDPR</a></li><li><a href="/cookies">Cookies</a></li><li><a href="https://servicesauthor.rcsed.ac.uk/contact-us-form">Contact Us</a></li><li><a href="https://www.rcsed.ac.uk/legal-stuff/terms-conditions/">Terms and Conditions</a></li>            </ul>
+                                <p>&copy; 2026 - THE ROYAL COLLEGE OF SURGEONS OF EDINBURGH - REGISTERED CHARITY NO. SC005317</p>
+                            </div>
+                            <div class="medium-4 small-12 columns">
+                                <div class="right">
+            <p>Connect with us</p>
+            <ul class="flex social">
+<li><a target="_blank" class="right" href="https://www.linkedin.com/company/the-royal-college-of-surgeons-of-edinburgh/"><svg viewBox="0 0 64 64"> <use xlink:href="/css/img/new-icons.svg#logo--linkedin"></use> </svg></a></li><li><a target="_blank" class="right" href="https://www.facebook.com/rcsed"><svg viewBox="0 0 64 64"> <use xlink:href="/css/img/new-icons.svg#logo--facebook"></use> </svg></a></li>            </ul>
+        </div>
+                            </div>
+                        </div>
+                    </div>						
+                </div>
+            </div>
+        </div>
+        <div id="noticeModal" class="hide-for-print large-8 medium-10 small-12 reveal-modal medium" data-reveal data-options="close_on_background_click:false;close_on_esc: false;" role="dialog">
+            <div class="modalContent"></div><hr style="margin-bottom: 8px;" />
+            <p style="font-size: 0.8em; text-align: right; margin: 0; line-height: 1;">Click the <span style="font-size: 2.2em; color: #aaa; font-weight: bold; vertical-align: sub;">&#215;</span> to hide this message.</p>            
+        </div>        
+        <script src="/bundles/footerJS?v=aXP1NLClNpS3HBDpcuowzgkERPfCVdFltBeZZapEhg41"></script>
+
+        <script>
+            $(document).foundation();
+            Foundation.utils.image_loaded($('body img'), function () {
+                $(document).foundation('equalizer', 'reflow');
+            });
+            $(document).foundation('reflow');
+		</script>
+        <!--[if lt IE 9]><script src="/scripts/vendor/rem.min.js" type="text/javascript"></script><![endif]-->
+        <style>
+        #site_notice_modal { font-size: 2.5rem; line-height: 1; position: absolute; top: 0.5rem; right: 0.6875rem; color: #aaaaaa; font-weight: bold; cursor: pointer; }
+    </style>
+    <script>
+    $(document).ready(function () {
+        StartDate = new Date("November 24, 2025 08:00");
+        EndDate = new Date("November 02, 2026 12:00");
+        today = new Date();
+
+        if (EndDate > today && StartDate < today) {
+            CreatePopup('rcsed_auth_issues_Oct26', 7);
+        }
+
+        $("#site_notice_modal").on('click', function () {
+            DestroyPopup('rcsed_auth_issues_Oct26', 7);
+            $('#noticeModal').foundation('reveal', 'close');
+        });
+    });
+
+    function CreatePopup(description, lifetime) {
+        // Exit if the current browser has already received the popup, or
+        // the browser is not supported (IE6).
+        if (HasAlreadyReceivedPopup(description) || IsUnsupportedUserAgent())
+            return;
+        ShowPopup(description, lifetime);
+    }
+
+    function ShowPopup(description, lifetime) {
+        $('#noticeModal .modalContent').html('<h3>Authentication Issues - October 2026</h3><p><p>Due to a high volume of exam application traffic, some of our online systems - including account login, account creation, and password resets - may be temporarily affected. If something is not working, please wait a little while and try again.</p><br /><br /><p>If you already have an account, please avoid creating a new one, as this can cause further issues. Signing in again shortly should resolve the problem.</p><br /><br /><p>Need help in the meantime? Please get in touch via our <a data-id="9901" href="/contact-us-form" title="Contact Us Form">Contact Us</a> page.</p><br /><br /><p>We apologise for the inconvenience and thank you for your patience.</p></p><a id="site_notice_modal" aria-label="Close">&#215;</a>');
+        $('#noticeModal').foundation('reveal', 'open');
+    }
+
+    function HasAlreadyReceivedPopup(description) {
+        return document.cookie.indexOf(description) > -1;
+    }
+
+    function ReceivedPopup(description, lifetime) {
+        var date = new Date();
+        date.setDate(date.getDate() + lifetime);
+        document.cookie = description + "=true;expires=" + date.toUTCString() + ";path=/;secure";
+    }
+
+    function IsUnsupportedUserAgent() {
+        return (!window.XMLHttpRequest);
+    }
+
+    function DestroyPopup(description, lifetime) {
+        ReceivedPopup(description, lifetime);
+    }
+    </script>
+		    
+    <script>
+        $("#drop2 li.no-link a, #drop4 li.no-link a").bind('click', function (event) {
+            $("dl.tabs.examDetails dd.active").removeClass('active');
+            $(".tabs-content.examDetails div.active").removeClass('active');
+            $("dl.tabs.examDetails dd:eq(0)").addClass('active');
+            $(".tabs-content.examDetails div:eq(0)").addClass('active');
+            $("dl.locationNotes dd").each(function () {
+                var icon = $(this).find(".row.collapse i");
+                if (icon.hasClass('fa-minus')) {
+                    icon.removeClass("fa-minus").addClass("fa-plus");
+                }
+                $(this).removeClass("active");
+                $(this).find(".content").removeAttr('style').removeClass("active");
+                if ($(this).hasClass("active")) {
+                    $(this).find("a").trigger('click');
+                }
+            });
+            setTimeout(function() {
+                $('html, body').animate({
+                    scrollTop: $('#locationDetails').offset().top - 50
+                });
+            },100);
+
+            var linkHref = $(this).attr("href").replace("#", "");
+            setTimeout(function() {
+                $(".locationNotes ." + linkHref).trigger('click');
+                $(document).foundation('accordion', 'reflow');
+            }, 150);
+        });
+
+        $("#hover1 li.no-link a").bind('click', function (event) {
+            $("dl.tabs.examDetails dd.active").removeClass('active');
+            $(".tabs-content.examDetails div.active").removeClass('active');
+            $("dl.tabs.examDetails dd:eq(0)").addClass('active');
+            $(".tabs-content.examDetails div:eq(0)").addClass('active');
+            $("dl.locationNotes dd").each(function () {
+                var icon = $(this).find(".row.collapse i");
+                if (icon.hasClass('fa-minus')) {
+                    icon.removeClass("fa-minus").addClass("fa-plus");
+                }
+                $(this).removeClass("active");
+                $(this).find(".content").removeAttr('style').removeClass("active");
+                if ($(this).hasClass("active")) {
+                    $(this).find("a").trigger('click');
+                }
+            });
+            setTimeout(function() {
+                $('html, body').animate({
+                    scrollTop: $('#locationDetails').offset().top - 50
+                });
+            },100);
+
+            var linkHref = $(this).attr("href").replace("#", "");
+            setTimeout(function() {
+                $(".locationNotes ." + linkHref).trigger('click');
+                $(document).foundation('accordion', 'reflow');
+            }, 150);
+        });
+    </script>
+    <script>
+        $(document).foundation({
+            equalizer: {
+                equalize_on_stack: true
+            }
+        });
+    </script>
+
+        <script>
+            var isSmall = matchMedia(Foundation.media_queries['small']).matches;
+            var isMedium = matchMedia(Foundation.media_queries['medium']).matches;
+            var isLarge = matchMedia(Foundation.media_queries['large']).matches;
+            var isXlarge = matchMedia(Foundation.media_queries['xlarge']).matches;
+            var isXXlarge = matchMedia(Foundation.media_queries['xxlarge']).matches;            
+        </script>
+        
+	</body>
+</html>
+
