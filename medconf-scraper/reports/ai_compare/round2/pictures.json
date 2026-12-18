@@ -1,0 +1,553 @@
+{
+ "generated": "2026-12-18 22:49 UTC",
+ "models": [
+  "haiku",
+  "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+  "nvidia:mistralai/mistral-large-4-1t-a52b"
+ ],
+ "total_seconds": 109.3,
+ "events": [
+  {
+   "id": 2948,
+   "name": "7th World Congress of Dermoscopy",
+   "stored": [],
+   "pictures": []
+  },
+  {
+   "id": 2952,
+   "name": "4th World Congress on Rare Skin Diseases",
+   "stored": [],
+   "pictures": []
+  },
+  {
+   "id": 2951,
+   "name": "11th International Congress: Psoriasis from Gene to Clinic",
+   "stored": [
+    "Delegate \u2013 Clinician / Scientist *\t\u00a3495\t\u00a3595 = 695.0 GBP",
+    "Research Fellows / Residents **\t\u00a3325\t\u00a3395 = 475.0 GBP",
+    "Pharmaceutical Rep ***\t\u00a3695\t\u00a3795 = 895.0 GBP",
+    "Non-Sponsoring Pharmaceutical Rep\t\u00a3795\t\u00a3895 = 995.0 GBP"
+   ],
+   "pictures": [
+    {
+     "file": "ev2951_1.jpg",
+     "src": "https://psoriasisg2c.com/wp-content/uploads/2023/06/Homepage-accommodation-300x198.jpg",
+     "page": "https://psoriasisg2c.com/",
+     "heading": null,
+     "reads": [
+      {
+       "model": "haiku",
+       "run": 1,
+       "seconds": 0.4,
+       "tiers": [],
+       "error": null
+      },
+      {
+       "model": "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+       "run": 1,
+       "seconds": 0.39,
+       "tiers": [],
+       "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+      },
+      {
+       "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+       "run": 1,
+       "seconds": 0.08,
+       "tiers": [],
+       "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+      },
+      {
+       "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+       "run": 1,
+       "seconds": 0.01,
+       "tiers": [],
+       "error": "APIStatusError: Error code: 410"
+      },
+      {
+       "model": "haiku",
+       "run": 2,
+       "seconds": 0.4,
+       "tiers": [],
+       "error": null
+      },
+      {
+       "model": "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+       "run": 2,
+       "seconds": 0.42,
+       "tiers": [],
+       "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+      },
+      {
+       "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+       "run": 2,
+       "seconds": 0.06,
+       "tiers": [],
+       "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+      },
+      {
+       "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+       "run": 2,
+       "seconds": 0.01,
+       "tiers": [],
+       "error": "APIStatusError: Error code: 410"
+      }
+     ]
+    },
+    {
+     "file": "ev2951_2.jpg",
+     "src": "https://psoriasisg2c.com/wp-content/uploads/2026/09/GENE2CLINIC_24_00038-scaled.jpg",
+     "page": "https://psoriasisg2c.com/",
+     "heading": null,
+     "reads": [
+      {
+       "model": "haiku",
+       "run": 1,
+       "seconds": 0.43,
+       "tiers": [],
+       "error": null
+      },
+      {
+       "model": "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+       "run": 1,
+       "seconds": 0.4,
+       "tiers": [],
+       "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+      },
+      {
+       "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+       "run": 1,
+       "seconds": 0.09,
+       "tiers": [],
+       "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+      },
+      {
+       "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+       "run": 1,
+       "seconds": 0.02,
+       "tiers": [],
+       "error": "APIStatusError: Error code: 410"
+      },
+      {
+       "model": "haiku",
+       "run": 2,
+       "seconds": 0.61,
+       "tiers": [],
+       "error": null
+      },
+      {
+       "model": "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+       "run": 2,
+       "seconds": 1.21,
+       "tiers": [],
+       "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+      },
+      {
+       "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+       "run": 2,
+       "seconds": 0.08,
+       "tiers": [],
+       "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+      },
+      {
+       "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+       "run": 2,
+       "seconds": 0.02,
+       "tiers": [],
+       "error": "APIStatusError: Error code: 410"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2949,
+   "name": "8th World Psoriasis & Psoriatic Arthritis Conference",
+   "stored": [
+    "Health Care Professionals (Prescribers) \u00b7 Early fee = 8400.0 SEK",
+    "Health Care Professionals (Prescribers) \u00b7 Regular fee = 10500.0 SEK",
+    "Health Care Professionals (Prescribers) \u00b7 Late fee / Onsite = 13000.0 SEK",
+    "Health Care Professional (Non-Prescribers) \u00b7 Early fee = 6800.0 SEK",
+    "Health Care Professional (Non-Prescribers) \u00b7 Regular fee = 9000.0 SEK",
+    "Health Care Professional (Non-Prescribers) \u00b7 Late fee / Onsite = 11300.0 SEK",
+    "Student \u00b7 Early fee = 4000.0 SEK",
+    "Student \u00b7 Regular fee = 4800.0 SEK",
+    "Student \u00b7 Late fee / Onsite = 4800.0 SEK",
+    "Non-Clinical Attendees \u00b7 Early fee = 6800.0 SEK",
+    "Non-Clinical Attendees \u00b7 Regular fee = 9000.0 SEK",
+    "Non-Clinical Attendees \u00b7 Late fee / Onsite = 11300.0 SEK"
+   ],
+   "pictures": []
+  },
+  {
+   "id": 4343,
+   "name": "Virtual Town Hall Meeting with Dr Sheuli Porkess",
+   "stored": [],
+   "pictures": []
+  },
+  {
+   "id": 2869,
+   "name": "FUSIC/FAMUS Course, 8 & 9 April 2027, Doncaster",
+   "stored": [
+    "Cost \u00b7 per day Or = 300.0 GBP",
+    "Cost \u00b7 attending both days = 500.0 GBP"
+   ],
+   "pictures": [
+    {
+     "file": "ev2869_1.jpg",
+     "src": "https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg",
+     "page": "https://www.acutemedicine.org.uk/sam-events/fusic-famus-course-8-9-april-2027-doncaster/",
+     "heading": "Cost:",
+     "reads": [
+      {
+       "model": "haiku",
+       "run": 1,
+       "seconds": 0.45,
+       "tiers": [],
+       "error": null
+      },
+      {
+       "model": "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+       "run": 1,
+       "seconds": 0.22,
+       "tiers": [],
+       "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+      },
+      {
+       "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+       "run": 1,
+       "seconds": 0.05,
+       "tiers": [],
+       "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+      },
+      {
+       "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+       "run": 1,
+       "seconds": 0.02,
+       "tiers": [],
+       "error": "APIStatusError: Error code: 410"
+      },
+      {
+       "model": "haiku",
+       "run": 2,
+       "seconds": 0.37,
+       "tiers": [],
+       "error": null
+      },
+      {
+       "model": "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+       "run": 2,
+       "seconds": 0.22,
+       "tiers": [],
+       "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+      },
+      {
+       "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+       "run": 2,
+       "seconds": 0.06,
+       "tiers": [],
+       "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+      },
+      {
+       "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+       "run": 2,
+       "seconds": 0.01,
+       "tiers": [],
+       "error": "APIStatusError: Error code: 410"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4400,
+   "name": "16th Ultrasound in Acute Care, 29 & 30 April 2027, Manchester",
+   "stored": [],
+   "pictures": []
+  },
+  {
+   "id": 4401,
+   "name": "23rd Annual Critical Care Symposium, 29 & 30 April 2027, Manchester",
+   "stored": [],
+   "pictures": []
+  },
+  {
+   "id": 0,
+   "name": "extra fee pages",
+   "stored": [],
+   "pictures": []
+  }
+ ],
+ "calls": [
+  {
+   "event": "2951:ev2951_1.jpg",
+   "step": "picture",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.4,
+   "tokens_in": 1035,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": "2951:ev2951_1.jpg",
+   "step": "picture",
+   "model": "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.39,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": "2951:ev2951_1.jpg",
+   "step": "picture",
+   "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "seconds": 0.08,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": "2951:ev2951_1.jpg",
+   "step": "picture",
+   "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+   "run": 1,
+   "served_by": "mistralai/mistral-large-4-1t-a52b",
+   "seconds": 0.01,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "APIStatusError: Error code: 410"
+  },
+  {
+   "event": "2951:ev2951_1.jpg",
+   "step": "picture",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.4,
+   "tokens_in": 1035,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": "2951:ev2951_1.jpg",
+   "step": "picture",
+   "model": "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.42,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": "2951:ev2951_1.jpg",
+   "step": "picture",
+   "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "seconds": 0.06,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": "2951:ev2951_1.jpg",
+   "step": "picture",
+   "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+   "run": 2,
+   "served_by": "mistralai/mistral-large-4-1t-a52b",
+   "seconds": 0.01,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "APIStatusError: Error code: 410"
+  },
+  {
+   "event": "2951:ev2951_2.jpg",
+   "step": "picture",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.43,
+   "tokens_in": 5651,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": "2951:ev2951_2.jpg",
+   "step": "picture",
+   "model": "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.4,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": "2951:ev2951_2.jpg",
+   "step": "picture",
+   "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "seconds": 0.09,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": "2951:ev2951_2.jpg",
+   "step": "picture",
+   "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+   "run": 1,
+   "served_by": "mistralai/mistral-large-4-1t-a52b",
+   "seconds": 0.02,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "APIStatusError: Error code: 410"
+  },
+  {
+   "event": "2951:ev2951_2.jpg",
+   "step": "picture",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.6,
+   "tokens_in": 5651,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": "2951:ev2951_2.jpg",
+   "step": "picture",
+   "model": "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 1.21,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": "2951:ev2951_2.jpg",
+   "step": "picture",
+   "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "seconds": 0.08,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": "2951:ev2951_2.jpg",
+   "step": "picture",
+   "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+   "run": 2,
+   "served_by": "mistralai/mistral-large-4-1t-a52b",
+   "seconds": 0.02,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "APIStatusError: Error code: 410"
+  },
+  {
+   "event": "2869:ev2869_1.jpg",
+   "step": "picture",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.45,
+   "tokens_in": 1057,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": "2869:ev2869_1.jpg",
+   "step": "picture",
+   "model": "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.22,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": "2869:ev2869_1.jpg",
+   "step": "picture",
+   "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "seconds": 0.05,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": "2869:ev2869_1.jpg",
+   "step": "picture",
+   "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+   "run": 1,
+   "served_by": "mistralai/mistral-large-4-1t-a52b",
+   "seconds": 0.02,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "APIStatusError: Error code: 410"
+  },
+  {
+   "event": "2869:ev2869_1.jpg",
+   "step": "picture",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.37,
+   "tokens_in": 1057,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": "2869:ev2869_1.jpg",
+   "step": "picture",
+   "model": "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.22,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": "2869:ev2869_1.jpg",
+   "step": "picture",
+   "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "seconds": 0.06,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": "2869:ev2869_1.jpg",
+   "step": "picture",
+   "model": "nvidia:mistralai/mistral-large-4-1t-a52b",
+   "run": 2,
+   "served_by": "mistralai/mistral-large-4-1t-a52b",
+   "seconds": 0.01,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "APIStatusError: Error code: 410"
+  }
+ ]
+}

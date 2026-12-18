@@ -1,0 +1,57 @@
+vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+vision: no tiers extracted from data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEA8ADwAAD/4RGyRXhpZgAATU0AKgAAAAgABAEPAAIAAAAGAAAISgEQAAIAAAAOAAAIUIdpAAQAAAABA
+vision: API call failed on 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+vision: no tiers extracted from data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEA8ADwAAD/4RGyRXhpZgAATU0AKgAAAAgABAEPAAIAAAAGAAAISgEQAAIAAAAOAAAIUIdpAAQAAAABA
+llm_client: model 'mistralai/mistral-large-4-1t-a52b' is gone (Error code: 410); advancing to '<chain exhausted>'
+vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+vision: no tiers extracted from data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEA8ADwAAD/4RGyRXhpZgAATU0AKgAAAAgABAEPAAIAAAAGAAAISgEQAAIAAAAOAAAIUIdpAAQAAAABA
+vision: API call failed on 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+vision: no tiers extracted from data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEA8ADwAAD/4RGyRXhpZgAATU0AKgAAAAgABAEPAAIAAAAGAAAISgEQAAIAAAAOAAAIUIdpAAQAAAABA
+llm_client: model 'mistralai/mistral-large-4-1t-a52b' is gone (Error code: 410); advancing to '<chain exhausted>'
+vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+vision: no tiers extracted from data:image/jpeg;base64,/9j/4QAC/+EAAv/bAIQAAwICAwICAwMDAwQDAwQFCAUFBAQFCgcHBggMCgwMCwoLCw0OEhANDhEOCwsQFhARExQVFRUMDxcYF
+vision: API call failed on 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+vision: no tiers extracted from data:image/jpeg;base64,/9j/4QAC/+EAAv/bAIQAAwICAwICAwMDAwQDAwQFCAUFBAQFCgcHBggMCgwMCwoLCw0OEhANDhEOCwsQFhARExQVFRUMDxcYF
+llm_client: model 'mistralai/mistral-large-4-1t-a52b' is gone (Error code: 410); advancing to '<chain exhausted>'
+vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+vision: no tiers extracted from data:image/jpeg;base64,/9j/4QAC/+EAAv/bAIQAAwICAwICAwMDAwQDAwQFCAUFBAQFCgcHBggMCgwMCwoLCw0OEhANDhEOCwsQFhARExQVFRUMDxcYF
+vision: API call failed on 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+vision: no tiers extracted from data:image/jpeg;base64,/9j/4QAC/+EAAv/bAIQAAwICAwICAwMDAwQDAwQFCAUFBAQFCgcHBggMCgwMCwoLCw0OEhANDhEOCwsQFhARExQVFRUMDxcYF
+llm_client: model 'mistralai/mistral-large-4-1t-a52b' is gone (Error code: 410); advancing to '<chain exhausted>'
+vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+vision: no tiers extracted from data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmK
+vision: API call failed on 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+vision: no tiers extracted from data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmK
+llm_client: model 'mistralai/mistral-large-4-1t-a52b' is gone (Error code: 410); advancing to '<chain exhausted>'
+vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+vision: no tiers extracted from data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmK
+vision: API call failed on 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+vision: no tiers extracted from data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAYGBgYHBgcICAcKCwoLCg8ODAwODxYQERAREBYiFRkVFRkVIh4kHhweJB42KiYmK
+llm_client: model 'mistralai/mistral-large-4-1t-a52b' is gone (Error code: 410); advancing to '<chain exhausted>'
+[2951] ev2951_1.jpg from https://psoriasisg2c.com/ (25942 bytes)
+   haiku                                         run 1: 0 prices []
+   nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b run 1: 0 prices ['InternalServerError: Error code: 503 - content safety screening is temporarily unavailable']
+   nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning run 1: 0 prices ['InternalServerError: Error code: 503 - content safety screening is temporarily unavailable']
+   nvidia:mistralai/mistral-large-4-1t-a52b      run 1: 0 prices ['APIStatusError: Error code: 410']
+   haiku                                         run 2: 0 prices []
+   nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b run 2: 0 prices ['InternalServerError: Error code: 503 - content safety screening is temporarily unavailable']
+   nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning run 2: 0 prices ['InternalServerError: Error code: 503 - content safety screening is temporarily unavailable']
+   nvidia:mistralai/mistral-large-4-1t-a52b      run 2: 0 prices ['APIStatusError: Error code: 410']
+[2951] ev2951_2.jpg from https://psoriasisg2c.com/ (596326 bytes)
+   haiku                                         run 1: 0 prices []
+   nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b run 1: 0 prices ['InternalServerError: Error code: 503 - content safety screening is temporarily unavailable']
+   nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning run 1: 0 prices ['InternalServerError: Error code: 503 - content safety screening is temporarily unavailable']
+   nvidia:mistralai/mistral-large-4-1t-a52b      run 1: 0 prices ['APIStatusError: Error code: 410']
+   haiku                                         run 2: 0 prices []
+   nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b run 2: 0 prices ['InternalServerError: Error code: 503 - content safety screening is temporarily unavailable']
+   nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning run 2: 0 prices ['InternalServerError: Error code: 503 - content safety screening is temporarily unavailable']
+   nvidia:mistralai/mistral-large-4-1t-a52b      run 2: 0 prices ['APIStatusError: Error code: 410']
+[2869] ev2869_1.jpg from https://www.acutemedicine.org.uk/sam-events/fusic-famus-course-8-9-april-2027-doncaster/ (17119 bytes)
+   haiku                                         run 1: 0 prices []
+   nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b run 1: 0 prices ['InternalServerError: Error code: 503 - content safety screening is temporarily unavailable']
+   nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning run 1: 0 prices ['InternalServerError: Error code: 503 - content safety screening is temporarily unavailable']
+   nvidia:mistralai/mistral-large-4-1t-a52b      run 1: 0 prices ['APIStatusError: Error code: 410']
+   haiku                                         run 2: 0 prices []
+   nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b run 2: 0 prices ['InternalServerError: Error code: 503 - content safety screening is temporarily unavailable']
+   nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning run 2: 0 prices ['InternalServerError: Error code: 503 - content safety screening is temporarily unavailable']
+   nvidia:mistralai/mistral-large-4-1t-a52b      run 2: 0 prices ['APIStatusError: Error code: 410']
