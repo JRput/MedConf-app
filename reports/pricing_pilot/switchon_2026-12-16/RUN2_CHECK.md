@@ -32,7 +32,7 @@ No AI rate-limit errors. The "AI found fewer" guard (map_ai_fewer) fired once: R
 |---|---|---|---|---|---|---|
 | 3610, 4250, 4408 | ERS | Airway diseases; Optimising patients; Who is fit for surgery | "Fees · Free" €0 | only "€10 for non-members" €10 | "Free for ERS members / €10 for non-members" | **partly wrong**: the free member price is gone, so the site now shows only €10 |
 | 4351 | SAM | SAM Ultrasound Course, 5 May 2027, Liverpool | SAM Members £100, non-SAM members £200 | only "SAM Members" £200 | £100 SAM Members, £200 non-SAM members | **wrong**: £100 lost and £200 given the members' label |
-| 6062 | RCPE | Liver for the Generalist | none | 5 rows: £95 member, £95 AHP, £45 retired, £0 LMIC fellow, £0 student | also shows Standard Fee £145 | right, but the £145 standard fee is missing |
+| 6062 | RCPE | Liver for the Generalist | none | 6 rows: Standard Fee £145, £95 member, £95 AHP, £45 retired, £0 LMIC fellow, £0 student | the same 6 | right (corrected 18 Dec: the £145 row was stored; my listing showed only the first 5 rows) |
 | 4311 | BSH | ST3 Mini Induction Workshop | Delegate £0 | Member £0, Non-Member £0 | Delegate £0.00 | amounts right; the member split is invented |
 | 4511 | BSH | Exercise Immunology in CLL | Delegate £0 | "Delegate · Delegate" £0 | Delegate £0.00 | right (label only) |
 | 6007 | BSH | IMT Day London 2027 | £40 / £80 | same amounts, new labels | £40 members, £80 non-members | right |
@@ -54,6 +54,6 @@ The 8 changes from run 1 are still as they were (see RUN1_CHECK.md).
 
 1. **ERS (live):** 3 webinars now show "€10 for non-members" only, and the free member price is gone. The free-label check drops the wrong row instead of keeping it at €0. A fix would keep "Free for ERS members" at €0 rather than drop it. Rows replaced in this run are in quarantine for 30 days.
 2. **SAM 4351 (live, wrong):** this shows SAM Members at £200. The page says £100 for members and £200 for non-members. The previous rows are in quarantine (2 rows) and can be restored.
-3. **RCPE 6062:** the standard fee of £145 is missing. The other 5 rows are right.
+3. RCPE 6062: corrected 18 Dec. All 6 rows, including the £145 standard fee, are stored and right. My first version wrongly said £145 was missing.
 4. **RCEM: 18 held label-only changes.** Suggest rejecting.
 5. **ESMO 42/48 and EANM 23/23 incomplete again** (stored kept, so nothing is lost).
