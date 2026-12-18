@@ -865,6 +865,16 @@ def analyse(report: Dict[str, Any], rec: Recorder, hooks: RunHooks, baseline: Di
                                          "title": rec.title_of(cid), "field": q.get("field"), "old": _clip(q.get("old_value")),
                                          "new": _clip(written), "proposed": _clip(proposed), "detail": detail,
                                          "evidence": _clip(evidence_of.get((cid, q.get("field"))), 200)})
+        elif q["table_name"] == "pricing_tiers" and (isinstance(q.get("old_value"), list) or q.get("field") == "pricing_tiers"):
+            # the mass-change brake held a whole price set (old_value = the stored set, new_value.proposed = the new set)
+            old = q.get("old_value") if isinstance(q.get("old_value"), list) else []
+            prop = (nv or {}).get("proposed") if isinstance(nv, dict) else None
+            r["pricing_tiers"]["set_held_by_brake"] += 1
+            _add_example(r["examples"], {"table": "pricing_tiers", "category": "set_held_by_brake", "conference_id": cid,
+                                         "title": rec.title_of(cid), "field": "tier set",
+                                         "old": _clip([_tier_view(t) for t in old if isinstance(t, dict)]),
+                                         "new": _clip([_tier_view(t) for t in (prop or []) if isinstance(t, dict)]),
+                                         "detail": code})
         elif q["table_name"] == "pricing_tiers":
             old = q.get("old_value")
             tier = old if isinstance(old, dict) else (nv if isinstance(nv, dict) else {})
@@ -1209,6 +1219,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--production-schema", action="store_true",
                     help="do NOT assume migration 20261208000000 is applied (default: assume it is, as at trial time; the "
                          "report still lists what production has today)")
+    ap.add_argument("--no-brake", action="store_true",
+                    help="dry run: the mass-change brake holds nothing, so every change the run would propose is shown "
+                         "(nothing is written either way)")
     args = ap.parse_args(argv)
     try:
         ids = [int(x) for x in args.sources.split(",") if x.strip()]
@@ -1231,6 +1244,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         data_contract.validate_switch()
         import database
         import scraper
+        if args.no_brake:
+            patches.set(database, "BRAKE_MIN_ROWS", 10 ** 9)   # nothing is ever "more than the limit": no change held
         rec_client = install_recording(database, patches)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         database.set_run_id(f"preflight-{stamp}")
@@ -1242,6 +1257,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                             f"(installed: {rec_client.base.transport_guarded}) + RecordingClient (writes recorded, never sent)."),
             "assumed_migration_probes": assumed,
             "env": {k: os.environ.get(k) for k in ("DATA_CONTRACT_SOURCES", "AI_CALLS_RECHECK", "DESCRIPTION_AT_SCRAPE")},
+            "brake": "off (--no-brake)" if args.no_brake else "on",
         }
         for sid in ids:
             print(f"[preflight] source {sid} ...", flush=True)

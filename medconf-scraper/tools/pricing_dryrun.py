@@ -154,7 +154,7 @@ def main(argv: List[str] | None = None) -> int:
         print(f"{var}={os.environ[var]!r}")
 
     from tools import contract_preflight
-    pf_args = ["--sources", args.sources, "--no-descriptions", "--out", str(prefix)]
+    pf_args = ["--sources", args.sources, "--no-descriptions", "--no-brake", "--out", str(prefix)]
     if args.max_rows_per_source:
         pf_args += ["--max-rows-per-source", str(args.max_rows_per_source)]
     if args.limit_seconds_per_source:
