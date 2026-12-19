@@ -2,11 +2,11 @@
  "mode": "ids",
  "reads_done": 12,
  "reads_planned": 12,
- "usd_total": 0.0,
- "api_calls": 0,
- "tokens_in": 0,
- "tokens_out": 0,
- "web_searches": 0,
- "web_fetches": 0,
+ "usd_total": 0.1185,
+ "api_calls": 15,
+ "tokens_in": 693758,
+ "tokens_out": 58250,
+ "web_searches": 2,
+ "web_fetches": 23,
  "stopped": ""
 }
