@@ -841,7 +841,7 @@ def test_test_maps_cover_the_48_and_never_reach_the_nightly_scrape():
     assert len(TEST_SOURCES) == 48 == len(set(TEST_SOURCES)) == len(TEST_MAPS)
     assert all(m is not None and m.ai for sid, m in TEST_MAPS.items() if sid not in (59, 37, 51, 21, 29, 26, 2, 52, 24))
     # the live table is unchanged by the test table
-    assert set(MAPS) == {17, 86, 21, 30, 41, 26, 60, 51, 122, 66, 58, 74, 7}
+    assert set(MAPS) == {17, 86, 21, 30, 41, 26, 60, 51, 122, 66, 58, 74, 7, 50}
     wf = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github/workflows/pricing-test-48.yml").read_text())
     ran = [int(x) for g in wf["jobs"]["sheets"]["strategy"]["matrix"]["include"] for x in g["sources"].split()]
     assert sorted(ran + list(RUNNER_BLOCKED)) == sorted(TEST_SOURCES)
@@ -964,3 +964,129 @@ def test_amount_first_pairs_on_one_line_keep_their_own_labels():
     # a normal labelled line is untouched
     assert P._amount_first_lines("Delegate: £275\nStudent: £100") == "Delegate: £275\nStudent: £100"
     assert P._amount_first_lines("Members £100 | see website") == "Members £100 | see website"
+
+
+# ---- plain price tables with no fee heading (RCEM 18 Dec: Boxset Member | Non-member columns, merged first column,
+# '| | Both days' heading; the step fell through to the AI reader, which baked amounts / 'standard' into labels) ----
+_RCEM = _PF.parent
+
+
+def _rcem_read(name):
+    from extractors.pricing_maps_test import TEST_MAPS
+    from extractors.pricing_step import NOT_FOUND
+    res = read_prices(TEST_MAPS[7], (_RCEM / f"rcem_{name}_2026-12-18.html").read_text(), "https://rcem.ac.uk/e/",
+                      fetch=lambda u: NOT_FOUND)
+    return res, [(t["tier_label"], t["price_gbp"], t["currency"]) for t in res.tiers]
+
+
+def test_plain_table_member_and_non_member_columns_each_keep_their_price():
+    res, got = _rcem_read("boxset")
+    assert res.complete and not any(t.get("_from_ai") for t in res.tiers)
+    assert got == [
+        ("Associate specialist / specialist / consultant · Member", 725.0, "GBP"),
+        ("Associate specialist / specialist / consultant · Non-member", 975.0, "GBP"),
+        ("Resident doctor / specialty doctor / ACP / tACP / nurse / allied health professional · Member", 650.0, "GBP"),
+        ("Resident doctor / specialty doctor / ACP / tACP / nurse / allied health professional · Non-member", 900.0, "GBP"),
+        ("Student / foundation doctor / retired clinician · Member", 215.0, "GBP"),
+        ("Student / foundation doctor / retired clinician · Non-member", 465.0, "GBP"),
+        ("LMIC · Member all grades except student / retired", 120.0, "GBP"),
+        ("LMIC · Member student / retired", 60.0, "GBP"),
+    ]
+
+
+def test_plain_table_merged_first_column_and_column_heading_stay_in_the_label():
+    _res, emsas = _rcem_read("emsas_conf")
+    assert emsas[0] == ("Virtual fees full conference · Non-member all grades except student / retired", 480.0, "GBP")
+    assert emsas[3] == ("Virtual fees full conference · Member student / retired", 190.0, "GBP")
+    _res, cam = _rcem_read("cambridge_trauma")
+    assert cam == [("Non-member all grades except student / retired · Both days", 470.0, "GBP"),
+                   ("Non-member student / retired · Both days", 420.0, "GBP"),
+                   ("Member all grades except student / retired · Both days", 230.0, "GBP"),
+                   ("Member student / retired · Both days", 180.0, "GBP")]
+
+
+def test_plain_two_column_table_labels_are_the_page_words():
+    _res, got = _rcem_read("airx")
+    assert got == [("Non-member all grades except student / retired", 240.0, "GBP"),
+                   ("Non-member student / retired", 215.0, "GBP"),
+                   ("Member all grades except student / retired", 120.0, "GBP"),
+                   ("Member student / retired", 95.0, "GBP")]
+
+
+@pytest.mark.parametrize("name", ["airx", "boxset", "cambridge_trauma", "emsas_conf", "greened", "obstetric", "transition"])
+def test_plain_table_prices_pass_the_contract(name):
+    import collections
+    import data_contract as dc
+    import scraper
+    res, _got = _rcem_read(name)
+    row = {"conference_name": "RCEM event", "source_url": "https://rcem.ac.uk/e/", "start_date": "2027-02-24",
+           "source_id": 7}
+    corpus = scraper._captured_corpus(res.pages, row, ["https://rcem.ac.uk/e/"])
+    v = dc.check_tiers(res.tiers, row, dc.ContractContext(source_id=7, writer="scraper", corpus=corpus))
+    assert res.tiers and len(v.kept) == len(res.tiers), collections.Counter(c for _t, c, _d in v.rejected)
+
+
+@pytest.mark.parametrize("table,why", [
+    ("<tr><td>Delegate</td><td>£100</td><td>£150</td></tr>", "two prices, no column names"),
+    ("<tr><th></th><th>Member</th></tr><tr><td>Non-member delegate</td><td>£100</td></tr>", "member column, non-member row"),
+    ("<tr><td>Delegate</td><td>£100 + VAT</td></tr>", "ex-VAT price"),
+    ("<tr><td>Delegate</td><td>Book by May for £100</td></tr>", "amount inside prose"),
+    ("<tr><td></td><td>£100</td></tr>", "unlabelled price"),
+])
+def test_plain_table_a_price_it_cannot_label_leaves_the_table_alone(table, why):
+    from extractors.pricing_step import _plain_price_tables
+    from extractors.pricing_maps_test import TEST_MAPS
+    assert _plain_price_tables(f"<table>{table}</table>", TEST_MAPS[7]) == [], why
+
+
+def test_plain_tables_refused_when_a_hidden_tab_holds_another_price_table():
+    """RSM 18 Dec: the 'Non - Member' tab is hidden until clicked; reading only the visible member table (£0) would
+    look complete and lose every paid non-member rate."""
+    from extractors.pricing_maps_test import TEST_MAPS
+    from extractors.pricing_step import NOT_FOUND
+    page = ("<main><section class='o-tabs__tab'><h3>Member</h3><table>"
+            "<tr><td>RSM Fellow</td><td>£0</td></tr><tr><td>RSM Resident Doctor</td><td>£0</td></tr></table></section>"
+            "<section class='o-tabs__tab' hidden='hidden'><h3>Non - Member</h3><table>"
+            "<tr><td>Resident Doctor</td><td>£55</td></tr><tr><td>London School of Paediatrics</td><td>£45</td></tr>"
+            "</table></section></main>")
+    res = read_prices(TEST_MAPS[3], page, "https://www.rsm.ac.uk/events/x/", fetch=lambda u: NOT_FOUND)
+    assert not any(t["price_gbp"] == 0 and not t.get("_from_ai") for t in res.tiers)
+
+
+def test_plain_tables_refused_when_one_label_has_two_prices():
+    """EADV 18 Dec: in-person, virtual and one-day tables under one heading -> 'EADV Member · EARLY BIRD' at 3 prices."""
+    from extractors.pricing_step import _plain_price_tables
+    from extractors.pricing_maps_test import TEST_MAPS
+    t = ("<table><tr><th>CATEGORIES</th><th>EARLY BIRD</th></tr><tr><td>EADV Member</td><td>€465</td></tr></table>"
+         "<table><tr><th>CATEGORIES</th><th>EARLY BIRD</th></tr><tr><td>EADV Member</td><td>€225</td></tr></table>")
+    assert _plain_price_tables(t, TEST_MAPS[81]) == []
+
+
+def test_ai_rows_beyond_what_the_page_prints_are_not_used(monkeypatch):
+    """BSH 4311, 18 Dec 2026: the page prints 'Delegate £0.00 per Attendee' once; the AI made it a member AND a
+    non-member row. More rows at an amount than the page prints = made-up rows: the read is not used, stored kept"""
+    from extractors import pricing_step as P
+    from extractors.pricing_maps import MAPS
+    page = (_PF / "58" / "4311_st3_induction_event_render.html").read_text()
+    answer = ('{"tiers": [{"label": "Delegate · Member · Standard", "amount_text": "£0.00"},'
+              '{"label": "Delegate · Non-Member · Standard", "amount_text": "£0.00"}]}')
+    monkeypatch.setattr(P, "_AI", [lambda prompt: answer])
+    res = read_prices(MAPS[58], page, "https://b-s-h.org.uk/events/st3-mini-induction/", fetch=lambda u: P.NOT_FOUND)
+    assert res.tiers == [] and not res.complete
+    assert any("more rows than the page prints" in n for n in res.notes)
+    one = '{"tiers": [{"label": "Delegate", "amount_text": "£0.00"}]}'
+    monkeypatch.setattr(P, "_AI", [lambda prompt: one])
+    res = read_prices(MAPS[58], page, "https://b-s-h.org.uk/events/st3-mini-induction/", fetch=lambda u: P.NOT_FOUND)
+    assert [(t["tier_label"], t["price_gbp"]) for t in res.tiers] == [("Delegate", 0.0)]
+
+
+def test_rcem_map_labels_match_rcem_own_reader_word_for_word():
+    """Flag review 18 Dec: before RCEM moves to the new reader, its labels must be the ones RCEM's own reader stores
+    (no 'Fees ·' heading prefix on the obstetric page)."""
+    from extractors.pricing_maps import MAPS
+    from extractors.pricing_step import NOT_FOUND
+    res = read_prices(MAPS[7], (_RCEM / "rcem_obstetric_2026-12-18.html").read_text(), "https://rcem.ac.uk/e/",
+                      fetch=lambda u: NOT_FOUND)
+    assert [(t["tier_label"], t["price_gbp"]) for t in res.tiers] == [
+        ("Non-member all grades except student / retired", 240.0), ("Non-member student / retired", 215.0),
+        ("Member all grades except student / retired", 140.0), ("Member student / retired", 95.0)]

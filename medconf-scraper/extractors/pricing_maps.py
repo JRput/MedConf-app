@@ -15,8 +15,12 @@ PILOT_IDS = (17, 86, 21, 30, 41, 26)      # ESMO, EURETINA, ESGO congress, RCPE,
 # ACCURACY.md on the test branch). The maps are the ones that test used (extractors/pricing_maps_test.py).
 TESTED_IDS = (60, 51, 122, 66, 58, 74, 7)  # ERS, EANM, BASL, BAPRAS, BSH, SAM, RCEM (On-Demand)
 
+# 18 Dec 2026 (Rai handed the switch-on decisions to the pricing work): read compare-only first. A source here is
+# switched on (PRICING_MAP_SOURCES) after a read-only live check with no wrong price and 2 clean compare-only nights.
+COMPARE_IDS = (50,)                        # EAU (plain member / non-member tables, 9 of 10 right on 18 Dec)
+
 MAPS = {sid: _DRAFT[sid] for sid in PILOT_IDS}
-MAPS.update({sid: _TESTED[sid] for sid in TESTED_IDS})
+MAPS.update({sid: _TESTED[sid] for sid in TESTED_IDS + COMPARE_IDS})
 
 
 def map_for(source_id, extractor=None):

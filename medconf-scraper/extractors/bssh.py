@@ -473,7 +473,12 @@ def matrix_tiers(html: str, *, section_default: str = "Registration", currency: 
     table has no £ cells. The shared parse_pricing_tables keeps only the LAST column for
     non-timeframe headers, which silently drops the full-meeting rates."""
     tiers: List[Dict[str, Any]] = []
-    for tm in re.finditer(r"(?is)<table[^>]*>(.*?)</table>", html or ""):
+    tables = list(re.finditer(r"(?is)<table[^>]*>(.*?)</table>", html or ""))
+    priced = [t for t in tables if re.search(r"£\s*\d", t.group(1))]
+    prev_end = 0
+    for tm in tables:
+        caption = _table_caption((html or "")[prev_end:tm.start()]) if len(priced) > 1 else ""
+        prev_end = tm.end()
         rows = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", tm.group(1))
         grid = []
         for r in rows:
@@ -487,6 +492,8 @@ def matrix_tiers(html: str, *, section_default: str = "Registration", currency: 
         section = section_default
         if header and re.search(r"(?i)rate|fee|registration|price|ticket", header[0] or ""):
             section = header[0].strip()
+        if caption:
+            section = caption if section == section_default else f"{caption} · {section}"
         for row in grid[1:]:
             if len(row) < 2 or not row[0]:
                 continue
@@ -499,6 +506,20 @@ def matrix_tiers(html: str, *, section_default: str = "Registration", currency: 
                 early = bool(re.search(r"(?i)early", f"{section} {col}"))
                 tiers.append(make_tier(label, price, currency=currency, early=early))
     return dedupe_tiers(tiers)
+
+
+def _table_caption(between_html: str) -> str:
+    """The line just above a fee table, when a page has several of them (18 Dec batch-1 check): 'Early bird registration
+    rates: Valid until 14th December' / 'Standard registration rates: ...' (3661) or 'Lectures and workshops (10-11 May
+    2027)' / 'Course package (10-12 May 2027): Course plus cadaveric ...' (3306). Without it the early and standard
+    tables gave the same labels at two prices and a repeat price vanished in the dedupe. Text after a colon is dropped;
+    a line over 70 characters is prose, not a caption."""
+    lines = [l.strip() for l in _text_lines(between_html).split("\n") if l.strip()]
+    for line in reversed(lines[-3:]):
+        cap = re.split(r":\s", line + " ", maxsplit=1)[0].strip(" :")
+        if cap and len(cap) <= 70 and not _price_of(cap) and not re.search(r"(?i)^(?:click|register|book)\b", cap):
+            return cap
+    return ""
 
 
 def find_registration_link(html: str, base_url: str) -> Optional[str]:
@@ -877,11 +898,19 @@ class BSSHExtractor(BaseExtractor):
                 tiers.append(make_tier(f"Pre-Congress Workshop · {current}", float(fm.group(1).replace(",", ""))))
 
         # Prose fees on course pages: "Early Bird Registration - £250 - Book before 1/9/26"
-        for line in body.split("\n"):
+        lines = body.split("\n")
+        for li, line in enumerate(lines):
             pm = re.match(r"(?i)^\s*((?:early[ -]bird\s+)?registration(?: fee)?)\s*[-:–]\s*£\s*([\d,]+(?:\.\d+)?)(.*)$", line)
             if not pm:
                 continue
             label = "Registration · Early bird" if re.search(r"(?i)early", pm.group(1)) else "Registration"
+            # 3661: "Lecture recordings only - Post event" / <one paragraph> / "Registration fee: £130 for delegates."
+            # - the fee is for the item named by the short heading line just above, not the meeting.
+            for prev in reversed(lines[max(0, li - 2):li]):
+                prev = prev.strip()
+                if prev and len(prev) <= 60 and not prev.endswith(".") and not _price_of(prev):
+                    label = f"{prev} · {label}"
+                    break
             deadline = None
             dm = re.search(r"(\d{1,2})/(\d{1,2})/(\d{2,4})", pm.group(3))
             if dm:

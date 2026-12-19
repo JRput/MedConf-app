@@ -408,7 +408,17 @@ class RCPSGExtractor(BaseExtractor):
                 const purchase = Array.from(document.querySelectorAll('.itc-info'))
                     .map(e => (e.textContent || '').replace(/\s+/g, ' ').trim())
                     .filter(t => /purchase now/i.test(t) && t.includes('\u00a3'));
-                return {blocks: out, purchase: purchase};
+                // A "Course fees" heading in the page body with one "Label: £X" paragraph per category
+                // (1360 PDC in Travel Medicine, 18 Dec: no fees tab, no register block).
+                const feeLines = [];
+                const feeH = Array.from(document.querySelectorAll('h2,h3,h4'))
+                    .find(h => /^(course\s+)?(fees?|costs?|prices?)\s*:?$/i.test((h.textContent || '').trim()));
+                for (let cur = feeH ? feeH.nextElementSibling : null, n = 0;
+                     cur && !/^H[1-4]$/.test(cur.tagName) && n < 10; cur = cur.nextElementSibling, n++) {
+                    const ps = cur.matches('p,li') ? [cur] : Array.from(cur.querySelectorAll('p,li'));
+                    for (const p of ps) feeLines.push((p.textContent || '').replace(/\s+/g, ' ').trim());
+                }
+                return {blocks: out, purchase: purchase, fee_lines: feeLines};
             }""") or {}
         except Exception as e:
             logger.warning(f"RCPSG: pricing extraction failed: {e}")
@@ -425,6 +435,24 @@ class RCPSGExtractor(BaseExtractor):
             tiers = self._parse_purchase_block(text)
             if tiers:
                 return tiers
+        return self._parse_fee_lines(blocks.get("fee_lines") or [])
+
+    # "Medically qualified participant: £1,370" - one category and one amount per paragraph under "Course fees"
+    _FEE_LINE_RE = re.compile(r"^([A-Za-z][A-Za-z ()/'\-]{1,60}?)\s*:\s*£\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*\.?$")
+
+    @classmethod
+    def _parse_fee_lines(cls, lines: List[str]) -> List[Dict[str, Any]]:
+        tiers: List[Dict[str, Any]] = []
+        for line in lines:
+            m = cls._FEE_LINE_RE.match(_clean_ws(line or ""))
+            if not m:
+                continue
+            label = m.group(1).strip()
+            if len(label.split()) > 6 or any(w.lower() in cls._LABEL_STOPWORDS for w in label.split()):
+                continue
+            tiers.append({"tier_label": label[:120], "price_gbp": float(m.group(2).replace(",", "")),
+                          "currency": "GBP", "is_early_bird": bool(re.search(r"early[- ]?bird", label, re.I)),
+                          "early_bird_deadline": None})
         return tiers
 
     # "All of this content for just £120"  (single price; member discounts are

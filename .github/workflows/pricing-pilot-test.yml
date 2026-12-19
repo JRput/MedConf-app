@@ -6,10 +6,17 @@ name: Pricing pilot test group
 # prices) is saved as in the nightly run (groups B, D, E and I), except that new descriptions are left to the nightly
 # run: DESCRIPTION_AT_SCRAPE is on in the nightly scrape step only (owner decision 2026-12-06, test_description_safety_net).
 #
-# Sources: 17 ESMO, 86 EURETINA, 21 ESGO congress, 30 RCPE, 41 FICM, 26 RCPath.
+# Default sources: 41 FICM, 26 RCPath. Any ids can be given; sources already switched on are refused (see the run step).
 # PRICING_MAP_SOURCES is pinned empty here, so this run can never switch the new way ON.
+# 18 Dec 2026 (Rai: test on demand instead of waiting for nightly runs): the `sources` input picks the ids; every id
+# given is read compare-only.
 on:
   workflow_dispatch:
+    inputs:
+      sources:
+        description: "Source ids, comma-separated (read compare-only; the old way keeps saving)"
+        required: false
+        default: "41,26"
 
 # Same queue as the nightly scrape: never run alongside it.
 concurrency:
@@ -18,7 +25,7 @@ concurrency:
 
 jobs:
   pricing-pilot:
-    name: Pricing pilot group (ESMO EURETINA ESGO RCPE FICM RCPath)
+    name: Pricing compare group (on demand)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -55,9 +62,18 @@ jobs:
           SCRAPER_TIMEOUT_MS: '30000'
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
           PRICING_MAP_SOURCES: ''
-          PRICING_COMPARE_SOURCES: '17,86,21,30,41,26'
+          PILOT_SOURCES: ${{ inputs.sources || '41,26' }}
+          LIVE_MAP_SOURCES: ${{ vars.PRICING_MAP_SOURCES }}
           QUARANTINE_DAYS: '90'
-        run: python main.py --run-now --sources "17,86,21,30,41,26"
+        run: |
+          # ids only (digits and commas): the input never reaches the shell as code
+          [[ "$PILOT_SOURCES" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "bad sources input: $PILOT_SOURCES"; exit 1; }
+          # a source the new way already saves for is never run here: with PRICING_MAP_SOURCES empty the old way would
+          # write its prices back over the new way's
+          for id in ${PILOT_SOURCES//,/ }; do
+            if [[ ",$LIVE_MAP_SOURCES," == *",$id,"* ]]; then echo "source $id is switched on (PRICING_MAP_SOURCES): not run here"; exit 1; fi
+          done
+          PRICING_COMPARE_SOURCES="$PILOT_SOURCES" python main.py --run-now --sources "$PILOT_SOURCES"
 
       - name: Upload scraper logs as build artifact
         if: always()

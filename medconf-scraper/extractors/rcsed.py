@@ -513,6 +513,17 @@ class RCSEdExtractor(BaseExtractor):
     # ------------------------------------------------------------------ #
     # Pricing — two on-page layouts + shared pricing_tables fallback
     # ------------------------------------------------------------------ #
+    # "£500.00 Course fee if registered for ... - please email to book this fee: <address>" (1528, 18 Dec): the booking
+    # instruction is not part of the category, and with it the label ran past 120 characters into the address.
+    _LABEL_INSTRUCTION_RE = re.compile(r"\s+[-\u2013\u2014]\s+(?=(?:please|email|e-mail|contact|call|book)\b).*$", re.I | re.S)
+    # FAQ line "How much will this course cost? £0.00 There is no charge to attend" (1512 Mentor Development, 18 Dec)
+    _FAQ_FREE_RE = re.compile(r"£\s*0(?:\.00)?(?![\d.,])[^£]*?\b(?:no\s+charge|free\s+of\s+charge|free)\b", re.I)
+
+    @classmethod
+    def _fee_label(cls, text: str) -> str:
+        text = re.sub(r"\s+", " ", _htmlmod.unescape(text)).strip()
+        return cls._LABEL_INSTRUCTION_RE.sub("", text).strip(" :-\u2013")
+
     def _extract_pricing(self, page: Page) -> List[Dict[str, Any]]:
         try:
             data = page.evaluate(r"""() => {
@@ -544,7 +555,7 @@ class RCSEdExtractor(BaseExtractor):
             price = self.parse_gbp(text)
             if price is None:
                 continue
-            label = re.split(r"£", text)[0].strip(" :-")
+            label = self._fee_label(re.split(r"£", text)[0])
             if not label:
                 continue
             tiers.append({"tier_label": label[:120], "price_gbp": price, "currency": "GBP",
@@ -561,7 +572,7 @@ class RCSEdExtractor(BaseExtractor):
                 price = self.parse_gbp(text)
                 if price is None:
                     continue
-                label = re.sub(r"£\s*[0-9,]+(?:\.[0-9]+)?", "", text).strip(" :-")
+                label = self._fee_label(re.sub(r"£\s*[0-9,]+(?:\.[0-9]+)?", "", text))
                 if not label:
                     label = "Standard"
                 tiers.append({"tier_label": label[:120], "price_gbp": price, "currency": "GBP",
@@ -592,14 +603,7 @@ class RCSEdExtractor(BaseExtractor):
                 }""") or ""
             except Exception:
                 faq_text = ""
-            m = re.search(r"From\s*£\s*([0-9,]+(?:\.[0-9]{2})?)", faq_text, re.I)
-            if m:
-                price = self.parse_gbp("£" + m.group(1))
-                if price is not None:
-                    tiers.append({"tier_label": "Course fee · From",
-                                  "price_gbp": price, "currency": "GBP",
-                                  "is_early_bird": False,
-                                  "early_bird_deadline": None})
+            tiers.extend(self._faq_tiers(faq_text))
 
         # Dedupe (label, price) — defends against responsive shadow copies
         seen = set()
@@ -611,6 +615,21 @@ class RCSEdExtractor(BaseExtractor):
             seen.add(key)
             deduped.append(t)
         return deduped
+
+    @classmethod
+    def _faq_tiers(cls, faq_text: str) -> List[Dict[str, Any]]:
+        """Layout C: the FAQ line is the only price on the page - "From £X", or "£0.00 There is no charge to attend"."""
+        m = re.search(r"From\s*£\s*([0-9,]+(?:\.[0-9]{2})?)", faq_text or "", re.I)
+        if m:
+            price = cls.parse_gbp("£" + m.group(1))
+            if price is None:
+                return []
+            return [{"tier_label": "Course fee · From", "price_gbp": price, "currency": "GBP",
+                     "is_early_bird": False, "early_bird_deadline": None}]
+        if cls._FAQ_FREE_RE.search(faq_text or ""):
+            return [{"tier_label": "Course fee · No charge to attend", "price_gbp": 0.0, "currency": "GBP",
+                     "is_early_bird": False, "early_bird_deadline": None}]
+        return []
 
     # ------------------------------------------------------------------ #
     # Description + specialty (LLM, small prompt, heuristic fallback)

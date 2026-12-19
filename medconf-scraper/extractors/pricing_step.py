@@ -607,9 +607,36 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
                     "is_early_bird": bool(re.search(r"(?i)early", label)), "early_bird_deadline": dl,
                     "_from_ai": True})
     out, tidied = _ai_tidy(out)
+    over = _ai_amounts_overused(out, text)
+    if over:
+        # BSH 18 Dec: the page prints "Delegate £0.00" once; the AI made it "Delegate · Member" AND "Delegate ·
+        # Non-Member". More rows at an amount than the page prints it = rows the AI made up: the read is not used
+        res.notes.append(f"ai reader: {over} not used: more rows than the page prints that amount; stored prices kept")
+        return []
     res.notes.append(f"ai reader: {len(out)} price(s) kept, {dropped} dropped by the on-page checks"
                      + (f", {tidied} repeat(s) removed" if tidied else ""))
     return out
+
+
+def _ai_amounts_overused(tiers: List[dict], text: str) -> str:
+    """'' when every printed amount carries no more AI rows than the times the page prints it; else which amount.
+    A row at 0 for a label that says free (no printed £0) is not counted."""
+    import money
+    printed: Dict[tuple, int] = {}
+    for m in money.find_amounts(text or ""):
+        if m.high is None and m.currency:
+            key = (round(float(m.amount), 2), m.currency)
+            printed[key] = printed.get(key, 0) + 1
+    used: Dict[tuple, int] = {}
+    for t in tiers:
+        key = (round(float(t["price_gbp"]), 2), t["currency"])
+        if key[0] == 0 and key not in printed and _FREE_LABEL_RX.search(t["tier_label"]):
+            continue
+        used[key] = used.get(key, 0) + 1
+    for key, n in used.items():
+        if n > printed.get(key, 0):
+            return f"{n} rows at {key[1]} {key[0]:g} (printed {printed.get(key, 0)}x)"
+    return ""
 
 
 _VAT_RX = re.compile(r"(?i)^\s*\+\s*vat\b")
@@ -666,7 +693,141 @@ def _ai_tidy(tiers: List[dict]) -> Tuple[List[dict], int]:
     return out, removed
 
 
-def _raw(part: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
+_TD_RE = re.compile(r"(?is)<(t[dh])\b([^>]*)>(.*?)</\1\s*>")
+_SPAN_RE = {k: re.compile(rf"""(?i)\b{k}\s*=\s*["']?(\d+)""") for k in ("rowspan", "colspan")}
+_BLOCK_TAG_RE = re.compile(r"(?i)</?(?:p|div|br|li|h[1-6])\b[^>]*>")
+_EX_VAT_RE = re.compile(r"(?i)(?:\+|\bplus|\bexcl?\.?|\bex\b|\bexcluding)\s*(?:vat|tax)\b")
+_CAPTION_NOISE_RE = re.compile(r"(?i)\b(?:on[- ]demand|registration|fees?|rates?|prices?|costs?|tickets?|category|type)\b")
+
+
+def _table_grid(table_html: str) -> List[List[str]]:
+    """One <table> as rows of cell texts, rowspan / colspan copied into every slot they cover ('' = empty cell), so a
+    merged first column ("Virtual fees full conference" over 4 rows) stays beside each of its rows."""
+    from extractors.pricing_tables import _cell_text
+    grid: List[List[Optional[str]]] = []
+    for ri, row in enumerate(re.findall(r"(?is)<tr\b[^>]*>(.*?)</tr\s*>", table_html)):
+        while len(grid) <= ri:
+            grid.append([])
+        ci = 0
+        for _tag, attrs, body in _TD_RE.findall(row):
+            while ci < len(grid[ri]) and grid[ri][ci] is not None:
+                ci += 1
+            text = _cell_text(_BLOCK_TAG_RE.sub(" ", body))
+            spans = {}
+            for k, rx in _SPAN_RE.items():
+                m = rx.search(attrs)
+                spans[k] = max(1, min(int(m.group(1)), 50)) if m else 1
+            for r in range(spans["rowspan"]):
+                while len(grid) <= ri + r:
+                    grid.append([])
+                line = grid[ri + r]
+                for c in range(spans["colspan"]):
+                    while len(line) <= ci + c:
+                        line.append(None)
+                    line[ci + c] = text
+            ci += spans["colspan"]
+    return [[c or "" for c in r] for r in grid]
+
+
+def _tokens(text: str) -> set:
+    return set(re.findall(r"[a-z0-9]+", re.sub(r"non[\s-]+member", "nonmember", (text or "").lower())))
+
+
+def _grid_table_tiers(grid: List[List[str]], gid: str) -> Optional[List[dict]]:
+    """Tiers of one plain price table (rows of cell texts). Each price gets its row label (every non-price cell of the
+    row), its column heading when the row has several prices or the heading names something ("Both days"), and the
+    heading row's caption when it says more than "fees" ("LMIC On-demand fees" -> "LMIC"). A heading row between
+    priced rows starts a new block. None = a price this reader cannot label with certainty: the whole table is left
+    to the next reader (fail closed)."""
+    from extractors.pricing_tables import _cell_money
+    rows = [[re.sub(r"\s+", " ", c or "").strip() for c in r] for r in grid or []]
+    tiers: List[dict] = []
+    header: List[str] = []
+    for r in rows:
+        money_cells = {j: _cell_money(c, allow_zero=True) for j, c in enumerate(r) if c}
+        cols = [j for j, m in money_cells.items() if m is not None]
+        if not cols:
+            if any(re.search(r"\d", c) and re.search(r"[£€$]|\b(?:GBP|EUR|USD|CHF)\b", c) for c in r):
+                return None                                  # an amount inside prose: not a plain price table
+            if any(r):
+                header = r                                   # a heading row (for the rows below it)
+            continue
+        if any(_EX_VAT_RE.search(r[j]) for j in cols):
+            return None                                      # '+ VAT': MedConf shows the price including VAT
+        if any(money_cells[j].currency is None for j in cols):
+            return None                                      # never a price without its currency
+        label_cells: List[str] = []
+        for j, c in enumerate(r):
+            if j in cols or not c or c in label_cells:
+                continue
+            if header and j < len(header) and c == header[j]:
+                continue                                     # a rowspan heading copied down
+            label_cells.append(c)
+        row_label = " · ".join(label_cells)
+        caption = ""
+        if header and header[0] and 0 not in cols and header[0] not in label_cells:
+            caption = re.sub(r"\s+", " ", _CAPTION_NOISE_RE.sub(" ", header[0])).strip(" -–:·")
+        heads = [header[j] if header and j < len(header) else "" for j in cols]
+        if header and heads[0] == header[0] and 0 not in cols:
+            heads = [h if j != 0 else "" for h, j in zip(heads, cols)]
+        if len(cols) > 1 and (not all(heads) or len({h.lower() for h in heads}) != len(heads)):
+            return None                                      # two prices on a row and no column names to tell apart
+        for j, head in zip(cols, heads):
+            lt, ht = _tokens(row_label), _tokens(head)
+            if ("member" in ht and "nonmember" in lt) or ("nonmember" in ht and "member" in lt):
+                return None                                  # a Member column under a Non-member row (or reverse)
+            parts = [p for p in (caption, row_label) if p]
+            if head and not (ht and ht <= lt):
+                parts.append(head)
+            label = " · ".join(parts)[:160]
+            if not row_label and not head:
+                return None                                  # an unlabelled price
+            m = money_cells[j]
+            t = {"tier_label": label, "price_gbp": float(m.amount), "currency": m.currency,
+                 "is_early_bird": bool(re.search(r"(?i)\bearly\b", label)), "early_bird_deadline": None}
+            if len(cols) > 1:
+                t.update({"_grid_id": gid, "_grid_cols": len(cols), "_grid_row_label": row_label or label,
+                          "_grid_col_label": head})
+            tiers.append(t)
+    return tiers
+
+
+def _plain_tiers(html: str) -> List[dict]:
+    tiers: List[dict] = []
+    for no, m in enumerate(re.finditer(r"(?is)<table\b[^>]*>(.*?)</table\s*>", html or ""), 1):
+        got = _grid_table_tiers(_table_grid(m.group(1)), f"plain-table-{no}")
+        if got is None:
+            logger.info(f"  pricing step: plain table {no} has prices it cannot label; left to the next reader")
+            continue
+        tiers.extend(got)
+    return tiers
+
+
+def _plain_price_tables(html: str, pmap: PricingMap, whole: Optional[str] = None) -> List[dict]:
+    """Price tables with no fee-worded heading (RCEM: a bare 'Non-member all grades | £240' table; 'On-demand fees |
+    Member | Non-member'; a merged 'Virtual fees full conference' first column; a '| | Both days' heading row). Read
+    only on a page the map names as the fee page, and only when the shared table parser found nothing there.
+    `whole` = the page before hidden content was dropped. Fails closed for the whole page (the next reader decides):
+    - a hidden part holds price tables (RSM 18 Dec: the 'Non - Member' tab is hidden until clicked, so only the
+      member table, mostly £0, would be read and look complete);
+    - one label at two prices (EADV: in-person, virtual and one-day tables under one heading)."""
+    from extractors.pricing_tables import _finish_grids
+    base = whole if whole is not None else html
+    if len(_plain_tiers(base)) != len(_plain_tiers(_drop_hidden(base, keep_root=whole is None))):
+        logger.info("  pricing step: hidden parts of the page (tabs) hold price tables; plain tables not read")
+        return []
+    tiers = _plain_tiers(html)
+    seen: Dict[str, set] = {}
+    for t in tiers:
+        seen.setdefault(t["tier_label"].lower(), set()).add((t["price_gbp"], t["currency"]))
+    if any(len(v) > 1 for v in seen.values()):
+        logger.info("  pricing step: plain tables give one label two prices; plain tables not read")
+        return []
+    _finish_grids(tiers)
+    return tiers
+
+
+def _raw(part: str, pmap: PricingMap, in_section: bool = False, whole: Optional[str] = None) -> List[dict]:
     part = _apply_currency_marks(part, pmap)
     if pmap.layout == "data":
         return _page_data(part, pmap)
@@ -677,7 +838,7 @@ def _raw(part: str, pmap: PricingMap, in_section: bool = False) -> List[dict]:
         drawn = "\n".join(_PAYLOAD_TABLE_RE.findall(part))
         tables = drawn or _apply_currency_marks(_payload_tables(part), pmap)
         return _grid_tiers(tables) or _tables(tables, pmap, in_section)
-    return _tables(part, pmap, in_section)
+    return _tables(part, pmap, in_section) or _plain_price_tables(part, pmap, whole)
 
 
 def _page_data(html: str, pmap: PricingMap) -> List[dict]:
@@ -1057,7 +1218,7 @@ def _read_own_page(pmap: PricingMap, html: str, url: str, res: PriceRead, use_se
         # a mapped section is read whole (a tab panel and its own accordion boxes are hidden until clicked);
         # elsewhere content a reader does not see is dropped (EURETINA's stale hidden fee table)
         part = _drop_hidden(part)
-    res.tiers = _finish(_raw(part, pmap, bool(section)) or _image_tiers(part, url, pmap, _VISION[0])
+    res.tiers = _finish(_raw(part, pmap, bool(section), whole=None if section else html) or _image_tiers(part, url, pmap, _VISION[0])
                         or _ai_tiers(part, pmap, res, _AI[0]), pmap, url, "own_page")
     res.complete = True
     try:
@@ -1087,7 +1248,7 @@ def _read_fee_page(pmap: PricingMap, target: str, got, res: PriceRead) -> bool:
             return False
     else:
         part = _drop_hidden(part)
-    res.tiers = _finish(_raw(part, pmap, bool(pmap.section)) or _image_tiers(part, final, pmap, _VISION[0])
+    res.tiers = _finish(_raw(part, pmap, bool(pmap.section), whole=None if pmap.section else body) or _image_tiers(part, final, pmap, _VISION[0])
                         or _ai_tiers(part, pmap, res, _AI[0]), pmap, target, "strong")
     res.complete = True
     try:
