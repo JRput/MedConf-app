@@ -1,0 +1,139 @@
+2026-12-19 19:15:46 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Cevent_format%2Csource_url%2Corganiser_url%2Cbooking_url&id=in.%282068%2C2760%2C1953%2C948%2C3717%2C3200%2C4055%2C4238%2C1699%2C2937%2C614%2C2130%2C3513%2C4282%2C3646%2C2822%2C1018%2C3475%2C3708%2C3149%2C593%2C1623%2C4037%2C3202%2C4615%2C590%2C594%2C591%2C4199%2C947%2C4430%2C4241%2C2366%2C3613%2C1887%2C792%2C2735%2C1698%2C1129%2C2370%2C4289%2C4250%2C3431%2C3610%2C1692%2C2024%2C1693%2C3433%2C3432%2C4068%2C2959%2C4627%2C6087%2C2350%2C3711%2C1675%2C4578%2C3318%2C3842%2C1928%2C6102%2C3199%2C2957%2C2958%2C1418%2C2887%2C4336%2C4665%2C3886%2C1696%2C3347%2C3714%2C2135%2C4272%2C1346%2C1539%2C1537%2C1535%2C4380%2C3689%2C4312%2C3660%2C3154%2C1793%2C4327%2C4320%2C3155%2C1560%2C1172%2C3169%2C4608%2C6048%2C4237%2C3595%2C1053%2C1169%2C2254%2C3957%2C4626%2C4006%29 "HTTP/2 200 OK"
+2026-12-19 19:15:47 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/scraper_sources?select=%2A "HTTP/2 200 OK"
+2026-12-19 19:16:40 [INFO]   evidence: captured https://ccee.ajman.ac.ae/en/norwich-oncoplastic-breast-surgery-course-1 dropped (no_strong_identity)
+2026-12-19 19:16:45 [INFO]   evidence: captured https://www.uclhcharitycourses.com/courses/vascular-neurosurgery-course-2027 dropped (other_shell_in_heading)
+2026-12-19 19:19:33 [INFO]   evidence: captured https://www.millbrook-events.co.uk/event/BCISEFJan2027/summary dropped (no_strong_identity)
+2026-12-19 19:19:34 [INFO] HTTP Request: GET https://www.stressandbehavior.com/s/CBRD_2027_Conference_St_Lucia.pdf "HTTP/1.1 302 Found"
+2026-12-19 19:19:34 [INFO] HTTP Request: GET https://static1.squarespace.com/static/5c30ace65b409b49b09b1b83/t/69f1ffb4ee4b6807d83f9cc2/1777467316780/CBRD_2027_Conference_St_Lucia.pdf "HTTP/1.1 200 OK"
+2026-12-19 19:19:34 [INFO]   evidence: captured https://static1.squarespace.com/static/5c30ace65b409b49b09b1b83/t/69f1ffb4ee4b6807d83f9cc2/1777467316780/CBRD_2027_Conference_St_Lucia.pdf dropped (no_strong_identity)
+2026-12-19 19:19:36 [INFO]   evidence: captured https://docs.google.com/forms/d/e/1FAIpQLSdksRoDkuJkBhhmjtGqrvso7TXmiHkGGhlUc-zDdwnbfJ_zaA/viewform dropped (no_strong_identity)
+[1/100] 2068: keep_flag -> keep_flag
+[2/100] 2760: nothing -> nothing
+[3/100] 1953: keep_flag -> keep_flag
+[4/100] 948: keep_flag -> same
+[5/100] 3717: nothing -> nothing
+[6/100] 3200: keep_flag -> keep_flag
+[7/100] 4055: nothing -> nothing
+[8/100] 4238: same -> same
+[9/100] 1699: nothing -> nothing
+[10/100] 2937: keep_flag -> keep_flag
+[11/100] 614: keep_flag -> keep_flag
+[12/100] 2130: keep_flag -> keep_flag
+[13/100] 3513: nothing -> nothing
+[14/100] 4282: keep_flag -> keep_flag
+[15/100] 3646: keep_flag -> keep_flag
+[16/100] 2822: keep_flag -> keep_flag
+[17/100] 1018: keep_flag -> same
+[18/100] 3475: would_replace -> would_replace
+[19/100] 3708: keep_flag -> keep_flag
+[20/100] 3149: nothing -> nothing
+[21/100] 593: keep_flag -> keep_flag
+[22/100] 1623: same -> same
+[23/100] 4037: keep_flag -> keep_flag
+[24/100] 3202: nothing -> nothing
+[25/100] 4615: keep_flag -> keep_flag
+[26/100] 590: keep_flag -> keep_flag
+[27/100] 594: free_read_complete -> free_read_complete
+[28/100] 591: free_read_complete -> free_read_complete
+[29/100] 4199: keep_flag -> keep_flag
+[30/100] 947: same -> same
+[31/100] 4430: same -> same
+[32/100] 4241: same -> same
+[33/100] 2366: keep_flag -> keep_flag
+[34/100] 3613: same -> same
+[35/100] 1887: same -> same
+[36/100] 792: keep_flag -> keep_flag
+[37/100] 2735: keep_flag -> keep_flag
+[38/100] 1698: nothing -> nothing
+[39/100] 1129: nothing -> nothing
+[40/100] 2370: keep_flag -> keep_flag
+[41/100] 4289: keep_flag -> keep_flag
+[42/100] 4250: free_read_complete -> free_read_complete
+[43/100] 3431: nothing -> nothing
+[44/100] 3610: free_read_complete -> free_read_complete
+[45/100] 1692: keep_flag -> keep_flag
+[46/100] 2024: same -> same
+[47/100] 1693: keep_flag -> keep_flag
+[48/100] 3433: nothing -> nothing
+[49/100] 3432: nothing -> nothing
+[50/100] 4068: keep_flag -> keep_flag
+[51/100] 2959: keep_flag -> keep_flag
+[52/100] 4627: keep_flag -> keep_flag
+[53/100] 6087: nothing -> nothing
+[54/100] 2350: nothing -> nothing
+[55/100] 3711: keep_flag -> keep_flag
+[56/100] 1675: would_replace -> would_replace
+[57/100] 4578: same -> same
+[58/100] 3318: nothing -> nothing
+[59/100] 3842: nothing -> nothing
+[60/100] 1928: nothing -> nothing
+[61/100] 6102: nothing -> nothing
+[62/100] 3199: keep_flag -> same
+[63/100] 2957: keep_flag -> keep_flag
+[64/100] 2958: keep_flag -> keep_flag
+[65/100] 1418: keep_flag -> same
+[66/100] 2887: same -> same
+[67/100] 4336: same -> same
+[68/100] 4665: nothing -> nothing
+[69/100] 3886: nothing -> nothing
+[70/100] 1696: nothing -> nothing
+[71/100] 3347: keep_flag -> same
+[72/100] 3714: keep_flag -> keep_flag
+[73/100] 2135: nothing -> nothing
+[74/100] 4272: keep_flag -> would_replace
+[75/100] 1346: keep_flag -> same
+[76/100] 1539: nothing -> nothing
+[77/100] 1537: nothing -> nothing
+[78/100] 1535: nothing -> nothing
+[79/100] 4380: nothing -> nothing
+[80/100] 3689: nothing -> nothing
+[81/100] 4312: keep_flag -> keep_flag
+[82/100] 3660: keep_flag -> keep_flag
+[83/100] 3154: nothing -> nothing
+[84/100] 1793: would_save -> would_save
+[85/100] 4327: nothing -> nothing
+[86/100] 4320: nothing -> nothing
+[87/100] 3155: nothing -> nothing
+[88/100] 1560: nothing -> nothing
+[89/100] 1172: nothing -> nothing
+[90/100] 3169: nothing -> nothing
+[91/100] 4608: nothing -> nothing
+[92/100] 6048: nothing -> nothing
+[93/100] 4237: keep_flag -> keep_flag
+[94/100] 3595: nothing -> nothing
+[95/100] 1053: nothing -> nothing
+[96/100] 1169: nothing -> nothing
+[97/100] 2254: keep_flag -> keep_flag
+[98/100] 3957: keep_flag -> keep_flag
+[99/100] 4626: nothing -> nothing
+[100/100] 4006: nothing -> nothing
+# Haiku pricing dry run 2026-12-19 (nothing saved)
+
+Candidates: 100 ({'failing': 25, 'copied': 25, 'problem': 25, 'unpriced': 25}); read 100; cost $1.37; stopped: regate of reports/haiku_pricing/2026-12-19_sample/results.jsonl (no new Haiku calls; cost = the original run's)
+
+| decision | events | meaning |
+|---|---|---|
+| nothing | 41 | Haiku found no price: stored prices stay (never deleted) |
+| keep_flag | 34 | stored prices stay; the event is flagged for a person |
+| same | 17 | Haiku's proven prices equal the stored amounts: nothing to change |
+| free_read_complete | 4 | the free map read is complete now |
+| would_replace | 3 | a different, fuller proven set replaces the stored prices |
+| would_save | 1 | new prices on an event with none stored |
+
+| first reason | free_read_complete | keep_flag | nothing | same | would_replace | would_save |
+|---|---|---|---|---|---|---|
+| failing | 0 | 13 | 7 | 4 | 1 | 0 |
+| copied | 4 | 10 | 5 | 6 | 0 | 0 |
+| problem | 0 | 6 | 10 | 7 | 2 | 0 |
+| unpriced | 0 | 5 | 19 | 0 | 0 | 1 |
+
+Average cost per event: {'browse': 0.01067, 'mapped_first': 0.01954}; projected for all 100 candidates: $1.45
+
+- 2068 [RCPCH] MRCPCH Clinical exam preparation (in-person) (2027-01-06): keep_flag 1 price(s) not proven on their page
+  stored [['Kingdom Spaces available Fee', 375.0, 'GBP']]
+- 1953 [RSM] Applied Therapeutics in Palliative Medicine: A course for doctors (2027-01-12): keep_flag 12 price(s) not proven on their page
+  stored [['Member · RSM Member · Day 1', 0.0, 'GBP'], ['Member · RSM Member · Lunch (optional)', 35.75, 'GBP'], ['Member · RSM Member · Day 2', 0.0, 'GBP'], ['Member · RSM Member · Day 3', 0.0, 'GBP'], ['Member · RSM Member · Day 4', 0.0, 'GBP'], ['Member · RSM Member · Day 5', 0.0, 'GBP'], ['Member · RSM Member · Day 6', 0.0, 'GBP'], ['Non-Member · Day 1', 750.0, 'GBP'], ['Non-Member · Day 2', 0.0, 'GBP'], ['Non-Member · Day 3', 0.0, 'GBP'], ['Non-Member · Day 4', 0.0, 'GBP'], ['Non-Member · Day 5', 0.0, 'GBP'], ['Non-Member · Day 6', 0.0, 'GBP']]
+- 3200 [BOA] INTENSIVE COURSE IN BASIC SCIENCE IN ORTHOPAEDICS (2027-01-17): keep_flag haiku says the list may be incomplete
+  stored [['BOA Future Leaders Programme window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag("consent", "default", { ad_personalization: "denied", ad_storage: "denied", ', 3450.0, 'GBP']]
+- 2937 [CRF] Complex Coronary Summit 2027 (2027-01-20): keep_flag 5 price(s) not proven on their page
+  stored [['Full Access · Physician · Early bird', 1199.0, 'USD'], ['Full Access · Physician · Standard', 1399.0, 'USD'], ['Full Access · Physician · Late', 1499.0, 'USD'], ['Full Access · Physician · One-Day Access', 699.0, 'USD'], ['Full Access · Allied Health Professional · Early bird', 299.0, 'USD'], ['Full Access · Allied Health Professional · Standard', 399.0, 'USD'], ['Full Access · Allied Health Professional · Late', 499.0, 'USD'], ['Full Access · Allied Health Professional · One-Day Access', 199.0, 'USD'], ['Full Access · Industry Professional · Early bird', 1499.0, 'USD'], ['Full Access · Industry Professional · Standard', 1699.0, 'USD'], ['Full Access · Industry Professional · Late', 1799.0, 'USD'], ['Full Access · Industry Professional · One-Day Access', 899.0, 'USD'], ['Full Access · Industry Professional Emerging Technology Company · Early bird', 999.0, 'USD'], ['Full Access · Industry Professional Emerging Technology Company · Standard', 1199.0, 'USD'], ['Full Access · Industry Professional Emerging Technology Company · Late', 1299.0, 'USD'], ['Full Access · Industry Professional Emerging Technology Company · One-Day Access', 499.0, 'USD']]

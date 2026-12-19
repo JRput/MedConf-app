@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-19",
+ "candidates": 100,
+ "candidates_by_reason": {
+  "failing": 25,
+  "copied": 25,
+  "problem": 25,
+  "unpriced": 25
+ },
+ "candidates_by_mode": {
+  "browse": 57,
+  "mapped_first": 43
+ },
+ "read": 100,
+ "decisions": {
+  "keep_flag": 34,
+  "nothing": 41,
+  "same": 17,
+  "would_replace": 3,
+  "free_read_complete": 4,
+  "would_save": 1
+ },
+ "decisions_by_reason": {
+  "failing": {
+   "keep_flag": 13,
+   "nothing": 7,
+   "same": 4,
+   "would_replace": 1
+  },
+  "copied": {
+   "keep_flag": 10,
+   "free_read_complete": 4,
+   "same": 6,
+   "nothing": 5
+  },
+  "problem": {
+   "keep_flag": 6,
+   "nothing": 10,
+   "would_replace": 2,
+   "same": 7
+  },
+  "unpriced": {
+   "nothing": 19,
+   "keep_flag": 5,
+   "would_save": 1
+  }
+ },
+ "usd": 1.3701,
+ "calls": 0,
+ "tokens_in": 0,
+ "tokens_out": 0,
+ "searches": 0,
+ "fetches": 0,
+ "avg_usd_by_mode": {
+  "browse": 0.01067,
+  "mapped_first": 0.01954
+ },
+ "projected_usd_all_candidates": 1.45,
+ "stopped": "regate of reports/haiku_pricing/2026-12-19_sample/results.jsonl (no new Haiku calls; cost = the original run's)"
+}
