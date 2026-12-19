@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-19",
+ "candidates": 1410,
+ "candidates_by_reason": {
+  "failing": 125,
+  "copied": 273,
+  "problem": 521,
+  "unpriced": 491
+ },
+ "candidates_by_mode": {
+  "browse": 697,
+  "mapped_first": 713
+ },
+ "read": 586,
+ "decisions": {
+  "keep_flag": 178,
+  "same": 121,
+  "would_replace": 35,
+  "nothing": 204,
+  "would_save": 48
+ },
+ "decisions_by_reason": {
+  "failing": {
+   "keep_flag": 12,
+   "same": 6,
+   "would_replace": 2,
+   "nothing": 14
+  },
+  "copied": {
+   "keep_flag": 7,
+   "same": 33,
+   "nothing": 11
+  },
+  "problem": {
+   "keep_flag": 159,
+   "would_save": 48,
+   "nothing": 179,
+   "same": 82,
+   "would_replace": 33
+  }
+ },
+ "usd": 12.007,
+ "calls": 921,
+ "tokens_in": 35593484,
+ "tokens_out": 808315,
+ "searches": 163,
+ "fetches": 1090,
+ "avg_usd_by_mode": {
+  "browse": 0.02045
+ },
+ "projected_usd_all_candidates": 14.25,
+ "stopped": "weekly cap reached: $12.01"
+}
