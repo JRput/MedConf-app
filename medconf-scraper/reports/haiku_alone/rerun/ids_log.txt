@@ -1,0 +1,14 @@
+Haiku-alone test (ids): 12 events, 12 reads, stop at $4.50
+[1/12] 3020 run 1 None 0 price(s) 0s $0.0000 total $0.000
+[2/12] 4181 run 1 None 0 price(s) 0s $0.0000 total $0.000
+[3/12] 3200 run 1 None 0 price(s) 0s $0.0000 total $0.000
+[4/12] 4602 run 1 None 0 price(s) 0s $0.0000 total $0.000
+[5/12] 4669 run 1 None 0 price(s) 0s $0.0000 total $0.000
+[6/12] 4390 run 1 None 0 price(s) 0s $0.0000 total $0.000
+[7/12] 4572 run 1 None 0 price(s) 0s $0.0000 total $0.000
+[8/12] 4673 run 1 None 0 price(s) 0s $0.0000 total $0.000
+[9/12] 2738 run 1 None 0 price(s) 0s $0.0000 total $0.000
+[10/12] 3148 run 1 None 0 price(s) 0s $0.0000 total $0.000
+[11/12] 3886 run 1 None 0 price(s) 0s $0.0000 total $0.000
+[12/12] 2735 run 1 None 0 price(s) 0s $0.0000 total $0.000
+SUMMARY {"mode": "ids", "reads_done": 12, "reads_planned": 12, "usd_total": 0.0, "api_calls": 0, "tokens_in": 0, "tokens_out": 0, "web_searches": 0, "web_fetches": 0, "stopped": ""}
