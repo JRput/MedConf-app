@@ -33,6 +33,11 @@ MAPS.update({sid: m for sid, m in _DRAFT.items() if sid not in MAPS})
 from extractors.pricing_map import PricingMap  # noqa: E402
 from extractors.pricing_maps_test import _IGNORE as _STANDARD_IGNORE  # noqa: E402
 
+# DRY-RUN ROUND 2 (19 Dec 2026): sources whose own tuned reader beat every map in the dry run and the held-change review
+# (RSM: ticket tabs and In person / Virtual rates; ESP: course fee blocks incl. networking-dinner tickets; BSSH: one fee
+# table per day option). No map: the reader's result goes through the usual save rules and the data contract.
+READER_ONLY = frozenset({3, 49, 116})
+
 STANDARD_MAP = PricingMap(location="page", layout="table", ignore=_STANDARD_IGNORE,
                           notes="dry-run standard map: fee tables on the event's own page, no AI")
 
@@ -45,6 +50,8 @@ def map_for(source_id, extractor=None):
     try:
         sid = int(source_id)
     except (TypeError, ValueError):
+        return None
+    if sid in READER_ONLY:
         return None
     if sid in MAPS:
         return MAPS[sid]

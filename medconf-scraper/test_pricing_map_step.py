@@ -647,8 +647,16 @@ def test_one_failed_picture_fails_the_whole_picture_read(monkeypatch):
     from extractors import pricing_step as P
     answers = {"a.png": [{"tier_label": "Early · Member", "price_gbp": 600.0, "currency": "EUR"}], "b.png": []}
     monkeypatch.setattr(vision, "extract_pricing_from_images", lambda urls, **kw: answers[urls[0]])
-    with pytest.raises(P.ImageReadFailed, match="picture 2 of 2 gave no prices"):
+    with pytest.raises(P.ImageReadFailed, match="1 of 2 pictures gave no prices beside pictures that did"):
         P._vision_read(["a.png", "b.png"])
+
+
+def test_pictures_without_prices_are_skipped_not_failed(monkeypatch):
+    """19 Dec 2026: a logo or photo on a mapped page (read fine, no prices) no longer fails the whole read."""
+    import vision
+    from extractors import pricing_step as P
+    monkeypatch.setattr(vision, "extract_pricing_from_images", lambda urls, **kw: [])
+    assert P._vision_read(["logo.png", "photo.jpg"]) == []
 
 
 def test_picture_timeout_fails_the_read(monkeypatch):

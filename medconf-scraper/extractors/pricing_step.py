@@ -13,6 +13,7 @@ It never guesses: no link is followed and no document opened unless the map name
 Never raises."""
 from __future__ import annotations
 
+import contextlib
 import contextvars
 import html as _html
 import logging
@@ -458,6 +459,7 @@ def _grid_tiers(tables_html: str) -> List[dict]:
 
 
 _VISION = [None]          # tests put a stand-in vision reader here
+_LOGO_RX = re.compile(r"(?i)(?:\blogo|[-_/]logo|\bicon\b|favicon|sponsor|badge|avatar|banner)")
 MAX_FEE_IMAGES = 3
 VISION_TIMEOUT_S = 90
 
@@ -467,25 +469,35 @@ class ImageReadFailed(Exception):
 
 
 def _vision_read(urls: List[str]) -> List[dict]:
-    """Every picture must give prices, within one VISION_TIMEOUT_S budget for all of them. A fee table split over
+    """Every picture must be read, within one VISION_TIMEOUT_S budget for all of them. A fee table split over
     several pictures is one table: one picture failing (or the time running out) fails the whole read, never a
-    partial set (standard rates gone, early-bird kept)."""
+    partial set (standard rates gone, early-bird kept). A picture read without error that holds no prices is a logo
+    or photo and is skipped, unless other pictures gave prices (then a part of the table may be missing: failed)."""
     import time
     import vision
     out: List[dict] = []
+    empty = 0
     deadline = time.time() + VISION_TIMEOUT_S
     for i, u in enumerate(urls, 1):
         left = deadline - time.time()
         if left < 5:
             raise ImageReadFailed(f"time ran out before picture {i} of {len(urls)}")
         try:
-            got = vision.call_with_hard_timeout(
-                lambda: vision.extract_pricing_from_images([u], fetch_timeout=min(30.0, left), call_timeout=left), left)
+            import haiku_client
+            ctx = haiku_client.vision_on_haiku() if haiku_client.enabled() else contextlib.nullcontext()
+            with ctx:
+                got = vision.call_with_hard_timeout(
+                    lambda: vision.extract_pricing_from_images([u], fetch_timeout=min(30.0, left), call_timeout=left),
+                    left)
         except Exception as e:  # noqa: BLE001 - a timeout or model error is a failed picture
             raise ImageReadFailed(f"picture {i} of {len(urls)}: {type(e).__name__}") from e
         if not got:
-            raise ImageReadFailed(f"picture {i} of {len(urls)} gave no prices")
+            empty += 1                       # read fine, no prices: a logo / photo, not a fee table (19 Dec 2026)
+            continue
         out.extend(got)
+    if out and empty:
+        # some pictures gave prices and some did not: a fee table split over pictures may have lost a part
+        raise ImageReadFailed(f"{empty} of {len(urls)} pictures gave no prices beside pictures that did")
     return out
 
 
@@ -504,6 +516,8 @@ def _image_tiers(part: str, base_url: str, pmap: PricingMap, vision_read=None) -
     urls = []
     for c in select_fee_images(part or "", base_url, strict=False):
         u = c.src
+        if _LOGO_RX.search(f"{u[:300] if not u.startswith('data:') else ''} {getattr(c, 'alt', '') or ''}"):
+            continue                         # logos, icons, sponsor badges: never fee tables
         if not u.startswith("data:"):
             try:
                 import robots_gate
@@ -526,12 +540,13 @@ _AI = [None]              # tests put a stand-in AI reader here
 AI_TEXT_LIMIT = 15_000
 _AI_PROMPT = """You read a conference web page and list its REGISTRATION TICKET prices.
 Event: {event}
-Return ONLY JSON: {{"tiers": [{{"label": "...", "amount_text": "...", "early_bird_deadline": "YYYY-MM-DD or null"}}]}}
+Return ONLY JSON: {{"tiers": [{{"label": "...", "amount_text": "...", "currency": "only for a free ticket, else null", "early_bird_deadline": "YYYY-MM-DD or null"}}]}}
 Rules:
 - Only prices a delegate pays to attend this event (member / non-member / student / day ticket / virtual, with early / standard / late / onsite rates).
 - NOT: hotels, dinners, social events, exhibitors, sponsors, press, membership, refunds, deposits, travel, workshops sold as extras, other events.
 - label: "<table or ticket title> · <category> · <rate period>", using only words printed on the page; leave out parts the page does not give.
 - amount_text: copy the amount EXACTLY as printed, with its currency symbol or code (e.g. "€ 300", "£1,365.00", "USD 850").
+- A ticket the page says is free: amount_text is the word printed ("Free", "No charge", "Complimentary") and add "currency": the 3-letter code of the other prices on the page (e.g. "EUR"), or null if the page shows no other price.
 - If the page shows no ticket prices, return {{"tiers": []}}.
 PAGE TEXT:
 {text}"""
@@ -539,7 +554,16 @@ PAGE TEXT:
 
 def _ai_call(prompt: str) -> str:
     import llm_client
+    import haiku_client
     from vision import _client_get
+    if haiku_client.enabled():
+        # dry-run round 2 (19 Dec 2026): PRICING_AI_PROVIDER=haiku - the same prompt, answered by Claude Haiku 5.5
+        resp = haiku_client.adapter().chat.completions.create(messages=[{"role": "user", "content": prompt}],
+                                                              max_tokens=3000, timeout=120.0)
+        content = resp.choices[0].message.content or ""
+        if not content.strip():
+            raise _AIEmptyReply(f"finish={getattr(resp.choices[0], 'finish_reason', None)}")
+        return content
     # Thinking off, as llm_agent does: with it on, the model spends the whole token budget on reasoning and the
     # reply comes back empty (finish_reason "length").
     resp = llm_client.chat_completion(_client_get(), chain="text", messages=[{"role": "user", "content": prompt}],
@@ -562,6 +586,7 @@ def _squash(t: str) -> str:
 
 # a label that says the ticket is free can never carry a price (ERS 17 Dec 2026: the AI paired "Free for ERS members" with the
 # non-members' EUR 10)
+_FREE_AMOUNT_RX = re.compile(r"(?i)\s*(?:free(?: of charge)?|no charge|complimentary)\s*")
 _FREE_LABEL_RX = re.compile(r"(?i)\b(free|no charge|free of charge|complimentary|no fee)\b")
 
 
@@ -604,6 +629,20 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
             continue
         label = re.sub(r"\s+", " ", str(it.get("label") or "")).strip(" ·")
         amount_text = re.sub(r"\s+", " ", str(it.get("amount_text") or "")).strip()
+        if _FREE_AMOUNT_RX.fullmatch(amount_text):
+            # TEST BRANCH 18 Dec (Haiku compare): a free ticket written as the page's own word ("Free"), kept at 0 when
+            # that word is printed within 300 characters of a word of its label and the currency is known
+            words = [w for w in re.findall(r"[a-z]{3,}", label.lower()) if w not in _STOP and not _FREE_LABEL_RX.fullmatch(w)]
+            fcur = str(it.get("currency") or pmap.default_currency or "").upper()
+            hits = [m.start() for m in re.finditer(re.escape(_squash(amount_text)), page)]
+            ok = label and len(fcur) == 3 and words and any(
+                any(re.search(rf"\b{re.escape(w)}", page[max(0, h - 300): h + 300]) for w in words) for h in hits)
+            if ok and not fee_rules.deny_reason(label, amount=0.0):
+                out.append({"tier_label": label[:120], "price_gbp": 0.0, "currency": fcur, "is_early_bird": False,
+                            "early_bird_deadline": None, "_from_ai": True, "_free_word": True})
+            else:
+                dropped += 1
+            continue
         amount_text, at, pos = _vat_inclusive(amount_text, page)
         found = [x for x in money.find_amounts(amount_text, context=amount_text) if x.high is None]
         cur = (found[0].currency if found and found[0].currency else pmap.default_currency) if len(found) == 1 else None
@@ -652,7 +691,7 @@ def _ai_amounts_overused(tiers: List[dict], text: str) -> str:
     used: Dict[tuple, int] = {}
     for t in tiers:
         key = (round(float(t["price_gbp"]), 2), t["currency"])
-        if key[0] == 0 and key not in printed and _FREE_LABEL_RX.search(t["tier_label"]):
+        if key[0] == 0 and key not in printed and (_FREE_LABEL_RX.search(t["tier_label"]) or t.get("_free_word")):
             continue
         used[key] = used.get(key, 0) + 1
     for key, n in used.items():
@@ -663,6 +702,28 @@ def _ai_amounts_overused(tiers: List[dict], text: str) -> str:
 
 _VAT_RX = re.compile(r"(?i)^\s*\+\s*vat\b")
 _VAT_INC_RX = re.compile(r"(?i)^\s*\+\s*vat\s*\(\s*(?:inc\w*\s+vat\s*)?([£€$]\s?\d[\d,]*(?:\.\d{1,2})?)\s*\)")
+# "£295.00 (£354.00)" (healthcareconferencesuk.co.uk, 19 Dec 2026): a bracketed second amount that is the first plus
+# 20 % UK VAT is the VAT-inclusive price
+_BRACKET_RX = re.compile(r"(?i)^\s*\(\s*(?:inc\w*\.?\s*vat\s*)?([£€$]\s?\d[\d,]*(?:\.\d{1,2})?)\s*(?:inc\w*\.?\s*vat)?\s*\)")
+
+
+def _first_number(text: str) -> Optional[float]:
+    m = re.search(r"\d[\d,]*(?:\.\d{1,2})?", text or "")
+    try:
+        return float(m.group(0).replace(",", "")) if m else None
+    except ValueError:
+        return None
+
+
+def _vat_bracket(amount_text: str, after: str) -> Optional[str]:
+    """The VAT-inclusive amount in brackets after `amount_text` ("£295.00 (£354.00)"), when it is 1.2 times it."""
+    m = _BRACKET_RX.match(after or "")
+    if not m:
+        return None
+    ex, inc = _first_number(amount_text), _first_number(m.group(1))
+    if ex and inc and abs(inc - ex * 1.2) <= 0.011 * ex + 0.01:
+        return m.group(1)
+    return None
 
 
 def _vat_inclusive(amount_text: str, page: str) -> Tuple[str, str, int]:
@@ -670,8 +731,11 @@ def _vat_inclusive(amount_text: str, page: str) -> Tuple[str, str, int]:
     price INCLUDING VAT. Returns (amount_text, squashed amount, position on the page); position -1 drops the price:
     a '+ VAT' price with no VAT-inclusive figure beside it is never stored as if it were the whole price."""
     m = re.search(r"(?i)\+\s*vat\s*\(\s*([£€$]\s?\d[\d,]*(?:\.\d{1,2})?)\s*\)", amount_text or "")
+    whole = re.match(r"\s*([£€$]\s?\d[\d,]*(?:\.\d{1,2})?)\s*(\(.*\))\s*$", amount_text or "")
     if m:
         amount_text = m.group(1)                           # the AI copied the whole "£160 + VAT (£192)"
+    elif whole and _vat_bracket(whole.group(1), whole.group(2)):
+        amount_text = _vat_bracket(whole.group(1), whole.group(2))   # the AI copied the whole "£295.00 (£354.00)"
     elif re.search(r"(?i)\+\s*vat", amount_text or ""):
         return amount_text, _squash(amount_text), -1
     at = _squash(amount_text)
@@ -679,8 +743,9 @@ def _vat_inclusive(amount_text: str, page: str) -> Tuple[str, str, int]:
     if pos >= 0:
         after = page[pos + len(at): pos + len(at) + 40]
         inc = _VAT_INC_RX.match(after)
-        if inc:                                            # the AI copied only the ex-VAT "£160"
-            amount_text = inc.group(1)
+        bracket = None if inc else _vat_bracket(amount_text, after)
+        if inc or bracket:                                 # the AI copied only the ex-VAT "£160" / "£295.00"
+            amount_text = inc.group(1) if inc else bracket
             at2 = _squash(amount_text)
             pos = page.find(at2, pos)
             at = at2

@@ -583,7 +583,7 @@ def read_baseline(base: ReadOnlyClient, sid: int) -> Dict[str, Any]:
     tier_rows: Dict[int, List[Dict[str, Any]]] = defaultdict(list)
     for i in range(0, len(ids), 150):
         chunk = ids[i:i + 150]
-        got = _paged(lambda: base.table("pricing_tiers").select("id,conference_id,tier_label,price_gbp,currency,is_early_bird")
+        got = _paged(lambda: base.table("pricing_tiers").select("id,conference_id,tier_label,price_gbp,currency,is_early_bird,session_id")
                      .in_("conference_id", chunk))
         for t in got:
             tier_rows[t["conference_id"]].append(t)
@@ -921,6 +921,17 @@ def analyse(report: Dict[str, Any], rec: Recorder, hooks: RunHooks, baseline: Di
             for t in o["rows"]:
                 added[t.get("conference_id")].append(t)
                 touched.add(t.get("conference_id"))
+    # a deleted course session takes its tiers with it in the database (ON DELETE CASCADE); the recorder sees only the
+    # session delete, so those tiers are counted as removed here (dry run 18 Dec: ATLS 502 looked doubled)
+    gone_sessions = {str(r.get("id")) for o in ops if o["table"] == "course_sessions" and o["op"] == "delete"
+                     for r in (o.get("removed") or []) if r.get("id") is not None}
+    if gone_sessions:
+        for cid, ts in baseline["tiers_by_conference"].items():
+            seen_ids = {t.get("id") for t in removed_ids.get(cid, [])}
+            for t in ts:
+                if t.get("session_id") is not None and str(t["session_id"]) in gone_sessions and t.get("id") not in seen_ids:
+                    removed_ids[cid].append(t)
+                    touched.add(cid)
     tier_reason = {str(q["row_id"]): q["reason_code"] for q in qrows if q["table_name"] == "pricing_tiers" and q.get("old_value")}
     events = []
     before_touched = after_touched = 0

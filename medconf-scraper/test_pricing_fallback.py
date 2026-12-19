@@ -108,3 +108,85 @@ def test_shared_parser_reads_a_plain_price_table_with_no_fee_heading():
     got = parse_pricing_tables(html)
     assert [(t["price_gbp"], t["currency"]) for t in got] == [(240.0, "GBP")]
     assert parse_pricing_tables(html, plain_fallback=False) == []
+
+
+# ---- dry-run round 2 (19 Dec 2026) ----
+
+def test_vat_inclusive_bracket_amount_is_the_price():
+    from extractors.pricing_step import _vat_inclusive
+    page = "standard delegate £295.00 (£354.00) nhs delegate £195.00 (£234.00)"
+    assert _vat_inclusive("£295.00", page)[0] == "£354.00"
+    assert _vat_inclusive("£295.00 (£354.00)", page)[0] == "£354.00"
+    # a bracket that is not price + 20 % VAT is left alone
+    assert _vat_inclusive("£100", "member £100 (£150 non-member)")[0] == "£100"
+
+
+def test_reader_wins_when_it_holds_every_step_amount_and_more(monkeypatch):
+    import pricing_switch
+    from llm_agent import AgentLoop as LLMAgent
+    from extractors.pricing_map import PricingMap
+    from extractors.pricing_step import PriceRead
+    monkeypatch.setenv("PRICING_MAP_SOURCES", "all")
+    monkeypatch.setenv("PRICING_FALLBACK_SOURCES", "all")
+    agent = LLMAgent.__new__(LLMAgent)
+    agent.source = {"id": 14}
+    pmap = PricingMap(location="page")
+    t = lambda label, p: {"tier_label": label, "price_gbp": p, "currency": "GBP"}
+    res = PriceRead(location="page", tiers=[t("Member", 330.0), t("Non-member", 600.0)], complete=True)
+    reader = [t("Member", 330.0), t("Non-member", 600.0), t("Per day charge", 220.0)]
+    assert agent._reader_richer(reader, pmap, res) == reader
+    # the reader missing one of the step's amounts: the step's read stands
+    assert agent._reader_richer([t("Member", 330.0), t("Per day charge", 220.0)], pmap, res) == []
+    # same amounts, no more: the step's read stands
+    assert agent._reader_richer(reader[:2], pmap, res) == []
+
+
+def test_reader_only_sources_have_no_map():
+    from extractors.pricing_maps import map_for
+    assert map_for(3) is None and map_for(49) is None and map_for(116) is None
+    assert map_for(14) is not None
+
+
+class _FakeMessages:
+    def __init__(self, text):
+        self.text, self.calls = text, []
+
+    def create(self, **kw):
+        self.calls.append(kw)
+        block = type("B", (), {"type": "text", "text": self.text})()
+        return type("R", (), {"content": [block], "stop_reason": "end_turn"})()
+
+
+class _FakeAnthropic:
+    def __init__(self, text):
+        self.messages = _FakeMessages(text)
+
+    def with_options(self, **kw):
+        return self
+
+
+def test_haiku_provider_answers_the_pricing_ai_call(monkeypatch):
+    import haiku_client
+    from extractors import pricing_step as P
+    fake = _FakeAnthropic('{"tiers": []}')
+    monkeypatch.setenv("PRICING_AI_PROVIDER", "haiku")
+    monkeypatch.setattr(haiku_client, "_ADAPTER", [haiku_client.HaikuAsOpenAI(fake)])
+    assert P._ai_call("prompt") == '{"tiers": []}'
+    sent = fake.messages.calls[0]
+    assert sent["model"] == "claude-haiku-5-5" and sent["messages"][0]["content"] == "prompt"
+
+
+def test_haiku_vision_swap_is_restored(monkeypatch):
+    import haiku_client
+    import llm_client
+    import vision
+    fake = _FakeAnthropic("{}")
+    monkeypatch.setattr(haiku_client, "_ADAPTER", [haiku_client.HaikuAsOpenAI(fake)])
+    before = (vision._client, list(llm_client._CHAINS["vision"]))
+    with haiku_client.vision_on_haiku():
+        assert llm_client._CHAINS["vision"] == ["claude-haiku-5-5"]
+        assert vision._client is haiku_client._ADAPTER[0]
+    assert (vision._client, list(llm_client._CHAINS["vision"])) == before
+    msgs = haiku_client.HaikuAsOpenAI._content([{"type": "text", "text": "t"},
+                                                {"type": "image_url", "image_url": {"url": "data:image/png;base64,QUJD"}}])
+    assert msgs[1] == {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "QUJD"}}

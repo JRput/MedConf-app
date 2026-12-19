@@ -1697,7 +1697,14 @@ class AgentLoop:
             merged["_pricing_map"] = info
             if mode != "on":
                 return
-            if res.complete:
+            richer = self._reader_richer(old, pmap, res) if res.complete else []
+            if richer:
+                # dry-run round 2 (19 Dec 2026): the step's read is complete, but the society's own reader found every
+                # amount the step found AND more (BTOG per-day rows, BSSH 2-day column, RSM non-member tab, ARVO
+                # membership row): the more complete result wins; it goes through the usual save rules and the contract
+                merged["pricing_tiers"] = richer
+                info["reader_richer"] = len(richer)
+            elif res.complete:
                 merged["pricing_tiers"] = res.tiers
                 merged["_pricing_map_complete"] = True       # scraper.py: this read may replace the stored set
                 if any(t.get("_from_ai") for t in res.tiers):
@@ -1721,7 +1728,30 @@ class AgentLoop:
         except Exception as e:  # noqa: BLE001
             logger.warning(f"  pricing step skipped: {e}")
 
-    def _pricing_fallback(self, old, pmap, res) -> list:
+    def _reader_richer(self, old, pmap, res) -> list:
+        """The reader's tiers (map ignore words applied) when they hold every amount of the step's complete read, each
+        as often, and more besides; [] otherwise (or when the merge of the two methods is off for this source)."""
+        reader = self._pricing_fallback(old, pmap, res, allow_refused=True)
+        if not reader or not res.tiers:
+            return []
+        from collections import Counter
+
+        def amounts(ts):
+            out = Counter()
+            for t in ts:
+                try:
+                    out[(round(float(t.get("price_gbp")), 2), str(t.get("currency") or "").upper())] += 1
+                except (TypeError, ValueError):
+                    return None
+            return out
+        a_map, a_reader = amounts(res.tiers), amounts(reader)
+        if a_map is None or a_reader is None:
+            return []
+        if all(a_reader[k] >= n for k, n in a_map.items()) and sum(a_reader.values()) > sum(a_map.values()):
+            return reader
+        return []
+
+    def _pricing_fallback(self, old, pmap, res, allow_refused: bool = False) -> list:
         """The source's own reader's tiers when PRICING_FALLBACK_SOURCES names the source and the step did not refuse
         anything; tiers whose label carries one of the map's ignore words (lunch, dinner, membership, exhibitor ...) are
         dropped. [] = no fallback."""
@@ -1731,7 +1761,7 @@ class AgentLoop:
                 return []
         except Exception:  # noqa: BLE001
             return []
-        if getattr(res, "refused", False) or not old:
+        if (getattr(res, "refused", False) and not allow_refused) or not old:
             return []
         ignore = [w.lower() for w in (getattr(pmap, "ignore", ()) or ()) if w]
         out = []

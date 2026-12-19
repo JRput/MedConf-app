@@ -437,7 +437,7 @@ def _line_above(html: str, pos: int) -> str:
     if not lines:
         return ""
     cap = re.split(r":\s", lines[-1] + " ", maxsplit=1)[0].strip(" :")
-    if not cap or len(cap) > 70 or _parse_price(cap) is not None:
+    if not cap or len(cap) > 70 or cap.endswith("?") or _parse_price(cap) is not None:
         return ""
     return cap
 

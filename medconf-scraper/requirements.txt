@@ -13,3 +13,4 @@ pypdf>=4.0.0
 Pillow>=10.0.0
 pytesseract>=0.3.10
 pyobjc-framework-Vision>=10.0; sys_platform == "darwin"
+anthropic  # dry-run branch only: PRICING_AI_PROVIDER=haiku (haiku_client.py)
