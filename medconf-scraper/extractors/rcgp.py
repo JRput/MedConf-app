@@ -56,7 +56,7 @@ _FEE_TOKEN_RE = re.compile(
 # Text allowed between a price and its label (either order). Anything else
 # between them means the two are not a pair ("members ODE REWIND: free").
 _FEE_GAP_RE = re.compile(
-    r"^[\s:\-–—/|,.()*]*(?:(?:for|per|rate|price|ticket|tickets|fee|only|is)[\s:\-–—/|,.()*]*)?$",
+    r"^[\s:\-–—/|,.()*]*(?:(?:for|per|rate|price|ticket|tickets|fee|only|is|to)[\s:\-–—/|,.()*]*)?$",
     re.I,
 )
 _FEE_SKIP_RE = re.compile(r"deposit|refund", re.I)
@@ -228,6 +228,11 @@ class RCGPExtractor(BaseExtractor):
                 if v is not None:
                     result[k] = v
 
+        # 2c. Nothing above says where it runs: a stand-alone delivery line in the event overview ("Online via
+        # Zoom", flag 2026-12-18 event 4241: empty Primary venue, format stored NULL)
+        if not result.get("event_format") and self._overview_says_online(page):
+            result.update({"event_format": "online", "venue_name": None, "city": None, "region": None})
+
         # 3. CPD: detail page rarely has it — listing card text might mention "CPD"
         result["cpd_accredited"] = self._infer_cpd_from_shell(shell)
         result["cpd_points"] = None  # Detail page doesn't carry numeric CPD
@@ -262,7 +267,11 @@ class RCGPExtractor(BaseExtractor):
         Sometimes more tiers (Trainee, Group) appear too.
         """
         try:
-            text = page.evaluate("() => document.body.textContent || ''")
+            # innerText keeps each <p> on its own line. On textContent the lines fuse, and a label at the END of
+            # one line paired with the price at the START of the next: "Free* to RCGP members" + "£20 to
+            # Non-members" became "members£20" = 'Member £20' (flag 2026-12-18, event 4241: members are free,
+            # £20 is the non-member price). Each line is matched on its own.
+            text = page.evaluate("() => document.body.innerText || document.body.textContent || ''")
         except Exception as e:
             logger.warning(f"RCGP engage pricing extraction failed: {e}")
             return []
@@ -282,7 +291,7 @@ class RCGPExtractor(BaseExtractor):
 
         seen = set()
         tiers: List[Dict[str, Any]] = []
-        for m in pattern.finditer(text):
+        for m in (m for line in text.splitlines() for m in pattern.finditer(line)):
             raw_label = m.group(1).strip()
             price = float(m.group(2))
             # Normalise label
@@ -303,12 +312,21 @@ class RCGPExtractor(BaseExtractor):
         # Nothing in the "Member rate: £99" form: the organiser may have typed
         # the fees as free text in the description ("£495 - Members / £595 -
         # Non-members"). Parse the rendered, line-structured text instead.
+        return parse_rcgp_fee_text(text, start_iso)
+
+    _ONLINE_LINE_RE = re.compile(
+        r"^\s*(?:(?:online|virtual(?:ly)?|live)\s+)?(?:via|on|using|over)\s+(?:zoom|(?:microsoft\s+|ms\s+)?teams)\s*\.?\s*$"
+        r"|^\s*(?:online|virtual)\s+(?:event|session|webinar|meeting)?\s*(?:via|on)?\s*(?:zoom|(?:microsoft\s+|ms\s+)?teams)?\s*\.?\s*$",
+        re.I)
+
+    def _overview_says_online(self, page: Page) -> bool:
+        """A whole line of the page that only says how it is delivered online ("Online via Zoom", "Via Teams",
+        "Online event"). A sentence that merely mentions Zoom does not count."""
         try:
-            inner = page.evaluate("() => document.body.innerText || ''")
-        except Exception as e:
-            logger.warning(f"RCGP engage free-text fee parse failed: {e}")
-            return []
-        return parse_rcgp_fee_text(inner, start_iso)
+            text = page.evaluate("() => document.body.innerText || ''") or ""
+        except Exception:
+            return False
+        return any(self._ONLINE_LINE_RE.match(line) for line in text.splitlines() if line.strip())
 
     @staticmethod
     def _normalise_tier_label(raw: str) -> str:
@@ -802,7 +820,7 @@ Respond with valid JSON only, no markdown, no extra text:
         )
         seen = set()
         tiers: List[Dict[str, Any]] = []
-        for m in pattern.finditer(text):
+        for m in (m for line in text.splitlines() for m in pattern.finditer(line)):
             raw_label = m.group(1).strip()
             price = float(m.group(2))
             label = RCGPExtractor._normalise_tier_label(raw_label)
