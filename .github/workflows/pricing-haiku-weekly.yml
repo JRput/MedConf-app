@@ -1,0 +1,70 @@
+name: Haiku pricing weekly (DRY RUN on the test branch)
+
+# Rai 19 Dec 2026: the free scrape stays daily; Haiku looks at the events it could not price properly once a week
+# (Sunday), capped at $5 a week. Lives ONLY on the test branch claude/haiku-in-pricing (never merged without Rai's go).
+# DRY RUN: reads the database, asks Claude Haiku 5.5, re-checks every price (quote on its page, live fee rules, live data
+# contract) and commits the results file back to this branch. Nothing is written to MedConf; there is no save step.
+# A schedule only fires on the default branch, so the Sunday line does nothing until this is merged.
+on:
+  schedule:
+    - cron: '23 6 * * 0'
+  push:
+    branches: [claude/haiku-in-pricing]
+    paths:
+      - medconf-scraper/tools/haiku_pricing/RUN
+
+concurrency:
+  group: haiku-pricing-weekly
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  haiku:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Haiku pricing (dry run, $4.50 stop)
+        working-directory: medconf-scraper
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.CLAUDE_API_KEY }}
+          KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
+          HAIKU_PRICING_STOP_AT_USD: '4.50'
+        run: |
+          MODE=$(head -1 tools/haiku_pricing/RUN | tr -dc 'a-z')
+          ARG=$(sed -n 2p tools/haiku_pricing/RUN | tr -dc '0-9,')
+          OUT=reports/haiku_pricing/$(date -u +%Y-%m-%d)_${MODE}
+          mkdir -p $OUT
+          EXTRA=""
+          if [ "$MODE" = "sample" ]; then EXTRA="--per-reason ${ARG%%,*} --per-source ${ARG##*,}"; fi
+          if [ "$MODE" = "ids" ]; then EXTRA="--ids $ARG"; fi
+          timeout 165m python -m tools.haiku_pricing_run --out $OUT $EXTRA 2>&1 | tee $OUT/log.txt
+
+      - name: Commit results to this branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          find medconf-scraper/reports/haiku_pricing -type f -exec sed -i -E 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' {} + 2>/dev/null || true
+          git add medconf-scraper/reports/haiku_pricing
+          git commit -m "Haiku pricing dry run: results (run ${{ github.run_id }})" || exit 0
+          for i in 1 2 3 4; do git pull --rebase -q origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }} && break; sleep 5; done

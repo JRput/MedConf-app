@@ -1,0 +1,669 @@
+"""Haiku pricing step (Rai, 19 Dec 2026). TEST BRANCH: built and dry-run only; nothing here writes to MedConf.
+
+The free nightly scrape is unchanged (map / reader first, then the safety checks). Once a week (Sunday) this step takes
+the events the free scrape could not price properly and asks Claude Haiku 5.5 to find their ticket prices:
+
+  1. Pick the events (select_candidates), cheapest database reads only:
+       flagged      an open admin flag that ticks pricing (event or whole society)        -> straight to browsing
+       failing      the pricing kept-unconfirmed flag open for 3+ nights (contract_flags) -> straight to browsing
+       problem      one of the 22 sources the 19 Dec checks found wrong (PROBLEM_SOURCES) -> straight to browsing
+       non_ticket   a stored price whose label the live fee rules refuse (dinner, exhibitor ...)
+       copied       the same set of amounts stored on 3+ differently named events of a source (a copied fee table)
+       unpriced     a live future event with no price (not on a source that publishes none)
+  2. The free map / reader read runs again on the event page. An event whose read is now complete needs no Haiku.
+  3. 'mapped first': Haiku reads ONLY the pages the map read (no web tools, about a tenth of a cent). When its answer is
+     complete and every price passes the checks below, that is the answer.
+  4. Otherwise Haiku browses: web fetch (pages and PDFs, opened by Anthropic), a real browser here for pages that need
+     JavaScript, web search only as a last resort. At most 8 pages and 3 searches per event.
+  5. The save gate (gate): every price is checked on the page it came from, fetched again HERE (not as Haiku saw it):
+     the copied line must be on that page and hold the amount; the live fee rules drop non-ticket rows; the live data
+     contract (data_contract.check_tiers, the same evidence rules as the nightly write) must accept the price on that
+     page. Then: Haiku found nothing -> stored prices stay (never deleted); an unproven or refused price, an answer Haiku
+     itself calls incomplete, fewer prices than stored, or a disagreement with a complete free read -> stored prices stay
+     and the event is flagged for a person; otherwise the Haiku set would be saved (through database.py at go-live).
+
+Cost: every reply's own usage is added up (Haiku 5.5 token prices, $0.01 per web search, web fetch has no extra charge)
+and checked before every new request; the run stops at STOP_AT_USD (default $4.50 of the $5 weekly cap).
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from typing import Any, Dict, Iterable, List, Optional, Tuple
+from urllib.parse import urlparse
+
+MODEL = "claude-haiku-5-5"
+# Haiku 5.5 prices (USD per token); a request whose prompt is over 100K tokens is charged the long-context rate
+IN_USD, OUT_USD = 0.10 / 1e6, 0.50 / 1e6
+IN_LONG_USD, OUT_LONG_USD = 0.50 / 1e6, 2.50 / 1e6
+CACHE_READ_FACTOR, CACHE_WRITE_FACTOR = 0.1, 1.25
+SEARCH_USD = 0.01
+WEEKLY_CAP_USD = 5.00
+STOP_AT_USD = float(os.environ.get("HAIKU_PRICING_STOP_AT_USD", "4.50"))
+MAX_PAGES, MAX_SEARCHES, PAGE_TOKENS, MAX_ROUNDS = 8, 3, 20_000, 12
+MAPPED_TEXT_CHARS = 80_000          # step 3: the mapped pages' text Haiku is given (about 20K tokens)
+BROWSER_TEXT_CHARS = 60_000
+
+# the 22 sources whose stored prices the 19 Dec checks found wrong or missing (SPOTCHECKS.md, 77 events)
+PROBLEM_SOURCES = frozenset({1, 9, 12, 25, 52, 59, 65, 74, 77, 79, 83, 87, 88, 90, 102, 111, 117, 118, 122, 131, 161, 172})
+# sources that publish no reachable prices (round-2 research): never picked for being unpriced
+NO_PRICE_SOURCES = frozenset({61, 171, 39, 56, 85, 64, 12, 18})
+FAILING_NIGHTS = 3
+COPIED_MIN_EVENTS = 3
+
+REASON_ORDER = ("flagged", "failing", "non_ticket", "copied", "problem", "unpriced")
+BROWSE_REASONS = frozenset({"flagged", "failing", "problem"})
+
+_RULES = """GIVE EVERY PRICE AS ITS OWN ROW
+- each category the page names: member, non-member, fellow, consultant, trainee or registrar, SAS, nurse or allied health, student, retired, low/middle-income country, group;
+- each rate period: early bird, standard, late, on-site, with the deadline date if shown;
+- each format: in person, online/virtual, hybrid, on demand;
+- each length: full event, one day (say which day), half day, single session;
+- a course on several dates at different prices: one row per date;
+- a free ticket: amount 0, with the word printed ("Free", "No charge");
+- a ticket that includes membership or lunch is still a ticket;
+- a "from" price or a price range: give it as printed and set "range": true;
+- prices shown in two currencies: give the one the page says you pay in;
+- when the page shows a current price AND a later or full price for the same ticket (for example "$1,495 $2,995", or a crossed-out price), give each as its own row with its rate period ("current", "full rate").
+
+VAT
+If both figures are shown (for example "£295 + VAT (£354)"), give the price INCLUDING VAT. If it says "+ VAT" with no total, give the amount and set "vat": "plus VAT". Never work out VAT or convert a currency yourself.
+
+LEAVE OUT
+Hotels and accommodation; dinners and social events; accompanying persons, spouses and guests' social programmes; exhibitor, sponsor and advertising packages; press, media and influencer passes; free passes that need an application or approval (for example "Provider & Payer Connect"); membership fees on their own; refunds, cancellation or admin charges, booking or card fees; deposits; instalments or payment plans (give the full price once, not each instalment); travel grants and bursaries; exam fees; charges paid by course centres; optional extras and workshops sold separately (lunch, pre-conference or cadaver workshops), unless the event itself IS that workshop or course; donations; prices for other events or years.
+
+ANSWER
+When you have finished, reply with ONLY this JSON (no other text):
+{{"status": "prices" | "none_published" | "sign_in_needed" | "could_not_open",
+  "complete": true | false,
+  "reason": "one sentence",
+  "tiers": [{{"label": "ticket type · category · rate period, in the page's own words",
+             "amount_text": "the amount exactly as printed, with its currency",
+             "currency": "3-letter code",
+             "amount": number,
+             "vat": "included" | "plus VAT" | "not mentioned",
+             "range": false,
+             "early_bird_deadline": "YYYY-MM-DD or null",
+             "page": "the address of the page this price is on",
+             "quote": "the exact line or table row copied from that page, at most 200 characters"}}]}}
+"complete" is true only when you are sure these are ALL the ticket prices of this event. If no price is published, or it is behind a sign-in, say so in status/reason with the page where you saw that, and give "tiers": []. Never guess."""
+
+_HEAD = """You are checking the registration prices for ONE event for a medical conference directory.
+
+Event: {name}
+Dates: {dates}
+Format: {fmt}
+Organiser: {society} ({site})
+Event page: {url}
+"""
+
+PROMPT_BROWSE = _HEAD + """
+HOW TO LOOK
+1. Open the event page and read all of it, including tabs and drop-down sections (Registration, Fees, Pricing, Tickets, Book).
+2. If the prices are missing or incomplete there, open the organiser's links about registration, fees, pricing, tickets or booking: sub-pages on the same site, the official booking site (for example Eventbrite or a congress booking platform), and fee PDFs or registration brochures.
+3. If a page looks empty or unfinished because it needs a browser, open it with the open_in_browser tool.
+4. Only if none of that finds the prices, search the web for the organiser's own or official booking page. Never use listing sites, resellers, news items or old copies.
+5. You may open at most {max_pages} pages in total, so choose the links most likely to show prices.
+
+CHECK IT IS THIS EVENT
+Same name, same year and dates, and the same date when a course runs several times. Ignore prices for other years, other courses on the same booking site, and packages for other events.
+
+""" + _RULES
+
+PROMPT_MAPPED = _HEAD + """
+Below is the text of the organiser's page(s) where this event's prices are published. Read ONLY these pages; you cannot open others.
+Check it is this event (same name, year and dates). If the prices continue somewhere else (a booking site, a PDF, another tab you were not given), set "complete": false.
+
+{pages}
+
+""" + _RULES
+
+BROWSER_TOOL = {
+    "name": "open_in_browser",
+    "description": ("Open a web page in a real browser (runs JavaScript) and return its visible text and links. Use it "
+                    "only when a page opened with web_fetch looks empty or unfinished because it needs a browser."),
+    "input_schema": {"type": "object", "properties": {"url": {"type": "string", "description": "full https address"}},
+                     "required": ["url"], "additionalProperties": False},
+}
+
+
+# ---------------------------------------------------------------------------------------------------------------- cost
+class Budget:
+    """Running cost from each reply's usage; exhausted() is checked before every request."""
+
+    def __init__(self, stop_at: float = STOP_AT_USD):
+        self.stop_at, self.usd, self.calls = stop_at, 0.0, 0
+        self.tokens_in = self.tokens_out = self.searches = self.fetches = 0
+
+    def add(self, usage) -> float:
+        g = lambda k: int(getattr(usage, k, 0) or 0)  # noqa: E731
+        tin, tout = g("input_tokens"), g("output_tokens")
+        cr, cw = g("cache_read_input_tokens"), g("cache_creation_input_tokens")
+        stu = getattr(usage, "server_tool_use", None)
+        searches = int(getattr(stu, "web_search_requests", 0) or 0) if stu else 0
+        fetches = int(getattr(stu, "web_fetch_requests", 0) or 0) if stu else 0
+        rin, rout = (IN_LONG_USD, OUT_LONG_USD) if (tin + cr + cw) > 100_000 else (IN_USD, OUT_USD)
+        usd = tin * rin + cr * rin * CACHE_READ_FACTOR + cw * rin * CACHE_WRITE_FACTOR + tout * rout + searches * SEARCH_USD
+        self.usd += usd
+        self.calls += 1
+        self.tokens_in += tin + cr + cw
+        self.tokens_out += tout
+        self.searches += searches
+        self.fetches += fetches
+        return usd
+
+    def exhausted(self) -> bool:
+        return self.usd >= self.stop_at
+
+
+class StopRun(Exception):
+    """The weekly cap is reached: the run stops and keeps what it has."""
+
+
+# ------------------------------------------------------------------------------------------------------------- helpers
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def redact(s: str) -> str:
+    return _EMAIL.sub("redacted@example.invalid", s or "")
+
+
+def _squash(s: str) -> str:
+    s = (s or "").replace("\u00a0", " ").replace("\u2009", " ").replace("\u202f", " ")
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def loose(s: str) -> str:
+    """Forgiving text for a quote check: lower case, letters and digits only."""
+    return re.sub(r"[^a-z0-9]", "", _squash(s))
+
+
+def _host(u: str) -> str:
+    h = urlparse(u or "").netloc.lower()
+    return h[4:] if h.startswith("www.") else h
+
+
+def _key(u: str) -> str:
+    p = urlparse(u or "")
+    return f"{_host(u)}{(p.path or '/').rstrip('/')}" + (f"?{p.query}" if p.query else "")
+
+
+def final_json(text: str) -> Optional[dict]:
+    m = re.search(r"\{.*\}", text or "", re.S)
+    if not m:
+        return None
+    try:
+        return json.loads(m.group(0))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _dates(ev: dict) -> str:
+    d = ev.get("start_date") or "date unknown"
+    if ev.get("end_date") and ev.get("end_date") != ev.get("start_date"):
+        d += f" to {ev['end_date']}"
+    return d
+
+
+def _head_fields(ev: dict) -> dict:
+    return {"name": ev.get("conference_name") or "?", "dates": _dates(ev), "fmt": ev.get("event_format") or "not stated",
+            "society": ev.get("society") or "?", "site": _host(ev.get("source_url") or "") or "?",
+            "url": ev.get("source_url") or "?"}
+
+
+# ------------------------------------------------------------------------------------------------------------- browser
+class Browser:
+    """A real browser for (a) the free map read, (b) Haiku's open_in_browser tool and (c) re-fetching every page a price
+    cites. Each page is checked against private / internal addresses before and after redirects (safe_fetch)."""
+
+    def __init__(self):
+        self._pw = self._browser = None
+        self.cache: Dict[str, Tuple[str, str, str]] = {}    # url key -> (final_url, html, text)
+
+    def _ensure(self):
+        if self._browser is None:
+            from playwright.sync_api import sync_playwright
+            self._pw = sync_playwright().start()
+            self._browser = self._pw.chromium.launch()
+
+    def open(self, url: str) -> Tuple[Optional[str], str, str, str]:
+        """(final_url, html, text, error) - text is the visible text (table rows one line each, cells tab-separated)."""
+        k = _key(url)
+        if k in self.cache:
+            f, h, t = self.cache[k]
+            return f, h, t, ""
+        import safe_fetch
+        try:
+            safe_fetch.check_url_safe(url)
+        except Exception as e:  # noqa: BLE001
+            return None, "", "", f"refused: {e}"
+        if url.lower().split("?")[0].endswith(".pdf"):
+            return self._pdf(url)
+        self._ensure()
+        ctx = self._browser.new_context()
+        try:
+            p = ctx.new_page()
+            resp = p.goto(url, wait_until="domcontentloaded", timeout=45_000)
+            ctype = (resp.headers.get("content-type", "") if resp else "").lower()
+            if "pdf" in ctype:
+                return self._pdf(url)
+            last = ""
+            for _ in range(8):
+                body = p.inner_text("body")
+                if body == last:
+                    break
+                last = body
+                p.wait_for_timeout(1000)
+            try:
+                safe_fetch.check_url_safe(p.url)
+            except Exception as e:  # noqa: BLE001
+                return None, "", "", f"refused after redirect: {e}"
+            html = p.content()
+            self.cache[k] = (p.url, html, last)
+            return p.url, html, last, ""
+        except Exception as e:  # noqa: BLE001
+            return None, "", "", f"could not open: {type(e).__name__}: {str(e)[:160]}"
+        finally:
+            try:
+                ctx.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _pdf(self, url: str) -> Tuple[Optional[str], str, str, str]:
+        try:
+            import io
+            import httpx
+            import pypdf
+            r = httpx.get(url, timeout=30, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0"})
+            if r.status_code != 200 or not r.content[:5].startswith(b"%PDF"):
+                return None, "", "", f"pdf not readable (HTTP {r.status_code})"
+            reader = pypdf.PdfReader(io.BytesIO(r.content[:8_000_000]))
+            text = "\n".join((pg.extract_text() or "") for pg in reader.pages[:20])
+            self.cache[_key(url)] = (str(r.url), "", text)
+            return str(r.url), "", text, ""
+        except Exception as e:  # noqa: BLE001
+            return None, "", "", f"pdf not readable: {type(e).__name__}"
+
+    def tool_text(self, url: str) -> str:
+        """What Haiku's open_in_browser tool returns: visible text plus up to 150 links."""
+        f, html, text, err = self.open(url)
+        if err:
+            return err.upper()
+        links = []
+        try:
+            from bs4 import BeautifulSoup
+            from urllib.parse import urljoin
+            seen = set()
+            for a in BeautifulSoup(html or "", "html.parser").find_all("a", href=True):
+                h = urljoin(f or url, a["href"])
+                if h.startswith("http") and h not in seen:
+                    seen.add(h)
+                    links.append(f"- {a.get_text(' ', strip=True)[:80] or '(no text)'}: {h}")
+                if len(links) >= 150:
+                    break
+        except Exception:  # noqa: BLE001
+            pass
+        return f"PAGE: {f}\n\nTEXT:\n{text[:BROWSER_TEXT_CHARS]}\n\nLINKS:\n" + "\n".join(links)
+
+    def close(self):
+        try:
+            if self._browser is not None:
+                self._browser.close()
+            if self._pw is not None:
+                self._pw.stop()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+# ----------------------------------------------------------------------------------------------------------- Haiku calls
+def _call(client, budget: Budget, **kw):
+    if budget.exhausted():
+        raise StopRun(f"weekly cap reached: ${budget.usd:.2f}")
+    # streamed: the SDK refuses a long non-streamed request (max_tokens 24000 for big fee tables)
+    with client.messages.stream(model=MODEL, max_tokens=24000, output_config={"effort": "low"}, **kw) as stream:
+        r = stream.get_final_message()
+    budget.add(r.usage)
+    return r
+
+
+def _fetched(content_blocks) -> List[str]:
+    out = []
+    for b in content_blocks:
+        if getattr(b, "type", "") == "web_fetch_tool_result":
+            c = getattr(b, "content", None)
+            if getattr(c, "url", None) and not getattr(c, "error_code", None):
+                out.append(c.url)
+    return out
+
+
+def read_mapped(client, ev: dict, pages: List[Tuple[str, str]], budget: Budget) -> dict:
+    """Step 3: Haiku reads only the given (url, text) pages; no web tools."""
+    t0, usd0 = time.monotonic(), budget.usd
+    blocks, left = [], MAPPED_TEXT_CHARS
+    for url, text in pages:
+        if left <= 0:
+            break
+        chunk = (text or "")[:left]
+        left -= len(chunk)
+        blocks.append(f"=== PAGE: {url} ===\n{chunk}")
+    prompt = PROMPT_MAPPED.format(pages="\n\n".join(blocks), **_head_fields(ev))
+    r = _call(client, budget, messages=[{"role": "user", "content": prompt}])
+    text = "".join(getattr(b, "text", "") for b in r.content if getattr(b, "type", "") == "text")
+    ans = final_json(text)
+    return {"step": "mapped", "answer": ans, "stop": r.stop_reason, "opened": [u for u, _ in pages],
+            "raw_tail": redact(text[-800:]) if ans is None else "",
+            "seconds": round(time.monotonic() - t0, 1), "usd": round(budget.usd - usd0, 5)}
+
+
+def browse(client, ev: dict, budget: Budget, browser: Browser) -> dict:
+    """Step 4: Haiku finds the prices on the web by itself (web fetch, the browser tool, web search last)."""
+    t0, usd0 = time.monotonic(), budget.usd
+    tools = [
+        {"type": "web_fetch_20250910", "name": "web_fetch", "max_uses": MAX_PAGES, "max_content_tokens": PAGE_TOKENS},
+        {"type": "web_search_20250305", "name": "web_search", "max_uses": MAX_SEARCHES},
+        BROWSER_TOOL,
+    ]
+    messages: List[dict] = [{"role": "user", "content": PROMPT_BROWSE.format(max_pages=MAX_PAGES, **_head_fields(ev))}]
+    opened: List[str] = []
+    final_text, stop = "", None
+    for _ in range(MAX_ROUNDS):
+        r = _call(client, budget, tools=tools, messages=messages)
+        opened.extend(_fetched(r.content))
+        stop = r.stop_reason
+        messages.append({"role": "assistant", "content": r.content})
+        if stop == "pause_turn":
+            continue
+        if stop == "tool_use":
+            results = []
+            for b in r.content:
+                if getattr(b, "type", "") != "tool_use" or b.name != "open_in_browser":
+                    continue
+                url = str((b.input or {}).get("url") or "")
+                if len(opened) >= MAX_PAGES:
+                    txt = "REFUSED: page limit reached; answer with what you have."
+                else:
+                    opened.append(url)
+                    txt = browser.tool_text(url)
+                results.append({"type": "tool_result", "tool_use_id": b.id, "content": txt})
+            if not results:
+                break
+            messages.append({"role": "user", "content": results})
+            continue
+        final_text = "".join(getattr(b, "text", "") for b in r.content if getattr(b, "type", "") == "text")
+        break
+    ans = final_json(final_text)
+    return {"step": "browse", "answer": ans, "stop": stop, "opened": opened,
+            "raw_tail": redact(final_text[-800:]) if ans is None else "",
+            "seconds": round(time.monotonic() - t0, 1), "usd": round(budget.usd - usd0, 5)}
+
+
+# ---------------------------------------------------------------------------------------------------------- save gate
+@dataclass
+class GateResult:
+    decision: str                                  # see DECISIONS
+    tiers: List[Dict[str, Any]] = field(default_factory=list)       # what would be saved
+    rows: List[Dict[str, Any]] = field(default_factory=list)        # every Haiku row with its checks
+    notes: List[str] = field(default_factory=list)
+
+
+DECISIONS = {
+    "would_save": "new prices on an event with none stored",
+    "would_replace": "a different, fuller proven set replaces the stored prices",
+    "same": "Haiku's proven prices equal the stored amounts: nothing to change",
+    "keep_flag": "stored prices stay; the event is flagged for a person",
+    "nothing": "Haiku found no price: stored prices stay (never deleted)",
+}
+
+# contract / fee-rule codes that only say a row is not a ticket of this event: the row is dropped, the rest may be saved.
+# Any other refusal (no evidence next to the label, unknown category, implausible amount ...) leaves the set unproven.
+_NON_TICKET_CODES = frozenset({"fee_hotel", "fee_social", "fee_refund_admin", "fee_deposit", "fee_sponsor",
+                               "fee_membership", "fee_exam", "fee_centre_charge", "fee_travel_grant", "fee_per_day_extra",
+                               "fee_side_charge", "fee_other_edition", "fee_narrative_amount"})
+
+
+def _amounts(tiers: Iterable[dict]) -> Optional[Counter]:
+    out = Counter()
+    for t in tiers:
+        try:
+            out[(round(float(t.get("price_gbp")), 2), str(t.get("currency") or "").upper())] += 1
+        except (TypeError, ValueError):
+            return None
+    return out
+
+
+def _to_tier(row: dict) -> Optional[dict]:
+    import money
+    label = re.sub(r"\s+", " ", str(row.get("label") or "")).strip(" ·")
+    cur = money.normalize_currency(row.get("currency"))
+    try:
+        amount = float(row.get("amount"))
+    except (TypeError, ValueError):
+        return None
+    if not label or not cur:
+        return None
+    dl = row.get("early_bird_deadline")
+    dl = dl if isinstance(dl, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", dl) else None
+    return {"tier_label": label[:120], "price_gbp": round(amount, 2), "currency": cur,
+            "is_early_bird": bool(re.search(r"(?i)early", label)), "early_bird_deadline": dl,
+            "evidence_text": redact(str(row.get("quote") or ""))[:300], "evidence_url": str(row.get("page") or ""),
+            "_from_ai": True}
+
+
+def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict], rules_read=None,
+         other_titles: Iterable[str] = ()) -> GateResult:
+    """The save gate (module docstring, step 5). Fetches every page a price cites, then applies the quote check, the
+    live fee rules and the live data contract. Never writes."""
+    import fee_rules
+    if not answer or answer.get("status") != "prices" or not answer.get("tiers"):
+        why = (answer or {}).get("status") or "no answer"
+        return GateResult("nothing", notes=[f"haiku: {why}: {redact(str((answer or {}).get('reason') or ''))[:200]}"])
+    from evidence import CapturedPage
+    pages: Dict[str, CapturedPage] = {}
+    rows, cand = [], []
+    for raw in answer.get("tiers") or []:
+        if not isinstance(raw, dict):
+            continue
+        row = {k: raw.get(k) for k in ("label", "amount_text", "currency", "amount", "vat", "range",
+                                        "early_bird_deadline", "page")}
+        row["quote"] = redact(str(raw.get("quote") or ""))[:300]
+        url = str(raw.get("page") or "")
+        k = _key(url)
+        if url and k not in pages:
+            f, html, text, err = browser.open(url)
+            pages[k] = CapturedPage(url=f or url, text=text, html=html) if not err else None
+        page = pages.get(k)
+        lq, la = loose(row["quote"]), loose(str(row.get("amount_text") or ""))
+        if page is None:
+            row["check"] = "page not readable here"
+        elif not lq or lq not in loose(page.text):
+            row["check"] = "quote not on page"
+        elif not la or la not in lq:
+            row["check"] = "amount not in quote"
+        elif row.get("range"):
+            row["check"] = "price range (not a single ticket price)"
+        elif row.get("vat") == "plus VAT":
+            row["check"] = "'+ VAT' with no inclusive total"
+        else:
+            try:
+                amt = float(raw.get("amount") or 0)
+            except (TypeError, ValueError):
+                amt = None
+            deny = fee_rules.deny_reason(row["label"] or "", amount=amt)
+            # the label itself names a non-ticket charge: dropped. Only its copied line does (a ticket row that mentions a
+            # deposit or a dinner): not proven either way -> a person looks
+            deny_line = None if deny else fee_rules.deny_reason(f"{row['label'] or ''} {raw.get('quote') or ''}", amount=amt)
+            row["check"] = (f"non-ticket ({deny[0]})" if deny else
+                            f"line mentions a non-ticket charge ({deny_line[0]})" if deny_line else "ok")
+        rows.append(row)
+        if row["check"] == "ok":
+            t = _to_tier(raw)
+            if t is None:
+                row["check"] = "no currency / amount"
+            else:
+                cand.append((row, t))
+    res = GateResult("keep_flag", rows=rows)
+    unproven = [r for r in rows if r["check"] not in ("ok",) and not r["check"].startswith("non-ticket")]
+    # the live data contract on what is left, with the re-fetched pages as its evidence
+    kept: List[dict] = []
+    if cand:
+        verdict, why = _contract(ev, [t for _, t in cand], [p for p in pages.values() if p is not None], other_titles)
+        if verdict is None:
+            res.notes.append(f"contract check failed: {why}")
+            unproven.extend(r for r, _ in cand)
+            for r, _ in cand:
+                r["check"] = "contract check failed"
+        else:
+            # check_tiers works on copies: match its kept / refused rows back by label, amount and currency
+            def tk(t):
+                return (str(t.get("tier_label")), round(float(t.get("price_gbp") or 0), 2), str(t.get("currency")))
+            by_key = defaultdict(list)
+            for r, t in cand:
+                by_key[tk(t)].append((r, t))
+            for t in verdict.kept:
+                if by_key.get(tk(t)):
+                    kept.append(by_key[tk(t)].pop(0)[1])
+            for (t, code, detail) in verdict.rejected:
+                if not by_key.get(tk(t)):
+                    continue
+                r, _ = by_key[tk(t)].pop(0)
+                r["check"] = f"contract: {code}"
+                if code not in _NON_TICKET_CODES:
+                    unproven.append(r)
+    res.tiers = kept
+    if answer.get("complete") is not True:
+        res.notes.append("haiku says the list may be incomplete")
+        return res
+    if unproven:
+        res.notes.append(f"{len(unproven)} price(s) not proven on their page")
+        return res
+    if not kept:
+        res.decision = "nothing"
+        res.notes.append("every price was a non-ticket row")
+        return res
+    a_new, a_old = _amounts(kept), _amounts(stored)
+    if rules_read is not None and getattr(rules_read, "complete", False) and rules_read.tiers:
+        a_rules = _amounts(rules_read.tiers)
+        if a_rules != a_new:
+            res.notes.append("disagrees with a complete free read")
+            return res
+    if not stored:
+        res.decision = "would_save"
+        return res
+    if a_new == a_old:
+        res.decision = "same"
+        return res
+    if len(a_new or {}) < len(a_old or {}):
+        res.notes.append("fewer different amounts than stored")
+        return res
+    res.decision = "would_replace"
+    return res
+
+
+def _contract(ev: dict, tiers: List[dict], captured, other_titles) -> Tuple[Any, str]:
+    """data_contract.check_tiers with the re-fetched pages as evidence (scraper._captured_corpus: own page / same-host
+    or event-naming pages only). (None, why) when the check itself could not run."""
+    try:
+        import data_contract
+        import database
+        import scraper
+        row = {"id": ev.get("id"), "conference_name": ev.get("conference_name"), "start_date": ev.get("start_date"),
+               "end_date": ev.get("end_date"), "source_url": ev.get("source_url"), "event_format": ev.get("event_format")}
+        own = [u for u in (ev.get("source_url"),) if u]
+        declared = [u for u in (ev.get("organiser_url"), ev.get("booking_url")) if u]
+        corpus = scraper._captured_corpus(list(captured), row, own, declared, shell_titles=list(other_titles))
+        ctx = data_contract.ContractContext(
+            source_id=ev.get("source_id"), writer="tool:haiku_pricing", corpus=corpus,
+            field_policy=database.source_field_policy(ev.get("source_id")),
+            identity_titles=[t for t in (ev.get("conference_name"),) if t])
+        return data_contract.check_tiers(tiers, row, ctx), ""
+    except Exception as e:  # noqa: BLE001
+        return None, f"{type(e).__name__}: {str(e)[:200]}"
+
+
+# --------------------------------------------------------------------------------------------------------- candidates
+def _rows(q, page=1000) -> List[dict]:
+    out, start = [], 0
+    while True:
+        data = q.range(start, start + page - 1).execute().data or []
+        out.extend(data)
+        if len(data) < page:
+            return out
+        start += page
+
+
+def select_candidates(sb, today: Optional[date] = None, sources: Optional[Iterable[int]] = None) -> List[dict]:
+    """Live events that need Haiku, each with its reasons and mode ('browse' or 'mapped_first'), most urgent first."""
+    import fee_rules
+    today = today or date.today()
+    srcs = {s["id"]: s for s in _rows(sb.table("scraper_sources").select("*").eq("active", True))}
+    want = set(int(x) for x in sources) if sources else None
+    confs = [c for c in _rows(sb.table("conferences").select(
+        "id,source_id,conference_name,start_date,end_date,event_format,source_url,organiser_url,booking_url")
+        .eq("archived", False))
+        if c["source_id"] in srcs and (want is None or c["source_id"] in want)
+        and c["source_id"] not in (40, 1000)
+        and (not c.get("start_date") or c["start_date"] >= today.isoformat())]
+    ids = {c["id"] for c in confs}
+    tiers: Dict[int, List[dict]] = defaultdict(list)
+    for t in _rows(sb.table("pricing_tiers").select("conference_id,tier_label,price_gbp,currency")):
+        if t["conference_id"] in ids:
+            tiers[t["conference_id"]].append(t)
+    reasons: Dict[int, List[str]] = defaultdict(list)
+    # admin flags that tick pricing (an event, or a whole society)
+    try:
+        for f in _rows(sb.table("event_flags").select("conference_id,society,fields,status").eq("status", "open")):
+            if "pricing" not in (f.get("fields") or []):
+                continue
+            if f.get("conference_id") in ids:
+                reasons[f["conference_id"]].append("flagged")
+            elif f.get("society"):
+                for c in confs:
+                    if (srcs[c["source_id"]].get("society") or "") == f["society"]:
+                        reasons[c["id"]].append("flagged")
+    except Exception:  # noqa: BLE001 - no flags table: no flag reason
+        pass
+    # the pricing kept-unconfirmed flag open for several nights (a map / reader failing run after run)
+    try:
+        cutoff = (today - timedelta(days=FAILING_NIGHTS)).isoformat()
+        recent = (today - timedelta(days=2)).isoformat()
+        for f in _rows(sb.table("contract_flags").select("conference_id,field,first_flagged_on,last_flagged_on")
+                       .eq("field", "pricing_tiers")):
+            if f["conference_id"] in ids and f["first_flagged_on"] <= cutoff and f["last_flagged_on"] >= recent:
+                reasons[f["conference_id"]].append("failing")
+    except Exception:  # noqa: BLE001
+        pass
+    # a copied fee table: one set of amounts on 3+ differently named events of a source
+    sig: Dict[Tuple[int, tuple], set] = defaultdict(set)
+    for c in confs:
+        a = _amounts(tiers.get(c["id"], []))
+        if a and len(a) >= 2:
+            sig[(c["source_id"], tuple(sorted(a.elements())))].add(c["id"])
+    names = {c["id"]: re.sub(r"\W+", " ", (c.get("conference_name") or "").lower()).strip() for c in confs}
+    for (_sid, _s), group in sig.items():
+        if len({names[i] for i in group}) >= COPIED_MIN_EVENTS:
+            for i in group:
+                reasons[i].append("copied")
+    for c in confs:
+        st = tiers.get(c["id"], [])
+        if any(fee_rules.deny_reason(str(t.get("tier_label") or ""), amount=float(t.get("price_gbp") or 0))
+               for t in st if t.get("price_gbp") is not None):
+            reasons[c["id"]].append("non_ticket")
+        if c["source_id"] in PROBLEM_SOURCES:
+            reasons[c["id"]].append("problem")
+        if not st and c["source_id"] not in NO_PRICE_SOURCES:
+            reasons[c["id"]].append("unpriced")
+    out = []
+    for c in confs:
+        rs = sorted(set(reasons.get(c["id"], [])), key=REASON_ORDER.index)
+        if not rs:
+            continue
+        s = srcs[c["source_id"]]
+        out.append({**c, "reasons": rs, "mode": "browse" if BROWSE_REASONS & set(rs) else "mapped_first",
+                    "society": s.get("society"), "stored": tiers.get(c["id"], [])})
+    out.sort(key=lambda e: (REASON_ORDER.index(e["reasons"][0]), e.get("start_date") or "9999"))
+    return out
