@@ -1,14 +1,121 @@
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/home/runner/work/MedConf-app/MedConf-app/medconf-scraper/tools/haiku_alone_test.py", line 460, in <module>
-    main()
-  File "/home/runner/work/MedConf-app/MedConf-app/medconf-scraper/tools/haiku_alone_test.py", line 407, in main
-    events = load_events(a.mode)
-             ^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/MedConf-app/MedConf-app/medconf-scraper/tools/haiku_alone_test.py", line 362, in load_events
-    .in_("id", sorted({e["source_id"] for e in allev})).execute().data or [])}
-                                                        ^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/postgrest/_sync/request_builder.py", line 109, in execute
-    raise APIError(dict(json_obj))
-postgrest.exceptions.APIError: {'message': 'column scraper_sources.name does not exist', 'code': '42703', 'hint': None, 'details': None}
+Haiku-alone test (full): 98 events, 118 reads, stop at $4.50
+[1/118] 395 run 1 prices 1 price(s) 9.5s $0.0023 total $0.002
+[2/118] 1563 run 1 prices 1 price(s) 7.0s $0.0027 total $0.005
+[3/118] 6032 run 1 prices 1 price(s) 10.4s $0.0029 total $0.008
+[4/118] 1358 run 1 prices 1 price(s) 6.1s $0.0030 total $0.011
+[5/118] 2359 run 1 prices 1 price(s) 9.1s $0.1292 total $0.140
+[6/118] 3658 run 1 prices 1 price(s) 14.7s $0.0070 total $0.147
+[7/118] 2738 run 1 None 0 price(s) 31.5s $0.0078 total $0.155
+[8/118] 6081 run 1 prices 1 price(s) 17.2s $0.0071 total $0.162
+[9/118] 2923 run 1 prices 6 price(s) 8.8s $0.0049 total $0.167
+[10/118] 2935 run 1 prices 9 price(s) 10.1s $0.0050 total $0.172
+TRIAL DONE: 10 reads cost $0.172 ($0.0172 each); projected total $2.03
+[11/118] 3487 run 1 prices 1 price(s) 8.6s $0.0022 total $0.174
+[12/118] 4513 run 1 prices 2 price(s) 9.3s $0.0024 total $0.176
+[13/118] 4602 run 1 prices 2 price(s) 8.5s $0.0024 total $0.179
+[14/118] 5975 run 1 prices 1 price(s) 7.4s $0.0022 total $0.181
+[15/118] 5978 run 1 prices 1 price(s) 8.0s $0.0022 total $0.183
+[16/118] 5980 run 1 prices 1 price(s) 7.5s $0.0022 total $0.185
+[17/118] 6005 run 1 prices 2 price(s) 8.3s $0.0023 total $0.188
+[18/118] 6026 run 1 prices 2 price(s) 8.1s $0.0024 total $0.190
+[19/118] 6073 run 1 prices 1 price(s) 8.0s $0.0021 total $0.192
+[20/118] 6097 run 1 prices 2 price(s) 8.9s $0.0024 total $0.194
+[21/118] 1577 run 1 none_published 0 price(s) 14.3s $0.0196 total $0.214
+[22/118] 4245 run 1 prices 1 price(s) 5.2s $0.0026 total $0.217
+[23/118] 5990 run 1 prices 2 price(s) 6.7s $0.0027 total $0.219
+[24/118] 6061 run 1 prices 2 price(s) 6.1s $0.0027 total $0.222
+[25/118] 2361 run 1 prices 1 price(s) 5.1s $0.0079 total $0.230
+[26/118] 2367 run 1 prices 1 price(s) 7.1s $0.0944 total $0.324
+[27/118] 2414 run 1 prices 24 price(s) 20.9s $0.0085 total $0.333
+[28/118] 3851 run 1 prices 1 price(s) 7.3s $0.0593 total $0.392
+[29/118] 4390 run 1 none_published 0 price(s) 3.6s $0.0175 total $0.410
+[30/118] 4572 run 1 none_published 0 price(s) 4.0s $0.0177 total $0.427
+[31/118] 4669 run 1 prices 4 price(s) 13.0s $0.0109 total $0.438
+[32/118] 4672 run 1 prices 1 price(s) 7.4s $0.0078 total $0.446
+[33/118] 4673 run 1 none_published 0 price(s) 3.8s $0.0176 total $0.464
+[34/118] 3909 run 1 prices 1 price(s) 16.7s $0.1682 total $0.632
+[35/118] 3911 run 1 prices 1 price(s) 12.3s $0.1394 total $0.771
+[36/118] 3912 run 1 prices 1 price(s) 14.8s $0.1466 total $0.918
+[37/118] 3913 run 1 prices 1 price(s) 11.9s $0.1380 total $1.056
+[38/118] 3918 run 1 prices 1 price(s) 14.8s $0.1403 total $1.196
+[39/118] 3924 run 1 prices 1 price(s) 17.6s $0.1488 total $1.345
+[40/118] 3925 run 1 prices 1 price(s) 17.7s $0.1465 total $1.491
+[41/118] 3926 run 1 prices 1 price(s) 11.3s $0.1013 total $1.593
+[42/118] 4354 run 1 prices 3 price(s) 7.0s $0.0040 total $1.597
+[43/118] 2739 run 1 none_published 0 price(s) 6.5s $0.0139 total $1.611
+[44/118] 2740 run 1 none_published 0 price(s) 3.7s $0.0140 total $1.625
+[45/118] 2741 run 1 prices 2 price(s) 10.6s $0.0073 total $1.632
+[46/118] 2742 run 1 none_published 0 price(s) 6.7s $0.0195 total $1.651
+[47/118] 2743 run 1 none_published 0 price(s) 3.1s $0.0133 total $1.665
+[48/118] 2744 run 1 none_published 0 price(s) 5.2s $0.0130 total $1.678
+[49/118] 2745 run 1 none_published 0 price(s) 1.9s $0.0014 total $1.679
+[50/118] 2746 run 1 none_published 0 price(s) 4.7s $0.0129 total $1.692
+[51/118] 5982 run 1 prices 2 price(s) 5.7s $0.0018 total $1.694
+[52/118] 6082 run 1 prices 1 price(s) 5.3s $0.0022 total $1.696
+[53/118] 6083 run 1 prices 1 price(s) 8.7s $0.0044 total $1.700
+[54/118] 2924 run 1 prices 6 price(s) 9.3s $0.0051 total $1.706
+[55/118] 3061 run 1 none_published 0 price(s) 10.4s $0.0172 total $1.723
+[56/118] 2957 run 1 prices 28 price(s) 30.5s $0.0112 total $1.734
+[57/118] 2960 run 1 prices 11 price(s) 13.7s $0.0053 total $1.739
+[58/118] 2961 run 1 prices 12 price(s) 13.8s $0.0053 total $1.744
+[59/118] 2963 run 1 prices 1 price(s) 13.2s $0.0077 total $1.752
+[60/118] 3496 run 1 none_published 0 price(s) 6.5s $0.0648 total $1.817
+[61/118] 3497 run 1 prices 43 price(s) 29.1s $0.0239 total $1.841
+[62/118] 3026 run 1 none_published 0 price(s) 12.2s $0.0196 total $1.861
+[63/118] 3031 run 1 prices 43 price(s) 26.7s $0.0206 total $1.881
+[64/118] 3020 run 1 prices 10 price(s) 9.3s $0.0053 total $1.887
+[65/118] 3148 run 1 None 0 price(s) 25.9s $0.0071 total $1.894
+[66/118] 4627 run 1 prices 1 price(s) 6.5s $0.0019 total $1.896
+[67/118] 3354 run 1 prices 15 price(s) 30.9s $0.0207 total $1.916
+[68/118] 3886 run 1 could_not_open 0 price(s) 14.1s $0.0210 total $1.937
+[69/118] 3384 run 1 none_published 0 price(s) 8.5s $0.0052 total $1.942
+[70/118] 3386 run 1 none_published 0 price(s) 3.4s $0.0141 total $1.957
+[71/118] 3522 run 1 none_published 0 price(s) 3.2s $0.0042 total $1.961
+[72/118] 3200 run 1 prices 3 price(s) 7.4s $0.0047 total $1.965
+[73/118] 3202 run 1 none_published 0 price(s) 6.6s $0.0046 total $1.970
+[74/118] 3204 run 1 prices 2 price(s) 8.7s $0.0051 total $1.975
+[75/118] 3207 run 1 none_published 0 price(s) 5.1s $0.0780 total $2.053
+[76/118] 4181 run 1 prices 15 price(s) 17.4s $0.0063 total $2.059
+[77/118] 4372 run 1 prices 18 price(s) 17.3s $0.0056 total $2.065
+[78/118] 5971 run 1 prices 3 price(s) 6.8s $0.0019 total $2.067
+[79/118] 2053 run 1 prices 18 price(s) 10.9s $0.0039 total $2.071
+[80/118] 2606 run 1 prices 2 price(s) 14.5s $0.0054 total $2.076
+[81/118] 3352 run 1 prices 1 price(s) 12.7s $0.0168 total $2.093
+[82/118] 3943 run 1 prices 2 price(s) 7.1s $0.0043 total $2.097
+[83/118] 3998 run 1 none_published 0 price(s) 4.6s $0.0024 total $2.100
+[84/118] 1675 run 1 prices 2 price(s) 8.2s $0.0024 total $2.102
+[85/118] 4272 run 1 prices 11 price(s) 8.7s $0.0034 total $2.105
+[86/118] 4578 run 1 prices 1 price(s) 9.6s $0.0029 total $2.108
+[87/118] 1418 run 1 prices 2 price(s) 4.3s $0.0019 total $2.110
+[88/118] 2576 run 1 prices 11 price(s) 12.2s $0.0055 total $2.116
+[89/118] 6079 run 1 prices 3 price(s) 6.3s $0.0053 total $2.121
+[90/118] 2735 run 1 None 0 price(s) 25.6s $0.0071 total $2.128
+[91/118] 2829 run 1 prices 6 price(s) 16.8s $0.0074 total $2.136
+[92/118] 2934 run 1 prices 1 price(s) 4.9s $0.0037 total $2.139
+[93/118] 2959 run 1 prices 1 price(s) 6.8s $0.0042 total $2.143
+[94/118] 3022 run 1 prices 18 price(s) 10.6s $0.0037 total $2.147
+[95/118] 3320 run 1 prices 1 price(s) 6.1s $0.0019 total $2.149
+[96/118] 3347 run 1 prices 3 price(s) 8.9s $0.0028 total $2.152
+[97/118] 3560 run 1 prices 2 price(s) 9.7s $0.0042 total $2.156
+[98/118] 3199 run 1 prices 2 price(s) 6.2s $0.0037 total $2.160
+[99/118] 395 run 2 prices 1 price(s) 7.6s $0.0022 total $2.162
+[100/118] 2359 run 2 prices 1 price(s) 6.3s $0.0684 total $2.230
+[101/118] 2923 run 2 prices 6 price(s) 6.2s $0.0048 total $2.235
+[102/118] 4602 run 2 prices 2 price(s) 7.5s $0.0023 total $2.237
+[103/118] 6005 run 2 prices 2 price(s) 8.7s $0.0023 total $2.240
+[104/118] 1577 run 2 none_published 0 price(s) 11.6s $0.0050 total $2.245
+[105/118] 2361 run 2 prices 1 price(s) 6.1s $0.0079 total $2.253
+[106/118] 4390 run 2 none_published 0 price(s) 5.2s $0.0177 total $2.270
+[107/118] 4673 run 2 prices 1 price(s) 8.1s $0.0080 total $2.278
+[108/118] 3913 run 2 prices 1 price(s) 12.2s $0.1399 total $2.418
+[109/118] 3926 run 2 prices 1 price(s) 8.8s $0.1017 total $2.520
+[110/118] 2741 run 2 prices 2 price(s) 5.5s $0.0073 total $2.527
+[111/118] 2745 run 2 none_published 0 price(s) 3.4s $0.0129 total $2.540
+[112/118] 6083 run 2 prices 1 price(s) 5.8s $0.0045 total $2.545
+[113/118] 2960 run 2 prices 11 price(s) 11.4s $0.0053 total $2.550
+[114/118] 3497 run 2 prices 43 price(s) 28.8s $0.0237 total $2.574
+[115/118] 3148 run 2 None 0 price(s) 26.1s $0.0071 total $2.581
+[116/118] 3384 run 2 none_published 0 price(s) 2.3s $0.0021 total $2.583
+[117/118] 3202 run 2 none_published 0 price(s) 2.9s $0.0044 total $2.587
+[118/118] 4372 run 2 prices 18 price(s) 15.0s $0.0056 total $2.593
+SUMMARY {"mode": "full", "reads_done": 118, "reads_planned": 118, "usd_total": 2.5929, "api_calls": 155, "tokens_in": 7956779, "tokens_out": 209970, "web_searches": 23, "web_fetches": 239, "stopped": ""}
