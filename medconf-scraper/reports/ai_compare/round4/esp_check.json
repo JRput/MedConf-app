@@ -1,0 +1,102 @@
+[
+ {
+  "id": 4328,
+  "variant": "today's instructions",
+  "model": "nvidia",
+  "raw_reply": "{\n  \"tiers\": [\n    {\n      \"label\": \"Registration Fees \u00b7 ESP Members* (course programme only) \u00b7 EUR 400\",\n      \"amount_text\": \"EUR 400\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    },\n    {\n      \"label\": \"Registration Fees \u00b7 Non-Members (course programme only) \u00b7 EUR 440\",\n      \"amount_text\": \"EUR 440\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    },\n    {\n      \"label\": \"Registration Fees \u00b7 ESP Members* (incl. networking dinner) \u00b7 EUR 435\",\n      \"amount_text\": \"EUR 435\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    },\n    {\n      \"label\": \"Registration Fees \u00b7 Non-Members (incl. networking dinner) \u00b7 EUR 485\",\n      \"amount_text\": \"EUR 485\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    }\n  ]\n}",
+  "kept": [
+   "Registration Fees \u00b7 ESP Members* (course programme only) \u00b7 EUR 400 = 400 EUR",
+   "Registration Fees \u00b7 Non-Members (course programme only) \u00b7 EUR 440 = 440 EUR",
+   "Registration Fees \u00b7 EUR 435 = 435 EUR",
+   "Registration Fees \u00b7 EUR 485 = 485 EUR"
+  ],
+  "notes": [
+   "ai reader: 4 price(s) kept, 0 dropped by the on-page checks"
+  ]
+ },
+ {
+  "id": 4328,
+  "variant": "today's instructions",
+  "model": "haiku",
+  "raw_reply": "{\"tiers\": []}",
+  "kept": [],
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks"
+  ]
+ },
+ {
+  "id": 4328,
+  "variant": "plus the dinner line",
+  "model": "nvidia",
+  "raw_reply": "{\n  \"tiers\": [\n    {\n      \"label\": \"ESP Members* (course programme only) \u00b7 Member \u00b7 Standard\",\n      \"amount_text\": \"EUR 400\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    },\n    {\n      \"label\": \"Non-Members (course programme only) \u00b7 Non-member \u00b7 Standard\",\n      \"amount_text\": \"EUR 440\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    },\n    {\n      \"label\": \"ESP Members* (incl. networking dinner) \u00b7 Member \u00b7 Standard\",\n      \"amount_text\": \"EUR 435\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    },\n    {\n      \"label\": \"Non-Members (incl. networking dinner) \u00b7 Non-member \u00b7 Standard\",\n      \"amount_text\": \"EUR 485\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    }\n  ]\n}",
+  "kept": [
+   "ESP Members* (course programme only) \u00b7 Member \u00b7 Standard = 400 EUR",
+   "Non-Members (course programme only) \u00b7 Non-member \u00b7 Standard = 440 EUR",
+   "Member \u00b7 Standard = 435 EUR",
+   "Non-member \u00b7 Standard = 485 EUR"
+  ],
+  "notes": [
+   "ai reader: 4 price(s) kept, 0 dropped by the on-page checks"
+  ]
+ },
+ {
+  "id": 4328,
+  "variant": "plus the dinner line",
+  "model": "haiku",
+  "raw_reply": "{\"tiers\": []}",
+  "kept": [],
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks"
+  ]
+ },
+ {
+  "id": 4330,
+  "variant": "today's instructions",
+  "model": "nvidia",
+  "raw_reply": "{\n  \"tiers\": [\n    {\n      \"label\": \"ESP Members* (course programme only) \u00b7 ESP Member \u00b7 Standard\",\n      \"amount_text\": \"EUR 400\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    },\n    {\n      \"label\": \"Non-Members (course programme only) \u00b7 Non-Member \u00b7 Standard\",\n      \"amount_text\": \"EUR 440\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    },\n    {\n      \"label\": \"ESP Members* (incl. networking dinner) \u00b7 ESP Member \u00b7 Standard\",\n      \"amount_text\": \"EUR 435\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    },\n    {\n      \"label\": \"Non-Members (incl. networking dinner) \u00b7 Non-Member \u00b7 Standard\",\n      \"amount_text\": \"EUR 485\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    }\n  ]\n}",
+  "kept": [
+   "ESP Members* (course programme only) \u00b7 ESP Member \u00b7 Standard = 400 EUR",
+   "Non-Members (course programme only) \u00b7 Non-Member \u00b7 Standard = 440 EUR",
+   "ESP Member \u00b7 Standard = 435 EUR",
+   "Non-Member \u00b7 Standard = 485 EUR"
+  ],
+  "notes": [
+   "ai reader: 4 price(s) kept, 0 dropped by the on-page checks"
+  ]
+ },
+ {
+  "id": 4330,
+  "variant": "today's instructions",
+  "model": "haiku",
+  "raw_reply": "{\"tiers\": []}",
+  "kept": [],
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks"
+  ]
+ },
+ {
+  "id": 4330,
+  "variant": "plus the dinner line",
+  "model": "nvidia",
+  "raw_reply": "{\n  \"tiers\": [\n    {\n      \"label\": \"ESP Members* (course programme only) \u00b7 Member \u00b7 Standard\",\n      \"amount_text\": \"EUR 400\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    },\n    {\n      \"label\": \"Non-Members (course programme only) \u00b7 Non-member \u00b7 Standard\",\n      \"amount_text\": \"EUR 440\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    },\n    {\n      \"label\": \"ESP Members* (incl. networking dinner) \u00b7 Member \u00b7 Standard\",\n      \"amount_text\": \"EUR 435\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    },\n    {\n      \"label\": \"Non-Members (incl. networking dinner) \u00b7 Non-member \u00b7 Standard\",\n      \"amount_text\": \"EUR 485\",\n      \"currency\": \"EUR\",\n      \"early_bird_deadline\": null\n    }\n  ]\n}",
+  "kept": [
+   "ESP Members* (course programme only) \u00b7 Member \u00b7 Standard = 400 EUR",
+   "Non-Members (course programme only) \u00b7 Non-member \u00b7 Standard = 440 EUR",
+   "Member \u00b7 Standard = 435 EUR",
+   "Non-member \u00b7 Standard = 485 EUR"
+  ],
+  "notes": [
+   "ai reader: 4 price(s) kept, 0 dropped by the on-page checks"
+  ]
+ },
+ {
+  "id": 4330,
+  "variant": "plus the dinner line",
+  "model": "haiku",
+  "raw_reply": "{\"tiers\": []}",
+  "kept": [],
+  "notes": [
+   "ai reader: 0 price(s) kept, 0 dropped by the on-page checks"
+  ]
+ }
+]

@@ -1,0 +1,608 @@
+2026-12-19 13:07:38 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&source_id=eq.17&archived=eq.false&start_date=gte.2026-12-19&order=start_date.asc&limit=60 "HTTP/2 200 OK"
+2026-12-19 13:07:39 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id&conference_id=in.%281560%2C1053%2C884%2C3127%2C3016%2C2039%2C3446%2C4561%2C885%2C1124%2C886%2C887%2C888%2C6094%2C1610%2C4595%2C889%2C890%2C2082%2C1138%2C891%2C5960%2C1620%2C5965%2C1139%2C4597%2C1125%2C1140%2C892%2C3450%2C4691%2C1043%2C4259%2C5966%2C4629%2C3118%2C4378%2C1765%2C1668%2C893%2C6096%2C1766%2C6018%2C1054%2C2040%2C5968%2C4630%2C894%2C1634%2C977%2C3030%2C1624%2C896%2C1769%2C3119%2C2598%2C2850%2C897%2C3687%2C4198%29 "HTTP/2 200 OK"
+2026-12-19 13:07:39 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&source_id=eq.51&archived=eq.false&start_date=gte.2026-12-19&order=start_date.asc&limit=60 "HTTP/2 200 OK"
+2026-12-19 13:07:40 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id&conference_id=in.%282254%2C2258%2C2261%2C2266%2C2268%2C2272%2C2275%2C3084%2C3554%2C3818%2C2280%2C2284%2C2287%2C2290%2C2294%2C3820%2C2299%2C2303%2C2306%2C2309%2C2312%2C3603%2C2316%2C2320%2C2322%2C2326%2C2329%2C3941%2C4514%2C3556%2C2333%2C4013%2C2335%2C4014%2C2339%2C2341%2C2344%2C2348%2C4015%2C4016%2C4017%2C4018%29 "HTTP/2 200 OK"
+2026-12-19 13:07:40 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25BAD+Annual+Meeting+2027%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:41 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25RCOG+Careers+Day%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:41 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25UEG+Week+2028%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:42 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25Residents+Day+with+BAAPS+Council+2027%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:42 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25Foundation+for+CCT%3A+Non-Surgical+Residents+Day%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:42 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25Using+AI+in+Your+Aesthetic+Practice%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:43 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25Supporting+Women+with+Eating+Disorders+and+Pregnan%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:43 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25ACPRC+Respiratory+Support+Worker+Study+Day%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:43 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25Glasgow+2027%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:44 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25KSUOG+Precongress+course+on+Advanced+Fetal+US%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:44 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25AAOS+2027+Annual+Meeting%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:44 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%254th+World+Congress+on+Rare+Skin+Diseases%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:45 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25Virtual+Town+Hall+Meeting+with+Dr+Sheuli+Porkess%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:45 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25FPM+Annual+Conference+2026%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:45 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25Festive+FPM+Gathering+2026%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:46 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25UEG+Week+2026%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:46 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25Breast+Surgery+as+Day+Surgery+-+BADS+Conference%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:46 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25ICOPLAST+Webinar+-+Global+Perspectives+in+Sarcoma%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:47 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25FDA+Medical+Device+User+Fee+Reauthorization%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:47 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%2540th+Annual+Meeting+of+the+International+Society+o%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:48 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25FUSIC%2FFAMUS+Course%2C+8+%26+9+April+2027%2C+Doncaster%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:48 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%2516th+Ultrasound+in+Acute+Care%2C+29+%26+30+April+2027%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:49 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%2523rd+Annual+Critical+Care+Symposium%2C+29+%26+30+April%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:49 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25Level+1+Echocardiography%2C+5+December+2026%2C+Peterbo%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:50 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&archived=eq.false&conference_name=ilike.%25Enabling+Patient-Centred+Sampling%3A+Total+Laborator%25&limit=1 "HTTP/2 200 OK"
+2026-12-19 13:07:50 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&source_id=eq.74&archived=eq.false&start_date=gte.2026-12-19&order=start_date.asc&limit=60 "HTTP/2 200 OK"
+2026-12-19 13:07:51 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&source_id=eq.66&archived=eq.false&start_date=gte.2026-12-19&order=start_date.asc&limit=60 "HTTP/2 200 OK"
+2026-12-19 13:07:51 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&source_id=eq.35&archived=eq.false&start_date=gte.2026-12-19&order=start_date.asc&limit=60 "HTTP/2 200 OK"
+2026-12-19 13:07:51 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&source_id=eq.81&archived=eq.false&start_date=gte.2026-12-19&order=start_date.asc&limit=60 "HTTP/2 200 OK"
+2026-12-19 13:07:52 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&source_id=eq.44&archived=eq.false&start_date=gte.2026-12-19&order=start_date.asc&limit=60 "HTTP/2 200 OK"
+2026-12-19 13:07:52 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&source_id=eq.84&archived=eq.false&start_date=gte.2026-12-19&order=start_date.asc&limit=60 "HTTP/2 200 OK"
+2026-12-19 13:07:52 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&source_id=eq.125&archived=eq.false&start_date=gte.2026-12-19&order=start_date.asc&limit=60 "HTTP/2 200 OK"
+2026-12-19 13:07:52 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&source_id=eq.26&archived=eq.false&start_date=gte.2026-12-19&order=start_date.asc&limit=60 "HTTP/2 200 OK"
+2026-12-19 13:07:53 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&source_id=eq.68&archived=eq.false&start_date=gte.2026-12-19&order=start_date.asc&limit=60 "HTTP/2 200 OK"
+2026-12-19 13:07:53 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Csource_url%2Carchived&source_id=eq.116&archived=eq.false&start_date=gte.2026-12-19&order=start_date.asc&limit=60 "HTTP/2 200 OK"
+2026-12-19 13:07:53 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&conference_id=in.%281560%2C1053%2C3127%2C3016%2C2039%2C3446%2C4561%2C885%2C1124%2C888%2C6094%2C1610%2C2254%2C2266%2C2268%2C2272%2C2275%2C3554%2C3818%2C2284%2C2287%2C2290%2C2294%2C3820%2C3810%2C4245%2C3151%2C3154%2C4320%2C4184%2C3291%2C2908%2C2952%2C4343%2C2869%2C4400%2C4401%2C3714%2C4078%2C3135%2C2760%2C2761%2C4025%2C4589%2C4205%2C2948%2C4283%2C4582%2C2055%2C2967%2C2968%2C4087%2C4088%2C4380%2C4183%2C2775%2C4628%2C4586%2C4028%29 "HTTP/2 200 OK"
+2026-12-19 13:07:59 [INFO] HTTP Request: GET https://www.esmo.org/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 13:07:59 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hr-her2-metastatic-breast-cancer-molecular-testing-treatment-selection-and-sequencing-2027-istanbul/registration "HTTP/1.1 404 Not Found"
+2026-12-19 13:08:03 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-hong-kong-sar/registration "HTTP/1.1 404 Not Found"
+2026-12-19 13:08:08 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-optimising-long-term-outcomes-in-advanced-metastatic-egfr-mutated-nsclc-2027-singapore/registration "HTTP/1.1 404 Not Found"
+2026-12-19 13:08:12 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-non-pharmacological-interventions-in-oncology-care-2027/registration "HTTP/1.1 404 Not Found"
+2026-12-19 13:08:13 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:13 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:14 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:14 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:19 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-series-early-breast-cancer-2027/registration "HTTP/1.1 404 Not Found"
+2026-12-19 13:08:19 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:20 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:20 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:20 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:22 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-early-breast-cancer-2027/registration "HTTP/1.1 404 Not Found"
+2026-12-19 13:08:23 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:23 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:24 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:30 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-pancreatic-cancer-targeting-the-undruggable-kras-and-beyond-2027/registration "HTTP/1.1 404 Not Found"
+2026-12-19 13:08:30 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:31 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:31 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:31 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:36 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town/registration "HTTP/1.1 404 Not Found"
+2026-12-19 13:08:36 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:37 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:38 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:41 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town/registration "HTTP/1.1 404 Not Found"
+2026-12-19 13:08:41 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:42 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:42 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:48 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-non-small-cell-lung-cancer-2027-helsinki/registration "HTTP/1.1 404 Not Found"
+2026-12-19 13:08:53 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-prostate-cancer-advanced-metastatic-2027/registration "HTTP/1.1 404 Not Found"
+2026-12-19 13:08:53 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:08:54 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:08:55 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:09:00 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-sarcomas-2027-lugano/registration "HTTP/1.1 404 Not Found"
+2026-12-19 13:09:07 [INFO] HTTP Request: GET https://esmit.eanm.org/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 13:09:08 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+2026-12-19 13:09:12 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+2026-12-19 13:09:16 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+2026-12-19 13:09:19 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+2026-12-19 13:09:23 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+2026-12-19 13:09:23 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:09:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:09:24 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:09:25 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:09:29 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+2026-12-19 13:09:32 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+2026-12-19 13:09:36 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+2026-12-19 13:09:36 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:09:38 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:09:39 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:09:41 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:09:44 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+2026-12-19 13:09:48 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+2026-12-19 13:09:51 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+round 4: 59 events
+[1560] ESMO (unread nightly): ESMO Advanced Course on HR+/HER2- Metastatic Breast Cancer:  -> https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hr-her2-metastatic-breast-cancer-molecular-testing-treatment-selection-and-sequencing-2027-istanbul
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[1053] ESMO (unread nightly): ESMO Preceptorship on Prostate Cancer 2027: Hong Kong SAR -> https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-hong-kong-sar
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[3127] ESMO (unread nightly): ESMO Advanced Course on Optimising Long-Term Outcomes in Adv -> https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-optimising-long-term-outcomes-in-advanced-metastatic-egfr-mutated-nsclc-2027-singapore
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[3016] ESMO (unread nightly): ESMO Therapeutic Landscapes Webinar: Non-Pharmacological Int -> https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-non-pharmacological-interventions-in-oncology-care-2027
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[2039] ESMO (unread nightly): ESMO Guidelines: Real World Cases – Webinar Series: Early Br -> https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-series-early-breast-cancer-2027
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[3446] ESMO (unread nightly): ESMO Guidelines: Real World Cases Webinar: Early Breast Canc -> https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-early-breast-cancer-2027
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[4561] ESMO (unread nightly): ESMO Deep Dive: Upper Digestive Cancers Webinar: Pancreatic  -> https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-pancreatic-cancer-targeting-the-undruggable-kras-and-beyond-2027
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[885] ESMO (unread nightly): ESMO Preceptorship on Breast Cancer 2027: Cape Town -> https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[1124] ESMO (unread nightly): ESMO Advanced Course on HIV-Related Malignancies 2027: Cape  -> https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[888] ESMO (unread nightly): ESMO Preceptorship on Non-Small-Cell Lung Cancer 2027: Helsi -> https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-non-small-cell-lung-cancer-2027-helsinki
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[6094] ESMO (unread nightly): ESMO Guidelines: Real World Cases Webinar: Prostate Cancer ( -> https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-prostate-cancer-advanced-metastatic-2027
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[1610] ESMO (unread nightly): ESMO Preceptorship on Sarcomas 2027: Lugano -> https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-sarcomas-2027-lugano
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[2254] EANM (unread nightly): 6th Caribbean Biomedical Research Days CBRD-2027 -> https://eanm.org/stec_event/6th-caribbean-biomedical-research-days-cbrd-2027/
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[2266] EANM (unread nightly): ESMIT Live Webinar “Best Practices and Pitfalls of Using LLM -> https://eanm.org/stec_event/esmit-live-webinar-best-practices-and-pitfalls-of-using-llms-in-nuclear-medicine/
+   nvidia run 1: 1 prices, 0 AI calls, []
+   haiku  run 1: 1 prices, 0 AI calls, []
+   nvidia run 2: 1 prices, 0 AI calls, []
+   haiku  run 2: 1 prices, 0 AI calls, []
+[2268] EANM (unread nightly): ESMIT Live Webinar “Lutetium-177 PSMA Therapy & Diagnostic I -> https://eanm.org/stec_event/esmit-live-webinar-lutetium-177-psma-therapy-diagnostic-imaging-the-technologists-role-in-theranostic-workflows/
+   nvidia run 1: 1 prices, 0 AI calls, []
+   haiku  run 1: 1 prices, 0 AI calls, []
+   nvidia run 2: 1 prices, 0 AI calls, []
+   haiku  run 2: 1 prices, 0 AI calls, []
+[2272] EANM (unread nightly): ESMIT Live Webinar “Networks in Nuclear Medicine: What, Why, -> https://eanm.org/stec_event/esmit-live-webinar-networks-in-nuclear-medicine-what-why-how/
+   nvidia run 1: 1 prices, 0 AI calls, []
+   haiku  run 1: 1 prices, 0 AI calls, []
+   nvidia run 2: 1 prices, 0 AI calls, []
+   haiku  run 2: 1 prices, 0 AI calls, []
+[2275] EANM (unread nightly): ESMIT Onsite Course “Nuclear Medicine in Breast Cancer” -> https://eanm.org/stec_event/esmit-onsite-course-breast-cancer/
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[3554] EANM (unread nightly): EORTC Summit on Clinical Cancer Research -> https://eanm.org/stec_event/eortc-summit-on-clinical-cancer-research/
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[3818] EANM (unread nightly): 2027 Trinational Congress of Nuclear Medicine -> https://eanm.org/stec_event/2027-trinational-congress-of-nuclear-medicine/
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[2284] EANM (unread nightly): ESMIT Live Webinar “Non-oncological PET applications” -> https://eanm.org/stec_event/esmit-live-webinar-non-oncological-pet-applications/
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[2287] EANM (unread nightly): NMN Symposium: Precision Medicine -> https://eanm.org/stec_event/nmn-symposium-precision-medicine/
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[2290] EANM (unread nightly): ESMIT Live Webinar “Developments of dosimetry in combined MR -> https://eanm.org/stec_event/esmit-live-webinar-developments-of-dosimetry-in-combined-mrt-and-ebrt/
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[2294] EANM (unread nightly): MELODI Workshop 2027 – Radiation-Induced Cancer Mechanisms:  -> https://eanm.org/stec_event/melodi-workshop-2027-radiation-induced-cancer-mechanisms-what-do-we-really-know/
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []2026-12-19 13:09:56 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+2026-12-19 13:09:57 [INFO] HTTP Request: GET https://badannualmeeting.co.uk/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 13:09:58 [INFO] HTTP Request: GET https://badannualmeeting.co.uk/wp-content/uploads/2026/08/IMG_0229-scaled.jpg "HTTP/1.1 200 OK"
+2026-12-19 13:09:58 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:09:58 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:09:58 [WARNING] vision: no tiers extracted from https://badannualmeeting.co.uk/wp-content/uploads/2026/08/IMG_0229-scaled.jpg
+2026-12-19 13:09:58 [INFO] HTTP Request: GET https://badannualmeeting.co.uk/wp-content/uploads/2026/08/IMG_0229-scaled.jpg "HTTP/1.1 200 OK"
+2026-12-19 13:09:59 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:09:59 [INFO] HTTP Request: GET https://badannualmeeting.co.uk/wp-content/uploads/2026/08/IMG_0229-scaled.jpg "HTTP/1.1 200 OK"
+2026-12-19 13:10:00 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:10:00 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:10:00 [WARNING] vision: no tiers extracted from https://badannualmeeting.co.uk/wp-content/uploads/2026/08/IMG_0229-scaled.jpg
+2026-12-19 13:10:00 [INFO] HTTP Request: GET https://badannualmeeting.co.uk/wp-content/uploads/2026/08/IMG_0229-scaled.jpg "HTTP/1.1 200 OK"
+2026-12-19 13:10:00 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:04 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:10:04 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:04 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:10:05 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:08 [INFO] HTTP Request: GET https://ueg.eu/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 13:10:08 [INFO] HTTP Request: GET https://ueg.eu/images/4567/6562c5c1f33db6e05a082a88cddab5ea_3_2_736_490_LARGE.jpg "HTTP/1.1 200 OK"
+2026-12-19 13:10:08 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:10:08 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:10:08 [WARNING] vision: no tiers extracted from https://ueg.eu/images/4567/6562c5c1f33db6e05a082a88cddab5ea_3_2_736_490_LARGE.jpg
+2026-12-19 13:10:08 [INFO] HTTP Request: GET https://ueg.eu/images/4567/6562c5c1f33db6e05a082a88cddab5ea_3_2_736_490_LARGE.jpg "HTTP/1.1 200 OK"
+2026-12-19 13:10:09 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:09 [INFO] HTTP Request: GET https://ueg.eu/images/4567/6562c5c1f33db6e05a082a88cddab5ea_3_2_736_490_LARGE.jpg "HTTP/1.1 200 OK"
+2026-12-19 13:10:10 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:10:10 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:10:10 [WARNING] vision: no tiers extracted from https://ueg.eu/images/4567/6562c5c1f33db6e05a082a88cddab5ea_3_2_736_490_LARGE.jpg
+2026-12-19 13:10:10 [INFO] HTTP Request: GET https://ueg.eu/images/4567/6562c5c1f33db6e05a082a88cddab5ea_3_2_736_490_LARGE.jpg "HTTP/1.1 200 OK"
+2026-12-19 13:10:10 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:14 [INFO] HTTP Request: GET https://baaps.org.uk/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 13:10:17 [INFO] HTTP Request: GET https://baaps.org.uk/_resources/images/baaps-footer.png "HTTP/1.1 200 OK"
+2026-12-19 13:10:17 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:10:17 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:10:17 [WARNING] vision: no tiers extracted from https://baaps.org.uk/_resources/images/baaps-footer.png
+2026-12-19 13:10:18 [INFO] HTTP Request: GET https://baaps.org.uk/_resources/images/baaps-footer.png "HTTP/1.1 200 OK"
+2026-12-19 13:10:19 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:20 [INFO] HTTP Request: GET https://baaps.org.uk/_resources/images/baaps-footer.png "HTTP/1.1 200 OK"
+2026-12-19 13:10:20 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:10:20 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:10:20 [WARNING] vision: no tiers extracted from https://baaps.org.uk/_resources/images/baaps-footer.png
+2026-12-19 13:10:21 [INFO] HTTP Request: GET https://baaps.org.uk/_resources/images/baaps-footer.png "HTTP/1.1 200 OK"
+2026-12-19 13:10:22 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:24 [INFO] HTTP Request: GET https://baaps.org.uk/_resources/images/baaps-footer.png "HTTP/1.1 200 OK"
+2026-12-19 13:10:25 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:10:25 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:10:25 [WARNING] vision: no tiers extracted from https://baaps.org.uk/_resources/images/baaps-footer.png
+2026-12-19 13:10:26 [INFO] HTTP Request: GET https://baaps.org.uk/_resources/images/baaps-footer.png "HTTP/1.1 200 OK"
+2026-12-19 13:10:27 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:27 [INFO] HTTP Request: GET https://baaps.org.uk/_resources/images/baaps-footer.png "HTTP/1.1 200 OK"
+2026-12-19 13:10:28 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:10:28 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:10:28 [WARNING] vision: no tiers extracted from https://baaps.org.uk/_resources/images/baaps-footer.png
+2026-12-19 13:10:29 [INFO] HTTP Request: GET https://baaps.org.uk/_resources/images/baaps-footer.png "HTTP/1.1 200 OK"
+2026-12-19 13:10:29 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:33 [INFO] HTTP Request: GET https://www.acprc.org.uk/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 13:10:34 [INFO] HTTP Request: GET https://www.acprc.org.uk/media/sulp2zqx/section-7.jpg?cc=0,0.2519280205655527,0,0&amp;width=1920&amp;height=388&amp;v=1dadf732afeddb0&amp;format=webp "HTTP/1.1 200 OK"
+2026-12-19 13:10:35 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:10:35 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:10:35 [WARNING] vision: no tiers extracted from https://www.acprc.org.uk/media/sulp2zqx/section-7.jpg?cc=0,0.2519280205655527,0,0&amp;width=1920&amp;height=388&amp;v=1d
+2026-12-19 13:10:36 [INFO] HTTP Request: GET https://www.acprc.org.uk/media/sulp2zqx/section-7.jpg?cc=0,0.2519280205655527,0,0&amp;width=1920&amp;height=388&amp;v=1dadf732afeddb0&amp;format=webp "HTTP/1.1 200 OK"
+2026-12-19 13:10:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:38 [INFO] HTTP Request: GET https://www.acprc.org.uk/media/sulp2zqx/section-7.jpg?cc=0,0.2519280205655527,0,0&amp;width=1920&amp;height=388&amp;v=1dadf732afeddb0&amp;format=webp "HTTP/1.1 200 OK"
+2026-12-19 13:10:40 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:10:40 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:10:40 [WARNING] vision: no tiers extracted from https://www.acprc.org.uk/media/sulp2zqx/section-7.jpg?cc=0,0.2519280205655527,0,0&amp;width=1920&amp;height=388&amp;v=1d
+2026-12-19 13:10:40 [INFO] HTTP Request: GET https://www.acprc.org.uk/media/sulp2zqx/section-7.jpg?cc=0,0.2519280205655527,0,0&amp;width=1920&amp;height=388&amp;v=1dadf732afeddb0&amp;format=webp "HTTP/1.1 200 OK"
+2026-12-19 13:10:42 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:45 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:10:47 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:48 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:10:48 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:52 [INFO] HTTP Request: GET https://www.aaos.org/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 13:10:52 [INFO] HTTP Request: GET https://www.aaos.org/globalassets/aaos-annual-meeting/explore-the-program/guest-speaker/aaos-2027-guest-speaker-web-global.png "HTTP/1.1 200 OK"
+2026-12-19 13:10:52 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:10:52 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:10:52 [WARNING] vision: no tiers extracted from https://www.aaos.org/globalassets/aaos-annual-meeting/explore-the-program/guest-speaker/aaos-2027-guest-speaker-web-glob
+2026-12-19 13:10:53 [INFO] HTTP Request: GET https://www.aaos.org/globalassets/aaos-annual-meeting/explore-the-program/guest-speaker/aaos-2027-guest-speaker-web-global.png "HTTP/1.1 200 OK"
+2026-12-19 13:10:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:10:54 [INFO] HTTP Request: GET https://www.aaos.org/globalassets/aaos-annual-meeting/explore-the-program/guest-speaker/aaos-2027-guest-speaker-web-global.png "HTTP/1.1 200 OK"
+2026-12-19 13:10:54 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:10:54 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:10:54 [WARNING] vision: no tiers extracted from https://www.aaos.org/globalassets/aaos-annual-meeting/explore-the-program/guest-speaker/aaos-2027-guest-speaker-web-glob
+2026-12-19 13:10:55 [INFO] HTTP Request: GET https://www.aaos.org/globalassets/aaos-annual-meeting/explore-the-program/guest-speaker/aaos-2027-guest-speaker-web-global.png "HTTP/1.1 200 OK"
+2026-12-19 13:10:55 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:11:13 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:11:14 [INFO] HTTP Request: GET https://portal.fpm.org.uk/robots.txt "HTTP/1.1 404 Not Found"
+2026-12-19 13:11:15 [INFO] HTTP Request: GET https://portal.fpm.org.uk/events/virtual-town-hall-meeting-february-2027/ "HTTP/1.1 200 OK"
+2026-12-19 13:11:15 [INFO] HTTP Request: GET https://portal.fpm.org.uk/images/loading1.gif "HTTP/1.1 200 OK"
+2026-12-19 13:11:15 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:11:15 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:11:15 [WARNING] vision: no tiers extracted from https://portal.fpm.org.uk/images/loading1.gif
+2026-12-19 13:11:18 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:11:19 [INFO] HTTP Request: GET https://portal.fpm.org.uk/images/loading1.gif "HTTP/1.1 200 OK"
+2026-12-19 13:11:19 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:11:20 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:11:20 [INFO] HTTP Request: GET https://portal.fpm.org.uk/images/loading1.gif "HTTP/1.1 200 OK"
+2026-12-19 13:11:20 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:11:20 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:11:20 [WARNING] vision: no tiers extracted from https://portal.fpm.org.uk/images/loading1.gif
+2026-12-19 13:11:22 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:11:22 [INFO] HTTP Request: GET https://portal.fpm.org.uk/images/loading1.gif "HTTP/1.1 200 OK"
+2026-12-19 13:11:23 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:11:26 [INFO] HTTP Request: GET https://www.acutemedicine.org.uk/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 13:11:26 [INFO] HTTP Request: GET https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg "HTTP/1.1 200 OK"
+2026-12-19 13:11:26 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:11:26 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:11:26 [WARNING] vision: no tiers extracted from https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg
+2026-12-19 13:11:26 [INFO] HTTP Request: GET https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg "HTTP/1.1 200 OK"
+2026-12-19 13:11:27 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:11:27 [INFO] HTTP Request: GET https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg "HTTP/1.1 200 OK"
+2026-12-19 13:11:28 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+2026-12-19 13:11:28 [WARNING] vision: API call failed on 'nvidia/nemotron-3.5-super-vl-120b-a12b': InternalServerError: Error code: 503 - content safety screening is temporarily unavailable
+2026-12-19 13:11:28 [WARNING] vision: no tiers extracted from https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg
+2026-12-19 13:11:28 [INFO] HTTP Request: GET https://www.acutemedicine.org.uk/wp-content/uploads/8-and-9-April-2027.jpg "HTTP/1.1 200 OK"
+2026-12-19 13:11:28 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:12:34 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:12:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:12:35 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:12:36 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:12:38 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:12:39 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:12:40 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:12:42 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:12:45 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:12:45 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:12:46 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:12:47 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:12:49 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:12:50 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:12:50 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:12:51 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:12:53 [INFO] HTTP Request: GET https://ehsf-conference.com/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 13:12:54 [INFO] HTTP Request: GET https://ehsf-conference.com/registration/ "HTTP/1.1 200 OK"
+2026-12-19 13:12:54 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:12:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:12:55 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:12:55 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:12:58 [INFO] HTTP Request: GET https://www.ids-wcd2027.com/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 13:12:59 [INFO] HTTP Request: GET https://www.ids-wcd2027.com/registration/ "HTTP/1.1 200 OK"
+2026-12-19 13:12:59 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:12:59 [INFO] HTTP Request: GET https://www.ids-wcd2027.com/registration/registration-2 "HTTP/1.1 200 OK"
+2026-12-19 13:13:07 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:13:19 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:13:20 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:13:20 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:13:21 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[3820] EANM (unread nightly): LPCCC – Localised Prostate Cancer Consensus Conference -> https://eanm.org/stec_event/lpccc-localised-prostate-cancer-consensus-conference/
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[3810] failed picture read (dry run): BAD Annual Meeting 2027 -> https://badannualmeeting.co.uk/
+   nvidia run 1: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 2: 0 prices, 1 AI calls, []
+[4245] failed picture read (dry run): RCOG Careers Day -> https://rcog.eventsair.com/rcog-careers-day-2027/
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[3151] failed picture read (dry run): UEG Week 2028 -> https://ueg.eu/week
+   nvidia run 1: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 2: 0 prices, 1 AI calls, []
+[3154] failed picture read (dry run): Residents Day with BAAPS Council 2027 -> https://baaps.org.uk/about/events/2081/residents_day_with_baaps_council_2027
+   nvidia run 1: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 2: 0 prices, 1 AI calls, []
+[4320] failed picture read (dry run): Foundation for CCT: Non-Surgical Residents Day -> https://baaps.org.uk/about/events/2156/foundation_for_cct_nonsurgical_residents_day
+   nvidia run 1: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 2: 0 prices, 1 AI calls, []
+[4184] failed picture read (dry run): ACPRC Respiratory Support Worker Study Day -> https://www.acprc.org.uk/learning-events/courses/respiratory-support-worker-study-day-2027-jan/
+   nvidia run 1: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 2: 0 prices, 1 AI calls, []
+[3291] failed picture read (dry run): Glasgow 2027 -> https://www.sbns.org.uk/event-calendar/sbns-glasgow.html
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[2908] failed picture read (dry run): AAOS 2027 Annual Meeting -> https://www.aaos.org/annual/
+   nvidia run 1: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 2: 0 prices, 1 AI calls, []
+[2952] failed picture read (dry run): 4th World Congress on Rare Skin Diseases -> https://www.wcrsd.com/en/
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[4343] failed picture read (dry run): Virtual Town Hall Meeting with Dr Sheuli Porkess -> https://www.fpm.org.uk/event/virtual-town-hall-meeting-with-dr-sheuli-porkess-3/
+   nvidia run 1: 0 prices, 2 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 1: 0 prices, 2 AI calls, []
+   nvidia run 2: 0 prices, 2 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 2: 0 prices, 2 AI calls, []
+[2869] failed picture read (dry run): FUSIC/FAMUS Course, 8 & 9 April 2027, Doncaster -> https://www.acutemedicine.org.uk/sam-events/fusic-famus-course-8-9-april-2027-doncaster/
+   nvidia run 1: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, ['InternalServerError: Error code: 503 - c']
+   haiku  run 2: 0 prices, 1 AI calls, []
+[4400] failed picture read (dry run): 16th Ultrasound in Acute Care, 29 & 30 April 2027, Mancheste -> https://www.acutemedicine.org.uk/sam-events/16th-ultrasound-in-acute-care-29-30-april-2027-manchester/
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[4401] failed picture read (dry run): 23rd Annual Critical Care Symposium, 29 & 30 April 2027, Man -> https://www.acutemedicine.org.uk/sam-events/23rd-annual-critical-care-symposium-29-30-april-2027-manchester/
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[3714] mapped outside booking page: Patient Focused Photography course, multiple dates/locations -> https://www.acutemedicine.org.uk/sam-events/patient-focused-photography-course-multiple-dates-locations/
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[4078] mapped outside booking page: SONIC FAMUS Course, 14 January 2027, Nottinghamshire -> https://www.acutemedicine.org.uk/sam-events/sonic-famus-course-14-january-2027-nottinghamshire/
+   nvidia run 1: 1 prices, 0 AI calls, []
+   haiku  run 1: 1 prices, 0 AI calls, []
+   nvidia run 2: 1 prices, 0 AI calls, []
+   haiku  run 2: 1 prices, 0 AI calls, []
+[3135] mapped outside booking page: FAMUS and RCEM POCUS, 18 & 19 January 2027, Cambridge & onli -> https://www.acutemedicine.org.uk/sam-events/famus-and-rcem-pocus-18-19-january-2027-cambridge-online/
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[2760] mapped outside booking page: The Surgical Research Society - 2027 Annual Meeting -> https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/the-surgical-research-society---2027-annual-meeting
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[2761] mapped outside booking page: My Plastic Surgery Course - January 2027 -> https://www.bapras.org.uk/professionals/training-and-education/my-plastic-surgery-course-essential-plastic-surgery-skills-for-junior-doctors---january-2026
+   nvidia run 1: 2 prices, 1 AI calls, []
+   haiku  run 1: 2 prices, 1 AI calls, []
+   nvidia run 2: 2 prices, 1 AI calls, []
+   haiku  run 2: 2 prices, 1 AI calls, []
+[4025] mapped outside booking page: West Midland FRCS Plast Viva Course 2027 -> https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/west-midland-frcs-plast-viva-course-2027
+   nvidia run 1: 2 prices, 1 AI calls, []
+   haiku  run 1: 2 prices, 1 AI calls, []
+   nvidia run 2: 2 prices, 1 AI calls, []
+   haiku  run 2: 2 prices, 1 AI calls, []
+[4589] mapped outside booking page: FPM Parliamentary Breakfast -> https://www.fpm.org.uk/event/fpm-parliamentary-breakfast/
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[4205] mapped outside booking page: 6th International Conference of the European Hidradenitis Su -> https://ehsf-conference.com/
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[2948] mapped outside booking page: 7th World Congress of Dermoscopy -> https://www.ids-wcd2027.com/
+   nvidia run 1: 0 prices, 3 AI calls, []
+   haiku  run 1: 0 prices, 3 AI calls, []2026-12-19 13:13:21 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:13:24 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:13:26 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:13:27 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:13:27 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:13:28 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:13:34 [INFO] HTTP Request: GET https://www.espd.info/robots.txt "HTTP/1.1 200 200"
+2026-12-19 13:13:35 [INFO] HTTP Request: GET https://www.espd.info/espd2027/registration/ "HTTP/1.1 200 200"
+2026-12-19 13:13:35 [INFO] HTTP Request: GET https://www.espd.info/espd2027/espd2027_registration_guidelines "HTTP/1.1 200 200"
+2026-12-19 13:14:01 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:14:01 [INFO] HTTP Request: GET https://www.eventbrite.co.uk/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 13:14:02 [INFO] HTTP Request: GET https://www.eventbrite.co.uk/e/bdiap-molecular-pathology-study-days-2027-tickets-2003356701824?aff=oddtdtcreator "HTTP/1.1 200 OK"
+2026-12-19 13:14:04 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:14:08 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:14:09 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:14:11 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:14:12 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:14:12 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:14:13 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:14:17 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:14:17 [INFO] HTTP Request: GET https://www.healthcareconferencesuk.co.uk/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 13:14:19 [INFO] HTTP Request: GET https://www.healthcareconferencesuk.co.uk/virtual-online-courses/saving-babies-lives-reducing-still-birth "HTTP/1.1 200 OK"
+2026-12-19 13:14:21 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:14:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:14:26 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:14:29 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:14:37 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:14:38 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:14:40 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:14:43 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:14:43 [INFO] HTTP Request: GET https://www.healthcareconferencesuk.co.uk/virtual-online-courses/epilepsy-in-pregnancy "HTTP/1.1 200 OK"
+2026-12-19 13:15:00 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:15:01 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:15:03 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:15:10 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:15:12 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:15:13 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:15:15 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:15:17 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:15:18 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:15:18 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:15:19 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:15:22 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:15:22 [INFO] HTTP Request: GET https://www.eventbrite.co.uk/e/haematological-malignancy-diagnostic-service-hmds-course-tickets-2003335430200?aff=oddtdtcreator&_gl=1*1lbhkgg*_up*MQ.. "HTTP/1.1 200 OK"
+2026-12-19 13:15:23 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:15:23 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:15:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:15:29 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:15:34 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:15:35 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:15:42 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:15:46 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:15:48 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:15:49 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:15:52 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:15:59 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:16:01 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:16:02 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:16:03 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:16:06 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:16:07 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:16:11 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:16:11 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+
+   nvidia run 2: 0 prices, 3 AI calls, []
+   haiku  run 2: 0 prices, 3 AI calls, []
+[4283] mapped outside booking page: 26th ESPD Congress -> https://www.espd.info/espd2027
+   nvidia run 1: 18 prices, 0 AI calls, []
+   haiku  run 1: 18 prices, 0 AI calls, []
+   nvidia run 2: 18 prices, 0 AI calls, []
+   haiku  run 2: 18 prices, 0 AI calls, []
+[4582] outside booking page (survey host): AI in GP practice - balancing risks and opportunities -> https://www.mddus.com/training-and-cpd/events/2027/january/ai-in-gp-practice---balancing-risks-and-opportunities
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[2055] outside booking page (survey host): AI for hospital doctors - balancing risks and opportunities -> https://www.mddus.com/training-and-cpd/events/2027/january/ai-for-hospital-doctors
+   nvidia run 1: 0 prices, 0 AI calls, []
+   haiku  run 1: 0 prices, 0 AI calls, []
+   nvidia run 2: 0 prices, 0 AI calls, []
+   haiku  run 2: 0 prices, 0 AI calls, []
+[2967] outside booking page (survey host): Molecular Pathology Study Days -> https://bdiap.org/study_days/molecular_pathology/default.aspx
+   nvidia run 1: 2 prices, 1 AI calls, []
+   haiku  run 1: 2 prices, 1 AI calls, []
+   nvidia run 2: 2 prices, 1 AI calls, []
+   haiku  run 2: 2 prices, 1 AI calls, []
+[2968] outside booking page (survey host): Belfast Pathology 2027 -> https://bdiap.org/events/291/belfast_pathology_2027
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[4087] outside booking page (survey host): Saving Babies Lives -> https://www.bmfms.org.uk/professionals/events/1221/saving_babies_lives
+   nvidia run 1: 0 prices, 2 AI calls, []
+   haiku  run 1: 3 prices, 2 AI calls, []
+   nvidia run 2: 0 prices, 2 AI calls, []
+   haiku  run 2: 3 prices, 2 AI calls, []
+[4088] outside booking page (survey host): Improving Care for Women with Epilepsy in Pregnancy -> https://www.bmfms.org.uk/professionals/events/1222/improving_care_for_women_with_epilepsy_in_pregnancy
+   nvidia run 1: 3 prices, 2 AI calls, []
+   haiku  run 1: 3 prices, 2 AI calls, []
+   nvidia run 2: 6 prices, 2 AI calls, []
+   haiku  run 2: 3 prices, 2 AI calls, []
+[4380] outside booking page (survey host): Redefining sterilization for High tech Healthcare -> https://www.rcpath.org/event/redefining-sterilization-for-high-tech-healthcare.html
+   nvidia run 1: 0 prices, 1 AI calls, []
+   haiku  run 1: 0 prices, 1 AI calls, []
+   nvidia run 2: 0 prices, 1 AI calls, []
+   haiku  run 2: 0 prices, 1 AI calls, []
+[4183] outside booking page (survey host): Haematological Malignancy Diagnostic Service (HMDS) Course -> https://www.rcpath.org/event/haematological-malignancy-diagnostic-service-hmds-course-1.html
+   nvidia run 1: 2 prices, 1 AI calls, []
+   haiku  run 1: 2 prices, 1 AI calls, []
+   nvidia run 2: 2 prices, 1 AI calls, []
+   haiku  run 2: 2 prices, 1 AI calls, []
+[2775] outside booking page (survey host): Ethics Course – January 2027 -> https://apmonline.org/events/ethics-2027/
+   nvidia run 1: 3 prices, 1 AI calls, []
+   haiku  run 1: 5 prices, 1 AI calls, []
+   nvidia run 2: 3 prices, 1 AI calls, []
+   haiku  run 2: 3 prices, 1 AI calls, []
+[4628] outside booking page (survey host): Monthly Webinar ‘Teaching Practical Skills in Palliative Car -> https://apmonline.org/events/pall-care-teaching-030227/
+   nvidia run 1: 2 prices, 1 AI calls, []
+   haiku  run 1: 2 prices, 1 AI calls, []
+   nvidia run 2: 1 prices, 1 AI calls, []
+   haiku  run 2: 2 prices, 1 AI calls, []
+[4586] outside booking page (survey host): The Edinburgh Hand Course -> https://www.bssh.ac.uk/about/events/4919/the_edinburgh_hand_course
+   nvidia run 1: 2 prices, 1 AI calls, []
+   haiku  run 1: 2 prices, 1 AI calls, []
+   nvidia run 2: 2 prices, 1 AI calls, []
+   haiku  run 2: 2 prices, 1 AI calls, []
+[4028] outside booking page (survey host): European Board of Hand Surgery (EBHS) Diploma Preparation Co -> https://www.bssh.ac.uk/about/events/4913/european_board_of_hand_surgery_ebhs_diploma_preparation_course
+   nvidia run 1: 1 prices, 1 AI calls, []
+   haiku  run 1: 1 prices, 1 AI calls, []
+   nvidia run 2: 1 prices, 1 AI calls, []
+   haiku  run 2: 1 prices, 1 AI calls, []

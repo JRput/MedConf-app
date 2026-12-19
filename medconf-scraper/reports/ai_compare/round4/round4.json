@@ -1,0 +1,6563 @@
+{
+ "generated": "2026-12-19 13:16 UTC",
+ "total_seconds": 498.2,
+ "events": [
+  {
+   "id": 1560,
+   "source_id": 17,
+   "group": "ESMO (unread nightly)",
+   "name": "ESMO Advanced Course on HR+/HER2- Metastatic Breast Cancer: Molecular Testing, Treatment Selection and Sequencing 2027: Istanbul",
+   "url": "https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hr-her2-metastatic-breast-cancer-molecular-testing-treatment-selection-and-sequencing-2027-istanbul",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.52,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hr-her2-metastatic-breast-cancer-molecular-testing-treatment-selection-and-sequencing-2027-istanbul/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hr-her2-metastatic-breast-cancer-molecular-testing-treatment-selection-and-sequencing-2027-istanbul/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hr-her2-metastatic-breast-cancer-molecular-testing-treatment-selection-and-sequencing-2027-istanbul/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hr-her2-metastatic-breast-cancer-molecular-testing-treatment-selection-and-sequencing-2027-istanbul/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hr-her2-metastatic-breast-cancer-molecular-testing-treatment-selection-and-sequencing-2027-istanbul": [
+     "Travel grant | In addition to the course registration and the hotel accommodation, a travel grant is offered to non-local participants as a contribution versus their travel costs (excluding Visa costs). The amount will be calculated according to the table below (up to a maximum of EUR 600).",
+     "Distance between the city of departure (city of work) and the city of arrival (course venue)\tEligible amount in EUR per  | Up to 100 km\tEUR 70.00",
+     "Up to 100 km\tEUR 70.00 | 101 > 399 km\tEUR 150.00"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 1053,
+   "source_id": 17,
+   "group": "ESMO (unread nightly)",
+   "name": "ESMO Preceptorship on Prostate Cancer 2027: Hong Kong SAR",
+   "url": "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-hong-kong-sar",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.38,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-hong-kong-sar/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-hong-kong-sar/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-hong-kong-sar/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-hong-kong-sar/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-hong-kong-sar": [
+     "Travel grant | In addition to the course registration and the hotel accommodation, a travel grant is offered to non-local participants as a contribution versus their travel costs (excluding Visa costs). The amount will be calculated according to the table below (up to a maximum of EUR 600).",
+     "Distance between the city of departure (city of work) and the city of arrival (course venue)\tEligible amount in EUR per  | Up to 100 km\tEUR 70.00",
+     "Up to 100 km\tEUR 70.00 | 101 > 399 km\tEUR 150.00"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 3127,
+   "source_id": 17,
+   "group": "ESMO (unread nightly)",
+   "name": "ESMO Advanced Course on Optimising Long-Term Outcomes in Advanced/Metastatic EGFR-Mutated NSCLC 2027: Singapore",
+   "url": "https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-optimising-long-term-outcomes-in-advanced-metastatic-egfr-mutated-nsclc-2027-singapore",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.37,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-optimising-long-term-outcomes-in-advanced-metastatic-egfr-mutated-nsclc-2027-singapore/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-optimising-long-term-outcomes-in-advanced-metastatic-egfr-mutated-nsclc-2027-singapore/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-optimising-long-term-outcomes-in-advanced-metastatic-egfr-mutated-nsclc-2027-singapore/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-optimising-long-term-outcomes-in-advanced-metastatic-egfr-mutated-nsclc-2027-singapore/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-optimising-long-term-outcomes-in-advanced-metastatic-egfr-mutated-nsclc-2027-singapore": [
+     "Travel grant | In addition to the course registration and the hotel accommodation, a travel grant is offered to non-local participants as a contribution versus their travel costs (excluding Visa costs). The amount will be calculated according to the table below (up to a maximum of EUR 600).",
+     "Distance between the city of departure (city of work) and the city of arrival (course venue)\tEligible amount in EUR per  | Up to 100 km\tEUR 70.00",
+     "Up to 100 km\tEUR 70.00 | 101 > 399 km\tEUR 150.00"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 3016,
+   "source_id": 17,
+   "group": "ESMO (unread nightly)",
+   "name": "ESMO Therapeutic Landscapes Webinar: Non-Pharmacological Interventions in Oncology Care 2027",
+   "url": "https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-non-pharmacological-interventions-in-oncology-care-2027",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.6,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-non-pharmacological-interventions-in-oncology-care-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.51,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-non-pharmacological-interventions-in-oncology-care-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.3,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-non-pharmacological-interventions-in-oncology-care-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.51,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-non-pharmacological-interventions-in-oncology-care-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.esmo.org/meeting-calendar/esmo-therapeutic-landscapes-non-pharmacological-interventions-in-oncology-care-2027": [
+     "This ESMO Webinar Series is available to all healthcare professionals working in Oncology. | You will need to log in with your ESMO membership or free ESMO Account and click on the registration button. Access to the webinar will be open 30 mins before the session starts."
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2039,
+   "source_id": 17,
+   "group": "ESMO (unread nightly)",
+   "name": "ESMO Guidelines: Real World Cases \u2013 Webinar Series: Early Breast Cancer 2027",
+   "url": "https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-series-early-breast-cancer-2027",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.59,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-series-early-breast-cancer-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.64,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-series-early-breast-cancer-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.29,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-series-early-breast-cancer-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.43,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-series-early-breast-cancer-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-series-early-breast-cancer-2027": [
+     "This ESMO Webinar Series is available to all healthcare professionals working in Oncology. | You will need to log in with your ESMO membership or free ESMO Account and click on the registration button. Access to the webinar will be open 30 mins before the session starts."
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 3446,
+   "source_id": 17,
+   "group": "ESMO (unread nightly)",
+   "name": "ESMO Guidelines: Real World Cases Webinar: Early Breast Cancer 2027",
+   "url": "https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-early-breast-cancer-2027",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.78,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-early-breast-cancer-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.55,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-early-breast-cancer-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.4,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-early-breast-cancer-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.47,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-early-breast-cancer-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-early-breast-cancer-2027": [
+     "This ESMO Webinar Series is available to all healthcare professionals working in Oncology. | You will need to log in with your ESMO membership or free ESMO Account and click on the registration button. Access to the webinar will be open 30 mins before the session starts."
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4561,
+   "source_id": 17,
+   "group": "ESMO (unread nightly)",
+   "name": "ESMO Deep Dive: Upper Digestive Cancers Webinar: Pancreatic Cancer: Targeting the Undruggable: KRAS and Beyond 2027",
+   "url": "https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-pancreatic-cancer-targeting-the-undruggable-kras-and-beyond-2027",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.82,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-pancreatic-cancer-targeting-the-undruggable-kras-and-beyond-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.59,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-pancreatic-cancer-targeting-the-undruggable-kras-and-beyond-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.3,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-pancreatic-cancer-targeting-the-undruggable-kras-and-beyond-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.62,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-pancreatic-cancer-targeting-the-undruggable-kras-and-beyond-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-pancreatic-cancer-targeting-the-undruggable-kras-and-beyond-2027": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 885,
+   "source_id": 17,
+   "group": "ESMO (unread nightly)",
+   "name": "ESMO Preceptorship on Breast Cancer 2027: Cape Town",
+   "url": "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.77,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.55,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.33,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.47,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-breast-cancer-2027-cape-town": [
+     "Travel grant | In addition to the course registration and the hotel accommodation, a travel grant of maximum 1000 euros is offered to selected applicants as a contribution versus their travel costs. The reimbursement will be processed after the course against original invoices/vouchers. Please be aw"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 1124,
+   "source_id": 17,
+   "group": "ESMO (unread nightly)",
+   "name": "ESMO\u00a0Advanced Course on HIV-Related Malignancies 2027: Cape Town",
+   "url": "https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.73,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.52,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.29,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.65,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hiv-related-malignancies-2027-cape-town": [
+     "Travel grant | In addition to the course registration and the hotel accommodation, a travel grant of maximum 1000 euros is offered to selected applicants as a contribution versus their travel costs. The reimbursement will be processed after the course against original invoices/vouchers. Please be aw"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 888,
+   "source_id": 17,
+   "group": "ESMO (unread nightly)",
+   "name": "ESMO Preceptorship on Non-Small-Cell Lung Cancer 2027: Helsinki",
+   "url": "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-non-small-cell-lung-cancer-2027-helsinki",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.41,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-non-small-cell-lung-cancer-2027-helsinki/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-non-small-cell-lung-cancer-2027-helsinki/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-non-small-cell-lung-cancer-2027-helsinki/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-non-small-cell-lung-cancer-2027-helsinki/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-non-small-cell-lung-cancer-2027-helsinki": [
+     "Travel grant | In addition to the course registration and the hotel accommodation, a travel grant is offered to non-local participants as a contribution versus their travel costs (excluding Visa costs). The amount will be calculated according to the table below (up to a maximum of EUR 600).",
+     "Distance between the city of departure (city of work) and the city of arrival (course venue)\tEligible amount in EUR per  | Up to 100 km\tEUR 70.00",
+     "Up to 100 km\tEUR 70.00 | 101 > 399 km\tEUR 150.00"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 6094,
+   "source_id": 17,
+   "group": "ESMO (unread nightly)",
+   "name": "ESMO Guidelines: Real World Cases Webinar: Prostate Cancer (Advanced/Metastatic) 2027",
+   "url": "https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-prostate-cancer-advanced-metastatic-2027",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.9,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-prostate-cancer-advanced-metastatic-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.54,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-prostate-cancer-advanced-metastatic-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.3,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-prostate-cancer-advanced-metastatic-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.48,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-prostate-cancer-advanced-metastatic-2027/registration does not exist; read the event page",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.esmo.org/meeting-calendar/esmo-guidelines-real-world-cases-webinar-prostate-cancer-advanced-metastatic-2027": [
+     "This ESMO Webinar Series is available to all healthcare professionals working in Oncology. | You will need to log in with your ESMO membership or free ESMO Account and click on the registration button. Access to the webinar will be open 30 mins before the session starts."
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 1610,
+   "source_id": 17,
+   "group": "ESMO (unread nightly)",
+   "name": "ESMO Preceptorship on Sarcomas 2027: Lugano",
+   "url": "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-sarcomas-2027-lugano",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.34,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-sarcomas-2027-lugano/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-sarcomas-2027-lugano/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-sarcomas-2027-lugano/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.01,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "fee page https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-sarcomas-2027-lugano/registration does not exist; read the event page",
+      "no prices parsed at the mapped subpage; stored prices kept"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-sarcomas-2027-lugano": [
+     "Travel grant | In addition to the course registration and the hotel accommodation, a travel grant is offered to non-local participants as a contribution versus their travel costs (excluding Visa costs). The amount will be calculated according to the table below (up to a maximum of EUR 600).",
+     "Distance between the city of departure (city of work) and the city of arrival (course venue)\tEligible amount in EUR per  | Up to 100 km\tEUR 70.00",
+     "Up to 100 km\tEUR 70.00 | 101 > 399 km\tEUR 150.00"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2254,
+   "source_id": 51,
+   "group": "EANM (unread nightly)",
+   "name": "6th Caribbean Biomedical Research Days CBRD-2027",
+   "url": "https://eanm.org/stec_event/6th-caribbean-biomedical-research-days-cbrd-2027/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 2.86,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 0/5, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 0/5, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 0/5, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 0/5, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://eanm.org/stec_event/6th-caribbean-biomedical-research-days-cbrd-2027/": [
+     "ADHD Friendly Mode | Focused browsing, distraction-free"
+    ],
+    "https://esmit.eanm.org/": [
+     "One of ESMIT\u2019s goals is to make nuclear medicine education more accessible to everybody. | This is why all of our live webinars and the on-demand video library are available to you free of charge.",
+     "13:30 - 14:30 | Free",
+     "16:00 - 17:00 | Free",
+     "13:30 - 14:30 | Free",
+     "13:30 - 14:30 | Free"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2266,
+   "source_id": 51,
+   "group": "EANM (unread nightly)",
+   "name": "ESMIT Live Webinar \u201cBest Practices and Pitfalls of Using LLMs in Nuclear Medicine\u201d",
+   "url": "https://eanm.org/stec_event/esmit-live-webinar-best-practices-and-pitfalls-of-using-llms-in-nuclear-medicine/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.42,
+     "tiers": [
+      "Ticket = 0 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 10/10, start date; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.04,
+     "tiers": [
+      "Ticket = 0 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 10/10, start date; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.04,
+     "tiers": [
+      "Ticket = 0 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 10/10, start date; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.04,
+     "tiers": [
+      "Ticket = 0 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 10/10, start date; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://eanm.org/stec_event/esmit-live-webinar-best-practices-and-pitfalls-of-using-llms-in-nuclear-medicine/": [
+     "ADHD Friendly Mode | Focused browsing, distraction-free"
+    ],
+    "https://esmit.eanm.org/": [
+     "One of ESMIT\u2019s goals is to make nuclear medicine education more accessible to everybody. | This is why all of our live webinars and the on-demand video library are available to you free of charge.",
+     "13:30 - 14:30 | Free",
+     "16:00 - 17:00 | Free",
+     "13:30 - 14:30 | Free",
+     "13:30 - 14:30 | Free"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2268,
+   "source_id": 51,
+   "group": "EANM (unread nightly)",
+   "name": "ESMIT Live Webinar \u201cLutetium-177 PSMA Therapy & Diagnostic Imaging: The Technologist\u2019s Role in Theranostic Workflows\u201d",
+   "url": "https://eanm.org/stec_event/esmit-live-webinar-lutetium-177-psma-therapy-diagnostic-imaging-the-technologists-role-in-theranostic-workflows/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.37,
+     "tiers": [
+      "Ticket = 0 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 13/13, start date; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.04,
+     "tiers": [
+      "Ticket = 0 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 13/13, start date; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.04,
+     "tiers": [
+      "Ticket = 0 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 13/13, start date; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.04,
+     "tiers": [
+      "Ticket = 0 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 13/13, start date; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://eanm.org/stec_event/esmit-live-webinar-lutetium-177-psma-therapy-diagnostic-imaging-the-technologists-role-in-theranostic-workflows/": [
+     "ADHD Friendly Mode | Focused browsing, distraction-free"
+    ],
+    "https://esmit.eanm.org/": [
+     "One of ESMIT\u2019s goals is to make nuclear medicine education more accessible to everybody. | This is why all of our live webinars and the on-demand video library are available to you free of charge.",
+     "13:30 - 14:30 | Free",
+     "16:00 - 17:00 | Free",
+     "13:30 - 14:30 | Free",
+     "13:30 - 14:30 | Free"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2272,
+   "source_id": 51,
+   "group": "EANM (unread nightly)",
+   "name": "ESMIT Live Webinar \u201cNetworks in Nuclear Medicine: What, Why, How?\u201d",
+   "url": "https://eanm.org/stec_event/esmit-live-webinar-networks-in-nuclear-medicine-what-why-how/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.39,
+     "tiers": [
+      "Ticket = 0 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 9/9, start date; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.04,
+     "tiers": [
+      "Ticket = 0 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 9/9, start date; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.04,
+     "tiers": [
+      "Ticket = 0 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 9/9, start date; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.04,
+     "tiers": [
+      "Ticket = 0 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from booking page https://esmit.eanm.org/ (title words 9/9, start date; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://eanm.org/stec_event/esmit-live-webinar-networks-in-nuclear-medicine-what-why-how/": [
+     "ADHD Friendly Mode | Focused browsing, distraction-free"
+    ],
+    "https://esmit.eanm.org/": [
+     "One of ESMIT\u2019s goals is to make nuclear medicine education more accessible to everybody. | This is why all of our live webinars and the on-demand video library are available to you free of charge.",
+     "13:30 - 14:30 | Free",
+     "16:00 - 17:00 | Free",
+     "13:30 - 14:30 | Free",
+     "13:30 - 14:30 | Free"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2275,
+   "source_id": 51,
+   "group": "EANM (unread nightly)",
+   "name": "ESMIT Onsite Course \u201cNuclear Medicine in Breast Cancer\u201d",
+   "url": "https://eanm.org/stec_event/esmit-onsite-course-breast-cancer/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.75,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed on booking page https://esmit.eanm.org/ (plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.85,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed on booking page https://esmit.eanm.org/ (plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.31,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed on booking page https://esmit.eanm.org/ (plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.83,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed on booking page https://esmit.eanm.org/ (plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://eanm.org/stec_event/esmit-onsite-course-breast-cancer/": [
+     "ADHD Friendly Mode | Focused browsing, distraction-free"
+    ],
+    "https://esmit.eanm.org/": [
+     "One of ESMIT\u2019s goals is to make nuclear medicine education more accessible to everybody. | This is why all of our live webinars and the on-demand video library are available to you free of charge.",
+     "13:30 - 14:30 | Free",
+     "16:00 - 17:00 | Free",
+     "13:30 - 14:30 | Free",
+     "13:30 - 14:30 | Free"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 3554,
+   "source_id": 51,
+   "group": "EANM (unread nightly)",
+   "name": "EORTC Summit on Clinical Cancer Research",
+   "url": "https://eanm.org/stec_event/eortc-summit-on-clinical-cancer-research/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.38,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 2/5, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 2/5, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 2/5, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 2/5, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://eanm.org/stec_event/eortc-summit-on-clinical-cancer-research/": [
+     "ADHD Friendly Mode | Focused browsing, distraction-free"
+    ],
+    "https://esmit.eanm.org/": [
+     "One of ESMIT\u2019s goals is to make nuclear medicine education more accessible to everybody. | This is why all of our live webinars and the on-demand video library are available to you free of charge.",
+     "13:30 - 14:30 | Free",
+     "16:00 - 17:00 | Free",
+     "13:30 - 14:30 | Free",
+     "13:30 - 14:30 | Free"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 3818,
+   "source_id": 51,
+   "group": "EANM (unread nightly)",
+   "name": "2027 Trinational Congress of Nuclear Medicine",
+   "url": "https://eanm.org/stec_event/2027-trinational-congress-of-nuclear-medicine/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.34,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "booking page https://esmit.eanm.org/ is about another event (heading_names_other_event); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "booking page https://esmit.eanm.org/ is about another event (heading_names_other_event); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "booking page https://esmit.eanm.org/ is about another event (heading_names_other_event); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "booking page https://esmit.eanm.org/ is about another event (heading_names_other_event); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://eanm.org/stec_event/2027-trinational-congress-of-nuclear-medicine/": [
+     "Post navigation | Previous: Free webinar: 3D CZT: Clinical, Workflow, and Physics Learnings: The Queen Elizabeth II Hospital Experience, Halifax, Nova Scotia",
+     "ADHD Friendly Mode | Focused browsing, distraction-free"
+    ],
+    "https://esmit.eanm.org/": [
+     "One of ESMIT\u2019s goals is to make nuclear medicine education more accessible to everybody. | This is why all of our live webinars and the on-demand video library are available to you free of charge.",
+     "13:30 - 14:30 | Free",
+     "16:00 - 17:00 | Free",
+     "13:30 - 14:30 | Free",
+     "13:30 - 14:30 | Free"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2284,
+   "source_id": 51,
+   "group": "EANM (unread nightly)",
+   "name": "ESMIT Live Webinar \u201cNon-oncological PET applications\u201d",
+   "url": "https://eanm.org/stec_event/esmit-live-webinar-non-oncological-pet-applications/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.89,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 1 dropped by the on-page checks",
+      "no prices parsed on booking page https://esmit.eanm.org/ (plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 1.83,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 1 dropped by the on-page checks",
+      "no prices parsed on booking page https://esmit.eanm.org/ (plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.92,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 1 dropped by the on-page checks",
+      "no prices parsed on booking page https://esmit.eanm.org/ (plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 1.75,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 1 dropped by the on-page checks",
+      "no prices parsed on booking page https://esmit.eanm.org/ (plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://eanm.org/stec_event/esmit-live-webinar-non-oncological-pet-applications/": [
+     "ADHD Friendly Mode | Focused browsing, distraction-free"
+    ],
+    "https://esmit.eanm.org/": [
+     "One of ESMIT\u2019s goals is to make nuclear medicine education more accessible to everybody. | This is why all of our live webinars and the on-demand video library are available to you free of charge.",
+     "13:30 - 14:30 | Free",
+     "16:00 - 17:00 | Free",
+     "13:30 - 14:30 | Free",
+     "13:30 - 14:30 | Free"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2287,
+   "source_id": 51,
+   "group": "EANM (unread nightly)",
+   "name": "NMN Symposium: Precision Medicine",
+   "url": "https://eanm.org/stec_event/nmn-symposium-precision-medicine/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.33,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 1/3, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 1/3, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 1/3, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 1/3, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://eanm.org/stec_event/nmn-symposium-precision-medicine/": [
+     "ADHD Friendly Mode | Focused browsing, distraction-free"
+    ],
+    "https://esmit.eanm.org/": [
+     "One of ESMIT\u2019s goals is to make nuclear medicine education more accessible to everybody. | This is why all of our live webinars and the on-demand video library are available to you free of charge.",
+     "13:30 - 14:30 | Free",
+     "16:00 - 17:00 | Free",
+     "13:30 - 14:30 | Free",
+     "13:30 - 14:30 | Free"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2290,
+   "source_id": 51,
+   "group": "EANM (unread nightly)",
+   "name": "ESMIT Live Webinar \u201cDevelopments of dosimetry in combined MRT and EBRT\u201d",
+   "url": "https://eanm.org/stec_event/esmit-live-webinar-developments-of-dosimetry-in-combined-mrt-and-ebrt/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.4,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 3/8, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 3/8, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 3/8, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 3/8, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://eanm.org/stec_event/esmit-live-webinar-developments-of-dosimetry-in-combined-mrt-and-ebrt/": [
+     "ADHD Friendly Mode | Focused browsing, distraction-free"
+    ],
+    "https://esmit.eanm.org/": [
+     "One of ESMIT\u2019s goals is to make nuclear medicine education more accessible to everybody. | This is why all of our live webinars and the on-demand video library are available to you free of charge.",
+     "13:30 - 14:30 | Free",
+     "16:00 - 17:00 | Free",
+     "13:30 - 14:30 | Free",
+     "13:30 - 14:30 | Free"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2294,
+   "source_id": 51,
+   "group": "EANM (unread nightly)",
+   "name": "MELODI Workshop 2027 \u2013 Radiation-Induced Cancer Mechanisms: What Do We Really Know?",
+   "url": "https://eanm.org/stec_event/melodi-workshop-2027-radiation-induced-cancer-mechanisms-what-do-we-really-know/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.38,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 3/8, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 3/8, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 3/8, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 3/8, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://eanm.org/stec_event/melodi-workshop-2027-radiation-induced-cancer-mechanisms-what-do-we-really-know/": [
+     "ADHD Friendly Mode | Focused browsing, distraction-free"
+    ],
+    "https://esmit.eanm.org/": [
+     "One of ESMIT\u2019s goals is to make nuclear medicine education more accessible to everybody. | This is why all of our live webinars and the on-demand video library are available to you free of charge.",
+     "13:30 - 14:30 | Free",
+     "16:00 - 17:00 | Free",
+     "13:30 - 14:30 | Free",
+     "13:30 - 14:30 | Free"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 3820,
+   "source_id": 51,
+   "group": "EANM (unread nightly)",
+   "name": "LPCCC \u2013 Localised Prostate Cancer Consensus Conference",
+   "url": "https://eanm.org/stec_event/lpccc-localised-prostate-cancer-consensus-conference/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.34,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 2/5, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 2/5, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 2/5, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.02,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "booking page https://esmit.eanm.org/ does not name this event (title words 2/5, no start date); not used"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://eanm.org/stec_event/lpccc-localised-prostate-cancer-consensus-conference/": [
+     "ADHD Friendly Mode | Focused browsing, distraction-free"
+    ],
+    "https://esmit.eanm.org/": [
+     "One of ESMIT\u2019s goals is to make nuclear medicine education more accessible to everybody. | This is why all of our live webinars and the on-demand video library are available to you free of charge.",
+     "13:30 - 14:30 | Free",
+     "16:00 - 17:00 | Free",
+     "13:30 - 14:30 | Free",
+     "13:30 - 14:30 | Free"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 3810,
+   "source_id": 149,
+   "group": "failed picture read (dry run)",
+   "name": "BAD Annual Meeting 2027",
+   "url": "https://badannualmeeting.co.uk/",
+   "stored": [
+    "ESDaP reduced rate = 110 GBP",
+    "Retired member = 175 GBP",
+    "Student = 30 GBP",
+    "Guest Society members = 375 GBP",
+    "Non-Member = 700 GBP",
+    "Overseas Trainee non-member = 225 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.97,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.66,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.73,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.57,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://badannualmeeting.co.uk/": [
+     "Programme | The main Plenary sessions are organised by the BAD Conference and Event Committee. The Special Interest Groups and BAD Sub-committee sessions are organised by the relevant groups. Sessions will consist of free communications and invited speakers."
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4245,
+   "source_id": 9,
+   "group": "failed picture read (dry run)",
+   "name": "RCOG Careers Day",
+   "url": "https://rcog.eventsair.com/rcog-careers-day-2027/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.33,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.34,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.3,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.55,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://rcog.eventsair.com/rcog-careers-day-2027/": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 3151,
+   "source_id": 114,
+   "group": "failed picture read (dry run)",
+   "name": "UEG Week 2028",
+   "url": "https://ueg.eu/week",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.45,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.77,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.42,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.6,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://ueg.eu/week": [
+     "YouTube | YouTube is a free video sharing website that makes it easy to watch online videos."
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 3154,
+   "source_id": 115,
+   "group": "failed picture read (dry run)",
+   "name": "Residents Day with BAAPS Council 2027",
+   "url": "https://baaps.org.uk/about/events/2081/residents_day_with_baaps_council_2027",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 3.59,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 1.57,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 1.4,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 1.55,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://baaps.org.uk/about/events/2081/residents_day_with_baaps_council_2027": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4320,
+   "source_id": 115,
+   "group": "failed picture read (dry run)",
+   "name": "Foundation for CCT: Non-Surgical Residents Day",
+   "url": "https://baaps.org.uk/about/events/2156/foundation_for_cct_nonsurgical_residents_day",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.38,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 1.73,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 1.27,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 1.47,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://baaps.org.uk/about/events/2156/foundation_for_cct_nonsurgical_residents_day": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4184,
+   "source_id": 126,
+   "group": "failed picture read (dry run)",
+   "name": "ACPRC Respiratory Support Worker Study Day",
+   "url": "https://www.acprc.org.uk/learning-events/courses/respiratory-support-worker-study-day-2027-jan/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 2.84,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 2.05,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 2.38,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 2.31,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.acprc.org.uk/learning-events/courses/respiratory-support-worker-study-day-2027-jan/": [
+     "Education Support | Access Free Recorded Courses & Lectures",
+     "Are you a ACPRC Member? | Login here or Register here to claim your FREE place/discounted rates",
+     "General Admission | Ticket Price: Free",
+     "Education Support | Access Free Recorded Courses & Lectures"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 3291,
+   "source_id": 129,
+   "group": "failed picture read (dry run)",
+   "name": "Glasgow 2027",
+   "url": "https://www.sbns.org.uk/event-calendar/sbns-glasgow.html",
+   "stored": [
+    "Standard = 0 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.34,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 2.07,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.31,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.64,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.sbns.org.uk/event-calendar/sbns-glasgow.html": [
+     "The UK CSF Subspecialty Group, led by its Chair, Mr Ahmed Toma, will also be joining the meeting and hosting a half-day  | All delegates are welcome to attend this session, which is free of charge. However, delegates must register their interest via the conference registration line. This will be an "
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2908,
+   "source_id": 75,
+   "group": "failed picture read (dry run)",
+   "name": "AAOS 2027 Annual Meeting",
+   "url": "https://www.aaos.org/annual/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.01,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 1.09,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.81,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.9,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 2 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.aaos.org/annual/": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2952,
+   "source_id": 81,
+   "group": "failed picture read (dry run)",
+   "name": "4th World Congress on Rare Skin Diseases",
+   "url": "https://www.wcrsd.com/en/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.wcrsd.com/en/": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4343,
+   "source_id": 35,
+   "group": "failed picture read (dry run)",
+   "name": "Virtual Town Hall Meeting with Dr Sheuli Porkess",
+   "url": "https://www.fpm.org.uk/event/virtual-town-hall-meeting-with-dr-sheuli-porkess-3/",
+   "stored": [
+    "FPM members \u00b7 Free = 0 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 2.22,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 2,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 3.92,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "ai reader: 0 price(s) kept, 1 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 2,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.72,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 2,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 2.85,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "ai reader: 0 price(s) kept, 1 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 2,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.fpm.org.uk/event/virtual-town-hall-meeting-with-dr-sheuli-porkess-3/": [
+     "More details to follow. | This is a free members-only event. You must register to confirm your attendance. Please log in to My FPM first."
+    ],
+    "https://portal.fpm.org.uk/events/virtual-town-hall-meeting-february-2027/": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2869,
+   "source_id": 74,
+   "group": "failed picture read (dry run)",
+   "name": "FUSIC/FAMUS Course, 8 & 9 April 2027, Doncaster",
+   "url": "https://www.acutemedicine.org.uk/sam-events/fusic-famus-course-8-9-april-2027-doncaster/",
+   "stored": [
+    "Cost \u00b7 per day Or = 300 GBP",
+    "Cost \u00b7 attending both days = 500 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.6,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.75,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.58,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": [
+      "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+     ]
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.54,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "picture read failed (picture 1 of 1 gave no prices); stored prices kept"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.acutemedicine.org.uk/sam-events/fusic-famus-course-8-9-april-2027-doncaster/": [
+     "Venue: Doncaster Royal Infirmary, DN2 5LT | Cost: \u00a3300 per day Or \u00a3500 if attending both days"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4400,
+   "source_id": 74,
+   "group": "failed picture read (dry run)",
+   "name": "16th Ultrasound in Acute Care, 29 & 30 April 2027, Manchester",
+   "url": "https://www.acutemedicine.org.uk/sam-events/16th-ultrasound-in-acute-care-29-30-april-2027-manchester/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.acutemedicine.org.uk/sam-events/16th-ultrasound-in-acute-care-29-30-april-2027-manchester/": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4401,
+   "source_id": 74,
+   "group": "failed picture read (dry run)",
+   "name": "23rd Annual Critical Care Symposium, 29 & 30 April 2027, Manchester",
+   "url": "https://www.acutemedicine.org.uk/sam-events/23rd-annual-critical-care-symposium-29-30-april-2027-manchester/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.acutemedicine.org.uk/sam-events/23rd-annual-critical-care-symposium-29-30-april-2027-manchester/": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 3714,
+   "source_id": 74,
+   "group": "mapped outside booking page",
+   "name": "Patient Focused Photography course, multiple dates/locations",
+   "url": "https://www.acutemedicine.org.uk/sam-events/patient-focused-photography-course-multiple-dates-locations/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.acutemedicine.org.uk/sam-events/patient-focused-photography-course-multiple-dates-locations/": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4078,
+   "source_id": 74,
+   "group": "mapped outside booking page",
+   "name": "SONIC FAMUS Course, 14 January 2027, Nottinghamshire",
+   "url": "https://www.acutemedicine.org.uk/sam-events/sonic-famus-course-14-january-2027-nottinghamshire/",
+   "stored": [
+    "Cost \u00b7 Standard = 250 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.06,
+     "tiers": [
+      "Cost = 250 GBP"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.04,
+     "tiers": [
+      "Cost = 250 GBP"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.04,
+     "tiers": [
+      "Cost = 250 GBP"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.04,
+     "tiers": [
+      "Cost = 250 GBP"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "read 1 price(s) from page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.acutemedicine.org.uk/sam-events/sonic-famus-course-14-january-2027-nottinghamshire/": [
+     "Venue: Education centre, King\u2019s Mill Hospital, Sutton-in-Ashfield, NG17 4JT | Cost: \u00a3250"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 3135,
+   "source_id": 74,
+   "group": "mapped outside booking page",
+   "name": "FAMUS and RCEM POCUS, 18 & 19 January 2027, Cambridge & online",
+   "url": "https://www.acutemedicine.org.uk/sam-events/famus-and-rcem-pocus-18-19-january-2027-cambridge-online/",
+   "stored": [
+    "Course Cost = 360 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.acutemedicine.org.uk/sam-events/famus-and-rcem-pocus-18-19-january-2027-cambridge-online/": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2760,
+   "source_id": 66,
+   "group": "mapped outside booking page",
+   "name": "The Surgical Research Society - 2027 Annual Meeting",
+   "url": "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/the-surgical-research-society---2027-annual-meeting",
+   "stored": [
+    "the lower limb Cost = 750 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.29,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.51,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.3,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.4,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/the-surgical-research-society---2027-annual-meeting": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2761,
+   "source_id": 66,
+   "group": "mapped outside booking page",
+   "name": "My Plastic Surgery Course - January 2027",
+   "url": "https://www.bapras.org.uk/professionals/training-and-education/my-plastic-surgery-course-essential-plastic-surgery-skills-for-junior-doctors---january-2026",
+   "stored": [
+    "Registration Fees \u00b7 Jan 2027 Course \u00b7 Early bird = 500 GBP",
+    "Registration Fees \u00b7 Jan 2027 Course \u00b7 After early bird = 550 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.45,
+     "tiers": [
+      "Delegate \u00b7 Early Bird = 500 GBP [AI]",
+      "Delegate \u00b7 Standard = 550 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.9,
+     "tiers": [
+      "Jan 2027 Course \u00b7 Early Bird before 3 December 2026 = 500 GBP [AI]",
+      "Jan 2027 Course \u00b7 thereafter = 550 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 1.18,
+     "tiers": [
+      "Delegate \u00b7 Early Bird = 500 GBP [AI]",
+      "Delegate \u00b7 Standard = 550 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 1.96,
+     "tiers": [
+      "Jan 2027 Course \u00b7 Early Bird = 500 GBP [AI]",
+      "Jan 2027 Course \u00b7 thereafter = 550 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.bapras.org.uk/professionals/training-and-education/my-plastic-surgery-course-essential-plastic-surgery-skills-for-junior-doctors---january-2026": [
+     "Registration fees: | Jan 2027 Course: \u00a3500 (Early Bird before 3 December 2026, \u00a3550 thereafter)"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4025,
+   "source_id": 66,
+   "group": "mapped outside booking page",
+   "name": "West Midland FRCS Plast Viva Course 2027",
+   "url": "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/west-midland-frcs-plast-viva-course-2027",
+   "stored": [
+    "Course Fees \u00b7 Candidate = 250 GBP",
+    "Course Fees \u00b7 Only, Observer = 100 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.1,
+     "tiers": [
+      "Candidate \u00a3250 only = 250 GBP [AI]",
+      "Observer \u00a3100 only = 100 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.65,
+     "tiers": [
+      "Course Fees \u00b7 Candidate = 250 GBP [AI]",
+      "Course Fees \u00b7 Observer = 100 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.89,
+     "tiers": [
+      "Candidate \u00a3250 only = 250 GBP [AI]",
+      "Observer \u00a3100 only = 100 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.68,
+     "tiers": [
+      "Course Fees \u00b7 Candidate = 250 GBP [AI]",
+      "Course Fees \u00b7 Observer = 100 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/west-midland-frcs-plast-viva-course-2027": [
+     "Complimentary lunch | Course Fees: Candidate \u00a3250 only, Observer \u00a3100 only."
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4589,
+   "source_id": 35,
+   "group": "mapped outside booking page",
+   "name": "FPM Parliamentary Breakfast",
+   "url": "https://www.fpm.org.uk/event/fpm-parliamentary-breakfast/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.34,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.59,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.31,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.69,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.fpm.org.uk/event/fpm-parliamentary-breakfast/": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4205,
+   "source_id": 81,
+   "group": "mapped outside booking page",
+   "name": "6th International Conference of the European Hidradenitis Suppurativa Foundation (EHSF) e.V.",
+   "url": "https://ehsf-conference.com/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.82,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.46,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.3,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.34,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped subpage; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://ehsf-conference.com/": [],
+    "https://ehsf-conference.com/registration/": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2948,
+   "source_id": 81,
+   "group": "mapped outside booking page",
+   "name": "7th World Congress of Dermoscopy",
+   "url": "https://www.ids-wcd2027.com/",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 21.6,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 7 dropped by the on-page checks",
+      "no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2 (plain fetch)",
+      "ai reader: 0 price(s) kept, 10 dropped by the on-page checks",
+      "no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2 (browser)"
+     ],
+     "ai_calls": 3,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 1.74,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2 (plain fetch)",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2 (browser)"
+     ],
+     "ai_calls": 3,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 5.58,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 6 dropped by the on-page checks",
+      "no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2 (plain fetch)",
+      "ai reader: 0 price(s) kept, 10 dropped by the on-page checks",
+      "no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2 (browser)"
+     ],
+     "ai_calls": 3,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 1.76,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2 (plain fetch)",
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed on booking page https://www.ids-wcd2027.com/registration/registration-2 (browser)"
+     ],
+     "ai_calls": 3,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.ids-wcd2027.com/": [],
+    "https://www.ids-wcd2027.com/registration/": [],
+    "https://www.ids-wcd2027.com/registration/registration-2": [
+     "On 12 May, 11 sessions in 3 rooms throughout the day. | A free live translation will be available during the Thursday and Friday sessions.",
+     "GALA DINNER | The Gala Dinner is available as an optional add-on during registration for a fee of \u20ac80."
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4283,
+   "source_id": 81,
+   "group": "mapped outside booking page",
+   "name": "26th ESPD Congress",
+   "url": "https://www.espd.info/espd2027",
+   "stored": [
+    "Registration Fees \u00b7 ESPD Member* \u00b7 Early Registration = 480 EUR",
+    "Registration Fees \u00b7 Non-Member \u00b7 Early Registration = 590 EUR",
+    "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Early Registration = 250 EUR",
+    "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Early Registration = 320 EUR",
+    "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Early Registration = 250 EUR"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 2.78,
+     "tiers": [
+      "Registration Fees \u00b7 ESPD Member* \u00b7 Early Registration = 480 EUR",
+      "Registration Fees \u00b7 ESPD Member* \u00b7 Standard Registration = 580 EUR",
+      "Registration Fees \u00b7 ESPD Member* \u00b7 Onsite Registration = 630 EUR",
+      "Registration Fees \u00b7 Non-Member \u00b7 Early Registration = 590 EUR",
+      "Registration Fees \u00b7 Non-Member \u00b7 Standard Registration = 700 EUR",
+      "Registration Fees \u00b7 Non-Member \u00b7 Onsite Registration = 750 EUR",
+      "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Early Registration = 250 EUR",
+      "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Standard Registration = 300 EUR",
+      "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Onsite Registration = 350 EUR",
+      "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Early Registration = 320 EUR",
+      "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Standard Registration = 370 EUR",
+      "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Onsite Registration = 420 EUR",
+      "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Early Registration = 250 EUR",
+      "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Standard Registration = 300 EUR",
+      "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Onsite Registration = 350 EUR",
+      "Registration Fees \u00b7 Accompanying Person**** \u00b7 Early Registration = 60 EUR",
+      "Registration Fees \u00b7 Accompanying Person**** \u00b7 Standard Registration = 60 EUR",
+      "Registration Fees \u00b7 Accompanying Person**** \u00b7 Onsite Registration = 70 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "no prices parsed at the mapped subpage; stored prices kept",
+      "read 18 price(s) from booking page https://www.espd.info/espd2027/espd2027_registration_guidelines (a page under the event page; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.04,
+     "tiers": [
+      "Registration Fees \u00b7 ESPD Member* \u00b7 Early Registration = 480 EUR",
+      "Registration Fees \u00b7 ESPD Member* \u00b7 Standard Registration = 580 EUR",
+      "Registration Fees \u00b7 ESPD Member* \u00b7 Onsite Registration = 630 EUR",
+      "Registration Fees \u00b7 Non-Member \u00b7 Early Registration = 590 EUR",
+      "Registration Fees \u00b7 Non-Member \u00b7 Standard Registration = 700 EUR",
+      "Registration Fees \u00b7 Non-Member \u00b7 Onsite Registration = 750 EUR",
+      "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Early Registration = 250 EUR",
+      "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Standard Registration = 300 EUR",
+      "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Onsite Registration = 350 EUR",
+      "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Early Registration = 320 EUR",
+      "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Standard Registration = 370 EUR",
+      "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Onsite Registration = 420 EUR",
+      "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Early Registration = 250 EUR",
+      "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Standard Registration = 300 EUR",
+      "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Onsite Registration = 350 EUR",
+      "Registration Fees \u00b7 Accompanying Person**** \u00b7 Early Registration = 60 EUR",
+      "Registration Fees \u00b7 Accompanying Person**** \u00b7 Standard Registration = 60 EUR",
+      "Registration Fees \u00b7 Accompanying Person**** \u00b7 Onsite Registration = 70 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "no prices parsed at the mapped subpage; stored prices kept",
+      "read 18 price(s) from booking page https://www.espd.info/espd2027/espd2027_registration_guidelines (a page under the event page; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.04,
+     "tiers": [
+      "Registration Fees \u00b7 ESPD Member* \u00b7 Early Registration = 480 EUR",
+      "Registration Fees \u00b7 ESPD Member* \u00b7 Standard Registration = 580 EUR",
+      "Registration Fees \u00b7 ESPD Member* \u00b7 Onsite Registration = 630 EUR",
+      "Registration Fees \u00b7 Non-Member \u00b7 Early Registration = 590 EUR",
+      "Registration Fees \u00b7 Non-Member \u00b7 Standard Registration = 700 EUR",
+      "Registration Fees \u00b7 Non-Member \u00b7 Onsite Registration = 750 EUR",
+      "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Early Registration = 250 EUR",
+      "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Standard Registration = 300 EUR",
+      "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Onsite Registration = 350 EUR",
+      "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Early Registration = 320 EUR",
+      "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Standard Registration = 370 EUR",
+      "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Onsite Registration = 420 EUR",
+      "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Early Registration = 250 EUR",
+      "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Standard Registration = 300 EUR",
+      "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Onsite Registration = 350 EUR",
+      "Registration Fees \u00b7 Accompanying Person**** \u00b7 Early Registration = 60 EUR",
+      "Registration Fees \u00b7 Accompanying Person**** \u00b7 Standard Registration = 60 EUR",
+      "Registration Fees \u00b7 Accompanying Person**** \u00b7 Onsite Registration = 70 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "no prices parsed at the mapped subpage; stored prices kept",
+      "read 18 price(s) from booking page https://www.espd.info/espd2027/espd2027_registration_guidelines (a page under the event page; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.04,
+     "tiers": [
+      "Registration Fees \u00b7 ESPD Member* \u00b7 Early Registration = 480 EUR",
+      "Registration Fees \u00b7 ESPD Member* \u00b7 Standard Registration = 580 EUR",
+      "Registration Fees \u00b7 ESPD Member* \u00b7 Onsite Registration = 630 EUR",
+      "Registration Fees \u00b7 Non-Member \u00b7 Early Registration = 590 EUR",
+      "Registration Fees \u00b7 Non-Member \u00b7 Standard Registration = 700 EUR",
+      "Registration Fees \u00b7 Non-Member \u00b7 Onsite Registration = 750 EUR",
+      "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Early Registration = 250 EUR",
+      "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Standard Registration = 300 EUR",
+      "Registration Fees \u00b7 ESPD Resident/Fellow** \u00b7 Onsite Registration = 350 EUR",
+      "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Early Registration = 320 EUR",
+      "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Standard Registration = 370 EUR",
+      "Registration Fees \u00b7 Non-ESPD Resident/Fellow** \u00b7 Onsite Registration = 420 EUR",
+      "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Early Registration = 250 EUR",
+      "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Standard Registration = 300 EUR",
+      "Registration Fees \u00b7 Allied Healthcare Professional Member*** \u00b7 Onsite Registration = 350 EUR",
+      "Registration Fees \u00b7 Accompanying Person**** \u00b7 Early Registration = 60 EUR",
+      "Registration Fees \u00b7 Accompanying Person**** \u00b7 Standard Registration = 60 EUR",
+      "Registration Fees \u00b7 Accompanying Person**** \u00b7 Onsite Registration = 70 EUR"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "no prices parsed at the mapped subpage; stored prices kept",
+      "read 18 price(s) from booking page https://www.espd.info/espd2027/espd2027_registration_guidelines (a page under the event page; plain fetch)"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.espd.info/espd2027": [],
+    "https://www.espd.info/espd2027/registration/": [],
+    "https://www.espd.info/espd2027/espd2027_registration_guidelines": [
+     "ESPD Member* | \u20ac 480,00",
+     "\u20ac 480,00 | \u20ac 580,00",
+     "\u20ac 580,00 | \u20ac 630,00",
+     "Non-Member | \u20ac 590,00",
+     "\u20ac 590,00 | \u20ac 700,00",
+     "\u20ac 700,00 | \u20ac 750,00",
+     "ESPD Resident/Fellow** | \u20ac 250,00",
+     "\u20ac 250,00 | \u20ac 300,00",
+     "\u20ac 300,00 | \u20ac 350,00",
+     "Non-ESPD Resident/Fellow** | \u20ac 320,00",
+     "\u20ac 320,00 | \u20ac 370,00",
+     "\u20ac 370,00 | \u20ac 420,00",
+     "Allied Healthcare Professional Member*** | \u20ac 250,00",
+     "\u20ac 250,00 | \u20ac 300,00",
+     "\u20ac 300,00 | \u20ac 350,00",
+     "Accompanying Person**** | \u20ac 60,00",
+     "\u20ac 60,00 | \u20ac 60,00",
+     "\u20ac 60,00 | \u20ac 70,00",
+     "Registration Cancellations | Until 4 March 2027 \u2013 a 50 EUR administrative fee will be applied",
+     "Refund requests received after 16 April 2027 will not be considered. | For any change of delegate\u00b4s name a 20 EUR administrative fee will be charged. Such changes may be made no later than one week prior to the event.",
+     "Czech Republic | All fees are to be paid in EUR, free of all bank charges. However, please confirm with your bank as to any possible charges from their side.",
+     "The final invoice can be downloaded from the Online Registration Portal three weeks after full payment. It will be issue | Changes to these details (name, address, VAT, etc.) are allowed within 3 days of registration for a 20 EUR fee.",
+     "We take your privacy very seriously and to comply with European\u202fGeneral Data Protection Regulation (GDPR) and other data | After creating your user account in our system, you can manage your information and protect your privacy and security via our Online Portal, which is now fully GDPR compliant. F"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4582,
+   "source_id": 44,
+   "group": "outside booking page (survey host)",
+   "name": "AI in GP practice - balancing risks and opportunities",
+   "url": "https://www.mddus.com/training-and-cpd/events/2027/january/ai-in-gp-practice---balancing-risks-and-opportunities",
+   "stored": [
+    "MDDUS member = 0 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.mddus.com/training-and-cpd/events/2027/january/ai-in-gp-practice---balancing-risks-and-opportunities": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2055,
+   "source_id": 44,
+   "group": "outside booking page (survey host)",
+   "name": "AI for hospital doctors - balancing risks and opportunities",
+   "url": "https://www.mddus.com/training-and-cpd/events/2027/january/ai-for-hospital-doctors",
+   "stored": [
+    "MDDUS member = 0 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.0,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "event page is a bot check, not the page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 0,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.mddus.com/training-and-cpd/events/2027/january/ai-for-hospital-doctors": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2967,
+   "source_id": 84,
+   "group": "outside booking page (survey host)",
+   "name": "Molecular Pathology Study Days",
+   "url": "https://bdiap.org/study_days/molecular_pathology/default.aspx",
+   "stored": [
+    "Non-IAP Member Fee Consultant = 100 GBP",
+    "Trainee = 15 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 5.49,
+     "tiers": [
+      "Ticket (from) = 75 GBP",
+      "Ticket (up to) = 570 GBP"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 9 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "read 2 price(s) from booking page https://www.eventbrite.co.uk/e/bdiap-molecular-pathology-study-days-2027-tickets-2003356701824?aff=oddtdtcreator (title words 2/2, start date; plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 1.83,
+     "tiers": [
+      "Ticket (from) = 75 GBP",
+      "Ticket (up to) = 570 GBP"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "read 2 price(s) from booking page https://www.eventbrite.co.uk/e/bdiap-molecular-pathology-study-days-2027-tickets-2003356701824?aff=oddtdtcreator (title words 2/2, start date; plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 4.15,
+     "tiers": [
+      "Ticket (from) = 75 GBP",
+      "Ticket (up to) = 570 GBP"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 8 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "read 2 price(s) from booking page https://www.eventbrite.co.uk/e/bdiap-molecular-pathology-study-days-2027-tickets-2003356701824?aff=oddtdtcreator (title words 2/2, start date; plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 1.27,
+     "tiers": [
+      "Ticket (from) = 75 GBP",
+      "Ticket (up to) = 570 GBP"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "read 2 price(s) from booking page https://www.eventbrite.co.uk/e/bdiap-molecular-pathology-study-days-2027-tickets-2003356701824?aff=oddtdtcreator (title words 2/2, start date; plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://bdiap.org/study_days/molecular_pathology/default.aspx": [],
+    "https://www.eventbrite.co.uk/e/bdiap-molecular-pathology-study-days-2027-tickets-2003356701824?aff=oddtdtcreator": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2968,
+   "source_id": 84,
+   "group": "outside booking page (survey host)",
+   "name": "Belfast Pathology 2027",
+   "url": "https://bdiap.org/events/291/belfast_pathology_2027",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.31,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.47,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.38,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.44,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://bdiap.org/events/291/belfast_pathology_2027": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4087,
+   "source_id": 125,
+   "group": "outside booking page (survey host)",
+   "name": "Saving Babies Lives",
+   "url": "https://www.bmfms.org.uk/professionals/events/1221/saving_babies_lives",
+   "stored": [
+    "Fee Options Virtual NHS, Schools, Care and Public Sector = 295 GBP",
+    ") Virtual Voluntary sector & charities = 250 GBP",
+    ") Virtual Commercial organisations = 495 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 8.25,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "no prices parsed at the mapped page; stored prices kept",
+      "ai reader: 2 rows at GBP 295 (printed 1x) not used: more rows than the page prints that amount; stored prices kept",
+      "no prices parsed on booking page https://www.healthcareconferencesuk.co.uk/virtual-online-courses/saving-babies-lives-reducing-still-birth (plain fetch)",
+      "booking page https://www.healthcareconferencesuk.co.uk/virtual-online-courses/saving-babies-lives-reducing-still-birth is a bot check (browser); not used"
+     ],
+     "ai_calls": 2,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 2.25,
+     "tiers": [
+      "Fee Options \u00b7 Virtual NHS, Schools, Care and Public Sector = 295 GBP [AI]",
+      "Fee Options \u00b7 Virtual Voluntary sector & charities = 250 GBP [AI]",
+      "Fee Options \u00b7 Virtual Commercial organisations = 495 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+      "read 3 price(s) from booking page https://www.healthcareconferencesuk.co.uk/virtual-online-courses/saving-babies-lives-reducing-still-birth (title words 3/3, start date; plain fetch)"
+     ],
+     "ai_calls": 2,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 11.71,
+     "tiers": [],
+     "complete": false,
+     "refused": true,
+     "notes": [
+      "no prices parsed at the mapped page; stored prices kept",
+      "ai reader: 0 price(s) kept, 6 dropped by the on-page checks",
+      "no prices parsed on booking page https://www.healthcareconferencesuk.co.uk/virtual-online-courses/saving-babies-lives-reducing-still-birth (plain fetch)",
+      "booking page https://www.healthcareconferencesuk.co.uk/virtual-online-courses/saving-babies-lives-reducing-still-birth is a bot check (browser); not used"
+     ],
+     "ai_calls": 2,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 2.52,
+     "tiers": [
+      "Fee Options \u00b7 Virtual NHS, Schools, Care and Public Sector = 295 GBP [AI]",
+      "Fee Options \u00b7 Virtual Voluntary sector & charities = 250 GBP [AI]",
+      "Fee Options \u00b7 Virtual Commercial organisations = 495 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+      "read 3 price(s) from booking page https://www.healthcareconferencesuk.co.uk/virtual-online-courses/saving-babies-lives-reducing-still-birth (title words 3/3, start date; plain fetch)"
+     ],
+     "ai_calls": 2,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.bmfms.org.uk/professionals/events/1221/saving_babies_lives": [],
+    "https://www.healthcareconferencesuk.co.uk/virtual-online-courses/saving-babies-lives-reducing-still-birth": [
+     "Virtual NHS, Schools, Care and Public Sector | \u00a3295.00",
+     "\u00a3295.00 | (\u00a3354.00)",
+     "Virtual Voluntary sector & charities | \u00a3250.00",
+     "\u00a3250.00 | (\u00a3300.00)",
+     "Virtual Commercial organisations | \u00a3495.00",
+     "\u00a3495.00 | (\u00a3594.00)",
+     "Register for Updates & Group Discounts | Join our mailing list to receive email updates about events relevant to you, news, individual and group discounts, and free places straight to your inbox.",
+     "Latest news, national guidelines and updates | Free resources and practical insights from our conferences",
+     "Free resources and practical insights from our conferences | Exclusive offers, early bird discounts and free places",
+     "Exclusive offers, early bird discounts and free places | Sign up for Free Resources",
+     "Sign up for Free Resources | We are pleased to share free resources and content from our events,"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4088,
+   "source_id": 125,
+   "group": "outside booking page (survey host)",
+   "name": "Improving Care for Women with Epilepsy in Pregnancy",
+   "url": "https://www.bmfms.org.uk/professionals/events/1222/improving_care_for_women_with_epilepsy_in_pregnancy",
+   "stored": [
+    "Fee Options Virtual NHS, Schools, Care and Public Sector = 295 GBP",
+    ") Virtual Voluntary sector & charities = 250 GBP",
+    ") Virtual Commercial organisations = 495 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 19.37,
+     "tiers": [
+      "Virtual NHS, Schools, Care and Public Sector \u00b7 Virtual \u00b7 Standard = 295 GBP [AI]",
+      "Virtual Voluntary sector & charities \u00b7 Virtual \u00b7 Standard = 250 GBP [AI]",
+      "Virtual Commercial organisations \u00b7 Virtual \u00b7 Standard = 495 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 4 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+      "read 3 price(s) from booking page https://www.healthcareconferencesuk.co.uk/virtual-online-courses/epilepsy-in-pregnancy (title words 5/5, start date; plain fetch)"
+     ],
+     "ai_calls": 2,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 2.81,
+     "tiers": [
+      "Fee Options \u00b7 Virtual NHS, Schools, Care and Public Sector = 295 GBP [AI]",
+      "Fee Options \u00b7 Virtual Voluntary sector & charities = 250 GBP [AI]",
+      "Fee Options \u00b7 Virtual Commercial organisations = 495 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+      "read 3 price(s) from booking page https://www.healthcareconferencesuk.co.uk/virtual-online-courses/epilepsy-in-pregnancy (title words 5/5, start date; plain fetch)"
+     ],
+     "ai_calls": 2,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 8.92,
+     "tiers": [
+      "Virtual NHS, Schools, Care and Public Sector \u00b7 Virtual \u00b7 Standard = 295 GBP [AI]",
+      "Virtual NHS, Schools, Care and Public Sector \u00b7 Virtual \u00b7 (\u00a3354.00) = 354 GBP [AI]",
+      "Virtual Voluntary sector & charities \u00b7 Virtual \u00b7 Standard = 250 GBP [AI]",
+      "Virtual Voluntary sector & charities \u00b7 Virtual \u00b7 (\u00a3300.00) = 300 GBP [AI]",
+      "Virtual Commercial organisations \u00b7 Virtual \u00b7 Standard = 495 GBP [AI]",
+      "Virtual Commercial organisations \u00b7 Virtual \u00b7 (\u00a3594.00) = 594 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 24 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "ai reader: 6 price(s) kept, 0 dropped by the on-page checks",
+      "read 6 price(s) from booking page https://www.healthcareconferencesuk.co.uk/virtual-online-courses/epilepsy-in-pregnancy (title words 5/5, start date; plain fetch)"
+     ],
+     "ai_calls": 2,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 2.54,
+     "tiers": [
+      "Fee Options \u00b7 Virtual NHS, Schools, Care and Public Sector = 295 GBP [AI]",
+      "Fee Options \u00b7 Virtual Voluntary sector & charities = 250 GBP [AI]",
+      "Fee Options \u00b7 Virtual Commercial organisations = 495 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+      "read 3 price(s) from booking page https://www.healthcareconferencesuk.co.uk/virtual-online-courses/epilepsy-in-pregnancy (title words 5/5, start date; plain fetch)"
+     ],
+     "ai_calls": 2,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.bmfms.org.uk/professionals/events/1222/improving_care_for_women_with_epilepsy_in_pregnancy": [],
+    "https://www.healthcareconferencesuk.co.uk/virtual-online-courses/epilepsy-in-pregnancy": [
+     "Virtual NHS, Schools, Care and Public Sector | \u00a3295.00",
+     "\u00a3295.00 | (\u00a3354.00)",
+     "Virtual Voluntary sector & charities | \u00a3250.00",
+     "\u00a3250.00 | (\u00a3300.00)",
+     "Virtual Commercial organisations | \u00a3495.00",
+     "\u00a3495.00 | (\u00a3594.00)",
+     "Register for Updates & Group Discounts | Join our mailing list to receive email updates about events relevant to you, news, individual and group discounts, and free places straight to your inbox.",
+     "Latest news, national guidelines and updates | Free resources and practical insights from our conferences",
+     "Free resources and practical insights from our conferences | Exclusive offers, early bird discounts and free places",
+     "Exclusive offers, early bird discounts and free places | Sign up for Free Resources",
+     "Sign up for Free Resources | We are pleased to share free resources and content from our events,"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4380,
+   "source_id": 26,
+   "group": "outside booking page (survey host)",
+   "name": "Redefining sterilization for High tech Healthcare",
+   "url": "https://www.rcpath.org/event/redefining-sterilization-for-high-tech-healthcare.html",
+   "stored": [],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.43,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.45,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.3,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.5,
+     "tiers": [],
+     "complete": false,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "booking link not found on the event page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.rcpath.org/event/redefining-sterilization-for-high-tech-healthcare.html": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4183,
+   "source_id": 26,
+   "group": "outside booking page (survey host)",
+   "name": "Haematological Malignancy Diagnostic Service (HMDS) Course",
+   "url": "https://www.rcpath.org/event/haematological-malignancy-diagnostic-service-hmds-course-1.html",
+   "stored": [
+    "Ticket (from) = 350 GBP",
+    "Ticket (up to) = 400 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.85,
+     "tiers": [
+      "Ticket (from) = 350 GBP",
+      "Ticket (up to) = 400 GBP"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "read 2 price(s) from booking page https://www.eventbrite.co.uk/e/haematological-malignancy-diagnostic-service-hmds-course-tickets-2003335430200?aff=oddtdtcreator&_gl=1*1lbhkgg*_up*MQ.. (title words 5/5, start date; plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.65,
+     "tiers": [
+      "Ticket (from) = 350 GBP",
+      "Ticket (up to) = 400 GBP"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "read 2 price(s) from booking page https://www.eventbrite.co.uk/e/haematological-malignancy-diagnostic-service-hmds-course-tickets-2003335430200?aff=oddtdtcreator&_gl=1*1lbhkgg*_up*MQ.. (title words 5/5, start date; plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.52,
+     "tiers": [
+      "Ticket (from) = 350 GBP",
+      "Ticket (up to) = 400 GBP"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "read 2 price(s) from booking page https://www.eventbrite.co.uk/e/haematological-malignancy-diagnostic-service-hmds-course-tickets-2003335430200?aff=oddtdtcreator&_gl=1*1lbhkgg*_up*MQ.. (title words 5/5, start date; plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.53,
+     "tiers": [
+      "Ticket (from) = 350 GBP",
+      "Ticket (up to) = 400 GBP"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 0 price(s) kept, 0 dropped by the on-page checks",
+      "no prices parsed at the mapped page; stored prices kept",
+      "read 2 price(s) from booking page https://www.eventbrite.co.uk/e/haematological-malignancy-diagnostic-service-hmds-course-tickets-2003335430200?aff=oddtdtcreator&_gl=1*1lbhkgg*_up*MQ.. (title words 5/5, start date; plain fetch)"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.rcpath.org/event/haematological-malignancy-diagnostic-service-hmds-course-1.html": [],
+    "https://www.eventbrite.co.uk/e/haematological-malignancy-diagnostic-service-hmds-course-tickets-2003335430200?aff=oddtdtcreator&_gl=1*1lbhkgg*_up*MQ..": []
+   },
+   "pdfs": []
+  },
+  {
+   "id": 2775,
+   "source_id": 68,
+   "group": "outside booking page (survey host)",
+   "name": "Ethics Course \u2013 January 2027",
+   "url": "https://apmonline.org/events/ethics-2027/",
+   "stored": [
+    "Registration \u00b7 APM Member \u00b7 Early bird = 125 GBP",
+    "Registration \u00b7 Non-Member \u00b7 Early bird = 152 GBP",
+    "Registration \u00b7 Student Rate = 40 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.49,
+     "tiers": [
+      "APM Member \u00b7 Member \u00b7 Early Bird = 125 GBP [AI]",
+      "Non-Member \u00b7 Non-Member \u00b7 Early Bird = 152 GBP [AI]",
+      "Student Rate \u00b7 Student \u00b7 Standard = 40 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+      "read 3 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 4.21,
+     "tiers": [
+      "APM Member Early Bird = 125 GBP [AI]",
+      "Non-Member Early Bird = 152 GBP [AI]",
+      "APM Member = 125 GBP [AI]",
+      "Non-Member = 152 GBP [AI]",
+      "Student Rate = 40 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 5 price(s) kept, 0 dropped by the on-page checks",
+      "read 5 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 1.7,
+     "tiers": [
+      "APM Member \u00b7 Member \u00b7 Early Bird = 125 GBP [AI]",
+      "Non-Member \u00b7 Non-Member \u00b7 Early Bird = 152 GBP [AI]",
+      "Student Rate \u00b7 Student \u00b7 Standard = 40 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 3 price(s) kept, 0 dropped by the on-page checks",
+      "read 3 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 6.37,
+     "tiers": [
+      "Fees \u00b7 APM Member \u00b7 Early Bird = 125 GBP [AI]",
+      "Fees \u00b7 Non-Member \u00b7 Early Bird = 152 GBP [AI]",
+      "Student Rate = 40 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 3 price(s) kept, 0 dropped by the on-page checks, 2 repeat(s) removed",
+      "read 3 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://apmonline.org/events/ethics-2027/": [
+     "Fees | APM Member Early Bird \u00a3125",
+     "APM Member Early Bird \u00a3125 | Non-Member Early Bird \u00a3152",
+     "APM Member | \u00a3125",
+     "Non-Member | \u00a3152",
+     "Student Rate | \u00a340",
+     "Cost | \u00a3125.00"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4628,
+   "source_id": 68,
+   "group": "outside booking page (survey host)",
+   "name": "Monthly Webinar \u2018Teaching Practical Skills in Palliative Care\u2019",
+   "url": "https://apmonline.org/events/pall-care-teaching-030227/",
+   "stored": [
+    "Registration \u00b7 APM Member = 0 GBP",
+    "Registration \u00b7 Non-Member = 10 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 1.25,
+     "tiers": [
+      "APM Member = 0 GBP [AI]",
+      "Non-Member = 10 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 2.15,
+     "tiers": [
+      "APM Member = 0 GBP [AI]",
+      "Non-Member = 10 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 0.88,
+     "tiers": [
+      "Non-Member \u00b7 Non-Member \u00b7 Standard = 10 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 1 price(s) kept, 1 dropped by the on-page checks",
+      "read 1 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 2.9,
+     "tiers": [
+      "APM Member = 0 GBP [AI]",
+      "Non-Member = 10 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://apmonline.org/events/pall-care-teaching-030227/": [
+     "Speakers: Dr Lucy Adkinson (DOPs) and Dr Sebastian Van der Linden (Ultrasound) | Fees: Free for APM Members | \u00a310 for non-Members",
+     "APM Member | \u00a30.00",
+     "Non-Member | \u00a310.00"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4586,
+   "source_id": 116,
+   "group": "outside booking page (survey host)",
+   "name": "The Edinburgh Hand Course",
+   "url": "https://www.bssh.ac.uk/about/events/4919/the_edinburgh_hand_course",
+   "stored": [
+    "Full Fee = 325 GBP",
+    "RCSEd Members/Affilliate Fee = 300 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 3.34,
+     "tiers": [
+      "Full Fee = 325 GBP [AI]",
+      "RCSEd Members/Affilliate Fee = 300 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 1.51,
+     "tiers": [
+      "Course Fees \u00b7 Full Fee = 325 GBP [AI]",
+      "Course Fees \u00b7 RCSEd Members/Affilliate Fee = 300 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 1.15,
+     "tiers": [
+      "Full Fee = 325 GBP [AI]",
+      "RCSEd Members/Affilliate Fee = 300 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 1.51,
+     "tiers": [
+      "Course Fees \u00b7 Full Fee = 325 GBP [AI]",
+      "Course Fees \u00b7 RCSEd Members/Affilliate Fee = 300 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 2 price(s) kept, 0 dropped by the on-page checks",
+      "read 2 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.bssh.ac.uk/about/events/4919/the_edinburgh_hand_course": [
+     "Patient Information Working Group | The Scar Free Foundation",
+     "Bursaries and Prizes Student Bursaries | Scar Free Elective Award",
+     "Course Fees: | Full Fee: \u00a3325.00",
+     "Full Fee: \u00a3325.00 | RCSEd Members/Affilliate Fee: \u00a3300.00"
+    ]
+   },
+   "pdfs": []
+  },
+  {
+   "id": 4028,
+   "source_id": 116,
+   "group": "outside booking page (survey host)",
+   "name": "European Board of Hand Surgery (EBHS) Diploma Preparation Course",
+   "url": "https://www.bssh.ac.uk/about/events/4913/european_board_of_hand_surgery_ebhs_diploma_preparation_course",
+   "stored": [
+    "Registration fee = 100 GBP"
+   ],
+   "reads": [
+    {
+     "model": "nvidia",
+     "run": 1,
+     "seconds": 0.58,
+     "tiers": [
+      "Registration fee \u00b7 Delegate \u00b7 Standard = 100 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+      "read 1 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 1,
+     "seconds": 0.62,
+     "tiers": [
+      "Registration fee = 100 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+      "read 1 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "nvidia",
+     "run": 2,
+     "seconds": 4.28,
+     "tiers": [
+      "Registration fee = 100 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+      "read 1 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    },
+    {
+     "model": "haiku",
+     "run": 2,
+     "seconds": 0.58,
+     "tiers": [
+      "Registration fee \u00b7 standard \u00b7 null = 100 GBP [AI]"
+     ],
+     "complete": true,
+     "refused": false,
+     "notes": [
+      "ai reader: 1 price(s) kept, 0 dropped by the on-page checks",
+      "read 1 price(s) from page"
+     ],
+     "ai_calls": 1,
+     "errors": []
+    }
+   ],
+   "pages": {
+    "https://www.bssh.ac.uk/about/events/4913/european_board_of_hand_surgery_ebhs_diploma_preparation_course": [
+     "Patient Information Working Group | The Scar Free Foundation",
+     "Bursaries and Prizes Student Bursaries | Scar Free Elective Award",
+     "Please register well in advance as it is first come first served with limited places available. It will be running on th | To attend this course, there is a registration fee of \u00a3100."
+    ]
+   },
+   "pdfs": []
+  }
+ ],
+ "calls": [
+  {
+   "event": 3016,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.3,
+   "tokens_in": 1055,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 3016,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.49,
+   "tokens_in": 1666,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 3016,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.28,
+   "tokens_in": 1055,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 3016,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.49,
+   "tokens_in": 1666,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2039,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.26,
+   "tokens_in": 1116,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 2039,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.61,
+   "tokens_in": 1810,
+   "tokens_out": 54,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2039,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.27,
+   "tokens_in": 1116,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 2039,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.41,
+   "tokens_in": 1810,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 3446,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.45,
+   "tokens_in": 1114,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 3446,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.53,
+   "tokens_in": 1807,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 3446,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.37,
+   "tokens_in": 1114,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 3446,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.44,
+   "tokens_in": 1807,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4561,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.28,
+   "tokens_in": 1092,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4561,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.57,
+   "tokens_in": 1753,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4561,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.28,
+   "tokens_in": 1092,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4561,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.6,
+   "tokens_in": 1753,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 885,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.31,
+   "tokens_in": 1169,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 885,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.51,
+   "tokens_in": 1766,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 885,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.29,
+   "tokens_in": 1169,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 885,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.44,
+   "tokens_in": 1766,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 1124,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.37,
+   "tokens_in": 1245,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 1124,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.5,
+   "tokens_in": 1878,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 1124,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.27,
+   "tokens_in": 1245,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 1124,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.62,
+   "tokens_in": 1878,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 6094,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.53,
+   "tokens_in": 1101,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 6094,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.51,
+   "tokens_in": 1795,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 6094,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.27,
+   "tokens_in": 1101,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 6094,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.46,
+   "tokens_in": 1795,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2275,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.36,
+   "tokens_in": 1884,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 2275,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.8,
+   "tokens_in": 2844,
+   "tokens_out": 85,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2275,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.26,
+   "tokens_in": 1884,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 2275,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.78,
+   "tokens_in": 2844,
+   "tokens_out": 81,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2284,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.47,
+   "tokens_in": 1884,
+   "tokens_out": 46,
+   "error": null
+  },
+  {
+   "event": 2284,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 1.78,
+   "tokens_in": 2837,
+   "tokens_out": 318,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2284,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.87,
+   "tokens_in": 1884,
+   "tokens_out": 46,
+   "error": null
+  },
+  {
+   "event": 2284,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 1.7,
+   "tokens_in": 2837,
+   "tokens_out": 356,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 3810,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.57,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 3810,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.53,
+   "tokens_in": 5651,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 3810,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.61,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 3810,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.45,
+   "tokens_in": 5651,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4245,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.31,
+   "tokens_in": 860,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4245,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.33,
+   "tokens_in": 1228,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4245,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.29,
+   "tokens_in": 860,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4245,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.53,
+   "tokens_in": 1228,
+   "tokens_out": 54,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 3151,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.32,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 3151,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.59,
+   "tokens_in": 1433,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 3151,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.32,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 3151,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.51,
+   "tokens_in": 1433,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 3154,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.34,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 3154,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.49,
+   "tokens_in": 1374,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 3154,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.32,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 3154,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.47,
+   "tokens_in": 1374,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4320,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.45,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 4320,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.66,
+   "tokens_in": 1374,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4320,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.34,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 4320,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.54,
+   "tokens_in": 1374,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4184,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.35,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 4184,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.52,
+   "tokens_in": 1519,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4184,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.88,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 4184,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.53,
+   "tokens_in": 1519,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 3291,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.31,
+   "tokens_in": 2066,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 3291,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 2.04,
+   "tokens_in": 3245,
+   "tokens_out": 376,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 3291,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.28,
+   "tokens_in": 2066,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 3291,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.61,
+   "tokens_in": 3245,
+   "tokens_out": 54,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2908,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.34,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 2908,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.61,
+   "tokens_in": 1163,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2908,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.34,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 2908,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.43,
+   "tokens_in": 1163,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4343,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.26,
+   "tokens_in": 1226,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4343,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.17,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 4343,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 3.04,
+   "tokens_in": 1862,
+   "tokens_out": 353,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4343,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.61,
+   "tokens_in": 956,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4343,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.29,
+   "tokens_in": 1226,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4343,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.16,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 4343,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 2.14,
+   "tokens_in": 1862,
+   "tokens_out": 360,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4343,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.42,
+   "tokens_in": 956,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2869,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.19,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 2869,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.63,
+   "tokens_in": 1057,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2869,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "seconds": 0.46,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "error": "InternalServerError: Error code: 503 - content safety screening is temporarily unavailable"
+  },
+  {
+   "event": 2869,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.42,
+   "tokens_in": 1057,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2760,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.28,
+   "tokens_in": 898,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 2760,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.5,
+   "tokens_in": 1284,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2760,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.29,
+   "tokens_in": 898,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 2760,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.39,
+   "tokens_in": 1284,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2761,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 1.44,
+   "tokens_in": 1084,
+   "tokens_out": 152,
+   "error": null
+  },
+  {
+   "event": 2761,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.89,
+   "tokens_in": 1647,
+   "tokens_out": 124,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2761,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 1.17,
+   "tokens_in": 1084,
+   "tokens_out": 152,
+   "error": null
+  },
+  {
+   "event": 2761,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 1.95,
+   "tokens_in": 1647,
+   "tokens_out": 422,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4025,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 1.09,
+   "tokens_in": 941,
+   "tokens_out": 103,
+   "error": null
+  },
+  {
+   "event": 4025,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.64,
+   "tokens_in": 1336,
+   "tokens_out": 99,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4025,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.88,
+   "tokens_in": 941,
+   "tokens_out": 103,
+   "error": null
+  },
+  {
+   "event": 4025,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.67,
+   "tokens_in": 1336,
+   "tokens_out": 99,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4589,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.31,
+   "tokens_in": 1425,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4589,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.57,
+   "tokens_in": 2190,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4589,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.29,
+   "tokens_in": 1425,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4589,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.67,
+   "tokens_in": 2190,
+   "tokens_out": 42,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4205,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.27,
+   "tokens_in": 376,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4205,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.45,
+   "tokens_in": 507,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4205,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.3,
+   "tokens_in": 376,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4205,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.33,
+   "tokens_in": 507,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2948,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.29,
+   "tokens_in": 1308,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 2948,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 7.18,
+   "tokens_in": 785,
+   "tokens_out": 322,
+   "error": null
+  },
+  {
+   "event": 2948,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 3.37,
+   "tokens_in": 1136,
+   "tokens_out": 429,
+   "error": null
+  },
+  {
+   "event": 2948,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.45,
+   "tokens_in": 2077,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2948,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.59,
+   "tokens_in": 1169,
+   "tokens_out": 49,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2948,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.56,
+   "tokens_in": 1708,
+   "tokens_out": 49,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2948,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.28,
+   "tokens_in": 1308,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 2948,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 2.37,
+   "tokens_in": 785,
+   "tokens_out": 282,
+   "error": null
+  },
+  {
+   "event": 2948,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 2.81,
+   "tokens_in": 1136,
+   "tokens_out": 429,
+   "error": null
+  },
+  {
+   "event": 2948,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.41,
+   "tokens_in": 2077,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2948,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.58,
+   "tokens_in": 1169,
+   "tokens_out": 47,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2948,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.64,
+   "tokens_in": 1708,
+   "tokens_out": 52,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2967,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 3.89,
+   "tokens_in": 1635,
+   "tokens_out": 530,
+   "error": null
+  },
+  {
+   "event": 2967,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 1.77,
+   "tokens_in": 2560,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2967,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 4.07,
+   "tokens_in": 1635,
+   "tokens_out": 463,
+   "error": null
+  },
+  {
+   "event": 2967,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 1.2,
+   "tokens_in": 2560,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2968,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.28,
+   "tokens_in": 1520,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 2968,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.44,
+   "tokens_in": 2378,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2968,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.35,
+   "tokens_in": 1520,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 2968,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.41,
+   "tokens_in": 2378,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4087,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 2.14,
+   "tokens_in": 980,
+   "tokens_out": 218,
+   "error": null
+  },
+  {
+   "event": 4087,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 2.56,
+   "tokens_in": 2357,
+   "tokens_out": 336,
+   "error": null
+  },
+  {
+   "event": 4087,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.39,
+   "tokens_in": 1445,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4087,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 1.79,
+   "tokens_in": 3747,
+   "tokens_out": 434,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4087,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 3.81,
+   "tokens_in": 980,
+   "tokens_out": 543,
+   "error": null
+  },
+  {
+   "event": 4087,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 7.83,
+   "tokens_in": 2357,
+   "tokens_out": 342,
+   "error": null
+  },
+  {
+   "event": 4087,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.5,
+   "tokens_in": 1445,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4087,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 1.96,
+   "tokens_in": 3747,
+   "tokens_out": 466,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4088,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 1.7,
+   "tokens_in": 905,
+   "tokens_out": 176,
+   "error": null
+  },
+  {
+   "event": 4088,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 16.95,
+   "tokens_in": 2082,
+   "tokens_out": 172,
+   "error": null
+  },
+  {
+   "event": 4088,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.46,
+   "tokens_in": 1344,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4088,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 2.29,
+   "tokens_in": 3330,
+   "tokens_out": 500,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4088,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 6.45,
+   "tokens_in": 905,
+   "tokens_out": 982,
+   "error": null
+  },
+  {
+   "event": 4088,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 2.42,
+   "tokens_in": 2082,
+   "tokens_out": 354,
+   "error": null
+  },
+  {
+   "event": 4088,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.58,
+   "tokens_in": 1344,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4088,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 1.9,
+   "tokens_in": 3330,
+   "tokens_out": 429,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4380,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.4,
+   "tokens_in": 2026,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4380,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.41,
+   "tokens_in": 3024,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4380,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.27,
+   "tokens_in": 2026,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4380,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.47,
+   "tokens_in": 3024,
+   "tokens_out": 10,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4183,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 1.67,
+   "tokens_in": 2032,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4183,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.58,
+   "tokens_in": 2972,
+   "tokens_out": 56,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4183,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.45,
+   "tokens_in": 2032,
+   "tokens_out": 7,
+   "error": null
+  },
+  {
+   "event": 4183,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.47,
+   "tokens_in": 2972,
+   "tokens_out": 33,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2775,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 1.45,
+   "tokens_in": 1461,
+   "tokens_out": 172,
+   "error": null
+  },
+  {
+   "event": 2775,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 4.17,
+   "tokens_in": 2130,
+   "tokens_out": 699,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 2775,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 1.66,
+   "tokens_in": 1461,
+   "tokens_out": 192,
+   "error": null
+  },
+  {
+   "event": 2775,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 6.33,
+   "tokens_in": 2130,
+   "tokens_out": 808,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4628,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 1.21,
+   "tokens_in": 1503,
+   "tokens_out": 96,
+   "error": null
+  },
+  {
+   "event": 4628,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 2.11,
+   "tokens_in": 2277,
+   "tokens_out": 472,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4628,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.84,
+   "tokens_in": 1503,
+   "tokens_out": 84,
+   "error": null
+  },
+  {
+   "event": 4628,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 2.86,
+   "tokens_in": 2277,
+   "tokens_out": 549,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4586,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 3.31,
+   "tokens_in": 2342,
+   "tokens_out": 108,
+   "error": null
+  },
+  {
+   "event": 4586,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 1.48,
+   "tokens_in": 4047,
+   "tokens_out": 300,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4586,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 1.11,
+   "tokens_in": 2342,
+   "tokens_out": 108,
+   "error": null
+  },
+  {
+   "event": 4586,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 1.47,
+   "tokens_in": 4047,
+   "tokens_out": 339,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4028,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 1,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 0.54,
+   "tokens_in": 2141,
+   "tokens_out": 46,
+   "error": null
+  },
+  {
+   "event": 4028,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 1,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.59,
+   "tokens_in": 3586,
+   "tokens_out": 50,
+   "error": null,
+   "stop": "end_turn"
+  },
+  {
+   "event": 4028,
+   "step": "pipeline",
+   "model": "nvidia",
+   "run": 2,
+   "served_by": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "seconds": 4.24,
+   "tokens_in": 2141,
+   "tokens_out": 39,
+   "error": null
+  },
+  {
+   "event": 4028,
+   "step": "pipeline",
+   "model": "haiku",
+   "run": 2,
+   "served_by": "claude-haiku-5-5",
+   "seconds": 0.55,
+   "tokens_in": 3586,
+   "tokens_out": 55,
+   "error": null,
+   "stop": "end_turn"
+  }
+ ]
+}

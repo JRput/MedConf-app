@@ -1,0 +1,18 @@
+2026-12-19 13:07:17 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Csource_url%2Carchived&id=in.%284328%2C4330%29 "HTTP/2 200 OK"
+2026-12-19 13:07:17 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency%2Cevidence_url&conference_id=in.%284328%2C4330%29 "HTTP/2 200 OK"
+2026-12-19 13:07:22 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:07:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:07:29 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:07:29 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:07:33 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:07:34 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 13:07:36 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 13:07:36 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+4328 today's instructions nvidia 4
+4328 today's instructions haiku 0
+4328 plus the dinner line nvidia 4
+4328 plus the dinner line haiku 0
+4330 today's instructions nvidia 4
+4330 today's instructions haiku 0
+4330 plus the dinner line nvidia 4
+4330 plus the dinner line haiku 0
