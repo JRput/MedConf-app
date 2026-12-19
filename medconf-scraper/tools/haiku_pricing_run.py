@@ -190,6 +190,7 @@ def main() -> int:
     ap.add_argument("--sources", default="")
     ap.add_argument("--per-reason", type=int, default=0)
     ap.add_argument("--per-source", type=int, default=0)
+    ap.add_argument("--full-sources", default="", help="every candidate of these sources is read (the sample covers the rest)")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--regate", default="", help="an earlier results.jsonl: re-run only the save gate (free)")
     a = ap.parse_args()
@@ -206,7 +207,9 @@ def main() -> int:
     if a.ids:
         want = {int(x) for x in a.ids.split(",") if x.strip()}
         cands = [c for c in cands if c["id"] in want]
-    pick = _sample(cands, a.per_reason, a.per_source)
+    full = {int(x) for x in a.full_sources.split(",") if x.strip()}
+    pick = [c for c in cands if c["source_id"] in full] + _sample([c for c in cands if c["source_id"] not in full],
+                                                                  a.per_reason, a.per_source)
     print(f"candidates {len(cands)}: {dict(Counter(c['reasons'][0] for c in cands))}; reading {len(pick)}")
     titles = defaultdict(list)
     for c in cands:
