@@ -48,7 +48,7 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.CLAUDE_API_KEY }}
           KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
-          HAIKU_PRICING_STOP_AT_USD: '4.50'
+          HAIKU_PRICING_STOP_AT_USD: '2.50'   # this week: $1.37 already spent of the $5 cap
         run: |
           MODE=$(head -1 tools/haiku_pricing/RUN | tr -dc 'a-z')
           ARG=$(sed -n 2p tools/haiku_pricing/RUN | tr -dc '0-9,')

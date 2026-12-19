@@ -216,7 +216,7 @@ def test_browse_runs_the_browser_tool_and_reads_the_answer():
                     _text(json.dumps(answer(row("Member", 295))))])
     br = FakeBrowser()
     out = hp.browse(c, EV, hp.Budget(), br)
-    assert out["answer"]["status"] == "prices" and out["opened"] == [URL] and br.opened == [URL]
+    assert out["answer"]["status"] == "prices" and out["opened"] == [URL] and set(br.opened) == {URL}
     sent = c.calls[1]["messages"][2]["content"][0]
     assert sent["type"] == "tool_result" and "Member\t£295" in sent["content"]
     assert {t.get("name") for t in c.calls[0]["tools"]} == {"web_fetch", "web_search", "open_in_browser"}
@@ -289,3 +289,18 @@ def test_runner_refuses_to_save(monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["x", "--out", "/tmp/hp_test", "--apply"])
     assert haiku_pricing_run.main() == 2
     assert "not built" in capsys.readouterr().out
+
+
+def test_gate_uses_the_web_fetch_copy_when_the_page_will_not_open_here():
+    # the runner is blocked (bot check page); Anthropic's web fetch gave Haiku the real page
+    blocked = FakeBrowser({URL: (URL, "<html><body>Just a moment...</body></html>", "Just a moment...")})
+    g = hp.gate(EV, answer(row("Member", 295), row("Non-member", 395)), blocked, [], seen={hp._key(URL): TEXT})
+    assert g.decision == "would_save", (g.notes, g.rows)
+    assert g.rows[0].get("page_copy") == "web fetch"
+    assert hp.gate(EV, answer(row("Member", 295)), blocked, []).decision == "keep_flag"
+
+
+def test_tidy_label_drops_haiku_filler_parts():
+    assert hp.tidy_label("Fee · all categories · not stated") == "Fee"
+    assert hp.tidy_label("Member · no rate period shown") == "Member"
+    assert hp.tidy_label("not stated") == "not stated"

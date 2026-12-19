@@ -350,13 +350,29 @@ def _call(client, budget: Budget, **kw):
     return r
 
 
-def _fetched(content_blocks) -> List[str]:
+def _fetched(content_blocks) -> List[Tuple[str, str]]:
+    """(url, text) of every page Anthropic's web fetch gave Haiku (a PDF's text is extracted here)."""
     out = []
     for b in content_blocks:
-        if getattr(b, "type", "") == "web_fetch_tool_result":
-            c = getattr(b, "content", None)
-            if getattr(c, "url", None) and not getattr(c, "error_code", None):
-                out.append(c.url)
+        if getattr(b, "type", "") != "web_fetch_tool_result":
+            continue
+        c = getattr(b, "content", None)
+        if not getattr(c, "url", None) or getattr(c, "error_code", None):
+            continue
+        src = getattr(getattr(c, "content", None), "source", None)
+        data, text = getattr(src, "data", None), ""
+        if getattr(src, "type", "") == "text" and isinstance(data, str):
+            text = data
+        elif getattr(src, "type", "") == "base64" and isinstance(data, str):
+            try:
+                import base64
+                import io
+                import pypdf
+                reader = pypdf.PdfReader(io.BytesIO(base64.b64decode(data)[:8_000_000]))
+                text = "\n".join((pg.extract_text() or "") for pg in reader.pages[:20])
+            except Exception:  # noqa: BLE001
+                text = ""
+        out.append((c.url, text))
     return out
 
 
@@ -375,6 +391,7 @@ def read_mapped(client, ev: dict, pages: List[Tuple[str, str]], budget: Budget) 
     text = "".join(getattr(b, "text", "") for b in r.content if getattr(b, "type", "") == "text")
     ans = final_json(text)
     return {"step": "mapped", "answer": ans, "stop": r.stop_reason, "opened": [u for u, _ in pages],
+            "seen": {_key(u): t for u, t in pages if t},
             "raw_tail": redact(text[-800:]) if ans is None else "",
             "seconds": round(time.monotonic() - t0, 1), "usd": round(budget.usd - usd0, 5)}
 
@@ -389,10 +406,14 @@ def browse(client, ev: dict, budget: Budget, browser: Browser) -> dict:
     ]
     messages: List[dict] = [{"role": "user", "content": PROMPT_BROWSE.format(max_pages=MAX_PAGES, **_head_fields(ev))}]
     opened: List[str] = []
+    seen: Dict[str, str] = {}
     final_text, stop = "", None
     for _ in range(MAX_ROUNDS):
         r = _call(client, budget, tools=tools, messages=messages)
-        opened.extend(_fetched(r.content))
+        for u, t in _fetched(r.content):
+            opened.append(u)
+            if t:
+                seen[_key(u)] = t
         stop = r.stop_reason
         messages.append({"role": "assistant", "content": r.content})
         if stop == "pause_turn":
@@ -408,6 +429,9 @@ def browse(client, ev: dict, budget: Budget, browser: Browser) -> dict:
                 else:
                     opened.append(url)
                     txt = browser.tool_text(url)
+                    f, _h, t, err = browser.open(url)
+                    if t and not err:
+                        seen[_key(url)] = t
                 results.append({"type": "tool_result", "tool_use_id": b.id, "content": txt})
             if not results:
                 break
@@ -416,7 +440,7 @@ def browse(client, ev: dict, budget: Budget, browser: Browser) -> dict:
         final_text = "".join(getattr(b, "text", "") for b in r.content if getattr(b, "type", "") == "text")
         break
     ans = final_json(final_text)
-    return {"step": "browse", "answer": ans, "stop": stop, "opened": opened,
+    return {"step": "browse", "answer": ans, "stop": stop, "opened": opened, "seen": seen,
             "raw_tail": redact(final_text[-800:]) if ans is None else "",
             "seconds": round(time.monotonic() - t0, 1), "usd": round(budget.usd - usd0, 5)}
 
@@ -474,9 +498,20 @@ def _label_near_amount(label, amount_text, page: str) -> bool:
     return False
 
 
+_FILLER_PART = re.compile(r"(?i)^\s*(?:not stated|not specified|not mentioned|no rate period(?: shown| stated)?|n/?a|none|"
+                          r"all (?:categories|delegates|attendees|participants)|unspecified|standard rate not stated)\s*$")
+
+
+def tidy_label(label: str) -> str:
+    """Haiku's filler parts ("not stated", "all categories", "no rate period shown") are not words of the page."""
+    parts = [p.strip() for p in re.sub(r"\s+", " ", str(label or "")).split("·")]
+    keep = [p for p in parts if p and not _FILLER_PART.match(p)]
+    return " · ".join(keep or parts).strip(" ·")
+
+
 def _to_tier(row: dict) -> Optional[dict]:
     import money
-    label = re.sub(r"\s+", " ", str(row.get("label") or "")).strip(" ·")
+    label = tidy_label(row.get("label"))
     cur = money.normalize_currency(row.get("currency"))
     try:
         amount = float(row.get("amount"))
@@ -493,7 +528,7 @@ def _to_tier(row: dict) -> Optional[dict]:
 
 
 def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict], rules_read=None,
-         other_titles: Iterable[str] = ()) -> GateResult:
+         other_titles: Iterable[str] = (), seen: Optional[Dict[str, str]] = None) -> GateResult:
     """The save gate (module docstring, step 5). Fetches every page a price cites, then applies the quote check, the
     live fee rules and the live data contract. Never writes."""
     import fee_rules
@@ -528,6 +563,13 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
         got = pages.get(k)
         lq, la = loose(row["quote"]), loose(str(row.get("amount_text") or ""))
         whole = "\n".join(p.text for p in got or [])
+        if (seen or {}).get(k) and (got is None or not la or la not in loose(whole)):
+            # the page would not open from here, or opened as something else (a bot check): the copy Anthropic's web
+            # fetch gave Haiku is the evidence (fetched by Anthropic's servers, not written by Haiku)
+            mine = bool(own_host) and _host(url) == own_host
+            got = pages[k] = (got or []) + [CapturedPage(url=url, text=seen[k], html="", map_page=mine)]
+            whole = "\n".join(p.text for p in got)
+            row["page_copy"] = "web fetch"
         if got is None:
             row["check"] = "page not readable here"
         elif not la or la not in loose(whole):

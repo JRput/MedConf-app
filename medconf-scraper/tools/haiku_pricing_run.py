@@ -75,7 +75,7 @@ def run_event(client, ev, budget, browser, titles) -> dict:
         pages = [(p.url, p.text) for p in (res.pages if res is not None else [])] or ([(final or url, text)] if text else [])
         if pages:
             s1 = hp.read_mapped(client, ev, pages, budget)
-            g = hp.gate(ev, s1["answer"], browser, ev.get("stored") or [], res, others)
+            g = hp.gate(ev, s1["answer"], browser, ev.get("stored") or [], res, others, s1["seen"])
             rec["steps"].append({**{k: s1[k] for k in ("step", "stop", "usd", "seconds", "raw_tail")},
                                  "opened": len(s1["opened"]), "status": (s1["answer"] or {}).get("status"),
                                  "complete": (s1["answer"] or {}).get("complete"), "decision": g.decision})
@@ -83,7 +83,7 @@ def run_event(client, ev, budget, browser, titles) -> dict:
                 g = None
     if g is None:
         s2 = hp.browse(client, ev, budget, browser)
-        g = hp.gate(ev, s2["answer"], browser, ev.get("stored") or [], res, others)
+        g = hp.gate(ev, s2["answer"], browser, ev.get("stored") or [], res, others, s2["seen"])
         rec["steps"].append({**{k: s2[k] for k in ("step", "stop", "usd", "seconds", "raw_tail")},
                              "opened": len(s2["opened"]), "status": (s2["answer"] or {}).get("status"),
                              "complete": (s2["answer"] or {}).get("complete"), "decision": g.decision,
