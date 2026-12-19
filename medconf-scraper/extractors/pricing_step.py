@@ -592,7 +592,10 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
             dropped += 1
             continue
         amount = found[0].amount
-        if amount > 0 and _FREE_LABEL_RX.search(label):
+        if amount > 0 and _FREE_LABEL_RX.search(label) and not any(
+                x.amount == amount for x in money.find_amounts(label, context=label)):
+            # Haiku dry run 19 Dec 2026: ERS "€10 for non-members · Non-member · Free" - the label prints this very amount,
+            # so its "free" is another category's word (or a mislabelled rate period), never a reason to make it 0
             # the label says free (ERS: "Free for ERS members" paired with the non-members' EUR 10): the row is kept at 0
             # when the page itself says free next to the label's words, else dropped (18 Dec: dropping it lost the member row)
             fm = _FREE_LABEL_RX.search(page)
