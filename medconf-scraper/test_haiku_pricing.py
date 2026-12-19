@@ -304,3 +304,46 @@ def test_tidy_label_drops_haiku_filler_parts():
     assert hp.tidy_label("Fee · all categories · not stated") == "Fee"
     assert hp.tidy_label("Member · no rate period shown") == "Member"
     assert hp.tidy_label("not stated") == "not stated"
+
+
+# ---------------------------------------------------------------------------------------------- one-hop outside pages
+OUT = "https://www.testcongress-reg.example.com/2027/registration"
+OUT_HTML = ("<html><head><title>Registration</title></head><body><main><h1>Registration fees</h1>"
+            "<table><tr><td>Delegate</td><td>£275</td></tr></table></main></body></html>")
+OUT_TEXT = "Registration fees\nDelegate\t£275"
+
+
+def _own_page(link):
+    h = HTML.replace("</main>", f'<p><a href="{link}">Book your place</a></p></main>')
+    return (URL, h, TEXT)
+
+
+def test_outside_fee_page_linked_from_the_event_page_counts():
+    b = FakeBrowser({URL: _own_page(OUT), OUT: (OUT, OUT_HTML, OUT_TEXT)})
+    g = hp.gate(EV, answer(row("Delegate", 275, page=OUT, quote="Delegate £275")), b, [])
+    assert g.decision == "would_save", (g.notes, g.rows)
+
+
+def test_outside_fee_page_under_a_linked_event_site_counts():
+    b = FakeBrowser({URL: _own_page("https://www.testcongress-reg.example.com/2027"), OUT: (OUT, OUT_HTML, OUT_TEXT)})
+    g = hp.gate(EV, answer(row("Delegate", 275, page=OUT, quote="Delegate £275")), b, [])
+    assert g.decision == "would_save", (g.notes, g.rows)
+
+
+def test_outside_fee_page_not_linked_from_the_event_page_is_not_proof():
+    b = FakeBrowser({URL: (URL, HTML, TEXT), OUT: (OUT, OUT_HTML, OUT_TEXT)})
+    g = hp.gate(EV, answer(row("Delegate", 275, page=OUT, quote="Delegate £275")), b, [])
+    assert g.decision == "keep_flag" and g.rows[0]["check"].startswith("contract:"), (g.notes, g.rows)
+
+
+def test_a_linked_homepage_roots_nothing():
+    b = FakeBrowser({URL: _own_page("https://www.testcongress-reg.example.com/"), OUT: (OUT, OUT_HTML, OUT_TEXT)})
+    g = hp.gate(EV, answer(row("Delegate", 275, page=OUT, quote="Delegate £275")), b, [])
+    assert g.decision == "keep_flag", (g.notes, g.rows)
+
+
+def test_linked_outside_page_about_another_edition_is_not_proof():
+    other = OUT_HTML.replace("<h1>Registration fees</h1>", "<h1>Test Congress 2025 registration fees</h1>")
+    b = FakeBrowser({URL: _own_page(OUT), OUT: (OUT, other, "Test Congress 2025 registration fees\nDelegate\t£275")})
+    g = hp.gate(EV, answer(row("Delegate", 275, page=OUT, quote="Delegate £275")), b, [])
+    assert g.decision == "keep_flag", (g.notes, g.rows)

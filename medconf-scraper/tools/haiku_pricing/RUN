@@ -1,4 +1,4 @@
-wide
-40,3
-1,9,12,25,52,59,65,74,77,79,83,87,88,90,102,111,117,118,122,131,161,172
-# line 1: sample | all | ids | regate | wide ; line 2: per-reason,per-source (sample/wide) or event ids (ids); line 3: results file (regate) or the sources read in full (wide). Dry run only.
+regate
+0
+reports/haiku_pricing/2026-12-19_wide/results.jsonl
+# line 1: sample | all | ids | regate | wide ; line 2: per-reason,per-source (sample/wide) or event ids (ids); line 3: results file (regate) or the sources read in full (wide). Dry run only. 19 Dec: free re-check of the wide run with the one-hop outside-page rule.

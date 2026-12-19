@@ -605,7 +605,9 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
     # the live data contract on what is left, with the re-fetched pages as its evidence
     kept: List[dict] = []
     if cand:
-        verdict, why = _contract(ev, [t for _, t in cand], [p for ps in pages.values() if ps for p in ps], other_titles)
+        captured = [p for ps in pages.values() if ps for p in ps]
+        verdict, why = _contract(ev, [t for _, t in cand], captured, other_titles,
+                                 one_hop=_one_hop_pages(ev, browser, captured, own_host))
         if verdict is None:
             res.notes.append(f"contract check failed: {why}")
             unproven.extend(r for r, _ in cand)
@@ -661,7 +663,58 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
     return res
 
 
-def _contract(ev: dict, tiers: List[dict], captured, other_titles) -> Tuple[Any, str]:
+_HREF_RX = re.compile(r"""<a\b[^>]*?\bhref\s*=\s*["']([^"'#]+)""", re.I)
+
+
+def _links(html: str, base: str) -> List[str]:
+    from urllib.parse import urljoin
+    out = []
+    for h in _HREF_RX.findall(html or ""):
+        u = urljoin(base, h.strip())
+        if u.startswith(("http://", "https://")):
+            out.append(u)
+    return out
+
+
+def _one_hop_pages(ev: dict, browser, captured, own_host: str) -> List[Any]:
+    """Rai's one-hop rule (test branch, 19 Dec): a cited fee page on ANOTHER site counts as evidence when the event's own
+    page links to it - the page itself, or a page under a linked (non-homepage) address on that site (the event site the
+    society points to). A linked bare homepage roots nothing; the page must still not be about another event or edition
+    (discovery.page_identity REJECTED -> dropped). Returns the captured pages that qualify."""
+    from extractors import discovery
+    src = ev.get("source_url") or ""
+    if not src or not captured:
+        return []
+    try:
+        f, html, _text, err = browser.open(src)
+    except Exception:  # noqa: BLE001
+        return []
+    if err or not html:
+        return []
+    linked = [u for u in _links(html, f or src) if _host(u) and _host(u) != own_host]
+    keys = {_key(u) for u in linked}
+    roots = [p for p in (discovery._own_path(u) for u in linked) if p]
+    row = {"id": ev.get("id"), "conference_name": ev.get("conference_name"), "start_date": ev.get("start_date"),
+           "end_date": ev.get("end_date"), "source_url": src}
+    out = []
+    for c in captured:
+        url = getattr(c, "url", "") or ""
+        if not url or _host(url) == own_host:
+            continue
+        path = "/" + "/".join(x for x in urlparse(url).path.lower().split("/") if x)
+        hop = _key(url) in keys or any(_host(url) == h and (path == p or path.startswith(p + "/")) for h, p in roots)
+        if not hop:
+            continue
+        try:
+            verdict, _why = discovery.page_identity(row, url, getattr(c, "html", "") or "", c.text, own=[])
+        except Exception:  # noqa: BLE001
+            verdict = discovery.REJECTED
+        if verdict != discovery.REJECTED:
+            out.append(c)
+    return out
+
+
+def _contract(ev: dict, tiers: List[dict], captured, other_titles, one_hop=()) -> Tuple[Any, str]:
     """data_contract.check_tiers with the re-fetched pages as evidence (scraper._captured_corpus: own page / same-host
     or event-naming pages only). (None, why) when the check itself could not run."""
     try:
@@ -673,6 +726,16 @@ def _contract(ev: dict, tiers: List[dict], captured, other_titles) -> Tuple[Any,
         own = [u for u in (ev.get("source_url"),) if u]
         declared = [u for u in (ev.get("organiser_url"), ev.get("booking_url")) if u]
         corpus = scraper._captured_corpus(list(captured), row, own, declared, shell_titles=list(other_titles))
+        if one_hop:
+            import evidence as evidence_mod
+            have = {(e.url, e.text) for e in corpus}
+            for c in one_hop:
+                if (c.url, c.text) in have:
+                    continue
+                html = getattr(c, "html", "") or ""
+                corpus.append(evidence_mod.EvidenceText(
+                    c.url, "strong", "subpage", c.text, evidence_mod.main_headings(html) if html else (),
+                    evidence_mod.main_text(html) if html else None, column_headers=True))
         ctx = data_contract.ContractContext(
             source_id=ev.get("source_id"), writer="tool:haiku_pricing", corpus=corpus,
             field_policy=database.source_field_policy(ev.get("source_id")),
