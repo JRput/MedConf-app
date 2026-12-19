@@ -358,7 +358,7 @@ def load_events(mode: str) -> List[dict]:
     allev = listed + controls
     ids = [e["id"] for e in allev]
     rows = {r["id"]: r for r in (sb.table("conferences").select(cols).in_("id", ids).execute().data or [])}
-    srcs = {r["id"]: r for r in (sb.table("scraper_sources").select("id,name,society,base_url")
+    srcs = {r["id"]: r for r in (sb.table("scraper_sources").select("*")
                                  .in_("id", sorted({e["source_id"] for e in allev})).execute().data or [])}
     tiers: Dict[int, list] = {}
     for t in (sb.table("pricing_tiers").select("conference_id,tier_label,price_gbp,currency")
@@ -370,8 +370,9 @@ def load_events(mode: str) -> List[dict]:
         if not r:
             continue
         s = srcs.get(e["source_id"]) or {}
-        out.append({**e, **r, "society": s.get("society") or s.get("name"), "source_name": s.get("name"),
-                    "base_url": s.get("base_url"), "stored": tiers.get(e["id"], [])})
+        out.append({**e, **r, "society": s.get("society") or s.get("name") or s.get("source_name"),
+                    "source_name": s.get("name") or s.get("source_name") or s.get("society"),
+                    "base_url": s.get("base_url") or s.get("url"), "stored": tiers.get(e["id"], [])})
     pick, seen = [], set()
     for e in out:                           # the trial: 10 events spread over different sources and groups
         key = (e["group"], e["source_id"])
