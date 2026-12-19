@@ -192,7 +192,7 @@ def _table_has_fee_header_row(table_html: str) -> bool:
 
 _COL_HEADER_RE = re.compile(
     r"(?i)\b(?:early|regular|standard|late|on-?site|advance|member|non-?member|until|from|before|after|"
-    r"deadline|student|resident|trainee|delegate|bird|rate|fee|price|virtual|in-?person|online|day)\b")
+    r"deadline|student|resident|trainee|delegate|bird|rate|fee|price|virtual|in[- ]?person|online|day|ticket)\b")
 _MONTH_NAME_RE = (r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|"
                   r"Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)")
 _COL_DEADLINE_RE = re.compile(
@@ -281,10 +281,26 @@ def parse_pricing_tables(
         table_html = m.group(1)
         captions[table_no] = _line_above(html, m.start())
         heading = _preceding_heading(html, m.start())
-        if not heading and not _table_has_fee_header_row(table_html):
-            continue
         rows = re.findall(r"<tr[^>]*>(.*?)</tr>", table_html, re.DOTALL)
         row_cells = [[_cell_text(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.DOTALL)] for row in rows]
+        # Dry-run round 2 (19 Dec 2026): a one-cell title row spanning the table ("RCP member and fellow" over
+        # "Rate | In person ticket (2 days) | Online ticket") is the table's title, not its header: without this the
+        # grid header was never found and only the LAST price of each row was kept (RCP Medicine 2027 lost every
+        # in-person price). The title joins the labels so member and non-member tables stay apart.
+        title = None
+        if (len(row_cells) > 2 and len(row_cells[0]) == 1 and row_cells[0][0]
+                and _parse_price(row_cells[0][0]) is None and len(row_cells[1]) >= 3):
+            title = row_cells[0][0][:60]
+            row_cells = row_cells[1:]
+            if title and not heading:
+                heading = title
+            elif title:
+                heading = f"{heading} · {title}"
+        # a fee table needs a fee heading, a fee header row, or (round 2) a title row over a fee-column header
+        if not heading and not _table_has_fee_header_row(table_html):
+            continue
+        if title and heading == title and not _fee_columns(row_cells) and not _table_has_fee_header_row(table_html):
+            continue
 
         # Detect currency from heading + first 800 chars of table (may
         # contain "(EUR)" after column header), else from the cells.

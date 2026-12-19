@@ -27,6 +27,9 @@ MAPS.update({sid: _TESTED[sid] for sid in TESTED_IDS + COMPARE_IDS})
 # reader (llm_agent._pricing_fallback), unless the map refused something as unsafe.
 MAPS.update({sid: m for sid, m in _TESTED.items() if sid not in MAPS})
 MAPS.update({sid: m for sid, m in _DRAFT.items() if sid not in MAPS})
+# round 2 (19 Dec 2026): researched maps for sources that were on the standard map
+from extractors.pricing_maps_round2 import ROUND2_MAPS  # noqa: E402
+MAPS.update({sid: m for sid, m in ROUND2_MAPS.items() if sid not in MAPS})
 
 # DRY-RUN BRANCH ONLY: every other active source gets the standard map - fee tables on the event's own page, the
 # non-ticket ignore list, no AI. When it proves nothing, the society's own reader decides (as above).

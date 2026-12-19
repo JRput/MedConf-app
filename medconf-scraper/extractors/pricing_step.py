@@ -292,7 +292,84 @@ def _lines(html: str, pmap: PricingMap) -> List[dict]:
     currency printed with the amount, side charges refused)."""
     import evidence as _ev
     from remediator.fixers.pricing import labelled_fee_tiers
-    return labelled_fee_tiers(_amount_first_lines(_ev.text_from_html(html)))
+    text = _NOTE_AFTER_AMOUNT.sub(r"\1", _amount_first_lines(_ev.text_from_html(html)))
+    text = _DOT_LEADER.sub(": ", text.translate(_ZERO_WIDTH))
+    if getattr(pmap, "line_groups", False):
+        text, groups = _grouped_lines(text)
+    else:
+        groups = []
+    tiers = labelled_fee_tiers(text)
+    if tiers and _unread_fee_lines(text, tiers):
+        # a 'label: amount' line the strict reader could not take (a label over its word limit: "Pair registration
+        # (neurosurgery and otolaryngology – head and neck surgery). . . $4,000") would make the read a partial set that
+        # looks complete: give nothing, so the AI reader (map's ai) or the society's own reader takes the page
+        logger.info("  pricing step: fee lines left unread beside read ones; lines read dropped")
+        return []
+    for t in tiers:                        # "1-Day ticket - Members" -> "1-Day ticket · Members"
+        label = str(t.get("tier_label") or "")
+        for g in groups:
+            if label.startswith(g + _GROUP_JOIN):
+                t["tier_label"] = f"{g} · {label[len(g) + len(_GROUP_JOIN):]}"
+                break
+    return tiers
+
+
+# round 2 (19 Dec 2026): a worded note in brackets after a line's amount ("Members: £50.00 (Refundable within 10 days
+# of attendance)", BSG) is not part of the price; only a bracket of words with no currency sign and no VAT / tax word is
+# dropped, so a VAT bracket "£295.00 (£354.00)" is untouched. The label still decides whether the line is a ticket.
+_NOTE_AFTER_AMOUNT = re.compile(r"((?:[£€$]|GBP|EUR|USD)\s?\d[\d,]*(?:\.\d{1,2})?)\s*\((?=[^)]*[A-Za-z])(?![^)]*\b(?:VAT|GST|tax)\b)"
+                                r"[^)£€$]{1,120}\)[ \t]*$",
+                                re.M)
+_ZERO_WIDTH = {0x200b: None, 0x200c: None, 0x200d: None, 0xfeff: None}
+# a dot leader between label and amount ("• Attending physician. . . $2,500", AANS course site) reads as "label: amount"
+_DOT_LEADER = re.compile(r"[ \t]*(?:\.[ \t]*){3,}(?=(?:[£€$]|GBP|EUR|USD)\s?\d)")
+_LINE_HAS_AMOUNT = re.compile(r"(?:[£€$]|GBP|EUR|USD)\s?\d")
+
+
+_GROUP_JOIN = " - "
+_FEE_LINE = re.compile(r"(?m)^[ \t]*[•*·\-–]?[ \t]*([A-Za-z][^\n:£€$]{2,150}?)[ \t]*:[ \t]*((?:[£€$]|GBP|EUR|USD)[ \t]?\d[\d,]*"
+                       r"(?:\.\d{1,2})?)[ \t]*$")
+
+
+def _unread_fee_lines(text: str, tiers: List[dict]) -> bool:
+    """True when the text holds a whole-line 'label: amount' fee line whose amount the read did not take and whose
+    label is not a side charge (dinner, cancellation...) the reader rightly refused."""
+    from remediator.fixers.pricing import _is_side_charge
+    import money as _money
+    got = {round(float(t.get("price_gbp") or 0), 2) for t in tiers}
+    for m in _FEE_LINE.finditer(text or ""):
+        label = m.group(1).strip()
+        if _is_side_charge(label) or _NOT_TICKET_WORDS.search(label):
+            continue
+        amounts = _money.find_amounts(m.group(2))
+        if amounts and amounts[0].high is None and round(float(amounts[0].amount), 2) not in got:
+            return True
+    return False
+
+
+_NOT_TICKET_WORDS = re.compile(r"(?i)\b(?:dinner|lunch|gala|social|accommodation|hotel|parking|exhibit\w*|sponsor\w*|"
+                               r"booth|stand|cancel\w*|refund\w*|admin\w*|deposit|membership|bursar\w*|grant|prize|"
+                               r"award|total|vat|discount|saving)\b")
+
+
+def _grouped_lines(text: str):
+    """'label: amount' lines under a short line without an amount (a ticket sub-heading) get that sub-heading in front
+    of their label. A longer line without an amount (a sentence) ends the group. Returns (text, sub-headings used)."""
+    out, group, used = [], "", set()
+    for line in (text or "").split("\n"):
+        s = line.strip()
+        if not s:
+            continue
+        if _LINE_HAS_AMOUNT.search(s):
+            if group and ":" in s:
+                out.append(f"{group}{_GROUP_JOIN}{s}")
+                used.add(group)
+            else:
+                out.append(s)
+            continue
+        group = s if len(s) <= 40 and not s.endswith((".", "!", "?", ":")) else ""
+        out.append(s)
+    return "\n".join(out), sorted(used, key=len, reverse=True)
 
 
 _AMT = r"(?:[£€$]|GBP|EUR|USD)\s?\d[\d,]*(?:\.\d{1,2})?"
@@ -1160,7 +1237,7 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
             return
     got = fetch(target)
     got = None if got == NOT_FOUND else got
-    if got and _booking_body(pmap, url, target, got, res, event, production):
+    if got and _booking_body(pmap, url, target, got, res, event, production, fetch=fetch, render=render):
         return
     if pmap.booking_render and render is not None:
         try:
@@ -1175,7 +1252,8 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
         except Exception as e:  # noqa: BLE001
             rendered = None
             res.notes.append(f"booking page {target}: browser load failed ({type(e).__name__}: {str(e)[:100]})")
-        if rendered and _booking_body(pmap, url, target, rendered, res, event, production, how="browser"):
+        if rendered and _booking_body(pmap, url, target, rendered, res, event, production, how="browser",
+                                      fetch=fetch, render=render):
             return
         if not rendered and not any("browser load failed" in n for n in res.notes):
             res.notes.append(f"booking page {target}: browser showed nothing")
@@ -1184,7 +1262,7 @@ def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, 
 
 
 def _booking_body(pmap: PricingMap, url: str, target: str, got, res: PriceRead, event: dict, production: bool,
-                  how: str = "plain fetch") -> bool:
+                  how: str = "plain fetch", fetch=None, render=None) -> bool:
     """True when this copy of the booking page gave prices (res filled); False leaves res for another try."""
     final, body = got if isinstance(got, tuple) else (target, got)
     if not body:
@@ -1222,7 +1300,7 @@ def _booking_body(pmap: PricingMap, url: str, target: str, got, res: PriceRead, 
     tiers = _finish(raw, pmap, final, "strong")
     if not tiers:
         res.notes.append(f"no prices parsed on booking page {final} ({how})")
-        return False
+        return _fee_link_hop(pmap, final, body, res, event, production, fetch, render, why)
     res.tiers, res.complete, res.location = tiers, True, "booking_page"
     res.pages.append(_ev.CapturedPage(url=final, text=text, html=body))
     if any(t.get("_from_jsonld") for t in tiers):
@@ -1231,6 +1309,77 @@ def _booking_body(pmap: PricingMap, url: str, target: str, got, res: PriceRead, 
         res.pages.append(_ev.CapturedPage(url=final, text="\n".join(b.strip() for b in blobs), kind="structured"))
     res.notes.append(f"read {len(tiers)} price(s) from booking page {final} ({why}; {how})")
     return True
+
+
+def _fee_link_hop(pmap: PricingMap, final: str, body: str, res: PriceRead, event: dict, production: bool, fetch, render,
+                  why: str) -> bool:
+    """Round 2 (19 Dec 2026): the booking page named this event but shows no prices; its own fee page is one link
+    further ('Registration', 'Pricing', 'Registration and fees' on an IFOS congress site, RCP Medicine, BIA's eventsair
+    site). Followed once, only on the booking page's own site (same host and same first path part: one congress of a
+    host that runs several), and read like the booking page. True when it gave prices."""
+    if not pmap.booking_fee_link_texts or fetch is None:
+        return False
+    wanted = [w.lower() for w in pmap.booking_fee_link_texts if w]
+    first = [x for x in (urlparse(final).path or "/").split("/") if x][:1]
+    nxt = None
+    for href, text in _anchors(body, final):
+        if not href.startswith(("http://", "https://")) or _SKIP_LINK.search(href) or _same_address(href, final):
+            continue
+        if _host(href) != _host(final):
+            continue
+        if first and [x for x in (urlparse(href).path or "/").split("/") if x][:1] != first:
+            continue
+        t = " ".join(text.lower().split())
+        if any(w == t or w in t for w in wanted):
+            nxt = href.split("#")[0]
+            break
+    if not nxt:
+        res.notes.append(f"booking page {final}: no fee link ({', '.join(pmap.booking_fee_link_texts)}) on it")
+        return False
+    if production and not _safe_address(nxt)[0]:
+        res.notes.append(f"fee page {nxt} refused (internal address)")
+        return False
+    tries = [(fetch, "plain fetch")] + ([(render, "browser")] if (render is not None and pmap.booking_render) else [])
+    for getter, how in tries:
+        try:
+            got = getter(nxt)
+        except Exception as e:  # noqa: BLE001
+            res.notes.append(f"fee page {nxt}: {how} failed ({type(e).__name__})")
+            continue
+        got = None if got == NOT_FOUND else got
+        final2, body2 = got if isinstance(got, tuple) else (nxt, got)
+        if not body2 or _host(final2) != _host(final):
+            continue
+        if _is_challenge(body2):
+            _refuse(res, f"fee page {final2} is a bot check ({how}); not used")
+            return False
+        import evidence as _ev
+        text2 = _ev.text_from_html(body2)
+        try:
+            from extractors.discovery import page_identity, REJECTED
+            row = {"conference_name": event.get("conference_name"), "start_date": event.get("start_date"),
+                   "end_date": event.get("end_date")}
+            verdict, why2 = page_identity(row, final2, body2, text2, own=())
+            if verdict == REJECTED:
+                _refuse(res, f"fee page {final2} is about another event ({why2}); not used")
+                return False
+        except Exception as e:  # noqa: BLE001
+            res.notes.append(f"fee page {final2}: identity check failed ({type(e).__name__}); not used")
+            return False
+        part = _drop_hidden(body2)
+        raw = (_tables(_apply_currency_marks(part, pmap), pmap) or _lines(_apply_currency_marks(part, pmap), pmap)
+               or _jsonld_offers(body2, pmap, event)
+               or _image_tiers(part, final2, pmap, _VISION[0]) or _ai_tiers(part, pmap, res, _AI[0]))
+        tiers = _finish(raw, pmap, final2, "strong")
+        if not tiers:
+            res.notes.append(f"no prices parsed on fee page {final2} ({how})")
+            continue
+        res.tiers, res.complete, res.location = tiers, True, "booking_page"
+        res.pages.append(_ev.CapturedPage(url=final2, text=text2, html=body2))
+        res.notes.append(f"read {len(tiers)} price(s) from fee page {final2}, one link past the booking page "
+                         f"({why}; {how})")
+        return True
+    return False
 
 
 def browser_render(page, wait_s: float = 8.0) -> Callable[[str], Optional[tuple]]:
