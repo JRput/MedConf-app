@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/MedConf-app/MedConf-app/medconf-scraper/tools/haiku_alone_test.py", line 460, in <module>
+    main()
+  File "/home/runner/work/MedConf-app/MedConf-app/medconf-scraper/tools/haiku_alone_test.py", line 407, in main
+    events = load_events(a.mode)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/MedConf-app/MedConf-app/medconf-scraper/tools/haiku_alone_test.py", line 362, in load_events
+    .in_("id", sorted({e["source_id"] for e in allev})).execute().data or [])}
+                                                        ^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/postgrest/_sync/request_builder.py", line 109, in execute
+    raise APIError(dict(json_obj))
+postgrest.exceptions.APIError: {'message': 'column scraper_sources.name does not exist', 'code': '42703', 'hint': None, 'details': None}
