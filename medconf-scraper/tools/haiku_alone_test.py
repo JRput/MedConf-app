@@ -267,8 +267,10 @@ def read_event(client, ev: dict, budget: Budget, browser: Browser) -> dict:
     for _round in range(MAX_ROUNDS):
         if budget.exhausted():
             raise StopRun(f"budget reached: ${budget.usd:.2f}")
-        r = client.messages.create(model=MODEL, max_tokens=24000, tools=tools, messages=messages,
-                                   output_config={"effort": "low"})
+        # streamed: the SDK refuses a long non-streamed request (max_tokens 24000 for big fee tables)
+        with client.messages.stream(model=MODEL, max_tokens=24000, tools=tools, messages=messages,
+                                    output_config={"effort": "low"}) as stream:
+            r = stream.get_final_message()
         budget.add(r.usage)
         pages.extend(_fetch_results(r.content))
         stop = r.stop_reason
