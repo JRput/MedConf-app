@@ -193,3 +193,33 @@ def test_a_ticket_that_includes_membership_is_not_an_ignored_membership_row():
          "currency": "USD"},
         {"tier_label": "Annual membership", "price_gbp": 90.0, "currency": "USD"}], m, "https://x.example/", "own_page")
     assert [t["price_gbp"] for t in out] == [900.0]
+
+
+@pytest.mark.parametrize("fmt, expected", [
+    ("online", [(0.0, "GBP"), (60.0, "GBP"), (120.0, "GBP")]),
+    ("in_person", [(30.0, "GBP"), (40.0, "GBP"), (80.0, "GBP"), (140.0, "GBP")]),
+])
+def test_rcp_page_selling_both_formats_reads_the_events_own_format(fmt, expected):
+    # RCP 5971 (online) got the in-person £80 row and "· Free" labels in round 2
+    m = dataclasses.replace(ROUND2_MAPS[4], booking_link_texts=())
+    res = read_prices(m, _page(4, "5971_event.html"), "https://rcpconferences.co.uk/RCP-call-the-medical-registrar",
+                      fetch=lambda u: None, event={"conference_name": "Call the medical registrar 2027",
+                                                   "event_format": fmt})
+    assert res.complete and _amounts(res) == expected
+    assert not any("Free" in t["tier_label"] for t in res.tiers)
+
+
+def test_rcp_page_selling_both_formats_is_not_read_for_a_hybrid_event():
+    m = dataclasses.replace(ROUND2_MAPS[4], booking_link_texts=())
+    res = read_prices(m, _page(4, "5971_event.html"), "https://rcpconferences.co.uk/RCP-call-the-medical-registrar",
+                      fetch=lambda u: None, event={"conference_name": "Call the medical registrar 2027",
+                                                   "event_format": "hybrid"})
+    assert not res.complete and res.tiers == []
+
+
+def test_free_cell_is_a_zero_price_only_when_the_table_has_one_currency():
+    grid = [["Members", "Free"], ["Non-members", "£60"]]
+    got = P._grid_table_tiers(grid, "g")
+    assert [(t["tier_label"], t["price_gbp"], t["currency"]) for t in got] == [("Members", 0.0, "GBP"),
+                                                                                ("Non-members", 60.0, "GBP")]
+    assert P._grid_table_tiers([["Members", "Free"], ["Lunch", "Free"]], "g") == []

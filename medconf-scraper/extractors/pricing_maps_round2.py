@@ -23,7 +23,9 @@ ROUND2_MAPS = {
     4: PricingMap(location="page", layout="table", booking_link_texts=("Book now",),
                   booking_hosts=("rcpmedicine.co.uk", "rcpconferences.co.uk"), booking_fee_link_texts=("Pricing",),
                   booking_render=True, ignore=_IGNORE, checked=CHECKED,
-                  notes="RCP conference sites: home page -> Pricing"),
+                  # one rcpconferences page sells both formats: in-person and online price tables under their own headings
+                  format_headings={"in_person": "Watch in-person prices", "online": "Watch online prices"},
+                  notes="RCP conference sites: home page -> Pricing; one page per conference, a table per format"),
     # IFOS: congresses on their own sites, fees on the site's Registration page
     54: PricingMap(location="booking_page", booking_link_texts=("Website", "Registration", "Register"),
                    booking_fee_link_texts=("Registration fees", "Registration", "Fees"), booking_render=True,

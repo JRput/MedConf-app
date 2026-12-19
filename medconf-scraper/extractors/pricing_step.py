@@ -902,6 +902,9 @@ def _tokens(text: str) -> set:
     return set(re.findall(r"[a-z0-9]+", re.sub(r"non[\s-]+member", "nonmember", (text or "").lower())))
 
 
+_FREE_CELL_RX = re.compile(r"(?i)\s*(?:free(?: of charge)?|no charge|complimentary)\s*\*?\s*")
+
+
 def _grid_table_tiers(grid: List[List[str]], gid: str) -> Optional[List[dict]]:
     """Tiers of one plain price table (rows of cell texts). Each price gets its row label (every non-price cell of the
     row), its column heading when the row has several prices or the heading names something ("Both days"), and the
@@ -909,11 +912,21 @@ def _grid_table_tiers(grid: List[List[str]], gid: str) -> Optional[List[dict]]:
     priced rows starts a new block. None = a price this reader cannot label with certainty: the whole table is left
     to the next reader (fail closed)."""
     from extractors.pricing_tables import _cell_money
+    import money as _money
     rows = [[re.sub(r"\s+", " ", c or "").strip() for c in r] for r in grid or []]
     tiers: List[dict] = []
     header: List[str] = []
+    # round 3: a cell that just says "Free" in a table whose other prices name ONE currency is a £0 price, not a column
+    # heading (RCP: "RCP subscribing member | Free" over "Non-subscribing resident doctor | £60" made "Free" the
+    # heading of the £60 / £120 rows)
+    curs = {m.currency for r in rows for c in r if c for m in [_cell_money(c, allow_zero=True)] if m is not None}
+    table_cur = next(iter(curs)) if len(curs) == 1 and None not in curs else None
     for r in rows:
         money_cells = {j: _cell_money(c, allow_zero=True) for j, c in enumerate(r) if c}
+        if table_cur:
+            for j, c in enumerate(r):
+                if j and c and money_cells.get(j) is None and _FREE_CELL_RX.fullmatch(c):
+                    money_cells[j] = _money.Money(amount=0.0, currency=table_cur)
         cols = [j for j, m in money_cells.items() if m is not None]
         if not cols:
             if any(re.search(r"\d", c) and re.search(r"[£€$]|\b(?:GBP|EUR|USD|CHF)\b", c) for c in r):
@@ -1084,6 +1097,7 @@ def read_prices(pmap: PricingMap, page_html: Optional[str], page_url: str,
     res = PriceRead(location=getattr(pmap, "location", "?"), event=dict(event or {}))
     refusals: List[str] = []
     token = _REFUSALS.set(refusals)
+    page_html = _format_part(page_html, pmap, event or {}, res)
     try:
         _read(pmap, page_html or "", page_url or "", fetch or _default_fetch, res)
         if not res.complete and (pmap.booking_link_texts or pmap.location == "booking_page") and page_html:
@@ -1226,6 +1240,27 @@ def _num(v) -> Optional[float]:
     return f if f >= 0 else None
 
 
+def _format_part(html: Optional[str], pmap: PricingMap, event: dict, res: PriceRead) -> Optional[str]:
+    """The part of a page under the event's own format heading (map.format_headings), from that heading to the next
+    listed heading of another format. Anything unsure (no map setting, hybrid / unknown format, heading missing or
+    found more than once) returns the page unchanged."""
+    heads = dict(getattr(pmap, "format_headings", None) or {})
+    fmt = str((event or {}).get("event_format") or "").lower()
+    if not html or not heads or fmt not in heads:
+        return html
+    def find(text):
+        rx = re.compile(r"(?is)>\s*" + r"\s+".join(re.escape(w) for w in text.split()) + r"\s*<")
+        return [m.start() for m in rx.finditer(html)]
+    mine = find(heads[fmt])
+    if len(mine) != 1:
+        return html
+    start = mine[0]
+    others = [p for f, h in heads.items() if f != fmt for p in find(h) if p > start]
+    end = min(others) if others else len(html)
+    res.notes.append(f"read only the part under '{heads[fmt]}' ({fmt} event)")
+    return html[start:end]
+
+
 def _read_booking(pmap: PricingMap, html: str, url: str, fetch, res: PriceRead, event: dict, render=None) -> None:
     """Prices on an outside booking page that the event page links to with one of the map's link texts. Accepted
     only when the page names this event; read as fee tables, then 'label: amount' lines, then the page's event data.
@@ -1303,7 +1338,7 @@ def _booking_body(pmap: PricingMap, url: str, target: str, got, res: PriceRead, 
     if not ok:
         res.notes.append(f"booking page {final} does not name this event ({why}); not used")
         return False
-    part = _drop_hidden(body)
+    part = _drop_hidden(_format_part(body, pmap, event, res))
     raw = (_tables(_apply_currency_marks(part, pmap), pmap) or _lines(_apply_currency_marks(part, pmap), pmap)
            or _jsonld_offers(body, pmap, event)
            or _image_tiers(part, final, pmap, _VISION[0]) or _ai_tiers(part, pmap, res, _AI[0]))

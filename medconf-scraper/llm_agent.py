@@ -1688,7 +1688,7 @@ class AgentLoop:
             pmap = map_for((getattr(self, "source", None) or {}).get("id"), self.extractor)
             bpage = getattr(getattr(self, "browser", None), "page", None)
             res = read_prices(pmap, page_html, page_url or url,
-                              event={k: merged.get(k) for k in ("conference_name", "start_date", "end_date")},
+                              event={k: merged.get(k) for k in ("conference_name", "start_date", "end_date", "event_format")},
                               render=browser_render(bpage) if (bpage is not None and pmap.booking_render) else None)
             old = [dict(t) for t in (merged.get("pricing_tiers") or []) if isinstance(t, dict)]
             info = {"mode": mode, **res.summary(),
