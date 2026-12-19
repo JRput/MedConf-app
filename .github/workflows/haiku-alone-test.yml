@@ -46,15 +46,17 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.CLAUDE_API_KEY }}
         run: |
           MODE=$(head -1 tools/haiku_alone/RUN | tr -dc 'a-z')
-          mkdir -p reports/haiku_alone
-          timeout 160m python -m tools.haiku_alone_test --mode "$MODE" --out reports/haiku_alone 2>&1 | tee reports/haiku_alone/${MODE}_log.txt
+          IDS=$(sed -n 2p tools/haiku_alone/RUN | tr -dc '0-9,')
+          OUT=reports/haiku_alone; [ "$MODE" = "ids" ] && OUT=reports/haiku_alone/rerun
+          mkdir -p $OUT
+          timeout 160m python -m tools.haiku_alone_test --mode "$MODE" --ids "$IDS" --out $OUT 2>&1 | tee $OUT/${MODE}_log.txt
 
       - name: Commit results to this branch
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          sed -i -E 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' medconf-scraper/reports/haiku_alone/* || true
+          sed -i -E 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' medconf-scraper/reports/haiku_alone/* medconf-scraper/reports/haiku_alone/rerun/* 2>/dev/null || true
           git add medconf-scraper/reports/haiku_alone
           git commit -m "Haiku-alone test: results (run ${{ github.run_id }})" || exit 0
           for i in 1 2 3 4; do git pull --rebase -q origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }} && break; sleep 5; done

@@ -69,13 +69,14 @@ GIVE EVERY PRICE AS ITS OWN ROW
 - a free ticket: amount 0, with the word printed ("Free", "No charge");
 - a ticket that includes membership or lunch is still a ticket;
 - a "from" price or a price range: give it as printed and set "range": true;
-- prices shown in two currencies: give the one the page says you pay in.
+- prices shown in two currencies: give the one the page says you pay in;
+- when the page shows a current price AND a later or full price for the same ticket (for example "$1,495 $2,995", or a crossed-out price), give each as its own row with its rate period ("current", "full rate").
 
 VAT
 If both figures are shown (for example "£295 + VAT (£354)"), give the price INCLUDING VAT. If it says "+ VAT" with no total, give the amount and set "vat": "plus VAT". Never work out VAT or convert a currency yourself.
 
 LEAVE OUT
-Hotels and accommodation; dinners and social events; exhibitor, sponsor and advertising packages; press; membership fees on their own; refunds, cancellation or admin charges; deposits; travel grants and bursaries; exam fees; charges paid by course centres; optional extras sold separately (lunch, workshops); donations; prices for other events or years.
+Hotels and accommodation; dinners and social events; accompanying persons, spouses and guests' social programmes; exhibitor, sponsor and advertising packages; press, media and influencer passes; free passes that need an application or approval (for example "Provider & Payer Connect"); membership fees on their own; refunds, cancellation or admin charges, booking or card fees; deposits; instalments or payment plans (give the full price once, not each instalment); travel grants and bursaries; exam fees; charges paid by course centres; optional extras and workshops sold separately (lunch, pre-conference or cadaver workshops), unless the event itself IS that workshop or course; donations; prices for other events or years.
 
 ANSWER
 When you have finished, reply with ONLY this JSON (no other text):
@@ -89,7 +90,7 @@ When you have finished, reply with ONLY this JSON (no other text):
              "range": false,
              "early_bird_deadline": "YYYY-MM-DD or null",
              "page": "the address of the page this price is on",
-             "quote": "the exact line or table row copied from that page"}}]}}
+             "quote": "the exact line or table row copied from that page, at most 200 characters"}}]}}
 If no price is published, or it is behind a sign-in, say so in status/reason with the page where you saw that, and give "tiers": []. Never guess."""
 
 BROWSER_TOOL = {
@@ -266,7 +267,7 @@ def read_event(client, ev: dict, budget: Budget, browser: Browser) -> dict:
     for _round in range(MAX_ROUNDS):
         if budget.exhausted():
             raise StopRun(f"budget reached: ${budget.usd:.2f}")
-        r = client.messages.create(model=MODEL, max_tokens=8000, tools=tools, messages=messages,
+        r = client.messages.create(model=MODEL, max_tokens=24000, tools=tools, messages=messages,
                                    output_config={"effort": "low"})
         budget.add(r.usage)
         pages.extend(_fetch_results(r.content))
@@ -298,6 +299,26 @@ def read_event(client, ev: dict, budget: Budget, browser: Browser) -> dict:
             "pages": pages, "seconds": round(time.monotonic() - t0, 1), "usd": round(budget.usd - usd0, 5)}
 
 
+def _loose(s: str) -> str:
+    """Text for a forgiving quote check: lower case, letters and digits only (table bars, dots, commas, spaces and
+    currency symbols dropped), so "| Member | £495 |" matches "Member £495" and "€ 1.220" matches "€1.220"."""
+    return re.sub(r"[^a-z0-9]", "", _squash(s))
+
+
+def _rules_refuse(label: str, quote: str, amount) -> str:
+    """The live non-ticket rules (fee_rules.deny_reason) on the row's label (and the label plus its quote): '' = kept."""
+    try:
+        import fee_rules
+        amt = float(amount) if amount is not None else None
+        for text in (label, f"{label} {quote}"):
+            r = fee_rules.deny_reason(text or "", amount=amt)
+            if r:
+                return f"{r[0]}: {r[1]}"
+    except Exception:  # noqa: BLE001
+        return ""
+    return ""
+
+
 def check_rows(answer: Optional[dict], pages: List[dict], organiser_hosts: List[str]) -> List[dict]:
     """Each price: is its quote on the page it names (as Haiku got it), is the amount in the quote, which site."""
     out = []
@@ -314,15 +335,18 @@ def check_rows(answer: Optional[dict], pages: List[dict], organiser_hosts: List[
         if any(p.get("kind") == "pdf" for p in got):
             quote_ok = "pdf (not checkable here)"
         elif got:
-            txt = _squash(" ".join(p.get("text") or "" for p in got))
-            quote_ok = "yes" if quote and quote in txt else ("elsewhere" if quote and quote in all_text else "no")
+            txt = _loose(" ".join(p.get("text") or "" for p in got))
+            lq = _loose(quote)
+            quote_ok = "yes" if lq and lq in txt else ("elsewhere" if lq and lq in _loose(all_text) else "no")
         else:
-            quote_ok = "page not opened" if not (quote and quote in all_text) else "elsewhere"
+            lq = _loose(quote)
+            quote_ok = "elsewhere" if lq and lq in _loose(all_text) else "page not opened"
         host = urlparse(url).netloc.lower()
         out.append({**{k: t.get(k) for k in ("label", "amount_text", "currency", "amount", "vat", "range",
                                                "early_bird_deadline", "page")},
                     "quote": _redact(str(t.get("quote") or ""))[:300],
                     "quote_on_page": quote_ok,
+                    "refused_by_rules": _rules_refuse(str(t.get("label") or ""), str(t.get("quote") or ""), t.get("amount")),
                     "amount_in_quote": bool(amt) and amt.replace(" ", "") in quote.replace(" ", ""),
                     "site": "organiser" if any(host.endswith(h) for h in organiser_hosts if h) else "other"})
     return out
@@ -397,15 +421,19 @@ def _hosts(ev: dict) -> List[str]:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=("trial", "full"), required=True)  # full = trial first, then the rest if on budget
+    ap.add_argument("--mode", choices=("trial", "full", "ids"), required=True)  # full = trial first, then the rest if on budget
     ap.add_argument("--out", required=True)
+    ap.add_argument("--ids", default="", help="--mode ids: comma-separated conference ids (re-run of chosen events)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     import anthropic
     client = anthropic.Anthropic(max_retries=3)
     budget = Budget(STOP_AT_USD)
     browser = Browser()
-    events = load_events(a.mode)
+    events = load_events("full" if a.mode == "ids" else a.mode)
+    if a.mode == "ids":
+        want = [int(x) for x in a.ids.split(",") if x.strip()]
+        events = [e for i in want for e in events if e["id"] == i]
     plan = [(e, 1) for e in events]
     if a.mode == "full":
         plan += [(e, 2) for e in events[:: max(1, len(events) // N_REPEATS)][:N_REPEATS]]
