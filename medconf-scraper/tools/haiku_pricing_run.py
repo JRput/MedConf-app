@@ -114,11 +114,13 @@ def regate(path: str, out: str) -> int:
     recs = []
     with open(os.path.join(out, "results.jsonl"), "w") as fh:
         for i, r in enumerate(old, 1):
-            if r.get("rows") and r["id"] in rows:
+            last = (r.get("steps") or [{}])[-1]
+            none_pub = (not r.get("rows") and last.get("status") == "none_published" and bool(r.get("stored")))
+            if (r.get("rows") or none_pub) and r["id"] in rows:
                 ev = {**rows[r["id"]], "society": (srcs.get(r["source_id"]) or {}).get("society")}
                 stored = [{"tier_label": a, "price_gbp": b, "currency": c} for a, b, c in r.get("stored") or []]
-                last = (r.get("steps") or [{}])[-1]
-                ans = {"status": "prices", "complete": last.get("complete"), "tiers": r["rows"]}
+                ans = ({"status": "none_published", "reason": last.get("reason") or ""} if none_pub else
+                       {"status": "prices", "complete": last.get("complete"), "tiers": r["rows"]})
                 fr = r.get("free_read") or {}
                 free = (SimpleNamespace(complete=True, tiers=[{"tier_label": a, "price_gbp": b, "currency": c}
                                                               for a, b, c in fr.get("tiers") or []])
@@ -127,7 +129,7 @@ def regate(path: str, out: str) -> int:
                 try:
                     g = hp.gate(ev, ans, browser, stored, free, others)
                     r = {**r, "decision_before": r.get("decision"), "decision": g.decision, "notes": g.notes,
-                         "rows": g.rows, "would_save": _fmt(g.tiers) if g.decision in ("would_save", "would_replace") else []}
+                         "rows": g.rows or r.get("rows") or [], "would_save": _fmt(g.tiers) if g.decision in ("would_save", "would_replace") else []}
                 except Exception as e:  # noqa: BLE001
                     r = {**r, "decision_before": r.get("decision"), "decision": "error", "notes": [f"{type(e).__name__}"]}
             recs.append(r)
@@ -173,7 +175,7 @@ def summarise(recs, cands, budget, stopped, out):
     lines += ["", f"Average cost per event: {summ['avg_usd_by_mode']}; projected for all {len(cands)} candidates: "
               f"${summ['projected_usd_all_candidates']}", ""]
     for r in recs:
-        if r.get("decision") in ("would_save", "would_replace", "keep_flag"):
+        if r.get("decision") in ("would_save", "would_replace", "would_remove", "keep_flag"):
             lines.append(f"- {r['id']} [{r['society']}] {r['name']} ({r['start']}): {r['decision']} "
                          f"{'; '.join(r.get('notes') or [])}")
             lines.append(f"  stored {r['stored']}")

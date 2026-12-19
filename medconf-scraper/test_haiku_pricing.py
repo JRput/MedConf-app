@@ -347,3 +347,38 @@ def test_linked_outside_page_about_another_edition_is_not_proof():
     b = FakeBrowser({URL: _own_page(OUT), OUT: (OUT, other, "Test Congress 2025 registration fees\nDelegate\t£275")})
     g = hp.gate(EV, answer(row("Delegate", 275, page=OUT, quote="Delegate £275")), b, [])
     assert g.decision == "keep_flag", (g.notes, g.rows)
+
+
+# ------------------------------------------------------------------------------- copied / wrong stored prices (free)
+COPIED = [{"tier_label": "Onsite member", "price_gbp": 715, "currency": "EUR"},
+          {"tier_label": "Onsite trainee", "price_gbp": 220, "currency": "EUR"}]
+NOFEE_HTML = ("<html><body><main><h1>Test Congress 2027</h1><p>10-11 March 2027, London. Registration opens soon; "
+              "the programme covers 12 sessions.</p>" + "<p>About the congress.</p>" * 40 + "</main></body></html>")
+NOFEE_TEXT = "Test Congress 2027\n10-11 March 2027, London. Registration opens soon; the programme covers 12 sessions."
+
+
+def test_none_published_and_stored_amounts_not_on_page_would_remove():
+    g = hp.gate(EV, answer(status="none_published"), FakeBrowser({URL: (URL, NOFEE_HTML, NOFEE_TEXT)}), COPIED)
+    assert g.decision == "would_remove", g.notes
+
+
+def test_stored_amount_still_on_the_page_is_kept():
+    html = NOFEE_HTML.replace("About the congress.", "Onsite member EUR 715", 1)
+    g = hp.gate(EV, answer(status="none_published"), FakeBrowser({URL: (URL, html, NOFEE_TEXT)}), COPIED)
+    assert g.decision == "nothing", g.notes
+
+
+def test_unreadable_own_page_never_removes():
+    g = hp.gate(EV, answer(status="none_published"), FakeBrowser({}), COPIED)
+    assert g.decision == "nothing", g.notes
+
+
+def test_could_not_open_never_removes():
+    g = hp.gate(EV, answer(status="could_not_open"), FakeBrowser({URL: (URL, NOFEE_HTML, NOFEE_TEXT)}), COPIED)
+    assert g.decision == "nothing"
+
+
+def test_page_about_another_event_never_removes():
+    html = NOFEE_HTML.replace("Test Congress 2027", "Spring Liver Workshop")
+    g = hp.gate(EV, answer(status="none_published"), FakeBrowser({URL: (URL, html, "Spring Liver Workshop")}), COPIED)
+    assert g.decision == "nothing", g.notes

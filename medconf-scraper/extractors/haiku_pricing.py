@@ -460,6 +460,8 @@ DECISIONS = {
     "same": "Haiku's proven prices equal the stored amounts: nothing to change",
     "keep_flag": "stored prices stay; the event is flagged for a person",
     "nothing": "Haiku found no price: stored prices stay (never deleted)",
+    "would_remove": "Haiku found no ticket price and none of the stored amounts is on the event's own page: the stored "
+                    "(copied / wrong) prices would be taken off (kept in quarantine, restorable)",
 }
 
 # contract / fee-rule codes that only say a row is not a ticket of this event: the row is dropped, the rest may be saved.
@@ -534,7 +536,10 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
     import fee_rules
     if not answer or answer.get("status") != "prices" or not answer.get("tiers"):
         why = (answer or {}).get("status") or "no answer"
-        return GateResult("nothing", notes=[f"haiku: {why}: {redact(str((answer or {}).get('reason') or ''))[:200]}"])
+        res = GateResult("nothing", notes=[f"haiku: {why}: {redact(str((answer or {}).get('reason') or ''))[:200]}"])
+        if why == "none_published":
+            _stored_not_on_page(ev, browser, stored, res)
+        return res
     from evidence import CapturedPage
     own_host = _host(ev.get("source_url") or "")
     pages: Dict[str, Optional[List[CapturedPage]]] = {}
@@ -637,6 +642,7 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
     if not kept:
         res.decision = "nothing"
         res.notes.append("every price was a non-ticket row")
+        _stored_not_on_page(ev, browser, stored, res)
         return res
     a_new, a_old = _amounts(kept), _amounts(stored)
     if rules_read is not None and getattr(rules_read, "complete", False) and rules_read.tiers:
@@ -661,6 +667,61 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
         return res
     res.decision = "would_replace"
     return res
+
+
+_NUM_RX = re.compile(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?(?![\d,])|(?<![\d.,])\d+(?:\.\d{1,2})?(?![\d])")
+
+
+def _page_amounts(text: str) -> set:
+    out = set()
+    for m in _NUM_RX.findall(text or ""):
+        try:
+            out.add(round(float(m.replace(",", "")), 2))
+        except ValueError:
+            pass
+    return out
+
+
+def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) -> None:
+    """Copied / wrong stored prices (test branch, 19 Dec; Rai: fix the 77 known-wrong events). Haiku looked and found no
+    ticket price (none published, or only non-ticket rows). The event's own page is re-fetched (free, no Haiku call); when
+    it opens, names the event, and NONE of the stored amounts appears anywhere on it (hidden tabs included), the stored set
+    cannot have come from this event's page -> 'would_remove' (go-live: quarantine, restorable). Any stored amount on
+    the page, a page that will not open or does not name the event -> stays 'nothing' (stored prices kept)."""
+    if not stored:
+        return
+    src = ev.get("source_url") or ""
+    try:
+        f, html, text, err = browser.open(src)
+    except Exception:  # noqa: BLE001
+        return
+    whole = "\n".join(t for t in (text, rows_text(html)) if t)
+    if err or len(whole) < 300:
+        res.notes.append("own page not readable here: stored prices kept")
+        return
+    try:
+        import evidence as evidence_mod
+        named = evidence_mod.identifies_event(whole, ev.get("conference_name"))
+    except Exception:  # noqa: BLE001
+        named = None
+    if named is False:
+        res.notes.append("own page does not name the event: stored prices kept")
+        return
+    amounts = _page_amounts(whole)
+    free_word = bool(re.search(r"\bfree\b", whole, re.I))
+    on_page = []
+    for t in stored:
+        try:
+            a = round(float(t.get("price_gbp") or 0), 2)
+        except (TypeError, ValueError):
+            continue
+        if (a == 0 and free_word) or (a and a in amounts):
+            on_page.append(a)
+    if on_page:
+        res.notes.append(f"stored amount(s) {sorted(set(on_page))} are on the event page: stored prices kept")
+        return
+    res.decision = "would_remove"
+    res.notes.append(f"none of the {len(stored)} stored amount(s) is on the event's own page")
 
 
 _HREF_RX = re.compile(r"""<a\b[^>]*?\bhref\s*=\s*["']([^"'#]+)""", re.I)
