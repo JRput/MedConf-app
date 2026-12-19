@@ -51,7 +51,9 @@ _STARTERS = {
     14: _starter("own page + eventscloud", hosts=("na.eventscloud.com",), render=True),
     66: _starter("own page + nstcsurg.org", hosts=("nstcsurg.org",), render=True),
     67: _starter("own page + humanitasedu.it", hosts=("humanitasedu.it",)),
-    163: _starter("own page"),
+    # ESE: the Obesity and Endocrinology School's only charge is a "contribution towards the cost of your stay" for
+    # successful applicants - accommodation, not a ticket (dry-run round 2 unclear, 19 Dec 2026)
+    163: dataclasses.replace(_starter("own page"), ignore=_IGNORE + ("cost of your stay", "towards the cost of", "accommodation")),
     25: _starter("own page"),
     116: _starter("own page + booking sites", hosts=("services.rcsed.ac.uk", "bssh.eventsair.com", "bookwhen.com")),
     79: _starter("own page + Eventbrite", hosts=("eventbrite.co.uk",)),

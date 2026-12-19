@@ -223,3 +223,31 @@ def test_free_cell_is_a_zero_price_only_when_the_table_has_one_currency():
     assert [(t["tier_label"], t["price_gbp"], t["currency"]) for t in got] == [("Members", 0.0, "GBP"),
                                                                                 ("Non-members", 60.0, "GBP")]
     assert P._grid_table_tiers([["Members", "Free"], ["Lunch", "Free"]], "g") == []
+
+
+def test_ese_stay_contribution_is_not_a_ticket():
+    """ESE 3998 (round-2 unclear): the school's only charge, 'contribution towards the cost of your stay', is
+    accommodation for successful applicants; the ESE map drops it, so nothing is read (and the reader fallback drops it
+    too: same ignore words)."""
+    m = map_for(163)
+    assert any("cost of your stay" in w for w in m.ignore)
+    html = ("<html><body><h1>ESE Obesity and Endocrinology School 2027</h1><table>"
+            "<tr><th>Fee</th><th>Amount</th></tr>"
+            "<tr><td>Contribution towards the cost of your stay</td><td>EUR 390.00</td></tr>"
+            "</table></body></html>")
+    res = read_prices(m, html, "https://www.ese-hormones.org/obesity-school-2027/",
+                      event={"conference_name": "ESE Obesity and Endocrinology School 2027"})
+    assert not res.tiers
+    label = "ESE Obesity and Endocrinology School 2027 · contribution towards the cost of your stay".lower()
+    assert any(w in label for w in m.ignore)
+
+
+def test_ese_fee_grid_still_read():
+    m = map_for(163)
+    html = ("<html><body><h1>ESE Clinical Update 2027</h1><table>"
+            "<tr><th>Category</th><th>Fee</th></tr>"
+            "<tr><td>ESE Member</td><td>EUR 145.00</td></tr><tr><td>Non-Member</td><td>EUR 250.00</td></tr>"
+            "</table></body></html>")
+    res = read_prices(m, html, "https://www.ese-hormones.org/clinical-update-2027/",
+                      event={"conference_name": "ESE Clinical Update 2027"})
+    assert _amounts(res) == [(145.0, "EUR"), (250.0, "EUR")]
