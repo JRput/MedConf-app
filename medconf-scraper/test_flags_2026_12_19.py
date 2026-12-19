@@ -104,3 +104,51 @@ def test_unwrap_redirect_leaves_ordinary_links_alone():
     assert V._unwrap_redirect("https://www.vascularsociety.org.uk/x") == "https://www.vascularsociety.org.uk/x"
     assert V._unwrap_redirect("https://www.google.com/url?q=https://a.org/b&sa=E") == "https://a.org/b"
     assert V._unwrap_redirect("https://www.google.com/url?q=javascript:alert(1)") .startswith("https://www.google.com")
+
+
+# ---------------------------------------------------------------- SAM #12 (re-flag of #1, 19 Dec)
+SAM_OWN = "https://www.acutemedicine.org.uk/sam-events/acute-medicine-critical-care-conference-18-20-december-2026-bangladesh/"
+SAM_SITE = "https://amcccon.accpfb.com/"
+SAM_TITLE = "Acute Medicine & Critical Care Conference, 18-20 December 2026, Bangladesh"
+
+
+def _sam(site_html):
+    from unittest import mock
+    from extractors import sam as S
+    e = S.SamExtractor.__new__(S.SamExtractor)
+    own = (FIX / "sam_2829_loc_2026-12-19.html").read_text()
+    with mock.patch.object(S, "fetch_html", lambda url, browser=None: site_html):
+        return e.detail_from_html(own, {"title": SAM_TITLE, "start_date": "2026-12-18", "end_date": "2026-12-20",
+                                        "booking_url": SAM_OWN}, lambda p: None)
+
+
+def test_sam_abroad_event_takes_its_place_from_the_linked_event_site():
+    out = _sam((FIX / "sam_2829_loc_booking_2026-12-19.html").read_text())
+    assert (out["venue_name"], out["city"], out["event_format"]) == ("The InterContinental, Dhaka", "Dhaka", "in_person")
+    assert out["organiser_url"] == SAM_SITE
+    assert "Bournemouth" not in str(out.get("venue_name"))          # never the registered office in SAM's footer
+
+
+def test_sam_event_site_without_a_place_line_gives_no_place():
+    site = (FIX / "sam_2829_loc_booking_2026-12-19.html").read_text().replace("The InterContinental, Dhaka, Bangladesh", "")
+    site = site.replace("The InterContinental Dhaka,", "")
+    out = _sam(site)
+    assert not out.get("venue_name") and not out.get("city")       # the organiser's office address (with digits) is not used
+
+
+def test_sam_event_site_place_passes_the_contract_as_the_declared_event_site():
+    import data_contract as dc
+    import evidence
+    import scraper
+    own = (FIX / "sam_2829_loc_2026-12-19.html").read_text()
+    site = (FIX / "sam_2829_loc_booking_2026-12-19.html").read_text()
+    row = {"id": 2829, "source_id": 74, "conference_name": SAM_TITLE, "start_date": "2026-12-18", "end_date": "2026-12-20",
+           "event_format": "in_person", "source_url": SAM_OWN, "venue_name": None, "city": None,
+           "organiser_url": SAM_SITE, "booking_url": SAM_SITE}
+    cap = [evidence.CapturedPage(SAM_OWN, evidence.text_from_html(own), own, "page"),
+           evidence.CapturedPage(SAM_SITE, evidence.text_from_html(site), site, "page")]
+    corpus = scraper._captured_corpus(cap, row, [SAM_OWN], [SAM_SITE], ignore={"sam"})
+    assert [(c.url, c.identity) for c in corpus] == [(SAM_OWN, "own_page"), (SAM_SITE, "strong")]
+    v = dc.check_conference({"venue_name": "The InterContinental, Dhaka", "city": "Dhaka"}, row,
+                            dc.ContractContext(source_id=74, writer="scraper", corpus=corpus))
+    assert v.row.get("venue_name") == "The InterContinental, Dhaka" and v.row.get("city") == "Dhaka" and not v.rejections
