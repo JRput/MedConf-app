@@ -1,0 +1,400 @@
+2026-12-19 18:13:08 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/scraper_sources?select=%2A&active=eq.true&offset=0&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:08 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Cevent_format%2Csource_url%2Corganiser_url%2Cbooking_url&archived=eq.false&offset=0&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:08 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Cevent_format%2Csource_url%2Corganiser_url%2Cbooking_url&archived=eq.false&offset=0&offset=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:09 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Cevent_format%2Csource_url%2Corganiser_url%2Cbooking_url&archived=eq.false&offset=0&offset=1000&offset=2000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:09 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:09 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:09 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:10 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:10 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:10 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:10 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&offset=6000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:10 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&offset=6000&offset=7000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:11 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&offset=6000&offset=7000&offset=8000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:11 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&offset=6000&offset=7000&offset=8000&offset=9000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:11 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&offset=6000&offset=7000&offset=8000&offset=9000&offset=10000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:11 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&offset=6000&offset=7000&offset=8000&offset=9000&offset=10000&offset=11000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:12 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/event_flags?select=conference_id%2Csociety%2Cfields%2Cstatus&status=eq.open&offset=0&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:12 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/contract_flags?select=conference_id%2Cfield%2Cfirst_flagged_on%2Clast_flagged_on&field=eq.pricing_tiers&offset=0&limit=1000 "HTTP/2 200 OK"
+2026-12-19 18:13:18 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:13:28 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:13:28 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:13:41 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:13:49 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:14:07 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:14:10 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:14:18 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:14:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:14:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:14:44 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:14:58 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:14:59 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:15:05 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:15:13 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:15:16 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:15:27 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:15:29 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:15:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:15:43 [INFO] HTTP Request: GET https://www.complexcoronarysummit.com/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 18:15:43 [INFO] HTTP Request: GET https://www.complexcoronarysummit.com/registration/meeting "HTTP/1.1 200 OK"
+2026-12-19 18:15:44 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:16:00 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:16:17 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:16:30 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:16:32 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:16:37 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-19 18:16:37 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-19 18:16:37 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-19 18:16:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:16:47 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:16:56 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:16:56 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:17:03 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:17:14 [INFO]   evidence: captured https://ccee.ajman.ac.ae/en/norwich-oncoplastic-breast-surgery-course-1 dropped (no_strong_identity)
+2026-12-19 18:17:18 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:17:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:17:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:17:57 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:17:57 [INFO] HTTP Request: GET https://www.qssimulationcentre.com/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 18:17:57 [INFO] HTTP Request: GET https://www.qssimulationcentre.com/coursecal/vascular-neurosurgery-course-2 "HTTP/1.1 200 OK"
+2026-12-19 18:18:01 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:18:02 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:18:18 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:18:19 [INFO] HTTP Request: GET https://www.qssimulationcentre.com/coursecal/vascular-neurosurgery-course-2 "HTTP/1.1 200 OK"
+2026-12-19 18:18:22 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:18:22 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:18:32 [INFO]   evidence: captured https://www.uclhcharitycourses.com/courses/vascular-neurosurgery-course-2027 dropped (other_shell_in_heading)
+2026-12-19 18:18:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:18:41 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:18:52 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:18:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:19:02 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:19:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:19:30 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:19:37 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:19:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:19:38 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:19:52 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:20:00 [INFO]   evidence: captured https://www.acep.org/rc/education/webinars dropped (other_shell_in_heading)
+2026-12-19 18:20:03 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:20:04 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:20:08 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:20:17 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:20:32 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:20:34 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:20:45 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:20:47 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:20:53 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:21:04 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:21:06 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:21:16 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:21:26 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:21:28 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:21:39 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:22:17 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:22:20 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:22:25 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:22:32 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:22:36 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:22:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:22:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:23:08 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:23:11 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:23:13 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:23:19 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:23:22 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:23:31 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:23:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:23:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:23:45 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:23:51 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:23:53 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:23:57 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:23:59 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:24:01 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:24:06 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:24:07 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:24:10 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:24:19 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:24:30 [INFO]   evidence: captured https://www.acep.org/rc/About/pricing dropped (other_shell_in_heading)
+2026-12-19 18:24:33 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-19 18:24:33 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-19 18:24:33 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-19 18:24:33 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-19 18:24:33 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-19 18:24:33 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-19 18:24:34 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:24:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:24:51 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:24:52 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:24:58 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:25:14 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 18:25:14 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NTg "HTTP/1.1 403 Forbidden"
+2026-12-19 18:25:15 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:25:24 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:25:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:25:31 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:25:33 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:25:45 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:25:46 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:25:55 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:26:01 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NTg "HTTP/1.1 403 Forbidden"
+2026-12-19 18:26:01 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:26:12 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:26:13 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:26:16 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NTg "HTTP/1.1 403 Forbidden"
+2026-12-19 18:26:17 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:26:22 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:26:27 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:26:36 [INFO]   evidence: captured https://www.boa.ac.uk/learning-and-events/courses/boa-ortho-update-course.html dropped (no_strong_identity)
+2026-12-19 18:26:39 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-19 18:26:39 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-19 18:26:39 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-19 18:26:39 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-19 18:26:39 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-19 18:26:39 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-19 18:26:40 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:26:40 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:26:55 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-19 18:26:55 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-19 18:26:55 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-19 18:26:55 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-19 18:26:55 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-19 18:26:55 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-19 18:26:56 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:26:56 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:27:18 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:27:18 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:27:27 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:27:28 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:27:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:27:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:27:45 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:27:49 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:28:01 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:28:01 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:28:02 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:28:09 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:28:12 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:28:17 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:28:19 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:28:26 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:28:26 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:28:49 [INFO]   evidence: captured https://www.patientfocused.co.uk/courses/ dropped (no_strong_identity)
+2026-12-19 18:28:53 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:29:06 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:29:22 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:29:23 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:29:29 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:29:30 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:29:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:29:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:29:41 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:29:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:29:49 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:29:50 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:30:00 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:30:01 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:30:11 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:30:16 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:30:21 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:30:21 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:30:22 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:30:30 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:30:44 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:30:45 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:30:46 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:30:54 [INFO]   evidence: captured https://www.esicm.org/product/datathon-2027/ dropped (no_strong_identity)
+2026-12-19 18:30:58 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:30:59 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:00 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:02 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:09 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:13 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:18 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:20 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:33 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:31:34 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:36 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:45 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:31:46 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:48 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:50 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:56 [INFO] HTTP Request: GET https://www.esmo.org/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 18:31:56 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-hr-her2-metastatic-breast-cancer-molecular-testing-treatment-selection-and-sequencing-2027-istanbul/registration "HTTP/1.1 404 Not Found"
+2026-12-19 18:31:56 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:31:58 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:32:00 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:32:06 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:32:08 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:32:16 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:32:17 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:32:23 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:32:26 [INFO] HTTP Request: GET https://www.eventbrite.co.uk/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 18:32:27 [INFO] HTTP Request: GET https://www.eventbrite.co.uk/e/the-complete-cll-course-basics-to-latest-updates-in-the-management-of-cll-registration-2005535835672?aff=oddtdtcreator "HTTP/1.1 200 OK"
+2026-12-19 18:32:27 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:32:28 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:32:36 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:32:36 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:32:38 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:32:48 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:32:50 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:33:05 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:33:07 [INFO]   evidence: captured https://www.millbrook-events.co.uk/event/BCISEFJan2027/summary dropped (no_strong_identity)
+2026-12-19 18:33:11 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-19 18:33:12 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:33:13 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:33:21 [INFO] HTTP Request: GET https://www.esmo.org/meeting-calendar/esmo-preceptorship-on-prostate-cancer-2027-hong-kong-sar/registration "HTTP/1.1 404 Not Found"
+2026-12-19 18:33:21 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:33:22 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:33:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:33:30 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:33:32 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:33:51 [INFO] HTTP Request: GET https://esmit.eanm.org/robots.txt "HTTP/1.1 200 OK"
+2026-12-19 18:33:52 [INFO] HTTP Request: GET https://esmit.eanm.org/ "HTTP/1.1 200 OK"
+2026-12-19 18:33:53 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:33:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:34:10 [INFO] HTTP Request: GET https://www.stressandbehavior.com/s/CBRD_2027_Conference_St_Lucia.pdf "HTTP/1.1 302 Found"
+2026-12-19 18:34:11 [INFO] HTTP Request: GET https://static1.squarespace.com/static/5c30ace65b409b49b09b1b83/t/69f1ffb4ee4b6807d83f9cc2/1777467316780/CBRD_2027_Conference_St_Lucia.pdf "HTTP/1.1 200 OK"
+2026-12-19 18:34:11 [INFO]   evidence: captured https://static1.squarespace.com/static/5c30ace65b409b49b09b1b83/t/69f1ffb4ee4b6807d83f9cc2/1777467316780/CBRD_2027_Conference_St_Lucia.pdf dropped (other_shell_in_body)
+2026-12-19 18:34:16 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:34:17 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:34:29 [INFO]   evidence: captured https://docs.google.com/forms/d/e/1FAIpQLSdksRoDkuJkBhhmjtGqrvso7TXmiHkGGhlUc-zDdwnbfJ_zaA/viewform dropped (no_strong_identity)
+2026-12-19 18:34:33 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:34:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:34:39 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:34:44 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:34:45 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-19 18:34:52 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+candidates 1410: {'failing': 125, 'copied': 273, 'problem': 521, 'unpriced': 491}; reading 100
+[1/100] 2068 failing/browse: keep_flag $0.0052 (total $0.01)
+[2/100] 2760 failing/browse: nothing $0.0054 (total $0.01)
+[3/100] 1953 failing/browse: keep_flag $0.0050 (total $0.02)
+[4/100] 948 failing/browse: keep_flag $0.1422 (total $0.16)
+[5/100] 3717 failing/browse: nothing $0.0022 (total $0.16)
+[6/100] 3200 failing/browse: keep_flag $0.0048 (total $0.16)
+[7/100] 4055 failing/browse: nothing $0.0065 (total $0.17)
+[8/100] 4238 failing/browse: same $0.0023 (total $0.17)
+[9/100] 1699 failing/browse: nothing $0.0168 (total $0.19)
+[10/100] 2937 failing/browse: keep_flag $0.0028 (total $0.19)
+[11/100] 614 failing/browse: keep_flag $0.0036 (total $0.20)
+[12/100] 2130 failing/browse: keep_flag $0.0031 (total $0.20)
+[13/100] 3513 failing/browse: nothing $0.0021 (total $0.20)
+[14/100] 4282 failing/browse: keep_flag $0.0098 (total $0.21)
+[15/100] 3646 failing/browse: keep_flag $0.0049 (total $0.22)
+[16/100] 2822 failing/browse: keep_flag $0.0059 (total $0.22)
+[17/100] 1018 failing/browse: keep_flag $0.0905 (total $0.31)
+[18/100] 3475 failing/browse: would_replace $0.0070 (total $0.32)
+[19/100] 3708 failing/browse: keep_flag $0.0069 (total $0.33)
+[20/100] 3149 failing/browse: nothing $0.0023 (total $0.33)
+[21/100] 593 failing/browse: keep_flag $0.0024 (total $0.33)
+[22/100] 1623 failing/browse: same $0.0023 (total $0.33)
+[23/100] 4037 failing/browse: keep_flag $0.0066 (total $0.34)
+[24/100] 3202 failing/browse: nothing $0.0045 (total $0.34)
+[25/100] 4615 failing/browse: keep_flag $0.0021 (total $0.35)
+[26/100] 590 copied/mapped_first: keep_flag $0.0019 (total $0.35)
+[27/100] 594 copied/mapped_first: free_read_complete $0.0000 (total $0.35)
+[28/100] 591 copied/mapped_first: free_read_complete $0.0000 (total $0.35)
+[29/100] 4199 copied/browse: keep_flag $0.0041 (total $0.35)
+[30/100] 947 copied/mapped_first: same $0.1454 (total $0.50)
+[31/100] 4430 copied/browse: same $0.0023 (total $0.50)
+[32/100] 4241 copied/browse: same $0.0022 (total $0.50)
+[33/100] 2366 copied/mapped_first: keep_flag $0.0020 (total $0.50)
+[34/100] 3613 copied/browse: same $0.0022 (total $0.51)
+[35/100] 1887 copied/mapped_first: same $0.0008 (total $0.51)
+[36/100] 792 copied/mapped_first: keep_flag $0.0034 (total $0.51)
+[37/100] 2735 copied/browse: keep_flag $0.0086 (total $0.52)
+[38/100] 1698 copied/browse: nothing $0.0035 (total $0.52)
+[39/100] 1129 copied/mapped_first: nothing $0.0029 (total $0.53)
+[40/100] 2370 copied/mapped_first: keep_flag $0.0040 (total $0.53)
+[41/100] 4289 copied/mapped_first: keep_flag $0.0037 (total $0.53)
+[42/100] 4250 copied/mapped_first: free_read_complete $0.0000 (total $0.53)
+[43/100] 3431 copied/mapped_first: nothing $0.0244 (total $0.56)
+[44/100] 3610 copied/mapped_first: free_read_complete $0.0000 (total $0.56)
+[45/100] 1692 copied/mapped_first: keep_flag $0.0027 (total $0.56)
+[46/100] 2024 copied/mapped_first: same $0.0008 (total $0.56)
+[47/100] 1693 copied/mapped_first: keep_flag $0.0028 (total $0.56)
+[48/100] 3433 copied/mapped_first: nothing $0.0240 (total $0.59)
+[49/100] 3432 copied/mapped_first: nothing $0.0814 (total $0.67)
+[50/100] 4068 copied/browse: keep_flag $0.0070 (total $0.68)
+[51/100] 2959 problem/browse: keep_flag $0.0085 (total $0.69)
+[52/100] 4627 problem/browse: keep_flag $0.0019 (total $0.69)
+[53/100] 6087 problem/browse: nothing $0.0031 (total $0.69)
+[54/100] 2350 problem/browse: nothing $0.0072 (total $0.70)
+[55/100] 3711 problem/browse: keep_flag $0.0014 (total $0.70)
+[56/100] 1675 problem/browse: would_replace $0.0026 (total $0.70)
+[57/100] 4578 problem/browse: same $0.0023 (total $0.70)
+[58/100] 3318 problem/browse: nothing $0.0019 (total $0.71)
+[59/100] 3842 problem/browse: nothing $0.0922 (total $0.80)
+[60/100] 1928 problem/browse: nothing $0.0150 (total $0.81)
+[61/100] 6102 problem/browse: nothing $0.0103 (total $0.82)
+[62/100] 3199 problem/browse: keep_flag $0.0068 (total $0.83)
+[63/100] 2957 problem/browse: keep_flag $0.0087 (total $0.84)
+[64/100] 2958 problem/browse: keep_flag $0.0088 (total $0.85)
+[65/100] 1418 problem/browse: keep_flag $0.0022 (total $0.85)
+[66/100] 2887 problem/browse: same $0.0022 (total $0.85)
+[67/100] 4336 problem/browse: same $0.0023 (total $0.85)
+[68/100] 4665 problem/browse: nothing $0.0048 (total $0.86)
+[69/100] 3886 problem/browse: nothing $0.0143 (total $0.87)
+[70/100] 1696 problem/browse: nothing $0.0022 (total $0.88)
+[71/100] 3347 problem/browse: keep_flag $0.0023 (total $0.88)
+[72/100] 3714 problem/browse: keep_flag $0.0063 (total $0.88)
+[73/100] 2135 problem/browse: nothing $0.0173 (total $0.90)
+[74/100] 4272 problem/browse: keep_flag $0.0035 (total $0.90)
+[75/100] 1346 problem/browse: keep_flag $0.0030 (total $0.91)
+[76/100] 1539 unpriced/mapped_first: nothing $0.0032 (total $0.91)
+[77/100] 1537 unpriced/mapped_first: nothing $0.0034 (total $0.91)
+[78/100] 1535 unpriced/mapped_first: nothing $0.0032 (total $0.92)
+[79/100] 4380 unpriced/mapped_first: nothing $0.1110 (total $1.03)
+[80/100] 3689 unpriced/mapped_first: nothing $0.0237 (total $1.05)
+[81/100] 4312 unpriced/mapped_first: keep_flag $0.0108 (total $1.06)
+[82/100] 3660 unpriced/mapped_first: keep_flag $0.0033 (total $1.07)
+[83/100] 3154 unpriced/mapped_first: nothing $0.0159 (total $1.08)
+[84/100] 1793 unpriced/mapped_first: would_save $0.0008 (total $1.08)
+[85/100] 4327 unpriced/mapped_first: nothing $0.0049 (total $1.09)
+[86/100] 4320 unpriced/mapped_first: nothing $0.0144 (total $1.10)
+[87/100] 3155 unpriced/mapped_first: nothing $0.0146 (total $1.12)
+[88/100] 1560 unpriced/mapped_first: nothing $0.0270 (total $1.14)
+[89/100] 1172 unpriced/mapped_first: nothing $0.0131 (total $1.16)
+[90/100] 3169 unpriced/mapped_first: nothing $0.0040 (total $1.16)
+[91/100] 4608 unpriced/mapped_first: nothing $0.0053 (total $1.17)
+[92/100] 6048 unpriced/mapped_first: nothing $0.0174 (total $1.18)
+[93/100] 4237 unpriced/mapped_first: keep_flag $0.0054 (total $1.19)
+[94/100] 3595 unpriced/mapped_first: nothing $0.0037 (total $1.19)
+[95/100] 1053 unpriced/mapped_first: nothing $0.0160 (total $1.21)
+[96/100] 1169 unpriced/mapped_first: nothing $0.0024 (total $1.21)
+[97/100] 2254 unpriced/mapped_first: keep_flag $0.0883 (total $1.30)
+[98/100] 3957 unpriced/mapped_first: keep_flag $0.0058 (total $1.31)
+[99/100] 4626 unpriced/mapped_first: nothing $0.0039 (total $1.31)
+[100/100] 4006 unpriced/mapped_first: nothing $0.0607 (total $1.37)
+# Haiku pricing dry run 2026-12-19 (nothing saved)
+
+Candidates: 1410 ({'failing': 125, 'copied': 273, 'problem': 521, 'unpriced': 491}); read 100; cost $1.37; finished
+
+| decision | events | meaning |
+|---|---|---|
+| keep_flag | 41 | stored prices stay; the event is flagged for a person |
+| nothing | 41 | Haiku found no price: stored prices stay (never deleted) |
+| same | 11 | Haiku's proven prices equal the stored amounts: nothing to change |
+| free_read_complete | 4 | the free map read is complete now |
+| would_replace | 2 | a different, fuller proven set replaces the stored prices |
+| would_save | 1 | new prices on an event with none stored |
+
+| first reason | free_read_complete | keep_flag | nothing | same | would_replace | would_save |
+|---|---|---|---|---|---|---|
+| failing | 0 | 15 | 7 | 2 | 1 | 0 |
+| copied | 4 | 10 | 5 | 6 | 0 | 0 |
+| problem | 0 | 11 | 10 | 3 | 1 | 0 |
+| unpriced | 0 | 5 | 19 | 0 | 0 | 1 |
+
+Average cost per event: {'browse': 0.01067, 'mapped_first': 0.01954}; projected for all 1410 candidates: $21.37
+
+- 2068 [RCPCH] MRCPCH Clinical exam preparation (in-person) (2027-01-06): keep_flag haiku says the list may be incomplete
+  stored [['Kingdom Spaces available Fee', 375.0, 'GBP']]
+- 1953 [RSM] Applied Therapeutics in Palliative Medicine: A course for doctors (2027-01-12): keep_flag haiku says the list may be incomplete
+  stored [['Member · RSM Member · Day 1', 0.0, 'GBP'], ['Member · RSM Member · Lunch (optional)', 35.75, 'GBP'], ['Member · RSM Member · Day 2', 0.0, 'GBP'], ['Member · RSM Member · Day 3', 0.0, 'GBP'], ['Member · RSM Member · Day 4', 0.0, 'GBP'], ['Member · RSM Member · Day 5', 0.0, 'GBP'], ['Member · RSM Member · Day 6', 0.0, 'GBP'], ['Non-Member · Day 1', 750.0, 'GBP'], ['Non-Member · Day 2', 0.0, 'GBP'], ['Non-Member · Day 3', 0.0, 'GBP'], ['Non-Member · Day 4', 0.0, 'GBP'], ['Non-Member · Day 5', 0.0, 'GBP'], ['Non-Member · Day 6', 0.0, 'GBP']]
+- 948 [AACR] AACR Conference: Redefining Lung Cancer: From Mechanistic Biology to Emerging and AI‑Driven Therapies (2027-01-14): keep_flag 2 price(s) not proven on their page
+  stored [['Member · Active and Affiliate · Upper Income', 1125.0, 'USD'], ['Member · Active and Affiliate · Middle Income', 1445.0, 'USD'], ['Member · Associate and Emeritus · Upper Income', 665.0, 'USD'], ['Member · Associate and Emeritus · Middle Income', 860.0, 'USD'], ['Member · Patient Advocate · Upper Income', 295.0, 'USD'], ['Member · Patient Advocate · Middle Income', 310.0, 'USD'], ['Member · Student (High School/ Undergraduate) · Upper Income', 295.0, 'USD'], ['Member · Student (High School/ Undergraduate) · Middle Income', 310.0, 'USD'], ['Member · Nonprofit · Upper Income', 1525.0, 'USD'], ['Member · Nonprofit · Middle Income', 1735.0, 'USD'], ['Member · Industry · Upper Income', 1825.0, 'USD'], ['Member · Industry · Middle Income', 2075.0, 'USD'], ['Member · Pre/Postdoctoral Student 1 · Upper Income', 865.0, 'USD'], ['Member · Pre/Postdoctoral Student 1 · Middle Income', 1025.0, 'USD'], ['Member · Patient Advocate 2 · Upper Income', 865.0, 'USD'], ['Member · Patient Advocate 2 · Middle Income', 1025.0, 'USD']]
+- 3200 [BOA] INTENSIVE COURSE IN BASIC SCIENCE IN ORTHOPAEDICS (2027-01-17): keep_flag haiku says the list may be incomplete
+  stored [['BOA Future Leaders Programme window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag("consent", "default", { ad_personalization: "denied", ad_storage: "denied", ', 3450.0, 'GBP']]
