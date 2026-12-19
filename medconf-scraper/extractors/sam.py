@@ -213,6 +213,8 @@ class SamExtractor(WordPressGenericExtractor):
         if is_country and not (out.get("venue_name") or out.get("city")):
             site = self._event_site_place(html, tail)
             if site:
+                if out.get("event_format") in ("online", "hybrid"):
+                    site.pop("event_format", None)                 # a found venue never overrides an online/hybrid read
                 out.update(site)
         if "(" in (out.get("venue_name") or "") and ")" not in out["venue_name"]:
             out["venue_name"] = out["venue_name"].split("(")[0].strip(" ,")      # clip_venue cut a bracket in half
