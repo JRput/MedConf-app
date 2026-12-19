@@ -951,6 +951,20 @@ def test_ai_free_label_is_kept_at_zero_never_with_a_price(monkeypatch):
         ("Free for ERS members · Member · Free", 0.0), ("Non-members", 10.0)]
 
 
+def test_ai_row_whose_label_prints_its_own_amount_is_never_made_free(monkeypatch):
+    """Haiku dry run 19 Dec 2026 (ERS 3610 / 4250): the AI labelled the non-members' row "€10 for non-members ·
+    Non-member · Free"; the label prints EUR 10 itself, so the row stays EUR 10 (it was made 0)"""
+    from extractors import pricing_step as P
+    page = '<html><body><h2>Registration</h2><p>Fees: Free for ERS members / €10 for non-members</p></body></html>'
+    answer = ('{"tiers": [{"label": "Free for ERS members · Member · Free", "amount_text": "Free"},'
+              '{"label": "€10 for non-members · Non-member · Free", "amount_text": "€10"}]}')
+    monkeypatch.setattr(P, "_AI", [lambda prompt: answer])
+    res = read_prices(_ai_map(), "<html></html>", "https://ers.org/webinar", fetch=lambda u: (u, page),
+                      event={"conference_name": "ERS webinar Airway diseases", "start_date": "2027-02-01"})
+    got = {t["tier_label"]: t["price_gbp"] for t in res.tiers}
+    assert got.get("€10 for non-members · Non-member · Free") == 10.0
+
+
 def test_ai_free_label_without_free_on_the_page_is_dropped(monkeypatch):
     from extractors import pricing_step as P
     page = '<html><body><h2>Registration</h2><p>ERS members € 5. Non-members: € 10.</p></body></html>'

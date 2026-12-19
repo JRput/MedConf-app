@@ -97,6 +97,49 @@ def run_event(client, ev, budget, browser, titles) -> dict:
     return rec
 
 
+def regate(path: str, out: str) -> int:
+    """Re-run ONLY the save gate on an earlier run's Haiku answers (no Haiku call, no cost): after a gate fix."""
+    from types import SimpleNamespace
+    from extractors import haiku_pricing as hp
+    old = [json.loads(line) for line in open(path)]
+    sb = _sb()
+    ids = [r["id"] for r in old]
+    cols = "id,source_id,conference_name,start_date,end_date,event_format,source_url,organiser_url,booking_url"
+    rows = {r["id"]: r for r in (sb.table("conferences").select(cols).in_("id", ids).execute().data or [])}
+    srcs = {s["id"]: s for s in (sb.table("scraper_sources").select("*").execute().data or [])}
+    titles = defaultdict(list)
+    for r in old:
+        titles[r["source_id"]].append(r.get("name"))
+    browser = hp.Browser()
+    recs = []
+    with open(os.path.join(out, "results.jsonl"), "w") as fh:
+        for i, r in enumerate(old, 1):
+            if r.get("rows") and r["id"] in rows:
+                ev = {**rows[r["id"]], "society": (srcs.get(r["source_id"]) or {}).get("society")}
+                stored = [{"tier_label": a, "price_gbp": b, "currency": c} for a, b, c in r.get("stored") or []]
+                last = (r.get("steps") or [{}])[-1]
+                ans = {"status": "prices", "complete": last.get("complete"), "tiers": r["rows"]}
+                fr = r.get("free_read") or {}
+                free = (SimpleNamespace(complete=True, tiers=[{"tier_label": a, "price_gbp": b, "currency": c}
+                                                              for a, b, c in fr.get("tiers") or []])
+                        if fr.get("complete") else None)
+                others = [t for t in titles[r["source_id"]] if t != r.get("name")]
+                try:
+                    g = hp.gate(ev, ans, browser, stored, free, others)
+                    r = {**r, "decision_before": r.get("decision"), "decision": g.decision, "notes": g.notes,
+                         "rows": g.rows, "would_save": _fmt(g.tiers) if g.decision in ("would_save", "would_replace") else []}
+                except Exception as e:  # noqa: BLE001
+                    r = {**r, "decision_before": r.get("decision"), "decision": "error", "notes": [f"{type(e).__name__}"]}
+            recs.append(r)
+            fh.write(json.dumps(r, default=str) + "\n")
+            print(f"[{i}/{len(old)}] {r['id']}: {r.get('decision_before', r.get('decision'))} -> {r.get('decision')}")
+    browser.close()
+    budget = hp.Budget()
+    budget.usd = sum(r.get("usd") or 0 for r in recs)
+    summarise(recs, recs, budget, "regate of " + path + " (no new Haiku calls; cost = the original run's)", out)
+    return 0
+
+
 def summarise(recs, cands, budget, stopped, out):
     from extractors import haiku_pricing as hp
     by_dec = Counter(r.get("decision") for r in recs)
@@ -148,11 +191,14 @@ def main() -> int:
     ap.add_argument("--per-reason", type=int, default=0)
     ap.add_argument("--per-source", type=int, default=0)
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--regate", default="", help="an earlier results.jsonl: re-run only the save gate (free)")
     a = ap.parse_args()
     if a.apply:
         print("saving is not built on this test branch (go-live step, after Rai's OK)")
         return 2
     os.makedirs(a.out, exist_ok=True)
+    if a.regate:
+        return regate(a.regate, a.out)
     import anthropic
     from extractors import haiku_pricing as hp
     sb = _sb()

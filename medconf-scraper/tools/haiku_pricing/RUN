@@ -1,3 +1,4 @@
-sample
-25,3
-# line 1: sample | all | ids ; line 2: per-reason,per-source (sample) or event ids (ids). Dry run only.
+regate
+0
+reports/haiku_pricing/2026-12-19_sample/results.jsonl
+# line 1: sample | all | ids | regate ; line 2: per-reason,per-source (sample) or event ids (ids); line 3: results file (regate). Dry run only.

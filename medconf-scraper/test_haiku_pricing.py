@@ -79,7 +79,25 @@ def test_gate_saves_proven_prices_and_drops_dinner():
 def test_gate_quote_not_on_page_keeps_stored():
     g = hp.gate(EV, answer(row("Member", 295), row("Non-member", 450, quote="Non-member £450")), FakeBrowser(), STORED)
     assert g.decision == "keep_flag"
-    assert g.rows[1]["check"] == "quote not on page"
+    assert g.rows[1]["check"] == "amount not on page"
+
+
+def test_gate_joined_quote_passes_when_label_word_is_next_to_the_amount():
+    # Haiku joined two cells and added words: not a verbatim line, but "Non-member" is printed next to £395
+    g = hp.gate(EV, answer(row("Member", 295), row("Non-member", 395, quote="Non-member (standard) £395 per delegate")),
+                FakeBrowser(), [])
+    assert g.decision == "would_save" and g.rows[1]["check"] == "ok"
+    bad = hp.gate(EV, answer(row("Member", 295), row("Student", 395, quote="Student £395")), FakeBrowser(), [])
+    assert bad.decision == "keep_flag" and bad.rows[1]["check"] == "quote not on page"
+
+
+def test_gate_reads_hidden_tab_prices_from_the_html():
+    html = HTML.replace("</table>", "</table><div style='display:none'><table><tr><td>Retired</td><td>£95</td></tr>"
+                                    "</table></div>")
+    g = hp.gate(EV, answer(row("Member", 295), row("Non-member", 395), row("Retired", 95)),
+                FakeBrowser({URL: (URL, html, TEXT)}), [])            # the browser's visible text has no Retired row
+    assert g.decision == "would_save", (g.notes, g.rows)
+    assert ("Retired", 95.0) in [(t["tier_label"], t["price_gbp"]) for t in g.tiers]
 
 
 def test_gate_page_not_readable_keeps_stored():
@@ -93,9 +111,14 @@ def test_gate_nothing_found_never_deletes():
     assert hp.gate(EV, None, FakeBrowser(), STORED).decision == "nothing"
 
 
-def test_gate_incomplete_answer_keeps_stored():
+def test_gate_incomplete_answer_fills_an_empty_event_but_never_drops_stored_prices():
     g = hp.gate(EV, answer(row("Member", 295), row("Non-member", 395), complete=False), FakeBrowser(), [])
-    assert g.decision == "keep_flag" and "incomplete" in g.notes[0]
+    assert g.decision == "would_save" and "incomplete" in g.notes[0]
+    stored = [{"tier_label": "Student", "price_gbp": 95, "currency": "GBP"}]
+    g = hp.gate(EV, answer(row("Member", 295), row("Non-member", 395), complete=False), FakeBrowser(), stored)
+    assert g.decision == "keep_flag"
+    g = hp.gate(EV, answer(row("Member", 295), row("Non-member", 395), complete=False), FakeBrowser(), STORED[:1])
+    assert g.decision == "would_replace"                 # every stored amount is still there, one more is added
 
 
 def test_gate_same_amounts_is_same():

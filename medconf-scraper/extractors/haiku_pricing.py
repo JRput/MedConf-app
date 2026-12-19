@@ -75,7 +75,7 @@ VAT
 If both figures are shown (for example "£295 + VAT (£354)"), give the price INCLUDING VAT. If it says "+ VAT" with no total, give the amount and set "vat": "plus VAT". Never work out VAT or convert a currency yourself.
 
 LEAVE OUT
-Hotels and accommodation; dinners and social events; accompanying persons, spouses and guests' social programmes; exhibitor, sponsor and advertising packages; press, media and influencer passes; free passes that need an application or approval (for example "Provider & Payer Connect"); membership fees on their own; refunds, cancellation or admin charges, booking or card fees; deposits; instalments or payment plans (give the full price once, not each instalment); travel grants and bursaries; exam fees; charges paid by course centres; optional extras and workshops sold separately (lunch, pre-conference or cadaver workshops), unless the event itself IS that workshop or course; donations; prices for other events or years.
+Hotels and accommodation; dinners and social events; accompanying persons, spouses and guests' social programmes; exhibitor, sponsor and advertising packages; press, media and influencer passes; free passes that need an application or approval (for example "Provider & Payer Connect"); membership fees on their own; refunds, cancellation or admin charges, booking or card fees; deposits; instalments or payment plans (give the full price once, not each instalment); travel grants and bursaries; exam fees; charges paid by course centres; optional extras and workshops sold separately (lunch, pre-conference or cadaver workshops), unless the event itself IS that workshop or course; donations; prices for other events or years; a "usually £X" or "was £X" price shown only for comparison, with no date when it applies.
 
 ANSWER
 When you have finished, reply with ONLY this JSON (no other text):
@@ -214,6 +214,25 @@ def _head_fields(ev: dict) -> dict:
     return {"name": ev.get("conference_name") or "?", "dates": _dates(ev), "fmt": ev.get("event_format") or "not stated",
             "society": ev.get("society") or "?", "site": _host(ev.get("source_url") or "") or "?",
             "url": ev.get("source_url") or "?"}
+
+
+def rows_text(html: str) -> str:
+    """The page's whole text from its HTML, hidden tabs and drop-downs included (a real browser's visible text leaves
+    them out), one table row per line with its cells tab-separated - how the scraper's fee tables read."""
+    if not html:
+        return ""
+    try:
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(html, "html.parser")
+        for bad in soup(["script", "style", "noscript", "template", "svg"]):
+            bad.decompose()
+        for tr in soup.find_all("tr"):
+            cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+            tr.replace_with(soup.new_string("\n" + "\t".join(c for c in cells if c) + "\n"))
+        text = soup.get_text("\n")
+        return re.sub(r"\n\s*\n+", "\n", text).strip()
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 # ------------------------------------------------------------------------------------------------------------- browser
@@ -436,6 +455,25 @@ def _amounts(tiers: Iterable[dict]) -> Optional[Counter]:
     return out
 
 
+_STOP = frozenset({"the", "and", "for", "per", "rate", "price", "fee", "fees", "ticket", "tickets", "all", "with",
+                   "not", "stated", "shown", "period", "standard", "registration", "full", "course", "event"})
+
+
+def _label_near_amount(label, amount_text, page: str) -> bool:
+    """Haiku's quote is not a verbatim line (it joined cells or added words): the amount is on the page and a
+    distinctive word of the label is printed within 300 characters of it."""
+    words = [w for w in re.findall(r"[a-z]{3,}", str(label or "").lower()) if w not in _STOP]
+    at = _squash(str(amount_text or ""))
+    sq = _squash(page)
+    if not words or not at:
+        return False
+    for m in re.finditer(re.escape(at), sq):
+        near = sq[max(0, m.start() - 300): m.end() + 300]
+        if any(re.search(rf"\b{re.escape(w)}", near) for w in words):
+            return True
+    return False
+
+
 def _to_tier(row: dict) -> Optional[dict]:
     import money
     label = re.sub(r"\s+", " ", str(row.get("label") or "")).strip(" ·")
@@ -463,7 +501,8 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
         why = (answer or {}).get("status") or "no answer"
         return GateResult("nothing", notes=[f"haiku: {why}: {redact(str((answer or {}).get('reason') or ''))[:200]}"])
     from evidence import CapturedPage
-    pages: Dict[str, CapturedPage] = {}
+    own_host = _host(ev.get("source_url") or "")
+    pages: Dict[str, Optional[List[CapturedPage]]] = {}
     rows, cand = [], []
     for raw in answer.get("tiers") or []:
         if not isinstance(raw, dict):
@@ -475,14 +514,27 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
         k = _key(url)
         if url and k not in pages:
             f, html, text, err = browser.open(url)
-            pages[k] = CapturedPage(url=f or url, text=text, html=html) if not err else None
-        page = pages.get(k)
+            if err:
+                pages[k] = None
+            else:
+                # a page Haiku cites on the event page's own site counts like a page the source's pricing map names
+                # (strong evidence, a grid price may take its category from its column header); any other site still
+                # has to name the event (scraper._captured_corpus -> discovery.page_identity)
+                mine = bool(own_host) and _host(f or url) == own_host
+                pages[k] = [CapturedPage(url=f or url, text=text, html=html, map_page=mine)]
+                hidden = rows_text(html)
+                if hidden and loose(hidden) != loose(text):
+                    pages[k].append(CapturedPage(url=f or url, text=hidden, html=html, map_page=mine))
+        got = pages.get(k)
         lq, la = loose(row["quote"]), loose(str(row.get("amount_text") or ""))
-        if page is None:
+        whole = "\n".join(p.text for p in got or [])
+        if got is None:
             row["check"] = "page not readable here"
-        elif not lq or lq not in loose(page.text):
+        elif not la or la not in loose(whole):
+            row["check"] = "amount not on page"
+        elif not (lq and lq in loose(whole)) and not _label_near_amount(row["label"], row.get("amount_text"), whole):
             row["check"] = "quote not on page"
-        elif not la or la not in lq:
+        elif lq and la not in lq and lq in loose(whole):
             row["check"] = "amount not in quote"
         elif row.get("range"):
             row["check"] = "price range (not a single ticket price)"
@@ -511,7 +563,7 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
     # the live data contract on what is left, with the re-fetched pages as its evidence
     kept: List[dict] = []
     if cand:
-        verdict, why = _contract(ev, [t for _, t in cand], [p for p in pages.values() if p is not None], other_titles)
+        verdict, why = _contract(ev, [t for _, t in cand], [p for ps in pages.values() if ps for p in ps], other_titles)
         if verdict is None:
             res.notes.append(f"contract check failed: {why}")
             unproven.extend(r for r, _ in cand)
@@ -535,9 +587,6 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
                 if code not in _NON_TICKET_CODES:
                     unproven.append(r)
     res.tiers = kept
-    if answer.get("complete") is not True:
-        res.notes.append("haiku says the list may be incomplete")
-        return res
     if unproven:
         res.notes.append(f"{len(unproven)} price(s) not proven on their page")
         return res
@@ -551,11 +600,17 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
         if a_rules != a_new:
             res.notes.append("disagrees with a complete free read")
             return res
-    if not stored:
-        res.decision = "would_save"
-        return res
     if a_new == a_old:
         res.decision = "same"
+        return res
+    if answer.get("complete") is not True:
+        # Haiku is unsure the list is whole (often only because a booking page would not open). Every price it gave is
+        # proven, so it may fill an empty event, or add to the stored set - never drop a stored price on its word
+        res.notes.append("haiku says the list may be incomplete")
+        if stored and not all((a_new or Counter())[k] >= n for k, n in (a_old or Counter()).items()):
+            return res
+    if not stored:
+        res.decision = "would_save"
         return res
     if len(a_new or {}) < len(a_old or {}):
         res.notes.append("fewer different amounts than stored")

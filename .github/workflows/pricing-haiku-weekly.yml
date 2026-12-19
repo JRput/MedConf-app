@@ -57,6 +57,7 @@ jobs:
           EXTRA=""
           if [ "$MODE" = "sample" ]; then EXTRA="--per-reason ${ARG%%,*} --per-source ${ARG##*,}"; fi
           if [ "$MODE" = "ids" ]; then EXTRA="--ids $ARG"; fi
+          if [ "$MODE" = "regate" ]; then EXTRA="--regate $(sed -n 3p tools/haiku_pricing/RUN | tr -dc 'A-Za-z0-9_./-')"; fi
           timeout 165m python -m tools.haiku_pricing_run --out $OUT $EXTRA 2>&1 | tee $OUT/log.txt
 
       - name: Commit results to this branch
