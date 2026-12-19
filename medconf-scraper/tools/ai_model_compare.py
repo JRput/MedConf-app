@@ -310,7 +310,7 @@ def main() -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--runs", type=int, default=2)
     ap.add_argument("--out", default=str(ROOT / "reports" / "ai_compare"))
-    ap.add_argument("--mode", default="text", choices=("text", "pictures", "synthetic"))
+    ap.add_argument("--mode", default="text", choices=("text", "pictures", "synthetic", "round4", "esp"))
     a = ap.parse_args()
 
     if not os.environ.get("ANTHROPIC_API_KEY"):
@@ -324,6 +324,10 @@ def main() -> int:
         return pictures_main(a)
     if a.mode == "synthetic":
         return synthetic_main(a)
+    if a.mode == "round4":
+        return round4_main(a)
+    if a.mode == "esp":
+        return esp_check(a)
 
     only = {int(x) for x in a.only.split(",") if x.strip()}
     tests = [t for t in TEST_SET if not only or t["id"] in only]
@@ -603,6 +607,258 @@ def synthetic_main(a) -> int:
         res.append(rec)
     (d / "synthetic.json").write_text(json.dumps({"results": res, "calls": [c for c in METER.calls
                                                                               if c["step"] == "synthetic"]}, indent=1))
+    return 0
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# ROUND 4 (owner 19 Dec): where NVIDIA fails in the nightly run (ESMO, EANM, the dry run's failed picture reads), mapped
+# outside booking pages, and fee PDFs. Each event goes through the REAL pricing step (read_prices with the source's map,
+# AI + pictures allowed) once per model per run: the result is what MedConf would store with that model. Pages are
+# fetched once and replayed to both models (identical input). Saving is never called.
+# ---------------------------------------------------------------------------------------------------------------------
+R4_PICTURE_NAMES = [
+    "BAD Annual Meeting 2027", "RCOG Careers Day", "UEG Week 2028", "Residents Day with BAAPS Council 2027",
+    "Foundation for CCT: Non-Surgical Residents Day", "Using AI in Your Aesthetic Practice",
+    "Supporting Women with Eating Disorders and Pregnan", "ACPRC Respiratory Support Worker Study Day", "Glasgow 2027",
+    "KSUOG Precongress course on Advanced Fetal US", "AAOS 2027 Annual Meeting", "4th World Congress on Rare Skin Diseases",
+    "Virtual Town Hall Meeting with Dr Sheuli Porkess", "FPM Annual Conference 2026", "Festive FPM Gathering 2026",
+    "UEG Week 2026", "Breast Surgery as Day Surgery - BADS Conference", "ICOPLAST Webinar - Global Perspectives in Sarcoma",
+    "FDA Medical Device User Fee Reauthorization", "40th Annual Meeting of the International Society o",
+    "FUSIC/FAMUS Course, 8 & 9 April 2027, Doncaster", "16th Ultrasound in Acute Care, 29 & 30 April 2027",
+    "23rd Annual Critical Care Symposium, 29 & 30 April", "Level 1 Echocardiography, 5 December 2026, Peterbo",
+    "Enabling Patient-Centred Sampling: Total Laborator",
+]
+# outside booking pages (15 Dec survey hosts) for sources whose own map has no booking step
+R4_OUTSIDE = {44: ("eventbrite.co.uk",), 84: ("eventbrite.co.uk",), 125: ("healthcareconferencesuk.co.uk", "courses.bpna.org.uk"),
+              26: ("eventbrite.co.uk",), 68: ("compleathub.co.uk",), 116: ("bssh.eventsair.com", "bookwhen.com")}
+R4_MAPPED_OUTSIDE = (74, 66, 35, 81)       # maps that already follow booking links (pricing_maps_test.py)
+
+
+def _money_lines(text: str, limit: int = 60) -> List[str]:
+    import money
+    lines = text.split("\n")
+    out = []
+    for i, ln in enumerate(lines):
+        if money.find_amounts(ln) or re.search(r"(?i)\bfree\b|no charge", ln):
+            ctx = (lines[i - 1][:120] + " | ") if i else ""
+            out.append((ctx + ln)[:300])
+        if len(out) >= limit:
+            break
+    return out
+
+
+def round4_main(a) -> int:
+    import dataclasses
+    import httpx
+    import llm_client  # noqa: F401
+    from supabase import create_client
+    from playwright.sync_api import sync_playwright
+    import evidence
+    from extractors import pricing_step as P
+    from extractors.pricing_maps import map_for
+    from extractors.pricing_maps_test import _BOOK, _IGNORE
+    from extractors.pricing_map import PricingMap
+    from remediator.pdf_text import find_fee_documents, pdf_to_text
+
+    sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
+    cols = "id,source_id,conference_name,start_date,end_date,source_url,archived"
+
+    def pick(src, n, unpriced_only=False):
+        rows = sb.table("conferences").select(cols).eq("source_id", src).eq("archived", False) \
+            .gte("start_date", time.strftime("%Y-%m-%d")).order("start_date").limit(60).execute().data or []
+        if unpriced_only:
+            ids = [r["id"] for r in rows]
+            priced = {t["conference_id"] for t in (sb.table("pricing_tiers").select("conference_id").in_("conference_id", ids)
+                                                   .execute().data or [])} if ids else set()
+            rows = [r for r in rows if r["id"] not in priced]
+        return rows[:n]
+
+    events: List[dict] = []
+    for r in pick(17, 12, True):
+        events.append(dict(r, group="ESMO (unread nightly)"))
+    for r in pick(51, 12, True):
+        events.append(dict(r, group="EANM (unread nightly)"))
+    for nm in R4_PICTURE_NAMES:
+        got = sb.table("conferences").select(cols).eq("archived", False).ilike("conference_name", f"%{nm}%") \
+            .limit(1).execute().data or []
+        events += [dict(g, group="failed picture read (dry run)") for g in got]
+    for src in R4_MAPPED_OUTSIDE:
+        events += [dict(r, group="mapped outside booking page") for r in pick(src, 3)]
+    for src in R4_OUTSIDE:
+        events += [dict(r, group="outside booking page (survey host)") for r in pick(src, 2)]
+    seen_ids, uniq = set(), []
+    for e in events:
+        if e["id"] not in seen_ids:
+            seen_ids.add(e["id"])
+            uniq.append(e)
+    events = uniq
+    ids = [e["id"] for e in events]
+    stored: Dict[int, list] = {}
+    for i in range(0, len(ids), 80):
+        for t in sb.table("pricing_tiers").select("conference_id,tier_label,price_gbp,currency") \
+                .in_("conference_id", ids[i:i + 80]).execute().data or []:
+            stored.setdefault(t["conference_id"], []).append(f"{t['tier_label']} = {t['price_gbp']:g} {t['currency']}")
+    print(f"round 4: {len(events)} events")
+
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    results, pdfs_done, t_all = [], 0, time.monotonic()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page()
+        live_render = P.browser_render(page)
+        for ev in events:
+            src = ev["source_id"]
+            pmap = map_for(src)
+            if pmap is None:
+                continue
+            if src in R4_OUTSIDE:
+                pmap = PricingMap(location="page", layout="table", ignore=_IGNORE, ai=True, images=True,
+                                  booking_link_texts=_BOOK, booking_hosts=R4_OUTSIDE[src], booking_render=True)
+            else:
+                pmap = dataclasses.replace(pmap, ai=True, images=True)
+            url = ev["source_url"]
+            print(f"[{ev['id']}] {ev['group']}: {ev['conference_name'][:60]} -> {url}")
+            html = _render(page, url) if url else None
+            rec = {"id": ev["id"], "source_id": src, "group": ev["group"], "name": ev["conference_name"], "url": url,
+                   "stored": stored.get(ev["id"], []), "reads": [], "pages": {}, "pdfs": []}
+            if not html:
+                rec["skipped"] = "event page could not be opened"
+                results.append(rec)
+                continue
+            cache: Dict[str, Any] = {}
+
+            def fetch(u):
+                if ("f", u) not in cache:
+                    cache[("f", u)] = P._default_fetch(u)
+                got = cache[("f", u)]
+                if isinstance(got, tuple):
+                    rec["pages"].setdefault(got[0], _money_lines(evidence.text_from_html(got[1])))
+                return got
+
+            def render(u):
+                if ("r", u) not in cache:
+                    cache[("r", u)] = live_render(u)
+                got = cache[("r", u)]
+                if isinstance(got, tuple):
+                    rec["pages"].setdefault(got[0], _money_lines(evidence.text_from_html(got[1])))
+                return got
+
+            rec["pages"][url] = _money_lines(evidence.text_from_html(html))
+            evmeta = {"conference_name": ev["conference_name"], "start_date": ev["start_date"], "end_date": ev.get("end_date")}
+            for run in range(1, a.runs + 1):
+                for model in ("nvidia", "haiku"):
+                    _use_model(model)
+                    CURRENT.update(event=ev["id"], model=model, run=run, step="pipeline")
+                    k, t0 = len(METER.calls), time.monotonic()
+                    res = P.read_prices(pmap, html, url, fetch=fetch, event=evmeta, render=render)
+                    calls = METER.calls[k:]
+                    rec["reads"].append({
+                        "model": model, "run": run, "seconds": round(time.monotonic() - t0, 2),
+                        "tiers": [f"{t['tier_label']} = {t['price_gbp']:g} {t['currency']}"
+                                  + (" [AI]" if t.get("_from_ai") else "") + (" [picture]" if t.get("_from_image") else "")
+                                  for t in res.tiers],
+                        "complete": res.complete, "refused": res.refused, "notes": res.notes[-4:],
+                        "ai_calls": len(calls), "errors": [c["error"] for c in calls if c.get("error")][:3]})
+                    print(f"   {model:6} run {run}: {len(res.tiers)} prices, {len(calls)} AI calls, "
+                          f"{[c['error'][:40] for c in calls if c.get('error')][:1]}")
+            # fee PDFs linked from the event page or the pages the step opened
+            if pdfs_done < 10:
+                docs = []
+                for pu, ph in [(url, html)] + [(v[0], v[1]) for k2, v in cache.items() if isinstance(v, tuple)]:
+                    for du, label in find_fee_documents(ph, pu, limit=2):
+                        if du.lower().split("?")[0].endswith(".pdf") and du not in [d for d, _ in docs]:
+                            docs.append((du, label))
+                for du, label in docs[:2]:
+                    try:
+                        r = httpx.get(du, timeout=30, follow_redirects=True)
+                        data = r.content if r.status_code == 200 and r.content[:4] == b"%PDF" and len(r.content) < 8_000_000 else None
+                    except Exception:  # noqa: BLE001
+                        data = None
+                    if not data:
+                        continue
+                    pdfs_done += 1
+                    ptext = pdf_to_text(data)
+                    part = "<pre>" + __import__("html").escape(ptext[:15_000]).replace("\n", "<br>") + "</pre>"
+                    prec = {"url": du, "label": label, "money_lines": _money_lines(ptext, 40), "reads": []}
+                    for run in range(1, a.runs + 1):
+                        for model in ("nvidia-text", "haiku-text", "haiku-reads-pdf"):
+                            _use_model("haiku" if model.startswith("haiku") else "nvidia")
+                            CURRENT.update(event=f"{ev['id']}:pdf", model=model, run=run, step="pdf")
+                            k, t0 = len(METER.calls), time.monotonic()
+                            res = P.PriceRead(location="pdf", event=evmeta)
+                            call = None
+                            if model == "haiku-reads-pdf":
+                                b64 = base64.b64encode(data).decode()
+
+                                def call(prompt, b64=b64):
+                                    t1 = time.monotonic()
+                                    r2 = _HAIKU._client.messages.create(
+                                        model=HAIKU, max_tokens=8000, output_config={"effort": "low"},
+                                        messages=[{"role": "user", "content": [
+                                            {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": b64}},
+                                            {"type": "text", "text": prompt}]}])
+                                    METER.add(**CURRENT, served_by=HAIKU, seconds=round(time.monotonic() - t1, 2),
+                                              tokens_in=r2.usage.input_tokens or 0, tokens_out=r2.usage.output_tokens or 0, error=None)
+                                    return "".join(b.text for b in r2.content if getattr(b, "type", "") == "text")
+                            try:
+                                kept = P._ai_tiers(part, PricingMap(location="page", ai=True), res, ai_call=call)
+                            except Exception as e:  # noqa: BLE001
+                                kept = []
+                                res.notes.append(f"{type(e).__name__}")
+                            prec["reads"].append({"model": model, "run": run, "seconds": round(time.monotonic() - t0, 2),
+                                                  "tiers": [f"{t['tier_label']} = {t['price_gbp']:g} {t['currency']}" for t in kept],
+                                                  "notes": res.notes[-2:],
+                                                  "errors": [c["error"] for c in METER.calls[k:] if c.get("error")][:2]})
+                    rec["pdfs"].append(prec)
+                    print(f"   pdf {du[:80]}: " + "; ".join(f"{x['model']} {len(x['tiers'])}" for x in prec["reads"]))
+            results.append(rec)
+            (out / "round4.json").write_text(json.dumps({"generated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
+                                                         "total_seconds": round(time.monotonic() - t_all, 1),
+                                                         "events": results, "calls": METER.calls}, indent=1, default=str))
+        browser.close()
+    return 0
+
+
+def esp_check(a) -> int:
+    """ESP 4328: Haiku's raw answer with today's instructions, and with one extra line (a ticket that includes a
+    dinner is still a ticket). Report only."""
+    from playwright.sync_api import sync_playwright
+    from extractors import pricing_step as P
+    from extractors.pricing_map import PricingMap
+    rows, _ = _read_db([4328, 4330])
+    base = P._AI_PROMPT
+    extra = base.replace("- If the page shows no ticket prices",
+                         "- A ticket whose price includes a dinner or lunch is still a ticket: list it.\n- If the page shows no ticket prices")
+    out = []
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        pg = b.new_page()
+        for cid, ev in rows.items():
+            url = next((t.get("evidence_url") for t in ev["tiers"] if t.get("evidence_url")), None) or ev["source_url"]
+            html = _render(pg, url)
+            if not html:
+                continue
+            part = _window(html)
+            for variant, prompt in (("today's instructions", base), ("plus the dinner line", extra)):
+                P._AI_PROMPT = prompt
+                for model in ("nvidia", "haiku"):
+                    _use_model(model)
+                    CURRENT.update(event=cid, model=model, run=1, step="esp")
+                    raw = {}
+
+                    def call(pr, raw=raw):
+                        raw["t"] = P._ai_call(pr)
+                        return raw["t"]
+                    res = P.PriceRead(location="page", event={"conference_name": ev["conference_name"]})
+                    kept = P._ai_tiers(part, PricingMap(location="page", ai=True, default_currency="EUR"), res, ai_call=call)
+                    out.append({"id": cid, "variant": variant, "model": model, "raw_reply": (raw.get("t") or "")[:3000],
+                                "kept": [f"{t['tier_label']} = {t['price_gbp']:g} {t['currency']}" for t in kept],
+                                "notes": res.notes})
+                    print(cid, variant, model, len(kept))
+            P._AI_PROMPT = base
+        b.close()
+    (Path(a.out) / "esp_check.json").write_text(json.dumps(out, indent=1))
     return 0
 
 

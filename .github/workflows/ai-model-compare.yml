@@ -21,7 +21,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 175
     steps:
       - uses: actions/checkout@v4
 
@@ -58,7 +58,9 @@ jobs:
           KIMI_BASE_URL: https://integrate.api.nvidia.com/v1
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.CLAUDE_API_KEY }}
         run: |
-          timeout 30m python -m tools.ai_model_compare --mode synthetic --runs 2 --out reports/ai_compare/round3 2>&1 | tee reports/ai_compare/round3/log.txt
+          mkdir -p reports/ai_compare/round4
+          timeout 10m python -m tools.ai_model_compare --mode esp --out reports/ai_compare/round4 2>&1 | tee reports/ai_compare/round4/esp_log.txt
+          timeout 140m python -m tools.ai_model_compare --mode round4 --runs 2 --out reports/ai_compare/round4 2>&1 | tee reports/ai_compare/round4/log.txt
 
       - name: Commit results to this branch
         if: always()
@@ -66,7 +68,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           # the log can echo page text only; scrub anything that looks like a key, just in case
-          sed -i -E 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g; s/nvapi-[A-Za-z0-9_-]+/[redacted]/g' medconf-scraper/reports/ai_compare/*.* medconf-scraper/reports/ai_compare/round2/*.* medconf-scraper/reports/ai_compare/round3/*.txt || true
+          sed -i -E 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g; s/nvapi-[A-Za-z0-9_-]+/[redacted]/g' medconf-scraper/reports/ai_compare/*.* medconf-scraper/reports/ai_compare/round2/*.* medconf-scraper/reports/ai_compare/round3/*.txt medconf-scraper/reports/ai_compare/round4/*.* || true
           git add medconf-scraper/reports/ai_compare
           git commit -m "AI model compare: results (run ${{ github.run_id }})" || exit 0
           git push origin HEAD:${{ github.ref_name }}
