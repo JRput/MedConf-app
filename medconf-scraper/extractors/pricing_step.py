@@ -834,6 +834,9 @@ def _vat_inclusive(amount_text: str, page: str) -> Tuple[str, str, int]:
 _SENTENCE_RX = re.compile(r"(?i)[.!?;](?:\s|$)|\b(?:must|please|should|will|can|may|include|including|required)\b")
 
 
+_EMPTY_PARTS = frozenset({"null", "none", "n/a", "undefined", "nan", "-"})
+
+
 def _ai_tidy(tiers: List[dict]) -> Tuple[List[dict], int]:
     """AI labels as a reader expects them: a label part that is a sentence ("Applicants must include a copy of student
     ID") is dropped (no part left: the price is dropped), and a price whose label parts are all inside a longer label
@@ -841,7 +844,9 @@ def _ai_tidy(tiers: List[dict]) -> Tuple[List[dict], int]:
     clean = []
     for t in tiers:
         parts = [p.strip() for p in str(t.get("tier_label") or "").split("·")]
-        parts = [p for p in parts if p and len(p.split()) <= 8 and not _SENTENCE_RX.search(p)]
+        # round 2: a model's empty field written out ("HIS Members · null", HIS 4185 / SBNS 3943) is not a label part
+        parts = [p for p in parts if p and p.lower() not in _EMPTY_PARTS and len(p.split()) <= 8
+                 and not _SENTENCE_RX.search(p)]
         if parts:
             clean.append(dict(t, tier_label=" · ".join(parts)))
     out, removed = [], len(tiers) - len(clean)
@@ -1027,6 +1032,9 @@ def _timeframe_first(label: str) -> str:
     return " · ".join(parts)
 
 
+_INCLUDES_RX = re.compile(r"\((?:includ(?:es|ing)|incl\.?|with)\b[^)]*\)")
+
+
 def _finish(tiers: List[dict], pmap: PricingMap, url: str, identity: str) -> List[dict]:
     out, seen = [], set()
     ignore = [w.lower() for w in pmap.ignore]
@@ -1034,7 +1042,9 @@ def _finish(tiers: List[dict], pmap: PricingMap, url: str, identity: str) -> Lis
         if not isinstance(t, dict):
             continue
         label = str(t.get("tier_label") or "")
-        if any(w in label.lower() for w in ignore):
+        # round 2: what a ticket INCLUDES is not what it is ("Nonmember (includes 1 Year Regular Membership)", ARVO
+        # 2053, was dropped by the 'membership' ignore word): an "(includes …)" bracket is not matched against ignore
+        if any(w in _INCLUDES_RX.sub(" ", label.lower()) for w in ignore):
             continue
         if pmap.timeframe_first:
             label = _timeframe_first(label)

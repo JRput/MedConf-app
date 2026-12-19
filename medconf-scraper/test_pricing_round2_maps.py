@@ -177,3 +177,19 @@ def test_fee_link_hop_is_off_for_maps_without_fee_link_texts():
     res = read_prices(m, IFOS_EVENT, "https://ifosworld.org/event/chole-2027/",
                       fetch=lambda u: pages.get(u, NOT_FOUND), event=CHOLE_EVENT)
     assert not res.complete and res.tiers == []
+
+
+def test_ai_label_parts_written_as_null_are_dropped():
+    tiers = [{"tier_label": "Registration and Fees · HIS Members · null", "price_gbp": 125.0, "currency": "GBP"},
+             {"tier_label": "Non-members · None", "price_gbp": 225.0, "currency": "GBP"}]
+    out, _ = P._ai_tidy(tiers)
+    assert [t["tier_label"] for t in out] == ["Registration and Fees · HIS Members", "Non-members"]
+
+
+def test_a_ticket_that_includes_membership_is_not_an_ignored_membership_row():
+    m = PricingMap(location="page", layout="table", ignore=("membership",))
+    out = P._finish([
+        {"tier_label": "Registration · Nonmember (includes 1 Year Regular Membership) · Late", "price_gbp": 900.0,
+         "currency": "USD"},
+        {"tier_label": "Annual membership", "price_gbp": 90.0, "currency": "USD"}], m, "https://x.example/", "own_page")
+    assert [t["price_gbp"] for t in out] == [900.0]
