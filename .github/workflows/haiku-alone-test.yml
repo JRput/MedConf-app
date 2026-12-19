@@ -1,0 +1,60 @@
+name: Haiku-alone price test (read-only)
+
+# Rai 19 Dec 2026 ("ok proceed"). Lives ONLY on the test branch claude/haiku-alone-test and is never merged.
+# READ-ONLY: reads events and stored prices from the database, lets Claude Haiku 5.5 find each event's prices on the
+# web itself, and commits the results (prices, page addresses, copied lines, cost) back to this branch. Nothing is
+# written to MedConf and no switch changes. The script stops itself at $4.50 (tools/haiku_alone_test.py).
+on:
+  push:
+    branches: [claude/haiku-alone-test]
+    paths:
+      - medconf-scraper/tools/haiku_alone/RUN
+
+concurrency:
+  group: haiku-alone-test
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Haiku alone (read-only)
+        working-directory: medconf-scraper
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.CLAUDE_API_KEY }}
+        run: |
+          MODE=$(head -1 tools/haiku_alone/RUN | tr -dc 'a-z')
+          mkdir -p reports/haiku_alone
+          timeout 160m python -m tools.haiku_alone_test --mode "$MODE" --out reports/haiku_alone 2>&1 | tee reports/haiku_alone/${MODE}_log.txt
+
+      - name: Commit results to this branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          sed -i -E 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' medconf-scraper/reports/haiku_alone/* || true
+          git add medconf-scraper/reports/haiku_alone
+          git commit -m "Haiku-alone test: results (run ${{ github.run_id }})" || exit 0
+          for i in 1 2 3 4; do git pull --rebase -q origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }} && break; sleep 5; done

@@ -1,0 +1,876 @@
+{
+ "note": "Haiku-alone test events (19 Dec 2026). problem = the 77 wrong/missed events from the Mac's whole-source spot checks (reports/pricing_pilot/dryrun_round2/SPOTCHECKS.md on pricing/dryrun-results); worse_unclear = round-2 worse/unclear; 20 controls are picked at run time (priced, not listed wrong/unclear, same 22 sources).",
+ "events": [
+  {
+   "id": 395,
+   "source_id": 1,
+   "source": "RCGP Events (1)",
+   "event": "Learn to paint webinar - step by step! [395]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: free for all RCGP members"
+  },
+  {
+   "id": 3487,
+   "source_id": 1,
+   "source": "RCGP Events (1)",
+   "event": "Beyond the Front Door: Exploring the Home of the RCGP [3487]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "page: \"Cost Members Free*\" with a refundable £10 deposit; nothing stored"
+  },
+  {
+   "id": 4513,
+   "source_id": 1,
+   "source": "RCGP Events (1)",
+   "event": "Dorchester Sculpture Park Visit [4513]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: members free (£10 no-show deposit), £15 for guests"
+  },
+  {
+   "id": 4602,
+   "source_id": 1,
+   "source": "RCGP Events (1)",
+   "event": "Severn Learn and Connect Conference 2027 [4602]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: free to RCGP members, £15 attendance deposit"
+  },
+  {
+   "id": 5975,
+   "source_id": 1,
+   "source": "RCGP Events (1)",
+   "event": "Online / Scottish practice staff - Care navigation at reception [5975]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: £45.00 all tickets"
+  },
+  {
+   "id": 5978,
+   "source_id": 1,
+   "source": "RCGP Events (1)",
+   "event": "Online / Scottish practice staff - Data protection, confidentiality, G [5978]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: £45.00 all tickets"
+  },
+  {
+   "id": 5980,
+   "source_id": 1,
+   "source": "RCGP Events (1)",
+   "event": "Online / Scottish practice staff - Medical terminology for non-medical [5980]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: £45.00 all tickets"
+  },
+  {
+   "id": 6005,
+   "source_id": 1,
+   "source": "RCGP Events (1)",
+   "event": "Severn sustainability and wellbeing day 2027 [6005]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: free to members (£15 deposit), £50 inc VAT non-members"
+  },
+  {
+   "id": 6026,
+   "source_id": 1,
+   "source": "RCGP Events (1)",
+   "event": "Severn GP Registrar Careers Fair 2027 [6026]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: members £15, non-members £100"
+  },
+  {
+   "id": 6073,
+   "source_id": 1,
+   "source": "RCGP Events (1)",
+   "event": "RCGP North Wales Faculty First5 Support Group Meeting - March 2027 [6073]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: free for RCGP First5 members"
+  },
+  {
+   "id": 6097,
+   "source_id": 1,
+   "source": "RCGP Events (1)",
+   "event": "Yorkshire CPD day - Bradford [6097]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: members £30 refundable deposit, non-members £30"
+  },
+  {
+   "id": 1563,
+   "source_id": 9,
+   "source": "Royal College of Obstetricians and Gynaecologists (9)",
+   "event": "RCOG Assisted Birth Simulation Training (ROBuST) [1563]",
+   "stored_note": "MRCOG Part 3: Upcoming dates and fees · UK and Rep: GBP 620.00; MRCOG Part 3: Upcoming dates and fees · Band A: GBP 994.00; MRCOG Part 3: Upcoming dates and fees · Band B: GBP 927.00; MRCOG Part 3: Upcoming dates and fees · Band C: GBP 680.00",
+   "group": "problem",
+   "truth_note": "\"MRCOG Part 3: Upcoming dates…\" exam fees stored as course prices"
+  },
+  {
+   "id": 1577,
+   "source_id": 9,
+   "source": "Royal College of Obstetricians and Gynaecologists (9)",
+   "event": "RCOG Basic Practical Skills Course [1577]",
+   "stored_note": "MRCOG Part 3: Upcoming dates and fees · UK and Rep: GBP 620.00; MRCOG Part 3: Upcoming dates and fees · Band A: GBP 994.00; MRCOG Part 3: Upcoming dates and fees · Band B: GBP 927.00; MRCOG Part 3: Upcoming dates and fees · Band C: GBP 680.00",
+   "group": "problem",
+   "truth_note": "\"MRCOG Part 3: Upcoming dates…\" exam fees stored as course prices"
+  },
+  {
+   "id": 4245,
+   "source_id": 9,
+   "source": "Royal College of Obstetricians and Gynaecologists (9)",
+   "event": "RCOG Careers Day [4245]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: \"free to attend\""
+  },
+  {
+   "id": 5990,
+   "source_id": 9,
+   "source": "Royal College of Obstetricians and Gynaecologists (9)",
+   "event": "RCOG Basic Practical Skills Course [5990]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "page: early bird £515, standard £572; nothing stored"
+  },
+  {
+   "id": 6061,
+   "source_id": 9,
+   "source": "Royal College of Obstetricians and Gynaecologists (9)",
+   "event": "RCOG Basic Practical Skills Course [6061]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "page: early bird £515, standard £572; nothing stored"
+  },
+  {
+   "id": 6032,
+   "source_id": 12,
+   "source": "Royal College of Radiologists (Events Portal) (12)",
+   "event": "BSTI Session 1 - CXR interpretation [6032]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "page: \"free of charge for members and non-members\"; nothing stored"
+  },
+  {
+   "id": 1358,
+   "source_id": 25,
+   "source": "Royal College of Physicians and Surgeons of Glasgow (25)",
+   "event": "Let's Talk Travel Health Webinars [1358]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "page: webinar series \"free to attend\"; nothing stored"
+  },
+  {
+   "id": 2359,
+   "source_id": 52,
+   "source": "SCCM Conference Calendar (52)",
+   "event": "Airway and Mechanical Ventilation Management [2359]",
+   "stored_note": "Price: USD 920.00",
+   "group": "problem",
+   "truth_note": "stored single \"Price $920\"; page shows course rates $1,300 / $1,825 / $990"
+  },
+  {
+   "id": 2361,
+   "source_id": 52,
+   "source": "SCCM Conference Calendar (52)",
+   "event": "Critical Care Ultrasound: Adult [2361]",
+   "stored_note": "Price: USD 920.00",
+   "group": "problem",
+   "truth_note": "stored single \"Price $920\"; page shows course rates $1,300 / $1,825 / $990"
+  },
+  {
+   "id": 2367,
+   "source_id": 52,
+   "source": "SCCM Conference Calendar (52)",
+   "event": "Airway and Mechanical Ventilation Management [2367]",
+   "stored_note": "Price: USD 920.00",
+   "group": "problem",
+   "truth_note": "stored single \"Price $920\", not on the page"
+  },
+  {
+   "id": 2414,
+   "source_id": 52,
+   "source": "SCCM Conference Calendar (52)",
+   "event": "2027 Critical Care Congress [2414]",
+   "stored_note": "Price: USD 920.00; Price: USD 460.00",
+   "group": "problem",
+   "truth_note": "single \"Price $920 / $460\", not on the congress page (same $920 stored on other SCCM courses)"
+  },
+  {
+   "id": 3851,
+   "source_id": 52,
+   "source": "SCCM Conference Calendar (52)",
+   "event": "Critical Care Ultrasound: Adult [3851]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: rates $1,300 / $1,825"
+  },
+  {
+   "id": 4390,
+   "source_id": 52,
+   "source": "SCCM Conference Calendar (52)",
+   "event": "ICU Liberation-Geisinger Medical Center [4390]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: \"Cost: $250.00\""
+  },
+  {
+   "id": 4572,
+   "source_id": 52,
+   "source": "SCCM Conference Calendar (52)",
+   "event": "ICU Liberation-Geisinger Medical Center [4572]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: \"Cost: $250.00\""
+  },
+  {
+   "id": 4669,
+   "source_id": 52,
+   "source": "SCCM Conference Calendar (52)",
+   "event": "FCCS: Pediatrics-Seattle Children's Hospital [4669]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: $450 (+$13.75 fee)"
+  },
+  {
+   "id": 4672,
+   "source_id": 52,
+   "source": "SCCM Conference Calendar (52)",
+   "event": "FCCS: Crisis Management-Geisinger Medical Center [4672]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: \"Cost: $200.00\""
+  },
+  {
+   "id": 4673,
+   "source_id": 52,
+   "source": "SCCM Conference Calendar (52)",
+   "event": "ICU Liberation-Geisinger Medical Center [4673]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: \"Cost: $250.00\""
+  },
+  {
+   "id": 3658,
+   "source_id": 59,
+   "source": "ACEP Event Calendar (59)",
+   "event": "11th International Conference on Pediatric Emergency Medicine [3658]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: conference fee $100"
+  },
+  {
+   "id": 3909,
+   "source_id": 59,
+   "source": "ACEP Event Calendar (59)",
+   "event": "Emergency Procedures One-Day Course 2027 [3909]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: starting at $1,545 / $2,845"
+  },
+  {
+   "id": 3911,
+   "source_id": 59,
+   "source": "ACEP Event Calendar (59)",
+   "event": "Emergency Procedures Two-Day Course 2027 [3911]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: starting at $1,545 / $2,845"
+  },
+  {
+   "id": 3912,
+   "source_id": 59,
+   "source": "ACEP Event Calendar (59)",
+   "event": "Emergency Procedures One-Day Course 2027 [3912]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: starting at $1,545 / $2,845"
+  },
+  {
+   "id": 3913,
+   "source_id": 59,
+   "source": "ACEP Event Calendar (59)",
+   "event": "Emergency Procedures Two-Day Course 2027 [3913]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: starting at $1,545 / $2,845"
+  },
+  {
+   "id": 3918,
+   "source_id": 59,
+   "source": "ACEP Event Calendar (59)",
+   "event": "Emergency Procedures One-Day Course 2027 [3918]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: starting at $1,545 / $2,845"
+  },
+  {
+   "id": 3924,
+   "source_id": 59,
+   "source": "ACEP Event Calendar (59)",
+   "event": "Emergency Procedures One-Day Course 2027 [3924]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: starting at $1,545 / $2,845"
+  },
+  {
+   "id": 3925,
+   "source_id": 59,
+   "source": "ACEP Event Calendar (59)",
+   "event": "Emergency Procedures Two-Day Course 2027 [3925]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: starting at $1,545 / $2,845"
+  },
+  {
+   "id": 3926,
+   "source_id": 59,
+   "source": "ACEP Event Calendar (59)",
+   "event": "Emergency Procedures One-Day Course 2027 [3926]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: starting at $1,545 / $2,845"
+  },
+  {
+   "id": 4354,
+   "source_id": 59,
+   "source": "ACEP Event Calendar (59)",
+   "event": "The Art of Medicine Conference - 2027 [4354]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "page: General Admission $599, one day $249; nothing stored"
+  },
+  {
+   "id": 2738,
+   "source_id": 65,
+   "source": "EASL Events (65)",
+   "event": "EASL Congress 2027 [2738]",
+   "stored_note": "Onsite Fees · Delegate – EASL Member · Early fees: EUR 407.00; Onsite Fees · Delegate – EASL Member · Standard fe: EUR 605.00; Onsite Fees · Delegate – EASL Member · Live fees: EUR 715.00; Onsite Fees · Trainees & Postdocs, Nurses, Allied : EUR 110.00 …",
+   "group": "problem",
+   "truth_note": "same EASL onsite fee table (€407 / €605 / €715 …) stored on 7 different events, including the 2028 and 2029 congresses"
+  },
+  {
+   "id": 2739,
+   "source_id": 65,
+   "source": "EASL Events (65)",
+   "event": "Challenges in the treatment of hepatocelular carcinoma [2739]",
+   "stored_note": "Onsite Fees · Delegate – EASL Member · Early fees: EUR 407.00; Onsite Fees · Delegate – EASL Member · Standard fe: EUR 605.00; Onsite Fees · Delegate – EASL Member · Live fees: EUR 715.00; Onsite Fees · Trainees & Postdocs, Nurses, Allied : EUR 110.00 …",
+   "group": "problem",
+   "truth_note": "same EASL onsite fee table (€407 / €605 / €715 …) stored on 7 different events, including the 2028 and 2029 congresses"
+  },
+  {
+   "id": 2740,
+   "source_id": 65,
+   "source": "EASL Events (65)",
+   "event": "EASL Bootcamp: bridging the gap between science & medicine in hepatolo [2740]",
+   "stored_note": "Onsite fees · Delegate – EASL Member: EUR 715.00; Onsite fees · Trainees & Postdocs, Nurses, Allied : EUR 220.00; Onsite fees · Delegate, from low-income economies*: EUR 100.00; Onsite fees · Trainees & Postdocs, from low-income: EUR 100.00 …",
+   "group": "problem",
+   "truth_note": "EASL onsite fee rows (€715 / €220) not on this event's page"
+  },
+  {
+   "id": 2741,
+   "source_id": 65,
+   "source": "EASL Events (65)",
+   "event": "10th European Club for Liver Cell Biology Meeting [2741]",
+   "stored_note": "Onsite Fees · Delegate – EASL Member · Early fees: EUR 407.00; Onsite Fees · Delegate – EASL Member · Standard fe: EUR 605.00; Onsite Fees · Delegate – EASL Member · Live fees: EUR 715.00; Onsite Fees · Trainees & Postdocs, Nurses, Allied : EUR 110.00 …",
+   "group": "problem",
+   "truth_note": "same EASL onsite fee table (€407 / €605 / €715 …) stored on 7 different events, including the 2028 and 2029 congresses"
+  },
+  {
+   "id": 2742,
+   "source_id": 65,
+   "source": "EASL Events (65)",
+   "event": "Portal Hypertension [2742]",
+   "stored_note": "Onsite Fees · Delegate – EASL Member · Early fees: EUR 407.00; Onsite Fees · Delegate – EASL Member · Standard fe: EUR 605.00; Onsite Fees · Delegate – EASL Member · Live fees: EUR 715.00; Onsite Fees · Trainees & Postdocs, Nurses, Allied : EUR 110.00 …",
+   "group": "problem",
+   "truth_note": "same EASL onsite fee table (€407 / €605 / €715 …) stored on 7 different events, including the 2028 and 2029 congresses"
+  },
+  {
+   "id": 2743,
+   "source_id": 65,
+   "source": "EASL Events (65)",
+   "event": "EASL Viral HOPE Conference 2027 [2743]",
+   "stored_note": "Onsite Fees · Delegate – EASL Member · Early fees: EUR 407.00; Onsite Fees · Delegate – EASL Member · Standard fe: EUR 605.00; Onsite Fees · Delegate – EASL Member · Live fees: EUR 715.00; Onsite Fees · Trainees & Postdocs, Nurses, Allied : EUR 110.00 …",
+   "group": "problem",
+   "truth_note": "same EASL onsite fee table (€407 / €605 / €715 …) stored on 7 different events, including the 2028 and 2029 congresses"
+  },
+  {
+   "id": 2744,
+   "source_id": 65,
+   "source": "EASL Events (65)",
+   "event": "EASL – AASLD Masterclass 2027 [2744]",
+   "stored_note": "Onsite Fees · Delegate – EASL Member · Early fees: EUR 407.00; Onsite Fees · Delegate – EASL Member · Standard fe: EUR 605.00; Onsite Fees · Delegate – EASL Member · Live fees: EUR 715.00; Onsite Fees · Trainees & Postdocs, Nurses, Allied : EUR 110.00 …",
+   "group": "problem",
+   "truth_note": "same EASL onsite fee table (€407 / €605 / €715 …) stored on 7 different events, including the 2028 and 2029 congresses"
+  },
+  {
+   "id": 2745,
+   "source_id": 65,
+   "source": "EASL Events (65)",
+   "event": "EASL Congress 2028 [2745]",
+   "stored_note": "Onsite Fees · Delegate – EASL Member · Early fees: EUR 407.00; Onsite Fees · Delegate – EASL Member · Standard fe: EUR 605.00; Onsite Fees · Delegate – EASL Member · Live fees: EUR 715.00; Onsite Fees · Trainees & Postdocs, Nurses, Allied : EUR 110.00 …",
+   "group": "problem",
+   "truth_note": "same EASL onsite fee table (€407 / €605 / €715 …) stored on 7 different events, including the 2028 and 2029 congresses"
+  },
+  {
+   "id": 2746,
+   "source_id": 65,
+   "source": "EASL Events (65)",
+   "event": "EASL Congress 2029 [2746]",
+   "stored_note": "Onsite Fees · Delegate – EASL Member · Early fees: EUR 407.00; Onsite Fees · Delegate – EASL Member · Standard fe: EUR 605.00; Onsite Fees · Delegate – EASL Member · Live fees: EUR 715.00; Onsite Fees · Trainees & Postdocs, Nurses, Allied : EUR 110.00 …",
+   "group": "problem",
+   "truth_note": "same EASL onsite fee table (€407 / €605 / €715 …) stored on 7 different events, including the 2028 and 2029 congresses"
+  },
+  {
+   "id": 5982,
+   "source_id": 65,
+   "source": "EASL Events (65)",
+   "event": "Preclinical Models of Vascular Liver Diseases [5982]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "page: \"Participation is free of charge\"; nothing stored"
+  },
+  {
+   "id": 6081,
+   "source_id": 74,
+   "source": "SAM events (74)",
+   "event": "FAMUS Course, 1 February 2027, Manchester [6081]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "page: \"Cost: £350\"; nothing stored"
+  },
+  {
+   "id": 6082,
+   "source_id": 74,
+   "source": "SAM events (74)",
+   "event": "FAMUS Course, 17 March 2027, Edinburgh [6082]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: \"Cost: £200\""
+  },
+  {
+   "id": 6083,
+   "source_id": 74,
+   "source": "SAM events (74)",
+   "event": "FUSIC Heart Course, 13 April 2027, Manchester [6083]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: \"Cost: £350\""
+  },
+  {
+   "id": 2923,
+   "source_id": 77,
+   "source": "Endocrine Society Meetings (77)",
+   "event": "Reimagining Diabetes: From Molecular Mechanisms to Transformative Ther [2923]",
+   "stored_note": "In Person · Early rate: USD 1,145.00; In Person · Student rate: USD 845.00; In Person · Regular rate: USD 1,395.00; Livestream · Student rate: USD 400.00 …",
+   "group": "problem",
+   "truth_note": "stored student $845 / early $1,145; page now shows student $1,095, regular $1,395 (out of date)"
+  },
+  {
+   "id": 2924,
+   "source_id": 77,
+   "source": "Endocrine Society Meetings (77)",
+   "event": "Cardiometabolism and Interorgan Crosstalk: Novel Mechanisms and Therap [2924]",
+   "stored_note": "In Person · Early rate: USD 1,145.00; In Person · Student rate: USD 845.00; In Person · Regular rate: USD 1,395.00; Livestream · Student rate: USD 400.00 …",
+   "group": "problem",
+   "truth_note": "stored student $845 / early $1,145; page now shows student $1,095, regular $1,395 (out of date)"
+  },
+  {
+   "id": 2935,
+   "source_id": 79,
+   "source": "BSCCP Events (79)",
+   "event": "BSCCP 2027 Annual Scientific Meeting [2935]",
+   "stored_note": "The BSCCP will now be charging an accreditation fe: GBP 250.00; Advanced Course: GBP 500.00",
+   "group": "problem",
+   "truth_note": "stored \"The BSCCP will now be charging an accred…\" £250 and \"Advanced Course\" £500: not this meeting's tickets"
+  },
+  {
+   "id": 3061,
+   "source_id": 79,
+   "source": "BSCCP Events (79)",
+   "event": "Basic Cervical Histopathology Virtual Course 2027 [3061]",
+   "stored_note": "The BSCCP will now be charging an accreditation fe: GBP 250.00; Advanced Course: GBP 500.00",
+   "group": "problem",
+   "truth_note": "\"Advanced Course £500\" is another course; accreditation charge row is not a ticket"
+  },
+  {
+   "id": 2957,
+   "source_id": 83,
+   "source": "Interface Aesthetics Courses (83)",
+   "event": "Foundation Botox and Fillers Course for Healthcare Professionals [2957]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "page: \"From £990.00\"; nothing stored"
+  },
+  {
+   "id": 2960,
+   "source_id": 83,
+   "source": "Interface Aesthetics Courses (83)",
+   "event": "Advanced Biostimulators Training [2960]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "page: \"From £1,150.00\"; nothing stored"
+  },
+  {
+   "id": 2961,
+   "source_id": 83,
+   "source": "Interface Aesthetics Courses (83)",
+   "event": "Polynucleotides Masterclass [2961]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: \"From £549.00\""
+  },
+  {
+   "id": 2963,
+   "source_id": 83,
+   "source": "Interface Aesthetics Courses (83)",
+   "event": "Periorbital Rejuvenation Training [2963]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "price missed: page: \"From £1,150.00\""
+  },
+  {
+   "id": 3496,
+   "source_id": 87,
+   "source": "AASLD events (87)",
+   "event": "Senescence in Chronic Liver Disease: Cause and Consequences [3496]",
+   "stored_note": "Courses Cost Member: USD 370.00; Non-Member: USD 570.00; Associate: USD 210.00; Student: USD 120.00",
+   "group": "problem",
+   "truth_note": "same \"Courses Cost\" table (Member $370 …) stored for two different events; not on either page"
+  },
+  {
+   "id": 3497,
+   "source_id": 87,
+   "source": "AASLD events (87)",
+   "event": "Digestive Disease Week® 2027 [3497]",
+   "stored_note": "Courses Cost Member: USD 370.00; Non-Member: USD 570.00; Associate: USD 210.00; Student: USD 120.00",
+   "group": "problem",
+   "truth_note": "same \"Courses Cost\" table (Member $370 …) stored for two different events; not on either page"
+  },
+  {
+   "id": 3026,
+   "source_id": 88,
+   "source": "BESS courses and events (88)",
+   "event": "BESS 2027 Manchester: Annual Scientific Meeting and Instructional Cour [3026]",
+   "stored_note": "Media Package Quantity Price: GBP 400.00; media posts Quantity Price: GBP 75.00",
+   "group": "problem",
+   "truth_note": "stored \"Media Package £400\" and \"media posts £75\" are sponsor items, not tickets"
+  },
+  {
+   "id": 3031,
+   "source_id": 90,
+   "source": "DDW (Digestive Disease Week) (90)",
+   "event": "DDW 2027 [3031]",
+   "stored_note": "AGA/ASGE Member Associate (MA): USD 199.00; AGA/ASGE Member Postdoctoral Fellow (MPD): USD 149.00; AGA/ASGE Member Student (MS): USD 149.00; AGA/ASGE Member Trainee (MT): USD 149.00 …",
+   "group": "problem",
+   "truth_note": "stored $149 / $199 / $598; page shows $252 / $378 / $431 member rates"
+  },
+  {
+   "id": 3020,
+   "source_id": 102,
+   "source": "ViVE (102)",
+   "event": "ViVE 2027 [3020]",
+   "stored_note": "General Attendees · Healthcare Clinicians · Early : USD 1,395.00; General Attendees · Healthcare Clinicians · Standa: USD 1,595.00; General Attendees · Solution Providers & Vendors ·: USD 1,995.00; General Attendees · Solution Providers & Vendors ·: USD 2,995.00 …",
+   "group": "problem",
+   "truth_note": "stored $1,395 / $1,595 / $1,995; page shows clinicians $1,495 / $2,995"
+  },
+  {
+   "id": 3148,
+   "source_id": 111,
+   "source": "ACC Scientific Session (111)",
+   "event": "ACC Scientific Session 2027 [3148]",
+   "stored_note": "ACC.27-WCC@Home (Virtual) · ACC Fellow in Training: USD 399.00; ACC.27-WCC@Home (Virtual) · ACC Resident Member: USD 349.00; ACC.27-WCC@Home (Virtual) · ACC Student Member: USD 349.00; ACC.27-WCC@Home (Virtual) · Nonmember Physician: USD 749.00 …",
+   "group": "problem",
+   "truth_note": "several stored rates not on the page (page: physician member $1,549 / $1,649, team $899 / $949)"
+  },
+  {
+   "id": 4627,
+   "source_id": 117,
+   "source": "Vascular Society (117)",
+   "event": "Series 2 - VS Monthly Webinar 4 - Workforce [4627]",
+   "stored_note": "(no price)",
+   "group": "problem",
+   "truth_note": "page: \"This event is free for all delegates\"; nothing stored"
+  },
+  {
+   "id": 3354,
+   "source_id": 118,
+   "source": "BAUS (118)",
+   "event": "Challenges in Laparoscopy & Robotics [3354]",
+   "stored_note": "Site Registration: EUR 1.50; Site Registration: EUR 1.00; Site Registration: EUR 840.00",
+   "group": "problem",
+   "truth_note": "\"Site Registration\" rows of £1.50 and £1.00 (not prices)"
+  },
+  {
+   "id": 3886,
+   "source_id": 118,
+   "source": "BAUS (118)",
+   "event": "Core Urology Course 2027 [3886]",
+   "stored_note": "Registration · BAUS Member - Non Residential: GBP 630.00; Registration · Non-Member - Non Residential: GBP 800.00",
+   "group": "problem",
+   "truth_note": "stored £630 / £800; page shows one day £200, two days £250, three days £350"
+  },
+  {
+   "id": 3384,
+   "source_id": 122,
+   "source": "BASL (122)",
+   "event": "BLTG Webinar - Psychological support for patients and carers [3384]",
+   "stored_note": "Day Registration: GBP 95.00; One Day Registration: GBP 75.00; One Day Registration: GBP 135.00; Non- members: GBP 70.00",
+   "group": "problem",
+   "truth_note": "BLTG webinar given \"Day Registration £95 / £75 / £135\" from another event on the shared BASL list page"
+  },
+  {
+   "id": 3386,
+   "source_id": 122,
+   "source": "BASL (122)",
+   "event": "BASL X-tra Online Conference [3386]",
+   "stored_note": "Day Registration: GBP 95.00; One Day Registration: GBP 75.00; One Day Registration: GBP 135.00; Non- members: GBP 70.00",
+   "group": "problem",
+   "truth_note": "BASL \"Day Registration £95 / £75 / £135, Non-members £70\" copied from another event on the shared list page"
+  },
+  {
+   "id": 3522,
+   "source_id": 122,
+   "source": "BASL (122)",
+   "event": "HCC-UK Annual Meeting [3522]",
+   "stored_note": "Day Registration: GBP 95.00; One Day Registration: GBP 75.00; One Day Registration: GBP 135.00; Non- members: GBP 70.00",
+   "group": "problem",
+   "truth_note": "BASL \"Day Registration £95 / £75 / £135, Non-members £70\" copied from another event on the shared list page"
+  },
+  {
+   "id": 3200,
+   "source_id": 131,
+   "source": "British Orthopaedic Association (BOA) (131)",
+   "event": "INTENSIVE COURSE IN BASIC SCIENCE IN ORTHOPAEDICS [3200]",
+   "stored_note": "BOA Future Leaders Programme window.dataLayer = wi: GBP 3,450.00",
+   "group": "problem",
+   "truth_note": "stored label \"BOA Future Leaders Programme window.data\" £3,450: page code, not this course's fee"
+  },
+  {
+   "id": 3202,
+   "source_id": 131,
+   "source": "British Orthopaedic Association (BOA) (131)",
+   "event": "Trauma and orthopaedics ST3 interview course [3202]",
+   "stored_note": "BOA Future Leaders Programme window.dataLayer = wi: GBP 3,450.00",
+   "group": "problem",
+   "truth_note": "BOA junk row \"BOA Future Leaders Programme window.data\" £3,450 (same on 4 events)"
+  },
+  {
+   "id": 3204,
+   "source_id": 131,
+   "source": "British Orthopaedic Association (BOA) (131)",
+   "event": "Hand & Wrist Fracture Fixation [3204]",
+   "stored_note": "BOA Future Leaders Programme window.dataLayer = wi: GBP 3,450.00",
+   "group": "problem",
+   "truth_note": "BOA junk row \"BOA Future Leaders Programme window.data\" £3,450 (same on 4 events)"
+  },
+  {
+   "id": 3207,
+   "source_id": 131,
+   "source": "British Orthopaedic Association (BOA) (131)",
+   "event": "BOA Annual Congress 2027 [3207]",
+   "stored_note": "BOA Future Leaders Programme window.dataLayer = wi: GBP 3,450.00",
+   "group": "problem",
+   "truth_note": "BOA junk row \"BOA Future Leaders Programme window.data\" £3,450 (same on 4 events)"
+  },
+  {
+   "id": 4181,
+   "source_id": 161,
+   "source": "WFNS Events (161)",
+   "event": "AIIMS MNSW 2027 [4181]",
+   "stored_note": "Trainfare / Airfare up to: INR 5,000.00; for Foreign delegates.: INR 10,000.00; Indian Delegates: INR 12,000.00; MCH/DNB Trainees/Fellows: INR 7,500.00 …",
+   "group": "problem",
+   "truth_note": "rows include \"Trainfare / Airfare up to INR 5,000\" (travel reimbursement), not a fee"
+  },
+  {
+   "id": 4372,
+   "source_id": 172,
+   "source": "British Hip Society Meetings (172)",
+   "event": "Trauma Symposium 2027 [4372]",
+   "stored_note": "Member · RSM Associate · Day 1 (early bird until 2: GBP 0.00; Member · RSM Associate · Day 2 (early bird until 2: GBP 0.00; Member · RSM Fellow · Day 1 (early bird until 28 D: GBP 0.00; Member · RSM Fellow · Day 2 (early bird until 28 D: GBP 0.00 …",
+   "group": "problem",
+   "truth_note": "British Hip Society event stored with \"Member · RSM Associate …\" labels; amounts not on the page"
+  },
+  {
+   "id": 5971,
+   "source_id": 4,
+   "source": "",
+   "event": "",
+   "stored_note": "",
+   "group": "worse_unclear",
+   "truth_note": "RCP online event: online prices only (round-2 worse)"
+  },
+  {
+   "id": 2053,
+   "source_id": 42,
+   "source": "",
+   "event": "",
+   "stored_note": "",
+   "group": "worse_unclear",
+   "truth_note": "ARVO: keep '(includes 1 Year Membership)' rows (round-2 worse)"
+  },
+  {
+   "id": 2606,
+   "source_id": 14,
+   "source": "",
+   "event": "",
+   "stored_note": "",
+   "group": "worse_unclear",
+   "truth_note": "BTOG: site blocks automated visits (round-2 unclear)"
+  },
+  {
+   "id": 3352,
+   "source_id": 118,
+   "source": "",
+   "event": "",
+   "stored_note": "",
+   "group": "worse_unclear",
+   "truth_note": "BAUS: site blocks automated visits (round-2 unclear)"
+  },
+  {
+   "id": 3943,
+   "source_id": 129,
+   "source": "",
+   "event": "",
+   "stored_note": "",
+   "group": "worse_unclear",
+   "truth_note": "SBNS: fees in a PDF / qssimulationcentre booking page: external £225, internal £125? (round-2 unclear)"
+  },
+  {
+   "id": 3998,
+   "source_id": 163,
+   "source": "",
+   "event": "",
+   "stored_note": "",
+   "group": "worse_unclear",
+   "truth_note": "ESE Obesity School: only charge is a €390 contribution to accommodation = no ticket price (round-2 unclear)"
+  }
+ ],
+ "wrong_or_unclear_ids": [
+  395,
+  1358,
+  1563,
+  1577,
+  2359,
+  2361,
+  2367,
+  2414,
+  2738,
+  2739,
+  2740,
+  2741,
+  2742,
+  2743,
+  2744,
+  2745,
+  2746,
+  2923,
+  2924,
+  2935,
+  2957,
+  2960,
+  2961,
+  2963,
+  3020,
+  3026,
+  3031,
+  3061,
+  3148,
+  3200,
+  3202,
+  3204,
+  3207,
+  3354,
+  3384,
+  3386,
+  3487,
+  3496,
+  3497,
+  3522,
+  3658,
+  3851,
+  3886,
+  3909,
+  3911,
+  3912,
+  3913,
+  3918,
+  3924,
+  3925,
+  3926,
+  4181,
+  4245,
+  4354,
+  4372,
+  4390,
+  4513,
+  4572,
+  4602,
+  4627,
+  4669,
+  4672,
+  4673,
+  5975,
+  5978,
+  5980,
+  5982,
+  5990,
+  6005,
+  6026,
+  6032,
+  6061,
+  6073,
+  6081,
+  6082,
+  6083,
+  6097
+ ],
+ "unclear_sample_ids": [
+  590,
+  599,
+  630,
+  899,
+  1628,
+  1698,
+  1780,
+  2135,
+  2161,
+  2561,
+  2671,
+  2737,
+  2767,
+  2768,
+  2776,
+  2794,
+  2796,
+  2798,
+  2799,
+  2931,
+  2974,
+  2986,
+  2994,
+  3084,
+  3089,
+  3142,
+  3144,
+  3226,
+  3395,
+  3397,
+  3399,
+  3672,
+  3737,
+  3813,
+  3975,
+  3988,
+  4026,
+  4055,
+  4199,
+  4219,
+  4220,
+  4373,
+  6112
+ ]
+}
