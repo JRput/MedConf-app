@@ -1,0 +1,2578 @@
+{
+ "stamp": "20261219T135359Z",
+ "contract_version": "2026-12-12.2",
+ "sources": [
+  {
+   "source_id": 42,
+   "flags": [],
+   "error": null,
+   "source_name": "ARVO Annual Meeting",
+   "base_url": "https://www.arvo.org/annual-meeting/",
+   "status": "success",
+   "error_details": null,
+   "summary": {
+    "conferences_found": 1,
+    "conferences_inserted": 0,
+    "conferences_updated": 1,
+    "errors_encountered": 0
+   },
+   "seconds": 30.9,
+   "reads": {
+    "rows_read": 1,
+    "unchanged": 0,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "rejected_new_rows": 0,
+    "deferred": 0,
+    "capped_by_preflight": {
+     "max_rows": 0,
+     "time": 0
+    },
+    "outcome_codes": {
+     "written": 1
+    },
+    "new_rows_read": 0
+   },
+   "degraded_reads": {
+    "thin_page": 0,
+    "not_this_event": 0,
+    "challenge": 0,
+    "all": {}
+   },
+   "freshness": {
+    "freshness_due": 1,
+    "freshness_done": 1,
+    "freshness_failed": 0,
+    "freshness_deferred": 0,
+    "freshness_unreadable": 0,
+    "ai_calls": 1,
+    "ai_limit": 500,
+    "ai_deferred": 0,
+    "layout_unknown": 0
+   },
+   "slowest_reads": [
+    {
+     "id": 2053,
+     "title": "ARVO Annual Meeting 2027",
+     "outcome": "written",
+     "seconds": 17.4,
+     "new": false
+    }
+   ],
+   "would_write": {
+    "conferences.update": 1,
+    "conferences.update.bookkeeping": 2,
+    "contract_flags.update": 2,
+    "event_page_text.update": 1,
+    "event_page_text.upsert": 1,
+    "pricing_tiers.delete": 18,
+    "pricing_tiers.insert": 15,
+    "source_shape_runs.insert": 1
+   },
+   "unsimulated_cas_ops": 0,
+   "fields": {},
+   "field_examples": {},
+   "specialty_changes": {
+    "count": 0,
+    "pairs": [],
+    "examples": [],
+    "all": []
+   },
+   "organiser_name_set": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "new_rows": {
+    "count": 0,
+    "examples": []
+   },
+   "descriptions": {
+    "published": 0,
+    "blanked": 0,
+    "changed": 0,
+    "examples": [],
+    "stored_with_description": 1
+   },
+   "reasons": {
+    "fee_side_charge": {
+     "conferences": {},
+     "pricing_tiers": {
+      "proposal_refused": 6
+     },
+     "course_sessions": {},
+     "examples": [
+      {
+       "table": "pricing_tiers",
+       "category": "proposal_refused",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": null,
+       "new": {
+        "label": "CME Credit Fee · Member (Regular & Early Career) and nonmember · Early bird until March 10, 2027",
+        "price": 99.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       "detail": "label names 'CME Credit Fee'"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "proposal_refused",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": null,
+       "new": {
+        "label": "CME Credit Fee · Member (Regular & Early Career) and nonmember · Standard until April 23, 2027",
+        "price": 119.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       "detail": "label names 'CME Credit Fee'"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "proposal_refused",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": null,
+       "new": {
+        "label": "CME Credit Fee · Member (Regular & Early Career) and nonmember · Late",
+        "price": 119.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       "detail": "label names 'CME Credit Fee'"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "proposal_refused",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": null,
+       "new": {
+        "label": "CME Credit Fee · Member-in-Training · Early bird until March 10, 2027",
+        "price": 79.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       "detail": "label names 'CME Credit Fee'"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "proposal_refused",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": null,
+       "new": {
+        "label": "CME Credit Fee · Member-in-Training · Standard until April 23, 2027",
+        "price": 79.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       "detail": "label names 'CME Credit Fee'"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "proposal_refused",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": null,
+       "new": {
+        "label": "CME Credit Fee · Member-in-Training · Late",
+        "price": 79.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       "detail": "label names 'CME Credit Fee'"
+      }
+     ]
+    },
+    "replaced_by_contract": {
+     "conferences": {},
+     "pricing_tiers": {
+      "stored_tier_removed": 18
+     },
+     "course_sessions": {},
+     "examples": [
+      {
+       "table": "pricing_tiers",
+       "category": "stored_tier_removed",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": {
+        "label": "Registration · Regular member · Early Bird until March 10, 2027",
+        "price": 385.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       "new": null,
+       "detail": "replaced by the new contract-kept set (complete read)"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "stored_tier_removed",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": {
+        "label": "Registration · Regular member · Standard until April 23, 2027",
+        "price": 545.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       "new": null,
+       "detail": "replaced by the new contract-kept set (complete read)"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "stored_tier_removed",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": {
+        "label": "Registration · Regular member · Late",
+        "price": 600.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       "new": null,
+       "detail": "replaced by the new contract-kept set (complete read)"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "stored_tier_removed",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": {
+        "label": "Registration · Early Career member · Early Bird until March 10, 2027",
+        "price": 325.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       "new": null,
+       "detail": "replaced by the new contract-kept set (complete read)"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "stored_tier_removed",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": {
+        "label": "Registration · Early Career member · Standard until April 23, 2027",
+        "price": 460.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       "new": null,
+       "detail": "replaced by the new contract-kept set (complete read)"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "stored_tier_removed",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": {
+        "label": "Registration · Early Career member · Late",
+        "price": 500.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       "new": null,
+       "detail": "replaced by the new contract-kept set (complete read)"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "stored_tier_removed",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": {
+        "label": "Registration · Member-in-Training · Early Bird until March 10, 2027",
+        "price": 270.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       "new": null,
+       "detail": "replaced by the new contract-kept set (complete read)"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "stored_tier_removed",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": {
+        "label": "Registration · Member-in-Training · Standard until April 23, 2027",
+        "price": 380.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       "new": null,
+       "detail": "replaced by the new contract-kept set (complete read)"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "stored_tier_removed",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": {
+        "label": "Registration · Member-in-Training · Late",
+        "price": 400.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       "new": null,
+       "detail": "replaced by the new contract-kept set (complete read)"
+      },
+      {
+       "table": "pricing_tiers",
+       "category": "stored_tier_removed",
+       "conference_id": 2053,
+       "title": "ARVO Annual Meeting 2027",
+       "field": "tier",
+       "old": {
+        "label": "Registration · Nonmember · Early Bird until March 10, 2027",
+        "price": 705.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       "new": null,
+       "detail": "replaced by the new contract-kept set (complete read)"
+      }
+     ]
+    }
+   },
+   "contract_stats": {
+    "replaced_by_contract": 18,
+    "fee_side_charge": 6,
+    "stored_value_kept_unconfirmed": 2
+   },
+   "quarantine_copies": 24,
+   "unarchive_candidates": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "tiers": {
+    "stored_total": 18,
+    "after_total": 15,
+    "touched_before": 18,
+    "touched_after": 15,
+    "removed_rows": 18,
+    "added_rows": 15,
+    "events_changed": 1,
+    "examples": [
+     {
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "before": [
+       {
+        "label": "Registration · Regular member · Early Bird until March 10, 2027",
+        "price": 385.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Regular member · Standard until April 23, 2027",
+        "price": 545.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Regular member · Late",
+        "price": 600.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Early Career member · Early Bird until March 10, 2027",
+        "price": 325.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Early Career member · Standard until April 23, 2027",
+        "price": 460.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Early Career member · Late",
+        "price": 500.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Member-in-Training · Early Bird until March 10, 2027",
+        "price": 270.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Member-in-Training · Standard until April 23, 2027",
+        "price": 380.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Member-in-Training · Late",
+        "price": 400.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember · Early Bird until March 10, 2027",
+        "price": 705.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Nonmember · Standard until April 23, 2027",
+        "price": 865.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember · Late",
+        "price": 920.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Early Bird until March 10, 2027",
+        "price": 705.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Standard until April 23, 2027",
+        "price": 865.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Late",
+        "price": 920.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Early Bird until March 10, 2027",
+        "price": 420.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Standard until April 23, 2027",
+        "price": 530.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Late",
+        "price": 550.0,
+        "currency": "USD",
+        "early_bird": false
+       }
+      ],
+      "after": [
+       {
+        "label": "Registration · Regular member · Early Bird until March 10, 2027",
+        "price": 385.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Regular member · Standard until April 23, 2027",
+        "price": 545.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Regular member · Late",
+        "price": 600.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Early Career member · Early Bird until March 10, 2027",
+        "price": 325.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Early Career member · Standard until April 23, 2027",
+        "price": 460.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Early Career member · Late",
+        "price": 500.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Member-in-Training · Early Bird until March 10, 2027",
+        "price": 270.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Member-in-Training · Standard until April 23, 2027",
+        "price": 380.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Member-in-Training · Late",
+        "price": 400.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember · Early Bird until March 10, 2027",
+        "price": 705.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Nonmember · Standard until April 23, 2027",
+        "price": 865.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember · Late",
+        "price": 920.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Early Bird until March 10, 2027",
+        "price": 420.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Standard until April 23, 2027",
+        "price": 530.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Late",
+        "price": 550.0,
+        "currency": "USD",
+        "early_bird": false
+       }
+      ],
+      "removed_reasons": [
+       "replaced_by_contract"
+      ],
+      "removed": [
+       {
+        "label": "Registration · Regular member · Early Bird until March 10, 2027",
+        "price": 385.0,
+        "currency": "USD",
+        "early_bird": true,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Regular member · Standard until April 23, 2027",
+        "price": 545.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Regular member · Late",
+        "price": 600.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Early Career member · Early Bird until March 10, 2027",
+        "price": 325.0,
+        "currency": "USD",
+        "early_bird": true,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Early Career member · Standard until April 23, 2027",
+        "price": 460.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Early Career member · Late",
+        "price": 500.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Member-in-Training · Early Bird until March 10, 2027",
+        "price": 270.0,
+        "currency": "USD",
+        "early_bird": true,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Member-in-Training · Standard until April 23, 2027",
+        "price": 380.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Member-in-Training · Late",
+        "price": 400.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember · Early Bird until March 10, 2027",
+        "price": 705.0,
+        "currency": "USD",
+        "early_bird": true,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember · Standard until April 23, 2027",
+        "price": 865.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember · Late",
+        "price": 920.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Early Bird until March 10, 2027",
+        "price": 705.0,
+        "currency": "USD",
+        "early_bird": true,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Standard until April 23, 2027",
+        "price": 865.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Late",
+        "price": 920.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Early Bird until March 10, 2027",
+        "price": 420.0,
+        "currency": "USD",
+        "early_bird": true,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Standard until April 23, 2027",
+        "price": 530.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Late",
+        "price": 550.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       }
+      ]
+     }
+    ],
+    "all": [
+     {
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "before": [
+       {
+        "label": "Registration · Regular member · Early Bird until March 10, 2027",
+        "price": 385.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Regular member · Standard until April 23, 2027",
+        "price": 545.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Regular member · Late",
+        "price": 600.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Early Career member · Early Bird until March 10, 2027",
+        "price": 325.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Early Career member · Standard until April 23, 2027",
+        "price": 460.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Early Career member · Late",
+        "price": 500.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Member-in-Training · Early Bird until March 10, 2027",
+        "price": 270.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Member-in-Training · Standard until April 23, 2027",
+        "price": 380.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Member-in-Training · Late",
+        "price": 400.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember · Early Bird until March 10, 2027",
+        "price": 705.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Nonmember · Standard until April 23, 2027",
+        "price": 865.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember · Late",
+        "price": 920.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Early Bird until March 10, 2027",
+        "price": 705.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Standard until April 23, 2027",
+        "price": 865.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Late",
+        "price": 920.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Early Bird until March 10, 2027",
+        "price": 420.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Standard until April 23, 2027",
+        "price": 530.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Late",
+        "price": 550.0,
+        "currency": "USD",
+        "early_bird": false
+       }
+      ],
+      "after": [
+       {
+        "label": "Registration · Regular member · Early Bird until March 10, 2027",
+        "price": 385.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Regular member · Standard until April 23, 2027",
+        "price": 545.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Regular member · Late",
+        "price": 600.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Early Career member · Early Bird until March 10, 2027",
+        "price": 325.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Early Career member · Standard until April 23, 2027",
+        "price": 460.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Early Career member · Late",
+        "price": 500.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Member-in-Training · Early Bird until March 10, 2027",
+        "price": 270.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Member-in-Training · Standard until April 23, 2027",
+        "price": 380.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Member-in-Training · Late",
+        "price": 400.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember · Early Bird until March 10, 2027",
+        "price": 705.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Nonmember · Standard until April 23, 2027",
+        "price": 865.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember · Late",
+        "price": 920.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Early Bird until March 10, 2027",
+        "price": 420.0,
+        "currency": "USD",
+        "early_bird": true
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Standard until April 23, 2027",
+        "price": 530.0,
+        "currency": "USD",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Late",
+        "price": 550.0,
+        "currency": "USD",
+        "early_bird": false
+       }
+      ],
+      "removed_reasons": [
+       "replaced_by_contract"
+      ],
+      "removed": [
+       {
+        "label": "Registration · Regular member · Early Bird until March 10, 2027",
+        "price": 385.0,
+        "currency": "USD",
+        "early_bird": true,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Regular member · Standard until April 23, 2027",
+        "price": 545.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Regular member · Late",
+        "price": 600.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Early Career member · Early Bird until March 10, 2027",
+        "price": 325.0,
+        "currency": "USD",
+        "early_bird": true,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Early Career member · Standard until April 23, 2027",
+        "price": 460.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Early Career member · Late",
+        "price": 500.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Member-in-Training · Early Bird until March 10, 2027",
+        "price": 270.0,
+        "currency": "USD",
+        "early_bird": true,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Member-in-Training · Standard until April 23, 2027",
+        "price": 380.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Member-in-Training · Late",
+        "price": 400.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember · Early Bird until March 10, 2027",
+        "price": 705.0,
+        "currency": "USD",
+        "early_bird": true,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember · Standard until April 23, 2027",
+        "price": 865.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember · Late",
+        "price": 920.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Early Bird until March 10, 2027",
+        "price": 705.0,
+        "currency": "USD",
+        "early_bird": true,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Standard until April 23, 2027",
+        "price": 865.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Late",
+        "price": 920.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Early Bird until March 10, 2027",
+        "price": 420.0,
+        "currency": "USD",
+        "early_bird": true,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Standard until April 23, 2027",
+        "price": 530.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       },
+       {
+        "label": "Registration · Nonmember-in-Training · Late",
+        "price": 550.0,
+        "currency": "USD",
+        "early_bird": false,
+        "reason": "replaced_by_contract"
+       }
+      ]
+     }
+    ],
+    "removed_prices": [
+     {
+      "label": "Registration · Regular member · Early Bird until March 10, 2027",
+      "price": 385.0,
+      "currency": "USD",
+      "early_bird": true,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108470,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Regular member · Standard until April 23, 2027",
+      "price": 545.0,
+      "currency": "USD",
+      "early_bird": false,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108471,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Regular member · Late",
+      "price": 600.0,
+      "currency": "USD",
+      "early_bird": false,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108472,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Early Career member · Early Bird until March 10, 2027",
+      "price": 325.0,
+      "currency": "USD",
+      "early_bird": true,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108473,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Early Career member · Standard until April 23, 2027",
+      "price": 460.0,
+      "currency": "USD",
+      "early_bird": false,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108474,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Early Career member · Late",
+      "price": 500.0,
+      "currency": "USD",
+      "early_bird": false,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108475,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Member-in-Training · Early Bird until March 10, 2027",
+      "price": 270.0,
+      "currency": "USD",
+      "early_bird": true,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108476,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Member-in-Training · Standard until April 23, 2027",
+      "price": 380.0,
+      "currency": "USD",
+      "early_bird": false,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108477,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Member-in-Training · Late",
+      "price": 400.0,
+      "currency": "USD",
+      "early_bird": false,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108478,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Nonmember · Early Bird until March 10, 2027",
+      "price": 705.0,
+      "currency": "USD",
+      "early_bird": true,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108479,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Nonmember · Standard until April 23, 2027",
+      "price": 865.0,
+      "currency": "USD",
+      "early_bird": false,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108480,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Nonmember · Late",
+      "price": 920.0,
+      "currency": "USD",
+      "early_bird": false,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108481,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Early Bird until March 10, 2027",
+      "price": 705.0,
+      "currency": "USD",
+      "early_bird": true,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108482,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Standard until April 23, 2027",
+      "price": 865.0,
+      "currency": "USD",
+      "early_bird": false,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108483,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Nonmember (includes 1 Year Regular Membership) · Late",
+      "price": 920.0,
+      "currency": "USD",
+      "early_bird": false,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108484,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Nonmember-in-Training · Early Bird until March 10, 2027",
+      "price": 420.0,
+      "currency": "USD",
+      "early_bird": true,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108485,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Nonmember-in-Training · Standard until April 23, 2027",
+      "price": 530.0,
+      "currency": "USD",
+      "early_bird": false,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108486,
+      "reason": "replaced_by_contract"
+     },
+     {
+      "label": "Registration · Nonmember-in-Training · Late",
+      "price": 550.0,
+      "currency": "USD",
+      "early_bird": false,
+      "conference_id": 2053,
+      "title": "ARVO Annual Meeting 2027",
+      "tier_id": 108487,
+      "reason": "replaced_by_contract"
+     }
+    ],
+    "live_events": 1,
+    "priced_events_before": 1,
+    "priced_events_after": 1
+   },
+   "stored_tiers_kept_unconfirmed": {
+    "conferences": 0,
+    "stored_tiers": 0,
+    "conditions": {},
+    "examples": [],
+    "all": []
+   },
+   "sessions": {
+    "removed_rows": 0,
+    "added_rows": 0
+   },
+   "events": {
+    "live_stored": 1,
+    "existing_rows_refused_whole": 0,
+    "new_rows_refused": 0
+   }
+  },
+  {
+   "source_id": 53,
+   "flags": [],
+   "error": null,
+   "source_name": "Advance HE Events",
+   "base_url": "https://advance-he.ac.uk/events/",
+   "status": "success",
+   "error_details": null,
+   "summary": {
+    "conferences_found": 90,
+    "conferences_inserted": 1,
+    "conferences_updated": 21,
+    "errors_encountered": 0
+   },
+   "seconds": 40.4,
+   "reads": {
+    "rows_read": 131,
+    "unchanged": 109,
+    "written": 22,
+    "blocked": 0,
+    "failed": 0,
+    "rejected_new_rows": 0,
+    "deferred": 0,
+    "capped_by_preflight": {
+     "max_rows": 0,
+     "time": 0
+    },
+    "outcome_codes": {
+     "written": 22,
+     "unchanged": 81,
+     "archived_no_future": 28
+    },
+    "new_rows_read": 1
+   },
+   "degraded_reads": {
+    "thin_page": 0,
+    "not_this_event": 0,
+    "challenge": 0,
+    "all": {}
+   },
+   "freshness": {
+    "freshness_due": 130,
+    "freshness_done": 130,
+    "freshness_failed": 0,
+    "freshness_deferred": 0,
+    "freshness_unreadable": 0,
+    "ai_calls": 14,
+    "ai_limit": 500,
+    "ai_deferred": 0,
+    "layout_unknown": 0
+   },
+   "slowest_reads": [
+    {
+     "id": 2463,
+     "title": "Teaching and Learning Conference 2027",
+     "outcome": "unchanged",
+     "seconds": 3.1,
+     "new": false
+    },
+    {
+     "id": 2444,
+     "title": "Mental Wellbeing in HE Conference 2027",
+     "outcome": "unchanged",
+     "seconds": 1.33,
+     "new": false
+    },
+    {
+     "id": 2437,
+     "title": "Lifelong Learning Symposium",
+     "outcome": "unchanged",
+     "seconds": 1.28,
+     "new": false
+    },
+    {
+     "id": 2412,
+     "title": "Assessment and Feedback Symposium 2027",
+     "outcome": "written",
+     "seconds": 1.22,
+     "new": false
+    },
+    {
+     "id": 2426,
+     "title": "Employability Symposium 2027",
+     "outcome": "unchanged",
+     "seconds": 1.09,
+     "new": false
+    }
+   ],
+   "would_write": {
+    "conferences.insert": 1,
+    "conferences.update": 21,
+    "conferences.update.bookkeeping": 131,
+    "contract_flags.update": 8,
+    "event_page_text.update": 5,
+    "pricing_tiers.insert": 2,
+    "source_shape_runs.insert": 1
+   },
+   "unsimulated_cas_ops": 0,
+   "fields": {
+    "abstract_open": {
+     "set": 1
+    },
+    "archived": {
+     "set": 1
+    },
+    "booking_url": {
+     "set": 1
+    },
+    "conference_name": {
+     "set": 1
+    },
+    "cpd_accredited": {
+     "set": 1
+    },
+    "event_format": {
+     "set": 1
+    },
+    "event_type": {
+     "set": 1
+    },
+    "is_flagship": {
+     "set": 1
+    },
+    "is_non_clinical": {
+     "set": 1
+    },
+    "is_on_demand": {
+     "set": 1
+    },
+    "is_sold_out": {
+     "set": 1
+    },
+    "organiser_url": {
+     "set": 1
+    },
+    "source_id": {
+     "set": 1
+    },
+    "source_url": {
+     "set": 1
+    },
+    "specialty": {
+     "set": 1
+    },
+    "start_date": {
+     "set": 1
+    },
+    "start_time": {
+     "set": 1
+    }
+   },
+   "field_examples": {
+    "conference_name": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "conference_name",
+      "old": null,
+      "new": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "event_type": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "event_type",
+      "old": null,
+      "new": "conference",
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "is_sold_out": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "is_sold_out",
+      "old": null,
+      "new": false,
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "start_date": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "start_date",
+      "old": null,
+      "new": "2027-06-17",
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "start_time": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "start_time",
+      "old": null,
+      "new": "12:00",
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "specialty": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "specialty",
+      "old": null,
+      "new": "Wellbeing",
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "event_format": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "event_format",
+      "old": null,
+      "new": "online",
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "cpd_accredited": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "cpd_accredited",
+      "old": null,
+      "new": false,
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "abstract_open": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "abstract_open",
+      "old": null,
+      "new": false,
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "is_on_demand": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "is_on_demand",
+      "old": null,
+      "new": false,
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "is_flagship": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "is_flagship",
+      "old": null,
+      "new": false,
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "organiser_url": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "organiser_url",
+      "old": null,
+      "new": "https://advance-he.ac.uk/events/mental-wellbeing-in-higher-education-recharge-event-2027/",
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "booking_url": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "booking_url",
+      "old": null,
+      "new": "https://advance-he.ac.uk/events/mental-wellbeing-in-higher-education-recharge-event-2027/",
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "source_url": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "source_url",
+      "old": null,
+      "new": "https://advance-he.ac.uk/events/mental-wellbeing-in-higher-education-recharge-event-2027/",
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "source_id": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "source_id",
+      "old": null,
+      "new": 53,
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "archived": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "archived",
+      "old": null,
+      "new": false,
+      "reason": "new_row",
+      "evidence": null
+     }
+    ],
+    "is_non_clinical": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "field": "is_non_clinical",
+      "old": null,
+      "new": true,
+      "reason": "new_row",
+      "evidence": null
+     }
+    ]
+   },
+   "specialty_changes": {
+    "count": 1,
+    "pairs": [
+     [
+      "None -> Wellbeing",
+      1
+     ]
+    ],
+    "examples": [
+     {
+      "id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "from": null,
+      "to": "Wellbeing"
+     }
+    ],
+    "all": [
+     {
+      "id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "from": null,
+      "to": "Wellbeing"
+     }
+    ]
+   },
+   "organiser_name_set": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "new_rows": {
+    "count": 1,
+    "examples": [
+     {
+      "id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "start_date": "2027-06-17"
+     }
+    ]
+   },
+   "descriptions": {
+    "published": 0,
+    "blanked": 0,
+    "changed": 0,
+    "examples": [],
+    "stored_with_description": 50
+   },
+   "reasons": {
+    "date_start_after_end": {
+     "conferences": {
+      "refused_new": 1
+     },
+     "pricing_tiers": {},
+     "course_sessions": {},
+     "examples": [
+      {
+       "table": "conferences",
+       "category": "refused_new",
+       "conference_id": -1,
+       "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+       "field": "end_date",
+       "old": null,
+       "new": null,
+       "proposed": "2026-06-18",
+       "detail": "end 2026-06-18 before start 2027-06-17",
+       "evidence": null
+      }
+     ]
+    },
+    "specialty_fill_only": {
+     "conferences": {
+      "kept": 1
+     },
+     "pricing_tiers": {},
+     "course_sessions": {},
+     "examples": [
+      {
+       "table": "conferences",
+       "category": "kept",
+       "conference_id": 2412,
+       "title": "Assessment and Feedback Symposium 2027",
+       "field": "specialty",
+       "old": "Medical Education",
+       "new": "Medical Education",
+       "proposed": "Leadership & Management",
+       "detail": "specialty is fill-only until the owner's specialty review: 'Medical Education' kept, 'Leadership & Management' refused",
+       "evidence": null
+      }
+     ]
+    }
+   },
+   "contract_stats": {
+    "stored_tiers_kept_unconfirmed": 5,
+    "stored_value_kept_unconfirmed": 3,
+    "date_start_after_end": 1,
+    "specialty_fill_only": 1
+   },
+   "quarantine_copies": 2,
+   "unarchive_candidates": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "tiers": {
+    "stored_total": 175,
+    "after_total": 175,
+    "touched_before": 0,
+    "touched_after": 2,
+    "removed_rows": 0,
+    "added_rows": 2,
+    "events_changed": 1,
+    "examples": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "before": [],
+      "after": [
+       {
+        "label": "Registration · Member",
+        "price": 305.0,
+        "currency": "GBP",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Non-Member",
+        "price": 305.0,
+        "currency": "GBP",
+        "early_bird": false
+       }
+      ],
+      "removed_reasons": [],
+      "removed": []
+     }
+    ],
+    "all": [
+     {
+      "conference_id": -1,
+      "title": "Mental Wellbeing in Higher Education: Recharge event 2027",
+      "before": [],
+      "after": [
+       {
+        "label": "Registration · Member",
+        "price": 305.0,
+        "currency": "GBP",
+        "early_bird": false
+       },
+       {
+        "label": "Registration · Non-Member",
+        "price": 305.0,
+        "currency": "GBP",
+        "early_bird": false
+       }
+      ],
+      "removed_reasons": [],
+      "removed": []
+     }
+    ],
+    "removed_prices": [],
+    "live_events": 102,
+    "priced_events_before": 88,
+    "priced_events_after": 89
+   },
+   "stored_tiers_kept_unconfirmed": {
+    "conferences": 5,
+    "stored_tiers": 9,
+    "conditions": {
+     "purge_only": 5,
+     "page_not_read": 5,
+     "evidence_page_not_read": 5
+    },
+    "examples": [
+     {
+      "conference_id": 2377,
+      "title": "Framework for Leading in Higher Education Launch event",
+      "stored": 1,
+      "new_not_written": 0,
+      "conditions": [
+       "purge_only",
+       "page_not_read",
+       "evidence_page_not_read"
+      ],
+      "detail": "conditions=purge_only,page_not_read,evidence_page_not_read; stored=1; new_not_written=0; evidence_page_not_read=1",
+      "still_on_page": ""
+     },
+     {
+      "conference_id": 2408,
+      "title": "GCPD Leading the Board 26/27 – Session 2",
+      "stored": 2,
+      "new_not_written": 0,
+      "conditions": [
+       "purge_only",
+       "page_not_read",
+       "evidence_page_not_read"
+      ],
+      "detail": "conditions=purge_only,page_not_read,evidence_page_not_read; stored=2; new_not_written=0; evidence_page_not_read=2",
+      "still_on_page": ""
+     },
+     {
+      "conference_id": 2415,
+      "title": "Leadership Skills Workshop: Leading Collaborations and Partnerships 2",
+      "stored": 2,
+      "new_not_written": 0,
+      "conditions": [
+       "purge_only",
+       "page_not_read",
+       "evidence_page_not_read"
+      ],
+      "detail": "conditions=purge_only,page_not_read,evidence_page_not_read; stored=2; new_not_written=0; evidence_page_not_read=2",
+      "still_on_page": ""
+     },
+     {
+      "conference_id": 2420,
+      "title": "Leadership Skills Workshop: Leading with Financial Literacy 2",
+      "stored": 2,
+      "new_not_written": 0,
+      "conditions": [
+       "purge_only",
+       "page_not_read",
+       "evidence_page_not_read"
+      ],
+      "detail": "conditions=purge_only,page_not_read,evidence_page_not_read; stored=2; new_not_written=0; evidence_page_not_read=2",
+      "still_on_page": ""
+     },
+     {
+      "conference_id": 2424,
+      "title": "Leadership Skills Workshop: Leading and Preparing for Change 2",
+      "stored": 2,
+      "new_not_written": 0,
+      "conditions": [
+       "purge_only",
+       "page_not_read",
+       "evidence_page_not_read"
+      ],
+      "detail": "conditions=purge_only,page_not_read,evidence_page_not_read; stored=2; new_not_written=0; evidence_page_not_read=2",
+      "still_on_page": ""
+     }
+    ],
+    "all": [
+     {
+      "conference_id": 2377,
+      "title": "Framework for Leading in Higher Education Launch event",
+      "stored": 1,
+      "new_not_written": 0,
+      "conditions": [
+       "purge_only",
+       "page_not_read",
+       "evidence_page_not_read"
+      ],
+      "detail": "conditions=purge_only,page_not_read,evidence_page_not_read; stored=1; new_not_written=0; evidence_page_not_read=1",
+      "still_on_page": ""
+     },
+     {
+      "conference_id": 2408,
+      "title": "GCPD Leading the Board 26/27 – Session 2",
+      "stored": 2,
+      "new_not_written": 0,
+      "conditions": [
+       "purge_only",
+       "page_not_read",
+       "evidence_page_not_read"
+      ],
+      "detail": "conditions=purge_only,page_not_read,evidence_page_not_read; stored=2; new_not_written=0; evidence_page_not_read=2",
+      "still_on_page": ""
+     },
+     {
+      "conference_id": 2415,
+      "title": "Leadership Skills Workshop: Leading Collaborations and Partnerships 2",
+      "stored": 2,
+      "new_not_written": 0,
+      "conditions": [
+       "purge_only",
+       "page_not_read",
+       "evidence_page_not_read"
+      ],
+      "detail": "conditions=purge_only,page_not_read,evidence_page_not_read; stored=2; new_not_written=0; evidence_page_not_read=2",
+      "still_on_page": ""
+     },
+     {
+      "conference_id": 2420,
+      "title": "Leadership Skills Workshop: Leading with Financial Literacy 2",
+      "stored": 2,
+      "new_not_written": 0,
+      "conditions": [
+       "purge_only",
+       "page_not_read",
+       "evidence_page_not_read"
+      ],
+      "detail": "conditions=purge_only,page_not_read,evidence_page_not_read; stored=2; new_not_written=0; evidence_page_not_read=2",
+      "still_on_page": ""
+     },
+     {
+      "conference_id": 2424,
+      "title": "Leadership Skills Workshop: Leading and Preparing for Change 2",
+      "stored": 2,
+      "new_not_written": 0,
+      "conditions": [
+       "purge_only",
+       "page_not_read",
+       "evidence_page_not_read"
+      ],
+      "detail": "conditions=purge_only,page_not_read,evidence_page_not_read; stored=2; new_not_written=0; evidence_page_not_read=2",
+      "still_on_page": ""
+     }
+    ]
+   },
+   "sessions": {
+    "removed_rows": 0,
+    "added_rows": 0
+   },
+   "events": {
+    "live_stored": 102,
+    "existing_rows_refused_whole": 0,
+    "new_rows_refused": 0
+   }
+  },
+  {
+   "source_id": 69,
+   "flags": [
+    "run status 'blocked': blocked by anti-bot challenge (https://www.era-online.org/events/other-events/); No event cards extracted from listing"
+   ],
+   "error": null,
+   "source_name": "ERA Events (other events, Congress, Education, CME)",
+   "base_url": "https://www.era-online.org/events/other-events/",
+   "status": "blocked",
+   "error_details": "blocked by anti-bot challenge (https://www.era-online.org/events/other-events/); No event cards extracted from listing",
+   "summary": {
+    "conferences_found": 0,
+    "conferences_inserted": 0,
+    "conferences_updated": 0,
+    "errors_encountered": 0
+   },
+   "seconds": 97.1,
+   "reads": {
+    "rows_read": 0,
+    "unchanged": 0,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "rejected_new_rows": 0,
+    "deferred": 0,
+    "capped_by_preflight": {
+     "max_rows": 0,
+     "time": 0
+    },
+    "outcome_codes": {},
+    "new_rows_read": 0
+   },
+   "degraded_reads": {
+    "thin_page": 0,
+    "not_this_event": 0,
+    "challenge": 0,
+    "all": {}
+   },
+   "freshness": {},
+   "slowest_reads": [],
+   "would_write": {
+    "source_shape_runs.insert": 1
+   },
+   "unsimulated_cas_ops": 0,
+   "fields": {},
+   "field_examples": {},
+   "specialty_changes": {
+    "count": 0,
+    "pairs": [],
+    "examples": [],
+    "all": []
+   },
+   "organiser_name_set": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "new_rows": {
+    "count": 0,
+    "examples": []
+   },
+   "descriptions": {
+    "published": 0,
+    "blanked": 0,
+    "changed": 0,
+    "examples": [],
+    "stored_with_description": 2
+   },
+   "reasons": {},
+   "contract_stats": {},
+   "quarantine_copies": 0,
+   "unarchive_candidates": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "tiers": {
+    "stored_total": 1,
+    "after_total": 1,
+    "touched_before": 0,
+    "touched_after": 0,
+    "removed_rows": 0,
+    "added_rows": 0,
+    "events_changed": 0,
+    "examples": [],
+    "all": [],
+    "removed_prices": [],
+    "live_events": 4,
+    "priced_events_before": 1,
+    "priced_events_after": 1
+   },
+   "stored_tiers_kept_unconfirmed": {
+    "conferences": 0,
+    "stored_tiers": 0,
+    "conditions": {},
+    "examples": [],
+    "all": []
+   },
+   "sessions": {
+    "removed_rows": 0,
+    "added_rows": 0
+   },
+   "events": {
+    "live_stored": 4,
+    "existing_rows_refused_whole": 0,
+    "new_rows_refused": 0
+   }
+  },
+  {
+   "source_id": 147,
+   "flags": [],
+   "error": null,
+   "source_name": "AAP National Conference & Exhibition",
+   "base_url": "https://aapexperience.org/future-dates/",
+   "status": "success",
+   "error_details": null,
+   "summary": {
+    "conferences_found": 1,
+    "conferences_inserted": 0,
+    "conferences_updated": 1,
+    "errors_encountered": 0
+   },
+   "seconds": 73.3,
+   "reads": {
+    "rows_read": 1,
+    "unchanged": 0,
+    "written": 1,
+    "blocked": 0,
+    "failed": 0,
+    "rejected_new_rows": 0,
+    "deferred": 0,
+    "capped_by_preflight": {
+     "max_rows": 0,
+     "time": 0
+    },
+    "outcome_codes": {
+     "written": 1
+    },
+    "new_rows_read": 0
+   },
+   "degraded_reads": {
+    "thin_page": 0,
+    "not_this_event": 0,
+    "challenge": 0,
+    "all": {}
+   },
+   "freshness": {
+    "freshness_due": 1,
+    "freshness_done": 1,
+    "freshness_failed": 0,
+    "freshness_deferred": 0,
+    "freshness_unreadable": 0,
+    "ai_calls": 0,
+    "ai_limit": 500,
+    "ai_deferred": 0,
+    "layout_unknown": 0
+   },
+   "slowest_reads": [
+    {
+     "id": 3808,
+     "title": "AAP National Conference 2027",
+     "outcome": "written",
+     "seconds": 71.66,
+     "new": false
+    }
+   ],
+   "would_write": {
+    "conferences.update": 1,
+    "conferences.update.bookkeeping": 1,
+    "contract_flags.delete": 1,
+    "contract_flags.insert": 1,
+    "contract_flags.update": 3,
+    "event_page_text.update": 1,
+    "source_shape_runs.insert": 1
+   },
+   "unsimulated_cas_ops": 0,
+   "fields": {},
+   "field_examples": {},
+   "specialty_changes": {
+    "count": 0,
+    "pairs": [],
+    "examples": [],
+    "all": []
+   },
+   "organiser_name_set": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "new_rows": {
+    "count": 0,
+    "examples": []
+   },
+   "descriptions": {
+    "published": 0,
+    "blanked": 0,
+    "changed": 0,
+    "examples": [],
+    "stored_with_description": 1
+   },
+   "reasons": {},
+   "contract_stats": {
+    "stored_value_kept_unconfirmed": 2
+   },
+   "quarantine_copies": 0,
+   "unarchive_candidates": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "tiers": {
+    "stored_total": 0,
+    "after_total": 0,
+    "touched_before": 0,
+    "touched_after": 0,
+    "removed_rows": 0,
+    "added_rows": 0,
+    "events_changed": 0,
+    "examples": [],
+    "all": [],
+    "removed_prices": [],
+    "live_events": 1,
+    "priced_events_before": 0,
+    "priced_events_after": 0
+   },
+   "stored_tiers_kept_unconfirmed": {
+    "conferences": 0,
+    "stored_tiers": 0,
+    "conditions": {},
+    "examples": [],
+    "all": []
+   },
+   "sessions": {
+    "removed_rows": 0,
+    "added_rows": 0
+   },
+   "events": {
+    "live_stored": 1,
+    "existing_rows_refused_whole": 0,
+    "new_rows_refused": 0
+   }
+  },
+  {
+   "source_id": 159,
+   "flags": [],
+   "error": null,
+   "source_name": "EANS Community Calendar",
+   "base_url": "https://www.eans.org/events/event_list.asp",
+   "status": "success",
+   "error_details": null,
+   "summary": {
+    "conferences_found": 18,
+    "conferences_inserted": 0,
+    "conferences_updated": 2,
+    "errors_encountered": 0
+   },
+   "seconds": 158.2,
+   "reads": {
+    "rows_read": 18,
+    "unchanged": 16,
+    "written": 2,
+    "blocked": 0,
+    "failed": 0,
+    "rejected_new_rows": 0,
+    "deferred": 0,
+    "capped_by_preflight": {
+     "max_rows": 0,
+     "time": 0
+    },
+    "outcome_codes": {
+     "unchanged": 16,
+     "written": 2
+    },
+    "new_rows_read": 0
+   },
+   "degraded_reads": {
+    "thin_page": 0,
+    "not_this_event": 0,
+    "challenge": 0,
+    "all": {}
+   },
+   "freshness": {
+    "freshness_due": 18,
+    "freshness_done": 18,
+    "freshness_failed": 0,
+    "freshness_deferred": 0,
+    "freshness_unreadable": 0,
+    "ai_calls": 0,
+    "ai_limit": 500,
+    "ai_deferred": 0,
+    "layout_unknown": 0
+   },
+   "slowest_reads": [
+    {
+     "id": 3973,
+     "title": "Winter Microsurgery Course Zurich",
+     "outcome": "unchanged",
+     "seconds": 17.49,
+     "new": false
+    },
+    {
+     "id": 4648,
+     "title": "EANS White Matter Dissection Course",
+     "outcome": "unchanged",
+     "seconds": 13.27,
+     "new": false
+    },
+    {
+     "id": 4653,
+     "title": "16th Annual Young Neurosurgeons' Meeting",
+     "outcome": "written",
+     "seconds": 8.82,
+     "new": false
+    },
+    {
+     "id": 4644,
+     "title": "EANS BOOT-CAMP FOR VASCULAR AND ENDOVASCULAR NEUROSURGERY",
+     "outcome": "unchanged",
+     "seconds": 8.45,
+     "new": false
+    },
+    {
+     "id": 4640,
+     "title": "EANS Step III Expert Cerebrovascular Bypass Course",
+     "outcome": "unchanged",
+     "seconds": 8.23,
+     "new": false
+    }
+   ],
+   "would_write": {
+    "conferences.update": 18,
+    "conferences.update.bookkeeping": 18,
+    "contract_flags.update": 4,
+    "event_page_text.update": 1,
+    "event_page_text.upsert": 17,
+    "source_shape_runs.insert": 1
+   },
+   "unsimulated_cas_ops": 0,
+   "fields": {},
+   "field_examples": {},
+   "specialty_changes": {
+    "count": 0,
+    "pairs": [],
+    "examples": [],
+    "all": []
+   },
+   "organiser_name_set": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "new_rows": {
+    "count": 0,
+    "examples": []
+   },
+   "descriptions": {
+    "published": 0,
+    "blanked": 0,
+    "changed": 0,
+    "examples": [],
+    "stored_with_description": 11
+   },
+   "reasons": {},
+   "contract_stats": {
+    "stored_value_kept_unconfirmed": 2
+   },
+   "quarantine_copies": 0,
+   "unarchive_candidates": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "tiers": {
+    "stored_total": 1,
+    "after_total": 1,
+    "touched_before": 0,
+    "touched_after": 0,
+    "removed_rows": 0,
+    "added_rows": 0,
+    "events_changed": 0,
+    "examples": [],
+    "all": [],
+    "removed_prices": [],
+    "live_events": 18,
+    "priced_events_before": 1,
+    "priced_events_after": 1
+   },
+   "stored_tiers_kept_unconfirmed": {
+    "conferences": 0,
+    "stored_tiers": 0,
+    "conditions": {},
+    "examples": [],
+    "all": []
+   },
+   "sessions": {
+    "removed_rows": 0,
+    "added_rows": 0
+   },
+   "events": {
+    "live_stored": 18,
+    "existing_rows_refused_whole": 0,
+    "new_rows_refused": 0
+   }
+  },
+  {
+   "source_id": 160,
+   "flags": [],
+   "error": null,
+   "source_name": "ABN Community Calendar",
+   "base_url": "https://www.theabn.org/events/event_list.asp",
+   "status": "success",
+   "error_details": null,
+   "summary": {
+    "conferences_found": 2,
+    "conferences_inserted": 0,
+    "conferences_updated": 0,
+    "errors_encountered": 0
+   },
+   "seconds": 51.5,
+   "reads": {
+    "rows_read": 2,
+    "unchanged": 2,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "rejected_new_rows": 0,
+    "deferred": 0,
+    "capped_by_preflight": {
+     "max_rows": 0,
+     "time": 0
+    },
+    "outcome_codes": {
+     "unchanged": 2
+    },
+    "new_rows_read": 0
+   },
+   "degraded_reads": {
+    "thin_page": 0,
+    "not_this_event": 0,
+    "challenge": 0,
+    "all": {}
+   },
+   "freshness": {
+    "freshness_due": 2,
+    "freshness_done": 2,
+    "freshness_failed": 0,
+    "freshness_deferred": 0,
+    "freshness_unreadable": 0,
+    "ai_calls": 0,
+    "ai_limit": 500,
+    "ai_deferred": 0,
+    "layout_unknown": 0
+   },
+   "slowest_reads": [
+    {
+     "id": 3985,
+     "title": "ABN Annual Meeting 2027, Belfast",
+     "outcome": "unchanged",
+     "seconds": 38.81,
+     "new": false
+    },
+    {
+     "id": 3986,
+     "title": "ABN Annual Meeting 2028, Wales",
+     "outcome": "unchanged",
+     "seconds": 5.4,
+     "new": false
+    }
+   ],
+   "would_write": {
+    "conferences.update.bookkeeping": 2,
+    "event_page_text.upsert": 2,
+    "source_shape_runs.insert": 1
+   },
+   "unsimulated_cas_ops": 0,
+   "fields": {},
+   "field_examples": {},
+   "specialty_changes": {
+    "count": 0,
+    "pairs": [],
+    "examples": [],
+    "all": []
+   },
+   "organiser_name_set": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "new_rows": {
+    "count": 0,
+    "examples": []
+   },
+   "descriptions": {
+    "published": 0,
+    "blanked": 0,
+    "changed": 0,
+    "examples": [],
+    "stored_with_description": 0
+   },
+   "reasons": {},
+   "contract_stats": {},
+   "quarantine_copies": 0,
+   "unarchive_candidates": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "tiers": {
+    "stored_total": 0,
+    "after_total": 0,
+    "touched_before": 0,
+    "touched_after": 0,
+    "removed_rows": 0,
+    "added_rows": 0,
+    "events_changed": 0,
+    "examples": [],
+    "all": [],
+    "removed_prices": [],
+    "live_events": 2,
+    "priced_events_before": 0,
+    "priced_events_after": 0
+   },
+   "stored_tiers_kept_unconfirmed": {
+    "conferences": 0,
+    "stored_tiers": 0,
+    "conditions": {},
+    "examples": [],
+    "all": []
+   },
+   "sessions": {
+    "removed_rows": 0,
+    "added_rows": 0
+   },
+   "events": {
+    "live_stored": 2,
+    "existing_rows_refused_whole": 0,
+    "new_rows_refused": 0
+   }
+  },
+  {
+   "source_id": 164,
+   "flags": [],
+   "error": null,
+   "source_name": "FACE – The Aesthetic Show UK",
+   "base_url": "https://www.faceconference.com/",
+   "status": "success",
+   "error_details": "listing verified empty: The Aesthetic Show UK 2026 ended 2026-06-27; no later edition listed",
+   "summary": {
+    "conferences_found": 0,
+    "conferences_inserted": 0,
+    "conferences_updated": 0,
+    "errors_encountered": 0
+   },
+   "seconds": 2.5,
+   "reads": {
+    "rows_read": 0,
+    "unchanged": 0,
+    "written": 0,
+    "blocked": 0,
+    "failed": 0,
+    "rejected_new_rows": 0,
+    "deferred": 0,
+    "capped_by_preflight": {
+     "max_rows": 0,
+     "time": 0
+    },
+    "outcome_codes": {},
+    "new_rows_read": 0
+   },
+   "degraded_reads": {
+    "thin_page": 0,
+    "not_this_event": 0,
+    "challenge": 0,
+    "all": {}
+   },
+   "freshness": {},
+   "slowest_reads": [],
+   "would_write": {
+    "source_shape_runs.insert": 1
+   },
+   "unsimulated_cas_ops": 0,
+   "fields": {},
+   "field_examples": {},
+   "specialty_changes": {
+    "count": 0,
+    "pairs": [],
+    "examples": [],
+    "all": []
+   },
+   "organiser_name_set": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "new_rows": {
+    "count": 0,
+    "examples": []
+   },
+   "descriptions": {
+    "published": 0,
+    "blanked": 0,
+    "changed": 0,
+    "examples": [],
+    "stored_with_description": 0
+   },
+   "reasons": {},
+   "contract_stats": {},
+   "quarantine_copies": 0,
+   "unarchive_candidates": {
+    "count": 0,
+    "examples": [],
+    "all": []
+   },
+   "tiers": {
+    "stored_total": 0,
+    "after_total": 0,
+    "touched_before": 0,
+    "touched_after": 0,
+    "removed_rows": 0,
+    "added_rows": 0,
+    "events_changed": 0,
+    "examples": [],
+    "all": [],
+    "removed_prices": [],
+    "live_events": 0,
+    "priced_events_before": 0,
+    "priced_events_after": 0
+   },
+   "stored_tiers_kept_unconfirmed": {
+    "conferences": 0,
+    "stored_tiers": 0,
+    "conditions": {},
+    "examples": [],
+    "all": []
+   },
+   "sessions": {
+    "removed_rows": 0,
+    "added_rows": 0
+   },
+   "events": {
+    "live_stored": 0,
+    "existing_rows_refused_whole": 0,
+    "new_rows_refused": 0
+   }
+  }
+ ],
+ "prerequisites": {
+  "data_quarantine_table": true,
+  "organiser_name_column": true,
+  "detail_columns (last_detail_attempt_at, last_detail_outcome, detail_hash)": true,
+  "description_quality_column": true,
+  "conferences_country_column": true
+ },
+ "write_guard": "ReadOnlyClient (writes and rpc raise WriteBlocked) + httpx GET/HEAD-only transport guard (installed: True) + RecordingClient (writes recorded, never sent).",
+ "assumed_migration_probes": [
+  "_organiser_column_exists",
+  "_detail_columns_exist",
+  "_description_quality_column_exists"
+ ],
+ "env": {
+  "DATA_CONTRACT_SOURCES": "42,53,69,147,159,160,164",
+  "AI_CALLS_RECHECK": null,
+  "DESCRIPTION_AT_SCRAPE": null
+ },
+ "brake": "off (--no-brake)"
+}
