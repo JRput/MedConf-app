@@ -17,13 +17,16 @@ Branch `redesign/kinetic` from `feea51e` (planning commit on top of main `836b71
 ## Plan (waves; ≤ 2 writers at once, disjoint write sets)
 | Ticket | Scope | Tier | Wave | Status | Evidence |
 |---|---|---|---|---|---|
-| T1 | Foundation: C-B tokens, motion tokens, press feedback, reveal, AnimatedNumber, smooth-scroll provider, Logo "MC"/MediCon + icons, EmptyState, remove ink accent switch | sonnet | 1 | pending | |
-| T2 | Header + pop-out menu (desktop dropdown, phone sheet, keyboard) | sonnet | 2 | pending | |
-| T3 | Homepage (public restructure: thread, bands, marquee, count-up) + signed-in personal home at "/" | sonnet | 2 | pending | |
+| T1 | Foundation: C-B tokens, motion tokens, press feedback, reveal, AnimatedNumber, smooth-scroll provider, Logo "MC"/MediCon + icons, EmptyState, remove ink accent switch | sonnet | 1 | DONE_WITH_CONCERNS → committed `e0fd445`; foreman verify: tsc 0, vitest 109/1,670, lint 0 err, build OK, write set clean, 3 skill quotes grep OK; worker read only 2 of 6 read-skills (noted; enforced on T2+) | `UX_ROADMAP/kinetic-tickets/T1.md` |
+| T2 | Header + pop-out menu (desktop dropdown, phone sheet, keyboard) | sonnet | 2 | dispatched (writers now: 2 Agent + 0 lane) | `UX_ROADMAP/kinetic-tickets/T2.md` |
+| T3 | Homepage (public restructure: thread, bands, marquee, count-up) + signed-in personal home at "/" + dashboard redesign | sonnet | 2 | dispatched | `UX_ROADMAP/kinetic-tickets/T3.md` |
 | T4 | Directory: one event row/card, tabs indicator, filter feedback, save + Undo | sonnet | 3 | pending | |
 | T5 | Event page: key-dates timeline + add-all .ics, section rail, fee table collapse, sticky sidebar, teaser polish | sonnet | 3 | pending | |
 | T6 | Remaining pages: dashboard, saved, calendar, CPD, settings, notifications, submit, onboarding/auth, societies, landing pages, empty states | sonnet | 4 | pending | |
 | R1–R4 | Blind design review per wave | opus | after each wave | pending | |
+
+## Wave log
+- Wave 2 baseline: HEAD after tickets commit, tree clean. T2 ∥ T3 disjoint write sets; R1 (opus, read-only) reviews T1 at `e0fd445`.
 
 ## Cost
 All on the plan pot (P1); no paid services. New npm deps (MIT, owner-approved in the plan): `motion`, `lenis`, `@number-flow/react`.
