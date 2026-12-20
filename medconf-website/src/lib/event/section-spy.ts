@@ -11,8 +11,9 @@ export function presentSections(sections: readonly EventSection[], exists: (id: 
 }
 
 /**
- * The active section: the last one whose top has passed the reading line (a fraction of the viewport height);
- * the first section before any has; the last one when the page is scrolled to its end.
+ * The active section, decided by MEASURED position (never by array order, so a list that is not in page order cannot
+ * stick the marker): the section with the greatest top that has passed the reading line (a fraction of the viewport
+ * height); the topmost section before any has; the bottom-most one when the page is scrolled to its end.
  */
 export function activeSectionId(
   tops: readonly { id: string; top: number }[],
@@ -21,8 +22,9 @@ export function activeSectionId(
   line = 0.35,
 ): string | null {
   if (tops.length === 0) return null
-  if (atBottom) return tops[tops.length - 1].id
-  let active = tops[0].id
-  for (const t of tops) if (t.top <= viewportHeight * line) active = t.id
+  const sorted = [...tops].sort((a, b) => a.top - b.top)
+  if (atBottom) return sorted[sorted.length - 1].id
+  let active = sorted[0].id
+  for (const t of sorted) if (t.top <= viewportHeight * line) active = t.id
   return active
 }

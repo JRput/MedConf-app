@@ -23,7 +23,8 @@ export interface OwnProfileRead {
 type ProfileClient = ReturnType<typeof createSupabaseClient>
 
 // One in-flight / settled read per signed-in user, so a page load that mounts both hooks reads the row once.
-// Only the latest user is kept (sign-out / account switch drops the old entry); a throw is not cached.
+// Only the latest user is kept (sign-out / account switch drops the old entry); a throw or a failed read (ok:false)
+// is not cached, so the next mount retries.
 let cache: { uid: string; read: Promise<OwnProfileRead> } | null = null
 
 /**
@@ -44,9 +45,12 @@ export function readOwnProfile(supabase: ProfileClient, uid: string): Promise<Ow
     return { fullName: row?.full_name?.trim() || null, role: row?.role?.trim() || null, isAdmin: false, ok: false }
   })()
   cache = { uid, read }
-  read.catch(() => {
+  const forget = () => {
     if (cache?.read === read) cache = null
-  })
+  }
+  read.then((r) => {
+    if (!r.ok) forget()
+  }, forget)
   return read
 }
 

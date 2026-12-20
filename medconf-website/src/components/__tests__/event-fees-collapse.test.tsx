@@ -23,9 +23,27 @@ describe('PricingTable collapse', () => {
     expect(html).toContain('aria-expanded="false"')
     const labels = [...html.matchAll(/Ticket (\d+)/g)].map((m) => Number(m[1]))
     expect(labels).toEqual(Array.from({ length: 12 }, (_, i) => i + 1))
-    // the rows beyond the sixth sit in the closed (inert) region
-    expect(html.indexOf('inert')).toBeGreaterThan(html.indexOf('Ticket 6'))
-    expect(html.indexOf('inert')).toBeLessThan(html.indexOf('Ticket 7'))
+    // the rows beyond the sixth sit in their own region, open in the server HTML (collapsed by the stylesheet only
+    // when scripting is on) and not inert / aria-hidden before hydration, so no-JS readers can reach them
+    const region = html.indexOf('fees-more')
+    expect(region).toBeGreaterThan(html.indexOf('Ticket 6'))
+    expect(region).toBeLessThan(html.indexOf('Ticket 7'))
+    expect(html).not.toContain('inert')
+    expect(html).not.toMatch(/aria-hidden="true"[^>]*><table/)
+  })
+
+  it('gives the continuation table its own (visually hidden) column headers', () => {
+    const html = renderToStaticMarkup(<PricingTable tiers={many(12)} />)
+    expect(html.match(/<th scope="col"/g)?.length).toBe(2) // Price + level in the continuation (the main table has its own)
+    expect(html.indexOf('<th scope="col"')).toBeGreaterThan(html.indexOf('Ticket 6'))
+  })
+
+  it('sizes the price column to the longest amount instead of a fixed width', () => {
+    const tiers = Array.from({ length: 10 }, (_, i) => ({ ...tier(i, `Ticket ${i + 1}`), price_gbp: 12500, currency: 'HKD' }) as PricingTier)
+    const html = renderToStaticMarkup(<PricingTable tiers={tiers} />)
+    expect(html).toContain('--pc:')
+    expect(html).toContain('whitespace-nowrap')
+    expect(html).not.toContain('w-[5.5rem]')
   })
 
   it('summarises a matching grade row that sits beyond the first six', () => {

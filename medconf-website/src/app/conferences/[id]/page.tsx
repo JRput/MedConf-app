@@ -295,9 +295,10 @@ export default async function ConferenceDetailPage({
     startsOn,
   })
   const hasSessionsSection = isCourseLike(c.event_type) && sessions.length > 0
+  // In DOM order: the key-dates timeline renders above the overview, then fees / sessions, abstracts, organiser, ...
   const sections: EventSection[] = [
-    { id: 'ev-overview', label: 'Overview' },
     ...(keyDates.length > 0 ? [{ id: 'ev-dates', label: 'Key dates' }] : []),
+    { id: 'ev-overview', label: 'Overview' },
     hasSessionsSection ? { id: 'ev-sessions', label: 'Sessions' } : { id: 'ev-fees', label: 'Fees' },
     ...(hasAbstractInfo(c) ? [{ id: 'ev-abstracts', label: 'Abstracts' }] : []),
     { id: 'ev-organiser', label: 'Organiser' },
@@ -312,7 +313,7 @@ export default async function ConferenceDetailPage({
         <Breadcrumb specialty={c.specialty} title={c.conference_name} />
 
         {/* Mobile summary card sits above the fold, before the body content */}
-        <EventSidebar conference={c} tiers={tiers} sessions={sessions} communityFields={communityFieldList} scheduleNotice={notice} locationOverride={locationOverride} grade={grade} className="mb-6 lg:hidden" />
+        <EventSidebar conference={c} tiers={tiers} sessions={sessions} communityFields={communityFieldList} scheduleNotice={notice} locationOverride={locationOverride} grade={grade} today={today} className="mb-6 lg:hidden" />
 
         {/* Below 1280 px: sticky chip row; from 1280 px the same links sit in the left rail. */}
         <EventSectionNav sections={sections} variant="chips" className="xl:hidden" />
@@ -340,7 +341,7 @@ export default async function ConferenceDetailPage({
             </header>
 
             {keyDates.length > 0 && (
-              <KeyDatesTimeline dates={keyDates} eventId={c.id} eventName={c.conference_name} eventPath={`/conferences/${c.id}`} />
+              <KeyDatesTimeline dates={keyDates} eventId={c.id} eventName={c.conference_name} eventPath={`/conferences/${c.id}`} mayBeCancelled={hasCancelNotice(scraped.cancel_notice)} />
             )}
 
             <div id="ev-overview" className="scroll-mt-32 xl:scroll-mt-24">
@@ -417,7 +418,8 @@ export default async function ConferenceDetailPage({
             scheduleNotice={notice}
             locationOverride={locationOverride}
             grade={grade}
-            className="hidden self-start lg:sticky lg:top-20 lg:block"
+            today={today}
+            className="hidden self-start lg:sticky lg:top-[8.5rem] lg:block xl:top-20"
           />
         </div>
 

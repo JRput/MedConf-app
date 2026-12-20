@@ -1,8 +1,8 @@
 // src/lib/event/your-grade.ts
-// "Your price" for the event sidebar and the fee table summary: the ticket the signed-in user's grade matches,
-// decided by the same matcher as the highlighted fee rows (lib/grade-pricing.matchEventTiers). Display only.
+// "Your price" for the event sidebar: the signed-in user's grade price under the site's price-for-grade rules
+// (lib/grade-pricing.gradePriceFrom, the same function as the directory). Display only.
 
-import { matchEventTiers, toGrade, type GradeTier } from '@/lib/grade-pricing'
+import { gradePriceFrom, matchEventTiers, toGrade, type GradePrice, type GradeTier } from '@/lib/grade-pricing'
 
 export interface YourGradeTier extends GradeTier {
   fromCommunity?: boolean
@@ -20,15 +20,24 @@ export function yourGradeIndices(grade: string | null | undefined, tiers: readon
   return [...m.keys()].sort((a, b) => a - b).map((k) => scraped[k])
 }
 
-/** The one matching ticket to quote: the cheapest in the first match's currency. Null when nothing matches. */
-export function pickYourPrice<T extends YourGradeTier>(grade: string | null | undefined, tiers: readonly T[]): T | null {
-  const idx = yourGradeIndices(grade, tiers)
-  if (idx.length === 0) return null
-  const first = tiers[idx[0]]
-  let best = first
-  for (const i of idx) {
-    const t = tiers[i]
-    if ((t.currency ?? null) === (first.currency ?? null) && Number(t.price_gbp) < Number(best.price_gbp)) best = t
-  }
-  return best
+/**
+ * "Your price" for the event sidebar: the site's own price-for-grade rule (`gradePriceFrom`, the function behind the
+ * directory's "from £X for <grade>") applied to the event's scraped tiers. So a member-only £0 rate is never "Free" on
+ * its own, "on request" and other-population / conditional rates never count, and tiers in more than one currency give
+ * nothing. Two display-side exclusions on top: community-reported tiers (unconfirmed free text) and early-bird tiers
+ * whose deadline is before `today` (a price that can no longer be bought). Null = show no "Your price" line.
+ */
+export function yourGradePrice(
+  grade: string | null | undefined,
+  tiers: readonly (YourGradeTier & { is_early_bird?: boolean | null; early_bird_deadline?: string | null })[],
+  today: string,
+): GradePrice | null {
+  const g = toGrade(grade)
+  if (!g || g === 'Other') return null
+  const live = tiers.filter((t) => {
+    if (t.fromCommunity) return false
+    const deadline = t.early_bird_deadline ? t.early_bird_deadline.slice(0, 10) : null
+    return !(t.is_early_bird && deadline && deadline < today)
+  })
+  return gradePriceFrom(g, live)
 }

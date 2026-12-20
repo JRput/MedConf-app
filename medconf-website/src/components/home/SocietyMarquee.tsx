@@ -72,7 +72,7 @@ export function SocietyMarquee({ items, societyCount }: { items: MarqueeItem[]; 
         aria-pressed={paused}
         aria-label="Pause the scrolling list of societies"
         onClick={() => setPaused((p) => !p)}
-        className={`${s.toggle} press`}
+        className={s.toggle}
       >
         {paused ? <Play className="size-4" strokeWidth={1.75} aria-hidden /> : <Pause className="size-4" strokeWidth={1.75} aria-hidden />}
       </button>

@@ -3,54 +3,54 @@
 // Wayfinding for the event page. Two presentations of the same links, mounted in two places by the page:
 //   variant="rail"  desktop (>= 1280 px): sticky left index with a 2 px clay marker that follows the section in view
 //   variant="chips" below 1280 px: a sticky, horizontally scrollable chip row under the header
-// Scroll-spy: a rAF-throttled scroll listener compares section tops with a reading line (35 % of the viewport).
-// Clicking uses native scrollIntoView after stopSmoothScroll() (so a Lenis glide cannot fight it); instant under
-// reduced motion. Content and anchors work without JS (plain #hash links).
+// Scroll-spy: a rAF-throttled scroll listener compares MEASURED section tops with a reading line (35 % of the
+// viewport) — Level 2 deviation from IntersectionObserver, recorded: one cheap pass gives a total order of the
+// sections (the marker can never stick on an out-of-order list) and doubles as the re-check for sections that
+// render late (a MutationObserver on <main> schedules the same pass, so "Reminders" joins once it mounts).
+// Clicking uses native scrollIntoView after stopSmoothScroll() (so a Lenis glide cannot fight it; instant under
+// reduced motion), then moves focus to the section and writes #id to the URL (replaceState: no history entry).
+// Content and anchors work without JS (plain #hash links).
 
 import { useEffect, useRef, useState } from 'react'
 import { stopSmoothScroll } from '@/components/motion/SmoothScroll'
 import { activeSectionId, presentSections, type EventSection } from '@/lib/event/section-spy'
 import { cn } from '@/lib/utils'
 
-const LINK_H = 36 // px, fixed so the marker is a pure translateY
+const LINK_H = 44 // px (a 44 px target), fixed so the marker is a pure translateY
 
 export function EventSectionNav({ sections, variant, className }: { sections: readonly EventSection[]; variant: 'rail' | 'chips'; className?: string }) {
   const [shown, setShown] = useState<readonly EventSection[]>(sections)
   const [active, setActive] = useState<string | null>(sections[0]?.id ?? null)
   const rowRef = useRef<HTMLDivElement | null>(null)
 
-  // Sections that render conditionally (reminders, organiser) drop out when absent from the DOM.
   useEffect(() => {
-    const present = presentSections(sections, (id) => !!document.getElementById(id))
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off reconciliation with the rendered DOM after mount
-    setShown(present)
-  }, [sections])
-
-  useEffect(() => {
-    if (shown.length === 0) return
     let raf = 0
     const measure = () => {
       raf = 0
-      const tops = shown
-        .map((s) => ({ id: s.id, el: document.getElementById(s.id) }))
-        .filter((s): s is { id: string; el: HTMLElement } => !!s.el)
-        .map((s) => ({ id: s.id, top: s.el.getBoundingClientRect().top }))
+      // Sections that render conditionally (reminders, organiser) join / drop out as they appear in the DOM.
+      const present = presentSections(sections, (id) => !!document.getElementById(id))
+      setShown((prev) => (prev.length === present.length && prev.every((p, i) => p.id === present[i].id) ? prev : present))
+      const tops = present.map((s) => ({ id: s.id, top: (document.getElementById(s.id) as HTMLElement).getBoundingClientRect().top }))
       const doc = document.documentElement
       const atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 2
-      setActive(activeSectionId(tops, window.innerHeight, atBottom))
+      const next = activeSectionId(tops, window.innerHeight, atBottom)
+      setActive((prev) => (prev === next ? prev : next))
     }
-    const onScroll = () => {
+    const schedule = () => {
       if (!raf) raf = requestAnimationFrame(measure)
     }
     measure()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    const mo = new MutationObserver(schedule)
+    mo.observe(document.querySelector('main') ?? document.body, { childList: true, subtree: true })
     return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      mo.disconnect()
       if (raf) cancelAnimationFrame(raf)
     }
-  }, [shown])
+  }, [sections])
 
   // Chip row: keep the active chip in view by moving the row itself (never the page).
   useEffect(() => {
@@ -69,6 +69,10 @@ export function EventSectionNav({ sections, variant, className }: { sections: re
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
     setActive(id)
+    // Keyboard and screen-reader users land in the section, and the URL carries it (no new history entry).
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
+    el.focus({ preventScroll: true })
+    window.history.replaceState(null, '', `#${id}`)
   }
 
   if (shown.length < 2) return null

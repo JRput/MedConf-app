@@ -61,10 +61,11 @@ export function AccountMenu({ menu, initials, displayName, role, pendingCount, o
         collisionPadding={8}
         data-instant={instant}
         aria-label="Main menu"
+        aria-describedby="account-menu-who"
         className="w-[300px] rounded-xl border-border bg-surface p-1.5"
       >
-        {/* Who is signed in. A real label, so a screen reader announces the name and grade when the menu opens. */}
-        <DropdownMenuLabel className="flex items-center gap-2.5 border-b border-border-subtle px-2.5 pt-2 pb-3 font-normal">
+        {/* Who is signed in. Linked to the menu (aria-describedby above), so a screen reader announces the name and grade when the menu opens. */}
+        <DropdownMenuLabel id="account-menu-who" className="flex items-center gap-2.5 border-b border-border-subtle px-2.5 pt-2 pb-3 font-normal">
           <InitialsAvatar initials={initials} className="size-9 text-[0.8125rem]" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[0.875rem] font-semibold text-fg-strong">{displayName}</span>

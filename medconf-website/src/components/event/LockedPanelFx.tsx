@@ -7,7 +7,10 @@
 
 import { useEffect, useRef } from 'react'
 
-const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
+// The site's --ease-out token, read from the root (the literal is only a fallback for an environment without it).
+function easeOut(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)'
+}
 
 export function LockedPanelFx({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement | null>(null)
@@ -16,6 +19,7 @@ export function LockedPanelFx({ children }: { children: React.ReactNode }) {
     const root = ref.current
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const cleanups: Array<() => void> = []
+    const EASE_OUT = easeOut()
 
     // First view: shimmer the rows once.
     const rows = Array.from(root.querySelectorAll<HTMLElement>('li'))

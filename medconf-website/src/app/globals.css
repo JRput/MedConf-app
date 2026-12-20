@@ -598,6 +598,26 @@ html.lenis, html.lenis body { height: auto; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-scrolling iframe { pointer-events: none; }
 
+/* ------------------------------------------- SCRIPTING-ENABLED STATES ----- */
+/* Event page, kinetic F4. Content is complete in the server HTML; these rules apply only when scripting is on
+   (`@media (scripting: enabled)` matches from the first paint, so nothing flashes before hydration):
+   - key-dates timeline: ONE eased progress (--kd-p, 0 -> 1) drives every segment's dash offset, so the line draws once
+     across all segments with a single curve. Unsupported @property = it simply shows drawn.
+   - long fee list: the rows beyond the sixth start collapsed (without JS they are open and the toggle is hidden). */
+@property --kd-p { syntax: '<number>'; inherits: true; initial-value: 1; }
+.kd-timeline { --kd-p: 1; }
+.kd-line { stroke-dashoffset: calc(1 - clamp(0, var(--kd-p) * var(--kd-n) - var(--kd-i), 1)); }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .kd-timeline[data-draw='pending'] { --kd-p: 0; }
+  .kd-timeline[data-draw='run'] { --kd-p: 1; transition: --kd-p 900ms var(--ease-out); }
+}
+@media (scripting: enabled) {
+  .fees-more[data-collapsed='true'] { grid-template-rows: 0fr; opacity: 0; }
+}
+@media (scripting: none) {
+  .fees-toggle { display: none; }
+}
+
 /* ===================================================== LEGACY (W2–W6) ===== */
 /* Font utilities. The legacy .gradient-text/.glass-card/.bg-grid-pattern
    classes were removed 2026-10-02 once every page was on the token system. */

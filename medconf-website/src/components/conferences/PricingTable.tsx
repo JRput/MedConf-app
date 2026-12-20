@@ -2,7 +2,7 @@
 'use client'
 
 import { SITE_NAME } from '@/lib/site'
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState, useSyncExternalStore } from 'react'
 import type { PricingTier } from '@/lib/types'
 import { Clock, ChevronDown, ChevronRight, ArrowUpRight } from 'lucide-react'
 import { formatMoney } from '@/lib/format'
@@ -73,6 +73,12 @@ function OrganiserLink({ href, className }: { href: string; className?: string }
 // the row label. Events with short flat labels (the common case) just
 // render as a single flat table.
 const SEP = ' · '
+// Hydration flag without an effect: false in the server HTML, true on the client. The closed state of a long fee list
+// (`inert` / aria-hidden) applies only once it can be opened again, so the rows are fully reachable without JavaScript.
+const noopSubscribe = () => () => {}
+const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => false)
+// Zero-height header cells: keep column headers for assistive tech on the continuation table without showing them.
+const HIDDEN_TH = 'h-0 overflow-hidden border-0 p-0 text-[0px] leading-[0]'
 // Display only: a long fee list shows its first rows and expands on request. Order and rows are never changed.
 const COLLAPSE_OVER = 8
 const COLLAPSED_ROWS = 6
@@ -150,6 +156,7 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
   const [addOnsExpanded, setAddOnsExpanded] = useState(false)
   const [feesExpanded, setFeesExpanded] = useState(false)
   const moreId = useId()
+  const hydrated = useHydrated()
 
   const [activeBand, setActiveBand] = useState<string>(groups[0]?.name ?? '')
   const active = groups.find(g => g.name === activeBand) ?? groups[0]
@@ -232,10 +239,16 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
     .map((r) => ({ tier: r.tier, label: labelOf(r) }))
 
   // Shared column widths keep the always-visible rows and the expandable rows aligned (two tables, one grid).
+  // The price column is sized to its longest amount ("HK$12,500") instead of a fixed width, so it never clips.
+  const priceChars = Math.max(0, ...rowsForRender.map((r) => tierPriceText(r.tier).length))
+  const priceColStyle = {
+    '--pc': `${Math.max(5.5, priceChars * 0.56 + 1.8)}rem`,
+    '--pc-sm': `${Math.max(7, priceChars * 0.56 + 2.3)}rem`,
+  } as React.CSSProperties
   const cols = collapsible ? (
-    <colgroup>
+    <colgroup style={priceColStyle}>
       <col />
-      <col className="w-[5.5rem] sm:w-28" />
+      <col className="w-[var(--pc)] sm:w-[var(--pc-sm)]" />
       {hasNotes && <col className="w-[7.5rem] sm:w-40" />}
     </colgroup>
   ) : null
@@ -260,7 +273,7 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
             rowLabel
           )}
         </td>
-        <td className="px-3 py-3 text-right type-numeric font-semibold text-fg-strong sm:px-4">{tierPriceText(tier)}</td>
+        <td className="whitespace-nowrap px-3 py-3 text-right type-numeric font-semibold text-fg-strong sm:px-4">{tierPriceText(tier)}</td>
         {hasNotes && (
           <td className="px-3 py-3 sm:px-4">
             {tier.is_early_bird && tier.early_bird_deadline ? (
@@ -363,17 +376,25 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
         </table>
         {collapsible && (
           <>
-            {/* grid-template-rows 0fr -> 1fr: the rest of the rows open smoothly; inert while closed. */}
+            {/* grid-template-rows 0fr -> 1fr: the rest of the rows open smoothly. Open in the server HTML; the
+                collapsed state is applied by the stylesheet only when scripting is on (data-collapsed, globals.css),
+                so there is no flash and no-JS readers get every row. Inert / hidden from assistive tech only once
+                hydrated and closed. */}
             <div
               id={moreId}
-              className={cn(
-                'grid transition-[grid-template-rows,opacity] duration-[250ms] ease-[var(--ease-out)] motion-reduce:transition-none',
-                feesExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
-              )}
+              data-collapsed={!feesExpanded}
+              className="fees-more grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-[250ms] ease-[var(--ease-out)] motion-reduce:transition-none"
             >
-              <div className="overflow-hidden" inert={!feesExpanded} aria-hidden={!feesExpanded}>
+              <div className="overflow-hidden" inert={hydrated && !feesExpanded} aria-hidden={hydrated && !feesExpanded}>
                 <table className="w-full table-fixed type-small">
                   {cols}
+                  <thead>
+                    <tr>
+                      <th scope="col" className={HIDDEN_TH}>{useTabs ? 'Tier' : 'Professional level'}</th>
+                      <th scope="col" className={HIDDEN_TH}>Price</th>
+                      {hasNotes && <th scope="col" className={HIDDEN_TH}>Notes</th>}
+                    </tr>
+                  </thead>
                   <tbody>{tailRows.map((r, i) => renderRow(r, COLLAPSED_ROWS + i))}</tbody>
                 </table>
               </div>
@@ -383,7 +404,7 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
               aria-expanded={feesExpanded}
               aria-controls={moreId}
               onClick={() => setFeesExpanded((v) => !v)}
-              className="press flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-border bg-surface-muted px-3 py-2.5 type-small font-semibold text-brand-text outline-none transition-colors duration-150 hover-fine:hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              className="fees-toggle press flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-border bg-surface-muted px-3 py-2.5 type-small font-semibold text-brand-text outline-none transition-colors duration-150 hover-fine:hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
               {feesExpanded ? 'Show fewer prices' : `Show all ${rowsForRender.length} prices`}
               <ChevronDown className={cn('size-4 transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none', feesExpanded && 'rotate-180')} aria-hidden />

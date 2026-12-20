@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { generateKeyDatesIcs } from '../ics'
+import { CANCEL_NOTICE_TEXT } from '../cancel-notice'
 
 const opts = {
   eventId: 42,
@@ -43,5 +44,20 @@ describe('generateKeyDatesIcs', () => {
   })
   it('keeps every physical line within 75 octets', () => {
     for (const l of lines) expect(new TextEncoder().encode(l).length).toBeLessThanOrEqual(75)
+  })
+})
+
+describe('generateKeyDatesIcs with a cancellation notice', () => {
+  const unfold = (s: string) => s.replace(/\r\n /g, '')
+  const flagged = unfold(generateKeyDatesIcs({ ...opts, mayBeCancelled: true }))
+  it('adds the (may be cancelled) suffix to every SUMMARY and the notice to DESCRIPTION', () => {
+    expect(flagged).toContain('SUMMARY:Abstracts close: Annual Congress\\, London\\; 2027 (may be cancelled)')
+    expect(flagged.match(/\(may be cancelled\)/g)?.length).toBeGreaterThanOrEqual(3)
+    expect(flagged).toContain(`DESCRIPTION:${CANCEL_NOTICE_TEXT.replace(/,/g, '\\,')}.\\n\\nAbstracts close for`)
+  })
+  it('is byte-identical when not flagged', () => {
+    const strip = (s: string) => s.replace(/DTSTAMP:\S+|X-WR-[^\r]*/g, '')
+    expect(strip(generateKeyDatesIcs({ ...opts, mayBeCancelled: false }))).toBe(strip(generateKeyDatesIcs(opts)))
+    expect(generateKeyDatesIcs(opts)).not.toContain('may be cancelled')
   })
 })

@@ -51,6 +51,21 @@ describe('readOwnProfile (shared by useProfileSummary and useIsAdmin)', () => {
     expect(p).toEqual({ fullName: 'Sam', role: 'GP', isAdmin: false, ok: false })
   })
 
+  it('does not cache a failed read: the next call retries (a good read is still shared)', async () => {
+    const { client, selects } = fakeClient([
+      { data: null, error: { message: 'offline' } },
+      { data: null, error: { message: 'offline' } },
+      { data: { full_name: 'Sam', role: 'GP', is_admin: false }, error: null },
+    ])
+    expect((await readOwnProfile(client, 'u1')).ok).toBe(false)
+    await Promise.resolve() // let the cache clear
+    const again = await readOwnProfile(client, 'u1')
+    expect(again).toMatchObject({ fullName: 'Sam', ok: true })
+    expect(selects).toHaveLength(3)
+    await readOwnProfile(client, 'u1')
+    expect(selects).toHaveLength(3)
+  })
+
   it('only an explicit true is admin', async () => {
     const { client } = fakeClient([{ data: { full_name: null, role: null, is_admin: null }, error: null }])
     expect((await readOwnProfile(client, 'u1')).isAdmin).toBe(false)

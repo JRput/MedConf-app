@@ -245,17 +245,26 @@ export function generateKeyDatesIcs(opts: {
   /** Absolute URL of the event page. */
   url?: string | null
   dates: readonly KeyDateIcsEntry[]
+  /** The event carries a cancellation notice: same "(may be cancelled)" suffix and notice as the other exports. */
+  mayBeCancelled?: boolean
 }): string {
   const stamp = nowIcs()
   const body: string[] = []
+  const suffix = opts.mayBeCancelled ? ` (${MAY_BE_CANCELLED_TAG.toLowerCase()})` : ''
   for (const d of opts.dates) {
     body.push('BEGIN:VEVENT')
     body.push(`UID:medconf-${opts.eventId}-keydate-${d.kind}@medconf`)
     body.push(`DTSTAMP:${stamp}`)
     body.push(`DTSTART;VALUE=DATE:${dateOnly(d.date)}`)
     body.push(`DTEND;VALUE=DATE:${dayAfter(d.date.slice(0, 10))}`)
-    body.push(fold(`SUMMARY:${escapeText(`${d.label}: ${opts.eventName}`)}`))
-    body.push(fold(`DESCRIPTION:${escapeText(`${d.label} for ${opts.eventName}.${opts.url ? `\nEvent page: ${opts.url}` : ''}`)}`))
+    body.push(fold(`SUMMARY:${escapeText(`${d.label}: ${opts.eventName}${suffix}`)}`))
+    body.push(
+      fold(
+        `DESCRIPTION:${escapeText(
+          `${opts.mayBeCancelled ? `${CANCEL_NOTICE_TEXT}.\n\n` : ''}${d.label} for ${opts.eventName}.${opts.url ? `\nEvent page: ${opts.url}` : ''}`,
+        )}`,
+      ),
+    )
     if (opts.url) body.push(fold(`URL:${opts.url}`))
     body.push('END:VEVENT')
   }

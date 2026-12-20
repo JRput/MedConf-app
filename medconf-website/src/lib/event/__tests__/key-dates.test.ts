@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { selectKeyDates, formatKeyDate, deadlineTone } from '../key-dates'
-import { pickYourPrice, yourGradeIndices } from '../your-grade'
+import { yourGradePrice, yourGradeIndices } from '../your-grade'
 
 const today = '2026-12-20'
 
@@ -75,18 +75,60 @@ describe('helpers', () => {
 })
 
 describe('your grade', () => {
+  const today = '2026-12-20'
   const tiers = [
     { tier_label: 'Consultant', price_gbp: 300, currency: 'GBP' },
     { tier_label: 'Registrar', price_gbp: 150, currency: 'GBP' },
     { tier_label: 'Registrar early bird', price_gbp: 120, currency: 'GBP' },
   ]
-  it('quotes the cheapest matching ticket', () => {
-    expect(pickYourPrice('Registrar', tiers)?.price_gbp).toBe(120)
+  it('finds the matching rows', () => {
     expect(yourGradeIndices('Registrar', tiers)).toEqual([1, 2])
   })
+  it('quotes the grade price under the site rules (lowest matching, a range when they differ)', () => {
+    const p = yourGradePrice('Registrar', tiers, today)
+    expect(p).toMatchObject({ min: 120, max: 150, currency: 'GBP', grade: 'Registrar' })
+  })
   it('matches nothing for Other, no grade, or community tiers', () => {
-    expect(pickYourPrice('Other', tiers)).toBeNull()
-    expect(pickYourPrice(null, tiers)).toBeNull()
-    expect(pickYourPrice('Registrar', tiers.map((t) => ({ ...t, fromCommunity: true })))).toBeNull()
+    expect(yourGradePrice('Other', tiers, today)).toBeNull()
+    expect(yourGradePrice(null, tiers, today)).toBeNull()
+    expect(yourGradePrice('Registrar', tiers.map((t) => ({ ...t, fromCommunity: true })), today)).toBeNull()
+  })
+  it('never shows a member-only free rate as the price: the paid non-member rate is the price', () => {
+    const p = yourGradePrice(
+      'Registrar',
+      [
+        { tier_label: 'Registrar - Member', price_gbp: 0, currency: 'GBP' },
+        { tier_label: 'Registrar - Non-member', price_gbp: 150, currency: 'GBP' },
+      ],
+      today,
+    )
+    expect(p).toMatchObject({ min: 150, max: 150, memberFree: true })
+    expect(p?.min).not.toBe(0)
+  })
+  it('a member-only free rate on its own reads "members only", never a plain free price', () => {
+    const p = yourGradePrice('Registrar', [{ tier_label: 'Registrar - Member', price_gbp: 0, currency: 'GBP' }], today)
+    expect(p).toMatchObject({ membersOnly: true })
+  })
+  it('ignores an early-bird tier whose deadline has passed', () => {
+    const t = [
+      { tier_label: 'Registrar early bird', price_gbp: 0, currency: 'GBP', is_early_bird: true, early_bird_deadline: '2026-12-19' },
+      { tier_label: 'Registrar', price_gbp: 150, currency: 'GBP' },
+    ]
+    expect(yourGradePrice('Registrar', t, today)).toMatchObject({ min: 150, max: 150 })
+    // still counted on its deadline day
+    expect(yourGradePrice('Registrar', [{ ...t[0], price_gbp: 90, early_bird_deadline: today }, t[1]], today)).toMatchObject({ min: 90 })
+  })
+  it('gives nothing when the only match is an expired early bird', () => {
+    const t = [{ tier_label: 'Registrar early bird', price_gbp: 100, currency: 'GBP', is_early_bird: true, early_bird_deadline: '2026-01-01' }]
+    expect(yourGradePrice('Registrar', t, today)).toBeNull()
+  })
+  it('gives nothing for mixed currencies or on-request tiers', () => {
+    expect(
+      yourGradePrice('Registrar', [
+        { tier_label: 'Registrar - Member', price_gbp: 100, currency: 'GBP' },
+        { tier_label: 'Registrar - Non-member', price_gbp: 120, currency: 'EUR' },
+      ], today),
+    ).toBeNull()
+    expect(yourGradePrice('Registrar', [{ tier_label: 'Registrar (price on request)', price_gbp: 50, currency: 'GBP' }], today)).toBeNull()
   })
 })
