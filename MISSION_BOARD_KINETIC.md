@@ -20,14 +20,16 @@ Branch `redesign/kinetic` from `feea51e` (planning commit on top of main `836b71
 | T1 | Foundation: C-B tokens, motion tokens, press feedback, reveal, AnimatedNumber, smooth-scroll provider, Logo "MC"/MediCon + icons, EmptyState, remove ink accent switch | sonnet | 1 | DONE_WITH_CONCERNS → committed `e0fd445`; foreman verify: tsc 0, vitest 109/1,670, lint 0 err, build OK, write set clean, 3 skill quotes grep OK; worker read only 2 of 6 read-skills (noted; enforced on T2+) | `UX_ROADMAP/kinetic-tickets/T1.md` |
 | T2 | Header + pop-out menu (desktop dropdown, phone sheet, keyboard) | sonnet | 2 | DONE_WITH_CONCERNS → committed `75c96ce` (9/9 quotes OK; build OK; phone sheet checked in browser) | `UX_ROADMAP/kinetic-tickets/T2.md` |
 | T3 | Homepage (public restructure: thread, bands, marquee, count-up) + signed-in personal home at "/" + dashboard redesign | sonnet | 2 | DONE_WITH_CONCERNS → committed `d462537` (9/9 quotes OK; build OK; browser check signed-out OK) | `UX_ROADMAP/kinetic-tickets/T3.md` |
-| T4 | Directory: one event row/card, tabs indicator, filter feedback, save + Undo | sonnet | 3 | pending | |
+| T4 | Directory: one event row/card, tabs indicator, filter feedback, save + Undo | sonnet | 3 | DONE_WITH_CONCERNS → committed `e86bbc7` (9/9 quotes OK; New chip needs createdAt in mapper → T7; toast wording → T7; calendar double Undo → T6a) |
 | T5 | Event page: key-dates timeline + add-all .ics, section rail, fee table collapse, sticky sidebar, teaser polish | sonnet | 3 | dispatched (∥ T4) | `UX_ROADMAP/kinetic-tickets/T5.md` |
 | T6a | Calendar, saved, CPD log, notifications | sonnet | 4 | pending | `UX_ROADMAP/kinetic-tickets/T6a.md` |
 | T6b | Settings, submit, auth/onboarding, societies, public landing pages | sonnet | 4 | pending | `UX_ROADMAP/kinetic-tickets/T6b.md` |
 | T7 | Brand sweep: visible hard-coded "MedConf" → SITE_NAME | sonnet | 5 | pending | |
 | R1 | Blind design review of T1 @ e0fd445 | opus | 2 | DESIGN REVIEW: FAIL — H1 Lenis blocks nested scroll (allowNestedScroll), H2 no reset on navigation (stopInertiaOnNavigate + reset on pathname), H3 sparkle motif in EmptyState; M1 dark clay white-text 3.90:1, M2 .rv-in overrides persist, M3 --ease-in-out shadows Tailwind (sheet — T2 moved sheet to drawer curve); LOWs: print rule, icon middleware matcher, icon font weight, legal tests trivial, transition-smooth dead, prevent() cost, 36 hard-coded MedConf | report in transcript; fix → F1 |
 | F1 | Fix wave for R1 findings (+ T2 concern: reduced-motion fade-only for dropdown/sheet) | sonnet | 3 | DONE → committed `c47876d` (sent back once: skills unread → read, 5/5 quotes grep OK; vitest 1,750) | `UX_ROADMAP/kinetic-tickets/F1.md` |
-| R2–R4 | Blind design review per wave | opus | after each wave | pending | |
+| R2 | Blind design review of T2+T3 @ d462537 | opus | 3 | DESIGN REVIEW: FAIL — H1 [T2] hover-fine without :hover paints hover permanently (header only; T4 clean); M1 dashboard Get-set-up flash (useSaved no loaded flag), M2 marquee not pausable by keyboard (WCAG 2.2.2), M3 bell 36 px on tablets; LOWs ⌘K below lg, menu a11y, 40 px targets, double profile read, phone search label, marquee gap, "00 /" captions, Next up not advancing, sign-out flash check. T3 middleware + anonymous guarantee confirmed solid | fix → F2 |
+| F2 | Fix wave for R2 findings | sonnet | 4 | queued (needs a free writer slot) | `UX_ROADMAP/kinetic-tickets/F2.md` |
+| R3–R4 | Blind design review per wave | opus | after each wave | pending | |
 
 ## Wave log
 - Wave 2 baseline: HEAD after tickets commit, tree clean. T2 ∥ T3 disjoint write sets; R1 (opus, read-only) reviews T1 at `e0fd445`.
