@@ -70,6 +70,22 @@ def _write_list(cands, skipped, out) -> int:
     return 0
 
 
+def _read_copies(path: str) -> dict:
+    """page_copies.jsonl.gz -> {id: pages}. A run stopped part-way leaves the file without its gzip ending: read it up to
+    the last whole line instead of failing."""
+    import zlib
+    raw = open(path, "rb").read()
+    text = zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(raw).decode("utf-8", "replace")
+    out = {}
+    for line in text.split("\n"):
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        out[d["id"]] = d["pages"]
+    return out
+
+
 REUSE_DECISIONS = ("same", "nothing", "keep_flag")   # earlier answers that need no save: not read again while unchanged
 
 
@@ -164,10 +180,7 @@ def regate(path: str, out: str) -> int:
     copies = {}
     cp = os.path.join(os.path.dirname(path), "page_copies.jsonl.gz")
     if os.path.exists(cp):
-        import gzip
-        for line in gzip.open(cp, "rt"):
-            d = json.loads(line)
-            copies[d["id"]] = d["pages"]
+        copies = _read_copies(cp)
     print(f"saved web-fetch page copies: {len(copies)} events" if copies else
           "no saved web-fetch page copies: pages the runner cannot open are judged without them")
     browser = hp.Browser()
@@ -336,6 +349,7 @@ def main() -> int:
             seen = rec.pop("_seen", None)
             if seen:
                 pc.write(json.dumps({"id": rec["id"], "pages": seen}) + "\n")
+                pc.flush()          # a run stopped part-way still leaves every finished event's copies readable
             recs.append(rec)
             fh.write(json.dumps(rec, default=str) + "\n")
             fh.flush()

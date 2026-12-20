@@ -572,3 +572,16 @@ def test_sunday_list_preview_reads_nothing_and_projects_cost(tmp_path):
     md = (tmp_path / "SUNDAY_LIST.md").read_text()
     assert "would read: 8 events" in md and "already checked and page unchanged: 1" in md
     assert len((tmp_path / "sunday_list.jsonl").read_text().splitlines()) == 8
+
+
+def test_page_copies_of_a_stopped_run_are_still_read(tmp_path):
+    import gzip
+    from tools import haiku_pricing_run as run
+    p = tmp_path / "page_copies.jsonl.gz"
+    raw = open(p, "wb")
+    gz = gzip.GzipFile(fileobj=raw, mode="wb")
+    for i in (1, 2):
+        gz.write((json.dumps({"id": i, "pages": {"u": f"page {i}"}}) + "\n").encode())
+        gz.flush()
+    raw.close()                  # stopped: no gzip ending written
+    assert run._read_copies(str(p)) == {1: {"u": "page 1"}, 2: {"u": "page 2"}}
