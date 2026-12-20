@@ -6,13 +6,14 @@
 // The shell is server-rendered and the events load client-side through
 // useSavedConferences, the same hook /saved and /dashboard read, so the page
 // needs no query of its own.
+import { SITE_NAME } from '@/lib/site'
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { CalendarClient } from '@/components/calendar/CalendarClient'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export const metadata: Metadata = {
-  title: 'Your calendar — MedConf',
+  title: `Your calendar — ${SITE_NAME}`,
   description: 'Your saved conferences, courses and abstract deadlines on one month grid.',
 }
 

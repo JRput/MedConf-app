@@ -6,7 +6,7 @@ import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 import { toast } from 'sonner'
 import { UNSAVE_TOAST } from '@/lib/reminders/prefs'
-import { SAVE_TOAST } from '@/lib/directory-display'
+import { SAVE_TOAST, SAVE_TOAST_DESCRIPTION } from '@/lib/directory-display'
 import { announceSavedChange } from '@/lib/reminders/saved-event'
 import { saveAction } from '@/lib/save-target'
 
@@ -113,7 +113,7 @@ export function useSaved() {
       // One stable id, so saving several events in a row replaces the toast instead of stacking them.
       if (!error) {
         toast.dismiss('unsave-reminders')
-        toast(SAVE_TOAST, { id: 'save-reminders', action: { label: 'Undo', onClick: undoTo(conferenceId, false) } })
+        toast(SAVE_TOAST, { id: 'save-reminders', description: SAVE_TOAST_DESCRIPTION, action: { label: 'Undo', onClick: undoTo(conferenceId, false) } })
       }
       announceSavedChange(conferenceId, !error)
     }

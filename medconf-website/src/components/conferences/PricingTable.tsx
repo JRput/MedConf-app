@@ -1,6 +1,7 @@
 // src/components/conferences/PricingTable.tsx
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useId, useMemo, useState } from 'react'
 import type { PricingTier } from '@/lib/types'
 import { Clock, ChevronDown, ChevronRight, ArrowUpRight } from 'lucide-react'
@@ -441,7 +442,7 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
 
       <p className="type-caption text-fg-subtle">
         {fromCommunity
-          ? 'Reported by MedConf members and not yet confirmed by the organiser — check before booking.'
+          ? `Reported by ${SITE_NAME} members and not yet confirmed by the organiser — check before booking.`
           : "Fees are taken from the organiser's site and may change — confirm before booking."}
         {organiserUrl && <> <OrganiserLink href={organiserUrl} className="type-caption" /></>}
       </p>

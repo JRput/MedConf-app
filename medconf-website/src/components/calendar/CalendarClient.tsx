@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -170,7 +171,7 @@ export function CalendarClient() {
             art="calendar"
             caption="Calendar empty"
             title="Your calendar is empty"
-            description="Save an event anywhere on MedConf and it lands here. Multi-day congresses show as bars across the month, and abstract deadlines get their own marker."
+            description={`Save an event anywhere on ${SITE_NAME} and it lands here. Multi-day congresses show as bars across the month, and abstract deadlines get their own marker.`}
             action={
               <Button asChild>
                 <Link href="/conferences">

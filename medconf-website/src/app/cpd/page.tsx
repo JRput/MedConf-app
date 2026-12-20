@@ -1,6 +1,7 @@
 // src/app/cpd/page.tsx
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { AccountContainer } from '@/components/account/AccountPageHeader'
@@ -116,7 +117,7 @@ export default function CpdPage() {
             title={log.entries.length === 0 ? 'Your CPD log is empty' : `Nothing logged for ${period.label}`}
             description={
               log.entries.length === 0
-                ? 'After an event, log it from your Saved events (“Did you attend?”), or add one that is not on MedConf.'
+                ? `After an event, log it from your Saved events (“Did you attend?”), or add one that is not on ${SITE_NAME}.`
                 : 'Choose another year above, or add an event.'
             }
           />

@@ -1,3 +1,4 @@
+import { SITE_NAME } from '@/lib/site'
 import { MessageSquareText } from 'lucide-react'
 import type { CommunityFact } from '@/lib/community/types'
 import { CommunityTag } from './CommunityTag'
@@ -35,7 +36,7 @@ export function CommunityNotes({ facts, hasDescription }: { facts: CommunityFact
           </li>
         ))}
       </ul>
-      <p className="type-caption text-fg-subtle">Added by MedConf members · reviewed by moderators</p>
+      <p className="type-caption text-fg-subtle">Added by {SITE_NAME} members · reviewed by moderators</p>
     </section>
   )
 }

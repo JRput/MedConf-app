@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import * as React from 'react'
 import { Filter, Search, SlidersHorizontal, Check } from 'lucide-react'
 import Link from 'next/link'
@@ -261,7 +262,7 @@ export default function DesignPage() {
           </Specimen>
           <Specimen step="body" meta="Inter 400 · 15px / 1.56">
             <p className="type-body text-fg">
-              MedConf consolidates conferences, courses and CPD from 45 royal colleges, societies and
+              {SITE_NAME} consolidates conferences, courses and CPD from 45 royal colleges, societies and
               international congresses into one directory. We do not take bookings — you register with the
               organiser.
             </p>
@@ -634,7 +635,7 @@ function Header() {
     <header className="sticky top-0 z-40 -mx-4 mb-10 border-b border-border bg-bg px-4 py-4 sm:-mx-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="type-mono-label text-fg-subtle">MediCon · design system</p>
+          <p className="type-mono-label text-fg-subtle">{SITE_NAME} · design system</p>
           <h1 className="type-h1 mt-1 text-fg-strong">Design system</h1>
         </div>
         <div className="flex items-center gap-3">

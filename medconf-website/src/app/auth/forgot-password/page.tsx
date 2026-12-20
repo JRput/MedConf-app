@@ -1,6 +1,7 @@
 // src/app/auth/forgot-password/page.tsx
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { Suspense, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -13,7 +14,7 @@ import { AuthArt, AuthCard, AuthError, AuthField, PendingLabel } from '@/compone
 // page cannot be used to find out who has an account. Only rate limiting and
 // network failures surface as errors. ?error=expired comes from /auth/callback.
 const RATE_LIMIT = 'Too many reset emails have been sent recently. Try again in a few minutes.'
-const NETWORK = 'Could not reach MedConf. Check your connection and try again.'
+const NETWORK = `Could not reach ${SITE_NAME}. Check your connection and try again.`
 
 export default function ForgotPasswordPage() {
   // useSearchParams needs a Suspense boundary for static prerender.

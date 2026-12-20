@@ -1,6 +1,8 @@
 // Unsubscribe link handling (UX Brief C, C8). Pure validation + the RPC call,
 // so the route and pages stay thin and the checks are testable.
 
+import { SITE_NAME } from '@/lib/site'
+
 export const UNSUBSCRIBE_KINDS = ['digest', 'reminders', 'all'] as const
 export type UnsubscribeKind = (typeof UNSUBSCRIBE_KINDS)[number]
 
@@ -9,7 +11,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export const KIND_LABEL: Record<UnsubscribeKind, string> = {
   digest: 'the weekly digest',
   reminders: 'reminder emails',
-  all: 'all MedConf emails',
+  all: `all ${SITE_NAME} emails`,
 }
 
 export const INVALID_LINK_MESSAGE = 'This link is no longer valid — manage emails in Settings.'

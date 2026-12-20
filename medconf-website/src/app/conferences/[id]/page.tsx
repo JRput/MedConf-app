@@ -3,6 +3,7 @@
 // HTML on first response rather than a client-side fetch. Interactive bits
 // (save, calendar, share, reminders) live in client components underneath.
 
+import { SITE_NAME } from '@/lib/site'
 import { cache } from 'react'
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -152,7 +153,7 @@ function metadataFor(c: { conference_name: string; description: string | null; s
     [c.conference_name, when, where].filter(Boolean).join(' · ')
 
   return {
-    title: `${c.conference_name} — MedConf`,
+    title: `${c.conference_name} — ${SITE_NAME}`,
     description,
     openGraph: {
       title: c.conference_name,
@@ -173,13 +174,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   // table reads are revoked). Falls back to the direct read while the
   // function is missing.
   const preview = await fetchEventPreview(anonClient(), Number(id))
-  if (preview.status === 'not_found') return { title: 'Event not found — MedConf' }
-  if (preview.status === 'error') return { title: 'MedConf' } // the page itself throws; no data here
+  if (preview.status === 'not_found') return { title: `Event not found — ${SITE_NAME}` }
+  if (preview.status === 'error') return { title: SITE_NAME } // the page itself throws; no data here
   if (preview.status === 'ok') return metadataFor({ ...preview.data, description: preview.data.description_excerpt })
 
   // TODO(access-gate): remove after Phase 2b is applied
   const data = await fetchConferenceData(Number(id), undefined, false)
-  if (!data) return { title: 'Event not found — MedConf' }
+  if (!data) return { title: `Event not found — ${SITE_NAME}` }
   return metadataFor(data.conference)
 }
 

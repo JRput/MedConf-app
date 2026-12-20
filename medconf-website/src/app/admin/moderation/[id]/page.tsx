@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -61,7 +62,7 @@ export default function ModerationItemPage() {
   if (!isAdmin) {
     return (
       <AccountContainer className="max-w-[640px]">
-        <AccountEmptyState title="Admins only" description="This area is for MedConf moderators. If you should have access, ask the site owner to flag your account." />
+        <AccountEmptyState title="Admins only" description={`This area is for ${SITE_NAME} moderators. If you should have access, ask the site owner to flag your account.`} />
       </AccountContainer>
     )
   }

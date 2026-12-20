@@ -6,6 +6,7 @@
 // to that society. Gated: middleware sends signed-out visitors to
 // /auth/login?next=/societies; the page re-checks the session itself (defence in depth) and is noindex.
 
+import { SITE_NAME } from '@/lib/site'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -18,7 +19,7 @@ import { SocietiesBrowser } from '@/components/societies/SocietiesBrowser'
 import { kindGroup, type BrowseSociety } from '@/components/societies/browse'
 
 export const metadata = {
-  title: 'Societies — MedConf',
+  title: `Societies — ${SITE_NAME}`,
   description: 'Browse medical conferences and CPD by royal college, faculty, specialist society or international congress.',
   robots: { index: false, follow: false },
 }
@@ -76,7 +77,7 @@ export default async function SocietiesPage({
       <header className="border-b border-border py-6">
         <PageHeading title="Browse by society" suffix={`${items.length} societies`} className="mb-0 sm:mb-0" />
         <p className="mt-1.5 max-w-2xl text-[0.8125rem] text-fg-muted">
-          Every royal college, faculty, specialist society and international congress MedConf tracks. Pick one to see
+          Every royal college, faculty, specialist society and international congress {SITE_NAME} tracks. Pick one to see
           just its events, or follow it to get its new events in your daily alerts.
         </p>
         {usedFixture && <p className="mt-2 type-mono-label text-warn-text">Showing sample data — live counts will appear once connected.</p>}

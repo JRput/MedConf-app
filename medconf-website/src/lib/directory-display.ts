@@ -3,9 +3,6 @@
 /** An event counts as "New" for this many days after it was added. */
 export const NEW_EVENT_DAYS = 7
 
-/** Fields a row may carry for display only; the view model adds `createdAt` when the mapper supplies it. */
-export type WithCreatedAt = { createdAt?: string | null }
-
 /**
  * True when `createdAt` (an ISO timestamp or date) falls within the last `days` days of `now`.
  * Missing, unparseable or future timestamps are never "new" — the chip is a claim we only make with evidence.
@@ -20,4 +17,7 @@ export function isNewEvent(createdAt: string | null | undefined, now: Date = new
 }
 
 /** Toast shown after a successful save (with an Undo action); the unsave text lives in lib/reminders/prefs.ts. */
-export const SAVE_TOAST = 'Saved · reminders set'
+export const SAVE_TOAST = 'Saved'
+/** Second line of the save toast. True for every user, including those who switched automatic reminders off. */
+export const SAVE_TOAST_DESCRIPTION = "We'll remind you before its key dates unless you've turned reminders off in Settings."
+

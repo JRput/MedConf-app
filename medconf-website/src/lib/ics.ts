@@ -11,6 +11,7 @@
 // Both go through `icsEvents()`, so a one-event download and a 40-event feed
 // agree on UIDs, all-day handling and escaping.
 
+import { SITE_NAME } from '@/lib/site'
 import type { Conference, CourseSession } from './types'
 import { CANCEL_NOTICE_TEXT, MAY_BE_CANCELLED_TAG, hasCancelNotice } from '@/lib/cancel-notice'
 import type { DirectoryEvent } from './directory'
@@ -210,7 +211,7 @@ export function generateIcs(c: Conference, sessions?: readonly CourseSession[]):
  */
 export function generateIcsFeed(
   events: readonly DirectoryEvent[],
-  name = 'MedConf — saved events',
+  name = `${SITE_NAME} saved events`,
   opts: { siteUrl?: string } = {},
 ): string {
   const stamp = nowIcs()

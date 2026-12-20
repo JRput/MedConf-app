@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown, Trash2 } from 'lucide-react'
@@ -156,7 +157,7 @@ export function EntryCard({
         {entry.format && <Badge variant="outline">{FORMAT_LABELS[entry.format]}</Badge>}
         {entry.cpd_category && <Badge variant="outline">{CATEGORY_LABELS[entry.cpd_category]}</Badge>}
         {entry.specialty && <Badge variant="outline">{entry.specialty}</Badge>}
-        {entry.conference_id == null && <Badge variant="outline">Not on MedConf</Badge>}
+        {entry.conference_id == null && <Badge variant="outline">Not on {SITE_NAME}</Badge>}
         {!needsPoints && entry.points_source === 'user' && <Badge variant="outline">Points entered by you</Badge>}
       </div>
 

@@ -1,6 +1,7 @@
 // src/app/auth/verify/VerifyPanel.tsx
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
@@ -13,7 +14,7 @@ import { AuthArt, AuthCard, AuthError, AuthField, PendingLabel } from '@/compone
 
 const COOLDOWN_SECONDS = 60
 const RATE_LIMIT = 'Too many requests. Wait a few minutes and try again.'
-const NETWORK = 'Could not reach MedConf. Check your connection and try again.'
+const NETWORK = `Could not reach ${SITE_NAME}. Check your connection and try again.`
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Resend always ends in the same "sent" copy whether or not the account exists

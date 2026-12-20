@@ -48,6 +48,8 @@ export interface DirectoryEvent {
   sourceShortName?: string | null
   /** Organiser's own site (falls back to the booking URL) — used for "See organiser site" prompts. */
   organiserUrl?: string | null
+  /** When the row was first added (ISO timestamp, from the view's created_at); null/absent when unknown. Drives the "New" chip. */
+  createdAt?: string | null
   /** Earliest future early-bird price end (YYYY-MM-DD), from the view; null/absent when none. */
   nextEarlyBirdDeadline?: string | null
   /** Course-hub display fields (see lib/courses/schedule.ts). */
@@ -156,6 +158,7 @@ export function directoryEventFromRow(row: DirectoryEventRow): DirectoryEvent {
     priceFromGbp: row.price_from_gbp == null || !Number.isFinite(Number(row.price_from_gbp)) ? null : Number(row.price_from_gbp),
     sourceShortName: row.source_short_name,
     organiserUrl: row.organiser_url ?? row.booking_url ?? null,
+    createdAt: row.created_at || null,
     nextEarlyBirdDeadline: row.next_early_bird_deadline ?? null,
     scheduleType: row.schedule_type ?? null,
     locationCount: row.location_count ?? null,

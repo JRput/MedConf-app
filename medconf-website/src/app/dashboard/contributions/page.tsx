@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Loader2 } from 'lucide-react'
@@ -185,7 +186,7 @@ export default function MyContributionsPage() {
                       <span className="type-small text-fg-muted">This event has passed</span>
                     ) : (
                       <Link href={`/conferences/${c.conference_id}`} className="type-small font-medium text-brand-text underline-offset-2 hover:underline">
-                        View on MedConf
+                        View on {SITE_NAME}
                       </Link>
                     ))}
                 </div>

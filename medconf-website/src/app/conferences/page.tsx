@@ -8,6 +8,7 @@
 // sync. Gated: middleware sends signed-out visitors to /auth/login?next=...,
 // and the page re-checks the session itself (defence in depth) and is noindex (event detail pages stay the public, indexable surface).
 
+import { SITE_NAME } from '@/lib/site'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -20,7 +21,7 @@ import { DirectoryClient } from '@/components/directory/DirectoryClient'
 import { fetchUserGrade } from '@/lib/user-grade'
 
 export const metadata = {
-  title: 'Conference directory — MedConf',
+  title: `Conference directory — ${SITE_NAME}`,
   description: 'Search medical conferences, courses and CPD opportunities by specialty, date, format, price and society.',
   robots: { index: false, follow: false },
 }

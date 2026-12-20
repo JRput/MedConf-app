@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isNewEvent, NEW_EVENT_DAYS } from '../directory-display'
+import { isNewEvent, NEW_EVENT_DAYS, SAVE_TOAST, SAVE_TOAST_DESCRIPTION } from '../directory-display'
 
 const NOW = new Date('2026-12-20T12:00:00Z')
 const daysAgo = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOString()
@@ -25,5 +25,14 @@ describe('isNewEvent', () => {
   it('accepts a custom window', () => {
     expect(isNewEvent(daysAgo(10), NOW, 14)).toBe(true)
     expect(isNewEvent(daysAgo(10), NOW, 7)).toBe(false)
+  })
+})
+
+describe('save toast copy', () => {
+  it('is true whether or not the user has automatic reminders on, and stays short', () => {
+    expect(SAVE_TOAST).toBe('Saved')
+    expect(SAVE_TOAST_DESCRIPTION).toContain("unless you've turned reminders off in Settings")
+    expect(SAVE_TOAST_DESCRIPTION.length).toBeLessThanOrEqual(90)
+    expect(`${SAVE_TOAST} ${SAVE_TOAST_DESCRIPTION}`).not.toMatch(/[—–!]/)
   })
 })

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { formatDateRange, isOngoing } from '@/lib/format'
 import { undatedLabel } from '@/lib/courses/schedule'
 import { locationLine, type DirectoryEvent } from '@/lib/directory'
-import { isNewEvent, type WithCreatedAt } from '@/lib/directory-display'
+import { isNewEvent } from '@/lib/directory-display'
 import { Badge } from '@/components/ui/badge'
 import { EventTypeBadge } from './EventTypeBadge'
 import { FormatBadge } from './FormatBadge'
@@ -32,7 +32,7 @@ export function EventCardCompact({
   societyCount,
   className,
 }: {
-  event: DirectoryEvent & WithCreatedAt
+  event: DirectoryEvent
   saved?: boolean
   onToggleSave?: (next: boolean) => void
   /** Upcoming-event count for event.society, when the caller has it (see SocietyChip). */

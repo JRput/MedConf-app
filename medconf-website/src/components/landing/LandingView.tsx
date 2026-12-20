@@ -6,6 +6,7 @@
 // public teaser page. Ticket R-T4: at most the next 10 events; when the subject has more, LandingTeaser adds
 // five blurred placeholder rows and the sign-in card ("N more … events in the next 12 months — …").
 
+import { SITE_NAME } from '@/lib/site'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { formatDateRange } from '@/lib/format'
@@ -127,7 +128,7 @@ export function LandingView({
               <p className="type-body text-fg-muted">{emptyText}</p>
               <p className="mt-3 type-small">
                 <Link href="/" className={LINK}>
-                  See what is on across MedConf
+                  See what is on across {SITE_NAME}
                 </Link>
               </p>
             </section>
