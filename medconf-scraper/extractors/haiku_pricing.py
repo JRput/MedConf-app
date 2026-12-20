@@ -452,6 +452,7 @@ class GateResult:
     tiers: List[Dict[str, Any]] = field(default_factory=list)       # what would be saved
     rows: List[Dict[str, Any]] = field(default_factory=list)        # every Haiku row with its checks
     notes: List[str] = field(default_factory=list)
+    corpus: List[Any] = field(default_factory=list)                 # the evidence the contract judged (for the save)
 
 
 DECISIONS = {
@@ -611,8 +612,11 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
     kept: List[dict] = []
     if cand:
         captured = [p for ps in pages.values() if ps for p in ps]
-        verdict, why = _contract(ev, [t for _, t in cand], captured, other_titles,
-                                 one_hop=_one_hop_pages(ev, browser, captured, own_host))
+        own = _own_capture(ev, browser)
+        if own is not None and not any(_key(p.url) == _key(own.url) for p in captured):
+            captured.insert(0, own)
+        verdict, why, res.corpus = _contract(ev, [t for _, t in cand], captured, other_titles,
+                                             one_hop=_one_hop_pages(ev, browser, captured, own_host))
         if verdict is None:
             res.notes.append(f"contract check failed: {why}")
             unproven.extend(r for r, _ in cand)
@@ -745,6 +749,10 @@ def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) 
             return
         if depth < 2:
             queue.extend((v, 2) for v in _fee_links(h2, f2 or u) if _host(v) == _host(f2 or u))
+    import evidence as evidence_mod
+    res.corpus = [evidence_mod.EvidenceText(src, "own_page", "page", whole,
+                                            evidence_mod.main_headings(html) if html else (),
+                                            evidence_mod.main_text(html) if html else None)]
     res.decision = "would_remove"
     res.notes.append(f"none of the {len(stored)} stored amount(s) is on the event's own page or the "
                      f"{len(opened) - 1} fee / booking page(s) it links to")
@@ -821,7 +829,22 @@ def _one_hop_pages(ev: dict, browser, captured, own_host: str) -> List[Any]:
     return out
 
 
-def _contract(ev: dict, tiers: List[dict], captured, other_titles, one_hop=()) -> Tuple[Any, str]:
+def _own_capture(ev: dict, browser):
+    """The event's own page as captured evidence (the contract's own_page: page read + event identified)."""
+    from evidence import CapturedPage
+    src = ev.get("source_url") or ""
+    if not src:
+        return None
+    try:
+        f, html, text, err = browser.open(src)
+    except Exception:  # noqa: BLE001
+        return None
+    if err or not (text or html):
+        return None
+    return CapturedPage(url=src, text=text or rows_text(html), html=html, map_page=True)
+
+
+def _contract(ev: dict, tiers: List[dict], captured, other_titles, one_hop=()) -> Tuple[Any, str, list]:
     """data_contract.check_tiers with the re-fetched pages as evidence (scraper._captured_corpus: own page / same-host
     or event-naming pages only). (None, why) when the check itself could not run."""
     try:
@@ -847,9 +870,9 @@ def _contract(ev: dict, tiers: List[dict], captured, other_titles, one_hop=()) -
             source_id=ev.get("source_id"), writer="tool:haiku_pricing", corpus=corpus,
             field_policy=database.source_field_policy(ev.get("source_id")),
             identity_titles=[t for t in (ev.get("conference_name"),) if t])
-        return data_contract.check_tiers(tiers, row, ctx), ""
+        return data_contract.check_tiers(tiers, row, ctx), "", corpus
     except Exception as e:  # noqa: BLE001
-        return None, f"{type(e).__name__}: {str(e)[:200]}"
+        return None, f"{type(e).__name__}: {str(e)[:200]}", []
 
 
 # --------------------------------------------------------------------------------------------------------- candidates
@@ -934,3 +957,37 @@ def select_candidates(sb, today: Optional[date] = None, sources: Optional[Iterab
                     "society": s.get("society"), "stored": tiers.get(c["id"], [])})
     out.sort(key=lambda e: (REASON_ORDER.index(e["reasons"][0]), e.get("start_date") or "9999"))
     return out
+
+
+# ------------------------------------------------------------------------------------------------------------- save
+APPLY_ENV = "HAIKU_PRICING_APPLY"          # must equal APPLY_OK: set only at go-live, after Rai's typed OK
+APPLY_OK = "rai-approved"
+
+
+def apply_allowed() -> bool:
+    return os.environ.get(APPLY_ENV, "") == APPLY_OK
+
+
+def save(ev: dict, g: GateResult) -> Dict[str, Any]:
+    """Go-live step: write one gate decision through database.py (the single writer; contract, quarantine copies and the
+    source's mass-change brake all apply). would_save / would_replace -> replace_pricing_tiers with the gate's evidence
+    (a Haiku read counts like a complete pricing-map read; fewer prices than stored never replaces); would_remove ->
+    the stored set is taken off (each tier copied to quarantine first, restorable); keep_flag -> a pricing contract flag
+    for a person (stored prices untouched); same / nothing -> no write."""
+    if not apply_allowed():
+        raise RuntimeError("saving Haiku prices is not switched on (go-live step, Rai's OK)")
+    import database
+    sid = ev.get("source_id")
+    ctx = database.tool_context("haiku_pricing", sid, corpus=list(g.corpus or []),
+                                identity_titles=[t for t in (ev.get("conference_name"),) if t])
+    conf = {k: ev.get(k) for k in ("id", "source_id", "conference_name", "start_date", "end_date", "source_url",
+                                   "event_format", "organiser_url", "booking_url")}
+    if g.decision in ("would_save", "would_replace"):
+        return database.replace_pricing_tiers(ev["id"], list(g.tiers), ctx=ctx, conf=conf, map_owned=True, map_ai=True)
+    if g.decision == "would_remove":
+        return database.replace_pricing_tiers(ev["id"], [], ctx=ctx, conf=conf, map_owned=True, map_none=True)
+    if g.decision == "keep_flag":
+        ok = database.record_contract_flag(ctx, ev["id"], database.PRICING_FLAG_FIELD, "haiku_unproven",
+                                           "; ".join(g.notes)[:500], None, sid)
+        return {"flagged": int(bool(ok))}
+    return {}

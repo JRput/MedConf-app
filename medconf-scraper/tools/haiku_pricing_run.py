@@ -92,6 +92,7 @@ def run_event(client, ev, budget, browser, titles) -> dict:
                              "reason": hp.redact(str((s2["answer"] or {}).get("reason") or ""))[:200]})
     cited = {hp._key(str(r.get("page") or "")) for r in g.rows}
     rec["_seen"] = {k: hp.redact(v)[:40000] for k, v in (rec.get("_seen") or {}).items() if k in cited and v}
+    rec["_gate"] = g
     rec["decision"] = g.decision
     rec["notes"] = g.notes
     rec["rows"] = g.rows
@@ -209,8 +210,12 @@ def main() -> int:
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--regate", default="", help="an earlier results.jsonl: re-run only the save gate (free)")
     a = ap.parse_args()
-    if a.apply:
-        print("saving is not built on this test branch (go-live step, after Rai's OK)")
+    from extractors import haiku_pricing as _hp
+    if a.apply and not _hp.apply_allowed():
+        print(f"saving is switched off: --apply needs {_hp.APPLY_ENV}={_hp.APPLY_OK} (go-live step, after Rai's OK)")
+        return 2
+    if a.apply and a.regate:
+        print("--apply works on a fresh read only (never on a re-check of old answers)")
         return 2
     os.makedirs(a.out, exist_ok=True)
     if a.regate:
@@ -233,6 +238,9 @@ def main() -> int:
     client = anthropic.Anthropic()
     budget, browser = hp.Budget(), hp.Browser()
     recs, stopped = [], ""
+    brake_src, rec_brake = None, []
+    if a.apply:
+        pick.sort(key=lambda c: c["source_id"])         # one brake session per source
     import gzip
     with open(os.path.join(a.out, "results.jsonl"), "w") as fh, \
             gzip.open(os.path.join(a.out, "page_copies.jsonl.gz"), "wt") as pc:
@@ -248,6 +256,19 @@ def main() -> int:
                        "name": ev.get("conference_name"), "start": ev.get("start_date"), "reasons": ev["reasons"],
                        "mode": ev["mode"], "stored": _fmt(ev.get("stored")), "decision": "error",
                        "notes": [f"{type(e).__name__}: {str(e)[:200]}"], "steps": [], "usd": 0.0}
+            g = rec.pop("_gate", None)
+            if a.apply and g is not None:
+                # go-live: one brake session per source (a source's mass change is held for Rai, held_changes.py)
+                import database
+                if brake_src != ev["source_id"]:
+                    if brake_src is not None:
+                        rec_brake.append(database.brake_end())
+                    database.brake_begin(ev["source_id"], writer="tool:haiku_pricing", include_tools=True)
+                    brake_src = ev["source_id"]
+                try:
+                    rec["saved"] = hp.save(ev, g)
+                except Exception as e:  # noqa: BLE001 - a failed write is reported, never retried blindly
+                    rec["saved"] = {"error": f"{type(e).__name__}: {str(e)[:200]}"}
             seen = rec.pop("_seen", None)
             if seen:
                 pc.write(json.dumps({"id": rec["id"], "pages": seen}) + "\n")
@@ -256,6 +277,11 @@ def main() -> int:
             fh.flush()
             print(f"[{i}/{len(pick)}] {rec['id']} {rec['reasons'][0]}/{rec['mode']}: {rec.get('decision')} "
                   f"${rec.get('usd', 0):.4f} (total ${budget.usd:.2f})")
+    if a.apply and brake_src is not None:
+        import database
+        rec_brake.append(database.brake_end())
+    if rec_brake:
+        json.dump(rec_brake, open(os.path.join(a.out, "brake.json"), "w"), indent=1, default=str)
     browser.close()
     summarise(recs, cands, budget, stopped, a.out)
     return 0

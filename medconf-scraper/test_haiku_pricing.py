@@ -285,10 +285,11 @@ def test_select_candidates_reasons_modes_and_order():
 
 
 def test_runner_refuses_to_save(monkeypatch, capsys):
+    monkeypatch.delenv(hp.APPLY_ENV, raising=False)
     from tools import haiku_pricing_run
     monkeypatch.setattr("sys.argv", ["x", "--out", "/tmp/hp_test", "--apply"])
     assert haiku_pricing_run.main() == 2
-    assert "not built" in capsys.readouterr().out
+    assert "switched off" in capsys.readouterr().out
 
 
 def test_gate_uses_the_web_fetch_copy_when_the_page_will_not_open_here():
@@ -406,3 +407,58 @@ def test_two_small_numbers_on_a_linked_page_do_not_save_a_copied_table():
     b = FakeBrowser({URL: (URL, html, NOFEE_TEXT), mem: (mem, "<p>Junior €100</p>", "Junior €100")})
     g = hp.gate(EV, answer(status="none_published"), b, copied)
     assert g.decision == "would_remove", g.notes
+
+
+# ------------------------------------------------------------------------------------------------------- save (go-live)
+class FakeDB:
+    PRICING_FLAG_FIELD = "pricing_tiers"
+
+    def __init__(self):
+        self.calls = []
+
+    def tool_context(self, name, source_id=None, **kw):
+        return NS(writer=f"tool:{name}", source_id=source_id, **kw)
+
+    def replace_pricing_tiers(self, cid, tiers, **kw):
+        self.calls.append(("replace", cid, tiers, kw))
+        return {"kept": len(tiers)}
+
+    def record_contract_flag(self, ctx, cid, field, code, detail, stored, sid):
+        self.calls.append(("flag", cid, code))
+        return True
+
+
+def _db(monkeypatch):
+    import sys
+    db = FakeDB()
+    monkeypatch.setitem(sys.modules, "database", db)
+    return db
+
+
+def test_save_is_refused_unless_switched_on(monkeypatch):
+    monkeypatch.delenv(hp.APPLY_ENV, raising=False)
+    with pytest.raises(RuntimeError):
+        hp.save(EV, hp.GateResult("would_save"))
+
+
+def test_save_writes_through_database_with_the_gate_evidence(monkeypatch):
+    monkeypatch.setenv(hp.APPLY_ENV, hp.APPLY_OK)
+    g = hp.gate(EV, answer(row("Member", 295), row("Non-member", 395)), FakeBrowser(), [])
+    assert g.decision == "would_save" and g.corpus
+    db = _db(monkeypatch)
+    hp.save(EV, g)
+    kind, cid, tiers, kw = db.calls[0]
+    assert kind == "replace" and cid == 1 and len(tiers) == 2 and kw["map_owned"] and kw["map_ai"]
+    assert kw["ctx"].corpus and kw["ctx"].writer == "tool:haiku_pricing"
+
+
+def test_save_removal_empties_through_database_and_flag_keeps_stored(monkeypatch):
+    monkeypatch.setenv(hp.APPLY_ENV, hp.APPLY_OK)
+    g = hp.gate(EV, answer(status="none_published"), FakeBrowser({URL: (URL, NOFEE_HTML, NOFEE_TEXT)}), COPIED)
+    assert g.decision == "would_remove"
+    db = _db(monkeypatch)
+    hp.save(EV, g)
+    assert db.calls[0][0] == "replace" and db.calls[0][2] == [] and db.calls[0][3]["map_none"]
+    hp.save(EV, hp.GateResult("keep_flag", notes=["1 price(s) not proven"]))
+    assert db.calls[1] == ("flag", 1, "haiku_unproven")
+    assert hp.save(EV, hp.GateResult("same")) == {} and len(db.calls) == 2
