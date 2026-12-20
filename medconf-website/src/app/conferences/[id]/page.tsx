@@ -337,7 +337,7 @@ export default async function ConferenceDetailPage({
                 <HeadlineSummary items={headline} />
                 <PricingTable
                   tiers={tiers}
-                  organiserUrl={c.organiser_url ?? c.booking_url}
+                  organiserUrl={c.organiser_url ?? c.booking_url ?? c.source_url}
                   conference={c}
                   localCentresHref={notice?.kind === 'local_centres' ? (notice.cta?.href ?? null) : undefined}
                   grade={grade}
