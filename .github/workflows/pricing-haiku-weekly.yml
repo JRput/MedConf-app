@@ -52,7 +52,8 @@ jobs:
         run: |
           MODE=$(head -1 tools/haiku_pricing/RUN | tr -dc 'a-z')
           ARG=$(sed -n 2p tools/haiku_pricing/RUN | tr -dc '0-9,')
-          OUT=reports/haiku_pricing/$(date -u +%Y-%m-%d)_${MODE}
+          # one folder per run (never shared with another run, so two runs can never clash over the same files)
+          OUT=reports/haiku_pricing/$(date -u +%Y-%m-%d)_${MODE}_run${{ github.run_id }}
           mkdir -p $OUT
           EXTRA=""
           if [ "$MODE" = "sample" ]; then EXTRA="--per-reason ${ARG%%,*} --per-source ${ARG##*,}"; fi
@@ -69,4 +70,20 @@ jobs:
           find medconf-scraper/reports/haiku_pricing -type f -exec sed -i -E 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' {} + 2>/dev/null || true
           git add medconf-scraper/reports/haiku_pricing
           git commit -m "Haiku pricing dry run: results (run ${{ github.run_id }})" || exit 0
-          for i in 1 2 3 4; do git pull --rebase -q origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }} && break; sleep 5; done
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -q origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }}; then
+              echo "results pushed"; exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          echo "::error::results could NOT be pushed to the branch - they are in the run's artifact"; exit 1
+
+      - name: Keep results as a run artifact too
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: haiku-pricing-results-${{ github.run_id }}
+          path: medconf-scraper/reports/haiku_pricing/*_run${{ github.run_id }}/
+          retention-days: 30
+          if-no-files-found: error
