@@ -15,15 +15,17 @@ import { retryFollows, setFollowing, useFollows } from '@/hooks/useFollows'
 export type FollowViewState = 'pending' | 'signed_out' | 'following' | 'not_following' | 'error'
 
 const BASE =
-  'relative z-10 inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border font-medium whitespace-nowrap ' +
-  'transition-[background-color,border-color,color] duration-150 outline-none ' +
+  // `press`: scale(0.97) on :active, 160 ms --ease-out, motion-safe only (globals.css)
+  'press relative z-10 inline-flex shrink-0 items-center justify-center rounded-md border font-medium whitespace-nowrap ' +
+  'outline-none ' +
   'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg ' +
   'disabled:cursor-not-allowed disabled:opacity-60 ' +
   // 44px touch target on phones without changing the visual size
   "after:absolute after:top-1/2 after:left-1/2 after:h-11 after:w-full after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
+const LABEL = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 transition-[opacity,filter] duration-200 ease-[var(--ease-out)]'
 const SIZE = { sm: 'h-8 px-2.5 text-[0.8125rem]', xs: 'h-7 px-2 text-xs' } as const
-const OFF = 'border-border bg-surface text-fg [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface-hover [@media(hover:hover)_and_(pointer:fine)]:hover:border-border-strong'
-const ON = 'border-brand-border bg-brand-subtle text-brand-text [@media(hover:hover)_and_(pointer:fine)]:hover:bg-brand-subtle-hover'
+const OFF = 'border-border bg-surface text-fg hover-fine:hover:bg-surface-hover hover-fine:hover:border-border-strong'
+const ON = 'border-brand-border bg-brand-subtle text-brand-text hover-fine:hover:bg-brand-subtle-hover'
 
 /** Presentational: no data access, so it renders the same in tests and on every page. */
 export function FollowButtonView({
@@ -49,7 +51,7 @@ export function FollowButtonView({
   const icon = size === 'xs' ? 'size-3.5' : 'size-4'
   if (state === 'signed_out') {
     return (
-      <Link href={href ?? '/auth/login'} className={cn(BASE, SIZE[size], OFF, className)} aria-label={`Sign in to follow ${name}`} data-testid="follow-signin">
+      <Link href={href ?? '/auth/login'} className={cn(BASE, 'gap-1.5', SIZE[size], OFF, className)} aria-label={`Sign in to follow ${name}`} data-testid="follow-signin">
         <Plus className={icon} aria-hidden />
         Follow
       </Link>
@@ -57,7 +59,7 @@ export function FollowButtonView({
   }
   if (state === 'error') {
     return (
-      <button type="button" onClick={onRetry} className={cn(BASE, SIZE[size], OFF, className)} aria-label={`Could not load whether you follow ${name}. Try again`} data-testid="follow-retry">
+      <button type="button" onClick={onRetry} className={cn(BASE, 'gap-1.5', SIZE[size], OFF, className)} aria-label={`Could not load whether you follow ${name}. Try again`} data-testid="follow-retry">
         <RotateCw className={icon} aria-hidden />
         Retry
       </button>
@@ -79,8 +81,21 @@ export function FollowButtonView({
       className={cn(BASE, SIZE[size], following ? ON : OFF, className)}
       data-testid="follow-toggle"
     >
-      {busy ? <Loader2 className={cn(icon, 'animate-spin')} aria-hidden /> : following ? <Check className={icon} aria-hidden /> : <Plus className={icon} aria-hidden />}
-      {following ? 'Following' : 'Follow'}
+      {/*
+        "+ Follow" morphs to "✓ Following": both labels share one grid cell (so the button never changes width) and
+        cross-fade with a 2 px blur, 200 ms, opacity + filter only. The inactive label is aria-hidden; the button's own
+        aria-label names the action.
+      */}
+      <span className="inline-grid items-center justify-items-center">
+        <span className={cn(LABEL, following && 'opacity-0 blur-[2px]')} aria-hidden={following}>
+          {busy && !following ? <Loader2 className={cn(icon, 'animate-spin')} aria-hidden /> : <Plus className={icon} aria-hidden />}
+          Follow
+        </span>
+        <span className={cn(LABEL, !following && 'opacity-0 blur-[2px]')} aria-hidden={!following}>
+          {busy && following ? <Loader2 className={cn(icon, 'animate-spin')} aria-hidden /> : <Check className={icon} aria-hidden />}
+          Following
+        </span>
+      </span>
     </button>
   )
 }

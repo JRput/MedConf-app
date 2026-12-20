@@ -124,6 +124,7 @@ export default async function SocietyLandingPage({ params }: { params: Promise<{
       showSociety={false}
       jsonLd={model.jsonLd}
       moreText={model.moreText}
+      total={model.total}
     />
   )
 }

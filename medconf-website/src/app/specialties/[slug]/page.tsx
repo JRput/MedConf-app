@@ -95,6 +95,7 @@ export default async function SpecialtyLandingPage({ params }: { params: Promise
       showSociety
       jsonLd={model.jsonLd}
       moreText={model.moreText}
+      total={model.total}
       related={{ title: 'Other specialties', links: others }}
     />
   )

@@ -1,8 +1,9 @@
 'use client'
 
-import { Check, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { SectionStatus } from './logic'
+import { SectionTick } from './SectionTick'
 
 /**
  * One collapsible block of the submit form. The body stays mounted (so field
@@ -60,11 +61,12 @@ export function CollapsibleSection({
           <span
             aria-hidden
             className={cn(
-              'flex size-7 shrink-0 items-center justify-center rounded-full border type-caption font-medium',
+              'relative flex size-7 shrink-0 items-center justify-center rounded-full border type-caption font-medium',
               complete ? 'border-ok-border bg-ok-subtle text-ok-text' : 'border-border bg-surface-muted text-fg-muted'
             )}
           >
-            {complete ? <Check className="size-4" strokeWidth={2.25} /> : index}
+            <span className={cn('transition-opacity duration-150 ease-[var(--ease-out)]', complete && 'opacity-0')}>{index}</span>
+            <SectionTick complete={complete} className="absolute inset-0 m-auto" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block type-h3 text-fg-strong">{status.label}</span>
@@ -75,7 +77,7 @@ export function CollapsibleSection({
           <ChevronDown
             aria-hidden
             className={cn(
-              'size-4 shrink-0 text-fg-subtle transition-[transform] duration-200 ease-out motion-reduce:transition-none',
+              'size-4 shrink-0 text-fg-subtle transition-[transform] duration-200 ease-[var(--ease-out)] motion-reduce:transition-none',
               open && 'rotate-180'
             )}
           />
@@ -87,7 +89,7 @@ export function CollapsibleSection({
         aria-labelledby={`sec-${id}-head`}
         inert={!open}
         className={cn(
-          'grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-[opacity]',
+          'grid transition-[grid-template-rows,opacity] duration-200 ease-[var(--ease-out)] motion-reduce:transition-[opacity]',
           open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
         )}
       >

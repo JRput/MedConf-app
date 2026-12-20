@@ -1,8 +1,8 @@
 'use client'
 
-import { Check, Circle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { SectionId, SectionStatus } from './logic'
+import { SectionTick } from './SectionTick'
 
 /** Sticky desktop card: what is filled, what is still required. */
 export function FormSummary({
@@ -32,11 +32,7 @@ export function FormSummary({
                   s.hasError ? 'text-danger-text' : complete ? 'text-fg' : 'text-fg-muted'
                 )}
               >
-                {complete ? (
-                  <Check className="size-4 shrink-0 text-ok-text" strokeWidth={2.25} aria-hidden />
-                ) : (
-                  <Circle className="size-4 shrink-0 text-fg-subtle" strokeWidth={1.75} aria-hidden />
-                )}
+                <SectionTick ring complete={complete} className={complete ? 'text-ok-text' : undefined} />
                 <span className="flex-1">{s.label}</span>
                 {s.required > 0 && !complete && (
                   <span className="type-caption text-fg-subtle">

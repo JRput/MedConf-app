@@ -16,6 +16,8 @@ import { MayBeCancelledTag } from '@/components/domain/MayBeCancelledTag'
 import { LandingCta } from '@/components/landing/LandingCta'
 import { LandingTeaser } from '@/components/landing/LandingTeaser'
 import { FlagIcon } from '@/components/admin/FlagIcon'
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
+import { Reveal } from '@/components/motion/Reveal'
 
 const TYPE_LABEL: Record<string, string> = {
   conference: 'Conference',
@@ -24,7 +26,7 @@ const TYPE_LABEL: Record<string, string> = {
   degree: 'Degree',
 }
 
-const HOVER = '[@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface-hover'
+const HOVER = 'hover-fine:hover:bg-surface-hover'
 const LINK =
   'rounded-sm text-brand-text underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:underline'
 
@@ -44,6 +46,7 @@ export function LandingView({
   jsonLd,
   related,
   moreText = null,
+  total,
 }: {
   heading: string
   /** Last breadcrumb label (the specialty or society). */
@@ -72,6 +75,11 @@ export function LandingView({
    * null when every event is listed (no blurred rows, the usual LandingCta).
    */
   moreText?: string | null
+  /**
+   * How many events the subject has in the next 12 months (buildLandingModel.total, the count the page already
+   * states in its intro). Shown beside the heading; nothing else is added.
+   */
+  total?: number
 }) {
   const groups = groupByMonth(events, today)
   const teaser = !unavailable && groups.length > 0 && !!moreText
@@ -91,7 +99,20 @@ export function LandingView({
 
         <div className="max-w-3xl space-y-8">
           <header className="space-y-3">
-            <h1 className="type-h1 text-fg-strong">{heading}</h1>
+            {/*
+              Big heading + mono suffix (KINETIC_PLAN §5.5). The h1 keeps the full SEO heading; the suffix is the
+              count the page already shows in its intro, counted up once if it starts below the fold.
+            */}
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
+              <h1 className="font-display text-[clamp(1.625rem,1.2rem+1.4vw,2.25rem)] leading-[1.1] font-semibold tracking-[-0.025em] text-fg-strong">
+                {heading}
+              </h1>
+              {!unavailable && typeof total === 'number' && total > 0 && (
+                <p className="type-mono-label font-medium tracking-[0.06em] text-fg-subtle sm:whitespace-nowrap">
+                  <AnimatedNumber value={total} countUpOnView /> {total === 1 ? 'event' : 'events'} in 12 months
+                </p>
+              )}
+            </div>
             {subtitle}
             {headerSlot}
             {intro && <p className="type-body text-fg-muted">{intro}</p>}
@@ -114,7 +135,8 @@ export function LandingView({
             <div className="space-y-8">
               {groups.map((g) => (
                 <section key={g.key} aria-labelledby={`month-${g.key}`} className="space-y-3">
-                  <h2 id={`month-${g.key}`} className="flex flex-wrap items-baseline gap-x-3">
+                  {/* Month labels stick under the header while their own events scroll past */}
+                  <h2 id={`month-${g.key}`} className="sticky top-16 z-10 -mx-1 flex flex-wrap items-baseline gap-x-3 bg-bg px-1 py-2">
                     <span className="type-h3 text-fg-strong">{g.label}</span>
                     {/* A per-month count of the first 10 rows would read as the month's total: only on a full list. */}
                     {!teaser && (
@@ -123,7 +145,8 @@ export function LandingView({
                       </span>
                     )}
                   </h2>
-                  <ul className="overflow-hidden rounded-lg border border-border bg-surface">
+                  {/* Rows rise in 40 ms apart the first time the list scrolls into view (nothing on screen at load moves) */}
+                  <Reveal as="ul" stagger className="overflow-hidden rounded-lg border border-border bg-surface">
                     {g.events.map((e) => {
                       const society = showSociety && e.society ? (societyInfo(e.society)?.short ?? e.society) : null
                       return (
@@ -159,14 +182,17 @@ export function LandingView({
                                 <MayBeCancelledTag show={e.may_be_cancelled} />
                               </span>
                             </span>
-                            <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />
+                            <ChevronRight
+                              className="size-4 shrink-0 text-fg-subtle transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none hover-fine:group-hover:translate-x-1"
+                              aria-hidden
+                            />
                           </Link>
                           {/* Admin-only flag (client component: renders nothing for everyone else) */}
                           <FlagIcon kind="event" conferenceId={e.id} name={e.conference_name} className="mr-2" />
                         </li>
                       )
                     })}
-                  </ul>
+                  </Reveal>
                 </section>
               ))}
               {teaser && <LandingTeaser text={moreText!} next={directoryHref} />}

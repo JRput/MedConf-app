@@ -4,14 +4,13 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { CheckCircle2 } from 'lucide-react'
 import type { User } from '@supabase/supabase-js'
 import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 import { validateNewPassword } from '@/lib/auth/password'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { AuthCard, AuthError, AuthField } from '@/components/auth/AuthCard'
+import { AuthArt, AuthCard, AuthError, AuthField, PendingLabel } from '@/components/auth/AuthCard'
 
 // Reached from /auth/callback after a recovery link has been verified, which
 // leaves a session in the cookies. No session means the link was never opened
@@ -99,14 +98,10 @@ export default function ResetPasswordPage() {
   if (done) {
     return (
       <AuthCard title="Password updated">
-        <div className="flex items-start gap-3 rounded-md border border-border bg-surface-muted px-3 py-3">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-surface">
-            <CheckCircle2 className="size-4 text-fg-muted" aria-hidden />
-          </span>
-          <p className="text-[0.8125rem] leading-relaxed text-fg-muted">
+        <AuthArt art="check" />
+        <p className="mt-3 text-center text-[0.8125rem] leading-relaxed text-fg-muted">
             You&apos;re signed in on this device. Other devices stay signed in until their sessions expire.
           </p>
-        </div>
         <Button className="mt-4 w-full max-lg:h-11" onClick={() => router.push('/dashboard')}>
           Continue to dashboard
         </Button>
@@ -160,7 +155,7 @@ export default function ResetPasswordPage() {
         {error && <AuthError message={error} />}
 
         <Button type="submit" disabled={loading} className="w-full max-lg:h-11">
-          {loading ? 'Updating…' : 'Update password'}
+          <PendingLabel pending={loading} idle="Update password" busy="Updating…" />
         </Button>
       </form>
     </AuthCard>

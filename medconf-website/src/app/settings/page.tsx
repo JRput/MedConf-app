@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, Loader2, LogOut } from 'lucide-react'
+import { Loader2, LogOut } from 'lucide-react'
 import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 import { SPECIALTY_PARENTS, canonicalSpecialty } from '@/lib/taxonomy/specialties'
@@ -11,6 +11,8 @@ import { AccountContainer, AccountPageHeader, AccountSection } from '@/component
 import { SpecialtyCombobox } from '@/components/account/SpecialtyCombobox'
 import { GradeSelect } from '@/components/account/GradeSelect'
 import { Button } from '@/components/ui/button'
+import { EventSectionNav } from '@/components/event/EventSectionNav'
+import { SaveButton, useSavedFlash } from '@/components/settings/SaveButton'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
@@ -39,6 +41,21 @@ import {
   saveSpecialtyAlerts,
 } from '@/components/settings/actions'
 
+// Settings index (rail on desktop, chip row below 1024 px): same wayfinding pattern as the event page. Ids are the
+// wrapper divs below; the three existing in-page anchors (#interests, #followed-societies, #saved-searches) keep working.
+const SETTINGS_SECTIONS = [
+  { id: 'profile', label: 'Profile' },
+  { id: 'interests', label: 'Interests and location' },
+  { id: 'appearance', label: 'Appearance' },
+  { id: 'notifications', label: 'Notifications' },
+  { id: 'followed-societies', label: 'Societies you follow' },
+  { id: 'saved-searches', label: 'Saved searches' },
+  { id: 'account', label: 'Account' },
+  { id: 'delete-account', label: 'Delete account' },
+] as const
+// Chip row sits under the 64 px header; the rail has the header only.
+const ANCHOR = 'scroll-mt-36 lg:scroll-mt-24'
+
 function toSpecialtySlug(raw: string | null): string | null {
   if (!raw) return null
   if (SPECIALTY_PARENTS.some((p) => p.slug === raw)) return raw
@@ -52,6 +69,7 @@ export default function SettingsPage() {
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [savedFlash, flashSaved] = useSavedFlash()
   const [fullName, setFullName] = useState('')
   const [specialtySlug, setSpecialtySlug] = useState<string | null>(null)
   // The specialty as last SAVED: the interests section filters its extras against this, not the unsaved selection.
@@ -213,6 +231,7 @@ export default function SettingsPage() {
       return
     }
     setSavedSpecialtySlug(specialtySlug)
+    flashSaved()
     toast.success('Profile updated')
   }
 
@@ -230,100 +249,117 @@ export default function SettingsPage() {
   }
 
   return (
-    <AccountContainer className="max-w-[640px]">
+    <AccountContainer className="max-w-[56rem]">
       <AccountPageHeader title="Settings" subtitle="Your profile, appearance and notifications." />
 
-      <div className="space-y-8">
-        <AccountSection title="Profile">
-          <div className="space-y-4 rounded-lg border border-border bg-surface p-5">
-            <Field label="Name">
-              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your full name" maxLength={100} autoComplete="name" />
-            </Field>
-            <Field label="Specialty">
-              <SpecialtyCombobox value={specialtySlug} onChange={setSpecialtySlug} />
-            </Field>
-            <Field label="Grade">
-              <GradeSelect value={grade} onChange={setGrade} />
-            </Field>
-            <div className="flex justify-end pt-1">
-              <Button onClick={handleSave} disabled={saving}>
-                {saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
-                {saving ? 'Saving…' : 'Save changes'}
+      {/* Below 1024 px: a sticky, scrollable chip row */}
+      <EventSectionNav sections={SETTINGS_SECTIONS} variant="chips" className="lg:hidden" />
+
+      <div className="lg:grid lg:grid-cols-[11rem_minmax(0,40rem)] lg:gap-12">
+        {/* 1024 px and up: sticky index with a clay marker that follows the section in view */}
+        <aside className="hidden lg:block">
+          <EventSectionNav sections={SETTINGS_SECTIONS} variant="rail" />
+        </aside>
+
+        <div className="min-w-0 space-y-8">
+          <div id="profile" className={ANCHOR}>
+            <AccountSection title="Profile">
+              <div className="space-y-4 rounded-lg border border-border bg-surface p-5">
+                <Field label="Name">
+                  <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your full name" maxLength={100} autoComplete="name" />
+                </Field>
+                <Field label="Specialty">
+                  <SpecialtyCombobox value={specialtySlug} onChange={setSpecialtySlug} />
+                </Field>
+                <Field label="Grade">
+                  <GradeSelect value={grade} onChange={setGrade} />
+                </Field>
+                <div className="flex justify-end pt-1">
+                  <SaveButton onClick={handleSave} saving={saving} saved={savedFlash} />
+                </div>
+              </div>
+            </AccountSection>
+          </div>
+
+          <div id="interests" className={ANCHOR}>
+            <AccountSection title="Interests and location">
+              {user && <InterestsSection userId={user.id} primarySpecialty={savedSpecialtySlug} />}
+            </AccountSection>
+          </div>
+
+          <div id="appearance" className={ANCHOR}>
+            <AccountSection title="Appearance">
+              <div className="flex items-center justify-between rounded-lg border border-border bg-surface p-5">
+                <div>
+                  <p className="text-[0.9375rem] font-medium text-fg">Theme</p>
+                  <p className="type-small text-fg-muted">Light or dark — follows your choice, not your system setting.</p>
+                </div>
+                <ThemeToggle />
+              </div>
+            </AccountSection>
+          </div>
+
+          <div id="notifications" className={ANCHOR}>
+            <AccountSection title="Notifications">
+              <div className="space-y-4 rounded-lg border border-border bg-surface p-5">
+                <SpecialtyAlertToggle
+                  checked={alertsOn}
+                  disabled={alertsBusy}
+                  onChange={handleAlertsChange}
+                  status={alertsStatus}
+                  error={alertsError}
+                />
+                <Separator />
+                <AutoReminderToggles prefs={autoPrefs} busy={autoBusy} onChange={handleAutoChange} error={autoError} />
+                <Separator />
+                <EmailToggles
+                  prefs={emailPrefs}
+                  status={emailStatus()}
+                  isAdmin={isAdmin}
+                  busy={emailBusy}
+                  onChange={handleEmailChange}
+                  error={emailError}
+                />
+                <Separator />
+                <p className="type-small text-fg-muted">
+                  In-app notifications for saved-event reminders and new-event alerts are on by default — see the bell icon. Emails are
+                  off unless you switch them on above.
+                </p>
+              </div>
+            </AccountSection>
+          </div>
+
+          <div id="followed-societies" className={ANCHOR}>
+            <AccountSection title="Societies you follow">
+              <FollowedSocietiesSection />
+            </AccountSection>
+          </div>
+
+          <div id="saved-searches" className={ANCHOR}>
+            <AccountSection title="Saved searches">
+              {user && <SavedSearchesSection userId={user.id} />}
+            </AccountSection>
+          </div>
+
+          <Separator />
+
+          <div id="account" className={ANCHOR}>
+            <AccountSection title="Account">
+              <Button variant="outline" onClick={handleSignOut} className="w-full sm:w-auto">
+                <LogOut className="size-4" />
+                Sign out
               </Button>
-            </div>
+            </AccountSection>
           </div>
-        </AccountSection>
 
-        <div id="interests" className="scroll-mt-20">
-          <AccountSection title="Interests and location">
-            {user && <InterestsSection userId={user.id} primarySpecialty={savedSpecialtySlug} />}
-          </AccountSection>
-        </div>
+          <Separator />
 
-        <AccountSection title="Appearance">
-          <div className="flex items-center justify-between rounded-lg border border-border bg-surface p-5">
-            <div>
-              <p className="text-[0.9375rem] font-medium text-fg">Theme</p>
-              <p className="type-small text-fg-muted">Light or dark — follows your choice, not your system setting.</p>
-            </div>
-            <ThemeToggle />
+          <div id="delete-account" className={ANCHOR}>
+            <AccountSection title="Delete account">
+              <DeleteAccountSection onConfirm={handleDeleteAccount} error={deleteError} deleting={deleting} />
+            </AccountSection>
           </div>
-        </AccountSection>
-
-        <AccountSection title="Notifications">
-          <div className="space-y-4 rounded-lg border border-border bg-surface p-5">
-            <SpecialtyAlertToggle
-              checked={alertsOn}
-              disabled={alertsBusy}
-              onChange={handleAlertsChange}
-              status={alertsStatus}
-              error={alertsError}
-            />
-            <Separator />
-            <AutoReminderToggles prefs={autoPrefs} busy={autoBusy} onChange={handleAutoChange} error={autoError} />
-            <Separator />
-            <EmailToggles
-              prefs={emailPrefs}
-              status={emailStatus()}
-              isAdmin={isAdmin}
-              busy={emailBusy}
-              onChange={handleEmailChange}
-              error={emailError}
-            />
-            <Separator />
-            <p className="type-small text-fg-muted">
-              In-app notifications for saved-event reminders and new-event alerts are on by default — see the bell icon. Emails are
-              off unless you switch them on above.
-            </p>
-          </div>
-        </AccountSection>
-
-        <div id="followed-societies" className="scroll-mt-20">
-          <AccountSection title="Societies you follow">
-            <FollowedSocietiesSection />
-          </AccountSection>
         </div>
-
-        <div id="saved-searches" className="scroll-mt-20">
-          <AccountSection title="Saved searches">
-            {user && <SavedSearchesSection userId={user.id} />}
-          </AccountSection>
-        </div>
-
-        <Separator />
-
-        <AccountSection title="Account">
-          <Button variant="outline" onClick={handleSignOut} className="w-full sm:w-auto">
-            <LogOut className="size-4" />
-            Sign out
-          </Button>
-        </AccountSection>
-
-        <Separator />
-
-        <AccountSection title="Delete account">
-          <DeleteAccountSection onConfirm={handleDeleteAccount} error={deleteError} deleting={deleting} />
-        </AccountSection>
       </div>
     </AccountContainer>
   )

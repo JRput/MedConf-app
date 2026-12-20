@@ -6,7 +6,7 @@
 // reports/website-audit/ux.md "AI-look removal list" items 1-2).
 
 import Link from 'next/link'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SITE_NAME } from '@/lib/site'
 import { Logo } from '@/components/brand/Logo'
@@ -129,5 +129,50 @@ export function AuthTerms({ variant = 'login' }: { variant?: 'signup' | 'login' 
       {SITE_NAME} lists third-party events and handles no registration or payment, so fees and CPD points are shown as
       the organiser publishes them.
     </p>
+  )
+}
+
+/**
+ * Label for a submit button that has a loading state INSIDE the button (no layout jump): the idle and busy labels sit
+ * in one grid cell, so the button is always as wide as the longer of the two, and the active one cross-fades in
+ * (opacity only, 150 ms). The button itself stays disabled while busy, as before. The inactive label is aria-hidden.
+ */
+export function PendingLabel({ pending, idle, busy }: { pending: boolean; idle: React.ReactNode; busy: React.ReactNode }) {
+  const cell = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-2 transition-opacity duration-150 ease-[var(--ease-out)]'
+  return (
+    <span className="inline-grid items-center justify-items-center">
+      <span className={cn(cell, pending && 'opacity-0')} aria-hidden={pending}>
+        {idle}
+      </span>
+      <span className={cn(cell, !pending && 'opacity-0')} aria-hidden={!pending}>
+        <Loader2 className="size-4 animate-spin" aria-hidden />
+        {busy}
+      </span>
+    </span>
+  )
+}
+
+/**
+ * Line art for the "check your email" / success states, in the same house style as EmptyState: 1.5 px round strokes
+ * in --fg-subtle with ONE clay accent stroke. Decorative (aria-hidden); the card's title and sentence carry the meaning.
+ */
+export function AuthArt({ art, className }: { art: 'mail' | 'check'; className?: string }) {
+  return (
+    <div aria-hidden className={cn('mx-auto w-24 text-fg-subtle', className)}>
+      <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-auto w-full [&_.acc]:stroke-clay">
+        {art === 'mail' ? (
+          <>
+            <rect x="14" y="30" width="92" height="62" rx="9" />
+            <path d="M14 42l46 30 46-30" />
+            <path className="acc" d="M34 80h20" strokeWidth="3" />
+          </>
+        ) : (
+          <>
+            <circle cx="60" cy="60" r="40" />
+            <path className="acc" d="M42 61l12 12 24-27" strokeWidth="3" />
+          </>
+        )}
+      </svg>
+    </div>
   )
 }

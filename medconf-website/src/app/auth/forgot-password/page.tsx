@@ -4,11 +4,10 @@
 import { Suspense, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Mail } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { authErrorMessage } from '@/lib/auth/errors'
-import { AuthCard, AuthError, AuthField } from '@/components/auth/AuthCard'
+import { AuthArt, AuthCard, AuthError, AuthField, PendingLabel } from '@/components/auth/AuthCard'
 
 // Always shows the same "sent" state whether or not the account exists, so the
 // page cannot be used to find out who has an account. Only rate limiting and
@@ -85,15 +84,11 @@ function ForgotPasswordForm() {
           </Link>
         }
       >
-        <div className="flex items-start gap-3 rounded-md border border-border bg-surface-muted px-3 py-3">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-surface">
-            <Mail className="size-4 text-fg-muted" aria-hidden />
-          </span>
-          <p className="text-[0.8125rem] leading-relaxed text-fg-muted">
+        <AuthArt art="mail" />
+        <p className="mt-3 text-center text-[0.8125rem] leading-relaxed text-fg-muted">
             Nothing after a few minutes? Check your spam or quarantine folder — NHS mail filters are strict. The link
             expires after an hour.
           </p>
-        </div>
 
         <Button variant="outline" className="mt-4 w-full max-lg:h-11" onClick={() => setSent(false)}>
           Use a different email
@@ -137,7 +132,7 @@ function ForgotPasswordForm() {
         {error && <AuthError message={error} />}
 
         <Button type="submit" disabled={loading} className="w-full max-lg:h-11">
-          {loading ? 'Sending…' : 'Send reset link'}
+          <PendingLabel pending={loading} idle="Send reset link" busy="Sending…" />
         </Button>
       </form>
     </AuthCard>
