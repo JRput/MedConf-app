@@ -127,10 +127,17 @@ def test_gate_same_amounts_is_same():
     assert g.decision == "same"
 
 
-def test_gate_fewer_than_stored_keeps_stored():
-    stored = STORED + [{"tier_label": "Student", "price_gbp": 95, "currency": "GBP"}]
+def test_gate_fewer_than_stored_keeps_stored_when_the_extra_amount_is_on_the_page():
+    stored = STORED + [{"tier_label": "Student", "price_gbp": 60, "currency": "GBP"}]      # £60 is on the page
     g = hp.gate(EV, answer(row("Member", 295), row("Non-member", 395)), FakeBrowser(), stored)
-    assert g.decision == "keep_flag" and "fewer" in g.notes[0]
+    assert g.decision == "keep_flag" and "fewer" in g.notes[-1]
+
+
+def test_gate_fewer_than_stored_replaces_amounts_that_are_on_no_page():
+    # 20 Dec (RCOG 1563, EASL 2741): a copied / out-of-date stored set is bigger than the proven complete answer
+    stored = STORED + [{"tier_label": "Student", "price_gbp": 95, "currency": "GBP"}]      # £95 is nowhere
+    g = hp.gate(EV, answer(row("Member", 295), row("Non-member", 395)), FakeBrowser(), stored)
+    assert g.decision == "would_replace" and any("not on the event's pages" in n for n in g.notes)
 
 
 def test_gate_replaces_wrong_stored_set():
@@ -152,10 +159,26 @@ def test_gate_plus_vat_without_total_and_ranges_are_unproven():
 
 
 def test_gate_line_mentioning_deposit_is_for_a_person():
-    page = TEXT.replace("Member\t£295", "Member\t£295 (deposit £50 on booking)")
-    g = hp.gate(EV, answer(row("Member", 295, quote="Member £295 (deposit £50 on booking)"), row("Non-member", 395)),
+    page = TEXT.replace("Member\t£295", "Member\t£295 deposit payable on booking")
+    g = hp.gate(EV, answer(row("Member", 295, quote="Member £295 deposit payable on booking"), row("Non-member", 395)),
                 FakeBrowser({URL: (URL, HTML, page)}), [])
     assert g.decision == "keep_flag" and g.rows[0]["check"].startswith("line mentions a non-ticket charge")
+
+
+def test_gate_deposit_named_beside_a_ticket_price_does_not_block_it():
+    # 20 Dec (RCGP 4513 etc.): "Free for RCGP members (£15 no-show deposit)" - the ticket is the free part
+    page = TEXT.replace("Member\t£295", "Member\t£295 (£50 deposit on booking)")
+    g = hp.gate(EV, answer(row("Member", 295, quote="Member £295 (£50 deposit on booking)"), row("Non-member", 395)),
+                FakeBrowser({URL: (URL, HTML, page)}), [])
+    assert g.rows[0]["check"] == "ok", g.rows[0]
+
+
+def test_gate_free_wording_proves_a_zero_price():
+    # 20 Dec (RCPSG 1358, Vascular 4627): "free to attend" is the amount 0 even with no "£0" printed
+    page = TEXT + "\nThis webinar is free to attend for all delegates."
+    g = hp.gate(EV, answer(row("Delegate", 0, quote="This webinar is free to attend for all delegates.")),
+                FakeBrowser({URL: (URL, HTML, page)}), [])
+    assert g.rows[0]["check"] not in ("amount not on page", "amount not in quote"), g.rows[0]
 
 
 def test_gate_contract_refusal_keeps_stored():

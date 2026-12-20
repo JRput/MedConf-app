@@ -574,6 +574,8 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
                     pages[k].append(CapturedPage(url=f or url, text=hidden, html=html, map_page=mine))
         got = pages.get(k)
         lq, la = loose(row["quote"]), loose(str(row.get("amount_text") or ""))
+        if _is_zero(raw.get("amount")) and _FREE_WORDS.search(str(row.get("quote") or "")):
+            la = loose(_FREE_WORDS.search(str(row["quote"])).group(0))     # "free to attend" is the amount 0
         whole = "\n".join(p.text for p in got or [])
         if (seen or {}).get(k) and (got is None or not la or la not in loose(whole)):
             # the page would not open from here, or opened as something else (a bot check): the copy Anthropic's web
@@ -602,7 +604,9 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
             deny = fee_rules.deny_reason(row["label"] or "", amount=amt)
             # the label itself names a non-ticket charge: dropped. Only its copied line does (a ticket row that mentions a
             # deposit or a dinner): not proven either way -> a person looks
-            deny_line = None if deny else fee_rules.deny_reason(f"{row['label'] or ''} {raw.get('quote') or ''}", amount=amt)
+            deny_line = None if deny else fee_rules.deny_reason(
+                f"{row['label'] or ''} {_clause_with(str(raw.get('quote') or ''), str(row.get('amount_text') or ''))}",
+                amount=amt)
             row["check"] = (f"non-ticket ({deny[0]})" if deny else
                             f"line mentions a non-ticket charge ({deny_line[0]})" if deny_line else "ok")
         rows.append(row)
@@ -671,11 +675,50 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
     if not stored:
         res.decision = "would_save"
         return res
-    if len(a_new or {}) < len(a_old or {}):
+    if len(a_new or {}) < len(a_old or {}) and not _extra_stored_gone(a_new, a_old, pages, ev, browser, res):
         res.notes.append("fewer different amounts than stored")
         return res
     res.decision = "would_replace"
     return res
+
+
+_FREE_WORDS = re.compile(r"\b(?:free(?:\s+of\s+charge)?|no\s+charge|no\s+cost|complimentary)\b", re.I)
+_CLAUSE_SPLIT = re.compile(r"[;()\[\]|]|\.\s|,\s|\s[-–—]\s|\n")
+
+
+def _is_zero(v) -> bool:
+    try:
+        return float(v) == 0
+    except (TypeError, ValueError):
+        return False
+
+
+def _clause_with(quote: str, amount_text: str) -> str:
+    """The part of a copied line that holds this row's amount ("Free for members (£15 deposit)" -> "Free for members"),
+    so a deposit or dinner named elsewhere on the line does not block the ticket price. No match: the whole line."""
+    a = loose(amount_text)
+    if not a:
+        return quote
+    parts = [p for p in _CLAUSE_SPLIT.split(quote) if a in loose(p)]
+    return parts[0] if len(parts) == 1 else quote
+
+
+def _extra_stored_gone(a_new, a_old, pages, ev, browser, res) -> bool:
+    """The stored set has amounts the proven answer lacks. True (replace allowed) when none of those amounts is on the
+    pages the answer came from or on the event's own page: they were copied / out of date, not prices Haiku missed."""
+    extra = {amt for (amt, _cur) in (a_old or Counter()) if (amt, _cur) not in (a_new or Counter())}
+    if not extra:
+        return False
+    texts = [p.text for ps in pages.values() if ps for p in ps]
+    own = _own_capture(ev, browser)
+    if own is None:
+        return False
+    texts.append(own.text + "\n" + (rows_text(getattr(own, "html", "") or "") or ""))
+    on_page = _page_amounts("\n".join(texts))
+    if extra & on_page:
+        return False
+    res.notes.append(f"stored amount(s) {sorted(extra)[:6]} not on the event's pages: replaced")
+    return True
 
 
 _NUM_RX = re.compile(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?(?![\d,])|(?<![\d.,])\d+(?:\.\d{1,2})?(?![\d])")
