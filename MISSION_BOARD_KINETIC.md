@@ -18,12 +18,14 @@ Branch `redesign/kinetic` from `feea51e` (planning commit on top of main `836b71
 | Ticket | Scope | Tier | Wave | Status | Evidence |
 |---|---|---|---|---|---|
 | T1 | Foundation: C-B tokens, motion tokens, press feedback, reveal, AnimatedNumber, smooth-scroll provider, Logo "MC"/MediCon + icons, EmptyState, remove ink accent switch | sonnet | 1 | DONE_WITH_CONCERNS → committed `e0fd445`; foreman verify: tsc 0, vitest 109/1,670, lint 0 err, build OK, write set clean, 3 skill quotes grep OK; worker read only 2 of 6 read-skills (noted; enforced on T2+) | `UX_ROADMAP/kinetic-tickets/T1.md` |
-| T2 | Header + pop-out menu (desktop dropdown, phone sheet, keyboard) | sonnet | 2 | dispatched (writers now: 2 Agent + 0 lane) | `UX_ROADMAP/kinetic-tickets/T2.md` |
+| T2 | Header + pop-out menu (desktop dropdown, phone sheet, keyboard) | sonnet | 2 | DONE_WITH_CONCERNS (tsc/vitest 111/1,680/lint OK; 9/9 skill quotes grep OK; write set OK; Level 2: useProfileSummary own-row read full_name+role; reduced-motion fade-only needs globals → F1) — awaiting T3 for build+commit | `UX_ROADMAP/kinetic-tickets/T2.md` |
 | T3 | Homepage (public restructure: thread, bands, marquee, count-up) + signed-in personal home at "/" + dashboard redesign | sonnet | 2 | dispatched | `UX_ROADMAP/kinetic-tickets/T3.md` |
 | T4 | Directory: one event row/card, tabs indicator, filter feedback, save + Undo | sonnet | 3 | pending | |
 | T5 | Event page: key-dates timeline + add-all .ics, section rail, fee table collapse, sticky sidebar, teaser polish | sonnet | 3 | pending | |
 | T6 | Remaining pages: dashboard, saved, calendar, CPD, settings, notifications, submit, onboarding/auth, societies, landing pages, empty states | sonnet | 4 | pending | |
-| R1–R4 | Blind design review per wave | opus | after each wave | pending | |
+| R1 | Blind design review of T1 @ e0fd445 | opus | 2 | DESIGN REVIEW: FAIL — H1 Lenis blocks nested scroll (allowNestedScroll), H2 no reset on navigation (stopInertiaOnNavigate + reset on pathname), H3 sparkle motif in EmptyState; M1 dark clay white-text 3.90:1, M2 .rv-in overrides persist, M3 --ease-in-out shadows Tailwind (sheet — T2 moved sheet to drawer curve); LOWs: print rule, icon middleware matcher, icon font weight, legal tests trivial, transition-smooth dead, prevent() cost, 36 hard-coded MedConf | report in transcript; fix → F1 |
+| F1 | Fix wave for R1 findings (+ T2 concern: reduced-motion fade-only for dropdown/sheet) | sonnet | 3 | pending (after wave 2 commit) | |
+| R2–R4 | Blind design review per wave | opus | after each wave | pending | |
 
 ## Wave log
 - Wave 2 baseline: HEAD after tickets commit, tree clean. T2 ∥ T3 disjoint write sets; R1 (opus, read-only) reviews T1 at `e0fd445`.
