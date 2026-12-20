@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { UNSAVE_TOAST } from '@/lib/reminders/prefs'
 import { SAVE_TOAST } from '@/lib/directory-display'
 import { announceSavedChange } from '@/lib/reminders/saved-event'
+import { saveAction } from '@/lib/save-target'
 
 // Stable reference for the logged-out case, so callers relying on identity
 // (e.g. a useMemo/useEffect keyed on `savedIds`) don't re-run every render.
@@ -64,10 +65,24 @@ export function useSaved() {
 
   const isSaved = useCallback((conferenceId: number) => savedIds.has(conferenceId), [savedIds])
 
-  const toggleSave = async (conferenceId: number) => {
-    if (!user) return
+  // One-shot Undo: it asks for a target state (not a flip) and can run once, so a double-click on the toast's
+  // Undo, or an Undo that arrives after the user already changed their mind, never undoes itself.
+  const undoTo = (conferenceId: number, desired: boolean) => {
+    let used = false
+    return () => {
+      if (used) return
+      used = true
+      void setSaved(conferenceId, desired)
+    }
+  }
 
-    if (savedRef.current.has(conferenceId)) {
+  // Move an event to a TARGET state. The ref says where we are right now, so a stale caller is harmless.
+  const setSaved = async (conferenceId: number, desired: boolean) => {
+    if (!user) return
+    const action = saveAction(savedRef.current.has(conferenceId), desired)
+    if (action === 'none') return
+
+    if (action === 'unsave') {
       // Remove from saved. Optimistic: flip local state first (and the ref
       // with it) so a rapid second call sees the new truth rather than
       // repeating this branch.
@@ -81,10 +96,10 @@ export function useSaved() {
       const { error } = await supabase.from('saved_conferences').delete()
         .eq('user_id', user.id).eq('conference_id', conferenceId)
       // The database trigger cancels the automatic reminders; say so, and that manual ones stay.
-      // Undo re-saves through this same function (savedRef keeps it pointing the right way).
+      // Undo re-saves to the "saved" target state, once.
       if (!error) {
         toast.dismiss('save-reminders')
-        toast(UNSAVE_TOAST, { id: 'unsave-reminders', action: { label: 'Undo', onClick: () => void toggleSave(conferenceId) } })
+        toast(UNSAVE_TOAST, { id: 'unsave-reminders', action: { label: 'Undo', onClick: undoTo(conferenceId, true) } })
       }
       announceSavedChange(conferenceId, !!error)
     } else {
@@ -98,11 +113,13 @@ export function useSaved() {
       // One stable id, so saving several events in a row replaces the toast instead of stacking them.
       if (!error) {
         toast.dismiss('unsave-reminders')
-        toast(SAVE_TOAST, { id: 'save-reminders', action: { label: 'Undo', onClick: () => void toggleSave(conferenceId) } })
+        toast(SAVE_TOAST, { id: 'save-reminders', action: { label: 'Undo', onClick: undoTo(conferenceId, false) } })
       }
       announceSavedChange(conferenceId, !error)
     }
   }
+
+  const toggleSave = async (conferenceId: number) => setSaved(conferenceId, !savedRef.current.has(conferenceId))
 
   return { savedIds, isSaved, toggleSave, loaded }
 }

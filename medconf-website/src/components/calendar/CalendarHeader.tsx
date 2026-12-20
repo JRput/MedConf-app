@@ -41,9 +41,10 @@ export function CalendarHeader({
   totalCount: number
   showGridOnPhone: boolean
   onToggleGridOnPhone: () => void
-  onPrev: () => void
-  onNext: () => void
-  onToday: () => void
+  /** `viaKeyboard` is true for an Enter / Space activation (click detail 0): no slide for those. */
+  onPrev: (viaKeyboard: boolean) => void
+  onNext: (viaKeyboard: boolean) => void
+  onToday: (viaKeyboard: boolean) => void
   onViewChange: (view: CalendarView) => void
   onExportAll: () => void
 }) {
@@ -59,7 +60,8 @@ export function CalendarHeader({
           suffix={
             isMonth ? (
               <>
-                <AnimatedNumber value={monthCount} /> saved this month
+                {/* Plain number: keyboard paging steps months quickly, and a rolling count would lag behind. */}
+                {monthCount} saved this month
               </>
             ) : (
               <>
@@ -101,7 +103,7 @@ export function CalendarHeader({
             <NavButton label="Previous month" onClick={onPrev}>
               <ChevronLeft className="size-4" strokeWidth={2} aria-hidden />
             </NavButton>
-            <Button variant="outline" size="sm" onClick={onToday}>
+            <Button variant="outline" size="sm" onClick={(e) => onToday(e.detail === 0)}>
               Today
             </Button>
             <NavButton label="Next month" onClick={onNext}>
@@ -132,11 +134,19 @@ export function CalendarHeader({
   )
 }
 
-function NavButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+function NavButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string
+  onClick: (viaKeyboard: boolean) => void
+  children: React.ReactNode
+}) {
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={(e) => onClick(e.detail === 0)}
       aria-label={label}
       className={cn(
         // 36px visual, 44px hit area on touch — the kit's rule for icon-only controls.

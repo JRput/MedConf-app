@@ -172,7 +172,7 @@ export function EntryCard({
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" aria-expanded={open} aria-controls={`entry-panel-${entry.id}`} onClick={() => (open ? setOpen(false) : openPanel())}>
           Details and reflection
-          <ChevronDown className={`size-4 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} aria-hidden />
+          <ChevronDown className={`size-4 transition-transform duration-150 ease-(--ease-out) ${open ? 'rotate-180' : ''}`} aria-hidden />
         </Button>
         <Button variant="ghost" size="sm" className="text-danger-text" onClick={() => { setDeleteFailed(false); setConfirmDelete(true) }}>
           <Trash2 className="size-4" aria-hidden /> Delete
@@ -180,7 +180,7 @@ export function EntryCard({
       </div>
 
       {open && (
-        <div id={`entry-panel-${entry.id}`} className="mt-4 animate-in space-y-5 border-t border-border pt-4 duration-200 fade-in-0 slide-in-from-top-1 motion-reduce:slide-in-from-top-0">
+        <div id={`entry-panel-${entry.id}`} className="mt-4 animate-in space-y-5 border-t border-border pt-4 duration-200 ease-(--ease-out) fade-in-0 slide-in-from-top-1 motion-reduce:slide-in-from-top-0">
           <form onSubmit={saveDetails} noValidate className="space-y-4" aria-label={`Details for ${entry.title}`}>
             <EntryFields idPrefix={`e-${entry.id}`} values={values} errors={errors} onChange={onChange} />
             {saveFailed && <p role="alert" className="type-small text-danger-text">We could not save this. Check your connection and try again.</p>}

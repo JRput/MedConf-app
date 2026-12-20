@@ -32,7 +32,7 @@ export function SavedEventList({
       <div className="hidden overflow-hidden rounded-lg border border-border bg-surface sm:block">
         <AnimatePresence initial={false}>
           {events.map((event) => (
-            <m.div key={event.id} exit={exit} style={{ overflow: 'hidden' }} className="border-b border-border-subtle last:border-b-0">
+            <m.div key={event.id} initial={false} animate={{ height: 'auto', opacity: 1 }} exit={exit} style={{ overflow: 'hidden' }} className="border-b border-border-subtle last:border-b-0">
               <EventRow event={event} saved={savedIds.has(event.id)} onToggleSave={() => onToggleSave(event.id)} />
             </m.div>
           ))}
@@ -41,7 +41,7 @@ export function SavedEventList({
       <div className="sm:hidden">
         <AnimatePresence initial={false}>
           {events.map((event) => (
-            <m.div key={event.id} exit={exit} style={{ overflow: 'hidden' }} className="pb-2.5">
+            <m.div key={event.id} initial={false} animate={{ height: 'auto', opacity: 1 }} exit={exit} style={{ overflow: 'hidden' }} className="pb-2.5">
               <EventCardCompact event={event} saved={savedIds.has(event.id)} onToggleSave={() => onToggleSave(event.id)} />
             </m.div>
           ))}

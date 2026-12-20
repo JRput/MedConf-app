@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { toast } from 'sonner'
 import { AlertCircle, Check, ChevronLeft, Clock, Info, MessageSquareText, ShieldCheck, Sparkles } from 'lucide-react'
 import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
@@ -73,12 +74,19 @@ export default function NotificationsPage() {
     setClearing(new Map(unreadIds.map((id, i) => [id, i])))
     // The write and the fade run together; the rows switch to "read" once both are done (stagger capped at 10 steps).
     const fadeMs = Math.min(unreadIds.length, 10) * 30 + 200
-    await Promise.all([
-      supabase.from('notifications').update({ read_at: now }).eq('user_id', user.id).is('read_at', null),
-      new Promise((resolve) => setTimeout(resolve, fadeMs)),
-    ])
-    setItems((prev) => prev.map((n) => (n.read_at ? n : { ...n, read_at: now })))
-    setClearing(new Map())
+    try {
+      const [{ error }] = await Promise.all([
+        supabase.from('notifications').update({ read_at: now }).eq('user_id', user.id).is('read_at', null),
+        new Promise((resolve) => setTimeout(resolve, fadeMs)),
+      ])
+      if (error) throw error
+      setItems((prev) => prev.map((n) => (n.read_at ? n : { ...n, read_at: now })))
+    } catch {
+      // The write failed: the rows were never marked, so show them as unread again and say so.
+      toast.error('Could not mark notifications as read. Try again.')
+    } finally {
+      setClearing(new Map())
+    }
   }
 
   if (loading) {
@@ -126,11 +134,6 @@ export default function NotificationsPage() {
           caption="All quiet"
           title="No notifications yet"
           description="Save events you care about and reminders and specialty alerts show up here."
-          action={
-            <Button asChild>
-              <Link href="/conferences">Browse the directory</Link>
-            </Button>
-          }
         />
       ) : (
         <div className="overflow-hidden rounded-lg border border-border bg-surface">
@@ -140,7 +143,7 @@ export default function NotificationsPage() {
               <FilterTab label={`Unread (${unreadCount})`} active={filter === 'unread'} onClick={() => setFilter('unread')} />
             </div>
             {unreadCount > 0 && (
-              <Button variant="ghost" size="sm" className="max-lg:h-11" onClick={markAllRead}>
+              <Button variant="ghost" size="sm" className="max-lg:h-11" onClick={markAllRead} disabled={clearing.size > 0}>
                 <Check className="size-3.5" />
                 Mark all as read
               </Button>

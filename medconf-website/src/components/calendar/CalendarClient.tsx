@@ -216,9 +216,10 @@ export function CalendarClient() {
         totalCount={events.length}
         showGridOnPhone={gridOnPhone}
         onToggleGridOnPhone={() => setGridOnPhone((v) => !v)}
-        onPrev={() => goMonth(-1)}
-        onNext={() => goMonth(1)}
-        onToday={() => goToday()}
+        // A click with detail 0 is a keyboard activation (Enter / Space): it must not slide the month.
+        onPrev={(viaKeyboard) => goMonth(-1, viaKeyboard)}
+        onNext={(viaKeyboard) => goMonth(1, viaKeyboard)}
+        onToday={(viaKeyboard) => goToday(viaKeyboard)}
         onViewChange={(next) => navigate({ view: next })}
         onExportAll={handleExportAll}
       />
@@ -253,7 +254,14 @@ export function CalendarClient() {
               onAnchorChange={setWeekAnchor}
             />
           ) : (
-            <div key={monthKey} className={slideClass}>
+            <div
+              key={monthKey}
+              className={slideClass}
+              // Clear the slide once it has played, so Back / returning to this month never replays it.
+              onAnimationEnd={(e) => {
+                if (e.target === e.currentTarget) setSlide(null)
+              }}
+            >
               <MonthGrid
                 year={year}
                 month={month}
@@ -266,7 +274,11 @@ export function CalendarClient() {
               {monthCount === 0 && (
                 <p className="mt-3 text-center type-small text-fg-muted">
                   Nothing saved in {monthLabel(year, month, locale)}.{' '}
-                  <button type="button" onClick={() => goMonth(1)} className="font-medium text-brand-text hover:underline">
+                  <button
+                    type="button"
+                    onClick={(e) => goMonth(1, e.detail === 0)}
+                    className="font-medium text-brand-text hover-fine:hover:underline"
+                  >
                     Try next month
                   </button>
                   .
@@ -276,7 +288,7 @@ export function CalendarClient() {
                 <CalendarLegend />
                 <Link
                   href="/saved"
-                  className="inline-flex items-center gap-1.5 type-small font-medium text-brand-text hover:underline"
+                  className="inline-flex items-center gap-1.5 type-small font-medium text-brand-text hover-fine:hover:underline"
                 >
                   <CalendarRange className="size-4" aria-hidden />
                   All saved events

@@ -27,7 +27,7 @@ describe('/saved prompts and dashboard card rendering', () => {
   it('pending rows offer Add and Dismiss; logged rows say "In your CPD log"; empty renders nothing', () => {
     const html = renderToStaticMarkup(<AttendPromptList rows={[{ event: ev(1), status: 'pending' }, { event: ev(2), status: 'logged' }]} />)
     expect(html).toContain('Did you attend?')
-    expect(html).toContain('Dismiss')
+    expect(html).toContain('No, dismiss')
     expect(html).toContain('In your CPD log')
     expect(renderToStaticMarkup(<AttendPromptList rows={[]} />)).toBe('')
   })

@@ -126,15 +126,15 @@ export function FilterControls({
             else onChange({ datePreset: v as DatePreset, dateFrom: null, dateTo: null })
           }}
         >
-          <ToggleGroupItem value="any" className="press h-11 lg:h-9">Any</ToggleGroupItem>
+          <ToggleGroupItem value="any" className="h-11 lg:h-9">Any</ToggleGroupItem>
           {DATE_PRESETS.map((p) => (
-            <ToggleGroupItem key={p.value} value={p.value} className="press h-11 lg:h-9">
+            <ToggleGroupItem key={p.value} value={p.value} className="h-11 lg:h-9">
               {p.label}
             </ToggleGroupItem>
           ))}
           <Popover>
             <PopoverTrigger asChild>
-              <ToggleGroupItem className="press" value="custom">Custom</ToggleGroupItem>
+              <ToggleGroupItem value="custom">Custom</ToggleGroupItem>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
               <Calendar
@@ -166,7 +166,7 @@ export function FilterControls({
           onValueChange={(v) => onChange({ format: v as DirectoryFormat[] })}
         >
           {FORMAT_OPTIONS.map((o) => (
-            <ToggleGroupItem key={o.value} value={o.value} className="press h-11 lg:h-9">
+            <ToggleGroupItem key={o.value} value={o.value} className="h-11 lg:h-9">
               {o.label}
               <FacetCount n={facets?.format[o.value]} />
             </ToggleGroupItem>
@@ -186,7 +186,7 @@ export function FilterControls({
           onValueChange={(v) => onChange({ type: v as DirectoryType[] })}
         >
           {TYPE_OPTIONS.map((o) => (
-            <ToggleGroupItem className="press" key={o.value} value={o.value} title={o.help}>
+            <ToggleGroupItem key={o.value} value={o.value} title={o.help}>
               {o.label}
               <FacetCount n={facets?.type[o.value]} />
             </ToggleGroupItem>
@@ -237,7 +237,7 @@ export function FilterControls({
           }}
         >
           {SCOPE_OPTIONS.map((o) => (
-            <ToggleGroupItem key={o.value} value={o.value} className="press h-11 flex-1 px-2 lg:h-9">
+            <ToggleGroupItem key={o.value} value={o.value} className="h-11 flex-1 px-2 lg:h-9">
               {o.label}
               {o.value !== 'all' && <FacetCount n={facets?.scope[o.value]} />}
             </ToggleGroupItem>
@@ -274,7 +274,7 @@ export function FilterControls({
           onValueChange={(v) => v && onChange({ price: v as PriceFilter })}
         >
           {PRICE_OPTIONS.map((o) => (
-            <ToggleGroupItem key={o.value} value={o.value} className="press h-11 lg:h-9">
+            <ToggleGroupItem key={o.value} value={o.value} className="h-11 lg:h-9">
               {o.label}
               {o.value !== 'any' && <FacetCount n={facets?.band[o.value]} />}
             </ToggleGroupItem>
@@ -379,7 +379,7 @@ function CheckRow({ label, count, checked, onToggle }: { label: string; count?: 
       role="checkbox"
       aria-checked={checked}
       onClick={onToggle}
-      className="press flex w-full items-center gap-2.5 min-h-11 rounded-sm px-2 py-1.5 text-left lg:min-h-0 text-[0.8125rem] text-fg transition-colors duration-150 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className="flex w-full items-center gap-2.5 min-h-11 rounded-sm px-2 py-1.5 text-left lg:min-h-0 text-[0.8125rem] text-fg transition-[scale,background-color] duration-150 ease-(--ease-out) active:scale-[0.99] hover-fine:hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <CheckBox checked={checked} />
       <span className="flex-1 truncate">{label}</span>
@@ -395,7 +395,7 @@ function SwitchRow({ label, checked, onToggle }: { label: string; checked: boole
       role="switch"
       aria-checked={checked}
       onClick={onToggle}
-      className="press flex w-full items-center justify-between min-h-11 rounded-sm px-2 py-2 text-[0.8125rem] lg:min-h-0 text-fg transition-colors duration-150 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className="flex w-full items-center justify-between min-h-11 rounded-sm px-2 py-2 text-[0.8125rem] lg:min-h-0 text-fg transition-[scale,background-color] duration-150 ease-(--ease-out) active:scale-[0.99] hover-fine:hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <span className="pr-3 text-left">{label}</span>
       <span

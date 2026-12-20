@@ -17,7 +17,7 @@ export interface AttendPromptRow {
 /** The event name, linked to its page while the event is live. */
 export function EventTitle({ event }: { event: Pick<AttendableEvent, 'name' | 'href'> }) {
   return event.href ? (
-    <Link href={event.href} className="type-body font-medium text-fg-strong hover:text-brand-text">
+    <Link href={event.href} className="type-body font-medium text-fg-strong hover-fine:hover:text-brand-text">
       {event.name}
     </Link>
   ) : (
@@ -49,7 +49,7 @@ export function AttendPromptList({
                 <p className="type-small text-fg-muted">{formatDateRange(event.startDate, event.endDate)}</p>
               </div>
               {status === 'logged' ? (
-                <Link href="/cpd" className="inline-flex min-h-11 items-center type-small font-medium text-ok-text hover:underline lg:min-h-0">
+                <Link href="/cpd" className="inline-flex min-h-11 items-center type-small font-medium text-ok-text hover-fine:hover:underline lg:min-h-0">
                   In your CPD log
                 </Link>
               ) : (
@@ -59,7 +59,7 @@ export function AttendPromptList({
                     Yes, add to log
                   </Button>
                   <Button type="button" size="sm" variant="ghost" className="press max-lg:h-11" disabled={working} onClick={() => onDismiss?.(event)}>
-                    Dismiss
+                    No, dismiss
                   </Button>
                 </div>
               )}
