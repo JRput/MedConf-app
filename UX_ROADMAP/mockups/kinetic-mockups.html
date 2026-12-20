@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="dark" data-pal="today" data-motion="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediCon — kinetic mockups (same look, more life)</title>
+<!-- Planning mockup. Colours and fonts copied from medconf-website/src/app/globals.css (20 Dec 2026).
+     Fonts and Lenis load from public CDNs here for convenience only; the real site self-hosts. Sample data is illustrative. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" integrity="sha384-B2WBjDzEjJpYvhmi2UyEn7rektqkf5suS6sNoyyrf0EBAwBHdkiXxIlU0V5Ru2ed" crossorigin="anonymous" defer></script>
+<style>
+/* ===== TODAY'S TOKENS (light) — copied from globals.css ===== */
+:root{
+  --n-0:#ffffff;--n-25:#fcfbf8;--n-50:#f8f6f2;--n-100:#f1eee8;--n-200:#e5e1d8;--n-300:#d3cec2;--n-400:#a9a396;--n-500:#6f695d;--n-600:#5f5a50;--n-700:#46423a;--n-800:#302d27;--n-900:#1f1d19;--n-950:#121110;
+  --bg:var(--n-25);--surface:var(--n-0);--surface-muted:var(--n-50);--surface-sunken:var(--n-100);
+  --fg:var(--n-900);--fg-strong:var(--n-950);--fg-muted:var(--n-600);--fg-subtle:var(--n-500);
+  --border:var(--n-200);--border-strong:var(--n-300);--border-subtle:var(--n-100);
+  --brand:#0f766e;--brand-hover:#0c5e58;--brand-text:#0c5e58;--brand-subtle:#e6f2f0;--brand-border:#a8d3cd;
+  --ok:#146c43;--ok-text:#0f5132;--ok-subtle:#e4f1e9;
+  --warn-text:#744c05;--warn-subtle:#f9f0dc;
+  --danger-text:#912018;--danger-subtle:#fbeae8;
+  --conf-text:#1f3d63;--conf-subtle:#e8eef6;--course-text:#5b3f91;--course-subtle:#efeafa;--work-text:#8a5312;--work-subtle:#f9efe2;--degree-text:#1d6b5e;--degree-subtle:#e4f3f0;
+  --online-text:#1a41b0;--online-subtle:#e9eefb;--hybrid-text:#0c5e58;--hybrid-subtle:#e6f2f0;--inperson-text:#46423a;--inperson-subtle:#f1eee8;
+  --hi-text:var(--brand-text);--hi-fill:var(--brand);--hi-subtle:var(--brand-subtle); /* "highlight" = brand today; clay when tuned */
+  --ink:#121110;--ink-fg:#efece5;--ink-muted:#a8a294;--ink-border:#2a2724;
+  --sh-sm:0 1px 2px rgba(60,45,20,.06),0 1px 3px rgba(60,45,20,.05);
+  --sh-md:0 8px 24px -8px rgba(60,45,20,.18),0 2px 6px rgba(60,45,20,.06);
+  --ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);
+  --f-display:'Figtree',system-ui,sans-serif;--f-sans:'Inter',system-ui,sans-serif;--f-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+/* ===== TODAY'S TOKENS (dark) ===== */
+[data-theme="dark"]{
+  --n-0:#0e0d0c;--n-25:#131211;--n-50:#191816;--n-100:#201e1b;--n-200:#2a2724;--n-300:#38352f;--n-400:#55514a;--n-500:#938d7b;--n-600:#a8a294;--n-700:#c9c3b6;--n-800:#e0dbd1;--n-900:#efece5;--n-950:#faf8f4;
+  --surface:var(--n-50);--surface-muted:var(--n-100);--surface-sunken:var(--n-0);
+  --border:rgb(238 232 220 / .11);--border-strong:rgb(238 232 220 / .20);--border-subtle:rgb(238 232 220 / .06);
+  --brand:#0f7d74;--brand-hover:#149086;--brand-text:#67bdb2;--brand-subtle:rgb(45 190 175 / .13);--brand-border:rgb(45 190 175 / .32);
+  --ok:#1a7a4d;--ok-text:#6fc494;--ok-subtle:rgb(74 200 135 / .13);
+  --warn-text:#d9a851;--warn-subtle:rgb(220 165 70 / .13);
+  --danger-text:#ec8b81;--danger-subtle:rgb(230 120 105 / .14);
+  --conf-text:#9db7d6;--conf-subtle:rgb(140 175 215 / .14);--course-text:#b9a4e2;--course-subtle:rgb(170 145 225 / .15);--work-text:#d9a469;--work-subtle:rgb(215 160 100 / .14);--degree-text:#6fcdbd;--degree-subtle:rgb(100 200 185 / .14);
+  --online-text:#92aeee;--online-subtle:rgb(130 165 235 / .13);--hybrid-text:#67bdb2;--hybrid-subtle:rgb(45 190 175 / .12);--inperson-text:#c9c3b6;--inperson-subtle:rgb(238 232 220 / .08);
+  --ink:#0a0908;--ink-fg:#efece5;--ink-muted:#a8a294;--ink-border:#25231f;
+  --sh-sm:0 1px 2px rgba(0,0,0,.4);--sh-md:0 12px 32px -10px rgba(0,0,0,.7);
+}
+/* ===== OPTION C-B: tune + clay (only differences from today) ===== */
+[data-pal="tuned"]{--ok:#1E7A36;--ok-text:#1E7A36;--ok-subtle:#e6f3e8;--degree-text:#7B3F78;--degree-subtle:#f5eaf4;--hybrid-text:#46423a;--hybrid-subtle:#f1eee8;
+  --hi-text:#A8461F;--hi-fill:#B4532A;--hi-subtle:#fbede6}
+[data-pal="tuned"][data-theme="dark"]{--ok-text:#7CCB8A;--ok-subtle:rgb(124 203 138 / .13);--degree-text:#D9A7D4;--degree-subtle:rgb(217 167 212 / .14);--hybrid-text:#c9c3b6;--hybrid-subtle:rgb(238 232 220 / .08);
+  --hi-text:#E58A5F;--hi-fill:#C8653A;--hi-subtle:rgb(229 138 95 / .14)}
+
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--f-sans);-webkit-font-smoothing:antialiased}
+a{color:var(--brand-text);text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--f-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--fg-subtle)}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* ---------- mockup chrome (not part of the design) ---------- */
+.ctl{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);font-size:13px}
+.ctl .grp{display:flex;align-items:center;gap:6px}
+.ctl .lbl{color:var(--fg-subtle)}
+.seg{position:relative;display:inline-flex;padding:3px;border-radius:8px;background:var(--surface-sunken);border:1px solid var(--border)}
+.seg button{position:relative;z-index:1;border:0;background:transparent;padding:0 12px;min-height:32px;border-radius:6px;font-size:13px;font-weight:500;color:var(--fg-muted);transition:color 150ms ease}
+.seg button[aria-pressed="true"]{color:var(--fg)}
+.seg .pill{position:absolute;z-index:0;top:3px;bottom:3px;border-radius:6px;background:var(--surface);box-shadow:var(--sh-sm);border:1px solid var(--border);transition:transform 200ms var(--ease-in-out),width 200ms var(--ease-in-out)}
+.intro{padding:40px 0 8px}
+.intro h1{font:600 30px/1.15 var(--f-display);letter-spacing:-.02em;margin:0 0 8px}
+.intro p{color:var(--fg-muted);max-width:760px;margin:0}
+.mk{margin:48px 0 0;border-top:1px solid var(--border);padding-top:28px}
+.mk-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.mk-head h2{font:600 22px/1.2 var(--f-display);margin:4px 0 0;letter-spacing:-.015em}
+.mk-head p{margin:4px 0 0;color:var(--fg-muted);max-width:720px;font-size:14px}
+.frame{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg);position:relative}
+.frame.after-only [data-view="before"],.frame.before-only [data-view="after"]{display:none}
+[data-show="before"] [data-view="after"],[data-show="after"] [data-view="before"]{display:none}
+#A-frame [data-view="after"]{min-height:640px}
+.why{margin-top:12px;font-size:13px;color:var(--fg-muted)}
+.why b{color:var(--fg)}
+
+/* ---------- shared site components ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:600 14px var(--f-sans);
+  transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease}
+.btn:active{transform:scale(.97)}
+.btn-brand{background:var(--brand);color:#fff}
+@media (hover:hover) and (pointer:fine){.btn-brand:hover{background:var(--brand-hover)}.btn-out:hover{background:var(--surface-muted)}}
+.btn-out{background:var(--surface);border-color:var(--border-strong);color:var(--fg)}
+.btn-ghost{background:transparent;color:var(--fg-muted)}
+.btn-sm{min-height:32px;padding:0 10px;font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:4px;font:500 10.5px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:4px;white-space:nowrap}
+.b-conf{color:var(--conf-text);background:var(--conf-subtle)}.b-course{color:var(--course-text);background:var(--course-subtle)}.b-work{color:var(--work-text);background:var(--work-subtle)}.b-degree{color:var(--degree-text);background:var(--degree-subtle)}
+.b-online{color:var(--online-text);background:var(--online-subtle)}.b-hybrid{color:var(--hybrid-text);background:var(--hybrid-subtle)}.b-inp{color:var(--inperson-text);background:var(--inperson-subtle)}
+.b-ok{color:var(--ok-text);background:var(--ok-subtle)}.b-warn{color:var(--warn-text);background:var(--warn-subtle)}.b-danger{color:var(--danger-text);background:var(--danger-subtle)}.b-hi{color:var(--hi-text);background:var(--hi-subtle)}
+.logo{display:inline-flex;align-items:center;gap:10px;color:var(--fg);font:600 18px var(--f-display);letter-spacing:-.01em}
+.logo i{display:grid;place-items:center;width:32px;height:32px;border-radius:7px;background:var(--brand);color:#fff;font:700 13px var(--f-display);font-style:normal;letter-spacing:.01em}
+.icon{width:18px;height:18px;flex:none}
+
+/* ---------- reveal ---------- */
+.js .rv{opacity:0;transform:translateY(8px);transition:opacity 300ms ease,transform 300ms var(--ease-out),filter 300ms ease}
+.js .rv.blur{filter:blur(4px)}
+.js .rv.in{opacity:1;transform:none;filter:none}
+.js .stg>*{opacity:0;transform:translateY(8px)}
+.js .stg.in>*{animation:rise 300ms var(--ease-out) forwards}
+.js .stg.in>*:nth-child(2){animation-delay:40ms}.js .stg.in>*:nth-child(3){animation-delay:80ms}.js .stg.in>*:nth-child(4){animation-delay:120ms}.js .stg.in>*:nth-child(5){animation-delay:160ms}.js .stg.in>*:nth-child(n+6){animation-delay:200ms}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* ================= A. HEADER ================= */
+.site-head{display:flex;align-items:center;gap:6px;height:64px;padding:0 20px;border-bottom:1px solid var(--border);background:var(--bg)}
+.site-head .nl{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;color:var(--fg-muted);font-size:13.5px;font-weight:500;white-space:nowrap}
+.site-head .nl.on{color:var(--fg);background:var(--surface-muted)}
+.sp{flex:1}
+.search-pill{display:flex;align-items:center;gap:8px;height:38px;width:300px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--fg-subtle);font-size:13.5px}
+.search-pill kbd{margin-left:auto;font:500 11px var(--f-mono);border:1px solid var(--border);border-radius:4px;padding:1px 5px;color:var(--fg-subtle)}
+.ibtn{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--fg-muted);transition:transform 160ms var(--ease-out),background-color 150ms ease}
+.ibtn:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.ibtn:hover{background:var(--surface-muted)}}
+.ibtn .bd{position:absolute;top:5px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--danger-text);color:#fff;font:600 10px/16px var(--f-sans);text-align:center}
+[data-theme="dark"] .ibtn .bd{background:#b42318}
+.menu-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 4px;border-radius:999px;border:1px solid var(--border);background:var(--surface);transition:transform 160ms var(--ease-out),border-color 150ms ease}
+.menu-btn:active{transform:scale(.97)}
+.menu-btn .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--brand-subtle);color:var(--brand-text);font:600 12px var(--f-sans)}
+.menu-btn[aria-expanded="true"]{border-color:var(--brand-border)}
+.pop{position:absolute;top:58px;right:16px;z-index:30;width:300px;padding:6px;border-radius:12px;border:1px solid var(--border);background:var(--surface);box-shadow:var(--sh-md);
+  transform-origin:top right;opacity:0;transform:scale(.96);pointer-events:none;visibility:hidden;transition:opacity 120ms ease,transform 120ms var(--ease-out),visibility 0s 120ms}
+.pop.open{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity 180ms ease,transform 180ms var(--ease-out),visibility 0s}
+.pop.instant{transition:none!important}
+.pop .who{display:flex;align-items:center;gap:10px;padding:10px 10px 12px;border-bottom:1px solid var(--border-subtle);margin-bottom:4px}
+.pop .who b{display:block;font-size:14px}.pop .who small{color:var(--fg-subtle);font-size:12px}
+.pop .who .ibtn{margin-left:auto;border:1px solid var(--border)}
+.pop .grp-t{padding:10px 10px 4px}
+.pop a{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:7px;color:var(--fg);font-size:14px;transition:background-color 120ms ease}
+.pop a:hover,.pop a:focus-visible{background:var(--surface-muted);outline:none}
+.pop a .cnt{margin-left:auto;font:500 11px var(--f-mono);color:var(--fg-subtle)}
+.pop a .cnt.alert{color:var(--warn-text);background:var(--warn-subtle);padding:2px 6px;border-radius:4px}
+.pop .ft{display:flex;gap:4px;border-top:1px solid var(--border-subtle);margin-top:4px;padding-top:4px}
+.pop .ft a{flex:1}
+.pop .ft a.out{color:var(--danger-text)}
+/* phone frame */
+.phones{display:flex;gap:24px;flex-wrap:wrap;margin-top:18px}
+.phone{position:relative;width:390px;max-width:100%;height:520px;border:1px solid var(--border-strong);border-radius:28px;overflow:hidden;background:var(--bg)}
+.phone .site-head{height:56px;padding:0 12px}
+.sheet{position:absolute;inset:0 0 0 auto;width:86%;background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--sh-md);transform:translateX(100%);transition:transform 300ms var(--ease-drawer);z-index:5;padding:8px;overflow:auto}
+.sheet.open{transform:none}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity 300ms ease;z-index:4}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--fg);font-size:15px}
+.sheet .grp-t{padding:12px 12px 2px}
+
+/* ================= B. HOME ================= */
+.home{background:var(--bg)}
+.hero{padding:56px 40px 36px;max-width:880px}
+.hero h1{font:600 clamp(34px,4.6vw,52px)/1.04 var(--f-display);letter-spacing:-.03em;margin:14px 0 14px;color:var(--fg-strong)}
+.hero p{font-size:16px;color:var(--fg-muted);max-width:560px;margin:0}
+.hsearch{display:flex;gap:8px;margin-top:24px;max-width:560px}
+.hsearch div{flex:1;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--fg-subtle);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);font-size:13px;color:var(--fg);transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease}
+.chip:active{transform:scale(.97)}
+.chip .num{font-size:11px;color:var(--fg-subtle)}
+.chip[aria-pressed="true"]{background:var(--brand-subtle);border-color:var(--brand-border);color:var(--brand-text)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:28px 40px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.stats .v{font:500 32px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--fg-strong);margin-top:8px}
+.bighead{font:600 clamp(26px,3vw,36px)/1.1 var(--f-display);letter-spacing:-.025em;margin:0;color:var(--fg-strong)}
+.bighead .sfx{font:500 .42em var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-subtle);margin-left:.5em;vertical-align:.25em;white-space:nowrap}
+/* the thread */
+.thread{position:relative;padding:56px 40px 64px}
+.thread .bighead{margin-bottom:8px}
+.thread .lead{color:var(--fg-muted);max-width:560px;margin:0 0 30px}
+.tsteps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.tsvg{position:absolute;left:0;right:0;top:14px;height:40px;width:100%;overflow:visible;pointer-events:none}
+.tsvg path{fill:none;stroke-width:2;stroke-linecap:round}
+.tsvg .base{stroke:var(--border-strong);stroke-dasharray:2 6}
+.tsvg .draw{stroke:var(--brand)}
+.tstep{position:relative;padding-top:56px}
+.tstep .dot{position:absolute;top:6px;left:0;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--border-strong);transition:border-color 200ms ease,background-color 200ms ease,transform 200ms var(--ease-out)}
+.tstep.on .dot{border-color:var(--brand);background:var(--brand);transform:scale(1.1)}
+.tstep h3{font:600 17px/1.25 var(--f-display);margin:6px 0 6px}
+.tstep p{color:var(--fg-muted);font-size:14px;margin:0}
+.tstep .ex{margin-top:12px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-size:13px;opacity:.45;transition:opacity 250ms ease}
+.tstep.on .ex{opacity:1}
+/* ink band */
+.band{background:var(--ink);color:var(--ink-fg);padding:52px 40px 56px}
+.band .bighead{color:var(--ink-fg)}
+.band .bighead .sfx{color:var(--ink-muted)}
+.band .rows{margin-top:22px;display:grid;gap:0;border:1px solid var(--ink-border);border-radius:10px;overflow:hidden}
+.band .r{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--ink-border);transition:background-color 150ms ease}
+.band .r:first-child{border-top:0}
+@media (hover:hover) and (pointer:fine){.band .r:hover{background:rgba(255,255,255,.04)}.band .r:hover .arr{transform:translateX(4px)}}
+.band .r .t{flex:1;min-width:0}
+.band .r b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .r small{color:var(--ink-muted);font-size:13px}
+.band .arr{color:var(--ink-muted);transition:transform 200ms var(--ease-out)}
+.cd{font:500 12px var(--f-mono);padding:4px 8px;border-radius:4px;white-space:nowrap}
+.cd.u{color:#f3a59c;background:rgba(230,120,105,.14)}.cd.s{color:#e2b866;background:rgba(220,165,70,.14)}
+/* marquee */
+.marq{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:14px 0;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq .track{display:flex;gap:40px;width:max-content;animation:marq 60s linear infinite}
+.marq:hover .track{animation-play-state:paused}
+.marq span{font:500 13px var(--f-mono);letter-spacing:.06em;color:var(--fg-subtle);white-space:nowrap}
+.marq span b{color:var(--fg);font-weight:600}
+@keyframes marq{to{transform:translateX(-50%)}}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:40px}
+.tile{display:flex;justify-content:space-between;gap:8px;padding:14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-weight:500;transition:transform 160ms var(--ease-out),border-color 150ms ease}
+.tile:active{transform:scale(.98)}
+@media (hover:hover) and (pointer:fine){.tile:hover{border-color:var(--brand-border)}}
+.tile .num{font-size:12px;color:var(--fg-subtle)}
+/* before version of home */
+.old .hero h1{font-size:40px;letter-spacing:-.02em}
+.old .sec{padding:44px 40px;border-top:1px solid var(--border)}
+.old .list{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:14px}
+.old .list div{padding:11px 14px;border-top:1px solid var(--border);font-size:14px}
+.old .list div:first-child{border-top:0}
+.old .list small{display:block;color:var(--fg-subtle);font-size:12.5px}
+
+/* ================= C. DIRECTORY ================= */
+.dir{padding:22px}
+.tabs{position:relative;display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.tabs button{border:0;background:transparent;padding:10px 12px;font-weight:500;color:var(--fg-muted);min-height:44px}
+.tabs button[aria-selected="true"]{color:var(--fg)}
+.tabs .ind{position:absolute;bottom:-1px;height:2px;background:var(--brand);transition:transform 200ms var(--ease-in-out),width 200ms var(--ease-in-out)}
+.dir-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.dir-bar .count{margin-left:auto;font-size:13px;color:var(--fg-muted)}
+.list-x{transition:opacity 150ms ease}
+.list-x.fading{opacity:.35}
+.row-old{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);margin-bottom:6px;font-size:13px;white-space:nowrap;overflow:hidden}
+.row-old .dt{width:44px;text-align:center;font:600 16px var(--f-mono);line-height:1.1;flex:none}
+.row-old .dt small{display:block;font-size:9.5px;color:var(--fg-subtle)}
+.row-old .tt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.row-old .tt b{font-size:14px;font-weight:500}
+.row-new{position:relative;display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:start;padding:14px 14px 14px 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);margin-bottom:8px;transition:transform 160ms var(--ease-out),border-color 150ms ease,background-color 150ms ease}
+.row-new::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--brand);transform:scaleY(0);transition:transform 200ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.row-new:hover{background:var(--surface-muted)}.row-new:hover::before{transform:scaleY(1)}}
+.row-new:active{transform:scale(.995)}
+.dblock{text-align:center;border:1px solid var(--border);border-radius:6px;padding:6px 0;background:var(--surface-muted)}
+.dblock b{display:block;font:600 18px/1.1 var(--f-mono)}
+.dblock small{font:500 10px var(--f-mono);letter-spacing:.07em;color:var(--fg-subtle)}
+.row-new h3{font:600 15.5px/1.3 var(--f-display);margin:0;letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row-new .m{font-size:13px;color:var(--fg-muted);margin-top:3px}
+.row-new .k{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.row-new .rt{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.price{font:600 15px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.price small{display:block;text-align:right;font:400 11px var(--f-sans);color:var(--fg-subtle)}
+.savebtn svg path{transition:fill 150ms ease}
+.savebtn[aria-pressed="true"]{color:var(--brand-text)}
+.savebtn[aria-pressed="true"] svg path{fill:currentColor}
+.toast{position:fixed;left:50%;bottom:24px;z-index:80;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;border-radius:10px;background:var(--n-900);color:var(--n-25);font-size:14px;box-shadow:var(--sh-md);
+  transform:translate(-50%,calc(100% + 32px));transition:transform 400ms var(--ease-out)}
+.toast.show{transform:translate(-50%,0)}
+.toast button{border:0;background:transparent;color:#7fd3c8;font-weight:600}
+[data-theme="dark"] .toast{background:var(--n-800);color:var(--n-0)}
+[data-theme="dark"] .toast button{color:#0f766e}
+
+/* ================= D. EVENT PAGE ================= */
+.ev{display:grid;grid-template-columns:170px 1fr 300px;gap:28px;padding:26px 28px 40px;align-items:start}
+.ev-idx{position:sticky;top:64px;display:flex;flex-direction:column;border-left:1px solid var(--border)}
+.ev-idx a{position:relative;padding:7px 0 7px 14px;color:var(--fg-subtle);font-size:13.5px;transition:color 150ms ease}
+.ev-idx a.on{color:var(--fg)}
+.ev-idx .bar{position:absolute;left:-1px;width:2px;background:var(--hi-fill);border-radius:2px;transition:transform 250ms var(--ease-in-out),height 250ms var(--ease-in-out)}
+.ev h1{font:600 30px/1.12 var(--f-display);letter-spacing:-.02em;margin:10px 0 8px;color:var(--fg-strong)}
+.ev .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--fg-muted)}
+.kd{margin:22px 0 6px;padding:18px 18px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.kd-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.kd-line{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kd-svg{position:absolute;left:9px;right:9px;top:8px;height:2px;width:calc(100% - 18px);overflow:visible}
+.kd-svg line{stroke-width:2;stroke-linecap:round}
+.kd-svg .base{stroke:var(--border-strong)}
+.kd-svg .draw{stroke:var(--brand);stroke-dasharray:1000;stroke-dashoffset:1000;transition:stroke-dashoffset 900ms var(--ease-out)}
+.kd.go .kd-svg .draw{stroke-dashoffset:var(--kd-off,600)}
+.kd-pt{position:relative;padding-top:26px}
+.kd-pt i{position:absolute;top:0;left:0;width:18px;height:18px;border-radius:50%;border:2px solid var(--border-strong);background:var(--surface)}
+.kd-pt.now i{background:var(--hi-fill);border-color:var(--hi-fill)}
+.kd-pt.now b{color:var(--hi-text)}
+.kd-pt.urg i{border-color:var(--danger-text)}
+.kd-pt b{display:block;font:600 15px var(--f-mono);font-variant-numeric:tabular-nums}
+.kd-pt small{color:var(--fg-muted);font-size:12.5px}
+.kd-pt .rel{display:inline-block;margin-top:4px}
+.today{position:absolute;top:-6px;width:2px;height:30px;background:var(--hi-fill);border-radius:2px}
+.today span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font:600 10px var(--f-mono);letter-spacing:.07em;color:var(--hi-text);white-space:nowrap}
+.sec2{padding-top:30px}
+.sec2 h2{font:600 19px/1.2 var(--f-display);margin:0 0 12px;letter-spacing:-.01em}
+.fees{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface)}
+.fees .fr{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;border-top:1px solid var(--border-subtle);font-size:14px}
+.fees .fr:first-child{border-top:0}
+.fees .fr.mine{background:var(--brand-subtle)}
+.fees .fr .num{font-weight:600}
+.fees-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows 250ms var(--ease-out)}
+.fees-more>div{overflow:hidden}
+.fees.open .fees-more{grid-template-rows:1fr}
+.fees .tog{display:flex;justify-content:center;padding:10px;border-top:1px solid var(--border);background:var(--surface-muted);font-size:13px;font-weight:600;color:var(--brand-text);width:100%;border-left:0;border-right:0;border-bottom:0}
+.side{position:sticky;top:64px;border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:16px;display:grid;gap:12px}
+.side .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ph{height:84px;border-radius:8px;background:repeating-linear-gradient(135deg,var(--surface-muted) 0 10px,var(--surface) 10px 20px);border:1px dashed var(--border)}
+.ev-old{display:grid;grid-template-columns:1fr 300px;gap:28px;padding:26px 28px}
+.ev-old .tbl div{display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--border-subtle);font-size:14px}
+
+/* ================= E. DASHBOARD ================= */
+.dash{padding:28px 36px 36px;max-width:780px}
+.dash h1{font:600 26px var(--f-display);letter-spacing:-.02em;margin:0}
+.dash .sub{color:var(--fg-muted);margin:4px 0 22px}
+.setup{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:20px}
+.prog{height:4px;border-radius:4px;background:var(--surface-sunken);overflow:hidden;margin:12px 0 16px}
+.prog i{display:block;height:100%;width:0;background:var(--brand);border-radius:4px;transition:width 700ms var(--ease-out)}
+.step{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border-subtle)}
+.step .ck{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--border-strong);display:grid;place-items:center;transition:background-color 200ms ease,border-color 200ms ease}
+.step .ck svg{opacity:0;transform:scale(.8);transition:opacity 150ms ease,transform 200ms var(--ease-out)}
+.step.done .ck{background:var(--brand);border-color:var(--brand)}
+.step.done .ck svg{opacity:1;transform:none}
+.step.done .st{color:var(--fg-subtle);text-decoration:line-through}
+.step .st{flex:1}
+.empty{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center;padding:22px;border:1px dashed var(--border-strong);border-radius:12px;margin-top:18px}
+.empty svg path,.empty svg rect,.empty svg circle,.empty svg line{fill:none;stroke:var(--fg-subtle);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.empty svg .acc{stroke:var(--hi-fill)}
+.empty h3{font:600 17px var(--f-display);margin:6px 0 4px}
+.empty p{margin:0 0 12px;color:var(--fg-muted);font-size:14px}
+.next{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:20px}
+.next .cdbig{font:600 34px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--danger-text);text-align:right}
+.next .cdbig small{display:block;font:500 11px var(--f-mono);letter-spacing:.07em;color:var(--fg-subtle);margin-top:6px}
+.old-empty{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:28px;text-align:center}
+
+/* ================= F/G ================= */
+.swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.swatch-card{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:16px}
+.swatch-card .bs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)}
+th{color:var(--fg-subtle);font-weight:500}
+.play{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:20px}
+.follow{min-width:124px}
+.follow .lb{transition:opacity 200ms ease,filter 200ms ease}
+.follow.swap .lb{opacity:.3;filter:blur(2px)}
+.follow[aria-pressed="true"]{background:var(--brand-subtle);border-color:var(--brand-border);color:var(--brand-text)}
+.cal{border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden;width:290px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 14px;border-bottom:1px solid var(--border)}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:8px;font:500 12px var(--f-mono);text-align:center;transition:opacity 200ms ease,transform 200ms var(--ease-out)}
+.cal-g span{padding:6px 0;border-radius:5px;color:var(--fg-muted)}
+.cal-g span.t{box-shadow:inset 0 0 0 1.5px var(--hi-fill);color:var(--fg)}
+.cal-g span.e{background:var(--brand-subtle);color:var(--brand-text)}
+
+@media (max-width:980px){
+  .tsvg{display:none}
+  .ev{grid-template-columns:1fr}.ev-idx{display:none}.side{position:static}
+  .tsteps,.stats,.tiles{grid-template-columns:1fr 1fr}
+  .site-head .hide-sm{display:none}
+  .swatch-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important}
+  .js .rv,.js .stg>*{transform:none!important;filter:none!important}
+  .marq .track{animation:none}
+}
+[data-motion="off"] *,[data-motion="off"] *::before,[data-motion="off"] *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+[data-motion="off"] .marq .track{animation:none}
+</style>
+</head>
+<body>
+
+<div class="ctl" role="toolbar" aria-label="Mockup controls">
+  <div class="grp"><span class="lbl">Theme</span><div class="seg" data-seg="theme"><span class="pill"></span><button data-v="light">Light</button><button data-v="dark" aria-pressed="true">Dark</button></div></div>
+  <div class="grp"><span class="lbl">Colour</span><div class="seg" data-seg="pal"><span class="pill"></span><button data-v="today" aria-pressed="true">C-A Today</button><button data-v="tuned">C-B Tuned + clay ★</button></div></div>
+  <div class="grp"><span class="lbl">Motion</span><div class="seg" data-seg="motion"><span class="pill"></span><button data-v="on" aria-pressed="true">On</button><button data-v="off">Reduced</button></div></div>
+  <div class="grp"><span class="lbl">Smooth scroll</span><div class="seg" data-seg="lenis"><span class="pill"></span><button data-v="on" aria-pressed="true">On</button><button data-v="off">Off</button></div></div>
+</div>
+
+<div class="wrap">
+  <div class="intro">
+    <span class="mono">MediCon · kinetic mockups · 20 Dec 2026</span>
+    <h1>Same look. More life.</h1>
+    <p>Every screen below uses today's exact colours and fonts. Each section has a <b>Before / After</b> switch. Scroll slowly to feel the smooth scroll and reveals, and click things: buttons, menus, tabs, filters, Save, Follow. Sample data is illustrative.</p>
+  </div>
+
+  <!-- ===================== A. HEADER ===================== -->
+  <section class="mk" id="A">
+    <div class="mk-head">
+      <div><span class="mono">A / Header</span><h2>Header → pop-out menu</h2><p>Eleven links become: logo, Directory, search, bell and one menu button. Everything else lives in a grouped pop-out. Same links, same destinations. Admin group shows only for admins.</p></div>
+      <div class="seg" data-seg="A"><span class="pill"></span><button data-v="before">Before</button><button data-v="after" aria-pressed="true">After</button></div>
+    </div>
+    <div class="frame" data-show="after" id="A-frame">
+      <div data-view="before">
+        <div class="site-head">
+          <span class="logo"><i>M</i>MedConf</span><span class="nl">☼</span>
+          <span class="nl">Directory</span><span class="nl">Societies</span><span class="nl">Dashboard</span><span class="nl">Calendar</span><span class="nl">Saved</span><span class="nl">CPD log</span><span class="nl">Settings</span><span class="nl">Submit an event</span><span class="nl">Moderation <span class="badge b-warn">1</span></span><span class="nl">🔔</span><span class="nl">Sign out</span>
+        </div>
+        <div style="padding:16px 20px;color:var(--fg-subtle);font-size:13px">Below 1,280 px all of this collapses to a ☰ list without the bell or theme switch.</div>
+      </div>
+      <div data-view="after" style="position:relative">
+        <div class="site-head">
+          <a class="logo" href="#A"><i>MC</i>MediCon</a>
+          <a class="nl on hide-sm" href="#A" style="margin-left:18px">Directory</a>
+          <span class="sp"></span>
+          <div class="search-pill hide-sm"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search events, societies…<kbd>⌘K</kbd></div>
+          <button class="ibtn" aria-label="Notifications, 8 unread"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bd">8</span></button>
+          <button class="menu-btn" id="menuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="pop"><span class="av">RJ</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        </div>
+        <div class="pop" id="pop" role="menu" aria-label="Main menu">
+          <div class="who"><span class="menu-btn" style="border:0;padding:0"><span class="av">RJ</span></span><div><b>Rai</b><small>Consultant · Oncology</small></div><button class="ibtn" aria-label="Switch theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
+          <div class="grp-t mono">Explore</div>
+          <a role="menuitem" href="#A">Directory</a><a role="menuitem" href="#A">Societies</a><a role="menuitem" href="#A">Calendar</a>
+          <div class="grp-t mono">Yours</div>
+          <a role="menuitem" href="#A">Dashboard</a><a role="menuitem" href="#A">Saved <span class="cnt">4</span></a><a role="menuitem" href="#A">CPD log</a><a role="menuitem" href="#A">Notifications <span class="cnt">8</span></a>
+          <div class="grp-t mono">Contribute</div>
+          <a role="menuitem" href="#A">Submit an event</a>
+          <div class="grp-t mono">Admin</div>
+          <a role="menuitem" href="#A">Moderation <span class="cnt alert">1</span></a><a role="menuitem" href="#A">Source health</a><a role="menuitem" href="#A">Flags</a>
+          <div class="ft"><a role="menuitem" href="#A">Settings</a><a role="menuitem" class="out" href="#A">Sign out</a></div>
+        </div>
+        <div style="padding:16px 20px;color:var(--fg-subtle);font-size:13px">Try it: click the menu button (grows from its corner in 180 ms). Open it with Tab + Enter and it appears instantly (keyboard actions don't animate). Esc closes.</div>
+      </div>
+    </div>
+    <div class="phones" data-view-scope="A">
+      <div class="phone" aria-label="Phone, 390 px">
+        <div class="site-head"><span class="logo" style="font-size:16px"><i style="width:28px;height:28px;font-size:12px">MC</i>MediCon</span><span class="sp"></span>
+          <button class="ibtn" aria-label="Search"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+          <button class="ibtn" aria-label="Notifications"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bd">8</span></button>
+          <button class="ibtn" id="sheetBtn" aria-label="Open menu" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+        <div style="padding:20px 16px"><span class="mono">Phone · 390 px</span><p style="color:var(--fg-muted);font-size:14px">Tap ☰: a full-height panel slides in from the right with the iOS drawer curve. Tap outside to close.</p></div>
+        <div class="scrim" id="scrim"></div>
+        <nav class="sheet" id="sheet" aria-label="Main menu">
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 12px 12px;border-bottom:1px solid var(--border-subtle)"><span class="menu-btn" style="border:0;padding:0"><span class="av">RJ</span></span><div style="flex:1"><b style="font-size:14px">Rai</b><br><small style="color:var(--fg-subtle)">Consultant · Oncology</small></div><button class="ibtn" data-theme-toggle aria-label="Switch theme" style="border:1px solid var(--border)">☼</button></div>
+          <div class="grp-t mono">Explore</div><a href="#A">Directory</a><a href="#A">Societies</a><a href="#A">Calendar</a>
+          <div class="grp-t mono">Yours</div><a href="#A">Dashboard</a><a href="#A">Saved</a><a href="#A">CPD log</a><a href="#A">Notifications</a>
+          <div class="grp-t mono">Contribute</div><a href="#A">Submit an event</a>
+          <div style="border-top:1px solid var(--border-subtle);margin-top:8px;padding-top:8px"><a href="#A">Settings</a><a href="#A" style="color:var(--danger-text)">Sign out</a></div>
+        </nav>
+      </div>
+    </div>
+    <p class="why"><b>Why:</b> the header is the most-seen element; one menu removes the laptop/tablet hamburger problem and puts the bell and theme switch on phones. Built on the Radix menu and sheet the site already uses: no new library.</p>
+  </section>
+
+  <!-- ===================== B. HOME ===================== -->
+  <section class="mk" id="B">
+    <div class="mk-head">
+      <div><span class="mono">B / Home, signed out</span><h2>Homepage: rhythm, the thread, count-up</h2><p>Same content and same sign-in gate. New order: hero → numbers → <b>the thread</b> (how it works, drawn as you scroll) → an ink band for "Closing soon" → society strip → specialties.</p></div>
+      <div class="seg" data-seg="B"><span class="pill"></span><button data-v="before">Before</button><button data-v="after" aria-pressed="true">After</button></div>
+    </div>
+    <div class="frame home" data-show="after">
+      <div data-view="before" class="old">
+        <div class="hero"><span class="mono">Conferences · Courses · CPD</span><h1>Every medical conference, course and CPD event — in one directory.</h1><p><b>1,859 clinical events</b> from 148 royal colleges, faculties and international societies, re-checked every day. A free account unlocks search, fees, CPD points and abstract deadlines.</p>
+          <div class="hsearch"><div>⌕ Search by title, specialty or location…</div><span class="btn btn-brand">Search</span></div></div>
+        <div class="stats" style="border-bottom:0"><div><span class="mono">Clinical events listed</span><div class="v">1,859</div></div><div><span class="mono">Societies</span><div class="v">148</div></div><div><span class="mono">Specialties</span><div class="v">30</div></div><div><span class="mono">Abstract deadlines in 14 days</span><div class="v">12</div></div></div>
+        <div class="sec"><span class="mono">Closing soon</span> <span style="color:var(--fg-muted);font-size:13px">12 abstract deadlines within 14 days</span>
+          <div class="list"><div>TALENT: Transition Adolescence and young adults — Endocrine diseases management<small>European Society of Endocrinology · closes today</small></div><div>BSFPS Juniors Day and Annual Meeting 2027<small>ENT UK · closes today</small></div><div>BASL Basic Science Retreat Meeting<small>British Association for the Study of the Liver · closes tomorrow</small></div></div></div>
+        <div class="sec"><span class="mono">How MedConf works</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:14px;font-size:14px;color:var(--fg-muted)"><div><b style="color:var(--fg)">01 Create a free account</b><br>Registered users search the full directory…</div><div><b style="color:var(--fg)">02 Pulled daily, from the source</b><br>Every listing is scraped from the organiser's own site…</div><div><b style="color:var(--fg)">03 We don't take bookings</b><br>MedConf has nothing to sell you…</div></div></div>
+      </div>
+
+      <div data-view="after">
+        <div class="hero">
+          <span class="mono rv">Conferences · Courses · CPD</span>
+          <h1 class="rv blur">Every medical conference, course and CPD event — in one directory.</h1>
+          <p class="rv"><b style="color:var(--fg)">1,859 clinical events</b> from 148 royal colleges, faculties and international societies, re-checked every day. A free account unlocks search, fees, CPD points and abstract deadlines.</p>
+          <div class="hsearch rv"><div><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search by title, specialty or location…</div><button class="btn btn-brand">Search</button></div>
+          <div class="chips stg"><button class="chip">Medical Education <span class="num">146</span></button><button class="chip">Anaesthetics &amp; ICU <span class="num">145</span></button><button class="chip">Oncology <span class="num">142</span></button><button class="chip">Online this month <span class="num">9</span></button><button class="chip">Free</button></div>
+        </div>
+        <div class="stats">
+          <div><span class="mono">Clinical events listed</span><div class="v" data-count="1859">1,859</div></div>
+          <div><span class="mono">Societies</span><div class="v" data-count="148">148</div></div>
+          <div><span class="mono">Specialties</span><div class="v" data-count="30">30</div></div>
+          <div><span class="mono">Abstract deadlines in 14 days</span><div class="v" data-count="12">12</div></div>
+        </div>
+
+        <div class="thread" id="thread">
+          <h2 class="bighead rv blur">How it works <span class="sfx">One thread, start to finish</span></h2>
+          <p class="lead rv">From finding the right course to logging the CPD afterwards. The line fills as you scroll.</p>
+          <div class="tsteps">
+            <svg class="tsvg" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M10 20 C 160 -6, 240 46, 380 20 S 620 -6, 760 20 S 900 40, 990 20"/><path class="draw" id="tpath" d="M10 20 C 160 -6, 240 46, 380 20 S 620 -6, 760 20 S 900 40, 990 20"/></svg>
+            <div class="tstep" data-at=".08"><span class="dot"></span><span class="mono">01 / Find</span><h3>Search 1,859 events</h3><p>Filter by specialty, place, date and price.</p><div class="ex">Oncology · UK · Spring 2027 → <b class="num">38</b> results</div></div>
+            <div class="tstep" data-at=".36"><span class="dot"></span><span class="mono">02 / Save</span><h3>Keep a shortlist</h3><p>Saving an event sets its reminders for you.</p><div class="ex">★ ESMO Breast 2027 · saved</div></div>
+            <div class="tstep" data-at=".64"><span class="dot"></span><span class="mono">03 / Get reminded</span><h3>Never miss a deadline</h3><p>Abstracts, early-bird prices and start dates.</p><div class="ex"><span class="cd u" style="color:var(--danger-text);background:var(--danger-subtle)">Abstracts close in 3 days</span></div></div>
+            <div class="tstep" data-at=".9"><span class="dot"></span><span class="mono">04 / Log CPD</span><h3>Record it for appraisal</h3><p>Points, reflections, PDF and CSV export.</p><div class="ex"><b class="num">34</b> CPD points this year</div></div>
+          </div>
+        </div>
+
+        <div class="band">
+          <h2 class="bighead rv blur">Closing soon <span class="sfx">12 deadlines in 14 days</span></h2>
+          <div class="rows stg">
+            <div class="r"><div class="t"><b>TALENT: Transition Adolescence and young adults — Endocrine diseases management</b><small>European Society of Endocrinology</small></div><span class="cd u">closes today</span><span class="arr">→</span></div>
+            <div class="r"><div class="t"><b>BSFPS Juniors Day and Annual Meeting 2027</b><small>ENT UK – British Association of Otorhinolaryngology</small></div><span class="cd u">closes today</span><span class="arr">→</span></div>
+            <div class="r"><div class="t"><b>BLTG Webinar — Psychological support for patients and carers</b><small>British Association for the Study of the Liver</small></div><span class="cd s">tomorrow</span><span class="arr">→</span></div>
+            <div class="r"><div class="t"><b>BASL Basic Science Retreat Meeting</b><small>British Association for the Study of the Liver</small></div><span class="cd s">tomorrow</span><span class="arr">→</span></div>
+            <div class="r"><div class="t"><b>ESMO Breast Cancer Annual Congress 2027</b><small>European Society for Medical Oncology</small></div><span class="cd s">in 3 days</span><span class="arr">→</span></div>
+          </div>
+        </div>
+
+        <div class="marq" aria-label="Some of the 148 societies listed"><div class="track">
+          <span><b>RCGP</b> 145 events</span><span><b>ESMO</b> 67</span><span><b>RSM</b> 62</span><span><b>RCPsych</b> 51</span><span><b>RCP</b> 44</span><span><b>RCPCH</b> 43</span><span><b>RCSEng</b> 35</span><span><b>ESC</b> 31</span><span><b>RCoA</b> 24</span><span><b>EADV</b> 22</span><span><b>ASCO</b> 4</span>
+          <span><b>RCGP</b> 145 events</span><span><b>ESMO</b> 67</span><span><b>RSM</b> 62</span><span><b>RCPsych</b> 51</span><span><b>RCP</b> 44</span><span><b>RCPCH</b> 43</span><span><b>RCSEng</b> 35</span><span><b>ESC</b> 31</span><span><b>RCoA</b> 24</span><span><b>EADV</b> 22</span><span><b>ASCO</b> 4</span>
+        </div></div>
+
+        <div style="padding:44px 40px 0"><h2 class="bighead rv blur">Browse by specialty <span class="sfx">30 specialties</span></h2></div>
+        <div class="tiles stg">
+          <a class="tile" href="#B">Anaesthetics &amp; Critical Care <span class="num">141</span></a><a class="tile" href="#B">Medical Education &amp; Exams <span class="num">130</span></a><a class="tile" href="#B">Oncology <span class="num">127</span></a><a class="tile" href="#B">General Practice <span class="num">103</span></a>
+          <a class="tile" href="#B">General &amp; Minor Surgery <span class="num">99</span></a><a class="tile" href="#B">Obstetrics &amp; Gynaecology <span class="num">89</span></a><a class="tile" href="#B">Radiology &amp; Imaging <span class="num">83</span></a><a class="tile" href="#B">Paediatrics <span class="num">67</span></a>
+        </div>
+      </div>
+    </div>
+    <p class="why"><b>Why:</b> today every section looks the same, separated by large gaps. Bands (Daksh), big heading + mono suffix (Koval), blur-to-sharp headings and count-up numbers (Nitehawk) give rhythm. The thread is motion that <i>explains</i> the product, which the motion rules allow. Smooth scroll only on public pages.</p>
+  </section>
+
+  <!-- ===================== C. DIRECTORY ===================== -->
+  <section class="mk" id="C">
+    <div class="mk-head">
+      <div><span class="mono">C / Directory</span><h2>Cleaner rows, quick feedback</h2><p>Three lines instead of ten squeezed facts. Filters and tabs respond instantly; the result count ticks; Save confirms with Undo. No smooth scroll and no per-row animation here: it's a working page.</p></div>
+      <div class="seg" data-seg="C"><span class="pill"></span><button data-v="before">Before</button><button data-v="after" aria-pressed="true">After</button></div>
+    </div>
+    <div class="frame" data-show="after">
+      <div data-view="before" class="dir">
+        <div class="row-old"><div class="dt">20<small>DEC</small></div><div class="tt"><b>Redefining sterilization for High tech Healthcare</b> <span class="badge b-conf">Conference</span> Royal College of Pathologists · Micr… · Convention Centre Main Hall , Faculty of…</div><span class="badge b-ok">6 CPD</span><span style="color:var(--fg-subtle)">See organiser site ↗</span><span>🔖</span></div>
+        <div class="row-old"><div class="dt">21<small>DEC</small></div><div class="tt"><b>e-ALS (Advanced Life Support) Course</b> <span class="badge b-course">Course</span> Resuscitation Council UK · Emergency Medicine · Hybrid · 44 locations</div><span class="badge b-ok">5 CPD</span><span style="color:var(--fg-subtle)">See organiser site ↗</span><span>🔖</span></div>
+        <div class="row-old"><div class="dt">23<small>DEC</small></div><div class="tt"><b>How to manage the transition from trainee to consultant: Small step…</b> <span class="badge b-work">On-demand</span> Royal College of Emergency Medicine · GP Trai… · Online</div><span class="badge b-ok">5 CPD</span><span class="badge b-warn">Access ends in 3 days</span><span class="num">£90</span><span>🔖</span></div>
+      </div>
+      <div data-view="after" class="dir">
+        <div class="tabs" role="tablist"><button role="tab" aria-selected="true">All events</button><button role="tab" aria-selected="false">For you</button><span class="ind"></span></div>
+        <div class="dir-bar">
+          <button class="chip" data-f="month">This month</button><button class="chip" data-f="online">Online</button><button class="chip" data-f="free">Free</button><button class="chip" data-f="abs">Abstracts open</button><button class="chip" data-f="eb">Early bird ending soon <span class="num">6</span></button>
+          <span class="count"><b class="num" id="resN">1,859</b> events</span>
+        </div>
+        <div class="list-x" id="listX">
+          <article class="row-new">
+            <div class="dblock"><b>20</b><small>DEC</small></div>
+            <div><h3>Redefining sterilization for High tech Healthcare</h3><div class="m">Royal College of Pathologists · Microbiology · London, UK</div>
+              <div class="k"><span class="badge b-conf">Conference</span><span class="badge b-inp">In person</span><span class="badge b-ok">6 CPD</span></div></div>
+            <div class="rt"><button class="ibtn savebtn" aria-pressed="false" aria-label="Save event"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><span class="price">—<small>fees on organiser site</small></span></div>
+          </article>
+          <article class="row-new">
+            <div class="dblock"><b>21</b><small>DEC</small></div>
+            <div><h3>e-ALS (Advanced Life Support) Course</h3><div class="m">Resuscitation Council UK · Emergency Medicine · 44 centres across the UK</div>
+              <div class="k"><span class="badge b-course">Course</span><span class="badge b-hybrid">Hybrid</span><span class="badge b-ok">5 CPD</span><span class="badge b-hi">Popular</span></div></div>
+            <div class="rt"><button class="ibtn savebtn" aria-pressed="false" aria-label="Save event"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><span class="price">£450<small>for consultants</small></span></div>
+          </article>
+          <article class="row-new">
+            <div class="dblock"><b>23</b><small>DEC</small></div>
+            <div><h3>How to manage the transition from trainee to consultant: Small steps, big changes</h3><div class="m">Royal College of Emergency Medicine · GP Training · Online</div>
+              <div class="k"><span class="badge b-work">On-demand</span><span class="badge b-online">Online</span><span class="badge b-ok">5 CPD</span><span class="badge b-warn">Access ends in 3 days</span></div></div>
+            <div class="rt"><button class="ibtn savebtn" aria-pressed="false" aria-label="Save event"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><span class="price">£90</span></div>
+          </article>
+        </div>
+      </div>
+    </div>
+    <p class="why"><b>Why:</b> filters are used many times a visit, so the motion is minimal (150 ms fade, number tick). Hover shows a teal edge bar (mouse only). "Popular" uses the highlight colour, which becomes clay in C-B.</p>
+  </section>
+
+  <!-- ===================== D. EVENT ===================== -->
+  <section class="mk" id="D">
+    <div class="mk-head">
+      <div><span class="mono">D / Event page</span><h2>Key dates on top, a section rail, a tidy fee table</h2><p>The key-dates timeline draws once, with a "today" marker. A sticky index follows your scroll. Fees show your grade first, then "Show all". Pricing data is untouched: this is display only.</p></div>
+      <div class="seg" data-seg="D"><span class="pill"></span><button data-v="before">Before</button><button data-v="after" aria-pressed="true">After</button></div>
+    </div>
+    <div class="frame" data-show="after">
+      <div data-view="before" class="ev-old">
+        <div><span class="mono" style="font-size:12px">Directory › Palliative Medicine › Palliative Care Congress 2027</span>
+          <div style="margin-top:10px"><span class="badge b-conf">Conference</span> <span style="font-size:13px;color:var(--fg-muted)">In person · Association for Palliative Medicine</span></div>
+          <h1 style="font:600 28px var(--f-display);margin:10px 0">Palliative Care Congress 2027</h1>
+          <h3 style="margin:22px 0 8px;font-family:var(--f-display)">Fees</h3>
+          <div class="tbl fees"><div><span>Medical Student (Undergraduate) Day Rate £65</span><span class="num">£77</span></div><div><span>Full Conference £120</span><span class="num">£140</span></div><div><span>Full Conference £254</span><span class="num">£331</span></div><div><span>Resident Doctor Day Rate £155</span><span class="num">£232</span></div><div><span>Full Conference £281</span><span class="num">£421</span></div><div style="color:var(--fg-subtle);justify-content:center">… 43 more rows, always open …</div></div>
+          <p style="color:var(--fg-subtle);font-size:13px">Abstract deadline, early-bird end and start date live in three different blocks further down and in the sidebar.</p></div>
+        <div class="side" style="position:static"><b>11–12 Mar 2027</b><span style="color:var(--fg-muted);font-size:14px">Lowry, Salford · United Kingdom</span><span class="btn btn-brand">Book on organiser's site ↗</span><div class="row2"><span class="btn btn-out">Save</span><span class="btn btn-out">Export .ics</span></div></div>
+      </div>
+
+      <div data-view="after" class="ev">
+        <nav class="ev-idx" aria-label="On this page"><span class="bar" id="evBar"></span>
+          <a href="#ev-over" data-sec="ev-over">Overview</a><a href="#ev-dates" data-sec="ev-dates">Key dates</a><a href="#ev-fees" data-sec="ev-fees">Fees</a><a href="#ev-sess" data-sec="ev-sess">Sessions</a><a href="#ev-abs" data-sec="ev-abs">Abstracts</a><a href="#ev-org" data-sec="ev-org">Organiser</a></nav>
+        <div>
+          <div id="ev-over">
+            <span class="mono">Directory / Palliative Medicine</span>
+            <h1>Palliative Care Congress 2027</h1>
+            <div class="meta"><span class="badge b-conf">Conference</span><span class="badge b-inp">In person</span><span>Association for Palliative Medicine</span><span>·</span><span>Lowry, Salford</span></div>
+          </div>
+          <div class="kd" id="ev-dates">
+            <div class="kd-top"><span class="mono">Key dates</span><button class="btn btn-out btn-sm">+ Add all 3 to calendar</button></div>
+            <div class="kd-line">
+              <svg class="kd-svg" viewBox="0 0 1000 2" preserveAspectRatio="none" aria-hidden="true"><line class="base" x1="0" y1="1" x2="1000" y2="1"/><line class="draw" x1="0" y1="1" x2="1000" y2="1"/></svg>
+              <div class="kd-pt now"><i></i><b>20 Dec</b><small>Today</small></div>
+              <div class="kd-pt urg"><i></i><b>16 Jan</b><small>Abstracts close</small><br><span class="badge b-danger rel">in 27 days</span></div>
+              <div class="kd-pt"><i></i><b>6 Feb</b><small>Early bird ends</small><br><span class="badge b-warn rel">in 48 days</span></div>
+              <div class="kd-pt"><i></i><b>11 Mar</b><small>Congress starts</small><br><span class="badge b-inp rel">in 81 days</span></div>
+            </div>
+          </div>
+          <div class="sec2" id="ev-fees"><h2>Fees</h2>
+            <div class="fees" id="fees">
+              <div class="fr mine"><span>Resident Doctor Day Rate <span class="badge b-hi" style="margin-left:6px">Your grade</span></span><span class="num">£155</span></div>
+              <div class="fr"><span>Medical Student (Undergraduate) Day Rate</span><span class="num">£65</span></div>
+              <div class="fr"><span>Nurse / AHP / Pharmacist Day Rate</span><span class="num">£168</span></div>
+              <div class="fr"><span>Associate Specialist / GP Day Rate</span><span class="num">£324</span></div>
+              <div class="fr"><span>Full Member Day Rate</span><span class="num">£308</span></div>
+              <div class="fees-more"><div>
+                <div class="fr"><span>Senior Doctor Day Rate</span><span class="num">£370</span></div><div class="fr"><span>Full Conference (member)</span><span class="num">£490</span></div><div class="fr"><span>Full Conference (non-member)</span><span class="num">£630</span></div><div class="fr" style="justify-content:center;color:var(--fg-subtle)">… 40 more …</div>
+              </div></div>
+              <button class="tog" id="feesTog" aria-expanded="false">Show all 48 prices</button>
+            </div>
+          </div>
+          <div class="sec2" id="ev-sess"><h2 class="rv">Sessions</h2><div class="ph"></div></div>
+          <div class="sec2" id="ev-abs"><h2 class="rv">Abstracts</h2><div class="ph"></div></div>
+          <div class="sec2" id="ev-org"><h2 class="rv">Organiser</h2><div class="ph" style="height:60px"></div></div>
+        </div>
+        <aside class="side">
+          <b style="font-size:16px">11–12 Mar 2027</b>
+          <span style="color:var(--fg-muted);font-size:14px">Lowry, Salford · United Kingdom</span>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--border-subtle);padding-top:10px"><span class="mono">Your price</span><span class="price">£155</span></div>
+          <button class="btn btn-brand">Book on organiser's site ↗</button>
+          <div class="row2"><button class="btn btn-out savebtn" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save</button><button class="btn btn-out">Export .ics</button></div>
+          <button class="btn btn-ghost btn-sm">Share</button>
+        </aside>
+      </div>
+    </div>
+    <p class="why"><b>Why:</b> the dates that drive decisions were scattered (weak spot 5). The timeline is "the thread" again, so the site feels like one system. The rail (Nitehawk/Koval) helps on long pages; on phones it becomes a sticky row of chips.</p>
+  </section>
+
+  <!-- ===================== E. DASHBOARD ===================== -->
+  <section class="mk" id="E">
+    <div class="mk-head">
+      <div><span class="mono">E / Dashboard</span><h2>Useful first thing: set-up steps or "Next up"</h2><p>The empty box no longer takes the top spot. New users see three set-up steps with progress; returning users see a live countdown to their next deadline. Empty states get a small line drawing in the house style.</p></div>
+      <div class="seg" data-seg="E"><span class="pill"></span><button data-v="before">Before</button><button data-v="after" aria-pressed="true">After</button></div>
+    </div>
+    <div class="frame" data-show="after">
+      <div data-view="before" class="dash"><h1>Welcome back, Test</h1><p class="sub">Tracking oncology and your saved events.</p><div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>Your next 30 days</b><a href="#E">View all saved</a></div><div class="old-empty"><b>Nothing saved yet</b><p style="color:var(--fg-muted);font-size:14px;margin:6px 0 12px">Save events from the directory to see them here.</p><span class="btn btn-out btn-sm">Browse the directory</span></div></div>
+      <div data-view="after" class="dash">
+        <h1>Welcome back, Rai</h1><p class="sub">Tracking Oncology · Consultant</p>
+        <div class="seg" data-seg="Estate" style="margin-bottom:14px"><span class="pill"></span><button data-v="new" aria-pressed="true">New user</button><button data-v="ret">Returning user</button></div>
+        <div id="Enew">
+          <div class="setup">
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="font:600 18px var(--f-display);margin:0">Get set up</h3><span class="mono"><span id="stepN">1</span> of 3 done</span></div>
+            <div class="prog"><i id="progBar"></i></div>
+            <div class="step done"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span class="st">Choose your specialty</span></div>
+            <div class="step" data-step><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span class="st">Save your first event — reminders set themselves</span><button class="btn btn-out btn-sm">Do it</button></div>
+            <div class="step" data-step><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span class="st">Add MediCon to your phone calendar</span><button class="btn btn-out btn-sm">Do it</button></div>
+          </div>
+          <div class="empty">
+            <svg viewBox="0 0 120 90" width="120" height="90" aria-hidden="true"><rect x="16" y="14" width="76" height="64" rx="6"/><line x1="16" y1="30" x2="92" y2="30"/><line x1="34" y1="8" x2="34" y2="20"/><line x1="74" y1="8" x2="74" y2="20"/><path class="acc" d="M28 52h14l5-10 7 20 5-10h20"/><circle class="acc" cx="100" cy="20" r="4"/></svg>
+            <div><span class="mono">00 / Nothing saved yet</span><h3>Your next 30 days will appear here</h3><p>Save an event and we'll remind you before its abstract deadline, early-bird price and start date.</p><button class="btn btn-brand btn-sm">Browse the directory</button></div>
+          </div>
+        </div>
+        <div id="Eret" hidden>
+          <div class="next"><div><span class="mono">Next up</span><h3 style="font:600 19px/1.25 var(--f-display);margin:6px 0 4px">ESMO Breast Cancer Annual Congress 2027</h3><p style="margin:0;color:var(--fg-muted);font-size:14px">Abstract submission closes · Fri 23 Jan, 23:59 CET</p><div style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-brand btn-sm">Open event</button><button class="btn btn-out btn-sm">Remind me tomorrow</button></div></div>
+            <div class="cdbig"><span id="cdD">3</span>d <span id="cdH">04</span>h<small>left to submit</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== F. COLOUR ===================== -->
+  <section class="mk" id="F">
+    <div class="mk-head">
+      <div><span class="mono">F / Colour</span><h2>Today vs tuned (C-B)</h2><p>Use the Colour switch at the top. C-B gives teal one job (brand), moves success to a true green and degrees to plum, makes hybrid neutral, and adds a little clay for highlights only (never deadlines).</p></div>
+    </div>
+    <div class="swatch-grid">
+      <div class="swatch-card"><span class="mono">Badges as they appear in rows</span><div class="bs"><span class="badge b-conf">Conference</span><span class="badge b-course">Course</span><span class="badge b-work">Workshop</span><span class="badge b-degree">Degree</span><span class="badge b-online">Online</span><span class="badge b-hybrid">Hybrid</span><span class="badge b-inp">In person</span></div>
+        <div class="bs"><span class="badge b-ok">16 CPD · success</span><span class="badge b-warn">Early bird ends 12 Jan</span><span class="badge b-danger">Abstracts close in 3 days</span><span class="badge b-hi">Popular · New · Today</span></div>
+        <div class="bs" style="margin-top:14px"><button class="btn btn-brand btn-sm">Brand button</button><a href="#F" style="align-self:center;font-weight:500">Brand link</a></div></div>
+      <div class="swatch-card"><span class="mono">Contrast (WCAG AA ≥ 4.5 for text) — live</span><table id="ctab"><thead><tr><th>Pair</th><th>Ratio</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ===================== G. MICRO-INTERACTIONS ===================== -->
+  <section class="mk" id="G">
+    <div class="mk-head"><div><span class="mono">G / Small things</span><h2>Feedback you can feel</h2><p>Press any button (shrinks to 97 %). Follow a society. Unsave with Undo. Change month on the calendar.</p></div></div>
+    <div class="frame"><div class="play">
+      <button class="btn btn-out follow" id="followBtn" aria-pressed="false"><span class="lb">+ Follow RCGP</span></button>
+      <span class="mono" style="text-transform:none;letter-spacing:0;font-size:13px"><b class="num" id="folN">1,204</b> followers</span>
+      <button class="btn btn-out" id="unsaveBtn">Unsave an event</button>
+      <div class="cal" aria-label="Calendar sample"><div class="cal-h"><b id="calM" style="font-size:14px">December 2026</b><span><button class="ibtn" id="calPrev" aria-label="Previous month">‹</button><button class="ibtn" id="calNext" aria-label="Next month">›</button></span></div><div class="cal-g" id="calG"></div></div>
+    </div></div>
+  </section>
+
+  <p style="margin:48px 0 80px;color:var(--fg-subtle);font-size:13px">MediCon planning mockup · Kinetic plan · see UX_ROADMAP/KINETIC_PLAN.md for every page's Before / After / Why table.</p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastT">Saved · reminders set</span><button id="toastUndo">Undo</button></div>
+
+<script>
+document.documentElement.classList.add('js');
+const B=document.documentElement;
+const reduced=()=>B.dataset.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* segmented controls with sliding pill */
+function placePill(seg){const on=seg.querySelector('button[aria-pressed="true"]'),p=seg.querySelector('.pill');if(!on||!p)return;p.style.width=on.offsetWidth+'px';p.style.transform=`translateX(${on.offsetLeft-3}px)`;p.style.left='3px'}
+const handlers={
+  theme:v=>{B.dataset.theme=v;contrast()},pal:v=>{B.dataset.pal=v;contrast()},motion:v=>{B.dataset.motion=v;setLenis()},lenis:v=>{lenisWanted=v==='on';setLenis()},
+  A:v=>document.querySelector('#A .frame').dataset.show=v,B:v=>document.querySelector('#B .frame').dataset.show=v,C:v=>document.querySelector('#C .frame').dataset.show=v,D:v=>{document.querySelector('#D .frame').dataset.show=v;setTimeout(spy,50)},E:v=>document.querySelector('#E .frame').dataset.show=v,
+  Estate:v=>{document.getElementById('Enew').hidden=v!=='new';document.getElementById('Eret').hidden=v!=='ret'}
+};
+document.querySelectorAll('.seg').forEach(seg=>{seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));placePill(seg);(handlers[seg.dataset.seg]||(()=>{}))(b.dataset.v);requestAnimationFrame(observeAll)}));requestAnimationFrame(()=>placePill(seg))});
+addEventListener('resize',()=>document.querySelectorAll('.seg').forEach(placePill));
+document.querySelectorAll('[data-theme-toggle]').forEach(b=>b.addEventListener('click',()=>{const v=B.dataset.theme==='dark'?'light':'dark';const seg=document.querySelector('[data-seg="theme"]');seg.querySelector(`[data-v="${v}"]`).click()}));
+
+/* Lenis smooth scroll (public-page feel) */
+let lenis=null,lenisWanted=true;
+function setLenis(){const want=lenisWanted&&!reduced()&&window.Lenis;if(want&&!lenis){lenis=new Lenis({lerp:.09,wheelMultiplier:1});const raf=t=>{if(!lenis)return;lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}else if(!want&&lenis){lenis.destroy();lenis=null}}
+addEventListener('load',setLenis);
+
+/* reveals + count-up */
+let io;
+function countUp(el){const end=+el.dataset.count;if(reduced()){el.textContent=end.toLocaleString('en-GB');return}const t0=performance.now(),d=800;const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=Math.round(end*e).toLocaleString('en-GB');if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function observeAll(){if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;if(el.dataset.count){countUp(el)}else{el.classList.add('in')}if(el.classList.contains('kd'))el.classList.add('go');io.unobserve(el)}),{rootMargin:'0px 0px -12% 0px'});
+  document.querySelectorAll('.rv:not(.in),.stg:not(.in),[data-count],.kd:not(.go)').forEach(el=>{if(el.offsetParent!==null)io.observe(el)})}
+observeAll();
+
+/* the thread: draw with scroll progress */
+const tpath=document.getElementById('tpath'),thread=document.getElementById('thread');let tlen=0;
+function threadTick(){if(!tpath||thread.offsetParent===null)return;if(!tlen){tlen=tpath.getTotalLength();tpath.style.strokeDasharray=tlen}const r=thread.getBoundingClientRect(),vh=innerHeight;let p=(vh*.85-r.top)/(r.height*.75);p=Math.max(0,Math.min(1,p));tpath.style.strokeDashoffset=tlen*(1-p);thread.querySelectorAll('.tstep').forEach(s=>s.classList.toggle('on',p>=+s.dataset.at))}
+addEventListener('scroll',threadTick,{passive:true});threadTick();
+/* key-dates line stops at "today" */
+document.querySelectorAll('.kd').forEach(k=>k.style.setProperty('--kd-off','0'));
+
+/* event page scroll-spy rail */
+const idx=document.querySelector('.ev-idx'),bar=document.getElementById('evBar');
+function setActive(id){if(!idx)return;idx.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.sec===id));const a=idx.querySelector(`a[data-sec="${id}"]`);if(a&&bar){bar.style.height=a.offsetHeight+'px';bar.style.transform=`translateY(${a.offsetTop}px)`}}
+let spyIO;function spy(){if(spyIO)spyIO.disconnect();spyIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setActive(e.target.id)}),{rootMargin:'-35% 0px -60% 0px'});['ev-over','ev-dates','ev-fees','ev-sess','ev-abs','ev-org'].forEach(id=>{const el=document.getElementById(id);if(el)spyIO.observe(el)});setActive('ev-over')}
+spy();
+idx&&idx.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.getElementById(a.dataset.sec);if(lenis)lenis.scrollTo(t,{offset:-80});else t.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'})}));
+/* fees expand */
+const feesTog=document.getElementById('feesTog');feesTog&&feesTog.addEventListener('click',()=>{const f=document.getElementById('fees');const o=!f.classList.contains('open');f.classList.toggle('open',o);feesTog.setAttribute('aria-expanded',o);feesTog.textContent=o?'Show fewer':'Show all 48 prices'});
+
+/* header pop-out (instant when opened by keyboard) */
+const mb=document.getElementById('menuBtn'),pop=document.getElementById('pop');
+function closePop(focusBack){pop.classList.remove('open','instant');mb.setAttribute('aria-expanded','false');if(focusBack)mb.focus()}
+mb.addEventListener('click',e=>{e.stopPropagation();const kb=e.detail===0;const open=!pop.classList.contains('open');pop.classList.toggle('instant',kb||reduced());pop.classList.toggle('open',open);mb.setAttribute('aria-expanded',open);if(open&&kb)pop.querySelector('a').focus()});
+pop.addEventListener('click',e=>e.stopPropagation());
+pop.addEventListener('keydown',e=>{const items=[...pop.querySelectorAll('a,button')];const i=items.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()}});
+document.addEventListener('click',()=>closePop(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop.classList.contains('open'))closePop(true)});
+/* phone sheet */
+const sb=document.getElementById('sheetBtn'),sh=document.getElementById('sheet'),sc=document.getElementById('scrim');
+function sheet(o){sh.classList.toggle('open',o);sc.classList.toggle('open',o);sb.setAttribute('aria-expanded',o)}
+sb.addEventListener('click',()=>sheet(true));sc.addEventListener('click',()=>sheet(false));
+
+/* directory: tabs indicator, filters, count tick, save + toast */
+const tabs=document.querySelector('.tabs'),ind=tabs.querySelector('.ind');
+function placeInd(){const on=tabs.querySelector('[aria-selected="true"]');ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft}px)`}
+tabs.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));placeInd();setCount(b.textContent==='For you'?214:currentCount())}));requestAnimationFrame(placeInd);addEventListener('resize',placeInd);
+const counts={month:17,online:585,free:96,abs:212,eb:6};let shown=1859;
+function currentCount(){const on=[...document.querySelectorAll('[data-f][aria-pressed="true"]')].map(x=>counts[x.dataset.f]);return on.length?Math.min(...on):1859}
+function setCount(n){const el=document.getElementById('resN'),lx=document.getElementById('listX');lx.classList.add('fading');setTimeout(()=>lx.classList.remove('fading'),150);const from=shown;shown=n;if(reduced()){el.textContent=n.toLocaleString('en-GB');return}const t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/400),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(n-from)*e).toLocaleString('en-GB');if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+document.querySelectorAll('[data-f]').forEach(c=>c.addEventListener('click',()=>{c.setAttribute('aria-pressed',String(c.getAttribute('aria-pressed')!=='true'));setCount(currentCount())}));
+const toast=document.getElementById('toast'),toastT=document.getElementById('toastT');let toastTimer,undoFn=null;
+function showToast(t,undo){toastT.textContent=t;undoFn=undo;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),4000)}
+document.getElementById('toastUndo').addEventListener('click',()=>{if(undoFn)undoFn();toast.classList.remove('show')});
+document.querySelectorAll('.savebtn').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);if(on)showToast('Saved · reminders set',()=>b.setAttribute('aria-pressed','false'));else showToast('Removed from saved',()=>b.setAttribute('aria-pressed','true'))}));
+
+/* dashboard steps */
+function updSteps(){const all=document.querySelectorAll('#Enew .step'),done=document.querySelectorAll('#Enew .step.done').length;document.getElementById('stepN').textContent=done;document.getElementById('progBar').style.width=(done/all.length*100)+'%'}
+document.querySelectorAll('[data-step] .btn').forEach(b=>b.addEventListener('click',()=>{b.closest('.step').classList.add('done');b.remove();updSteps()}));
+setTimeout(updSteps,300);
+
+/* follow, unsave, calendar */
+const fb=document.getElementById('followBtn'),fn=document.getElementById('folN');
+fb.addEventListener('click',()=>{fb.classList.add('swap');setTimeout(()=>{const on=fb.getAttribute('aria-pressed')!=='true';fb.setAttribute('aria-pressed',on);fb.querySelector('.lb').textContent=on?'✓ Following':'+ Follow RCGP';fn.textContent=on?'1,205':'1,204';fb.classList.remove('swap')},100)});
+document.getElementById('unsaveBtn').addEventListener('click',()=>showToast('Removed "ESMO Breast 2027" from saved',()=>showToast('Restored',null)));
+const months=['November 2026','December 2026','January 2027','February 2027'];let mi=1;const calG=document.getElementById('calG');
+function drawCal(){calG.innerHTML=['M','T','W','T','F','S','S'].map(d=>`<span style="color:var(--fg-subtle)">${d}</span>`).join('')+Array.from({length:35},(_,i)=>{const d=i-1;const lbl=d>0&&d<=31?d:'';const cls=mi===1&&d===20?'t':([5,12,23,28].includes(d)&&mi!==0?'e':'');return `<span class="${cls}">${lbl}</span>`}).join('');document.getElementById('calM').textContent=months[mi]}
+function moveCal(dir){if(reduced()){mi=Math.max(0,Math.min(3,mi+dir));drawCal();return}calG.style.transition='none';calG.style.opacity='1';requestAnimationFrame(()=>{calG.style.transition='opacity 120ms ease, transform 120ms var(--ease-out)';calG.style.opacity='0';calG.style.transform=`translateX(${-12*dir}px)`;setTimeout(()=>{mi=Math.max(0,Math.min(3,mi+dir));drawCal();calG.style.transition='none';calG.style.transform=`translateX(${12*dir}px)`;requestAnimationFrame(()=>{calG.style.transition='opacity 200ms ease, transform 200ms var(--ease-out)';calG.style.opacity='1';calG.style.transform='none'})},120)})}
+document.getElementById('calPrev').addEventListener('click',()=>moveCal(-1));document.getElementById('calNext').addEventListener('click',()=>moveCal(1));drawCal();
+
+/* countdown */
+setInterval(()=>{const h=document.getElementById('cdH');if(!h)return;let v=+h.textContent;v=v>0?v-1:23;h.textContent=String(v).padStart(2,'0')},60000);
+
+/* live contrast */
+function rgb(c){const m=c.match(/[\d.]+/g).map(Number);return m.slice(0,3)}
+function lum(c){return rgb(c).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+function col(v){const s=document.createElement('span');s.style.color=`var(${v})`;document.body.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c}
+function solidBg(v){const s=document.createElement('span');s.style.background=`var(${v})`;document.body.appendChild(s);const c=getComputedStyle(s).backgroundColor;s.remove();return c}
+function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function contrast(){const bg=col('--bg'),sf=col('--surface');const rows=[['Body text / background',col('--fg'),bg],['Muted text / card',col('--fg-muted'),sf],['Brand link / background',col('--brand-text'),bg],['White / brand button','rgb(255,255,255)',col('--brand')],['Success text / card',col('--ok-text'),sf],['Degree badge text / card',col('--degree-text'),sf],['Highlight (clay) text / background',col('--hi-text'),bg],['Urgent deadline text / card',col('--danger-text'),sf],['Soon deadline text / card',col('--warn-text'),sf]];
+  document.querySelector('#ctab tbody').innerHTML=rows.map(([n,a,b])=>{const r=ratio(a,b);return `<tr><td>${n}</td><td class="num">${r.toFixed(1)}:1</td><td>${r>=4.5?'✓':'✗'}</td></tr>`}).join('')}
+contrast();
+</script>
+</body>
+</html>
