@@ -1,60 +1,55 @@
 {
- "date": "2026-12-19",
- "candidates": 100,
+ "date": "2026-12-20",
+ "candidates": 586,
  "candidates_by_reason": {
-  "failing": 25,
-  "copied": 25,
-  "problem": 25,
-  "unpriced": 25
+  "failing": 34,
+  "copied": 51,
+  "problem": 501
  },
  "candidates_by_mode": {
-  "browse": 57,
-  "mapped_first": 43
+  "browse": 586
  },
- "read": 100,
+ "read": 586,
  "decisions": {
-  "keep_flag": 34,
-  "nothing": 41,
-  "same": 17,
-  "would_replace": 3,
-  "free_read_complete": 4,
-  "would_save": 1
+  "keep_flag": 181,
+  "same": 114,
+  "would_replace": 37,
+  "nothing": 181,
+  "would_remove": 23,
+  "would_save": 50
  },
  "decisions_by_reason": {
   "failing": {
-   "keep_flag": 13,
+   "keep_flag": 12,
+   "same": 6,
+   "would_replace": 2,
    "nothing": 7,
-   "same": 4,
-   "would_replace": 1
+   "would_remove": 7
   },
   "copied": {
-   "keep_flag": 10,
-   "free_read_complete": 4,
-   "same": 6,
-   "nothing": 5
+   "keep_flag": 8,
+   "same": 32,
+   "nothing": 4,
+   "would_remove": 7
   },
   "problem": {
-   "keep_flag": 6,
-   "nothing": 10,
-   "would_replace": 2,
-   "same": 7
-  },
-  "unpriced": {
-   "nothing": 19,
-   "keep_flag": 5,
-   "would_save": 1
+   "keep_flag": 161,
+   "nothing": 170,
+   "same": 76,
+   "would_replace": 35,
+   "would_save": 50,
+   "would_remove": 9
   }
  },
- "usd": 1.3701,
+ "usd": 11.9816,
  "calls": 0,
  "tokens_in": 0,
  "tokens_out": 0,
  "searches": 0,
  "fetches": 0,
  "avg_usd_by_mode": {
-  "browse": 0.01067,
-  "mapped_first": 0.01954
+  "browse": 0.02045
  },
- "projected_usd_all_candidates": 1.45,
- "stopped": "regate of reports/haiku_pricing/2026-12-19_sample/results.jsonl (no new Haiku calls; cost = the original run's)"
+ "projected_usd_all_candidates": 11.98,
+ "stopped": "regate of reports/haiku_pricing/2026-12-19_wide/results.jsonl (no new Haiku calls; cost = the original run's)"
 }
