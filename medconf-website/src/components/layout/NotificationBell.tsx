@@ -103,16 +103,12 @@ export function NotificationBell() {
           aria-label={`Notifications${unread > 0 ? `, ${unread} unread` : ''}`}
           className={cn(
             'relative inline-flex size-11 shrink-0 sm:size-9 items-center justify-center rounded-md text-fg-muted',
-            'transition-colors duration-150 hover:bg-surface-hover hover:text-fg',
+            'press transition-colors duration-150 hover-fine:bg-surface-hover hover-fine:text-fg',
             'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none'
           )}
         >
           <Bell className="size-[18px]" strokeWidth={1.75} aria-hidden />
-          {unread > 0 && (
-            <span className="absolute top-1 right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[10px] leading-none font-bold text-white">
-              {unread > 9 ? '9+' : unread}
-            </span>
-          )}
+          <UnreadBadge count={unread} loaded={loaded} />
         </button>
       </PopoverTrigger>
 
@@ -167,6 +163,32 @@ export function NotificationBell() {
         </div>
       </PopoverContent>
     </Popover>
+  )
+}
+
+/**
+ * Unread count on the bell. Pops in (scale .9 -> 1, 160 ms) only when the count goes UP
+ * after the first load; the first render and decreases stay still. The previous count is
+ * kept with the "adjust state while rendering" pattern, so no effect is needed.
+ */
+function UnreadBadge({ count, loaded }: { count: number; loaded: boolean }) {
+  const [seen, setSeen] = useState<number | null>(null)
+  const [pops, setPops] = useState(0)
+  if (loaded && seen !== count) {
+    setSeen(count)
+    if (seen !== null && count > seen) setPops((p) => p + 1)
+  }
+  if (count <= 0) return null
+  return (
+    <span
+      key={pops}
+      className={cn(
+        'absolute top-1 right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[10px] leading-none font-bold text-white',
+        pops > 0 && 'animate-in fade-in-0 zoom-in-[0.9] duration-[160ms] ease-[var(--ease-out)]'
+      )}
+    >
+      {count > 9 ? '9+' : count}
+    </span>
   )
 }
 
