@@ -130,7 +130,7 @@
      "New", "Popular", the "Today" marker, the active-section marker and
      illustration accents. Under ~5 % of any screen. NEVER for deadlines or
      urgency (that is --warn / --danger), so it cannot be misread as red. */
-  --clay:        #B4532A; /* fill; white on it 5.0:1 */
+  --clay:        #B4532A; /* fill; white on it 4.99:1 (light) */
   --clay-text:   #A8461F; /* text on --bg 5.7:1 */
   --clay-subtle: #fbede6;
   --clay-border: #ecc3ad;
@@ -150,7 +150,11 @@
 
   /* Motion — one set of tokens; components never hard-code curves.
      out: entering things and press release. in-out: things already on screen
-     that move. drawer: phone menu / sheets (iOS-style curve). */
+     that move. drawer: phone menu / sheets (iOS-style curve).
+     NOTE: these tokens intentionally share Tailwind's names (--ease-in-out); being
+     unlayered in :root they win over Tailwind's default theme value, so the stock
+     `ease-in-out` utility now means this stronger curve site-wide (nothing in src/
+     used it at the time of writing). Entering elements use --ease-out / --ease-drawer. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -251,8 +255,9 @@
   --fmt-hybrid-text:   #c9c3b6;
   --fmt-hybrid-subtle: rgb(238 232 220 / 0.08);
 
-  /* Clay (see :root — highlights only, never deadlines). */
-  --clay:        #C8653A;
+  /* Clay (see :root — highlights only, never deadlines). Fill darkened from #C8653A
+     (white 3.90:1) to #B4532A so white text on it is 4.99:1 in dark mode too. */
+  --clay:        #B4532A;
   --clay-text:   #E58A5F;
   --clay-subtle: rgb(229 138 95 / 0.14);
   --clay-border: rgb(229 138 95 / 0.32);
@@ -510,36 +515,52 @@
 /* ------------------------------------------------------------- REVEAL ----- */
 /* Scroll reveal (see components/motion/Reveal). Content is fully visible
    without JS and at first paint. `.rv-pending` is added by script ONLY to
-   elements that are below the fold after hydration; `.rv-in` releases them. */
-@media (prefers-reduced-motion: no-preference) {
-  .rv-pending {
-    opacity: 0;
-    transform: translateY(8px);
+   elements that are below the fold after hydration; `.rv-in` releases them,
+   and the script removes both classes once the transition has finished so the
+   element returns to its own styles. Rules sit in @layer components so utilities win. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .rv-pending {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    .rv-pending.rv-blur { filter: blur(4px); }
+    .rv-pending.rv-in {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity var(--dur-reveal) var(--ease-out),
+        transform var(--dur-reveal) var(--ease-out);
+      transition-delay: calc(var(--rv-i, 0) * 40ms);
+    }
+    /* filter is only transitioned when the blur variant is used */
+    .rv-pending.rv-blur.rv-in {
+      filter: none;
+      transition:
+        opacity var(--dur-reveal) var(--ease-out),
+        transform var(--dur-reveal) var(--ease-out),
+        filter var(--dur-reveal) var(--ease-out);
+      transition-delay: calc(var(--rv-i, 0) * 40ms);
+    }
   }
-  .rv-pending.rv-blur { filter: blur(4px); }
-  .rv-pending.rv-in,
-  .rv-in {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    transition:
-      opacity var(--dur-reveal) var(--ease-out),
-      transform var(--dur-reveal) var(--ease-out),
-      filter var(--dur-reveal) var(--ease-out);
-    transition-delay: calc(var(--rv-i, 0) * 40ms);
+  /* Reduced motion: fade only, no movement or blur. */
+  @media (prefers-reduced-motion: reduce) {
+    .rv-pending { opacity: 0; }
+    .rv-pending.rv-in {
+      opacity: 1;
+      transition: opacity 200ms linear;
+    }
   }
 }
-/* Reduced motion: fade only, no movement or blur. */
-@media (prefers-reduced-motion: reduce) {
-  .rv-pending { opacity: 0; }
-  .rv-in {
-    opacity: 1;
-    transition: opacity 200ms linear;
-  }
+/* Print: never leave content hidden. */
+@media print {
+  /* unlayered, so it beats the @layer components reveal rules without !important */
+  .rv-pending { opacity: 1; transform: none; filter: none; }
 }
 
-/* Reduced motion: remove movement and smooth scrolling, keep opacity/colour
-   fades short (<= 200 ms). Transforms and keyframe animations are neutralised. */
+/* Reduced motion: movement off, gentle fades kept. Keyframe animations run for 0.01 ms
+   (instant) except Radix overlays, which fade (opacity only, <= 150 ms) with zoom/slide
+   neutralised. Transitions are only shortened/limited where an element already has one. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
   *, *::before, *::after {
@@ -547,9 +568,27 @@
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
     scroll-behavior: auto !important;
+  }
+  /* Transitions: keep colour/opacity fades (<= 150 ms) on elements that have one; drop
+     movement. Only elements already carrying a transition are touched. */
+  :where([class*="transition"], [class*="press"], [data-slot="badge"], .rv-pending) {
     transition-property: opacity, color, background-color, border-color, text-decoration-color, fill, stroke !important;
     transition-duration: 150ms !important;
     transition-delay: 0ms !important;
+  }
+  /* tw-animate-css overlays (dropdowns, popovers, dialogs, sheets): fade only. */
+  .animate-in, .animate-out {
+    animation-duration: 150ms !important;
+    --tw-enter-translate-x: 0px;
+    --tw-enter-translate-y: 0px;
+    --tw-enter-scale: 1;
+    --tw-enter-rotate: 0deg;
+    --tw-enter-blur: 0px;
+    --tw-exit-translate-x: 0px;
+    --tw-exit-translate-y: 0px;
+    --tw-exit-scale: 1;
+    --tw-exit-rotate: 0deg;
+    --tw-exit-blur: 0px;
   }
 }
 
@@ -564,7 +603,6 @@ html.lenis, html.lenis body { height: auto; }
    classes were removed 2026-10-02 once every page was on the token system. */
 .font-display { font-family: var(--font-display); }
 .font-body { font-family: var(--font-sans); }
-.transition-smooth { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { renderLegal, loadLegal } from '../legal'
 import { SITE_NAME, CONTACT_EMAIL } from '../site'
 
@@ -44,5 +44,20 @@ describe('loadLegal', () => {
     expect(d.title).not.toBe('')
     expect(d.html).not.toContain('<!--')
     expect(d.html).toContain(SITE_NAME)
+  })
+})
+
+describe('renderLegal substitution', () => {
+  it('substitutes the configured site name and contact email for the draft text', async () => {
+    vi.resetModules()
+    vi.doMock('@/lib/site', () => ({ SITE_NAME: 'ZetaConf', CONTACT_EMAIL: 'hello@zetaconf.test' }))
+    const { renderLegal: render } = await import('../legal')
+    const out = render(RAW)
+    expect(out.html).toContain('Welcome to ZetaConf')
+    expect(out.html).toContain('hello@zetaconf.test')
+    expect(out.html).not.toContain('MediCon')
+    expect(out.html).not.toContain('hellomedicon@gmail.com')
+    vi.doUnmock('@/lib/site')
+    vi.resetModules()
   })
 })

@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation'
 import Lenis from 'lenis'
 import { useAuth } from '@/hooks/useAuth'
 import {
-  LENIS_PREVENT_SELECTOR,
   SCROLL_LERP,
+  lenisOptions,
   scrollModeFor,
   smoothScrollEnabled,
   type ScrollMode,
@@ -29,7 +29,23 @@ import {
  *    they jump instantly, honour `scroll-margin-top`, and Lenis syncs to the new position from
  *    the scroll event. Route changes use Next's own scroll-to-top, which Lenis likewise follows.
  *  - No `autoToggle`/`syncTouch`: touch is never smoothed.
+ *  - `allowNestedScroll: true`: wheel over any nested scroller (filter lists, calendar panel,
+ *    SessionAttendPicker, textareas) scrolls it natively.
+ *  - Navigation: `stopInertiaOnNavigate` halts a glide on link clicks AND the instance is
+ *    `reset()` (velocity/targets cleared) in a layout effect when the pathname changes, before
+ *    the next frame, so Next's scroll-to-top wins.
+ *  - Programmatic jumps: call `stopSmoothScroll()` (exported below) right before
+ *    `scrollIntoView` / `window.scrollTo` so a glide in progress cannot fight the jump.
  */
+
+/** The live Lenis instance, or null when smooth scroll is off. Module-level so helpers can reach it. */
+let activeLenis: Lenis | null = null
+
+/** Stop any in-progress glide (no-op when smooth scroll is off). Call before programmatic scrolling. */
+export function stopSmoothScroll(): void {
+  activeLenis?.reset()
+}
+
 export function SmoothScroll() {
   const pathname = usePathname()
   const { user, loading } = useAuth()
@@ -52,18 +68,15 @@ export function SmoothScroll() {
       observer = null
       lenisRef.current?.destroy()
       lenisRef.current = null
+      activeLenis = null
     }
 
     const create = () => {
-      const lenis = new Lenis({
-        autoRaf: true,
-        lerp: SCROLL_LERP[modeRef.current],
-        smoothWheel: true,
-        anchors: false,
-        // Respect Radix surfaces and explicit opt-outs.
-        prevent: (node: Element) => !!node.closest?.(LENIS_PREVENT_SELECTOR),
-      })
+      // Options live in lib/motion/scroll-mode.ts (unit-tested): nested scrollers keep their
+      // wheel, Radix surfaces / [data-lenis-prevent] are left native, a click stops any glide.
+      const lenis = new Lenis(lenisOptions(modeRef.current))
       lenisRef.current = lenis
+      activeLenis = lenis
 
       const sync = () => {
         if (document.body.hasAttribute('data-scroll-locked')) lenis.stop()
@@ -89,6 +102,11 @@ export function SmoothScroll() {
       destroy()
     }
   }, [])
+
+  // Pathname changed: clear any glide before the next frame so Next's scroll-to-top / anchors win.
+  React.useLayoutEffect(() => {
+    lenisRef.current?.reset()
+  }, [pathname])
 
   // Route (or sign-in state) changed: just retune the existing instance.
   React.useEffect(() => {

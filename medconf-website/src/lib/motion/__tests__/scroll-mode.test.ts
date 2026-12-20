@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { scrollModeFor, smoothScrollEnabled, SCROLL_LERP, LENIS_PREVENT_SELECTOR } from '../scroll-mode'
+import { lenisOptions, scrollModeFor, smoothScrollEnabled, SCROLL_LERP, LENIS_PREVENT_SELECTOR } from '../scroll-mode'
 
 describe('scrollModeFor', () => {
   it('home is strong only while signed out', () => {
@@ -53,5 +53,24 @@ describe('LENIS_PREVENT_SELECTOR', () => {
     expect(LENIS_PREVENT_SELECTOR).toContain('[data-lenis-prevent]')
     expect(LENIS_PREVENT_SELECTOR).toContain('[role="dialog"]')
     expect(LENIS_PREVENT_SELECTOR).toContain('[role="menu"]')
+  })
+})
+
+describe('lenisOptions', () => {
+  it('pins nested scrolling and navigation inertia stop', () => {
+    for (const m of ['strong', 'mild'] as const) {
+      const o = lenisOptions(m)
+      expect(o.allowNestedScroll).toBe(true)
+      expect(o.stopInertiaOnNavigate).toBe(true)
+      expect(o.anchors).toBe(false)
+      expect(o.lerp).toBe(SCROLL_LERP[m])
+    }
+  })
+  it('prevent matches opted-out nodes only', () => {
+    const o = lenisOptions('mild')
+    const yes = { matches: (sel: string) => sel === LENIS_PREVENT_SELECTOR } as unknown as Element
+    const no = { matches: () => false } as unknown as Element
+    expect(o.prevent(yes)).toBe(true)
+    expect(o.prevent(no)).toBe(false)
   })
 })

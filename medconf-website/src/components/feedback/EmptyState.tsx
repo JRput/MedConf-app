@@ -18,7 +18,7 @@ const ART = {
     <>
       <path d="M34 14h52a6 6 0 0 1 6 6v86l-32-22-32 22V20a6 6 0 0 1 6-6z" />
       <path d="M46 40h28M46 54h18" />
-      <path className="acc" d="M82 8l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" />
+      <path className="acc" d="M46 68h28" strokeWidth="3" />
     </>
   ),
   list: (

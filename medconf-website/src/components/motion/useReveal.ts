@@ -1,7 +1,13 @@
 'use client'
 
 import * as React from 'react'
-import { startsBelowFold, staggerIndex } from '@/lib/motion/reveal'
+import {
+  REVEAL_FALLBACK_MS,
+  revealCleanupDelay,
+  startsBelowFold,
+  staggerIndex,
+  unreachableByScroll,
+} from '@/lib/motion/reveal'
 
 export type RevealOptions = {
   /** Adds a <=4px blur to the entrance (public headings only). */
@@ -37,18 +43,44 @@ export function useReveal<T extends HTMLElement = HTMLElement>({ blur = false, s
       if (stagger) t.style.setProperty('--rv-i', String(staggerIndex(i)))
     })
 
+    let cleanupTimer: ReturnType<typeof setTimeout> | undefined
+    const release = () => {
+      targets.forEach((t) => t.classList.add('rv-in'))
+      // M2: once the transition has finished hand the element back to its own styles.
+      cleanupTimer = setTimeout(() => {
+        targets.forEach((t) => {
+          t.classList.remove('rv-pending', 'rv-blur', 'rv-in')
+          t.style.removeProperty('--rv-i')
+        })
+      }, revealCleanupDelay(targets.length))
+    }
+
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return
-        targets.forEach((t) => t.classList.add('rv-in'))
         io.disconnect() // once only
+        window.clearTimeout(fallbackTimer)
+        release()
       },
-      { rootMargin: '0px 0px -10% 0px', threshold: 0.05 }
+      // bottom margin 0 so elements at the very end of a page can still intersect
+      { rootMargin: '0px', threshold: 0.05 }
     )
     io.observe(el)
 
+    // L1: an element that can never scroll into view (short page) must not stay hidden.
+    const fallbackTimer = window.setTimeout(() => {
+      const r = el.getBoundingClientRect()
+      const doc = document.documentElement
+      if (unreachableByScroll(r.top, window.innerHeight, window.scrollY, doc.scrollHeight) || r.top < window.innerHeight) {
+        io.disconnect()
+        release()
+      }
+    }, REVEAL_FALLBACK_MS)
+
     return () => {
       io.disconnect()
+      window.clearTimeout(fallbackTimer)
+      clearTimeout(cleanupTimer)
       targets.forEach((t) => {
         t.classList.remove('rv-pending', 'rv-blur', 'rv-in')
         t.style.removeProperty('--rv-i')

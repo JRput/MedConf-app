@@ -52,3 +52,24 @@ export const LENIS_PREVENT_SELECTOR = [
   '[data-radix-scroll-area-viewport]',
   '[cmdk-list]',
 ].join(',')
+
+/**
+ * Lenis constructor options, kept pure so the load-bearing flags are unit-tested.
+ *  - allowNestedScroll: wheel events over any nested scroller (filter lists, the calendar
+ *    panel, textareas) scroll that element natively instead of being swallowed (lenis 1.3.x
+ *    defaults to false).
+ *  - stopInertiaOnNavigate: a link click halts any glide in progress.
+ *  - anchors: false  -> anchors / scrollIntoView stay native.
+ */
+export function lenisOptions(mode: ScrollMode) {
+  return {
+    autoRaf: true,
+    lerp: SCROLL_LERP[mode],
+    smoothWheel: true,
+    anchors: false,
+    allowNestedScroll: true,
+    stopInertiaOnNavigate: true,
+    // Lenis already walks the event path node by node, so `matches` (not `closest`) is enough.
+    prevent: (node: Element) => !!node.matches?.(LENIS_PREVENT_SELECTOR),
+  }
+}

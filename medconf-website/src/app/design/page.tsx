@@ -161,7 +161,7 @@ export default function DesignPage() {
 
         <SubHead className="mt-8">Clay — highlights only (never deadlines)</SubHead>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <TokenTile name="clay" desc="fill (white text 5.0:1)" swatch="var(--clay)" />
+          <TokenTile name="clay" desc="fill (white text 4.99:1 in both themes)" swatch="var(--clay)" />
           <TokenTile name="clay-text" desc="text on bg" swatch="var(--clay-text)" />
           <TokenTile name="clay-subtle" desc="tinted fill" swatch="var(--clay-subtle)" />
           <TokenTile name="clay-border" desc="hairline" swatch="var(--clay-border)" />
