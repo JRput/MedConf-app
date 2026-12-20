@@ -3,6 +3,8 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Download, LayoutGrid, List } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { monthLabel } from '@/lib/calendar'
+import { PageHeading } from '@/components/account/PageHeading'
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useLocale } from './useLocale'
@@ -51,22 +53,21 @@ export function CalendarHeader({
   return (
     <div className="mb-4 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="type-h1 text-fg-strong">
-            {isMonth ? monthLabel(year, month, locale) : 'Your calendar'}
-          </h1>
-          <p className="mt-1 type-small text-fg-muted">
-            {isMonth ? (
+        <PageHeading
+          className="mb-0 sm:mb-0"
+          title={isMonth ? monthLabel(year, month, locale) : 'Your calendar'}
+          suffix={
+            isMonth ? (
               <>
-                {monthCount} saved event{monthCount === 1 ? '' : 's'} this month
+                <AnimatedNumber value={monthCount} /> saved this month
               </>
             ) : (
               <>
-                {totalCount} saved event{totalCount === 1 ? '' : 's'}, upcoming first
+                <AnimatedNumber value={totalCount} /> saved, upcoming first
               </>
-            )}
-          </p>
-        </div>
+            )
+          }
+        />
 
         <div className="flex flex-wrap items-center gap-2">
           <ToggleGroup
@@ -139,8 +140,8 @@ function NavButton({ label, onClick, children }: { label: string; onClick: () =>
       aria-label={label}
       className={cn(
         // 36px visual, 44px hit area on touch — the kit's rule for icon-only controls.
-        'relative inline-flex size-9 items-center justify-center rounded-md border border-border bg-surface text-fg-muted shadow-xs',
-        'transition-colors duration-150 hover:border-border-strong hover:bg-surface-hover hover:text-fg',
+        'press relative inline-flex size-9 items-center justify-center rounded-md border border-border bg-surface text-fg-muted shadow-xs',
+        'transition-colors duration-150 hover-fine:hover:border-border-strong hover-fine:hover:bg-surface-hover hover-fine:hover:text-fg',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none',
         'after:absolute after:top-1/2 after:left-1/2 after:size-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-[""]'
       )}

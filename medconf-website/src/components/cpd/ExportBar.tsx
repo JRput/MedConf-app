@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { Download, FileText } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Check, Download, FileText } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { downloadCpdCsv } from '@/lib/cpd/csv'
@@ -19,12 +19,22 @@ export function ExportBar({
   const [includeReflections, setIncludeReflections] = useState(true)
   const [busy, setBusy] = useState<'pdf' | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // "Downloaded ✓" for 2 s after a file is made.
+  const [done, setDone] = useState<'csv' | 'pdf' | null>(null)
+  const doneTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (doneTimer.current) clearTimeout(doneTimer.current) }, [])
+  function flashDone(kind: 'csv' | 'pdf') {
+    setDone(kind)
+    if (doneTimer.current) clearTimeout(doneTimer.current)
+    doneTimer.current = setTimeout(() => setDone(null), 2000)
+  }
   const disabled = entries.length === 0
 
   function csv() {
     setError(null)
     try {
       downloadCpdCsv(entries, period)
+      flashDone('csv')
     } catch {
       setError('We could not create the CSV file. Try again.')
     }
@@ -37,6 +47,7 @@ export function ExportBar({
       const { exportCpdPdf } = await import('@/lib/cpd/pdf')
       await exportCpdPdf(entries, { label: period.label, start: period.start, end: period.end }, { userName, includeReflections })
       toast.success('PDF downloaded')
+      flashDone('pdf')
     } catch {
       setError('We could not create the PDF. Try again.')
     } finally {
@@ -48,11 +59,17 @@ export function ExportBar({
     <section aria-label="Export" className="rounded-lg border border-border bg-surface p-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <p className="text-[0.875rem] font-medium text-fg">Export {period.label}</p>
-        <Button variant="outline" size="sm" onClick={csv} disabled={disabled}>
-          <Download className="size-4" aria-hidden /> CSV
+        <Button variant="outline" size="sm" className="press min-w-32 max-lg:h-11" onClick={csv} disabled={disabled} aria-live="polite">
+          <span key={done === 'csv' ? 'done' : 'idle'} className="inline-flex animate-in items-center gap-2 duration-150 fade-in-0 zoom-in-95">
+            {done === 'csv' ? <Check className="size-4" aria-hidden /> : <Download className="size-4" aria-hidden />}
+            {done === 'csv' ? 'Downloaded ✓' : 'CSV'}
+          </span>
         </Button>
-        <Button variant="outline" size="sm" onClick={pdf} disabled={disabled || busy === 'pdf'}>
-          <FileText className="size-4" aria-hidden /> {busy === 'pdf' ? 'Preparing PDF…' : 'PDF'}
+        <Button variant="outline" size="sm" className="press min-w-36 max-lg:h-11" onClick={pdf} disabled={disabled || busy === 'pdf'} aria-live="polite">
+          <span key={busy === 'pdf' ? 'busy' : done === 'pdf' ? 'done' : 'idle'} className="inline-flex animate-in items-center gap-2 duration-150 fade-in-0 zoom-in-95">
+            {done === 'pdf' ? <Check className="size-4" aria-hidden /> : <FileText className="size-4" aria-hidden />}
+            {busy === 'pdf' ? 'Preparing PDF…' : done === 'pdf' ? 'Downloaded ✓' : 'PDF'}
+          </span>
         </Button>
         <label className="flex min-h-9 items-center gap-2 text-[0.875rem] text-fg">
           <input type="checkbox" className="size-4 accent-[var(--brand)]" checked={includeReflections} onChange={e => setIncludeReflections(e.target.checked)} />

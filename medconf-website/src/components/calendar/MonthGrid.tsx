@@ -299,7 +299,7 @@ function DayCellBox({
             // The today ring, not a filled today chip — a filled block competes
             // with the event chips for the eye at exactly the moment you are
             // trying to read them.
-            isToday && 'rounded-full ring-1 ring-brand font-semibold text-brand-text'
+            isToday && 'rounded-full ring-1 ring-clay font-semibold text-clay-text'
           )}
         >
           {cell.day}

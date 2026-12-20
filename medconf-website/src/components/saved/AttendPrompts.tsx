@@ -39,11 +39,11 @@ export function AttendPromptList({
   if (rows.length === 0) return null
   return (
     <AccountSection title="Past events" className="mb-8">
-      <ul className="divide-y divide-border-subtle overflow-hidden rounded-lg border border-border bg-surface">
+      <ul className="divide-y divide-border-subtle overflow-hidden rounded-lg border border-border bg-surface-muted">
         {rows.map(({ event, status }) => {
           const working = busy?.has(event.id) ?? false
           return (
-            <li key={event.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3" data-testid={`attend-${status}`}>
+            <li key={event.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 animate-in fade-in-0 duration-200" data-testid={`attend-${status}`}>
               <div className="min-w-0">
                 <EventTitle event={event} />
                 <p className="type-small text-fg-muted">{formatDateRange(event.startDate, event.endDate)}</p>
@@ -53,12 +53,12 @@ export function AttendPromptList({
                   In your CPD log
                 </Link>
               ) : (
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="type-small text-fg-muted">Did you attend?</span>
-                  <Button type="button" size="sm" disabled={working} onClick={() => onAdd?.(event)}>
-                    Add
+                  <Button type="button" size="sm" className="press max-lg:h-11" disabled={working} onClick={() => onAdd?.(event)}>
+                    Yes, add to log
                   </Button>
-                  <Button type="button" size="sm" variant="ghost" disabled={working} onClick={() => onDismiss?.(event)}>
+                  <Button type="button" size="sm" variant="ghost" className="press max-lg:h-11" disabled={working} onClick={() => onDismiss?.(event)}>
                     Dismiss
                   </Button>
                 </div>

@@ -70,7 +70,7 @@ export function AgendaView({
               <li key={event.id}>
                 <Link
                   href={event.href}
-                  className="flex items-center gap-3 px-3 py-2.5 transition-colors duration-150 hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none"
+                  className="flex items-center gap-3 px-3 py-2.5 transition-colors duration-150 hover-fine:hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none"
                 >
                   <span className="type-mono-label shrink-0 text-warn-text">
                     {shortDateLabel(event.abstractDeadline!, locale)}

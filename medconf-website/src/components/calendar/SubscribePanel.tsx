@@ -96,7 +96,7 @@ export function SubscribePanel() {
       </h2>
 
       {open && (
-        <div id="subscribe-body" className="space-y-4 border-t border-border px-4 py-4">
+        <div id="subscribe-body" className="animate-in space-y-4 border-t border-border px-4 py-4 duration-200 fade-in-0 slide-in-from-top-1 motion-reduce:slide-in-from-top-0">
           <p className="type-small text-fg-muted">
             A private link that keeps Google Calendar, Outlook or Apple Calendar up to date with your saved events,
             abstract deadlines and early-bird end dates. Saved events that have already happened stay in the calendar for 12 months, then drop off. Prices are never included.
@@ -138,9 +138,12 @@ export function SubscribePanel() {
                     onFocus={(e) => e.currentTarget.select()}
                     className="h-11 min-w-0 flex-1 rounded-md border border-border bg-surface-sunken px-3 font-mono text-xs text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
-                  <Button type="button" onClick={copy} className="h-11 sm:h-9">
-                    {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-                    {copied ? 'Copied' : 'Copy link'}
+                  <Button type="button" onClick={copy} className="press h-11 min-w-32 sm:h-9" aria-live="polite">
+                    {/* Morphs to "Copied ✓" for 2 s: the label cross-fades with a small blur and scale (state change, rare). */}
+                    <span key={copied ? 'copied' : 'copy'} className="inline-flex animate-in items-center gap-2 duration-150 fade-in-0 zoom-in-95">
+                      {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                      {copied ? 'Copied ✓' : 'Copy link'}
+                    </span>
                   </Button>
                 </div>
                 <p className="mt-1.5 type-small text-fg-muted">

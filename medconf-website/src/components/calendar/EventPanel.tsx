@@ -67,7 +67,7 @@ export function EventPanelBody({
             aria-label="Close panel"
             className={cn(
               'relative -mt-1 -mr-1 inline-flex size-8 shrink-0 items-center justify-center rounded-md',
-              'text-fg-subtle transition-colors duration-150 hover:bg-surface-active hover:text-fg',
+              'text-fg-subtle transition-colors duration-150 hover-fine:hover:bg-surface-active hover-fine:hover:text-fg',
               'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               'after:absolute after:top-1/2 after:left-1/2 after:size-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-[""]'
             )}
@@ -77,7 +77,7 @@ export function EventPanelBody({
         )}
       </div>
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
+      <div data-lenis-prevent className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
         {/* When the panel was opened FROM a deadline marker, the deadline is
             the thing being asked about — so it leads, with the countdown spelt
             out, rather than sitting four fields down as a bare date. */}
@@ -213,7 +213,8 @@ export function EventPanelHost({
         {event && (
           // Sticky so the panel stays with you as the grid scrolls, and
           // scroll-capped so a long summary never pushes the page.
-          <div className="sticky top-20 flex max-h-[calc(100vh-6rem)] overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+          // Opens from the right (its trigger side) with the drawer curve; the phone/tablet Sheet below already does.
+          <div className="sticky top-20 flex max-h-[calc(100vh-6rem)] animate-in overflow-hidden rounded-lg border border-border bg-surface shadow-sm duration-200 ease-(--ease-drawer) fade-in-0 slide-in-from-right-3 motion-reduce:slide-in-from-right-0">
             <EventPanelBody event={event} onClose={onClose} onUnsave={onUnsave} highlightDeadline={highlightDeadline} />
           </div>
         )}

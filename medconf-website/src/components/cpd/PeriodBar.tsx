@@ -23,15 +23,22 @@ export function PeriodBar({
   ]
   return (
     <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-      <div role="group" aria-label="Year type" className="inline-flex rounded-md border border-border bg-surface-muted p-0.5">
+      {/* Sliding selection: one indicator moves with transform (200 ms, on-screen movement curve). Two equal columns. */}
+      <div role="group" aria-label="Year type" className="relative inline-grid grid-cols-2 rounded-md border border-border bg-surface-muted p-0.5">
+        <span
+          aria-hidden
+          className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-[5px] bg-surface shadow-xs transition-transform duration-200 ease-(--ease-in-out) ${
+            mode === 'calendar' ? 'translate-x-full' : 'translate-x-0'
+          }`}
+        />
         {modes.map(m => (
           <button
             key={m.value}
             type="button"
             aria-pressed={mode === m.value}
             onClick={() => onMode(m.value)}
-            className={`min-h-9 rounded-[5px] px-3 text-[0.8125rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
-              mode === m.value ? 'bg-surface text-fg-strong shadow-xs' : 'text-fg-muted hover:text-fg'
+            className={`press relative min-h-11 rounded-[5px] px-3 text-[0.8125rem] font-medium whitespace-nowrap outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50 sm:min-h-9 ${
+              mode === m.value ? 'text-fg-strong' : 'text-fg-muted hover-fine:hover:text-fg'
             }`}
           >
             {m.label}

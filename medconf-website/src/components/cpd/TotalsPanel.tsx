@@ -1,11 +1,17 @@
 import type { CpdBreakdownRow, CpdTotals } from '@/lib/cpd/totals'
 import { formatPoints } from '@/lib/cpd/totals'
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
 
-function Stat({ label, value, tone }: { label: string; value: string; tone?: 'warn' }) {
+/** A total that rolls only when it changes (first paint shows the final value). `points` keeps one decimal like formatPoints. */
+function Stat({ label, value, tone }: { label: string; value: number; tone?: 'warn' }) {
   return (
     <div className="rounded-lg border border-border bg-surface px-4 py-3">
       <p className="type-small text-fg-muted">{label}</p>
-      <p className={`mt-0.5 text-2xl font-semibold tabular-nums ${tone === 'warn' ? 'text-warn-text' : 'text-fg-strong'}`}>{value}</p>
+      <p className={`mt-0.5 text-2xl font-semibold tabular-nums ${tone === 'warn' ? 'text-warn-text' : 'text-fg-strong'}`}><AnimatedNumber
+          value={value}
+          format={Number.isInteger(value) ? undefined : { minimumFractionDigits: 1, maximumFractionDigits: 1 }}
+        />
+      </p>
     </div>
   )
 }
@@ -33,9 +39,9 @@ export function TotalsPanel({ totals, periodLabel }: { totals: CpdTotals; period
   return (
     <section aria-label={`Totals for ${periodLabel}`} className="space-y-4">
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3">
-        <Stat label={`CPD points, ${periodLabel}`} value={formatPoints(totals.points)} />
-        <Stat label="Events" value={String(totals.events)} />
-        <Stat label="Needing points" value={String(totals.needingPoints)} tone={totals.needingPoints > 0 ? 'warn' : undefined} />
+        <Stat label={`CPD points, ${periodLabel}`} value={totals.points} />
+        <Stat label="Events" value={totals.events} />
+        <Stat label="Needing points" value={totals.needingPoints} tone={totals.needingPoints > 0 ? 'warn' : undefined} />
       </div>
       {totals.needingPoints > 0 && (
         <p className="type-small text-fg-muted">Events needing points are not counted in the total until you add them.</p>

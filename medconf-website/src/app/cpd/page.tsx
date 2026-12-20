@@ -3,7 +3,10 @@
 
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { AccountContainer, AccountEmptyState, AccountPageHeader } from '@/components/account/AccountPageHeader'
+import { AccountContainer } from '@/components/account/AccountPageHeader'
+import { PageHeading } from '@/components/account/PageHeading'
+import { FadeSwap } from '@/components/dashboard/FadeSwap'
+import { EmptyState } from '@/components/feedback/EmptyState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AddEventForm } from '@/components/cpd/AddEventForm'
@@ -47,7 +50,7 @@ export default function CpdPage() {
   if (log.authLoading || (log.signedIn && log.state === 'loading')) {
     return (
       <AccountContainer>
-        <AccountPageHeader title="CPD log" subtitle="Loading your log…" />
+        <PageHeading title="CPD log" subtitle="Loading your log…" />
         <div className="space-y-3" aria-busy="true">
           <Skeleton className="h-10 w-72" />
           <Skeleton className="h-24 w-full" />
@@ -60,8 +63,8 @@ export default function CpdPage() {
   if (!log.signedIn) {
     return (
       <AccountContainer>
-        <AccountPageHeader title="CPD log" />
-        <AccountEmptyState title="Sign in to see your CPD log" description="Your log is private to your account." action={<Button asChild><a href="/auth/login?next=%2Fcpd">Sign in</a></Button>} />
+        <PageHeading title="CPD log" />
+        <EmptyState art="list" title="Sign in to see your CPD log" description="Your log is private to your account." action={<Button asChild><a href="/auth/login?next=%2Fcpd">Sign in</a></Button>} />
       </AccountContainer>
     )
   }
@@ -69,7 +72,7 @@ export default function CpdPage() {
   if (log.state === 'error') {
     return (
       <AccountContainer>
-        <AccountPageHeader title="CPD log" />
+        <PageHeading title="CPD log" />
         <div role="alert" className="rounded-lg border border-danger-border bg-danger-subtle px-6 py-8 text-center">
           <p className="type-h3 text-danger-text">We could not load your CPD log</p>
           <p className="mt-1.5 type-small text-fg-muted">Check your connection and try again. Nothing has been lost.</p>
@@ -81,11 +84,13 @@ export default function CpdPage() {
 
   return (
     <AccountContainer>
-      <AccountPageHeader
+      <PageHeading
         title="CPD log"
+        suffix={period.label}
         subtitle="Events you have attended, your points and reflections, ready for appraisal."
       />
 
+      <FadeSwap loading={false}>
       <div className="space-y-6">
         <div><AddEventForm onAdd={log.add} /></div>
 
@@ -105,7 +110,9 @@ export default function CpdPage() {
         <ExportBar entries={inPeriod} period={period} userName={log.fullName} />
 
         {groups.length === 0 ? (
-          <AccountEmptyState
+          <EmptyState
+            art="list"
+            caption={log.entries.length === 0 ? 'Log empty' : 'Nothing in this year'}
             title={log.entries.length === 0 ? 'Your CPD log is empty' : `Nothing logged for ${period.label}`}
             description={
               log.entries.length === 0
@@ -124,6 +131,7 @@ export default function CpdPage() {
           ))
         )}
       </div>
+      </FadeSwap>
     </AccountContainer>
   )
 }

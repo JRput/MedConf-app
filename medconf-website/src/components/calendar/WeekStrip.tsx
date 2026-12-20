@@ -128,7 +128,7 @@ export function WeekStrip({
                   className={cn(
                     'type-numeric inline-flex size-6 items-center justify-center text-[0.8125rem] leading-none',
                     isSelected ? 'font-semibold text-brand-text' : 'text-fg',
-                    isToday && !isSelected && 'rounded-full ring-1 ring-brand font-semibold text-brand-text'
+                    isToday && !isSelected && 'rounded-full ring-1 ring-clay font-semibold text-clay-text'
                   )}
                 >
                   {Number(iso.slice(8, 10))}

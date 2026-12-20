@@ -1,5 +1,6 @@
 'use client'
 
+import { Check } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CPD_LIMITS, REFLECTION_PROMPTS } from '@/lib/cpd/types'
 import { textareaClass } from './fields'
@@ -91,9 +92,11 @@ export function ReflectionBox({
           id={`refl-${id}-status`}
           role={state === 'error' ? 'alert' : 'status'}
           aria-live="polite"
-          className={state === 'error' ? 'type-small text-danger-text' : 'type-small text-fg-muted'}
+          // min-h reserves the line, so "Saving…" -> "Saved ✓" never moves the box below
+          className={`flex min-h-5 items-center gap-1 ${state === 'error' ? 'type-small text-danger-text' : 'type-small text-fg-muted'}`}
         >
           {saveStateLabel(state)}
+          {state === 'saved' && <Check key="saved" className="size-3.5 animate-in text-ok-text duration-150 fade-in-0 zoom-in-90" aria-hidden />}
           {state === 'error' && (
             <button type="button" className="ml-2 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => { void flush() }}>
               Retry
