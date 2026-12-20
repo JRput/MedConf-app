@@ -2,7 +2,7 @@
 'use client'
 
 import { SITE_NAME } from '@/lib/site'
-import { useId, useMemo, useState, useSyncExternalStore } from 'react'
+import { useId, useMemo, useState } from 'react'
 import type { PricingTier } from '@/lib/types'
 import { Clock, ChevronDown, ChevronRight, ArrowUpRight } from 'lucide-react'
 import { formatMoney } from '@/lib/format'
@@ -10,6 +10,7 @@ import type { Conference } from '@/lib/types'
 import { AddInfoTrigger } from '@/components/community/AddInfoTrigger'
 import { CommunityTag } from '@/components/community/CommunityTag'
 import { cn } from '@/lib/utils'
+import { useJsCollapse } from '@/lib/event/use-js-collapse'
 import { matchEventTiers, toGrade } from '@/lib/grade-pricing'
 import { YourGradeBadge } from './YourGradeBadge'
 import Link from 'next/link'
@@ -73,12 +74,9 @@ function OrganiserLink({ href, className }: { href: string; className?: string }
 // the row label. Events with short flat labels (the common case) just
 // render as a single flat table.
 const SEP = ' · '
-// Hydration flag without an effect: false in the server HTML, true on the client. The closed state of a long fee list
-// (`inert` / aria-hidden) applies only once it can be opened again, so the rows are fully reachable without JavaScript.
-const noopSubscribe = () => () => {}
-const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => false)
-// Zero-height header cells: keep column headers for assistive tech on the continuation table without showing them.
-const HIDDEN_TH = 'h-0 overflow-hidden border-0 p-0 text-[0px] leading-[0]'
+// Zero-height header cells (zero padding, an sr-only label inside): keep column headers for assistive tech on the
+// continuation table without showing them.
+const HIDDEN_TH = 'h-0 overflow-hidden border-0 p-0'
 // Display only: a long fee list shows its first rows and expands on request. Order and rows are never changed.
 const COLLAPSE_OVER = 8
 const COLLAPSED_ROWS = 6
@@ -156,7 +154,8 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
   const [addOnsExpanded, setAddOnsExpanded] = useState(false)
   const [feesExpanded, setFeesExpanded] = useState(false)
   const moreId = useId()
-  const hydrated = useHydrated()
+  // True only once hydrated AND the stylesheet's collapse is really in effect (same switch as the CSS): see lib/event/js-collapse.
+  const collapseActive = useJsCollapse()
 
   const [activeBand, setActiveBand] = useState<string>(groups[0]?.name ?? '')
   const active = groups.find(g => g.name === activeBand) ?? groups[0]
@@ -377,22 +376,22 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
         {collapsible && (
           <>
             {/* grid-template-rows 0fr -> 1fr: the rest of the rows open smoothly. Open in the server HTML; the
-                collapsed state is applied by the stylesheet only when scripting is on (data-collapsed, globals.css),
+                collapsed state is applied by the stylesheet only under html.js-collapse (data-collapsed, globals.css),
                 so there is no flash and no-JS readers get every row. Inert / hidden from assistive tech only once
-                hydrated and closed. */}
+                the collapse is in effect (html.js-collapse, read after hydration) and closed. */}
             <div
               id={moreId}
               data-collapsed={!feesExpanded}
               className="fees-more grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-[250ms] ease-[var(--ease-out)] motion-reduce:transition-none"
             >
-              <div className="overflow-hidden" inert={hydrated && !feesExpanded} aria-hidden={hydrated && !feesExpanded}>
+              <div className="overflow-hidden" inert={collapseActive && !feesExpanded} aria-hidden={collapseActive && !feesExpanded}>
                 <table className="w-full table-fixed type-small">
                   {cols}
                   <thead>
                     <tr>
-                      <th scope="col" className={HIDDEN_TH}>{useTabs ? 'Tier' : 'Professional level'}</th>
-                      <th scope="col" className={HIDDEN_TH}>Price</th>
-                      {hasNotes && <th scope="col" className={HIDDEN_TH}>Notes</th>}
+                      <th scope="col" className={HIDDEN_TH}><span className="sr-only">{useTabs ? 'Tier' : 'Professional level'}</span></th>
+                      <th scope="col" className={HIDDEN_TH}><span className="sr-only">Price</span></th>
+                      {hasNotes && <th scope="col" className={HIDDEN_TH}><span className="sr-only">Notes</span></th>}
                     </tr>
                   </thead>
                   <tbody>{tailRows.map((r, i) => renderRow(r, COLLAPSED_ROWS + i))}</tbody>

@@ -86,7 +86,8 @@ describe('your grade', () => {
   })
   it('quotes the grade price under the site rules (lowest matching, a range when they differ)', () => {
     const p = yourGradePrice('Registrar', tiers, today)
-    expect(p).toMatchObject({ min: 120, max: 150, currency: 'GBP', grade: 'Registrar' })
+    // "Registrar early bird" has no known deadline, so it is not offered as "Your price" (F5 H-1: correct beats complete)
+    expect(p).toMatchObject({ min: 150, max: 150, currency: 'GBP', grade: 'Registrar' })
   })
   it('matches nothing for Other, no grade, or community tiers', () => {
     expect(yourGradePrice('Other', tiers, today)).toBeNull()

@@ -80,5 +80,7 @@ export function useSavedConferences() {
 
   const pending = !!user && savedLoaded && Array.from(savedIds).some((id) => !eventsById[id] && !settled.has(id))
 
-  return { events, loading: pending && events.length === 0, isSaved, toggleSave, savedIds, savedLoaded }
+  // Loading until the saved ids are known (a signed-out visitor resolves as soon as auth does), then until their events
+  // arrive — so neither the server HTML nor the first client render can show the empty state.
+  return { events, loading: (!savedLoaded || pending) && events.length === 0, isSaved, toggleSave, savedIds, savedLoaded }
 }

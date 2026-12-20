@@ -12,6 +12,7 @@ import { CookieConsent } from '@/components/analytics/CookieConsent'
 import { SmoothScroll } from '@/components/motion/SmoothScroll'
 import { MotionProvider } from '@/components/motion/MotionProvider'
 import { SITE_NAME } from '@/lib/site'
+import { JS_COLLAPSE_SCRIPT } from '@/lib/event/js-collapse'
 
 // Display: Figtree. Geometric-humanist, tightens well at large sizes and has a
 // genuinely distinct 600/700 — it carries headings without needing colour.
@@ -58,6 +59,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
       className={`${figtree.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        {/* Runs before first paint: marks <html> as script-enabled so the stylesheet's collapsed / draw-once states apply (see lib/event/js-collapse). */}
+        <script dangerouslySetInnerHTML={{ __html: JS_COLLAPSE_SCRIPT }} />
+      </head>
       {/*
         W2b: flipped to the token system in the same commit that migrates the
         directory (see /conferences, /societies). Pages not yet redesigned

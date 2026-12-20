@@ -16,6 +16,7 @@ import { stopSmoothScroll } from '@/components/motion/SmoothScroll'
 import { activeSectionId, presentSections, type EventSection } from '@/lib/event/section-spy'
 import { cn } from '@/lib/utils'
 
+const SETTLE_MS = 1500 // how long a declared-but-not-yet-mounted section stays listed
 const LINK_H = 44 // px (a 44 px target), fixed so the marker is a pure translateY
 
 export function EventSectionNav({ sections, variant, className }: { sections: readonly EventSection[]; variant: 'rail' | 'chips'; className?: string }) {
@@ -25,11 +26,16 @@ export function EventSectionNav({ sections, variant, className }: { sections: re
 
   useEffect(() => {
     let raf = 0
+    // Late-mounting sections ("Reminders" mounts after auth resolves): until every declared section has been seen once,
+    // or SETTLE_MS have passed, an absent one stays listed (as in the server HTML) instead of dropping out and coming
+    // back — no flicker. After that the list follows the DOM as before.
+    let settled = false
     const measure = () => {
       raf = 0
-      // Sections that render conditionally (reminders, organiser) join / drop out as they appear in the DOM.
       const present = presentSections(sections, (id) => !!document.getElementById(id))
-      setShown((prev) => (prev.length === present.length && prev.every((p, i) => p.id === present[i].id) ? prev : present))
+      if (present.length === sections.length) settled = true
+      const listed = settled ? present : sections
+      setShown((prev) => (prev.length === listed.length && prev.every((p, i) => p.id === listed[i].id) ? prev : listed))
       const tops = present.map((s) => ({ id: s.id, top: (document.getElementById(s.id) as HTMLElement).getBoundingClientRect().top }))
       const doc = document.documentElement
       const atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 2
@@ -39,6 +45,10 @@ export function EventSectionNav({ sections, variant, className }: { sections: re
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(measure)
     }
+    const settle = window.setTimeout(() => {
+      settled = true
+      schedule()
+    }, SETTLE_MS)
     measure()
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
@@ -48,6 +58,7 @@ export function EventSectionNav({ sections, variant, className }: { sections: re
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
       mo.disconnect()
+      window.clearTimeout(settle)
       if (raf) cancelAnimationFrame(raf)
     }
   }, [sections])
