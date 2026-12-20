@@ -22,7 +22,7 @@ import { InitialsAvatar } from './Avatar'
 import { linkContent } from './MenuLinkList'
 import { ThemeMenuItem } from './ThemeSwitch'
 
-const ITEM = 'press min-h-10 gap-2.5 rounded-md px-2.5 text-[0.875rem] text-fg focus:bg-surface-muted focus:text-fg'
+const ITEM = 'press min-h-11 gap-2.5 rounded-md px-2.5 text-[0.875rem] text-fg focus:bg-surface-muted focus:text-fg'
 
 export interface AccountMenuProps {
   menu: MenuModel
@@ -48,7 +48,7 @@ export function AccountMenu({ menu, initials, displayName, role, pendingCount, o
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') setInstant(true)
           }}
-          className="press inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-border bg-surface py-0 pr-2.5 pl-1 text-fg-muted hover-fine:border-border-strong hover-fine:text-fg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none data-[state=open]:border-brand-border"
+          className="press inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-surface py-0 pr-2.5 pl-1 text-fg-muted hover-fine:hover:border-border-strong hover-fine:hover:text-fg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none data-[state=open]:border-brand-border"
         >
           <InitialsAvatar initials={initials} />
           <Menu className="size-[18px]" strokeWidth={1.75} aria-hidden />
@@ -63,18 +63,18 @@ export function AccountMenu({ menu, initials, displayName, role, pendingCount, o
         aria-label="Main menu"
         className="w-[300px] rounded-xl border-border bg-surface p-1.5"
       >
-        <div className="flex items-center gap-2.5 border-b border-border-subtle px-2.5 pt-2 pb-3">
+        {/* Who is signed in. A real label, so a screen reader announces the name and grade when the menu opens. */}
+        <DropdownMenuLabel className="flex items-center gap-2.5 border-b border-border-subtle px-2.5 pt-2 pb-3 font-normal">
           <InitialsAvatar initials={initials} className="size-9 text-[0.8125rem]" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[0.875rem] font-semibold text-fg-strong">{displayName}</p>
-            {role && <p className="truncate type-caption text-fg-subtle">{role}</p>}
-          </div>
-          <ThemeMenuItem />
-        </div>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[0.875rem] font-semibold text-fg-strong">{displayName}</span>
+            {role && <span className="block truncate type-caption text-fg-subtle">{role}</span>}
+          </span>
+        </DropdownMenuLabel>
 
         {menu.groups.map((g) => (
-          <DropdownMenuGroup key={g.id}>
-            <DropdownMenuLabel className="type-mono-label px-2.5 pt-3 pb-1.5 font-medium text-fg-subtle">{g.label}</DropdownMenuLabel>
+          <DropdownMenuGroup key={g.id} aria-labelledby={`account-menu-${g.id}`}>
+            <DropdownMenuLabel id={`account-menu-${g.id}`} className="type-mono-label px-2.5 pt-3 pb-1.5 font-medium text-fg-subtle">{g.label}</DropdownMenuLabel>
             {g.links.map((l) => (
               <DropdownMenuItem key={l.href} asChild className={ITEM}>
                 <Link href={l.href}>{linkContent(l, pendingCount)}</Link>
@@ -90,6 +90,7 @@ export function AccountMenu({ menu, initials, displayName, role, pendingCount, o
               <Link href={l.href}>{linkContent(l, null)}</Link>
             </DropdownMenuItem>
           ))}
+          <ThemeMenuItem />
           <DropdownMenuItem
             onSelect={() => onSignOut()}
             className={`${ITEM} flex-1 text-danger-text focus:bg-danger-subtle focus:text-danger-text`}

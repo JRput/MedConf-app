@@ -20,7 +20,7 @@ import { directoryEventFromRow, type DirectoryEvent, type DirectoryEventRow } fr
 
 export function useSavedConferences() {
   const { user } = useAuth()
-  const { savedIds, isSaved, toggleSave } = useSaved()
+  const { savedIds, isSaved, toggleSave, loaded: savedLoaded } = useSaved()
   const supabase = createSupabaseClient()
   const [eventsById, setEventsById] = useState<Record<number, DirectoryEvent>>({})
   const [loading, setLoading] = useState(true)
@@ -80,5 +80,5 @@ export function useSavedConferences() {
     [savedIds, eventsById]
   )
 
-  return { events, loading: loading && events.length === 0, isSaved, toggleSave, savedIds }
+  return { events, loading: loading && events.length === 0, isSaved, toggleSave, savedIds, savedLoaded }
 }

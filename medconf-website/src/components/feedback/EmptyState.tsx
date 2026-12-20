@@ -40,7 +40,7 @@ const ART = {
 export type EmptyStateArt = keyof typeof ART
 
 /**
- * Empty state: a small line drawing, a mono caption ("00 / Nothing saved yet"), a title, one
+ * Empty state: a small line drawing, a short mono caption ("Saved"), a title, one
  * sentence and up to two actions. Server-safe (no client JS): pass links/buttons as nodes, e.g.
  * `action={<Button asChild><Link href="/conferences">Browse the directory</Link></Button>}`.
  */
@@ -58,7 +58,7 @@ export function EmptyState({
   art?: EmptyStateArt
   /** Replaces the built-in drawing (render your own SVG, 120px wide). */
   illustration?: React.ReactNode
-  /** Mono label, e.g. "00 / Nothing saved yet". */
+  /** Mono label, e.g. "Saved". Plain words, no numbering. */
   caption?: string
   title: string
   description?: React.ReactNode

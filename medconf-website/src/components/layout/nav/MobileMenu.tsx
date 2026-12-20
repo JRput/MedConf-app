@@ -13,7 +13,7 @@ import { MenuGroupsView } from './MenuLinkList'
 import { ThemeSheetRow } from './ThemeSwitch'
 
 const ROW =
-  'press flex min-h-11 w-full items-center gap-3 rounded-md px-2.5 text-[0.9375rem] text-fg hover-fine:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+  'press flex min-h-11 w-full items-center gap-3 rounded-md px-2.5 text-[0.9375rem] text-fg hover-fine:hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
 
 export interface MobileMenuProps {
   menu: MenuModel
@@ -34,7 +34,7 @@ export function MobileMenu({ menu, signedIn, ready, initials, displayName, role,
         <button
           type="button"
           aria-label="Open menu"
-          className="press inline-flex size-11 shrink-0 items-center justify-center rounded-md text-fg-muted hover-fine:bg-surface-hover hover-fine:text-fg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="press inline-flex size-11 shrink-0 items-center justify-center rounded-md text-fg-muted hover-fine:hover:bg-surface-hover hover-fine:hover:text-fg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <Menu className="size-[22px]" strokeWidth={1.75} aria-hidden />
         </button>

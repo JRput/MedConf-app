@@ -81,6 +81,15 @@ export function pickNextUp(events: NextUpEvent[], now: Date): NextUp | null {
   return next
 }
 
+/**
+ * Keeps "Next up" current on a page that stays open: once the picked date is before today (local) it is
+ * re-picked from the same saved list; until then it stays. Falls back to the old pick when nothing is ahead.
+ */
+export function advanceNextUp(current: NextUp, events: NextUpEvent[], now: Date): NextUp {
+  if (current.date >= localIsoDay(now)) return current
+  return pickNextUp(events, now) ?? current
+}
+
 /** The instant the countdown runs to: the end of a deadline day, the very start of a start day (local time). */
 export function countdownTarget(next: Pick<NextUp, 'kind' | 'date'>): Date {
   const [y, m, d] = next.date.split('-').map(Number)

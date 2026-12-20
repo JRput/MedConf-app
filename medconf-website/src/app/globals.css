@@ -491,7 +491,7 @@
   ::-webkit-scrollbar-thumb:hover { background-clip: content-box; background-color: var(--fg-subtle); }
 }
 
-/* Hover effects only on real pointers: `hover-fine:bg-surface-hover`. */
+/* Hover effects only on real pointers: `hover-fine:hover:bg-surface-hover` (the variant is the media query only; add `hover:` yourself). */
 @custom-variant hover-fine (@media (hover: hover) and (pointer: fine));
 
 /* Press feedback (button, badge links, chips). Motion-safe only. */

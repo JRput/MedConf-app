@@ -46,7 +46,7 @@ function toSpecialtySlug(raw: string | null): string | null {
 export default function DashboardPage() {
   const { user } = useAuth()
   const supabase = createSupabaseClient()
-  const { events: saved, loading: savedLoading, toggleSave, savedIds } = useSavedConferences()
+  const { events: saved, loading: savedLoading, toggleSave, savedIds, savedLoaded } = useSavedConferences()
 
   const attendance = useAttendance()
   const [fullName, setFullName] = useState<string | null>(null)
@@ -155,7 +155,8 @@ export default function DashboardPage() {
 
   // Top of the page (KINETIC_PLAN §5.6): "Next up" when a saved event has a date ahead, else "Get set up".
   // The calendar step is never ticked here: this page does not load the calendar-feed token, so it cannot know.
-  const topReady = profileLoaded && !savedLoading
+  // savedLoaded: the saved set is empty until the first fetch returns, so without it a returning user sees "Get set up" flash.
+  const topReady = profileLoaded && !savedLoading && savedLoaded
   const nextUp = useMemo(() => (topReady ? pickNextUp(saved, new Date()) : null), [topReady, saved])
   const steps = useMemo(
     () => setupSteps({ specialtySlug, savedCount: savedIds.size, calendarSubscribed: null }),
@@ -180,7 +181,7 @@ export default function DashboardPage() {
 
       <div className="space-y-10">
         <FadeSwap loading={!topReady}>
-          {!topReady ? <Skeleton className="h-[9.5rem] rounded-xl" /> : nextUp ? <NextUpCard next={nextUp} /> : <SetupCard steps={steps} />}
+          {!topReady ? <Skeleton className="h-[9.5rem] rounded-xl" /> : nextUp ? <NextUpCard next={nextUp} events={saved} /> : <SetupCard steps={steps} />}
         </FadeSwap>
 
         <DashSection
@@ -201,7 +202,7 @@ export default function DashboardPage() {
               emptyState={
                 <EmptyState
                   art="calendar"
-                  caption={savedIds.size > 0 ? '00 / Nothing in the next 30 days' : '00 / Nothing saved yet'}
+                  caption="Next 30 days"
                   title={savedIds.size > 0 ? 'No saved events in the next 30 days' : 'Your next 30 days will appear here'}
                   description={
                     savedIds.size > 0
@@ -242,7 +243,7 @@ export default function DashboardPage() {
                 emptyState={
                   <EmptyState
                     art="search"
-                    caption="00 / No deadlines yet"
+                    caption="Deadlines"
                     title="No deadlines in the next 30 days"
                     description="We'll surface them here as they approach."
                     className="p-5"
@@ -267,7 +268,7 @@ export default function DashboardPage() {
                 emptyState={
                   <EmptyState
                     art="list"
-                    caption="00 / Nothing new"
+                    caption="New this week"
                     title="Nothing new this week"
                     description="Check back soon, or browse the full directory."
                     className="p-5"

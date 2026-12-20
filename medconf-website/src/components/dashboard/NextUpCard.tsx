@@ -11,7 +11,7 @@ import * as React from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { countdownBetween, countdownTarget, type NextUp } from '@/lib/profile/dashboard-home'
+import { advanceNextUp, countdownBetween, countdownTarget, localIsoDay, type NextUp, type NextUpEvent } from '@/lib/profile/dashboard-home'
 
 const CAPTION: Record<NextUp['kind'], string> = {
   abstract: 'left to submit',
@@ -34,14 +34,17 @@ function useMinuteClock(): Date {
   return now
 }
 
-export function NextUpCard({ next }: { next: NextUp }) {
+export function NextUpCard({ next: picked, events }: { next: NextUp; /** The saved list the pick came from: lets the card move on to the next date once this one has passed. */ events?: NextUpEvent[] }) {
   const now = useMinuteClock()
+  const next = React.useMemo(() => (events ? advanceNextUp(picked, events, now) : picked), [picked, events, now])
   const target = React.useMemo(() => countdownTarget(next), [next])
+  // A start date has no time of day: the event is "Today" for the whole day, not "Now".
+  const startsToday = next.kind === 'start' && next.date === localIsoDay(now)
   const c = countdownBetween(target, now)
   const pad = (n: number) => String(n).padStart(2, '0')
 
   const spoken = c.done
-    ? `${next.verb}: now`
+    ? `${next.verb}: ${startsToday ? 'today' : 'now'}`
     : c.days > 0
       ? `${c.days} day${c.days === 1 ? '' : 's'} and ${c.hours} hour${c.hours === 1 ? '' : 's'} ${CAPTION[next.kind]}`
       : `${c.hours} hour${c.hours === 1 ? '' : 's'} and ${c.minutes} minute${c.minutes === 1 ? '' : 's'} ${CAPTION[next.kind]}`
@@ -76,7 +79,7 @@ export function NextUpCard({ next }: { next: NextUp }) {
           className={cn('font-mono text-[2.125rem] leading-none font-semibold tabular-nums', c.urgent ? 'text-danger-text' : 'text-fg-strong')}
         >
           {c.done ? (
-            'Now'
+            startsToday ? 'Today' : 'Now'
           ) : c.days > 0 ? (
             <>
               {c.days}d {pad(c.hours)}h

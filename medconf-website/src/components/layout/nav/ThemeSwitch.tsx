@@ -21,10 +21,10 @@ function useThemeSwitch() {
 
 const LABEL = (isDark: boolean) => (isDark ? 'Switch to light theme' : 'Switch to dark theme')
 
-/** Icon-only theme switch as a menu item (desktop pop-out header row). */
+/** Icon-only theme switch as a menu item (last row of the desktop pop-out, so keyboard focus opens on the first link). */
 export function ThemeMenuItem({ className }: { className?: string }) {
   const { mounted, isDark, toggle } = useThemeSwitch()
-  if (!mounted) return <span aria-hidden className={cn('size-10 shrink-0', className)} />
+  if (!mounted) return <span aria-hidden className={cn('size-11 shrink-0', className)} />
   return (
     <DropdownMenuItem
       aria-label={LABEL(isDark)}
@@ -32,7 +32,7 @@ export function ThemeMenuItem({ className }: { className?: string }) {
         e.preventDefault() // keep the menu open: it is a switch, not a destination
         toggle()
       }}
-      className={cn('press size-10 shrink-0 justify-center rounded-md border border-border p-0', className)}
+      className={cn('press size-11 shrink-0 justify-center rounded-md border border-border p-0', className)}
     >
       {isDark ? <Sun className="size-[18px]" strokeWidth={1.75} aria-hidden /> : <Moon className="size-[18px]" strokeWidth={1.75} aria-hidden />}
     </DropdownMenuItem>
@@ -49,7 +49,7 @@ export function ThemeSheetRow({ className }: { className?: string }) {
       onClick={toggle}
       aria-label={LABEL(isDark)}
       className={cn(
-        'press inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-border text-fg-muted hover-fine:bg-surface-hover hover-fine:text-fg',
+        'press inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-border text-fg-muted hover-fine:hover:bg-surface-hover hover-fine:hover:text-fg',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
         className
       )}

@@ -21,7 +21,7 @@ import { HeaderSearch } from './nav/HeaderSearch'
 import { SITE_NAME } from '@/lib/site'
 
 const ICON_BTN =
-  'press inline-flex size-11 shrink-0 items-center justify-center rounded-md text-fg-muted hover-fine:bg-surface-hover hover-fine:text-fg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+  'press inline-flex size-11 shrink-0 items-center justify-center rounded-md text-fg-muted hover-fine:hover:bg-surface-hover hover-fine:hover:text-fg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
 
 export function Navbar() {
   const { user, signOut, loading } = useAuth()
@@ -78,7 +78,7 @@ export function Navbar() {
             </>
           ) : (
             !loading && (
-              <Link href="/conferences" aria-label="Search" className={cn(ICON_BTN, 'lg:hidden')}>
+              <Link href="/conferences" aria-label="Search the directory (sign in required)" className={cn(ICON_BTN, 'lg:hidden')}>
                 {/* Signed out: the route gate sends /conferences to sign-in and keeps the destination. */}
                 <Search className="size-5" strokeWidth={1.75} aria-hidden />
               </Link>
@@ -133,7 +133,7 @@ function HeaderLink({ href, children }: { href: string; children: React.ReactNod
       href={href}
       className={cn(
         'press whitespace-nowrap rounded-md px-3 py-2 text-[0.875rem] font-medium text-fg-muted',
-        'transition-colors duration-150 hover-fine:bg-surface-hover hover-fine:text-fg',
+        'transition-colors duration-150 hover-fine:hover:bg-surface-hover hover-fine:hover:text-fg',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
       )}
     >

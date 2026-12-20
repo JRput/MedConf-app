@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  advanceNextUp,
   countdownBetween,
   countdownTarget,
   daysFromToday,
@@ -146,5 +147,25 @@ describe('setupSteps', () => {
 
   it('uses plain wording with no em dash', () => {
     for (const s of setupSteps({ specialtySlug: null, savedCount: 0, calendarSubscribed: null })) expect(s.label).not.toMatch(/[—–]/)
+  })
+})
+
+describe('advanceNextUp', () => {
+  const events: NextUpEvent[] = [
+    { id: 1, name: 'Past one', startDate: '2027-03-01', abstractDeadline: '2027-01-10' },
+    { id: 2, name: 'Later one', startDate: '2027-04-01', abstractDeadline: '2027-02-20' },
+  ]
+  const current = { eventId: 1, name: 'Past one', kind: 'abstract' as const, date: '2027-01-10', verb: 'Abstract submission closes' }
+
+  it('keeps the pick while its day is today or ahead', () => {
+    expect(advanceNextUp(current, events, new Date(2027, 0, 10, 15, 0))).toBe(current)
+  })
+  it('re-picks from the saved list once the day has passed', () => {
+    const next = advanceNextUp(current, events, new Date(2027, 0, 11, 0, 5))
+    expect(next.date).toBe('2027-02-20')
+    expect(next.eventId).toBe(2)
+  })
+  it('keeps the old pick when nothing is left ahead', () => {
+    expect(advanceNextUp(current, [], new Date(2028, 0, 1))).toBe(current)
   })
 })

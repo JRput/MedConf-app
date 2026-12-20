@@ -1,6 +1,10 @@
 /* Society name strip. CSS only: two identical copies side by side, the track slides by exactly one copy
    (translateX -50%) so the loop is seamless. ~60 s, linear (constant motion), transform only. */
 
+.wrap {
+  position: relative;
+}
+
 .root {
   overflow: hidden;
   border-top: 1px solid var(--border);
@@ -13,7 +17,7 @@
 .track {
   display: flex;
   width: max-content;
-  animation: marquee 60s linear infinite;
+  animation: marquee var(--marquee-duration, 60s) linear infinite;
   will-change: transform;
 }
 
@@ -45,15 +49,49 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Pauses while a mouse rests on it or focus is inside it. */
+/* Pauses while a mouse rests on it, while focus is inside the track, or when the toggle is on. The toggle sits
+   OUTSIDE the track on purpose: focusing it must not pause the strip, or "play" could never restart it. */
 @media (hover: hover) and (pointer: fine) {
   .root:hover .track {
     animation-play-state: paused;
   }
 }
 
-.root:focus-within .track {
+.track:focus-within,
+.track[data-paused='true'] {
   animation-play-state: paused;
+}
+
+/* Pause / play button: 44 px target at the right end, over the faded edge. */
+.toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translateY(-50%);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--brand-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover {
+    color: var(--fg);
+    border-color: var(--border-strong);
+  }
 }
 
 @keyframes marquee {
@@ -64,6 +102,9 @@
 
 /* Reduced motion: no movement at all. One static, wrapped copy (the duplicate is hidden). */
 @media (prefers-reduced-motion: reduce) {
+  .toggle {
+    display: none;
+  }
   .root {
     -webkit-mask-image: none;
     mask-image: none;

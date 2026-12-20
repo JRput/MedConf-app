@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { InkBand } from '../home/InkBand'
-import { SocietyMarquee } from '../home/SocietyMarquee'
+import { SocietyMarquee, marqueeRepeats } from '../home/SocietyMarquee'
 import { HowItWorks } from '../home/HowItWorks'
 import { TeaserRows } from '../home/TeaserRows'
 
@@ -18,7 +18,23 @@ describe('SocietyMarquee', () => {
     const html = renderToStaticMarkup(<SocietyMarquee items={items} societyCount={148} />)
     expect(html).toContain('aria-label="Some of the 148 societies listed')
     expect(html.match(/<ul[^>]*aria-hidden="true"/g)).toHaveLength(1)
-    expect(html.match(/SOC3/g)).toHaveLength(2)
+    // 10 items repeat twice inside each copy (>= 20 per copy), and there are two copies
+    expect(html.match(/SOC3/g)).toHaveLength(4)
+    // only the first repeat of the first copy is exposed to assistive tech
+    expect(html.match(/<li[^>]*aria-hidden="true"/g)).toHaveLength(10 + 20)
+  })
+
+  it('repeats a short list until a copy has at least 20 items', () => {
+    expect(marqueeRepeats(8)).toBe(3)
+    expect(marqueeRepeats(10)).toBe(2)
+    expect(marqueeRepeats(20)).toBe(1)
+    expect(marqueeRepeats(35)).toBe(1)
+  })
+
+  it('has a visible pause button with aria-pressed (WCAG 2.2.2)', () => {
+    const html = renderToStaticMarkup(<SocietyMarquee items={items} societyCount={148} />)
+    expect(html).toMatch(/<button[^>]*aria-pressed="false"/)
+    expect(html).toContain('Pause the scrolling list of societies')
   })
 })
 

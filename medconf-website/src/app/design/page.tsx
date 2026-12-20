@@ -228,15 +228,15 @@ export default function DesignPage() {
         <div className="grid gap-4 lg:grid-cols-2">
           <EmptyState
             art="bookmark"
-            caption="00 / Nothing saved yet"
+            caption="Saved"
             title="Save events to see them here"
             description="Saved events keep their deadlines and reminders in one place."
             action={<Button asChild size="sm"><Link href="/conferences">Browse the directory</Link></Button>}
             secondaryAction={<Button variant="ghost" size="sm">Learn how saving works</Button>}
           />
-          <EmptyState art="calendar" caption="00 / Nothing coming up" title="No events in the next 30 days" description="Widen the date range or pick another specialty." />
-          <EmptyState art="list" caption="00 / No CPD entries" title="Your CPD log is empty" description="Entries appear here when you mark an event as attended." />
-          <EmptyState art="search" caption="00 / No matches" title="Nothing matches those filters" description="Try removing a filter or searching a broader term." />
+          <EmptyState art="calendar" caption="Coming up" title="No events in the next 30 days" description="Widen the date range or pick another specialty." />
+          <EmptyState art="list" caption="CPD log" title="Your CPD log is empty" description="Entries appear here when you mark an event as attended." />
+          <EmptyState art="search" caption="Search" title="Nothing matches those filters" description="Try removing a filter or searching a broader term." />
         </div>
       </Section>
 

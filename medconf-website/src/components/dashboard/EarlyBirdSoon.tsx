@@ -45,7 +45,7 @@ export function EarlyBirdSoon({
           emptyState={
             <EmptyState
               art="calendar"
-              caption="00 / Nothing ending soon"
+              caption="Early bird"
               title="Nothing ending soon"
               description={EARLY_BIRD_EMPTY}
               className="p-5"

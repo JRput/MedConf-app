@@ -15,7 +15,9 @@ const EMPTY_SET: Set<number> = new Set()
 
 export function useSaved() {
   const [fetchedIds, setFetchedIds] = useState<Set<number>>(EMPTY_SET)
-  const { user } = useAuth()
+  // Which user's first saved_conferences fetch has settled (success or failure).
+  const [loadedUid, setLoadedUid] = useState<string | null>(null)
+  const { user, loading: authLoading } = useAuth()
   const supabase = createSupabaseClient()
 
   useEffect(() => {
@@ -33,7 +35,9 @@ export function useSaved() {
         .select('conference_id')
         .eq('user_id', user!.id)
 
-      if (!cancelled && data) setFetchedIds(new Set(data.map(r => r.conference_id)))
+      if (cancelled) return
+      if (data) setFetchedIds(new Set(data.map(r => r.conference_id)))
+      setLoadedUid(user!.id)
     }
 
     fetchSaved()
@@ -44,6 +48,9 @@ export function useSaved() {
   }, [user])
 
   const savedIds = user ? fetchedIds : EMPTY_SET
+  // True once the saved set is the real one: signed out (nothing to fetch) or the first fetch has settled.
+  // Lets a caller tell "no saves" from "not fetched yet" (the empty set is the same in both).
+  const loaded = !authLoading && (!user || loadedUid === user.id)
 
   // A ref that always mirrors the CURRENT set, so toggleSave can decide which
   // way to flip without reading the `savedIds` captured in its own closure.
@@ -97,7 +104,7 @@ export function useSaved() {
     }
   }
 
-  return { savedIds, isSaved, toggleSave }
+  return { savedIds, isSaved, toggleSave, loaded }
 }
 
 

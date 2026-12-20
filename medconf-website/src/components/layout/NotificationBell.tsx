@@ -102,8 +102,8 @@ export function NotificationBell() {
           type="button"
           aria-label={`Notifications${unread > 0 ? `, ${unread} unread` : ''}`}
           className={cn(
-            'relative inline-flex size-11 shrink-0 sm:size-9 items-center justify-center rounded-md text-fg-muted',
-            'press transition-colors duration-150 hover-fine:bg-surface-hover hover-fine:text-fg',
+            'relative inline-flex size-11 shrink-0 items-center lg:size-9 justify-center rounded-md text-fg-muted',
+            'press transition-colors duration-150 hover-fine:hover:bg-surface-hover hover-fine:hover:text-fg',
             'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none'
           )}
         >
