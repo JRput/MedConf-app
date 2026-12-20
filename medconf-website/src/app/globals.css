@@ -6,8 +6,9 @@
    ---------------------------------------------------------------------------
    Light is the DEFAULT theme; dark is a designed counterpart, not an inversion.
    Theme is toggled by next-themes via a `.dark` class on <html>.
-   The brand accent is switchable at runtime via `data-accent="teal" | "ink"`
-   on <html> so the owner can compare both candidates live on /design.
+   Colour option C-B (owner-approved 20 Dec 2026): teal = brand only; success
+   is leaf green, degree is plum, hybrid is neutral, and one warm "clay" accent
+   is added for highlights.
 
    Naming:
      --bg / --surface-*        page and panel backgrounds
@@ -15,6 +16,7 @@
      --border-*                hairlines
      --brand-*                 the ONE accent (actions, links, selection)
      --ok/--warn/--danger/--info  status
+     --clay-*                  warm highlight accent (never deadlines)
      --type-* / --fmt-*        event-type and format semantics
    shadcn/ui's own variable names (--background, --primary, --accent …) are
    mapped onto these at the bottom. Note shadcn's `--accent` means "subtle
@@ -75,10 +77,11 @@
   --brand-ring:     #0f766e;
 
   /* Status — muted, never fluorescent */
-  --ok:         #146c43;
-  --ok-text:    #0f5132;
-  --ok-subtle:  #e4f1e9;
-  --ok-border:  #a9d3bc;
+  /* Success is leaf green (C-B): teal now means brand only. */
+  --ok:         #1E7A36;
+  --ok-text:    #1E7A36;
+  --ok-subtle:  #e6f3e8;
+  --ok-border:  #b5d9bd;
 
   --warn:        #94620a;
   --warn-text:   #744c05;
@@ -108,9 +111,10 @@
   --type-workshop-subtle: #f9efe2;
   --type-workshop-border: #e5c69c;
 
-  --type-degree-text:   #1d6b5e;
-  --type-degree-subtle: #e4f3f0;
-  --type-degree-border: #a9d4cc;
+  /* Degree is plum (C-B): no longer a second teal. */
+  --type-degree-text:   #7B3F78;
+  --type-degree-subtle: #f5eaf4;
+  --type-degree-border: #ddbada;
 
   /* Formats — deliberately quieter than event types: the icon carries most
      of the signal, colour only nudges. */
@@ -118,8 +122,18 @@
   --fmt-online-subtle: #e9eefb;
   --fmt-inperson-text:   #46423a;
   --fmt-inperson-subtle: #f1eee8;
-  --fmt-hybrid-text:   #0c5e58;
-  --fmt-hybrid-subtle: #e6f2f0;
+  /* Hybrid is neutral, same as in-person (C-B): the icon carries the signal. */
+  --fmt-hybrid-text:   #46423a;
+  --fmt-hybrid-subtle: #f1eee8;
+
+  /* Clay — the single warm accent, teal's complement (C-B). HIGHLIGHTS ONLY:
+     "New", "Popular", the "Today" marker, the active-section marker and
+     illustration accents. Under ~5 % of any screen. NEVER for deadlines or
+     urgency (that is --warn / --danger), so it cannot be misread as red. */
+  --clay:        #B4532A; /* fill; white on it 5.0:1 */
+  --clay-text:   #A8461F; /* text on --bg 5.7:1 */
+  --clay-subtle: #fbede6;
+  --clay-border: #ecc3ad;
 
   /* Radii — small and deliberate. 999px is reserved for avatars/dots only. */
   --r-xs: 3px;
@@ -134,8 +148,16 @@
   --sh-sm: 0 1px 2px 0 rgb(31 29 25 / 0.06), 0 2px 6px -1px rgb(31 29 25 / 0.06);
   --sh-md: 0 2px 4px -1px rgb(31 29 25 / 0.07), 0 8px 20px -4px rgb(31 29 25 / 0.10);
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Motion — one set of tokens; components never hard-code curves.
+     out: entering things and press release. in-out: things already on screen
+     that move. drawer: phone menu / sheets (iOS-style curve). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 160ms;
+  --dur-pop-in: 180ms;
+  --dur-pop-out: 120ms; /* exits are faster than entries */
+  --dur-reveal: 300ms;
   --dur-enter: 200ms;
   --dur-exit: 130ms;
 }
@@ -186,10 +208,10 @@
   --brand-border:   rgb(45 190 175 / 0.32);
   --brand-ring:     #35a99d;
 
-  --ok:         #1a7a4d;
-  --ok-text:    #6fc494;
-  --ok-subtle:  rgb(74 200 135 / 0.13);
-  --ok-border:  rgb(74 200 135 / 0.30);
+  --ok:         #1E7A36;
+  --ok-text:    #7CCB8A;
+  --ok-subtle:  rgb(124 203 138 / 0.13);
+  --ok-border:  rgb(124 203 138 / 0.30);
 
   --warn:        #8a6412;
   --warn-text:   #d9a851;
@@ -218,52 +240,32 @@
   --type-workshop-subtle: rgb(215 160 100 / 0.14);
   --type-workshop-border: rgb(215 160 100 / 0.30);
 
-  --type-degree-text:   #6fcdbd;
-  --type-degree-subtle: rgb(100 200 185 / 0.14);
-  --type-degree-border: rgb(100 200 185 / 0.30);
+  --type-degree-text:   #D9A7D4;
+  --type-degree-subtle: rgb(217 167 212 / 0.14);
+  --type-degree-border: rgb(217 167 212 / 0.30);
 
   --fmt-online-text:   #92aeee;
   --fmt-online-subtle: rgb(130 165 235 / 0.13);
   --fmt-inperson-text:   #c9c3b6;
   --fmt-inperson-subtle: rgb(238 232 220 / 0.08);
-  --fmt-hybrid-text:   #67bdb2;
-  --fmt-hybrid-subtle: rgb(45 190 175 / 0.12);
+  --fmt-hybrid-text:   #c9c3b6;
+  --fmt-hybrid-subtle: rgb(238 232 220 / 0.08);
+
+  /* Clay (see :root — highlights only, never deadlines). */
+  --clay:        #C8653A;
+  --clay-text:   #E58A5F;
+  --clay-subtle: rgb(229 138 95 / 0.14);
+  --clay-border: rgb(229 138 95 / 0.32);
 
   --sh-xs: 0 1px 2px 0 rgb(0 0 0 / 0.35);
   --sh-sm: 0 1px 2px 0 rgb(0 0 0 / 0.40), 0 2px 6px -1px rgb(0 0 0 / 0.35);
   --sh-md: 0 2px 4px -1px rgb(0 0 0 / 0.45), 0 8px 20px -4px rgb(0 0 0 / 0.45);
 }
 
-/* ------------------------------------------------- ACCENT CANDIDATE: INK --- */
-/* Deep ink-blue alternative. Only the brand ramp changes — everything else
-   (neutrals, status, type colours) is shared, which is the point of the test. */
-[data-accent="ink"] {
-  --brand:          #1e3a8a;
-  --brand-hover:    #172e6d;
-  --brand-active:   #122350;
-  --brand-text:     #1e3a8a; /* 9.6:1 on --bg */
-  --brand-subtle:   #e9edf8;
-  --brand-subtle-hover: #d8e0f2;
-  --brand-border:   #b3c1e4;
-  --brand-ring:     #1e3a8a;
-}
-
-.dark[data-accent="ink"],
-.dark [data-accent="ink"] {
-  --brand:          #2f4fa8;
-  --brand-hover:    #3a5dc0;
-  --brand-active:   #27428e;
-  --brand-text:     #9db0e6;
-  --brand-subtle:   rgb(125 155 235 / 0.15);
-  --brand-subtle-hover: rgb(125 155 235 / 0.22);
-  --brand-border:   rgb(125 155 235 / 0.32);
-  --brand-ring:     #6f8ada;
-}
-
 /* ============================================================== @theme ==== */
 /* Expose tokens as Tailwind utilities: bg-surface, text-fg-muted, border-border,
    rounded-md, shadow-sm, font-display … `inline` so the var() indirection is
-   preserved and the values re-resolve when .dark / data-accent flips. */
+   preserved and the values re-resolve when the .dark class flips. */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -306,6 +308,11 @@
   --color-info-text: var(--info-text);
   --color-info-subtle: var(--info-subtle);
   --color-info-border: var(--info-border);
+
+  --color-clay: var(--clay);
+  --color-clay-text: var(--clay-text);
+  --color-clay-subtle: var(--clay-subtle);
+  --color-clay-border: var(--clay-border);
 
   --color-type-conference-text: var(--type-conference-text);
   --color-type-conference-subtle: var(--type-conference-subtle);
@@ -479,34 +486,84 @@
   ::-webkit-scrollbar-thumb:hover { background-clip: content-box; background-color: var(--fg-subtle); }
 }
 
-/* Motion: exits are faster than entrances; everything yields to the OS setting. */
+/* Hover effects only on real pointers: `hover-fine:bg-surface-hover`. */
+@custom-variant hover-fine (@media (hover: hover) and (pointer: fine));
+
+/* Press feedback (button, badge links, chips). Motion-safe only. */
+@media (prefers-reduced-motion: no-preference) {
+  .press,
+  a[data-slot="badge"],
+  button[data-slot="badge"],
+  [data-slot="badge"][aria-pressed] {
+    transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+    transition-duration: var(--dur-press), 150ms, 150ms, 150ms, 150ms, 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+  .press:active:not(:disabled):not([aria-disabled="true"]),
+  a[data-slot="badge"]:active,
+  button[data-slot="badge"]:active:not(:disabled),
+  [data-slot="badge"][aria-pressed]:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ------------------------------------------------------------- REVEAL ----- */
+/* Scroll reveal (see components/motion/Reveal). Content is fully visible
+   without JS and at first paint. `.rv-pending` is added by script ONLY to
+   elements that are below the fold after hydration; `.rv-in` releases them. */
+@media (prefers-reduced-motion: no-preference) {
+  .rv-pending {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .rv-pending.rv-blur { filter: blur(4px); }
+  .rv-pending.rv-in,
+  .rv-in {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition:
+      opacity var(--dur-reveal) var(--ease-out),
+      transform var(--dur-reveal) var(--ease-out),
+      filter var(--dur-reveal) var(--ease-out);
+    transition-delay: calc(var(--rv-i, 0) * 40ms);
+  }
+}
+/* Reduced motion: fade only, no movement or blur. */
 @media (prefers-reduced-motion: reduce) {
+  .rv-pending { opacity: 0; }
+  .rv-in {
+    opacity: 1;
+    transition: opacity 200ms linear;
+  }
+}
+
+/* Reduced motion: remove movement and smooth scrolling, keep opacity/colour
+   fades short (<= 200 ms). Transforms and keyframe animations are neutralised. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     scroll-behavior: auto !important;
+    transition-property: opacity, color, background-color, border-color, text-decoration-color, fill, stroke !important;
+    transition-duration: 150ms !important;
+    transition-delay: 0ms !important;
   }
 }
+
+/* Lenis (smooth scroll) base rules: the library's recommended minimum. */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-scrolling iframe { pointer-events: none; }
 
 /* ===================================================== LEGACY (W2–W6) ===== */
 /* Font utilities. The legacy .gradient-text/.glass-card/.bg-grid-pattern
    classes were removed 2026-10-02 once every page was on the token system. */
 .font-display { font-family: var(--font-display); }
 .font-body { font-family: var(--font-sans); }
-.glow-effect { position: relative; }
-.glow-effect::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.4), rgba(20, 184, 166, 0.4));
-  border-radius: inherit;
-  filter: blur(20px);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: -1;
-}
-.glow-effect:hover::before { opacity: 1; }
 .transition-smooth { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
 @keyframes shimmer {
   0% { background-position: -200% 0; }
@@ -517,14 +574,4 @@
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
-.delay-100 { animation-delay: 100ms; }
-.delay-200 { animation-delay: 200ms; }
-.delay-300 { animation-delay: 300ms; }
-.delay-400 { animation-delay: 400ms; }
-.delay-500 { animation-delay: 500ms; }
 input, select, textarea { font-family: inherit; }

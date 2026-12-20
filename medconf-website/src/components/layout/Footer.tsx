@@ -1,6 +1,7 @@
 // src/components/layout/Footer.tsx
 import Link from 'next/link'
 import { SITE_NAME, CONTACT_EMAIL } from '@/lib/site'
+import { Logo } from '@/components/brand/Logo'
 import { CookieSettingsButton } from '@/components/analytics/CookieSettingsButton'
 
 export function Footer() {
@@ -9,12 +10,7 @@ export function Footer() {
       <div className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="col-span-1 md:col-span-2">
-            <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-md bg-brand">
-                <span className="text-xs font-bold text-fg-onbrand">M</span>
-              </div>
-              <span className="type-h3 text-fg-strong">{SITE_NAME}</span>
-            </div>
+            <Logo size="sm" />
             <p className="mt-3 max-w-md text-[0.8125rem] leading-relaxed text-fg-muted">
               A directory of medical conferences, courses and CPD opportunities, pulled daily from royal colleges,
               faculties, specialist societies and international congresses. We don&apos;t take bookings — every

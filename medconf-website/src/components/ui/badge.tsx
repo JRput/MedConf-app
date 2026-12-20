@@ -9,6 +9,8 @@ import { Slot } from "radix-ui"
  * way to make an interface look templated. Tints come from the semantic
  * token triples (`--x-subtle` fill, `--x-border` hairline, `--x-text` label)
  * so every variant holds AA contrast in both themes.
+ * Badges rendered as links/buttons (`asChild`) get the shared press feedback
+ * from globals.css (`[data-slot="badge"]` selectors).
  */
 const badgeVariants = cva(
   [
@@ -28,6 +30,8 @@ const badgeVariants = cva(
         warning: "border-warn-border bg-warn-subtle text-warn-text",
         danger: "border-danger-border bg-danger-subtle text-danger-text",
         info: "border-info-border bg-info-subtle text-info-text",
+        // Highlights only ("New", "Popular", "Today"). Never for deadlines.
+        clay: "border-clay-border bg-clay-subtle text-clay-text",
         conference:
           "border-type-conference-border bg-type-conference-subtle text-type-conference-text",
         course:

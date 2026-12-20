@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { AlertCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SITE_NAME } from '@/lib/site'
+import { Logo } from '@/components/brand/Logo'
 import { Input } from '@/components/ui/input'
 
 export function AuthCard({
@@ -25,11 +26,8 @@ export function AuthCard({
 }) {
   return (
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[420px] flex-col justify-center px-4 py-12">
-      <Link href="/" className="mb-7 inline-flex min-h-11 items-center gap-2 self-start">
-        <span className="flex size-7 items-center justify-center rounded-md bg-brand">
-          <span className="text-[0.8125rem] font-bold text-fg-onbrand">M</span>
-        </span>
-        <span className="type-h3 text-fg-strong">MedConf</span>
+      <Link href="/" aria-label={`${SITE_NAME} home`} className="mb-7 inline-flex min-h-11 items-center self-start">
+        <Logo size="sm" />
       </Link>
 
       <div className="rounded-lg border border-border bg-surface p-6 shadow-xs sm:p-7">

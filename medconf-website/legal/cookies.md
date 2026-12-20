@@ -12,7 +12,7 @@ last_updated: "4 December 2026"
       Essential cookies: sb-<project-ref>-auth-token (chunked .0/.1; up to 400 days or sign-out),
         sb-<project-ref>-auth-token-code-verifier (PKCE, removed after the step), mc_next (1 hour),
         mc_consent (cookie choice, 6 months).
-      Local storage: medconf-theme, medconf-accent, medconf:recent-searches, medconf:submit-draft:<user id>, medconf:name-prompt-dismissed.
+      Local storage: medconf-theme, medconf:recent-searches, medconf:submit-draft:<user id>, medconf:name-prompt-dismissed.
       Analytics (after consent only): _ga, _ga_M2DLMQR888 (~13 months; cookie_expires in src/lib/analytics/config.ts).
   - Re-audit (document.cookie, cookies().set, localStorage, sessionStorage, <script>, <iframe>) whenever a feature is
     added; update this page if a new category, purpose or third party appears, and bump last_updated.

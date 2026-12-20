@@ -136,7 +136,7 @@ describe('callback error mapping (E4.4)', () => {
   })
   it('specific wording for the linking and cancel cases', () => {
     expect(oauthErrorMessage('oauth_cancelled', 'google', ALL)).toBe('Sign-in with Google was cancelled. Try again, or use your email address below.')
-    expect(oauthErrorMessage('oauth_linked_elsewhere', 'linkedin', ALL)).toMatch(/^That LinkedIn account is already linked to a different MedConf account\./)
+    expect(oauthErrorMessage('oauth_linked_elsewhere', 'linkedin', ALL)).toMatch(/^That LinkedIn account is already linked to a different MediCon account\./)
     expect(oauthErrorMessage('oauth_verify_email', 'linkedin', ALL)).toMatch(/confirm your email address first/)
   })
   it('flag off: no oauth copy for that provider (a crafted link shows nothing)', () => {

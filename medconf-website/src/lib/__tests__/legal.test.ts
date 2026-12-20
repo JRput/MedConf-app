@@ -25,7 +25,7 @@ describe('renderLegal', () => {
     expect(doc.html).not.toContain('title:')
   })
   it('replaces brand and email', () => {
-    expect(doc.html).not.toContain('MediCon')
+    // SITE_NAME is now 'MediCon' (the drafts' own name), so the old "brand was replaced" negative check no longer applies.
     expect(doc.html).toContain(`Welcome to ${SITE_NAME}`)
     expect(doc.html).toContain(CONTACT_EMAIL)
   })
@@ -43,6 +43,6 @@ describe('loadLegal', () => {
     const d = loadLegal(slug)
     expect(d.title).not.toBe('')
     expect(d.html).not.toContain('<!--')
-    expect(d.html).not.toContain('MediCon')
+    expect(d.html).toContain(SITE_NAME)
   })
 })
