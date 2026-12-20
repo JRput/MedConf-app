@@ -1247,6 +1247,7 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
     map_complete = merged.pop("_pricing_map_complete", False) is True
     map_none = merged.pop("_pricing_map_none", False) is True
     map_ai = merged.pop("_pricing_map_ai", False) is True
+    pricing_unproven = merged.pop("_pricing_unproven", False) is True
     pmap_info = merged.pop("_pricing_map", None)
     if pmap_info:
         logger.info(f"  pricing_map {merged.get('conference_name', '?')[:50]!r}: "
@@ -1637,6 +1638,11 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                 replace_pricing_tiers(conference_id, [], ctx=ctx, conf=conf_row, carried=carried, purge_only=True,
                                       partial_read=walk_incomplete or fee_read_incomplete)
             tiers_written = True
+            if pricing_unproven and not (existing and existing.get("pricing_tiers")) and not carried:
+                # 18 Dec 2026: a switched-on source's event that neither the pricing step nor the reader could prove a
+                # price for, with none stored: no price shown (organiser link), and flagged for a look
+                _db("record_contract_flag")(ctx, conference_id, "pricing_tiers", "pricing_unproven",
+                                            "no price proven by the pricing step or the reader")
         else:
             tiers_written = False
         if not tiers_written and (tiers or not (refresh_days or keep_stored)) and not tiers_rejected:

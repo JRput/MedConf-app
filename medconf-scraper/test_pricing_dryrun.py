@@ -14,7 +14,7 @@ def test_sheet_lists_changed_events_and_flags_other_field_changes():
               "after": [{"label": "Delegate", "price": 1370, "currency": "GBP"}]}]}},
         {"source_id": 28, "error": "boom"}]}
     md = render(r, "main", "abc")
-    assert "| RSM (3) | 5 | 2 | 1 | 1 | 1 | 1 | 2 | venue_name 1 |" in md
+    assert "| RSM (3) | ? | 5 | ? | ? | 2 | 1 | 1 | 1 (1) | 2 | venue_name 1 |" in md
     assert "| Applied / Therapeutics [1953] | Member · Day 1: GBP 250.00 | Member · RSM Member: GBP 250.00 | |" in md
     assert "New course (new event) [-1] | (no price) | Delegate: GBP 1,370.00 |" in md
     assert "error: boom" in md

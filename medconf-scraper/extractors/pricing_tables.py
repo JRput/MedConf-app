@@ -192,7 +192,7 @@ def _table_has_fee_header_row(table_html: str) -> bool:
 
 _COL_HEADER_RE = re.compile(
     r"(?i)\b(?:early|regular|standard|late|on-?site|advance|member|non-?member|until|from|before|after|"
-    r"deadline|student|resident|trainee|delegate|bird|rate|fee|price|virtual|in-?person|online|day)\b")
+    r"deadline|student|resident|trainee|delegate|bird|rate|fee|price|virtual|in[- ]?person|online|day|ticket)\b")
 _MONTH_NAME_RE = (r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|"
                   r"Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)")
 _COL_DEADLINE_RE = re.compile(
@@ -257,6 +257,7 @@ def parse_pricing_tables(
     default_currency: str = "",
     max_tiers: int = 60,
     allow_zero: bool = False,
+    plain_fallback: bool = True,
 ) -> List[Dict[str, Any]]:
     """Extract pricing tiers from any HTML page that renders fees as
     <table> rows under a fee-related heading.
@@ -274,13 +275,32 @@ def parse_pricing_tables(
     if not html:
         return []
     tiers: List[Dict[str, Any]] = []
+    captions: Dict[int, str] = {}
+    skipped_unsafe = False   # a fee table this parser refused (no currency, misaligned grid): never re-read by the fallback
     for table_no, m in enumerate(re.finditer(r"<table[^>]*>(.*?)</table>", html, re.DOTALL), 1):
         table_html = m.group(1)
+        captions[table_no] = _line_above(html, m.start())
         heading = _preceding_heading(html, m.start())
-        if not heading and not _table_has_fee_header_row(table_html):
-            continue
         rows = re.findall(r"<tr[^>]*>(.*?)</tr>", table_html, re.DOTALL)
         row_cells = [[_cell_text(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.DOTALL)] for row in rows]
+        # Dry-run round 2 (19 Dec 2026): a one-cell title row spanning the table ("RCP member and fellow" over
+        # "Rate | In person ticket (2 days) | Online ticket") is the table's title, not its header: without this the
+        # grid header was never found and only the LAST price of each row was kept (RCP Medicine 2027 lost every
+        # in-person price). The title joins the labels so member and non-member tables stay apart.
+        title = None
+        if (len(row_cells) > 2 and len(row_cells[0]) == 1 and row_cells[0][0]
+                and _parse_price(row_cells[0][0]) is None and len(row_cells[1]) >= 3):
+            title = row_cells[0][0][:60]
+            row_cells = row_cells[1:]
+            if title and not heading:
+                heading = title
+            elif title:
+                heading = f"{heading} · {title}"
+        # a fee table needs a fee heading, a fee header row, or (round 2) a title row over a fee-column header
+        if not heading and not _table_has_fee_header_row(table_html):
+            continue
+        if title and heading == title and not _fee_columns(row_cells) and not _table_has_fee_header_row(table_html):
+            continue
 
         # Detect currency from heading + first 800 chars of table (may
         # contain "(EUR)" after column header), else from the cells.
@@ -302,6 +322,7 @@ def parse_pricing_tables(
             logger.warning(
                 f"pricing_tables: fee table under {heading!r} has no detectable currency "
                 f"(no code/symbol in heading, table text or price cells) - dropped, not defaulted")
+            skipped_unsafe = True
             continue
 
         # Column headers of a fee GRID (Early / Regular / Late, Member /
@@ -313,6 +334,7 @@ def parse_pricing_tables(
             logger.warning(
                 f"pricing_tables: fee grid under {heading!r} has a header of {len(row_cells[0])} cells over body rows of "
                 f"{_modal_body_len(row_cells)} (colspan / rowspan): columns cannot be aligned - table skipped")
+            skipped_unsafe = True
             continue
         grid_id = f"table-{table_no}"
         # "Dates | DEADLINE 15 DEC 2026 | ..." row: the early column's deadline.
@@ -394,8 +416,11 @@ def parse_pricing_tables(
                 )),
                 "early_bird_deadline": None,
             })
+        for t in tiers:
+            t.setdefault("_table_no", table_no)
         if len(tiers) >= max_tiers:
             break
+    _caption_clashes(tiers, captions)
     # Dedupe by (label, price)
     seen: set = set()
     out: List[Dict[str, Any]] = []
@@ -408,8 +433,61 @@ def parse_pricing_tables(
             continue
         seen.add(key)
         out.append(t)
+    for t in out:
+        t.pop("_table_no", None)
     _finish_grids(out)
+    if not out and plain_fallback and not skipped_unsafe:
+        out = _plain_fallback(html, allow_zero)
     return out
+
+
+# ---- dry-run branch (pricing/dryrun-unified, 18 Dec 2026): the new method's table reader inside the shared parser ----
+
+def _line_above(html: str, pos: int) -> str:
+    """The last short line of text just above a table (its caption: 'Early bird registration rates: valid until ...',
+    'Lectures and workshops (10-11 May 2027)'); text after a colon dropped; '' when that line is prose or a price."""
+    before = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", html[max(0, pos - 1500):pos])
+    before = re.split(r"(?is)</table>", before)[-1]
+    lines = [_clean(x) for x in re.split(r"(?i)<(?:br|/p|/h\d|/div|/li|/strong|/caption)\b[^>]*>", before)]
+    lines = [x for x in lines if x]
+    if not lines:
+        return ""
+    cap = re.split(r":\s", lines[-1] + " ", maxsplit=1)[0].strip(" :")
+    if not cap or len(cap) > 70 or cap.endswith("?") or _parse_price(cap) is not None:
+        return ""
+    return cap
+
+
+def _caption_clashes(tiers: List[Dict[str, Any]], captions: Dict[int, str]) -> None:
+    """Two tables giving one label two prices (early-bird and standard tables, in-person and virtual): each such tier
+    gets its own table's caption in front, when the captions tell the tables apart. Labels that do not clash are left
+    exactly as before."""
+    prices: Dict[str, set] = {}
+    for t in tiers:
+        prices.setdefault(t["tier_label"].lower(), set()).add((t["price_gbp"], t.get("currency"), t.get("_table_no")))
+    for t in tiers:
+        got = prices.get(t["tier_label"].lower()) or set()
+        tables = {x[2] for x in got}
+        if len({(x[0], x[1]) for x in got}) < 2 or len(tables) < 2:
+            continue
+        caps = {captions.get(n, "") for n in tables}
+        cap = captions.get(t.get("_table_no"), "")
+        if cap and "" not in caps and len(caps) == len(tables):
+            t["tier_label"] = f"{cap} · {t['tier_label']}"[:120]
+            if re.search(r"(?i)early", cap):
+                t["is_early_bird"] = True
+
+
+def _plain_fallback(html: str, allow_zero: bool) -> List[Dict[str, Any]]:
+    """Plain price tables with no fee heading (row label + column heading + caption), as the pricing step reads them.
+    Refused (nothing) when a hidden tab holds price tables or one label gets two prices."""
+    try:
+        from extractors import pricing_step
+        tiers = pricing_step._plain_price_tables(html, None)
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"pricing_tables: plain table fallback failed ({type(e).__name__})")
+        return []
+    return [t for t in tiers if allow_zero or (t.get("price_gbp") or 0) > 0]
 
 
 def _norm(label: str) -> str:

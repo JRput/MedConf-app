@@ -1,0 +1,230 @@
+2026-12-20 02:03:31 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/scraper_sources?select=%2A&active=eq.true&offset=0&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:32 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Cevent_format%2Csource_url%2Corganiser_url%2Cbooking_url&archived=eq.false&offset=0&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:33 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Cevent_format%2Csource_url%2Corganiser_url%2Cbooking_url&archived=eq.false&offset=0&offset=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:33 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Cevent_format%2Csource_url%2Corganiser_url%2Cbooking_url&archived=eq.false&offset=0&offset=1000&offset=2000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:33 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:34 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:34 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:34 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:34 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:35 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:35 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&offset=6000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:35 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&offset=6000&offset=7000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:36 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&offset=6000&offset=7000&offset=8000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:36 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&offset=6000&offset=7000&offset=8000&offset=9000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:36 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&offset=6000&offset=7000&offset=8000&offset=9000&offset=10000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:36 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/pricing_tiers?select=conference_id%2Ctier_label%2Cprice_gbp%2Ccurrency&offset=0&offset=1000&offset=2000&offset=3000&offset=4000&offset=5000&offset=6000&offset=7000&offset=8000&offset=9000&offset=10000&offset=11000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:36 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/event_flags?select=conference_id%2Csociety%2Cfields%2Cstatus&status=eq.open&offset=0&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:37 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/contract_flags?select=conference_id%2Cfield%2Cfirst_flagged_on%2Clast_flagged_on&field=eq.pricing_tiers&offset=0&limit=1000 "HTTP/2 200 OK"
+2026-12-20 02:03:42 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20 02:03:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:03:51 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:03:58 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:04:08 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/robots.txt "HTTP/1.1 200 OK"
+2026-12-20 02:04:08 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NTg "HTTP/1.1 403 Forbidden"
+2026-12-20 02:04:10 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:04:28 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (no_strong_identity)
+2026-12-20 02:04:28 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (other_shell_in_body)
+2026-12-20 02:04:29 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NTg "HTTP/1.1 403 Forbidden"
+2026-12-20 02:04:31 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:04:38 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (no_strong_identity)
+2026-12-20 02:04:38 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (other_shell_in_body)
+2026-12-20 02:04:38 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NTg "HTTP/1.1 403 Forbidden"
+2026-12-20 02:04:41 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:04:57 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (no_strong_identity)
+2026-12-20 02:04:57 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (other_shell_in_body)
+2026-12-20 02:04:57 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NThAUmVnaXN0cmF0aW9u dropped (no_strong_identity)
+2026-12-20 02:04:57 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NThAUmVnaXN0cmF0aW9u dropped (other_shell_in_body)
+2026-12-20 02:04:59 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NThAUmVnaXN0cmF0aW9u "HTTP/1.1 403 Forbidden"
+2026-12-20 02:05:00 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:06:21 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NThAUmVnaXN0cmF0aW9u dropped (no_strong_identity)
+2026-12-20 02:06:21 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NThAUmVnaXN0cmF0aW9u dropped (other_shell_in_body)
+2026-12-20 02:06:25 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:25 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 02:07:31 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:07:41 [INFO]   evidence: captured https://eclcb10-cima.es/ECLCB-10/registration dropped (no_strong_identity)
+2026-12-20 02:07:45 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:08:01 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:08:16 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20 02:08:17 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:08:27 [INFO]   evidence: captured https://bsccpconference.co.uk/registration/ dropped (no_strong_identity)
+2026-12-20 02:08:27 [INFO]   evidence: captured https://bsccpconference.co.uk/registration/ dropped (no_strong_identity)
+2026-12-20 02:08:29 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-20 02:08:29 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-20 02:08:29 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-20 02:08:29 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-20 02:08:29 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-20 02:08:29 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-20 02:08:31 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20 02:08:32 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:08:47 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-20 02:08:47 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-20 02:08:47 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-20 02:08:47 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-20 02:08:47 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-20 02:08:47 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-20 02:08:48 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-20 02:08:48 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:08:58 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-20 02:08:58 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-20 02:08:58 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-20 02:08:58 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-20 02:08:58 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-20 02:08:58 [INFO]   pricing step: plain table 2 has prices it cannot label; left to the next reader
+2026-12-20 02:08:58 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20 02:08:59 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:09:09 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-20 02:09:09 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-20 02:09:09 [INFO]   pricing step: plain table 1 has prices it cannot label; left to the next reader
+2026-12-20 02:09:09 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20 02:09:10 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:09:27 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:09:58 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:10:06 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:10:37 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20 02:10:37 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:11:42 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:12:03 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20 02:12:04 [INFO] HTTP Request: GET https://registration.fedracongressi.com/robots.txt "HTTP/1.1 404 Not Found"
+2026-12-20 02:12:05 [INFO] HTTP Request: GET https://registration.fedracongressi.com/cmsweb/Login.asp?IDcommessa=F27001&Lang=EN "HTTP/1.1 200 OK"
+2026-12-20 02:12:06 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20 02:12:07 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:12:10 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:12:37 [WARNING] pricing_tables: fee table under 'Registration and Housing Information' has no detectable currency (no code/symbol in heading, table text or price cells) - dropped, not defaulted
+2026-12-20 02:12:38 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:12:46 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:13:07 [INFO]   evidence: captured https://ddw.org/register/registration-fees/ dropped (no_strong_identity)
+2026-12-20 02:13:07 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NTg "HTTP/1.1 403 Forbidden"
+2026-12-20 02:13:08 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:13:17 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (no_strong_identity)
+2026-12-20 02:13:17 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (other_shell_in_body)
+2026-12-20 02:13:20 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:13:35 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:13:50 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:14:02 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:14:07 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:14:20 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:14:25 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:14:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:14:58 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:15:04 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:15:24 [INFO] HTTP Request: GET https://hospitalprocedures.org/wp-content/uploads/2026/09/HPC-Course-Registration-Form-2027.pdf "HTTP/1.1 200 OK"
+2026-12-20 02:15:24 [INFO]   evidence: captured https://hospitalprocedures.org/wp-content/uploads/2026/09/HPC-Course-Registration-Form-2027.pdf dropped (other_year_path)
+2026-12-20 02:15:28 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:15:48 [INFO] HTTP Request: GET https://wfns.org/WFNSData/Events/2027/a2632560-0fb1-4667-9290-1ef2c69e49a4.pdf "HTTP/1.1 200 OK"
+2026-12-20 02:15:50 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:16:07 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:16:16 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:16:24 [INFO]   evidence: captured https://www.zeffy.com/en-US/ticketing/the-art-of-medicine-conference--2027 dropped (no_strong_identity)
+2026-12-20 02:16:27 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:16:48 [INFO]   evidence: captured https://www.rsm.ac.uk/events/orthopaedics/2026-27/orv02/ dropped (other_year_path)
+2026-12-20 02:16:48 [INFO]   evidence: captured https://www.rsm.ac.uk/events/orthopaedics/2026-27/orv02/ dropped (other_year_path)
+2026-12-20 02:16:48 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NTg "HTTP/1.1 403 Forbidden"
+2026-12-20 02:16:49 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:17:02 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:17:04 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:17:12 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:17:14 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:17:25 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20 02:17:25 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:17:29 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NTg "HTTP/1.1 403 Forbidden"
+2026-12-20 02:17:29 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:17:39 [INFO]   evidence: captured https://cce.geisinger.edu/content/fundamental-crisis-management-march-9-2027 dropped (no_strong_identity)
+2026-12-20 02:17:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:17:46 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:17:52 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:17:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:18:04 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:18:13 [INFO]   evidence: captured https://manchestermedicalacademy.co.uk/product/focused-acute-medicine-ultrasound-famus-course/?currency=GBP dropped (no_strong_identity)
+2026-12-20 02:18:18 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:18:26 [INFO]   evidence: captured https://manchestermedicalacademy.co.uk/product/fusic-heart-course/ dropped (no_strong_identity)
+2026-12-20 02:18:26 [INFO]   evidence: captured https://manchestermedicalacademy.co.uk/product/fusic-heart-course/ dropped (no_strong_identity)
+2026-12-20 02:18:30 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:18:32 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:18:38 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NTg "HTTP/1.1 403 Forbidden"
+2026-12-20 02:18:39 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:18:56 [INFO]   evidence: captured https://upenn.cloud-cme.com/course/courseoverview?P=5&EID=102262 dropped (no_strong_identity)
+2026-12-20 02:19:00 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20 02:19:00 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:19:14 [INFO]   evidence: captured https://lrctc.org.uk/courses/ dropped (no_strong_identity)
+2026-12-20 02:19:14 [INFO]   evidence: captured https://lrctc.org.uk/courses/booking-form.cfm?id=615 dropped (no_strong_identity)
+2026-12-20 02:19:17 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:19:28 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:19:34 [INFO]   evidence: captured https://www.ohacep.org/aws/OACEP/pt/sp/cme_ultrasound dropped (other_shell_in_heading)
+2026-12-20 02:19:36 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:19:47 [INFO]   evidence: captured https://www.ohacep.org/aws/OACEP/pt/sp/cme_ultrasound dropped (other_shell_in_heading)
+2026-12-20 02:19:50 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:20:02 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:20:16 [INFO]   evidence: captured https://www.ohacep.org/aws/OACEP/pt/sp/cme_ultrasound dropped (other_shell_in_heading)
+2026-12-20 02:20:18 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:20:32 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:20:48 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:20:54 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:21:05 [INFO]   evidence: captured https://www.hmpglobalevents.com/linc/rates dropped (no_strong_identity)
+2026-12-20 02:21:05 [INFO]   evidence: captured https://www.hmpglobalevents.com/linc/rates dropped (no_strong_identity)
+2026-12-20 02:21:09 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:21:24 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:21:30 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:21:58 [INFO]   evidence: captured https://www.cxsymposium.com/register/ dropped (no_strong_identity)
+2026-12-20 02:21:58 [INFO]   evidence: captured https://www.cxsymposium.com/register/ dropped (no_strong_identity)
+2026-12-20 02:22:02 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:22:10 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:22:18 [INFO] HTTP Request: GET https://vascularsociety.org.uk/_userfiles/pages/files/yearbooks/vs-yearbook-2005.pdf "HTTP/1.1 200 OK"
+2026-12-20 02:22:19 [INFO] HTTP Request: GET https://vascularsociety.org.uk/_userfiles/pages/files/yearbooks/vs-yearbook-2007.pdf "HTTP/1.1 200 OK"
+2026-12-20 02:22:21 [INFO] HTTP Request: GET https://vascularsociety.org.uk/_userfiles/pages/files/yearbooks/vs-yearbook-2008.pdf "HTTP/1.1 200 OK"
+2026-12-20 02:22:22 [INFO] HTTP Request: GET https://vascularsociety.org.uk/_userfiles/pages/files/yearbooks/vs-yearbook-2009.pdf "HTTP/1.1 200 OK"
+2026-12-20 02:22:24 [INFO] HTTP Request: GET https://vascularsociety.org.uk/_userfiles/pages/files/yearbooks/vs-yearbook-2010.pdf "HTTP/1.1 200 OK"
+2026-12-20 02:22:27 [INFO] HTTP Request: GET https://vascularsociety.org.uk/_userfiles/pages/files/yearbooks/vs-yearbook-2011.pdf "HTTP/1.1 200 OK"
+2026-12-20 02:22:29 [WARNING] incorrect startxref pointer(4)
+2026-12-20 02:22:29 [WARNING] parsing for Object Streams
+2026-12-20 02:22:29 [WARNING] Object 1057 0 not defined.
+2026-12-20 02:22:33 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:22:41 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20 02:22:42 [INFO] HTTP Request: GET https://registration.fedracongressi.com/cmsweb/Login.asp?IDcommessa=F27002&Lang=EN "HTTP/1.1 200 OK"
+2026-12-20 02:22:43 [INFO] HTTP Request: POST https://integrate.api.nvidia.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-20 02:22:43 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:22:45 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:22:51 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:22:55 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:23:02 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:23:06 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:23:11 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:23:13 [INFO] HTTP Request: GET https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NTg "HTTP/1.1 403 Forbidden"
+2026-12-20 02:23:14 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:23:28 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:23:40 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:23:50 [INFO] HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-20 02:24:02 [INFO]   evidence: captured https://www.bofas.org.uk/clinician/education/course-registration/details/eventid/64/e/bofas-diabetic-foot-principles-course-milton-keynes-2027-19-apr-2027 dropped (no_strong_identity)

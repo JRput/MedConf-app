@@ -1,0 +1,8 @@
+-- [20261220000000] after 20261220000000_haiku_pricing_checks.sql (one SELECT ... AS ok per line; every row must be true)
+SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='haiku_pricing_checks') = 9 AS ok
+SELECT (SELECT count(*) FROM pg_constraint WHERE conrelid='public.haiku_pricing_checks'::regclass AND contype='f' AND confrelid='public.conferences'::regclass AND confdeltype='c') = 1 AS ok
+SELECT (SELECT count(*) FROM pg_constraint WHERE conrelid='public.haiku_pricing_checks'::regclass AND contype='p') = 1 AS ok
+SELECT (SELECT relrowsecurity FROM pg_class WHERE oid='public.haiku_pricing_checks'::regclass) AS ok
+SELECT NOT EXISTS (SELECT 1 FROM pg_policy WHERE polrelid='public.haiku_pricing_checks'::regclass) AS ok
+SELECT NOT (SELECT bool_or(has_table_privilege(r, 'public.haiku_pricing_checks', 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')) FROM (VALUES ('anon'),('authenticated')) AS x(r)) AS ok
+SELECT has_table_privilege('service_role','public.haiku_pricing_checks','SELECT') AND has_table_privilege('service_role','public.haiku_pricing_checks','INSERT') AND has_table_privilege('service_role','public.haiku_pricing_checks','UPDATE') AS ok

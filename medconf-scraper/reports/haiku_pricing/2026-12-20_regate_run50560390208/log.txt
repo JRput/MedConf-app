@@ -1,0 +1,664 @@
+2026-12-20 00:39:05 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Cevent_format%2Csource_url%2Corganiser_url%2Cbooking_url&id=in.%283717%2C3200%2C4238%2C1699%2C3513%2C1623%2C4037%2C3202%2C3061%2C4219%2C3070%2C3384%2C3080%2C3522%2C3020%2C3204%2C3723%2C3074%2C3323%2C3148%2C3386%2C3496%2C2898%2C2740%2C2741%2C3730%2C3677%2C3822%2C2901%2C3054%2C4039%2C1455%2C1453%2C1424%2C4199%2C4430%2C4241%2C3613%2C2735%2C1698%2C610%2C4068%2C4620%2C4069%2C346%2C347%2C1754%2C4264%2C3539%2C1756%2C3720%2C1426%2C1757%2C3203%2C351%2C1428%2C2736%2C488%2C3452%2C2971%2C1433%2C3090%2C803%2C1380%2C3072%2C3038%2C3132%2C3086%2C3518%2C1702%2C354%2C1682%2C3122%2C4574%2C3205%2C2737%2C2738%2C2739%2C1711%2C3206%2C2742%2C2743%2C2744%2C2745%2C2746%2C2959%2C4627%2C6087%2C2350%2C3711%2C1675%2C4578%2C3318%2C3842%2C1928%2C6102%2C3199%2C2957%2C2958%2C1418%2C6103%2C2887%2C4336%2C4665%2C3886%2C3487%2C1696%2C1654%2C3347%2C1160%2C1641%2C2890%2C3714%2C2135%2C4272%2C6032%2C1673%2C1346%2C1949%2C1109%2C4078%2C1351%2C833%2C4195%2C6079%2C4338%2C4354%2C2960%2C3135%2C3140%2C3636%2C5982%2C4080%2C2891%2C4300%2C4619%2C4095%2C2868%2C4666%2C1358%2C4290%2C1600%2C6105%2C3505%2C3069%2C6051%2C3731%2C2646%2C1375%2C3843%2C3560%2C1577%2C3718%2C3530%2C6106%2C4392%2C3201%2C3960%2C3906%2C3907%2C4429%2C1563%2C2561%2C3892%2C4396%2C2961%2C4117%2C4355%2C4277%2C6025%2C4243%2C3319%2C4310%2C3688%2C4118%2C3663%2C2043%2C469%2C4302%2C6107%2C4621%2C1419%2C1361%2C4340%2C6019%2C3844%2C1690%2C3744%2C3506%2C1384%2C4669%2C4081%2C3754%2C3908%2C4410%2C3349%2C3348%2C3320%2C5999%2C1081%2C206%2C1755%2C349%2C4412%2C2857%2C348%2C1609%2C2623%2C3945%2C6063%2C4309%2C5995%2C4632%2C6108%2C2352%2C3538%2C3732%2C1767%2C2923%2C3546%2C4372%2C6081%2C4431%2C2892%2C2137%2C4600%2C1354%2C4599%2C3719%2C6080%2C1367%2C4096%2C3845%2C4622%2C4077%2C3958%2C2931%2C4413%2C2629%2C3350%2C3864%2C1768%2C2562%2C3846%2C3745%2C6011%2C1700%2C4602%2C4432%2C6047%2C5967%2C4568%2C4181%2C3683%2C352%2C3507%2C4079%2C1344%2C6100%2C4082%2C1929%2C6109%2C4572%2C4390%2C4281%2C2924%2C3847%2C6000%2C1437%2C1435%2C6095%2C1601%2C3022%2C2647%2C4693%2C3351%2C3481%2C1383%2C4606%2C1617%2C2893%2C3848%2C1674%2C4386%2C2934%2C4633%2C3849%2C3915%2C4433%2C3746%2C5990%2C4570%2C3727%2C489%2C4670%2C3735%2C3917%2C4097%2C5969%2C3130%2C3454%2C3871%2C2965%2C3385%2C4671%2C2894%2C6002%2C2977%2C3919%2C4603%2C4664%2C1369%2C4416%2C4623%2C1082%2C5970%2C4421%2C3920%2C1930%2C3850%2C395%2C2964%2C3352%2C3887%2C3562%2C3721%2C4672%2C1701%2C3508%2C4435%2C5973%2C3733%2C1353%2C4295%2C3514%2C1655%2C4571%2C4373%2C1006%2C4512%2C1656%2C4605%2C4098%2C1385%2C4634%2C4694%2C3851%2C3853%2C3988%2C2361%2C2359%2C3852%2C2900%2C1931%2C3861%2C3857%2C3860%2C3855%2C4685%2C3909%2C4342%2C3911%2C3859%2C2367%2C3854%2C4103%2C3856%2C3858%2C2414%2C3862%2C6073%2C3863%2C6082%2C6028%2C1403%2C6003%2C6004%2C2044%2C968%2C3321%2C3322%2C2046%2C4398%2C2589%2C4083%2C3690%2C6097%2C3865%2C3747%2C4270%2C2895%2C1593%2C3658%2C4304%2C6074%2C4636%2C4576%2C2139%2C4042%2C4106%2C4306%2C6064%2C5983%2C2983%2C1703%2C2869%2C4391%2C3324%2C2032%2C2388%2C2963%2C2576%2C4513%2C4607%2C2978%2C1657%2C6083%2C5974%2C3725%2C4673%2C2979%2C6075%2C970%2C3053%2C4020%2C4573%2C3618%2C2935%2C2897%2C1704%2C6026%2C3558%2C1770%2C5975%2C5964%2C3325%2C1665%2C5976%2C4417%2C2641%2C2642%2C3912%2C3913%2C4419%2C4255%2C6061%2C4577%2C4420%2C4400%2C4401%2C1466%2C4216%2C1705%2C4351%2C4652%2C5996%2C4575%2C3866%2C3748%2C2033%2C3867%2C2563%2C2984%2C4422%2C3868%2C6027%2C2140%2C3031%2C3497%2C2962%2C6110%2C3869%2C3326%2C1619%2C3353%2C2093%2C1467%2C4271%2C6005%2C3044%2C4674%2C4639%2C1706%2C3870%2C6066%2C3989%2C3354%2C2920%2C2899%2C1934%2C3916%2C3914%2C4245%2C4437%2C5977%2C6067%2C4675%2C3872%2C3561%2C3873%2C3749%2C3058%2C1707%2C5978%2C4323%2C3026%2C3327%2C3563%2C3693%2C3564%2C3565%2C3874%2C3918%2C3921%2C2034%2C4676%2C4115%2C4677%2C3875%2C3750%2C1708%2C4678%2C3876%2C4679%2C4203%2C4202%2C1709%2C3877%2C6069%2C5979%2C3207%2C4680%2C4325%2C4438%2C4324%2C6070%2C3878%2C3751%2C3922%2C3923%2C1360%2C1712%2C3328%2C2980%2C4681%2C3879%2C3083%2C4423%2C3880%2C1371%2C3881%2C1377%2C3925%2C1629%2C3924%2C3903%2C1713%2C5980%2C2564%2C4682%2C6072%2C3724%2C1399%2C2981%2C3882%2C4424%2C3883%2C3082%2C3926%2C3928%2C3990%2C1714%2C5981%2C3884%2C3752%2C4439%2C3329%2C3095%2C3885%2C1715%2C2565%2C2566%2C2921%2C2567%2C2922%2C3076%29 "HTTP/2 200 OK"
+2026-12-20 00:39:05 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/scraper_sources?select=%2A "HTTP/2 200 OK"
+2026-12-20 00:39:59 [INFO]   evidence: captured https://www.bmus.org/mediacentre/events/ucl-international-hepatology-ultrasound-course-2027/ dropped (no_strong_identity)
+2026-12-20 00:41:26 [INFO]   evidence: captured https://eclcb10-cima.es/ECLCB-10/registration dropped (no_strong_identity)
+2026-12-20 00:44:19 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 00:47:05 [INFO]   evidence: captured https://www.uclhcharitycourses.com/module/course-fee-2027-01-18 dropped (no_strong_identity)
+2026-12-20 00:49:00 [INFO]   evidence: captured https://www.hmpglobalevents.com/linc/rates dropped (no_strong_identity)
+2026-12-20 00:49:54 [INFO]   evidence: captured https://registration.socio.events/e/fccspediatricsschjan2027 dropped (no_strong_identity)
+2026-12-20 00:49:58 [INFO]   evidence: captured https://www.bromleyemergency.com/product/famus-ultrasound-acute-medicine/ dropped (no_strong_identity)
+2026-12-20 00:50:15 [INFO]   evidence: captured https://www.technourologymeeting.com/registration-fees/ dropped (no_strong_identity)
+2026-12-20 00:51:09 [INFO]   evidence: captured https://gulfaortasummit.com/registration/ dropped (no_strong_identity)
+no saved web-fetch page copies: pages the runner cannot open are judged without them
+[1/586] 3717: keep_flag -> keep_flag
+[2/586] 3200: keep_flag -> keep_flag
+[3/586] 4238: same -> same
+[4/586] 1699: would_replace -> would_replace
+[5/586] 3513: nothing -> nothing
+[6/586] 1623: same -> same
+[7/586] 4037: keep_flag -> keep_flag
+[8/586] 3202: nothing -> would_remove
+[9/586] 3061: nothing -> nothing
+[10/586] 4219: keep_flag -> keep_flag
+[11/586] 3070: keep_flag -> keep_flag
+[12/586] 3384: nothing -> would_remove
+[13/586] 3080: same -> same
+[14/586] 3522: nothing -> would_remove
+[15/586] 3020: keep_flag -> keep_flag
+[16/586] 3204: would_replace -> would_replace
+[17/586] 3723: same -> same
+[18/586] 3074: keep_flag -> keep_flag
+[19/586] 3323: keep_flag -> keep_flag
+[20/586] 3148: keep_flag -> keep_flag
+[21/586] 3386: nothing -> would_remove
+[22/586] 3496: nothing -> would_remove
+[23/586] 2898: nothing -> would_remove
+[24/586] 2740: nothing -> would_remove
+[25/586] 2741: keep_flag -> keep_flag
+[26/586] 3730: nothing -> nothing
+[27/586] 3677: nothing -> nothing
+[28/586] 3822: nothing -> nothing
+[29/586] 2901: nothing -> nothing
+[30/586] 3054: keep_flag -> keep_flag
+[31/586] 4039: nothing -> nothing
+[32/586] 1455: keep_flag -> keep_flag
+[33/586] 1453: same -> same
+[34/586] 1424: same -> same
+[35/586] 4199: keep_flag -> keep_flag
+[36/586] 4430: same -> same
+[37/586] 4241: same -> same
+[38/586] 3613: same -> same
+[39/586] 2735: keep_flag -> keep_flag
+[40/586] 1698: nothing -> nothing
+[41/586] 610: same -> same
+[42/586] 4068: nothing -> nothing
+[43/586] 4620: same -> same
+[44/586] 4069: keep_flag -> keep_flag
+[45/586] 346: same -> same
+[46/586] 347: same -> same
+[47/586] 1754: same -> same
+[48/586] 4264: same -> same
+[49/586] 3539: same -> same
+[50/586] 1756: same -> same
+[51/586] 3720: same -> same
+[52/586] 1426: same -> same
+[53/586] 1757: same -> same
+[54/586] 3203: same -> same
+[55/586] 351: same -> same
+[56/586] 1428: same -> same
+[57/586] 2736: keep_flag -> keep_flag
+[58/586] 488: same -> same
+[59/586] 3452: same -> same
+[60/586] 2971: same -> keep_flag
+[61/586] 1433: same -> same
+[62/586] 3090: same -> same
+[63/586] 803: same -> same
+[64/586] 1380: same -> same
+[65/586] 3072: same -> same
+[66/586] 3038: same -> same
+[67/586] 3132: same -> same
+[68/586] 3086: keep_flag -> keep_flag
+[69/586] 3518: keep_flag -> keep_flag
+[70/586] 1702: nothing -> nothing
+[71/586] 354: same -> same
+[72/586] 1682: same -> same
+[73/586] 3122: same -> same
+[74/586] 4574: same -> same
+[75/586] 3205: same -> same
+[76/586] 2737: nothing -> would_remove
+[77/586] 2738: keep_flag -> keep_flag
+[78/586] 2739: nothing -> would_remove
+[79/586] 1711: nothing -> nothing
+[80/586] 3206: same -> same
+[81/586] 2742: nothing -> would_remove
+[82/586] 2743: nothing -> would_remove
+[83/586] 2744: nothing -> would_remove
+[84/586] 2745: nothing -> would_remove
+[85/586] 2746: nothing -> would_remove
+[86/586] 2959: keep_flag -> keep_flag
+[87/586] 4627: would_save -> keep_flag
+[88/586] 6087: nothing -> nothing
+[89/586] 2350: nothing -> nothing
+[90/586] 3711: would_save -> keep_flag
+[91/586] 1675: same -> same
+[92/586] 4578: same -> same
+[93/586] 3318: nothing -> nothing
+[94/586] 3842: nothing -> nothing
+[95/586] 1928: nothing -> nothing
+[96/586] 6102: nothing -> nothing
+[97/586] 3199: same -> same
+[98/586] 2957: keep_flag -> keep_flag
+[99/586] 2958: keep_flag -> keep_flag
+[100/586] 1418: same -> same
+[101/586] 6103: nothing -> nothing
+[102/586] 2887: same -> same
+[103/586] 4336: would_replace -> would_replace
+[104/586] 4665: nothing -> nothing
+[105/586] 3886: nothing -> nothing
+[106/586] 3487: would_save -> would_save
+[107/586] 1696: nothing -> nothing
+[108/586] 1654: same -> same
+[109/586] 3347: same -> same
+[110/586] 1160: same -> same
+[111/586] 1641: keep_flag -> keep_flag
+[112/586] 2890: would_replace -> would_replace
+[113/586] 3714: nothing -> nothing
+[114/586] 2135: nothing -> would_remove
+[115/586] 4272: would_replace -> would_replace
+[116/586] 6032: would_save -> would_save
+[117/586] 1673: keep_flag -> keep_flag
+[118/586] 1346: same -> same
+[119/586] 1949: keep_flag -> keep_flag
+[120/586] 1109: keep_flag -> keep_flag
+[121/586] 4078: keep_flag -> keep_flag
+[122/586] 1351: same -> same
+[123/586] 833: would_replace -> would_replace
+[124/586] 4195: would_replace -> would_replace
+[125/586] 6079: same -> same
+[126/586] 4338: would_replace -> would_replace
+[127/586] 4354: keep_flag -> keep_flag
+[128/586] 2960: keep_flag -> keep_flag
+[129/586] 3135: same -> same
+[130/586] 3140: keep_flag -> keep_flag
+[131/586] 3636: keep_flag -> keep_flag
+[132/586] 5982: would_save -> would_save
+[133/586] 4080: keep_flag -> keep_flag
+[134/586] 2891: same -> same
+[135/586] 4300: nothing -> nothing
+[136/586] 4619: nothing -> nothing
+[137/586] 4095: nothing -> nothing
+[138/586] 2868: keep_flag -> keep_flag
+[139/586] 4666: nothing -> nothing
+[140/586] 1358: keep_flag -> keep_flag
+[141/586] 4290: would_replace -> would_replace
+[142/586] 1600: same -> same
+[143/586] 6105: nothing -> nothing
+[144/586] 3505: nothing -> nothing
+[145/586] 3069: same -> same
+[146/586] 6051: keep_flag -> keep_flag
+[147/586] 3731: nothing -> nothing
+[148/586] 2646: keep_flag -> keep_flag
+[149/586] 1375: same -> same
+[150/586] 3843: nothing -> nothing
+[151/586] 3560: keep_flag -> keep_flag
+[152/586] 1577: nothing -> would_remove
+[153/586] 3718: same -> same
+[154/586] 3530: keep_flag -> keep_flag
+[155/586] 6106: nothing -> nothing
+[156/586] 4392: would_save -> would_save
+[157/586] 3201: nothing -> nothing
+[158/586] 3960: keep_flag -> keep_flag
+[159/586] 3906: keep_flag -> keep_flag
+[160/586] 3907: keep_flag -> keep_flag
+[161/586] 4429: same -> same
+[162/586] 1563: keep_flag -> keep_flag
+[163/586] 2561: keep_flag -> keep_flag
+[164/586] 3892: keep_flag -> keep_flag
+[165/586] 4396: keep_flag -> keep_flag
+[166/586] 2961: keep_flag -> keep_flag
+[167/586] 4117: would_save -> would_save
+[168/586] 4355: would_save -> would_save
+[169/586] 4277: same -> same
+[170/586] 6025: would_save -> would_save
+[171/586] 4243: keep_flag -> keep_flag
+[172/586] 3319: keep_flag -> keep_flag
+[173/586] 4310: would_replace -> would_replace
+[174/586] 3688: would_replace -> would_replace
+[175/586] 4118: would_save -> would_save
+[176/586] 3663: would_save -> would_save
+[177/586] 2043: would_replace -> would_replace
+[178/586] 469: keep_flag -> keep_flag
+[179/586] 4302: would_replace -> would_replace
+[180/586] 6107: nothing -> nothing
+[181/586] 4621: same -> same
+[182/586] 1419: same -> same
+[183/586] 1361: nothing -> nothing
+[184/586] 4340: nothing -> nothing
+[185/586] 6019: keep_flag -> keep_flag
+[186/586] 3844: nothing -> nothing
+[187/586] 1690: nothing -> nothing
+[188/586] 3744: nothing -> nothing
+[189/586] 3506: same -> same
+[190/586] 1384: nothing -> nothing
+[191/586] 4669: keep_flag -> would_save
+[192/586] 4081: keep_flag -> keep_flag
+[193/586] 3754: nothing -> nothing
+[194/586] 3908: would_replace -> would_replace
+[195/586] 4410: nothing -> nothing
+[196/586] 3349: nothing -> nothing
+[197/586] 3348: keep_flag -> keep_flag
+[198/586] 3320: same -> keep_flag
+[199/586] 5999: same -> same
+[200/586] 1081: nothing -> nothing
+[201/586] 206: nothing -> nothing
+[202/586] 1755: keep_flag -> keep_flag
+[203/586] 349: would_replace -> would_replace
+[204/586] 4412: nothing -> nothing
+[205/586] 2857: nothing -> nothing
+[206/586] 348: would_replace -> would_replace
+[207/586] 1609: keep_flag -> keep_flag
+[208/586] 2623: would_save -> would_save
+[209/586] 3945: same -> same
+[210/586] 6063: keep_flag -> keep_flag
+[211/586] 4309: keep_flag -> keep_flag
+[212/586] 5995: keep_flag -> keep_flag
+[213/586] 4632: nothing -> nothing
+[214/586] 6108: nothing -> nothing
+[215/586] 2352: nothing -> nothing
+[216/586] 3538: nothing -> nothing
+[217/586] 3732: keep_flag -> keep_flag
+[218/586] 1767: would_replace -> would_replace
+[219/586] 2923: keep_flag -> keep_flag
+[220/586] 3546: same -> same
+[221/586] 4372: keep_flag -> keep_flag
+[222/586] 6081: keep_flag -> keep_flag
+[223/586] 4431: would_save -> would_save
+[224/586] 2892: same -> same
+[225/586] 2137: same -> same
+[226/586] 4600: same -> same
+[227/586] 1354: same -> same
+[228/586] 4599: nothing -> nothing
+[229/586] 3719: nothing -> nothing
+[230/586] 6080: keep_flag -> keep_flag2026-12-20 00:52:43 [INFO]   evidence: captured https://cce.geisinger.edu/content/fundamentals-critical-care-support-provider-course-february-8-9-2027 dropped (no_strong_identity)
+2026-12-20 00:52:44 [INFO]   evidence: captured https://cce.geisinger.edu/content/fundamentals-critical-care-support-provider-course-february-8-9-2027 dropped (no_strong_identity)
+2026-12-20 00:53:07 [INFO]   evidence: captured https://www.neurosurgeryaiims.org/registration-information.php dropped (no_strong_identity)
+2026-12-20 00:55:25 [INFO]   evidence: captured https://www.ohacep.org/aws/OACEP/pt/sp/cme_ultrasound dropped (other_shell_in_heading)
+2026-12-20 00:56:15 [INFO]   evidence: captured https://cce.geisinger.edu/content/fundamental-crisis-management-march-9-2027 dropped (no_strong_identity)
+2026-12-20 00:56:43 [INFO]   evidence: captured https://events.southtees.nhs.uk/events/focused-acute-medicine-ultrasound-famus-10th-march-2027/ dropped (no_strong_identity)
+2026-12-20 00:56:43 [INFO]   evidence: captured https://events.southtees.nhs.uk/events/focused-ultrasound-in-intensive-care-fusic-heart-11th-march-2027/ dropped (no_strong_identity)
+2026-12-20 00:56:48 [INFO] HTTP Request: GET https://www.bhsmeeting.com/_files/ugd/4d40e8_24b74632cd6d4b10a8a2de0ee1c300f2.pdf?index=true "HTTP/1.1 200 OK"
+2026-12-20 00:56:52 [INFO]   evidence: captured https://www.bhsmeeting.com/_files/ugd/4d40e8_24b74632cd6d4b10a8a2de0ee1c300f2.pdf?index=true dropped (no_strong_identity)
+2026-12-20 00:57:20 [INFO]   evidence: captured https://northwestern.cloud-cme.com/course/courseoverview?P=0&amp=&EID=126770 dropped (no_strong_identity)
+2026-12-20 00:57:27 [INFO]   evidence: captured https://www.thewems.com/event-details/famus-course-for-acute-medicine-1-1 dropped (no_strong_identity)
+2026-12-20 00:58:16 [INFO]   evidence: captured https://fya-congress.com/registration/ dropped (no_strong_identity)
+2026-12-20 00:58:22 [INFO]   evidence: captured https://hbpsurgery.org/sub03/registration.html dropped (no_strong_identity)
+2026-12-20 00:58:36 [INFO]   evidence: captured https://gmpocus.com/ dropped (no_strong_identity)
+2026-12-20 00:59:17 [INFO]   evidence: captured https://ecim2027.org/registration/ dropped (no_strong_identity)
+2026-12-20 00:59:21 [INFO]   evidence: captured https://www.apasl2027.org/registration dropped (no_strong_identity)
+2026-12-20 00:59:30 [INFO] HTTP Request: GET https://inovineconferences.com/uploads/media/Brochure_9th-International-Conference-on-Cardiology-and-Cardiovascular-Diseases-2027_Zurich1.pdf "HTTP/1.1 200 OK"
+2026-12-20 00:59:36 [INFO]   evidence: captured https://inovineconferences.com/uploads/media/Brochure_9th-International-Conference-on-Cardiology-and-Cardiovascular-Diseases-2027_Zurich1.pdf dropped (no_strong_identity)
+2026-12-20 00:59:39 [INFO]   evidence: captured https://upenn.cloud-cme.com/course/courseoverview?P=5&EID=102262 dropped (no_strong_identity)
+2026-12-20 00:59:54 [INFO]   evidence: captured https://www.ohacep.org/aws/OACEP/pt/sp/cme_ultrasound dropped (other_shell_in_heading)
+2026-12-20 01:00:34 [INFO]   evidence: captured https://www.bofas.org.uk/clinician/education/course-registration/details/eventid/64/e/bofas-diabetic-foot-principles-course-milton-keynes-2027-19-apr-2027 dropped (no_strong_identity)
+2026-12-20 01:01:06 [INFO]   evidence: captured https://easummit.org.uk/registration dropped (no_strong_identity)
+2026-12-20 01:01:34 [INFO]   evidence: captured https://services.rcsed.ac.uk/events-courses/event-details-rcsed-surgical-safety-summit-operating-as-one-for-safer-healthcare dropped (no_strong_identity)
+2026-12-20 01:01:44 [INFO]   evidence: captured https://cce.geisinger.edu/content/fundamentals-critical-care-medicine-pediatric-april-29-30-2027 dropped (no_strong_identity)
+2026-12-20 01:01:51 [INFO]   evidence: captured https://www.critcaresymposium.co.uk/product/16th-uac-application/ dropped (no_strong_identity)
+2026-12-20 01:01:57 [INFO]   evidence: captured https://www.critcaresymposium.co.uk/product/23rd-accs-application/ dropped (no_strong_identity)
+
+[231/586] 1367: same -> same
+[232/586] 4096: same -> same
+[233/586] 3845: nothing -> nothing
+[234/586] 4622: would_save -> would_save
+[235/586] 4077: would_replace -> would_replace
+[236/586] 3958: nothing -> nothing
+[237/586] 2931: keep_flag -> keep_flag
+[238/586] 4413: nothing -> nothing
+[239/586] 2629: keep_flag -> keep_flag
+[240/586] 3350: would_save -> would_save
+[241/586] 3864: would_save -> would_save
+[242/586] 1768: would_replace -> would_replace
+[243/586] 2562: would_replace -> would_replace
+[244/586] 3846: keep_flag -> keep_flag
+[245/586] 3745: keep_flag -> would_save
+[246/586] 6011: nothing -> nothing
+[247/586] 1700: nothing -> nothing
+[248/586] 4602: keep_flag -> keep_flag
+[249/586] 4432: would_save -> would_save
+[250/586] 6047: would_save -> would_save
+[251/586] 5967: nothing -> nothing
+[252/586] 4568: keep_flag -> keep_flag
+[253/586] 4181: keep_flag -> keep_flag
+[254/586] 3683: nothing -> nothing
+[255/586] 352: would_save -> would_save
+[256/586] 3507: nothing -> nothing
+[257/586] 4079: would_replace -> would_replace
+[258/586] 1344: same -> same
+[259/586] 6100: nothing -> nothing
+[260/586] 4082: keep_flag -> keep_flag
+[261/586] 1929: nothing -> nothing
+[262/586] 6109: nothing -> nothing
+[263/586] 4572: nothing -> nothing
+[264/586] 4390: keep_flag -> keep_flag
+[265/586] 4281: nothing -> nothing
+[266/586] 2924: keep_flag -> keep_flag
+[267/586] 3847: nothing -> nothing
+[268/586] 6000: would_save -> would_save
+[269/586] 1437: same -> same
+[270/586] 1435: same -> same
+[271/586] 6095: same -> same
+[272/586] 1601: same -> same
+[273/586] 3022: same -> same
+[274/586] 2647: keep_flag -> keep_flag
+[275/586] 4693: would_save -> would_save
+[276/586] 3351: same -> keep_flag
+[277/586] 3481: keep_flag -> keep_flag
+[278/586] 1383: same -> same
+[279/586] 4606: nothing -> nothing
+[280/586] 1617: nothing -> nothing
+[281/586] 2893: same -> same
+[282/586] 3848: keep_flag -> keep_flag
+[283/586] 1674: nothing -> nothing
+[284/586] 4386: would_replace -> would_replace
+[285/586] 2934: same -> same
+[286/586] 4633: nothing -> nothing
+[287/586] 3849: nothing -> nothing
+[288/586] 3915: nothing -> nothing
+[289/586] 4433: same -> same
+[290/586] 3746: keep_flag -> keep_flag
+[291/586] 5990: would_save -> would_save
+[292/586] 4570: nothing -> nothing
+[293/586] 3727: nothing -> nothing
+[294/586] 489: nothing -> nothing
+[295/586] 4670: nothing -> nothing
+[296/586] 3735: nothing -> nothing
+[297/586] 3917: nothing -> nothing
+[298/586] 4097: would_replace -> would_replace
+[299/586] 5969: would_save -> would_save
+[300/586] 3130: keep_flag -> keep_flag
+[301/586] 3454: keep_flag -> keep_flag
+[302/586] 3871: would_save -> would_save
+[303/586] 2965: keep_flag -> keep_flag
+[304/586] 3385: keep_flag -> keep_flag
+[305/586] 4671: nothing -> nothing
+[306/586] 2894: same -> same
+[307/586] 6002: would_replace -> would_replace
+[308/586] 2977: keep_flag -> keep_flag
+[309/586] 3919: nothing -> nothing
+[310/586] 4603: would_replace -> would_replace
+[311/586] 4664: nothing -> nothing
+[312/586] 1369: same -> same
+[313/586] 4416: nothing -> nothing
+[314/586] 4623: keep_flag -> keep_flag
+[315/586] 1082: nothing -> nothing
+[316/586] 5970: nothing -> nothing
+[317/586] 4421: same -> same
+[318/586] 3920: would_save -> would_save
+[319/586] 1930: same -> same
+[320/586] 3850: keep_flag -> keep_flag
+[321/586] 395: would_save -> would_save
+[322/586] 2964: keep_flag -> keep_flag
+[323/586] 3352: would_save -> would_save
+[324/586] 3887: nothing -> nothing
+[325/586] 3562: would_replace -> would_replace
+[326/586] 3721: nothing -> nothing
+[327/586] 4672: keep_flag -> keep_flag
+[328/586] 1701: nothing -> nothing
+[329/586] 3508: nothing -> nothing
+[330/586] 4435: would_save -> would_save
+[331/586] 5973: would_save -> would_save
+[332/586] 3733: same -> same
+[333/586] 1353: same -> same
+[334/586] 4295: keep_flag -> keep_flag
+[335/586] 3514: nothing -> nothing
+[336/586] 1655: would_save -> would_save
+[337/586] 4571: nothing -> nothing
+[338/586] 4373: keep_flag -> keep_flag
+[339/586] 1006: nothing -> nothing
+[340/586] 4512: same -> same
+[341/586] 1656: would_save -> would_save
+[342/586] 4605: nothing -> nothing
+[343/586] 4098: nothing -> nothing
+[344/586] 1385: same -> same
+[345/586] 4634: nothing -> nothing
+[346/586] 4694: would_save -> would_save
+[347/586] 3851: keep_flag -> keep_flag
+[348/586] 3853: keep_flag -> keep_flag
+[349/586] 3988: keep_flag -> would_replace
+[350/586] 2361: keep_flag -> keep_flag
+[351/586] 2359: keep_flag -> keep_flag
+[352/586] 3852: keep_flag -> keep_flag
+[353/586] 2900: nothing -> nothing
+[354/586] 1931: nothing -> nothing
+[355/586] 3861: keep_flag -> keep_flag
+[356/586] 3857: keep_flag -> keep_flag
+[357/586] 3860: keep_flag -> keep_flag
+[358/586] 3855: keep_flag -> keep_flag
+[359/586] 4685: nothing -> nothing
+[360/586] 3909: keep_flag -> keep_flag
+[361/586] 4342: nothing -> nothing
+[362/586] 3911: keep_flag -> keep_flag
+[363/586] 3859: keep_flag -> keep_flag
+[364/586] 2367: keep_flag -> keep_flag
+[365/586] 3854: keep_flag -> keep_flag
+[366/586] 4103: keep_flag -> keep_flag
+[367/586] 3856: keep_flag -> keep_flag
+[368/586] 3858: keep_flag -> keep_flag
+[369/586] 2414: keep_flag -> keep_flag
+[370/586] 3862: keep_flag -> keep_flag
+[371/586] 6073: would_save -> would_save
+[372/586] 3863: keep_flag -> keep_flag
+[373/586] 6082: would_save -> would_save
+[374/586] 6028: keep_flag -> keep_flag
+[375/586] 1403: same -> same
+[376/586] 6003: would_replace -> would_replace
+[377/586] 6004: would_replace -> would_replace
+[378/586] 2044: same -> same
+[379/586] 968: same -> same
+[380/586] 3321: same -> keep_flag
+[381/586] 3322: keep_flag -> would_replace
+[382/586] 2046: nothing -> nothing
+[383/586] 4398: keep_flag -> keep_flag
+[384/586] 2589: nothing -> nothing
+[385/586] 4083: keep_flag -> keep_flag
+[386/586] 3690: keep_flag -> keep_flag
+[387/586] 6097: keep_flag -> keep_flag
+[388/586] 3865: nothing -> nothing
+[389/586] 3747: nothing -> nothing
+[390/586] 4270: keep_flag -> keep_flag
+[391/586] 2895: same -> same
+[392/586] 1593: nothing -> nothing
+[393/586] 3658: would_save -> would_save
+[394/586] 4304: same -> same
+[395/586] 6074: keep_flag -> keep_flag
+[396/586] 4636: nothing -> nothing
+[397/586] 4576: nothing -> nothing
+[398/586] 2139: same -> same
+[399/586] 4042: keep_flag -> keep_flag
+[400/586] 4106: same -> same
+[401/586] 4306: keep_flag -> would_save
+[402/586] 6064: keep_flag -> keep_flag
+[403/586] 5983: same -> same
+[404/586] 2983: same -> same
+[405/586] 1703: nothing -> nothing
+[406/586] 2869: keep_flag -> keep_flag
+[407/586] 4391: nothing -> nothing
+[408/586] 3324: keep_flag -> keep_flag
+[409/586] 2032: nothing -> nothing
+[410/586] 2388: keep_flag -> keep_flag
+[411/586] 2963: keep_flag -> keep_flag
+[412/586] 2576: keep_flag -> keep_flag
+[413/586] 4513: keep_flag -> keep_flag
+[414/586] 4607: same -> same
+[415/586] 2978: keep_flag -> keep_flag
+[416/586] 1657: keep_flag -> keep_flag
+[417/586] 6083: keep_flag -> keep_flag
+[418/586] 5974: would_save -> would_save
+[419/586] 3725: same -> same
+[420/586] 4673: would_save -> would_save
+[421/586] 2979: keep_flag -> keep_flag
+[422/586] 6075: keep_flag -> keep_flag
+[423/586] 970: keep_flag -> keep_flag
+[424/586] 3053: keep_flag -> keep_flag
+[425/586] 4020: nothing -> nothing
+[426/586] 4573: would_replace -> would_replace
+[427/586] 3618: keep_flag -> keep_flag
+[428/586] 2935: keep_flag -> keep_flag
+[429/586] 2897: same -> same
+[430/586] 1704: nothing -> nothing
+[431/586] 6026: would_save -> would_save
+[432/586] 3558: nothing -> nothing
+[433/586] 1770: would_save -> would_save
+[434/586] 5975: would_save -> would_save
+[435/586] 5964: keep_flag -> same
+[436/586] 3325: keep_flag -> keep_flag
+[437/586] 1665: same -> same
+[438/586] 5976: nothing -> nothing
+[439/586] 4417: nothing -> nothing
+[440/586] 2641: keep_flag -> keep_flag
+[441/586] 2642: keep_flag -> keep_flag
+[442/586] 3912: keep_flag -> keep_flag
+[443/586] 3913: keep_flag -> keep_flag
+[444/586] 4419: nothing -> nothing
+[445/586] 4255: keep_flag -> keep_flag
+[446/586] 6061: would_save -> would_save
+[447/586] 4577: keep_flag -> would_save
+[448/586] 4420: nothing -> nothing
+[449/586] 4400: keep_flag -> keep_flag
+[450/586] 4401: keep_flag -> keep_flag
+[451/586] 1466: same -> same
+[452/586] 4216: nothing -> nothing2026-12-20 01:02:31 [INFO]   evidence: captured https://ddw.org/register/registration-fees/ dropped (no_strong_identity)
+2026-12-20 01:02:37 [INFO]   evidence: captured https://www.mskcc.org/event/fccs dropped (no_strong_identity)
+2026-12-20 01:03:06 [INFO]   evidence: captured https://www.theliverweek.org/2027/registration/registration_intro.php dropped (no_strong_identity)
+2026-12-20 01:03:12 [INFO]   evidence: captured https://www.challengesinlaparoscopy.it/cil/registration-discounts/ dropped (no_strong_identity)
+2026-12-20 01:03:36 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 01:05:02 [INFO]   evidence: captured https://cce.geisinger.edu/content/fundamentals-critical-care-support-provider-course-september-14-15-2027 dropped (no_strong_identity)
+2026-12-20 01:05:16 [INFO]   evidence: captured https://www.ohacep.org/aws/OACEP/pt/sp/cme_ultrasound dropped (other_shell_in_heading)
+2026-12-20 01:05:18 [INFO]   evidence: captured https://cce.geisinger.edu/content/fundamentals-critical-care-support-obstetrics-september-27-28-2027 dropped (no_strong_identity)
+2026-12-20 01:05:37 [INFO]   evidence: captured https://cce.geisinger.edu/content/fundamentals-critical-care-medicine-pediatric-october-26-27-2027 dropped (no_strong_identity)
+2026-12-20 01:06:28 [INFO]   evidence: captured https://wfns2027bali.org/registration dropped (no_strong_identity)
+
+[453/586] 1705: nothing -> nothing
+[454/586] 4351: same -> same
+[455/586] 4652: nothing -> nothing
+[456/586] 5996: same -> keep_flag
+[457/586] 4575: would_replace -> would_replace
+[458/586] 3866: keep_flag -> keep_flag
+[459/586] 3748: nothing -> nothing
+[460/586] 2033: nothing -> nothing
+[461/586] 3867: keep_flag -> keep_flag
+[462/586] 2563: nothing -> nothing
+[463/586] 2984: same -> same
+[464/586] 4422: nothing -> nothing
+[465/586] 3868: nothing -> nothing
+[466/586] 6027: nothing -> nothing
+[467/586] 2140: nothing -> nothing
+[468/586] 3031: keep_flag -> keep_flag
+[469/586] 3497: keep_flag -> keep_flag
+[470/586] 2962: keep_flag -> keep_flag
+[471/586] 6110: keep_flag -> would_save
+[472/586] 3869: nothing -> nothing
+[473/586] 3326: nothing -> nothing
+[474/586] 1619: same -> same
+[475/586] 3353: nothing -> nothing
+[476/586] 2093: same -> same
+[477/586] 1467: same -> same
+[478/586] 4271: keep_flag -> keep_flag
+[479/586] 6005: keep_flag -> keep_flag
+[480/586] 3044: same -> same
+[481/586] 4674: keep_flag -> keep_flag
+[482/586] 4639: nothing -> nothing
+[483/586] 1706: nothing -> nothing
+[484/586] 3870: nothing -> nothing
+[485/586] 6066: keep_flag -> keep_flag
+[486/586] 3989: nothing -> nothing
+[487/586] 3354: keep_flag -> keep_flag
+[488/586] 2920: nothing -> nothing
+[489/586] 2899: same -> same
+[490/586] 1934: nothing -> nothing
+[491/586] 3916: keep_flag -> keep_flag
+[492/586] 3914: keep_flag -> keep_flag
+[493/586] 4245: keep_flag -> keep_flag
+[494/586] 4437: would_save -> would_save
+[495/586] 5977: would_save -> would_save
+[496/586] 6067: keep_flag -> keep_flag
+[497/586] 4675: nothing -> nothing
+[498/586] 3872: nothing -> nothing
+[499/586] 3561: nothing -> would_remove
+[500/586] 3873: nothing -> nothing
+[501/586] 3749: nothing -> nothing
+[502/586] 3058: same -> same
+[503/586] 1707: nothing -> nothing
+[504/586] 5978: would_save -> would_save
+[505/586] 4323: nothing -> nothing
+[506/586] 3026: nothing -> would_remove
+[507/586] 3327: same -> keep_flag
+[508/586] 3563: would_replace -> would_replace
+[509/586] 3693: nothing -> would_remove
+[510/586] 3564: would_replace -> would_replace
+[511/586] 3565: would_replace -> would_replace
+[512/586] 3874: nothing -> nothing
+[513/586] 3918: keep_flag -> keep_flag
+[514/586] 3921: keep_flag -> keep_flag
+[515/586] 2034: nothing -> nothing
+[516/586] 4676: nothing -> nothing
+[517/586] 4115: nothing -> nothing
+[518/586] 4677: nothing -> nothing
+[519/586] 3875: nothing -> nothing
+[520/586] 3750: nothing -> nothing
+[521/586] 1708: nothing -> nothing
+[522/586] 4678: nothing -> nothing
+[523/586] 3876: keep_flag -> keep_flag
+[524/586] 4679: nothing -> nothing
+[525/586] 4203: nothing -> nothing
+[526/586] 4202: nothing -> nothing
+[527/586] 1709: nothing -> nothing
+[528/586] 3877: nothing -> nothing
+[529/586] 6069: nothing -> nothing
+[530/586] 5979: would_save -> would_save
+[531/586] 3207: nothing -> would_remove
+[532/586] 4680: keep_flag -> keep_flag
+[533/586] 4325: nothing -> nothing
+[534/586] 4438: would_save -> would_save
+[535/586] 4324: nothing -> nothing
+[536/586] 6070: nothing -> nothing
+[537/586] 3878: nothing -> nothing
+[538/586] 3751: nothing -> nothing
+[539/586] 3922: nothing -> nothing
+[540/586] 3923: keep_flag -> keep_flag
+[541/586] 1360: same -> same
+[542/586] 1712: nothing -> nothing
+[543/586] 3328: same -> keep_flag
+[544/586] 2980: keep_flag -> keep_flag
+[545/586] 4681: keep_flag -> keep_flag
+[546/586] 3879: keep_flag -> keep_flag
+[547/586] 3083: nothing -> would_remove
+[548/586] 4423: nothing -> nothing
+[549/586] 3880: keep_flag -> keep_flag
+[550/586] 1371: same -> same
+[551/586] 3881: nothing -> nothing
+[552/586] 1377: same -> same
+[553/586] 3925: keep_flag -> keep_flag
+[554/586] 1629: keep_flag -> keep_flag
+[555/586] 3924: keep_flag -> keep_flag
+[556/586] 3903: nothing -> nothing
+[557/586] 1713: nothing -> nothing
+[558/586] 5980: keep_flag -> keep_flag
+[559/586] 2564: nothing -> nothing
+[560/586] 4682: keep_flag -> keep_flag
+[561/586] 6072: nothing -> nothing
+[562/586] 3724: same -> keep_flag
+[563/586] 1399: same -> same
+[564/586] 2981: nothing -> would_remove
+[565/586] 3882: keep_flag -> keep_flag
+[566/586] 4424: nothing -> nothing
+[567/586] 3883: nothing -> nothing
+[568/586] 3082: would_replace -> would_replace
+[569/586] 3926: nothing -> nothing
+[570/586] 3928: keep_flag -> keep_flag
+[571/586] 3990: keep_flag -> keep_flag
+[572/586] 1714: nothing -> nothing
+[573/586] 5981: would_save -> would_save
+[574/586] 3884: nothing -> nothing
+[575/586] 3752: nothing -> nothing
+[576/586] 4439: would_save -> would_save
+[577/586] 3329: nothing -> nothing
+[578/586] 3095: would_replace -> would_replace
+[579/586] 3885: keep_flag -> keep_flag
+[580/586] 1715: nothing -> nothing
+[581/586] 2565: nothing -> nothing
+[582/586] 2566: nothing -> nothing
+[583/586] 2921: nothing -> nothing
+[584/586] 2567: nothing -> nothing
+[585/586] 2922: nothing -> nothing
+[586/586] 3076: nothing -> nothing
+# Haiku pricing dry run 2026-12-20 (nothing saved)
+
+Candidates: 586 ({'failing': 34, 'copied': 51, 'problem': 501}); read 586; cost $11.98; stopped: regate of reports/haiku_pricing/2026-12-19_wide/results.jsonl (no new Haiku calls; cost = the original run's)
+
+| decision | events | meaning |
+|---|---|---|
+| nothing | 182 | Haiku found no price: stored prices stay (never deleted) |
+| keep_flag | 180 | stored prices stay; the event is flagged for a person |
+| same | 114 | Haiku's proven prices equal the stored amounts: nothing to change |
+| would_save | 51 | new prices on an event with none stored |
+| would_replace | 37 | a different, fuller proven set replaces the stored prices |
+| would_remove | 22 | Haiku found no ticket price and none of the stored amounts is on the event's own page: the stored (copied / wrong) prices would be taken off (kept in quarantine, restorable) |
+
+| first reason | keep_flag | nothing | same | would_remove | would_replace | would_save |
+|---|---|---|---|---|---|---|
+| failing | 12 | 7 | 6 | 7 | 2 | 0 |
+| copied | 8 | 4 | 32 | 7 | 0 | 0 |
+| problem | 160 | 171 | 76 | 8 | 35 | 51 |
+
+Average cost per event: {'browse': 0.02045}; projected for all 586 candidates: $11.98
+
+- 3717 [RCGP] Yorkshire IMG Social Dinner (2027-01-15): keep_flag 1 price(s) not proven on their page
+  stored [['Member', 0.0, 'GBP'], ['Non-Member', 25.0, 'GBP']]
+- 3200 [BOA] INTENSIVE COURSE IN BASIC SCIENCE IN ORTHOPAEDICS (2027-01-17): keep_flag haiku says the list may be incomplete
+  stored [['BOA Future Leaders Programme window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag("consent", "default", { ad_personalization: "denied", ad_storage: "denied", ', 3450.0, 'GBP']]
+- 1699 [RCR] FRCR Part 1 (Radiology) Physics Exam Preparation Course (January 2027) (2027-01-19): would_replace 
+  stored [['RCR members-', 235.0, 'GBP'], ['RCR LMIC members-', 60.0, 'GBP'], ['Non-members -', 295.0, 'GBP'], ['Registration fees\nRCR members', 235.0, 'GBP'], ['RCR LMIC members', 60.0, 'GBP'], ['Non-members', 295.0, 'GBP']]
+  haiku  [['Registration fees · RCR members', 235.0, 'GBP'], ['Registration fees · RCR LMIC members', 60.0, 'GBP'], ['Registration fees · Non-members', 295.0, 'GBP']]
+- 4037 [ACEP] 2027 Oncologic Emergency Medicine Conference (2027-02-05): keep_flag 11 price(s) not proven on their page
+  stored [['Price', 500.0, 'USD']]

@@ -1,0 +1,139 @@
+name: Haiku pricing weekly
+
+# Rai 19 Dec 2026: the free scrape stays daily; Haiku looks at the events it could not price properly once a week
+# (Sunday), capped at $5 a week. Lives ONLY on the test branch claude/haiku-in-pricing (never merged without Rai's go).
+# DRY RUN: reads the database, asks Claude Haiku 5.5, re-checks every price (quote on its page, live fee rules, live data
+# contract) and commits the results file back to this branch. Nothing is written to MedConf; there is no save step.
+# A schedule only fires on the default branch, so the Sunday line does nothing until this is merged.
+# GO-LIVE (Rai, 20 Dec 2026): on main the Sunday run SAVES only when the repository variable HAIKU_PRICING_APPLY is
+# 'rai-approved' (set from Rai's Mac after Rai's typed go; delete it to stop saving). Without it the Sunday run is a free
+# preview of its list ($0). Saving run: $4.50 safety stop (the $5 weekly cap), every write through database.py (data
+# contract, quarantine copies, the mass-change brake), results kept as a 90-day run download (never committed to main).
+on:
+  schedule:
+    - cron: '23 6 * * 0'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'weekly = the Sunday run now (saves only when HAIKU_PRICING_APPLY is set); list = free preview'
+        default: list
+        type: choice
+        options: [list, weekly]
+  push:
+    branches: [claude/haiku-in-pricing]
+    paths:
+      - medconf-scraper/tools/haiku_pricing/RUN
+
+concurrency:
+  group: haiku-pricing-weekly
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  haiku:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+
+      - name: Install
+        working-directory: medconf-scraper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Haiku pricing weekly (Sunday list from the nightly results)
+        if: github.event_name != 'push'
+        working-directory: medconf-scraper
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.CLAUDE_API_KEY }}
+          KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
+          HAIKU_PRICING_STOP_AT_USD: '4.50'
+          HAIKU_PRICING_APPLY: ${{ vars.HAIKU_PRICING_APPLY }}
+          DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
+          QUARANTINE_DAYS: '90'
+          QUARANTINE_RUN_ID: haiku-pricing-${{ github.run_id }}
+          # earlier test answers with nothing to save (same / nothing / held) count as already checked on the first run
+          REUSE: reports/haiku_pricing/2026-12-20_regate_run50560390208/results.jsonl,reports/haiku_pricing/2026-12-20_regate_run50614897936/results.jsonl
+        run: |
+          WHAT="${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'weekly' }}"
+          OUT=reports/haiku_pricing/$(date -u +%Y-%m-%d)_${WHAT}_run${{ github.run_id }}
+          mkdir -p $OUT
+          if [ "$WHAT" = "weekly" ] && [ "$HAIKU_PRICING_APPLY" = "rai-approved" ]; then
+            echo "SAVING run, safety stop \$${HAIKU_PRICING_STOP_AT_USD}"
+            timeout 340m python -m tools.haiku_pricing_run --out $OUT --apply --memo-from "$REUSE" 2>&1 | tee $OUT/log.txt
+          else
+            echo "free preview of the Sunday list (saving is not switched on, or list mode)"
+            python -m tools.haiku_pricing_run --out $OUT --list-only --memo-from "$REUSE" 2>&1 | tee $OUT/log.txt
+          fi
+
+      - name: Haiku pricing (dry run on the test branch, RUN file)
+        if: github.event_name == 'push'
+        working-directory: medconf-scraper
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.CLAUDE_API_KEY }}
+          KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
+          HAIKU_PRICING_STOP_AT_USD: '12.00'   # Rai 19 Dec 19:39: the dry run may go past the $5 weekly cap
+        run: |
+          MODE=$(head -1 tools/haiku_pricing/RUN | tr -dc 'a-z')
+          ARG=$(sed -n 2p tools/haiku_pricing/RUN | tr -dc '0-9,')
+          # one folder per run (never shared with another run, so two runs can never clash over the same files)
+          OUT=reports/haiku_pricing/$(date -u +%Y-%m-%d)_${MODE}_run${{ github.run_id }}
+          mkdir -p $OUT
+          EXTRA=""
+          if [ "$MODE" = "sample" ]; then EXTRA="--per-reason ${ARG%%,*} --per-source ${ARG##*,}"; fi
+          if [ "$MODE" = "ids" ]; then
+            EXTRA="--ids $ARG"
+            STOP=$(sed -n 3p tools/haiku_pricing/RUN | tr -dc '0-9.')   # optional safety stop for this run (dollars)
+            if [ -n "$STOP" ]; then export HAIKU_PRICING_STOP_AT_USD=$STOP; fi
+          fi
+          echo "safety stop: \$${HAIKU_PRICING_STOP_AT_USD}"
+          if [ "$MODE" = "wide" ]; then EXTRA="--per-reason ${ARG%%,*} --per-source ${ARG##*,} --full-sources $(sed -n 3p tools/haiku_pricing/RUN | tr -dc '0-9,')"; fi
+          # list: free preview of the Sunday list from the nightly results (line 3 = earlier results files to count as checked)
+          if [ "$MODE" = "list" ]; then
+            MEMO=$(sed -n 3p tools/haiku_pricing/RUN | tr -dc 'A-Za-z0-9_./,-')
+            EXTRA="--list-only"; if [ -n "$MEMO" ]; then EXTRA="$EXTRA --memo-from $MEMO"; fi
+          fi
+          if [ "$MODE" = "regate" ]; then EXTRA="--regate $(sed -n 3p tools/haiku_pricing/RUN | tr -dc 'A-Za-z0-9_./-')"; fi
+          timeout 340m python -m tools.haiku_pricing_run --out $OUT $EXTRA 2>&1 | tee $OUT/log.txt
+
+      - name: Commit results to this branch
+        if: always() && github.event_name == 'push'     # never commits to main (a push to main redeploys the site)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          find medconf-scraper/reports/haiku_pricing -type f -exec sed -i -E 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' {} + 2>/dev/null || true
+          git add medconf-scraper/reports/haiku_pricing
+          git commit -m "Haiku pricing dry run: results (run ${{ github.run_id }})" || exit 0
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -q origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }}; then
+              echo "results pushed"; exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          echo "::error::results could NOT be pushed to the branch - they are in the run's artifact"; exit 1
+
+      - name: Keep results as a run artifact too
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: haiku-pricing-results-${{ github.run_id }}
+          path: medconf-scraper/reports/haiku_pricing/*_run${{ github.run_id }}/
+          retention-days: ${{ github.event_name == 'push' && 30 || 90 }}
+          if-no-files-found: error

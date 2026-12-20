@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-19",
+ "candidates": 1410,
+ "candidates_by_reason": {
+  "failing": 125,
+  "copied": 273,
+  "problem": 521,
+  "unpriced": 491
+ },
+ "candidates_by_mode": {
+  "browse": 697,
+  "mapped_first": 713
+ },
+ "read": 100,
+ "decisions": {
+  "keep_flag": 41,
+  "nothing": 41,
+  "same": 11,
+  "would_replace": 2,
+  "free_read_complete": 4,
+  "would_save": 1
+ },
+ "decisions_by_reason": {
+  "failing": {
+   "keep_flag": 15,
+   "nothing": 7,
+   "same": 2,
+   "would_replace": 1
+  },
+  "copied": {
+   "keep_flag": 10,
+   "free_read_complete": 4,
+   "same": 6,
+   "nothing": 5
+  },
+  "problem": {
+   "keep_flag": 11,
+   "nothing": 10,
+   "would_replace": 1,
+   "same": 3
+  },
+  "unpriced": {
+   "nothing": 19,
+   "keep_flag": 5,
+   "would_save": 1
+  }
+ },
+ "usd": 1.3701,
+ "calls": 176,
+ "tokens_in": 5344236,
+ "tokens_out": 140415,
+ "searches": 21,
+ "fetches": 176,
+ "avg_usd_by_mode": {
+  "browse": 0.01067,
+  "mapped_first": 0.01954
+ },
+ "projected_usd_all_candidates": 21.37,
+ "stopped": ""
+}
