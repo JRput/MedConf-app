@@ -57,7 +57,12 @@ jobs:
           mkdir -p $OUT
           EXTRA=""
           if [ "$MODE" = "sample" ]; then EXTRA="--per-reason ${ARG%%,*} --per-source ${ARG##*,}"; fi
-          if [ "$MODE" = "ids" ]; then EXTRA="--ids $ARG"; fi
+          if [ "$MODE" = "ids" ]; then
+            EXTRA="--ids $ARG"
+            STOP=$(sed -n 3p tools/haiku_pricing/RUN | tr -dc '0-9.')   # optional safety stop for this run (dollars)
+            if [ -n "$STOP" ]; then export HAIKU_PRICING_STOP_AT_USD=$STOP; fi
+          fi
+          echo "safety stop: \$${HAIKU_PRICING_STOP_AT_USD}"
           if [ "$MODE" = "wide" ]; then EXTRA="--per-reason ${ARG%%,*} --per-source ${ARG##*,} --full-sources $(sed -n 3p tools/haiku_pricing/RUN | tr -dc '0-9,')"; fi
           if [ "$MODE" = "regate" ]; then EXTRA="--regate $(sed -n 3p tools/haiku_pricing/RUN | tr -dc 'A-Za-z0-9_./-')"; fi
           timeout 340m python -m tools.haiku_pricing_run --out $OUT $EXTRA 2>&1 | tee $OUT/log.txt

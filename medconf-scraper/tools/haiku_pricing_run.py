@@ -220,8 +220,9 @@ def main() -> int:
     sb = _sb()
     cands = hp.select_candidates(sb, sources=[int(x) for x in a.sources.split(",") if x.strip()] or None)
     if a.ids:
-        want = {int(x) for x in a.ids.split(",") if x.strip()}
-        cands = [c for c in cands if c["id"] in want]
+        order = [int(x) for x in a.ids.split(",") if x.strip()]
+        pos = {i: n for n, i in enumerate(order)}
+        cands = sorted((c for c in cands if c["id"] in pos), key=lambda c: pos[c["id"]])   # read in the given order
     full = {int(x) for x in a.full_sources.split(",") if x.strip()}
     pick = [c for c in cands if c["source_id"] in full] + _sample([c for c in cands if c["source_id"] not in full],
                                                                   a.per_reason, a.per_source)
