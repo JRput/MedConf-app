@@ -5,12 +5,16 @@ Haiku 5.5, re-checks every price, and writes a results file. Nothing is saved to
   python -m tools.haiku_pricing_run --per-reason 30 --per-source 4 --out ...             # a spread sample
   python -m tools.haiku_pricing_run --ids 3020,4181 --out ...                            # given events only
 
-Saving (database.replace_pricing_tiers with the gate's evidence) is the go-live step and is not built on this branch.
+  python -m tools.haiku_pricing_run --memo-from <earlier results.jsonl> --out ...     # skip events already answered
+
+Saving (--apply: database.replace_pricing_tiers with the gate's evidence, plus the haiku_pricing_checks record) is the
+go-live step: it is switched off and refuses to run unless HAIKU_PRICING_APPLY=rai-approved.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import os
 import sys
 import time
@@ -41,6 +45,48 @@ def _sample(cands, per_reason: int, per_source: int):
         by_src[(r, c["source_id"])] += 1
         out.append(c)
     return out
+
+
+PROJECTED_USD = {"browse": 0.022, "mapped_first": 0.012}   # 19 Dec runs: average cost per event by first step
+
+
+def _write_list(cands, skipped, out) -> int:
+    """The Sunday list without any Haiku call (database reads only): counts by reason, source and mode, projected cost."""
+    by_reason = Counter(c["reasons"][0] for c in cands)
+    by_source = Counter(f"{c['source_id']} {c.get('society') or ''}".strip() for c in cands)
+    usd = sum(PROJECTED_USD[c["mode"]] for c in cands)
+    lines = [f"# Sunday list preview ({time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}), nothing read, $0", "",
+             f"- would read: {len(cands)} events (projected ${usd:.2f}; weekly cap $5, so about "
+             f"{max(1, -(-usd // 4.5)):.0f} Sunday(s) to clear)",
+             f"- left out, already checked and page unchanged: {len(skipped)}", "",
+             "| first reason | events |", "|---|---|", *[f"| {k} | {v} |" for k, v in by_reason.most_common()], "",
+             "| source | events |", "|---|---|", *[f"| {k} | {v} |" for k, v in by_source.most_common()]]
+    open(os.path.join(out, "SUNDAY_LIST.md"), "w").write("\n".join(lines) + "\n")
+    with open(os.path.join(out, "sunday_list.jsonl"), "w") as fh:
+        for c in cands:
+            fh.write(json.dumps({k: c.get(k) for k in ("id", "source_id", "society", "conference_name", "start_date",
+                                                       "reasons", "mode")}) + "\n")
+    print("\n".join(lines[:5]))
+    return 0
+
+
+REUSE_DECISIONS = ("same", "nothing", "keep_flag")   # earlier answers that need no save: not read again while unchanged
+
+
+def _memo_from(paths: str) -> dict:
+    """Earlier results files -> {id: memo row}: the events they answered without a change to save. The check date is the
+    run folder's date (YYYY-MM-DD at the start of its name) when it has one."""
+    memo = {}
+    for p in [x.strip() for x in paths.split(",") if x.strip()]:
+        m = re.match(r"(\d{4}-\d{2}-\d{2})", os.path.basename(os.path.dirname(os.path.abspath(p))))
+        day = m.group(1) if m else time.strftime("%Y-%m-%d")
+        for line in open(p):
+            r = json.loads(line)
+            if r.get("decision") in REUSE_DECISIONS:
+                steps = r.get("steps") or [{}]
+                memo[int(r["id"])] = {"conference_id": int(r["id"]), "checked_on": day, "page_hash": None,
+                                      "decision": r["decision"], "haiku_status": steps[-1].get("status"), "from": p}
+    return memo
 
 
 def run_event(client, ev, budget, browser, titles) -> dict:
@@ -208,7 +254,12 @@ def main() -> int:
     ap.add_argument("--per-source", type=int, default=0)
     ap.add_argument("--full-sources", default="", help="every candidate of these sources is read (the sample covers the rest)")
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--list-only", action="store_true",
+                    help="free preview: write the Sunday list (who would be read, why, projected cost) and stop")
     ap.add_argument("--regate", default="", help="an earlier results.jsonl: re-run only the save gate (free)")
+    ap.add_argument("--memo-from", default="",
+                    help="earlier results.jsonl files (comma-separated): their events count as already checked (answers "
+                         "that need no save: same / nothing / held); with --apply they are written to the record too")
     a = ap.parse_args()
     from extractors import haiku_pricing as _hp
     if a.apply and not _hp.apply_allowed():
@@ -223,11 +274,21 @@ def main() -> int:
     import anthropic
     from extractors import haiku_pricing as hp
     sb = _sb()
-    cands = hp.select_candidates(sb, sources=[int(x) for x in a.sources.split(",") if x.strip()] or None)
+    memo = hp.load_memo(sb) if not a.ids else {}
+    earlier = _memo_from(a.memo_from) if a.memo_from and not a.ids else {}
+    memo.update({k: v for k, v in earlier.items() if k not in memo})
+    skipped = {}
+    cands = hp.select_candidates(sb, sources=[int(x) for x in a.sources.split(",") if x.strip()] or None,
+                                 ids=[int(x) for x in a.ids.split(",") if x.strip()] or None, memo=memo, skipped=skipped)
     if a.ids:
         order = [int(x) for x in a.ids.split(",") if x.strip()]
         pos = {i: n for n, i in enumerate(order)}
-        cands = sorted((c for c in cands if c["id"] in pos), key=lambda c: pos[c["id"]])   # read in the given order
+        cands = sorted(cands, key=lambda c: pos[c["id"]])   # read in the given order
+    if skipped:
+        print(f"left out {len(skipped)} events Haiku already checked (page unchanged)")
+        json.dump(skipped, open(os.path.join(a.out, "skipped_already_checked.json"), "w"), indent=0)
+    if a.list_only:
+        return _write_list(cands, skipped, a.out)
     full = {int(x) for x in a.full_sources.split(",") if x.strip()}
     pick = [c for c in cands if c["source_id"] in full] + _sample([c for c in cands if c["source_id"] not in full],
                                                                   a.per_reason, a.per_source)
@@ -238,6 +299,7 @@ def main() -> int:
     client = anthropic.Anthropic()
     budget, browser = hp.Budget(), hp.Browser()
     recs, stopped = [], ""
+    run_id = os.environ.get("GITHUB_RUN_ID") or time.strftime("local-%Y%m%d%H%M")
     brake_src, rec_brake = None, []
     if a.apply:
         pick.sort(key=lambda c: c["source_id"])         # one brake session per source
@@ -269,6 +331,8 @@ def main() -> int:
                     rec["saved"] = hp.save(ev, g)
                 except Exception as e:  # noqa: BLE001 - a failed write is reported, never retried blindly
                     rec["saved"] = {"error": f"{type(e).__name__}: {str(e)[:200]}"}
+            if a.apply and rec.get("decision") not in (None, "error"):
+                rec["memo"] = hp.record_check(sb, ev, rec, run_id)
             seen = rec.pop("_seen", None)
             if seen:
                 pc.write(json.dumps({"id": rec["id"], "pages": seen}) + "\n")
@@ -280,6 +344,14 @@ def main() -> int:
     if a.apply and brake_src is not None:
         import database
         rec_brake.append(database.brake_end())
+    if a.apply and earlier:
+        # the reused earlier answers become part of the record (with tonight's page hash), so next week skips them too
+        live = {c["id"]: c for c in hp._rows(sb.table("conferences").select("id,source_id,detail_hash")
+                                              .eq("archived", False))}
+        n = sum(hp.record_check(sb, live[i], {"decision": m["decision"], "steps": [{"status": m.get("haiku_status")}]},
+                                f"reused:{m.get('from', '')}")
+                for i, m in earlier.items() if i in live and i not in {r["id"] for r in recs})
+        print(f"recorded {n} reused earlier answers")
     if rec_brake:
         json.dump(rec_brake, open(os.path.join(a.out, "brake.json"), "w"), indent=1, default=str)
     browser.close()

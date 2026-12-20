@@ -1,5 +1,6 @@
 """Haiku pricing step (extractors/haiku_pricing.py): cost stop, Haiku calls (fake client), save gate (with the live fee
 rules and data contract), candidate picking (fake database). No network, no real Haiku."""
+import json
 from datetime import date
 from types import SimpleNamespace as NS
 
@@ -252,15 +253,19 @@ class FakeSB:
         return FakeQ(self.tables.get(name, []))
 
 
-def test_select_candidates_reasons_modes_and_order():
+def _cand_sb(extra_flags=(), memo=None):
     confs = [
         {"id": 1, "source_id": 1, "conference_name": "A course", "start_date": "2027-01-01", "archived": False},   # problem
-        {"id": 2, "source_id": 500, "conference_name": "B day", "start_date": "2027-02-01", "archived": False},    # unpriced
+        {"id": 2, "source_id": 500, "conference_name": "B day", "start_date": "2027-02-01", "archived": False,
+         "detail_hash": "h2"},                                                                                      # unproven
         {"id": 3, "source_id": 500, "conference_name": "C day", "start_date": "2027-01-15", "archived": False},    # flagged
         {"id": 4, "source_id": 500, "conference_name": "D day", "start_date": "2027-03-01", "archived": False},    # dinner row
         {"id": 5, "source_id": 18, "conference_name": "E", "start_date": "2027-03-01", "archived": False},        # no-price source
         {"id": 6, "source_id": 500, "conference_name": "Old", "start_date": "2020-01-01", "archived": False},     # past
         {"id": 7, "source_id": 500, "conference_name": "F day", "start_date": "2027-03-02", "archived": False},   # fine
+        {"id": 11, "source_id": 500, "conference_name": "G day", "start_date": "2027-03-03", "archived": False},  # failing
+        {"id": 12, "source_id": 500, "conference_name": "H day", "start_date": "2027-03-04", "archived": False},  # no price, no flag
+        {"id": 13, "source_id": 500, "conference_name": "I day", "start_date": "2027-03-05", "archived": False},  # old flag
     ]
     for i in (8, 9, 10):        # one fee table on three differently named events: copied
         confs.append({"id": i, "source_id": 600, "conference_name": f"Event {i}", "start_date": "2027-05-01",
@@ -272,16 +277,112 @@ def test_select_candidates_reasons_modes_and_order():
     for i in (8, 9, 10):
         tiers += [{"conference_id": i, "tier_label": "Member", "price_gbp": 200, "currency": "EUR"},
                   {"conference_id": i, "tier_label": "Non-member", "price_gbp": 300, "currency": "EUR"}]
-    sb = FakeSB({"scraper_sources": [{"id": s, "active": True, "society": f"S{s}"} for s in (1, 18, 500, 600)],
-                 "conferences": confs, "pricing_tiers": tiers,
-                 "event_flags": [{"conference_id": 3, "society": None, "fields": ["pricing"], "status": "open"},
-                                 {"conference_id": 7, "society": None, "fields": ["venue"], "status": "open"}]})
-    out = hp.select_candidates(sb, today=date(2026, 12, 20))
+    flags = [{"conference_id": 2, "field": "pricing_tiers", "reason_code": "pricing_unproven",
+              "first_flagged_on": "2026-12-19", "last_flagged_on": "2026-12-19"},
+             {"conference_id": 11, "field": "pricing_tiers", "reason_code": "stored_tiers_kept_unconfirmed",
+              "first_flagged_on": "2026-12-10", "last_flagged_on": "2026-12-19"},
+             {"conference_id": 13, "field": "pricing_tiers", "reason_code": "pricing_unproven",
+              "first_flagged_on": "2026-12-01", "last_flagged_on": "2026-12-05"},       # closed out: not raised this week
+             {"conference_id": 7, "field": "pricing_tiers", "reason_code": "haiku_unproven",
+              "first_flagged_on": "2026-12-13", "last_flagged_on": "2026-12-13"},       # Haiku's own flag: no new signal
+             *extra_flags]
+    return FakeSB({"scraper_sources": [{"id": s, "active": True, "society": f"S{s}"} for s in (1, 18, 500, 600)],
+                   "conferences": confs, "pricing_tiers": tiers, "contract_flags": flags,
+                   "event_flags": [{"conference_id": 3, "society": None, "fields": ["pricing"], "status": "open",
+                                    "created_at": "2026-12-18T10:00:00"},
+                                   {"conference_id": 7, "society": None, "fields": ["venue"], "status": "open"}],
+                   "haiku_pricing_checks": memo or []})
+
+
+def test_select_candidates_comes_from_the_nightly_results():
+    out = hp.select_candidates(_cand_sb(), today=date(2026, 12, 20))
     got = {c["id"]: (c["reasons"], c["mode"]) for c in out}
-    assert got == {3: (["flagged"], "browse"), 4: (["non_ticket"], "mapped_first"),
+    assert got == {3: (["flagged"], "browse"), 11: (["failing"], "browse"), 2: (["unproven"], "mapped_first"),
+                   4: (["non_ticket"], "mapped_first"),
                    8: (["copied"], "mapped_first"), 9: (["copied"], "mapped_first"), 10: (["copied"], "mapped_first"),
-                   1: (["problem"], "browse"), 2: (["unpriced"], "mapped_first")}
-    assert [c["id"] for c in out][:2] == [3, 4]
+                   1: (["problem"], "browse")}
+    assert [c["id"] for c in out][:3] == [3, 11, 2]
+    # a stored-state "no price" alone (12) no longer puts an event on the list: only the nightly read's flag does
+
+
+def test_no_price_source_only_when_an_admin_flags_it():
+    sb = _cand_sb(extra_flags=[{"conference_id": 5, "field": "pricing_tiers", "reason_code": "pricing_unproven",
+                                "first_flagged_on": "2026-12-19", "last_flagged_on": "2026-12-19"}])
+    assert 5 not in {c["id"] for c in hp.select_candidates(sb, today=date(2026, 12, 20))}
+    sb.tables["event_flags"].append({"conference_id": 5, "society": None, "fields": ["pricing"], "status": "open",
+                                     "created_at": "2026-12-19T09:00:00"})
+    assert 5 in {c["id"] for c in hp.select_candidates(sb, today=date(2026, 12, 20))}
+
+
+def test_already_checked_and_page_unchanged_is_left_out():
+    memo = {2: {"conference_id": 2, "checked_on": "2026-12-13", "page_hash": "h2", "decision": "nothing"},
+            1: {"conference_id": 1, "checked_on": "2026-12-13", "page_hash": None, "decision": "same"},
+            3: {"conference_id": 3, "checked_on": "2026-12-13", "page_hash": None, "decision": "keep_flag"}}
+    skipped = {}
+    out = hp.select_candidates(_cand_sb(), today=date(2026, 12, 20), memo=memo, skipped=skipped)
+    ids = {c["id"] for c in out}
+    assert 2 not in ids and 1 not in ids and set(skipped) == {1, 2}
+    assert 3 in ids          # flagged by an admin AFTER Haiku's check: read again
+    # the nightly page read changed since the check: read again
+    memo[2]["page_hash"] = "older"
+    assert 2 in {c["id"] for c in hp.select_candidates(_cand_sb(), today=date(2026, 12, 20), memo=memo)}
+    # an 8-week-old check is renewed even on an unchanged page
+    memo[1]["checked_on"] = "2026-10-01"
+    assert 1 in {c["id"] for c in hp.select_candidates(_cand_sb(), today=date(2026, 12, 20), memo=memo)}
+
+
+def test_hand_picked_ids_are_read_whatever_the_signals_and_memo():
+    memo = {2: {"conference_id": 2, "checked_on": "2026-12-19", "page_hash": "h2", "decision": "nothing"}}
+    out = hp.select_candidates(_cand_sb(), today=date(2026, 12, 20), ids=[2, 12, 6], memo=memo)
+    assert {c["id"]: c["reasons"] for c in out} == {2: ["unproven"], 12: ["asked"]}     # 6 is past: never
+
+
+def test_load_memo_without_the_table_remembers_nothing():
+    class NoTable(FakeSB):
+        def table(self, name):
+            if name == hp.MEMO_TABLE:
+                raise RuntimeError("relation does not exist")
+            return super().table(name)
+    assert hp.load_memo(NoTable({})) == {}
+    rows = [{"conference_id": 9, "checked_on": "2026-12-20", "page_hash": "x", "decision": "same", "haiku_status": "prices"}]
+    assert hp.load_memo(FakeSB({hp.MEMO_TABLE: rows}))[9]["decision"] == "same"
+
+
+def test_record_check_writes_the_page_hash_and_answer():
+    calls = []
+
+    class Up:
+        def upsert(self, row, on_conflict=None):
+            calls.append((row, on_conflict))
+            return self
+
+        def execute(self):
+            return NS(data=[])
+
+    class SB:
+        def table(self, name):
+            assert name == hp.MEMO_TABLE
+            return Up()
+    ev = {"id": 2, "source_id": 500, "detail_hash": "h2"}
+    rec = {"decision": "nothing", "usd": 0.0123, "steps": [{"status": "none_published"}]}
+    assert hp.record_check(SB(), ev, rec, "50560390208", today=date(2026, 12, 20))
+    row, key = calls[0]
+    assert key == "conference_id" and row["page_hash"] == "h2" and row["haiku_status"] == "none_published"
+    assert row["checked_on"] == "2026-12-20" and row["decision"] == "nothing"
+
+
+def test_memo_from_earlier_results_keeps_only_answers_with_nothing_to_save(tmp_path):
+    from tools import haiku_pricing_run as run
+    d = tmp_path / "2026-12-19_wide_run1"
+    d.mkdir()
+    f = d / "results.jsonl"
+    f.write_text("\n".join(json.dumps(r) for r in (
+        {"id": 1, "decision": "same", "steps": [{"status": "prices"}]},
+        {"id": 2, "decision": "would_save", "steps": [{"status": "prices"}]},
+        {"id": 3, "decision": "nothing", "steps": [{"status": "none_published"}]},
+        {"id": 4, "decision": "keep_flag", "steps": []})) + "\n")
+    memo = run._memo_from(str(f))
+    assert set(memo) == {1, 3, 4} and memo[3]["checked_on"] == "2026-12-19" and memo[3]["haiku_status"] == "none_published"
 
 
 def test_runner_refuses_to_save(monkeypatch, capsys):
@@ -462,3 +563,12 @@ def test_save_removal_empties_through_database_and_flag_keeps_stored(monkeypatch
     hp.save(EV, hp.GateResult("keep_flag", notes=["1 price(s) not proven"]))
     assert db.calls[1] == ("flag", 1, "haiku_unproven")
     assert hp.save(EV, hp.GateResult("same")) == {} and len(db.calls) == 2
+
+
+def test_sunday_list_preview_reads_nothing_and_projects_cost(tmp_path):
+    from tools import haiku_pricing_run as run
+    cands = hp.select_candidates(_cand_sb(), today=date(2026, 12, 20))
+    assert run._write_list(cands, {5: "checked"}, str(tmp_path)) == 0
+    md = (tmp_path / "SUNDAY_LIST.md").read_text()
+    assert "would read: 8 events" in md and "already checked and page unchanged: 1" in md
+    assert len((tmp_path / "sunday_list.jsonl").read_text().splitlines()) == 8

@@ -3,13 +3,15 @@
 The free nightly scrape is unchanged (map / reader first, then the safety checks). Once a week (Sunday) this step takes
 the events the free scrape could not price properly and asks Claude Haiku 5.5 to find their ticket prices:
 
-  1. Pick the events (select_candidates), cheapest database reads only:
+  1. Pick the events (select_candidates) from the NIGHTLY results, cheapest database reads only:
        flagged      an open admin flag that ticks pricing (event or whole society)        -> straight to browsing
-       failing      the pricing kept-unconfirmed flag open for 3+ nights (contract_flags) -> straight to browsing
-       problem      one of the 22 sources the 19 Dec checks found wrong (PROBLEM_SOURCES) -> straight to browsing
+       failing      the nightly pricing flag (nothing proven / stored kept unconfirmed) open 3+ nights -> browsing
+       unproven     that nightly flag raised in the last 7 days
        non_ticket   a stored price whose label the live fee rules refuse (dinner, exhibitor ...)
        copied       the same set of amounts stored on 3+ differently named events of a source (a copied fee table)
-       unpriced     a live future event with no price (not on a source that publishes none)
+       problem      one of the 22 sources the 19 Dec checks found wrong (PROBLEM_SOURCES) -> straight to browsing
+     Left out: sources that publish no prices (unless flagged) and events Haiku already checked whose nightly page read
+     is unchanged (the haiku_pricing_checks record, re-checked after 8 weeks or a new admin flag).
   2. The free map / reader read runs again on the event page. An event whose read is now complete needs no Haiku.
   3. 'mapped first': Haiku reads ONLY the pages the map read (no web tools, about a tenth of a cent). When its answer is
      complete and every price passes the checks below, that is the answer.
@@ -51,12 +53,16 @@ BROWSER_TEXT_CHARS = 60_000
 
 # the 22 sources whose stored prices the 19 Dec checks found wrong or missing (SPOTCHECKS.md, 77 events)
 PROBLEM_SOURCES = frozenset({1, 9, 12, 25, 52, 59, 65, 74, 77, 79, 83, 87, 88, 90, 102, 111, 117, 118, 122, 131, 161, 172})
-# sources that publish no reachable prices (round-2 research): never picked for being unpriced
+# sources that publish no reachable prices (round-2 research): left off the Sunday list unless an admin flags one
 NO_PRICE_SOURCES = frozenset({61, 171, 39, 56, 85, 64, 12, 18})
 FAILING_NIGHTS = 3
 COPIED_MIN_EVENTS = 3
 
-REASON_ORDER = ("flagged", "failing", "non_ticket", "copied", "problem", "unpriced")
+UNPROVEN_DAYS = 7                   # a nightly pricing flag raised in the last week puts the event on the Sunday list
+MEMO_TABLE = "haiku_pricing_checks"  # go-live migration 20261220000000 (not applied yet)
+MEMO_MAX_DAYS = 56                  # an unchanged page is still re-checked after 8 weeks
+
+REASON_ORDER = ("flagged", "failing", "unproven", "non_ticket", "copied", "problem", "asked")
 BROWSE_REASONS = frozenset({"flagged", "failing", "problem"})
 
 _RULES = """GIVE EVERY PRICE AS ITS OWN ROW
@@ -886,45 +892,101 @@ def _rows(q, page=1000) -> List[dict]:
         start += page
 
 
-def select_candidates(sb, today: Optional[date] = None, sources: Optional[Iterable[int]] = None) -> List[dict]:
-    """Live events that need Haiku, each with its reasons and mode ('browse' or 'mapped_first'), most urgent first."""
+def load_memo(sb) -> Dict[int, dict]:
+    """The 'already checked' record (table haiku_pricing_checks): conference id -> its last Haiku check. No table yet
+    (before the go-live migration) = nothing remembered, so every candidate is eligible."""
+    try:
+        return {int(r["conference_id"]): r for r in _rows(sb.table(MEMO_TABLE).select(
+            "conference_id,checked_on,page_hash,decision,haiku_status"))}
+    except Exception as e:  # noqa: BLE001
+        print(f"haiku memo unavailable ({type(e).__name__}): every candidate is eligible")
+        return {}
+
+
+def memo_skip(c: dict, m: Optional[dict], today: date, flagged_since: Optional[str] = None) -> str:
+    """Why an event Haiku already checked is left out this week ('' = read it). Skipped while the nightly page read is
+    unchanged (conferences.detail_hash = the hash Haiku saw) and the check is under MEMO_MAX_DAYS old; an admin flag
+    raised after the check always gets a new read."""
+    if not m:
+        return ""
+    checked = str(m.get("checked_on") or "")[:10]
+    if flagged_since and flagged_since[:10] > checked:
+        return ""
+    if not checked or checked < (today - timedelta(days=MEMO_MAX_DAYS)).isoformat():
+        return ""
+    if m.get("page_hash") and c.get("detail_hash") and m["page_hash"] != c["detail_hash"]:
+        return ""
+    return f"checked {checked} ({m.get('decision') or '?'}), page unchanged"
+
+
+def record_check(sb, ev: dict, rec: dict, run_id: str, today: Optional[date] = None) -> bool:
+    """Go-live only (the runner calls it with --apply): remember this check so the event is not read again until its page
+    changes. Service-only table, never a conference / price write."""
+    today = today or date.today()
+    steps = rec.get("steps") or [{}]
+    row = {"conference_id": ev["id"], "source_id": ev["source_id"], "checked_on": today.isoformat(),
+           "page_hash": ev.get("detail_hash"), "decision": str(rec.get("decision") or "")[:40],
+           "haiku_status": str(steps[-1].get("status") or "")[:40] or None, "usd": round(float(rec.get("usd") or 0), 5),
+           "run_id": str(run_id)[:60]}
+    try:
+        sb.table(MEMO_TABLE).upsert(row, on_conflict="conference_id").execute()
+        return True
+    except Exception as e:  # noqa: BLE001
+        print(f"haiku memo not written for {ev['id']}: {type(e).__name__}")
+        return False
+
+
+def select_candidates(sb, today: Optional[date] = None, sources: Optional[Iterable[int]] = None,
+                      ids: Optional[Iterable[int]] = None, memo: Optional[Dict[int, dict]] = None,
+                      skipped: Optional[Dict[int, str]] = None) -> List[dict]:
+    """The Sunday list: live events whose NIGHTLY result needs Haiku, each with its reasons and mode ('browse' or
+    'mapped_first'), most urgent first. Signals: an open admin pricing flag; the nightly pricing flag (nothing proven or
+    stored prices kept unconfirmed) - 'failing' when open FAILING_NIGHTS+ nights, else 'unproven' when raised in the last
+    UNPROVEN_DAYS; a copied fee table; non-ticket rows; problem sources. Left out: no-price sources (unless flagged) and
+    events Haiku already checked whose page is unchanged (memo, see memo_skip; `skipped` gets id -> why). `ids` = a
+    hand-picked list: those events are read whatever the signals say (reason 'asked' when none) and the memo is ignored."""
     import fee_rules
     today = today or date.today()
+    want_ids = {int(x) for x in ids} if ids else None
     srcs = {s["id"]: s for s in _rows(sb.table("scraper_sources").select("*").eq("active", True))}
     want = set(int(x) for x in sources) if sources else None
     confs = [c for c in _rows(sb.table("conferences").select(
-        "id,source_id,conference_name,start_date,end_date,event_format,source_url,organiser_url,booking_url")
+        "id,source_id,conference_name,start_date,end_date,event_format,source_url,organiser_url,booking_url,detail_hash")
         .eq("archived", False))
         if c["source_id"] in srcs and (want is None or c["source_id"] in want)
+        and (want_ids is None or c["id"] in want_ids)
         and c["source_id"] not in (40, 1000)
         and (not c.get("start_date") or c["start_date"] >= today.isoformat())]
-    ids = {c["id"] for c in confs}
+    ids_live = {c["id"] for c in confs}
     tiers: Dict[int, List[dict]] = defaultdict(list)
     for t in _rows(sb.table("pricing_tiers").select("conference_id,tier_label,price_gbp,currency")):
-        if t["conference_id"] in ids:
+        if t["conference_id"] in ids_live:
             tiers[t["conference_id"]].append(t)
     reasons: Dict[int, List[str]] = defaultdict(list)
+    flagged_on: Dict[int, str] = {}
     # admin flags that tick pricing (an event, or a whole society)
     try:
-        for f in _rows(sb.table("event_flags").select("conference_id,society,fields,status").eq("status", "open")):
+        for f in _rows(sb.table("event_flags").select("conference_id,society,fields,status,created_at").eq("status", "open")):
             if "pricing" not in (f.get("fields") or []):
                 continue
-            if f.get("conference_id") in ids:
-                reasons[f["conference_id"]].append("flagged")
-            elif f.get("society"):
-                for c in confs:
-                    if (srcs[c["source_id"]].get("society") or "") == f["society"]:
-                        reasons[c["id"]].append("flagged")
+            hit = ([f["conference_id"]] if f.get("conference_id") in ids_live else
+                   [c["id"] for c in confs if f.get("society") and (srcs[c["source_id"]].get("society") or "") == f["society"]])
+            for i in hit:
+                reasons[i].append("flagged")
+                flagged_on[i] = max(flagged_on.get(i, ""), str(f.get("created_at") or "9999"))
     except Exception:  # noqa: BLE001 - no flags table: no flag reason
         pass
-    # the pricing kept-unconfirmed flag open for several nights (a map / reader failing run after run)
+    # the nightly pricing flag: nothing proven / stored prices kept unconfirmed (Haiku's own flag is not a new signal)
     try:
         cutoff = (today - timedelta(days=FAILING_NIGHTS)).isoformat()
-        recent = (today - timedelta(days=2)).isoformat()
-        for f in _rows(sb.table("contract_flags").select("conference_id,field,first_flagged_on,last_flagged_on")
-                       .eq("field", "pricing_tiers")):
-            if f["conference_id"] in ids and f["first_flagged_on"] <= cutoff and f["last_flagged_on"] >= recent:
-                reasons[f["conference_id"]].append("failing")
+        recent = (today - timedelta(days=UNPROVEN_DAYS)).isoformat()
+        for f in _rows(sb.table("contract_flags").select(
+                "conference_id,field,reason_code,first_flagged_on,last_flagged_on").eq("field", "pricing_tiers")):
+            if f["conference_id"] not in ids_live or f.get("reason_code") == "haiku_unproven":
+                continue
+            if str(f["last_flagged_on"]) < recent:
+                continue
+            reasons[f["conference_id"]].append("failing" if str(f["first_flagged_on"]) <= cutoff else "unproven")
     except Exception:  # noqa: BLE001
         pass
     # a copied fee table: one set of amounts on 3+ differently named events of a source
@@ -945,13 +1007,21 @@ def select_candidates(sb, today: Optional[date] = None, sources: Optional[Iterab
             reasons[c["id"]].append("non_ticket")
         if c["source_id"] in PROBLEM_SOURCES:
             reasons[c["id"]].append("problem")
-        if not st and c["source_id"] not in NO_PRICE_SOURCES:
-            reasons[c["id"]].append("unpriced")
+    memo = memo or {}
     out = []
     for c in confs:
         rs = sorted(set(reasons.get(c["id"], [])), key=REASON_ORDER.index)
-        if not rs:
-            continue
+        if want_ids is None:
+            if not rs:
+                continue
+            if c["source_id"] in NO_PRICE_SOURCES and "flagged" not in rs:
+                continue
+            why = memo_skip(c, memo.get(c["id"]), today, flagged_on.get(c["id"]))
+            if why:
+                if skipped is not None:
+                    skipped[c["id"]] = why
+                continue
+        rs = rs or ["asked"]
         s = srcs[c["source_id"]]
         out.append({**c, "reasons": rs, "mode": "browse" if BROWSE_REASONS & set(rs) else "mapped_first",
                     "society": s.get("society"), "stored": tiers.get(c["id"], [])})

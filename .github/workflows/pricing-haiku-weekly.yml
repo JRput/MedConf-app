@@ -64,6 +64,11 @@ jobs:
           fi
           echo "safety stop: \$${HAIKU_PRICING_STOP_AT_USD}"
           if [ "$MODE" = "wide" ]; then EXTRA="--per-reason ${ARG%%,*} --per-source ${ARG##*,} --full-sources $(sed -n 3p tools/haiku_pricing/RUN | tr -dc '0-9,')"; fi
+          # list: free preview of the Sunday list from the nightly results (line 3 = earlier results files to count as checked)
+          if [ "$MODE" = "list" ]; then
+            MEMO=$(sed -n 3p tools/haiku_pricing/RUN | tr -dc 'A-Za-z0-9_./,-')
+            EXTRA="--list-only"; if [ -n "$MEMO" ]; then EXTRA="$EXTRA --memo-from $MEMO"; fi
+          fi
           if [ "$MODE" = "regate" ]; then EXTRA="--regate $(sed -n 3p tools/haiku_pricing/RUN | tr -dc 'A-Za-z0-9_./-')"; fi
           timeout 340m python -m tools.haiku_pricing_run --out $OUT $EXTRA 2>&1 | tee $OUT/log.txt
 
