@@ -396,3 +396,13 @@ def test_only_non_ticket_rows_never_removes():
     # Haiku found prices but the checks called them non-ticket (RCOG BPS 'other edition' false alarm): keep stored
     g = hp.gate(EV, answer(row("Gala dinner", 60)), FakeBrowser(), COPIED)
     assert g.decision == "nothing", g.notes
+
+
+def test_two_small_numbers_on_a_linked_page_do_not_save_a_copied_table():
+    copied = COPIED + [{"tier_label": "Onsite student", "price_gbp": 100, "currency": "EUR"},
+                       {"tier_label": "Onsite nurse", "price_gbp": 407, "currency": "EUR"}]
+    mem = "https://www.example-society.org/membership-fees"
+    html = NOFEE_HTML.replace("</main>", f'<a href="{mem}">Membership fees</a></main>')
+    b = FakeBrowser({URL: (URL, html, NOFEE_TEXT), mem: (mem, "<p>Junior €100</p>", "Junior €100")})
+    g = hp.gate(EV, answer(status="none_published"), b, copied)
+    assert g.decision == "would_remove", g.notes

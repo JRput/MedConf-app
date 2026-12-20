@@ -1,4 +1,4 @@
 regate
 0
 reports/haiku_pricing/2026-12-19_wide/results.jsonl
-# line 1: sample | all | ids | regate | wide ; line 2: per-reason,per-source (sample/wide) or event ids (ids); line 3: results file (regate) or the sources read in full (wide). Dry run only. 19 Dec: free re-check of the wide run with the one-hop outside-page rule + copied-price removal check (no Haiku calls). 00:2x 20 Dec: removal only when Haiku says none published and no stored amount is on the event page or the fee / booking pages it links to.
+# line 1: sample | all | ids | regate | wide ; line 2: per-reason,per-source (sample/wide) or event ids (ids); line 3: results file (regate) or the sources read in full (wide). Dry run only. 19 Dec: free re-check of the wide run with the one-hop outside-page rule + copied-price removal check (no Haiku calls). 00:2x 20 Dec: removal only when Haiku says none published and no stored amount is on the event page or the fee / booking pages it links to; the stored set counts as there only when half or more of its amounts are.

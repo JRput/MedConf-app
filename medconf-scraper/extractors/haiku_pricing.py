@@ -714,10 +714,12 @@ def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) 
             pass
 
     def found(txt):
+        # the stored set counts as "on this page" only when at least half of its different amounts are there: two
+        # small numbers (EUR 50 / 100) on a membership page do not make a copied EUR 407 / 605 / 715 table real
         hit = {a for a in want if a and a in _page_amounts(txt)}
         if 0 in want and re.search(r"\bfree\b", txt or "", re.I):
             hit.add(0.0)
-        return hit
+        return hit if hit and len(hit) * 2 >= len(want) else set()
 
     hit = found(whole)
     if hit:
