@@ -8,6 +8,7 @@ import { Calendar, MapPin, Globe, MonitorSmartphone, Building2 } from 'lucide-re
 import { EventTypeBadge } from '@/components/domain/EventTypeBadge'
 import { FormatBadge } from '@/components/domain/FormatBadge'
 import { LockedPanel } from '@/components/auth/LockedPanel'
+import { LockedPanelFx } from '@/components/event/LockedPanelFx'
 import { NoSummary, isBlankDescription } from '@/components/event/NoSummary'
 import { formatDateRange } from '@/lib/format'
 import { isMultiLocation, multiLocationLine, teaserScheduleNotice } from '@/lib/courses/schedule'
@@ -103,7 +104,9 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
         </section>
       )}
 
-      <LockedPanel items={LOCKED_EVENT_ITEMS} next={next} />
+      <LockedPanelFx>
+        <LockedPanel items={LOCKED_EVENT_ITEMS} next={next} />
+      </LockedPanelFx>
     </div>
   )
 }

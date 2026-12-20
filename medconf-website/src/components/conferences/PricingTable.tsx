@@ -1,7 +1,7 @@
 // src/components/conferences/PricingTable.tsx
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import type { PricingTier } from '@/lib/types'
 import { Clock, ChevronDown, ChevronRight, ArrowUpRight } from 'lucide-react'
 import { formatMoney } from '@/lib/format'
@@ -72,6 +72,9 @@ function OrganiserLink({ href, className }: { href: string; className?: string }
 // the row label. Events with short flat labels (the common case) just
 // render as a single flat table.
 const SEP = ' · '
+// Display only: a long fee list shows its first rows and expands on request. Order and rows are never changed.
+const COLLAPSE_OVER = 8
+const COLLAPSED_ROWS = 6
 const GROUP_THRESHOLD = 12 // below this, no point in tabbing — show everything
 
 // Tokens that mean a tier is an optional add-on (lunch, dinner, workshop,
@@ -144,6 +147,8 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
   }, [mainTiers])
 
   const [addOnsExpanded, setAddOnsExpanded] = useState(false)
+  const [feesExpanded, setFeesExpanded] = useState(false)
+  const moreId = useId()
 
   const [activeBand, setActiveBand] = useState<string>(groups[0]?.name ?? '')
   const active = groups.find(g => g.name === activeBand) ?? groups[0]
@@ -210,6 +215,67 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
   // noise, so drop the column entirely rather than render it empty.
   const hasNotes = rowsForRender.some(r => r.tier.is_early_bird && r.tier.early_bird_deadline)
 
+  const collapsible = rowsForRender.length > COLLAPSE_OVER
+  const headRows = collapsible ? rowsForRender.slice(0, COLLAPSED_ROWS) : rowsForRender
+  const tailRows = collapsible ? rowsForRender.slice(COLLAPSED_ROWS) : []
+
+  // For tabbed display, the row label is everything AFTER the band (and the sub-filter when active). For flat
+  // display it stays as the original full label.
+  const labelOf = ({ tier, parts }: { tier: PricingTier; parts: string[] }) => {
+    const startIdx = useTabs ? (activeSub !== 'All' && parts.length >= 3 ? 2 : 1) : 0
+    return useTabs ? parts.slice(startIdx).join(' · ') || parts.join(' · ') : tier.tier_label
+  }
+  // A matching row beyond the first rows is summarised above the table so it is not missed.
+  const tailMatches = tailRows
+    .filter((r) => gradeMatches.has(r.tier))
+    .map((r) => ({ tier: r.tier, label: labelOf(r) }))
+
+  // Shared column widths keep the always-visible rows and the expandable rows aligned (two tables, one grid).
+  const cols = collapsible ? (
+    <colgroup>
+      <col />
+      <col className="w-[5.5rem] sm:w-28" />
+      {hasNotes && <col className="w-[7.5rem] sm:w-40" />}
+    </colgroup>
+  ) : null
+
+  const renderRow = (r: { tier: PricingTier; parts: string[] }, i: number) => {
+    const { tier } = r
+    const rowLabel = labelOf(r)
+    const match = gradeMatches.get(tier)
+    return (
+      <tr
+        key={tier.id}
+        className={cn('border-t border-border-subtle', match ? 'bg-brand-subtle' : i % 2 === 1 && 'bg-surface-muted/50')}
+        data-your-grade={match ? 'true' : undefined}
+      >
+        <td className="px-3 py-3 font-medium text-fg sm:px-4">
+          {match ? (
+            <span className="flex flex-wrap items-start gap-x-2 gap-y-1">
+              <span>{rowLabel}</span>
+              <YourGradeBadge reason={match.reason} />
+            </span>
+          ) : (
+            rowLabel
+          )}
+        </td>
+        <td className="px-3 py-3 text-right type-numeric font-semibold text-fg-strong sm:px-4">{tierPriceText(tier)}</td>
+        {hasNotes && (
+          <td className="px-3 py-3 sm:px-4">
+            {tier.is_early_bird && tier.early_bird_deadline ? (
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-warn-border bg-warn-subtle px-2 py-0.5 type-caption font-medium text-warn-text">
+                <Clock className="size-3" aria-hidden />
+                Ends {new Date(tier.early_bird_deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+              </span>
+            ) : (
+              <span className="text-fg-subtle">—</span>
+            )}
+          </td>
+        )}
+      </tr>
+    )
+  }
+
   return (
     <div className="space-y-3">
       {fromCommunity && (
@@ -272,65 +338,57 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
         </p>
       )}
 
+      {tailMatches.length > 0 && (
+        <p className="type-small text-fg-strong" data-testid="your-grade-summary">
+          <span className="font-medium text-brand-text">Your grade:</span> {tailMatches[0].label} —{' '}
+          <span className="type-numeric font-semibold">{tierPriceText(tailMatches[0].tier)}</span>
+          {tailMatches.length > 1 && <span className="text-fg-muted"> (+{tailMatches.length - 1} more below)</span>}
+        </p>
+      )}
+
       <div className="overflow-hidden rounded-lg border border-border">
-        <table className="w-full type-small">
+        <table className={cn('w-full type-small', collapsible && 'table-fixed')}>
+          {cols}
           <thead className="bg-surface-muted">
             <tr>
-              <th className="px-4 py-3 text-left font-semibold text-fg-muted">
+              <th className="px-3 py-3 text-left font-semibold text-fg-muted sm:px-4">
                 {useTabs ? 'Tier' : 'Professional level'}
               </th>
-              <th className="px-4 py-3 text-right font-semibold text-fg-muted">Price</th>
-              {hasNotes && <th className="px-4 py-3 text-left font-semibold text-fg-muted">Notes</th>}
+              <th className="px-3 py-3 text-right font-semibold text-fg-muted sm:px-4">Price</th>
+              {hasNotes && <th className="px-3 py-3 text-left font-semibold text-fg-muted sm:px-4">Notes</th>}
             </tr>
           </thead>
-          <tbody>
-            {rowsForRender.map(({ tier, parts }, i) => {
-              // For tabbed display, the row label is everything AFTER the
-              // band (and the sub-filter when active). For flat display it
-              // stays as the original full label.
-              const startIdx = useTabs
-                ? (activeSub !== 'All' && parts.length >= 3 ? 2 : 1)
-                : 0
-              const rowLabel = useTabs
-                ? parts.slice(startIdx).join(' · ') || parts.join(' · ')
-                : tier.tier_label
-              const match = gradeMatches.get(tier)
-              return (
-                <tr
-                  key={tier.id}
-                  className={cn('border-t border-border-subtle', match ? 'bg-brand-subtle' : i % 2 === 1 && 'bg-surface-muted/50')}
-                  data-your-grade={match ? 'true' : undefined}
-                >
-                  <td className="px-4 py-3 font-medium text-fg">
-                    {match ? (
-                      <span className="flex flex-wrap items-start gap-x-2 gap-y-1">
-                        <span>{rowLabel}</span>
-                        <YourGradeBadge reason={match.reason} />
-                      </span>
-                    ) : (
-                      rowLabel
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-right type-numeric font-semibold text-fg-strong">
-                    {tierPriceText(tier)}
-                  </td>
-                  {hasNotes && (
-                    <td className="px-4 py-3">
-                      {tier.is_early_bird && tier.early_bird_deadline ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-sm border border-warn-border bg-warn-subtle px-2 py-0.5 type-caption font-medium text-warn-text">
-                          <Clock className="size-3" aria-hidden />
-                          Ends {new Date(tier.early_bird_deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
-                        </span>
-                      ) : (
-                        <span className="text-fg-subtle">—</span>
-                      )}
-                    </td>
-                  )}
-                </tr>
-              )
-            })}
-          </tbody>
+          <tbody>{headRows.map((r, i) => renderRow(r, i))}</tbody>
         </table>
+        {collapsible && (
+          <>
+            {/* grid-template-rows 0fr -> 1fr: the rest of the rows open smoothly; inert while closed. */}
+            <div
+              id={moreId}
+              className={cn(
+                'grid transition-[grid-template-rows,opacity] duration-[250ms] ease-[var(--ease-out)] motion-reduce:transition-none',
+                feesExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+              )}
+            >
+              <div className="overflow-hidden" inert={!feesExpanded} aria-hidden={!feesExpanded}>
+                <table className="w-full table-fixed type-small">
+                  {cols}
+                  <tbody>{tailRows.map((r, i) => renderRow(r, COLLAPSED_ROWS + i))}</tbody>
+                </table>
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-expanded={feesExpanded}
+              aria-controls={moreId}
+              onClick={() => setFeesExpanded((v) => !v)}
+              className="press flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-border bg-surface-muted px-3 py-2.5 type-small font-semibold text-brand-text outline-none transition-colors duration-150 hover-fine:hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            >
+              {feesExpanded ? 'Show fewer prices' : `Show all ${rowsForRender.length} prices`}
+              <ChevronDown className={cn('size-4 transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none', feesExpanded && 'rotate-180')} aria-hidden />
+            </button>
+          </>
+        )}
       </div>
 
       {addOnTiers.length >= 2 && (

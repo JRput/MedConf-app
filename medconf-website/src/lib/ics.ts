@@ -225,6 +225,42 @@ export function icsFeedCount(events: readonly DirectoryEvent[]): number {
   return events.filter((e) => e.startDate || e.abstractDeadline || e.nextEarlyBirdDeadline).length
 }
 
+export interface KeyDateIcsEntry {
+  kind: string
+  /** "Abstracts close", "Early bird ends", "Starts" */
+  label: string
+  /** YYYY-MM-DD */
+  date: string
+}
+
+/**
+ * The event page's "Add all to calendar": ONE calendar, one all-day VEVENT per key date. The UID is stable per
+ * event and kind (and distinct from the single-event export's UIDs, so importing both never overwrites one with
+ * the other). The description carries the event page URL.
+ */
+export function generateKeyDatesIcs(opts: {
+  eventId: number
+  eventName: string
+  /** Absolute URL of the event page. */
+  url?: string | null
+  dates: readonly KeyDateIcsEntry[]
+}): string {
+  const stamp = nowIcs()
+  const body: string[] = []
+  for (const d of opts.dates) {
+    body.push('BEGIN:VEVENT')
+    body.push(`UID:medconf-${opts.eventId}-keydate-${d.kind}@medconf`)
+    body.push(`DTSTAMP:${stamp}`)
+    body.push(`DTSTART;VALUE=DATE:${dateOnly(d.date)}`)
+    body.push(`DTEND;VALUE=DATE:${dayAfter(d.date.slice(0, 10))}`)
+    body.push(fold(`SUMMARY:${escapeText(`${d.label}: ${opts.eventName}`)}`))
+    body.push(fold(`DESCRIPTION:${escapeText(`${d.label} for ${opts.eventName}.${opts.url ? `\nEvent page: ${opts.url}` : ''}`)}`))
+    if (opts.url) body.push(fold(`URL:${opts.url}`))
+    body.push('END:VEVENT')
+  }
+  return wrapCalendar(body, `${opts.eventName} \u2014 key dates`)
+}
+
 function triggerDownload(ics: string, filename: string) {
   const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' })
   const url = URL.createObjectURL(blob)
@@ -248,4 +284,9 @@ export function downloadIcs(c: Conference, sessions?: readonly CourseSession[]) 
 /** Download every saved event as a single importable file. */
 export function downloadIcsFeed(events: readonly DirectoryEvent[], filename = 'medconf-saved-events.ics') {
   triggerDownload(generateIcsFeed(events), filename)
+}
+
+/** Download the event's key dates as one importable file. */
+export function downloadKeyDatesIcs(opts: Parameters<typeof generateKeyDatesIcs>[0]) {
+  triggerDownload(generateKeyDatesIcs(opts), `${slugify(opts.eventName) || 'event'}-key-dates.ics`)
 }

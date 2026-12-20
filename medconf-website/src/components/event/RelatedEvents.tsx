@@ -1,3 +1,4 @@
+import { Reveal } from '@/components/motion/Reveal'
 import { EventCardCompact } from '@/components/domain/EventCardCompact'
 import type { DirectoryEvent } from '@/lib/directory'
 
@@ -9,8 +10,8 @@ export function RelatedEvents({ events }: { events: DirectoryEvent[] }) {
   if (events.length === 0) return null
 
   return (
-    <section className="space-y-3">
-      <h2 className="type-h3 text-fg-strong">Related events</h2>
+    <section id="ev-related" className="scroll-mt-32 space-y-3 xl:scroll-mt-24">
+      <Reveal as="h2" className="type-h3 text-fg-strong">Related events</Reveal>
       <div className="grid gap-3 sm:grid-cols-2">
         {events.map((e) => (
           <EventCardCompact key={e.id} event={e} />

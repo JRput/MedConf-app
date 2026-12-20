@@ -1,4 +1,5 @@
 import { Building2, ExternalLink } from 'lucide-react'
+import { Reveal } from '@/components/motion/Reveal'
 import { SocietyChip } from '@/components/domain/SocietyChip'
 import { societyInfo } from '@/lib/taxonomy/societies'
 import type { Conference, SourceSummary } from '@/lib/types'
@@ -29,11 +30,11 @@ export function OrganiserBlock({
   const listedVia = organiserName && society && !sameBody(organiserName, society) ? society : null
 
   return (
-    <section className="space-y-2">
-      <h2 className="type-h3 flex items-center gap-2 text-fg-strong">
+    <section id="ev-organiser" className="scroll-mt-32 space-y-2 xl:scroll-mt-24">
+      <Reveal as="h2" className="type-h3 flex items-center gap-2 text-fg-strong">
         <Building2 className="size-4 text-fg-subtle" strokeWidth={1.75} aria-hidden />
         Organiser
-      </h2>
+      </Reveal>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted px-4 py-3">
         {organiserName ? (
           <div className="min-w-0">

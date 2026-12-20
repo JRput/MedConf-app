@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { pickYourPrice } from '@/lib/event/your-grade'
+import { tierPriceText } from '@/components/conferences/PricingTable'
 import { Calendar, MapPin, Building2, Globe, MonitorSmartphone, ExternalLink, Download, Share2, Check, Clock, Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CpdLabel } from '@/components/domain/CpdLabel'
@@ -32,6 +34,7 @@ export function EventSidebar({
   sessions,
   scheduleNotice = null,
   locationOverride = null,
+  grade = null,
   className,
 }: {
   conference: Conference
@@ -44,6 +47,8 @@ export function EventSidebar({
   scheduleNotice?: ScheduleNotice | null
   /** Multi-location course: "{N} locations · e.g. …" in place of one venue/city. */
   locationOverride?: string | null
+  /** The signed-in user's grade: powers the "Your price" line (same matcher as the fee table). */
+  grade?: string | null
   className?: string
 }) {
   const c = conference
@@ -56,6 +61,7 @@ export function EventSidebar({
   const { min: priceMin, max: priceMax, currency, otherCount } = summarisePrices(tiers)
 
   const venue = formatVenue(c)
+  const yours = pickYourPrice(grade, tiers)
 
   const mapHref =
     c.event_format !== 'online' && (c.venue_name || c.city)
@@ -150,10 +156,21 @@ export function EventSidebar({
         </div>
       )}
 
+      {/* Your price: the ticket the user's grade matches (display only) */}
+      {yours && (
+        <div className="flex items-baseline justify-between gap-3 border-t border-border-subtle pt-4" data-testid="your-price">
+          <span className="type-small min-w-0 text-fg-muted">
+            <span className="font-medium text-brand-text">Your price</span>
+            <span className="block truncate" title={yours.tier_label}>{yours.tier_label}</span>
+          </span>
+          <span className="type-numeric shrink-0 text-[0.9375rem] font-semibold text-fg-strong">{tierPriceText(yours)}</span>
+        </div>
+      )}
+
       {/* Primary actions */}
       <div className="space-y-2 border-t border-border-subtle pt-4">
         {scheduleNotice?.cta ? null : c.organiser_url ? (
-          <Button asChild className="w-full">
+          <Button asChild className="h-11 w-full lg:h-9">
             <a href={c.organiser_url} target="_blank" rel="noopener noreferrer">
               Book on organiser&apos;s site
               <ExternalLink className="size-4" aria-hidden />
@@ -174,7 +191,7 @@ export function EventSidebar({
               toggleSave(c.id)
             }}
             aria-pressed={saved}
-            className={cn(saved && 'text-brand-text')}
+            className={cn('h-11 lg:h-9', saved && 'text-brand-text')}
           >
             <Bookmark className="size-4" strokeWidth={1.75} fill={saved ? 'currentColor' : 'none'} aria-hidden />
             {saved ? 'Saved' : 'Save'}
@@ -225,7 +242,7 @@ function CalendarButton({ conference, sessions }: { conference: Conference; sess
     // Labelled for what it is: a file for an EXTERNAL calendar. Inside
     // MedConf, saving an event is what puts it on /calendar — there is no
     // separate "add to calendar" step to confuse this with.
-    <Button variant="outline" onClick={() => downloadIcs(conference, sessions)}>
+    <Button variant="outline" className="h-11 lg:h-9" onClick={() => downloadIcs(conference, sessions)}>
       <Download className="size-4" aria-hidden />
       Export .ics
     </Button>
@@ -256,7 +273,7 @@ function ShareButton({ conference }: { conference: Conference }) {
   }
 
   return (
-    <Button variant="ghost" className="w-full" onClick={handleShare}>
+    <Button variant="ghost" className="h-11 w-full lg:h-9" onClick={handleShare}>
       {copied ? <Check className="size-4 text-ok-text" aria-hidden /> : <Share2 className="size-4" aria-hidden />}
       {copied ? 'Link copied' : 'Share'}
     </Button>
