@@ -32,11 +32,19 @@ Branch `redesign/kinetic` from `feea51e` (planning commit on top of main `836b71
 | R3 | Blind review T4+T6a @ 22d3c9d | opus | 4 | DESIGN REVIEW: PASS_WITH_NOTES — 3 MEDIUM (Undo double-click, keyboard month buttons slide, week strip no slide) + LOWs; hover bar on rows: KEEP (hover-only, owner-approved) | fix → F3 |
 | F3 | Fix wave for R3 notes | sonnet | 5 | DONE → committed `4e96139` | `UX_ROADMAP/kinetic-tickets/F3.md` |
 | R4 | Blind review T5+F2 @ bd547d9 | opus | 5 | DESIGN REVIEW: FAIL — H1 rail order ≠ page order; H2 "Your price" bypasses grade-pricing rules (member £0 / expired early bird); MEDIUM: Reminders missing from rail, sidebar under chip row 1024–1279, dashboard flash remains, timeline draw flash, marquee button jump, key-dates .ics drops may-be-cancelled, rail click focus/hash; LOWs | fix → F4 |
-| T7 | (see above) | sonnet | 6 | dispatched alone | `UX_ROADMAP/kinetic-tickets/T7.md` |
-| F4 | Fix wave for R4 findings | sonnet | 7 | queued after T7 | `UX_ROADMAP/kinetic-tickets/F4.md` |
+| T7 | MediCon wording sweep + New chip data + Saved toast wording | sonnet | 6 | DONE → committed `c56bbf0` | `UX_ROADMAP/kinetic-tickets/T7.md` |
+| F4 | Fix wave for R4 findings | sonnet | 7 | DONE → committed `6ae8e56` | `UX_ROADMAP/kinetic-tickets/F4.md` |
+| R5 | Verify F4 | opus | 7 | FAIL — H-1 "Your price" can still be an expired early bird (flag-only / label-dated); M-1 empty-state flash on saved/calendar; M-2 scripting media feature gaps | fix → F5 (final allowed wave on this finding) |
+| F5 | Final fix wave | sonnet | 8 | DONE → committed `d673826` (owner rule "correct beats complete" applied: undated early birds excluded) | `UX_ROADMAP/kinetic-tickets/F5.md` |
+| R6 | Verify F5 | opus | 8 | running | |
 
 ## Wave log
 - Wave 2 baseline: HEAD after tickets commit, tree clean. T2 ∥ T3 disjoint write sets; R1 (opus, read-only) reviews T1 at `e0fd445`.
+
+## Backlog (outside this build)
+- Directory row "from £X for <grade>" (src/lib/directory-source.ts ~101) still counts expired early birds — same rule as F5 should apply; pre-existing on live.
+- A non-early-bird tier labelled "until <past date>" is not excluded from "Your price".
+- ICS PRODID still `-//MedConf//EN` (technical id) — change at the domain switch.
 
 ## Cost
 All on the plan pot (P1); no paid services. New npm deps (MIT, owner-approved in the plan): `motion`, `lenis`, `@number-flow/react`.
