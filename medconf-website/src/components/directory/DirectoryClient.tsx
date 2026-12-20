@@ -19,6 +19,7 @@ import { DirectoryTabs } from './DirectoryTabs'
 import { ForYouEmpty, ForYouNotice, ForYouSortLabel } from './ForYouNotice'
 import { parseDirectoryView, withView, type DirectoryView, type ForYouSummary } from '@/lib/for-you'
 import { SignInPrompt } from '@/components/auth/SignInPrompt'
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
 import type { FilterPatch } from './FilterControls'
 
 interface DirectoryData {
@@ -65,6 +66,10 @@ export function DirectoryClient({
   // All / For you lives in the URL only (?view=foryou): kept while the user moves around the directory, gone on a
   // fresh visit to /conferences, so All is always the default on first load (E1.4). No browser storage.
   const view = parseDirectoryView(searchParams)
+  // Chips, toggles and the tab show a change the instant they are pressed: the optimistic value holds until the
+  // navigation that carries it into the URL has finished, then the real URL value takes over (they are equal).
+  const [shownFilters, setShownFilters] = React.useOptimistic(filters)
+  const [shownView, setShownView] = React.useOptimistic(view)
 
   const [data, setData] = React.useState<DirectoryData>(initialData)
   const [loading, setLoading] = React.useState(false)
@@ -122,33 +127,35 @@ export function DirectoryClient({
     return () => controller.abort()
   }, [filters, view, fixture, retryCount])
 
-  function navigate(next: DirectoryFilters, nextView: DirectoryView = view) {
+  function navigate(next: DirectoryFilters, nextView: DirectoryView = shownView) {
     // Every filter parameter is kept; only the view parameter is added or removed (E1.1).
     const params = withView(serializeDirectoryFilters(next), nextView)
     const qs = params.toString()
     startTransition(() => {
+      setShownFilters(next)
+      setShownView(nextView)
       router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
     })
   }
 
   function patch(p: FilterPatch) {
-    const next: DirectoryFilters = { ...filters, ...p }
+    const next: DirectoryFilters = { ...shownFilters, ...p }
     if (!('page' in p)) next.page = 1
     // Typing a search switches to Relevance, clearing it goes back to Date; an explicit sort stays.
-    if ('q' in p && !('sort' in p)) next.sort = sortAfterQueryChange(filters, next.q)
+    if ('q' in p && !('sort' in p)) next.sort = sortAfterQueryChange(shownFilters, next.q)
     navigate(next)
   }
 
   function switchView(next: DirectoryView) {
-    if (next === view) return
-    navigate({ ...filters, page: 1 }, next)
+    if (next === shownView) return
+    navigate({ ...shownFilters, page: 1 }, next)
   }
 
   function clearAll() {
-    navigate({ ...filters, q: '', dateFrom: null, dateTo: null, datePreset: null, format: [], type: [], specialty: [], region: [], scope: null, countryName: [], nonClinical: false, price: 'any', society: [], cpd: false, abstractsOpen: false, earlyBirdSoon: false, sort: sortAfterQueryChange(filters, ''), page: 1 })
+    navigate({ ...shownFilters, q: '', dateFrom: null, dateTo: null, datePreset: null, format: [], type: [], specialty: [], region: [], scope: null, countryName: [], nonClinical: false, price: 'any', society: [], cpd: false, abstractsOpen: false, earlyBirdSoon: false, sort: sortAfterQueryChange(shownFilters, ''), page: 1 })
   }
 
-  const activeFilterCount = countActiveFilters(filters)
+  const activeFilterCount = countActiveFilters(shownFilters)
   const forYou = view === 'foryou'
   const forYouSummary = forYou ? data.forYou ?? null : null
   // Before the first For you answer arrives (switching from All), the summary is unknown: show the list's loading state.
@@ -164,29 +171,29 @@ export function DirectoryClient({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="type-h1 text-fg-strong">Conference directory</h1>
           <p className="type-mono-label text-fg-subtle">
-            {data.total.toLocaleString()} event{data.total === 1 ? '' : 's'}
+            <AnimatedNumber value={data.total} /> event{data.total === 1 ? '' : 's'}
             {societyCount !== null && ` · ${societyCount.toLocaleString()} societies`}
           </p>
         </div>
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SearchInput value={filters.q} onChange={(q) => patch({ q })} className="w-full sm:max-w-sm" />
-          <QuickFilterChips filters={filters} onChange={patch} facets={data.facets} />
+          <QuickFilterChips filters={shownFilters} onChange={patch} facets={data.facets} />
         </div>
 
         <div className="mt-4">
-          <DirectoryTabs value={view} onChange={switchView} />
+          <DirectoryTabs value={shownView} onChange={switchView} />
         </div>
       </header>
 
       <div className="flex flex-col gap-6 pt-6 lg:flex-row">
-        <FilterSidebar filters={filters} facets={data.facets} onChange={patch} onClearAll={clearAll} />
+        <FilterSidebar filters={shownFilters} facets={data.facets} onChange={patch} onClearAll={clearAll} />
 
         <div className="min-w-0 flex-1">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <FilterSheet filters={filters} facets={data.facets} activeCount={activeFilterCount} onChange={patch} onClearAll={clearAll} />
-              <ActiveFilterChips filters={filters} onChange={patch} />
+              <FilterSheet filters={shownFilters} facets={data.facets} activeCount={activeFilterCount} onChange={patch} onClearAll={clearAll} />
+              <ActiveFilterChips filters={shownFilters} onChange={patch} />
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {forYou ? (

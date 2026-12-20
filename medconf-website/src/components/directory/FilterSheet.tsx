@@ -29,7 +29,7 @@ export function FilterSheet({
         <SlidersHorizontal />
         Filters{activeCount > 0 ? ` (${activeCount})` : ''}
       </Button>
-      <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-xl">
+      <SheetContent side="bottom" data-lenis-prevent className="max-h-[85vh] overflow-y-auto rounded-t-xl">
         <SheetHeader>
           <SheetTitle>Filters</SheetTitle>
           <SheetDescription className="sr-only">Narrow the conference directory by date, format, specialty and more.</SheetDescription>

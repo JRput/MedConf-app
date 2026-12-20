@@ -91,7 +91,12 @@ export function ResultsList({
     // THIS column, not the viewport — a narrow dashboard card at a wide
     // viewport needs the same compact treatment a phone gets (see EventRow's
     // doc comment + the container-query tokens in globals.css).
-    <div className={cn('@container', loading ? 'opacity-60 transition-opacity duration-150' : 'transition-opacity duration-150')}>
+    // Filter / sort / page changes only dim and restore the list (150 ms opacity cross-fade). No per-row movement or
+    // stagger: this is the highest-frequency action on the page.
+    <div
+      aria-busy={loading || undefined}
+      className={cn('@container transition-opacity duration-150 ease-out', loading ? 'opacity-50' : 'opacity-100')}
+    >
       <div className="hidden overflow-hidden rounded-lg border border-border bg-surface @row-sm:block">
         {rows.map((event) => (
           <EventRow

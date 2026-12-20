@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils'
 import { formatDateRange, isOngoing } from '@/lib/format'
 import { undatedLabel } from '@/lib/courses/schedule'
 import { locationLine, type DirectoryEvent } from '@/lib/directory'
+import { isNewEvent, type WithCreatedAt } from '@/lib/directory-display'
+import { Badge } from '@/components/ui/badge'
 import { EventTypeBadge } from './EventTypeBadge'
 import { FormatBadge } from './FormatBadge'
 import { EventPrice } from './EventPrice'
@@ -18,11 +20,10 @@ import { HeadlineLine } from './HeadlineLine'
 import { MayBeCancelledTag } from './MayBeCancelledTag'
 
 /**
- * The mobile unit. Same five facts as EventRow, restacked for a 390px viewport:
- * the date becomes a mono line rather than a leaf block (a 56px square next to
- * a two-line title wastes a third of the width), and the title is allowed two
- * lines because truncating to one at this width loses the specialty cue that
- * usually sits at the end of a long conference name.
+ * The narrow-container form of EventRow — the same three-line hierarchy and the same chips, restacked for a 390 px
+ * phone: the date becomes a mono line above the title (a 56 px block beside a two-line title wastes a third of the
+ * width), line 2 is society · specialty · place, line 3 the chips (type, New, may be cancelled, format, CPD, early
+ * bird, status), and the price sits in a footer. Save stays top right. Same tokens and press feel as the row.
  */
 export function EventCardCompact({
   event,
@@ -31,7 +32,7 @@ export function EventCardCompact({
   societyCount,
   className,
 }: {
-  event: DirectoryEvent
+  event: DirectoryEvent & WithCreatedAt
   saved?: boolean
   onToggleSave?: (next: boolean) => void
   /** Upcoming-event count for event.society, when the caller has it (see SocietyChip). */
@@ -41,13 +42,14 @@ export function EventCardCompact({
   const place = locationLine(event)
   const undated = undatedLabel(event.scheduleType)
   const ongoing = !undated && !event.isOnDemand && isOngoing(event.startDate, event.endDate)
+  const isNew = isNewEvent(event.createdAt)
 
   return (
     <article
       className={cn(
         'group relative rounded-lg border border-border bg-surface p-3',
-        'transition-colors duration-150',
-        'active:bg-surface-hover',
+        'transition-[transform,background-color] duration-[160ms] ease-(--ease-out) motion-reduce:transition-none',
+        'active:bg-surface-hover [&:active:not(:has(button:active))]:scale-[0.99] motion-reduce:[&:active:not(:has(button:active))]:scale-100',
         'has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-offset-2 has-[a:focus-visible]:ring-offset-bg',
         className
       )}
@@ -78,15 +80,20 @@ export function EventCardCompact({
         {event.name}
       </h3>
 
-      {/* Society leads this line — the row's trust signal, strongest element
-          here — before specialty (see SocietyChip's doc comment). */}
-      {(event.society || event.specialty) && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-fg-muted">
+      {/* Society leads this line — the row's trust signal — and never truncates. */}
+      {(event.society || event.specialty || place) && (
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[0.8125rem] text-fg-muted">
           {event.society && <SocietyChip name={event.society} count={societyCount} />}
           {event.specialty && (
             <>
               {event.society && <span aria-hidden className="text-fg-subtle">·</span>}
-              <span className="truncate">{event.specialty}</span>
+              <span>{event.specialty}</span>
+            </>
+          )}
+          {place && (
+            <>
+              {(event.society || event.specialty) && <span aria-hidden className="text-fg-subtle">·</span>}
+              <span>{place}</span>
             </>
           )}
         </div>
@@ -94,21 +101,24 @@ export function EventCardCompact({
 
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[0.8125rem] text-fg-muted">
         <EventTypeBadge type={event.eventType} isFlagship={event.isFlagship} isOnDemand={event.isOnDemand} />
+        {isNew && <Badge variant="clay">New</Badge>}
         <MayBeCancelledTag show={event.mayBeCancelled} />
         {event.format && <FormatBadge format={event.format} />}
-        {place && <span className="truncate">{place}</span>}
         <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} />
         <EarlyBirdLabel deadline={event.nextEarlyBirdDeadline} />
+        <EventStatus event={event} />
       </div>
 
       <HeadlineLine items={event.headline} className="mt-2" />
 
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-border-subtle pt-2.5">
         <EventPrice event={event} size="md" />
-        <EventStatus event={event} />
       </div>
 
-      <Link href={event.href} className="absolute inset-0 rounded-lg outline-none">
+      <Link
+        href={event.href}
+        className="absolute inset-0 rounded-lg outline-none"
+      >
         <span className="sr-only">{event.name}</span>
       </Link>
     </article>

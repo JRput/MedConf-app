@@ -6,6 +6,7 @@ import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 import { toast } from 'sonner'
 import { UNSAVE_TOAST } from '@/lib/reminders/prefs'
+import { SAVE_TOAST } from '@/lib/directory-display'
 import { announceSavedChange } from '@/lib/reminders/saved-event'
 
 // Stable reference for the logged-out case, so callers relying on identity
@@ -73,7 +74,11 @@ export function useSaved() {
       const { error } = await supabase.from('saved_conferences').delete()
         .eq('user_id', user.id).eq('conference_id', conferenceId)
       // The database trigger cancels the automatic reminders; say so, and that manual ones stay.
-      if (!error) toast(UNSAVE_TOAST, { id: 'unsave-reminders' })
+      // Undo re-saves through this same function (savedRef keeps it pointing the right way).
+      if (!error) {
+        toast.dismiss('save-reminders')
+        toast(UNSAVE_TOAST, { id: 'unsave-reminders', action: { label: 'Undo', onClick: () => void toggleSave(conferenceId) } })
+      }
       announceSavedChange(conferenceId, !!error)
     } else {
       // Add to saved
@@ -83,6 +88,11 @@ export function useSaved() {
       const { error } = await supabase.from('saved_conferences').insert({
         user_id: user.id, conference_id: conferenceId
       })
+      // One stable id, so saving several events in a row replaces the toast instead of stacking them.
+      if (!error) {
+        toast.dismiss('unsave-reminders')
+        toast(SAVE_TOAST, { id: 'save-reminders', action: { label: 'Undo', onClick: () => void toggleSave(conferenceId) } })
+      }
       announceSavedChange(conferenceId, !error)
     }
   }
