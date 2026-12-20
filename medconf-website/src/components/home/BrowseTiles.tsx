@@ -8,6 +8,7 @@
 
 import { GatedLink } from '@/components/auth/GatedLink'
 import { BrowseTileLink } from '@/components/home/BrowseTileLink'
+import { Reveal } from '@/components/motion/Reveal'
 
 export interface BrowseTile {
   /** Members-only directory view (signed-in visitors). */
@@ -21,11 +22,13 @@ export interface BrowseTile {
 }
 
 const TILE =
-  'group flex min-h-[4.25rem] flex-col justify-center gap-0.5 rounded-lg border border-border bg-surface px-3.5 py-3 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:border-border-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface-hover'
+  'press group flex h-full min-h-[4.25rem] flex-col justify-center gap-0.5 rounded-lg border border-border bg-surface px-3.5 py-3 transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:border-brand-border hover-fine:hover:bg-surface-hover'
 
 export function BrowseTiles({ tiles, columns = 4 }: { tiles: BrowseTile[]; columns?: 3 | 4 }) {
   return (
-    <div
+    // Tiles rise in 40 ms apart the first time the grid is scrolled into view (Reveal stagger, once).
+    <Reveal
+      stagger
       className={
         columns === 3
           ? 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3'
@@ -45,16 +48,22 @@ export function BrowseTiles({ tiles, columns = 4 }: { tiles: BrowseTile[]; colum
           {tile.sub && <span className="truncate text-[0.8125rem] text-fg-muted">{tile.sub}</span>}
           </>
         )
-        return tile.publicHref ? (
-          <BrowseTileLink key={tile.href} href={tile.href} publicHref={tile.publicHref} className={TILE}>
-            {body}
-          </BrowseTileLink>
-        ) : (
-          <GatedLink key={tile.href} href={tile.href} className={TILE}>
-            {body}
-          </GatedLink>
+        // Each tile sits in its own wrapper: Reveal staggers the wrappers, so its long-lived .rv-in transition never
+        // sits on the link itself (it would delay the link's press and hover transitions).
+        return (
+          <div key={tile.href}>
+            {tile.publicHref ? (
+              <BrowseTileLink href={tile.href} publicHref={tile.publicHref} className={TILE}>
+                {body}
+              </BrowseTileLink>
+            ) : (
+              <GatedLink href={tile.href} className={TILE}>
+                {body}
+              </GatedLink>
+            )}
+          </div>
         )
       })}
-    </div>
+    </Reveal>
   )
 }

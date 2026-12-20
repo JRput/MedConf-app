@@ -5,9 +5,9 @@
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { AccountSection } from '@/components/account/AccountPageHeader'
 import { formatDateRange } from '@/lib/format'
 import { EventTitle } from '@/components/saved/AttendPrompts'
+import { CountSuffix, DashSection } from './DashSection'
 import type { AttendableEvent } from '@/lib/cpd/from-event'
 
 export function LogYourCpd({
@@ -23,8 +23,9 @@ export function LogYourCpd({
 }) {
   if (events.length === 0) return null
   return (
-    <AccountSection
+    <DashSection
       title="Log your CPD"
+      suffix={<CountSuffix count={events.length} noun="to log" />}
       action={
         <Link href="/cpd" className="type-small font-medium text-brand-text hover:underline">
           Open CPD log
@@ -52,6 +53,6 @@ export function LogYourCpd({
           )
         })}
       </ul>
-    </AccountSection>
+    </DashSection>
   )
 }

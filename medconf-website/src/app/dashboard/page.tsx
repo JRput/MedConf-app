@@ -9,7 +9,7 @@ import { useSavedConferences } from '@/hooks/useSavedConferences'
 import { directoryEventFromRow, type DirectoryEvent, type DirectoryEventRow } from '@/lib/directory'
 import { expandSpecialtyFilter } from '@/lib/directory-query'
 import { SPECIALTY_PARENTS, canonicalSpecialty } from '@/lib/taxonomy/specialties'
-import { AccountContainer, AccountPageHeader, AccountSection, AccountEmptyState } from '@/components/account/AccountPageHeader'
+import { AccountContainer, AccountPageHeader } from '@/components/account/AccountPageHeader'
 import { EventRowList } from '@/components/account/EventRowList'
 import { Button } from '@/components/ui/button'
 import { CalendarLinkCard } from '@/components/calendar/CalendarLinkCard'
@@ -21,6 +21,13 @@ import { useAttendance } from '@/lib/cpd/use-attendance'
 import { dashboardLogPrompts } from '@/lib/cpd/from-event'
 import { todayIso } from '@/lib/calendar'
 import { EarlyBirdSoon } from '@/components/dashboard/EarlyBirdSoon'
+import { CountSuffix, DashSection } from '@/components/dashboard/DashSection'
+import { FadeSwap } from '@/components/dashboard/FadeSwap'
+import { NextUpCard } from '@/components/dashboard/NextUpCard'
+import { SetupCard } from '@/components/dashboard/SetupCard'
+import { EmptyState } from '@/components/feedback/EmptyState'
+import { Skeleton } from '@/components/ui/skeleton'
+import { pickNextUp, setupSteps } from '@/lib/profile/dashboard-home'
 
 const DAYS_30 = 30 * 86_400_000
 const DAYS_7 = 7 * 86_400_000
@@ -146,6 +153,15 @@ export default function DashboardPage() {
     [attendance.events, attendance.ready, attendance.failed, attendance.logged, attendance.dismissed]
   )
 
+  // Top of the page (KINETIC_PLAN §5.6): "Next up" when a saved event has a date ahead, else "Get set up".
+  // The calendar step is never ticked here: this page does not load the calendar-feed token, so it cannot know.
+  const topReady = profileLoaded && !savedLoading
+  const nextUp = useMemo(() => (topReady ? pickNextUp(saved, new Date()) : null), [topReady, saved])
+  const steps = useMemo(
+    () => setupSteps({ specialtySlug, savedCount: savedIds.size, calendarSubscribed: null }),
+    [specialtySlug, savedIds]
+  )
+
   const specialtyLabel = specialtySlug ? SPECIALTY_PARENTS.find((p) => p.slug === specialtySlug)?.label : null
   const hasName = !!fullName?.trim()
 
@@ -163,32 +179,45 @@ export default function DashboardPage() {
       {profileLoaded && !hasName && <NamePrompt />}
 
       <div className="space-y-10">
-        <AccountSection
+        <FadeSwap loading={!topReady}>
+          {!topReady ? <Skeleton className="h-[9.5rem] rounded-xl" /> : nextUp ? <NextUpCard next={nextUp} /> : <SetupCard steps={steps} />}
+        </FadeSwap>
+
+        <DashSection
           title="Your next 30 days"
+          suffix={savedLoading ? null : <CountSuffix count={next30Days.length} noun={next30Days.length === 1 ? 'event' : 'events'} />}
           action={
             <Link href="/saved" className="type-small font-medium text-brand-text hover:underline">
               View all saved
             </Link>
           }
         >
-          <EventRowList
-            events={next30Days}
-            savedIds={savedIds}
-            onToggleSave={(id) => toggleSave(id)}
-            loading={savedLoading}
-            emptyState={
-              <AccountEmptyState
-                title="Nothing saved yet"
-                description="Save events from the directory to see them here."
-                action={
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href="/conferences">Browse the directory</Link>
-                  </Button>
-                }
-              />
-            }
-          />
-        </AccountSection>
+          <FadeSwap loading={savedLoading}>
+            <EventRowList
+              events={next30Days}
+              savedIds={savedIds}
+              onToggleSave={(id) => toggleSave(id)}
+              loading={savedLoading}
+              emptyState={
+                <EmptyState
+                  art="calendar"
+                  caption={savedIds.size > 0 ? '00 / Nothing in the next 30 days' : '00 / Nothing saved yet'}
+                  title={savedIds.size > 0 ? 'No saved events in the next 30 days' : 'Your next 30 days will appear here'}
+                  description={
+                    savedIds.size > 0
+                      ? 'Your other saved events are on the saved page.'
+                      : 'Save an event and we will remind you before its abstract deadline, early-bird price and start date.'
+                  }
+                  action={
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href="/conferences">Browse the directory</Link>
+                    </Button>
+                  }
+                />
+              }
+            />
+          </FadeSwap>
+        </DashSection>
 
         <LogYourCpd events={logPrompts} busy={attendance.busy} onAdd={attendance.add} onDismiss={attendance.dismiss} />
 
@@ -200,39 +229,63 @@ export default function DashboardPage() {
         />
 
         {specialtySlug && (
-          <AccountSection title={`Deadlines in ${specialtyLabel}`}>
-            <EventRowList
-              events={deadlines}
-              savedIds={savedIds}
-              onToggleSave={(id) => toggleSave(id)}
-              loading={feedLoading}
-              emptyState={
-                <AccountEmptyState title="No deadlines in the next 30 days" description="We'll surface them here as they approach." />
-              }
-            />
-          </AccountSection>
+          <DashSection
+            title={`Deadlines in ${specialtyLabel}`}
+            suffix={feedLoading ? null : <CountSuffix count={deadlines.length} noun={deadlines.length === 1 ? 'event' : 'events'} />}
+          >
+            <FadeSwap loading={feedLoading}>
+              <EventRowList
+                events={deadlines}
+                savedIds={savedIds}
+                onToggleSave={(id) => toggleSave(id)}
+                loading={feedLoading}
+                emptyState={
+                  <EmptyState
+                    art="search"
+                    caption="00 / No deadlines yet"
+                    title="No deadlines in the next 30 days"
+                    description="We'll surface them here as they approach."
+                    className="p-5"
+                  />
+                }
+              />
+            </FadeSwap>
+          </DashSection>
         )}
 
         {specialtySlug && (
-          <AccountSection title={`New in ${specialtyLabel} this week`}>
-            <EventRowList
-              events={newInSpecialty}
-              savedIds={savedIds}
-              onToggleSave={(id) => toggleSave(id)}
-              loading={feedLoading}
-              emptyState={<AccountEmptyState title="Nothing new this week" description="Check back soon, or browse the full directory." />}
-            />
-          </AccountSection>
+          <DashSection
+            title={`New in ${specialtyLabel} this week`}
+            suffix={feedLoading ? null : <CountSuffix count={newInSpecialty.length} noun={newInSpecialty.length === 1 ? 'event' : 'events'} />}
+          >
+            <FadeSwap loading={feedLoading}>
+              <EventRowList
+                events={newInSpecialty}
+                savedIds={savedIds}
+                onToggleSave={(id) => toggleSave(id)}
+                loading={feedLoading}
+                emptyState={
+                  <EmptyState
+                    art="list"
+                    caption="00 / Nothing new"
+                    title="Nothing new this week"
+                    description="Check back soon, or browse the full directory."
+                    className="p-5"
+                  />
+                }
+              />
+            </FadeSwap>
+          </DashSection>
         )}
 
-        <AccountSection title="Your contributions">
+        <DashSection title="Your contributions">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3">
             <p className="type-small text-fg-muted">Track details you added to events and events you submitted, and see what moderators decided.</p>
             <Button variant="outline" size="sm" asChild>
               <Link href="/dashboard/contributions">View your contributions</Link>
             </Button>
           </div>
-        </AccountSection>
+        </DashSection>
 
         <CalendarLinkCard events={saved} />
       </div>

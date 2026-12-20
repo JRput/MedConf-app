@@ -10,6 +10,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
+import { rewriteHomeToDashboard, shouldRewriteHomeToDashboard } from '@/lib/auth/home-rewrite'
 import { logGetUserError, isGatedPath, isProfileGatedPath, isUnder, loginRedirectFor, onboardingRedirectFor, resolveNext } from '@/lib/auth/gate'
 
 // Gated surfaces (see lib/auth/gate.ts): the personal pages, the directory
@@ -75,6 +76,20 @@ export async function middleware(request: NextRequest) {
   // Profile completion gate. Skip the lookup on /onboarding itself
   // (the wizard needs to run there) and on the verify page.
   if (path === '/onboarding' || path.startsWith('/auth/')) {
+    return response
+  }
+
+  // Signed-in "/" = the personal home (KINETIC_PLAN §9): a finished profile sees the dashboard at the same URL.
+  // Anything else (unfinished profile, lookup failed) keeps the public homepage.
+  if (path === '/') {
+    const { data: homeProfile } = await supabase
+      .from('user_profiles')
+      .select('profile_completed_at')
+      .eq('id', user.id)
+      .maybeSingle()
+    if (shouldRewriteHomeToDashboard({ pathname: path, signedIn: true, profileCompletedAt: homeProfile?.profile_completed_at })) {
+      return rewriteHomeToDashboard(request, response)
+    }
     return response
   }
 

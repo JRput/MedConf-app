@@ -50,7 +50,7 @@ export function HomeHero({
               <GatedLink
                 key={entry.href}
                 href={entry.href}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1 text-[0.8125rem] text-fg transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:border-border-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface-hover"
+                className="press inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1 text-[0.8125rem] text-fg transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:border-brand-border hover-fine:hover:bg-surface-hover"
               >
                 {entry.label}
                 {entry.count !== null && (

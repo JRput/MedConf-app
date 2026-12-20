@@ -1,0 +1,13 @@
+/* Skeleton -> content: the real content fades in over 150 ms (opacity only; kept under reduced motion). */
+.in {
+  animation: fade-in 150ms ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

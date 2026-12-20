@@ -12,6 +12,11 @@
 // colour-matched glow shadows, a fake filter-panel mock-up, and centred
 // marketing copy throughout.
 //
+// Kinetic layout (KINETIC_PLAN §5.1, owner-approved 2026-12-20): hero, stats, "How it works" as the thread,
+// "Closing soon" in the ink band, "This month" (blurred teaser + sign-in card), society marquee, then the two
+// "Browse by" sections. Signed-in visitors never see this page at "/": the middleware serves them the dashboard
+// there (lib/auth/home-rewrite.ts). The anonymous guarantee is unchanged: only counts, names and relative deadlines.
+//
 // Server component with ISR: directory data moves on a daily cron (02:00 UTC
 // scrape, 04:00 UTC remediator — see CLAUDE.md §3), so an hourly revalidate is
 // generous and means no spinner and no skeleton: the page is HTML by the time
@@ -27,10 +32,13 @@ import { HomeHero, type QuickEntry } from '@/components/home/HomeHero'
 import { HomeSection } from '@/components/home/HomeSection'
 import { teaserRowMeta } from '@/lib/courses/schedule'
 import { TeaserRows, type TeaserRow } from '@/components/home/TeaserRows'
+import { InkBand, type InkRow } from '@/components/home/InkBand'
+import { MARQUEE_MIN_ITEMS, SocietyMarquee } from '@/components/home/SocietyMarquee'
+import { SITE_NAME } from '@/lib/site'
 import { StatsRow } from '@/components/home/StatsRow'
 import { GateProvider } from '@/components/auth/GateProvider'
 import { TeaserBlur } from '@/components/auth/TeaserBlur'
-import { CLOSING_SOON_DAYS, homeStats, pickSocieties, relativeDaysLeft, relativeDeadline, splitTeaser, sumByParent } from '@/lib/home-teaser'
+import { CLOSING_SOON_DAYS, daysBetweenIso, deadlineTone, homeStats, pickSocieties, relativeDaysLeft, relativeDeadline, splitTeaser, sumByParent } from '@/lib/home-teaser'
 import { fetchHomePreview, type HomePreview } from '@/lib/preview'
 import { BrowseTiles, type BrowseTile } from '@/components/home/BrowseTiles'
 import { HowItWorks } from '@/components/home/HowItWorks'
@@ -39,7 +47,7 @@ import { societyPageFor, specialtyPagePath, landingSpecialty, landingTileCounts 
 export const revalidate = 3600
 
 export const metadata = {
-  title: 'MedConf — medical conferences, courses and CPD in one directory',
+  title: `${SITE_NAME}: medical conferences, courses and CPD in one directory`,
   description:
     'Search medical conferences, courses and CPD events from royal colleges, faculties and international societies. Create a free account to search the full directory by specialty, date, format, price and society.',
 }
@@ -67,6 +75,9 @@ const CHIP_LABEL: Record<string, string> = {
   'radiology-imaging': 'Radiology',
 }
 
+/** The page's content column; the ink band and the marquee are full-bleed and sit between these columns. */
+const WRAP = 'mx-auto max-w-[1180px] px-4 sm:px-6'
+
 /** Everything the page renders, independent of where it was read from. */
 interface HomeData {
   usedFixture: boolean
@@ -85,7 +96,7 @@ interface HomeData {
   societyTileCounts: Record<string, number>
   onlineThisMonth: number
   freeCount: number | null
-  closingTeaser: TeaserRow[]
+  closingTeaser: InkRow[]
   closingWithin14: number
   monthTeaser: TeaserRow[]
   monthTotal: number
@@ -122,7 +133,7 @@ function fromPreview(p: HomePreview): HomeData {
     freeCount: null, // the preview carries no price facet; the chip shows no count
     closingTeaser: p.closing_soon.flatMap((e) => {
       const meta = relativeDaysLeft(e.days_left)
-      return meta ? [{ id: e.id, name: e.name, society: societyName(e.society), meta }] : []
+      return meta ? [{ id: e.id, name: e.name, society: societyName(e.society), meta, tone: deadlineTone(e.days_left) }] : []
     }),
     closingWithin14: p.counts.closing_soon,
     monthTeaser: p.this_month.map((e) => ({
@@ -179,7 +190,9 @@ async function fromDirectReads(supabase: ReturnType<typeof createServerClient>):
     freeCount: facets?.band.free ?? null,
     closingTeaser: closingRows.flatMap((e) => {
       const meta = relativeDeadline(e.abstractDeadline, today)
-      return meta ? [{ id: e.id, name: e.name, society: societyName(e.society), meta }] : []
+      return meta
+        ? [{ id: e.id, name: e.name, society: societyName(e.society), meta, tone: deadlineTone(daysBetweenIso(e.abstractDeadline, today)) }]
+        : []
     }),
     closingWithin14: closingWithin14.length,
     monthTeaser: thisMonth.page.rows.map((e) => ({
@@ -273,9 +286,16 @@ export default async function HomePage() {
     closingSoon: data.deadlineStat,
   }
 
+  // The strip shows the biggest societies by their landing-page totals (the same numbers as the tiles).
+  const marqueeItems = pickSocieties(
+    Object.entries(societyTileCounts).map(([society, count]) => ({ society, count })),
+    { limit: 16 }
+  ).map(({ society, count }) => ({ code: society, count }))
+  const hasMarquee = marqueeItems.length >= MARQUEE_MIN_ITEMS
+
   return (
     <GateProvider>
-      <div className="mx-auto max-w-[1180px] px-4 pb-8 sm:px-6">
+      <div className={WRAP}>
         {usedFixture && (
           <p className="type-mono-label pt-4 text-warn-text">
             Showing sample data — live counts will appear once the database is reachable.
@@ -286,27 +306,29 @@ export default async function HomePage() {
 
         <StatsRow stats={stats} nonClinicalCount={data.nonClinicalCount} />
 
-        {closingTeaser.length > 0 && (
-          <HomeSection
-            title="Closing soon"
-            note={
-              closingWithin14
-                ? `${closingWithin14} abstract deadline${closingWithin14 === 1 ? '' : 's'} within ${CLOSING_SOON_DAYS} days`
-                : 'Next abstract deadlines'
-            }
-            link={{ href: '/conferences?abstractsOpen=1', label: 'All with abstracts open' }}
-          >
-            <TeaserRows rows={closingTeaser} />
-          </HomeSection>
-        )}
+        <HowItWorks sourceCount={sourceCount} eventCount={eventCount} />
+      </div>
 
+      <InkBand
+        title="Closing soon"
+        note={
+          closingWithin14
+            ? `${closingWithin14} deadline${closingWithin14 === 1 ? '' : 's'} in ${CLOSING_SOON_DAYS} days`
+            : 'Next abstract deadlines'
+        }
+        link={{ href: '/conferences?abstractsOpen=1', label: 'All with abstracts open' }}
+        rows={closingTeaser}
+      />
+
+      <div className={WRAP}>
         {monthVisible.length > 0 && (
           <HomeSection
             title="This month"
-            note={`${monthTotal.toLocaleString('en-GB')} events running or starting before the end of the month`}
+            note={`${monthTotal.toLocaleString('en-GB')} events`}
             link={{ href: '/conferences?datePreset=this-month', label: 'All this month' }}
+            bare={closingTeaser.length > 0}
           >
-            <TeaserRows rows={monthVisible} />
+            <TeaserRows rows={monthVisible} stagger />
             {monthBlurred.length > 0 && (
               <div className="mt-2.5">
                 <TeaserBlur total={monthTotal} next="/conferences?datePreset=this-month">
@@ -316,9 +338,18 @@ export default async function HomePage() {
             )}
           </HomeSection>
         )}
+      </div>
 
+      <SocietyMarquee items={marqueeItems} societyCount={societyCount} />
+
+      <div className={`${WRAP} pb-8`}>
         {specialtyTiles.length > 0 && (
-          <HomeSection title="Browse by specialty" link={{ href: '/conferences', label: 'All specialties' }}>
+          <HomeSection
+            title="Browse by specialty"
+            note={`${specialtyTiles.length} specialties`}
+            link={{ href: '/conferences', label: 'All specialties' }}
+            bare={hasMarquee}
+          >
             <BrowseTiles tiles={specialtyTiles} />
           </HomeSection>
         )}
@@ -326,14 +357,12 @@ export default async function HomePage() {
         {societyTiles.length > 0 && (
           <HomeSection
             title="Browse by society"
-            note={`${societyCount} societies with events listed`}
+            note={`${societyCount} societies`}
             link={{ href: '/societies', label: 'All societies' }}
           >
             <BrowseTiles tiles={societyTiles} />
           </HomeSection>
         )}
-
-        <HowItWorks sourceCount={sourceCount} />
       </div>
     </GateProvider>
   )

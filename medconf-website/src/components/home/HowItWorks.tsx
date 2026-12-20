@@ -1,20 +1,49 @@
 // src/components/home/HowItWorks.tsx
 //
-// The page's one explanatory strip and its one pair of CTAs. Three statements
-// of fact, including the two that are easy to get wrong about this product
-// (we don't sell tickets; email alerts aren't built yet, alerts are in-app).
-// Step 1 is the account: the directory is for registered users. See
-// CLAUDE.md §5 "Email notifications: NOT implemented".
+// "How it works" as THE THREAD: four steps joined by one line that draws as you scroll (ThreadSteps), then the
+// three plain facts that are easy to get wrong about this product (a free account unlocks the detail; listings
+// are pulled daily from the organisers' own sites; we don't take bookings) and the page's one pair of CTAs.
+// Alerts are in-app only; see CLAUDE.md §5 "Email notifications". Server component; ThreadSteps is the island.
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { PRESS } from '@/components/community/press'
 import { signInHref, signUpHref } from '@/lib/auth/urls'
+import { SITE_NAME } from '@/lib/site'
+import { BigHeading } from './BigHeading'
+import { ThreadSteps, type ThreadStep } from './ThreadSteps'
 
-export function HowItWorks({ sourceCount }: { sourceCount: number | null }) {
-  const points = [
+export function HowItWorks({ sourceCount, eventCount }: { sourceCount: number | null; eventCount: number }) {
+  const steps: ThreadStep[] = [
     {
-      title: 'Create a free account',
+      label: '01 / Find',
+      title: `Search ${eventCount.toLocaleString('en-GB')} events`,
+      body: 'Filter by specialty, place, date and price.',
+      example: 'Example: oncology, UK, spring',
+    },
+    {
+      label: '02 / Save',
+      title: 'Keep a shortlist',
+      body: 'Saving an event sets its reminders for you.',
+      example: 'Saved. Reminders set.',
+    },
+    {
+      label: '03 / Get reminded',
+      title: 'Never miss a deadline',
+      body: 'Abstract deadlines, early-bird prices and start dates.',
+      example: 'Reminder: abstracts close in 3 days',
+    },
+    {
+      label: '04 / Log CPD',
+      title: 'Record it for appraisal',
+      body: 'Points, reflections, and PDF or CSV export.',
+      example: 'Attended. Added to your CPD log.',
+    },
+  ]
+
+  const facts = [
+    {
+      title: 'A free account unlocks the detail',
       body: 'Registered users search the full directory, see fees, CPD points and abstract deadlines, save events to a personal calendar and get in-app alerts for their specialty.',
     },
     {
@@ -23,23 +52,27 @@ export function HowItWorks({ sourceCount }: { sourceCount: number | null }) {
     },
     {
       title: 'We don’t take bookings',
-      body: 'MedConf has nothing to sell you. Details are shown as the organiser published them, and every event links straight out to the organiser to register.',
+      body: `${SITE_NAME} has nothing to sell you. Details are shown as the organiser published them, and every event links straight out to the organiser to register.`,
     },
   ]
 
   return (
-    <section className="border-t border-border py-20 sm:py-24">
+    <section aria-labelledby="how-it-works" className="border-t border-border py-16 sm:py-20">
       <div className="max-w-5xl">
-        <h2 className="type-mono-label text-fg-subtle">How MedConf works</h2>
+        <BigHeading id="how-it-works" title="How it works" suffix="One thread, start to finish" />
+        <p className="mt-3 max-w-[56ch] text-[1.0625rem] leading-relaxed text-fg-muted">
+          From finding the right course to logging the CPD afterwards.
+        </p>
 
-        <div className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-3">
-          {points.map((point, i) => (
-            <div key={point.title}>
-              <div className="flex items-baseline gap-2.5">
-                <span className="type-numeric text-[0.8125rem] text-fg-subtle">{String(i + 1).padStart(2, '0')}</span>
-                <h3 className="type-h3 text-fg-strong">{point.title}</h3>
-              </div>
-              <p className="mt-2 text-[0.875rem] leading-relaxed text-fg-muted">{point.body}</p>
+        <div className="mt-10">
+          <ThreadSteps steps={steps} />
+        </div>
+
+        <div className="mt-14 grid gap-x-10 gap-y-7 border-t border-border-subtle pt-8 sm:grid-cols-3">
+          {facts.map((fact) => (
+            <div key={fact.title}>
+              <h3 className="type-h3 text-fg-strong">{fact.title}</h3>
+              <p className="mt-2 text-[0.875rem] leading-relaxed text-fg-muted">{fact.body}</p>
             </div>
           ))}
         </div>

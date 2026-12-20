@@ -23,6 +23,25 @@ export function relativeDaysLeft(days: number | null | undefined): string | null
   return `closes in ${Math.round(days)} days`
 }
 
+/** How loud a "closes in N days" chip is: today/tomorrow = urgent, inside a week = soon, later = plain. */
+export type DeadlineTone = 'urgent' | 'soon' | 'plain'
+
+export function deadlineTone(days: number | null | undefined): DeadlineTone {
+  if (typeof days !== 'number' || !Number.isFinite(days) || days < 0) return 'plain'
+  if (days <= 1) return 'urgent'
+  if (days <= 7) return 'soon'
+  return 'plain'
+}
+
+/** Whole days from `today` to an ISO day (UTC days, like relativeDeadline); null when either is unreadable. */
+export function daysBetweenIso(dateIso: string | null | undefined, today: Date | string = new Date()): number | null {
+  if (!dateIso) return null
+  const target = toUtcDay(dateIso)
+  const base = toUtcDay(today)
+  if (target === null || base === null) return null
+  return Math.round((target - base) / 86_400_000)
+}
+
 /**
  * Relative-only deadline wording for anonymous visitors — never the date
  * itself. Null when there is no deadline or it has already passed.
