@@ -642,7 +642,6 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
     if not kept:
         res.decision = "nothing"
         res.notes.append("every price was a non-ticket row")
-        _stored_not_on_page(ev, browser, stored, res)
         return res
     a_new, a_old = _amounts(kept), _amounts(stored)
     if rules_read is not None and getattr(rules_read, "complete", False) and rules_read.tiers:
@@ -707,21 +706,66 @@ def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) 
     if named is False:
         res.notes.append("own page does not name the event: stored prices kept")
         return
-    amounts = _page_amounts(whole)
-    free_word = bool(re.search(r"\bfree\b", whole, re.I))
-    on_page = []
+    want = set()
     for t in stored:
         try:
-            a = round(float(t.get("price_gbp") or 0), 2)
+            want.add(round(float(t.get("price_gbp") or 0), 2))
         except (TypeError, ValueError):
-            continue
-        if (a == 0 and free_word) or (a and a in amounts):
-            on_page.append(a)
-    if on_page:
-        res.notes.append(f"stored amount(s) {sorted(set(on_page))} are on the event page: stored prices kept")
+            pass
+
+    def found(txt):
+        hit = {a for a in want if a and a in _page_amounts(txt)}
+        if 0 in want and re.search(r"\bfree\b", txt or "", re.I):
+            hit.add(0.0)
+        return hit
+
+    hit = found(whole)
+    if hit:
+        res.notes.append(f"stored amount(s) {sorted(hit)} are on the event page: stored prices kept")
         return
+    # the stored prices may sit on a fee / booking page the event page links to (RCOG 'fees-and-how-to-book'): open
+    # those (two hops, at most 15 pages, free) before calling the stored prices wrong
+    queue, opened = [(u, 1) for u in _fee_links(html, f or src)], {_key(f or src)}
+    while queue and len(opened) < 16:
+        u, depth = queue.pop(0)
+        if _key(u) in opened:
+            continue
+        opened.add(_key(u))
+        try:
+            f2, h2, t2, e2 = browser.open(u)
+        except Exception:  # noqa: BLE001
+            continue
+        if e2:
+            continue
+        hit = found("\n".join(x for x in (t2, rows_text(h2)) if x))
+        if hit:
+            res.notes.append(f"stored amount(s) {sorted(hit)} are on a linked page ({u[:120]}): stored prices kept")
+            return
+        if depth < 2:
+            queue.extend((v, 2) for v in _fee_links(h2, f2 or u) if _host(v) == _host(f2 or u))
     res.decision = "would_remove"
-    res.notes.append(f"none of the {len(stored)} stored amount(s) is on the event's own page")
+    res.notes.append(f"none of the {len(stored)} stored amount(s) is on the event's own page or the "
+                     f"{len(opened) - 1} fee / booking page(s) it links to")
+
+
+_FEE_WORDS = re.compile(r"regist|book|fee|ticket|pric|rates?\b|cost|enrol|attend|sign[ -]?up|basket|checkout", re.I)
+_A_RX = re.compile(r"""<a\b[^>]*?\bhref\s*=\s*["']([^"'#]+)["'][^>]*>(.*?)</a>""", re.I | re.S)
+
+
+def _fee_links(html: str, base: str, limit: int = 8) -> List[str]:
+    """Links on a page whose address or text names registration, booking, fees, tickets or prices (most likely first)."""
+    from urllib.parse import urljoin
+    out = []
+    for href, inner in _A_RX.findall(html or ""):
+        text = re.sub(r"<[^>]+>", " ", inner)
+        u = urljoin(base, href.strip())
+        if not u.startswith(("http://", "https://")) or u in out:
+            continue
+        if _FEE_WORDS.search(text) or _FEE_WORDS.search(urlparse(u).path):
+            out.append(u)
+        if len(out) >= limit:
+            break
+    return out
 
 
 _HREF_RX = re.compile(r"""<a\b[^>]*?\bhref\s*=\s*["']([^"'#]+)""", re.I)

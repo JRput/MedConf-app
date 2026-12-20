@@ -76,6 +76,7 @@ def run_event(client, ev, budget, browser, titles) -> dict:
         if pages:
             s1 = hp.read_mapped(client, ev, pages, budget)
             g = hp.gate(ev, s1["answer"], browser, ev.get("stored") or [], res, others, s1["seen"])
+            rec["_seen"] = s1["seen"]
             rec["steps"].append({**{k: s1[k] for k in ("step", "stop", "usd", "seconds", "raw_tail")},
                                  "opened": len(s1["opened"]), "status": (s1["answer"] or {}).get("status"),
                                  "complete": (s1["answer"] or {}).get("complete"), "decision": g.decision})
@@ -84,10 +85,13 @@ def run_event(client, ev, budget, browser, titles) -> dict:
     if g is None:
         s2 = hp.browse(client, ev, budget, browser)
         g = hp.gate(ev, s2["answer"], browser, ev.get("stored") or [], res, others, s2["seen"])
+        rec["_seen"] = s2["seen"]
         rec["steps"].append({**{k: s2[k] for k in ("step", "stop", "usd", "seconds", "raw_tail")},
                              "opened": len(s2["opened"]), "status": (s2["answer"] or {}).get("status"),
                              "complete": (s2["answer"] or {}).get("complete"), "decision": g.decision,
                              "reason": hp.redact(str((s2["answer"] or {}).get("reason") or ""))[:200]})
+    cited = {hp._key(str(r.get("page") or "")) for r in g.rows}
+    rec["_seen"] = {k: hp.redact(v)[:40000] for k, v in (rec.get("_seen") or {}).items() if k in cited and v}
     rec["decision"] = g.decision
     rec["notes"] = g.notes
     rec["rows"] = g.rows
@@ -110,6 +114,15 @@ def regate(path: str, out: str) -> int:
     titles = defaultdict(list)
     for r in old:
         titles[r["source_id"]].append(r.get("name"))
+    copies = {}
+    cp = os.path.join(os.path.dirname(path), "page_copies.jsonl.gz")
+    if os.path.exists(cp):
+        import gzip
+        for line in gzip.open(cp, "rt"):
+            d = json.loads(line)
+            copies[d["id"]] = d["pages"]
+    print(f"saved web-fetch page copies: {len(copies)} events" if copies else
+          "no saved web-fetch page copies: pages the runner cannot open are judged without them")
     browser = hp.Browser()
     recs = []
     with open(os.path.join(out, "results.jsonl"), "w") as fh:
@@ -127,7 +140,7 @@ def regate(path: str, out: str) -> int:
                         if fr.get("complete") else None)
                 others = [t for t in titles[r["source_id"]] if t != r.get("name")]
                 try:
-                    g = hp.gate(ev, ans, browser, stored, free, others)
+                    g = hp.gate(ev, ans, browser, stored, free, others, copies.get(r["id"]))
                     r = {**r, "decision_before": r.get("decision"), "decision": g.decision, "notes": g.notes,
                          "rows": g.rows or r.get("rows") or [], "would_save": _fmt(g.tiers) if g.decision in ("would_save", "would_replace") else []}
                 except Exception as e:  # noqa: BLE001
@@ -219,7 +232,9 @@ def main() -> int:
     client = anthropic.Anthropic()
     budget, browser = hp.Budget(), hp.Browser()
     recs, stopped = [], ""
-    with open(os.path.join(a.out, "results.jsonl"), "w") as fh:
+    import gzip
+    with open(os.path.join(a.out, "results.jsonl"), "w") as fh, \
+            gzip.open(os.path.join(a.out, "page_copies.jsonl.gz"), "wt") as pc:
         for i, ev in enumerate(pick, 1):
             try:
                 rec = run_event(client, ev, budget, browser, titles)
@@ -232,6 +247,9 @@ def main() -> int:
                        "name": ev.get("conference_name"), "start": ev.get("start_date"), "reasons": ev["reasons"],
                        "mode": ev["mode"], "stored": _fmt(ev.get("stored")), "decision": "error",
                        "notes": [f"{type(e).__name__}: {str(e)[:200]}"], "steps": [], "usd": 0.0}
+            seen = rec.pop("_seen", None)
+            if seen:
+                pc.write(json.dumps({"id": rec["id"], "pages": seen}) + "\n")
             recs.append(rec)
             fh.write(json.dumps(rec, default=str) + "\n")
             fh.flush()

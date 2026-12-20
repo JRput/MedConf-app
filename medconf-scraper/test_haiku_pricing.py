@@ -382,3 +382,17 @@ def test_page_about_another_event_never_removes():
     html = NOFEE_HTML.replace("Test Congress 2027", "Spring Liver Workshop")
     g = hp.gate(EV, answer(status="none_published"), FakeBrowser({URL: (URL, html, "Spring Liver Workshop")}), COPIED)
     assert g.decision == "nothing", g.notes
+
+
+def test_stored_amount_on_a_linked_fee_page_is_kept():
+    fees = "https://www.example-society.org/events/test-congress-2027/fees-and-how-to-book"
+    html = NOFEE_HTML.replace("</main>", f'<a href="{fees}">Course fees</a></main>')
+    b = FakeBrowser({URL: (URL, html, NOFEE_TEXT), fees: (fees, "<p>Onsite member €715</p>", "Onsite member €715")})
+    g = hp.gate(EV, answer(status="none_published"), b, COPIED)
+    assert g.decision == "nothing" and "linked page" in g.notes[-1], g.notes
+
+
+def test_only_non_ticket_rows_never_removes():
+    # Haiku found prices but the checks called them non-ticket (RCOG BPS 'other edition' false alarm): keep stored
+    g = hp.gate(EV, answer(row("Gala dinner", 60)), FakeBrowser(), COPIED)
+    assert g.decision == "nothing", g.notes
