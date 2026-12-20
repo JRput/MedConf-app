@@ -70,3 +70,13 @@ def pricing_fallback_on(source_id) -> bool:
     no prices it did not refuse, the source's own reader's fresh result (map ignore words removed, then the data
     contract's usual checks) is saved instead of keeping the stored set. Only meaningful with pricing_map_on."""
     return _member(ENV_FALLBACK, source_id) and pricing_map_on(source_id)
+
+
+ENV_AI_READER = "PRICING_AI_READER"
+
+
+def ai_reader_off() -> bool:
+    """PRICING_AI_READER=off (go-live of the new method + weekly Haiku, Rai 19-20 Dec 2026): the nightly scrape reads no
+    prices with an AI model (no NVIDIA text or picture reads). An event only the AI could have read stays unproven, is
+    flagged, and goes on the Sunday Haiku list (extractors/haiku_pricing.py). Unset = AI reader on (today's behaviour)."""
+    return (os.environ.get(ENV_AI_READER) or "").strip().lower() == "off"

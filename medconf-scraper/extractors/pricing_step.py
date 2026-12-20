@@ -552,6 +552,10 @@ def _vision_read(urls: List[str]) -> List[dict]:
     or photo and is skipped, unless other pictures gave prices (then a part of the table may be missing: failed)."""
     import time
     import vision
+    import pricing_switch
+    if pricing_switch.ai_reader_off():
+        # never a partial set: a fee picture nobody read makes the read incomplete (stored kept, event flagged for Haiku)
+        raise ImageReadFailed("AI reader off tonight: fee picture left for the weekly Haiku review")
     out: List[dict] = []
     empty = 0
     deadline = time.time() + VISION_TIMEOUT_S
@@ -673,6 +677,10 @@ def _ai_tiers(part: str, pmap: PricingMap, res: PriceRead, ai_call=None) -> List
     label appears within 300 characters of that amount, (3) the label is not a non-ticket charge, (4) a label that says
     free never carries an amount above 0: it is kept at 0 when the page says free near the label's words. Never raises."""
     if not pmap.ai:
+        return []
+    import pricing_switch
+    if pricing_switch.ai_reader_off():
+        res.notes.append("AI reader off tonight: left for the weekly Haiku review")
         return []
     try:
         import json

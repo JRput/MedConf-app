@@ -98,10 +98,12 @@ def _memo_from(paths: str) -> dict:
         day = m.group(1) if m else time.strftime("%Y-%m-%d")
         for line in open(p):
             r = json.loads(line)
-            if r.get("decision") in REUSE_DECISIONS:
-                steps = r.get("steps") or [{}]
-                memo[int(r["id"])] = {"conference_id": int(r["id"]), "checked_on": day, "page_hash": None,
-                                      "decision": r["decision"], "haiku_status": steps[-1].get("status"), "from": p}
+            if r.get("decision") not in REUSE_DECISIONS:
+                memo.pop(int(r["id"]), None)     # a later file found something to save: that event is read again
+                continue
+            steps = r.get("steps") or [{}]
+            memo[int(r["id"])] = {"conference_id": int(r["id"]), "checked_on": day, "page_hash": None,
+                                  "decision": r["decision"], "haiku_status": steps[-1].get("status"), "from": p}
     return memo
 
 

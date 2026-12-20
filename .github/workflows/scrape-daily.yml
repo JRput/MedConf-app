@@ -229,6 +229,10 @@ jobs:
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
           PRICING_MAP_SOURCES: ${{ vars.PRICING_MAP_SOURCES }}
           PRICING_COMPARE_SOURCES: ${{ vars.PRICING_COMPARE_SOURCES }}
+          # go-live of the new method + weekly Haiku (Rai, 20 Dec 2026): the source's own reader fills in when the step finds
+          # nothing it did not refuse; PRICING_AI_READER=off = no AI price reads at night (Haiku reviews them on Sundays)
+          PRICING_FALLBACK_SOURCES: ${{ vars.PRICING_FALLBACK_SOURCES }}
+          PRICING_AI_READER: ${{ vars.PRICING_AI_READER }}
           # Holding-table (data_quarantine) copies made during the trial period are kept 90 days, so they outlive the owner's review.
           QUARANTINE_DAYS: '90'
           # Manual dispatch only (empty on schedule / plain dispatch = unset, database.py strips and falls back to its default).

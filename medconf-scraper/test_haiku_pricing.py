@@ -406,6 +406,10 @@ def test_memo_from_earlier_results_keeps_only_answers_with_nothing_to_save(tmp_p
         {"id": 4, "decision": "keep_flag", "steps": []})) + "\n")
     memo = run._memo_from(str(f))
     assert set(memo) == {1, 3, 4} and memo[3]["checked_on"] == "2026-12-19" and memo[3]["haiku_status"] == "none_published"
+    later = tmp_path / "2026-12-20_regate_run2"
+    later.mkdir()
+    (later / "results.jsonl").write_text(json.dumps({"id": 4, "decision": "would_save", "steps": []}) + "\n")
+    assert set(run._memo_from(f"{f},{later / 'results.jsonl'}")) == {1, 3}      # the later answer wins
 
 
 def test_runner_refuses_to_save(monkeypatch, capsys):
@@ -608,3 +612,22 @@ def test_page_copies_of_a_stopped_run_are_still_read(tmp_path):
         gz.flush()
     raw.close()                  # stopped: no gzip ending written
     assert run._read_copies(str(p)) == {1: {"u": "page 1"}, 2: {"u": "page 2"}}
+
+
+
+def test_ai_reader_off_reads_no_prices_with_an_ai(monkeypatch):
+    from extractors import pricing_step as ps
+    import pricing_switch
+    monkeypatch.setenv("PRICING_AI_READER", "off")
+    assert pricing_switch.ai_reader_off()
+    with pytest.raises(ps.ImageReadFailed):
+        ps._vision_read(["https://example.org/fees.png"])
+    called = []
+    res = NS(notes=[], event={})
+    pmap = NS(ai=True)
+    assert ps._ai_tiers("<p>Member £295</p>", pmap, res, ai_call=lambda p: called.append(p) or "{}") == []
+    assert not called and "weekly Haiku" in res.notes[0]
+    import vision
+    assert vision.extract_pricing_from_images(["https://example.org/fees.png"]) == []
+    monkeypatch.delenv("PRICING_AI_READER")
+    assert not pricing_switch.ai_reader_off()
