@@ -10,4 +10,9 @@ describe('scroll lock guard', () => {
     const rules = css.replace(/\/\*[\s\S]*?\*\//g, '')
     expect(rules).not.toMatch(/lenis-stopped[^{]*\{[^}]*overflow\s*:\s*clip/)
   })
+
+  it('releases the html overflow while Radix locks the body', () => {
+    const css = readFileSync(join(__dirname, '../../app/globals.css'), 'utf8')
+    expect(css).toMatch(/html:has\(> body\[data-scroll-locked\]\)\s*\{\s*overflow-y:\s*visible;/)
+  })
 })

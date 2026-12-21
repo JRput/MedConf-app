@@ -557,6 +557,13 @@
     -webkit-text-size-adjust: 100%;
     overflow-y: scroll; /* no layout shift when a page grows past the fold */
   }
+  /* While a Radix menu, dialog or sheet locks scrolling (body[data-scroll-locked] gets overflow: hidden), <html> must
+     not keep its own overflow: otherwise the body's overflow no longer passes to the viewport, <body> becomes the
+     scroll box, and the sticky header plus any menu anchored to it jump off screen on a scrolled page (owner report,
+     21 Dec 2026). Radix pads the body for the vanished scrollbar, so nothing shifts. */
+  html:has(> body[data-scroll-locked]) {
+    overflow-y: visible;
+  }
   body {
     font-family: var(--font-sans);
     font-size: 0.9375rem;
