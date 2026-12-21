@@ -67,7 +67,8 @@ function usePanelMaxHeight(ref: React.RefObject<HTMLDivElement | null>) {
  * Scroll hand-over: the panel does NOT contain its overscroll (no `overscroll-behavior: contain`; globals.css resets
  * the Lenis rule for `[data-filter-panel]`), so a wheel or trackpad that reaches either end of the panel goes on to
  * scroll the page, as a plain sidebar would. The inner lists (Specialty / Society search, UK regions, countries) keep
- * Lenis' containment, so a wheel over one of them scrolls only that list.
+ * Lenis' own wheel handling; at their ends they hand the wheel on to the panel and the page (globals.css), so a
+ * pointer parked over a list never stops short of the last filter.
  *
  * Nested-scroll guard. An earlier version scrolled inside too, and cmdk's scrollIntoView-on-highlight (the
  * Specialty and Society search lists) walked up to this ancestor and auto-scrolled it to a seemingly random

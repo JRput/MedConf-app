@@ -735,6 +735,9 @@ html.lenis, html.lenis body { height: auto; }
 /* The desktop filter panel keeps its native wheel (data-lenis-prevent) but, unlike the lists inside it, hands the scroll
    over to the page at its ends: a wheel parked over it at the top of the page must still reach the results. */
 .lenis [data-lenis-prevent][data-filter-panel] { overscroll-behavior: auto; }
+/* The search lists inside the panel hand the wheel on too, so a pointer parked over one never stops the panel or the
+   page short of the last filter (review R-FD, MEDIUM). */
+.lenis [data-filter-panel] [data-lenis-prevent] { overscroll-behavior: auto; }
 .lenis.lenis-scrolling iframe { pointer-events: none; }
 
 /* ------------------------------------------- SCRIPTING-ENABLED STATES ----- */
