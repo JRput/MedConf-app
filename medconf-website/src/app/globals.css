@@ -730,7 +730,10 @@
 
 /* Lenis (smooth scroll) base rules: the library's recommended minimum. */
 html.lenis, html.lenis body { height: auto; }
-.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+/* No `overflow: clip` on `.lenis-stopped` (Lenis' suggested rule). Here Lenis is only stopped while a Radix menu, dialog
+   or sheet locks the body (SmoothScroll.tsx), and Radix already blocks scrolling. Clipping <html> as well stops the
+   body's `overflow: hidden` from passing to the viewport, so <body> becomes the scroll box: the sticky header and any
+   menu anchored to it jumped off screen when opened from a scrolled page (owner report, 21 Dec 2026). */
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 /* The desktop filter panel keeps its native wheel (data-lenis-prevent) but, unlike the lists inside it, hands the scroll
    over to the page at its ends: a wheel parked over it at the top of the page must still reach the results. */
