@@ -1,6 +1,6 @@
 # MediCon — making every page match the new homepage (plan, 21 Dec 2026)
 
-Status: **plan for the owner's review**. Source of the look: homepage mockup E (`mockups/homepage/e-combined.html`) as built in ticket K-HOME. Owner: "make sure the rest of the website pages matches the same themes and fonts". Inventory: read-only audit of every route and shared component (21 Dec, file:line evidence in the session record). Design skills: frontend-design, taste-skill, ui-ux-pro-max, emil-design-eng, core-components, tailwind-patterns, react-ui-patterns, web-design-guidelines, impeccable.
+Status: **APPROVED 21 Dec 2026** (answers in §7). Source of the look: homepage mockup E (`mockups/homepage/e-combined.html`) as built in ticket K-HOME. Owner: "make sure the rest of the website pages matches the same themes and fonts". Inventory: read-only audit of every route and shared component (21 Dec, file:line evidence in the session record). Design skills: frontend-design, taste-skill, ui-ux-pro-max, emil-design-eng, core-components, tailwind-patterns, react-ui-patterns, web-design-guidelines, impeccable.
 
 ## 1. What the audit found
 - The site is already ~90 % token-driven (`bg-surface` 210 uses, `text-fg*`), so **Linen and the black dark theme reach every page automatically** once the tokens change (K-HOME does the light tokens; dark already matches: #131211 page, #191816 cards).
@@ -66,3 +66,5 @@ Each: tests/lint/build green, blind Opus design review, light + dark screenshots
 1. Long data titles (event names, landing titles): **Barlow sentence case** (recommended) or uppercase like the homepage?
 2. Logo wordmark "MediCon" (today Figtree, which is being removed): Barlow Condensed 700, Inter 700, or wait for your font ideas (keeps Figtree loaded just for the logo)?
 3. Footer as a black ink band on every page (recommended)?
+
+**Owner answers (21 Dec 2026):** 1 = Barlow sentence case, first letter capital, punctuation as written; 2 = Barlow Condensed for the wordmark, placeholder until a later font change; 3 = yes, ink footer.
