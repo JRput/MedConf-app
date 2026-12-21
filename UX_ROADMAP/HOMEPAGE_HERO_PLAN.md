@@ -58,3 +58,17 @@ Mockup = a ticket on the web lane: built by a worker with the DESIGN SKILLS read
 - How it works = 01 FIND · 02 TRACK · 03 LOG · **04 CONNECT** — MediConnect (coming soon): mark Going/Interested, see who else is going (counts only at 3+), optional profiles visible only to signed-in members, connect requests with a note; no chat yet.
 - Headline: "Every medical conference, just one click away." (accent on "one click").
 - Four mockups, switchable in one viewer: A Signal, B Poster, C Departures (split-flap board of upcoming congresses), D Live demo (product window auto-playing find → track → log → connect).
+
+## 11. Mockup E — the combination (plan, 21 Dec, for the owner's review)
+Owner liked: A's globe, A's moving banner and A's last bento tile (the dotted "Follow societies" tile — assumption, to confirm); C's banner and C's "How it works" route line; D's live demo, banner and How it works. Dislikes A's warm grey (#242220); likes C/D black; light theme white is too white.
+- **Signature roles (frontend-design: "Spend your boldness in one place"):** each section gets ONE moving centrepiece — hero = globe; How it works = line + demo; everything else quiet.
+- **Hero:** A's split hero (headline left, teal dotted route globe right: "This month's congresses" arcs from London), status chips, one pause control for all motion. Mockup toggle "Hero: Globe / Demo" so the owner can also feel D's demo in the hero.
+- **Banner:** A's outline/solid marquee on an ink band, with pause.
+- **How it works = C's route line driving D's demo:** the 4-stop line (FIND → TRACK → LOG → CONNECT, Connect dashed "Coming soon") sits above a single demo panel. Desktop: the section is a sticky stage (scroll-experience "Sticky text with changing visuals"); as each station passes the reading line it lights and the panel plays that step (element-anchored, LESSONS #36; no scroll-jacking: normal scroll speed, no horizontal hijack). Stations are clickable and keyboard-focusable; autoplay only while in view; pause control; Reduce motion → static step frames, stations switch instantly. Phone: no sticky; each station is followed by its own static demo frame.
+- **Also with a free account:** 3 tiles only (the demo already shows filters, saving, key dates, CPD log, MediConnect): calendar feed, PDF/CSV export for appraisal, and A's dotted "Follow societies and specialties" tile as the lead (bento rule: 3 items → 3 cells).
+- **Live now:** stats count-up, A's ink "Closing soon" band (relative deadlines only), blurred "This month" teaser.
+- **Browse** tiles, then the centred closing CTA.
+- **Colours:** dark = C/D black (page #131211, ink bands #0a0908, cards #191816); A's #242220 dropped. Light = **Linen**: page #F6F1E7, cards #FBF8F2 (text 14.9:1, muted 6.1:1, teal link 6.8:1, teal button with white text 5.5:1, clay 5.2:1, danger 5.8:1, warn 4.7:1 — all AA). Mockup toggle to compare Today #FCFBF8 / Linen / Parchment #F2ECE0 (Parchment needs a darker warn text). If adopted on the site it is a site-wide light-theme token change.
+- Fonts stay a toggle (owner to choose). Same guardrails as H-common.
+
+- Owner 21 Dec: "good, proceed with building mockup E" + calendar note: event dates downloadable for Google Calendar and Apple Calendar (.ics) as well as the subscribable feed — shown in demo step 02 and the Calendar tile.
