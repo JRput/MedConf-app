@@ -36,7 +36,8 @@ Branch `redesign/kinetic` from `feea51e` (planning commit on top of main `836b71
 | F4 | Fix wave for R4 findings | sonnet | 7 | DONE → committed `6ae8e56` | `UX_ROADMAP/kinetic-tickets/F4.md` |
 | R5 | Verify F4 | opus | 7 | FAIL — H-1 "Your price" can still be an expired early bird (flag-only / label-dated); M-1 empty-state flash on saved/calendar; M-2 scripting media feature gaps | fix → F5 (final allowed wave on this finding) |
 | F5 | Final fix wave | sonnet | 8 | DONE → committed `d673826` (owner rule "correct beats complete" applied: undated early birds excluded) | `UX_ROADMAP/kinetic-tickets/F5.md` |
-| R6 | Verify F5 | opus | 8 | FAIL — H-1 removing matched tiers changes the matcher's event-level context (a rejected generic "Trainee" tier can become Your price); H-2 non-early-bird tiers with a closed window (label "until <past>" / past deadline column) still count; M-1 early-bird regex false positives (hides, never misprices). Retry rule #5 (two consecutive failed fix waves on the same finding) → STOPPED; owner decision required | evidence in R6 report (transcript) |
+| R6 | Verify F5 | opus | 8 | FAIL — H-1 removing matched tiers changes the matcher's event-level context (a rejected generic "Trainee" tier can become Your price); H-2 non-early-bird tiers with a closed window (label "until <past>" / past deadline column) still count; M-1 early-bird regex false positives (hides, never misprices). Retry rule #5 (two consecutive failed fix waves on the same finding) → STOPPED; owner decided 2026-12-21: "remove the your price highlight" | evidence in R6 report (transcript) |
+| F6 | Remove the Your price line + grade summary line | sonnet | 9 | DONE (tsc, vitest 1,820, lint 0 err, build OK; pricing files identical to main) | `UX_ROADMAP/kinetic-tickets/F6.md` |
 
 ## Wave log
 - Wave 2 baseline: HEAD after tickets commit, tree clean. T2 ∥ T3 disjoint write sets; R1 (opus, read-only) reviews T1 at `e0fd445`.
