@@ -2,7 +2,7 @@
 title: Cookie Policy
 slug: /cookies
 status: Plain-English rewrite, 31 Oct 2026 — not yet reviewed by a solicitor
-last_updated: "4 December 2026"
+last_updated: "21 December 2026"
 ---
 
 <!--
@@ -13,6 +13,7 @@ last_updated: "4 December 2026"
         sb-<project-ref>-auth-token-code-verifier (PKCE, removed after the step), mc_next (1 hour),
         mc_consent (cookie choice, 6 months).
       Local storage: medconf-theme, medconf:recent-searches, medconf:submit-draft:<user id>, medconf:name-prompt-dismissed.
+      Session storage (this tab only, cleared when it closes): medcon:filter-sections (which directory filter sections are open).
       Analytics (after consent only): _ga, _ga_M2DLMQR888 (~13 months; cookie_expires in src/lib/analytics/config.ts).
   - Re-audit (document.cookie, cookies().set, localStorage, sessionStorage, <script>, <iframe>) whenever a feature is
     added; update this page if a new category, purpose or third party appears, and bump last_updated.
@@ -23,7 +24,7 @@ last_updated: "4 December 2026"
 
 # Cookie Policy
 
-**Last updated:** 4 December 2026
+**Last updated:** 21 December 2026
 
 This page explains the cookies and similar technologies MediCon uses, and how you can control them.
 

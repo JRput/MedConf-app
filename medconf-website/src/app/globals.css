@@ -534,6 +534,13 @@
   &::after { content: ']'; content: ']' / ''; color: var(--fg-subtle); }
 }
 
+/* A panel that scrolls itself (D1 filter panel, sheet): thin quiet bar, and its scroll never chains into the page. */
+@utility scroll-quiet {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
 /* ========================================================== BASE ========== */
 @layer base {
   * {
