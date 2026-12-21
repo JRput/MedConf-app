@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-theme="light" data-bg="linen" data-font="1" data-motion="full" data-hero="globe">
+<html lang="en-GB" data-theme="light" data-bg="linen" data-font="1" data-motion="full" data-hero="globe" data-bd="graticule">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,7 +34,6 @@
   --accent:#0f766e;                                                  /* the one accent phrase per headline */
   --ink:#121110;--ink-fg:#efece5;--ink-muted:#a8a294;--ink-border:#2a2724;--ink-surface:#1b1a17;
   --toast-bg:#1f1d19;--toast-fg:#fcfbf8;
-  --ghost:rgb(31 29 25 / .045);
   --focus:#0c5e58;
   --sh-md:0 8px 24px -8px rgba(60,45,20,.18),0 2px 6px rgba(60,45,20,.06);
   --sh-win:0 30px 60px -30px rgba(60,45,20,.35),0 10px 24px -12px rgba(60,45,20,.16);
@@ -75,7 +74,6 @@ html[data-theme="light"][data-bg="parchment"]{
   --accent:#67bdb2;
   --ink:#0a0908;--ink-border:#25231f;--ink-surface:#151412;
   --toast-bg:#efece5;--toast-fg:#131211;
-  --ghost:rgb(239 236 229 / .035);
   --focus:#67bdb2;
   --sh-md:0 12px 32px -10px rgba(0,0,0,.7);--sh-win:0 30px 60px -30px rgba(0,0,0,.8);
   --g-land:#86d4c9;--g-arc:#86d4c9;--g-head:#faf8f4;--g-hub:#E58A5F;--g-label:#a8a294;--g-edge:rgb(239 236 229 / .16);--g-boost:1.45;
@@ -168,8 +166,17 @@ html[data-motion="reduce"] .sheet,html[data-motion="reduce"] .sheet[hidden]{tran
 
 /* ===== 1 · Hero: A's split hero (headline left, route globe right) ===== */
 .hero{position:relative;overflow:hidden;min-height:calc(100svh - var(--hdr) - 1px);display:flex;flex-direction:column}
-.ghost{position:absolute;left:-1.5vw;bottom:-7vw;font-family:var(--f-display);font-weight:var(--dw);line-height:.8;letter-spacing:-.02em;
-  font-size:calc(46vw * var(--dk));color:var(--ghost);pointer-events:none;user-select:none;white-space:nowrap}
+/* Hero backdrop (mockup control): none, graticule or coordinates. Static, no animation, no glow. */
+.grat,.coords{display:none}
+html[data-bd="graticule"] .grat{display:block}
+html[data-bd="coordinates"] .coords{display:block}
+.grat{position:absolute;left:50%;top:50%;width:2800px;height:2800px;translate:-50% -50%;pointer-events:none;z-index:0;
+  -webkit-mask-image:radial-gradient(closest-side,#000 36%,transparent 62%);mask-image:radial-gradient(closest-side,#000 36%,transparent 62%)}
+.grat path{fill:none;stroke:var(--brand);stroke-opacity:.09;stroke-width:1.2;vector-effect:non-scaling-stroke}
+[data-theme="dark"] .grat path{stroke:var(--brand-text);stroke-opacity:.08}
+.globe{z-index:1}
+.coords{position:absolute;right:0;bottom:-6px;z-index:1;padding-top:8px;border-top:1px solid var(--border-strong);font:500 11px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);white-space:nowrap;pointer-events:none}
+@media (max-width:767px){.grat,.coords{display:none!important}}
 .hero-grid{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(16px,3vw,48px);align-items:center;padding-block:clamp(28px,6vh,72px) 104px}
 .hl{font-size:calc(clamp(52px,8.1vw,132px) * var(--dk));text-wrap:balance;color:var(--fg-strong)}
 .hl .w{display:inline-block}
@@ -509,7 +516,27 @@ html[data-motion="reduce"] .cmenu,html[data-motion="reduce"] .d-connect{transfor
 .fpill[aria-pressed="true"] .i-chk{display:block}.fpill[aria-pressed="true"] .i-plus{display:none}
 .fpill:active{transform:scale(.97)}
 .fpill small{font:500 12px var(--f-mono);opacity:.8}
-.alert{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:var(--r-inner);background:var(--fg);color:var(--bg);font-size:14px}
+.fpill[aria-pressed="true"] small{opacity:1}
+.c-follow .soc-follow{margin-top:2px}
+.ffeed{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+.flabel{display:flex;justify-content:space-between;font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);max-width:none!important}
+.frows{flex:1 1 auto;display:flex;flex-direction:column;gap:8px}
+.frow{flex:1 1 auto;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:56px;max-height:92px;padding:10px 14px;border-radius:var(--r-inner);background:var(--surface);border:1px solid var(--border-strong);
+  transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out)}
+.frow[hidden]{display:none}
+html:not(.js) .frow:nth-child(n+4){display:none}
+.frow[data-off]{opacity:0;transform:translateY(-4px)}
+.fcode{flex:none;font:600 11.5px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:6px;background:var(--brand-subtle);color:var(--brand-text);border:1px solid var(--brand-border)}
+.ftitle{flex:1 1 150px;min-width:0;font:600 15px/1.3 var(--f-sans);color:var(--fg-strong)}
+.fwhen{flex:none;font:500 12px/1 var(--f-mono);color:var(--fg-muted);white-space:nowrap}
+.b-new{flex:none;color:var(--hi-text);background:var(--hi-subtle);box-shadow:inset 0 0 0 1px currentColor;text-transform:none;letter-spacing:.04em}
+.fempty{padding:18px;border:1px dashed var(--border-strong);border-radius:var(--r-inner);font-size:14px;color:var(--fg-muted);text-align:center;max-width:none!important}
+html.js .ffeed.pre .frow{opacity:0;transform:translateY(10px)}
+html.js .ffeed .frow{transition-delay:calc(var(--i,0) * 40ms)}
+html.js .ffeed .frow[data-off],html.js .ffeed.pre .frow{transition-delay:0ms}
+html[data-motion="reduce"] .ffeed .frow{transition:none;transform:none}
+html[data-motion="reduce"] .ffeed.pre .frow{opacity:1}
+.alert{display:flex;align-items:center;gap:10px;margin-top:auto;padding:12px 14px;border-radius:var(--r-inner);background:var(--fg);color:var(--bg);font-size:14px}
 .alert .bell{display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:rgb(255 255 255 / .14)}
 [data-theme="dark"] .alert .bell{background:rgb(0 0 0 / .1)}
 .alert .bell .icon{width:15px;height:15px}
@@ -640,7 +667,6 @@ html:not(.js) .mk{display:none}
   .meta{bottom:14px}
   .chips{flex-direction:column;gap:6px;font-size:11px}
   .chips li{background:var(--bg);padding-right:6px;width:max-content}
-  .ghost{font-size:calc(80vw * var(--dk));bottom:auto;top:30%}
   html.js[data-hero="demo"] .hl{font-size:calc(52px * var(--dk))}
   html.js[data-hero="demo"] .hero-grid{padding-block:20px 8px;gap:18px}
   html.js[data-hero="demo"] .meta{position:static;padding-block:10px 14px}
@@ -703,11 +729,12 @@ html:not(.js) .mk{display:none}
   <button class="mk-toggle" type="button" aria-expanded="false" aria-controls="mk-panel"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Mockup E · controls</button>
   <div id="mk-panel" class="mk-panel" role="group" aria-label="Mockup controls, not part of the design" hidden>
     <div class="mk-row"><span id="mk-h">Hero</span><div class="seg-c" data-seg="hero" role="group" aria-labelledby="mk-h"><button type="button" data-v="globe">Globe</button><button type="button" data-v="demo">Demo</button></div></div>
+    <div class="mk-row"><span id="mk-bd">Hero backdrop</span><div class="seg-c" data-seg="bd" role="group" aria-labelledby="mk-bd"><button type="button" data-v="none">None</button><button type="button" data-v="graticule">Graticule</button><button type="button" data-v="coordinates">Coordinates</button></div></div>
     <div class="mk-row"><span id="mk-t">Theme</span><div class="seg-c" data-seg="theme" role="group" aria-labelledby="mk-t"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
     <div class="mk-row"><span id="mk-b">Light background</span><div class="seg-c" data-seg="bg" role="group" aria-labelledby="mk-b"><button type="button" data-v="today">Today</button><button type="button" data-v="linen">Linen</button><button type="button" data-v="parchment">Parchment</button></div></div>
     <div class="mk-row"><span id="mk-f">Display font</span><div class="seg-c" data-seg="font" role="group" aria-labelledby="mk-f"><button type="button" data-v="1" aria-label="1: Figtree 800">1</button><button type="button" data-v="2" aria-label="2: Bebas Neue">2</button><button type="button" data-v="3" aria-label="3: Barlow Condensed 700">3</button></div></div>
     <div class="mk-row"><span id="mk-m">Reduce motion</span><div class="seg-c" data-seg="motion" role="group" aria-labelledby="mk-m"><button type="button" data-v="reduce">On</button><button type="button" data-v="full">Off</button></div></div>
-    <p class="mk-note">Light background applies to the light theme: Today #FCFBF8, Linen #F6F1E7, Parchment #F2ECE0. Fonts: 1 Figtree 800 (today), 2 Bebas Neue, 3 Barlow Condensed 700. Hero Demo swaps the globe for the live demo.</p>
+    <p class="mk-note">Light background applies to the light theme: Today #FCFBF8, Linen #F6F1E7, Parchment #F2ECE0. Fonts: 1 Figtree 800 (today), 2 Bebas Neue, 3 Barlow Condensed 700. Hero Demo swaps the globe for the live demo. Hero backdrop: None, Graticule (faint grid continuing the globe) or Coordinates (London hub label).</p>
   </div>
 </div>
 
@@ -730,7 +757,6 @@ html:not(.js) .mk{display:none}
 <main id="main">
   <!-- 1 · Hero (A): headline left, route globe right; the mockup control "Hero: Demo" swaps the globe for D's demo -->
   <section class="hero band-paper" id="top" aria-labelledby="hl">
-    <div class="ghost" aria-hidden="true">CPD</div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <!-- Headline lives in the HEADLINE constant in the script below; this copy is the no-JS fallback. -->
@@ -742,6 +768,8 @@ html:not(.js) .mk{display:none}
         </div>
       </div>
       <div class="hero-vis">
+        <svg class="grat" viewBox="0 0 2800 2800" aria-hidden="true" focusable="false"><path d="M1248 111L1285 117L1323 134L1361 159L1400 195M1145 131L1207 132L1271 144L1335 164L1400 195M902 200L979 175L1059 160L1142 155L1227 159L1313 172L1400 195M643 344L724 295L811 253L902 221L997 197L1095 182L1195 177L1297 181L1400 195M291 724L351 639L419 560L495 488L577 422L666 364L760 314L859 272L962 238L1069 214L1178 198L1288 192L1400 195M110 1547L105 1442L110 1337L125 1232L149 1129L183 1028L226 929L278 834L339 743L408 658L484 578L568 504L657 437L752 377L853 326L957 282L1065 247L1175 220L1287 203L1400 195M399 2228L342 2147L293 2060L252 1969L220 1873L197 1773L183 1671L178 1567L183 1461L197 1355L220 1249L252 1144L293 1042L342 942L399 845L464 753L536 665L615 584L699 508L789 439L884 378L982 324L1084 279L1188 242L1294 214L1400 195M715 2503L647 2450L584 2389L528 2320L478 2245L435 2163L399 2075L371 1982L351 1884L339 1783L335 1679L339 1573L351 1466L371 1358L399 1250L435 1144L478 1039L528 937L584 839L647 745L715 656L789 573L868 496L950 426L1036 363L1124 308L1215 261L1307 224L1400 195M982 2630L921 2601L863 2563L809 2516L760 2461L715 2397L676 2326L643 2248L615 2163L593 2072L577 1977L568 1877L564 1773L568 1667L577 1558L593 1448L615 1338L643 1229L676 1120L715 1014L760 911L809 811L863 716L921 627L982 543L1047 465L1114 395L1184 332L1255 278L1327 232L1400 195M1125 2665L1085 2641L1047 2607L1012 2564L979 2513L950 2453L924 2385L902 2309L884 2227L869 2138L859 2044L853 1945L851 1841L853 1735L859 1625L869 1514L884 1402L902 1291L924 1180L950 1070L979 963L1012 860L1047 760L1085 666L1125 577L1168 494L1212 418L1258 350L1305 290L1352 238L1400 195M1305 2695L1287 2684L1271 2662L1255 2632L1240 2591L1227 2542L1215 2484L1205 2418L1195 2344L1188 2263L1182 2175L1178 2082L1175 1983L1174 1880L1175 1773L1178 1663L1182 1551L1188 1438L1195 1325L1205 1213L1215 1102L1227 993L1240 887L1255 785L1271 688L1287 596L1305 510L1323 431L1342 360L1361 296L1380 241L1400 195M1448 2697L1457 2686L1465 2666L1473 2635L1480 2595L1487 2546L1493 2489L1498 2423L1503 2349L1506 2268L1509 2181L1512 2087L1513 1988L1513 1885L1513 1778L1512 1668L1509 1557L1506 1444L1503 1330L1498 1217L1493 1106L1487 997L1480 891L1473 788L1465 691L1457 599L1448 513L1439 433L1429 361L1420 297L1410 242L1400 195M1588 2686L1622 2673L1655 2650L1686 2617L1714 2576L1741 2525L1764 2466L1785 2399L1803 2324L1818 2242L1829 2154L1838 2060L1843 1961L1845 1858L1843 1751L1838 1641L1829 1530L1818 1418L1803 1305L1785 1194L1764 1084L1741 976L1714 871L1686 771L1655 675L1622 585L1588 501L1552 424L1515 354L1477 292L1439 239L1400 195M1773 2643L1828 2616L1879 2580L1927 2534L1971 2480L2011 2418L2046 2348L2076 2271L2101 2187L2120 2097L2134 2002L2143 1902L2146 1799L2143 1692L2134 1584L2120 1473L2101 1363L2076 1252L2046 1143L2011 1035L1971 931L1927 830L1879 733L1828 641L1773 556L1715 476L1655 404L1593 339L1529 282L1465 234L1400 195M1971 2567L2040 2525L2104 2474L2163 2415L2216 2348L2262 2274L2303 2193L2336 2106L2362 2014L2381 1918L2392 1817L2396 1713L2392 1607L2381 1499L2362 1390L2336 1282L2303 1174L2262 1068L2216 965L2163 865L2104 769L2040 678L1971 592L1898 513L1821 440L1741 374L1658 317L1573 267L1487 227L1400 195M2303 2332L2365 2260L2420 2181L2468 2096L2507 2006L2538 1911L2560 1812L2574 1710L2578 1606L2574 1500L2560 1393L2538 1287L2507 1181L2468 1077L2420 976L2365 877L2303 783L2233 693L2157 609L2076 531L1989 459L1898 395L1803 338L1705 289L1605 249L1503 217L1400 195M2603 1892L2637 1794L2661 1693L2675 1589L2680 1485L2675 1379L2661 1274L2637 1170L2603 1067L2560 967L2509 871L2449 778L2381 690L2305 607L2223 531L2134 461L2040 398L1941 343L1838 296L1731 258L1622 228L1512 207L1400 195M2617 948L2574 852L2522 761L2461 674L2392 593L2316 518L2232 449L2143 388L2048 335L1947 290L1843 253L1735 225L1625 206L1513 196L1400 195M2264 430L2185 370L2101 317L2011 273L1916 237L1818 210L1716 193L1612 184L1506 185L1400 195M1932 216L1850 190L1764 172L1676 163L1585 164L1493 175L1400 195M1753 150L1686 140L1616 139L1545 148L1473 167L1400 195M1588 116L1542 121L1495 136L1448 161L1400 195M1477 103L1458 112L1439 130L1420 157L1400 195M1361 101L1371 110L1380 129L1390 157L1400 195M982 2630L1027 2643L1075 2655L1125 2665L1178 2673L1232 2679L1287 2684L1343 2686L1400 2687L1457 2686L1513 2684L1568 2679L1622 2673L1675 2665L1725 2655L1773 2643L1818 2630M604 2424L647 2450L696 2474L750 2496L809 2516L873 2534L940 2551L1012 2564L1086 2576L1162 2585L1240 2591L1320 2595L1400 2597L1480 2595L1560 2591L1638 2585L1714 2576L1788 2564L1860 2551L1927 2534L1991 2516L2050 2496L2104 2474L2153 2450L2196 2424M313 2112L342 2147L380 2181L425 2214L478 2245L538 2274L604 2301L676 2326L754 2348L837 2368L924 2385L1015 2399L1109 2410L1205 2418L1302 2423L1400 2424L1498 2423L1595 2418L1691 2410L1785 2399L1876 2385L1963 2368L2046 2348L2124 2326L2196 2301L2262 2274L2322 2245L2375 2214L2420 2181L2458 2147L2487 2112M163 1794L187 1834L220 1873L262 1911L313 1947L371 1982L438 2014L512 2045L593 2072L680 2097L772 2119L869 2138L971 2154L1075 2166L1182 2175L1291 2181L1400 2182L1509 2181L1618 2175L1725 2166L1829 2154L1931 2138L2028 2119L2120 2097L2207 2072L2288 2045L2362 2014L2429 1982L2487 1947L2538 1911L2580 1873L2613 1834L2637 1794M105 1442L120 1485L144 1526L178 1567L222 1606L274 1643L335 1679L404 1713L481 1744L564 1773L654 1799L750 1822L851 1841L955 1858L1064 1870L1174 1880L1287 1885L1400 1887L1513 1885L1626 1880L1736 1870L1845 1858L1949 1841L2050 1822L2146 1799L2236 1773L2319 1744L2396 1713L2465 1679L2526 1643L2578 1606L2622 1567L2656 1526L2680 1485L2695 1442M144 1088L149 1129L163 1170L187 1210L220 1249L262 1287L313 1323L371 1358L438 1390L512 1421L593 1448L680 1473L772 1495L869 1514L971 1530L1075 1542L1182 1551L1291 1557L1400 1558L1509 1557L1618 1551L1725 1542L1829 1530L1931 1514L2028 1495L2120 1473L2207 1448L2288 1421L2362 1390L2429 1358L2487 1323L2538 1287L2580 1249L2613 1210L2637 1170L2651 1129L2656 1088M291 724L278 761L274 797L278 834L291 871L313 906L342 942L380 976L425 1008L478 1039L538 1068L604 1096L676 1120L754 1143L837 1163L924 1180L1015 1194L1109 1205L1205 1213L1302 1217L1400 1219L1498 1217L1595 1213L1691 1205L1785 1194L1876 1180L1963 1163L2046 1143L2124 1120L2196 1096L2262 1068L2322 1039L2375 1008L2420 976L2458 942L2487 906L2509 871L2522 834L2526 797L2522 761L2509 724M536 430L512 459L495 488L484 518L481 548L484 578L495 607L512 637L536 665L567 693L604 720L647 745L696 769L750 791L809 811L873 830L940 846L1012 860L1086 871L1162 880L1240 887L1320 891L1400 892L1480 891L1560 887L1638 880L1714 871L1788 860L1860 846L1927 830L1991 811L2050 791L2104 769L2153 745L2196 720L2233 693L2264 665L2288 637L2305 607L2316 578L2319 548L2316 518L2305 488L2288 459L2264 430M902 200L868 216L837 234L811 253L789 273L772 293L760 314L752 335L750 356L752 377L760 398L772 419L789 439L811 459L837 478L868 496L902 513L940 528L982 543L1027 556L1075 567L1125 577L1178 585L1232 591L1287 596L1343 599L1400 600L1457 599L1513 596L1568 591L1622 585L1675 577L1725 567L1773 556L1818 543L1860 528L1898 513L1932 496L1963 478L1989 459L2011 439L2028 419L2040 398L2048 377L2050 356L2048 335L2040 314L2028 293L2011 273L1989 253L1963 234L1932 216L1898 200M1285 117L1258 121L1232 127L1207 132L1184 139L1162 147L1142 155L1124 163L1109 173L1095 182L1084 193L1075 203L1069 214L1065 225L1064 236L1065 247L1069 258L1075 268L1084 279L1095 289L1109 299L1124 308L1142 317L1162 325L1184 332L1207 339L1232 345L1258 350L1285 354L1313 357L1342 360L1371 361L1400 362L1429 361L1458 360L1487 357L1515 354L1542 350L1568 345L1593 339L1616 332L1638 325L1658 317L1676 308L1691 299L1705 289L1716 279L1725 268L1731 258L1735 247L1736 236L1735 225L1731 214L1725 203L1716 193L1705 182L1691 173L1676 163L1658 155L1638 147L1616 139L1593 132L1568 127L1542 121L1515 117L1487 114L1458 112L1429 110L1400 110L1371 110L1342 112L1313 114L1285 117"/></svg>
+        <p class="coords" aria-hidden="true">51.5072° N · 0.1276° W · London hub</p>
         <figure class="globe" data-globe>
           <span class="gtitle" aria-hidden="true">This month's congresses</span>
           <canvas role="img" aria-label="Globe with routes from London to eleven example congress cities this month"></canvas>
@@ -875,17 +903,27 @@ html:not(.js) .mk{display:none}
           <span class="badge b-ex">Example</span>
           <h3>Follow societies and specialties</h3>
           <p>Hear when new events land in your field.</p>
-          <div class="panel">
-            <div class="soc-follow" role="group" aria-label="Example follows">
-              <button class="fpill" type="button" aria-pressed="true"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>RCGP <small>145</small></button>
-              <button class="fpill" type="button" aria-pressed="true"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>Oncology <small>127</small></button>
-              <button class="fpill" type="button" aria-pressed="false"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>ESMO <small>67</small></button>
-              <button class="fpill" type="button" aria-pressed="false"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>BTS <small>34</small></button>
-              <button class="fpill" type="button" aria-pressed="false"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>Paediatrics <small>67</small></button>
-              <button class="fpill" type="button" aria-pressed="false"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>Radiology &amp; Imaging <small>83</small></button>
-            </div>
-            <div class="alert"><span class="bell" aria-hidden="true"><svg class="icon"><use href="#i-bell"/></svg></span>5 new Oncology events this week</div>
+          <div class="soc-follow" role="group" aria-label="Example follows">
+              <button class="fpill" type="button" aria-pressed="true" data-f="RCGP"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>RCGP <small>145</small></button>
+              <button class="fpill" type="button" aria-pressed="true" data-f="Oncology"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>Oncology <small>127</small></button>
+              <button class="fpill" type="button" aria-pressed="true" data-f="ESMO"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>ESMO <small>67</small></button>
+              <button class="fpill" type="button" aria-pressed="false" data-f="BTS"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>BTS <small>34</small></button>
+              <button class="fpill" type="button" aria-pressed="false" data-f="Paediatrics"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>Paediatrics <small>67</small></button>
+              <button class="fpill" type="button" aria-pressed="false" data-f="Radiology"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>Radiology &amp; Imaging <small>83</small></button>
           </div>
+          <div class="ffeed" data-feed>
+            <p class="flabel" id="feed-l"><span>Your feed</span><span>Example</span></p>
+            <ul class="frows" aria-labelledby="feed-l" aria-live="polite">
+              <li class="frow" data-f="ESMO"><span class="fcode">ESMO</span><span class="ftitle">Breast Cancer Congress</span><span class="fwhen">added today</span><span class="badge b-new">New</span></li>
+              <li class="frow" data-f="RCGP"><span class="fcode">RCGP</span><span class="ftitle">Minor surgery update course</span><span class="fwhen">added 2 days ago</span><span class="badge b-new">New</span></li>
+              <li class="frow" data-f="Oncology"><span class="fcode">Oncology</span><span class="ftitle">Radiotherapy masterclass</span><span class="fwhen">added this week</span><span class="badge b-new">New</span></li>
+              <li class="frow" data-f="BTS"><span class="fcode">BTS</span><span class="ftitle">Pleural disease masterclass</span><span class="fwhen">added yesterday</span><span class="badge b-new">New</span></li>
+              <li class="frow" data-f="Paediatrics"><span class="fcode">Paediatrics</span><span class="ftitle">Acute paediatrics update day</span><span class="fwhen">added 3 days ago</span><span class="badge b-new">New</span></li>
+              <li class="frow" data-f="Radiology"><span class="fcode">Radiology</span><span class="ftitle">CT chest reporting course</span><span class="fwhen">added this week</span><span class="badge b-new">New</span></li>
+            </ul>
+            <p class="fempty" hidden>Follow a society or specialty to fill your feed.</p>
+          </div>
+          <div class="alert" data-alert><span class="bell" aria-hidden="true"><svg class="icon"><use href="#i-bell"/></svg></span><span data-alert-t>5 new Oncology events this week</span></div>
         </article>
         <article class="cell c-cal rv">
           <span class="spot" aria-hidden="true"></span>
@@ -1635,8 +1673,33 @@ const MCGlobe = (() => {
   if (!reduced()) counts.forEach((el) => { el.textContent = "0"; });
   once(counts, (el) => { el.dataset.done = "1"; countTo(el, 0, parseFloat(el.dataset.count), 1100); }, { threshold: 0.6 });
 
-  /* ---- bento: follow toggles, spotlight border on fine pointers ---- */
-  $$(".fpill").forEach((b) => b.addEventListener("click", () => b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"))));
+  /* ---- bento: follow toggles drive the example feed (3 newest rows of what you follow); spotlight border on fine pointers ---- */
+  const feed = $("[data-feed]"), frows = $$(".frow", feed), fempty = $(".fempty", feed), alertT = $("[data-alert-t]");
+  const MAXF = 3;
+  const feedSync = (animate) => {
+    const on = new Set($$(".fpill").filter((p) => p.getAttribute("aria-pressed") === "true").map((p) => p.dataset.f));
+    let shown = 0;
+    frows.forEach((r) => {
+      const want = on.has(r.dataset.f) && shown < MAXF; if (want) shown++;
+      const vis = !r.hidden && !r.hasAttribute("data-off");
+      if (want === vis) return;
+      clearTimeout(r._t);
+      if (!animate || reduced()) { r.hidden = !want; r.toggleAttribute("data-off", false); return; }
+      if (want) { r.hidden = false; r.setAttribute("data-off", ""); void r.offsetWidth; r.removeAttribute("data-off"); }
+      else { r.setAttribute("data-off", ""); r._t = setTimeout(() => { r.hidden = true; }, 200); }
+    });
+    frows.filter((r) => !r.hidden && !r.hasAttribute("data-off")).forEach((r, k) => r.style.setProperty("--i", k));
+    fempty.hidden = shown > 0;
+    alertT.textContent = on.has("Oncology") ? "5 new Oncology events this week" : "Alerts appear here for what you follow";
+  };
+  $$(".fpill").forEach((b) => b.addEventListener("click", () => { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); feedSync(true); }));
+  feedSync(false);
+  // the feed rows rise in once (40 ms stagger) when the tile enters view; visible by default, hidden only just before observing
+  if (!reduced() && feed.getBoundingClientRect().top > innerHeight * 0.92) {
+    feed.style.transition = "none"; feed.classList.add("pre"); void feed.offsetWidth; feed.style.transition = "";
+    const fio = new IntersectionObserver((es) => { if (es[0].isIntersecting || es[0].boundingClientRect.bottom < 0) { feed.classList.remove("pre"); fio.disconnect(); } }, { root: document, threshold: 0.25 });
+    fio.observe(feed);
+  }
   if (fine) $$(".cell").forEach((c) => {
     const spot = c.querySelector(".spot");
     c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); spot.style.setProperty("--mx", e.clientX - r.left + "px"); spot.style.setProperty("--my", e.clientY - r.top + "px"); });
