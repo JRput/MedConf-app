@@ -251,3 +251,24 @@ def test_ese_fee_grid_still_read():
     res = read_prices(m, html, "https://www.ese-hormones.org/clinical-update-2027/",
                       event={"conference_name": "ESE Clinical Update 2027"})
     assert _amounts(res) == [(145.0, "EUR"), (250.0, "EUR")]
+
+
+def test_esicm_member_rows_kept_membership_fee_dropped():
+    """ESICM 2765 (21 Dec 2026): 'ESICM Member (2027 membership required)' is a ticket for members, not a membership
+    fee. The ESICM map keeps those rows and still drops a real membership charge."""
+    from extractors.pricing_maps import map_for
+    from extractors.pricing_step import _finish
+    pmap = map_for(67)
+    rows = [
+        {"tier_label": "ESICM Member (2027 membership required)", "price_gbp": 350, "currency": "EUR"},
+        {"tier_label": "NON-Member", "price_gbp": 560, "currency": "EUR"},
+        {"tier_label": "ESICM Member N&AHP (2027 membership required)", "price_gbp": 150, "currency": "EUR"},
+        {"tier_label": "ESICM Member & Current Datathon Participant (2027 membership required)", "price_gbp": 250,
+         "currency": "EUR"},
+        {"tier_label": "ESICM annual membership fee", "price_gbp": 120, "currency": "EUR"},
+        {"tier_label": "Hotel accommodation", "price_gbp": 200, "currency": "EUR"},
+    ]
+    kept = [t["price_gbp"] for t in _finish(rows, pmap, "https://www.humanitasedu.it/event/x/", "strong")]
+    assert kept == [350, 560, 150, 250]
+    # other sources keep the plain 'membership' ignore word
+    assert "membership" in map_for(60).ignore

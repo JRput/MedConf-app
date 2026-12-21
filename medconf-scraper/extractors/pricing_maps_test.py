@@ -50,7 +50,13 @@ _STARTERS = {
     7: dataclasses.replace(_starter("own page"), label_map={"Fees · ": ""}),
     14: _starter("own page + eventscloud", hosts=("na.eventscloud.com",), render=True),
     66: _starter("own page + nstcsurg.org", hosts=("nstcsurg.org",), render=True),
-    67: _starter("own page + humanitasedu.it", hosts=("humanitasedu.it",)),
+    # ESICM: the Humanitas booking page labels member tickets "ESICM Member (2027 membership required)". That is who
+    # may buy the ticket, not a membership fee, so the plain 'membership' ignore word dropped 7 of 9 rows (conference
+    # 2765, 21 Dec 2026). Here only real membership charges are ignored.
+    67: dataclasses.replace(_starter("own page + humanitasedu.it", hosts=("humanitasedu.it",)),
+                            ignore=tuple(w for w in _IGNORE if w != "membership")
+                            + ("membership fee", "annual membership", "membership dues", "membership subscription",
+                               "become a member", "join esicm")),
     # ESE: the Obesity and Endocrinology School's only charge is a "contribution towards the cost of your stay" for
     # successful applicants - accommodation, not a ticket (dry-run round 2 unclear, 19 Dec 2026)
     163: dataclasses.replace(_starter("own page"), ignore=_IGNORE + ("cost of your stay", "towards the cost of", "accommodation")),
