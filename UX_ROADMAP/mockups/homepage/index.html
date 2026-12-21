@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediCon homepage mockups: viewer</title>
+<!-- Planning viewer for the four public-homepage mockups (tickets homepage-H1 and H2).
+     Self-contained: no external loads, no storage, no tracking. -->
+<style>
+:root{
+  --bar:#161513;--bar-fg:#efece5;--bar-muted:#a8a294;--bar-line:#2c2a26;--teal:#0f7d74;--teal-text:#67bdb2;--stage:#d9d6cf;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  font:500 14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:var(--stage);color:var(--bar-fg)}
+.bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-height:56px;padding:6px 14px;background:var(--bar);border-bottom:1px solid var(--bar-line)}
+.title{display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap}
+.title i{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--teal);color:#fff;font:700 11px/1 system-ui,sans-serif;font-style:normal}
+.tabs,.devices{display:flex;gap:2px;padding:3px;border-radius:12px;background:#22201d}
+.tabs button,.devices button{min-height:44px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--bar-muted);font:inherit;cursor:pointer;white-space:nowrap;transition:background-color 160ms ease,color 160ms ease,transform 160ms var(--ease-out)}
+.tabs button:active,.devices button:active{transform:scale(.97)}
+.tabs button[aria-selected="true"],.devices button[aria-pressed="true"]{background:#3a3732;color:var(--bar-fg)}
+@media (hover:hover) and (pointer:fine){.tabs button:hover,.devices button:hover{color:var(--bar-fg)}}
+.spacer{flex:1}
+.open{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:9px;color:var(--teal-text);text-decoration:none;white-space:nowrap}
+.open svg{width:16px;height:16px}
+@media (hover:hover) and (pointer:fine){.open:hover{background:#22201d}}
+:focus-visible{outline:2px solid var(--teal-text);outline-offset:2px}
+.stage{flex:1;min-height:0;display:grid;place-items:start center;padding:18px;overflow:auto}
+.frame{position:relative;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 18px 50px -20px rgba(40,30,15,.45),0 0 0 1px rgba(40,30,15,.12)}
+.frame iframe{display:block;border:0;transform-origin:0 0}
+.meta{flex:none;padding:6px 14px;background:var(--bar);color:var(--bar-muted);font:500 12px/1.4 ui-monospace,Menlo,monospace;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="title"><i aria-hidden="true">MC</i><h1 style="font:inherit">Homepage mockups</h1></div>
+  <div class="tabs" role="tablist" aria-label="Mockups">
+    <button type="button" role="tab" id="tab-a" aria-controls="stage" data-src="a-signal.html" data-name="A · Signal">A · Signal</button>
+    <button type="button" role="tab" id="tab-b" aria-controls="stage" data-src="b-poster.html" data-name="B · Poster">B · Poster</button>
+    <button type="button" role="tab" id="tab-c" aria-controls="stage" data-src="c-departures.html" data-name="C · Departures">C · Departures</button>
+    <button type="button" role="tab" id="tab-d" aria-controls="stage" data-src="d-live-demo.html" data-name="D · Live demo">D · Live demo</button>
+  </div>
+  <div class="devices" role="group" aria-label="Device size">
+    <button type="button" data-w="1440" data-h="900">Desktop 1440</button>
+    <button type="button" data-w="1024" data-h="768">Tablet 1024</button>
+    <button type="button" data-w="390" data-h="844">Phone 390</button>
+  </div>
+  <span class="spacer"></span>
+  <a class="open" id="open" href="a-signal.html" target="_blank" rel="noopener">
+    <span id="open-label">Open A · Signal full screen</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+  </a>
+</header>
+<main class="stage" id="stage" role="tabpanel" aria-labelledby="tab-a">
+  <div class="frame" id="frame"><iframe id="view" title="Mockup A · Signal at Desktop 1440" src="a-signal.html" width="1440" height="900"></iframe></div>
+</main>
+<p class="meta"><span id="scale-note">Desktop 1440 × 900</span><span>MediCon homepage mockups · planning only · example data</span></p>
+
+<script>
+(() => {
+  "use strict";
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const devs = [...document.querySelectorAll(".devices button")];
+  const stage = document.getElementById("stage"), frame = document.getElementById("frame"), view = document.getElementById("view");
+  const open = document.getElementById("open"), openLabel = document.getElementById("open-label"), note = document.getElementById("scale-note");
+  let cur = tabs[0], dev = devs[0];
+
+  const fit = () => {
+    const w = +dev.dataset.w, h = +dev.dataset.h;
+    const cs = getComputedStyle(stage);
+    const aw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const ah = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const s = Math.min(1, aw / w, ah / h);
+    view.width = w; view.height = h;
+    view.style.transform = s < 1 ? `scale(${s})` : "";
+    frame.style.width = Math.floor(w * s) + "px"; frame.style.height = Math.floor(h * s) + "px";
+    note.textContent = `${dev.textContent} × ${h}` + (s < 1 ? ` · shown at ${Math.round(s * 100)}%` : "");
+  };
+  const render = () => {
+    tabs.forEach((t) => { const on = t === cur; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+    devs.forEach((b) => b.setAttribute("aria-pressed", String(b === dev)));
+    stage.setAttribute("aria-labelledby", cur.id);
+    if (view.getAttribute("src") !== cur.dataset.src) view.setAttribute("src", cur.dataset.src);
+    view.title = `Mockup ${cur.dataset.name} at ${dev.textContent}`;
+    open.href = cur.dataset.src; openLabel.textContent = `Open ${cur.dataset.name} full screen`;
+    fit();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => { cur = t; render(); });
+    t.addEventListener("keydown", (e) => {
+      const k = e.key; let j = null;
+      if (k === "ArrowRight") j = (i + 1) % tabs.length;
+      else if (k === "ArrowLeft") j = (i - 1 + tabs.length) % tabs.length;
+      else if (k === "Home") j = 0;
+      else if (k === "End") j = tabs.length - 1;
+      if (j === null) return;
+      e.preventDefault(); cur = tabs[j]; render(); tabs[j].focus();
+    });
+  });
+  devs.forEach((b) => b.addEventListener("click", () => { dev = b; render(); }));
+  new ResizeObserver(fit).observe(stage);
+  render();
+})();
+</script>
+</body>
+</html>
