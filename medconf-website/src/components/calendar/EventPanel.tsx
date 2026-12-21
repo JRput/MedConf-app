@@ -14,6 +14,7 @@ import { FormatBadge } from '@/components/domain/FormatBadge'
 import { PriceLabel } from '@/components/domain/PriceLabel'
 import { CpdLabel } from '@/components/domain/CpdLabel'
 import { DeadlineBadge } from '@/components/domain/DeadlineBadge'
+import { abstractStatus } from '@/lib/event/abstract-status'
 import { EventStatus } from '@/components/domain/EventStatus'
 import { MayBeCancelledTag } from '@/components/domain/MayBeCancelledTag'
 import { Button } from '@/components/ui/button'
@@ -48,6 +49,7 @@ export function EventPanelBody({
   const locale = useLocale()
   const place = locationLine(event)
   const ongoing = !event.isOnDemand && isOngoing(event.startDate, event.endDate)
+  const abstractLine = abstractStatus({ open: event.abstractOpen, deadline: event.abstractDeadline, note: event.abstractDeadlineNote }).deadlineLine
   const society = event.society ? (societyInfo(event.society)?.name ?? event.society) : null
 
   return (
@@ -95,7 +97,12 @@ export function EventPanelBody({
           <EventTypeBadge type={event.eventType} isFlagship={event.isFlagship} isOnDemand={event.isOnDemand} />
           <MayBeCancelledTag show={event.mayBeCancelled} />
           <EventStatus event={event} />
-          <DeadlineBadge deadline={event.abstractDeadline} note={event.abstractDeadlineNote} showClosed />
+          <DeadlineBadge
+            deadline={event.abstractDeadline}
+            note={event.abstractDeadlineNote}
+            open={false} /* EventStatus above already carries any open pill; this one only adds Closed */
+            showClosed
+          />
         </div>
 
         {society && (
@@ -139,8 +146,8 @@ export function EventPanelBody({
         {/* Skipped when the highlighted row above already states it — the same
             date twice in one short panel reads as a mistake. */}
         {event.abstractDeadline && !highlightDeadline && (
-          <Field label="Abstract deadline">
-            <p className="type-numeric text-[0.875rem] text-fg">{formatDateRange(event.abstractDeadline, null)}</p>
+          <Field label="Abstracts">
+            <p className="type-numeric text-[0.875rem] text-fg">{abstractLine}</p>
           </Field>
         )}
       </div>

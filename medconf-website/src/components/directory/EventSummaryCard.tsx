@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, CalendarPlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { locationLine, type DirectoryEvent } from '@/lib/directory'
-import { daysUntil, formatDateRange, formatMoney } from '@/lib/format'
+import { formatDateRange, formatMoney } from '@/lib/format'
+import { abstractStatus, informativeNote } from '@/lib/event/abstract-status'
 import { deadlineCountdown, todayIso } from '@/lib/calendar'
 import { downloadIcsFeed, icsFeedCount } from '@/lib/ics'
 import { isCourseLike } from '@/lib/conference-helpers'
@@ -314,25 +315,25 @@ export function summaryKeyDates(event: DirectoryEvent, today: string): SummaryKe
     }
   }
 
-  if (event.abstractDeadline) {
-    const days = daysUntil(event.abstractDeadline)
-    const closed = days !== null && days < 0
-    const counting = !closed && event.abstractOpen
+  const abs = abstractStatus({ open: event.abstractOpen, deadline: event.abstractDeadline, note: event.abstractDeadlineNote }, today)
+  const absNote = informativeNote(abs)
+  if (abs.kind === 'open-dated' && abs.deadline && abs.days !== null) {
     out.push({
       key: 'abstracts',
       label: 'Abstracts close',
-      value: formatDateRange(event.abstractDeadline, null),
-      sub: closed ? 'Closed' : counting ? deadlineCountdown(event.abstractDeadline, today) : event.abstractDeadlineNote,
-      tone: closed
-        ? 'text-fg-subtle'
-        : counting && days !== null && days <= 3
-          ? 'text-danger-text'
-          : counting && days !== null && days <= 14
-            ? 'text-warn-text'
-            : undefined,
+      value: abs.dateText ?? '',
+      sub: deadlineCountdown(abs.deadline, today),
+      tone: abs.days <= 3 ? 'text-danger-text' : abs.days <= 14 ? 'text-warn-text' : undefined,
     })
-  } else if (event.abstractOpen && event.abstractDeadlineNote) {
-    out.push({ key: 'abstracts', label: 'Abstracts', value: 'Open', sub: event.abstractDeadlineNote })
+  } else if (abs.kind === 'closed') {
+    out.push({ key: 'abstracts', label: 'Abstracts closed', value: abs.dateText ?? '', sub: null, tone: 'text-fg-subtle' })
+  } else if (abs.kind === 'dated-unconfirmed') {
+    out.push({ key: 'abstracts', label: 'Abstract deadline', value: abs.dateText ?? '', sub: absNote })
+  } else if (abs.kind === 'open-undated') {
+    out.push({ key: 'abstracts', label: 'Abstracts', value: 'Open', sub: abs.note })
+  } else if (abs.kind === 'call-listed' && !abs.noteIsGeneric) {
+    // A call that only says "see page" adds nothing to the summary; a specific note does.
+    out.push({ key: 'abstracts', label: 'Abstracts', value: 'Call listed', sub: abs.note })
   }
 
   if (event.nextEarlyBirdDeadline && event.nextEarlyBirdDeadline.slice(0, 10) >= today) {

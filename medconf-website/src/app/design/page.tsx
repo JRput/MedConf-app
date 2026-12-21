@@ -550,7 +550,7 @@ export default function DesignPage() {
               <DeadlineBadge deadline={iso(2)} />
               <DeadlineBadge deadline={iso(11)} />
               <DeadlineBadge deadline={iso(96)} />
-              <DeadlineBadge deadline={null} note="see event page" />
+              <DeadlineBadge deadline={null} note="see event page" open />
               <DeadlineBadge deadline={iso(-5)} showClosed />
             </div>
             <div className="mt-4 flex items-center gap-4">

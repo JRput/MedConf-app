@@ -1,6 +1,7 @@
 import { Reveal } from '@/components/motion/Reveal'
-import { DeadlineBadge } from '@/components/domain/DeadlineBadge'
-import { hasAbstractInfo, isAbstractEffectivelyOpen } from '@/lib/conference-helpers'
+import { Badge } from '@/components/ui/badge'
+import { hasAbstractInfo } from '@/lib/conference-helpers'
+import { abstractStatus, informativeNote } from '@/lib/event/abstract-status'
 import type { Conference } from '@/lib/types'
 import type { FactField } from '@/lib/community/types'
 import { CommunityTag } from '@/components/community/CommunityTag'
@@ -18,7 +19,13 @@ export function AbstractsBlock({
 }) {
   const fromCommunity = communityFields.some((f) => f === 'abstract_deadline' || f === 'abstract_deadline_note')
   if (!hasAbstractInfo(conference)) return null
-  const open = isAbstractEffectivelyOpen(conference)
+  const status = abstractStatus({
+    open: conference.abstract_open,
+    deadline: conference.abstract_deadline,
+    note: conference.abstract_deadline_note,
+  })
+  if (status.kind === 'none') return null
+  const note = informativeNote(status)
 
   return (
     <section id="ev-abstracts" className="scroll-mt-32 space-y-2 xl:scroll-mt-24">
@@ -26,16 +33,26 @@ export function AbstractsBlock({
         Abstract submissions
         {fromCommunity && <CommunityTag />}
       </Reveal>
-      <div className="flex flex-wrap items-center gap-2.5 rounded-lg border border-border bg-surface-muted px-4 py-3">
-        <span className="type-body font-medium text-fg-strong">{open ? 'Open' : 'Closed'}</span>
-        <DeadlineBadge
-          deadline={conference.abstract_deadline}
-          note={conference.abstract_deadline_note}
-          showClosed
-        />
-        {conference.abstract_deadline_note && (
-          <span className="type-small text-fg-muted">{conference.abstract_deadline_note}</span>
-        )}
+      <div className="rounded-lg border border-border bg-surface-muted px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          {status.word && <span className="type-body font-medium text-fg-strong">{status.word}</span>}
+          {status.deadlineLine && (
+            <span className="type-numeric text-[0.875rem] text-fg" data-testid="abstract-deadline-line">
+              {status.deadlineLine}
+            </span>
+          )}
+          {status.pill && (
+            <Badge
+              variant={status.pill.variant}
+              caps={false}
+              className={status.pill.struck ? 'line-through decoration-1' : undefined}
+            >
+              {status.pill.text}
+            </Badge>
+          )}
+        </div>
+        {note && <p className="mt-1.5 type-small text-fg-muted">{note}</p>}
+        {status.hint && <p className="mt-1.5 type-small text-fg-muted">{status.hint}</p>}
       </div>
       {!fromCommunity && <FieldCheckedNote label="Abstract deadline" date={abstractCheckedDate(conference)} />}
     </section>

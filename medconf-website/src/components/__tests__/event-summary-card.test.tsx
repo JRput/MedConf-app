@@ -128,7 +128,7 @@ describe('EventSummaryCard dates, place, CPD and actions', () => {
     expect(all[1].tone).toBe('text-warn-text')
     expect(all[2].sub).toBe('20 days left')
     expect(summaryKeyDates(ev({ startDate: null, endDate: null }), today)).toEqual([])
-    expect(summaryKeyDates(ev({ abstractDeadline: addDays(-2) }), today)[1].sub).toBe('Closed')
+    expect(summaryKeyDates(ev({ abstractDeadline: addDays(-2) }), today)[1]).toMatchObject({ label: 'Abstracts closed', sub: null })
     expect(summaryKeyDates(ev({ abstractOpen: true, abstractDeadlineNote: 'Rolling submissions' }), today)[1]).toMatchObject({ value: 'Open', sub: 'Rolling submissions' })
     // a past early-bird date is never shown
     expect(summaryKeyDates(ev({ nextEarlyBirdDeadline: addDays(-1) }), today).map((d) => d.key)).toEqual(['event'])
