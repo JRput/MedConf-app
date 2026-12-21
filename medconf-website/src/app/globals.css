@@ -701,19 +701,21 @@ html.js-collapse .fees-more[data-collapsed='true'] { grid-template-rows: 0fr; op
 html:not(.js-collapse) .fees-toggle { display: none; }
 
 /* ===================================================== LEGACY (W2–W6) ===== */
-/* Font utilities. The legacy .gradient-text/.glass-card/.bg-grid-pattern
+/* Font utility. The legacy .gradient-text/.glass-card/.bg-grid-pattern
    classes were removed 2026-10-02 once every page was on the token system. */
-.font-display { font-family: var(--font-display); }
 .font-body { font-family: var(--font-sans); }
 
 /* Legal pages (components/legal/LegalPage.tsx renders the Markdown into .legal-prose): the page title is a poster,
    the prose headings are Inter (type-heading), h2 one step larger than h3. */
 .legal-prose h1 { @apply type-poster; color: var(--fg-strong); margin: 0 0 1.25rem; }
-.legal-prose h2 { @apply type-heading; font-size: 1.25rem; color: var(--fg-strong); margin: 2.25rem 0 0.75rem; }
+.legal-prose h2 { @apply type-heading; font-size: 1.375rem; color: var(--fg-strong); margin: 2.25rem 0 0.75rem; }
 .legal-prose h3 { @apply type-heading; color: var(--fg-strong); margin: 1.5rem 0 0.5rem; }
 
-/* The homepage "How it works" demo (components/home/how.module.css, outside ticket S1's write set) sets its mock row
-   and panel titles with var(--font-display). Those mock rows stand for the site's row titles, which are Inter
-   (type-heading), so inside that section the display variable resolves to Inter rather than Barlow Condensed. */
-#how { --font-display: var(--font-sans); }
+/* Route loading placeholder (app/loading.tsx): invisible for the first 300 ms so a fast navigation never flashes it, then a
+   short fade. Reduced motion drops the fade but keeps the delay. */
+@keyframes loading-in { from { opacity: 0; } to { opacity: 1; } }
+.loading-delay { animation: loading-in 180ms var(--ease-out) 300ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .loading-delay { animation-duration: 1ms; }
+}
 input, select, textarea { font-family: inherit; }

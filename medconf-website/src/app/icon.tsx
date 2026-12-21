@@ -4,7 +4,7 @@ import path from 'node:path'
 
 // Favicon: the MC tile (brand teal #0f766e, white bold "MC"). Next serves this at /icon and adds
 // the <link rel="icon">. The system bold sans is used because ImageResponse cannot read the
-// next/font Figtree files; it is only 32px. src/app/favicon.ico was removed so this is the
+// next/font Barlow Condensed files; it is only 32px. src/app/favicon.ico was removed so this is the
 // only icon browsers can pick.
 export const size = { width: 32, height: 32 }
 export const contentType = 'image/png'

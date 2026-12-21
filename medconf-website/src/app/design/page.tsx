@@ -127,8 +127,8 @@ export default function DesignPage() {
 
         <SubHead className="mt-8">Linen and ink (homepage mockup E, site-wide)</SubHead>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <TokenTile name="bg (Linen)" desc="page, warm off-white" swatch="var(--bg)" />
-          <TokenTile name="surface (Linen)" desc="cards, one step lighter" swatch="var(--surface)" />
+          <TokenTile name="bg" desc="page: Linen in light, warm black in dark" swatch="var(--bg)" />
+          <TokenTile name="surface" desc="cards, one step lighter than bg (both themes)" swatch="var(--surface)" />
           <TokenTile name="ink" desc="band, near-black in both themes" swatch="var(--ink)" />
           <TokenTile name="ink-surface" desc="tiles inside a band" swatch="var(--ink-surface)" />
         </div>
