@@ -118,7 +118,7 @@ export function LogFrame() {
         </li>
         <li>
           <i className={h.iBrand} />
-          <span className={h.cBrand}>Congress starts</span>
+          <span className={h.cBrand}>Starts</span>
           <small className={h.cBrand}>in 2 months</small>
         </li>
       </ol>

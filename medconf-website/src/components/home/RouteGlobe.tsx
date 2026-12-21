@@ -276,7 +276,7 @@ export default function RouteGlobe({ hub, places, tipClassName }: { hub: GlobePl
             ctx.globalAlpha = 0.9
             ctx.fillStyle = c.label
             ctx.font = `500 11px ${c.mono}, ui-monospace, monospace`
-            ctx.fillText(rt.p.name.toUpperCase(), end.x + 7, end.y + 4)
+            ctx.fillText(rt.p.name.toUpperCase(), end.x + 22, end.y + 4)
           }
         }
       }
@@ -297,7 +297,7 @@ export default function RouteGlobe({ hub, places, tipClassName }: { hub: GlobePl
           ctx.globalAlpha = 1
           ctx.fillStyle = c.hub
           ctx.font = `600 11px ${c.mono}, ui-monospace, monospace`
-          ctx.fillText(hub.name.toUpperCase(), h.x - 58, h.y - 10)
+          ctx.fillText(hub.name.toUpperCase(), h.x - 58, h.y - Math.max(6, r / 30) - 6)
         }
       }
       ctx.globalAlpha = 1

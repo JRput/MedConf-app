@@ -173,16 +173,18 @@
     linear-gradient(to right, transparent 34%, #000 44%);
   mask-composite: intersect;
 }
-.grat path {
-  fill: none;
-  stroke: var(--brand);
-  stroke-opacity: 0.09;
-  stroke-width: 1.2;
-  vector-effect: non-scaling-stroke;
+.grat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--brand);
+  opacity: 0.09;
+  -webkit-mask: url('/graticule.svg') center / 100% 100% no-repeat;
+  mask: url('/graticule.svg') center / 100% 100% no-repeat;
 }
-:global(.dark) .grat path {
-  stroke: var(--brand-text);
-  stroke-opacity: 0.08;
+:global(.dark) .grat::before {
+  background-color: var(--brand-text);
+  opacity: 0.08;
 }
 
 /* Route globe colours: read by the canvas from these properties (light, then dark). */
@@ -1027,6 +1029,19 @@
 }
 
 /* ---------------------------------------------------------------- responsive */
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Portrait tablets: top-align the hero copy (no dead space above the headline); CTAs stay in the first viewport. */
+  .heroGrid {
+    align-content: start;
+    align-items: start;
+    padding-block: 56px 112px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+  .hero {
+    min-height: min(calc(100svh - 65px), 620px);
+  }
+}
 @media (max-width: 1023px) {
   .cFollow {
     grid-column: span 12;
@@ -1069,25 +1084,24 @@
   .globe {
     max-width: none;
     aspect-ratio: auto;
-    height: max(200px, calc(100svh - 65px - 470px));
+    height: max(200px, calc(100svh - 65px - 560px));
     max-height: none;
     margin-top: 8px;
   }
   .gtitle {
     display: none;
   }
+  /* Below 768 px the status chips and the pause control sit in normal flow UNDER the globe, never over it. */
   .meta {
-    bottom: 14px;
+    position: static;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-block: 12px 14px;
   }
   .chips {
-    flex-direction: column;
-    gap: 6px;
+    gap: 6px 14px;
     font-size: 11px;
-  }
-  .chips li {
-    background: var(--bg);
-    padding-right: 6px;
-    width: max-content;
   }
   .cell,
   .cFollow,

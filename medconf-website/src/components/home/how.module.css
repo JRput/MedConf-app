@@ -32,6 +32,7 @@
 }
 .stop {
   position: relative;
+  min-width: 0;
   padding-left: calc(var(--r) * 2 + 22px);
 }
 .seg {
