@@ -19,7 +19,7 @@ import { FlagIcon } from '@/components/admin/FlagIcon'
 import { EarlyBirdLabel } from './EarlyBirdLabel'
 import { HeadlineLine } from './HeadlineLine'
 import { MayBeCancelledTag } from './MayBeCancelledTag'
-import { ExpandChevron, ExpandPanel, useRowExpand, type RowExpandable } from './EventRow'
+import { ExpandChevron, ExpandPanel, expandPanelIds, useRowExpand, type RowExpandable } from './EventRow'
 
 /**
  * The narrow-container form of EventRow — the same three-line hierarchy and the same chips, restacked for a 390 px
@@ -55,7 +55,7 @@ export function EventCardCompact({
   const expand = useRowExpand(expandable, event.href, rootRef, chevronRef)
   const open = !!expandable?.open
   const titleId = `ev-card-title-${event.id}`
-  const panelId = `ev-card-summary-${event.id}`
+  const panelId = expandPanelIds(event.id)[1]
 
   return (
     <article

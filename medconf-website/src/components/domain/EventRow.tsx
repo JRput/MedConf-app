@@ -186,10 +186,30 @@ export function ExpandChevron({
 }
 
 /**
+ * The id of the ExpandPanel around the content. The directory renders each event twice (EventRow and
+ * EventCardCompact, one hidden by a container query), so the same summary can be mounted twice at once: content
+ * prefixes its own ids with this to keep every id on the page unique.
+ */
+export const ExpandPanelIdContext = React.createContext<string | null>(null)
+
+/** The expand-panel ids of an event's row and card forms (see EventRow / EventCardCompact). */
+export const expandPanelIds = (eventId: number) => [`ev-row-summary-${eventId}`, `ev-card-summary-${eventId}`]
+
+/** The one of an event's two expand panels that is actually rendered (the other is display:none), or null. */
+export function visibleExpandPanel(eventId: number): HTMLElement | null {
+  for (const id of expandPanelIds(eventId)) {
+    const el = document.getElementById(id)
+    if (el && el.getClientRects().length > 0) return el
+  }
+  return null
+}
+
+/**
  * The expanding area. Height opens with the grid-rows technique (0fr → 1fr, 220 ms --ease-out; closing 160 ms), the
  * content fades in 60 ms after the height starts, reduced motion or a keyboard toggle = instant. The summary is only
  * mounted while open (and during the close), so a page of rows does not carry twenty hidden cards; closed, the
- * area is inert and empty, and it is a labelled region only while it has content.
+ * area is inert and empty, and it is a labelled region only while it has content. A copy that is not rendered at all
+ * (the hidden row/card twin) has no transition to wait for, so it unmounts at once on close.
  */
 export function ExpandPanel({
   id,
@@ -207,12 +227,18 @@ export function ExpandPanel({
   children: React.ReactNode
 }) {
   const [present, setPresent] = React.useState(open)
+  const ref = React.useRef<HTMLDivElement | null>(null)
   // Adjust-during-render (no effect): mount on open; an instant close has no transition to wait for.
   if (open && !present) setPresent(true)
   if (!open && present && instant) setPresent(false)
+  // A closing panel that is not rendered (display:none twin) never gets a transitionend: unmount it before paint.
+  React.useLayoutEffect(() => {
+    if (!open && present && ref.current && ref.current.getClientRects().length === 0) setPresent(false)
+  }, [open, present])
 
   return (
     <div
+      ref={ref}
       id={id}
       role={present ? 'region' : undefined}
       aria-labelledby={present ? labelledBy : undefined}
@@ -240,7 +266,7 @@ export function ExpandPanel({
             instant && 'transition-none delay-0'
           )}
         >
-          {present && children}
+          {present && <ExpandPanelIdContext.Provider value={id}>{children}</ExpandPanelIdContext.Provider>}
         </div>
       </div>
     </div>
@@ -293,7 +319,7 @@ export function EventRow({
   const expand = useRowExpand(expandable, event.href, rootRef, chevronRef)
   const open = !!expandable?.open
   const titleId = `ev-row-title-${event.id}`
-  const panelId = `ev-row-summary-${event.id}`
+  const panelId = expandPanelIds(event.id)[0]
 
   const brandBar = (
     // 2 px brand bar, mouse only; transform-only so it never reflows the row

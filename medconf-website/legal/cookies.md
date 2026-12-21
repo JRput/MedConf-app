@@ -13,7 +13,7 @@ last_updated: "21 December 2026"
         sb-<project-ref>-auth-token-code-verifier (PKCE, removed after the step), mc_next (1 hour),
         mc_consent (cookie choice, 6 months).
       Local storage: medconf-theme, medconf:recent-searches, medconf:submit-draft:<user id>, medconf:name-prompt-dismissed.
-      Session storage (this tab only, cleared when it closes): medcon:filter-sections (which directory filter sections are open).
+      Session storage (this tab only, cleared when it closes): medconf:filter-sections (which directory filter sections are open).
       Analytics (after consent only): _ga, _ga_M2DLMQR888 (~13 months; cookie_expires in src/lib/analytics/config.ts).
   - Re-audit (document.cookie, cookies().set, localStorage, sessionStorage, <script>, <iframe>) whenever a feature is
     added; update this page if a new category, purpose or third party appears, and bump last_updated.
@@ -43,7 +43,7 @@ Cookies are small text files a website saves in your browser so it can remember 
 
 **Essential cookies** keep you signed in, take you back to the right page after you sign in, and remember your cookie choice. The site can't work without them, so they can't be switched off. They last from an hour up to about a year, or until you sign out.
 
-**Preferences** such as light or dark mode, your recent searches and any event submission you're still writing, and whether you've dismissed the “add your name” reminder are saved in your browser only. We never receive them, and they stay until you clear your browser data.
+**Preferences** such as light or dark mode, your recent searches and any event submission you're still writing, and whether you've dismissed the “add your name” reminder are saved in your browser only. We never receive them, and they stay until you clear your browser data. We also remember which filter sections you opened, for this tab only: that choice is cleared when you close the tab.
 
 **Analytics cookies (only if you accept).** Google Analytics sets two cookies that tell visits apart, so we can see which pages are popular and how people find us. We've set it up to remove personal details from page addresses and to switch off Google's advertising features. These cookies last about 13 months, and we delete them if you change your mind in Cookie settings. The information is processed by Google — you can read [how Google uses this information](https://policies.google.com/technologies/partner-sites).
 

@@ -75,7 +75,7 @@ export function ActiveFilterChips({
           key={chip.key}
           variant="subtle"
           size="xs"
-          className={cn('max-w-full min-w-0 rounded-full pr-1.5', CHIP_TYPE, surface === 'panel' && 'max-lg:h-11 max-lg:pl-3 max-lg:pr-2.5')}
+          className={cn('max-w-full min-w-0 rounded-full pr-1.5', CHIP_TYPE, surface === 'panel' && 'max-lg:h-11 max-lg:pl-3 max-lg:pr-2.5 pointer-coarse:h-11 pointer-coarse:pl-3 pointer-coarse:pr-2.5')}
           onClick={() => onChange(chip.remove)}
           role="listitem"
         >

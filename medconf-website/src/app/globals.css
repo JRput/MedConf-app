@@ -541,6 +541,13 @@
   scrollbar-color: var(--border-strong) transparent;
 }
 
+/* The same quiet bar for a panel whose scroll SHOULD hand over to the page at its ends (the desktop filter panel:
+   a wheel that reaches its last control keeps scrolling the results instead of stopping dead). */
+@utility scrollbar-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
 /* ========================================================== BASE ========== */
 @layer base {
   * {
@@ -725,6 +732,9 @@
 html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+/* The desktop filter panel keeps its native wheel (data-lenis-prevent) but, unlike the lists inside it, hands the scroll
+   over to the page at its ends: a wheel parked over it at the top of the page must still reach the results. */
+.lenis [data-lenis-prevent][data-filter-panel] { overscroll-behavior: auto; }
 .lenis.lenis-scrolling iframe { pointer-events: none; }
 
 /* ------------------------------------------- SCRIPTING-ENABLED STATES ----- */

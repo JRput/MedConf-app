@@ -6,6 +6,7 @@ import { DEFAULT_FILTERS, type DirectoryFilters } from '@/lib/directory-query'
 import { FilterControls } from '@/components/directory/FilterControls'
 import { ActiveFilterChips } from '@/components/directory/ActiveFilterChips'
 import { DEFAULT_OPEN, FILTER_SECTIONS_KEY, FilterSection, parseStored, sectionStates } from '@/components/directory/FilterSection'
+import { FilterSidebar, filterPanelMax } from '@/components/directory/FilterSidebar'
 
 const f = (over: Partial<DirectoryFilters> = {}): DirectoryFilters => ({ ...DEFAULT_FILTERS, ...over })
 const noop = () => {}
@@ -48,7 +49,7 @@ describe('sectionStates (the folded header summary)', () => {
 
 describe('session memory format', () => {
   it('uses the documented key and ignores anything that is not a boolean map', () => {
-    expect(FILTER_SECTIONS_KEY).toBe('medcon:filter-sections')
+    expect(FILTER_SECTIONS_KEY).toBe('medconf:filter-sections')
     expect(parseStored('{"date":false,"format":true,"x":3}')).toEqual({ date: false, format: true })
     expect(parseStored('')).toEqual({})
     expect(parseStored('[1]')).toEqual({})
@@ -78,7 +79,7 @@ describe('FilterSection', () => {
     expect(render('format')).not.toContain('bg-brand')
   })
 
-  it('the header button controls the body by id; a folded body is inert; header is at least 44 px on touch and 36 px on desktop', () => {
+  it('the header button controls the body by id; a folded body is inert; header is at least 44 px on touch and 36 px with a mouse', () => {
     const html = render('format')
     const controls = html.match(/aria-controls="([^"]+)"/)?.[1]
     expect(controls).toBeTruthy()
@@ -86,7 +87,9 @@ describe('FilterSection', () => {
     expect(html).toMatch(/inert/)
     expect(render('date')).not.toMatch(/inert/)
     expect(html).toContain('min-h-11')
-    expect(html).toContain('lg:min-h-9')
+    // the smaller size is keyed on a fine pointer, never on width alone: a touch screen at lg width keeps 44 px
+    expect(html).toContain('pointer-fine:lg:min-h-9')
+    expect(html).not.toMatch(/(^|[\s"])lg:min-h-9/)
   })
 
   it('opens with grid rows 0fr to 1fr on --ease-out', () => {
@@ -138,6 +141,33 @@ describe('FilterControls head', () => {
     expect(html.match(/grid w-full grid-cols-2/g)).toHaveLength(2)
     expect(html).not.toContain('flex-1 px-2')
   })
+
+  it('touch targets stay 44 px for coarse pointers at any width (no size keyed on width alone)', () => {
+    const html = render(f({ datePreset: 'this-month', scope: 'uk' }))
+    expect(html).not.toMatch(/(^|[\s"'])lg:(min-h|h)-(0|8|9)\b/)
+    expect(html).toContain('pointer-fine:lg:min-h-9')
+    expect(html).toContain('pointer-fine:lg:h-9')
+    expect(html).toContain('pointer-fine:lg:h-8')
+  })
+})
+
+describe('FilterSidebar height', () => {
+  it('fits the window from the panel\'s real top: below the header at the top of the page, 88 px once stuck', () => {
+    expect(filterPanelMax(900, 295)).toBe(589) // top of the page: 900 - 295 - 16
+    expect(filterPanelMax(900, 88)).toBe(796) // stuck under the header
+    expect(filterPanelMax(900, 40)).toBe(796) // pushed up at the end of the list: never more than the stuck size
+    expect(filterPanelMax(720, 900)).toBe(0) // off screen: never negative
+  })
+
+  it('reads the measured height (CSS fallback = the stuck size) and never contains its overscroll', () => {
+    const html = renderToStaticMarkup(<FilterSidebar filters={f()} facets={null} onChange={noop} onClearAll={noop} />)
+    expect(html).toContain('max-h-[var(--filter-panel-max,calc(100dvh-88px-1rem))]')
+    expect(html).toContain('data-filter-panel')
+    expect(html).toContain('data-lenis-prevent')
+    expect(html).toContain('scrollbar-quiet')
+    expect(html).not.toContain('scroll-quiet ')
+    expect(html).not.toContain('overscroll-contain')
+  })
 })
 
 describe('ActiveFilterChips surfaces', () => {
@@ -150,5 +180,6 @@ describe('ActiveFilterChips surfaces', () => {
     const panel = renderToStaticMarkup(<ActiveFilterChips filters={filters} onChange={noop} surface="panel" />)
     expect(panel).not.toContain('lg:hidden')
     expect(panel).toContain('max-lg:h-11')
+    expect(panel).toContain('pointer-coarse:h-11')
   })
 })

@@ -90,9 +90,10 @@ export function FilterControls({
   // scrolls EVERY scrollable ancestor (this lists' panel and the WINDOW) to reveal it: on first paint that yanked
   // the page. Controlling `value` with a sentinel that matches no real item is cmdk's documented workaround: it
   // skips the auto-highlight (and the scroll it causes), while click-to-select is untouched (onSelect fires from
-  // onClick, independent of this state). Checked in the browser (D1): with this in place typing in either search
-  // box makes no scrollIntoView call and leaves the panel and the page where they were. A hover or an arrow key
-  // still moves the highlight normally (arrow down from nothing lands on the first item).
+  // onClick, independent of this state). Checked in the browser (D1): nothing is scrolled into view on first paint.
+  // Typing in the Society search does make cmdk call scrollIntoView once (block 'nearest'); that only moves the
+  // society list itself, so the panel and the page stay where they were. A hover or an arrow key still moves the
+  // highlight normally (arrow down from nothing lands on the first item).
   const [specialtyActive, setSpecialtyActive] = React.useState('__none__')
   const [societyActive, setSocietyActive] = React.useState('__none__')
 
@@ -127,7 +128,7 @@ export function FilterControls({
           )}
         </div>
         {activeCount > 0 && (
-          <Button variant="ghost" size="xs" className="h-11 lg:h-8" onClick={onClearAll}>
+          <Button variant="ghost" size="xs" className="h-11 pointer-fine:lg:h-8" onClick={onClearAll}>
             Clear all
           </Button>
         )}
@@ -154,15 +155,15 @@ export function FilterControls({
               else onChange({ datePreset: v as DatePreset, dateFrom: null, dateTo: null })
             }}
           >
-            <ToggleGroupItem value="any" className={cn(CHIP_TYPE, 'h-11 lg:h-9')}>Any</ToggleGroupItem>
+            <ToggleGroupItem value="any" className={cn(CHIP_TYPE, 'h-11 pointer-fine:lg:h-9')}>Any</ToggleGroupItem>
             {DATE_PRESETS.map((p) => (
-              <ToggleGroupItem key={p.value} value={p.value} className={cn(CHIP_TYPE, 'h-11 lg:h-9')}>
+              <ToggleGroupItem key={p.value} value={p.value} className={cn(CHIP_TYPE, 'h-11 pointer-fine:lg:h-9')}>
                 {p.label}
               </ToggleGroupItem>
             ))}
             <Popover>
               <PopoverTrigger asChild>
-                <ToggleGroupItem value="custom" className={cn(CHIP_TYPE, 'h-11 lg:h-9')}>Custom</ToggleGroupItem>
+                <ToggleGroupItem value="custom" className={cn(CHIP_TYPE, 'h-11 pointer-fine:lg:h-9')}>Custom</ToggleGroupItem>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
                 <Calendar
@@ -194,7 +195,7 @@ export function FilterControls({
             onValueChange={(v) => onChange({ format: v as DirectoryFormat[] })}
           >
             {FORMAT_OPTIONS.map((o) => (
-              <ToggleGroupItem key={o.value} value={o.value} className={cn(CHIP_TYPE, 'h-11 lg:h-9')}>
+              <ToggleGroupItem key={o.value} value={o.value} className={cn(CHIP_TYPE, 'h-11 pointer-fine:lg:h-9')}>
                 {o.label}
                 <FacetCount n={facets?.format[o.value]} />
               </ToggleGroupItem>
@@ -214,7 +215,7 @@ export function FilterControls({
             onValueChange={(v) => onChange({ type: v as DirectoryType[] })}
           >
             {TYPE_OPTIONS.map((o) => (
-              <ToggleGroupItem key={o.value} value={o.value} title={o.help} className={cn(CHIP_TYPE, 'h-11 lg:h-9')}>
+              <ToggleGroupItem key={o.value} value={o.value} title={o.help} className={cn(CHIP_TYPE, 'h-11 pointer-fine:lg:h-9')}>
                 {o.label}
                 <FacetCount n={facets?.type[o.value]} />
               </ToggleGroupItem>
@@ -372,7 +373,7 @@ function toIso(d: Date): string {
 }
 
 /** A two-column grid cell: label over count, left aligned, so the count never shares a line with a long label. */
-const GRID_ITEM = 'h-auto min-h-11 w-full flex-col items-start justify-center gap-0 px-2.5 py-1 text-left lg:min-h-9'
+const GRID_ITEM = 'h-auto min-h-11 w-full flex-col items-start justify-center gap-0 px-2.5 py-1 text-left pointer-fine:lg:min-h-9'
 
 function FacetCountBelow({ n }: { n?: number }) {
   if (!n) return null
@@ -404,7 +405,7 @@ function CheckRow({ label, count, checked, onToggle }: { label: string; count?: 
       role="checkbox"
       aria-checked={checked}
       onClick={onToggle}
-      className="flex w-full items-center gap-2.5 min-h-11 rounded-sm px-2 py-1.5 text-left lg:min-h-0 text-[0.8125rem] text-fg transition-[scale,background-color] duration-150 ease-(--ease-out) active:scale-[0.99] hover-fine:hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className="flex w-full items-center gap-2.5 min-h-11 rounded-sm px-2 py-1.5 text-left pointer-fine:lg:min-h-0 text-[0.8125rem] text-fg transition-[scale,background-color] duration-150 ease-(--ease-out) active:scale-[0.99] hover-fine:hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <CheckBox checked={checked} />
       <span className="flex-1 truncate">{label}</span>
@@ -420,7 +421,7 @@ function SwitchRow({ label, checked, onToggle }: { label: string; checked: boole
       role="switch"
       aria-checked={checked}
       onClick={onToggle}
-      className="flex w-full items-center justify-between min-h-11 rounded-sm px-2 py-2 text-[0.8125rem] lg:min-h-0 text-fg transition-[scale,background-color] duration-150 ease-(--ease-out) active:scale-[0.99] hover-fine:hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className="flex w-full items-center justify-between min-h-11 rounded-sm px-2 py-2 text-[0.8125rem] pointer-fine:lg:min-h-0 text-fg transition-[scale,background-color] duration-150 ease-(--ease-out) active:scale-[0.99] hover-fine:hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <span className="pr-3 text-left">{label}</span>
       <span

@@ -13,7 +13,7 @@ import {
   summaryPlace,
   MAX_FEE_LINES,
 } from '@/components/directory/EventSummaryCard'
-import { ResultsList, nextOpenId } from '@/components/directory/ResultsList'
+import { ResultsList, closePlan, nextOpenId } from '@/components/directory/ResultsList'
 import { EventRow, isRowToggleClick, useRowExpand, type RowExpandable } from '@/components/domain/EventRow'
 import { EventCardCompact } from '@/components/domain/EventCardCompact'
 import { attachHeadlines } from '@/lib/directory-source'
@@ -96,10 +96,19 @@ describe('EventSummaryCard fee summary', () => {
     expect(text(render(ev({ tierCount: 1 })))).toContain('See the price details')
   })
 
-  it('"See all" lands on the fee table, or on the sessions table for a course with dated sessions', () => {
+  it('"See all" lands on the fee table when the page is sure to have it; a course gets the plain page', () => {
+    // non-course events: the event page always renders #ev-fees
     expect(feesHref(ev())).toBe('/conferences/1#ev-fees')
+    expect(feesHref(ev({ eventType: 'workshop' }))).toBe('/conferences/1#ev-fees')
+    expect(feesHref(ev({ eventType: null as never }))).toBe('/conferences/1#ev-fees')
     expect(feesHref(ev({ href: '/conferences/1?region=London' }))).toBe('/conferences/1?region=London#ev-fees')
-    expect(feesHref(ev({ eventType: 'course', scheduleType: 'sessions' }))).toBe('/conferences/1#ev-sessions')
+    // course-like: #ev-sessions or #ev-fees depending on stored sessions the row cannot see, so no anchor at all
+    for (const scheduleType of ['sessions', 'local_centres', 'none_published', null] as const) {
+      expect(feesHref(ev({ eventType: 'course', scheduleType }))).toBe('/conferences/1')
+    }
+    expect(feesHref(ev({ eventType: 'degree' }))).toBe('/conferences/1')
+    expect(render(ev({ eventType: 'course', scheduleType: 'sessions', tierCount: 4 }))).toContain('href="/conferences/1"')
+    expect(render(ev({ eventType: 'course', scheduleType: 'sessions', tierCount: 4 }))).not.toContain('#ev-sessions')
   })
 
   it('only http(s) organiser links are rendered', () => {
@@ -232,12 +241,34 @@ describe('expanding rows', () => {
     expect(html.match(/data-testid="event-summary"/g)).toHaveLength(2)
     expect(html).toContain('id="ev-row-summary-2"')
     expect(html).toContain('id="ev-card-summary-2"')
+    // both mounted copies of the summary carry ids scoped by their panel: every id on the page is unique
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(html).toContain('id="ev-row-summary-2-fees"')
+    expect(html).toContain('id="ev-card-summary-2-fees"')
+    expect(html).toContain('aria-labelledby="ev-row-summary-2-fees"')
+    // outside a panel the summary still has a usable id
+    expect(render(ev())).toContain('id="ev-sum-1-fees"')
     // without onOpenChange (every other list) nothing is expandable
     const plain = renderToStaticMarkup(
       <ResultsList rows={rows} loading={false} error={null} facets={null} savedIds={new Set()} onClearAll={() => {}}
         onBroadenDate={() => {}} hasDateFilter={false} onRetry={() => {}} />
     )
     expect(plain).not.toContain('aria-controls="ev-')
+  })
+})
+
+describe('closePlan: the clicked row keeps its place when the open row above it closes', () => {
+  it('old row above and the page can scroll back its height: close instantly and compensate', () => {
+    expect(closePlan({ top: 300, height: 181 }, { top: 700 }, 400)).toBe('keep-place')
+    expect(closePlan({ top: -500, height: 181 }, { top: 120 }, 181)).toBe('keep-place')
+  })
+  it('old row below, too near the top of the page, or nothing measurable: the animated close', () => {
+    expect(closePlan({ top: 700, height: 181 }, { top: 300 }, 400)).toBe('animate')
+    expect(closePlan({ top: 300, height: 181 }, { top: 700 }, 100)).toBe('animate')
+    expect(closePlan(null, { top: 700 }, 400)).toBe('animate')
+    expect(closePlan({ top: 300, height: 181 }, null, 400)).toBe('animate')
+    expect(closePlan({ top: 300, height: 0 }, { top: 700 }, 400)).toBe('animate')
   })
 })
 
@@ -335,6 +366,10 @@ describe('tierCount from the headline query (no new query)', () => {
     const out = await attachHeadlines(fake(capped) as never, page([ev({ id: 1 }), ev({ id: 2 })]))
     expect(out.rows[0].tierCount).toBe(600)
     expect(out.rows[1].tierCount).toBeUndefined()
+    // Ordered by conference_id: an id AFTER the truncated one got no rows because of the cap, not because it has no
+    // tiers, so it must stay unknown (never a false 0); an id before it is complete. Page order does not matter.
+    const three = await attachHeadlines(fake(capped) as never, page([ev({ id: 3 }), ev({ id: 1 }), ev({ id: 2 })]))
+    expect(three.rows.map((r) => [r.id, r.tierCount])).toEqual([[3, undefined], [1, 600], [2, undefined]])
     const local = await attachHeadlines(fake([]) as never, page([ev({ id: 5, scheduleType: 'local_centres' })]))
     expect(local.rows[0].tierCount).toBeUndefined()
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})

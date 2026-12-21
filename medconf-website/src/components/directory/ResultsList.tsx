@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EventRow } from '@/components/domain/EventRow'
 import { EventCardCompact } from '@/components/domain/EventCardCompact'
-import type { RowExpandable } from '@/components/domain/EventRow'
+import { visibleExpandPanel, type RowExpandable } from '@/components/domain/EventRow'
+import { stopSmoothScroll } from '@/components/motion/SmoothScroll'
 import { EventSummaryCard } from './EventSummaryCard'
 import type { DirectoryEvent } from '@/lib/directory'
 import type { DirectoryFacets } from '@/lib/directory-query'
@@ -22,6 +23,22 @@ const SCOPE_NOUN = { uk: 'UK', international: 'international', online: 'online' 
 export function nextOpenId(current: number | null, id: number, open: boolean): number | null {
   if (open) return id
   return current === id ? null : current
+}
+
+/**
+ * Kinetic F-D (H2): how the row that was open closes when another opens. When it sits ABOVE the clicked row its
+ * collapse would pull the clicked row up by the summary's height, out from under the pointer. If the page can scroll
+ * back that far, the old row closes instantly and the page scrolls up by the same amount in the same frame
+ * ('keep-place': nothing on screen moves except the new row opening). Otherwise (old row below, or too close to the
+ * top of the page to scroll back the whole height) it keeps the animated close.
+ */
+export function closePlan(
+  old: { top: number; height: number } | null,
+  clicked: { top: number } | null,
+  scrollY: number
+): 'keep-place' | 'animate' {
+  if (!old || !clicked || old.height <= 0) return 'animate'
+  return old.top < clicked.top && scrollY + 1 >= old.height ? 'keep-place' : 'animate'
 }
 
 function prefersReducedMotion(): boolean {
@@ -69,13 +86,45 @@ export function ResultsList({
   // How the last toggle was asked for: from the keyboard (or with reduced motion on) every row moves instantly,
   // including the one that closes because another opened.
   const [instant, setInstant] = React.useState(false)
+  // The previously open row that must close with no transition so the clicked row keeps its place (closePlan).
+  const [instantCloseId, setInstantCloseId] = React.useState<number | null>(null)
+  // Where the clicked row's summary panel sat (viewport top) before the change; corrected in the commit that opens it.
+  const keepPlace = React.useRef<{ id: number; top: number } | null>(null)
+
+  // Same commit as the old row's instant collapse, before paint: scroll by however far the clicked row moved, so it
+  // stays under the pointer. Lenis (smooth scroll) is stopped first so a glide in progress cannot fight the jump; it
+  // re-syncs from the native scroll event.
+  React.useLayoutEffect(() => {
+    const keep = keepPlace.current
+    keepPlace.current = null
+    if (!keep || openId !== keep.id) return
+    const panel = visibleExpandPanel(keep.id)
+    if (!panel) return
+    const shift = panel.getBoundingClientRect().top - keep.top
+    if (Math.abs(shift) < 0.5) return
+    stopSmoothScroll()
+    window.scrollBy({ top: shift, behavior: 'instant' })
+  }, [openId])
 
   const expandableFor = (event: DirectoryEvent): RowExpandable | undefined =>
     onOpenChange
       ? {
           open: openId === event.id,
-          instant,
+          instant: instant || instantCloseId === event.id,
           onToggle: (next, how) => {
+            let closeInstantly: number | null = null
+            keepPlace.current = null
+            if (next && openId !== null && openId !== event.id) {
+              const oldPanel = visibleExpandPanel(openId)
+              const newPanel = visibleExpandPanel(event.id)
+              const o = oldPanel?.getBoundingClientRect() ?? null
+              const n = newPanel?.getBoundingClientRect() ?? null
+              if (closePlan(o, n, window.scrollY) === 'keep-place' && n) {
+                closeInstantly = openId
+                keepPlace.current = { id: event.id, top: n.top }
+              }
+            }
+            setInstantCloseId(closeInstantly)
             setInstant(how.instant || prefersReducedMotion())
             onOpenChange(nextOpenId(openId, event.id, next))
           },

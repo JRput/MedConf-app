@@ -72,7 +72,7 @@ export function sectionStates(f: DirectoryFilters): Record<SectionId, SectionSta
  * when the tab closes, never sent anywhere). A tiny external store so the desktop panel and the phone sheet share
  * it and so the server render (everything at its default) hydrates without a mismatch.
  */
-export const FILTER_SECTIONS_KEY = 'medcon:filter-sections'
+export const FILTER_SECTIONS_KEY = 'medconf:filter-sections'
 
 export function parseStored(raw: string): Record<string, boolean> {
   if (!raw) return {}
@@ -165,7 +165,7 @@ export function FilterSection({
             setAnimate(e.detail > 0)
             writeSection(id, !open)
           }}
-          className="flex min-h-11 w-full items-center gap-2 rounded-sm py-2 text-left text-fg transition-[scale] duration-150 ease-(--ease-out) active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:min-h-9 lg:py-1.5"
+          className="flex min-h-11 w-full items-center gap-2 rounded-sm py-2 text-left text-fg transition-[scale] duration-150 ease-(--ease-out) active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-fine:lg:min-h-9 lg:py-1.5"
         >
           <span className="type-mono-label shrink-0">{title}</span>
           {active && (

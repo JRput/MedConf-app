@@ -1,5 +1,6 @@
 'use client'
 
+import * as React from 'react'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, CalendarPlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -16,6 +17,7 @@ import { FormatBadge } from '@/components/domain/FormatBadge'
 import { MayBeCancelledTag } from '@/components/domain/MayBeCancelledTag'
 import { SaveToggle } from '@/components/domain/SaveToggle'
 import { gradePriceCaption, gradePriceNote } from '@/components/domain/PriceLabel'
+import { ExpandPanelIdContext } from '@/components/domain/EventRow'
 
 /**
  * Kinetic D2: what a directory row shows when it expands in place. Built ONLY from the row's own DirectoryEvent (no
@@ -142,13 +144,16 @@ export function EventSummaryCard({
 export const MAX_FEE_LINES = 4
 
 function FeesSummary({ event, organiser }: { event: DirectoryEvent; organiser: string | null }) {
+  // The list renders a row AND a compact card per event (one hidden by a container query), so the same summary can be
+  // mounted twice: ids are scoped by the panel that holds it to stay unique on the page.
+  const headingId = `${React.useContext(ExpandPanelIdContext) ?? `ev-sum-${event.id}`}-fees`
   const lines = feeLines(event)
   const n = event.tierCount
   const seeAll = n === 0 ? null : n === undefined ? 'See all prices' : n === 1 ? 'See the price details' : `See all ${n} prices`
 
   return (
-    <section aria-labelledby={`ev-sum-fees-${event.id}`}>
-      <h4 id={`ev-sum-fees-${event.id}`} className="type-mono-label text-fg-subtle">
+    <section aria-labelledby={headingId}>
+      <h4 id={headingId} className="type-mono-label text-fg-subtle">
         Fees
       </h4>
       {lines.length === 0 ? (
@@ -272,12 +277,14 @@ function approxText(currency: string | null | undefined, gbp: number | null | un
 }
 
 /**
- * Where "See all prices" lands on the event page: the fee table (#ev-fees), or for a course with dated sessions the
- * sessions table (#ev-sessions), which is where that page lists its per-session prices instead of a fee table.
+ * Where "See all prices" lands on the event page. The page renders exactly one of two sections
+ * (app/conferences/[id]/page.tsx): #ev-sessions when the event is course-like AND has stored sessions, otherwise
+ * #ev-fees. A non-course event therefore always has #ev-fees. For a course the row cannot prove which one exists (it
+ * carries no session count, and `scheduleType` says how dates are published, not that sessions are stored), so it
+ * gets the plain event page: never an anchor that may be missing.
  */
-export function feesHref(event: Pick<DirectoryEvent, 'href' | 'eventType' | 'scheduleType'>): string {
-  const anchor = isCourseLike(event.eventType) && event.scheduleType === 'sessions' ? 'ev-sessions' : 'ev-fees'
-  return `${event.href}#${anchor}`
+export function feesHref(event: Pick<DirectoryEvent, 'href' | 'eventType'>): string {
+  return isCourseLike(event.eventType) ? event.href : `${event.href}#ev-fees`
 }
 
 export interface SummaryKeyDate {
