@@ -51,6 +51,7 @@ html[data-theme="light"][data-bg="linen"]{
   --bg:#F6F1E7;--surface:#FBF8F2;--surface-muted:#EFE9DD;--surface-sunken:#EAE3D5;
   --border:#E0D8C8;--border-strong:#CBC1AD;--border-subtle:#EAE3D5;
   --brand-subtle:#E2EEE8;--warn-subtle:#F4E9D0;--danger-subtle:#F6E3DD;--hi-subtle:#F6E5DA;
+  --ok-text:#1a6b30;                                                 /* AA on every surface the ok text sits on */
   --toast-fg:#F6F1E7;
 }
 html[data-theme="light"][data-bg="parchment"]{
@@ -58,6 +59,7 @@ html[data-theme="light"][data-bg="parchment"]{
   --border:#DCD3C1;--border-strong:#C6BBA5;--border-subtle:#E5DDCD;
   --brand-subtle:#DEEBE4;--warn-subtle:#F0E4C9;--danger-subtle:#F3DED6;--hi-subtle:#F3E1D4;
   --warn-text:#6a4504;                                               /* darker amber so warn text stays well above 4.5:1 */
+  --ok-text:#17622b;
   --toast-fg:#F2ECE0;
 }
 /* ===== Tokens: dark = C/D black (A's warm grey #242220 dropped) ===== */
@@ -155,6 +157,14 @@ svg{display:block;flex:none}
 .link-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;font-weight:600;font-size:15px}
 @media (hover:hover) and (pointer:fine){.nav a:hover,.icon-btn:hover{color:var(--fg)}}
 [data-theme="dark"] .i-moon,:root:not([data-theme="dark"]) .i-sun{display:none}
+/* header menu (below 860 px): icon button + a simple sheet */
+.menu-btn{display:none}
+.sheet{position:absolute;left:0;right:0;top:100%;z-index:39;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:var(--sh-md);padding:8px clamp(20px,3.4vw,48px) 16px;
+  transform-origin:top center;opacity:1;transition:opacity 180ms ease,transform 180ms var(--ease-out)}
+.sheet[hidden]{display:block;visibility:hidden;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity 120ms ease,transform 120ms ease,visibility 0s 120ms}
+.sheet a{display:flex;align-items:center;min-height:48px;font-weight:500;font-size:16px;border-bottom:1px solid var(--border-subtle)}
+.sheet a.btn{margin-top:12px;border-bottom:0;justify-content:center;font-weight:600}
+html[data-motion="reduce"] .sheet,html[data-motion="reduce"] .sheet[hidden]{transform:none}
 
 /* ===== 1 · Hero: A's split hero (headline left, route globe right) ===== */
 .hero{position:relative;overflow:hidden;min-height:calc(100svh - var(--hdr) - 1px);display:flex;flex-direction:column}
@@ -187,7 +197,9 @@ html.js[data-hero="demo"] .hl{font-size:calc(clamp(42px,6vw,100px) * var(--dk))}
 .meta-r{display:flex;align-items:center;gap:20px}
 .pp{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px;white-space:nowrap;font:500 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--fg);transition:transform 160ms var(--ease-out)}
 .pp:active{transform:scale(.97)}
-.pp .p-play{display:none}.pp[aria-pressed="true"] .p-play{display:inline}.pp[aria-pressed="true"] .p-pause{display:none}
+.pp{border-radius:999px;padding:0 12px}
+.pp[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.pp[aria-pressed="true"]::before{content:"\25A0" / "";margin-right:8px;font-size:9px}
 html[data-motion="reduce"] .pp,html:not(.js) .pp{display:none}
 .scroll{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:500 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--fg-muted)}
 .scroll .shaft{position:relative;width:1px;height:36px;background:var(--border-strong);overflow:hidden}
@@ -240,9 +252,11 @@ html[data-motion="reduce"] .mq-run + .mq-run,html:not(.js) .mq-run + .mq-run{dis
 .h3{font:600 clamp(20px,1.6vw,24px)/1.2 var(--f-sans);letter-spacing:-.01em}
 .lede{margin-top:16px;max-width:56ch;font-size:clamp(16px,1.25vw,19px);color:var(--fg-muted)}
 /* Scroll reveal (once): opacity + 10 px rise; Reduce motion keeps the fade only */
-html.js .rv{opacity:0;transform:translateY(10px);transition:opacity 400ms ease,transform 500ms var(--ease-out)}
-html.js[data-motion="reduce"] .rv{transform:none}
-html.js .rv.in{opacity:1;transform:none}
+/* Visible by default. JS adds .pre only to elements still below the fold, right before observing them. */
+html.js .rv{transition:opacity 400ms ease,transform 500ms var(--ease-out)}
+html.js .rv.pre{opacity:0;transform:translateY(10px)}
+html.js[data-motion="reduce"] .rv.pre{opacity:1;transform:none}
+@media print{html.js .rv.pre{opacity:1!important;transform:none!important}}
 
 /* ===== 3 · How it works: C's route line driving D's demo panel =====
    Modes (set on #how by JS): "sticky" desktop + motion; "panel" desktop + Reduce motion; default "stacked"
@@ -259,8 +273,9 @@ html.js .rv.in{opacity:1;transform:none}
 .stop:last-child .stn{border-style:dashed}
 .js .stop:not(.on) .stn b{opacity:0;transform:scale(.6)}
 .stop-h{margin:0}
-.stop-btn{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:44px;padding:0;text-align:left;border-radius:8px;transition:opacity 250ms ease}
-.js .stop:not(.on) .stop-btn{opacity:.55}
+.stop-btn{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:44px;padding:0;text-align:left;border-radius:8px}
+.stop .tt{transition:opacity 250ms ease}
+.js .stop:not(.on) .tt{opacity:.6}   /* only the title dims (>= 3:1 large text); number, text and badge stay full contrast */
 .stop .num{font:600 13px/1 var(--f-mono);letter-spacing:.1em;color:var(--fg-muted);transition:color 200ms ease}
 .stop .t{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:calc(clamp(34px,3.2vw,50px) * var(--dk) + 8px);color:var(--fg-strong)}
 .stop .t .badge{font-size:11px;letter-spacing:.06em}
@@ -293,7 +308,7 @@ html[data-motion="reduce"] .seg i{transition:none}
 .how[data-mode="sticky"] .how-live{flex:1 1 auto;min-height:0;max-height:530px}
 .how[data-mode="sticky"] .how-live .win{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .how[data-mode="sticky"] .how-live .wb{flex:1 1 auto;height:auto;min-height:250px}
-@media (max-height:820px){.how[data-mode="sticky"] .stop .fine{display:none}}
+@media (max-height:820px){.how[data-mode="sticky"] .stop .fine{margin-top:4px;font-size:12.5px}.how[data-mode="sticky"] .stop p{margin-top:6px}}
 .how[data-mode="panel"] .how-stage{display:flex;flex-direction:column;gap:clamp(28px,4vh,48px)}
 [data-slot]{display:contents}
 .how-live{display:none}
@@ -313,6 +328,8 @@ html[data-motion="reduce"] .seg i{transition:none}
 .sf b.ti{display:block;font:600 14.5px/1.3 var(--f-brand);color:var(--fg-strong)}
 .sf small{display:block;color:var(--fg-muted);font-size:12.5px}
 .sf .badge{margin-top:6px}
+.sf-row .badge{white-space:normal;height:auto;padding-block:4px;line-height:1.25}
+.sf-row>span:nth-child(2){min-width:0}
 .sf-menu{display:flex;flex-direction:column;padding:6px;border-radius:var(--r-inner);border:1px solid var(--border-strong);background:var(--bg)}
 .sf-menu li{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px;border-radius:8px}
 .sf-menu li .icon{width:15px;height:15px;color:var(--fg-muted)}
@@ -365,7 +382,10 @@ html[data-motion="reduce"] .seg i{transition:none}
 .win.saved .bm-1,.bm.on{color:var(--brand-text)}
 .win.saved .bm-1 svg,.bm.on svg{fill:currentColor}
 /* Track: "Add to calendar" with Google Calendar, Apple Calendar and .ics download */
-.dcal-w{position:relative;display:flex;margin-top:9px}
+.dcal-w{position:relative;display:flex;align-items:center;min-height:30px;margin-top:8px}
+/* the slot is never empty: a hint before the event is saved, the button after, so nothing shifts when it appears */
+.dcal-hint{position:absolute;left:0;top:50%;translate:0 -50%;font-size:12.5px;line-height:1.2;color:var(--fg-muted);white-space:nowrap;transition:opacity 200ms ease}
+.win.saved .dcal-hint{opacity:0}
 .dcal{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font:500 12.5px/1 var(--f-sans);white-space:nowrap;transition:transform 140ms var(--ease-out),opacity 200ms ease}
 .dcal .icon{width:14px;height:14px}
 .win .dcal{opacity:0}
@@ -373,12 +393,14 @@ html[data-motion="reduce"] .seg i{transition:none}
 .cmenu{position:absolute;left:0;top:calc(100% + 6px);z-index:3;width:250px;padding:6px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--sh-md);
   transform-origin:top left;opacity:0;transform:scale(.97);transition:opacity 120ms ease,transform 120ms var(--ease-out);pointer-events:none}
 .win.cal-on .cmenu{opacity:1;transform:none;transition:opacity 180ms ease,transform 180ms var(--ease-out)}
-.cm-i{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-radius:8px;font-size:13.5px;color:var(--fg);transition:transform 140ms var(--ease-out)}
+.cm-i{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;font-size:13.5px;color:var(--fg);transition:transform 140ms var(--ease-out)}
 .cm-i .icon{width:15px;height:15px;color:var(--fg-muted)}
 .cm-i .ok{margin-left:auto;display:none;align-items:center;gap:4px;font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ok-text)}
 .cm-i .ok .icon{color:currentColor;width:13px;height:13px}
 .win.cal-done .cm-g .ok{display:inline-flex}
-.cm-f{margin-top:4px;padding:8px 10px 4px;border-top:1px solid var(--border);font-size:12px;line-height:1.4;color:var(--fg-muted)}
+/* placed by JS: below the button, else beside it, else above it, so the menu is never clipped by the panel */
+.win[data-menu="up"] .cmenu{top:auto;bottom:calc(100% + 6px);transform-origin:bottom left}
+.win[data-menu="side"] .cmenu{top:0;transform-origin:left top}
 .d-toast{position:absolute;left:50%;bottom:16px;z-index:4;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--toast-bg);color:var(--toast-fg);font-size:13.5px;box-shadow:var(--sh-md);white-space:nowrap;
   transform:translate(-50%,calc(100% + 24px));opacity:0;transition:transform 160ms var(--ease-out),opacity 160ms ease}
 .d-toast .icon{width:16px;height:16px}
@@ -593,8 +615,18 @@ html:not(.js) .mk{display:none}
   .stop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:32px;align-items:start}
   .stop .sf{grid-column:2;grid-row:1 / span 4;margin-top:0}
 }
-@media (max-width:860px){
+@media (max-width:859px){
   .nav{display:none}
+  .menu-btn{display:grid}
+  html:not(.js) .nav{display:flex}html:not(.js) .menu-btn{display:none}
+  /* mockup chrome: icon only, parked beside the logo so it never covers Sign in or the theme toggle */
+  .mk{left:176px;translate:none}
+  .mk-toggle{padding:0;width:44px;justify-content:center;font-size:0;gap:0}
+  .mk-panel{position:fixed;left:12px;right:12px;top:calc(var(--hdr) + 8px);translate:none;width:auto;max-width:360px}
+}
+@media (max-width:519px){
+  .hdr-r .link-btn{display:none}
+  .hdr-in{gap:12px}
 }
 @media (max-width:767px){
   :root{--hdr:60px}
@@ -613,7 +645,6 @@ html:not(.js) .mk{display:none}
   html.js[data-hero="demo"] .hero-grid{padding-block:20px 8px;gap:18px}
   html.js[data-hero="demo"] .meta{position:static;padding-block:10px 14px}
   html.js[data-hero="demo"] .hero .wb{height:240px;font-size:13px}
-  .hero .cmenu{top:auto;bottom:calc(100% + 6px);transform-origin:bottom left}.hero .cm-f{display:none}
   .hero .d-top{padding:10px 12px}.hero .dchip{height:32px;font-size:12.5px}.hero .dchip-x{display:none}
   .hero .d-list{padding:2px 12px}.hero .d-rows.d-onc{inset:2px 12px auto}
   .hero .drow{grid-template-columns:40px 1fr 36px;gap:10px;padding:9px 0}
@@ -622,8 +653,7 @@ html:not(.js) .mk{display:none}
   .hero .d-panel{width:100%;padding:12px 14px}.hero .d-panel .lbl{margin-top:8px}.hero .dtl{height:64px;margin-top:8px}.hero .dm{font-size:11px}
   .hero .d-log{margin-top:2px;padding:8px 10px}
   .hero .d-connect{right:10px;bottom:10px;width:calc(100% - 20px);padding:12px}.hero .dc-fine{display:none}
-  .hero .cmenu{width:220px}
-  .step{padding:0 6px;font-size:12.5px;gap:4px}.step span{font-size:11px}.step .soon{display:none}
+  .step{flex-direction:column;gap:2px;padding:4px 2px;font-size:12.5px;line-height:1.1}.step span{font-size:11px}.step .soon{font-size:9px;padding:2px 5px}
   .stop{display:block}
   .stop .sf{margin-top:16px;max-width:none}
   .cell,.c-follow,.c-cal,.c-cpd{grid-column:span 12;min-height:0}
@@ -635,15 +665,13 @@ html:not(.js) .mk{display:none}
   .blur-rows li{grid-template-columns:1fr;gap:4px}
   .unlock{top:50%}
   .foot-note{margin-left:0}
-  .mk-panel{width:min(340px,calc(100vw - 24px))}
-  .mk-toggle{padding:0;width:44px;justify-content:center;font-size:0;gap:0}
 }
 /* OS reduce motion with JS off: stop every loop (JS sets data-motion=reduce when it runs) */
 @media (prefers-reduced-motion:reduce){
   .mq-track,.scroll .shaft::after,.chips .dot{animation:none!important}
   .mq-pause{display:none}
   .mq-track{width:auto}.mq-run{flex-wrap:wrap}.mq-run + .mq-run{display:none}
-  html.js .rv{opacity:1;transform:none;transition:none}
+  html.js .rv,html.js .rv.pre{opacity:1;transform:none;transition:none}
 }
 </style>
 </head>
@@ -652,6 +680,7 @@ html:not(.js) .mk{display:none}
   <!-- Lucide icon paths (ISC), the set the live site already uses -->
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
   <symbol id="i-ur" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
@@ -690,7 +719,11 @@ html:not(.js) .mk{display:none}
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
       <a class="link-btn" href="#" data-mock="Sign in">Sign in</a>
       <a class="btn" href="#" data-mock="Create a free account">Create a free account</a>
+      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
     </div>
+  </div>
+  <div class="sheet" id="sheet" hidden>
+    <a href="#" data-mock="the directory (asks you to sign in)">Directory</a><a href="#" data-mock="societies (asks you to sign in)">Societies</a><a href="#" data-mock="Sign in">Sign in</a><a class="btn" href="#" data-mock="Create a free account">Create a free account</a>
   </div>
 </header>
 
@@ -733,7 +766,7 @@ html:not(.js) .mk{display:none}
         <li>148 SOCIETIES</li>
       </ul>
       <div class="meta-r">
-        <button class="pp" type="button" aria-pressed="false" aria-label="Pause all moving parts: globe, moving words and demos"><span class="p-pause">( PAUSE )</span><span class="p-play">( PLAY )</span></button>
+        <button class="pp" type="button" aria-pressed="false" aria-label="Pause motion" title="Pauses the globe, moving words and demos">( PAUSE )</button>
         <a class="scroll" href="#how">SCROLL <span class="shaft" aria-hidden="true"></span></a>
       </div>
     </div>
@@ -748,7 +781,7 @@ html:not(.js) .mk{display:none}
         <div class="mq-run"><span>Congresses</span><span class="sep">▸</span><span class="o">Courses</span><span class="sep">▸</span><span>Workshops</span><span class="sep">▸</span><span class="o">CPD</span><span class="sep">▸</span><span>Abstract deadlines</span><span class="sep">▸</span><span class="o">Early-bird prices</span><span class="sep">▸</span></div>
       </div>
     </div>
-    <button class="mq-pause" type="button" aria-pressed="false" aria-label="Pause the moving words"><svg class="icon i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="icon i-play" aria-hidden="true"><use href="#i-play"/></svg></button>
+    <button class="mq-pause" type="button" aria-pressed="false" aria-label="Pause the moving words" title="Pause or play the moving words"><svg class="icon i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="icon i-play" aria-hidden="true"><use href="#i-play"/></svg></button>
   </section>
 
   <!-- 3 · How it works: C's route line drives D's demo panel -->
@@ -767,7 +800,7 @@ html:not(.js) .mk{display:none}
           <ol class="route">
             <li class="stop on">
               <span class="seg" aria-hidden="true"><i></i></span><span class="stn" aria-hidden="true"><b></b></span>
-              <h3 class="stop-h"><button class="stop-btn" type="button" aria-controls="how-live"><span class="num">01</span><span class="t disp">Find</span></button></h3>
+              <h3 class="stop-h"><button class="stop-btn" type="button" aria-controls="how-live"><span class="num">01</span><span class="t disp"><span class="tt">Find</span></span></button></h3>
               <p>Search 1,857 events by specialty, place, date and price.</p>
               <figure class="sf" aria-label="Example: a filter narrows the directory">
                 <span class="ex">Example</span>
@@ -781,7 +814,7 @@ html:not(.js) .mk{display:none}
             </li>
             <li class="stop on">
               <span class="seg" aria-hidden="true"><i></i></span><span class="stn" aria-hidden="true"><b></b></span>
-              <h3 class="stop-h"><button class="stop-btn" type="button" aria-controls="how-live"><span class="num">02</span><span class="t disp">Track</span></button></h3>
+              <h3 class="stop-h"><button class="stop-btn" type="button" aria-controls="how-live"><span class="num">02</span><span class="t disp"><span class="tt">Track</span></span></button></h3>
               <p>Save it. Get reminders, and add the key dates to Google Calendar or Apple Calendar.</p>
               <figure class="sf" aria-label="Example: a saved event added to a calendar">
                 <span class="ex">Example</span>
@@ -791,13 +824,14 @@ html:not(.js) .mk{display:none}
                   <li><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Google Calendar<span class="ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Added</span></li>
                   <li><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Apple Calendar</li>
                   <li><svg class="icon" aria-hidden="true"><use href="#i-dl"/></svg>Download .ics</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-rss"/></svg>Subscribe to calendar feed</li>
                 </ul>
-                <p class="sf-note"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>Reminders set. Or subscribe once to your calendar feed.</p>
+                <p class="sf-note"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>Reminders are set for you.</p>
               </figure>
             </li>
             <li class="stop on">
               <span class="seg plan" aria-hidden="true"><i></i></span><span class="stn" aria-hidden="true"><b></b></span>
-              <h3 class="stop-h"><button class="stop-btn" type="button" aria-controls="how-live"><span class="num">03</span><span class="t disp">Log</span></button></h3>
+              <h3 class="stop-h"><button class="stop-btn" type="button" aria-controls="how-live"><span class="num">03</span><span class="t disp"><span class="tt">Log</span></span></button></h3>
               <p>Record your CPD and reflections, then export a PDF or CSV for appraisal.</p>
               <figure class="sf" aria-label="Example: key dates and a CPD entry">
                 <span class="ex">Example</span>
@@ -811,9 +845,9 @@ html:not(.js) .mk{display:none}
             </li>
             <li class="stop on">
               <span class="stn" aria-hidden="true"><b></b></span>
-              <h3 class="stop-h"><button class="stop-btn" type="button" aria-controls="how-live"><span class="num">04</span><span class="t disp">Connect <span class="badge b-hi">Coming soon</span></span></button></h3>
+              <h3 class="stop-h"><button class="stop-btn" type="button" aria-controls="how-live"><span class="num">04</span><span class="t disp"><span class="tt">Connect</span> <span class="badge b-hi">Coming soon</span></span></button></h3>
               <p><b>MediConnect.</b> Mark Going or Interested, see who else is going and send a connect request with a note.</p>
-              <p class="fine">Counts show from 3 people. Profiles are visible only to signed-in members. No chat.</p>
+              <p class="fine">Counts show from 3 people. Members only. No chat yet.</p>
               <figure class="sf" aria-label="Example: MediConnect, coming soon">
                 <div class="dc-h"><b>MediConnect</b><span class="badge b-hi">Coming soon</span></div>
                 <div class="dc-ev" style="margin-bottom:0">Oncology Congress · Example</div>
@@ -857,7 +891,7 @@ html:not(.js) .mk{display:none}
           <span class="spot" aria-hidden="true"></span>
           <span class="badge b-ex">Example</span>
           <h3>Your dates, in your calendar</h3>
-          <p>Add any event's dates to Google Calendar or Apple Calendar, download an .ics file, or subscribe to one feed that keeps your saved events in sync.</p>
+          <p>Add any event's dates to Google Calendar or Apple Calendar, or download an .ics file. Subscribe once and one feed keeps every saved event in sync, in Google, Apple and Outlook calendars.</p>
           <div class="panel">
             <div class="cal-btns">
               <button class="mini" type="button" data-toast="Example: the event's key dates open in Google Calendar."><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Google Calendar</button>
@@ -871,13 +905,13 @@ html:not(.js) .mk{display:none}
           <span class="spot" aria-hidden="true"></span>
           <span class="badge b-ex">Example</span>
           <h3>A CPD log for appraisal</h3>
-          <p>Hours and reflections as you go. Export a PDF or CSV when appraisal comes round.</p>
+          <p>Hours and your reflections kept with each entry, totalled for your appraisal year.</p>
           <div class="panel">
             <ul class="log">
               <li>Regional oncology update<span>6.0 h</span></li>
               <li>Simulation course, day 1<span>7.5 h</span></li>
             </ul>
-            <div class="log-foot"><span class="d-big">13.5<small>hours</small></span>
+            <div class="log-foot"><span class="d-big">13.5<small>hours this year</small></span>
               <span class="exp"><button class="mini" type="button" data-toast="Example export: CPD log as PDF."><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>PDF</button><button class="mini" type="button" data-toast="Example export: CPD log as CSV."><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>CSV</button></span></div>
           </div>
         </article>
@@ -913,12 +947,12 @@ html:not(.js) .mk{display:none}
       <div class="month-card rv">
         <div class="month-head"><h2 id="m-h" class="h3">This month</h2><span class="mono">15 events</span></div>
         <ul class="blur-rows" aria-hidden="true">
-          <li><span>12 Jan</span><span>Example society annual meeting</span><span>London</span></li>
-          <li><span>14 Jan</span><span>Example course in emergency care</span><span>Online</span></li>
-          <li><span>19 Jan</span><span>Example regional update day</span><span>Manchester</span></li>
-          <li><span>22 Jan</span><span>Example imaging workshop</span><span>Edinburgh</span></li>
-          <li><span>27 Jan</span><span>Example congress of surgery</span><span>Munich</span></li>
-          <li><span>30 Jan</span><span>Example paediatrics study day</span><span>Leeds</span></li>
+          <li><span>22 Dec</span><span>Example society annual meeting</span><span>London</span></li>
+          <li><span>23 Dec</span><span>Example course in emergency care</span><span>Online</span></li>
+          <li><span>28 Dec</span><span>Example regional update day</span><span>Manchester</span></li>
+          <li><span>29 Dec</span><span>Example imaging workshop</span><span>Edinburgh</span></li>
+          <li><span>30 Dec</span><span>Example congress of surgery</span><span>Munich</span></li>
+          <li><span>31 Dec</span><span>Example paediatrics study day</span><span>Leeds</span></li>
         </ul>
         <div class="unlock"><p>Unlock the full list with a free account.</p><a class="btn" href="#" data-mock="Create a free account">Create a free account</a></div>
       </div>
@@ -997,12 +1031,12 @@ html:not(.js) .mk{display:none}
         </div>
         <div class="d-rows d-onc">
           <div class="drow"><div class="ddate">18<small>MAR</small></div><div><h4 data-r="otitle">Oncology Congress</h4><div class="m">Example society · London · In person</div><div class="k"><span class="badge b-conf">Conference</span><span class="badge b-danger">Abstracts close in 3 days</span></div>
-            <div class="dcal-w"><span class="dcal" data-r="cal"><svg class="icon"><use href="#i-cal"/></svg>Add to calendar<svg class="icon"><use href="#i-chev"/></svg></span>
+            <div class="dcal-w"><span class="dcal-hint">Save it to add its dates to a calendar</span><span class="dcal" data-r="cal"><svg class="icon"><use href="#i-cal"/></svg>Add to calendar<svg class="icon"><use href="#i-chev"/></svg></span>
               <div class="cmenu">
                 <div class="cm-i cm-g" data-r="gcal"><svg class="icon"><use href="#i-cal"/></svg>Google Calendar<span class="ok"><svg class="icon"><use href="#i-check"/></svg>Added</span></div>
                 <div class="cm-i"><svg class="icon"><use href="#i-cal"/></svg>Apple Calendar</div>
                 <div class="cm-i"><svg class="icon"><use href="#i-dl"/></svg>Download .ics</div>
-                <div class="cm-f">Abstract deadline, early-bird end and start date. Or subscribe once to your calendar feed.</div>
+                <div class="cm-i"><svg class="icon"><use href="#i-rss"/></svg>Subscribe to calendar feed</div>
               </div>
             </div></div><span class="bm bm-1" data-r="save"><svg><use href="#i-bm"/></svg></span></div>
           <div class="drow"><div class="ddate">09<small>APR</small></div><div><h4>Lung Cancer Study Day</h4><div class="m">Example society · Salford · Hybrid</div><div class="k"><span class="badge b-course">Course</span><span class="badge b-warn">Early bird ends in 9 days</span></div></div><span class="bm"><svg><use href="#i-bm"/></svg></span></div>
@@ -1321,7 +1355,7 @@ const MCGlobe = (() => {
      ========================================================================================= */
   const SAY = [
     "Step 1 of 4, Find: the filter Oncology, UK, Spring narrows 1,857 events to 38.",
-    "Step 2 of 4, Track: the Oncology Congress is saved, reminders are set and its key dates are added to Google Calendar. Apple Calendar and an .ics download are also offered.",
+    "Step 2 of 4, Track: the Oncology Congress is saved, reminders are set and its key dates are added to Google Calendar. Apple Calendar, an .ics download and a calendar feed are also offered.",
     "Step 3 of 4, Log: the key dates run from today to the start date, then the event is logged to the CPD record.",
     "Step 4 of 4, Connect, coming soon: MediConnect shows 12 colleagues going and the visitor marks Going.",
   ];
@@ -1334,6 +1368,19 @@ const MCGlobe = (() => {
     const stepBtns = cfg.stepBtns || [];
     const progs = stepBtns.map((b) => b.querySelector(".prog"));
     const on = (c) => win.classList.add(c), off = (c) => win.classList.remove(c);
+    // Open the calendar menu below its button; with no room below, beside it (kept inside the panel); else above it.
+    const showMenu = () => {
+      const wb = win.querySelector(".wb"), btn = R("cal"), m = win.querySelector(".cmenu");
+      const w = wb.getBoundingClientRect(), b = btn.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth;
+      m.style.top = ""; m.style.left = "";
+      if (!w.width || b.bottom + 6 + mh <= w.bottom - 6) win.dataset.menu = "down";
+      else if (b.right + 8 + mw <= w.right - 8) {
+        win.dataset.menu = "side";
+        m.style.top = Math.min(0, Math.round(w.bottom - 6 - mh - b.top)) + "px";
+        m.style.left = Math.round(b.right + 8 - m.parentElement.getBoundingClientRect().left) + "px";
+      } else win.dataset.menu = "up";
+      on("cal-on");
+    };
     let used = null;
     const clearUse = () => { if (used) { used.classList.remove("use"); used = null; } };
     const point = (el) => { clearUse(); used = el; el.classList.add("use"); };
@@ -1341,7 +1388,7 @@ const MCGlobe = (() => {
     const STEPS = [
       { d: 3000, acts: [[200, () => point(R("preset"))], [900, () => tap(R("preset"))], [1040, () => { on("f-on"); countTo(countEl, 1857, 38, 700); }]] },
       { d: 4800, acts: [[150, () => point(R("save"))], [850, () => tap(R("save"))], [960, () => { on("saved"); on("toast-on"); }],
-                        [1900, () => { off("toast-on"); point(R("cal")); }], [2500, () => tap(R("cal"))], [2600, () => { on("cal-on"); clearUse(); }],
+                        [1900, () => { off("toast-on"); point(R("cal")); }], [2500, () => tap(R("cal"))], [2600, () => { showMenu(); clearUse(); }],
                         [3200, () => point(R("gcal"))], [3800, () => tap(R("gcal"))], [3900, () => { on("cal-done"); clearUse(); }]] },
       { d: 4300, acts: [[60, () => off("cal-on")], [140, () => point(R("otitle"))], [760, () => tap(R("otitle"))], [860, () => { on("panel-on"); clearUse(); }],
                         [1350, () => on("tl-on")], [2500, () => on("today-moved")], [3050, () => { on("log-on"); point(R("att")); }],
@@ -1350,7 +1397,7 @@ const MCGlobe = (() => {
     ];
     const END = [
       () => { on("f-on"); if (countEl._raf) cancelAnimationFrame(countEl._raf); countEl.textContent = "38"; },
-      () => { on("saved"); off("toast-on"); on("cal-on"); on("cal-done"); },
+      () => { on("saved"); off("toast-on"); showMenu(); on("cal-done"); },
       () => { off("cal-on"); on("panel-on"); on("tl-on"); on("today-moved"); on("log-on"); on("logged"); },
       () => { on("connect-on"); on("going"); },
     ];
@@ -1371,7 +1418,8 @@ const MCGlobe = (() => {
       playing = cfg.loop ? true : animate;
       mark(n);
     };
-    const running = () => !reduced() && inView && !document.hidden && !allPaused && !hover && playing;
+    // Hover-pause belongs to the looping hero demo only; the scroll-driven panel always plays the lit station's step.
+    const running = () => !reduced() && inView && !document.hidden && !allPaused && !(cfg.loop && hover) && playing;
     const frame = (now) => {
       raf = 0;
       if (!running()) { last = null; return; }
@@ -1395,7 +1443,7 @@ const MCGlobe = (() => {
       kick();
     };
     stepBtns.forEach((b, i) => b.addEventListener("click", () => go(i, { announce: true })));
-    if (fine) {
+    if (fine && cfg.loop) {
       win.addEventListener("mouseenter", () => { hover = true; });
       win.addEventListener("mouseleave", () => { hover = false; kick(); });
     }
@@ -1515,6 +1563,15 @@ const MCGlobe = (() => {
   desk.addEventListener("change", setMode);
   setMode();
 
+  /* ---- header menu sheet (below 860 px) ---- */
+  const menuBtn = $(".menu-btn"), sheet = $("#sheet");
+  const sheetSet = (open) => { menuBtn.setAttribute("aria-expanded", String(open)); sheet.hidden = !open; };
+  menuBtn.addEventListener("click", () => sheetSet(sheet.hidden));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) { sheetSet(false); menuBtn.focus(); } });
+  document.addEventListener("pointerdown", (e) => { if (!sheet.hidden && !e.target.closest(".sheet,.menu-btn")) sheetSet(false); });
+  sheet.addEventListener("click", (e) => { if (e.target.closest("a")) sheetSet(false); });
+  matchMedia("(min-width: 860px)").addEventListener("change", (e) => { if (e.matches) sheetSet(false); });
+
   /* ---- mockup controls + header theme toggle ---- */
   const segsC = $$(".seg-c");
   const sync = () => {
@@ -1541,8 +1598,10 @@ const MCGlobe = (() => {
 
   /* ---- marquee: own pause control, off-screen and hidden-tab pause ---- */
   const hero = $(".hero"), mq = $(".mq"), mqBtn = $(".mq-pause");
-  const setMq = (p) => { mq.classList.toggle("paused", p); mqBtn.setAttribute("aria-pressed", String(p)); mqBtn.setAttribute("aria-label", p ? "Play the moving words" : "Pause the moving words"); };
-  mqBtn.addEventListener("click", () => setMq(!mq.classList.contains("paused")));
+  // The marquee remembers its own pause; the global control borrows it and gives it back unchanged.
+  let mqOwn = false, mqSaved = false, mqTouched = false;
+  const setMq = (p) => { mqOwn = p; mq.classList.toggle("paused", p); mqBtn.setAttribute("aria-pressed", String(p)); };
+  mqBtn.addEventListener("click", () => { mqTouched = true; setMq(!mqOwn); });
   new IntersectionObserver(([e]) => hero.classList.toggle("paused", !e.isIntersecting), { root: document }).observe(hero);
   new IntersectionObserver(([e]) => mq.classList.toggle("off", !e.isIntersecting), { root: document }).observe(mq);
   document.addEventListener("visibilitychange", () => { hero.classList.toggle("paused", document.hidden); mq.classList.toggle("off", document.hidden); });
@@ -1552,9 +1611,8 @@ const MCGlobe = (() => {
   ppBtn.addEventListener("click", () => {
     allPaused = ppBtn.getAttribute("aria-pressed") !== "true";
     ppBtn.setAttribute("aria-pressed", String(allPaused));
-    ppBtn.setAttribute("aria-label", allPaused ? "Play all moving parts: globe, moving words and demos" : "Pause all moving parts: globe, moving words and demos");
-    if (allPaused) d.dataset.pp = "1"; else delete d.dataset.pp;
-    setMq(allPaused);
+    if (allPaused) { d.dataset.pp = "1"; mqSaved = mqOwn; mqTouched = false; setMq(true); }
+    else { delete d.dataset.pp; setMq(mqTouched ? mqOwn : mqSaved); }
     pauseHooks.forEach((f) => f());
     globe.refresh();
   });
@@ -1564,7 +1622,15 @@ const MCGlobe = (() => {
     const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { fn(e.target); io.unobserve(e.target); } }), Object.assign({ root: document }, opts));
     els.forEach((el) => io.observe(el));
   };
-  once($$(".rv"), (el) => el.classList.add("in"), { threshold: 0.15 });
+  // Reveal: content is visible by default. Only elements still below the fold get the pre-reveal class, just before observing.
+  const rvs = $$(".rv").filter((el) => { const r = el.getBoundingClientRect(); return r.top > innerHeight * 0.92; });
+  if (!reduced() && rvs.length) {
+    rvs.forEach((el) => { el.style.transition = "none"; el.classList.add("pre"); });
+    void document.body.offsetWidth;
+    rvs.forEach((el) => { el.style.transition = ""; });
+    const rio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting || e.boundingClientRect.bottom < 0) { e.target.classList.remove("pre"); rio.unobserve(e.target); } }), { root: document, threshold: 0.12 });
+    rvs.forEach((el) => rio.observe(el));
+  }
   const counts = $$("[data-count]");
   if (!reduced()) counts.forEach((el) => { el.textContent = "0"; });
   once(counts, (el) => { el.dataset.done = "1"; countTo(el, 0, parseFloat(el.dataset.count), 1100); }, { threshold: 0.6 });
@@ -1578,6 +1644,7 @@ const MCGlobe = (() => {
 
   function motionChanged() {
     heroDemo.applyMotion(); howDemo.applyMotion();
+    if (reduced()) $$(".rv.pre").forEach((el) => el.classList.remove("pre"));
     setMode();
     if (reduced()) counts.forEach((el) => { if (el._raf) cancelAnimationFrame(el._raf); el.textContent = fmt(parseFloat(el.dataset.count), 0); });
   }
