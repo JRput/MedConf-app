@@ -150,7 +150,7 @@ export function LandingView({
                     )}
                   </h2>
                   {/* Rows rise in 40 ms apart the first time the list scrolls into view (nothing on screen at load moves) */}
-                  <Reveal as="ul" stagger className="overflow-hidden rounded-lg border border-border bg-surface">
+                  <Reveal as="ul" stagger className="overflow-hidden rounded-2xl border border-border bg-surface">
                     {g.events.map((e) => {
                       const society = showSociety && e.society ? (societyInfo(e.society)?.short ?? e.society) : null
                       return (

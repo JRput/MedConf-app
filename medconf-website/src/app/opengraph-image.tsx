@@ -1,12 +1,14 @@
 import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { SITE_NAME } from '@/lib/site'
+import { SHARE_IMAGE_ALT } from './share-image'
 
 // Share image for links (Open Graph and Twitter): Linen background, the MC tile, the tagline set as a poster and a
-// small line with the site name. No event data and no user data. next/og has no CSS variables, so the values below are
-// the Linen / ink / brand tokens from globals.css as literals. The font is Noto Sans Bold from public/fonts (the one
+// small line with the site name (SITE_NAME, so a rename is one edit in lib/site.ts). No event data and no user data.
+// next/og has no CSS variables, so the values below are the Linen / ink / brand tokens from globals.css as literals. The font is Noto Sans Bold from public/fonts (the one
 // the favicon already uses), NOT Barlow Condensed: ImageResponse cannot load the next/font files.
-export const alt = 'MediCon: every medical conference, just one click away'
+export const alt = SHARE_IMAGE_ALT
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -72,7 +74,7 @@ export default async function OpengraphImage() {
             textTransform: 'uppercase',
           }}
         >
-          MediCon
+          {SITE_NAME}
         </div>
       </div>
     ),

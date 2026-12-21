@@ -20,6 +20,7 @@ import {
   type LandingEvent,
 } from '@/lib/landing'
 import { LandingView } from '@/components/landing/LandingView'
+import { SHARE_OG_IMAGES, SHARE_TWITTER_IMAGES } from '@/app/share-image'
 
 export const revalidate = 3600
 
@@ -64,8 +65,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: model.title,
     description: model.description,
     alternates: { canonical: model.pageUrl },
-    openGraph: { title: model.heading, description: model.description, url: model.pageUrl, type: 'website', siteName: SITE_NAME },
-    twitter: { card: 'summary', title: model.heading, description: model.description },
+    openGraph: { title: model.heading, description: model.description, url: model.pageUrl, type: 'website', siteName: SITE_NAME, images: SHARE_OG_IMAGES },
+    twitter: { card: 'summary_large_image', title: model.heading, description: model.description, images: SHARE_TWITTER_IMAGES },
     robots: model.index ? { index: true, follow: true } : { index: false, follow: true },
   }
 }

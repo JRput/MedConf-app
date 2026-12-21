@@ -48,8 +48,11 @@ export function SetupCard({ steps }: { steps: SetupStep[] }) {
 
   return (
     <section aria-labelledby="get-set-up" className="rounded-xl border border-border bg-surface p-5" data-testid="setup-card">
+      {/* One span inside the chip: chip-bracket is a flex row, and loose text nodes would lose their spaces. */}
       <p className="chip-bracket">
-        <AnimatedNumber value={done} /> of {total} done
+        <span>
+          <AnimatedNumber value={done} /> of {total} done
+        </span>
       </p>
       <h2 id="get-set-up" className="mt-1.5 type-title-sm text-fg-strong">
         Get set up

@@ -3,7 +3,9 @@ import { formatPoints } from '@/lib/cpd/totals'
 import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
 
 /** A total that rolls only when it changes (first paint shows the final value). `points` keeps one decimal like formatPoints. */
-function Stat({ label, value, tone }: { label: string; value: number; tone?: 'warn' }) {
+/** The label stays one short mono line on every tile so the numbers line up across the row; anything longer (the period)
+ *  goes on a caption line under the number. */
+function Stat({ label, caption, value, tone }: { label: string; caption?: string; value: number; tone?: 'warn' }) {
   return (
     <div className="rounded-lg border border-border bg-surface px-4 py-3">
       <p className="type-mono-label text-fg-muted">{label}</p>
@@ -12,6 +14,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone?: 'wa
           format={Number.isInteger(value) ? undefined : { minimumFractionDigits: 1, maximumFractionDigits: 1 }}
         />
       </p>
+      {caption && <p className="mt-1 type-caption text-fg-muted">{caption}</p>}
     </div>
   )
 }
@@ -39,7 +42,7 @@ export function TotalsPanel({ totals, periodLabel }: { totals: CpdTotals; period
   return (
     <section aria-label={`Totals for ${periodLabel}`} className="space-y-4">
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3">
-        <Stat label={`CPD points, ${periodLabel}`} value={totals.points} />
+        <Stat label="CPD points" caption={periodLabel} value={totals.points} />
         <Stat label="Events" value={totals.events} />
         <Stat label="Needing points" value={totals.needingPoints} tone={totals.needingPoints > 0 ? 'warn' : undefined} />
       </div>

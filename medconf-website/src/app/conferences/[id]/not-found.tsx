@@ -1,4 +1,4 @@
-import { StatusPage, NotFoundActions } from '@/app/not-found'
+import { StatusPage, NotFoundActions } from '@/components/status/StatusPage'
 
 // Same look as the root 404 (src/app/not-found.tsx). Home first: a signed-out visitor cannot open the directory.
 export default function NotFound() {

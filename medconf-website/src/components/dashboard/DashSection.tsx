@@ -10,10 +10,11 @@ import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
 /** A count that rolls when it changes, followed by its noun: "12 events". Renders nothing until `count` is known. */
 export function CountSuffix({ count, noun }: { count: number | null; noun: string }) {
   if (count === null) return null
+  // One span: the suffix sits inside chip-bracket (a flex row), where loose text nodes would lose their spaces.
   return (
-    <>
+    <span>
       <AnimatedNumber value={count} /> {noun}
-    </>
+    </span>
   )
 }
 

@@ -170,9 +170,12 @@ export function DirectoryClient({
       <header className="border-b border-border py-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="type-poster text-fg-strong">Conference directory</h1>
+          {/* One span inside the chip: chip-bracket is a flex row, and loose text nodes would lose their spaces. */}
           <p className="chip-bracket">
-            <AnimatedNumber value={data.total} /> event{data.total === 1 ? '' : 's'}
-            {societyCount !== null && ` · ${societyCount.toLocaleString()} societies`}
+            <span>
+              <AnimatedNumber value={data.total} /> event{data.total === 1 ? '' : 's'}
+              {societyCount !== null && ` · ${societyCount.toLocaleString()} societies`}
+            </span>
           </p>
         </div>
 

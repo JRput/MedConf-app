@@ -27,7 +27,7 @@ export function LogYourCpd({
       title="Log your CPD"
       suffix={<CountSuffix count={events.length} noun="to log" />}
       action={
-        <Link href="/cpd" className="type-small font-medium text-brand-text hover:underline">
+        <Link href="/cpd" className="type-small font-medium text-brand-text hover-fine:hover:underline">
           Open CPD log
         </Link>
       }

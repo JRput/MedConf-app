@@ -86,7 +86,7 @@ export function EventRow({
           {/* 1 — title */}
           <h3
             className={cn(
-              'line-clamp-2 text-[0.9375rem] font-medium leading-snug text-fg-strong',
+              'line-clamp-2 text-[0.9375rem] font-semibold leading-snug text-fg-strong',
               'transition-colors duration-150 hover-fine:group-hover:text-brand-text',
               event.isSoldOut && 'text-fg-muted'
             )}

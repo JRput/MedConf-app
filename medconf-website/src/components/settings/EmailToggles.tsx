@@ -23,7 +23,7 @@ export function EmailToggles({
   return (
     <div className="space-y-3" role="group" aria-labelledby="email-heading">
       <div>
-        <p id="email-heading" className="type-heading text-fg-strong">
+        <p id="email-heading" className="text-[0.9375rem] font-semibold text-fg-strong">
           Email
         </p>
         <p className="type-small text-fg-muted">

@@ -29,8 +29,9 @@ export const LOCKED_EVENT_ITEMS = [
   'Save, reminders and calendar export',
 ]
 
+// inline-flex + min-h-11: a 44 px tap target for the society and specialty links (the text itself stays small).
 const CHIP_LINK =
-  'rounded-sm underline decoration-border-strong underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-text'
+  'inline-flex min-h-11 items-center rounded-sm underline decoration-border-strong underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-text'
 
 export function EventTeaser({ event }: { event: PublicEventFields }) {
   const regionDistinct =
@@ -64,7 +65,7 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
         <h1 className="type-title text-fg-strong">{event.conference_name}</h1>
         {/* D3-T2: flag only (no notice text, no link: organiser links are locked on the teaser). */}
         {event.may_be_cancelled === true && <CancelNotice />}
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem] text-fg-muted">
+        <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.9375rem] text-fg-muted">
           {notice ? (
             <li className="w-full">
               <ScheduleNoticeBlock notice={notice} />
@@ -99,7 +100,7 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
         <NoSummary />
       ) : (
         <section className="space-y-2">
-          <h2 className="type-poster-sm text-fg-strong">About this event</h2>
+          <h2 className="type-poster-xs text-fg-strong">About this event</h2>
           <p className="type-body text-fg-muted">{event.description_excerpt}</p>
         </section>
       )}

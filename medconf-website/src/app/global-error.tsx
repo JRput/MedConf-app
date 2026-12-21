@@ -3,11 +3,13 @@
 // src/app/global-error.tsx
 //
 // Last-resort boundary: it replaces the root layout, so it brings its own <html> and <body>, loads the stylesheet and
-// uses system fonts (the next/font variables do not exist here). next-themes is not mounted, so a tiny script before
-// first paint adds the `dark` class from prefers-color-scheme. Plain anchors (a full reload is what a broken root needs).
+// uses system fonts (the next/font variables do not exist here). next-themes is not mounted, so the `dark` class comes
+// from prefers-color-scheme twice: a tiny script before first paint (server render) and a layout effect, because React 19
+// does not run an inline script when this boundary mounts on the client after a crash. Plain anchors (a full reload is
+// what a broken root needs).
 // error.message and the stack never reach the visitor; the error goes to the console only.
 
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import './globals.css'
 
 const THEME_SCRIPT = `try{if(window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(e){}`
@@ -19,6 +21,16 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   useEffect(() => {
     console.error(error)
   }, [error])
+
+  // Client-side mount (the usual case: the root crashed after hydration): set the theme before paint and follow a
+  // system change while the page is open.
+  useLayoutEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => document.documentElement.classList.toggle('dark', mq.matches)
+    apply()
+    mq.addEventListener('change', apply)
+    return () => mq.removeEventListener('change', apply)
+  }, [])
 
   return (
     <html lang="en" suppressHydrationWarning>

@@ -43,7 +43,7 @@ export function EventStatus({ event, className }: { event: DirectoryEvent; class
     const days = daysUntil(event.startDate) // for on-demand rows start_date is the access deadline
     if (days !== null && days >= 0 && days <= 30) {
       return (
-        <Badge variant={days <= 7 ? 'warning' : 'neutral'} className={className}>
+        <Badge variant={days <= 7 ? 'warning' : 'neutral'} caps={false} className={className}>
           {days === 0 ? 'Access ends today' : `Access ends in ${days} days`}
         </Badge>
       )

@@ -22,7 +22,7 @@ export function AbstractsBlock({
 
   return (
     <section id="ev-abstracts" className="scroll-mt-32 space-y-2 xl:scroll-mt-24">
-      <Reveal as="h2" className="type-poster-sm flex flex-wrap items-center gap-x-3 gap-y-1 text-fg-strong">
+      <Reveal as="h2" className="type-poster-xs flex flex-wrap items-center gap-x-3 gap-y-1 text-fg-strong">
         Abstract submissions
         {fromCommunity && <CommunityTag />}
       </Reveal>

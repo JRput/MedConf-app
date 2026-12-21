@@ -24,8 +24,9 @@ export function LockedPanel({
   const titleId = useId()
   return (
     <section aria-labelledby={titleId} className={className}>
-      {/* The same ink "locked" look as the landing pages' sign-in gate (InkGate). */}
-      <InkGate label="Free account" className="space-y-4">
+      {/* The same ink "locked" look as the landing pages' sign-in gate (InkGate). No bracketed label: the heading
+          already says "free account". */}
+      <InkGate className="space-y-4">
         <div className="flex items-center gap-2.5">
           <Lock className="size-5 shrink-0 text-brand-text" strokeWidth={1.75} aria-hidden />
           <h2 id={titleId} className="type-poster-sm text-fg-strong">

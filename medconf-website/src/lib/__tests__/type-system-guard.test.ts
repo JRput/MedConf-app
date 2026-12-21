@@ -56,7 +56,7 @@ describe('type system (S1)', () => {
   })
 
   it('poster is uppercase Barlow; title is Barlow with no text-transform; heading is Inter 600', () => {
-    for (const name of ['type-poster', 'type-poster-sm']) {
+    for (const name of ['type-poster', 'type-poster-sm', 'type-poster-xs']) {
       expect(utility(name)).toMatch(/font-family:\s*var\(--font-display\)/)
       expect(utility(name)).toMatch(/text-transform:\s*uppercase/)
       expect(utility(name)).toMatch(/font-weight:\s*700/)
@@ -81,6 +81,23 @@ describe('type system (S1)', () => {
         })
     }
     expect(offenders).toEqual([])
+  })
+
+  it('event-page h1 (type-title) is at least 1.25x the section h2 (type-poster-xs) at 390 and 1440 px', () => {
+    // clamp(MINrem, Arem + Bvw, MAXrem) -> px at a viewport width (1rem = 16px).
+    const px = (name: string, vw: number) => {
+      const m = utility(name).match(/font-size:\s*clamp\(([\d.]+)rem,\s*([\d.]+)rem \+ ([\d.]+)vw,\s*([\d.]+)rem\)/)
+      if (!m) throw new Error(`${name}: no clamp font-size`)
+      const [min, a, b, max] = m.slice(1).map(Number)
+      return Math.min(Math.max(a * 16 + (b * vw) / 100, min * 16), max * 16)
+    }
+    for (const vw of [390, 1440]) expect(px('type-title', vw) / px('type-poster-xs', vw)).toBeGreaterThanOrEqual(1.25)
+  })
+
+  it('chip-bracket has a plain content fallback before the alt-text form', () => {
+    const chip = GLOBALS.match(/@utility chip-bracket \{([\s\S]*?)\n\}/)?.[1] ?? ''
+    expect(chip).toMatch(/&::before \{ content: '\['; content: '\[' \/ '';/)
+    expect(chip).toMatch(/&::after \{ content: '\]'; content: '\]' \/ '';/)
   })
 
   it('the pre-S1 heading utilities are gone (type-display, type-h1, type-h2, type-h3)', () => {

@@ -6,7 +6,8 @@
 // start, picked by lib/profile/dashboard-home pickNextUp) with a live countdown. Days and hours in mono numerals;
 // the urgent colour appears only inside 7 days. S4 (Level 2 choice): this card is the dashboard's ONE ink accent
 // (`band-ink`, the same near-black as the homepage bands; tokens inside switch to the dark set), everything else on the
-// page stays on Linen / black tiles. The countdown re-reads the clock once a minute (no per-second tick:
+// page stays on Linen / black tiles. In dark mode the ink sits close to the page, so the card takes the brand hairline
+// (`dark:border-brand-border`, the same edge as the public InkGate) to stand out in both themes. The countdown re-reads the clock once a minute (no per-second tick:
 // nothing here needs second precision) and is not announced by screen readers on every change (no live region).
 
 import * as React from 'react'
@@ -14,6 +15,11 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { advanceNextUp, countdownBetween, countdownTarget, localIsoDay, type NextUp, type NextUpEvent } from '@/lib/profile/dashboard-home'
+
+/** The ink card's dark-mode edge; the dashboard's loading placeholder for this slot uses the same frame. */
+// `!`: the unlayered `.dark .band-ink` band hairline (globals.css, meant for full-bleed bands) would otherwise win on the
+// top and bottom edges.
+export const NEXT_UP_EDGE = 'dark:border-brand-border!'
 
 const CAPTION: Record<NextUp['kind'], string> = {
   abstract: 'left to submit',
@@ -54,7 +60,7 @@ export function NextUpCard({ next: picked, events }: { next: NextUp; /** The sav
   return (
     <section
       aria-labelledby="next-up"
-      className="band-ink grid items-center gap-4 rounded-xl border border-border p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6"
+      className={`band-ink grid items-center gap-4 rounded-xl border border-border p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6 ${NEXT_UP_EDGE}`}
       data-testid="next-up-card"
     >
       <div className="min-w-0">

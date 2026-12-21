@@ -13,6 +13,8 @@ import { daysUntil } from '@/lib/format'
  *                                      ignore amber)
  *   past  nothing — the caller decides whether to show "closed"
  *
+ * Long status text, so the mono chip keeps sentence case (`caps={false}`, see ui/badge.tsx).
+ *
  * `note` covers the curator case where submissions are confirmed open but the
  * organiser has published no date.
  */
@@ -34,7 +36,7 @@ export function DeadlineBadge({
   if (days === null) {
     if (!note) return null
     return (
-      <Badge variant="info" className={className}>
+      <Badge variant="info" caps={false} className={className}>
         {label} open
       </Badge>
     )
@@ -43,7 +45,7 @@ export function DeadlineBadge({
   if (days < 0) {
     if (!showClosed) return null
     return (
-      <Badge variant="neutral" className={cn('line-through decoration-1', className)}>
+      <Badge variant="neutral" caps={false} className={cn('line-through decoration-1', className)}>
         {label} closed
       </Badge>
     )
@@ -60,7 +62,7 @@ export function DeadlineBadge({
           : `${label} open`
 
   return (
-    <Badge variant={variant} className={className}>
+    <Badge variant={variant} caps={false} className={className}>
       {text}
     </Badge>
   )

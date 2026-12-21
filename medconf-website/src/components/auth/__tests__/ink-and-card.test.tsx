@@ -17,5 +17,8 @@ describe('auth card and locked panel (ticket S3)', () => {
     expect(html).toContain('band-ink')
     expect(html).toContain('Unlock with a free account')
     expect(html).toContain('Fees and early-bird prices')
+    // F-SITE S3-L5: no bracketed "Free account" label repeating the heading.
+    expect(html).not.toContain('chip-bracket')
+    expect(html).not.toContain('>Free account<')
   })
 })

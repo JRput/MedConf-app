@@ -1,5 +1,6 @@
 import { BadgeCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { CHIP_TAG } from '@/components/ui/badge'
 
 /**
  * Two genuinely different facts, so two renderings:
@@ -21,7 +22,8 @@ export function CpdLabel({
 }) {
   if (!accredited) return null
 
-  const text = size === 'md' ? 'text-[0.8125rem]' : 'text-[0.75rem]'
+  // `sm` sits in a chip line next to Badges: the Badge voice (CHIP_TAG, mono). `md` is the sidebar's plain text.
+  const text = size === 'md' ? 'text-[0.8125rem]' : CHIP_TAG
 
   return (
     <span

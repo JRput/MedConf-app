@@ -43,7 +43,7 @@ export function LandingCta({
 
   return (
     <section aria-label="Create a free account">
-      <InkGate label="Free account" className="space-y-3">
+      <InkGate className="space-y-3">
         <p className="type-heading text-fg-strong">{LANDING_CTA_TEXT}</p>
         <p className="type-body text-fg-muted">It takes a minute. You can also save events, get reminders and keep a CPD log.</p>
         <SignInActions next={next} />

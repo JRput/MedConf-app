@@ -292,7 +292,7 @@ export default function SettingsPage() {
             <AccountSection title="Appearance">
               <div className="flex items-center justify-between rounded-lg border border-border bg-surface p-5">
                 <div>
-                  <p className="type-heading text-fg-strong">Theme</p>
+                  <p className="text-[0.9375rem] font-semibold text-fg-strong">Theme</p>
                   <p className="type-small text-fg-muted">Light or dark — follows your choice, not your system setting.</p>
                 </div>
                 <ThemeToggle />

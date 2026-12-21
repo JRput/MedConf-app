@@ -16,7 +16,7 @@ export function CommunityNotes({ facts, hasDescription }: { facts: CommunityFact
 
   return (
     <section className="space-y-3" aria-labelledby="community-notes-heading">
-      <h2 id="community-notes-heading" className="type-poster-sm text-fg-strong">
+      <h2 id="community-notes-heading" className="type-poster-xs text-fg-strong">
         Community notes
       </h2>
       <ul className="space-y-2">

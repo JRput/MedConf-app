@@ -41,8 +41,9 @@ export function Breadcrumb({
 
   return (
     <div className="mb-5 flex items-center justify-between gap-3">
-      <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 type-mono-label text-fg-muted sm:flex">
-        <Link href={anonymous ? '/' : '/conferences'} className="inline-flex min-h-11 shrink-0 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:text-fg">
+      {/* Crumb links are mono labels; the last crumb is the event's own name, so it stays in its own case (Inter). */}
+      <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-fg-muted sm:flex">
+        <Link href={anonymous ? '/' : '/conferences'} className="inline-flex min-h-11 shrink-0 items-center rounded-sm type-mono-label outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:text-fg">
           {anonymous ? 'Home' : 'Directory'}
         </Link>
         {specialty && (
@@ -50,16 +51,16 @@ export function Breadcrumb({
             <ChevronRight className="size-3.5 shrink-0 text-fg-subtle" aria-hidden />
             {anonymous ? (
               specialtyHref ? (
-                <Link href={specialtyHref} className="inline-flex min-h-11 shrink-0 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:text-fg">
+                <Link href={specialtyHref} className="inline-flex min-h-11 shrink-0 items-center rounded-sm type-mono-label outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:text-fg">
                   {specialty}
                 </Link>
               ) : (
-                <span className="shrink-0">{specialty}</span>
+                <span className="shrink-0 type-mono-label">{specialty}</span>
               )
             ) : (
             <Link
               href={`/conferences?specialty=${encodeURIComponent(specialty)}`}
-              className="inline-flex min-h-11 shrink-0 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:text-fg"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-sm type-mono-label outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:text-fg"
             >
               {specialty}
             </Link>
@@ -67,7 +68,7 @@ export function Breadcrumb({
           </>
         )}
         <ChevronRight className="size-3.5 shrink-0 text-fg-subtle" aria-hidden />
-        <span className="truncate text-fg-subtle" title={title}>
+        <span aria-current="page" className="min-w-0 truncate type-small font-sans normal-case text-fg-muted" title={title}>
           {title}
         </span>
       </nav>

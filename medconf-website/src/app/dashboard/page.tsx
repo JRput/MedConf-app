@@ -24,10 +24,9 @@ import { todayIso } from '@/lib/calendar'
 import { EarlyBirdSoon } from '@/components/dashboard/EarlyBirdSoon'
 import { CountSuffix, DashSection } from '@/components/dashboard/DashSection'
 import { FadeSwap } from '@/components/dashboard/FadeSwap'
-import { NextUpCard } from '@/components/dashboard/NextUpCard'
+import { NextUpCard, NEXT_UP_EDGE } from '@/components/dashboard/NextUpCard'
 import { SetupCard } from '@/components/dashboard/SetupCard'
 import { EmptyState } from '@/components/feedback/EmptyState'
-import { Skeleton } from '@/components/ui/skeleton'
 import { pickNextUp, setupSteps } from '@/lib/profile/dashboard-home'
 
 const DAYS_30 = 30 * 86_400_000
@@ -182,14 +181,22 @@ export default function DashboardPage() {
 
       <div className="space-y-10">
         <FadeSwap loading={!topReady}>
-          {!topReady ? <Skeleton className="h-[9.5rem] rounded-xl" /> : nextUp ? <NextUpCard next={nextUp} events={saved} /> : <SetupCard steps={steps} />}
+          {/* The placeholder is the Next-up card's own ink frame and about its height (stacked on a phone, one row from
+              sm up), so nothing jumps from light grey to black or changes size when the card arrives. */}
+          {!topReady ? (
+            <div aria-hidden className={`band-ink h-[15.75rem] rounded-xl border border-border sm:h-[10.625rem] ${NEXT_UP_EDGE}`} data-testid="next-up-placeholder" />
+          ) : nextUp ? (
+            <NextUpCard next={nextUp} events={saved} />
+          ) : (
+            <SetupCard steps={steps} />
+          )}
         </FadeSwap>
 
         <DashSection
           title="Your next 30 days"
           suffix={savedLoading ? null : <CountSuffix count={next30Days.length} noun={next30Days.length === 1 ? 'event' : 'events'} />}
           action={
-            <Link href="/saved" className="type-small font-medium text-brand-text hover:underline">
+            <Link href="/saved" className="type-small font-medium text-brand-text hover-fine:hover:underline">
               View all saved
             </Link>
           }

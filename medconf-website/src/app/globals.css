@@ -449,6 +449,18 @@
   text-transform: uppercase;
   text-wrap: balance;
 }
+/* Section titles on working pages (event page sections, the teaser's "About this event"): the poster voice one size
+   down so the page's h1 (type-title) stays at least 1.25x larger at every width (22px vs 30px at 390, 24px vs 42px at
+   1440). Owner, 21 Dec 2026: the theme "mildly on other pages, not as strong". */
+@utility type-poster-xs {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.3rem + 0.3vw, 1.5rem);
+  line-height: 1;
+  letter-spacing: -0.004em;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
 @utility type-title {
   font-family: var(--font-display);
   font-size: clamp(1.875rem, 1.45rem + 1.5vw, 2.625rem);
@@ -517,8 +529,9 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--fg-muted);
-  &::before { content: '[' / ''; color: var(--fg-subtle); }
-  &::after { content: ']' / ''; color: var(--fg-subtle); }
+  /* Plain `content` first: a browser without alt-text support drops the `/ ''` declaration and keeps this one. */
+  &::before { content: '['; content: '[' / ''; color: var(--fg-subtle); }
+  &::after { content: ']'; content: ']' / ''; color: var(--fg-subtle); }
 }
 
 /* ========================================================== BASE ========== */
@@ -672,6 +685,12 @@
     animation-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
+  /* The route loading placeholder keeps its 300 ms hold (so a fast navigation never flashes it) and only drops the
+     fade: the `*` rule above would otherwise cancel the delay. */
+  .loading-delay {
+    animation-delay: 300ms !important;
+    animation-duration: 1ms !important;
+  }
   /* Transitions: keep colour/opacity fades (<= 150 ms) on elements that have one; drop
      movement. Only elements already carrying a transition are touched. */
   :where([class*="transition"], [class*="press"], [data-slot="badge"], .rv-pending) {
@@ -726,18 +745,17 @@ html:not(.js-collapse) .fees-toggle { display: none; }
 
 /* Legal pages (components/legal/LegalPage.tsx renders the Markdown into .legal-prose): the page title is a poster,
    the prose headings are Inter (type-heading), h2 one step larger than h3. */
-.legal-prose h1 { @apply type-poster; color: var(--fg-strong); margin: 0 0 1rem; }
-/* The "Last updated: ..." line is the paragraph right after the title in all three documents: a mono label line. */
-.legal-prose h1 + p { @apply type-mono-label; line-height: 1.4; color: var(--fg-muted); margin: 0 0 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
-.legal-prose h1 + p strong { color: var(--fg-muted); font-weight: 500; }
+.legal-prose h1 { @apply type-poster; color: var(--fg-strong); margin: 0 0 1.25rem; }
+/* The "Last updated: ..." line, marked explicitly by lib/legal.ts (renderLegal adds class="legal-updated"), so the rule
+   never depends on which paragraph follows the title: a mono label line. */
+.legal-prose p.legal-updated { @apply type-mono-label; line-height: 1.4; color: var(--fg-muted); margin: 0 0 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+.legal-prose p.legal-updated strong { color: var(--fg-muted); font-weight: 500; }
 .legal-prose h2 { @apply type-heading; font-size: 1.375rem; color: var(--fg-strong); margin: 2.25rem 0 0.75rem; }
 .legal-prose h3 { @apply type-heading; color: var(--fg-strong); margin: 1.5rem 0 0.5rem; }
 
-/* Route loading placeholder (app/loading.tsx): invisible for the first 300 ms so a fast navigation never flashes it, then a
-   short fade. Reduced motion drops the fade but keeps the delay. */
+/* Route loading placeholders (app/conferences/loading.tsx, app/conferences/[id]/loading.tsx): invisible for the first
+   300 ms so a fast navigation never flashes them, then a short fade. Reduced motion drops the fade but keeps the delay
+   (the override lives in the reduced-motion block above, after the `*` rule it has to beat). */
 @keyframes loading-in { from { opacity: 0; } to { opacity: 1; } }
 .loading-delay { animation: loading-in 180ms var(--ease-out) 300ms both; }
-@media (prefers-reduced-motion: reduce) {
-  .loading-delay { animation-duration: 1ms; }
-}
 input, select, textarea { font-family: inherit; }

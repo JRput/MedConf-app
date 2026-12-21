@@ -71,7 +71,7 @@ export function KeyDatesTimeline({
   return (
     <Reveal as="section" id="ev-dates" aria-labelledby="ev-dates-title" className={cn('scroll-mt-32 rounded-lg border border-border bg-surface p-4 sm:p-5 xl:scroll-mt-24', className)}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="ev-dates-title" className="type-poster-sm text-fg-strong">
+        <h2 id="ev-dates-title" className="type-mono-label text-fg-strong">
           Key dates
         </h2>
         <Button variant="outline" size="sm" className="min-h-11 lg:min-h-8" onClick={add}>
@@ -111,7 +111,7 @@ export function KeyDatesTimeline({
               </time>
               <span className="type-small block text-fg-muted">{d.label}</span>
               {d.chip && d.tone && (
-                <Badge variant={d.tone} className="mt-1.5">
+                <Badge variant={d.tone} caps={false} className="mt-1.5">
                   {d.chip}
                 </Badge>
               )}

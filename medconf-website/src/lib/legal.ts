@@ -51,6 +51,8 @@ export function renderLegal(raw: string): LegalDoc {
 
   let html = marked.parse(body, { async: false, gfm: true }) as string
   html = html.replace(/<table>/g, '<div class="legal-table"><table>').replace(/<\/table>/g, '</table></div>')
+  // The "Last updated" line gets an explicit marker (styled as a mono label in globals.css, `.legal-prose p.legal-updated`).
+  html = html.replace(/<p>(\s*<strong>\s*Last updated:?)/i, '<p class="legal-updated">$1')
 
   let lastUpdated = frontMatterValue(fm, 'last_updated')
   lastUpdated = lastUpdated.replace(PLACEHOLDER, (_a, inner: string) => `[[PLACEHOLDER: ${inner.trim()}]]`)

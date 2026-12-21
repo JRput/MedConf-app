@@ -17,7 +17,7 @@ export function AutoReminderToggles({
   return (
     <div className="space-y-3" role="group" aria-labelledby="auto-remind-heading">
       <div>
-        <p id="auto-remind-heading" className="type-heading text-fg-strong">
+        <p id="auto-remind-heading" className="text-[0.9375rem] font-semibold text-fg-strong">
           Automatic reminders when you save an event
         </p>
         <p className="type-small text-fg-muted">Remind me…</p>

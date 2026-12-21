@@ -155,10 +155,10 @@ export function EntryCard({
       <div className="mt-2 flex flex-wrap gap-1.5">
         {entry.event_type && <Badge variant="neutral">{EVENT_TYPE_LABELS[entry.event_type]}</Badge>}
         {entry.format && <Badge variant="outline">{FORMAT_LABELS[entry.format]}</Badge>}
-        {entry.cpd_category && <Badge variant="outline">{CATEGORY_LABELS[entry.cpd_category]}</Badge>}
-        {entry.specialty && <Badge variant="outline">{entry.specialty}</Badge>}
-        {entry.conference_id == null && <Badge variant="outline">Not on {SITE_NAME}</Badge>}
-        {!needsPoints && entry.points_source === 'user' && <Badge variant="outline">Points entered by you</Badge>}
+        {entry.cpd_category && <Badge variant="outline" caps={false}>{CATEGORY_LABELS[entry.cpd_category]}</Badge>}
+        {entry.specialty && <Badge variant="outline" caps={false}>{entry.specialty}</Badge>}
+        {entry.conference_id == null && <Badge variant="outline" caps={false}>Not on {SITE_NAME}</Badge>}
+        {!needsPoints && entry.points_source === 'user' && <Badge variant="outline" caps={false}>Points entered by you</Badge>}
       </div>
 
       {/* While the details panel is open its own points field is the one place to enter points. */}

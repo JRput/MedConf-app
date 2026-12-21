@@ -10,6 +10,8 @@ last_updated: "[[PLACEHOLDER: publication date]]"
 <!-- DRAFT NOTES hidden -->
 # Terms of Use
 
+**Last updated:** 31 October 2026
+
 Welcome to MediCon. Write to hellomedicon@gmail.com. Run by [[PLACEHOLDER: operator name]].
 
 | A | B |
@@ -32,6 +34,11 @@ describe('renderLegal', () => {
   it('marks placeholders visibly', () => {
     expect(doc.html).toContain('<mark data-placeholder>[[PLACEHOLDER: operator name]]</mark>')
   })
+  it('marks the "Last updated" line explicitly (and only that line)', () => {
+    expect(doc.html).toContain('<p class="legal-updated"><strong>Last updated:</strong> 31 October 2026</p>')
+    expect(doc.html.match(/legal-updated/g)).toHaveLength(1)
+    expect(renderLegal('# Title\n\nNo date here.').html).not.toContain('legal-updated')
+  })
   it('wraps tables in a scroll container', () => {
     expect(doc.html).toContain('<div class="legal-table"><table>')
     expect(doc.html).toContain('</table></div>')
@@ -44,6 +51,7 @@ describe('loadLegal', () => {
     expect(d.title).not.toBe('')
     expect(d.html).not.toContain('<!--')
     expect(d.html).toContain(SITE_NAME)
+    expect(d.html).toContain('<p class="legal-updated"><strong>Last updated:</strong>')
   })
 })
 

@@ -9,6 +9,7 @@ import { UK_REGIONS } from '@/lib/taxonomy/regions'
 import { SPECIALTY_PARENTS } from '@/lib/taxonomy/specialties'
 import { societiesByKind, type SocietyKind } from '@/lib/taxonomy/societies'
 import { Button } from '@/components/ui/button'
+import { CHIP_TYPE } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -126,15 +127,15 @@ export function FilterControls({
             else onChange({ datePreset: v as DatePreset, dateFrom: null, dateTo: null })
           }}
         >
-          <ToggleGroupItem value="any" className="h-11 lg:h-9">Any</ToggleGroupItem>
+          <ToggleGroupItem value="any" className={cn(CHIP_TYPE, 'h-11 lg:h-9')}>Any</ToggleGroupItem>
           {DATE_PRESETS.map((p) => (
-            <ToggleGroupItem key={p.value} value={p.value} className="h-11 lg:h-9">
+            <ToggleGroupItem key={p.value} value={p.value} className={cn(CHIP_TYPE, 'h-11 lg:h-9')}>
               {p.label}
             </ToggleGroupItem>
           ))}
           <Popover>
             <PopoverTrigger asChild>
-              <ToggleGroupItem value="custom">Custom</ToggleGroupItem>
+              <ToggleGroupItem value="custom" className={CHIP_TYPE}>Custom</ToggleGroupItem>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
               <Calendar
@@ -166,7 +167,7 @@ export function FilterControls({
           onValueChange={(v) => onChange({ format: v as DirectoryFormat[] })}
         >
           {FORMAT_OPTIONS.map((o) => (
-            <ToggleGroupItem key={o.value} value={o.value} className="h-11 lg:h-9">
+            <ToggleGroupItem key={o.value} value={o.value} className={cn(CHIP_TYPE, 'h-11 lg:h-9')}>
               {o.label}
               <FacetCount n={facets?.format[o.value]} />
             </ToggleGroupItem>
@@ -186,7 +187,7 @@ export function FilterControls({
           onValueChange={(v) => onChange({ type: v as DirectoryType[] })}
         >
           {TYPE_OPTIONS.map((o) => (
-            <ToggleGroupItem key={o.value} value={o.value} title={o.help}>
+            <ToggleGroupItem key={o.value} value={o.value} title={o.help} className={CHIP_TYPE}>
               {o.label}
               <FacetCount n={facets?.type[o.value]} />
             </ToggleGroupItem>
@@ -237,7 +238,7 @@ export function FilterControls({
           }}
         >
           {SCOPE_OPTIONS.map((o) => (
-            <ToggleGroupItem key={o.value} value={o.value} className="h-11 flex-1 px-2 lg:h-9">
+            <ToggleGroupItem key={o.value} value={o.value} className={cn(CHIP_TYPE, 'h-11 flex-1 px-2 lg:h-9')}>
               {o.label}
               {o.value !== 'all' && <FacetCount n={facets?.scope[o.value]} />}
             </ToggleGroupItem>
@@ -274,7 +275,7 @@ export function FilterControls({
           onValueChange={(v) => v && onChange({ price: v as PriceFilter })}
         >
           {PRICE_OPTIONS.map((o) => (
-            <ToggleGroupItem key={o.value} value={o.value} className="h-11 lg:h-9">
+            <ToggleGroupItem key={o.value} value={o.value} className={cn(CHIP_TYPE, 'h-11 lg:h-9')}>
               {o.label}
               {o.value !== 'any' && <FacetCount n={facets?.band[o.value]} />}
             </ToggleGroupItem>

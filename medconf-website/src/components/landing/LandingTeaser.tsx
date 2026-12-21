@@ -23,13 +23,16 @@ export function LandingTeaser({ text, next }: { text: string; next: string }) {
       <BlurOverlay
         cardHidden={loading}
         card={
-          <InkGate label="Free account" className="w-full max-w-lg space-y-3 shadow-md">
+          <InkGate className="w-full max-w-lg space-y-3 shadow-md">
             <p className="type-heading text-fg-strong">{text}</p>
             <SignInActions next={next} />
           </InkGate>
         }
       >
-        <PlaceholderRows rows={LANDING_PLACEHOLDERS.slice(0, LANDING_PLACEHOLDER_ROWS)} />
+        {/* The homepage's placeholder rows, on this page's one radius (rounded-2xl, like the list, gates and empty states). */}
+        <div className="[&>ul]:rounded-2xl">
+          <PlaceholderRows rows={LANDING_PLACEHOLDERS.slice(0, LANDING_PLACEHOLDER_ROWS)} />
+        </div>
       </BlurOverlay>
     </section>
   )

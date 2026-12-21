@@ -28,7 +28,7 @@ export function CalendarLinkCard({ events }: { events: DirectoryEvent[] }) {
   return (
     <Link
       href="/calendar"
-      className="group flex flex-col gap-4 rounded-lg border border-border bg-surface p-4 transition-colors duration-150 hover:border-border-strong sm:flex-row sm:items-center sm:gap-5"
+      className="group flex flex-col gap-4 rounded-lg border border-border bg-surface p-4 transition-colors duration-150 hover-fine:hover:border-border-strong sm:flex-row sm:items-center sm:gap-5"
     >
       <div className="w-full shrink-0 sm:w-[232px]">
         <MonthGrid year={year} month={month} events={events} compact />
@@ -36,7 +36,7 @@ export function CalendarLinkCard({ events }: { events: DirectoryEvent[] }) {
 
       <div className="min-w-0 flex-1">
         <p className="type-mono-label text-fg-subtle">{monthLabel(year, month, locale)}</p>
-        <p className="mt-1.5 type-heading text-fg-strong transition-colors duration-150 group-hover:text-brand-text">
+        <p className="mt-1.5 type-heading text-fg-strong transition-colors duration-150 hover-fine:group-hover:text-brand-text">
           Your calendar
         </p>
         <p className="mt-1 type-small text-fg-muted">
@@ -46,7 +46,7 @@ export function CalendarLinkCard({ events }: { events: DirectoryEvent[] }) {
         </p>
         <span className="mt-2 inline-flex items-center gap-1 type-small font-medium text-brand-text">
           Open calendar
-          <ArrowUpRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
+          <ArrowUpRight className="size-4 transition-transform duration-150 hover-fine:group-hover:translate-x-0.5" aria-hidden />
         </span>
       </div>
     </Link>

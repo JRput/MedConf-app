@@ -31,7 +31,7 @@ export function OrganiserBlock({
 
   return (
     <section id="ev-organiser" className="scroll-mt-32 space-y-2 xl:scroll-mt-24">
-      <Reveal as="h2" className="type-poster-sm text-fg-strong">
+      <Reveal as="h2" className="type-poster-xs text-fg-strong">
         Organiser
       </Reveal>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted px-4 py-3">

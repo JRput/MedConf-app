@@ -73,7 +73,7 @@ export function EventCardCompact({
 
       <h3
         className={cn(
-          'mt-1.5 line-clamp-2 text-[0.9375rem] font-medium leading-snug text-fg-strong',
+          'mt-1.5 line-clamp-2 text-[0.9375rem] font-semibold leading-snug text-fg-strong',
           event.isSoldOut && 'text-fg-muted'
         )}
       >
@@ -83,7 +83,8 @@ export function EventCardCompact({
       {/* Society leads this line — the row's trust signal — and never truncates. */}
       {(event.society || event.specialty || place) && (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[0.8125rem] text-fg-muted">
-          {event.society && <SocietyChip name={event.society} count={societyCount} />}
+          {/* At 360 px a long society name is wider than the card: it may truncate there (full name in its title). */}
+          {event.society && <SocietyChip name={event.society} count={societyCount} className="max-w-full truncate" />}
           {event.specialty && (
             <>
               {event.society && <span aria-hidden className="text-fg-subtle">·</span>}

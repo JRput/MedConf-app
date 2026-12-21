@@ -58,7 +58,7 @@ export function EventPanelBody({
           <p className="type-mono-label text-fg-subtle">
             {event.startDate ? formatDateRange(event.startDate, event.endDate) : 'Date to be confirmed'}
           </p>
-          <h2 className="mt-1.5 type-title-sm text-fg-strong">{event.name}</h2>
+          <h2 className="mt-1.5 line-clamp-3 type-title-sm text-balance text-fg-strong" title={event.name}>{event.name}</h2>
         </div>
         {onClose && (
           <button

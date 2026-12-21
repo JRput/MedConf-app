@@ -349,7 +349,7 @@ export default async function ConferenceDetailPage({
                 <NoSummary href={summaryLinkUrl(c)} />
               ) : (
                 <section className="space-y-2">
-                  <Reveal as="h2" className="type-poster-sm text-fg-strong">About this event</Reveal>
+                  <Reveal as="h2" className="type-poster-xs text-fg-strong">About this event</Reveal>
                   <p className="type-body whitespace-pre-line text-fg-muted">{c.description}</p>
                 </section>
               )}
@@ -358,7 +358,7 @@ export default async function ConferenceDetailPage({
             {hasSessionsSection ? (
               <section id="ev-sessions" className="scroll-mt-32 space-y-3 xl:scroll-mt-24">
                 <div className="flex items-center justify-between">
-                  <Reveal as="h2" className="type-poster-sm text-fg-strong">Programme &amp; sessions</Reveal>
+                  <Reveal as="h2" className="type-poster-xs text-fg-strong">Programme &amp; sessions</Reveal>
                   <span className="type-caption text-fg-subtle">
                     {sessions.filter((s) => s.availability_status !== 'sold_out').length} of {sessions.length} available
                   </span>
@@ -373,7 +373,7 @@ export default async function ConferenceDetailPage({
               </section>
             ) : (
               <section id="ev-fees" className="scroll-mt-32 space-y-3 xl:scroll-mt-24">
-                <Reveal as="h2" className="type-poster-sm text-fg-strong">Fees</Reveal>
+                <Reveal as="h2" className="type-poster-xs text-fg-strong">Fees</Reveal>
                 <HeadlineSummary items={headline} />
                 <PricingTable
                   tiers={tiers}
