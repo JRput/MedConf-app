@@ -1,0 +1,12 @@
+Review R-S4 (blind Opus, PASS_WITH_NOTES, target 5ea9584). Foreman decisions for the fix wave:
+- M1 event-page section titles too loud (type-poster-sm ≈ h1 size): add `type-poster-xs` (~1.375–1.5rem, Barlow 700 uppercase) for event-page section h2s (page.tsx 352/361/376, AbstractsBlock, OrganiserBlock, RelatedEvents, CommunityNotes, and S3's teaser "About this event"); in-tile titles (KeyDatesTimeline:74 "Key dates", ReminderPanel:274 "Reminders") become `type-mono-label`. h1 (type-title) must be ≥ 1.25× the h2 at 390 and 1440.
+- M2 settings group labels (settings/page.tsx:295, SpecialtyAlertToggle:22, AutoReminderToggles:20, EmailToggles:26, DeleteAccountSection:25) one step below the AccountSection h2: `text-[0.9375rem] font-semibold text-fg-strong`.
+- M3 Badge (ui/badge.tsx:20): mono UPPERCASE only for short tags (type, New, Sold out, Inactive, Differs, ≤ 2 words); DeadlineBadge, early-bird / access-ends labels and MayBeCancelledTag use mono in sentence case (no uppercase); FormatBadge and CPD label in the same chip line use the same chip voice as Badge.
+- M4 NextUpCard.tsx:57 dark mode: give the ink card a visible edge in dark (brand border token, e.g. `dark:border-brand-border`); dashboard/page.tsx:185 skeleton for the Next-up slot must match the ink card (no light-grey to black jump).
+- L chip-bracket + AnimatedNumber (SetupCard.tsx:51-52, DirectoryClient.tsx:173-174): wrap label in a single span so spacing and copy text are right.
+- L TotalsPanel.tsx:9: mono label "CPD points" + period on a caption line (numbers aligned across tiles).
+- L QuickFilterChips.tsx:46: interactive chips keep 12–13 px; sidebar FilterControls toggles use the same chip voice.
+- L SocietiesBrowser.tsx:148 A–Z group headings back to `type-heading` (or ~13 px mono label) — pick type-heading.
+- L EventPanel.tsx:61: `text-balance` + `line-clamp-3` on the title.
+- Directory row titles: components/domain/EventRow.tsx:89 and EventCardCompact.tsx:76 `font-medium` → `font-semibold` (weight only, keep 15 px).
+- Pre-existing (fix if trivial, inside the touched files): CalendarLinkCard and dashboard action links raw `hover:`/`group-hover:` → hover-fine. SocietyChip overflow at 360 in EventCardCompact: truncate.
