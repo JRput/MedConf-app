@@ -88,14 +88,15 @@ def render(result: Dict[str, Any], branch: str, commit: str) -> str:
           f"compare only for {os.environ.get('PRICING_COMPARE_SOURCES') or 'none'}.", "",
           "Fill the last column of each event table after opening the organiser's page: **better**, **same** or "
           "**worse** than what MedConf shows now. The change goes live only if nothing is worse.", "",
-          "| Source | Events read | Events whose prices change | Prices added | Prices removed | New events | "
-          "New events with a price | Stored prices kept unconfirmed | Other fields changed |",
-          "|---|---|---|---|---|---|---|---|---|"]
+          "| Source | Live events | Events read | With a price now | With a price on the branch | "
+          "Events whose prices change | Prices added | Prices removed | New events (with a price) | "
+          "Stored prices kept unconfirmed | Other fields changed |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
     details: List[str] = []
     for src in result.get("sources") or []:
         name = f"{src.get('source_name') or ''} ({src.get('source_id')})"
         if src.get("error"):
-            md.append(f"| {name} | error: {str(src['error'])[:80]} | | | | | | | |")
+            md.append(f"| {name} | error: {str(src['error'])[:80]} | | | | | | | | | |")
             continue
         t = src.get("tiers") or {}
         events = t.get("all") or []
@@ -105,8 +106,9 @@ def render(result: Dict[str, Any], branch: str, commit: str) -> str:
         kept = (src.get("stored_tiers_kept_unconfirmed") or {}).get("conferences", 0)
         other = _other_field_changes(src)
         other_txt = ", ".join(f"{k} {v}" for k, v in sorted(other.items())) or "none"
-        md.append(f"| {name} | {reads} | {len(events)} | {t.get('added_rows', 0)} | {t.get('removed_rows', 0)} | "
-                  f"{new_events} | {new_priced} | {kept} | {other_txt} |")
+        md.append(f"| {name} | {t.get('live_events', '?')} | {reads} | {t.get('priced_events_before', '?')} | "
+                  f"{t.get('priced_events_after', '?')} | {len(events)} | {t.get('added_rows', 0)} | "
+                  f"{t.get('removed_rows', 0)} | {new_events} ({new_priced}) | {kept} | {other_txt} |")
         if not events:
             continue
         details += ["", f"## {name}", "",
@@ -123,12 +125,22 @@ def render(result: Dict[str, Any], branch: str, commit: str) -> str:
 
 def main(argv: List[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--sources", required=True, help="comma-separated source ids, e.g. 3,28,25")
+    ap.add_argument("--sources", help="comma-separated source ids, e.g. 3,28,25")
     ap.add_argument("--max-rows-per-source", type=int)
     ap.add_argument("--limit-seconds-per-source", type=float)
     ap.add_argument("--out", help="report path prefix (default reports/pricing_dryrun/dryrun_<stamp>)")
+    ap.add_argument("--from-json", help="only build the sheet from an existing preflight .json (no run)")
     args = ap.parse_args(argv)
+    if args.from_json:
+        result = json.loads(Path(args.from_json).read_text())
+        out = Path(args.out or str(Path(args.from_json).with_suffix("")) + "_pricing.md")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(render(result, _git("rev-parse", "--abbrev-ref", "HEAD"), _git("rev-parse", "--short", "HEAD")))
+        print(out.read_text())
+        return 0
 
+    if not args.sources:
+        ap.error("--sources is required (or --from-json)")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     prefix = Path(args.out) if args.out else Path("reports/pricing_dryrun") / f"dryrun_{stamp}"
     if not prefix.is_absolute():
@@ -142,7 +154,7 @@ def main(argv: List[str] | None = None) -> int:
         print(f"{var}={os.environ[var]!r}")
 
     from tools import contract_preflight
-    pf_args = ["--sources", args.sources, "--no-descriptions", "--out", str(prefix)]
+    pf_args = ["--sources", args.sources, "--no-descriptions", "--no-brake", "--out", str(prefix)]
     if args.max_rows_per_source:
         pf_args += ["--max-rows-per-source", str(args.max_rows_per_source)]
     if args.limit_seconds_per_source:

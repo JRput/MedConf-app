@@ -1344,6 +1344,12 @@ class AgentLoop:
             if navigates:      # both read the browser's held page: nothing of this event when it was never loaded
                 self._ensure_submission_info(merged, booking_url)
                 owned = self._pricing_map_mode() == "on"
+                try:   # merge (18 Dec 2026): with the reader as fall-back, the sub-page follower may still fill its fees
+                    import pricing_switch
+                    if owned and pricing_switch.pricing_fallback_on((getattr(self, "source", None) or {}).get("id")):
+                        owned = False
+                except Exception:  # noqa: BLE001
+                    pass
                 if owned:
                     merged["_pricing_map_owned"] = True     # discovery leaves fees to the pricing step
                 self._discover_missing(merged, booking_url)
@@ -1682,7 +1688,7 @@ class AgentLoop:
             pmap = map_for((getattr(self, "source", None) or {}).get("id"), self.extractor)
             bpage = getattr(getattr(self, "browser", None), "page", None)
             res = read_prices(pmap, page_html, page_url or url,
-                              event={k: merged.get(k) for k in ("conference_name", "start_date", "end_date")},
+                              event={k: merged.get(k) for k in ("conference_name", "start_date", "end_date", "event_format")},
                               render=browser_render(bpage) if (bpage is not None and pmap.booking_render) else None)
             old = [dict(t) for t in (merged.get("pricing_tiers") or []) if isinstance(t, dict)]
             info = {"mode": mode, **res.summary(),
@@ -1691,7 +1697,14 @@ class AgentLoop:
             merged["_pricing_map"] = info
             if mode != "on":
                 return
-            if res.complete:
+            richer = self._reader_richer(old, pmap, res) if res.complete else []
+            if richer:
+                # dry-run round 2 (19 Dec 2026): the step's read is complete, but the society's own reader found every
+                # amount the step found AND more (BTOG per-day rows, BSSH 2-day column, RSM non-member tab, ARVO
+                # membership row): the more complete result wins; it goes through the usual save rules and the contract
+                merged["pricing_tiers"] = richer
+                info["reader_richer"] = len(richer)
+            elif res.complete:
                 merged["pricing_tiers"] = res.tiers
                 merged["_pricing_map_complete"] = True       # scraper.py: this read may replace the stored set
                 if any(t.get("_from_ai") for t in res.tiers):
@@ -1702,10 +1715,64 @@ class AgentLoop:
                     if captured is not None:
                         captured.append(p)
             else:
-                merged.pop("pricing_tiers", None)            # incomplete read: the stored prices are kept
-                merged["_pricing_read_incomplete"] = True
+                fallback = self._pricing_fallback(old, pmap, res)
+                if fallback:
+                    # merge of the two methods (18 Dec 2026): the step found nothing and refused nothing - the reader's
+                    # own fresh result goes through the usual (non-map) save rules and the data contract
+                    merged["pricing_tiers"] = fallback
+                    info["fallback"] = len(fallback)
+                else:
+                    merged.pop("pricing_tiers", None)        # incomplete read: the stored prices are kept
+                    merged["_pricing_read_incomplete"] = True
+                    merged["_pricing_unproven"] = True       # scraper.py: an event with no stored prices is flagged
         except Exception as e:  # noqa: BLE001
             logger.warning(f"  pricing step skipped: {e}")
+
+    def _reader_richer(self, old, pmap, res) -> list:
+        """The reader's tiers (map ignore words applied) when they hold every amount of the step's complete read, each
+        as often, and more besides; [] otherwise (or when the merge of the two methods is off for this source)."""
+        reader = self._pricing_fallback(old, pmap, res, allow_refused=True)
+        if not reader or not res.tiers:
+            return []
+        from collections import Counter
+
+        def amounts(ts):
+            out = Counter()
+            for t in ts:
+                try:
+                    out[(round(float(t.get("price_gbp")), 2), str(t.get("currency") or "").upper())] += 1
+                except (TypeError, ValueError):
+                    return None
+            return out
+        a_map, a_reader = amounts(res.tiers), amounts(reader)
+        if a_map is None or a_reader is None:
+            return []
+        if all(a_reader[k] >= n for k, n in a_map.items()) and sum(a_reader.values()) > sum(a_map.values()):
+            return reader
+        return []
+
+    def _pricing_fallback(self, old, pmap, res, allow_refused: bool = False) -> list:
+        """The source's own reader's tiers when PRICING_FALLBACK_SOURCES names the source and the step did not refuse
+        anything; tiers whose label carries one of the map's ignore words (lunch, dinner, membership, exhibitor ...) are
+        dropped. [] = no fallback."""
+        try:
+            import pricing_switch
+            if not pricing_switch.pricing_fallback_on((getattr(self, "source", None) or {}).get("id")):
+                return []
+        except Exception:  # noqa: BLE001
+            return []
+        if (getattr(res, "refused", False) and not allow_refused) or not old:
+            return []
+        ignore = [w.lower() for w in (getattr(pmap, "ignore", ()) or ()) if w]
+        out = []
+        for t in old:
+            if t.get("price_gbp") is None:
+                continue
+            label = str(t.get("tier_label") or "").lower()
+            if any(w in label for w in ignore):
+                continue
+            out.append(t)
+        return out
 
     def _discover_missing(self, merged: Dict[str, Any], url: str) -> None:
         """Scrape-time sub-page discovery (ticket X3): for fees / venue / abstract

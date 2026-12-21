@@ -1,0 +1,1769 @@
+<!DOCTYPE html><html ng-app="app" class="ng-scope" lang="en"><head><style>@-webkit-keyframes fadeInUp{from{-webkit-transform:translate3d(0,20%,0);transform:translate3d(0,20%,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@keyframes fadeInUp{from{-webkit-transform:translate3d(0,20%,0);transform:translate3d(0,20%,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@-webkit-keyframes fadeInDown{from{-webkit-transform:translate3d(0,-20%,0);transform:translate3d(0,-20%,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@keyframes fadeInDown{from{-webkit-transform:translate3d(0,-20%,0);transform:translate3d(0,-20%,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@-webkit-keyframes fadeInLeft{from{-webkit-transform:translate3d(-20%,0,0);transform:translate3d(-20%,0,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@keyframes fadeInLeft{from{-webkit-transform:translate3d(-20%,0,0);transform:translate3d(-20%,0,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@-webkit-keyframes fadeInRight{from{-webkit-transform:translate3d(20%,0,0);transform:translate3d(20%,0,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@keyframes fadeInRight{from{-webkit-transform:translate3d(20%,0,0);transform:translate3d(20%,0,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@-webkit-keyframes bounceIn{from{-webkit-transform:scale3d(.3,.3,.3);transform:scale3d(.3,.3,.3)}20%{-webkit-transform:scale3d(1.1,1.1,1.1);transform:scale3d(1.1,1.1,1.1)}40%{-webkit-transform:scale3d(.9,.9,.9);transform:scale3d(.9,.9,.9)}60%{-webkit-transform:scale3d(1.03,1.03,1.03);transform:scale3d(1.03,1.03,1.03)}80%{-webkit-transform:scale3d(.97,.97,.97);transform:scale3d(.97,.97,.97)}to{-webkit-transform:scale3d(1,1,1);transform:scale3d(1,1,1)}}@keyframes bounceIn{from{-webkit-transform:scale3d(.3,.3,.3);transform:scale3d(.3,.3,.3)}20%{-webkit-transform:scale3d(1.1,1.1,1.1);transform:scale3d(1.1,1.1,1.1)}40%{-webkit-transform:scale3d(.9,.9,.9);transform:scale3d(.9,.9,.9)}60%{-webkit-transform:scale3d(1.03,1.03,1.03);transform:scale3d(1.03,1.03,1.03)}80%{-webkit-transform:scale3d(.97,.97,.97);transform:scale3d(.97,.97,.97)}to{-webkit-transform:scale3d(1,1,1);transform:scale3d(1,1,1)}}@-webkit-keyframes bounceInUp{from{-webkit-transform:translate3d(0,20%,0);transform:translate3d(0,20%,0)}60%{-webkit-transform:translate3d(0,-25px,0);transform:translate3d(0,-25px,0)}75%{-webkit-transform:translate3d(0,10px,0);transform:translate3d(0,10px,0)}90%{-webkit-transform:translate3d(0,-5px,0);transform:translate3d(0,-5px,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@keyframes bounceInUp{from{-webkit-transform:translate3d(0,20%,0);transform:translate3d(0,20%,0)}60%{-webkit-transform:translate3d(0,-25px,0);transform:translate3d(0,-25px,0)}75%{-webkit-transform:translate3d(0,10px,0);transform:translate3d(0,10px,0)}90%{-webkit-transform:translate3d(0,-5px,0);transform:translate3d(0,-5px,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@-webkit-keyframes bounceInDown{from{-webkit-transform:translate3d(0,-20%,0);transform:translate3d(0,-20%,0)}60%{-webkit-transform:translate3d(0,25px,0);transform:translate3d(0,25px,0)}75%{-webkit-transform:translate3d(0,-10px,0);transform:translate3d(0,-10px,0)}90%{-webkit-transform:translate3d(0,5px,0);transform:translate3d(0,5px,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@keyframes bounceInDown{from{-webkit-transform:translate3d(0,-20%,0);transform:translate3d(0,-20%,0)}60%{-webkit-transform:translate3d(0,25px,0);transform:translate3d(0,25px,0)}75%{-webkit-transform:translate3d(0,-10px,0);transform:translate3d(0,-10px,0)}90%{-webkit-transform:translate3d(0,5px,0);transform:translate3d(0,5px,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@-webkit-keyframes bounceInLeft{from{-webkit-transform:translate3d(-20%,0,0);transform:translate3d(-20%,0,0)}60%{-webkit-transform:translate3d(25px,0,0);transform:translate3d(25px,0,0)}75%{-webkit-transform:translate3d(-10px,0,0);transform:translate3d(-10px,0,0)}90%{-webkit-transform:translate3d(5px,0,0);transform:translate3d(5px,0,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@keyframes bounceInLeft{from{-webkit-transform:translate3d(-20%,0,0);transform:translate3d(-20%,0,0)}60%{-webkit-transform:translate3d(25px,0,0);transform:translate3d(25px,0,0)}75%{-webkit-transform:translate3d(-10px,0,0);transform:translate3d(-10px,0,0)}90%{-webkit-transform:translate3d(5px,0,0);transform:translate3d(5px,0,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@-webkit-keyframes bounceInRight{from{-webkit-transform:translate3d(20%,0,0);transform:translate3d(20%,0,0)}60%{-webkit-transform:translate3d(-25px,0,0);transform:translate3d(-25px,0,0)}75%{-webkit-transform:translate3d(10px,0,0);transform:translate3d(10px,0,0)}90%{-webkit-transform:translate3d(-5px,0,0);transform:translate3d(-5px,0,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@keyframes bounceInRight{from{-webkit-transform:translate3d(20%,0,0);transform:translate3d(20%,0,0)}60%{-webkit-transform:translate3d(-25px,0,0);transform:translate3d(-25px,0,0)}75%{-webkit-transform:translate3d(10px,0,0);transform:translate3d(10px,0,0)}90%{-webkit-transform:translate3d(-5px,0,0);transform:translate3d(-5px,0,0)}to{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}@-webkit-keyframes flipInX{from{-webkit-transform:perspective(400px) rotate3d(1,0,0,90deg);transform:perspective(400px) rotate3d(1,0,0,90deg);-webkit-animation-timing-function:ease-in;animation-timing-function:ease-in}40%{-webkit-transform:perspective(400px) rotate3d(1,0,0,-20deg);transform:perspective(400px) rotate3d(1,0,0,-20deg);-webkit-animation-timing-function:ease-in;animation-timing-function:ease-in}60%{-webkit-transform:perspective(400px) rotate3d(1,0,0,10deg);transform:perspective(400px) rotate3d(1,0,0,10deg)}80%{-webkit-transform:perspective(400px) rotate3d(1,0,0,-5deg);transform:perspective(400px) rotate3d(1,0,0,-5deg)}to{-webkit-transform:perspective(400px);transform:perspective(400px)}}@keyframes flipInX{from{-webkit-transform:perspective(400px) rotate3d(1,0,0,90deg);transform:perspective(400px) rotate3d(1,0,0,90deg);-webkit-animation-timing-function:ease-in;animation-timing-function:ease-in}40%{-webkit-transform:perspective(400px) rotate3d(1,0,0,-20deg);transform:perspective(400px) rotate3d(1,0,0,-20deg);-webkit-animation-timing-function:ease-in;animation-timing-function:ease-in}60%{-webkit-transform:perspective(400px) rotate3d(1,0,0,10deg);transform:perspective(400px) rotate3d(1,0,0,10deg)}80%{-webkit-transform:perspective(400px) rotate3d(1,0,0,-5deg);transform:perspective(400px) rotate3d(1,0,0,-5deg)}to{-webkit-transform:perspective(400px);transform:perspective(400px)}}@-webkit-keyframes flipInY{from{-webkit-transform:perspective(400px) rotate3d(0,1,0,90deg);transform:perspective(400px) rotate3d(0,1,0,90deg);-webkit-animation-timing-function:ease-in;animation-timing-function:ease-in}40%{-webkit-transform:perspective(400px) rotate3d(0,1,0,-20deg);transform:perspective(400px) rotate3d(0,1,0,-20deg);-webkit-animation-timing-function:ease-in;animation-timing-function:ease-in}60%{-webkit-transform:perspective(400px) rotate3d(0,1,0,10deg);transform:perspective(400px) rotate3d(0,1,0,10deg)}80%{-webkit-transform:perspective(400px) rotate3d(0,1,0,-5deg);transform:perspective(400px) rotate3d(0,1,0,-5deg)}to{-webkit-transform:perspective(400px);transform:perspective(400px)}}@keyframes flipInY{from{-webkit-transform:perspective(400px) rotate3d(0,1,0,90deg);transform:perspective(400px) rotate3d(0,1,0,90deg);-webkit-animation-timing-function:ease-in;animation-timing-function:ease-in}40%{-webkit-transform:perspective(400px) rotate3d(0,1,0,-20deg);transform:perspective(400px) rotate3d(0,1,0,-20deg);-webkit-animation-timing-function:ease-in;animation-timing-function:ease-in}60%{-webkit-transform:perspective(400px) rotate3d(0,1,0,10deg);transform:perspective(400px) rotate3d(0,1,0,10deg)}80%{-webkit-transform:perspective(400px) rotate3d(0,1,0,-5deg);transform:perspective(400px) rotate3d(0,1,0,-5deg)}to{-webkit-transform:perspective(400px);transform:perspective(400px)}}@-webkit-keyframes zoomIn{from{-webkit-transform:scale3d(.3,.3,.3);transform:scale3d(.3,.3,.3)}to{-webkit-transform:scale3d(1,1,1);transform:scale3d(1,1,1)}}@keyframes zoomIn{from{-webkit-transform:scale3d(.3,.3,.3);transform:scale3d(.3,.3,.3)}to{-webkit-transform:scale3d(1,1,1);transform:scale3d(1,1,1)}}@-webkit-keyframes blurIn{from{-webkit-filter:blur(12px);filter:blur(12px)}to{-webkit-filter:blur(0);filter:blur(0)}}@keyframes blurIn{from{-webkit-filter:blur(12px);filter:blur(12px)}to{-webkit-filter:blur(0);filter:blur(0)}}@-webkit-keyframes blurInUp{from{-webkit-filter:blur(15px);filter:blur(15px);-webkit-transform:translate3d(0,20%,0);transform:translate3d(0,20%,0)}to{-webkit-filter:blur(0);filter:blur(0);-webkit-transform:none;transform:none}}@keyframes blurInUp{from{-webkit-filter:blur(15px);filter:blur(15px);-webkit-transform:translate3d(0,20%,0);transform:translate3d(0,20%,0)}to{-webkit-filter:blur(0);filter:blur(0);-webkit-transform:none;transform:none}}@-webkit-keyframes blurInLeft{from{-webkit-filter:blur(15px);filter:blur(15px);-webkit-transform:translate3d(-20%,0,0);transform:translate3d(-20%,0,0)}to{-webkit-filter:blur(0);filter:blur(0);-webkit-transform:none;transform:none}}@keyframes blurInLeft{from{-webkit-filter:blur(15px);filter:blur(15px);-webkit-transform:translate3d(-20%,0,0);transform:translate3d(-20%,0,0)}to{-webkit-filter:blur(0);filter:blur(0);-webkit-transform:none;transform:none}}@-webkit-keyframes blurInRight{from{-webkit-filter:blur(15px);filter:blur(15px);-webkit-transform:translate3d(20%,0,0);transform:translate3d(20%,0,0)}to{-webkit-filter:blur(0);filter:blur(0);-webkit-transform:none;transform:none}}@keyframes blurInRight{from{-webkit-filter:blur(15px);filter:blur(15px);-webkit-transform:translate3d(20%,0,0);transform:translate3d(20%,0,0)}to{-webkit-filter:blur(0);filter:blur(0);-webkit-transform:none;transform:none}}@-webkit-keyframes blurInDown{from{-webkit-filter:blur(15px);filter:blur(15px);-webkit-transform:translate3d(0,-20%,0);transform:translate3d(0,-20%,0)}to{-webkit-filter:blur(0);filter:blur(0);-webkit-transform:none;transform:none}}@keyframes blurInDown{from{-webkit-filter:blur(15px);filter:blur(15px);-webkit-transform:translate3d(0,-20%,0);transform:translate3d(0,-20%,0)}to{-webkit-filter:blur(0);filter:blur(0);-webkit-transform:none;transform:none}}@-webkit-keyframes fillIn{from{-webkit-filter:grayscale(100%);filter:grayscale(100%)}to{-webkit-filter:grayscale(0);filter:grayscale(0)}}@keyframes fillIn{from{-webkit-filter:grayscale(100%);filter:grayscale(100%)}to{-webkit-filter:grayscale(0);filter:grayscale(0)}} .ngImageAppearLoader {width: 40px; height: 40px; position: absolute; left: calc((100% - 40px) / 2); top: calc((100% - 40px) / 2);} .ngImageAppearPlaceholder {position: relative; display: inline-block; background-size: cover; background-repeat: no-repeat; background-position: center center; background-color: #f0f0f0;}</style><style type="text/css">[uib-typeahead-popup].dropdown-menu{display:block;}</style><style type="text/css">.uib-time input{width:50px;}</style><style type="text/css">[uib-tooltip-popup].tooltip.top-left > .tooltip-arrow,[uib-tooltip-popup].tooltip.top-right > .tooltip-arrow,[uib-tooltip-popup].tooltip.bottom-left > .tooltip-arrow,[uib-tooltip-popup].tooltip.bottom-right > .tooltip-arrow,[uib-tooltip-popup].tooltip.left-top > .tooltip-arrow,[uib-tooltip-popup].tooltip.left-bottom > .tooltip-arrow,[uib-tooltip-popup].tooltip.right-top > .tooltip-arrow,[uib-tooltip-popup].tooltip.right-bottom > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.top-left > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.top-right > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.bottom-left > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.bottom-right > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.left-top > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.left-bottom > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.right-top > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.right-bottom > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.top-left > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.top-right > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.bottom-left > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.bottom-right > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.left-top > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.left-bottom > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.right-top > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.right-bottom > .tooltip-arrow,[uib-popover-popup].popover.top-left > .arrow,[uib-popover-popup].popover.top-right > .arrow,[uib-popover-popup].popover.bottom-left > .arrow,[uib-popover-popup].popover.bottom-right > .arrow,[uib-popover-popup].popover.left-top > .arrow,[uib-popover-popup].popover.left-bottom > .arrow,[uib-popover-popup].popover.right-top > .arrow,[uib-popover-popup].popover.right-bottom > .arrow,[uib-popover-html-popup].popover.top-left > .arrow,[uib-popover-html-popup].popover.top-right > .arrow,[uib-popover-html-popup].popover.bottom-left > .arrow,[uib-popover-html-popup].popover.bottom-right > .arrow,[uib-popover-html-popup].popover.left-top > .arrow,[uib-popover-html-popup].popover.left-bottom > .arrow,[uib-popover-html-popup].popover.right-top > .arrow,[uib-popover-html-popup].popover.right-bottom > .arrow,[uib-popover-template-popup].popover.top-left > .arrow,[uib-popover-template-popup].popover.top-right > .arrow,[uib-popover-template-popup].popover.bottom-left > .arrow,[uib-popover-template-popup].popover.bottom-right > .arrow,[uib-popover-template-popup].popover.left-top > .arrow,[uib-popover-template-popup].popover.left-bottom > .arrow,[uib-popover-template-popup].popover.right-top > .arrow,[uib-popover-template-popup].popover.right-bottom > .arrow{top:auto;bottom:auto;left:auto;right:auto;margin:0;}[uib-popover-popup].popover,[uib-popover-html-popup].popover,[uib-popover-template-popup].popover{display:block !important;}</style><style type="text/css">.uib-datepicker-popup.dropdown-menu{display:block;float:none;margin:0;}.uib-button-bar{padding:10px 9px 2px;}</style><style type="text/css">.uib-position-measure{display:block !important;visibility:hidden !important;position:absolute !important;top:-9999px !important;left:-9999px !important;}.uib-position-scrollbar-measure{position:absolute !important;top:-9999px !important;width:50px !important;height:50px !important;overflow:scroll !important;}.uib-position-body-scrollbar-measure{overflow:scroll !important;}</style><style type="text/css">.uib-datepicker .uib-title{width:100%;}.uib-day button,.uib-month button,.uib-year button{min-width:100%;}.uib-left,.uib-right{width:100%}</style><style type="text/css">.ng-animate.item:not(.left):not(.right){-webkit-transition:0s ease-in-out left;transition:0s ease-in-out left}</style><style>@charset "UTF-8";[ng\:cloak],[ng-cloak],[data-ng-cloak],[x-ng-cloak],.ng-cloak,.x-ng-cloak,.ng-hide:not(.ng-hide-animate){display:none !important;}ng\:form{display:block;}.ng-animate-shim{visibility:hidden;}.ng-anchor{position:absolute;}</style>
+	<!--   Publisher Version: v1.22, 11/8/2021    -->
+		<!-- Global site tag (gtag.js) - Google Analytics -->
+	<!--	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-117677568-1"></script>
+		<script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            gtag('js', new Date());
+
+            gtag('config', 'UA-117677568-1');
+		</script>
+-->
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="description" content="">
+		<meta name="author" content="">
+		<meta http-equiv="content-type" content="text/html;charset=iso-8859-1">
+		<meta http-equiv="expires" content="Tue, 01 Jan 1980 1:00:00 GMT">
+		<meta http-equiv="expires" content="0">
+		<meta http-equiv="pragma" content="no-cache">
+		<meta http-equiv="cache-control" content="max-age=0">
+		<meta http-equiv="cache-control" content="no-cache, must-revalidate, post-check=0, pre-check=0">
+		<link rel="icon" href="../../favicon.ico">
+
+		<title>Publisher Portal</title>
+		<script src="scripts/main/jquery.min.js"></script>
+		<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+		<!--<script src="https://code.angularjs.org/1.5.9/angular.min.js"></script>-->
+		<script src="scripts/main/angular.min.js"></script>
+		<script src="https://player.vimeo.com/api/player.js"></script>
+		<!--<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css"> -->
+		<link rel="stylesheet" href="//use.fontawesome.com/releases/v5.8.2/css/v4-shims.css">
+		<link rel="stylesheet" href="//use.fontawesome.com/releases/v5.8.2/css/all.css">
+		<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ng-dialog/0.4.0/css/ngDialog.min.css">
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ng-dialog/0.4.0/css/ngDialog-theme-default.min.css">
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ng-dialog/0.4.0/css/ngDialog-theme-plain.min.css">
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/angular-loading-bar/0.9.0/loading-bar.min.css" type="text/css" media="all">
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.5.2/animate.min.css">
+		<link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css">
+		<!-- for animations https://daneden.github.io/animate.css/ -->
+		<link rel="stylesheet" href="themes/pub.css">
+		<link rel="stylesheet" href="themes/pub-ngDialog.css">
+		<link rel="stylesheet" href="themes/angular-bootstrap-calendar.css">
+		<link rel="stylesheet" href="themes/ngPrint.css" media="print">
+		<link rel="stylesheet" href="themes/radio-checkbox.css">
+		<link rel="stylesheet" href="themes/xeditable.css">
+		<link rel="stylesheet" href="themes/angucomplete-alt.css">
+		<link rel="stylesheet" href="themes/angular-bootstrap-lightbox.css">
+		<!--<link rel="stylesheet" href="themes/textAngular.css">-->
+		<link rel="stylesheet" href="themes/pub-custom-for-customer.css?aa3hg4ab664THov33a">
+		<link rel="apple-touch-icon" sizes="180x180" ng-href="images/icons/apple-touch-icon.png" href="images/icons/apple-touch-icon.png">
+		<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+		<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
+		<!--<link rel="manifest" href="pages/manifest.json">-->
+		</head><body ng-controller="mainHomeCtrl" class="ng-scope"><!-- ngInclude: --><div ng-include="" src="'Pages/analytics.html'" class="ng-scope" style=""></div>
+		
+	
+
+	
+		<!-- ngIf: sideBarContainer --><div ng-if="sideBarContainer" class="ng-scope">
+			<!-- ngInclude: --><div class="pub-navbar-top ng-scope" ng-include="" src="'Pages/pubNavBar.html?aa3hg4ab664THov33a'" style=""><nav class="navbar navbar-inverse navbar-static navbar-fixed-top pub-navbar-background ng-scope" role="navigation" ng-controller="navBarCtrl">
+	<div class="container pub-navbar">
+		<div ng-show="navBarNavAll.show" class="">
+			<div class="navbar-header">
+				<button class="navbar-toggle" type="button" ng-click="isCollapsed = !isCollapsed">
+					<span class="sr-only">Toggle navigation</span>
+					<span class="icon-bar"></span>
+					<span class="icon-bar"></span>
+					<span class="icon-bar"></span>
+				</button>
+				<a class="navbar-brand  ng-hide" href="http://www.cmetracker.com" target="_blank" style="">Publisher Development</a>
+				<div class="ng-binding"></div>
+			</div>
+			<div uib-collapse="isCollapsed" class="navbar-collapse collapse" style="height: 0px;">
+				<ul class="nav navbar-nav navbar-top-links navbar-right">
+			<!--
+					<li class="dropdown"  uib-dropdown ng-show="myProfile.show">
+						<a class="pub-navbar-top-links" id="btn-append-to-single-button"  uib-dropdown-toggle> <span class="fa fa-caret-down" aria-hidden="true"></span>&nbsp;<span class="pub-navbar-top-links">{{nav.labelMenu}}</span> </a>
+						<ul class="dropdown-menu" uib-dropdown-menu role="menu" aria-labelledby="btn-append-to-single-button">
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#myRegs" class="{{nav.showMyRegs}}">{{nav.labelMyRegs}}</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#claimedCredits" class="{{nav.showClaimedCredits}}">{{nav.labelClaimedCredits}}</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#unclaimedCredits" class="{{nav.showUnclaimedCredits}}">{{nav.labelUnclaimedCredits}}</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#activityCheckIn" class="{{nav.showActivityCheckIn}}">{{nav.labelActivityCheckIn}}</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#profile" class="{{nav.showMyProfile}}">{{nav.labelMyProfile}}</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#transcript" class="{{nav.showTranscript}}">{{nav.labelTranscript}}</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#getCertificate" class="{{nav.showCertificate}}">{{nav.labelCertificate}}</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#outsideCredits" class="{{nav.showOutCred}}">{{nav.labelOutCred}}</a>
+							</li>
+						</ul>
+					</li>
+				-->				
+					<li class="dropdown  ng-hide" uib-dropdown="" style="">
+						<a class="pub-navbar-top-links ng-binding dropdown-toggle" id="btn-append-to-single-button-navigation" uib-dropdown-toggle="" aria-haspopup="true" aria-expanded="false"> <span class="fa fa-caret-down" aria-hidden="true"></span>&nbsp;Navigation </a>
+						<ul class="dropdown-menu" uib-dropdown-menu="" role="menu" aria-labelledby="btn-append-to-single-button">
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#about" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>About Us</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#calendar" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Monthly Calendar</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#featured" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Featured Activities</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#catalog" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>All Events</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#course" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Live Activities</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#rss" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>RSS/Grand Rounds</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#enduring" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Online Activities</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#archive" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Archived Activities</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom1" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 1</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom2" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 2</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom3" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 3</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom4" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 4</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom5" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 5</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom6" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 6</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom7" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 7</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom8" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 8</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom9" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 9</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom10" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 10</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom11" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 11</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom12" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 12</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom13" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 13</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom14" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 14</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom15" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 15</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom16" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 16</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom17" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 17</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom18" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 18</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom19" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 19</a>
+							</li>
+							<li ng-click="isCollapsed = !isCollapsed" role="menuitem clearfix">
+								<a href="#custom20" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Custom 20</a>
+							</li>
+						</ul>
+					</li>
+					<!-- ngIf: nav.showMyPortal != 'ng-hide' --><li ng-if="nav.showMyPortal != 'ng-hide'" ng-click="isCollapsed = !isCollapsed" ng-hide="!signIn.show" class="ng-hide">
+						<a href="#myPortal" style="cursor: pointer;" title=""><span class="pub-navbar-top-links" style=""><i class="fa-icon fa fa-user"></i>&nbsp;My Portal </span></a>
+					</li><!-- end ngIf: nav.showMyPortal != 'ng-hide' -->
+					<li ng-click="isCollapsed = !isCollapsed" ng-hide="signIn.show" class="">
+						<a ng-click="openLogin()" style="cursor: pointer;" title="Sign in to your personal Portal"><span class="pub-navbar-top-links" style=""><i class="fa-icon fa fa-sign-in"></i>&nbsp;Sign In</span></a>
+					</li>
+					<li ng-click="isCollapsed = !isCollapsed" ng-hide="signOut.show" class="ng-hide">
+						<a ng-click="logOut()" style="cursor: pointer;" title="Sign out of your personal Portal"><span class="pub-navbar-top-links" style=""><i class="fa-icon fa fa-sign-out"></i>&nbsp;Sign Out</span></a>
+					</li>
+					<!--	<li ng-show="myProfile.show">
+					<a class="pub-navbar-top-links fa-icon fa fa-user" ng-click="openProfile()" style="cursor: pointer;" title="Click to access profile" >&nbsp;My Profile</a>
+					</li>
+					-->
+					<li ng-click="isCollapsed = !isCollapsed" class="ng-hide" style="">
+						<a ng-click="openHelp()" style="cursor: pointer;" title="Click here for Help"><span class="pub-navbar-top-links" style=""><i class="fa-icon fa fa-question"></i>&nbsp;Help</span></a>
+					</li>
+
+					<!--	<li>
+					<a class="pub-navbar-top-links fa-icon fa fa-info"   ng-click="doBuildMoreInfo()" style="cursor: pointer;" title="Click to build a More Information page for your events">&nbsp;Build More Information</a>
+					</li>
+					-->
+				</ul>
+			</div><!-- /.nav-collapse -->
+		</div><!-- /.container-fluid -->
+	</div>
+
+</nav>
+
+</div>
+			<div class="container pub-view-background-color">
+				<div class="row">
+							<!--<div class="pub-subnavbar-top" ng-include src="'Pages/pubSubNavBar.html'"></div> -->
+					<div class="col-lg-12 col-md-12 col-sm-12">
+						<div class="logo text-left no-print"><!-- ngInclude: --><div ng-include="" src="'Pages/logo.html?aa3hg4ab664THov33a'" class="ng-scope" style=""><!-- 
+	example if the customer wants to use a hyperlink on an image
+	<a href="https://med.virginia.edu/cme/" target="_blank"><img class="img-responsive" src="images/logo.png" alt="images/logo.png"/></a>
+	
+-->
+	<img class="img-responsive ng-scope" src="images/logo.png" alt="images/logo.png"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="container pub-view-background-color">
+				<div class="row col-sm-5 col-md-3">
+					<!-- ngInclude: --><div class="no-print ng-scope" ng-include="" src="'Pages/pubSideBar.html?aa3hg4ab664THov33a'" style=""><nav ng-controller="sideBarCtrl" class="ng-scope">
+	<div ng-show="sideBarNavAll.show" class="">     
+	<div class="navbar-header"> 
+		<button class="navbar-toggle pub-sidebar-toggle" ng-click="isSideCollapsed = !isSideCollapsed" type="button">
+			<span class="sr-only">Toggle navigation</span>
+			<span class="icon-bar pub-side-icon-bar"></span>
+			<span class="icon-bar pub-side-icon-bar"></span>
+			<span class="icon-bar pub-side-icon-bar"></span>
+		</button>
+	</div>
+	<div id="sidebar" class="">
+		<div uib-collapse="isSideCollapsed" class="sidebar-nav navbar-collapse collapse" style="height: 0px;">
+			<ul id="side-menu" class="nav nav-sidebar">
+		<!--Example of sub dropdown
+				<li class="dropdown" ng-class="{ active: isActive('/custom1') || isActive('/custom2')}" uib-dropdown="">
+					<a class="dropdown-toggle" id="btn-append-to-single-button" uib-dropdown-toggle="" aria-haspopup="true" aria-expanded="false">&nbsp;Live Activities&nbsp;<span class="fa fa-caret-right" aria-hidden="true"></span></a>
+					<ul class="dropdown menu dropdown-menu-right dropdown-menu" uib-dropdown-menu="" role="menu" aria-labelledby="btn-append-to-single-button">
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/catalog')}" class="{{side.showSideBarAll}}"> 
+							<a href="#catalog"><span class="{{side.labelSideBarAllClass}}">&nbsp;</span>{{side.labelSideBarAll}}</a>
+						</li>
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom1')}" class="">
+							<a href="#custom1" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Hosp1</a>
+						</li>
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom2')}" class="">
+							<a href="#custom2" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Hosp2</a>
+						</li>
+					</ul>
+				</li>
+			-->	
+				<li ng-click="isSideCollapsed = !isSideCollapsed" class="">
+					<a href="https://health.usf.edu/cpd" target="_blank"><span class="pub-navbar-top-links" style="">&nbsp;</span>USF CPD Home</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/about')}" class="ng-hide" style="">
+					<a href="#about" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>About Us</a>
+				</li>
+				<!-- ngIf: side.showSideBarMyPortal != 'ng-hide' --><li ng-if="side.showSideBarMyPortal != 'ng-hide'" ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/myPortal')}" class="">
+					<a href="#myPortal"><span class="pub-navbar-top-links" style="">&nbsp;</span><!-- ngIf: myPortal.show --><!-- ngIf: !myPortal.show --><span ng-if="!myPortal.show" class="ng-scope">Sign In</span><!-- end ngIf: !myPortal.show --></a>
+				</li><!-- end ngIf: side.showSideBarMyPortal != 'ng-hide' -->
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/featured')}" class="">
+					<a href="#featured" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Featured Activities</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/course')}" class="ng-hide">
+					<a href="#course" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Live Activities</a>
+				</li>
+				<li class="dropdown" ng-class="{ active: isActive('/custom19') || isActive('/custom20')}" uib-dropdown="">
+					<a class="dropdown-toggle" id="btn-append-to-single-button" uib-dropdown-toggle="" aria-haspopup="true" aria-expanded="false">&nbsp;Live Activities&nbsp;<span class="fa fa-caret-right" aria-hidden="true"></span></a>
+					<ul class="dropdown menu dropdown-menu-right dropdown-menu" uib-dropdown-menu="" role="menu" aria-labelledby="btn-append-to-single-button">
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom19')}" class="">
+							<a href="#custom19" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>In-Person Activities</a>
+						</li>
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom20')}" class="">
+							<a href="#custom20" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Live Webinars</a>
+						</li>
+					</ul>
+				</li>
+
+				<li class="dropdown" ng-class="{ active: isActive('/custom8') || isActive('/custom9') || isActive('/custom10')}" uib-dropdown="">
+					<a class="dropdown-toggle" id="btn-append-to-single-button" uib-dropdown-toggle="" aria-haspopup="true" aria-expanded="false">&nbsp;Online Learning&nbsp;<span class="fa fa-caret-right" aria-hidden="true"></span></a>
+					<ul class="dropdown menu dropdown-menu-right dropdown-menu" uib-dropdown-menu="" role="menu" aria-labelledby="btn-append-to-single-button">
+					<!--	<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/enduring')}" class="{{side.showSideBarEnduring}}">
+							<a href="#enduring"><span class="{{side.labelSideBarEnduringClass}}">&nbsp;</span>{{side.labelSideBarEnduring}}</a>
+						</li>
+					--><li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom21')}" class="">
+							<a href="#custom21" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>On Demand Enduring</a>
+						</li>
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom16')}" class="ng-hide" style="">
+							<a href="#custom16" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>On Demand Live</a>
+						</li>
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom17')}" class="">
+							<a href="#custom17" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Internet Searching &amp; Learning</a>
+						</li>
+					</ul>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/rss')}" class="">
+					<a href="#rss" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>RSS/Grand Rounds</a>
+				</li>
+				<li class="dropdown" ng-class="{ active: isActive('/custom1') || isActive('/custom2') || isActive('/custom3') || isActive('/custom4')}" uib-dropdown="">
+					<a class="dropdown-toggle" id="btn-append-to-single-button" uib-dropdown-toggle="" aria-haspopup="true" aria-expanded="false">&nbsp;Physician/APP Education&nbsp;<span class="fa fa-caret-right" aria-hidden="true"></span></a>
+					<ul class="dropdown menu dropdown-menu-right dropdown-menu" uib-dropdown-menu="" role="menu" aria-labelledby="btn-append-to-single-button">
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom1')}" class="">
+							<a href="#custom1" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Live Activities</a>
+						</li>
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom2')}" class="">
+							<a href="#custom2" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Online Learning</a>
+						</li>
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom3')}" class="">
+							<a href="#custom3" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>MOC</a>
+						</li>
+					<!--	<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom4')}" class="">
+							<a href="#custom4" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>{{side.labelSideBarCustom4}}</a>
+						</li>
+					-->
+					</ul>
+				</li>
+				<li class="dropdown" ng-class="{ active: isActive('/custom5') || isActive('/custom6') || isActive('/custom7')}" uib-dropdown="">
+					<a class="dropdown-toggle" id="btn-append-to-single-button" uib-dropdown-toggle="" aria-haspopup="true" aria-expanded="false">&nbsp;Nursing/APP Education&nbsp;<span class="fa fa-caret-right" aria-hidden="true"></span></a>
+					<ul class="dropdown menu dropdown-menu-right dropdown-menu" uib-dropdown-menu="" role="menu" aria-labelledby="btn-append-to-single-button">
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom5')}" class="">
+							<a href="#custom5" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Live Activities</a>
+						</li>
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom6')}" class="">
+							<a href="#custom6" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Online Learning</a>
+						</li>
+					<!--	<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom7')}" class="{{side.showSideBarCustom7}}">
+							<a href="#custom7"><span class="{{side.labelSideBarCustom7Class}}">&nbsp;</span>{{side.labelSideBarCustom7}}</a>
+						</li>
+					-->
+					</ul>
+				</li>
+				<li class="dropdown" ng-class="{ active: isActive('/custom8') || isActive('/custom9') || isActive('/custom10')}" uib-dropdown="">
+					<a class="dropdown-toggle" id="btn-append-to-single-button" uib-dropdown-toggle="" aria-haspopup="true" aria-expanded="false">&nbsp;Pharmacy Education&nbsp;<span class="fa fa-caret-right" aria-hidden="true"></span></a>
+					<ul class="dropdown menu dropdown-menu-right dropdown-menu" uib-dropdown-menu="" role="menu" aria-labelledby="btn-append-to-single-button">
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom8')}" class="">
+							<a href="#custom8" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Live Activities</a>
+						</li>
+						<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom9')}" class="">
+							<a href="#custom9" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Online Learning</a>
+						</li>
+					<!--	<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom10')}" class="{{side.showSideBarCustom10}}">
+							<a href="#custom10"><span class="{{side.labelSideBarCustom10Class}}">&nbsp;</span>{{side.labelSideBarCustom10}}</a>
+						</li>
+					-->
+					</ul>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom12')}" class="">
+					<a href="#custom12" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Allied Health Education</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/calendar')}" class="ng-hide">
+					<a href="#calendar" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Monthly Calendar</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/catalog')}" class="ng-hide"> 
+					<a href="#catalog" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>All Events</a>
+				</li>
+				
+			
+
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/archive')}" class="ng-hide">
+					<a href="#archive" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Archived Activities</a>
+				</li>
+		
+				
+				
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom11')}" class="">
+					<a href="#custom11" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Interprofessional Education (IPE)</a>
+				</li>
+				
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom13')}" class="">
+					<a href="#custom13" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Simulation Activities</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom14')}" class="">
+					<a href="#custom14" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Trauma / Critical Care Activities</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom15')}" class="">
+					<a href="#custom15" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Bioskills Activities</a>
+				</li>
+				
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/custom18')}" class="">
+					<a href="#custom18" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Exhibitor Opportunities</a>
+				</li>
+				
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-show="myRegs.show" ng-class="{ active: isActive('/myRegs')}" class="ng-hide">
+					<a href="#myRegs" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Registration History</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-show="unclaimedCredits.show" ng-class="{ active: isActive('/unclaimedCredits')}" class="ng-hide">
+					<a href="#unclaimedCredits" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Evaluate Course/Print Certificate</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-show="claimedCredits.show" ng-class="{ active: isActive('/claimedCredits') || isActive('/certificateReprint')}" class="ng-hide">
+					<a href="#claimedCredits" class="ng-binding"><span class="pub-navbar-top-links" style="">&nbsp;</span>Credit History &amp; Past Certificate</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-show="activityCheckIn.show" ng-class="{ active: isActive('/activityCheckIn')}" class="ng-hide">
+					<a href="#activityCheckIn" class="ng-binding"><span class="pub-navbar-top-links" style=""></span>&nbsp;Activity Check In</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-show="myProfile.show" ng-class="{ active: isActive('/profile')}" class="ng-hide">
+					<a href="#profile" class="ng-binding"><span class="pub-navbar-top-links" style=""></span>&nbsp;My Profile</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/transcript')}" class="ng-hide">
+					<a href="#transcript" class="ng-binding"><span class="pub-navbar-top-links" style=""></span>&nbsp;CME Transcript</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/getCertificate')}" class="ng-hide">
+					<a href="#getCertificate" class="ng-binding"><span class="pub-navbar-top-links" style=""></span>&nbsp;CME Certificate</a>
+				</li>
+				<li ng-click="isSideCollapsed = !isSideCollapsed" ng-class="{ active: isActive('/outCred')}" class="ng-hide">
+					<a href="#outsideCredits" class="ng-binding"><span class="pub-navbar-top-links" style=""></span>&nbsp;Outside Credits</a>
+				</li>
+				<!--<li ng-click="isSideCollapsed = !isSideCollapsed" class="{{side.showSideBarFeatured}}">
+					<a href="https://cmetracker.net/USF/Files/FAQ/FAQ.pdf" target="_blank"><span class="{{side.labelSideBarFeaturedClass}}">&nbsp;</span>FAQ</a>
+				</li>
+				-->
+				<!--		<li ng-class="{ active: isActive('/profile')}" ng-if="visible = show">
+				<a class="fa-icon fa fa-user" href="#profile">&nbsp;My Profile</a>
+				</li>
+				-->
+			</ul>
+		</div>
+	</div>
+	</div>
+</nav></div>
+				</div>
+				<div ng-controller="view" class="col-xs-12 col-sm-7 col-md-9 sidebar-offcanvas ng-scope">
+
+					<!-- ngView: --><div ng-view="" class="fadein ng-scope" style=""><!--<button class="btn btn-primary pull-right" ng-print print-element-id="printThisElement"><i class="fa fa-print"></i> Print to PDF</button> -->
+<div class="text-center ng-scope ng-hide" ng-show="spinner.show" style="">
+		<i class="fa fa-spinner fa-pulse fa-3x fa-fw"></i>
+		<span class="sr-only">Loading...</span>
+	</div>
+<div id="printThisElement" class="ng-scope">
+	<h2 class="text-center animated ininite bounce">Featured Activities</h2>
+	<div ng-show="contentLoaded" class="" style="">
+	<div class="form-group col-md-4 col-md-offset-8">
+		<label for="catFilter">Filter Activities</label>
+		<input class="pull-right form-control ng-pristine ng-untouched ng-valid ng-empty" id="catFilter" ng-model="catFilter" type="text" placeholder="&nbsp;Search" autofocus="" uib-tooltip-template="'Pages/toolTip/toolTipCatalog.html'" tooltip-class="pub-tooltip" tooltip-placement="bottom">
+	</div>
+	<div class="clearfix"></div>
+	<div class="visible-xs visible-sm">
+		&nbsp;
+	</div>
+	<!-- To change the sorting of the catalog, the "orderBy" parameter below needs to be changed.  The options are as follows:
+		1. To sort by Event Date and then Begin Time (default sorting), use the parameter [sortEventDate, 'newBeginTIME'].
+		2. To sort by End Date and then Begin Time, use the parameter [sortEndDate, 'newBeginTIME'].
+		3. To sort by Event Date, then Name, then Begin Time, use the parameter [sortEventDate, 'EventName', 'newBeginTIME'].
+		4. To sort by any field in the Events Table, the parameter must be the field name, and must be surrounded by single quotes.  I.E., to sort by Session Type, use parameter 'sessionType'. To sort by just Event Name, use parameter 'eventName'.
+		5. To reverse the sort of any parameter or field, add an option of ": true" to the "orderBy" argument.  I.E., to sort by Event Date and Time, but in reverse order, the orderBy would be: orderBy: sortEventDate : true
+		6. To reverse the sort of only one option in the sort, place a minus sign in front of it.  I.E., to reverse the Event Date sort, then have the Time in normal sort, use the parameter orderBy: [sortEventDate, '-newBeginTIME']: true. The minus sign in front of Time is needed to keep it in normal sort.
+		7. Example for filter "filter: {EventName: 'Podcast for Nursing Excellence and Cancer Treatment', SessionType: 'EM'}"
+		-->
+	<!-- ngRepeat: event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime'] --><div ng-repeat="event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime']" class="pub-event-block-f animated fadeInRight print-float-left col-lg-12 ng-scope" style="">
+			<div class="col-lg-3">
+				<!-- ngIf: event.showEventImagePDOX --><div class="pub-eventImage-f ng-scope" ng-if="event.showEventImagePDOX">
+					<img ng-src="https://cmetracker.net/USF/Files/EventImages/363259.jpg?nc=7:50:39 AM, 12/19/2026" alt="https://cmetracker.net/USF/Files/EventImages/363259.jpg?nc=7:50:39 AM, 12/19/2026" class="img-responsive center-block" src="https://cmetracker.net/USF/Files/EventImages/363259.jpg?nc=7:50:39 AM, 12/19/2026">
+				</div><!-- end ngIf: event.showEventImagePDOX -->
+			</div>
+			<div class="col-lg-9">
+				<!-- ngIf: event.showNoEventsFoundPDOX -->
+				<!-- ngIf: event.showEventName --><div class="pub-eventName-f  print-float-left ng-binding ng-scope" ng-if="event.showEventName">
+					<!-- ngIf: event.showEventNameLabel -->Minimally Invasive Gynecologic Surgery Course and Cadaver Lab 2027
+				</div><!-- end ngIf: event.showEventName -->
+				<hr>
+				<!-- ngIf: event.showSessionName -->
+				<!-- ngIf: event.showEventDate --><div class="pub-eventDate-f ng-binding ng-scope" ng-if="event.showEventDate">
+					<!-- ngIf: event.showEventDateLabel --><span ng-if="event.showEventDateLabel" class="ng-scope"><strong class="ng-binding">Event Date:</strong></span><!-- end ngIf: event.showEventDateLabel --> January 09, 2027 <!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEventDate -->
+				<!-- ngIf: event.showEndDate --><div class="pub-endDate-f ng-binding ng-scope" ng-if="event.showEndDate">
+					<!-- ngIf: event.showEndDateLabel --><span ng-if="event.showEndDateLabel" class="ng-scope"><strong class="ng-binding">End Date:</strong></span><!-- end ngIf: event.showEndDateLabel --> January 10, 2027<!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEndDate -->
+				<!-- ngIf: event.showDepartment -->
+				<!-- ngIf: event.showSessionType -->
+				<!-- ngIf: event.showSponsorship -->
+				<!-- ngIf: event.showTime --><div class="pub-time-f print-float-left ng-binding ng-scope" ng-if="event.showTime">
+					<!-- ngIf: event.showTimeLabel --><span ng-if="event.showTimeLabel" class="ng-scope"><strong class="ng-binding">Begin Time:</strong></span><!-- end ngIf: event.showTimeLabel --> 8:00 AM
+				</div><!-- end ngIf: event.showTime -->
+				<!-- ngIf: event.showEndTime --><div class="pub-endTime-f print-float-left ng-binding ng-scope" ng-if="event.showEndTime">
+					<!-- ngIf: event.showEndTimeLabel --><span ng-if="event.showEndTimeLabel" class="ng-scope"><strong class="ng-binding">End Time:</strong></span><!-- end ngIf: event.showEndTimeLabel --> 4:00 PM
+				</div><!-- end ngIf: event.showEndTime -->
+				<!-- ngIf: event.showEventID -->
+				<!-- ngIf: event.showEventNo -->
+				<!-- ngIf: event.showSessionID -->
+				<!-- ngIf: event.showFrequency -->
+				<!-- ngIf: event.showDay -->
+				<!-- ngIf: event.showFacility --><div class="pub-facility-f ng-binding ng-scope" ng-if="event.showFacility">
+					<!-- ngIf: event.showFacilityLabel --><span ng-if="event.showFacilityLabel" class="ng-scope"><strong class="ng-binding">Facility:</strong></span><!-- end ngIf: event.showFacilityLabel --> CAMLS
+				</div><!-- end ngIf: event.showFacility -->
+				<!-- ngIf: event.showFacCityState -->
+				<!-- ngIf: event.showFacAddress -->
+				<!-- ngIf: event.showFacAddress2 -->
+				<!-- ngIf: event.showFacAddress3 -->
+				<!-- ngIf: event.showFacCity -->
+				<!-- ngIf: event.showFacState -->
+				<!-- ngIf: event.showFacZip -->
+				<!-- ngIf: event.showFacCounty -->
+				<!-- ngIf: event.showFacCountry -->
+				<!-- ngIf: event.showFacPhone -->
+				<!-- ngIf: event.showFacFax -->
+				<!-- ngIf: event.showFacContact -->
+				<!-- ngIf: event.showFacTitle -->
+				<!-- ngIf: event.showFacEmail -->
+				<!-- ngIf: event.showFacURL --><div class="pub-facility-URL-f ng-scope" ng-if="event.showFacURL">
+					<!-- ngIf: event.showFacURLLabel --><span ng-if="event.showFacURLLabel" class="ng-scope"><strong class="ng-binding">Facility Website:</strong></span><!-- end ngIf: event.showFacURLLabel --><a href="http://www.camls-us.org" target="_blank" class="ng-binding"> http://www.camls-us.org</a>
+				</div><!-- end ngIf: event.showFacURL -->
+				
+				<!-- ngIf: event.showEvtUseP --><div class="pub-evtUseP-f ng-scope" ng-if="event.showEvtUseP">
+					<!-- ngIf: event.showEvtUsePLabel --><span ng-if="event.showEvtUsePLabel" class="ng-scope"><strong class="ng-binding">Hotel Reservation:</strong></span><!-- end ngIf: event.showEvtUsePLabel --><a href="https://camls-us.org/downtown-tampa-hotels/hyatt/" target="_blank" class="ng-binding"> https://camls-us.org/downtown-tampa-hotels/hyatt/</a>
+				</div><!-- end ngIf: event.showEvtUseP -->
+				<!-- ngIf: event.showFacUseA -->
+				<!-- ngIf: event.showFacUseB -->
+				<!-- ngIf: event.showFacUseC -->
+				<!-- ngIf: event.showFacUseD -->
+				<!-- ngIf: event.showRoom -->
+				<!-- ngIf: event.showMeal -->
+				<!-- ngIf: event.showMinAttendees -->
+				<!-- ngIf: event.showMaxAttendees -->
+				<!-- ngIf: event.showGuestDoc -->
+				<!-- ngIf: event.showGuestOther -->
+				<!-- ngIf: event.showProviderNo -->
+				<!-- ngIf: event.showCreditElig --><div class="pub-creditelig-all ng-scope" ng-if="event.showCreditElig">
+					<!-- ngIf: event.showCreditEligLabel --><span ng-if="event.showCreditEligLabel" class="ng-scope"><strong class="ng-binding">Credit Types Offered: </strong></span><!-- end ngIf: event.showCreditEligLabel --><ul><span ng-bind-html="event.CreditElig" class="ng-binding"><li><i class="pub-show-ama"></i> - 15.00</li><li>CERT OF COMPLETION - 15.00</li><li>FL Medicine - 15.00</li><li>FL Osteopathic - 15.00</li></span></ul>
+				</div><!-- end ngIf: event.showCreditElig -->
+				<!-- ngIf: event.showEvtUseA -->
+				<!-- ngIf: event.showEvtUseB -->
+				<!-- ngIf: event.showEvtUseC -->
+				<!-- ngIf: event.showEvtUseD -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseG -->
+				<!-- ngIf: event.showEvtUseH -->
+				<!-- ngIf: event.showEvtUseI -->
+				<!-- ngIf: event.showEvtUseJ -->
+				<!-- ngIf: event.showEvtUseK -->
+				<!-- ngIf: event.showEvtUseL -->
+				<!-- ngIf: event.showEvtUseM -->
+				<!-- ngIf: event.showEvtUseN -->
+				<!-- ngIf: event.showEvtUseO -->
+				<!-- ngIf: event.showEvtUseQ -->
+				<!-- ngIf: event.showEvtUseR -->
+				<!-- ngIf: event.showEvtUseS -->
+				<!-- ngIf: event.showEvtUseT -->
+				<!-- ngIf: event.showEvtUseU -->
+				<!-- ngIf: event.showEvtUseV -->
+				<!-- ngIf: event.showEvtUseW -->
+				<!-- ngIf: event.showEvtUseX -->
+				<!-- ngIf: event.showEvtUseY -->
+				<!-- ngIf: event.showEvtUseZ -->
+				<!-- ngIf: event.showLearningFormat -->
+				<!-- ngIf: event.showTargetAudience --><div class="pub-targetAudience-f ng-binding ng-scope" ng-if="event.showTargetAudience">
+					<!-- ngIf: event.showTargetAudienceLabel --><span ng-if="event.showTargetAudienceLabel" class="ng-scope"><strong class="ng-binding">Target Audience/Specialty:</strong></span><!-- end ngIf: event.showTargetAudienceLabel --> This activity is designed to meet the educational needs of Obstetricians, Gynecologists, Gynecologic Surgeons, OB/GYN residents and fellows.
+				</div><!-- end ngIf: event.showTargetAudience -->
+				<!-- ngIf: event.showSessionGrouping -->
+				<!-- ngIf: event.showEvtStatus -->
+				<!-- ngIf: event.showNotes --><div class="pub-notes-f ng-scope" ng-if="event.showNotes">
+					<!--Uses ng-bind-html to sanitize html-->
+
+					<strong class="ng-binding">Course Description:</strong>
+					<span ng-bind-html="event.Notes" class="ng-binding"><p><font color="#000000"></font></p><p><font color="#000000"></font></p><p><font color="#000000"><span style="font-size: 10.5pt;">The minimally invasive surgery course is a cadaver based, hands-on educational course for gynecologic surgeons who desire to advance their skills and knowledge in laparoscopic surgery. Participants will learn and practice surgical techniques for efficient and safe total laparoscopic hysterectomy and advanced pelvic dissection. The course will also cover laparoscopic surgical dissection, effective use of laparoscopic instrumentation, electrosurgery and prevention and repairing of incidental bladder and bowel injuries.</span><span style="font-size: 10.5pt;font-size: 10.5pt;"></span></font></p><p><span style="font-size: 10.5pt;"><font color="#000000">Upon completion of this seminar, the participants should be able to:</font></span></p><p><font color="#000000">- Accurately identify key components of pelvic anatomy essential to performing minimally invasive gynecologic surgery.</font></p><p><font color="#000000"><span style="font-size: 13.3333px;">- </span>Identify appropriate surgical techniques and instrumentation to efficiently perform laparoscopic suturing and knot tying during minimally invasive gynecologic surgery.</font></p><p></p><p><font color="#000000"><span style="font-size: 13.3333px;">- </span>Describe appropriate medical and surgical management options for patients presenting with complex, benign gynecologic conditions.</font></p><p><font color="#000000"><span style="font-size: 13.3333px;">- </span>Apply knowledge and problem-solving skills necessary for the management of complications from minimally invasive gynecologic surgeries, including the best practices in laparoscopic bladder and bowel injury repair.</font></p><p><font color="#000000"><span style="font-size: 13.3333px;">- </span>Demonstrate techniques utilized in pelvic sidewall dissection required in advanced endometriosis surgery.</font></p><p></p><p><font color="#000000">- Demonstrate effective communication skills with team members to improve overall patient care quality and safety during minimally invasive gynecologic surgeries.</font></p><p><font color="#000000"><br></font></p><p><span style="color: red;font-size: 10.5pt;">JANUARY 8, 2027 PRECONFERENCE WORKSHOP - HYSTEROSCOPY DRY LAB</span><br></p><p><span style="font-size: 10.5pt;color: #555555;"></span></p><p><font color="#000000"><span class="contentpasted0"><span style="font-size: 10.5pt;">This half day hysteroscopy course consists of high-yield, fast paced didactic lectures, followed by hands-on dry lab on office hysteroscopy, polypectomy, myomectomy, resectoscopy, tissue removal systems and fluid management.  This course is designed for gynecologic surgeons who desire to advance their skills and knowledge in hysteroscopic surgery and add office hysteroscopy to their practice.  Participants will learn the essentials of office hysteroscopy, visual biopsy, hysteroscopic polypectomy and myomectomy. The course will only focus on building diagnostic skills to add this valuable tool to your practice. In addition, the course will update you on new trends such as hysteroscopic management of retained products of conception (RPOC), avoiding blind procedures, as well as prevention and management of hysteroscopic complications.</span></span><span style="font-size: 10.5pt;"></span></font></p><p><span class="contentpasted0"><span style="font-size: 10.5pt;"><font color="#000000">Upon completion of Hysteroscopy dry lab course, the participants should be able to:</font></span></span></p><p><font color="#000000">- Describe the steps needed to build a successful office hysteroscopy practice.</font></p><p><font color="#000000">- Demonstrate appropriate techniques for hysteroscopic polypectomy, myomectomy and RPOCs</font></p><p><font color="#000000">- Describe appropriate instrumentation for use in operative hysteroscopy</font></p><p><b><font color="#0000ff"></font></b></p><p><b><font color="#0000ff"><b><span style="font-size: 18.0pt;">Click link below to be added to waitlist</span></b><span style="font-size: 18.0pt;"></span></font></b></p><p></p><p><b><span style="font-size: 18.0pt;"><a href="https://usf.az1.qualtrics.com/jfe/form/SV_0Uj5R8QDT98ycPY">https://usf.az1.qualtrics.com/jfe/form/SV_0Uj5R8QDT98ycPY</a></span></b></p><p></p><p><br></p><p></p><p></p><p></p></span>
+				</div><!-- end ngIf: event.showNotes -->
+				<!-- ngIf: event.showCoordinator -->
+				<!-- ngIf: event.showCourseDirector -->
+				<!-- ngIf: event.showRegTime -->
+				<!-- ngIf: event.showNumReg -->
+				<!-- ngIf: event.showEventDateRange -->
+				<!-- ngIf: event.showTopic -->
+				<!-- ngIf: event.showEvtObjectives -->
+				<!-- ngIf: event.showFees --><div class="pub-fees-f ng-scope" ng-if="event.showFees">
+					<strong>Fees: </strong><!-- ngIf: event.showFeesLabel --><ul><!-- ngIf: event | contains : event.Fees --><span ng-bind-html="event.Fees" ng-if="event | contains : event.Fees" class="ng-binding ng-scope"><li class="pub-fees">Physician - Main Course: $2,999.00</li></span><!-- end ngIf: event | contains : event.Fees --></ul>
+				</div><!-- end ngIf: event.showFees -->
+				<!-- ngIf: event.showRegLimitPDOX -->
+				<!-- ngIf: event.showAlreadyRegisteredPDOX -->
+				<hr>
+				<div class="btn-toolbar">
+					<!-- ngIf: event.showNotSignedInCatalogPDOX -->
+					<!-- ngIf: event.showBtnWebRegister -->
+					<!-- ngIf: event.showBtnWebBrochure --><a ng-if="event.showBtnWebBrochure" class="btn btn-primary help-block ng-binding ng-scope" ng-href="https://cmetracker.net/USF/Files/Brochures/363259.pdf" href="https://cmetracker.net/USF/Files/Brochures/363259.pdf">Course Info/Brochure&nbsp;<i class="fa-icon fa fa-file-pdf-o"></i></a><!-- end ngIf: event.showBtnWebBrochure -->
+					<!-- ngIf: event.showBtnMoreInfo --><a ng-if="event.showBtnMoreInfo" class="btn btn-primary help-block ng-binding ng-scope" ng-click="$shareDataService.addData(event); moreInfo()" href="#moreInfo">Social Media&nbsp;<i class="fa-icon fa fa-info"></i></a><!-- end ngIf: event.showBtnMoreInfo -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink1 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink2 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink3 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink4 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLinkBrochure -->
+					<!-- ngIf: event.showAddToCalendar --><div class="btn-group help-block ng-scope" ng-if="event.showAddToCalendar">
+						<addtocalendar start-date="20270109T080000" end-date="20270110T160000" title="Minimally Invasive Gynecologic Surgery Course and Cadaver Lab 2027" location="CAMLS" btn-text="Add to Calendar" hover-text="Add appointment to your personal calendar." class="ng-isolate-scope"><div class="atc-btn-group btn btn-primary " ng-class="{
+ active: addtocalendar.isOpen
+ }" title="Add appointment to your personal calendar." click-outside="addtocalendar.toggleMenu(false)">
+ 
+ <span type="button" ng-class="{
+ 'btn btn-primary dropdown-toggle': addtocalendar.useBootstrap
+ }" ng-click="addtocalendar.toggleMenu(true)" data-toggle="dropdown" class="ng-binding">
+ Add to Calendar
+ <span class="caret" ng-hide="addtocalendar.hideCaret"></span>
+ </span>
+
+ <ul ng-show="addtocalendar.isOpen" ng-class="{
+ 'dropdown-menu': addtocalendar.useBootstrap,
+ 'atc-dropdown': !addtocalendar.useBootstrap
+ }" class="ng-hide atc-dropdown">
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ iCalendar
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="https://www.google.com/calendar/render?action=TEMPLATE&amp;text=Minimally%20Invasive%20Gynecologic%20Surgery%20Course%20and%20Cadaver%20Lab%202027&amp;dates=20270109T080000/20270110T160000&amp;details=&amp;location=CAMLS" target="_blank">
+ Google Calendar
+ </a>
+ </li>
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ Outlook
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="http://calendar.yahoo.com/?v=60&amp;view=d&amp;type=20&amp;TITLE=Minimally%20Invasive%20Gynecologic%20Surgery%20Course%20and%20Cadaver%20Lab%202027&amp;ST=20270109T080000&amp;DUR=3200&amp;DESC=&amp;in_loc=CAMLS" target="_blank">
+ Yahoo! Calendar
+ </a>
+ </li>
+ </ul>
+</div></addtocalendar>
+					</div><!-- end ngIf: event.showAddToCalendar -->
+				</div>
+				<div class="clearBoth"></div>
+			</div>
+		</div><!-- end ngRepeat: event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime'] --><div ng-repeat="event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime']" class="pub-event-block-f animated fadeInRight print-float-left col-lg-12 ng-scope">
+			<div class="col-lg-3">
+				<!-- ngIf: event.showEventImagePDOX --><div class="pub-eventImage-f ng-scope" ng-if="event.showEventImagePDOX">
+					<img ng-src="https://cmetracker.net/USF/Files/EventImages/365687.jpg?nc=7:50:39 AM, 12/19/2026" alt="https://cmetracker.net/USF/Files/EventImages/365687.jpg?nc=7:50:39 AM, 12/19/2026" class="img-responsive center-block" src="https://cmetracker.net/USF/Files/EventImages/365687.jpg?nc=7:50:39 AM, 12/19/2026">
+				</div><!-- end ngIf: event.showEventImagePDOX -->
+			</div>
+			<div class="col-lg-9">
+				<!-- ngIf: event.showNoEventsFoundPDOX -->
+				<!-- ngIf: event.showEventName --><div class="pub-eventName-f  print-float-left ng-binding ng-scope" ng-if="event.showEventName">
+					<!-- ngIf: event.showEventNameLabel -->2027 Symposium Update in Allergy and Immunology
+				</div><!-- end ngIf: event.showEventName -->
+				<hr>
+				<!-- ngIf: event.showSessionName -->
+				<!-- ngIf: event.showEventDate --><div class="pub-eventDate-f ng-binding ng-scope" ng-if="event.showEventDate">
+					<!-- ngIf: event.showEventDateLabel --><span ng-if="event.showEventDateLabel" class="ng-scope"><strong class="ng-binding">Event Date:</strong></span><!-- end ngIf: event.showEventDateLabel --> January 15, 2027 <!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEventDate -->
+				<!-- ngIf: event.showEndDate --><div class="pub-endDate-f ng-binding ng-scope" ng-if="event.showEndDate">
+					<!-- ngIf: event.showEndDateLabel --><span ng-if="event.showEndDateLabel" class="ng-scope"><strong class="ng-binding">End Date:</strong></span><!-- end ngIf: event.showEndDateLabel --> January 16, 2027<!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEndDate -->
+				<!-- ngIf: event.showDepartment -->
+				<!-- ngIf: event.showSessionType -->
+				<!-- ngIf: event.showSponsorship -->
+				<!-- ngIf: event.showTime --><div class="pub-time-f print-float-left ng-binding ng-scope" ng-if="event.showTime">
+					<!-- ngIf: event.showTimeLabel --><span ng-if="event.showTimeLabel" class="ng-scope"><strong class="ng-binding">Begin Time:</strong></span><!-- end ngIf: event.showTimeLabel --> 6:30 AM
+				</div><!-- end ngIf: event.showTime -->
+				<!-- ngIf: event.showEndTime --><div class="pub-endTime-f print-float-left ng-binding ng-scope" ng-if="event.showEndTime">
+					<!-- ngIf: event.showEndTimeLabel --><span ng-if="event.showEndTimeLabel" class="ng-scope"><strong class="ng-binding">End Time:</strong></span><!-- end ngIf: event.showEndTimeLabel --> 5:00 PM
+				</div><!-- end ngIf: event.showEndTime -->
+				<!-- ngIf: event.showEventID -->
+				<!-- ngIf: event.showEventNo -->
+				<!-- ngIf: event.showSessionID -->
+				<!-- ngIf: event.showFrequency -->
+				<!-- ngIf: event.showDay -->
+				<!-- ngIf: event.showFacility --><div class="pub-facility-f ng-binding ng-scope" ng-if="event.showFacility">
+					<!-- ngIf: event.showFacilityLabel --><span ng-if="event.showFacilityLabel" class="ng-scope"><strong class="ng-binding">Facility:</strong></span><!-- end ngIf: event.showFacilityLabel --> University of South Florida CAMLS
+				</div><!-- end ngIf: event.showFacility -->
+				<!-- ngIf: event.showFacCityState -->
+				<!-- ngIf: event.showFacAddress -->
+				<!-- ngIf: event.showFacAddress2 -->
+				<!-- ngIf: event.showFacAddress3 -->
+				<!-- ngIf: event.showFacCity -->
+				<!-- ngIf: event.showFacState -->
+				<!-- ngIf: event.showFacZip -->
+				<!-- ngIf: event.showFacCounty -->
+				<!-- ngIf: event.showFacCountry -->
+				<!-- ngIf: event.showFacPhone -->
+				<!-- ngIf: event.showFacFax -->
+				<!-- ngIf: event.showFacContact -->
+				<!-- ngIf: event.showFacTitle -->
+				<!-- ngIf: event.showFacEmail -->
+				<!-- ngIf: event.showFacURL --><div class="pub-facility-URL-f ng-scope" ng-if="event.showFacURL">
+					<!-- ngIf: event.showFacURLLabel --><span ng-if="event.showFacURLLabel" class="ng-scope"><strong class="ng-binding">Facility Website:</strong></span><!-- end ngIf: event.showFacURLLabel --><a href="https://camls-us.org/" target="_blank" class="ng-binding"> https://camls-us.org/</a>
+				</div><!-- end ngIf: event.showFacURL -->
+				
+				<!-- ngIf: event.showEvtUseP -->
+				<!-- ngIf: event.showFacUseA -->
+				<!-- ngIf: event.showFacUseB -->
+				<!-- ngIf: event.showFacUseC -->
+				<!-- ngIf: event.showFacUseD -->
+				<!-- ngIf: event.showRoom -->
+				<!-- ngIf: event.showMeal -->
+				<!-- ngIf: event.showMinAttendees -->
+				<!-- ngIf: event.showMaxAttendees -->
+				<!-- ngIf: event.showGuestDoc -->
+				<!-- ngIf: event.showGuestOther -->
+				<!-- ngIf: event.showProviderNo -->
+				<!-- ngIf: event.showCreditElig --><div class="pub-creditelig-all ng-scope" ng-if="event.showCreditElig">
+					<!-- ngIf: event.showCreditEligLabel --><span ng-if="event.showCreditEligLabel" class="ng-scope"><strong class="ng-binding">Credit Types Offered: </strong></span><!-- end ngIf: event.showCreditEligLabel --><ul><span ng-bind-html="event.CreditElig" class="ng-binding"><li>AAFP - 12.50</li><li>ABIM MOC - 12.50</li><li>ABP MOC - 12.50</li><li><i class="pub-show-ama"></i> - 12.50</li><li>CERT OF COMPLETION - 12.50</li><li>FL Medicine - 12.50</li><li>FL Nursing - 12.50</li><li>FL Osteopathic - 12.50</li><li>FL Pharm - 12.50</li></span></ul>
+				</div><!-- end ngIf: event.showCreditElig -->
+				<!-- ngIf: event.showEvtUseA -->
+				<!-- ngIf: event.showEvtUseB -->
+				<!-- ngIf: event.showEvtUseC -->
+				<!-- ngIf: event.showEvtUseD -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseG -->
+				<!-- ngIf: event.showEvtUseH -->
+				<!-- ngIf: event.showEvtUseI -->
+				<!-- ngIf: event.showEvtUseJ -->
+				<!-- ngIf: event.showEvtUseK -->
+				<!-- ngIf: event.showEvtUseL -->
+				<!-- ngIf: event.showEvtUseM -->
+				<!-- ngIf: event.showEvtUseN -->
+				<!-- ngIf: event.showEvtUseO -->
+				<!-- ngIf: event.showEvtUseQ -->
+				<!-- ngIf: event.showEvtUseR -->
+				<!-- ngIf: event.showEvtUseS -->
+				<!-- ngIf: event.showEvtUseT -->
+				<!-- ngIf: event.showEvtUseU -->
+				<!-- ngIf: event.showEvtUseV -->
+				<!-- ngIf: event.showEvtUseW -->
+				<!-- ngIf: event.showEvtUseX -->
+				<!-- ngIf: event.showEvtUseY -->
+				<!-- ngIf: event.showEvtUseZ -->
+				<!-- ngIf: event.showLearningFormat -->
+				<!-- ngIf: event.showTargetAudience --><div class="pub-targetAudience-f ng-binding ng-scope" ng-if="event.showTargetAudience">
+					<!-- ngIf: event.showTargetAudienceLabel --><span ng-if="event.showTargetAudienceLabel" class="ng-scope"><strong class="ng-binding">Target Audience/Specialty:</strong></span><!-- end ngIf: event.showTargetAudienceLabel --> This activity is designed to meet the educational needs of Internal Medicine, Pediatric, Family Medicine, Emergency Medicine, Otolaryngology, and Allergy and Immunology physicians, fellows, residents, and medical students. The target audience also include
+				</div><!-- end ngIf: event.showTargetAudience -->
+				<!-- ngIf: event.showSessionGrouping -->
+				<!-- ngIf: event.showEvtStatus -->
+				<!-- ngIf: event.showNotes --><div class="pub-notes-f ng-scope" ng-if="event.showNotes">
+					<!--Uses ng-bind-html to sanitize html-->
+
+					<strong class="ng-binding">Course Description:</strong>
+					<span ng-bind-html="event.Notes" class="ng-binding"><div><font color="#ff0000"><br></font></div><p><font color="#ff0000">Symposium</font></p><p><font color="#000000">The Symposium will focus on the latest breakthroughs and recommendations in allergy and immunology. Topics include airway smooth muscle structure and function; immune response, food allergies, testing and challenges; pathogenesis and treatment of severe asthma; and asthma and obesity,  biological markers, and osteoporosis. There will also be a breakout rhinoscopy skills lab available on the first day of the symposium.</font></p><p><font color="#000000">The 2027 Symposium Update in Allergy and Immunology &amp; Rhinoscopy Hands-On Workshop is a state of-the-art conference covering a variety of topics related to allergic and immunologic diseases. Some of these include airway diseases, urticaria, food allergies, nasal polyposis, dermatologic conditions, rhinoscopy, immunodeficiency, as well as anaphylaxis and other atopic disorders. Clinicians and other healthcare professionals will learn practical approaches to issues related to allergic and immunologic diseases seen in both specialty and primary care clinics. The rhinoscopy skills portion of the symposium is limited in number of attendees so that each participant can have a comprehensive hands-on experience. The Adult and Pediatric USF Divisions of Allergy and Immunology look forward to your participation.</font></p><p></p><p><b>Learning Objectives:</b></p><p>As a result of participating in this activity, participants should be able to:</p><p>- Explain the role of rhinoscopy and modern approaches to the diagnosis and management of upper airway disorders, including chronic rhinosinusitis, laryngopharyngeal reflux, and sleep-related breathing disorders.</p><p>- Review the differential diagnosis, phenotypes, and contemporary management of chronic cough, occupational asthma, obesity associated asthma, and eosinophilic COPD.</p><p>- Discuss emerging concepts and future directions in asthma care, including precision medicine approaches and advances in allergen immunotherapy.</p><p>- Identify the diagnosis and management of drug allergy, mold allergy, chronic urticaria, anaphylaxis, and conditions that mimic allergic disease.</p><p>- Describe current and emerging approaches to allergen immunotherapy, including novel administration strategies and international perspectives.</p><p>- Recognize the clinical manifestations, diagnosis, and treatment of eosinophilic esophagitis, mast cell disorders, and food-related adverse reactions.</p><p>- Describe the relationship between atopy and immunodeficiency and evaluate the diagnosis and management of primary immunodeficiency and autoinflammatory disorders.</p><p>- Differentiate atopic dermatitis from other inflammatory skin disorders and review current therapeutic approaches for atopic dermatitis. </p><p>- Summarize advances in the evaluation and management of complex allergic and immunologic diseases across the respiratory, gastrointestinal, cutaneous, and immune systems.</p><p><br></p><p></p><p></p><p><font color="#ff0000">Rhinoscopy Workshop</font></p><p><font color="#000000">The Rhinoscopy Workshop will consist of a didactic lecture,  cadaveric lab,  and rhinoscopy simulation using live standardized patients. This workshop is for physicians only and is limited to 20 participants. After this activity the physician should be able to perform diagnostic examination of the upper airway with a flexible rhinoscope. This workshop will take place on the first day of the symposium,  Friday,  January 15,  2027 from 8:30am to 12:00pm and will be held concurrently during the time of the first plenary sessions of the symposium. Separate registration is required for this event.</font></p><p><br></p></span>
+				</div><!-- end ngIf: event.showNotes -->
+				<!-- ngIf: event.showCoordinator -->
+				<!-- ngIf: event.showCourseDirector -->
+				<!-- ngIf: event.showRegTime -->
+				<!-- ngIf: event.showNumReg -->
+				<!-- ngIf: event.showEventDateRange -->
+				<!-- ngIf: event.showTopic -->
+				<!-- ngIf: event.showEvtObjectives -->
+				<!-- ngIf: event.showFees --><div class="pub-fees-f ng-scope" ng-if="event.showFees">
+					<strong>Fees: </strong><!-- ngIf: event.showFeesLabel --><ul><!-- ngIf: event | contains : event.Fees --><span ng-bind-html="event.Fees" ng-if="event | contains : event.Fees" class="ng-binding ng-scope"><li class="pub-fees">Physicians, Conference and Workshop: $600.00</li><li class="pub-fees">Physicians, Workshop Only: $400.00</li><li class="pub-fees">Physicians, Conference Only: $400.00</li><li class="pub-fees">PA and APRN, Conference Only: $300.00</li><li class="pub-fees">Pharmacist, Conference Only: $300.00</li><li class="pub-fees">Nurses, Conference Only: $100.00</li><li class="pub-fees">Pharma Liasion and Othr Industry: $400.00</li><li class="pub-fees">Other Allied Health Staff: $25.00</li><li class="pub-fees">Residents and Fellows, Conference Only: $0.00</li><li class="pub-fees">Medical Student, Conference Only: $0.00</li><li class="pub-fees">Other USF Staff, Conference Only: $0.00</li></span><!-- end ngIf: event | contains : event.Fees --></ul>
+				</div><!-- end ngIf: event.showFees -->
+				<!-- ngIf: event.showRegLimitPDOX -->
+				<!-- ngIf: event.showAlreadyRegisteredPDOX -->
+				<hr>
+				<div class="btn-toolbar">
+					<!-- ngIf: event.showNotSignedInCatalogPDOX --><a ng-if="event.showNotSignedInCatalogPDOX" class="pub-regLimit-all btn btn-primary help-block " ng-click="openLogin(); $shareDataService.addData(event)">Sign In</a><!-- end ngIf: event.showNotSignedInCatalogPDOX -->
+					<!-- ngIf: event.showBtnWebRegister -->
+					<!-- ngIf: event.showBtnWebBrochure --><a ng-if="event.showBtnWebBrochure" class="btn btn-primary help-block ng-binding ng-scope" ng-href="https://cmetracker.net/USF/Files/Brochures/365687.pdf" href="https://cmetracker.net/USF/Files/Brochures/365687.pdf">Course Info/Brochure&nbsp;<i class="fa-icon fa fa-file-pdf-o"></i></a><!-- end ngIf: event.showBtnWebBrochure -->
+					<!-- ngIf: event.showBtnMoreInfo --><a ng-if="event.showBtnMoreInfo" class="btn btn-primary help-block ng-binding ng-scope" ng-click="$shareDataService.addData(event); moreInfo()" href="#moreInfo">Social Media&nbsp;<i class="fa-icon fa fa-info"></i></a><!-- end ngIf: event.showBtnMoreInfo -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink1 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink2 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink3 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink4 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLinkBrochure -->
+					<!-- ngIf: event.showAddToCalendar --><div class="btn-group help-block ng-scope" ng-if="event.showAddToCalendar">
+						<addtocalendar start-date="20270115T063000" end-date="20270116T170000" title="2027 Symposium Update in Allergy and Immunology" location="University of South Florida CAMLS" btn-text="Add to Calendar" hover-text="Add appointment to your personal calendar." class="ng-isolate-scope"><div class="atc-btn-group btn btn-primary " ng-class="{
+ active: addtocalendar.isOpen
+ }" title="Add appointment to your personal calendar." click-outside="addtocalendar.toggleMenu(false)">
+ 
+ <span type="button" ng-class="{
+ 'btn btn-primary dropdown-toggle': addtocalendar.useBootstrap
+ }" ng-click="addtocalendar.toggleMenu(true)" data-toggle="dropdown" class="ng-binding">
+ Add to Calendar
+ <span class="caret" ng-hide="addtocalendar.hideCaret"></span>
+ </span>
+
+ <ul ng-show="addtocalendar.isOpen" ng-class="{
+ 'dropdown-menu': addtocalendar.useBootstrap,
+ 'atc-dropdown': !addtocalendar.useBootstrap
+ }" class="ng-hide atc-dropdown">
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ iCalendar
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="https://www.google.com/calendar/render?action=TEMPLATE&amp;text=2027%20Symposium%20Update%20in%20Allergy%20and%20Immunology&amp;dates=20270115T063000/20270116T170000&amp;details=&amp;location=University%20of%20South%20Florida%20CAMLS" target="_blank">
+ Google Calendar
+ </a>
+ </li>
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ Outlook
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="http://calendar.yahoo.com/?v=60&amp;view=d&amp;type=20&amp;TITLE=2027%20Symposium%20Update%20in%20Allergy%20and%20Immunology&amp;ST=20270115T063000&amp;DUR=3430&amp;DESC=&amp;in_loc=University%20of%20South%20Florida%20CAMLS" target="_blank">
+ Yahoo! Calendar
+ </a>
+ </li>
+ </ul>
+</div></addtocalendar>
+					</div><!-- end ngIf: event.showAddToCalendar -->
+				</div>
+				<div class="clearBoth"></div>
+			</div>
+		</div><!-- end ngRepeat: event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime'] --><div ng-repeat="event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime']" class="pub-event-block-f animated fadeInRight print-float-left col-lg-12 ng-scope">
+			<div class="col-lg-3">
+				<!-- ngIf: event.showEventImagePDOX --><div class="pub-eventImage-f ng-scope" ng-if="event.showEventImagePDOX">
+					<img ng-src="https://cmetracker.net/USF/Files/EventImages/365803.jpg?nc=7:50:40 AM, 12/19/2026" alt="https://cmetracker.net/USF/Files/EventImages/365803.jpg?nc=7:50:40 AM, 12/19/2026" class="img-responsive center-block" src="https://cmetracker.net/USF/Files/EventImages/365803.jpg?nc=7:50:40 AM, 12/19/2026">
+				</div><!-- end ngIf: event.showEventImagePDOX -->
+			</div>
+			<div class="col-lg-9">
+				<!-- ngIf: event.showNoEventsFoundPDOX -->
+				<!-- ngIf: event.showEventName --><div class="pub-eventName-f  print-float-left ng-binding ng-scope" ng-if="event.showEventName">
+					<!-- ngIf: event.showEventNameLabel -->Advanced Trauma Life Support Hybrid
+				</div><!-- end ngIf: event.showEventName -->
+				<hr>
+				<!-- ngIf: event.showSessionName -->
+				<!-- ngIf: event.showEventDate --><div class="pub-eventDate-f ng-binding ng-scope" ng-if="event.showEventDate">
+					<!-- ngIf: event.showEventDateLabel --><span ng-if="event.showEventDateLabel" class="ng-scope"><strong class="ng-binding">Event Date:</strong></span><!-- end ngIf: event.showEventDateLabel --> March 06, 2027 <!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEventDate -->
+				<!-- ngIf: event.showEndDate --><div class="pub-endDate-f ng-binding ng-scope" ng-if="event.showEndDate">
+					<!-- ngIf: event.showEndDateLabel --><span ng-if="event.showEndDateLabel" class="ng-scope"><strong class="ng-binding">End Date:</strong></span><!-- end ngIf: event.showEndDateLabel --> March 07, 2027<!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEndDate -->
+				<!-- ngIf: event.showDepartment -->
+				<!-- ngIf: event.showSessionType -->
+				<!-- ngIf: event.showSponsorship -->
+				<!-- ngIf: event.showTime --><div class="pub-time-f print-float-left ng-binding ng-scope" ng-if="event.showTime">
+					<!-- ngIf: event.showTimeLabel --><span ng-if="event.showTimeLabel" class="ng-scope"><strong class="ng-binding">Begin Time:</strong></span><!-- end ngIf: event.showTimeLabel --> 7:30 AM
+				</div><!-- end ngIf: event.showTime -->
+				<!-- ngIf: event.showEndTime --><div class="pub-endTime-f print-float-left ng-binding ng-scope" ng-if="event.showEndTime">
+					<!-- ngIf: event.showEndTimeLabel --><span ng-if="event.showEndTimeLabel" class="ng-scope"><strong class="ng-binding">End Time:</strong></span><!-- end ngIf: event.showEndTimeLabel --> 5:00 PM
+				</div><!-- end ngIf: event.showEndTime -->
+				<!-- ngIf: event.showEventID -->
+				<!-- ngIf: event.showEventNo -->
+				<!-- ngIf: event.showSessionID -->
+				<!-- ngIf: event.showFrequency -->
+				<!-- ngIf: event.showDay -->
+				<!-- ngIf: event.showFacility --><div class="pub-facility-f ng-binding ng-scope" ng-if="event.showFacility">
+					<!-- ngIf: event.showFacilityLabel --><span ng-if="event.showFacilityLabel" class="ng-scope"><strong class="ng-binding">Facility:</strong></span><!-- end ngIf: event.showFacilityLabel --> CAMLS
+				</div><!-- end ngIf: event.showFacility -->
+				<!-- ngIf: event.showFacCityState -->
+				<!-- ngIf: event.showFacAddress -->
+				<!-- ngIf: event.showFacAddress2 -->
+				<!-- ngIf: event.showFacAddress3 -->
+				<!-- ngIf: event.showFacCity -->
+				<!-- ngIf: event.showFacState -->
+				<!-- ngIf: event.showFacZip -->
+				<!-- ngIf: event.showFacCounty -->
+				<!-- ngIf: event.showFacCountry -->
+				<!-- ngIf: event.showFacPhone -->
+				<!-- ngIf: event.showFacFax -->
+				<!-- ngIf: event.showFacContact -->
+				<!-- ngIf: event.showFacTitle -->
+				<!-- ngIf: event.showFacEmail -->
+				<!-- ngIf: event.showFacURL --><div class="pub-facility-URL-f ng-scope" ng-if="event.showFacURL">
+					<!-- ngIf: event.showFacURLLabel --><span ng-if="event.showFacURLLabel" class="ng-scope"><strong class="ng-binding">Facility Website:</strong></span><!-- end ngIf: event.showFacURLLabel --><a href="http://www.camls-us.org" target="_blank" class="ng-binding"> http://www.camls-us.org</a>
+				</div><!-- end ngIf: event.showFacURL -->
+				
+				<!-- ngIf: event.showEvtUseP -->
+				<!-- ngIf: event.showFacUseA -->
+				<!-- ngIf: event.showFacUseB -->
+				<!-- ngIf: event.showFacUseC -->
+				<!-- ngIf: event.showFacUseD -->
+				<!-- ngIf: event.showRoom -->
+				<!-- ngIf: event.showMeal -->
+				<!-- ngIf: event.showMinAttendees -->
+				<!-- ngIf: event.showMaxAttendees -->
+				<!-- ngIf: event.showGuestDoc -->
+				<!-- ngIf: event.showGuestOther -->
+				<!-- ngIf: event.showProviderNo -->
+				<!-- ngIf: event.showCreditElig --><div class="pub-creditelig-all ng-scope" ng-if="event.showCreditElig">
+					<!-- ngIf: event.showCreditEligLabel --><span ng-if="event.showCreditEligLabel" class="ng-scope"><strong class="ng-binding">Credit Types Offered: </strong></span><!-- end ngIf: event.showCreditEligLabel --><ul><span ng-bind-html="event.CreditElig" class="ng-binding"><li>CERT OF COMPLETION - 21.25</li></span></ul>
+				</div><!-- end ngIf: event.showCreditElig -->
+				<!-- ngIf: event.showEvtUseA -->
+				<!-- ngIf: event.showEvtUseB -->
+				<!-- ngIf: event.showEvtUseC -->
+				<!-- ngIf: event.showEvtUseD -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseG -->
+				<!-- ngIf: event.showEvtUseH -->
+				<!-- ngIf: event.showEvtUseI -->
+				<!-- ngIf: event.showEvtUseJ -->
+				<!-- ngIf: event.showEvtUseK -->
+				<!-- ngIf: event.showEvtUseL -->
+				<!-- ngIf: event.showEvtUseM -->
+				<!-- ngIf: event.showEvtUseN -->
+				<!-- ngIf: event.showEvtUseO -->
+				<!-- ngIf: event.showEvtUseQ -->
+				<!-- ngIf: event.showEvtUseR -->
+				<!-- ngIf: event.showEvtUseS -->
+				<!-- ngIf: event.showEvtUseT -->
+				<!-- ngIf: event.showEvtUseU -->
+				<!-- ngIf: event.showEvtUseV -->
+				<!-- ngIf: event.showEvtUseW -->
+				<!-- ngIf: event.showEvtUseX -->
+				<!-- ngIf: event.showEvtUseY -->
+				<!-- ngIf: event.showEvtUseZ -->
+				<!-- ngIf: event.showLearningFormat -->
+				<!-- ngIf: event.showTargetAudience --><div class="pub-targetAudience-f ng-binding ng-scope" ng-if="event.showTargetAudience">
+					<!-- ngIf: event.showTargetAudienceLabel --><span ng-if="event.showTargetAudienceLabel" class="ng-scope"><strong class="ng-binding">Target Audience/Specialty:</strong></span><!-- end ngIf: event.showTargetAudienceLabel --> Emergency physicians, trauma and general surgeons, fellows, residents, APRNs, PAs who work in an emergent role, Anesthesiologists and CRNAs.
+				</div><!-- end ngIf: event.showTargetAudience -->
+				<!-- ngIf: event.showSessionGrouping -->
+				<!-- ngIf: event.showEvtStatus -->
+				<!-- ngIf: event.showNotes --><div class="pub-notes-f ng-scope" ng-if="event.showNotes">
+					<!--Uses ng-bind-html to sanitize html-->
+
+					<strong class="ng-binding">Course Description:</strong>
+					<span ng-bind-html="event.Notes" class="ng-binding"><p style="font-size: 14px;">The ATLS course provides the essential information and skills for clinicians to identify and treat life-threatening and potentially life-threatening injuries under the extreme intellectual and emotional pressures associated with the care of these patients. The ATLS Course is applicable to clinicians in a variety of situations.</p><div style="font-size: 14px;"><b><br></b></div><div style="font-size: 14px;"><b>Learning Objectives: </b>As a result of participating in this activity, the physician, ARNP or PA will be able to:<br></div><p class="MsoNoSpacing" style="font-size: 14px;"><span style="font-size: 10pt;"></span></p><ul style="font-size: 14px;"><li>Practice the concepts and principles of initial assessment through the primary and secondary patient surveys.</li><li><span style="font-size: 10pt;">Establish management priorities in a simulated trauma situation.</span></li><li>Initiate primary and secondary management necessary for the emergency management of acute life-threatening conditions in a simulated patient.</li><li>Apply the key principles of effective team function and communication in a simulated trauma scenario.</li><li>Practice primary and secondary initial assessment surveys of a patient with simulated injuries.</li><li>Perform control of simulated life-threatening external hemorrhage.</li><li>Evaluate and manage airway patency and initiate assisted ventilation in a simulated trauma patient.</li><li>Demonstrate the procedure of surgical/incisional airway.</li><li>Identify clinical and radiographic signs of thoracic injuries.</li><li>Describe the steps for a needle or finger thoracostomy and chest tube insertion for pleural decompression in a simulated scenario.</li><li>Assess and treat a simulated patient in shock with recognition of life-threatening hemorrhage.</li><li>Perform intraosseous access in a simulated patient.</li><li>Apply an external pelvic compression device for hemorrhage due to pelvic fracture in a simulated trauma patient.</li><li>Evaluate the abdomen for hemorrhage with either peritoneal lavage or ultrasound (FAST).</li><li>Evaluate and treat a simulated patient with brain injury, including use of the Glasgow Coma Scale score.</li><li>Demonstrate protection of the spinal cord and radiographic and clinical evaluation of spine injuries in a simulated trauma scenario.</li><li>Perform musculoskeletal trauma assessment and management in a simulated scenario.</li></ul><div style="font-size: 14px;"><br><br><b>ATLS Course Director - Luis E. Llerena, MD, FACS, MAMSE, CHSE-A<br></b><i>Professor of Surgery, Morsani College of Medicine, USF Health, Tampa, FL<br>Medical Director, Center for Advanced Medical Learning and Simulation (CAMLS), Tampa, FL</i></div><p style="font-size: 14px;"><br style="font-size: 14px;"><br></p><!--EndFragment--><p><br></p><p><br></p></span>
+				</div><!-- end ngIf: event.showNotes -->
+				<!-- ngIf: event.showCoordinator -->
+				<!-- ngIf: event.showCourseDirector -->
+				<!-- ngIf: event.showRegTime -->
+				<!-- ngIf: event.showNumReg -->
+				<!-- ngIf: event.showEventDateRange -->
+				<!-- ngIf: event.showTopic -->
+				<!-- ngIf: event.showEvtObjectives -->
+				<!-- ngIf: event.showFees --><div class="pub-fees-f ng-scope" ng-if="event.showFees">
+					<strong>Fees: </strong><!-- ngIf: event.showFeesLabel --><ul><!-- ngIf: event | contains : event.Fees --><span ng-bind-html="event.Fees" ng-if="event | contains : event.Fees" class="ng-binding ng-scope"><li class="pub-fees">FL Licensed Medical Professionals: $1,200.00</li><li class="pub-fees">Medical Professionals outside of FL: $1,900.00</li></span><!-- end ngIf: event | contains : event.Fees --></ul>
+				</div><!-- end ngIf: event.showFees -->
+				<!-- ngIf: event.showRegLimitPDOX -->
+				<!-- ngIf: event.showAlreadyRegisteredPDOX -->
+				<hr>
+				<div class="btn-toolbar">
+					<!-- ngIf: event.showNotSignedInCatalogPDOX --><a ng-if="event.showNotSignedInCatalogPDOX" class="pub-regLimit-all btn btn-primary help-block " ng-click="openLogin(); $shareDataService.addData(event)">Sign In</a><!-- end ngIf: event.showNotSignedInCatalogPDOX -->
+					<!-- ngIf: event.showBtnWebRegister -->
+					<!-- ngIf: event.showBtnWebBrochure --><a ng-if="event.showBtnWebBrochure" class="btn btn-primary help-block ng-binding ng-scope" ng-href="https://cmetracker.net/USF/Files/Brochures/365803.pdf" href="https://cmetracker.net/USF/Files/Brochures/365803.pdf">Course Info/Brochure&nbsp;<i class="fa-icon fa fa-file-pdf-o"></i></a><!-- end ngIf: event.showBtnWebBrochure -->
+					<!-- ngIf: event.showBtnMoreInfo --><a ng-if="event.showBtnMoreInfo" class="btn btn-primary help-block ng-binding ng-scope" ng-click="$shareDataService.addData(event); moreInfo()" href="#moreInfo">Social Media&nbsp;<i class="fa-icon fa fa-info"></i></a><!-- end ngIf: event.showBtnMoreInfo -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink1 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink2 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink3 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink4 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLinkBrochure -->
+					<!-- ngIf: event.showAddToCalendar --><div class="btn-group help-block ng-scope" ng-if="event.showAddToCalendar">
+						<addtocalendar start-date="20270306T073000" end-date="20270307T170000" title="Advanced Trauma Life Support Hybrid" location="CAMLS" btn-text="Add to Calendar" hover-text="Add appointment to your personal calendar." class="ng-isolate-scope"><div class="atc-btn-group btn btn-primary " ng-class="{
+ active: addtocalendar.isOpen
+ }" title="Add appointment to your personal calendar." click-outside="addtocalendar.toggleMenu(false)">
+ 
+ <span type="button" ng-class="{
+ 'btn btn-primary dropdown-toggle': addtocalendar.useBootstrap
+ }" ng-click="addtocalendar.toggleMenu(true)" data-toggle="dropdown" class="ng-binding">
+ Add to Calendar
+ <span class="caret" ng-hide="addtocalendar.hideCaret"></span>
+ </span>
+
+ <ul ng-show="addtocalendar.isOpen" ng-class="{
+ 'dropdown-menu': addtocalendar.useBootstrap,
+ 'atc-dropdown': !addtocalendar.useBootstrap
+ }" class="ng-hide atc-dropdown">
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ iCalendar
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="https://www.google.com/calendar/render?action=TEMPLATE&amp;text=Advanced%20Trauma%20Life%20Support%20Hybrid&amp;dates=20270306T073000/20270307T170000&amp;details=&amp;location=CAMLS" target="_blank">
+ Google Calendar
+ </a>
+ </li>
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ Outlook
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="http://calendar.yahoo.com/?v=60&amp;view=d&amp;type=20&amp;TITLE=Advanced%20Trauma%20Life%20Support%20Hybrid&amp;ST=20270306T073000&amp;DUR=3330&amp;DESC=&amp;in_loc=CAMLS" target="_blank">
+ Yahoo! Calendar
+ </a>
+ </li>
+ </ul>
+</div></addtocalendar>
+					</div><!-- end ngIf: event.showAddToCalendar -->
+				</div>
+				<div class="clearBoth"></div>
+			</div>
+		</div><!-- end ngRepeat: event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime'] --><div ng-repeat="event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime']" class="pub-event-block-f animated fadeInRight print-float-left col-lg-12 ng-scope">
+			<div class="col-lg-3">
+				<!-- ngIf: event.showEventImagePDOX --><div class="pub-eventImage-f ng-scope" ng-if="event.showEventImagePDOX">
+					<img ng-src="https://cmetracker.net/USF/Files/EventImages/365841.jpg?nc=7:50:40 AM, 12/19/2026" alt="https://cmetracker.net/USF/Files/EventImages/365841.jpg?nc=7:50:40 AM, 12/19/2026" class="img-responsive center-block" src="https://cmetracker.net/USF/Files/EventImages/365841.jpg?nc=7:50:40 AM, 12/19/2026">
+				</div><!-- end ngIf: event.showEventImagePDOX -->
+			</div>
+			<div class="col-lg-9">
+				<!-- ngIf: event.showNoEventsFoundPDOX -->
+				<!-- ngIf: event.showEventName --><div class="pub-eventName-f  print-float-left ng-binding ng-scope" ng-if="event.showEventName">
+					<!-- ngIf: event.showEventNameLabel -->Advanced Surgical Skills for Exposure in Trauma
+				</div><!-- end ngIf: event.showEventName -->
+				<hr>
+				<!-- ngIf: event.showSessionName -->
+				<!-- ngIf: event.showEventDate --><div class="pub-eventDate-f ng-binding ng-scope" ng-if="event.showEventDate">
+					<!-- ngIf: event.showEventDateLabel --><span ng-if="event.showEventDateLabel" class="ng-scope"><strong class="ng-binding">Event Date:</strong></span><!-- end ngIf: event.showEventDateLabel --> April 12, 2027 <!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEventDate -->
+				<!-- ngIf: event.showEndDate --><div class="pub-endDate-f ng-binding ng-scope" ng-if="event.showEndDate">
+					<!-- ngIf: event.showEndDateLabel --><span ng-if="event.showEndDateLabel" class="ng-scope"><strong class="ng-binding">End Date:</strong></span><!-- end ngIf: event.showEndDateLabel --> April 12, 2027<!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEndDate -->
+				<!-- ngIf: event.showDepartment -->
+				<!-- ngIf: event.showSessionType -->
+				<!-- ngIf: event.showSponsorship -->
+				<!-- ngIf: event.showTime --><div class="pub-time-f print-float-left ng-binding ng-scope" ng-if="event.showTime">
+					<!-- ngIf: event.showTimeLabel --><span ng-if="event.showTimeLabel" class="ng-scope"><strong class="ng-binding">Begin Time:</strong></span><!-- end ngIf: event.showTimeLabel --> 7:00 AM
+				</div><!-- end ngIf: event.showTime -->
+				<!-- ngIf: event.showEndTime --><div class="pub-endTime-f print-float-left ng-binding ng-scope" ng-if="event.showEndTime">
+					<!-- ngIf: event.showEndTimeLabel --><span ng-if="event.showEndTimeLabel" class="ng-scope"><strong class="ng-binding">End Time:</strong></span><!-- end ngIf: event.showEndTimeLabel --> 5:00 PM
+				</div><!-- end ngIf: event.showEndTime -->
+				<!-- ngIf: event.showEventID -->
+				<!-- ngIf: event.showEventNo -->
+				<!-- ngIf: event.showSessionID -->
+				<!-- ngIf: event.showFrequency -->
+				<!-- ngIf: event.showDay -->
+				<!-- ngIf: event.showFacility --><div class="pub-facility-f ng-binding ng-scope" ng-if="event.showFacility">
+					<!-- ngIf: event.showFacilityLabel --><span ng-if="event.showFacilityLabel" class="ng-scope"><strong class="ng-binding">Facility:</strong></span><!-- end ngIf: event.showFacilityLabel --> CAMLS
+				</div><!-- end ngIf: event.showFacility -->
+				<!-- ngIf: event.showFacCityState -->
+				<!-- ngIf: event.showFacAddress -->
+				<!-- ngIf: event.showFacAddress2 -->
+				<!-- ngIf: event.showFacAddress3 -->
+				<!-- ngIf: event.showFacCity -->
+				<!-- ngIf: event.showFacState -->
+				<!-- ngIf: event.showFacZip -->
+				<!-- ngIf: event.showFacCounty -->
+				<!-- ngIf: event.showFacCountry -->
+				<!-- ngIf: event.showFacPhone -->
+				<!-- ngIf: event.showFacFax -->
+				<!-- ngIf: event.showFacContact -->
+				<!-- ngIf: event.showFacTitle -->
+				<!-- ngIf: event.showFacEmail -->
+				<!-- ngIf: event.showFacURL --><div class="pub-facility-URL-f ng-scope" ng-if="event.showFacURL">
+					<!-- ngIf: event.showFacURLLabel --><span ng-if="event.showFacURLLabel" class="ng-scope"><strong class="ng-binding">Facility Website:</strong></span><!-- end ngIf: event.showFacURLLabel --><a href="http://www.camls-us.org" target="_blank" class="ng-binding"> http://www.camls-us.org</a>
+				</div><!-- end ngIf: event.showFacURL -->
+				
+				<!-- ngIf: event.showEvtUseP -->
+				<!-- ngIf: event.showFacUseA -->
+				<!-- ngIf: event.showFacUseB -->
+				<!-- ngIf: event.showFacUseC -->
+				<!-- ngIf: event.showFacUseD -->
+				<!-- ngIf: event.showRoom -->
+				<!-- ngIf: event.showMeal -->
+				<!-- ngIf: event.showMinAttendees -->
+				<!-- ngIf: event.showMaxAttendees -->
+				<!-- ngIf: event.showGuestDoc -->
+				<!-- ngIf: event.showGuestOther -->
+				<!-- ngIf: event.showProviderNo -->
+				<!-- ngIf: event.showCreditElig --><div class="pub-creditelig-all ng-scope" ng-if="event.showCreditElig">
+					<!-- ngIf: event.showCreditEligLabel --><span ng-if="event.showCreditEligLabel" class="ng-scope"><strong class="ng-binding">Credit Types Offered: </strong></span><!-- end ngIf: event.showCreditEligLabel --><ul><span ng-bind-html="event.CreditElig" class="ng-binding"><li>CERT OF COMPLETION - 5.00</li></span></ul>
+				</div><!-- end ngIf: event.showCreditElig -->
+				<!-- ngIf: event.showEvtUseA -->
+				<!-- ngIf: event.showEvtUseB -->
+				<!-- ngIf: event.showEvtUseC -->
+				<!-- ngIf: event.showEvtUseD -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseG -->
+				<!-- ngIf: event.showEvtUseH -->
+				<!-- ngIf: event.showEvtUseI -->
+				<!-- ngIf: event.showEvtUseJ -->
+				<!-- ngIf: event.showEvtUseK -->
+				<!-- ngIf: event.showEvtUseL -->
+				<!-- ngIf: event.showEvtUseM -->
+				<!-- ngIf: event.showEvtUseN -->
+				<!-- ngIf: event.showEvtUseO -->
+				<!-- ngIf: event.showEvtUseQ -->
+				<!-- ngIf: event.showEvtUseR -->
+				<!-- ngIf: event.showEvtUseS -->
+				<!-- ngIf: event.showEvtUseT -->
+				<!-- ngIf: event.showEvtUseU -->
+				<!-- ngIf: event.showEvtUseV -->
+				<!-- ngIf: event.showEvtUseW -->
+				<!-- ngIf: event.showEvtUseX -->
+				<!-- ngIf: event.showEvtUseY -->
+				<!-- ngIf: event.showEvtUseZ -->
+				<!-- ngIf: event.showLearningFormat -->
+				<!-- ngIf: event.showTargetAudience --><div class="pub-targetAudience-f ng-binding ng-scope" ng-if="event.showTargetAudience">
+					<!-- ngIf: event.showTargetAudienceLabel --><span ng-if="event.showTargetAudienceLabel" class="ng-scope"><strong class="ng-binding">Target Audience/Specialty:</strong></span><!-- end ngIf: event.showTargetAudienceLabel --> Mid-level and senior surgical residents, trauma and acute care surgical fellows, or any surgeon who wishes to undertake a review of this anatomy.
+				</div><!-- end ngIf: event.showTargetAudience -->
+				<!-- ngIf: event.showSessionGrouping -->
+				<!-- ngIf: event.showEvtStatus -->
+				<!-- ngIf: event.showNotes -->
+				<!-- ngIf: event.showCoordinator -->
+				<!-- ngIf: event.showCourseDirector -->
+				<!-- ngIf: event.showRegTime -->
+				<!-- ngIf: event.showNumReg -->
+				<!-- ngIf: event.showEventDateRange -->
+				<!-- ngIf: event.showTopic -->
+				<!-- ngIf: event.showEvtObjectives -->
+				<!-- ngIf: event.showFees --><div class="pub-fees-f ng-scope" ng-if="event.showFees">
+					<strong>Fees: </strong><!-- ngIf: event.showFeesLabel --><ul><!-- ngIf: event | contains : event.Fees --><span ng-bind-html="event.Fees" ng-if="event | contains : event.Fees" class="ng-binding ng-scope"><li class="pub-fees">Fee: $2,500.00</li></span><!-- end ngIf: event | contains : event.Fees --></ul>
+				</div><!-- end ngIf: event.showFees -->
+				<!-- ngIf: event.showRegLimitPDOX -->
+				<!-- ngIf: event.showAlreadyRegisteredPDOX -->
+				<hr>
+				<div class="btn-toolbar">
+					<!-- ngIf: event.showNotSignedInCatalogPDOX --><a ng-if="event.showNotSignedInCatalogPDOX" class="pub-regLimit-all btn btn-primary help-block " ng-click="openLogin(); $shareDataService.addData(event)">Sign In</a><!-- end ngIf: event.showNotSignedInCatalogPDOX -->
+					<!-- ngIf: event.showBtnWebRegister -->
+					<!-- ngIf: event.showBtnWebBrochure --><a ng-if="event.showBtnWebBrochure" class="btn btn-primary help-block ng-binding ng-scope" ng-href="https://cmetracker.net/USF/Files/Brochures/365841.pdf" href="https://cmetracker.net/USF/Files/Brochures/365841.pdf">Course Info/Brochure&nbsp;<i class="fa-icon fa fa-file-pdf-o"></i></a><!-- end ngIf: event.showBtnWebBrochure -->
+					<!-- ngIf: event.showBtnMoreInfo --><a ng-if="event.showBtnMoreInfo" class="btn btn-primary help-block ng-binding ng-scope" ng-click="$shareDataService.addData(event); moreInfo()" href="#moreInfo">Social Media&nbsp;<i class="fa-icon fa fa-info"></i></a><!-- end ngIf: event.showBtnMoreInfo -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink1 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink2 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink3 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink4 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLinkBrochure -->
+					<!-- ngIf: event.showAddToCalendar --><div class="btn-group help-block ng-scope" ng-if="event.showAddToCalendar">
+						<addtocalendar start-date="20270412T070000" end-date="20270412T170000" title="Advanced Surgical Skills for Exposure in Trauma" location="CAMLS" btn-text="Add to Calendar" hover-text="Add appointment to your personal calendar." class="ng-isolate-scope"><div class="atc-btn-group btn btn-primary " ng-class="{
+ active: addtocalendar.isOpen
+ }" title="Add appointment to your personal calendar." click-outside="addtocalendar.toggleMenu(false)">
+ 
+ <span type="button" ng-class="{
+ 'btn btn-primary dropdown-toggle': addtocalendar.useBootstrap
+ }" ng-click="addtocalendar.toggleMenu(true)" data-toggle="dropdown" class="ng-binding">
+ Add to Calendar
+ <span class="caret" ng-hide="addtocalendar.hideCaret"></span>
+ </span>
+
+ <ul ng-show="addtocalendar.isOpen" ng-class="{
+ 'dropdown-menu': addtocalendar.useBootstrap,
+ 'atc-dropdown': !addtocalendar.useBootstrap
+ }" class="ng-hide atc-dropdown">
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ iCalendar
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="https://www.google.com/calendar/render?action=TEMPLATE&amp;text=Advanced%20Surgical%20Skills%20for%20Exposure%20in%20Trauma&amp;dates=20270412T070000/20270412T170000&amp;details=&amp;location=CAMLS" target="_blank">
+ Google Calendar
+ </a>
+ </li>
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ Outlook
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="http://calendar.yahoo.com/?v=60&amp;view=d&amp;type=20&amp;TITLE=Advanced%20Surgical%20Skills%20for%20Exposure%20in%20Trauma&amp;ST=20270412T070000&amp;DUR=1000&amp;DESC=&amp;in_loc=CAMLS" target="_blank">
+ Yahoo! Calendar
+ </a>
+ </li>
+ </ul>
+</div></addtocalendar>
+					</div><!-- end ngIf: event.showAddToCalendar -->
+				</div>
+				<div class="clearBoth"></div>
+			</div>
+		</div><!-- end ngRepeat: event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime'] --><div ng-repeat="event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime']" class="pub-event-block-f animated fadeInRight print-float-left col-lg-12 ng-scope">
+			<div class="col-lg-3">
+				<!-- ngIf: event.showEventImagePDOX --><div class="pub-eventImage-f ng-scope" ng-if="event.showEventImagePDOX">
+					<img ng-src="https://cmetracker.net/USF/Files/EventImages/365805.jpg?nc=7:50:40 AM, 12/19/2026" alt="https://cmetracker.net/USF/Files/EventImages/365805.jpg?nc=7:50:40 AM, 12/19/2026" class="img-responsive center-block" src="https://cmetracker.net/USF/Files/EventImages/365805.jpg?nc=7:50:40 AM, 12/19/2026">
+				</div><!-- end ngIf: event.showEventImagePDOX -->
+			</div>
+			<div class="col-lg-9">
+				<!-- ngIf: event.showNoEventsFoundPDOX -->
+				<!-- ngIf: event.showEventName --><div class="pub-eventName-f  print-float-left ng-binding ng-scope" ng-if="event.showEventName">
+					<!-- ngIf: event.showEventNameLabel -->Advanced Trauma Life Support Recert - AM
+				</div><!-- end ngIf: event.showEventName -->
+				<hr>
+				<!-- ngIf: event.showSessionName -->
+				<!-- ngIf: event.showEventDate --><div class="pub-eventDate-f ng-binding ng-scope" ng-if="event.showEventDate">
+					<!-- ngIf: event.showEventDateLabel --><span ng-if="event.showEventDateLabel" class="ng-scope"><strong class="ng-binding">Event Date:</strong></span><!-- end ngIf: event.showEventDateLabel --> May 08, 2027 <!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEventDate -->
+				<!-- ngIf: event.showEndDate --><div class="pub-endDate-f ng-binding ng-scope" ng-if="event.showEndDate">
+					<!-- ngIf: event.showEndDateLabel --><span ng-if="event.showEndDateLabel" class="ng-scope"><strong class="ng-binding">End Date:</strong></span><!-- end ngIf: event.showEndDateLabel --> May 08, 2027<!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEndDate -->
+				<!-- ngIf: event.showDepartment -->
+				<!-- ngIf: event.showSessionType -->
+				<!-- ngIf: event.showSponsorship -->
+				<!-- ngIf: event.showTime --><div class="pub-time-f print-float-left ng-binding ng-scope" ng-if="event.showTime">
+					<!-- ngIf: event.showTimeLabel --><span ng-if="event.showTimeLabel" class="ng-scope"><strong class="ng-binding">Begin Time:</strong></span><!-- end ngIf: event.showTimeLabel --> 7:30 AM
+				</div><!-- end ngIf: event.showTime -->
+				<!-- ngIf: event.showEndTime --><div class="pub-endTime-f print-float-left ng-binding ng-scope" ng-if="event.showEndTime">
+					<!-- ngIf: event.showEndTimeLabel --><span ng-if="event.showEndTimeLabel" class="ng-scope"><strong class="ng-binding">End Time:</strong></span><!-- end ngIf: event.showEndTimeLabel --> 12:00 PM
+				</div><!-- end ngIf: event.showEndTime -->
+				<!-- ngIf: event.showEventID -->
+				<!-- ngIf: event.showEventNo -->
+				<!-- ngIf: event.showSessionID -->
+				<!-- ngIf: event.showFrequency -->
+				<!-- ngIf: event.showDay -->
+				<!-- ngIf: event.showFacility --><div class="pub-facility-f ng-binding ng-scope" ng-if="event.showFacility">
+					<!-- ngIf: event.showFacilityLabel --><span ng-if="event.showFacilityLabel" class="ng-scope"><strong class="ng-binding">Facility:</strong></span><!-- end ngIf: event.showFacilityLabel --> CAMLS
+				</div><!-- end ngIf: event.showFacility -->
+				<!-- ngIf: event.showFacCityState -->
+				<!-- ngIf: event.showFacAddress -->
+				<!-- ngIf: event.showFacAddress2 -->
+				<!-- ngIf: event.showFacAddress3 -->
+				<!-- ngIf: event.showFacCity -->
+				<!-- ngIf: event.showFacState -->
+				<!-- ngIf: event.showFacZip -->
+				<!-- ngIf: event.showFacCounty -->
+				<!-- ngIf: event.showFacCountry -->
+				<!-- ngIf: event.showFacPhone -->
+				<!-- ngIf: event.showFacFax -->
+				<!-- ngIf: event.showFacContact -->
+				<!-- ngIf: event.showFacTitle -->
+				<!-- ngIf: event.showFacEmail -->
+				<!-- ngIf: event.showFacURL --><div class="pub-facility-URL-f ng-scope" ng-if="event.showFacURL">
+					<!-- ngIf: event.showFacURLLabel --><span ng-if="event.showFacURLLabel" class="ng-scope"><strong class="ng-binding">Facility Website:</strong></span><!-- end ngIf: event.showFacURLLabel --><a href="http://www.camls-us.org" target="_blank" class="ng-binding"> http://www.camls-us.org</a>
+				</div><!-- end ngIf: event.showFacURL -->
+				
+				<!-- ngIf: event.showEvtUseP -->
+				<!-- ngIf: event.showFacUseA -->
+				<!-- ngIf: event.showFacUseB -->
+				<!-- ngIf: event.showFacUseC -->
+				<!-- ngIf: event.showFacUseD -->
+				<!-- ngIf: event.showRoom -->
+				<!-- ngIf: event.showMeal -->
+				<!-- ngIf: event.showMinAttendees -->
+				<!-- ngIf: event.showMaxAttendees -->
+				<!-- ngIf: event.showGuestDoc -->
+				<!-- ngIf: event.showGuestOther -->
+				<!-- ngIf: event.showProviderNo -->
+				<!-- ngIf: event.showCreditElig --><div class="pub-creditelig-all ng-scope" ng-if="event.showCreditElig">
+					<!-- ngIf: event.showCreditEligLabel --><span ng-if="event.showCreditEligLabel" class="ng-scope"><strong class="ng-binding">Credit Types Offered: </strong></span><!-- end ngIf: event.showCreditEligLabel --><ul><span ng-bind-html="event.CreditElig" class="ng-binding"><li>CERT OF COMPLETION - 5.00</li></span></ul>
+				</div><!-- end ngIf: event.showCreditElig -->
+				<!-- ngIf: event.showEvtUseA -->
+				<!-- ngIf: event.showEvtUseB -->
+				<!-- ngIf: event.showEvtUseC -->
+				<!-- ngIf: event.showEvtUseD -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseG -->
+				<!-- ngIf: event.showEvtUseH -->
+				<!-- ngIf: event.showEvtUseI -->
+				<!-- ngIf: event.showEvtUseJ -->
+				<!-- ngIf: event.showEvtUseK -->
+				<!-- ngIf: event.showEvtUseL -->
+				<!-- ngIf: event.showEvtUseM -->
+				<!-- ngIf: event.showEvtUseN -->
+				<!-- ngIf: event.showEvtUseO -->
+				<!-- ngIf: event.showEvtUseQ -->
+				<!-- ngIf: event.showEvtUseR -->
+				<!-- ngIf: event.showEvtUseS -->
+				<!-- ngIf: event.showEvtUseT -->
+				<!-- ngIf: event.showEvtUseU -->
+				<!-- ngIf: event.showEvtUseV -->
+				<!-- ngIf: event.showEvtUseW -->
+				<!-- ngIf: event.showEvtUseX -->
+				<!-- ngIf: event.showEvtUseY -->
+				<!-- ngIf: event.showEvtUseZ -->
+				<!-- ngIf: event.showLearningFormat -->
+				<!-- ngIf: event.showTargetAudience --><div class="pub-targetAudience-f ng-binding ng-scope" ng-if="event.showTargetAudience">
+					<!-- ngIf: event.showTargetAudienceLabel --><span ng-if="event.showTargetAudienceLabel" class="ng-scope"><strong class="ng-binding">Target Audience/Specialty:</strong></span><!-- end ngIf: event.showTargetAudienceLabel --> Emergency physicians, trauma and general surgeons, fellows, residents, APRNs, PAs who work in an emergent role, Anesthesiologists and CRNAs.
+				</div><!-- end ngIf: event.showTargetAudience -->
+				<!-- ngIf: event.showSessionGrouping -->
+				<!-- ngIf: event.showEvtStatus -->
+				<!-- ngIf: event.showNotes --><div class="pub-notes-f ng-scope" ng-if="event.showNotes">
+					<!--Uses ng-bind-html to sanitize html-->
+
+					<strong class="ng-binding">Course Description:</strong>
+					<span ng-bind-html="event.Notes" class="ng-binding"><p style="font-size: 14px;">The ATLS course provides the essential information and skills for clinicians to identify and treat life-threatening and potentially life-threatening injuries under the extreme intellectual and emotional pressures associated with the care of these patients. The ATLS Course is applicable to clinicians in a variety of situations.</p><div style="font-size: 14px;"><b><br></b></div><div style="font-size: 14px;"><b>Learning Objectives: </b>As a result of participating in this activity, the physician, ARNP or PA will be able to:<br></div><p class="MsoNoSpacing"><span style="font-size: 10pt;"></span></p><ul><li>Practice the concepts and principles of initial assessment through the primary and secondary patient surveys.</li><li><span style="font-size: 10pt;">Establish management priorities in a simulated trauma situation.</span></li><li>Initiate primary and secondary management necessary for the emergency management of acute life-threatening conditions in a simulated patient.</li><li>Apply the key principles of effective team function and communication in a simulated trauma scenario.</li><li>Practice primary and secondary initial assessment surveys of a patient with simulated injuries.</li><li>Perform control of simulated life-threatening external hemorrhage.</li><li>Evaluate and manage airway patency and initiate assisted ventilation in a simulated trauma patient.</li><li>Demonstrate the procedure of surgical/incisional airway.</li><li>Identify clinical and radiographic signs of thoracic injuries.</li><li>Describe the steps for a needle or finger thoracostomy and chest tube insertion for pleural decompression in a simulated scenario.</li><li>Assess and treat a simulated patient in shock with recognition of life-threatening hemorrhage.</li><li>Perform intraosseous access in a simulated patient.</li><li>Apply an external pelvic compression device for hemorrhage due to pelvic fracture in a simulated trauma patient.</li><li>Evaluate the abdomen for hemorrhage with either peritoneal lavage or ultrasound (FAST).</li><li>Evaluate and treat a simulated patient with brain injury, including use of the Glasgow Coma Scale score.</li><li>Demonstrate protection of the spinal cord and radiographic and clinical evaluation of spine injuries in a simulated trauma scenario.</li><li>Perform musculoskeletal trauma assessment and management in a simulated scenario.</li></ul><div style="font-size: 14px;"><br><br><b>ATLS Course Director - Luis E. Llerena, MD, FACS, MAMSE, CHSE-A<br></b><i>Professor of Surgery, Morsani College of Medicine, USF Health, Tampa, FL<br>Medical Director, Center for Advanced Medical Learning and Simulation (CAMLS), Tampa, FL</i></div><p><br style="font-size: 14px;"><br></p><p><font color="#ff0000"><b>Please contact redacted@example.invalid with a copy of your ATLS card or to share your ATLS expiration date<br style="font-size: 14px;"></b></font><br></p><p><br style="font-size: 14px;"><!--EndFragment--><br></p><p><br></p></span>
+				</div><!-- end ngIf: event.showNotes -->
+				<!-- ngIf: event.showCoordinator -->
+				<!-- ngIf: event.showCourseDirector -->
+				<!-- ngIf: event.showRegTime -->
+				<!-- ngIf: event.showNumReg -->
+				<!-- ngIf: event.showEventDateRange -->
+				<!-- ngIf: event.showTopic -->
+				<!-- ngIf: event.showEvtObjectives -->
+				<!-- ngIf: event.showFees --><div class="pub-fees-f ng-scope" ng-if="event.showFees">
+					<strong>Fees: </strong><!-- ngIf: event.showFeesLabel --><ul><!-- ngIf: event | contains : event.Fees --><span ng-bind-html="event.Fees" ng-if="event | contains : event.Fees" class="ng-binding ng-scope"><li class="pub-fees">FL Licensed Medical Professionals: $1,200.00</li><li class="pub-fees">Medical Professionals outside of FL: $1,900.00</li></span><!-- end ngIf: event | contains : event.Fees --></ul>
+				</div><!-- end ngIf: event.showFees -->
+				<!-- ngIf: event.showRegLimitPDOX -->
+				<!-- ngIf: event.showAlreadyRegisteredPDOX -->
+				<hr>
+				<div class="btn-toolbar">
+					<!-- ngIf: event.showNotSignedInCatalogPDOX --><a ng-if="event.showNotSignedInCatalogPDOX" class="pub-regLimit-all btn btn-primary help-block " ng-click="openLogin(); $shareDataService.addData(event)">Sign In</a><!-- end ngIf: event.showNotSignedInCatalogPDOX -->
+					<!-- ngIf: event.showBtnWebRegister -->
+					<!-- ngIf: event.showBtnWebBrochure --><a ng-if="event.showBtnWebBrochure" class="btn btn-primary help-block ng-binding ng-scope" ng-href="https://cmetracker.net/USF/Files/Brochures/365805.pdf" href="https://cmetracker.net/USF/Files/Brochures/365805.pdf">Course Info/Brochure&nbsp;<i class="fa-icon fa fa-file-pdf-o"></i></a><!-- end ngIf: event.showBtnWebBrochure -->
+					<!-- ngIf: event.showBtnMoreInfo --><a ng-if="event.showBtnMoreInfo" class="btn btn-primary help-block ng-binding ng-scope" ng-click="$shareDataService.addData(event); moreInfo()" href="#moreInfo">Social Media&nbsp;<i class="fa-icon fa fa-info"></i></a><!-- end ngIf: event.showBtnMoreInfo -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink1 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink2 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink3 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink4 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLinkBrochure -->
+					<!-- ngIf: event.showAddToCalendar --><div class="btn-group help-block ng-scope" ng-if="event.showAddToCalendar">
+						<addtocalendar start-date="20270508T073000" end-date="20270508T120000" title="Advanced Trauma Life Support Recert - AM" location="CAMLS" btn-text="Add to Calendar" hover-text="Add appointment to your personal calendar." class="ng-isolate-scope"><div class="atc-btn-group btn btn-primary " ng-class="{
+ active: addtocalendar.isOpen
+ }" title="Add appointment to your personal calendar." click-outside="addtocalendar.toggleMenu(false)">
+ 
+ <span type="button" ng-class="{
+ 'btn btn-primary dropdown-toggle': addtocalendar.useBootstrap
+ }" ng-click="addtocalendar.toggleMenu(true)" data-toggle="dropdown" class="ng-binding">
+ Add to Calendar
+ <span class="caret" ng-hide="addtocalendar.hideCaret"></span>
+ </span>
+
+ <ul ng-show="addtocalendar.isOpen" ng-class="{
+ 'dropdown-menu': addtocalendar.useBootstrap,
+ 'atc-dropdown': !addtocalendar.useBootstrap
+ }" class="ng-hide atc-dropdown">
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ iCalendar
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="https://www.google.com/calendar/render?action=TEMPLATE&amp;text=Advanced%20Trauma%20Life%20Support%20Recert%20-%20AM&amp;dates=20270508T073000/20270508T120000&amp;details=&amp;location=CAMLS" target="_blank">
+ Google Calendar
+ </a>
+ </li>
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ Outlook
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="http://calendar.yahoo.com/?v=60&amp;view=d&amp;type=20&amp;TITLE=Advanced%20Trauma%20Life%20Support%20Recert%20-%20AM&amp;ST=20270508T073000&amp;DUR=430&amp;DESC=&amp;in_loc=CAMLS" target="_blank">
+ Yahoo! Calendar
+ </a>
+ </li>
+ </ul>
+</div></addtocalendar>
+					</div><!-- end ngIf: event.showAddToCalendar -->
+				</div>
+				<div class="clearBoth"></div>
+			</div>
+		</div><!-- end ngRepeat: event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime'] --><div ng-repeat="event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime']" class="pub-event-block-f animated fadeInRight print-float-left col-lg-12 ng-scope">
+			<div class="col-lg-3">
+				<!-- ngIf: event.showEventImagePDOX --><div class="pub-eventImage-f ng-scope" ng-if="event.showEventImagePDOX">
+					<img ng-src="https://cmetracker.net/USF/Files/EventImages/365842.jpg?nc=7:50:40 AM, 12/19/2026" alt="https://cmetracker.net/USF/Files/EventImages/365842.jpg?nc=7:50:40 AM, 12/19/2026" class="img-responsive center-block" src="https://cmetracker.net/USF/Files/EventImages/365842.jpg?nc=7:50:40 AM, 12/19/2026">
+				</div><!-- end ngIf: event.showEventImagePDOX -->
+			</div>
+			<div class="col-lg-9">
+				<!-- ngIf: event.showNoEventsFoundPDOX -->
+				<!-- ngIf: event.showEventName --><div class="pub-eventName-f  print-float-left ng-binding ng-scope" ng-if="event.showEventName">
+					<!-- ngIf: event.showEventNameLabel -->Advanced Surgical Skills for Exposure in Trauma
+				</div><!-- end ngIf: event.showEventName -->
+				<hr>
+				<!-- ngIf: event.showSessionName -->
+				<!-- ngIf: event.showEventDate --><div class="pub-eventDate-f ng-binding ng-scope" ng-if="event.showEventDate">
+					<!-- ngIf: event.showEventDateLabel --><span ng-if="event.showEventDateLabel" class="ng-scope"><strong class="ng-binding">Event Date:</strong></span><!-- end ngIf: event.showEventDateLabel --> October 25, 2027 <!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEventDate -->
+				<!-- ngIf: event.showEndDate --><div class="pub-endDate-f ng-binding ng-scope" ng-if="event.showEndDate">
+					<!-- ngIf: event.showEndDateLabel --><span ng-if="event.showEndDateLabel" class="ng-scope"><strong class="ng-binding">End Date:</strong></span><!-- end ngIf: event.showEndDateLabel --> October 25, 2027<!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEndDate -->
+				<!-- ngIf: event.showDepartment -->
+				<!-- ngIf: event.showSessionType -->
+				<!-- ngIf: event.showSponsorship -->
+				<!-- ngIf: event.showTime --><div class="pub-time-f print-float-left ng-binding ng-scope" ng-if="event.showTime">
+					<!-- ngIf: event.showTimeLabel --><span ng-if="event.showTimeLabel" class="ng-scope"><strong class="ng-binding">Begin Time:</strong></span><!-- end ngIf: event.showTimeLabel --> 7:00 AM
+				</div><!-- end ngIf: event.showTime -->
+				<!-- ngIf: event.showEndTime --><div class="pub-endTime-f print-float-left ng-binding ng-scope" ng-if="event.showEndTime">
+					<!-- ngIf: event.showEndTimeLabel --><span ng-if="event.showEndTimeLabel" class="ng-scope"><strong class="ng-binding">End Time:</strong></span><!-- end ngIf: event.showEndTimeLabel --> 5:00 PM
+				</div><!-- end ngIf: event.showEndTime -->
+				<!-- ngIf: event.showEventID -->
+				<!-- ngIf: event.showEventNo -->
+				<!-- ngIf: event.showSessionID -->
+				<!-- ngIf: event.showFrequency -->
+				<!-- ngIf: event.showDay -->
+				<!-- ngIf: event.showFacility --><div class="pub-facility-f ng-binding ng-scope" ng-if="event.showFacility">
+					<!-- ngIf: event.showFacilityLabel --><span ng-if="event.showFacilityLabel" class="ng-scope"><strong class="ng-binding">Facility:</strong></span><!-- end ngIf: event.showFacilityLabel --> CAMLS
+				</div><!-- end ngIf: event.showFacility -->
+				<!-- ngIf: event.showFacCityState -->
+				<!-- ngIf: event.showFacAddress -->
+				<!-- ngIf: event.showFacAddress2 -->
+				<!-- ngIf: event.showFacAddress3 -->
+				<!-- ngIf: event.showFacCity -->
+				<!-- ngIf: event.showFacState -->
+				<!-- ngIf: event.showFacZip -->
+				<!-- ngIf: event.showFacCounty -->
+				<!-- ngIf: event.showFacCountry -->
+				<!-- ngIf: event.showFacPhone -->
+				<!-- ngIf: event.showFacFax -->
+				<!-- ngIf: event.showFacContact -->
+				<!-- ngIf: event.showFacTitle -->
+				<!-- ngIf: event.showFacEmail -->
+				<!-- ngIf: event.showFacURL --><div class="pub-facility-URL-f ng-scope" ng-if="event.showFacURL">
+					<!-- ngIf: event.showFacURLLabel --><span ng-if="event.showFacURLLabel" class="ng-scope"><strong class="ng-binding">Facility Website:</strong></span><!-- end ngIf: event.showFacURLLabel --><a href="http://www.camls-us.org" target="_blank" class="ng-binding"> http://www.camls-us.org</a>
+				</div><!-- end ngIf: event.showFacURL -->
+				
+				<!-- ngIf: event.showEvtUseP -->
+				<!-- ngIf: event.showFacUseA -->
+				<!-- ngIf: event.showFacUseB -->
+				<!-- ngIf: event.showFacUseC -->
+				<!-- ngIf: event.showFacUseD -->
+				<!-- ngIf: event.showRoom -->
+				<!-- ngIf: event.showMeal -->
+				<!-- ngIf: event.showMinAttendees -->
+				<!-- ngIf: event.showMaxAttendees -->
+				<!-- ngIf: event.showGuestDoc -->
+				<!-- ngIf: event.showGuestOther -->
+				<!-- ngIf: event.showProviderNo -->
+				<!-- ngIf: event.showCreditElig --><div class="pub-creditelig-all ng-scope" ng-if="event.showCreditElig">
+					<!-- ngIf: event.showCreditEligLabel --><span ng-if="event.showCreditEligLabel" class="ng-scope"><strong class="ng-binding">Credit Types Offered: </strong></span><!-- end ngIf: event.showCreditEligLabel --><ul><span ng-bind-html="event.CreditElig" class="ng-binding"><li>CERT OF COMPLETION - 7.50</li></span></ul>
+				</div><!-- end ngIf: event.showCreditElig -->
+				<!-- ngIf: event.showEvtUseA -->
+				<!-- ngIf: event.showEvtUseB -->
+				<!-- ngIf: event.showEvtUseC -->
+				<!-- ngIf: event.showEvtUseD -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseG -->
+				<!-- ngIf: event.showEvtUseH -->
+				<!-- ngIf: event.showEvtUseI -->
+				<!-- ngIf: event.showEvtUseJ -->
+				<!-- ngIf: event.showEvtUseK -->
+				<!-- ngIf: event.showEvtUseL -->
+				<!-- ngIf: event.showEvtUseM -->
+				<!-- ngIf: event.showEvtUseN -->
+				<!-- ngIf: event.showEvtUseO -->
+				<!-- ngIf: event.showEvtUseQ -->
+				<!-- ngIf: event.showEvtUseR -->
+				<!-- ngIf: event.showEvtUseS -->
+				<!-- ngIf: event.showEvtUseT -->
+				<!-- ngIf: event.showEvtUseU -->
+				<!-- ngIf: event.showEvtUseV -->
+				<!-- ngIf: event.showEvtUseW -->
+				<!-- ngIf: event.showEvtUseX -->
+				<!-- ngIf: event.showEvtUseY -->
+				<!-- ngIf: event.showEvtUseZ -->
+				<!-- ngIf: event.showLearningFormat -->
+				<!-- ngIf: event.showTargetAudience --><div class="pub-targetAudience-f ng-binding ng-scope" ng-if="event.showTargetAudience">
+					<!-- ngIf: event.showTargetAudienceLabel --><span ng-if="event.showTargetAudienceLabel" class="ng-scope"><strong class="ng-binding">Target Audience/Specialty:</strong></span><!-- end ngIf: event.showTargetAudienceLabel --> Mid-level and senior surgical residents, trauma and acute care surgical fellows, or any surgeon who wishes to undertake a review of this anatomy.
+				</div><!-- end ngIf: event.showTargetAudience -->
+				<!-- ngIf: event.showSessionGrouping -->
+				<!-- ngIf: event.showEvtStatus -->
+				<!-- ngIf: event.showNotes -->
+				<!-- ngIf: event.showCoordinator -->
+				<!-- ngIf: event.showCourseDirector -->
+				<!-- ngIf: event.showRegTime -->
+				<!-- ngIf: event.showNumReg -->
+				<!-- ngIf: event.showEventDateRange -->
+				<!-- ngIf: event.showTopic -->
+				<!-- ngIf: event.showEvtObjectives -->
+				<!-- ngIf: event.showFees --><div class="pub-fees-f ng-scope" ng-if="event.showFees">
+					<strong>Fees: </strong><!-- ngIf: event.showFeesLabel --><ul><!-- ngIf: event | contains : event.Fees --><span ng-bind-html="event.Fees" ng-if="event | contains : event.Fees" class="ng-binding ng-scope"><li class="pub-fees">Fee: $2,500.00</li></span><!-- end ngIf: event | contains : event.Fees --></ul>
+				</div><!-- end ngIf: event.showFees -->
+				<!-- ngIf: event.showRegLimitPDOX -->
+				<!-- ngIf: event.showAlreadyRegisteredPDOX -->
+				<hr>
+				<div class="btn-toolbar">
+					<!-- ngIf: event.showNotSignedInCatalogPDOX --><a ng-if="event.showNotSignedInCatalogPDOX" class="pub-regLimit-all btn btn-primary help-block " ng-click="openLogin(); $shareDataService.addData(event)">Sign In</a><!-- end ngIf: event.showNotSignedInCatalogPDOX -->
+					<!-- ngIf: event.showBtnWebRegister -->
+					<!-- ngIf: event.showBtnWebBrochure --><a ng-if="event.showBtnWebBrochure" class="btn btn-primary help-block ng-binding ng-scope" ng-href="https://cmetracker.net/USF/Files/Brochures/365842.pdf" href="https://cmetracker.net/USF/Files/Brochures/365842.pdf">Course Info/Brochure&nbsp;<i class="fa-icon fa fa-file-pdf-o"></i></a><!-- end ngIf: event.showBtnWebBrochure -->
+					<!-- ngIf: event.showBtnMoreInfo --><a ng-if="event.showBtnMoreInfo" class="btn btn-primary help-block ng-binding ng-scope" ng-click="$shareDataService.addData(event); moreInfo()" href="#moreInfo">Social Media&nbsp;<i class="fa-icon fa fa-info"></i></a><!-- end ngIf: event.showBtnMoreInfo -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink1 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink2 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink3 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink4 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLinkBrochure -->
+					<!-- ngIf: event.showAddToCalendar --><div class="btn-group help-block ng-scope" ng-if="event.showAddToCalendar">
+						<addtocalendar start-date="20271025T070000" end-date="20271025T170000" title="Advanced Surgical Skills for Exposure in Trauma" location="CAMLS" btn-text="Add to Calendar" hover-text="Add appointment to your personal calendar." class="ng-isolate-scope"><div class="atc-btn-group btn btn-primary " ng-class="{
+ active: addtocalendar.isOpen
+ }" title="Add appointment to your personal calendar." click-outside="addtocalendar.toggleMenu(false)">
+ 
+ <span type="button" ng-class="{
+ 'btn btn-primary dropdown-toggle': addtocalendar.useBootstrap
+ }" ng-click="addtocalendar.toggleMenu(true)" data-toggle="dropdown" class="ng-binding">
+ Add to Calendar
+ <span class="caret" ng-hide="addtocalendar.hideCaret"></span>
+ </span>
+
+ <ul ng-show="addtocalendar.isOpen" ng-class="{
+ 'dropdown-menu': addtocalendar.useBootstrap,
+ 'atc-dropdown': !addtocalendar.useBootstrap
+ }" class="ng-hide atc-dropdown">
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ iCalendar
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="https://www.google.com/calendar/render?action=TEMPLATE&amp;text=Advanced%20Surgical%20Skills%20for%20Exposure%20in%20Trauma&amp;dates=20271025T070000/20271025T170000&amp;details=&amp;location=CAMLS" target="_blank">
+ Google Calendar
+ </a>
+ </li>
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ Outlook
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="http://calendar.yahoo.com/?v=60&amp;view=d&amp;type=20&amp;TITLE=Advanced%20Surgical%20Skills%20for%20Exposure%20in%20Trauma&amp;ST=20271025T070000&amp;DUR=1000&amp;DESC=&amp;in_loc=CAMLS" target="_blank">
+ Yahoo! Calendar
+ </a>
+ </li>
+ </ul>
+</div></addtocalendar>
+					</div><!-- end ngIf: event.showAddToCalendar -->
+				</div>
+				<div class="clearBoth"></div>
+			</div>
+		</div><!-- end ngRepeat: event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime'] --><div ng-repeat="event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime']" class="pub-event-block-f animated fadeInRight print-float-left col-lg-12 ng-scope">
+			<div class="col-lg-3">
+				<!-- ngIf: event.showEventImagePDOX --><div class="pub-eventImage-f ng-scope" ng-if="event.showEventImagePDOX">
+					<img ng-src="https://cmetracker.net/USF/Files/EventImages/365863.jpg?nc=7:50:40 AM, 12/19/2026" alt="https://cmetracker.net/USF/Files/EventImages/365863.jpg?nc=7:50:40 AM, 12/19/2026" class="img-responsive center-block" src="https://cmetracker.net/USF/Files/EventImages/365863.jpg?nc=7:50:40 AM, 12/19/2026">
+				</div><!-- end ngIf: event.showEventImagePDOX -->
+			</div>
+			<div class="col-lg-9">
+				<!-- ngIf: event.showNoEventsFoundPDOX -->
+				<!-- ngIf: event.showEventName --><div class="pub-eventName-f  print-float-left ng-binding ng-scope" ng-if="event.showEventName">
+					<!-- ngIf: event.showEventNameLabel -->Advanced Trauma Life Support Recert - AM
+				</div><!-- end ngIf: event.showEventName -->
+				<hr>
+				<!-- ngIf: event.showSessionName -->
+				<!-- ngIf: event.showEventDate --><div class="pub-eventDate-f ng-binding ng-scope" ng-if="event.showEventDate">
+					<!-- ngIf: event.showEventDateLabel --><span ng-if="event.showEventDateLabel" class="ng-scope"><strong class="ng-binding">Event Date:</strong></span><!-- end ngIf: event.showEventDateLabel --> November 13, 2027 <!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEventDate -->
+				<!-- ngIf: event.showEndDate --><div class="pub-endDate-f ng-binding ng-scope" ng-if="event.showEndDate">
+					<!-- ngIf: event.showEndDateLabel --><span ng-if="event.showEndDateLabel" class="ng-scope"><strong class="ng-binding">End Date:</strong></span><!-- end ngIf: event.showEndDateLabel --> November 13, 2027<!-- 'MMMM, dd yyyy' for long date.  use 'MM/DD/YYYY' for short date.  see angular docs for additional filter -->
+				</div><!-- end ngIf: event.showEndDate -->
+				<!-- ngIf: event.showDepartment -->
+				<!-- ngIf: event.showSessionType -->
+				<!-- ngIf: event.showSponsorship -->
+				<!-- ngIf: event.showTime --><div class="pub-time-f print-float-left ng-binding ng-scope" ng-if="event.showTime">
+					<!-- ngIf: event.showTimeLabel --><span ng-if="event.showTimeLabel" class="ng-scope"><strong class="ng-binding">Begin Time:</strong></span><!-- end ngIf: event.showTimeLabel --> 7:30 AM
+				</div><!-- end ngIf: event.showTime -->
+				<!-- ngIf: event.showEndTime --><div class="pub-endTime-f print-float-left ng-binding ng-scope" ng-if="event.showEndTime">
+					<!-- ngIf: event.showEndTimeLabel --><span ng-if="event.showEndTimeLabel" class="ng-scope"><strong class="ng-binding">End Time:</strong></span><!-- end ngIf: event.showEndTimeLabel --> 12:00 PM
+				</div><!-- end ngIf: event.showEndTime -->
+				<!-- ngIf: event.showEventID -->
+				<!-- ngIf: event.showEventNo -->
+				<!-- ngIf: event.showSessionID -->
+				<!-- ngIf: event.showFrequency -->
+				<!-- ngIf: event.showDay -->
+				<!-- ngIf: event.showFacility --><div class="pub-facility-f ng-binding ng-scope" ng-if="event.showFacility">
+					<!-- ngIf: event.showFacilityLabel --><span ng-if="event.showFacilityLabel" class="ng-scope"><strong class="ng-binding">Facility:</strong></span><!-- end ngIf: event.showFacilityLabel --> CAMLS
+				</div><!-- end ngIf: event.showFacility -->
+				<!-- ngIf: event.showFacCityState -->
+				<!-- ngIf: event.showFacAddress -->
+				<!-- ngIf: event.showFacAddress2 -->
+				<!-- ngIf: event.showFacAddress3 -->
+				<!-- ngIf: event.showFacCity -->
+				<!-- ngIf: event.showFacState -->
+				<!-- ngIf: event.showFacZip -->
+				<!-- ngIf: event.showFacCounty -->
+				<!-- ngIf: event.showFacCountry -->
+				<!-- ngIf: event.showFacPhone -->
+				<!-- ngIf: event.showFacFax -->
+				<!-- ngIf: event.showFacContact -->
+				<!-- ngIf: event.showFacTitle -->
+				<!-- ngIf: event.showFacEmail -->
+				<!-- ngIf: event.showFacURL --><div class="pub-facility-URL-f ng-scope" ng-if="event.showFacURL">
+					<!-- ngIf: event.showFacURLLabel --><span ng-if="event.showFacURLLabel" class="ng-scope"><strong class="ng-binding">Facility Website:</strong></span><!-- end ngIf: event.showFacURLLabel --><a href="http://www.camls-us.org" target="_blank" class="ng-binding"> http://www.camls-us.org</a>
+				</div><!-- end ngIf: event.showFacURL -->
+				
+				<!-- ngIf: event.showEvtUseP -->
+				<!-- ngIf: event.showFacUseA -->
+				<!-- ngIf: event.showFacUseB -->
+				<!-- ngIf: event.showFacUseC -->
+				<!-- ngIf: event.showFacUseD -->
+				<!-- ngIf: event.showRoom -->
+				<!-- ngIf: event.showMeal -->
+				<!-- ngIf: event.showMinAttendees -->
+				<!-- ngIf: event.showMaxAttendees -->
+				<!-- ngIf: event.showGuestDoc -->
+				<!-- ngIf: event.showGuestOther -->
+				<!-- ngIf: event.showProviderNo -->
+				<!-- ngIf: event.showCreditElig --><div class="pub-creditelig-all ng-scope" ng-if="event.showCreditElig">
+					<!-- ngIf: event.showCreditEligLabel --><span ng-if="event.showCreditEligLabel" class="ng-scope"><strong class="ng-binding">Credit Types Offered: </strong></span><!-- end ngIf: event.showCreditEligLabel --><ul><span ng-bind-html="event.CreditElig" class="ng-binding"><li>CERT OF COMPLETION - 5.00</li></span></ul>
+				</div><!-- end ngIf: event.showCreditElig -->
+				<!-- ngIf: event.showEvtUseA -->
+				<!-- ngIf: event.showEvtUseB -->
+				<!-- ngIf: event.showEvtUseC -->
+				<!-- ngIf: event.showEvtUseD -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseE -->
+				<!-- ngIf: event.showEvtUseG -->
+				<!-- ngIf: event.showEvtUseH -->
+				<!-- ngIf: event.showEvtUseI -->
+				<!-- ngIf: event.showEvtUseJ -->
+				<!-- ngIf: event.showEvtUseK -->
+				<!-- ngIf: event.showEvtUseL -->
+				<!-- ngIf: event.showEvtUseM -->
+				<!-- ngIf: event.showEvtUseN -->
+				<!-- ngIf: event.showEvtUseO -->
+				<!-- ngIf: event.showEvtUseQ -->
+				<!-- ngIf: event.showEvtUseR -->
+				<!-- ngIf: event.showEvtUseS -->
+				<!-- ngIf: event.showEvtUseT -->
+				<!-- ngIf: event.showEvtUseU -->
+				<!-- ngIf: event.showEvtUseV -->
+				<!-- ngIf: event.showEvtUseW -->
+				<!-- ngIf: event.showEvtUseX -->
+				<!-- ngIf: event.showEvtUseY -->
+				<!-- ngIf: event.showEvtUseZ -->
+				<!-- ngIf: event.showLearningFormat -->
+				<!-- ngIf: event.showTargetAudience --><div class="pub-targetAudience-f ng-binding ng-scope" ng-if="event.showTargetAudience">
+					<!-- ngIf: event.showTargetAudienceLabel --><span ng-if="event.showTargetAudienceLabel" class="ng-scope"><strong class="ng-binding">Target Audience/Specialty:</strong></span><!-- end ngIf: event.showTargetAudienceLabel --> Emergency physicians, trauma and general surgeons, fellows, residents, APRNs, PAs who work in an emergent role, Anesthesiologists and CRNAs.
+				</div><!-- end ngIf: event.showTargetAudience -->
+				<!-- ngIf: event.showSessionGrouping -->
+				<!-- ngIf: event.showEvtStatus -->
+				<!-- ngIf: event.showNotes --><div class="pub-notes-f ng-scope" ng-if="event.showNotes">
+					<!--Uses ng-bind-html to sanitize html-->
+
+					<strong class="ng-binding">Course Description:</strong>
+					<span ng-bind-html="event.Notes" class="ng-binding"><p style="font-size: 14px;">The ATLS course provides the essential information and skills for clinicians to identify and treat life-threatening and potentially life-threatening injuries under the extreme intellectual and emotional pressures associated with the care of these patients. The ATLS Course is applicable to clinicians in a variety of situations.</p><div style="font-size: 14px;"><b><br></b></div><div style="font-size: 14px;"><b>Learning Objectives: </b>As a result of participating in this activity, the physician, ARNP or PA will be able to:<br></div><p class="MsoNoSpacing" style="font-size: 14px;"><span style="font-size: 10pt;"></span></p><ul style="font-size: 14px;"><li>Practice the concepts and principles of initial assessment through the primary and secondary patient surveys.</li><li><span style="font-size: 10pt;">Establish management priorities in a simulated trauma situation.</span></li><li>Initiate primary and secondary management necessary for the emergency management of acute life-threatening conditions in a simulated patient.</li><li>Apply the key principles of effective team function and communication in a simulated trauma scenario.</li><li>Practice primary and secondary initial assessment surveys of a patient with simulated injuries.</li><li>Perform control of simulated life-threatening external hemorrhage.</li><li>Evaluate and manage airway patency and initiate assisted ventilation in a simulated trauma patient.</li><li>Demonstrate the procedure of surgical/incisional airway.</li><li>Identify clinical and radiographic signs of thoracic injuries.</li><li>Describe the steps for a needle or finger thoracostomy and chest tube insertion for pleural decompression in a simulated scenario.</li><li>Assess and treat a simulated patient in shock with recognition of life-threatening hemorrhage.</li><li>Perform intraosseous access in a simulated patient.</li><li>Apply an external pelvic compression device for hemorrhage due to pelvic fracture in a simulated trauma patient.</li><li>Evaluate the abdomen for hemorrhage with either peritoneal lavage or ultrasound (FAST).</li><li>Evaluate and treat a simulated patient with brain injury, including use of the Glasgow Coma Scale score.</li><li>Demonstrate protection of the spinal cord and radiographic and clinical evaluation of spine injuries in a simulated trauma scenario.</li><li>Perform musculoskeletal trauma assessment and management in a simulated scenario.</li></ul><div style="font-size: 14px;"><br><br><b>ATLS Course Director - Luis E. Llerena, MD, FACS, MAMSE, CHSE-A<br></b><i>Professor of Surgery, Morsani College of Medicine, USF Health, Tampa, FL<br>Medical Director, Center for Advanced Medical Learning and Simulation (CAMLS), Tampa, FL</i></div><p style="font-size: 14px;"><br style="font-size: 14px;"><br></p><p style="font-size: 14px;"><font color="#ff0000"><b>Please contact redacted@example.invalid with a copy of your ATLS card or to share your ATLS expiration date<br style="font-size: 14px;"></b></font></p><!--EndFragment--><p><br></p><p><br></p></span>
+				</div><!-- end ngIf: event.showNotes -->
+				<!-- ngIf: event.showCoordinator -->
+				<!-- ngIf: event.showCourseDirector -->
+				<!-- ngIf: event.showRegTime -->
+				<!-- ngIf: event.showNumReg -->
+				<!-- ngIf: event.showEventDateRange -->
+				<!-- ngIf: event.showTopic -->
+				<!-- ngIf: event.showEvtObjectives -->
+				<!-- ngIf: event.showFees --><div class="pub-fees-f ng-scope" ng-if="event.showFees">
+					<strong>Fees: </strong><!-- ngIf: event.showFeesLabel --><ul><!-- ngIf: event | contains : event.Fees --><span ng-bind-html="event.Fees" ng-if="event | contains : event.Fees" class="ng-binding ng-scope"><li class="pub-fees">FL Licensed Medical Professionals: $1,200.00</li><li class="pub-fees">Medical Professionals outside of FL: $1,900.00</li></span><!-- end ngIf: event | contains : event.Fees --></ul>
+				</div><!-- end ngIf: event.showFees -->
+				<!-- ngIf: event.showRegLimitPDOX -->
+				<!-- ngIf: event.showAlreadyRegisteredPDOX -->
+				<hr>
+				<div class="btn-toolbar">
+					<!-- ngIf: event.showNotSignedInCatalogPDOX --><a ng-if="event.showNotSignedInCatalogPDOX" class="pub-regLimit-all btn btn-primary help-block " ng-click="openLogin(); $shareDataService.addData(event)">Sign In</a><!-- end ngIf: event.showNotSignedInCatalogPDOX -->
+					<!-- ngIf: event.showBtnWebRegister -->
+					<!-- ngIf: event.showBtnWebBrochure --><a ng-if="event.showBtnWebBrochure" class="btn btn-primary help-block ng-binding ng-scope" ng-href="https://cmetracker.net/USF/Files/Brochures/365863.pdf" href="https://cmetracker.net/USF/Files/Brochures/365863.pdf">Course Info/Brochure&nbsp;<i class="fa-icon fa fa-file-pdf-o"></i></a><!-- end ngIf: event.showBtnWebBrochure -->
+					<!-- ngIf: event.showBtnMoreInfo --><a ng-if="event.showBtnMoreInfo" class="btn btn-primary help-block ng-binding ng-scope" ng-click="$shareDataService.addData(event); moreInfo()" href="#moreInfo">Social Media&nbsp;<i class="fa-icon fa fa-info"></i></a><!-- end ngIf: event.showBtnMoreInfo -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink1 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink2 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink3 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLink4 -->
+					<!-- ngIf: event.showBtnEvtLink && event.showBtnEvtLinkBrochure -->
+					<!-- ngIf: event.showAddToCalendar --><div class="btn-group help-block ng-scope" ng-if="event.showAddToCalendar">
+						<addtocalendar start-date="20271113T073000" end-date="20271113T120000" title="Advanced Trauma Life Support Recert - AM" location="CAMLS" btn-text="Add to Calendar" hover-text="Add appointment to your personal calendar." class="ng-isolate-scope"><div class="atc-btn-group btn btn-primary " ng-class="{
+ active: addtocalendar.isOpen
+ }" title="Add appointment to your personal calendar." click-outside="addtocalendar.toggleMenu(false)">
+ 
+ <span type="button" ng-class="{
+ 'btn btn-primary dropdown-toggle': addtocalendar.useBootstrap
+ }" ng-click="addtocalendar.toggleMenu(true)" data-toggle="dropdown" class="ng-binding">
+ Add to Calendar
+ <span class="caret" ng-hide="addtocalendar.hideCaret"></span>
+ </span>
+
+ <ul ng-show="addtocalendar.isOpen" ng-class="{
+ 'dropdown-menu': addtocalendar.useBootstrap,
+ 'atc-dropdown': !addtocalendar.useBootstrap
+ }" class="ng-hide atc-dropdown">
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ iCalendar
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="https://www.google.com/calendar/render?action=TEMPLATE&amp;text=Advanced%20Trauma%20Life%20Support%20Recert%20-%20AM&amp;dates=20271113T073000/20271113T120000&amp;details=&amp;location=CAMLS" target="_blank">
+ Google Calendar
+ </a>
+ </li>
+ <li>
+ <!-- ngIf: addtocalendar.calendarUrl.dlIcal --><a ng-click="addtocalendar.calendarUrl.dlIcal()" ng-if="addtocalendar.calendarUrl.dlIcal" class="ng-scope">
+ Outlook
+ </a><!-- end ngIf: addtocalendar.calendarUrl.dlIcal -->
+ </li>
+ <li>
+ <a href="http://calendar.yahoo.com/?v=60&amp;view=d&amp;type=20&amp;TITLE=Advanced%20Trauma%20Life%20Support%20Recert%20-%20AM&amp;ST=20271113T073000&amp;DUR=430&amp;DESC=&amp;in_loc=CAMLS" target="_blank">
+ Yahoo! Calendar
+ </a>
+ </li>
+ </ul>
+</div></addtocalendar>
+					</div><!-- end ngIf: event.showAddToCalendar -->
+				</div>
+				<div class="clearBoth"></div>
+			</div>
+		</div><!-- end ngRepeat: event in events | filter: catFilter | orderBy: [sortEventDate, 'newBeginTime'] -->
+	<!-- ngIf: (events | filter: catFilter).length == 0 -->
+</div>
+</div></div>
+				</div>
+
+			</div>
+		</div><!-- end ngIf: sideBarContainer -->
+		<!-- ngIf: !sideBarContainer -->
+		<!-- ngInclude: --><footer class="footer no-print ng-scope" ng-include="" src="'Pages/pubFooter.html?aa3hg4ab664THov33a'" style=""><div class="col-lg-12 pub-footer pub-footer-background ng-scope">
+	<div class="container">
+		<div class="col-lg-12">
+			<!-- ngInclude: --><div ng-include="" src="'Pages/ContactInfo.html?nc=454554'" class="ng-scope" style=""><div class="text-center ng-scope">
+	<div class="pub-contact-info">USF Health Continuing Professional Development</div>
+	<div class="pub-contact-info">124 S Franklin St, Tampa, FL 33602</div>
+	<!--<div class="pub-contact-info">Ph: (813) 224-7840</div>
+	<div class="pub-contact-info">Fax: (813) 224-7864</div>-->
+	<div class="pub-contact-info"><a href="mailto:redacted@example.invalid">redacted@example.invalid</a></div>
+	<div class="pub-contact-info"><a href="http://health.usf.edu/cpd" target="blank">health.usf.edu/cpd</a></div>
+</div>
+</div>
+		</div>
+	</div>
+</div>
+</footer>
+		<!-- Bootstrap core JavaScript
+		================================================== -->
+		<!-- Placed at the end of the document so the pages load faster -->
+		<script src="scripts/pub.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/services/ui-bootstrap-tpls-2.1.3.min.js"></script>
+		<!--<script src="http://angular-ui.github.io/bootstrap/ui-bootstrap-tpls-0.12.1.min.js"></script>-->
+		<!--<script src="https://code.angularjs.org/1.5.7/angular-route.min.js"></script>
+		<script src="https://code.angularjs.org/1.5.7/angular-resource.min.js"></script>
+		<script src="https://code.angularjs.org/1.5.7/angular-touch.min.js"></script>
+		<script src="https://code.angularjs.org/1.5.7/angular-animate.min.js"></script>
+		<script src="https://code.angularjs.org/1.5.7/angular-messages.min.js"></script>
+		<script src="https://code.angularjs.org/1.5.7/angular-sanitize.min.js"></script>
+		-->
+		<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.7/angular-route.min.js"></script>
+		<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.7/angular-resource.min.js"></script>
+		<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.7/angular-touch.min.js"></script>
+		<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.7/angular-animate.min.js"></script>
+		<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.7/angular-messages.min.js"></script>
+		<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.7/angular-sanitize.min.js"></script>
+		<!--<script src="https://rawgithub.com/gsklee/ngStorage/master/ngStorage.js"></script>-->
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/ngStorage/0.3.10/ngStorage.min.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/ng-dialog/0.4.0/js/ngDialog.min.js"></script>
+		<!--		<script src='https://cdnjs.cloudflare.com/ajax/libs/textAngular/1.5.0/textAngular-rangy.min.js'></script>
+		<script src='https://cdnjs.cloudflare.com/ajax/libs/textAngular/1.5.0/textAngular-sanitize.min.js'></script>
+		<script src='https://cdnjs.cloudflare.com/ajax/libs/textAngular/1.5.0/textAngular.min.js'></script>
+		-->
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.3.0/Chart.bundle.js"></script>
+        <script src="//cdn.jsdelivr.net/angular.chartjs/latest/angular-chart.min.js"></script>
+	<!--	<script src='https://cdn.jsdelivr.net/g/angular.textangular@1.5.0(textAngular-rangy.min.js+textAngular-sanitize.min.js+textAngular.min.js)'></script>-->
+	
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/angular-filter/0.5.11/angular-filter.min.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/angular-loading-bar/0.9.0/loading-bar.min.js"></script>
+		<script src="scripts/directives/ng-image-appear.min.js"></script>
+		
+
+		<script src="scripts/services/ngSlideDown.min.js"></script>
+		<script src="scripts/services/ngPrint.min.js"></script>
+		<script src="scripts/services/angular-idle.min.js"></script>
+		<script src="scripts/services/angular.router.min.js"></script>
+		<script src="scripts/services/angular-socialshare.js"></script>
+		<script src="scripts/services/passStrength.min.js"></script>
+		<script src="scripts/services/passValidator.min.js"></script>
+		<script src="scripts/services/ngMask.min.js"></script>
+		<script src="scripts/services/ngCart.js"></script>
+		<script src="scripts/services/moment.js"></script>
+		<script src="scripts/services/addtocalendar.js"></script>
+		<script src="scripts/services/xeditable.min.js"></script>
+		<script src="scripts/services/dirPagnation.js"></script>
+		<!-- Main scripts for change -->
+		<script src="scripts/factories/mainFactories.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/controllers/mainCtrl.js?paoidhfhpaye78cvba"></script>
+		<script src="scripts/controllers/certificateCtrl.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/controllers/pubAdminCtrl.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/controllers/nameBadgeCtrl.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/controllers/signInSheetCtrl.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/controllers/exhibitCtrl.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/controllers/disclosureCtrl.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/controllers/pubTabCtrl.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/controllers/outsideCreditsCtrl.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/controllers/autoReportCtrl.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/controllers/calendarCtrl.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/controllers/integrationsCtrl.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/controllers/customCtrl.js?aa3hg4ab664THov33a"></script>
+		
+		<script src="scripts/services/mainService.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/directives/mainDirective.js?aa3hg4ab664THov33a"></script>
+		<script src="scripts/directives/angular-bootstrap-lightbox.js"></script>
+		<script src="scripts/directives/angular-file-upload.js"></script>
+		<script src="scripts/directives/angular-bootstrap-calendar.min.js"></script>
+		<script src="scripts/directives/angular-bootstrap-calendar-tpls.min.js"></script>
+		<script src="scripts/directives/interact.min.js"></script>
+		<script src="scripts/directives/anucomplete-alt.min.js"></script>
+		<script src="scripts/directives/ng-infinite-scroll.min.js"></script>
+		<script src="scripts/directives/jsBarcode.all.min.js"></script>
+		<script src="scripts/directives/qrcode.js"></script> <!--THIS IS THE COMPONENT TO THE ANGULAR MODULE.  NEEDS TO BE REFERENCED AHEAD OF THE ANGULAR-QR CODE-->
+		<script src="scripts/directives/angular-qr.min.js"></script>
+		<script src="scripts/directives/angular-youtube-embed.min.js"></script>
+		<script src="scripts/directives/angular-drag-nd-drop-lists.min.js"></script>
+		<script src="scripts/filter/mainFilter.js?aa3hg4ab664THov33a"></script>
+		<script src="https://printjs-4de6.kxcdn.com/print.min.js"></script>
+
+	
+
+
+</body></html>

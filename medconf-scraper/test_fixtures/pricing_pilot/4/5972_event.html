@@ -1,0 +1,1863 @@
+<!DOCTYPE html><html lang="en" x-data="root()" ax-load="eager" x-bind:class="{ 'reduce-motion': $store.mediaQuery.prefersReducedMotion }" class="fontawesome-i2svg-active fontawesome-i2svg-complete"><head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style type="text/css">:root, :host {
+  --fa-font-solid: normal 900 1em/1 "Font Awesome 6 Free";
+  --fa-font-regular: normal 400 1em/1 "Font Awesome 6 Free";
+  --fa-font-light: normal 300 1em/1 "Font Awesome 6 Pro";
+  --fa-font-thin: normal 100 1em/1 "Font Awesome 6 Pro";
+  --fa-font-duotone: normal 900 1em/1 "Font Awesome 6 Duotone";
+  --fa-font-duotone-regular: normal 400 1em/1 "Font Awesome 6 Duotone";
+  --fa-font-duotone-light: normal 300 1em/1 "Font Awesome 6 Duotone";
+  --fa-font-duotone-thin: normal 100 1em/1 "Font Awesome 6 Duotone";
+  --fa-font-brands: normal 400 1em/1 "Font Awesome 6 Brands";
+  --fa-font-sharp-solid: normal 900 1em/1 "Font Awesome 6 Sharp";
+  --fa-font-sharp-regular: normal 400 1em/1 "Font Awesome 6 Sharp";
+  --fa-font-sharp-light: normal 300 1em/1 "Font Awesome 6 Sharp";
+  --fa-font-sharp-thin: normal 100 1em/1 "Font Awesome 6 Sharp";
+  --fa-font-sharp-duotone-solid: normal 900 1em/1 "Font Awesome 6 Sharp Duotone";
+  --fa-font-sharp-duotone-regular: normal 400 1em/1 "Font Awesome 6 Sharp Duotone";
+  --fa-font-sharp-duotone-light: normal 300 1em/1 "Font Awesome 6 Sharp Duotone";
+  --fa-font-sharp-duotone-thin: normal 100 1em/1 "Font Awesome 6 Sharp Duotone";
+}
+
+svg:not(:root).svg-inline--fa, svg:not(:host).svg-inline--fa {
+  overflow: visible;
+  box-sizing: content-box;
+}
+
+.svg-inline--fa {
+  display: var(--fa-display, inline-block);
+  height: 1em;
+  overflow: visible;
+  vertical-align: -0.125em;
+}
+.svg-inline--fa.fa-2xs {
+  vertical-align: 0.1em;
+}
+.svg-inline--fa.fa-xs {
+  vertical-align: 0em;
+}
+.svg-inline--fa.fa-sm {
+  vertical-align: -0.0714285705em;
+}
+.svg-inline--fa.fa-lg {
+  vertical-align: -0.2em;
+}
+.svg-inline--fa.fa-xl {
+  vertical-align: -0.25em;
+}
+.svg-inline--fa.fa-2xl {
+  vertical-align: -0.3125em;
+}
+.svg-inline--fa.fa-pull-left {
+  margin-right: var(--fa-pull-margin, 0.3em);
+  width: auto;
+}
+.svg-inline--fa.fa-pull-right {
+  margin-left: var(--fa-pull-margin, 0.3em);
+  width: auto;
+}
+.svg-inline--fa.fa-li {
+  width: var(--fa-li-width, 2em);
+  top: 0.25em;
+}
+.svg-inline--fa.fa-fw {
+  width: var(--fa-fw-width, 1.25em);
+}
+
+.fa-layers svg.svg-inline--fa {
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.fa-layers-counter, .fa-layers-text {
+  display: inline-block;
+  position: absolute;
+  text-align: center;
+}
+
+.fa-layers {
+  display: inline-block;
+  height: 1em;
+  position: relative;
+  text-align: center;
+  vertical-align: -0.125em;
+  width: 1em;
+}
+.fa-layers svg.svg-inline--fa {
+  transform-origin: center center;
+}
+
+.fa-layers-text {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+}
+
+.fa-layers-counter {
+  background-color: var(--fa-counter-background-color, #ff253a);
+  border-radius: var(--fa-counter-border-radius, 1em);
+  box-sizing: border-box;
+  color: var(--fa-inverse, #fff);
+  line-height: var(--fa-counter-line-height, 1);
+  max-width: var(--fa-counter-max-width, 5em);
+  min-width: var(--fa-counter-min-width, 1.5em);
+  overflow: hidden;
+  padding: var(--fa-counter-padding, 0.25em 0.5em);
+  right: var(--fa-right, 0);
+  text-overflow: ellipsis;
+  top: var(--fa-top, 0);
+  transform: scale(var(--fa-counter-scale, 0.25));
+  transform-origin: top right;
+}
+
+.fa-layers-bottom-right {
+  bottom: var(--fa-bottom, 0);
+  right: var(--fa-right, 0);
+  top: auto;
+  transform: scale(var(--fa-layers-scale, 0.25));
+  transform-origin: bottom right;
+}
+
+.fa-layers-bottom-left {
+  bottom: var(--fa-bottom, 0);
+  left: var(--fa-left, 0);
+  right: auto;
+  top: auto;
+  transform: scale(var(--fa-layers-scale, 0.25));
+  transform-origin: bottom left;
+}
+
+.fa-layers-top-right {
+  top: var(--fa-top, 0);
+  right: var(--fa-right, 0);
+  transform: scale(var(--fa-layers-scale, 0.25));
+  transform-origin: top right;
+}
+
+.fa-layers-top-left {
+  left: var(--fa-left, 0);
+  right: auto;
+  top: var(--fa-top, 0);
+  transform: scale(var(--fa-layers-scale, 0.25));
+  transform-origin: top left;
+}
+
+.fa-1x {
+  font-size: 1em;
+}
+
+.fa-2x {
+  font-size: 2em;
+}
+
+.fa-3x {
+  font-size: 3em;
+}
+
+.fa-4x {
+  font-size: 4em;
+}
+
+.fa-5x {
+  font-size: 5em;
+}
+
+.fa-6x {
+  font-size: 6em;
+}
+
+.fa-7x {
+  font-size: 7em;
+}
+
+.fa-8x {
+  font-size: 8em;
+}
+
+.fa-9x {
+  font-size: 9em;
+}
+
+.fa-10x {
+  font-size: 10em;
+}
+
+.fa-2xs {
+  font-size: 0.625em;
+  line-height: 0.1em;
+  vertical-align: 0.225em;
+}
+
+.fa-xs {
+  font-size: 0.75em;
+  line-height: 0.0833333337em;
+  vertical-align: 0.125em;
+}
+
+.fa-sm {
+  font-size: 0.875em;
+  line-height: 0.0714285718em;
+  vertical-align: 0.0535714295em;
+}
+
+.fa-lg {
+  font-size: 1.25em;
+  line-height: 0.05em;
+  vertical-align: -0.075em;
+}
+
+.fa-xl {
+  font-size: 1.5em;
+  line-height: 0.0416666682em;
+  vertical-align: -0.125em;
+}
+
+.fa-2xl {
+  font-size: 2em;
+  line-height: 0.03125em;
+  vertical-align: -0.1875em;
+}
+
+.fa-fw {
+  text-align: center;
+  width: 1.25em;
+}
+
+.fa-ul {
+  list-style-type: none;
+  margin-left: var(--fa-li-margin, 2.5em);
+  padding-left: 0;
+}
+.fa-ul > li {
+  position: relative;
+}
+
+.fa-li {
+  left: calc(-1 * var(--fa-li-width, 2em));
+  position: absolute;
+  text-align: center;
+  width: var(--fa-li-width, 2em);
+  line-height: inherit;
+}
+
+.fa-border {
+  border-color: var(--fa-border-color, #eee);
+  border-radius: var(--fa-border-radius, 0.1em);
+  border-style: var(--fa-border-style, solid);
+  border-width: var(--fa-border-width, 0.08em);
+  padding: var(--fa-border-padding, 0.2em 0.25em 0.15em);
+}
+
+.fa-pull-left {
+  float: left;
+  margin-right: var(--fa-pull-margin, 0.3em);
+}
+
+.fa-pull-right {
+  float: right;
+  margin-left: var(--fa-pull-margin, 0.3em);
+}
+
+.fa-beat {
+  animation-name: fa-beat;
+  animation-delay: var(--fa-animation-delay, 0s);
+  animation-direction: var(--fa-animation-direction, normal);
+  animation-duration: var(--fa-animation-duration, 1s);
+  animation-iteration-count: var(--fa-animation-iteration-count, infinite);
+  animation-timing-function: var(--fa-animation-timing, ease-in-out);
+}
+
+.fa-bounce {
+  animation-name: fa-bounce;
+  animation-delay: var(--fa-animation-delay, 0s);
+  animation-direction: var(--fa-animation-direction, normal);
+  animation-duration: var(--fa-animation-duration, 1s);
+  animation-iteration-count: var(--fa-animation-iteration-count, infinite);
+  animation-timing-function: var(--fa-animation-timing, cubic-bezier(0.28, 0.84, 0.42, 1));
+}
+
+.fa-fade {
+  animation-name: fa-fade;
+  animation-delay: var(--fa-animation-delay, 0s);
+  animation-direction: var(--fa-animation-direction, normal);
+  animation-duration: var(--fa-animation-duration, 1s);
+  animation-iteration-count: var(--fa-animation-iteration-count, infinite);
+  animation-timing-function: var(--fa-animation-timing, cubic-bezier(0.4, 0, 0.6, 1));
+}
+
+.fa-beat-fade {
+  animation-name: fa-beat-fade;
+  animation-delay: var(--fa-animation-delay, 0s);
+  animation-direction: var(--fa-animation-direction, normal);
+  animation-duration: var(--fa-animation-duration, 1s);
+  animation-iteration-count: var(--fa-animation-iteration-count, infinite);
+  animation-timing-function: var(--fa-animation-timing, cubic-bezier(0.4, 0, 0.6, 1));
+}
+
+.fa-flip {
+  animation-name: fa-flip;
+  animation-delay: var(--fa-animation-delay, 0s);
+  animation-direction: var(--fa-animation-direction, normal);
+  animation-duration: var(--fa-animation-duration, 1s);
+  animation-iteration-count: var(--fa-animation-iteration-count, infinite);
+  animation-timing-function: var(--fa-animation-timing, ease-in-out);
+}
+
+.fa-shake {
+  animation-name: fa-shake;
+  animation-delay: var(--fa-animation-delay, 0s);
+  animation-direction: var(--fa-animation-direction, normal);
+  animation-duration: var(--fa-animation-duration, 1s);
+  animation-iteration-count: var(--fa-animation-iteration-count, infinite);
+  animation-timing-function: var(--fa-animation-timing, linear);
+}
+
+.fa-spin {
+  animation-name: fa-spin;
+  animation-delay: var(--fa-animation-delay, 0s);
+  animation-direction: var(--fa-animation-direction, normal);
+  animation-duration: var(--fa-animation-duration, 2s);
+  animation-iteration-count: var(--fa-animation-iteration-count, infinite);
+  animation-timing-function: var(--fa-animation-timing, linear);
+}
+
+.fa-spin-reverse {
+  --fa-animation-direction: reverse;
+}
+
+.fa-pulse,
+.fa-spin-pulse {
+  animation-name: fa-spin;
+  animation-direction: var(--fa-animation-direction, normal);
+  animation-duration: var(--fa-animation-duration, 1s);
+  animation-iteration-count: var(--fa-animation-iteration-count, infinite);
+  animation-timing-function: var(--fa-animation-timing, steps(8));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fa-beat,
+.fa-bounce,
+.fa-fade,
+.fa-beat-fade,
+.fa-flip,
+.fa-pulse,
+.fa-shake,
+.fa-spin,
+.fa-spin-pulse {
+    animation-delay: -1ms;
+    animation-duration: 1ms;
+    animation-iteration-count: 1;
+    transition-delay: 0s;
+    transition-duration: 0s;
+  }
+}
+@keyframes fa-beat {
+  0%, 90% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(var(--fa-beat-scale, 1.25));
+  }
+}
+@keyframes fa-bounce {
+  0% {
+    transform: scale(1, 1) translateY(0);
+  }
+  10% {
+    transform: scale(var(--fa-bounce-start-scale-x, 1.1), var(--fa-bounce-start-scale-y, 0.9)) translateY(0);
+  }
+  30% {
+    transform: scale(var(--fa-bounce-jump-scale-x, 0.9), var(--fa-bounce-jump-scale-y, 1.1)) translateY(var(--fa-bounce-height, -0.5em));
+  }
+  50% {
+    transform: scale(var(--fa-bounce-land-scale-x, 1.05), var(--fa-bounce-land-scale-y, 0.95)) translateY(0);
+  }
+  57% {
+    transform: scale(1, 1) translateY(var(--fa-bounce-rebound, -0.125em));
+  }
+  64% {
+    transform: scale(1, 1) translateY(0);
+  }
+  100% {
+    transform: scale(1, 1) translateY(0);
+  }
+}
+@keyframes fa-fade {
+  50% {
+    opacity: var(--fa-fade-opacity, 0.4);
+  }
+}
+@keyframes fa-beat-fade {
+  0%, 100% {
+    opacity: var(--fa-beat-fade-opacity, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(var(--fa-beat-fade-scale, 1.125));
+  }
+}
+@keyframes fa-flip {
+  50% {
+    transform: rotate3d(var(--fa-flip-x, 0), var(--fa-flip-y, 1), var(--fa-flip-z, 0), var(--fa-flip-angle, -180deg));
+  }
+}
+@keyframes fa-shake {
+  0% {
+    transform: rotate(-15deg);
+  }
+  4% {
+    transform: rotate(15deg);
+  }
+  8%, 24% {
+    transform: rotate(-18deg);
+  }
+  12%, 28% {
+    transform: rotate(18deg);
+  }
+  16% {
+    transform: rotate(-22deg);
+  }
+  20% {
+    transform: rotate(22deg);
+  }
+  32% {
+    transform: rotate(-12deg);
+  }
+  36% {
+    transform: rotate(12deg);
+  }
+  40%, 100% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes fa-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+.fa-rotate-90 {
+  transform: rotate(90deg);
+}
+
+.fa-rotate-180 {
+  transform: rotate(180deg);
+}
+
+.fa-rotate-270 {
+  transform: rotate(270deg);
+}
+
+.fa-flip-horizontal {
+  transform: scale(-1, 1);
+}
+
+.fa-flip-vertical {
+  transform: scale(1, -1);
+}
+
+.fa-flip-both,
+.fa-flip-horizontal.fa-flip-vertical {
+  transform: scale(-1, -1);
+}
+
+.fa-rotate-by {
+  transform: rotate(var(--fa-rotate-angle, 0));
+}
+
+.fa-stack {
+  display: inline-block;
+  vertical-align: middle;
+  height: 2em;
+  position: relative;
+  width: 2.5em;
+}
+
+.fa-stack-1x,
+.fa-stack-2x {
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: var(--fa-stack-z-index, auto);
+}
+
+.svg-inline--fa.fa-stack-1x {
+  height: 1em;
+  width: 1.25em;
+}
+.svg-inline--fa.fa-stack-2x {
+  height: 2em;
+  width: 2.5em;
+}
+
+.fa-inverse {
+  color: var(--fa-inverse, #fff);
+}
+
+.sr-only,
+.fa-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sr-only-focusable:not(:focus),
+.fa-sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.svg-inline--fa .fa-primary {
+  fill: var(--fa-primary-color, currentColor);
+  opacity: var(--fa-primary-opacity, 1);
+}
+
+.svg-inline--fa .fa-secondary {
+  fill: var(--fa-secondary-color, currentColor);
+  opacity: var(--fa-secondary-opacity, 0.4);
+}
+
+.svg-inline--fa.fa-swap-opacity .fa-primary {
+  opacity: var(--fa-secondary-opacity, 0.4);
+}
+
+.svg-inline--fa.fa-swap-opacity .fa-secondary {
+  opacity: var(--fa-primary-opacity, 1);
+}
+
+.svg-inline--fa mask .fa-primary,
+.svg-inline--fa mask .fa-secondary {
+  fill: black;
+}</style><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="mask-icon" color="#5bbad5" href="/safari-pinned-tab.svg">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="theme-color" content="#ffffff">
+
+    <title>Call the medical registrar 2027 - London | RCP</title>
+    <meta property="og:title" content="Call the medical registrar 2027 - London">
+
+
+
+        <meta property="og:image" content="https://www.rcp.ac.uk/media/d54nhqge/ctmr-1300x110px.png?width=1200&amp;height=630&amp;v=1dc807c497e8280">
+
+    <link rel="stylesheet" href="/dist/main.css?v=FAHCNA9CWZ6CLLX_V2B-E69OZXsufA0dlie0guoFiXg">
+
+
+
+    <!-- Google Tag Manager -->
+<script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-8DPR1G8YEZ&amp;cx=c&amp;gtm=4e6cg1"></script><script type="text/javascript" async="" src="https://cc.cdn.civiccomputing.com/9/cookieControl-9.x.min.js"></script><script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-5KC4FK"></script><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5KC4FK');</script>
+<!-- End Google Tag Manager -->
+<style>.ccc-disable-scroll{overflow-y:scroll;position:fixed}#ccc{font-family:Arial,sans-serif;font-size:16px;line-height:1.4em;position:fixed;z-index:2147483647}#ccc-icon{background:transparent;border:0;bottom:0;cursor:pointer;height:80px;padding:0;position:fixed;width:80px;z-index:20}#ccc-icon.ccc-icon--left{left:0}#ccc-icon.ccc-icon--right{right:0}#ccc-icon.ccc-icon--dark{fill:#000025}#ccc-icon.ccc-icon--dark #star path{fill:#fff}#ccc-icon.ccc-icon--light{fill:#555}#ccc-icon.ccc-icon--light #star path{fill:#f4f4f4}#ccc-overlay{animation-duration:.4s;animation-iteration-count:1;animation-name:fade-in;backface-visibility:hidden;background:rgba(0,0,0,.4);bottom:0;left:0;opacity:1;perspective:0;position:fixed;right:0;top:0;will-change:opacity;z-index:1}#ccc-module{height:100%;position:fixed;width:100%;z-index:2}#ccc-module.ccc-module--slideout{bottom:0;max-width:520px;top:0;width:90%}#ccc-module.ccc-module--slideout.ccc-module--left{animation-duration:.4s;animation-iteration-count:1;animation-name:slide-right;left:0}#ccc-module.ccc-module--slideout.ccc-module--right{animation-duration:.4s;animation-iteration-count:1;animation-name:slide-left;right:0}#ccc-content{box-sizing:border-box;height:100%;overflow-y:auto;padding:24px;position:absolute;width:100%}.ccc-content--dark{background-color:#313147;color:#fff;fill:#fff}.ccc-content--light{background-color:#f4f4f4;color:#333;fill:#333}#ccc-close{align-items:center;background-color:transparent;border:0;cursor:pointer;display:flex;padding:0!important;position:absolute;right:16px;top:16px;z-index:10}#ccc-title,.ccc-title{font-size:1.2em;font-weight:700;line-height:1.5em;margin:0;padding-right:32px;text-align:left}#ccc #ccc-recommended-settings{clear:both;float:none;margin-left:0}#ccc h2,#ccc h3{font-weight:700;margin:0;padding-right:120px}#ccc h2,#ccc h3,#ccc p,.ccc-intro{font-size:1em;line-height:1.5em;text-align:left}#ccc p,.ccc-intro{font-weight:400;margin:1em 0}#ccc hr{border:0;height:1px;margin:24px 0;opacity:.25}#ccc .ccc-svg-element{display:inline-block;height:16px;margin-left:8px;position:relative;top:6px;width:16px}#ccc .ccc-content--dark hr{background-color:#fff}#ccc .ccc-content--dark a,#ccc .ccc-content--dark h1,#ccc .ccc-content--dark h2,#ccc .ccc-content--dark h3,#ccc .ccc-content--dark p,#ccc .ccc-content--dark span{color:#fff;fill:#fff}#ccc .ccc-content--light hr{background-color:#333}#ccc .ccc-content--light a,#ccc .ccc-content--light h1,#ccc .ccc-content--light h2,#ccc .ccc-content--light h3,#ccc .ccc-content--light p,#ccc .ccc-content--light span{color:#333;fill:#333}#ccc .optional-cookie{position:relative}.checkbox-toggle{margin:0;position:absolute;right:0;top:-3px}#ccc .checkbox-toggle-input{bottom:0;display:block;height:100%;left:0;margin:0;opacity:0;padding:0;position:absolute;right:0;top:0;width:100%;z-index:1}#ccc .checkbox-toggle--checkbox{border:2px solid #fff;border-radius:4px}#ccc .checkbox-toggle--checkbox .checkbox-toggle-label{display:block;height:24px;width:24px}#ccc .checkbox-toggle--checkbox .checkbox-toggle-off,#ccc .checkbox-toggle--checkbox .checkbox-toggle-on{display:none}#ccc .checkbox-toggle--checkbox .checkbox-toggle-toggle{border-radius:4px;display:block;height:100%;position:relative;width:100%}#ccc .checkbox-toggle--checkbox input:checked~.checkbox-toggle-toggle:after{border:solid #fff;border-width:0 3px 3px 0;content:"";height:10px;left:9px;position:absolute;top:5px;transform:rotate(45deg);width:5px}#ccc .checkbox-toggle--slider{border:4px solid #fff;border-radius:50px}#ccc .checkbox-toggle--slider .checkbox-toggle-label{cursor:pointer;display:flex;margin:0;z-index:1}#ccc .checkbox-toggle--slider .checkbox-toggle-off,#ccc .checkbox-toggle--slider .checkbox-toggle-on{flex:1;flex-basis:50%;font-size:.75em;font-weight:700;min-width:40px;padding:0 6px;text-align:center;white-space:nowrap;width:50%;z-index:2}#ccc .checkbox-toggle--slider .checkbox-toggle-off{opacity:.65}#ccc .checkbox-toggle--slider .checkbox-toggle-toggle{background-color:#000;border-radius:50px;cursor:pointer;display:block;height:100%;left:0;position:absolute;top:0;transition:all .4s ease;width:50%;z-index:3}#ccc .checkbox-toggle--slider input:checked~.checkbox-toggle-toggle{left:50%}#ccc .checkbox-toggle--slider.checkbox-toggle--dark{background-color:#111125;border-color:#111125}#ccc .checkbox-toggle--checkbox.checkbox-toggle--dark{background-color:#111125;border-color:#fff}#ccc .checkbox-toggle--dark .checkbox-toggle-toggle{background-color:#2f2f5f}#ccc .checkbox-toggle--light{background-color:#555;border-color:#555}#ccc .checkbox-toggle--light .checkbox-toggle-toggle{background-color:#000}#ccc .checkbox-toggle--light .checkbox-toggle-on,#ccc .checkbox-toggle--slider.checkbox-toggle--light .checkbox-toggle-off{color:#fff}#ccc .checkbox-toggle--slider input:checked~.checkbox-toggle-toggle{background-color:#fff}#ccc .ccc-alert{border-radius:8px;margin:24px 0;padding:16px}#ccc .ccc-alert-title{align-items:center;display:flex;padding:0}#ccc .ccc-alert-icon{display:inline-block;flex-shrink:0;height:30px;margin:0 8px 0 0;width:30px}#ccc .ccc-alert-break{margin:12px 0}.third-party-cookie-link{align-items:center;display:flex;margin:16px 0}.third-party-cookie-name{font-size:1em;font-weight:700}.third-party-cookie-icon{display:inline-block;height:16px;margin-left:16px;width:16px}#ccc .ccc-content--dark .ccc-alert{background:#111125;color:#fff;fill:#fff}#ccc .ccc-content--dark .third-party-cookie-link{background:#111125;color:#fff}#ccc .ccc-content--light .ccc-alert,#ccc .ccc-content--light .third-party-cookie-link{background:#eaeaea}#ccc .ccc-module--popup{animation-duration:.4s;animation-iteration-count:1;animation-name:slide-up;bottom:0;left:0;opacity:1;right:0;top:0}#ccc .ccc-module--popup #ccc-content{border-radius:12px;height:90%;left:50%;max-height:600px;max-width:600px;top:50%;transform:translate(-50%,-50%);width:90%}#ccc .ccc-notify-box-dismiss{display:none!important}@media (min-width:600px){#ccc #ccc-notify.ccc-notify__box{animation-duration:.8s;animation-iteration-count:1;animation-name:box-slide-up;border-radius:12px;box-sizing:border-box;flex-direction:column;height:90%;left:50%;max-height:240px;max-width:600px;opacity:1;padding:32px 64px;top:50%;transform:translate(-50%,-50%);width:90%}#ccc .ccc-notify-box-dismiss{display:block!important;position:absolute!important;right:16px!important;top:16px!important}}#ccc #ccc-notify{animation-duration:.4s;animation-iteration-count:1;animation-name:slide-up;border-radius:0;bottom:0;display:flex;flex-direction:column;height:auto;justify-content:space-between;left:0;margin:0;max-height:80vh;min-height:48px;opacity:1;overflow:hidden;overflow-y:auto;padding:16px;position:fixed;right:0;z-index:30}.ccc-notify-text h1{font-size:1em;font-weight:700;line-height:1.5em;margin:0;padding-right:120px;text-align:left}#ccc #ccc-notify.ccc-notify__top{animation-duration:.4s;animation-iteration-count:1;animation-name:slide-down;bottom:auto;top:0}#ccc #ccc-notify h3{padding:0}#ccc #ccc-notify p{font-size:.9em;margin:0;opacity:.8}#ccc .ccc-notify-buttons{margin-top:16px;padding-right:24px;position:relative}#ccc .ccc-notify-button{background:transparent;border:2px solid;border-radius:4px;cursor:pointer;font-size:1em;font-weight:400;line-height:1.5em;margin:4px 8px 16px 0;padding:8px 16px!important}#ccc #ccc-notify-dismiss{background-color:transparent;border:0;cursor:pointer;display:inline-flex;height:24px;padding:0!important;position:absolute;right:0;top:-4px;width:24px}@media (min-width:400px){#ccc #ccc-notify-dismiss{position:relative;right:auto}#ccc .ccc-notify-buttons{padding-right:0}}@media (min-width:1020px){#ccc #ccc-notify{align-items:center;flex-direction:row}#ccc .ccc-notify-text{margin-right:16px}#ccc .ccc-notify-buttons{flex-shrink:0;white-space:nowrap}}@media (min-width:1200px){#ccc #ccc-notify{font-size:16px;padding:16px 100px;z-index:10}}#ccc .ccc-content--dark #ccc-notify,#ccc .ccc-content--dark #ccc-notify span{background-color:#313147;color:#fff;fill:#fff}#ccc .ccc-content--dark .ccc-notify-button,#ccc .ccc-content--dark .ccc-notify-button span{border-color:#fff;color:#fff}#ccc .ccc-content--dark .ccc-button-solid,#ccc .ccc-content--dark .ccc-button-solid span{background:#fff;color:#111125;font-weight:700}.ccc-notify-link{border:0!important;text-decoration:underline}#ccc .ccc-content--light #ccc-notify,#ccc .ccc-content--light #ccc-notify span{background:#f4f4f4;color:#000;fill:#000}#ccc .ccc-content--light .ccc-notify-button,#ccc .ccc-content--light .ccc-notify-button span{border-color:#000;color:#000}#ccc .ccc-content--light .ccc-button-solid,#ccc .ccc-content--light .ccc-button-solid span{background:#000;color:#fff;font-weight:700}.ccc-info-link{font-size:.8em;font-weight:700;text-decoration:none}.ccc-info-link .svg-element{height:14px;margin-left:6px;width:14px}#ccc .ccc-module--slideout .ccc-info{height:100px}#ccc[popup] .ccc-info{height:40px}@media print{#ccc{display:none!important}}#ccc-close-label{display:block;font-size:16px}#ccc .ccc-panel--indent #ccc-title{padding-right:180px}#ccc-close.ccc-close--labelled{padding:8px!important;right:0;top:0}#ccc-content.ccc-content--light #ccc-close.ccc-close--labelled{background-color:#eaeaea}#ccc-content.ccc-content--dark #ccc-close.ccc-close--labelled{background-color:#111125}#ccc-end{margin:16px 0 32px}#ccc-dismiss-button{display:block}#ccc .ccc-content--highlight .ccc-link.ccc-tabbable:focus{filter:invert(100%);padding:8px}#ccc .ccc-content--highlight.ccc-content--light .ccc-link.ccc-tabbable:focus{background-color:#eaeaea!important;border-color:#eaeaea!important}#ccc .ccc-content--highlight.ccc-content--dark .ccc-link.ccc-tabbable:focus{background-color:#111125!important;border-color:#111125!important}#ccc .ccc-content--highlight #ccc-close:focus,#ccc .ccc-content--highlight .ccc-button-solid:focus,#ccc .ccc-content--highlight .third-party-cookie-link:focus{filter:invert(100%)}#ccc .ccc-content--highlight.ccc-content--light .ccc-tabbable:focus{box-shadow:0 4px 8px 0 hsla(0,0%,100%,.2),0 6px 20px 0 hsla(0,0%,100%,.2)}#ccc .ccc-content--highlight.ccc-content--dark .ccc-tabbable:focus{box-shadow:0 4px 8px 0 rgba(0,0,0,.2),0 6px 20px 0 rgba(0,0,0,.2)}#ccc .checkbox-toggle:focus-within{outline:auto}#ccc .checkbox-toggle--slider.checkbox-toggle--light:focus-within{box-shadow:0 0 0 4px rgba(0,0,0,.8);outline:3px solid #f2ab3d}#ccc #ccc-icon.ccc-icon--no-outline,#ccc .ccc-content--no-outline *,#ccc .ccc-content--no-outline .ccc-tabbable{outline:none}#ccc .ccc-content--highlight .ccc-tabbable:active,#ccc .ccc-content--highlight .ccc-tabbable:hover,#ccc .ccc-icon--highlight:active,#ccc .ccc-icon--highlight:hover{box-shadow:none!important;filter:none!important}.ccc-panel{left:24px;position:absolute;right:24px;top:24px}.ccc-panel.hidden{height:0;opacity:0;overflow:hidden}.ccc-panel.visible{height:auto;opacity:1;transition:opacity .4s}#ccc .iab-vendor,#ccc .optional-vendor{margin:0 0 8px}#ccc .optional-vendor{font-size:.875em}#ccc .optional-vendor-heading{font-weight:700;padding-left:24px;text-decoration:underline}#ccc .ccc-vendor-reveal{align-items:center;background:transparent;border:1px dotted;display:flex;font-size:.875em;opacity:.8;transition:opacity .4s}#ccc .ccc-vendor-reveal:focus,#ccc .ccc-vendor-reveal:hover{opacity:1}#ccc .ccc-legal-description{margin-top:1rem}#ccc .ccc-vendor-reveal svg{height:16px;margin-left:8px;width:16px}#ccc .optional-vendor-warning{align-items:center;display:flex}#ccc .optional-vendor-warning svg{height:16px;margin-right:8px;width:16px}#ccc .optional-vendor-content{padding-left:24px}#ccc .iab-vendor-heading{font-size:.875em;font-weight:400;text-decoration:underline}#ccc .cmp-button-holder{display:flex;font-size:.75em;justify-content:space-between}#ccc .cmp-back{opacity:.5;transition:opacity .4s}#ccc .cmp-back:hover{opacity:1}.ccc-sr-only{height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;clip:rect(0,0,0,0);border:0}@keyframes fade-in{0%{opacity:0}to{opacity:1}}@keyframes slide-right{0%{transform:translate3d(-100%,0,0)}to{transform:translateZ(0)}}@keyframes slide-left{0%{transform:translate3d(100%,0,0)}to{transform:translateZ(0)}}@keyframes slide-up{0%{transform:translate3d(0,100%,0)}to{transform:translateZ(0)}}@keyframes box-slide-up{0%{transform:translate3d(-50%,100%,0)}to{transform:translate3d(-50%,-50%,0)}}@keyframes slide-down{0%{transform:translate3d(0,-100%,0)}to{transform:translateZ(0)}}#ccc .iab-object{height:48px;position:relative;width:98%}#ccc .iab-object.iab-object--vendor{width:85%}#ccc .iab-object .checkbox-toggle{left:0;right:auto;top:4px}#ccc .iab-object .checkbox-toggle-label{height:18px;width:18px}#ccc .iab-object .checkbox-toggle--checkbox input:checked~.checkbox-toggle-toggle:after{border-width:0 2px 2px 0;height:8px;left:7px;top:3px;width:3px}#ccc .iab-object-label{display:block;font-size:.75em;margin-left:32px}#ccc .vendor-details{font-size:.75rem;margin-bottom:16px}#ccc .vendor-details h4{margin:.5rem 0}#ccc .ccc-title.ccc-title--iab{margin-bottom:1rem}#ccc .iab-header-toggle{align-items:center;display:flex;margin-bottom:1rem}#ccc .iab-header-toggle .ccc-title{margin:0 0 0 16px}#ccc .iab-header-toggle .ccc-vendor-reveal svg{margin:0}#ccc .iab-vendor-toggle .checkbox-toggle{top:auto}#ccc .iab-vendor-toggle h3{padding-right:180px}#ccc .iab-disclosure-load{align-items:center;display:flex}#ccc .iab-disclosure-load button{margin-right:12px}#ccc .iab-disclosure-load a{text-decoration:none}#ccc .iab-disclosure-load a>span{position:relative;top:-2px}#ccc .iab-disclosure-load a>.ccc-svg-element{top:4px}#ccc .iab-disclosure-table{border-collapse:collapse;margin:2em 0;width:100%}#ccc .iab-disclosure-table td,#ccc .iab-disclosure-table th{border:1px solid}#ccc .iab-disclosure-table thead td{border:none}#ccc .ccc-content--dark td,#ccc .ccc-content--dark th{border-color:#fff}#ccc .iab-disclosure-table dl{display:grid;grid-template:auto;width:150px}#ccc .iab-disclosure-table ul{list-style:none}#ccc .iab-disclosure-table dl,#ccc .iab-disclosure-table ul{margin:0;padding:0}#ccc .iab-disclosure-table dd,#ccc .iab-disclosure-table dt,#ccc .iab-disclosure-table li{border-bottom:1px solid rgba(0,0,0,.1);margin:0;padding:.3em .5em}#ccc .iab-disclosure-table dd{padding-left:20px}#ccc .ccc-content--dark .iab-disclosure-table dd,#ccc .ccc-content--dark .iab-disclosure-table dt,#ccc .ccc-content--dark .iab-disclosure-table li{border-bottom:1px solid hsla(0,0%,100%,.1)}#ccc .ccc-content--dark .iab-disclosure-table li:last-child{border:none}#ccc .iab-disclosure-table td,#ccc .iab-disclosure-table th{padding:1em;vertical-align:top}#ccc .iab-disclosure-table tr:nth-child(2n){background:rgba(0,0,0,.1)}#ccc .ccc-content--highlight .ccc-tabbable:hover{outline:auto}#ccc h1,#ccc h2,#ccc h3{font-style:normal}#ccc .iab-illustrations{display:block;font-size:90%;margin:0 0 0 1rem;opacity:.95;padding:0}#ccc .iab-illustrations li{padding:1rem}#ccc .ccc-vendor-count{font-size:.8rem;font-weight:400;opacity:.8}</style><style>#ccc, #ccc button {font-family: fs albert !important;}#ccc, #ccc #ccc-content, #ccc #ccc-notify, #ccc h1, #ccc h2, #ccc h3, #ccc p, #ccc p span, #ccc a, #ccc a span, #ccc-content button, #ccc-content button span, #ccc-content span {color: #fff !important; fill: #fff !important;} #ccc hr {background-color: #fff !important;}#ccc #ccc-content, #ccc #ccc-notify { background-color: #495366 !important;}#ccc .checkbox-toggle-on, #ccc .checkbox-toggle-off { color: #000000 !important;}#ccc .checkbox-toggle-toggle { background-color: #fff !important;}#ccc .checkbox-toggle { background-color: #59d8a1 !important; border-color: #59d8a1 !important;}#ccc .ccc-notify-button.ccc-accept-button, #ccc .ccc-notify-button.ccc-accept-button span, #ccc .ccc-notify-button.ccc-close-button, #ccc .ccc-notify-button.ccc-close-button span { color: #fff !important;}#ccc .ccc-notify-button.ccc-accept-button, #ccc .ccc-notify-button.ccc-accept-button span, #ccc .ccc-notify-button.ccc-close-button, #ccc .ccc-notify-button.ccc-close-button span { background-color: #1b2840 !important; border-color: #1b2840 !important;}#ccc .ccc-notify-button.ccc-reject-button, #ccc .ccc-notify-button.ccc-reject-button span { color: #fff !important;}#ccc .ccc-notify-button.ccc-reject-button, #ccc .ccc-notify-button.ccc-reject-button span { background-color: #495366 !important; border-color: #495366 !important;}</style></head>
+<body style="padding-top: 0px;"><div id="ccc" role="region" aria-label="Cookie preferences" aria-live="polite" style="z-index: 2147483647;"><div id="ccc-overlay"></div><div id="ccc-module" class="ccc-module--slideout ccc-module--left" role="dialog" aria-modal="true" aria-labelledby="ccc-title"><div id="ccc-content" class="ccc-content--light   "><div id="cc-panel" class="ccc-panel "><h1 id="ccc-title">Cookie settings</h1><p class="ccc-intro">To give you the best experience, we tailor our site to show the most relevant content. You’re always in control of your data and we respect your right to privacy. You can manage your cookie preferences below.</p><div id="ccc-button-holder"><button id="ccc-recommended-settings" class="ccc-notify-button ccc-link ccc-tabbable ccc-accept-button"><span>I accept cookies</span></button><button id="ccc-reject-settings" class="ccc-notify-button ccc-link ccc-tabbable ccc-reject-button"><span>I do not accept cookies</span></button></div><hr aria-hidden="true"><h2 id="ccc-necessary-title">Necessary cookies</h2><p id="ccc-necessary-description">Necessary cookies enable core functionality such as page navigation and access to secure areas. The website cannot function properly without these cookies, and can only be disabled by changing your browser preferences.</p><hr aria-hidden="true"><div id="ccc-optional-categories"><div class="optional-cookie" aria-live="polite"><h3 class="optional-cookie-header">Analytical cookies</h3><p id="cc-optional-cookie-description-0">We use analytical cookies to help us improve our website by collecting and reporting information on its usage.</p><div class="checkbox-toggle checkbox-toggle--slider checkbox-toggle--light ccc-tabbable"><label class="checkbox-toggle-label"><input class="checkbox-toggle-input" type="checkbox" aria-describedby="cc-optional-cookie-description-0"><span class="checkbox-toggle-text ccc-sr-only">Analytics</span><span class="checkbox-toggle-on" aria-hidden="true">On</span><span class="checkbox-toggle-off" aria-hidden="true">Off</span><span class="checkbox-toggle-toggle"></span></label></div><hr aria-hidden="true"></div><div class="optional-cookie" aria-live="polite"><h3 class="optional-cookie-header">Marketing cookies</h3><p id="cc-optional-cookie-description-1">We use marketing cookies to help us improve the relevancy of advertising campaigns you receive.</p><div class="checkbox-toggle checkbox-toggle--slider checkbox-toggle--light ccc-tabbable"><label class="checkbox-toggle-label"><input class="checkbox-toggle-input" type="checkbox" aria-describedby="cc-optional-cookie-description-1"><span class="checkbox-toggle-text ccc-sr-only">marketing</span><span class="checkbox-toggle-on" aria-hidden="true">On</span><span class="checkbox-toggle-off" aria-hidden="true">Off</span><span class="checkbox-toggle-toggle"></span></label></div><hr aria-hidden="true"></div></div><div id="ccc-end"><button id="ccc-dismiss-button" class="ccc-notify-button ccc-button-solid ccc-tabbable ccc-close-button"><span>Close cookie control</span></button></div><div id="ccc-info" class="ccc-info"></div></div></div></div></div>
+    <!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5KC4FK"
+                  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+    
+
+
+<div class="page-header stickynav" x-bind:class="{'show-menu-modal': showmenumodal}" x-data="{ showmenumodal: false }" id="stickynav">
+    <div class="page-header__logo-col">
+        <a href="/" aria-label="Back to Homepage">
+            <div class="page-header__logo--sticky">
+            </div>
+            <div class="page-header__logo--unsticky">
+            </div>
+        </a>
+    </div>
+    <div class="page-header__nav-col">
+        <nav class="secondary-navigation__nav nav" aria-label="secondary navigation">
+            <ul class="secondary-navigation__nav-list">
+                    <li class="secondary-navigation__item-link">
+                        <a href="/resources/">
+                            Resources
+                            <span class="secondary-navigation__item-link-underline">
+                            </span>
+                        </a>
+                    </li>
+                    <li class="secondary-navigation__item-link">
+                        <a href="/about-us/">
+                            About us
+                            <span class="secondary-navigation__item-link-underline">
+                            </span>
+                        </a>
+                    </li>
+                    <li class="secondary-navigation__item-link">
+                        <a href="/about-us/contact-us/">
+                            Contact us
+                            <span class="secondary-navigation__item-link-underline">
+                            </span>
+                        </a>
+                    </li>
+                    <li class="secondary-navigation__item-link">
+                        <a href="/support-us/">
+                            Support us
+                            <span class="secondary-navigation__item-link-underline">
+                            </span>
+                        </a>
+                    </li>
+                <li class="secondary-navigation__item-link secondary-navigation__item-link--login">
+                        <a href="/login?returnUrl=events-and-education%2Fevents%2Fcall-the-medical-registrar-2027-london%2F">
+                            Login
+                            <span class="secondary-navigation__item-link-underline secondary-navigation__item-link-underline--login">
+                            </span> <svg class="svg-inline--fa fa-circle-user fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle-user" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M399 384.2C376.9 345.8 335.4 320 288 320l-64 0c-47.4 0-88.9 25.8-111 64.2c35.2 39.2 86.2 63.8 143 63.8s107.8-24.7 143-63.8zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zm256 16a72 72 0 1 0 0-144 72 72 0 1 0 0 144z"></path></svg><!-- <i class="fas fa-user-circle fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+                        </a>
+                </li>
+                <li class="secondary-navigation__item-link secondary-navigation__item-link--search">
+                    <span data-bs-toggle="modal" data-bs-target="#siteSearchModal">
+                        Search
+                        <span class="secondary-navigation__item-link-underline secondary-navigation__item-link-underline--search">
+                        </span> <svg class="svg-inline--fa fa-magnifying-glass fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="magnifying-glass" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"></path></svg><!-- <i class="fas fa-search fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+                    </span>
+                </li>
+            </ul>
+        </nav>
+        <nav class="primary-navigation__nav nav" aria-label="primary navigation">
+            <ul class="primary-navigation__nav-list">
+                
+
+
+
+<li class="primary-navigation__item" x-data="{ showdropdown: false }" x-bind:class="{'menu-link-show': showdropdown}" x-on:mouseover.outside="window.innerWidth &gt;= 992 ? showdropdown = false : null">
+        <div class="primary-navigation__item-dropdown-close" x-show="showdropdown" x-on:click="showdropdown = false" style="display: none;">
+            <svg class="svg-inline--fa fa-arrow-left-long" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-left-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 73.4-73.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-128 128z"></path></svg><!-- <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+        </div>
+        <span class="primary-navigation__item-link--text" x-on:mouseover="showdropdown = true">
+                <a href="/events-and-education/">Events and education <svg class="svg-inline--fa fa-chevron-down fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-down" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"></path></svg><!-- <i class="fas fa-chevron-down fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --></a>
+            <span class="primary-navigation__item-underline"></span>
+        </span>
+        <button class="primary-navigation__item-link--cta btn btn--cta-dark display-shield" x-on:click="showdropdown = true" type="submit" button-cta="">Events and education<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></button>
+        <div class="primary-navigation__item-dropdown row gx-0 primary-navigation__item-dropdown--left-hand-side-banner">
+                    <a href="https://rcpconferences.co.uk/med-plus-2026" target="_blank" class="primary-navigation__item-dropdown-image-col col-12 col-lg-4">
+                        <picture>
+                            <source srcset="/media/e4uoqugv/medplus-2026-logo-events-menu-750-x-500px.png?width=750&amp;height=500&amp;v=1dd4a7f7cbbd710" media="(min-width: 992px)">
+                            <img src="/media/e4uoqugv/medplus-2026-logo-events-menu-750-x-500px.png?width=600&amp;height=400&amp;v=1dd4a7f7cbbd710" alt="Med+ 2026 Logo Events Menu 750 X 500Px" loading="lazy">
+                        </picture>
+                            <div class="primary-navigation__item-dropdown-promo-link colour-theme-sunflower">
+                                <span href="https://rcpconferences.co.uk/med-plus-2026"><svg class="svg-inline--fa fa-arrow-right-long fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i class="fas fa-long-arrow-right fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --> Access CPD-accredited clinical learning on demand until 28 February 2027.</span>
+                            </div>
+                    </a>
+            <div class="primary-navigation__item-dropdown-links-col col-12 col-lg-8 colour-theme-white" x-on:mouseover="window.innerWidth &gt;= 992 ? showdropdown = true : null">
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/events-and-education/events/">
+        <span class="primary-navigation__sub-item-link-underline">Events</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/splfweok/calendar.svg" loading="lazy" alt="">
+    </a>
+        <ul class="primary-navigation__sub-sub-item-list">
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/events-and-education/events/upcoming-events/?statusCode=1751%2C1757&amp;visibility=1752%2C1753&amp;eventType=1479&amp;sortOrder=1903&amp;query=&amp;itemsPerPage=8&amp;page=1">
+                        Conferences
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/events-and-education/events/upcoming-events/?sortOrder=1903&amp;query=&amp;itemsPerPage=6&amp;page=1&amp;statusCode=1751%2C1757&amp;visibility=1752%2C1753&amp;eventType=1776">
+                        Webinars
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/events-and-education/events/upcoming-events/?/?sortOrder=1903&amp;query=&amp;itemsPerPage=10&amp;page=1&amp;visibility=1752%2C1753&amp;&amp;eventType=2932%2C2935&amp;series=94109">
+                        Ceremonies and college events
+                    </a>
+                </li>
+        </ul>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/about-us/venue-hire/">
+        <span class="primary-navigation__sub-item-link-underline">Venue hire</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/hf0pyw0j/venue-hire.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/events-and-education/education-and-professional-development/">
+        <span class="primary-navigation__sub-item-link-underline">Education and professional development</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/vhras5on/education.svg" loading="lazy" alt="">
+    </a>
+        <ul class="primary-navigation__sub-sub-item-list">
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/events-and-education/education-and-professional-development/leadership-cpd-courses/">
+                        Leadership programmes
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/events-and-education/education-and-professional-development/teaching-supervising-and-supporting-others-cpd-courses/">
+                        Teaching, supervising and supporting others
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/events-and-education/education-and-professional-development/clinical-practice-credentials-and-research-cpd-opportunities/">
+                        Clinical practice, credentials and research
+                    </a>
+                </li>
+        </ul>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/events-and-education/education-and-professional-development/exams-and-assessment/">
+        <span class="primary-navigation__sub-item-link-underline">Exams and assessment</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/g4nfvdii/exams.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+            </div>
+        </div>
+</li>
+
+
+<li class="primary-navigation__item" x-data="{ showdropdown: false }" x-bind:class="{'menu-link-show': showdropdown}" x-on:mouseover.outside="window.innerWidth &gt;= 992 ? showdropdown = false : null">
+        <div class="primary-navigation__item-dropdown-close" x-show="showdropdown" x-on:click="showdropdown = false" style="display: none;">
+            <svg class="svg-inline--fa fa-arrow-left-long" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-left-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 73.4-73.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-128 128z"></path></svg><!-- <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+        </div>
+        <span class="primary-navigation__item-link--text" x-on:mouseover="showdropdown = true">
+                <a href="/news-and-media/">News and media <svg class="svg-inline--fa fa-chevron-down fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-down" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"></path></svg><!-- <i class="fas fa-chevron-down fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --></a>
+            <span class="primary-navigation__item-underline"></span>
+        </span>
+        <button class="primary-navigation__item-link--cta btn btn--cta-dark display-shield" x-on:click="showdropdown = true" type="submit" button-cta="">News and media<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></button>
+        <div class="primary-navigation__item-dropdown row gx-0 primary-navigation__item-dropdown--right-hand-side-banner">
+                    <a href="https://player.rcp.ac.uk/" target="_blank" class="primary-navigation__item-dropdown-image-col col-12 col-lg-4">
+                        <picture>
+                            <source srcset="/media/pd2cglbd/rcp-player-graphic.png?width=750&amp;height=500&amp;v=1db9294018f1150" media="(min-width: 992px)">
+                            <img src="/media/pd2cglbd/rcp-player-graphic.png?width=600&amp;height=400&amp;v=1db9294018f1150" alt="RCP Player Graphic" loading="lazy">
+                        </picture>
+                            <div class="primary-navigation__item-dropdown-promo-link colour-theme-charcoal-5pc-tint">
+                                <span href="https://player.rcp.ac.uk/"><svg class="svg-inline--fa fa-arrow-right-long fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i class="fas fa-long-arrow-right fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --> Access unlimited content on our RCP Player</span>
+                            </div>
+                    </a>
+            <div class="primary-navigation__item-dropdown-links-col col-12 col-lg-8 colour-theme-white" x-on:mouseover="window.innerWidth &gt;= 992 ? showdropdown = true : null">
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/news-and-media/news-and-opinion/">
+        <span class="primary-navigation__sub-item-link-underline">News and opinion</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/4xymyhc4/news.svg" loading="lazy" alt="">
+    </a>
+        <ul class="primary-navigation__sub-sub-item-list">
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/news-and-media/news-and-opinion/?sortOrder=1403&amp;query=&amp;itemsPerPage=9&amp;page=1&amp;contentTypeTag=13265">
+                        News
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/news-and-media/news-and-opinion/?sortOrder=1403&amp;query=&amp;itemsPerPage=9&amp;page=1&amp;contentTypeTag=1931">
+                        Blogs
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/news-and-media/press/">
+                        Press office
+                    </a>
+                </li>
+        </ul>
+</li>
+
+                    </ul>
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/commentary/">
+        <span class="primary-navigation__sub-item-link-underline">Commentary magazine</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/4kgf1bc2/fellowship.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/news-and-media/rcp-journals/">
+        <span class="primary-navigation__sub-item-link-underline">Journals</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/zccbs5bd/journals-rescources.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="https://player.rcp.ac.uk/podcasts" target="_blank">
+        <span class="primary-navigation__sub-item-link-underline">Podcasts</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/kihbkk2l/podcast.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="https://player.rcp.ac.uk/" target="_blank">
+        <span class="primary-navigation__sub-item-link-underline">RCP Player</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/u1zlsa51/circle-play.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+            </div>
+        </div>
+</li>
+
+
+<li class="primary-navigation__item" x-data="{ showdropdown: false }" x-bind:class="{'menu-link-show': showdropdown}" x-on:mouseover.outside="window.innerWidth &gt;= 992 ? showdropdown = false : null">
+        <div class="primary-navigation__item-dropdown-close" x-show="showdropdown" x-on:click="showdropdown = false" style="display: none;">
+            <svg class="svg-inline--fa fa-arrow-left-long" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-left-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 73.4-73.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-128 128z"></path></svg><!-- <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+        </div>
+        <span class="primary-navigation__item-link--text" x-on:mouseover="showdropdown = true">
+                <a href="/our-policy-and-campaigns/">Policy and campaigns <svg class="svg-inline--fa fa-chevron-down fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-down" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"></path></svg><!-- <i class="fas fa-chevron-down fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --></a>
+            <span class="primary-navigation__item-underline"></span>
+        </span>
+        <button class="primary-navigation__item-link--cta btn btn--cta-dark display-shield" x-on:click="showdropdown = true" type="submit" button-cta="">Policy and campaigns<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></button>
+        <div class="primary-navigation__item-dropdown row gx-0 primary-navigation__item-dropdown--left-hand-side-banner">
+                    <a href="/resources/green-physician-toolkit/" class="primary-navigation__item-dropdown-image-col col-12 col-lg-4">
+                        <picture>
+                            <source srcset="/media/2pknwzbp/green-physicians-toolkit-banner-1440x760px.jpg?rxy=0.24367363765318825,0.778282122905028&amp;width=750&amp;height=500&amp;v=1dc6a16256568e0" media="(min-width: 992px)">
+                            <img src="/media/2pknwzbp/green-physicians-toolkit-banner-1440x760px.jpg?rxy=0.24367363765318825,0.778282122905028&amp;width=600&amp;height=400&amp;v=1dc6a16256568e0" alt="Green Physicians Toolkit Banner 1440X760px" loading="lazy">
+                        </picture>
+                            <div class="primary-navigation__item-dropdown-promo-link colour-theme-midnight-blue-80pc-tint">
+                                <span href="/resources/green-physician-toolkit/"><svg class="svg-inline--fa fa-arrow-right-long fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i class="fas fa-long-arrow-right fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --> Explore our Green physician toolkit</span>
+                            </div>
+                    </a>
+            <div class="primary-navigation__item-dropdown-links-col col-12 col-lg-8 colour-theme-white" x-on:mouseover="window.innerWidth &gt;= 992 ? showdropdown = true : null">
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/our-policy-and-campaigns/">
+        <span class="primary-navigation__sub-item-link-underline">Our policy and campaigns</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/2s4fv1pv/policy-priorities.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/our-policy-and-campaigns/working-with-public-health-alliances/">
+        <span class="primary-navigation__sub-item-link-underline">Public health alliances</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/smckpp4o/public-health-alliances.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/our-policy-and-campaigns/rcp-cymru-wales/">
+        <span class="primary-navigation__sub-item-link-underline">RCP Cymru Wales</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/ua5dyxhe/location.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/our-policy-and-campaigns/policy-documents/">
+        <span class="primary-navigation__sub-item-link-underline">Policy documents</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/brxbaalz/policy-documents.svg" loading="lazy" alt="">
+    </a>
+        <ul class="primary-navigation__sub-sub-item-list">
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/our-policy-and-campaigns/policy-documents/?sortOrder=1403&amp;query=&amp;itemsPerPage=9&amp;page=1&amp;contentTypeTag=1978">
+                        Briefings
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/our-policy-and-campaigns/policy-documents/?/?sortOrder=1403&amp;query=&amp;itemsPerPage=9&amp;page=1&amp;contentTypeTag=1975">
+                        Consultation responses
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/our-policy-and-campaigns/policy-documents/?sortOrder=1403&amp;query=&amp;itemsPerPage=9&amp;page=1&amp;contentTypeTag=11726%2C11736">
+                        Policy papers and reports
+                    </a>
+                </li>
+        </ul>
+</li>
+
+                    </ul>
+            </div>
+        </div>
+</li>
+
+
+<li class="primary-navigation__item" x-data="{ showdropdown: false }" x-bind:class="{'menu-link-show': showdropdown}" x-on:mouseover.outside="window.innerWidth &gt;= 992 ? showdropdown = false : null">
+        <div class="primary-navigation__item-dropdown-close" x-show="showdropdown" x-on:click="showdropdown = false" style="display: none;">
+            <svg class="svg-inline--fa fa-arrow-left-long" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-left-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 73.4-73.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-128 128z"></path></svg><!-- <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+        </div>
+        <span class="primary-navigation__item-link--text" x-on:mouseover="showdropdown = true">
+                <a href="/improving-care/">Improving care <svg class="svg-inline--fa fa-chevron-down fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-down" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"></path></svg><!-- <i class="fas fa-chevron-down fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --></a>
+            <span class="primary-navigation__item-underline"></span>
+        </span>
+        <button class="primary-navigation__item-link--cta btn btn--cta-dark display-shield" x-on:click="showdropdown = true" type="submit" button-cta="">Improving care<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></button>
+        <div class="primary-navigation__item-dropdown row gx-0 primary-navigation__item-dropdown--right-hand-side-banner">
+                    <a href="/membership/awards-grants-and-lectureships/excellence-in-patient-care-awards/" class="primary-navigation__item-dropdown-image-col col-12 col-lg-4">
+                        <picture>
+                            <source srcset="/media/0u4ocwag/epca-2026-1440x760px.jpg?width=750&amp;height=500&amp;v=1dc65063d2de7a0" media="(min-width: 992px)">
+                            <img src="/media/0u4ocwag/epca-2026-1440x760px.jpg?width=600&amp;height=400&amp;v=1dc65063d2de7a0" alt="EPCA 2026 1440X760px" loading="lazy">
+                        </picture>
+                            <div class="primary-navigation__item-dropdown-promo-link colour-theme-mint">
+                                <span href="/membership/awards-grants-and-lectureships/excellence-in-patient-care-awards/"><svg class="svg-inline--fa fa-arrow-right-long fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i class="fas fa-long-arrow-right fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --> Find out about the Excellence in Patient Care Awards</span>
+                            </div>
+                    </a>
+            <div class="primary-navigation__item-dropdown-links-col col-12 col-lg-8 colour-theme-white" x-on:mouseover="window.innerWidth &gt;= 992 ? showdropdown = true : null">
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/improving-care/accreditation/">
+        <span class="primary-navigation__sub-item-link-underline">Accreditation</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/5eyn0jie/accreditation.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/improving-care/invited-reviews/">
+        <span class="primary-navigation__sub-item-link-underline">Invited reviews</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/zbdne3o4/invited-reviews.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/improving-care/national-clinical-audits/">
+        <span class="primary-navigation__sub-item-link-underline">National clinical audits</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/doqpolzj/national-clinical-audits.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/improving-care/working-with-patients/">
+        <span class="primary-navigation__sub-item-link-underline">Working with patients</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/40ujyxmo/trace-1.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/improving-care/rcp-improvement/">
+        <span class="primary-navigation__sub-item-link-underline">RCP Improvement</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/azjcuacu/transforming-care.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+            </div>
+        </div>
+</li>
+
+
+<li class="primary-navigation__item" x-data="{ showdropdown: false }" x-bind:class="{'menu-link-show': showdropdown}" x-on:mouseover.outside="window.innerWidth &gt;= 992 ? showdropdown = false : null">
+        <div class="primary-navigation__item-dropdown-close" x-show="showdropdown" x-on:click="showdropdown = false" style="display: none;">
+            <svg class="svg-inline--fa fa-arrow-left-long" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-left-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 73.4-73.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-128 128z"></path></svg><!-- <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+        </div>
+        <span class="primary-navigation__item-link--text" x-on:mouseover="showdropdown = true">
+                <a href="/membership/">Membership <svg class="svg-inline--fa fa-chevron-down fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-down" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"></path></svg><!-- <i class="fas fa-chevron-down fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --></a>
+            <span class="primary-navigation__item-underline"></span>
+        </span>
+        <button class="primary-navigation__item-link--cta btn btn--cta-dark display-shield" x-on:click="showdropdown = true" type="submit" button-cta="">Membership<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></button>
+        <div class="primary-navigation__item-dropdown row gx-0 primary-navigation__item-dropdown--left-hand-side-banner">
+                    <a href="/membership/" class="primary-navigation__item-dropdown-image-col col-12 col-lg-4">
+                        <picture>
+                            <source srcset="/media/sj3otgmt/750-500px-drop-down-menu.jpg?width=750&amp;height=500&amp;v=1dc39db7c251ba0" media="(min-width: 992px)">
+                            <img src="/media/sj3otgmt/750-500px-drop-down-menu.jpg?width=600&amp;height=400&amp;v=1dc39db7c251ba0" alt="750×500Px Drop Down Menu" loading="lazy">
+                        </picture>
+                            <div class="primary-navigation__item-dropdown-promo-link colour-theme-peach">
+                                <span href="/membership/"><svg class="svg-inline--fa fa-arrow-right-long fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i class="fas fa-long-arrow-right fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --> Learn more about membership curated for every stage of your career</span>
+                            </div>
+                    </a>
+            <div class="primary-navigation__item-dropdown-links-col col-12 col-lg-8 colour-theme-white" x-on:mouseover="window.innerWidth &gt;= 992 ? showdropdown = true : null">
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/">
+        <span class="primary-navigation__sub-item-link-underline">Join the RCP</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/ew5no0dr/circle-plus.svg" loading="lazy" alt="">
+    </a>
+        <ul class="primary-navigation__sub-sub-item-list">
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/membership/membership-pricing/">
+                        How much does it cost?
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/membership/membership-benefits/">
+                        Membership benefits
+                    </a>
+                </li>
+        </ul>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/fellowship/">
+        <span class="primary-navigation__sub-item-link-underline">Fellowship</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/4kgf1bc2/fellowship.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/awards-grants-and-lectureships/">
+        <span class="primary-navigation__sub-item-link-underline">Awards, grants and lectureships</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/5eyn0jie/accreditation.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/rcp-community/">
+        <span class="primary-navigation__sub-item-link-underline">Community</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/rgqfvdbc/rcp-community.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/elections/">
+        <span class="primary-navigation__sub-item-link-underline">Elections</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/ubva0zrh/elections.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/college-roles/">
+        <span class="primary-navigation__sub-item-link-underline">Roles &amp; opportunities</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/nlka343v/trace.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+            </div>
+        </div>
+</li>
+
+            </ul>
+            <div class="primary-navigation__sticky-icon primary-navigation__sticky-icon--login">
+                    <a href="/login" aria-label="Site Login"><svg class="svg-inline--fa fa-circle-user fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle-user" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M399 384.2C376.9 345.8 335.4 320 288 320l-64 0c-47.4 0-88.9 25.8-111 64.2c35.2 39.2 86.2 63.8 143 63.8s107.8-24.7 143-63.8zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zm256 16a72 72 0 1 0 0-144 72 72 0 1 0 0 144z"></path></svg><!-- <i class="fas fa-user-circle fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --></a>
+            </div>
+            <div data-bs-toggle="modal" data-bs-target="#siteSearchModal" class="primary-navigation__sticky-icon primary-navigation__sticky-icon--search">
+                <svg class="svg-inline--fa fa-magnifying-glass fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="magnifying-glass" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"></path></svg><!-- <i class="fas fa-search fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+            </div>
+            <div class="primary-navigation__sticky-icon primary-navigation__sticky-icon--menu" x-show="!showmenumodal" x-on:click="document.body.classList.add('modal-open'); showmenumodal = true">
+                <svg class="svg-inline--fa fa-bars fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="bars" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z"></path></svg><!-- <i class="fas fa-bars fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+            </div>
+            <div class="primary-navigation__sticky-icon primary-navigation__sticky-icon--close" x-show="showmenumodal" x-on:click="document.body.classList.remove('modal-open'); showmenumodal = false" style="display: none;">
+                <svg class="svg-inline--fa fa-xmark fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="xmark" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" data-fa-i2svg=""><path fill="currentColor" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"></path></svg><!-- <i class="fas fa-times fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+            </div>
+        </nav>
+    </div>
+    <div class="page-header__menu-modal">
+        <ul class="primary-navigation__nav-list">
+            
+
+
+
+<li class="primary-navigation__item" x-data="{ showdropdown: false }" x-bind:class="{'menu-link-show': showdropdown}" x-on:mouseover.outside="window.innerWidth &gt;= 992 ? showdropdown = false : null">
+        <div class="primary-navigation__item-dropdown-close" x-show="showdropdown" x-on:click="showdropdown = false" style="display: none;">
+            <svg class="svg-inline--fa fa-arrow-left-long" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-left-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 73.4-73.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-128 128z"></path></svg><!-- <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+        </div>
+        <span class="primary-navigation__item-link--text" x-on:mouseover="showdropdown = true">
+                <a href="/events-and-education/">Events and education <svg class="svg-inline--fa fa-chevron-down fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-down" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"></path></svg><!-- <i class="fas fa-chevron-down fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --></a>
+            <span class="primary-navigation__item-underline"></span>
+        </span>
+        <button class="primary-navigation__item-link--cta btn btn--cta-dark display-shield" x-on:click="showdropdown = true" type="submit" button-cta="">Events and education<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></button>
+        <div class="primary-navigation__item-dropdown row gx-0 primary-navigation__item-dropdown--left-hand-side-banner">
+                    <a href="https://rcpconferences.co.uk/med-plus-2026" target="_blank" class="primary-navigation__item-dropdown-image-col col-12 col-lg-4">
+                        <picture>
+                            <source srcset="/media/e4uoqugv/medplus-2026-logo-events-menu-750-x-500px.png?width=750&amp;height=500&amp;v=1dd4a7f7cbbd710" media="(min-width: 992px)">
+                            <img src="/media/e4uoqugv/medplus-2026-logo-events-menu-750-x-500px.png?width=600&amp;height=400&amp;v=1dd4a7f7cbbd710" alt="Med+ 2026 Logo Events Menu 750 X 500Px" loading="lazy">
+                        </picture>
+                            <div class="primary-navigation__item-dropdown-promo-link colour-theme-sunflower">
+                                <span href="https://rcpconferences.co.uk/med-plus-2026"><svg class="svg-inline--fa fa-arrow-right-long fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i class="fas fa-long-arrow-right fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --> Access CPD-accredited clinical learning on demand until 28 February 2027.</span>
+                            </div>
+                    </a>
+            <div class="primary-navigation__item-dropdown-links-col col-12 col-lg-8 colour-theme-white" x-on:mouseover="window.innerWidth &gt;= 992 ? showdropdown = true : null">
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/events-and-education/events/">
+        <span class="primary-navigation__sub-item-link-underline">Events</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/splfweok/calendar.svg" loading="lazy" alt="">
+    </a>
+        <ul class="primary-navigation__sub-sub-item-list">
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/events-and-education/events/upcoming-events/?statusCode=1751%2C1757&amp;visibility=1752%2C1753&amp;eventType=1479&amp;sortOrder=1903&amp;query=&amp;itemsPerPage=8&amp;page=1">
+                        Conferences
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/events-and-education/events/upcoming-events/?sortOrder=1903&amp;query=&amp;itemsPerPage=6&amp;page=1&amp;statusCode=1751%2C1757&amp;visibility=1752%2C1753&amp;eventType=1776">
+                        Webinars
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/events-and-education/events/upcoming-events/?/?sortOrder=1903&amp;query=&amp;itemsPerPage=10&amp;page=1&amp;visibility=1752%2C1753&amp;&amp;eventType=2932%2C2935&amp;series=94109">
+                        Ceremonies and college events
+                    </a>
+                </li>
+        </ul>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/about-us/venue-hire/">
+        <span class="primary-navigation__sub-item-link-underline">Venue hire</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/hf0pyw0j/venue-hire.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/events-and-education/education-and-professional-development/">
+        <span class="primary-navigation__sub-item-link-underline">Education and professional development</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/vhras5on/education.svg" loading="lazy" alt="">
+    </a>
+        <ul class="primary-navigation__sub-sub-item-list">
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/events-and-education/education-and-professional-development/leadership-cpd-courses/">
+                        Leadership programmes
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/events-and-education/education-and-professional-development/teaching-supervising-and-supporting-others-cpd-courses/">
+                        Teaching, supervising and supporting others
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/events-and-education/education-and-professional-development/clinical-practice-credentials-and-research-cpd-opportunities/">
+                        Clinical practice, credentials and research
+                    </a>
+                </li>
+        </ul>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/events-and-education/education-and-professional-development/exams-and-assessment/">
+        <span class="primary-navigation__sub-item-link-underline">Exams and assessment</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/g4nfvdii/exams.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+            </div>
+        </div>
+</li>
+
+
+<li class="primary-navigation__item" x-data="{ showdropdown: false }" x-bind:class="{'menu-link-show': showdropdown}" x-on:mouseover.outside="window.innerWidth &gt;= 992 ? showdropdown = false : null">
+        <div class="primary-navigation__item-dropdown-close" x-show="showdropdown" x-on:click="showdropdown = false" style="display: none;">
+            <svg class="svg-inline--fa fa-arrow-left-long" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-left-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 73.4-73.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-128 128z"></path></svg><!-- <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+        </div>
+        <span class="primary-navigation__item-link--text" x-on:mouseover="showdropdown = true">
+                <a href="/news-and-media/">News and media <svg class="svg-inline--fa fa-chevron-down fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-down" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"></path></svg><!-- <i class="fas fa-chevron-down fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --></a>
+            <span class="primary-navigation__item-underline"></span>
+        </span>
+        <button class="primary-navigation__item-link--cta btn btn--cta-dark display-shield" x-on:click="showdropdown = true" type="submit" button-cta="">News and media<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></button>
+        <div class="primary-navigation__item-dropdown row gx-0 primary-navigation__item-dropdown--right-hand-side-banner">
+                    <a href="https://player.rcp.ac.uk/" target="_blank" class="primary-navigation__item-dropdown-image-col col-12 col-lg-4">
+                        <picture>
+                            <source srcset="/media/pd2cglbd/rcp-player-graphic.png?width=750&amp;height=500&amp;v=1db9294018f1150" media="(min-width: 992px)">
+                            <img src="/media/pd2cglbd/rcp-player-graphic.png?width=600&amp;height=400&amp;v=1db9294018f1150" alt="RCP Player Graphic" loading="lazy">
+                        </picture>
+                            <div class="primary-navigation__item-dropdown-promo-link colour-theme-charcoal-5pc-tint">
+                                <span href="https://player.rcp.ac.uk/"><svg class="svg-inline--fa fa-arrow-right-long fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i class="fas fa-long-arrow-right fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --> Access unlimited content on our RCP Player</span>
+                            </div>
+                    </a>
+            <div class="primary-navigation__item-dropdown-links-col col-12 col-lg-8 colour-theme-white" x-on:mouseover="window.innerWidth &gt;= 992 ? showdropdown = true : null">
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/news-and-media/news-and-opinion/">
+        <span class="primary-navigation__sub-item-link-underline">News and opinion</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/4xymyhc4/news.svg" loading="lazy" alt="">
+    </a>
+        <ul class="primary-navigation__sub-sub-item-list">
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/news-and-media/news-and-opinion/?sortOrder=1403&amp;query=&amp;itemsPerPage=9&amp;page=1&amp;contentTypeTag=13265">
+                        News
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/news-and-media/news-and-opinion/?sortOrder=1403&amp;query=&amp;itemsPerPage=9&amp;page=1&amp;contentTypeTag=1931">
+                        Blogs
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/news-and-media/press/">
+                        Press office
+                    </a>
+                </li>
+        </ul>
+</li>
+
+                    </ul>
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/commentary/">
+        <span class="primary-navigation__sub-item-link-underline">Commentary magazine</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/4kgf1bc2/fellowship.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/news-and-media/rcp-journals/">
+        <span class="primary-navigation__sub-item-link-underline">Journals</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/zccbs5bd/journals-rescources.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="https://player.rcp.ac.uk/podcasts" target="_blank">
+        <span class="primary-navigation__sub-item-link-underline">Podcasts</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/kihbkk2l/podcast.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="https://player.rcp.ac.uk/" target="_blank">
+        <span class="primary-navigation__sub-item-link-underline">RCP Player</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/u1zlsa51/circle-play.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+            </div>
+        </div>
+</li>
+
+
+<li class="primary-navigation__item" x-data="{ showdropdown: false }" x-bind:class="{'menu-link-show': showdropdown}" x-on:mouseover.outside="window.innerWidth &gt;= 992 ? showdropdown = false : null">
+        <div class="primary-navigation__item-dropdown-close" x-show="showdropdown" x-on:click="showdropdown = false" style="display: none;">
+            <svg class="svg-inline--fa fa-arrow-left-long" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-left-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 73.4-73.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-128 128z"></path></svg><!-- <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+        </div>
+        <span class="primary-navigation__item-link--text" x-on:mouseover="showdropdown = true">
+                <a href="/our-policy-and-campaigns/">Policy and campaigns <svg class="svg-inline--fa fa-chevron-down fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-down" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"></path></svg><!-- <i class="fas fa-chevron-down fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --></a>
+            <span class="primary-navigation__item-underline"></span>
+        </span>
+        <button class="primary-navigation__item-link--cta btn btn--cta-dark display-shield" x-on:click="showdropdown = true" type="submit" button-cta="">Policy and campaigns<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></button>
+        <div class="primary-navigation__item-dropdown row gx-0 primary-navigation__item-dropdown--left-hand-side-banner">
+                    <a href="/resources/green-physician-toolkit/" class="primary-navigation__item-dropdown-image-col col-12 col-lg-4">
+                        <picture>
+                            <source srcset="/media/2pknwzbp/green-physicians-toolkit-banner-1440x760px.jpg?rxy=0.24367363765318825,0.778282122905028&amp;width=750&amp;height=500&amp;v=1dc6a16256568e0" media="(min-width: 992px)">
+                            <img src="/media/2pknwzbp/green-physicians-toolkit-banner-1440x760px.jpg?rxy=0.24367363765318825,0.778282122905028&amp;width=600&amp;height=400&amp;v=1dc6a16256568e0" alt="Green Physicians Toolkit Banner 1440X760px" loading="lazy">
+                        </picture>
+                            <div class="primary-navigation__item-dropdown-promo-link colour-theme-midnight-blue-80pc-tint">
+                                <span href="/resources/green-physician-toolkit/"><svg class="svg-inline--fa fa-arrow-right-long fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i class="fas fa-long-arrow-right fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --> Explore our Green physician toolkit</span>
+                            </div>
+                    </a>
+            <div class="primary-navigation__item-dropdown-links-col col-12 col-lg-8 colour-theme-white" x-on:mouseover="window.innerWidth &gt;= 992 ? showdropdown = true : null">
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/our-policy-and-campaigns/">
+        <span class="primary-navigation__sub-item-link-underline">Our policy and campaigns</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/2s4fv1pv/policy-priorities.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/our-policy-and-campaigns/working-with-public-health-alliances/">
+        <span class="primary-navigation__sub-item-link-underline">Public health alliances</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/smckpp4o/public-health-alliances.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/our-policy-and-campaigns/rcp-cymru-wales/">
+        <span class="primary-navigation__sub-item-link-underline">RCP Cymru Wales</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/ua5dyxhe/location.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/our-policy-and-campaigns/policy-documents/">
+        <span class="primary-navigation__sub-item-link-underline">Policy documents</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/brxbaalz/policy-documents.svg" loading="lazy" alt="">
+    </a>
+        <ul class="primary-navigation__sub-sub-item-list">
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/our-policy-and-campaigns/policy-documents/?sortOrder=1403&amp;query=&amp;itemsPerPage=9&amp;page=1&amp;contentTypeTag=1978">
+                        Briefings
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/our-policy-and-campaigns/policy-documents/?/?sortOrder=1403&amp;query=&amp;itemsPerPage=9&amp;page=1&amp;contentTypeTag=1975">
+                        Consultation responses
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/our-policy-and-campaigns/policy-documents/?sortOrder=1403&amp;query=&amp;itemsPerPage=9&amp;page=1&amp;contentTypeTag=11726%2C11736">
+                        Policy papers and reports
+                    </a>
+                </li>
+        </ul>
+</li>
+
+                    </ul>
+            </div>
+        </div>
+</li>
+
+
+<li class="primary-navigation__item" x-data="{ showdropdown: false }" x-bind:class="{'menu-link-show': showdropdown}" x-on:mouseover.outside="window.innerWidth &gt;= 992 ? showdropdown = false : null">
+        <div class="primary-navigation__item-dropdown-close" x-show="showdropdown" x-on:click="showdropdown = false" style="display: none;">
+            <svg class="svg-inline--fa fa-arrow-left-long" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-left-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 73.4-73.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-128 128z"></path></svg><!-- <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+        </div>
+        <span class="primary-navigation__item-link--text" x-on:mouseover="showdropdown = true">
+                <a href="/improving-care/">Improving care <svg class="svg-inline--fa fa-chevron-down fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-down" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"></path></svg><!-- <i class="fas fa-chevron-down fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --></a>
+            <span class="primary-navigation__item-underline"></span>
+        </span>
+        <button class="primary-navigation__item-link--cta btn btn--cta-dark display-shield" x-on:click="showdropdown = true" type="submit" button-cta="">Improving care<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></button>
+        <div class="primary-navigation__item-dropdown row gx-0 primary-navigation__item-dropdown--right-hand-side-banner">
+                    <a href="/membership/awards-grants-and-lectureships/excellence-in-patient-care-awards/" class="primary-navigation__item-dropdown-image-col col-12 col-lg-4">
+                        <picture>
+                            <source srcset="/media/0u4ocwag/epca-2026-1440x760px.jpg?width=750&amp;height=500&amp;v=1dc65063d2de7a0" media="(min-width: 992px)">
+                            <img src="/media/0u4ocwag/epca-2026-1440x760px.jpg?width=600&amp;height=400&amp;v=1dc65063d2de7a0" alt="EPCA 2026 1440X760px" loading="lazy">
+                        </picture>
+                            <div class="primary-navigation__item-dropdown-promo-link colour-theme-mint">
+                                <span href="/membership/awards-grants-and-lectureships/excellence-in-patient-care-awards/"><svg class="svg-inline--fa fa-arrow-right-long fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i class="fas fa-long-arrow-right fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --> Find out about the Excellence in Patient Care Awards</span>
+                            </div>
+                    </a>
+            <div class="primary-navigation__item-dropdown-links-col col-12 col-lg-8 colour-theme-white" x-on:mouseover="window.innerWidth &gt;= 992 ? showdropdown = true : null">
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/improving-care/accreditation/">
+        <span class="primary-navigation__sub-item-link-underline">Accreditation</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/5eyn0jie/accreditation.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/improving-care/invited-reviews/">
+        <span class="primary-navigation__sub-item-link-underline">Invited reviews</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/zbdne3o4/invited-reviews.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/improving-care/national-clinical-audits/">
+        <span class="primary-navigation__sub-item-link-underline">National clinical audits</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/doqpolzj/national-clinical-audits.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/improving-care/working-with-patients/">
+        <span class="primary-navigation__sub-item-link-underline">Working with patients</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/40ujyxmo/trace-1.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/improving-care/rcp-improvement/">
+        <span class="primary-navigation__sub-item-link-underline">RCP Improvement</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/azjcuacu/transforming-care.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+            </div>
+        </div>
+</li>
+
+
+<li class="primary-navigation__item" x-data="{ showdropdown: false }" x-bind:class="{'menu-link-show': showdropdown}" x-on:mouseover.outside="window.innerWidth &gt;= 992 ? showdropdown = false : null">
+        <div class="primary-navigation__item-dropdown-close" x-show="showdropdown" x-on:click="showdropdown = false" style="display: none;">
+            <svg class="svg-inline--fa fa-arrow-left-long" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-left-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 73.4-73.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-128 128z"></path></svg><!-- <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Font Awesome fontawesome.com -->
+        </div>
+        <span class="primary-navigation__item-link--text" x-on:mouseover="showdropdown = true">
+                <a href="/membership/">Membership <svg class="svg-inline--fa fa-chevron-down fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-down" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"></path></svg><!-- <i class="fas fa-chevron-down fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --></a>
+            <span class="primary-navigation__item-underline"></span>
+        </span>
+        <button class="primary-navigation__item-link--cta btn btn--cta-dark display-shield" x-on:click="showdropdown = true" type="submit" button-cta="">Membership<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></button>
+        <div class="primary-navigation__item-dropdown row gx-0 primary-navigation__item-dropdown--left-hand-side-banner">
+                    <a href="/membership/" class="primary-navigation__item-dropdown-image-col col-12 col-lg-4">
+                        <picture>
+                            <source srcset="/media/sj3otgmt/750-500px-drop-down-menu.jpg?width=750&amp;height=500&amp;v=1dc39db7c251ba0" media="(min-width: 992px)">
+                            <img src="/media/sj3otgmt/750-500px-drop-down-menu.jpg?width=600&amp;height=400&amp;v=1dc39db7c251ba0" alt="750×500Px Drop Down Menu" loading="lazy">
+                        </picture>
+                            <div class="primary-navigation__item-dropdown-promo-link colour-theme-peach">
+                                <span href="/membership/"><svg class="svg-inline--fa fa-arrow-right-long fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i class="fas fa-long-arrow-right fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --> Learn more about membership curated for every stage of your career</span>
+                            </div>
+                    </a>
+            <div class="primary-navigation__item-dropdown-links-col col-12 col-lg-8 colour-theme-white" x-on:mouseover="window.innerWidth &gt;= 992 ? showdropdown = true : null">
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/">
+        <span class="primary-navigation__sub-item-link-underline">Join the RCP</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/ew5no0dr/circle-plus.svg" loading="lazy" alt="">
+    </a>
+        <ul class="primary-navigation__sub-sub-item-list">
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/membership/membership-pricing/">
+                        How much does it cost?
+                    </a>
+                </li>
+                <li class="primary-navigation__sub-sub-item">
+                    <a class="primary-navigation__sub-sub-item-link" href="/membership/membership-benefits/">
+                        Membership benefits
+                    </a>
+                </li>
+        </ul>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/fellowship/">
+        <span class="primary-navigation__sub-item-link-underline">Fellowship</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/4kgf1bc2/fellowship.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+                    <ul class="primary-navigation__item-dropdown-menu">
+                        
+
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/awards-grants-and-lectureships/">
+        <span class="primary-navigation__sub-item-link-underline">Awards, grants and lectureships</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/5eyn0jie/accreditation.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/rcp-community/">
+        <span class="primary-navigation__sub-item-link-underline">Community</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/rgqfvdbc/rcp-community.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/elections/">
+        <span class="primary-navigation__sub-item-link-underline">Elections</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/ubva0zrh/elections.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+
+<li class="primary-navigation__sub-item">
+    <a class="primary-navigation__sub-item-link" href="/membership/college-roles/">
+        <span class="primary-navigation__sub-item-link-underline">Roles &amp; opportunities</span>
+            <img height="24" width="24" class="primary-navigation__sub-item-link-icon" src="/media/nlka343v/trace.svg" loading="lazy" alt="">
+    </a>
+</li>
+
+                    </ul>
+            </div>
+        </div>
+</li>
+
+        </ul>
+        <ul class="secondary-navigation__nav-list colour-theme-midnight-blue">
+                <li class="secondary-navigation__item-link">
+                    <a href="/resources/">
+                        <span class="secondary-navigation__item-link-underline">
+                            Resources
+                        </span>
+                    </a>
+                </li>
+                <li class="secondary-navigation__item-link">
+                    <a href="/about-us/">
+                        <span class="secondary-navigation__item-link-underline">
+                            About us
+                        </span>
+                    </a>
+                </li>
+                <li class="secondary-navigation__item-link">
+                    <a href="/about-us/contact-us/">
+                        <span class="secondary-navigation__item-link-underline">
+                            Contact us
+                        </span>
+                    </a>
+                </li>
+                <li class="secondary-navigation__item-link">
+                    <a href="/support-us/">
+                        <span class="secondary-navigation__item-link-underline">
+                            Support us
+                        </span>
+                    </a>
+                </li>
+        </ul>
+    </div>
+</div>
+
+<main>
+    
+    
+
+    <div class="event-details" ax-load="" x-data="eventDetailsPage()">
+        
+
+
+        <div class="event-details__header">
+            <div class="event-details__header-content container">
+                <div class="event-details__header-tags">
+                    
+<div class="event-results__metadata">
+
+        <div tag-label="" class="tag-label colour-theme-midnight-blue-no-tint">
+            <svg class="svg-inline--fa fa-diagram-venn fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="diagram-venn" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" data-fa-i2svg=""><path fill="currentColor" d="M256 412.8C216.4 372.4 192 317 192 256s24.4-116.4 64-156.8C245.7 97.1 235 96 224 96C135.6 96 64 167.6 64 256s71.6 160 160 160c11 0 21.7-1.1 32-3.2zm64 45.7c-29.1 13.8-61.6 21.6-96 21.6C100.3 480 0 379.7 0 256S100.3 32 224 32c34.4 0 66.9 7.7 96 21.6C349.1 39.7 381.6 32 416 32c123.7 0 224 100.3 224 224s-100.3 224-224 224c-34.4 0-66.9-7.7-96-21.6zM370.7 192l-101.4 0c-6.5 14.9-10.8 31.1-12.5 48l126.4 0c-1.7-16.9-6-33.1-12.5-48zM269.3 320l101.4 0c6.5-14.9 10.8-31.1 12.5-48l-126.4 0c1.7 16.9 6 33.1 12.5 48zM288 352c9.1 12.1 19.9 22.9 32 32c12.1-9.1 22.9-19.9 32-32l-64 0zm64-192c-9.1-12.1-19.9-22.9-32-32c-12.1 9.1-22.9 19.9-32 32l64 0z"></path></svg><!-- <i class="fas fa-diagram-venn fa-fw"></i> Font Awesome fontawesome.com -->
+            Hybrid
+        <span></span></div>
+
+
+</div>
+
+                </div>
+                <h1>Call the medical registrar 2027 - London</h1>
+            </div>
+                <picture>
+                    <source srcset="/media/d54nhqge/ctmr-1300x110px.png?width=720&amp;height=500&amp;v=1dc807c497e8280" media="(min-width: 992px)">
+                    <img src="/media/d54nhqge/ctmr-1300x110px.png?width=540&amp;height=375&amp;v=1dc807c497e8280" alt="CTMR 1300X110px" loading="lazy">
+                </picture>
+        </div>
+        <div class="event-details__tab-content tab-content">
+            <div class="event-details__tab tab-pane fade active show" role="tabpanel" aria-labelledby="tab-event-1" id="tab-event-1" aria-expanded="true" tab-index="1">
+                
+            </div>
+        </div>
+        <div class="event-details__bottom-content">
+            
+        </div>
+        
+<div class="event-panel desktop ps" ax-load="" x-data="eventPanel()">
+    <div class="event-panel__control visible max" id="expand-panel">
+        <svg class="svg-inline--fa fa-circle-plus fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle-plus" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM232 344l0-64-64 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l64 0 0-64c0-13.3 10.7-24 24-24s24 10.7 24 24l0 64 64 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-64 0 0 64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"></path></svg><!-- <i class="fas fa-circle-plus fa-fw"></i> Font Awesome fontawesome.com -->
+        <span>Expand Details</span>
+    </div>
+    <div class="event-panel__control min" id="minimise-panel">
+        <svg class="svg-inline--fa fa-circle-minus fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle-minus" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM184 232l144 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-144 0c-13.3 0-24-10.7-24-24s10.7-24 24-24z"></path></svg><!-- <i class="fas fa-circle-minus fa-fw"></i> Font Awesome fontawesome.com -->
+        <span>Minimise Details</span>
+    </div>
+    <div class="event-panel__content" id="event-panel-content">
+            <div class="event-panel__item">
+                <div class="event-panel__item-title">
+                    <svg class="svg-inline--fa fa-calendar-days fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="calendar-days" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M128 0c17.7 0 32 14.3 32 32l0 32 128 0 0-32c0-17.7 14.3-32 32-32s32 14.3 32 32l0 32 48 0c26.5 0 48 21.5 48 48l0 48L0 160l0-48C0 85.5 21.5 64 48 64l48 0 0-32c0-17.7 14.3-32 32-32zM0 192l448 0 0 272c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 192zm64 80l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm128 0l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM64 400l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zm112 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16z"></path></svg><!-- <i class="fas fa-calendar-alt fa-fw"></i> Font Awesome fontawesome.com -->
+                    <h4>Date</h4>
+                </div>
+                    <p>15 July 2027</p>
+            </div>
+            <div class="event-panel__item">
+                <div class="event-panel__item-title">
+                    <svg class="svg-inline--fa fa-coins fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="coins" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M512 80c0 18-14.3 34.6-38.4 48c-29.1 16.1-72.5 27.5-122.3 30.9c-3.7-1.8-7.4-3.5-11.3-5C300.6 137.4 248.2 128 192 128c-8.3 0-16.4 .2-24.5 .6l-1.1-.6C142.3 114.6 128 98 128 80c0-44.2 86-80 192-80S512 35.8 512 80zM160.7 161.1c10.2-.7 20.7-1.1 31.3-1.1c62.2 0 117.4 12.3 152.5 31.4C369.3 204.9 384 221.7 384 240c0 4-.7 7.9-2.1 11.7c-4.6 13.2-17 25.3-35 35.5c0 0 0 0 0 0c-.1 .1-.3 .1-.4 .2c0 0 0 0 0 0s0 0 0 0c-.3 .2-.6 .3-.9 .5c-35 19.4-90.8 32-153.6 32c-59.6 0-112.9-11.3-148.2-29.1c-1.9-.9-3.7-1.9-5.5-2.9C14.3 274.6 0 258 0 240c0-34.8 53.4-64.5 128-75.4c10.5-1.5 21.4-2.7 32.7-3.5zM416 240c0-21.9-10.6-39.9-24.1-53.4c28.3-4.4 54.2-11.4 76.2-20.5c16.3-6.8 31.5-15.2 43.9-25.5l0 35.4c0 19.3-16.5 37.1-43.8 50.9c-14.6 7.4-32.4 13.7-52.4 18.5c.1-1.8 .2-3.5 .2-5.3zm-32 96c0 18-14.3 34.6-38.4 48c-1.8 1-3.6 1.9-5.5 2.9C304.9 404.7 251.6 416 192 416c-62.8 0-118.6-12.6-153.6-32C14.3 370.6 0 354 0 336l0-35.4c12.5 10.3 27.6 18.7 43.9 25.5C83.4 342.6 135.8 352 192 352s108.6-9.4 148.1-25.9c7.8-3.2 15.3-6.9 22.4-10.9c6.1-3.4 11.8-7.2 17.2-11.2c1.5-1.1 2.9-2.3 4.3-3.4l0 3.4 0 5.7 0 26.3zm32 0l0-32 0-25.9c19-4.2 36.5-9.5 52.1-16c16.3-6.8 31.5-15.2 43.9-25.5l0 35.4c0 10.5-5 21-14.9 30.9c-16.3 16.3-45 29.7-81.3 38.4c.1-1.7 .2-3.5 .2-5.3zM192 448c56.2 0 108.6-9.4 148.1-25.9c16.3-6.8 31.5-15.2 43.9-25.5l0 35.4c0 44.2-86 80-192 80S0 476.2 0 432l0-35.4c12.5 10.3 27.6 18.7 43.9 25.5C83.4 438.6 135.8 448 192 448z"></path></svg><!-- <i class="fas fa-coins fa-fw"></i> Font Awesome fontawesome.com -->
+                    <h4>CPD credits</h4>
+                </div>
+                <p>8 credits</p>
+            </div>
+            <div class="event-panel__item">
+                <div class="event-panel__item-title">
+                    <svg class="svg-inline--fa fa-location-dot fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="location-dot" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" data-fa-i2svg=""><path fill="currentColor" d="M215.7 499.2C267 435 384 279.4 384 192C384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2c12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"></path></svg><!-- <i class="fas fa-location-dot fa-fw"></i> Font Awesome fontawesome.com -->
+                    <h4>Location</h4>
+                </div>
+                <p>11 St Andrews Place Regent's Park  London  NW1 4LE </p>
+            </div>
+    </div>
+    <div class="event-panel__status">
+    </div>
+    <div class="event-panel__buttons">
+        
+            <a button-cta="" href="https://rcpconferences.co.uk/RCP-call-the-medical-registrar" class="btn btn--cta-light display-shield">
+                Book now
+            <span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></a>
+            <a button-cta="" href="https://player.rcp.ac.uk/ee/live/call-the-medical-registrar-2027" class="btn btn--cta-light display-shield">
+                Attend online
+            <span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></a>
+
+    </div>
+<div class="ps__rail-x" style="left: 0px; bottom: 0px;"><div class="ps__thumb-x" tabindex="0" style="left: 0px; width: 0px;"></div></div><div class="ps__rail-y" style="top: 0px; right: 0px;"><div class="ps__thumb-y" tabindex="0" style="top: 0px; height: 0px;"></div></div></div>
+<div id="mobile-panel" class="event-panel mobile two-buttons">
+    <ul class="nav nav-tabs" id="mobile-tabs" role="tablist">
+        <li>
+            <a class="active" data-bs-toggle="tab" data-bs-target="#tab1" role="tab" aria-controls="tab1" href="#tab1" aria-expanded="true" aria-selected="true">
+                Start Date
+            </a>
+        </li>
+            <li>
+                <a data-bs-toggle="tab" data-bs-target="#tab3" role="tab" aria-controls="tab3" href="#tab3" aria-expanded="false" aria-selected="false" tabindex="-1">
+                    Location
+                </a>
+            </li>
+            <li>
+                <a data-bs-toggle="tab" data-bs-target="#tab4" role="tab" aria-controls="tab4" href="#tab4" aria-expanded="false" aria-selected="false" tabindex="-1">
+                    Deadline
+                </a>
+            </li>
+    </ul>
+    <div class="event-panel__content tab-content" id="mobile-panel-content">
+            <div class="event-panel__item tab-pane fade active show" role="tabpanel" aria-labelledby="tab1" id="tab1" aria-expanded="true" tab-index="0">
+                <div class="event-panel__item-title">
+                    <svg class="svg-inline--fa fa-calendar-days fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="calendar-days" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M128 0c17.7 0 32 14.3 32 32l0 32 128 0 0-32c0-17.7 14.3-32 32-32s32 14.3 32 32l0 32 48 0c26.5 0 48 21.5 48 48l0 48L0 160l0-48C0 85.5 21.5 64 48 64l48 0 0-32c0-17.7 14.3-32 32-32zM0 192l448 0 0 272c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 192zm64 80l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm128 0l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM64 400l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zm112 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16z"></path></svg><!-- <i class="fas fa-calendar-alt fa-fw"></i> Font Awesome fontawesome.com -->
+                </div>
+                <p>15 July 2027</p>
+            </div>
+            <div class="event-panel__item  tab-pane fade" role="tabpanel" aria-labelledby="tab3" id="tab3" aria-expanded="false">
+                <div class="event-panel__item-title">
+                    <svg class="svg-inline--fa fa-location-dot fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="location-dot" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" data-fa-i2svg=""><path fill="currentColor" d="M215.7 499.2C267 435 384 279.4 384 192C384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2c12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"></path></svg><!-- <i class="fas fa-location-dot fa-fw"></i> Font Awesome fontawesome.com -->
+                </div>
+                <p>Royal College of Physicians of London</p>
+            </div>
+            <div class="event-panel__item  tab-pane fade" aria-labelledby="tab4" role="tabpanel" id="tab4" aria-expanded="false">
+                <div class="event-panel__item-title">
+                    <svg class="svg-inline--fa fa-timer fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="timer" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M256 0c-17.7 0-32 14.3-32 32l0 64c0 17.7 14.3 32 32 32s32-14.3 32-32l0-29.3C378.8 81.9 448 160.9 448 256c0 106-86 192-192 192S64 362 64 256c0-53.7 22-102.3 57.6-137.1c12.6-12.4 12.8-32.6 .5-45.3S89.5 60.8 76.8 73.1C29.5 119.6 0 184.4 0 256C0 397.4 114.6 512 256 512s256-114.6 256-256S397.4 0 256 0zM193 159c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l80 80c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80z"></path></svg><!-- <i class="fas fa-timer fa-fw"></i> Font Awesome fontawesome.com -->
+                </div>
+                <p class="event-panel__deadline-main"></p>
+                <p class="event-panel__deadline-sub"></p>
+            </div>
+        <div class="event-panel__deadline-cta">
+                <div class="event-panel__status event-panel__status--expanded">
+                </div>
+
+            <a button-cta="" href="https://rcpconferences.co.uk/RCP-call-the-medical-registrar" class="btn btn--cta-light display-shield">
+                Book now
+            <span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></a>
+            <a button-cta="" href="https://player.rcp.ac.uk/ee/live/call-the-medical-registrar-2027" class="btn btn--cta-light display-shield">
+                Attend online
+            <span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></a>
+        </div>
+    </div>
+    <div class="event-panel__mobile-bottom event-panel__mobile-bottom--double-cta">
+            <div class="event-panel__multiple-book">
+                2 booking options available
+            </div>
+        <div class="event-panel__control visible max" id="expand-panel-mob">
+            <svg class="svg-inline--fa fa-circle-plus fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle-plus" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM232 344l0-64-64 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l64 0 0-64c0-13.3 10.7-24 24-24s24 10.7 24 24l0 64 64 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-64 0 0 64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"></path></svg><!-- <i class="fas fa-circle-plus fa-fw"></i> Font Awesome fontawesome.com -->
+            <span>Expand Details</span>
+        </div>
+        <div class="event-panel__control min" id="minimise-panel-mob">
+            <svg class="svg-inline--fa fa-circle-minus fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle-minus" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM184 232l144 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-144 0c-13.3 0-24-10.7-24-24s10.7-24 24-24z"></path></svg><!-- <i class="fas fa-circle-minus fa-fw"></i> Font Awesome fontawesome.com -->
+            <span>Minimise Details</span>
+        </div>
+        <div class="event-panel__mobile-buttons">
+        </div>
+    </div>
+</div>
+
+    </div>
+
+</main>
+
+
+<div class="page-footer  container-fluid">
+    <footer>
+        <div class="page-footer__top-row ">
+            <div class="page-footer__top-nav">
+        <nav aria-label="Footer Primary Navigation" class="page-footer__primary-nav">
+                <ul class="page-footer__primary-nav-list nav">
+                        <li class="nav-item"><a class="nav-link" href="/about-us/federation-of-the-royal-colleges-of-physicians-of-the-uk/">Federation</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/about-us/contact-us/">Contact</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/about-us/work-at-the-rcp/">Careers</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/news-and-media/press/">Press</a></li>
+                        <li class="nav-item"><a class="nav-link" href="https://shop.rcp.ac.uk/">Shop</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/about-us/venue-hire/">Venue hire</a></li>
+                </ul>
+        </nav>
+        <nav aria-label="Footer Social Navigation" class="page-footer__social-nav">
+            <ul class="page-footer__social-nav-list nav">
+                
+
+
+
+<li class="nav-item">
+    <a class="nav-link nav-link--social " aria-label="RCP Instagram" href="https://www.instagram.com/rcphysicians">
+        <svg class="svg-inline--fa fa-instagram fa-fw" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="instagram" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"></path></svg><!-- <i class="fab fa-instagram fa-fw"></i> Font Awesome fontawesome.com -->
+        <span class="nav-link__label">RCP Instagram</span>
+    </a>
+</li>
+
+
+<li class="nav-item">
+    <a class="nav-link nav-link--social " aria-label="RCP Facebook" href="https://www.facebook.com/RoyalCollegeofPhysicians">
+        <svg class="svg-inline--fa fa-facebook fa-fw" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="facebook" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M512 256C512 114.6 397.4 0 256 0S0 114.6 0 256C0 376 82.7 476.8 194.2 504.5V334.2H141.4V256h52.8V222.3c0-87.1 39.4-127.5 125-127.5c16.2 0 44.2 3.2 55.7 6.4V172c-6-.6-16.5-1-29.6-1c-42 0-58.2 15.9-58.2 57.2V256h83.6l-14.4 78.2H287V510.1C413.8 494.8 512 386.9 512 256h0z"></path></svg><!-- <i class="fab fa-facebook fa-fw"></i> Font Awesome fontawesome.com -->
+        <span class="nav-link__label">RCP Facebook</span>
+    </a>
+</li>
+
+
+<li class="nav-item">
+    <a class="nav-link nav-link--social " aria-label="RCP LinkedIn" href="https://uk.linkedin.com/company/royal-college-of-physicians">
+        <svg class="svg-inline--fa fa-linkedin-in fa-fw" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="linkedin-in" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"></path></svg><!-- <i class="fab fa-linkedin-in fa-fw"></i> Font Awesome fontawesome.com -->
+        <span class="nav-link__label">RCP LinkedIn</span>
+    </a>
+</li>
+
+
+<li class="nav-item">
+    <a class="nav-link nav-link--social " aria-label="RCP Bluesky Link" href="https://bsky.app/profile/rcphysicians.bsky.social" target="_blank">
+        <svg class="svg-inline--fa fa-bluesky fa-fw" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="bluesky" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M111.8 62.2C170.2 105.9 233 194.7 256 242.4c23-47.6 85.8-136.4 144.2-180.2c42.1-31.6 110.3-56 110.3 21.8c0 15.5-8.9 130.5-14.1 149.2C478.2 298 412 314.6 353.1 304.5c102.9 17.5 129.1 75.5 72.5 133.5c-107.4 110.2-154.3-27.6-166.3-62.9l0 0c-1.7-4.9-2.6-7.8-3.3-7.8s-1.6 3-3.3 7.8l0 0c-12 35.3-59 173.1-166.3 62.9c-56.5-58-30.4-116 72.5-133.5C100 314.6 33.8 298 15.7 233.1C10.4 214.4 1.5 99.4 1.5 83.9c0-77.8 68.2-53.4 110.3-21.8z"></path></svg><!-- <i class="fab fa-bluesky fa-fw"></i> Font Awesome fontawesome.com -->
+        <span class="nav-link__label">RCP Bluesky Link</span>
+    </a>
+</li>
+
+            </ul>
+        </nav>
+            </div>
+        </div>
+        <nav aria-label="Footer Secondary Navigation" class="page-footer__secondary-nav">
+                <ul class="page-footer__secondary-nav-list nav">
+                        <li class="nav-item"><a class="nav-link" href="/web-accessibility/">Web accessibility</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/privacy/">Privacy</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/cookie-policy/">Cookie policy</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/terms-and-conditions/">Terms and conditions</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/about-us/modern-slavery-and-human-trafficking-statement/">Modern Slavery and Human Trafficking Statement</a></li>
+                    <li class="nav-item"><a class="ccb__edit main-footer__secondary-link nav-link" href="javascript:void(0)" onclick="CookieControl.open()">Cookie preferences</a></li>
+                </ul>
+                <img width="100" height="25" src="/media/bsipujhq/cyber-essentials-logo.png?width=200&amp;height=50&amp;v=1da967b4c7f35c0" loading="lazy" alt="CyberEssentials Certification Mark">
+        </nav>
+            <span class="page-footer__bottom-text">
+                <p>Royal College of Physicians, 11 St Andrews Place, Regent's Park, London NW1 4LE Registered charity no. 210508</p>
+            </span>
+    </footer>
+</div>
+
+
+<div class="modal fade modal--dark modal--site-search" id="siteSearchModal" tabindex="-1" aria-label="Site Search Modal" aria-hidden="true" ax-load="" x-data="searchModal()">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <button button-cta="" type="button" class="btn btn-close btn--cta-dark display-shield arrow--right" data-bs-dismiss="modal" aria-label="Close">Close<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-xmark" focusable="false" data-prefix="fas" data-icon="xmark" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" data-fa-i2svg=""><path fill="currentColor" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"></path></svg><!-- <i aria-hidden="true" class="fas fa-close"></i> Font Awesome fontawesome.com --></span></span></button>
+            <div class="modal-body">
+                <form action="/search">
+                    <div class="search-input input-group mb-3">
+                        <input class="form-control" aria-label="Site Search" type="search" name="query" placeholder="Search">
+                        <button type="submit" class="input-group-text"><svg class="svg-inline--fa fa-magnifying-glass fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="magnifying-glass" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"></path></svg><!-- <i class="fas fa-search fa-fw" aria-hidden="true"></i> Font Awesome fontawesome.com --></button>
+                    </div>
+
+                    <div>
+                        <h3 class="commonly-searched">Commonly searched</h3>
+
+                            <ul class="nav">
+                                    <li class="nav-item"><a button-cta="" href="/search?query=new+members+ceremony&amp;sortOrder=1879&amp;itemsPerPage=10&amp;page=1" class="btn btn--cta-dark">New members ceremonies<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></a></li>
+                                    <li class="nav-item"><a button-cta="" href="/search?query=Upcoming%20events" class="btn btn--cta-dark">Upcoming events<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></a></li>
+                                    <li class="nav-item"><a button-cta="" href="/search?query=%22RCP+membership%22&amp;sortOrder=1879&amp;itemsPerPage=10&amp;page=1" class="btn btn--cta-dark">Becoming a member<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></a></li>
+                                    <li class="nav-item"><a button-cta="" href="https://cpd.rcplondon.ac.uk/Login.aspx" class="btn btn--cta-dark">CPD diary<span class="btn__arrow"><span class="btn__arrow-shield"><svg aria-hidden="true" class="svg-inline--fa fa-arrow-right-long" focusable="false" data-prefix="fas" data-icon="arrow-right-long" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z"></path></svg><!-- <i aria-hidden="true" class="fas fa-long-arrow-right"></i> Font Awesome fontawesome.com --></span></span></a></li>
+                            </ul>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    <script defer="" src="/dist/main.bundle.js?v=W1rNzPxIY4VfRXehAjXqWFxnv4VJI5FKQElwWuLNLCE"></script>
+    <script src="/App_Plugins/UmbracoForms/Assets/promise-polyfill/dist/polyfill.min.js?v=13.9.14" type="application/javascript"></script><script src="/App_Plugins/UmbracoForms/Assets/aspnet-client-validation/dist/aspnet-validation.min.js?v=13.9.14" type="application/javascript"></script>
+    
+
+
+</body></html>

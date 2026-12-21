@@ -311,6 +311,10 @@ def extract_pricing_from_images(image_urls: List[str], stop_at: Optional[float] 
     if safe_fetch.enabled():
         logger.info("vision: pricing-from-images skipped in safe-fetch mode")
         return []
+    import pricing_switch
+    if pricing_switch.ai_reader_off():
+        logger.info("vision: pricing-from-images skipped (PRICING_AI_READER=off: the weekly Haiku review reads prices)")
+        return []
     all_tier_dicts: list[dict] = []
     for url in image_urls:
         if stop_at is not None and time.time() >= stop_at:

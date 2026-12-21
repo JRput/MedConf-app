@@ -1,0 +1,172 @@
+2026-12-20 10:44:29 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/conferences?select=id%2Csource_id%2Cconference_name%2Cstart_date%2Cend_date%2Cevent_format%2Csource_url%2Corganiser_url%2Cbooking_url&id=in.%281358%2C1563%2C2359%2C2361%2C2367%2C2414%2C2738%2C2741%2C2923%2C2924%2C2935%2C2957%2C2960%2C2961%2C2963%2C3020%2C3031%2C3148%2C3200%2C3354%2C3497%2C3851%2C3909%2C3911%2C3912%2C3913%2C3918%2C3924%2C3925%2C4181%2C4245%2C4354%2C4372%2C4390%2C4513%2C4602%2C4627%2C4672%2C5980%2C6005%2C6081%2C6083%2C6097%2C2388%2C2931%2C2977%2C2978%2C2979%2C2980%2C3053%2C3054%2C3319%2C3321%2C3323%2C3324%2C3328%2C3348%2C3481%2C3530%2C3618%29 "HTTP/2 200 OK"
+2026-12-20 10:44:29 [INFO] HTTP Request: GET https://zcpszfbmvfylicpxgsfc.supabase.co/rest/v1/scraper_sources?select=%2A "HTTP/2 200 OK"
+2026-12-20 10:44:43 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (no_strong_identity)
+2026-12-20 10:44:43 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (other_shell_in_body)
+2026-12-20 10:44:44 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (no_strong_identity)
+2026-12-20 10:44:44 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (other_shell_in_body)
+2026-12-20 10:44:45 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (no_strong_identity)
+2026-12-20 10:44:45 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (other_shell_in_body)
+2026-12-20 10:44:45 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NThAUmVnaXN0cmF0aW9u dropped (no_strong_identity)
+2026-12-20 10:44:45 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NThAUmVnaXN0cmF0aW9u dropped (other_shell_in_body)
+2026-12-20 10:44:47 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NThAUmVnaXN0cmF0aW9u dropped (no_strong_identity)
+2026-12-20 10:44:47 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=UFlGWVFYTVhAMjc1NThAUmVnaXN0cmF0aW9u dropped (other_shell_in_body)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:04 [INFO]   evidence: captured https://www.easlcongress.eu/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:14 [INFO]   evidence: captured https://eclcb10-cima.es/ECLCB-10/registration dropped (no_strong_identity)
+2026-12-20 10:45:32 [INFO]   evidence: captured https://bsccpconference.co.uk/registration/ dropped (no_strong_identity)
+2026-12-20 10:45:32 [INFO]   evidence: captured https://bsccpconference.co.uk/registration/ dropped (no_strong_identity)
+2026-12-20 10:46:49 [INFO]   evidence: captured https://ddw.org/register/registration-fees/ dropped (no_strong_identity)
+2026-12-20 10:46:49 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (no_strong_identity)
+2026-12-20 10:46:49 [INFO]   evidence: captured https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz dropped (other_shell_in_body)
+2026-12-20 10:46:50 [INFO] HTTP Request: GET https://hospitalprocedures.org/wp-content/uploads/2026/09/HPC-Course-Registration-Form-2027.pdf "HTTP/1.1 200 OK"
+2026-12-20 10:46:52 [INFO]   evidence: captured https://hospitalprocedures.org/wp-content/uploads/2026/09/HPC-Course-Registration-Form-2027.pdf dropped (other_year_path)
+2026-12-20 10:46:53 [INFO] HTTP Request: GET https://wfns.org/WFNSData/Events/2027/a2632560-0fb1-4667-9290-1ef2c69e49a4.pdf "HTTP/1.1 200 OK"
+2026-12-20 10:47:06 [INFO]   evidence: captured https://www.zeffy.com/en-US/ticketing/the-art-of-medicine-conference--2027 dropped (no_strong_identity)
+2026-12-20 10:47:14 [INFO]   evidence: captured https://www.rsm.ac.uk/events/orthopaedics/2026-27/orv02/ dropped (other_year_path)
+2026-12-20 10:47:14 [INFO]   evidence: captured https://www.rsm.ac.uk/events/orthopaedics/2026-27/orv02/ dropped (other_year_path)
+2026-12-20 10:47:33 [INFO]   evidence: captured https://cce.geisinger.edu/content/fundamental-crisis-management-march-9-2027 dropped (no_strong_identity)
+2026-12-20 10:47:55 [INFO]   evidence: captured https://manchestermedicalacademy.co.uk/product/focused-acute-medicine-ultrasound-famus-course/?currency=GBP dropped (no_strong_identity)
+2026-12-20 10:48:01 [INFO]   evidence: captured https://manchestermedicalacademy.co.uk/product/fusic-heart-course/ dropped (no_strong_identity)
+2026-12-20 10:48:13 [INFO]   evidence: captured https://upenn.cloud-cme.com/course/courseoverview?P=5&EID=102262 dropped (no_strong_identity)
+2026-12-20 10:48:21 [INFO]   evidence: captured https://lrctc.org.uk/courses/ dropped (no_strong_identity)
+2026-12-20 10:48:21 [INFO]   evidence: captured https://lrctc.org.uk/courses/booking-form.cfm?id=615 dropped (no_strong_identity)
+2026-12-20 10:48:25 [INFO]   evidence: captured https://www.ohacep.org/aws/OACEP/pt/sp/cme_ultrasound dropped (other_shell_in_heading)
+2026-12-20 10:48:27 [INFO]   evidence: captured https://www.ohacep.org/aws/OACEP/pt/sp/cme_ultrasound dropped (other_shell_in_heading)
+2026-12-20 10:48:29 [INFO]   evidence: captured https://www.ohacep.org/aws/OACEP/pt/sp/cme_ultrasound dropped (other_shell_in_heading)
+2026-12-20 10:48:35 [INFO]   evidence: captured https://www.hmpglobalevents.com/linc/rates dropped (no_strong_identity)
+2026-12-20 10:48:35 [INFO]   evidence: captured https://www.hmpglobalevents.com/linc/rates dropped (no_strong_identity)
+2026-12-20 10:48:43 [INFO]   evidence: captured https://www.cxsymposium.com/register/ dropped (no_strong_identity)
+2026-12-20 10:48:43 [INFO]   evidence: captured https://www.cxsymposium.com/register/ dropped (no_strong_identity)
+2026-12-20 10:48:53 [INFO] HTTP Request: GET https://vascularsociety.org.uk/_userfiles/pages/files/yearbooks/vs-yearbook-2005.pdf "HTTP/1.1 200 OK"
+2026-12-20 10:48:55 [INFO] HTTP Request: GET https://vascularsociety.org.uk/_userfiles/pages/files/yearbooks/vs-yearbook-2007.pdf "HTTP/1.1 200 OK"
+2026-12-20 10:48:58 [INFO] HTTP Request: GET https://vascularsociety.org.uk/_userfiles/pages/files/yearbooks/vs-yearbook-2008.pdf "HTTP/1.1 200 OK"
+2026-12-20 10:49:00 [INFO] HTTP Request: GET https://vascularsociety.org.uk/_userfiles/pages/files/yearbooks/vs-yearbook-2009.pdf "HTTP/1.1 200 OK"
+2026-12-20 10:49:02 [INFO] HTTP Request: GET https://vascularsociety.org.uk/_userfiles/pages/files/yearbooks/vs-yearbook-2010.pdf "HTTP/1.1 200 OK"
+2026-12-20 10:49:04 [INFO] HTTP Request: GET https://vascularsociety.org.uk/_userfiles/pages/files/yearbooks/vs-yearbook-2011.pdf "HTTP/1.1 200 OK"
+2026-12-20 10:49:07 [WARNING] incorrect startxref pointer(4)
+2026-12-20 10:49:07 [WARNING] parsing for Object Streams
+2026-12-20 10:49:07 [WARNING] Object 1057 0 not defined.
+2026-12-20 10:49:21 [INFO]   evidence: captured https://www.bofas.org.uk/clinician/education/course-registration/details/eventid/64/e/bofas-diabetic-foot-principles-course-milton-keynes-2027-19-apr-2027 dropped (no_strong_identity)
+saved web-fetch page copies: 46 events
+[1/60] 1358: keep_flag -> keep_flag
+[2/60] 1563: keep_flag -> would_replace
+[3/60] 2359: keep_flag -> keep_flag
+[4/60] 2361: keep_flag -> keep_flag
+[5/60] 2367: would_replace -> would_replace
+[6/60] 2414: would_replace -> would_replace
+[7/60] 2738: keep_flag -> keep_flag
+[8/60] 2741: keep_flag -> would_replace
+[9/60] 2923: keep_flag -> keep_flag
+[10/60] 2924: keep_flag -> keep_flag
+[11/60] 2935: keep_flag -> keep_flag
+[12/60] 2957: keep_flag -> keep_flag
+[13/60] 2960: keep_flag -> keep_flag
+[14/60] 2961: keep_flag -> keep_flag
+[15/60] 2963: keep_flag -> keep_flag
+[16/60] 3020: keep_flag -> keep_flag
+[17/60] 3031: keep_flag -> keep_flag
+[18/60] 3148: same -> same
+[19/60] 3200: keep_flag -> keep_flag
+[20/60] 3354: would_remove -> would_remove
+[21/60] 3497: keep_flag -> keep_flag
+[22/60] 3851: would_save -> would_save
+[23/60] 3909: keep_flag -> keep_flag
+[24/60] 3911: keep_flag -> keep_flag
+[25/60] 3912: keep_flag -> keep_flag
+[26/60] 3913: keep_flag -> keep_flag
+[27/60] 3918: keep_flag -> keep_flag
+[28/60] 3924: keep_flag -> keep_flag
+[29/60] 3925: keep_flag -> keep_flag
+[30/60] 4181: keep_flag -> keep_flag
+[31/60] 4245: would_save -> would_save
+[32/60] 4354: would_save -> would_save
+[33/60] 4372: keep_flag -> keep_flag
+[34/60] 4390: keep_flag -> keep_flag
+[35/60] 4513: keep_flag -> keep_flag
+[36/60] 4602: keep_flag -> keep_flag
+[37/60] 4627: keep_flag -> keep_flag
+[38/60] 4672: keep_flag -> keep_flag
+[39/60] 5980: would_save -> would_save
+[40/60] 6005: keep_flag -> keep_flag
+[41/60] 6081: would_save -> would_save
+[42/60] 6083: would_save -> would_save
+[43/60] 6097: keep_flag -> keep_flag
+[44/60] 2388: keep_flag -> keep_flag
+[45/60] 2931: keep_flag -> keep_flag
+[46/60] 2977: keep_flag -> keep_flag
+[47/60] 2978: keep_flag -> keep_flag
+[48/60] 2979: keep_flag -> keep_flag
+[49/60] 2980: keep_flag -> keep_flag
+[50/60] 3053: keep_flag -> keep_flag
+[51/60] 3054: keep_flag -> keep_flag
+[52/60] 3319: keep_flag -> keep_flag
+[53/60] 3321: same -> same
+[54/60] 3323: keep_flag -> keep_flag
+[55/60] 3324: would_remove -> would_remove
+[56/60] 3328: same -> same
+[57/60] 3348: nothing -> nothing
+[58/60] 3481: would_save -> would_save
+[59/60] 3530: nothing -> nothing
+[60/60] 3618: would_save -> would_save
+# Haiku pricing dry run 2026-12-20 (nothing saved)
+
+Candidates: 60 ({'problem': 53, 'copied': 2, 'failing': 5}); read 60; cost $1.97; stopped: regate of reports/haiku_pricing/2026-12-20_ids_run50568139216/results.jsonl (no new Haiku calls; cost = the original run's)
+
+| decision | events | meaning |
+|---|---|---|
+| keep_flag | 41 | stored prices stay; the event is flagged for a person |
+| would_save | 8 | new prices on an event with none stored |
+| would_replace | 4 | a different, fuller proven set replaces the stored prices |
+| same | 3 | Haiku's proven prices equal the stored amounts: nothing to change |
+| would_remove | 2 | Haiku found no ticket price and none of the stored amounts is on the event's own page: the stored (copied / wrong) prices would be taken off (kept in quarantine, restorable) |
+| nothing | 2 | Haiku found no price: stored prices stay (never deleted) |
+
+| first reason | keep_flag | nothing | same | would_remove | would_replace | would_save |
+|---|---|---|---|---|---|---|
+| problem | 36 | 2 | 2 | 2 | 3 | 8 |
+| copied | 1 | 0 | 0 | 0 | 1 | 0 |
+| failing | 4 | 0 | 1 | 0 | 0 | 0 |
+
+Average cost per event: {'browse': 0.03281}; projected for all 60 candidates: $1.97
+
+- 1358 [RCPSG] Let's Talk Travel Health Webinars (2027-01-19): keep_flag 1 price(s) not proven on their page
+  stored []
+- 1563 [RCOG] RCOG Assisted Birth Simulation Training (ROBuST) (2027-01-23): would_replace stored amount(s) [620.0, 680.0, 927.0, 994.0] not on the event's pages: replaced
+  stored [['MRCOG Part 3: Upcoming dates and fees · UK and Republic of Ireland', 620.0, 'GBP'], ['MRCOG Part 3: Upcoming dates and fees · Band A', 994.0, 'GBP'], ['MRCOG Part 3: Upcoming dates and fees · Band B', 927.0, 'GBP'], ['MRCOG Part 3: Upcoming dates and fees · Band C', 680.0, 'GBP']]
+  haiku  [['Course fee · single rate (no rate period shown)', 15000.0, 'INR']]
+- 2359 [SCCM] Airway and Mechanical Ventilation Management (2027-03-12): keep_flag 3 price(s) not proven on their page
+  stored [['Price', 920.0, 'USD']]
+- 2361 [SCCM] Critical Care Ultrasound: Adult (2027-03-12): keep_flag haiku says the list may be incomplete
+  stored [['Price', 920.0, 'USD']]

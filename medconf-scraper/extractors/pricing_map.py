@@ -55,6 +55,17 @@ class PricingMap:
     # the booking pages fill their prices in with JavaScript or refuse plain downloads: when the plain fetch gives no
     # prices, load the page in a real browser (only where the caller has one: the nightly scrape and the sign-off tool)
     booking_render: bool = False
+    # round 2 (19 Dec 2026): the booking page names the event but its fees are one link further, on the same site
+    # ("Registration", "Pricing", "Registration and fees"): link texts on the BOOKING page to follow once
+    booking_fee_link_texts: Tuple[str, ...] = ()
+    # round 2: 'lines' layout under ticket sub-headings ("1-Day ticket" / "Members: £50" / "Full event ticket" /
+    # "Members: £100", BSG): the sub-heading joins each label so the two "Members" prices stay apart
+    line_groups: bool = False
+    # round 3: one page sells several formats, each under its own heading (RCP conference sites: "Watch in-person
+    # prices" / "Watch online prices"). {event_format: heading text}: the read keeps only the part under the event's
+    # own format heading (up to the next listed heading). A hybrid / unknown format, or a page without the event's
+    # heading, keeps the whole page.
+    format_headings: Optional[Mapping[str, str]] = None
     # fee tables published as PICTURES: when the mapped place has no text prices, its fee images are read by the vision
     # model (location='image' means the same on the event page). Only images inside the mapped place are sent.
     images: bool = False

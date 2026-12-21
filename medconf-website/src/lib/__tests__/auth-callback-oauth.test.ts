@@ -20,7 +20,7 @@ vi.mock('@supabase/ssr', () => ({
 
 import { GET } from '@/app/auth/callback/route'
 
-const BASE = 'https://medconf.vercel.app'
+const BASE = 'https://www.medi-con.co.uk'
 const call = (qs: string, cookie?: string) =>
   GET(new NextRequest(`${BASE}/auth/callback?${qs}`, cookie ? { headers: { cookie } } : undefined))
 const loc = (r: Response) => {
