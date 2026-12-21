@@ -87,7 +87,7 @@ export function SubscribePanel() {
           onClick={toggle}
           aria-expanded={open}
           aria-controls="subscribe-body"
-          className="flex min-h-11 w-full items-center gap-2 rounded-lg px-4 py-3 text-left type-body font-medium text-fg-strong outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-11 w-full items-center gap-2 rounded-lg px-4 py-3 text-left type-heading text-fg-strong outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <CalendarSync className="size-4 text-brand-text" aria-hidden />
           <span className="flex-1">Subscribe in your calendar app</span>

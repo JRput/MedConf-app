@@ -48,14 +48,12 @@ export function SetupCard({ steps }: { steps: SetupStep[] }) {
 
   return (
     <section aria-labelledby="get-set-up" className="rounded-xl border border-border bg-surface p-5" data-testid="setup-card">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="get-set-up" className="type-title-sm text-fg-strong">
-          Get set up
-        </h2>
-        <p className="type-mono-label text-fg-subtle">
-          <AnimatedNumber value={done} /> of {total} done
-        </p>
-      </div>
+      <p className="chip-bracket">
+        <AnimatedNumber value={done} /> of {total} done
+      </p>
+      <h2 id="get-set-up" className="mt-1.5 type-title-sm text-fg-strong">
+        Get set up
+      </h2>
       <div
         role="progressbar"
         aria-label="Set-up progress"

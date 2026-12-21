@@ -1,4 +1,3 @@
-import { FileText } from 'lucide-react'
 import { Reveal } from '@/components/motion/Reveal'
 import { DeadlineBadge } from '@/components/domain/DeadlineBadge'
 import { hasAbstractInfo, isAbstractEffectivelyOpen } from '@/lib/conference-helpers'
@@ -23,8 +22,7 @@ export function AbstractsBlock({
 
   return (
     <section id="ev-abstracts" className="scroll-mt-32 space-y-2 xl:scroll-mt-24">
-      <Reveal as="h2" className="type-heading flex items-center gap-2 text-fg-strong">
-        <FileText className="size-4 text-fg-subtle" strokeWidth={1.75} aria-hidden />
+      <Reveal as="h2" className="type-poster-sm flex flex-wrap items-center gap-x-3 gap-y-1 text-fg-strong">
         Abstract submissions
         {fromCommunity && <CommunityTag />}
       </Reveal>

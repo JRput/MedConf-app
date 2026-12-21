@@ -2,6 +2,7 @@
 
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { CHIP_TYPE } from '@/components/ui/badge'
 import type { DirectoryFilters } from '@/lib/directory-query'
 import { SPECIALTY_PARENTS } from '@/lib/taxonomy/specialties'
 import { PRICE_BANDS } from '@/lib/price-bands'
@@ -54,7 +55,7 @@ export function ActiveFilterChips({ filters, onChange }: { filters: DirectoryFil
   return (
     <div className="flex flex-wrap items-center gap-1.5" role="list" aria-label="Active filters">
       {chips.map((chip) => (
-        <Button key={chip.key} variant="subtle" size="xs" className="rounded-full pr-1.5" onClick={() => onChange(chip.remove)} role="listitem">
+        <Button key={chip.key} variant="subtle" size="xs" className={`rounded-full pr-1.5 ${CHIP_TYPE}`} onClick={() => onChange(chip.remove)} role="listitem">
           {chip.label}
           <X className="size-3" aria-hidden />
           <span className="sr-only">Remove filter: {chip.label}</span>

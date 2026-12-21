@@ -6,8 +6,8 @@ import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
 function Stat({ label, value, tone }: { label: string; value: number; tone?: 'warn' }) {
   return (
     <div className="rounded-lg border border-border bg-surface px-4 py-3">
-      <p className="type-small text-fg-muted">{label}</p>
-      <p className={`mt-0.5 text-2xl font-semibold tabular-nums ${tone === 'warn' ? 'text-warn-text' : 'text-fg-strong'}`}><AnimatedNumber
+      <p className="type-mono-label text-fg-muted">{label}</p>
+      <p className={`mt-1.5 type-numeric text-2xl font-semibold ${tone === 'warn' ? 'text-warn-text' : 'text-fg-strong'}`}><AnimatedNumber
           value={value}
           format={Number.isInteger(value) ? undefined : { minimumFractionDigits: 1, maximumFractionDigits: 1 }}
         />
@@ -20,7 +20,7 @@ function Breakdown({ title, rows }: { title: string; rows: CpdBreakdownRow[] }) 
   if (rows.length === 0) return null
   return (
     <div>
-      <h3 className="mb-1.5 text-[0.8125rem] font-medium text-fg">{title}</h3>
+      <h3 className="mb-2 type-mono-label text-fg-muted">{title}</h3>
       <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
         {rows.map(r => (
           <li key={r.key} className="flex items-baseline justify-between gap-3 px-3 py-2 type-small">

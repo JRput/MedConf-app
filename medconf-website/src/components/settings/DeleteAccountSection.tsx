@@ -22,7 +22,7 @@ export function DeleteAccountSection({
   return (
     <div className="space-y-3 rounded-lg border border-danger-border bg-surface p-5">
       <div>
-        <p className="text-[0.9375rem] font-medium text-danger-text">Delete account</p>
+        <p className="type-heading text-danger-text">Delete account</p>
         <p className="type-small mt-1 text-fg-muted">
           This permanently deletes your profile, saved events, reminders, notifications and preferences. Community contributions
           that were already published are kept, without your name. This cannot be undone.

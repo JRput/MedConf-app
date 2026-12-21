@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 /**
  * The one page heading every working page shares (/saved, /cpd, /calendar, /societies, /settings, /submit,
  * /dashboard, /dashboard/notifications, /dashboard/contributions, admin): a poster title (type-poster, Barlow
- * Condensed uppercase, as the homepage section titles) with an optional small uppercase mono suffix beside it
+ * Condensed uppercase, as the homepage section titles) with an optional bracketed mono suffix beside it (chip-bracket)
  * ("SAVED EVENTS  12 EVENTS"), an optional one-line description and an actions slot on the right. No reveal motion
  * (these pages are used every day). Server-safe: the suffix may be a client node such as `CountSuffix`.
  * Merged from the former PageHeading + AccountPageHeader (ticket S1).
@@ -28,7 +28,7 @@ export function PageHeading({
         <h1 className="type-poster text-fg-strong">
           <span>{title}</span>
           {suffix ? (
-            <span className="type-mono-label ml-3 inline-block align-[0.45em] leading-tight font-medium tracking-[0.06em] text-fg-subtle">
+            <span className="chip-bracket ml-3 align-[0.45em]">
               {suffix}
             </span>
           ) : null}

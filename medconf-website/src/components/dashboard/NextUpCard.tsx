@@ -4,7 +4,9 @@
 //
 // "Next up": the nearest upcoming date among the user's saved events (an abstract deadline, an early-bird end or a
 // start, picked by lib/profile/dashboard-home pickNextUp) with a live countdown. Days and hours in mono numerals;
-// the urgent colour appears only inside 7 days. The countdown re-reads the clock once a minute (no per-second tick:
+// the urgent colour appears only inside 7 days. S4 (Level 2 choice): this card is the dashboard's ONE ink accent
+// (`band-ink`, the same near-black as the homepage bands; tokens inside switch to the dark set), everything else on the
+// page stays on Linen / black tiles. The countdown re-reads the clock once a minute (no per-second tick:
 // nothing here needs second precision) and is not announced by screen readers on every change (no live region).
 
 import * as React from 'react'
@@ -52,11 +54,11 @@ export function NextUpCard({ next: picked, events }: { next: NextUp; /** The sav
   return (
     <section
       aria-labelledby="next-up"
-      className="grid items-center gap-4 rounded-xl border border-border bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6"
+      className="band-ink grid items-center gap-4 rounded-xl border border-border p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6"
       data-testid="next-up-card"
     >
       <div className="min-w-0">
-        <h2 id="next-up" className="type-mono-label text-fg-subtle">
+        <h2 id="next-up" className="chip-bracket">
           Next up
         </h2>
         <p className="mt-1.5 type-title-sm text-fg-strong">{next.name}</p>
@@ -90,7 +92,7 @@ export function NextUpCard({ next: picked, events }: { next: NextUp; /** The sav
             </>
           )}
         </p>
-        <p aria-hidden className="type-mono-label mt-2 text-fg-subtle">
+        <p aria-hidden className="type-mono-label mt-2 text-fg-muted">
           {c.done ? 'today' : CAPTION[next.kind]}
         </p>
       </div>

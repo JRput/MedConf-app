@@ -145,7 +145,7 @@ export function SocietiesBrowser({ items }: { items: BrowseSociety[] }) {
         <div className="space-y-9 pt-6">
           {groups.map((g) => (
             <section key={g.letter} aria-labelledby={`letter-${g.letter}`} className="scroll-mt-44 lg:scroll-mt-32">
-              <h2 id={`letter-${g.letter}`} className="type-heading mb-3 text-fg-strong">
+              <h2 id={`letter-${g.letter}`} className="chip-bracket mb-3">
                 {g.letter}
               </h2>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -173,7 +173,7 @@ function SocietyCard({ s }: { s: BrowseSociety }) {
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-[0.9375rem] font-medium leading-snug text-fg-strong">
+        <h3 className="type-heading text-fg-strong">
           {/* The whole tile opens the society's events; the Follow button sits above that link. */}
           <Link
             href={`/conferences?society=${encodeURIComponent(s.short)}`}

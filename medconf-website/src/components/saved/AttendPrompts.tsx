@@ -17,11 +17,11 @@ export interface AttendPromptRow {
 /** The event name, linked to its page while the event is live. */
 export function EventTitle({ event }: { event: Pick<AttendableEvent, 'name' | 'href'> }) {
   return event.href ? (
-    <Link href={event.href} className="type-body font-medium text-fg-strong hover-fine:hover:text-brand-text">
+    <Link href={event.href} className="type-body font-semibold text-fg-strong hover-fine:hover:text-brand-text">
       {event.name}
     </Link>
   ) : (
-    <span className="type-body font-medium text-fg-strong">{event.name}</span>
+    <span className="type-body font-semibold text-fg-strong">{event.name}</span>
   )
 }
 

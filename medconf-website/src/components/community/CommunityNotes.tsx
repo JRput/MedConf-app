@@ -1,5 +1,4 @@
 import { SITE_NAME } from '@/lib/site'
-import { MessageSquareText } from 'lucide-react'
 import type { CommunityFact } from '@/lib/community/types'
 import { CommunityTag } from './CommunityTag'
 
@@ -17,8 +16,7 @@ export function CommunityNotes({ facts, hasDescription }: { facts: CommunityFact
 
   return (
     <section className="space-y-3" aria-labelledby="community-notes-heading">
-      <h2 id="community-notes-heading" className="type-heading flex items-center gap-2 text-fg-strong">
-        <MessageSquareText className="size-4 text-fg-subtle" strokeWidth={1.75} aria-hidden />
+      <h2 id="community-notes-heading" className="type-poster-sm text-fg-strong">
         Community notes
       </h2>
       <ul className="space-y-2">

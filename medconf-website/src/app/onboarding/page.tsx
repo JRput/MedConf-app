@@ -228,15 +228,18 @@ function OnboardingWizard() {
         </div>
 
         <StepTransition key={`head-${step}`} dir={dir} className="mb-8 text-center">
+          {/* Mono step label, bracketed like the homepage chips ("[ STEP 2 OF 3 ]"). The progress bar above carries the same
+              value for assistive tech, so this is decoration for sighted readers and stays out of the heading. */}
+          <p className="chip-bracket mb-3">Step {step} of 3</p>
           <h1 className="type-poster text-fg-strong">
             {step === 1 ? 'What’s your name?' : step === 2 ? 'What’s your specialty?' : 'What’s your grade?'}
           </h1>
           <p className="mt-1.5 type-body text-fg-muted">
             {step === 1
-              ? 'Step 1 of 3 — so we can greet you properly.'
+              ? 'So we can greet you properly.'
               : step === 2
-                ? 'Step 2 of 3 — we use this to surface relevant events on your dashboard.'
-                : 'Step 3 of 3 — almost done.'}
+                ? 'We use this to surface relevant events on your dashboard.'
+                : 'Almost done.'}
           </p>
         </StepTransition>
 

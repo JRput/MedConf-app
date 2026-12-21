@@ -108,7 +108,7 @@ function SavedSearchRow({
         </form>
       ) : (
         <div className="min-w-0">
-          <p className="text-[0.9375rem] font-medium break-words text-fg">{item.name}</p>
+          <p className="text-[0.9375rem] font-semibold break-words text-fg-strong">{item.name}</p>
           {summary && summary !== item.name && <p className="type-small break-words text-fg-muted">{summary}</p>}
         </div>
       )}

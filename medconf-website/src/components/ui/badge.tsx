@@ -5,6 +5,8 @@ import { Slot } from "radix-ui"
 
 /**
  * Re-themed onto MedConf tokens.
+ * Mono uppercase label (S4): the same chip voice as the homepage's bracketed status chips (chip-bracket in globals.css).
+ * Interactive filter chips borrow only the type through `CHIP_TYPE` below, so there is one chip style site-wide.
  * Square-ish (4px) rather than fully rounded — pill-everything is the fastest
  * way to make an interface look templated. Tints come from the semantic
  * token triples (`--x-subtle` fill, `--x-border` hairline, `--x-text` label)
@@ -15,7 +17,7 @@ import { Slot } from "radix-ui"
 const badgeVariants = cva(
   [
     "inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-sm border",
-    "px-1.5 py-0.5 text-[0.6875rem] leading-4 font-medium whitespace-nowrap",
+    "px-1.5 py-0.5 font-mono text-[0.6875rem] leading-4 font-medium tracking-[0.06em] whitespace-nowrap uppercase",
     "transition-colors duration-150",
     "[&>svg]:pointer-events-none [&>svg]:size-3",
   ],
@@ -72,5 +74,8 @@ function Badge({
     />
   )
 }
+
+/** The chip type (mono, small, uppercase) for button-shaped chips (directory quick filters, active filters). */
+export const CHIP_TYPE = "font-mono text-[0.6875rem] font-medium tracking-[0.06em] uppercase"
 
 export { Badge, badgeVariants }

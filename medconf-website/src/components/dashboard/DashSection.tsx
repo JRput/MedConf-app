@@ -1,7 +1,7 @@
 // src/components/dashboard/DashSection.tsx
 //
 // A dashboard section with the poster + mono-suffix style (KINETIC_PLAN §5.6, SITEWIDE_THEME_PLAN §2): a small poster
-// title (type-poster-sm), a small uppercase mono suffix with the count ("12 EVENTS"), and an optional action on the
+// title (type-poster-sm), a bracketed mono suffix with the count ("[ 12 EVENTS ]", chip-bracket), and an optional action on the
 // right. Same pieces as the public homepage's section titles, at working-page size and with no reveal (this is a page
 // people use every day).
 
@@ -34,7 +34,7 @@ export function DashSection({
         <h2 className="type-poster-sm text-fg-strong">
           <span>{title}</span>
           {suffix ? (
-            <span className="type-mono-label ml-3 inline-block align-[0.4em] leading-tight font-medium tracking-[0.06em] text-fg-subtle">
+            <span className="chip-bracket ml-3 align-[0.4em]">
               {suffix}
             </span>
           ) : null}

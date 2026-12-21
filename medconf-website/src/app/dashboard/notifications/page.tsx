@@ -219,7 +219,7 @@ function Row({ item, liveEvents, clearingIndex, onClick }: { item: DisplayNotifi
       <Icon className={cn('mt-0.5 size-[18px] shrink-0', unread ? style.color : 'text-fg-subtle')} aria-hidden />
       <div className="min-w-0 flex-1">
         <Link href={href} onClick={onClick} className="block rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-lg:after:absolute max-lg:after:inset-0 max-lg:after:content-['']">
-          <p className={cn('text-[0.875rem] leading-snug', unread ? 'font-medium text-fg-strong' : 'text-fg')}>{displayTitle(item)}</p>
+          <p className={cn('text-[0.875rem] leading-snug', unread ? 'font-semibold text-fg-strong' : 'font-medium text-fg')}>{displayTitle(item)}</p>
         </Link>
         {sections.length > 1 && (
           <ul className="mt-1 space-y-0.5" aria-label="Sections">
