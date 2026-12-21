@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediCon homepage mockups: viewer</title>
-<!-- Planning viewer for the four public-homepage mockups (tickets homepage-H1 and H2).
+<!-- Planning viewer for the public-homepage mockups A-D (tickets homepage-H1 and H2) and E (ticket homepage-HE).
      Self-contained: no external loads, no storage, no tracking. -->
 <style>
 :root{
@@ -51,6 +51,7 @@ body{display:flex;flex-direction:column;background:var(--stage);color:var(--bar-
     <button type="button" role="tab" id="tab-b" aria-controls="stage" data-src="b-poster.html" data-name="B · Poster" title="B · Poster" aria-label="B · Poster"><b>B</b><span class="nm"> · Poster</span></button>
     <button type="button" role="tab" id="tab-c" aria-controls="stage" data-src="c-departures.html" data-name="C · Departures" title="C · Departures" aria-label="C · Departures"><b>C</b><span class="nm"> · Departures</span></button>
     <button type="button" role="tab" id="tab-d" aria-controls="stage" data-src="d-live-demo.html" data-name="D · Live demo" title="D · Live demo" aria-label="D · Live demo"><b>D</b><span class="nm"> · Live demo</span></button>
+    <button type="button" role="tab" id="tab-e" aria-controls="stage" data-src="e-combined.html" data-name="E · Combined" title="E · Combined" aria-label="E · Combined"><b>E</b><span class="nm"> · Combined</span></button>
   </div>
   <div class="devices" role="group" aria-label="Device size">
     <button type="button" data-w="1440" data-h="900" title="Desktop 1440" aria-label="Desktop 1440"><span class="dl">Desktop </span>1440</button>
@@ -58,13 +59,13 @@ body{display:flex;flex-direction:column;background:var(--stage);color:var(--bar-
     <button type="button" data-w="390" data-h="844" title="Phone 390" aria-label="Phone 390"><span class="dl">Phone </span>390</button>
   </div>
   <span class="spacer"></span>
-  <a class="open" id="open" href="a-signal.html" target="_blank" rel="noopener" title="Open full screen" aria-label="Open full screen">
-    <span id="open-label">Open A · Signal full screen</span>
+  <a class="open" id="open" href="e-combined.html" target="_blank" rel="noopener" title="Open full screen" aria-label="Open full screen">
+    <span id="open-label">Open E · Combined full screen</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
   </a>
 </header>
-<main class="stage" id="stage" role="tabpanel" aria-labelledby="tab-a">
-  <div class="frame" id="frame"><iframe id="view" title="Mockup A · Signal at Desktop 1440" src="a-signal.html" width="1440" height="900"></iframe></div>
+<main class="stage" id="stage" role="tabpanel" aria-labelledby="tab-e">
+  <div class="frame" id="frame"><iframe id="view" title="Mockup E · Combined at Desktop 1440" src="e-combined.html" width="1440" height="900"></iframe></div>
 </main>
 <p class="meta"><span id="scale-note">Desktop 1440 × 900</span><span>MediCon homepage mockups · planning only · example data</span></p>
 
@@ -75,7 +76,7 @@ body{display:flex;flex-direction:column;background:var(--stage);color:var(--bar-
   const devs = [...document.querySelectorAll(".devices button")];
   const stage = document.getElementById("stage"), frame = document.getElementById("frame"), view = document.getElementById("view");
   const open = document.getElementById("open"), openLabel = document.getElementById("open-label"), note = document.getElementById("scale-note");
-  let cur = tabs[0], dev = devs[0];
+  let cur = tabs.find((t) => t.id === "tab-e") || tabs[0], dev = devs[0];  // E (the combination) opens first
 
   const fit = () => {
     const w = +dev.dataset.w, h = +dev.dataset.h;
