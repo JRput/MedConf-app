@@ -1,6 +1,6 @@
 // src/app/layout.tsx
 import type { Metadata } from 'next'
-import { Figtree, Inter, JetBrains_Mono } from 'next/font/google'
+import { Barlow_Condensed, Figtree, Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
@@ -44,6 +44,16 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 })
 
+// Poster: Barlow Condensed 700 (owner's display font option 3, 21 Dec 2026) for the homepage's big uppercase
+// headings, exposed as --font-poster / `font-poster` (globals.css). Self-hosted by next/font: no request to Google
+// from the visitor's browser. --font-display stays Figtree until the site-wide font rollout.
+const barlowCondensed = Barlow_Condensed({
+  subsets: ['latin'],
+  weight: ['700'],
+  variable: '--font-barlow',
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://medconf.vercel.app'),
   applicationName: SITE_NAME,
@@ -57,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${figtree.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${figtree.variable} ${inter.variable} ${jetbrainsMono.variable} ${barlowCondensed.variable}`}
     >
       <head>
         {/* Runs before first paint: marks <html> as script-enabled so the stylesheet's collapsed / draw-once states apply (see lib/event/js-collapse). */}

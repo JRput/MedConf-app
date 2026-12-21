@@ -1,26 +1,20 @@
 // src/app/page.tsx
 //
-// The homepage. A separate surface from the directory (owner's W5 decision),
-// but built from the directory's own data and primitives so nothing on it is
-// decorative or invented: every number comes from queryFacets/queryDirectory
-// at render time, and every row is a real event you can click through to.
+// The public homepage (signed out; signed-in visitors get their dashboard at "/" from the middleware). Built from
+// the directory's own data so nothing on it is invented: every number comes from home_preview (or the direct-read
+// fallback) at render time, and every event row is a real event you can click through to.
 //
-// What this replaced (see reports/website-audit/ux.md #5 and its "AI-look
-// removal list"): two blur-3xl gradient orbs, a cyan→teal .gradient-text
-// headline, three rotated "floating" cards containing fabricated events, a
-// "UK's #1 Medical Conference Directory" badge, gradient CTA buttons with
-// colour-matched glow shadows, a fake filter-panel mock-up, and centred
-// marketing copy throughout.
+// Layout = homepage mockup E (UX_ROADMAP/mockups/homepage/e-combined.html, owner-approved 21 Dec 2026, ticket
+// K-HOME): the poster hero with the route globe (graticule backdrop), the ink band of moving words, "How it works"
+// (the 4-stop line driving an example demo), "Also with a free account" (3 tiles), "Live now" (counts, "Closing
+// soon" ink band, the blurred "This month" teaser), the browse tiles and the closing call to action. Everything
+// inside a demo or tile is example data, labelled Example.
 //
-// Kinetic layout (KINETIC_PLAN §5.1, owner-approved 2026-12-20): hero, stats, "How it works" as the thread,
-// "Closing soon" in the ink band, "This month" (blurred teaser + sign-in card), society marquee, then the two
-// "Browse by" sections. Signed-in visitors never see this page at "/": the middleware serves them the dashboard
-// there (lib/auth/home-rewrite.ts). The anonymous guarantee is unchanged: only counts, names and relative deadlines.
+// The anonymous guarantee is unchanged: only counts, names and relative deadlines reach the HTML; no fee, CPD
+// value, exact deadline, venue or booking link of a real event. No new queries.
 //
-// Server component with ISR: directory data moves on a daily cron (02:00 UTC
-// scrape, 04:00 UTC remediator — see CLAUDE.md §3), so an hourly revalidate is
-// generous and means no spinner and no skeleton: the page is HTML by the time
-// it reaches the browser.
+// Server component with ISR: directory data moves on a daily cron, so an hourly revalidate is generous and the page
+// is HTML by the time it reaches the browser.
 
 import { createServerClient } from '@supabase/ssr'
 import { resolveDirectory } from '@/lib/directory-source'
@@ -28,21 +22,22 @@ import { daysUntil, formatDateRange } from '@/lib/format'
 import { SPECIALTY_PARENTS, canonicalSpecialty } from '@/lib/taxonomy/specialties'
 import { societyInfo } from '@/lib/taxonomy/societies'
 import type { DirectoryEvent } from '@/lib/directory'
-import { HomeHero, type QuickEntry } from '@/components/home/HomeHero'
-import { HomeSection } from '@/components/home/HomeSection'
 import { teaserRowMeta } from '@/lib/courses/schedule'
-import { TeaserRows, type TeaserRow } from '@/components/home/TeaserRows'
+import type { TeaserRow } from '@/components/home/TeaserRows'
 import { InkBand, type InkRow } from '@/components/home/InkBand'
-import { MARQUEE_MIN_ITEMS, SocietyMarquee } from '@/components/home/SocietyMarquee'
 import { SITE_NAME } from '@/lib/site'
-import { StatsRow } from '@/components/home/StatsRow'
 import { GateProvider } from '@/components/auth/GateProvider'
-import { TeaserBlur } from '@/components/auth/TeaserBlur'
-import { CLOSING_SOON_DAYS, daysBetweenIso, deadlineTone, homeStats, pickSocieties, relativeDaysLeft, relativeDeadline, splitTeaser, sumByParent } from '@/lib/home-teaser'
+import { CLOSING_SOON_DAYS, daysBetweenIso, deadlineTone, fillSocieties, homeStats, relativeDaysLeft, relativeDeadline, splitTeaser, sumByParent } from '@/lib/home-teaser'
 import { fetchHomePreview, type HomePreview } from '@/lib/preview'
-import { BrowseTiles, type BrowseTile } from '@/components/home/BrowseTiles'
-import { HowItWorks } from '@/components/home/HowItWorks'
+import type { BrowseTile } from '@/components/home/BrowseTiles'
 import { societyPageFor, specialtyPagePath, landingSpecialty, landingTileCounts } from '@/lib/landing'
+import { selectGlobePlaces } from '@/lib/home/globe'
+import { HomeHero } from '@/components/home/HomeHero'
+import { HomeMarquee } from '@/components/home/HomeMarquee'
+import { HowItWorks } from '@/components/home/HowItWorks'
+import { FreeAccountBento } from '@/components/home/FreeAccountBento'
+import { StatsRow } from '@/components/home/StatsRow'
+import { BrowseSection, FinalCta, MonthTeaser } from '@/components/home/HomeSections'
 
 export const revalidate = 3600
 
@@ -52,31 +47,8 @@ export const metadata = {
     'Search medical conferences, courses and CPD events from royal colleges, faculties and international societies. Create a free account to search the full directory by specialty, date, format, price and society.',
 }
 
-/** How many featured society tiles the "Browse by society" band shows. */
+/** The society tiles shown first (when they have events), before the rest by count. */
 const FEATURED_SOCIETIES = ['RCGP', 'RCP', 'RCSEng', 'RCPsych', 'ESMO', 'ASCO', 'RCPCH', 'RSM']
-
-/**
- * Hero-chip labels for the handful of taxonomy parents whose full label is a
- * mouthful in a 390px-wide chip row. Same slug, same filter, shorter name —
- * the full label is still what the "Browse by specialty" tiles and the
- * directory's own filter panel show, so nothing is being renamed, only
- * abbreviated in the one place width is scarce.
- */
-const CHIP_LABEL: Record<string, string> = {
-  'leadership-management': 'Leadership & Management',
-  'obgyn-womens-health': 'Obstetrics & Gynaecology',
-  'msk-trauma-orthopaedics': 'Trauma & Orthopaedics',
-  'pathology-laboratory-medicine': 'Pathology',
-  'anaesthetics-critical-care': 'Anaesthetics & ICU',
-  'medicine-general': 'Internal Medicine',
-  'surgery-general': 'General Surgery',
-  'psychiatry-mental-health': 'Psychiatry',
-  'medical-education': 'Medical Education',
-  'radiology-imaging': 'Radiology',
-}
-
-/** The page's content column; the ink band and the marquee are full-bleed and sit between these columns. */
-const WRAP = 'mx-auto max-w-[1180px] px-4 sm:px-6'
 
 /** Everything the page renders, independent of where it was read from. */
 interface HomeData {
@@ -103,6 +75,9 @@ interface HomeData {
   deadlineStat: number
   sourceCount: number | null
 }
+
+/** The hero's "Browse by specialty" jumps to this section. */
+const BROWSE_ID = 'specialties'
 
 /** Non-clinical by definition (UX Brief A section 2): never a homepage chip or tile, whatever the counts say. */
 const NON_CLINICAL_SPECIALTY = 'leadership-management'
@@ -228,27 +203,10 @@ export default async function HomePage() {
   // Everything below is reduced to plain strings on the server, so a fee, CPD
   // value or exact deadline cannot reach the anonymous HTML or RSC payload.
   const data = preview.status === 'ok' ? fromPreview(preview.data) : await fromDirectReads(supabase)
-  const sourceCount = data.sourceCount
 
   const { usedFixture, eventCount, societyCount, specialtyCounts, closingTeaser, closingWithin14 } = data
 
-  const rankedSpecialties = SPECIALTY_PARENTS.filter((p) => p.slug !== 'other' && p.slug !== NON_CLINICAL_SPECIALTY && (specialtyCounts[p.slug] ?? 0) > 0).sort(
-    (a, b) => (specialtyCounts[b.slug] ?? 0) - (specialtyCounts[a.slug] ?? 0)
-  )
-
-  const quickEntries: QuickEntry[] = [
-    ...rankedSpecialties.slice(0, 4).map((p) => ({
-      label: CHIP_LABEL[p.slug] ?? p.label,
-      href: `/conferences?specialty=${encodeURIComponent(p.slug)}`,
-      count: specialtyCounts[p.slug] ?? null,
-    })),
-    {
-      label: 'Online this month',
-      href: '/conferences?datePreset=this-month&format=online',
-      count: data.onlineThisMonth || null,
-    },
-    { label: 'Free', href: '/conferences?price=free', count: data.freeCount },
-  ]
+  const rankedSpecialties = SPECIALTY_PARENTS.filter((p) => p.slug !== 'other' && p.slug !== NON_CLINICAL_SPECIALTY && (specialtyCounts[p.slug] ?? 0) > 0)
 
   // Tiles open the public page (signed out), so they count and rank by what that page totals (ticket R-T4).
   const { specialtyTileCounts, societyTileCounts } = data
@@ -264,9 +222,9 @@ export default async function HomePage() {
     count: specialtyTileCounts[p.slug] ?? 0,
   }))
 
-  const societyTiles: BrowseTile[] = pickSocieties(
+  const societyTiles: BrowseTile[] = fillSocieties(
     Object.entries(societyTileCounts).map(([society, count]) => ({ society, count })),
-    { featured: FEATURED_SOCIETIES, limit: 8 }
+    { featured: FEATURED_SOCIETIES, limit: 12 }
   ).map(({ society, count }) => ({
     label: society,
     sub: societyInfo(society)?.name,
@@ -277,7 +235,6 @@ export default async function HomePage() {
   }))
 
   const { visible: monthVisible, blurred: monthBlurred } = splitTeaser(data.monthTeaser, 6)
-  const monthTotal = data.monthTotal
 
   const stats = {
     events: eventCount,
@@ -286,28 +243,26 @@ export default async function HomePage() {
     closingSoon: data.deadlineStat,
   }
 
-  // The strip shows the biggest societies by their landing-page totals (the same numbers as the tiles).
-  const marqueeItems = pickSocieties(
-    Object.entries(societyTileCounts).map(([society, count]) => ({ society, count })),
-    { limit: 16 }
-  ).map(({ society, count }) => ({ code: society, count }))
-  const hasMarquee = marqueeItems.length >= MARQUEE_MIN_ITEMS
+  // home_preview carries no event city, so the globe shows its representative example routes, labelled as such.
+  const globe = selectGlobePlaces([])
 
   return (
     <GateProvider>
-      <div className={WRAP}>
-        {usedFixture && (
-          <p className="type-mono-label pt-4 text-warn-text">
-            Showing sample data — live counts will appear once the database is reachable.
-          </p>
-        )}
+      {usedFixture && (
+        <p className="type-mono-label mx-auto max-w-[1320px] px-4 pt-4 sm:px-6 text-warn-text">
+          Showing sample data: live counts will appear once the database is reachable.
+        </p>
+      )}
 
-        <HomeHero eventCount={eventCount} societyCount={societyCount} quickEntries={quickEntries} />
+      <HomeHero eventCount={eventCount} societyCount={societyCount} globe={globe} browseTargetId={BROWSE_ID} />
 
-        <StatsRow stats={stats} nonClinicalCount={data.nonClinicalCount} />
+      <HomeMarquee label={`What ${SITE_NAME} lists`} />
 
-        <HowItWorks sourceCount={sourceCount} eventCount={eventCount} />
-      </div>
+      <HowItWorks eventCount={eventCount} />
+
+      <FreeAccountBento />
+
+      <StatsRow stats={stats} nonClinicalCount={data.nonClinicalCount} sourceCount={data.sourceCount} />
 
       <InkBand
         title="Closing soon"
@@ -320,50 +275,11 @@ export default async function HomePage() {
         rows={closingTeaser}
       />
 
-      <div className={WRAP}>
-        {monthVisible.length > 0 && (
-          <HomeSection
-            title="This month"
-            note={`${monthTotal.toLocaleString('en-GB')} events`}
-            link={{ href: '/conferences?datePreset=this-month', label: 'All this month' }}
-            bare={closingTeaser.length > 0}
-          >
-            <TeaserRows rows={monthVisible} stagger />
-            {monthBlurred.length > 0 && (
-              <div className="mt-2.5">
-                <TeaserBlur total={monthTotal} next="/conferences?datePreset=this-month">
-                  <TeaserRows rows={monthBlurred} />
-                </TeaserBlur>
-              </div>
-            )}
-          </HomeSection>
-        )}
-      </div>
+      <MonthTeaser visible={monthVisible} blurred={monthBlurred} total={data.monthTotal} />
 
-      <SocietyMarquee items={marqueeItems} societyCount={societyCount} />
+      <BrowseSection id={BROWSE_ID} specialties={specialtyTiles} societies={societyTiles} />
 
-      <div className={`${WRAP} pb-8`}>
-        {specialtyTiles.length > 0 && (
-          <HomeSection
-            title="Browse by specialty"
-            note={`${specialtyTiles.length} specialties`}
-            link={{ href: '/conferences', label: 'All specialties' }}
-            bare={hasMarquee}
-          >
-            <BrowseTiles tiles={specialtyTiles} />
-          </HomeSection>
-        )}
-
-        {societyTiles.length > 0 && (
-          <HomeSection
-            title="Browse by society"
-            note={`${societyCount} societies`}
-            link={{ href: '/societies', label: 'All societies' }}
-          >
-            <BrowseTiles tiles={societyTiles} />
-          </HomeSection>
-        )}
-      </div>
+      <FinalCta />
     </GateProvider>
   )
 }
