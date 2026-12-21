@@ -1,5 +1,6 @@
 'use client'
 
+import * as React from 'react'
 import Link from 'next/link'
 import { AlertTriangle, SearchX } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -7,10 +8,25 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EventRow } from '@/components/domain/EventRow'
 import { EventCardCompact } from '@/components/domain/EventCardCompact'
+import type { RowExpandable } from '@/components/domain/EventRow'
+import { EventSummaryCard } from './EventSummaryCard'
 import type { DirectoryEvent } from '@/lib/directory'
 import type { DirectoryFacets } from '@/lib/directory-query'
 
 const SCOPE_NOUN = { uk: 'UK', international: 'international', online: 'online' } as const
+
+/**
+ * Kinetic D2, one row open at a time: opening a row replaces whatever was open; closing a row clears it only if it is
+ * the open one (a late close from a row that is no longer open never closes the new one).
+ */
+export function nextOpenId(current: number | null, id: number, open: boolean): number | null {
+  if (open) return id
+  return current === id ? null : current
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+}
 
 export function ResultsList({
   rows,
@@ -26,6 +42,8 @@ export function ResultsList({
   onRetry,
   emptyTitle,
   emptyHint,
+  openId = null,
+  onOpenChange,
 }: {
   rows: DirectoryEvent[]
   loading: boolean
@@ -41,7 +59,36 @@ export function ResultsList({
   /** Overrides the "No events match your filters" copy (the For you tab). */
   emptyTitle?: string
   emptyHint?: string
+  /**
+   * Kinetic D2 (directory only): the row expanded in place, and the setter. Without `onOpenChange` the rows keep their
+   * whole-row link to the event page, as on every other list.
+   */
+  openId?: number | null
+  onOpenChange?: (id: number | null) => void
 }) {
+  // How the last toggle was asked for: from the keyboard (or with reduced motion on) every row moves instantly,
+  // including the one that closes because another opened.
+  const [instant, setInstant] = React.useState(false)
+
+  const expandableFor = (event: DirectoryEvent): RowExpandable | undefined =>
+    onOpenChange
+      ? {
+          open: openId === event.id,
+          instant,
+          onToggle: (next, how) => {
+            setInstant(how.instant || prefersReducedMotion())
+            onOpenChange(nextOpenId(openId, event.id, next))
+          },
+          summary: (
+            <EventSummaryCard
+              event={event}
+              saved={savedIds.has(event.id)}
+              onToggleSave={onToggleSave ? (n) => onToggleSave(event.id, n) : undefined}
+            />
+          ),
+        }
+      : undefined
+
   if (error) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-lg border border-danger-border bg-danger-subtle px-6 py-16 text-center">
@@ -105,6 +152,7 @@ export function ResultsList({
             saved={savedIds.has(event.id)}
             societyCount={event.society ? facets?.society[event.society] : undefined}
             onToggleSave={onToggleSave ? (next) => onToggleSave(event.id, next) : undefined}
+            expandable={expandableFor(event)}
           />
         ))}
       </div>
@@ -116,6 +164,7 @@ export function ResultsList({
             saved={savedIds.has(event.id)}
             societyCount={event.society ? facets?.society[event.society] : undefined}
             onToggleSave={onToggleSave ? (next) => onToggleSave(event.id, next) : undefined}
+            expandable={expandableFor(event)}
           />
         ))}
       </div>

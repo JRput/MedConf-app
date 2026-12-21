@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { parseDirectoryUrl, serializeDirectoryFilters } from '@/lib/directory-url'
+import { parseDirectoryUrl, parseOpenParam, serializeDirectoryFilters, withOpenParam } from '@/lib/directory-url'
 import { countActiveFilters, sortAfterQueryChange, type DirectoryFacets, type DirectoryFilters, type DirectoryPage, type DirectorySort } from '@/lib/directory-query'
 import { useSaved } from '@/hooks/useSaved'
 import { SearchInput } from './SearchInput'
@@ -70,6 +70,18 @@ export function DirectoryClient({
   // navigation that carries it into the URL has finished, then the real URL value takes over (they are equal).
   const [shownFilters, setShownFilters] = React.useOptimistic(filters)
   const [shownView, setShownView] = React.useOptimistic(view)
+  // Kinetic D2: the row expanded in place lives only in the URL (?open=<id>), so refresh and Back keep it. It is not a
+  // filter: `navigate` rebuilds the query from the filters, so any filter / sort / page change drops it.
+  const openId = parseOpenParam(searchParams)
+  const setOpenId = React.useCallback(
+    (id: number | null) => {
+      const qs = withOpenParam(window.location.search, id).toString()
+      // A history REPLACE outside the router (Next keeps useSearchParams in step): no new entry, no scroll, and no
+      // server round trip just to open a row.
+      window.history.replaceState(null, '', `${pathname}${qs ? `?${qs}` : ''}${window.location.hash}`)
+    },
+    [pathname]
+  )
 
   const [data, setData] = React.useState<DirectoryData>(initialData)
   const [loading, setLoading] = React.useState(false)
@@ -238,6 +250,8 @@ export function DirectoryClient({
             }}
             emptyTitle={forYou ? 'No upcoming events match your interests and filters' : undefined}
             emptyHint={forYou ? 'Try clearing a filter, or add specialties, societies or saved searches in Settings.' : undefined}
+            openId={openId}
+            onOpenChange={setOpenId}
           />
           )}
 

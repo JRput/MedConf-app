@@ -71,6 +71,12 @@ export interface DirectoryEvent {
    * gradePriceFrom), shown as "from £X for <grade>" instead of the overall minimum. Absent = no confident match.
    */
   gradePrice?: GradePrice | null
+  /**
+   * Kinetic D2: how many stored price rows the event has (the number the event page's fee table lists), counted from
+   * the tiers resolveDirectory's headline query ALREADY fetched. Absent = unknown (not queried, query failed, or that
+   * query hit its row cap on this event); 0 = none stored. Display only ("See all N prices").
+   */
+  tierCount?: number
 }
 
 /**

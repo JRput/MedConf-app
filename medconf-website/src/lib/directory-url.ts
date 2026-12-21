@@ -137,3 +137,26 @@ export function serializeDirectoryFilters(f: DirectoryFilters): URLSearchParams 
   if (f.pageSize !== DEFAULT_FILTERS.pageSize) p.set('pageSize', String(f.pageSize))
   return p
 }
+
+/**
+ * `?open=<id>`: the directory row expanded in place (kinetic D2). It is NOT a filter: parseDirectoryUrl and
+ * serializeDirectoryFilters ignore it, so every filter, sort or page change (which rebuilds the query string from
+ * DirectoryFilters) drops it, while refresh and Back keep it. Only positive whole ids are accepted.
+ */
+export const OPEN_PARAM = 'open'
+
+export function parseOpenParam(params: URLSearchParams | string): number | null {
+  const p = typeof params === 'string' ? new URLSearchParams(params) : params
+  const raw = p.get(OPEN_PARAM)
+  if (!raw || !/^\d{1,15}$/.test(raw)) return null
+  const n = Number(raw)
+  return Number.isSafeInteger(n) && n > 0 ? n : null
+}
+
+/** A copy of `params` with `open` set to `id`, or removed when `id` is null. Every other parameter is kept as is. */
+export function withOpenParam(params: URLSearchParams | string, id: number | null): URLSearchParams {
+  const p = new URLSearchParams(params)
+  p.delete(OPEN_PARAM)
+  if (id !== null && Number.isSafeInteger(id) && id > 0) p.set(OPEN_PARAM, String(id))
+  return p
+}
