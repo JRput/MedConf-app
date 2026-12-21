@@ -111,7 +111,7 @@ describe('EventPanel and directory surfaces', () => {
     expect(label({ abstractOpen: false, abstractDeadline: iso(40), abstractDeadlineNote: 'Opens in March' })[0]).toMatchObject({ label: 'Abstract deadline', sub: 'Opens in March' })
     expect(label({ abstractOpen: true, abstractDeadlineNote: 'Rolling' })[0]).toMatchObject({ value: 'Open', sub: 'Rolling' })
     expect(label({ abstractOpen: false, abstractDeadlineNote: 'Call for papers \u2014 see page for submission date' })).toEqual([])
-    expect(label({ abstractOpen: false, abstractDeadlineNote: 'Poster call, see programme' })[0]).toMatchObject({ value: 'Call listed' })
+    expect(label({ abstractOpen: false, abstractDeadlineNote: 'Poster call, see programme' })[0]).toMatchObject({ value: 'Call for abstracts' })
   })
   it('row chip never shows the open pill for a flag-false row', () => {
     expect(renderToStaticMarkup(<EventStatus event={ev({ abstractOpen: false, abstractDeadlineNote: 'x' })} />)).toBe('')

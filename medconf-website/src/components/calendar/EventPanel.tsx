@@ -87,7 +87,7 @@ export function EventPanelBody({
           <div className="flex items-start gap-2 rounded-md border border-warn-border bg-warn-subtle px-3 py-2">
             <FileClock className="mt-0.5 size-4 shrink-0 text-warn-text" strokeWidth={2} aria-hidden />
             <p className="type-small font-medium text-warn-text">
-              Abstract deadline: {shortDateLabel(event.abstractDeadline, locale)} —{' '}
+              Abstract deadline: {shortDateLabel(event.abstractDeadline, locale)},{' '}
               {deadlineCountdown(event.abstractDeadline, todayIso())}
             </p>
           </div>

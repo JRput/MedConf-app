@@ -333,7 +333,7 @@ export function summaryKeyDates(event: DirectoryEvent, today: string): SummaryKe
     out.push({ key: 'abstracts', label: 'Abstracts', value: 'Open', sub: abs.note })
   } else if (abs.kind === 'call-listed' && !abs.noteIsGeneric) {
     // A call that only says "see page" adds nothing to the summary; a specific note does.
-    out.push({ key: 'abstracts', label: 'Abstracts', value: 'Call listed', sub: abs.note })
+    out.push({ key: 'abstracts', label: 'Abstracts', value: 'Call for abstracts', sub: abs.note })
   }
 
   if (event.nextEarlyBirdDeadline && event.nextEarlyBirdDeadline.slice(0, 10) >= today) {

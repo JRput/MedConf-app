@@ -75,7 +75,7 @@ describe('abstractStatus: boundaries and the invariant', () => {
 })
 
 describe('generic notes', () => {
-  it('exact match after trim, case and full stop; nothing by keyword', () => {
+  it('exact match after trim, case and full stop, plus two narrow boilerplate shapes', () => {
     expect(isGenericAbstractNote('  See event page for details. ')).toBe(true)
     expect(isGenericAbstractNote('Abstract submission \u2014 closed')).toBe(false)
     expect(isGenericAbstractNote('See event page for details and the poster rules')).toBe(false)
