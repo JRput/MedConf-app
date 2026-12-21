@@ -12,7 +12,7 @@ def S(**kw):
 def test_defaults_are_off_and_cap_100():
     s = ec.get_settings({})
     assert (s.mode, s.daily_cap, s.test_recipients, s.sender) == ("off", 100, (), "")
-    assert s.base_url == "https://medconf.vercel.app"
+    assert s.base_url == "https://www.medi-con.co.uk"
 
 
 def test_env_parsing_lowercases_and_dedupes_testers():

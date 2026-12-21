@@ -1,6 +1,6 @@
 """E2E: first-time-user sign-in + verification journey against the LIVE site.
 
-Base URL: env E2E_BASE_URL (default https://medconf.vercel.app).
+Base URL: env E2E_BASE_URL (default https://www.medi-con.co.uk).
 Run from medconf-scraper:  ./.venv/bin/python ../tests/e2e/e2e_signin_live.py
 Service key comes only from medconf-scraper/.env (via helpers.service()); never printed.
 Creates at most 2 test users (always deleted in a finally). At most 2 real emails are
@@ -13,7 +13,7 @@ from urllib.parse import quote, urlparse
 from playwright.sync_api import sync_playwright
 from helpers import service
 
-BASE = os.environ.get("E2E_BASE_URL", "https://medconf.vercel.app").rstrip("/")
+BASE = os.environ.get("E2E_BASE_URL", "https://www.medi-con.co.uk").rstrip("/")
 SHOT_DIR = os.environ.get(
     "E2E_SHOT_DIR",
     "/private/tmp/claude-501/-Users-Sushil-Documents-Documents-IMT2-Side-hustle-myTalk-conference-app/"
