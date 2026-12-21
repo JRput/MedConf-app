@@ -73,7 +73,7 @@ describe('GET /api/calendar/<token>.ics', () => {
       'UID:medconf-8@medconf',
     ])
     expect(lines).toContain('SUMMARY:ESMO Congress\\, 2027\\; Berlin')
-    expect(lines).toContain('URL:https://medconf.vercel.app/conferences/7')
+    expect(lines).toContain('URL:https://www.medi-con.co.uk/conferences/7')
   })
 
   it('has no price, fee, user or email text', async () => {

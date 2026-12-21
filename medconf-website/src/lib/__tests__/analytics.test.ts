@@ -9,7 +9,7 @@ import {
   serializeConsentCookie,
 } from '@/lib/analytics/consent'
 
-const O = 'https://medconf.vercel.app'
+const O = 'https://www.medi-con.co.uk'
 
 describe('sanitizeUrl', () => {
   it('drops every param under /auth (emails, tokens, next)', () => {
