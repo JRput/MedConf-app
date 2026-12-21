@@ -184,7 +184,7 @@ export default function DashboardPage() {
           {/* The placeholder is the Next-up card's own ink frame and about its height (stacked on a phone, one row from
               sm up), so nothing jumps from light grey to black or changes size when the card arrives. */}
           {!topReady ? (
-            <div aria-hidden className={`band-ink h-[15.75rem] rounded-xl border border-border sm:h-[10.625rem] ${NEXT_UP_EDGE}`} data-testid="next-up-placeholder" />
+            <div aria-hidden className={`band-ink h-[17.25rem] min-[380px]:h-[15.75rem] rounded-xl border border-border sm:h-[10.625rem] ${NEXT_UP_EDGE}`} data-testid="next-up-placeholder" />
           ) : nextUp ? (
             <NextUpCard next={nextUp} events={saved} />
           ) : (

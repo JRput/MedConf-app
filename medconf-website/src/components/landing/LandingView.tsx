@@ -174,7 +174,7 @@ export function LandingView({
                                 {e.event_format && e.event_format !== 'online' && (
                                   <>
                                     <span aria-hidden>·</span>
-                                    <FormatBadge format={e.event_format} />
+                                    <FormatBadge format={e.event_format} size="md" />
                                   </>
                                 )}
                                 {society && (

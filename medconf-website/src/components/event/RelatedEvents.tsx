@@ -12,7 +12,7 @@ export function RelatedEvents({ events }: { events: DirectoryEvent[] }) {
   return (
     <section id="ev-related" className="scroll-mt-32 space-y-3 xl:scroll-mt-24">
       <Reveal as="h2" className="type-poster-xs text-fg-strong">Related events</Reveal>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {events.map((e) => (
           <EventCardCompact key={e.id} event={e} />
         ))}

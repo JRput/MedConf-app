@@ -131,7 +131,7 @@ export function EventPanelBody({
               "CPD" heading with a blank underneath it. */}
           {event.cpdAccredited && (
             <Field label="CPD">
-              <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} />
+              <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} size="md" />
             </Field>
           )}
         </div>
