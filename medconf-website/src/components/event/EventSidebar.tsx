@@ -1,12 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { yourGradePrice } from '@/lib/event/your-grade'
-import { gradeShortName } from '@/lib/grade-pricing'
 import { Calendar, MapPin, Building2, Globe, MonitorSmartphone, ExternalLink, Download, Share2, Check, Clock, Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CpdLabel } from '@/components/domain/CpdLabel'
-import { PriceLabel, gradePriceCaption, gradePriceNote } from '@/components/domain/PriceLabel'
+import { PriceLabel } from '@/components/domain/PriceLabel'
 import type { Conference, CourseSession, PricingTier } from '@/lib/types'
 import type { FactField } from '@/lib/community/types'
 import { CommunityTag } from '@/components/community/CommunityTag'
@@ -20,7 +18,6 @@ import { useAuth } from '@/hooks/useAuth'
 import { useSaved } from '@/hooks/useSaved'
 import { cn } from '@/lib/utils'
 import { formatVenue } from '@/lib/venue-display'
-import { todayIso } from '@/lib/calendar'
 
 /**
  * The sticky right panel on desktop / summary card on mobile — everything a
@@ -35,8 +32,6 @@ export function EventSidebar({
   sessions,
   scheduleNotice = null,
   locationOverride = null,
-  grade = null,
-  today,
   className,
 }: {
   conference: Conference
@@ -49,10 +44,6 @@ export function EventSidebar({
   scheduleNotice?: ScheduleNotice | null
   /** Multi-location course: "{N} locations · e.g. …" in place of one venue/city. */
   locationOverride?: string | null
-  /** The signed-in user's grade: powers the "Your price" line (same matcher as the fee table). */
-  grade?: string | null
-  /** Today (YYYY-MM-DD) from the page, so an expired early-bird price is left out of "Your price". */
-  today?: string
   className?: string
 }) {
   const c = conference
@@ -65,7 +56,6 @@ export function EventSidebar({
   const { min: priceMin, max: priceMax, currency, otherCount } = summarisePrices(tiers)
 
   const venue = formatVenue(c)
-  const yours = yourGradePrice(grade, tiers, today ?? todayIso())
 
   const mapHref =
     c.event_format !== 'online' && (c.venue_name || c.city)
@@ -157,27 +147,6 @@ export function EventSidebar({
             <SidebarPrice min={priceMin} max={priceMax} currency={currency} otherCount={otherCount} href={c.organiser_url ?? c.booking_url} />
             {priceFromCommunity && <CommunityTag />}
           </span>
-        </div>
-      )}
-
-      {/* Your price: the user's grade price under the site's price-for-grade rules (display only; nothing when no price) */}
-      {yours && (
-        <div className="flex items-start justify-between gap-3 border-t border-border-subtle pt-4" data-testid="your-price">
-          <span className="type-small min-w-0 text-fg-muted">
-            <span className="font-medium text-brand-text">Your price</span>
-            <span className="block">Check eligibility with the organiser</span>
-          </span>
-          <PriceLabel
-            min={yours.min}
-            max={yours.max}
-            currency={yours.currency}
-            forGrade={gradeShortName(yours.grade)}
-            gradeNote={gradePriceNote(yours)}
-            gradeCaption={gradePriceCaption(yours)}
-            gradeMembersOnly={!!yours.membersOnly}
-            size="md"
-            className="shrink-0"
-          />
         </div>
       )}
 

@@ -232,11 +232,6 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
     const startIdx = useTabs ? (activeSub !== 'All' && parts.length >= 3 ? 2 : 1) : 0
     return useTabs ? parts.slice(startIdx).join(' · ') || parts.join(' · ') : tier.tier_label
   }
-  // A matching row beyond the first rows is summarised above the table so it is not missed.
-  const tailMatches = tailRows
-    .filter((r) => gradeMatches.has(r.tier))
-    .map((r) => ({ tier: r.tier, label: labelOf(r) }))
-
   // Shared column widths keep the always-visible rows and the expandable rows aligned (two tables, one grid).
   // The price column is sized to its longest amount ("HK$12,500") instead of a fixed width, so it never clips.
   const priceChars = Math.max(0, ...rowsForRender.map((r) => tierPriceText(r.tier).length))
@@ -348,14 +343,6 @@ export function PricingTable({ tiers, organiserUrl, conference, localCentresHref
           <Link href="/settings" className="font-medium text-brand-text hover:underline">
             Change grade
           </Link>
-        </p>
-      )}
-
-      {tailMatches.length > 0 && (
-        <p className="type-small text-fg-strong" data-testid="your-grade-summary">
-          <span className="font-medium text-brand-text">Your grade:</span> {tailMatches[0].label} —{' '}
-          <span className="type-numeric font-semibold">{tierPriceText(tailMatches[0].tier)}</span>
-          {tailMatches.length > 1 && <span className="text-fg-muted"> (+{tailMatches.length - 1} more below)</span>}
         </p>
       )}
 

@@ -313,7 +313,7 @@ export default async function ConferenceDetailPage({
         <Breadcrumb specialty={c.specialty} title={c.conference_name} />
 
         {/* Mobile summary card sits above the fold, before the body content */}
-        <EventSidebar conference={c} tiers={tiers} sessions={sessions} communityFields={communityFieldList} scheduleNotice={notice} locationOverride={locationOverride} grade={grade} today={today} className="mb-6 lg:hidden" />
+        <EventSidebar conference={c} tiers={tiers} sessions={sessions} communityFields={communityFieldList} scheduleNotice={notice} locationOverride={locationOverride} className="mb-6 lg:hidden" />
 
         {/* Below 1280 px: sticky chip row; from 1280 px the same links sit in the left rail. */}
         <EventSectionNav sections={sections} variant="chips" className="xl:hidden" />
@@ -417,8 +417,6 @@ export default async function ConferenceDetailPage({
             communityFields={communityFieldList}
             scheduleNotice={notice}
             locationOverride={locationOverride}
-            grade={grade}
-            today={today}
             className="hidden self-start lg:sticky lg:top-[8.5rem] lg:block xl:top-20"
           />
         </div>

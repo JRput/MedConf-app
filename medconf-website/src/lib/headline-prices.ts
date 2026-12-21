@@ -87,12 +87,6 @@ function isoFromMatch(m: RegExpMatchArray): string | null {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
-/** The closing date ("until / by / before 14 January 2027") written in a tier label, as ISO; null when there is none. */
-export function labelUntil(label: string | null | undefined): string | null {
-  const m = UNTIL_RE.exec(' ' + (label ?? '') + ' ')
-  return m ? isoFromMatch(m) : null
-}
-
 const TRAINEE_WORDS = new Set([
   'trainee', 'trainees', 'training', 'registrar', 'registrars', 'resident', 'residents', 'junior', 'spr',
   'st', 'ct', 'fy', 'foundation', 'concession', 'concessions', 'concessionary', 'ecr',

@@ -1,5 +1,5 @@
 // Fee table (kinetic T5): more than 8 rows show the first 6 and a "Show all N prices" control; nothing is
-// hidden from the markup, reordered or dropped, and a matching "Your grade" row beyond the first 6 is summarised.
+// hidden from the markup, reordered or dropped.
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { PricingTable } from '@/components/conferences/PricingTable'
@@ -46,17 +46,10 @@ describe('PricingTable collapse', () => {
     expect(html).not.toContain('w-[5.5rem]')
   })
 
-  it('summarises a matching grade row that sits beyond the first six', () => {
+  it('has no grade-price summary line (the row badges are enough)', () => {
     const tiers = [...many(9).slice(0, 8), tier(8, 'Registrar', 90)]
     const html = renderToStaticMarkup(<PricingTable tiers={tiers} grade="Registrar" />)
-    expect(html).toContain('your-grade-summary')
-    expect(html).toContain('Your grade:')
-    expect(html).toContain('Registrar — <span')
-  })
-
-  it('has no summary when the matching row is within the first six', () => {
-    const tiers = [tier(0, 'Registrar', 90), ...many(10).slice(1)]
-    const html = renderToStaticMarkup(<PricingTable tiers={tiers} grade="Registrar" />)
     expect(html).not.toContain('your-grade-summary')
+    expect(html).not.toContain('Your grade:')
   })
 })
