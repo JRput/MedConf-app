@@ -169,7 +169,7 @@ export function DirectoryClient({
 
       <header className="border-b border-border py-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="type-h1 text-fg-strong">Conference directory</h1>
+          <h1 className="type-poster text-fg-strong">Conference directory</h1>
           <p className="type-mono-label text-fg-subtle">
             <AnimatedNumber value={data.total} /> event{data.total === 1 ? '' : 's'}
             {societyCount !== null && ` · ${societyCount.toLocaleString()} societies`}

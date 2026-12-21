@@ -29,7 +29,7 @@ export function LandingCta({
   if (user) {
     return (
       <section aria-label="Open in the directory" className="space-y-3 rounded-lg border border-border bg-surface p-5">
-        <p className="type-h3 text-fg-strong">You are signed in</p>
+        <p className="type-heading text-fg-strong">You are signed in</p>
         <p className="type-body text-fg-muted">The directory shows fees, CPD points and abstract deadlines for these events, with filters.</p>
         <Button asChild size="lg" className={PRESS}>
           <Link href={directoryHref}>Open in the directory</Link>
@@ -42,7 +42,7 @@ export function LandingCta({
 
   return (
     <section aria-label="Create a free account" className="space-y-3 rounded-lg border border-border bg-surface p-5">
-      <p className="type-h3 text-fg-strong">{LANDING_CTA_TEXT}</p>
+      <p className="type-heading text-fg-strong">{LANDING_CTA_TEXT}</p>
       <p className="type-body text-fg-muted">It takes a minute. You can also save events, get reminders and keep a CPD log.</p>
       <SignInActions next={next} />
     </section>

@@ -69,7 +69,7 @@ export function CollapsibleSection({
             <SectionTick complete={complete} className="absolute inset-0 m-auto" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block type-h3 text-fg-strong">{status.label}</span>
+            <span className="block type-heading text-fg-strong">{status.label}</span>
           </span>
           <span className={cn('type-caption', status.hasError ? 'text-danger-text' : 'text-fg-subtle')}>
             {status.hasError ? 'Needs attention' : summary}

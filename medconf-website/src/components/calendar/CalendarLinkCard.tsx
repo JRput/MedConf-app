@@ -36,7 +36,7 @@ export function CalendarLinkCard({ events }: { events: DirectoryEvent[] }) {
 
       <div className="min-w-0 flex-1">
         <p className="type-mono-label text-fg-subtle">{monthLabel(year, month, locale)}</p>
-        <p className="mt-1.5 type-h3 text-fg-strong transition-colors duration-150 group-hover:text-brand-text">
+        <p className="mt-1.5 type-heading text-fg-strong transition-colors duration-150 group-hover:text-brand-text">
           Your calendar
         </p>
         <p className="mt-1 type-small text-fg-muted">

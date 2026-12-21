@@ -14,7 +14,8 @@ import { todayUtc } from '@/lib/community/schema'
 import { clearDraft, loadDraft, saveDraft } from '@/lib/community/submit-draft'
 import { emptyFeesDraft, isFeesDraftEmpty, type FeesDraft } from '@/lib/community/fees-draft'
 import type { NewEventPayload } from '@/lib/community/types'
-import { AccountContainer, AccountPageHeader } from '@/components/account/AccountPageHeader'
+import { AccountContainer } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
 import { FeeQuickEditor } from '../FeeQuickEditor'
 import { PRESS } from '../press'
 import { CollapsibleSection } from './CollapsibleSection'
@@ -228,7 +229,7 @@ export function SubmitEventForm() {
 
   /* ---- render ---- */
   const header = (
-    <AccountPageHeader
+    <PageHeading
       title={resubmitId ? 'Update your submission' : 'Submit an event'}
       subtitle="Tell us about an event that is not listed. A moderator reviews every submission before it appears."
     />

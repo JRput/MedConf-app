@@ -146,8 +146,8 @@
   --ink-border:  #2a2724;
   --ink-surface: #1b1a17;
 
-  /* Poster type (homepage big uppercase headings): Barlow Condensed 700, self-hosted by next/font in layout.tsx.
-     --font-display is unchanged until the site-wide font rollout. */
+  /* Poster type: Barlow Condensed 700, self-hosted by next/font in layout.tsx. Since S1 (21 Dec 2026) it is also
+     --font-display, the site's one display face (Figtree removed). */
   --font-poster: var(--font-barlow), 'Arial Narrow', ui-sans-serif, sans-serif;
 
   /* Radii — small and deliberate. 999px is reserved for avatars/dots only. */
@@ -395,7 +395,9 @@
   --shadow-sm: var(--sh-sm);
   --shadow-md: var(--sh-md);
 
-  --font-display: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  /* Display = Barlow Condensed 700 (owner, 21 Dec 2026; S1 removed Figtree). Reach it through the type-poster /
+     type-title utilities below, not raw `font-display`, so the case and leading rules come with it. */
+  --font-display: var(--font-barlow), 'Arial Narrow', ui-sans-serif, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-jb), ui-monospace, SFMono-Regular, monospace;
   /* `font-poster` utility (Barlow Condensed 700). */
@@ -420,31 +422,51 @@
 }
 
 /* ====================================================== TYPE SCALE ======== */
-/* Named steps. Display sizes get negative tracking; small sizes get none or
-   slightly positive so dense rows stay legible. */
-@utility type-display {
+/* One type system, four levels (UX_ROADMAP/SITEWIDE_THEME_PLAN.md §2, ticket S1):
+     poster   Barlow Condensed 700, UPPERCASE  fixed page titles and big section titles (homepage keeps its own,
+                                               larger sizes in components/home/home.module.css)
+     title    Barlow Condensed 700, as written data titles that can be long: event names, landing titles, dialogs.
+                                               Never transformed: the string's own sentence case shows.
+     heading  Inter 600, as written            card / row / month / form-section titles
+     label    JetBrains Mono, small uppercase  metadata, counts, chips (type-mono-label)
+   Barlow is loaded at 700 only, so poster/title always set 700 (no synthesised weights). */
+@utility type-poster {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 1.4rem + 2.2vw, 2.75rem);
-  line-height: 1.04;
-  letter-spacing: -0.032em;
-  font-weight: 600;
+  font-size: clamp(2.25rem, 1.6rem + 2.2vw, 3.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
-@utility type-h1 {
+/* Section titles and titles inside cards (auth card, success panels, dashboard sections). */
+@utility type-poster-sm {
   font-family: var(--font-display);
-  font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2rem);
-  line-height: 1.14;
-  letter-spacing: -0.024em;
-  font-weight: 600;
+  font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.008em;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
-@utility type-h2 {
+@utility type-title {
   font-family: var(--font-display);
-  font-size: 1.375rem;
-  line-height: 1.22;
-  letter-spacing: -0.018em;
-  font-weight: 600;
+  font-size: clamp(1.875rem, 1.45rem + 1.5vw, 2.625rem);
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  font-weight: 700;
+  text-wrap: balance;
 }
-@utility type-h3 {
+/* Dialog titles and the dashboard's Next-up / Get-set-up cards. */
+@utility type-title-sm {
   font-family: var(--font-display);
+  font-size: 1.4375rem;
+  line-height: 1.1;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+@utility type-heading {
+  font-family: var(--font-sans);
   font-size: 1.0625rem;
   line-height: 1.32;
   letter-spacing: -0.011em;
@@ -496,8 +518,10 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  /* Inter, not the display face: a heading turns condensed only through type-poster / type-title. */
   h1, h2, h3, h4 {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
+    font-weight: 600;
   }
   :focus-visible {
     outline: 2px solid var(--brand-ring);
@@ -681,13 +705,15 @@ html:not(.js-collapse) .fees-toggle { display: none; }
    classes were removed 2026-10-02 once every page was on the token system. */
 .font-display { font-family: var(--font-display); }
 .font-body { font-family: var(--font-sans); }
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-.skeleton {
-  background: linear-gradient(90deg, rgba(30,41,59,.8) 25%, rgba(51,65,85,.8) 50%, rgba(30,41,59,.8) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-}
+
+/* Legal pages (components/legal/LegalPage.tsx renders the Markdown into .legal-prose): the page title is a poster,
+   the prose headings are Inter (type-heading), h2 one step larger than h3. */
+.legal-prose h1 { @apply type-poster; color: var(--fg-strong); margin: 0 0 1.25rem; }
+.legal-prose h2 { @apply type-heading; font-size: 1.25rem; color: var(--fg-strong); margin: 2.25rem 0 0.75rem; }
+.legal-prose h3 { @apply type-heading; color: var(--fg-strong); margin: 1.5rem 0 0.5rem; }
+
+/* The homepage "How it works" demo (components/home/how.module.css, outside ticket S1's write set) sets its mock row
+   and panel titles with var(--font-display). Those mock rows stand for the site's row titles, which are Inter
+   (type-heading), so inside that section the display variable resolves to Inter rather than Barlow Condensed. */
+#how { --font-display: var(--font-sans); }
 input, select, textarea { font-family: inherit; }

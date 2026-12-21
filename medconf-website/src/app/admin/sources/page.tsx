@@ -3,7 +3,8 @@
 import { SITE_NAME } from '@/lib/site'
 import Link from 'next/link'
 import { AlertTriangle } from 'lucide-react'
-import { AccountContainer, AccountEmptyState, AccountPageHeader } from '@/components/account/AccountPageHeader'
+import { AccountContainer, AccountEmptyState } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
 import { SourceHealthTable } from '@/components/admin/SourceHealthTable'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -38,7 +39,7 @@ function Sources() {
 
   return (
     <AccountContainer>
-      <AccountPageHeader
+      <PageHeading
         title="Source health"
         subtitle="How each source is doing after the latest nightly run: red needs attention today."
         action={

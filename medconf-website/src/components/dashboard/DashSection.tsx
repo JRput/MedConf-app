@@ -1,8 +1,9 @@
 // src/components/dashboard/DashSection.tsx
 //
-// A dashboard section with the big-heading + mono-suffix style (KINETIC_PLAN §5.6): a display heading, a small
-// uppercase mono suffix with the count ("12 EVENTS"), and an optional action on the right. Same pieces as the
-// public homepage's BigHeading, at working-page size and with no reveal (this is a page people use every day).
+// A dashboard section with the poster + mono-suffix style (KINETIC_PLAN §5.6, SITEWIDE_THEME_PLAN §2): a small poster
+// title (type-poster-sm), a small uppercase mono suffix with the count ("12 EVENTS"), and an optional action on the
+// right. Same pieces as the public homepage's section titles, at working-page size and with no reveal (this is a page
+// people use every day).
 
 import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
 
@@ -30,10 +31,10 @@ export function DashSection({
   return (
     <section>
       <div className="mb-3.5 flex items-end justify-between gap-3">
-        <h2 className="font-display text-[1.375rem] leading-[1.15] font-semibold tracking-[-0.02em] text-fg-strong">
+        <h2 className="type-poster-sm text-fg-strong">
           <span>{title}</span>
           {suffix ? (
-            <span className="type-mono-label ml-3 inline-block align-[0.2em] leading-tight font-medium tracking-[0.06em] text-fg-subtle">
+            <span className="type-mono-label ml-3 inline-block align-[0.4em] leading-tight font-medium tracking-[0.06em] text-fg-subtle">
               {suffix}
             </span>
           ) : null}

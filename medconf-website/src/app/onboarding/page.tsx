@@ -228,7 +228,7 @@ function OnboardingWizard() {
         </div>
 
         <StepTransition key={`head-${step}`} dir={dir} className="mb-8 text-center">
-          <h1 className="type-h1 text-fg-strong">
+          <h1 className="type-poster text-fg-strong">
             {step === 1 ? 'What’s your name?' : step === 2 ? 'What’s your specialty?' : 'What’s your grade?'}
           </h1>
           <p className="mt-1.5 type-body text-fg-muted">

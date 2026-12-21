@@ -31,7 +31,7 @@ export function AuthCard({
       </Link>
 
       <div className="rounded-lg border border-border bg-surface p-6 shadow-xs sm:p-7">
-        <h2 className="type-h2 text-fg-strong">{title}</h2>
+        <h2 className="type-poster-sm text-fg-strong">{title}</h2>
         {intro && <div className="mt-2 text-[0.875rem] leading-relaxed text-fg-muted">{intro}</div>}
         <div className="mt-6">{children}</div>
       </div>

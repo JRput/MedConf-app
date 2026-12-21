@@ -331,7 +331,7 @@ export default async function ConferenceDetailPage({
                 {/* Brief E §3: follow the listing society (signed-in page; renders nothing for 'Community'). */}
                 {society && <FollowButton code={society} name={societyInfo(society)?.name ?? society} next={`/conferences/${c.id}`} size="xs" />}
               </div>
-              <h1 className="type-h1 text-fg-strong">{c.conference_name}</h1>
+              <h1 className="type-title text-fg-strong">{c.conference_name}</h1>
               {/* D3-T2: a cancellation notice on the organiser's page never archives the event; it is flagged here.
                   Notice and link both come from the scraped row (never a community-supplied URL). */}
               {hasCancelNotice(scraped.cancel_notice) && <CancelNotice href={cancelNoticeHref(scraped)} />}
@@ -349,7 +349,7 @@ export default async function ConferenceDetailPage({
                 <NoSummary href={summaryLinkUrl(c)} />
               ) : (
                 <section className="space-y-2">
-                  <Reveal as="h2" className="type-h3 text-fg-strong">About this event</Reveal>
+                  <Reveal as="h2" className="type-heading text-fg-strong">About this event</Reveal>
                   <p className="type-body whitespace-pre-line text-fg-muted">{c.description}</p>
                 </section>
               )}
@@ -358,7 +358,7 @@ export default async function ConferenceDetailPage({
             {hasSessionsSection ? (
               <section id="ev-sessions" className="scroll-mt-32 space-y-3 xl:scroll-mt-24">
                 <div className="flex items-center justify-between">
-                  <Reveal as="h2" className="type-h3 text-fg-strong">Programme &amp; sessions</Reveal>
+                  <Reveal as="h2" className="type-heading text-fg-strong">Programme &amp; sessions</Reveal>
                   <span className="type-caption text-fg-subtle">
                     {sessions.filter((s) => s.availability_status !== 'sold_out').length} of {sessions.length} available
                   </span>
@@ -373,7 +373,7 @@ export default async function ConferenceDetailPage({
               </section>
             ) : (
               <section id="ev-fees" className="scroll-mt-32 space-y-3 xl:scroll-mt-24">
-                <Reveal as="h2" className="type-h3 text-fg-strong">Fees</Reveal>
+                <Reveal as="h2" className="type-heading text-fg-strong">Fees</Reveal>
                 <HeadlineSummary items={headline} />
                 <PricingTable
                   tiers={tiers}

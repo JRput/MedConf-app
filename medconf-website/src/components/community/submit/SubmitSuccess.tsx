@@ -7,7 +7,7 @@ export function SubmitSuccess({ resubmitted, onAnother }: { resubmitted: boolean
   return (
     <div role="status" className="mx-auto max-w-xl rounded-lg border border-border bg-surface p-6 text-center sm:p-8">
       <CheckCircle2 className="mx-auto size-10 text-ok-text" strokeWidth={1.5} aria-hidden />
-      <h2 className="mt-4 type-h2 text-fg-strong">{resubmitted ? 'Resubmitted. Thanks.' : 'Thanks, we have it'}</h2>
+      <h2 className="mt-4 type-poster-sm text-fg-strong">{resubmitted ? 'Resubmitted. Thanks.' : 'Thanks, we have it'}</h2>
       <p className="mt-2 type-body text-fg-muted">
         {resubmitted
           ? 'Resubmitted — thanks. A moderator will take another look.'

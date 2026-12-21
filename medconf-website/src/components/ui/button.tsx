@@ -38,7 +38,7 @@ const buttonVariants = cva(
         link:
           "text-brand-text underline-offset-4 hover-fine:hover:underline px-0",
         destructive:
-          "bg-danger text-white hover-fine:hover:opacity-90 active:opacity-80 focus-visible:ring-danger",
+          "bg-danger text-destructive-foreground hover-fine:hover:opacity-90 active:opacity-80 focus-visible:ring-danger",
       },
       size: {
         default: "h-9 px-3.5 text-sm has-[>svg]:px-3",

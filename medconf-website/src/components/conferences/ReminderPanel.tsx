@@ -271,7 +271,7 @@ export function ReminderPanel({ conference, sessions }: Props) {
   return (
     <section id="ev-reminders" className="scroll-mt-32 space-y-4 rounded-lg border border-border bg-surface p-5 xl:scroll-mt-24">
       <div className="flex items-center justify-between">
-        <Reveal as="h2" className="type-h3 flex items-center gap-2 text-fg-strong">
+        <Reveal as="h2" className="type-heading flex items-center gap-2 text-fg-strong">
           <Bell className="size-4 text-fg-subtle" strokeWidth={1.75} aria-hidden />
           Reminders
         </Reveal>

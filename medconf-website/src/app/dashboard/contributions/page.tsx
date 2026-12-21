@@ -4,7 +4,8 @@ import { SITE_NAME } from '@/lib/site'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Loader2 } from 'lucide-react'
-import { AccountContainer, AccountEmptyState, AccountPageHeader } from '@/components/account/AccountPageHeader'
+import { AccountContainer, AccountEmptyState } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
 import { AddInfoDialog } from '@/components/community/AddInfoDialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -106,7 +107,7 @@ export default function MyContributionsPage() {
 
   return (
     <AccountContainer className="max-w-[920px]">
-      <AccountPageHeader
+      <PageHeading
         title="Your contributions"
         subtitle="Everything you have added or submitted, and where it is in review."
         action={

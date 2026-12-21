@@ -71,7 +71,7 @@ export function KeyDatesTimeline({
   return (
     <Reveal as="section" id="ev-dates" aria-labelledby="ev-dates-title" className={cn('scroll-mt-32 rounded-lg border border-border bg-surface p-4 sm:p-5 xl:scroll-mt-24', className)}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="ev-dates-title" className="type-h3 text-fg-strong">
+        <h2 id="ev-dates-title" className="type-heading text-fg-strong">
           Key dates
         </h2>
         <Button variant="outline" size="sm" className="min-h-11 lg:min-h-8" onClick={add}>

@@ -61,7 +61,7 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
               <span className="text-[0.8125rem] font-medium text-fg">{societyName}</span>
             ))}
         </div>
-        <h1 className="type-h1 text-fg-strong">{event.conference_name}</h1>
+        <h1 className="type-title text-fg-strong">{event.conference_name}</h1>
         {/* D3-T2: flag only (no notice text, no link: organiser links are locked on the teaser). */}
         {event.may_be_cancelled === true && <CancelNotice />}
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem] text-fg-muted">
@@ -99,7 +99,7 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
         <NoSummary />
       ) : (
         <section className="space-y-2">
-          <h2 className="type-h3 text-fg-strong">About this event</h2>
+          <h2 className="type-heading text-fg-strong">About this event</h2>
           <p className="type-body text-fg-muted">{event.description_excerpt}</p>
         </section>
       )}

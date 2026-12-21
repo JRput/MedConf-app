@@ -104,8 +104,8 @@ export function LandingView({
               Big heading + mono suffix (KINETIC_PLAN §5.5). The h1 keeps the full SEO heading; the suffix is the
               count the page already shows in its intro, counted up once if it starts below the fold.
             */}
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
-              <h1 className="font-display text-[clamp(1.625rem,1.2rem+1.4vw,2.25rem)] leading-[1.1] font-semibold tracking-[-0.025em] text-fg-strong">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-3">
+              <h1 className="type-title text-fg-strong">
                 {heading}
               </h1>
               {!unavailable && typeof total === 'number' && total > 0 && (
@@ -138,7 +138,7 @@ export function LandingView({
                 <section key={g.key} aria-labelledby={`month-${g.key}`} className="space-y-3">
                   {/* Month labels stick under the header while their own events scroll past */}
                   <h2 id={`month-${g.key}`} className="sticky top-16 z-10 -mx-1 flex flex-wrap items-baseline gap-x-3 bg-bg px-1 py-2">
-                    <span className="type-h3 text-fg-strong">{g.label}</span>
+                    <span className="type-heading text-fg-strong">{g.label}</span>
                     {/* A per-month count of the first 10 rows would read as the month's total: only on a full list. */}
                     {!teaser && (
                       <span className="text-[0.8125rem] text-fg-muted">

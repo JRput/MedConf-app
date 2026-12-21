@@ -59,7 +59,7 @@ export function NextUpCard({ next: picked, events }: { next: NextUp; /** The sav
         <h2 id="next-up" className="type-mono-label text-fg-subtle">
           Next up
         </h2>
-        <p className="mt-1.5 font-display text-[1.1875rem] leading-[1.25] font-semibold tracking-[-0.015em] text-fg-strong">{next.name}</p>
+        <p className="mt-1.5 type-title-sm text-fg-strong">{next.name}</p>
         <p className="mt-1 text-[0.875rem] text-fg-muted">
           {next.verb} <span className="type-numeric">{formatNextUpDate(next.date)}</span>
         </p>

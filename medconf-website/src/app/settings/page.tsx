@@ -7,7 +7,8 @@ import { Loader2, LogOut } from 'lucide-react'
 import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 import { SPECIALTY_PARENTS, canonicalSpecialty } from '@/lib/taxonomy/specialties'
-import { AccountContainer, AccountPageHeader, AccountSection } from '@/components/account/AccountPageHeader'
+import { AccountContainer, AccountSection } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
 import { SpecialtyCombobox } from '@/components/account/SpecialtyCombobox'
 import { GradeSelect } from '@/components/account/GradeSelect'
 import { Button } from '@/components/ui/button'
@@ -250,7 +251,7 @@ export default function SettingsPage() {
 
   return (
     <AccountContainer className="max-w-[56rem]">
-      <AccountPageHeader title="Settings" subtitle="Your profile, appearance and notifications." />
+      <PageHeading title="Settings" subtitle="Your profile, appearance and notifications." />
 
       {/* Below 1024 px: a sticky, scrollable chip row */}
       <EventSectionNav sections={SETTINGS_SECTIONS} variant="chips" className="lg:hidden" />

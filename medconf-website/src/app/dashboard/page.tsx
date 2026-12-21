@@ -9,7 +9,8 @@ import { useSavedConferences } from '@/hooks/useSavedConferences'
 import { directoryEventFromRow, type DirectoryEvent, type DirectoryEventRow } from '@/lib/directory'
 import { expandSpecialtyFilter } from '@/lib/directory-query'
 import { SPECIALTY_PARENTS, canonicalSpecialty } from '@/lib/taxonomy/specialties'
-import { AccountContainer, AccountPageHeader } from '@/components/account/AccountPageHeader'
+import { AccountContainer } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
 import { EventRowList } from '@/components/account/EventRowList'
 import { Button } from '@/components/ui/button'
 import { CalendarLinkCard } from '@/components/calendar/CalendarLinkCard'
@@ -168,7 +169,7 @@ export default function DashboardPage() {
 
   return (
     <AccountContainer className="max-w-[920px]">
-      <AccountPageHeader
+      <PageHeading
         title={greetingFor(fullName)}
         subtitle={
           specialtyLabel

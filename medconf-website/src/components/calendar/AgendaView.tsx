@@ -59,7 +59,7 @@ export function AgendaView({
       {deadlines.length > 0 && (
         <section>
           <div className="mb-2.5 flex items-baseline justify-between gap-3">
-            <h2 className="flex items-center gap-2 type-h3 text-fg-strong">
+            <h2 className="flex items-center gap-2 type-heading text-fg-strong">
               <FileClock className="size-4 text-warn-text" strokeWidth={2} aria-hidden />
               Upcoming deadlines
             </h2>
@@ -91,7 +91,7 @@ export function AgendaView({
       {groups.map((group) => (
         <section key={group.key}>
           <div className="mb-2.5 flex items-baseline justify-between gap-3">
-            <h2 className="type-h3 text-fg-strong">{monthLabel(group.year, group.month, locale)}</h2>
+            <h2 className="type-heading text-fg-strong">{monthLabel(group.year, group.month, locale)}</h2>
             <span className="type-mono-label text-fg-subtle">
               {group.events.length} event{group.events.length === 1 ? '' : 's'}
             </span>
@@ -103,7 +103,7 @@ export function AgendaView({
       {undated.length > 0 && (
         <section>
           <div className="mb-2.5 flex items-baseline justify-between gap-3">
-            <h2 className="flex items-center gap-2 type-h3 text-fg-strong">
+            <h2 className="flex items-center gap-2 type-heading text-fg-strong">
               <CalendarOff className="size-4 text-fg-subtle" strokeWidth={1.75} aria-hidden />
               Undated
             </h2>

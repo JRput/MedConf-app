@@ -70,7 +70,7 @@ function ReasonForm({
       }}
     >
       <DialogHeader>
-        <DialogTitle className="type-h3 text-fg-strong">{title}</DialogTitle>
+        <DialogTitle className="type-title-sm text-fg-strong">{title}</DialogTitle>
         <DialogDescription className="type-small text-fg-muted">{description}</DialogDescription>
       </DialogHeader>
       <div className="space-y-1.5">

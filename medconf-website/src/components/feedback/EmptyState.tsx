@@ -90,7 +90,7 @@ export function EmptyState({
       </div>
       <div className="text-center sm:text-left">
         {caption && <p className="type-mono-label text-fg-subtle">{caption}</p>}
-        <h3 className="type-h3 mt-1.5 text-fg-strong">{title}</h3>
+        <h3 className="type-heading mt-1.5 text-fg-strong">{title}</h3>
         {description && <p className="mt-1 text-[0.875rem] leading-relaxed text-fg-muted">{description}</p>}
         {(action || secondaryAction) && (
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start">

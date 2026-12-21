@@ -37,7 +37,7 @@ export function SignInPrompt({
 }) {
   return (
     <div className={cn('space-y-3 rounded-lg border border-border bg-surface p-5', className)}>
-      <h3 className="type-h3 text-fg-strong">{title}</h3>
+      <h3 className="type-heading text-fg-strong">{title}</h3>
       <p className="type-body text-fg-muted">{body}</p>
       <SignInActions next={next} />
     </div>

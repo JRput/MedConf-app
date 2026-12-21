@@ -1,6 +1,6 @@
 // src/app/layout.tsx
 import type { Metadata } from 'next'
-import { Barlow_Condensed, Figtree, Inter, JetBrains_Mono } from 'next/font/google'
+import { Barlow_Condensed, Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
@@ -13,15 +13,6 @@ import { SmoothScroll } from '@/components/motion/SmoothScroll'
 import { MotionProvider } from '@/components/motion/MotionProvider'
 import { SITE_NAME } from '@/lib/site'
 import { JS_COLLAPSE_SCRIPT } from '@/lib/event/js-collapse'
-
-// Display: Figtree. Geometric-humanist, tightens well at large sizes and has a
-// genuinely distinct 600/700 — it carries headings without needing colour.
-const figtree = Figtree({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-figtree',
-  display: 'swap',
-})
 
 // Body: Inter over Noto Sans. Both are excellent, but Inter ships the OpenType
 // features this product leans on — `tnum` for the price/points columns and
@@ -44,9 +35,9 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 })
 
-// Poster: Barlow Condensed 700 (owner's display font option 3, 21 Dec 2026) for the homepage's big uppercase
-// headings, exposed as --font-poster / `font-poster` (globals.css). Self-hosted by next/font: no request to Google
-// from the visitor's browser. --font-display stays Figtree until the site-wide font rollout.
+// Display: Barlow Condensed 700 (owner's display font option 3, 21 Dec 2026), the site's one display face since
+// ticket S1 (Figtree removed). Exposed as --font-display / --font-poster and used through the type-poster and
+// type-title utilities (globals.css). Self-hosted by next/font: no request to Google from the visitor's browser.
 const barlowCondensed = Barlow_Condensed({
   subsets: ['latin'],
   weight: ['700'],
@@ -67,7 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${figtree.variable} ${inter.variable} ${jetbrainsMono.variable} ${barlowCondensed.variable}`}
+      className={`${inter.variable} ${jetbrainsMono.variable} ${barlowCondensed.variable}`}
     >
       <head>
         {/* Runs before first paint: marks <html> as script-enabled so the stylesheet's collapsed / draw-once states apply (see lib/event/js-collapse). */}

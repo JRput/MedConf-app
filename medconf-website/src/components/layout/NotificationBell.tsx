@@ -183,7 +183,7 @@ function UnreadBadge({ count, loaded }: { count: number; loaded: boolean }) {
     <span
       key={pops}
       className={cn(
-        'absolute top-1 right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[10px] leading-none font-bold text-white',
+        'absolute top-1 right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[10px] leading-none font-bold text-destructive-foreground',
         pops > 0 && 'animate-in fade-in-0 zoom-in-[0.9] duration-[160ms] ease-[var(--ease-out)]'
       )}
     >

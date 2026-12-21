@@ -52,7 +52,7 @@ export function AddEventForm({ onAdd }: { onAdd: (input: CpdEntryInput) => Promi
 
   return (
     <form onSubmit={submit} noValidate aria-labelledby="cpd-add-heading" className="origin-top-left animate-in rounded-lg border border-border bg-surface p-4 duration-200 ease-(--ease-out) fade-in-0 zoom-in-[0.96] sm:p-5">
-      <h2 id="cpd-add-heading" className="type-h3 text-fg-strong">Add an event</h2>
+      <h2 id="cpd-add-heading" className="type-heading text-fg-strong">Add an event</h2>
       <p className="mt-1 mb-4 type-small text-fg-muted">For something you attended that is not listed on {SITE_NAME}. It stays in your log only.</p>
       <EntryFields idPrefix="cpd-add" values={values} errors={errors} onChange={onChange} withReflection />
       {failed && <p role="alert" className="mt-3 type-small text-danger-text">We could not save this. Check your connection and try again.</p>}

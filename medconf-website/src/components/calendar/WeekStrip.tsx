@@ -166,7 +166,7 @@ export function WeekStrip({
       </div>
 
       <div key={`day-${weekStart}`} className={slideClass} onAnimationEnd={clearSlide}>
-        <h2 className="mb-2 type-h3 text-fg-strong">{longDateLabel(anchor, locale)}</h2>
+        <h2 className="mb-2 type-heading text-fg-strong">{longDateLabel(anchor, locale)}</h2>
 
         {/* Deadlines sit ABOVE the day's events and are named one per line:
             on a phone the icon-only marker of the desktop grid has nowhere to

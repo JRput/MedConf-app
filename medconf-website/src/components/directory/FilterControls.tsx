@@ -406,8 +406,8 @@ function SwitchRow({ label, checked, onToggle }: { label: string; checked: boole
       >
         <span
           className={cn(
-            'inline-block size-3.5 rounded-full bg-white shadow-xs transition-transform duration-150',
-            checked ? 'translate-x-[18px]' : 'translate-x-0.5'
+            'inline-block size-3.5 rounded-full shadow-xs transition-transform duration-150',
+            checked ? 'translate-x-[18px] bg-fg-onbrand' : 'translate-x-0.5 bg-fg-subtle'
           )}
         />
       </span>

@@ -5,7 +5,7 @@
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { AccountSection } from '@/components/account/AccountPageHeader'
+import { AccountSection } from '@/components/account/AccountLayout'
 import { formatDateRange } from '@/lib/format'
 import type { AttendableEvent, AttendStatus } from '@/lib/cpd/from-event'
 

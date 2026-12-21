@@ -26,7 +26,7 @@ export function LockedPanel({
     <section aria-labelledby={titleId} className={cn('space-y-4 rounded-lg border border-border bg-surface p-5', className)}>
       <div className="flex items-center gap-2.5">
         <Lock className="size-4 shrink-0 text-fg-subtle" strokeWidth={1.75} aria-hidden />
-        <h2 id={titleId} className="type-h3 text-fg-strong">
+        <h2 id={titleId} className="type-heading text-fg-strong">
           {title}
         </h2>
       </div>

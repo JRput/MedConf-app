@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { AlertTriangle, ArrowLeft, ExternalLink } from 'lucide-react'
-import { AccountContainer, AccountEmptyState } from '@/components/account/AccountPageHeader'
+import { AccountContainer, AccountEmptyState } from '@/components/account/AccountLayout'
 import { ActionBar } from '@/components/moderation/ActionBar'
 import { DomainSignals } from '@/components/moderation/DomainSignals'
 import { DuplicatesPanel } from '@/components/moderation/DuplicatesPanel'
@@ -232,7 +232,7 @@ function Review({ item, refresh }: { item: QueueItem; refresh: () => void }) {
           <EnrichmentChip status={item.enrichment_status} />
           <span className="type-caption text-fg-subtle">Submitted {new Date(item.created_at).toLocaleString()}</span>
         </div>
-        <h1 className="type-h1 text-fg-strong">{item.eventName}</h1>
+        <h1 className="type-title text-fg-strong">{item.eventName}</h1>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
           <span className="flex items-center gap-2 type-small text-fg-muted">
             By <SubmitterCell userId={item.user_id} submitter={item.submitter} className="max-w-64" />
@@ -298,7 +298,7 @@ function Review({ item, refresh }: { item: QueueItem; refresh: () => void }) {
         )}
 
         <section aria-labelledby="fields-title" className="space-y-2">
-          <h2 id="fields-title" className="type-h3 text-fg-strong">
+          <h2 id="fields-title" className="type-heading text-fg-strong">
             Fields
           </h2>
           <fieldset disabled={!open || busy} className="m-0 min-w-0 border-0 p-0">
@@ -316,7 +316,7 @@ function Review({ item, refresh }: { item: QueueItem; refresh: () => void }) {
 
         {(userFeesPayload || foundHasPricing(item) || !isFeesDraftEmpty(draft) || open) && (
           <section aria-labelledby="fees-title" className="space-y-2">
-            <h2 id="fees-title" className="type-h3 text-fg-strong">
+            <h2 id="fees-title" className="type-heading text-fg-strong">
               Fees
             </h2>
             <fieldset disabled={!open || busy} className="m-0 min-w-0 border-0 p-0">

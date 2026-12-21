@@ -3,7 +3,8 @@
 import { SITE_NAME } from '@/lib/site'
 import Link from 'next/link'
 import { useState } from 'react'
-import { AccountContainer, AccountEmptyState, AccountPageHeader } from '@/components/account/AccountPageHeader'
+import { AccountContainer, AccountEmptyState } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
 import { QueueTable } from '@/components/moderation/QueueTable'
 import { StatusTabs } from '@/components/moderation/StatusTabs'
 import { Button } from '@/components/ui/button'
@@ -38,7 +39,7 @@ function Queue() {
 
   return (
     <AccountContainer>
-      <AccountPageHeader
+      <PageHeading
         title="Moderation"
         subtitle={`Review community submissions before they appear on ${SITE_NAME}.`}
         action={

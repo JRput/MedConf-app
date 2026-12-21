@@ -49,7 +49,7 @@ export function SetupCard({ steps }: { steps: SetupStep[] }) {
   return (
     <section aria-labelledby="get-set-up" className="rounded-xl border border-border bg-surface p-5" data-testid="setup-card">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="get-set-up" className="font-display text-[1.125rem] font-semibold tracking-[-0.015em] text-fg-strong">
+        <h2 id="get-set-up" className="type-title-sm text-fg-strong">
           Get set up
         </h2>
         <p className="type-mono-label text-fg-subtle">

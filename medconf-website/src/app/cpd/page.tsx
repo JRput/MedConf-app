@@ -4,7 +4,7 @@
 import { SITE_NAME } from '@/lib/site'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { AccountContainer } from '@/components/account/AccountPageHeader'
+import { AccountContainer } from '@/components/account/AccountLayout'
 import { PageHeading } from '@/components/account/PageHeading'
 import { FadeSwap } from '@/components/dashboard/FadeSwap'
 import { EmptyState } from '@/components/feedback/EmptyState'
@@ -75,7 +75,7 @@ export default function CpdPage() {
       <AccountContainer>
         <PageHeading title="CPD log" />
         <div role="alert" className="rounded-lg border border-danger-border bg-danger-subtle px-6 py-8 text-center">
-          <p className="type-h3 text-danger-text">We could not load your CPD log</p>
+          <p className="type-heading text-danger-text">We could not load your CPD log</p>
           <p className="mt-1.5 type-small text-fg-muted">Check your connection and try again. Nothing has been lost.</p>
           <Button className="mt-4" variant="outline" onClick={log.reload}>Try again</Button>
         </div>
@@ -124,7 +124,7 @@ export default function CpdPage() {
         ) : (
           groups.map(g => (
             <section key={g.key} aria-labelledby={`month-${g.key}`}>
-              <h2 id={`month-${g.key}`} className="mb-2 type-h3 text-fg-strong">{g.label}</h2>
+              <h2 id={`month-${g.key}`} className="mb-2 type-heading text-fg-strong">{g.label}</h2>
               <ul className="space-y-3">
                 {g.entries.map(e => <EntryCard key={e.id} entry={e} onPatch={log.patch} onDelete={log.remove} />)}
               </ul>

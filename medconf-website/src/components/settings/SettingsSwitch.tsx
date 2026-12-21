@@ -39,9 +39,11 @@ export function SettingsSwitch({
       <span
         aria-hidden
         className={cn(
-          'inline-block size-4 rounded-full bg-white shadow-xs',
+          // Thumb tokens: on the brand track the on-brand colour, on the muted track the subtle text colour, so the
+          // thumb stays visible in Linen and dark (both >= 3:1 against their track).
+          'inline-block size-4 rounded-full shadow-xs',
           'transition-transform duration-[160ms] ease-[var(--ease-out)] motion-reduce:transition-none',
-          checked ? 'translate-x-6' : 'translate-x-1'
+          checked ? 'translate-x-6 bg-fg-onbrand' : 'translate-x-1 bg-fg-subtle'
         )}
       />
     </button>

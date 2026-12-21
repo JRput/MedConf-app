@@ -8,7 +8,7 @@ import { AlertCircle, Check, ChevronLeft, Clock, Info, MessageSquareText, Shield
 import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 import type { NotificationItem } from '@/lib/types'
-import { AccountContainer, AccountEmptyState } from '@/components/account/AccountPageHeader'
+import { AccountContainer, AccountEmptyState } from '@/components/account/AccountLayout'
 import { PageHeading } from '@/components/account/PageHeading'
 import { CountSuffix } from '@/components/dashboard/DashSection'
 import { FadeSwap } from '@/components/dashboard/FadeSwap'
