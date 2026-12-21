@@ -88,8 +88,8 @@ export function LandingView({
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-bg">
       <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-10">
-        <nav aria-label="Breadcrumb" className="mb-5 flex min-w-0 items-center gap-1.5 type-small text-fg-muted">
-          <Link href="/" className={`shrink-0 ${LINK} text-fg-muted`}>
+        <nav aria-label="Breadcrumb" className="mb-3 flex min-w-0 items-center gap-1.5 type-mono-label text-fg-muted">
+          <Link href="/" className={`inline-flex min-h-11 shrink-0 items-center ${LINK} text-fg-muted`}>
             Home
           </Link>
           <ChevronRight className="size-3.5 shrink-0 text-fg-subtle" aria-hidden />
@@ -99,18 +99,21 @@ export function LandingView({
         </nav>
 
         <div className="max-w-3xl space-y-8">
-          <header className="space-y-3">
+          <header className="space-y-3 border-b border-border pb-8">
             {/*
-              Big heading + mono suffix (KINETIC_PLAN §5.5). The h1 keeps the full SEO heading; the suffix is the
-              count the page already shows in its intro, counted up once if it starts below the fold.
+              Header band, as a homepage section title: the h1 keeps the full SEO heading (type-title, sentence case as
+              written) and the count the page already shows in its intro follows as a bracketed mono chip, counted up
+              once if it starts below the fold. The one bold thing on the page is the title.
             */}
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-3">
               <h1 className="type-title text-fg-strong">
                 {heading}
               </h1>
               {!unavailable && typeof total === 'number' && total > 0 && (
-                <p className="type-mono-label font-medium tracking-[0.06em] text-fg-subtle sm:whitespace-nowrap">
-                  <AnimatedNumber value={total} countUpOnView /> {total === 1 ? 'event' : 'events'} in 12 months
+                <p className="chip-bracket sm:whitespace-nowrap">
+                  <span>
+                    <AnimatedNumber value={total} countUpOnView /> {total === 1 ? 'event' : 'events'} in 12 months
+                  </span>
                 </p>
               )}
             </div>
@@ -120,11 +123,11 @@ export function LandingView({
           </header>
 
           {unavailable ? (
-            <section aria-label="List unavailable" className="rounded-lg border border-dashed border-border px-5 py-6" data-testid="landing-unavailable">
+            <section aria-label="List unavailable" className="rounded-2xl border border-dashed border-border px-5 py-6" data-testid="landing-unavailable">
               <p className="type-body text-fg-muted">This list is unavailable right now — please try again shortly.</p>
             </section>
           ) : groups.length === 0 ? (
-            <section aria-label="No upcoming events" className="rounded-lg border border-dashed border-border px-5 py-6">
+            <section aria-label="No upcoming events" className="rounded-2xl border border-dashed border-border px-5 py-6">
               <p className="type-body text-fg-muted">{emptyText}</p>
               <p className="mt-3 type-small">
                 <Link href="/" className={LINK}>
@@ -141,7 +144,7 @@ export function LandingView({
                     <span className="type-heading text-fg-strong">{g.label}</span>
                     {/* A per-month count of the first 10 rows would read as the month's total: only on a full list. */}
                     {!teaser && (
-                      <span className="text-[0.8125rem] text-fg-muted">
+                      <span className="chip-bracket">
                         {g.events.length} {g.events.length === 1 ? 'event' : 'events'}
                       </span>
                     )}
@@ -204,11 +207,14 @@ export function LandingView({
 
           {related && related.links.length > 0 && (
             <nav aria-label={related.title} className="space-y-3 border-t border-border-subtle pt-6">
-              <h2 className="type-mono-label text-fg-subtle">{related.title}</h2>
-              <ul className="flex flex-wrap gap-x-4 gap-y-1">
+              <h2 className="chip-bracket">{related.title}</h2>
+              <ul className="flex flex-wrap gap-2">
                 {related.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className={`inline-flex min-h-11 items-center type-small ${LINK}`}>
+                    <Link
+                      href={l.href}
+                      className="inline-flex min-h-11 items-center rounded-full border border-border-strong bg-surface px-4 type-small text-fg outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:bg-surface-hover"
+                    >
                       {l.label}
                     </Link>
                   </li>

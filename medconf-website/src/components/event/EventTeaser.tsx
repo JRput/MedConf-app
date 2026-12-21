@@ -54,11 +54,11 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
           {event.event_format && <FormatBadge format={event.event_format} />}
           {societyName &&
             (societyHref ? (
-              <Link href={societyHref} className={`text-[0.8125rem] font-medium text-fg ${CHIP_LINK}`}>
+              <Link href={societyHref} className={`type-mono-label text-fg ${CHIP_LINK}`}>
                 {societyName}
               </Link>
             ) : (
-              <span className="text-[0.8125rem] font-medium text-fg">{societyName}</span>
+              <span className="type-mono-label text-fg">{societyName}</span>
             ))}
         </div>
         <h1 className="type-title text-fg-strong">{event.conference_name}</h1>
@@ -99,7 +99,7 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
         <NoSummary />
       ) : (
         <section className="space-y-2">
-          <h2 className="type-heading text-fg-strong">About this event</h2>
+          <h2 className="type-poster-sm text-fg-strong">About this event</h2>
           <p className="type-body text-fg-muted">{event.description_excerpt}</p>
         </section>
       )}

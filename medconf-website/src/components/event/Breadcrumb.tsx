@@ -41,8 +41,8 @@ export function Breadcrumb({
 
   return (
     <div className="mb-5 flex items-center justify-between gap-3">
-      <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 type-small text-fg-muted sm:flex">
-        <Link href={anonymous ? '/' : '/conferences'} className="shrink-0 hover:text-fg">
+      <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 type-mono-label text-fg-muted sm:flex">
+        <Link href={anonymous ? '/' : '/conferences'} className="inline-flex min-h-11 shrink-0 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:text-fg">
           {anonymous ? 'Home' : 'Directory'}
         </Link>
         {specialty && (
@@ -50,7 +50,7 @@ export function Breadcrumb({
             <ChevronRight className="size-3.5 shrink-0 text-fg-subtle" aria-hidden />
             {anonymous ? (
               specialtyHref ? (
-                <Link href={specialtyHref} className="shrink-0 hover:text-fg">
+                <Link href={specialtyHref} className="inline-flex min-h-11 shrink-0 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:text-fg">
                   {specialty}
                 </Link>
               ) : (
@@ -59,7 +59,7 @@ export function Breadcrumb({
             ) : (
             <Link
               href={`/conferences?specialty=${encodeURIComponent(specialty)}`}
-              className="shrink-0 hover:text-fg"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:text-fg"
             >
               {specialty}
             </Link>
@@ -74,7 +74,7 @@ export function Breadcrumb({
 
       <Link
         href={anonymous ? '/' : backHref}
-        className="inline-flex shrink-0 items-center gap-1.5 type-small font-medium text-fg-muted transition-colors duration-150 hover:text-brand-text sm:ml-auto"
+        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm type-mono-label text-fg-muted outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:text-brand-text sm:ml-auto"
       >
         <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden />
         {anonymous ? 'Back to home' : 'Back to directory'}

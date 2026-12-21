@@ -72,7 +72,7 @@ export default function ResetPasswordPage() {
 
   if (checking) {
     return (
-      <AuthCard title="Choose a new password">
+      <AuthCard title="Choose a new password" label="Password help">
         <div className="space-y-4" aria-busy="true" aria-label="Checking your reset link">
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
@@ -86,6 +86,7 @@ export default function ResetPasswordPage() {
     return (
       <AuthCard
         title="This link has expired"
+        label="Password help"
         intro="Reset links work once and expire after an hour. Request a new one and open it on the same device."
       >
         <Button className="w-full max-lg:h-11" asChild>
@@ -97,7 +98,7 @@ export default function ResetPasswordPage() {
 
   if (done) {
     return (
-      <AuthCard title="Password updated">
+      <AuthCard title="Password updated" label="Password help">
         <AuthArt art="check" />
         <p className="mt-3 text-center text-[0.8125rem] leading-relaxed text-fg-muted">
             You&apos;re signed in on this device. Other devices stay signed in until their sessions expire.
@@ -112,6 +113,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthCard
       title="Choose a new password"
+      label="Password help"
       intro={
         <>
           You&apos;re signed in as <span className="font-medium text-fg">{user.email}</span>. Pick a new password to

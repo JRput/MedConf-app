@@ -100,6 +100,7 @@ function LoginForm() {
   return (
     <AuthCard
       title="Sign in"
+      label="Your account"
       intro="Your saved events, calendar and specialty alerts."
       footer={
         <>

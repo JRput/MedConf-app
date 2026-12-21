@@ -1,7 +1,7 @@
 // src/components/auth/AuthCard.tsx
 //
-// The shell every auth page uses: a single centred card, max 420px, sitting on
-// the page background. No blur orbs, no glass, no grid pattern — the three
+// The shell every auth page uses: a single centred card, max 420px, on --surface over the Linen
+// page background. The card title is the page's one h1 (poster-sm) under a bracketed mono label. No blur orbs, no glass, no grid pattern — the three
 // things the old auth pages stacked behind this card (see
 // reports/website-audit/ux.md "AI-look removal list" items 1-2).
 
@@ -14,11 +14,15 @@ import { Input } from '@/components/ui/input'
 
 export function AuthCard({
   title,
+  label,
   intro,
   children,
   footer,
 }: {
+  /** The page's one h1 (set as a poster title). */
   title: string
+  /** Mono label above the title, shown in brackets: "FREE ACCOUNT" renders as [ FREE ACCOUNT ]. */
+  label?: string
   intro?: React.ReactNode
   children: React.ReactNode
   /** The login↔signup cross-link, or "back to sign in" — outside the card. */
@@ -30,8 +34,9 @@ export function AuthCard({
         <Logo size="sm" />
       </Link>
 
-      <div className="rounded-lg border border-border bg-surface p-6 shadow-xs sm:p-7">
-        <h2 className="type-poster-sm text-fg-strong">{title}</h2>
+      <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs sm:p-7">
+        {label && <p className="chip-bracket mb-3">{label}</p>}
+        <h1 className="type-poster-sm text-fg-strong">{title}</h1>
         {intro && <div className="mt-2 text-[0.875rem] leading-relaxed text-fg-muted">{intro}</div>}
         <div className="mt-6">{children}</div>
       </div>

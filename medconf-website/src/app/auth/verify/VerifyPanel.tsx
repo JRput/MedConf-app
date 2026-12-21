@@ -102,6 +102,7 @@ export function VerifyPanel({
   return (
     <AuthCard
       title={known && !reason ? 'Check your email' : 'Confirm your email'}
+      label="Email confirmation"
       intro={intro}
       footer={
         <span className="flex flex-wrap gap-x-4 gap-y-1">

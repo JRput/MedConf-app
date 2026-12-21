@@ -193,7 +193,7 @@ function renderTeaser(pub: PublicEventFields) {
           <EventTeaser event={pub} />
         </div>
         <div className="mt-10 border-t border-border-subtle pt-4">
-          <Link href="/" className="type-small text-fg-muted hover:text-brand-text">
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-sm type-mono-label text-fg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:text-brand-text">
             ← Back to home
           </Link>
         </div>

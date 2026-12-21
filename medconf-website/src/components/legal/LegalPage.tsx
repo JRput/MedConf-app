@@ -1,9 +1,10 @@
 import type { LegalDoc } from '@/lib/legal'
 
 // Styles for the rendered Markdown. Scoped to .legal-prose; tokens come from globals.css, and so do the heading
-// styles (poster page title, type-heading prose headings: `.legal-prose h1/h2/h3` in globals.css).
+// styles (poster page title, mono "Last updated" line, type-heading prose headings: `.legal-prose h1/h2/h3` in
+// globals.css). Prose is held to 68ch so long-form reads comfortably; the page grid matches the other public pages.
 const CSS = `
-.legal-prose { color: var(--fg); font-size: 0.9375rem; line-height: 1.65; overflow-wrap: anywhere; }
+.legal-prose { color: var(--fg); font-size: 1rem; line-height: 1.65; max-width: 68ch; overflow-wrap: anywhere; }
 .legal-prose p, .legal-prose ul, .legal-prose ol, .legal-prose blockquote { margin: 0.75rem 0; }
 .legal-prose ul { list-style: disc; padding-left: 1.4rem; }
 .legal-prose ol { list-style: decimal; padding-left: 1.4rem; }
@@ -23,7 +24,7 @@ const CSS = `
 /** Shared shell for the three legal pages. */
 export function LegalPage({ doc }: { doc: LegalDoc }) {
   return (
-    <main className="mx-auto w-full max-w-[760px] px-4 py-10 sm:px-6 sm:py-14">
+    <main className="mx-auto w-full max-w-[1180px] px-4 py-10 sm:px-6 sm:py-14">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <article className="legal-prose" dangerouslySetInnerHTML={{ __html: doc.html }} />
     </main>
