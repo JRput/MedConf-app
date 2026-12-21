@@ -36,12 +36,12 @@
   --f-sans:'Inter',system-ui,sans-serif;--f-mono:'JetBrains Mono',ui-monospace,monospace;
   --hdr:64px;--r-card:16px;--r-inner:10px;
   /* globe */
-  --g-land:#0f766e;--g-arc:#0f766e;--g-head:#121110;--g-hub:#A8461F;--g-label:#5f5a50;--g-edge:rgb(31 29 25 / .10);
+  --g-land:#0f766e;--g-arc:#0f766e;--g-head:#121110;--g-hub:#A8461F;--g-label:#5f5a50;--g-edge:rgb(31 29 25 / .10);--g-boost:1;
 }
 /* ===== Tokens: today's dark set ===== */
 [data-theme="dark"]{
   --n-0:#0e0d0c;--n-25:#131211;--n-50:#191816;--n-100:#201e1b;--n-200:#2a2724;--n-300:#38352f;--n-400:#55514a;--n-500:#938d7b;--n-600:#a8a294;--n-700:#c9c3b6;--n-800:#e0dbd1;--n-900:#efece5;--n-950:#faf8f4;
-  --surface:var(--n-50);--surface-muted:var(--n-100);--surface-sunken:var(--n-0);
+  --bg:#242220;--surface:#2e2b27;--surface-muted:#35322d;--surface-sunken:#161513;   /* FH1: lighter warm-grey paper band so it differs from the ink band (#0a0908) */
   --border:rgb(238 232 220 / .11);--border-strong:rgb(238 232 220 / .20);
   --brand:#0f7d74;--brand-press:#0b6a62;--brand-text:#67bdb2;--brand-subtle:rgb(45 190 175 / .13);--brand-border:rgb(45 190 175 / .32);
   --warn-text:#d9a851;--warn-subtle:rgb(220 165 70 / .13);--danger-text:#ec8b81;--danger-subtle:rgb(230 120 105 / .14);
@@ -51,7 +51,7 @@
   --ghost:rgb(239 236 229 / .035);
   --focus:#67bdb2;
   --sh-md:0 12px 32px -10px rgba(0,0,0,.7);
-  --g-land:#67bdb2;--g-arc:#67bdb2;--g-head:#efece5;--g-hub:#E58A5F;--g-label:#a8a294;--g-edge:rgb(239 236 229 / .09);
+  --g-land:#86d4c9;--g-arc:#86d4c9;--g-head:#faf8f4;--g-hub:#E58A5F;--g-label:#a8a294;--g-edge:rgb(239 236 229 / .16);--g-boost:1.45;
 }
 /* Ink bands keep the dark token set in both themes */
 .band-ink{
@@ -137,6 +137,12 @@ svg{display:block;flex:none}
 .chips li::after{content:")";color:var(--border-strong)}
 .chips .live{color:var(--fg)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--brand-text)}
+.meta-r{display:flex;align-items:center;gap:20px}
+.pp{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px;font:500 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--fg);transition:transform 160ms var(--ease-out)}
+.pp:active{transform:scale(.97)}
+.pp .p-play{display:none}.pp[aria-pressed="true"] .p-play{display:inline}.pp[aria-pressed="true"] .p-pause{display:none}
+html[data-motion="reduce"] .pp,html:not(.js) .pp{display:none}
+html[data-pp="1"] .scroll .shaft::after,html[data-pp="1"] .chips .dot{animation-play-state:paused!important}
 .scroll{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:500 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--fg-muted)}
 .scroll .shaft{position:relative;width:1px;height:36px;background:var(--border-strong);overflow:hidden}
 .scroll .shaft::after{content:"";position:absolute;left:0;top:0;width:1px;height:12px;background:var(--fg)}
@@ -155,6 +161,16 @@ html.js[data-motion="reduce"] .hero .w,html.js[data-motion="reduce"] .hero .sub,
 html[data-motion="full"] .scroll .shaft::after{animation:drip 1.8s var(--ease-in-out) infinite}
 html[data-motion="full"] .chips .dot{animation:pulse 2.4s ease-in-out infinite}
 .paused .scroll .shaft::after,.paused .chips .dot{animation-play-state:paused!important}
+
+/* JS off: no canvas, so show a plain static ring with the caption instead of an empty column */
+html:not(.js) .globe{display:grid;place-items:center;max-width:420px;border:1px solid var(--border-strong);border-radius:50%;padding:14%;text-align:center;font:500 13px/1.5 var(--f-mono);color:var(--fg-muted);cursor:auto}
+html:not(.js) .globe canvas{display:none}
+html.js .gcap{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* OS reduce motion with JS off: stop every loop (JS sets data-motion=reduce when it runs) */
+@media (prefers-reduced-motion:reduce){
+  .mq-run,.scroll .shaft::after,.chips .dot{animation:none!important}
+  html.js .rv{opacity:1;transform:none;transition:none}
+}
 
 /* ===== Marquee band (outline / solid) ===== */
 .mq{position:relative;overflow:hidden;border-block:1px solid var(--border)}
@@ -449,7 +465,7 @@ html.js .c-dates .tl-pt{transition:opacity 300ms ease,transform 400ms var(--ease
       <figure class="globe" data-globe>
         <canvas role="img" aria-label="Globe with routes from London to eleven example congress cities"></canvas>
         <span class="gtip" hidden aria-hidden="true"></span>
-        <figcaption class="sr">Example routes from London to Salford, Edinburgh, Amsterdam, Munich, Barcelona, Gothenburg, Bucharest, Chicago, Singapore, Hong Kong and Beijing.</figcaption>
+        <figcaption class="gcap">Example routes from London to Salford, Edinburgh, Amsterdam, Munich, Barcelona, Gothenburg, Bucharest, Chicago, Singapore, Hong Kong and Beijing.</figcaption>
       </figure>
     </div>
     <div class="meta wrap">
@@ -458,7 +474,10 @@ html.js .c-dates .tl-pt{transition:opacity 300ms ease,transform 400ms var(--ease
         <li>UPDATED TODAY 02:17</li>
         <li>148 SOCIETIES</li>
       </ul>
-      <a class="scroll" href="#how">SCROLL <span class="shaft" aria-hidden="true"></span></a>
+      <div class="meta-r">
+        <button class="pp" type="button" aria-pressed="false" aria-label="Pause the moving globe and animations"><span class="p-pause">( PAUSE )</span><span class="p-play">( PLAY )</span></button>
+        <a class="scroll" href="#how">SCROLL <span class="shaft" aria-hidden="true"></span></a>
+      </div>
     </div>
   </section>
 
@@ -521,7 +540,7 @@ html.js .c-dates .tl-pt{transition:opacity 300ms ease,transform 400ms var(--ease
           <h3 class="rt disp">Connect <span class="soon">Coming soon</span></h3>
           <p class="rd">MediConnect is on the way. Mark Going or Interested, see who else is going and send a connect request with a note.</p>
           <div class="demo" aria-hidden="true">
-            <span class="ex">Preview</span>
+            <span class="ex">Example</span>
             <div class="d-conn"><span class="avs"><span class="av" style="--k:0">AK</span><span class="av" style="--k:1">RM</span><span class="av" style="--k:2">SO</span></span><span class="d-count"><b>3</b> colleagues going</span></div>
             <span class="d-count">Counts show from 3 people</span>
           </div>
@@ -756,12 +775,13 @@ const MCGlobe = (() => {
     const hub = o.hub, H = toVec(hub.lon, hub.lat), SEG = 40;
     const routes = o.places.map((p, i) => ({ p, v: toVec(p.lon, p.lat), off: i / o.places.length }));
     const st = { yaw: hub.lon * RAD - (o.yawOffset ?? 0.35), tilt: (o.tilt ?? 18) * RAD, vy: 0, vt: 0, drag: false, px: 0, py: 0, last: 0, idle: 0 };
-    let W = 0, Hh = 0, dpr = 1, raf = 0, visible = false, col = null, dots = null, t0 = performance.now();
+    let W = 0, Hh = 0, dpr = 1, raf = 0, visible = false, col = null, dots = null, bst = 1, t0 = performance.now();
     const pins = [];
     const reduced = () => o.reduced();
     const readColours = () => {
       const cs = getComputedStyle(cv);
       const g = (n, f) => (cs.getPropertyValue(n).trim() || f);
+      bst = parseFloat(g("--g-boost", "1")) || 1;
       col = { land: g("--g-land", "#67bdb2"), arc: g("--g-arc", "#67bdb2"), head: g("--g-head", "#efece5"), hub: g("--g-hub", "#E58A5F"), label: g("--g-label", "#a8a294"), edge: g("--g-edge", "rgba(255,255,255,.08)") };
     };
     const size = () => {
@@ -790,7 +810,7 @@ const MCGlobe = (() => {
       ctx.globalAlpha = 1; ctx.strokeStyle = col.edge; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(cx, cy, r + 0.5, 0, Math.PI * 2); ctx.stroke();
       // land dots: back faint, front in four depth bands (brighter toward the middle)
-      const dot = Math.max(1.1, r / 170), bands = [[], [], [], [], []];
+      const dot = Math.max(1.1, r / 170) * bst, bands = [[], [], [], [], []];
       for (let i = 0; i < dots.length; i += 3) {
         const x = dots[i], y = dots[i + 1], z = dots[i + 2];
         const x1 = x * cy_ - z * sy, z1 = x * sy + z * cy_, y2 = y * ct - z1 * stt, z2 = y * stt + z1 * ct;
@@ -800,7 +820,7 @@ const MCGlobe = (() => {
       }
       ctx.fillStyle = col.land;
       for (let b = 0; b < 5; b++) {
-        const a = bands[b]; ctx.globalAlpha = b === 0 ? 0.08 : 0.3 + 0.17 * b;
+        const a = bands[b]; ctx.globalAlpha = b === 0 ? 0.08 * bst : Math.min(1, (0.3 + 0.17 * b) * (1 + (bst - 1) * 0.5));
         for (let k = 0; k < a.length; k += 3) { const s = b === 0 ? dot * 0.7 : dot * (0.7 + 0.3 * a[k + 2]); ctx.fillRect(a[k] - s / 2, a[k + 1] - s / 2, s, s); }
       }
       const t = (now - t0) / 1000, still = reduced();
@@ -844,7 +864,7 @@ const MCGlobe = (() => {
     };
     const tick = (now) => {
       raf = 0;
-      if (!visible || document.hidden || reduced()) return;
+      if (!visible || document.hidden || reduced() || (o.paused && o.paused())) return;
       const dt = st.last ? Math.min(0.05, (now - st.last) / 1000) : 0.016; st.last = now;
       if (!st.drag) {
         st.yaw += st.vy * dt; st.tilt += st.vt * dt;
@@ -858,6 +878,7 @@ const MCGlobe = (() => {
     };
     const start = () => {
       if (reduced()) { cancelAnimationFrame(raf); raf = 0; draw(performance.now()); return; }
+      if (o.paused && o.paused()) { cancelAnimationFrame(raf); raf = 0; draw(performance.now()); return; }
       if (!raf && visible && !document.hidden) { st.last = 0; raf = requestAnimationFrame(tick); }
     };
     if (o.interactive) {
@@ -935,7 +956,7 @@ const MCGlobe = (() => {
   const gHost = document.querySelector("[data-globe]");
   const globe = MCGlobe.create(gHost.querySelector("canvas"), {
     hub: { name: "London", lon: -0.13, lat: 51.51 }, places: PLACES, interactive: true, labels: true,
-    tip: gHost.querySelector(".gtip"), reduced,
+    tip: gHost.querySelector(".gtip"), reduced, paused: () => d.dataset.pp === "1",
     frame: (w) => (w < 560 && innerWidth < 768 ? "cap" : "contain"), fill: 0.43, capR: 0.6, capTop: 0.16,
     samples: (w) => (w < 480 ? 14000 : 26000),
   });
@@ -964,6 +985,15 @@ const MCGlobe = (() => {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !mkPanel.hidden) { mkSet(false); mkBtn.focus(); } });
   document.addEventListener("pointerdown", (e) => { if (!mkPanel.hidden && !e.target.closest(".mk")) mkSet(false); });
   sync();
+
+  /* ---- WCAG 2.2.2: one visible Pause / Play for the globe, comets, scroll-cue drip and live-dot pulse ---- */
+  const ppBtn = document.querySelector(".pp");
+  ppBtn.addEventListener("click", () => {
+    const p = ppBtn.getAttribute("aria-pressed") !== "true";
+    ppBtn.setAttribute("aria-pressed", String(p)); ppBtn.setAttribute("aria-label", p ? "Play the globe and animations" : "Pause the moving globe and animations");
+    if (p) d.dataset.pp = "1"; else delete d.dataset.pp;
+    globe.refresh();
+  });
 
   /* ---- shared: pause looping things off-screen and when the tab is hidden ---- */
   const hero = document.querySelector(".hero"), mq = document.querySelector(".mq");

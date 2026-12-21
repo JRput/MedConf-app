@@ -15,7 +15,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{display:flex;flex-direction:column;background:var(--stage);color:var(--bar-fg)}
-.bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-height:56px;padding:6px 14px;background:var(--bar);border-bottom:1px solid var(--bar-line)}
+.bar{flex:none;display:flex;flex-wrap:nowrap;align-items:center;gap:8px 12px;min-height:56px;padding:6px 14px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;background:var(--bar);border-bottom:1px solid var(--bar-line)}
 .title{display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap}
 .title i{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--teal);color:#fff;font:700 11px/1 system-ui,sans-serif;font-style:normal}
 .tabs,.devices{display:flex;gap:2px;padding:3px;border-radius:12px;background:#22201d}
@@ -23,7 +23,16 @@ body{display:flex;flex-direction:column;background:var(--stage);color:var(--bar-
 .tabs button:active,.devices button:active{transform:scale(.97)}
 .tabs button[aria-selected="true"],.devices button[aria-pressed="true"]{background:#3a3732;color:var(--bar-fg)}
 @media (hover:hover) and (pointer:fine){.tabs button:hover,.devices button:hover{color:var(--bar-fg)}}
-.spacer{flex:1}
+.spacer{flex:1;min-width:0}
+.bar > *{flex:none}
+.tabs button b{font-weight:700}
+@media (max-width:1180px){
+  .title h1{display:none}
+  .tabs .nm,.devices .dl,.open #open-label{display:none}
+  .tabs button,.devices button{padding:0 12px;min-width:44px}
+  .spacer{display:none}
+}
+@media (max-width:520px){.bar{gap:6px;padding:6px 10px}.tabs button,.devices button{padding:0 10px}}
 .open{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:9px;color:var(--teal-text);text-decoration:none;white-space:nowrap}
 .open svg{width:16px;height:16px}
 @media (hover:hover) and (pointer:fine){.open:hover{background:#22201d}}
@@ -38,18 +47,18 @@ body{display:flex;flex-direction:column;background:var(--stage);color:var(--bar-
 <header class="bar">
   <div class="title"><i aria-hidden="true">MC</i><h1 style="font:inherit">Homepage mockups</h1></div>
   <div class="tabs" role="tablist" aria-label="Mockups">
-    <button type="button" role="tab" id="tab-a" aria-controls="stage" data-src="a-signal.html" data-name="A · Signal">A · Signal</button>
-    <button type="button" role="tab" id="tab-b" aria-controls="stage" data-src="b-poster.html" data-name="B · Poster">B · Poster</button>
-    <button type="button" role="tab" id="tab-c" aria-controls="stage" data-src="c-departures.html" data-name="C · Departures">C · Departures</button>
-    <button type="button" role="tab" id="tab-d" aria-controls="stage" data-src="d-live-demo.html" data-name="D · Live demo">D · Live demo</button>
+    <button type="button" role="tab" id="tab-a" aria-controls="stage" data-src="a-signal.html" data-name="A · Signal" title="A · Signal" aria-label="A · Signal"><b>A</b><span class="nm"> · Signal</span></button>
+    <button type="button" role="tab" id="tab-b" aria-controls="stage" data-src="b-poster.html" data-name="B · Poster" title="B · Poster" aria-label="B · Poster"><b>B</b><span class="nm"> · Poster</span></button>
+    <button type="button" role="tab" id="tab-c" aria-controls="stage" data-src="c-departures.html" data-name="C · Departures" title="C · Departures" aria-label="C · Departures"><b>C</b><span class="nm"> · Departures</span></button>
+    <button type="button" role="tab" id="tab-d" aria-controls="stage" data-src="d-live-demo.html" data-name="D · Live demo" title="D · Live demo" aria-label="D · Live demo"><b>D</b><span class="nm"> · Live demo</span></button>
   </div>
   <div class="devices" role="group" aria-label="Device size">
-    <button type="button" data-w="1440" data-h="900">Desktop 1440</button>
-    <button type="button" data-w="1024" data-h="768">Tablet 1024</button>
-    <button type="button" data-w="390" data-h="844">Phone 390</button>
+    <button type="button" data-w="1440" data-h="900" title="Desktop 1440" aria-label="Desktop 1440"><span class="dl">Desktop </span>1440</button>
+    <button type="button" data-w="1024" data-h="768" title="Tablet 1024" aria-label="Tablet 1024"><span class="dl">Tablet </span>1024</button>
+    <button type="button" data-w="390" data-h="844" title="Phone 390" aria-label="Phone 390"><span class="dl">Phone </span>390</button>
   </div>
   <span class="spacer"></span>
-  <a class="open" id="open" href="a-signal.html" target="_blank" rel="noopener">
+  <a class="open" id="open" href="a-signal.html" target="_blank" rel="noopener" title="Open full screen" aria-label="Open full screen">
     <span id="open-label">Open A · Signal full screen</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
   </a>
@@ -85,7 +94,7 @@ body{display:flex;flex-direction:column;background:var(--stage);color:var(--bar-
     stage.setAttribute("aria-labelledby", cur.id);
     if (view.getAttribute("src") !== cur.dataset.src) view.setAttribute("src", cur.dataset.src);
     view.title = `Mockup ${cur.dataset.name} at ${dev.textContent}`;
-    open.href = cur.dataset.src; openLabel.textContent = `Open ${cur.dataset.name} full screen`;
+    open.href = cur.dataset.src; openLabel.textContent = `Open ${cur.dataset.name} full screen`; open.title = open.ariaLabel = openLabel.textContent;
     fit();
   };
   tabs.forEach((t, i) => {

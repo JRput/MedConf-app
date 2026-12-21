@@ -136,11 +136,14 @@ html.js .rv.in{opacity:1;transform:none}
 .win{position:relative;display:inline-block;width:1.86em;height:.74em;margin-inline:.04em;border-radius:999px;background:#121110;overflow:hidden;vertical-align:baseline;
   --g-land:#67bdb2;--g-arc:#67bdb2;--g-head:#efece5;--g-hub:#E58A5F;--g-label:#a8a294;--g-edge:rgb(239 236 229 / .12);box-shadow:inset 0 0 0 1px rgb(239 236 229 / .08)}
 .win canvas{position:absolute;inset:0;width:100%;height:100%}
-[data-theme="dark"] .win{background:#22201c;box-shadow:inset 0 0 0 1px rgb(103 189 178 / .35)}
+.win-fb{display:none}
+html:not(.js) .win-fb{position:absolute;inset:0;display:grid;place-items:center;font:500 .15em/1 var(--f-mono);letter-spacing:.08em;color:#efece5;white-space:nowrap}
+html:not(.js) .win canvas{display:none}
+[data-theme="dark"] .win{background:#0a0908;box-shadow:0 0 0 1.5px #67bdb2}   /* FH1: teal hairline, about 9:1 against the page */
 .hero-foot{align-self:flex-end;width:min(600px,100%);display:flex;flex-direction:column;gap:22px}
 .sub{font-size:clamp(17px,1.35vw,20px);line-height:1.5;color:var(--fg-muted);max-width:40ch}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
-.scroll{position:absolute;right:clamp(20px,3.4vw,48px);bottom:26px;display:inline-flex;align-items:center;gap:8px;min-height:44px;font:500 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--fg-muted)}
+.scroll{position:absolute;right:calc(clamp(20px,3.4vw,48px) + 124px);bottom:26px;display:inline-flex;align-items:center;gap:8px;min-height:44px;font:500 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--fg-muted)}
 .scroll svg{width:16px;height:16px}
 html[data-motion="full"] .scroll svg{animation:nudge 1.8s var(--ease-in-out) infinite}
 @keyframes nudge{50%{transform:translateY(4px)}}
@@ -156,8 +159,14 @@ html.js[data-motion="reduce"] .poster .w,html.js[data-motion="reduce"] .hero-foo
   font:500 11.5px/1 var(--f-mono);letter-spacing:.07em;color:var(--fg);transition:opacity 220ms ease,transform 260ms var(--ease-out)}
 .status .dot{width:7px;height:7px;border-radius:50%;background:var(--brand-text)}
 html[data-motion="full"] .status .dot{animation:pulse 2.4s ease-in-out infinite}
-.status.docked li:not(:first-child){opacity:0;transform:translateY(8px)}
-html[data-motion="reduce"] .status.docked li:not(:first-child){transform:none}
+.status.docked li{opacity:0;transform:translateY(8px);visibility:hidden;transition:opacity 220ms ease,transform 260ms var(--ease-out),visibility 0s 260ms}
+html[data-motion="reduce"] .status.docked li{transform:none}
+html.tab-hidden .status .dot,html[data-pp="1"] .status .dot{animation-play-state:paused!important}
+/* WCAG 2.2.2: one fixed Pause / Play for the headline globe, the example-card cycle and the chip pulse */
+.pp{position:fixed;right:clamp(16px,3.4vw,48px);bottom:22px;z-index:30;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border-strong);font:500 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--fg);transition:transform 160ms var(--ease-out)}
+.pp:active{transform:scale(.97)}
+.pp .p-play{display:none}.pp[aria-pressed="true"] .p-play{display:inline}.pp[aria-pressed="true"] .p-pause{display:none}
+html[data-motion="reduce"] .pp,html:not(.js) .pp{display:none}
 html.js .status{animation:fade 300ms ease 320ms both}
 
 /* ===== How it works: curved marquee + four step cards (ink band) ===== */
@@ -169,6 +178,12 @@ html.js .status{animation:fade 300ms ease 320ms both}
 .ctext .o{fill:transparent;stroke:var(--fg);stroke-width:1.3px}
 .ctext .c{fill:var(--brand-text)}
 .measure{visibility:hidden}
+/* Curved marquee: the text sits on a fixed circular arc and the whole group rotates (transform only, no per-frame JS or SVG attribute writes) */
+.rot{transform-origin:720px 2640px;will-change:transform;--turn:-36deg;--dur:25s;animation:crot var(--dur) linear infinite}
+@keyframes crot{to{transform:rotate(var(--turn))}}
+.how.paused .rot,.how.off .rot,html[data-pp="1"] .rot{animation-play-state:paused}
+html[data-motion="reduce"] .rot,html:not(.js) .rot{animation:none}
+@media (prefers-reduced-motion:reduce){.rot,.scroll svg,.status .dot{animation:none!important}html.js .rv{opacity:1;transform:none;transition:none}}
 .mq-pause{position:absolute;right:clamp(12px,3.4vw,48px);top:clamp(16px,2vw,28px);display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:var(--bg);border:1px solid var(--border-strong);color:var(--fg);transition:transform 160ms var(--ease-out)}
 .mq-pause:active{transform:scale(.97)}
 .mq-pause svg{width:16px;height:16px}
@@ -213,9 +228,9 @@ html.js[data-motion="full"] .step.play .av{transition:opacity 240ms ease,transfo
 .slot{grid-column:2;grid-row:1 / span 2;position:relative;height:clamp(250px,24vw,310px);max-width:470px;width:100%;justify-self:end}
 .ev{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:var(--r-card);background:var(--ink);color:var(--ink-fg);
   --fg:var(--ink-fg);--fg-muted:var(--ink-muted);--border-strong:rgb(238 232 220 / .22);--brand-text:#67bdb2;--warn-text:#d9a851;
-  transition:opacity 420ms ease,transform 480ms var(--ease-out),filter 420ms ease}
-.ev:not(.on){opacity:0;transform:translateY(10px);filter:blur(4px);pointer-events:none}
-html[data-motion="reduce"] .ev:not(.on){transform:none;filter:none}
+  transition:opacity 280ms ease,transform 280ms var(--ease-out)}
+.ev:not(.on){opacity:0;transform:translateY(10px);pointer-events:none}
+html[data-motion="reduce"] .ev:not(.on){transform:none}
 .ev-top{display:flex;justify-content:space-between;align-items:center}
 .ev-top .saved{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:999px;background:var(--brand);color:#fff;font:600 12px/1 var(--f-sans)}
 .ev h3{font:600 clamp(20px,1.7vw,24px)/1.2 var(--f-sans);color:#faf8f4}
@@ -361,7 +376,7 @@ html.js .t1 .vt li{transition:opacity 300ms ease,transform 400ms var(--ease-out)
   .poster .ln::after{content:" "}
   .hero-foot{align-self:stretch;width:100%;gap:18px}
   .ctas{flex-direction:column;align-items:stretch}
-  .status{position:static;flex-wrap:wrap;margin-top:auto;pointer-events:auto}
+  .status{position:static;flex-wrap:wrap;margin-top:auto;pointer-events:auto;max-width:calc(100% - 124px)}
   .status.docked li:not(:first-child){opacity:1;transform:none}
   .scroll{display:none}
   .steps{grid-template-columns:1fr}
@@ -419,7 +434,7 @@ html.js .t1 .vt li{transition:opacity 300ms ease,transform 400ms var(--ease-out)
   <section class="hero band-paper" id="top" aria-labelledby="hl">
     <div class="wrap hero-in">
       <!-- Headline lives in the HEADLINE constant in the script below; this copy is the no-JS fallback. -->
-      <h1 id="hl" class="poster disp" data-headline><span class="ln">Every medical</span><span class="ln">conference, just <span class="win" aria-hidden="true"><canvas></canvas></span></span><span class="ln"><span class="acc">one click</span> away.</span></h1>
+      <h1 id="hl" class="poster disp" data-headline><span class="ln">Every medical</span><span class="ln">conference, just <span class="win" aria-hidden="true"><canvas></canvas><span class="win-fb">1,857 EVENTS</span></span></span><span class="ln"><span class="acc">one click</span> away.</span></h1>
       <div class="hero-foot">
         <p class="sub">1,857 conferences, courses and CPD events from 148 societies. Deadlines, reminders and your CPD log, in one place.</p>
         <div class="ctas">
@@ -433,6 +448,7 @@ html.js .t1 .vt li{transition:opacity 300ms ease,transform 400ms var(--ease-out)
         <li>148 SOCIETIES</li>
       </ul>
     </div>
+    <button class="pp" type="button" aria-pressed="false" aria-label="Pause the moving globe and animations"><span class="p-pause">( PAUSE )</span><span class="p-play">( PLAY )</span></button>
     <a class="scroll" href="#how">SCROLL <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a>
   </section>
 
@@ -441,9 +457,9 @@ html.js .t1 .vt li{transition:opacity 300ms ease,transform 400ms var(--ease-out)
     <h2 id="how-h" class="sr">How it works: find it, track it, log it, connect.</h2>
     <div class="curve" aria-hidden="true">
       <svg viewBox="0 0 1440 300" preserveAspectRatio="xMidYMid slice" focusable="false">
-        <path id="arc" d="M-260,340 C 240,90 1200,90 1700,340" fill="none"/>
+        <path id="arc" d="M-478.5,446 A2500,2500 0 0 1 3213.7,2463.2" fill="none"/>
         <text class="ctext measure" x="0" y="-400" data-measure><tspan class="s">Find it.</tspan>&#160;&#160;<tspan class="o">Track it.</tspan>&#160;&#160;<tspan class="s">Log it.</tspan>&#160;&#160;<tspan class="c">Connect.</tspan>&#160;&#160;</text>
-        <text class="ctext"><textPath href="#arc" startOffset="-180" data-tp><tspan class="s">Find it.</tspan>&#160;&#160;<tspan class="o">Track it.</tspan>&#160;&#160;<tspan class="s">Log it.</tspan>&#160;&#160;<tspan class="c">Connect.</tspan>&#160;&#160;<tspan class="s">Find it.</tspan>&#160;&#160;<tspan class="o">Track it.</tspan>&#160;&#160;<tspan class="s">Log it.</tspan>&#160;&#160;<tspan class="c">Connect.</tspan>&#160;&#160;<tspan class="s">Find it.</tspan>&#160;&#160;<tspan class="o">Track it.</tspan>&#160;&#160;<tspan class="s">Log it.</tspan>&#160;&#160;<tspan class="c">Connect.</tspan>&#160;&#160;</textPath></text>
+        <g class="rot" data-rot><text class="ctext"><textPath href="#arc" startOffset="0" data-tp><tspan class="s">Find it.</tspan>&#160;&#160;<tspan class="o">Track it.</tspan>&#160;&#160;<tspan class="s">Log it.</tspan>&#160;&#160;<tspan class="c">Connect.</tspan>&#160;&#160;<tspan class="s">Find it.</tspan>&#160;&#160;<tspan class="o">Track it.</tspan>&#160;&#160;<tspan class="s">Log it.</tspan>&#160;&#160;<tspan class="c">Connect.</tspan>&#160;&#160;<tspan class="s">Find it.</tspan>&#160;&#160;<tspan class="o">Track it.</tspan>&#160;&#160;<tspan class="s">Log it.</tspan>&#160;&#160;<tspan class="c">Connect.</tspan>&#160;&#160;</textPath></text></g>
       </svg>
     </div>
     <button class="mq-pause" type="button" aria-pressed="false" aria-label="Pause the moving words">
@@ -486,7 +502,7 @@ html.js .t1 .vt li{transition:opacity 300ms ease,transform 400ms var(--ease-out)
           <p>MediConnect is on the way: mark Going or Interested, see who else is going and send a connect request.</p>
           <div class="mini" aria-hidden="true">
             <div class="line"><span class="avs"><span class="av" style="--k:0">AK</span><span class="av" style="--k:1">RM</span><span class="av" style="--k:2">SO</span></span>3 colleagues going</div>
-            <span class="ex">Preview · counts show from 3 people</span>
+            <span class="ex">Example · counts show from 3 people</span>
           </div>
         </li>
       </ol>
@@ -499,7 +515,7 @@ html.js .t1 .vt li{transition:opacity 300ms ease,transform 400ms var(--ease-out)
     <div class="wrap">
       <div class="stack">
         <span class="sw w1 disp rv" aria-hidden="true">What</span>
-        <div class="slot rv" role="img" aria-label="Example event card with its key dates, cycling through three example events" data-cycle>
+        <div class="slot rv" role="group" tabindex="0" aria-label="Example event cards, cycling through three example events. Pauses on hover and focus." data-cycle>
           <article class="ev on" aria-hidden="true">
             <div class="ev-top"><span class="ex">Example</span><span class="saved">Saved</span></div>
             <h3>Annual oncology congress</h3><p class="meta2">Barcelona · In person</p>
@@ -813,7 +829,7 @@ const MCGlobe = (() => {
     };
     const tick = (now) => {
       raf = 0;
-      if (!visible || document.hidden || reduced()) return;
+      if (!visible || document.hidden || reduced() || (o.paused && o.paused())) return;
       const dt = st.last ? Math.min(0.05, (now - st.last) / 1000) : 0.016; st.last = now;
       if (!st.drag) {
         st.yaw += st.vy * dt; st.tilt += st.vt * dt;
@@ -827,6 +843,7 @@ const MCGlobe = (() => {
     };
     const start = () => {
       if (reduced()) { cancelAnimationFrame(raf); raf = 0; draw(performance.now()); return; }
+      if (o.paused && o.paused()) { cancelAnimationFrame(raf); raf = 0; draw(performance.now()); return; }
       if (!raf && visible && !document.hidden) { st.last = 0; raf = requestAnimationFrame(tick); }
     };
     if (o.interactive) {
@@ -898,14 +915,20 @@ const MCGlobe = (() => {
     });
   })();
 
-  /* ---- fit: shrink the poster headline so no line overflows (never grows past the CSS size) ---- */
+  /* ---- fit: scale the poster headline to the available width (up to FIT_MAX, down to FIT_MIN), then back off if the CTAs would leave the first viewport ---- */
+  const FIT_MAX = 1.5, FIT_MIN = 0.5, ctasEl = document.querySelector(".ctas");
   const fit = () => {
-    h1.style.setProperty("--fit", "1");
-    if (innerWidth < 768) { if (h1.scrollWidth > h1.clientWidth + 1) h1.style.setProperty("--fit", String((h1.clientWidth / h1.scrollWidth) * 0.98)); return; }
+    const set = (v) => h1.style.setProperty("--fit", String(v));
+    set(1);
     const avail = h1.clientWidth;
     let widest = 0;
-    h1.querySelectorAll(".ln").forEach((ln) => { widest = Math.max(widest, ln.getBoundingClientRect().width); });
-    if (widest > avail) h1.style.setProperty("--fit", String(Math.max(0.5, (avail / widest) * 0.985)));
+    const phone = innerWidth < 768;
+    if (phone) widest = h1.scrollWidth; else h1.querySelectorAll(".ln").forEach((ln) => { widest = Math.max(widest, ln.getBoundingClientRect().width); });
+    let f = 1;
+    if (phone) { if (widest > avail + 1) f = Math.max(FIT_MIN, (avail / widest) * 0.98); }   // phones: shrink only (the lines wrap)
+    else if (widest > 0) f = Math.min(FIT_MAX, Math.max(FIT_MIN, (avail / widest) * 0.985));
+    set(f);
+    for (let n = 0; n < 8 && f > FIT_MIN && ctasEl.getBoundingClientRect().bottom > innerHeight - 12; n++) { f *= 0.94; set(f); }
   };
   fit();
   if (document.fonts) document.fonts.ready.then(fit);
@@ -920,7 +943,7 @@ const MCGlobe = (() => {
       { name: "Chicago", lon: -87.63, lat: 41.88 }, { name: "Singapore", lon: 103.82, lat: 1.35 }, { name: "Hong Kong", lon: 114.17, lat: 22.32 },
       { name: "Beijing", lon: 116.4, lat: 39.9 }, { name: "Salford", lon: -2.29, lat: 53.49 },
     ],
-    reduced, interactive: false, labels: false, frame: "cap", capR: 0.43, capTop: 0.08, tilt: 10, yawOffset: 0.25, speed: 0.1,
+    reduced, paused: () => d.dataset.pp === "1", interactive: false, labels: false, frame: "cap", capR: 0.43, capTop: 0.08, tilt: 10, yawOffset: 0.25, speed: 0.1,
     samples: () => 12000,
   });
 
@@ -952,7 +975,7 @@ const MCGlobe = (() => {
   const hero = document.querySelector(".hero"), status = document.querySelector(".status");
   new IntersectionObserver(([e]) => { status.classList.toggle("docked", !e.isIntersecting); hero.classList.toggle("paused", !e.isIntersecting); }, { threshold: 0.35 }).observe(hero);
 
-  /* ---- curved marquee: text on an SVG path, startOffset driven by rAF ---- */
+  /* ---- curved marquee: text on a fixed arc, rotated by a CSS animation ---- */
   const how = document.querySelector(".how"), tp = document.querySelector("[data-tp]"), meas = document.querySelector("[data-measure]");
   tp.innerHTML = meas.innerHTML.repeat(4);
   const curveSvg = document.querySelector(".curve svg");
@@ -963,37 +986,47 @@ const MCGlobe = (() => {
   };
   frameCurve();
   addEventListener("resize", frameCurve);
-  let unit = 1600, off = -180, cRaf = 0, cLast = 0, cVisible = false;
-  function measureCurve() { try { unit = meas.getComputedTextLength() || unit; } catch (e) { /* keep the estimate */ } }
+  /* The marquee is CSS only: the group rotates about the arc's centre. JS just measures one repeat of the text
+     and sets the turn per repeat (unit / radius) and the duration (64 px per second), so the loop is seamless. */
+  const rot = document.querySelector("[data-rot]"), R = 2500;
+  let unit = 1600;
+  function measureCurve() {
+    try { unit = meas.getComputedTextLength() || unit; } catch (e) { /* keep the estimate */ }
+    rot.style.setProperty("--turn", (-(unit / R) * 180 / Math.PI).toFixed(3) + "deg");
+    rot.style.setProperty("--dur", (unit / 64).toFixed(2) + "s");
+  }
   measureCurve();
   if (document.fonts) document.fonts.ready.then(measureCurve);
-  const cTick = (now) => {
-    cRaf = 0;
-    if (!cVisible || document.hidden || reduced() || how.classList.contains("paused")) { cLast = 0; return; }
-    const dt = cLast ? Math.min(0.05, (now - cLast) / 1000) : 0; cLast = now;
-    off -= 64 * dt; if (off <= -unit) off += unit;
-    tp.setAttribute("startOffset", off.toFixed(1));
-    cRaf = requestAnimationFrame(cTick);
-  };
-  const cStart = () => { if (!cRaf && cVisible && !document.hidden && !reduced() && !how.classList.contains("paused")) cRaf = requestAnimationFrame(cTick); };
-  tp.setAttribute("startOffset", String(off));
-  new IntersectionObserver(([e]) => { cVisible = e.isIntersecting; cStart(); }).observe(document.querySelector(".curve"));
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { cStart(); cycleStart(); } });
+  new IntersectionObserver(([e]) => how.classList.toggle("off", !e.isIntersecting)).observe(document.querySelector(".curve"));
+  document.addEventListener("visibilitychange", () => { d.classList.toggle("tab-hidden", document.hidden); how.classList.toggle("off", document.hidden); if (!document.hidden) cycleStart(); });
   const pBtn = how.querySelector(".mq-pause");
   pBtn.addEventListener("click", () => {
     const p = !how.classList.contains("paused"); how.classList.toggle("paused", p);
     pBtn.setAttribute("aria-pressed", String(p)); pBtn.setAttribute("aria-label", p ? "Play the moving words" : "Pause the moving words");
-    cStart();
+  });
+
+  /* ---- WCAG 2.2.2: one fixed Pause / Play for the headline globe, the example-card cycle, the curved marquee and the chip pulse ---- */
+  const ppBtn = document.querySelector(".pp");
+  ppBtn.addEventListener("click", () => {
+    const p = ppBtn.getAttribute("aria-pressed") !== "true";
+    ppBtn.setAttribute("aria-pressed", String(p)); ppBtn.setAttribute("aria-label", p ? "Play the globe and animations" : "Pause the moving globe and animations");
+    if (p) d.dataset.pp = "1"; else delete d.dataset.pp;
+    globe.refresh(); cycleStart();
   });
 
   /* ---- event card cycle in the stacked title (pauses off-screen, static under Reduce motion) ---- */
   const slot = document.querySelector("[data-cycle]"), cards = slot.querySelectorAll(".ev");
-  let ci = 0, cTimer = 0, slotVisible = false;
+  let ci = 0, cTimer = 0, slotVisible = false, hold = false;
+  const stopped = () => !slotVisible || document.hidden || reduced() || hold || d.dataset.pp === "1";
   function cycleStart() {
     clearTimeout(cTimer);
-    if (!slotVisible || document.hidden || reduced()) return;
+    if (stopped()) return;
     cTimer = setTimeout(() => { cards[ci].classList.remove("on"); ci = (ci + 1) % cards.length; cards[ci].classList.add("on"); cycleStart(); }, 3400);
   }
+  slot.addEventListener("pointerenter", () => { hold = true; cycleStart(); });
+  slot.addEventListener("pointerleave", () => { hold = slot.matches(":focus-within"); cycleStart(); });
+  slot.addEventListener("focusin", () => { hold = true; cycleStart(); });
+  slot.addEventListener("focusout", () => { hold = slot.matches(":hover"); cycleStart(); });
   new IntersectionObserver(([e]) => { slotVisible = e.isIntersecting; cycleStart(); }).observe(slot);
 
   /* ---- count-up (once) ---- */
@@ -1036,7 +1069,7 @@ const MCGlobe = (() => {
       document.querySelectorAll(".step").forEach((s) => s.classList.remove("play"));
     } else {
       document.querySelectorAll(".step.in").forEach((s) => s.classList.add("play"));
-      cStart(); cycleStart();
+      cycleStart();
     }
   }
 })();

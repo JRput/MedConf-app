@@ -166,6 +166,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .brk{display:none}
 .t{display:inline-block;position:relative;width:.68em;height:1.7em;margin-right:.12em;border-radius:.14em;background:var(--tile);text-align:center;letter-spacing:0;line-height:1.7em;vertical-align:top;backface-visibility:hidden;will-change:transform}
 .t::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgb(0 0 0 / .6)}
+.st-clay .t{background:transparent;box-shadow:inset 0 0 0 1px rgb(229 138 95 / .55)}
+.st-warn .t{background:rgb(217 168 81 / .2)}
 .st-live{color:var(--st-live)}.st-danger{color:var(--st-danger)}.st-warn{color:var(--st-warn)}.st-clay{color:var(--st-clay)}.st-muted{color:var(--st-muted)}
 .board-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;color:var(--fg-muted);font-size:13px}
 .mini{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:var(--r-ctl);border:1px solid var(--border);background:transparent;color:var(--fg-muted);font:500 13px var(--f-sans);transition:transform 160ms var(--ease-out),background-color 150ms ease}
@@ -176,11 +178,12 @@ html[data-motion="reduce"] .board-foot .live-only,html:not(.js) .live-only{displ
 .js .board-wrap{opacity:0}
 .js .loaded .board-wrap{animation:fadein 260ms ease forwards 80ms}
 @media (max-width:700px){
-  .board{--fs:clamp(9px,calc((100cqi - 30px) / 29.4),14px);padding:0 14px 4px}
+  /* phones: 3 rows, CITY column dropped, line 1 = when + event, line 2 = status; text stays >= 12px */
+  .board{--fs:clamp(12px,calc((100cqi - 30px) / 26.6),14px);padding:0 14px 4px}
   .board-head{display:none}
-  .brow{display:flex;flex-wrap:wrap;column-gap:1.2em;row-gap:.25em;padding:.55em 0}
-  .c-ev{order:1}.c-city{order:2}.brk{display:block;order:3;flex-basis:100%;height:0}.c-when{order:4}.c-st{order:5}
-  .brow:nth-child(n+5){display:none}
+  .brow{display:flex;flex-wrap:wrap;column-gap:.8em;row-gap:.25em;padding:.55em 0}
+  .c-when{order:1}.c-ev{order:2}.c-city{display:none}.brk{display:block;order:3;flex-basis:100%;height:0}.c-st{order:4}
+  .brow:nth-child(n+4){display:none}
 }
 
 /* ================= MARQUEE ================= */
@@ -208,6 +211,8 @@ body:not(.motion) .mq-run + .mq-run{display:none}
 .lede{margin:14px 0 0;color:var(--fg-muted);max-width:56ch;font-size:17px}
 
 /* ---------- how it works: a transit route ---------- */
+.route-wrap{position:relative}
+.route-ruler{position:absolute;left:0;top:0;width:1px;height:calc(100% + 25vh);pointer-events:none;visibility:hidden}
 .route{--g:32px;--r:15px;list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g)}
 .stop{position:relative;padding-top:calc(var(--r) * 2 + 22px)}
 .seg{position:absolute;left:var(--r);top:calc(var(--r) - 4px);width:calc(100% + var(--g));height:8px;border-radius:4px;background:var(--border-strong);overflow:hidden}
@@ -268,7 +273,7 @@ body:not(.motion) .mq-run + .mq-run{display:none}
 .js .tl-m{opacity:0}
 .js .tl.in .tl-m{opacity:1;transition:opacity 260ms ease}
 .js .tl.in .tl-m:nth-child(3){transition-delay:220ms}.js .tl.in .tl-m:nth-child(4){transition-delay:440ms}.js .tl.in .tl-m:nth-child(5){transition-delay:660ms}
-.d-clay{background:var(--st-clay)}.d-danger{background:var(--st-danger)}.d-warn{background:var(--st-warn)}.d-live{background:var(--st-live)}
+.d-clay{background:var(--board);border-color:var(--st-clay)!important}.d-danger{background:var(--st-danger)}.d-warn{background:var(--st-warn)}.d-live{background:var(--st-live)}
 .k-danger{color:var(--st-danger)}.k-warn{color:var(--st-warn)}.k-live{color:var(--st-live)}.k-clay{color:var(--st-clay)}
 @media (max-width:640px){.tl{height:auto;margin-top:8px}.tl-line{display:none}.tl-m,.tl-m:first-child,.tl-m:last-child{position:static;transform:none;flex-direction:row;align-items:center;text-align:left;gap:10px;margin-bottom:10px}.tl-m .dot{margin-top:0}}
 
@@ -452,7 +457,7 @@ html[data-motion="reduce"] .tl-line i{transition:none}
           <div class="board-head"><span class="c" style="--n:9">When</span><span class="c" style="--n:23">Event</span><span class="c" style="--n:10">City</span><span class="c" style="--n:26">Status</span></div>
           <div class="board-rows" id="boardRows">
             <div class="brow"><span class="c c-when" style="--n:9">TODAY</span><span class="c c-ev" style="--n:23">CRITICAL CARE UPDATE</span><span class="c c-city" style="--n:10">LONDON</span><i class="brk"></i><span class="c c-st st-live" style="--n:26">ON TODAY</span></div>
-            <div class="brow"><span class="c c-when" style="--n:9">IN 5 DAYS</span><span class="c c-ev" style="--n:23">ONCOLOGY CONGRESS</span><span class="c c-city" style="--n:10">BARCELONA</span><i class="brk"></i><span class="c c-st st-danger" style="--n:26">ABSTRACTS CLOSE IN 3 DAYS</span></div>
+            <div class="brow"><span class="c c-when" style="--n:9">IN 4 MTHS</span><span class="c c-ev" style="--n:23">ONCOLOGY CONGRESS</span><span class="c c-city" style="--n:10">BARCELONA</span><i class="brk"></i><span class="c c-st st-danger" style="--n:26">ABSTRACTS CLOSE IN 3 DAYS</span></div>
             <div class="brow"><span class="c c-when" style="--n:9">IN 3 WKS</span><span class="c c-ev" style="--n:23">GP UPDATE COURSE</span><span class="c c-city" style="--n:10">SALFORD</span><i class="brk"></i><span class="c c-st st-clay" style="--n:26">EARLY BIRD OPEN</span></div>
             <div class="brow"><span class="c c-when" style="--n:9">IN 6 WKS</span><span class="c c-ev" style="--n:23">RADIOLOGY WORKSHOP</span><span class="c c-city" style="--n:10">AMSTERDAM</span><i class="brk"></i><span class="c c-st st-warn" style="--n:26">EARLY BIRD ENDS IN 9 DAYS</span></div>
             <div class="brow"><span class="c c-when" style="--n:9">IN 2 MTHS</span><span class="c c-ev" style="--n:23">PAEDIATRICS MEETING</span><span class="c c-city" style="--n:10">EDINBURGH</span><i class="brk"></i><span class="c c-st st-clay" style="--n:26">NEW LISTING</span></div>
@@ -461,7 +466,7 @@ html[data-motion="reduce"] .tl-line i{transition:none}
         </div>
         <ul class="sr-only" id="boardSr">
           <li>Example: critical care update, London, on today.</li>
-          <li>Example: oncology congress, Barcelona, in 5 days. Abstracts close in 3 days.</li>
+          <li>Example: oncology congress, Barcelona, in 4 months. Abstracts close in 3 days.</li>
           <li>Example: GP update course, Salford, in 3 weeks. Early-bird price open.</li>
           <li>Example: radiology workshop, Amsterdam, in 6 weeks. Early-bird price ends in 9 days.</li>
           <li>Example: paediatrics meeting, Edinburgh, in 2 months. New listing.</li>
@@ -500,7 +505,8 @@ html[data-motion="reduce"] .tl-line i{transition:none}
 <section class="sec" id="route" aria-labelledby="howH">
   <div class="wrap">
     <h2 id="howH" class="disp h2 reveal">How it works</h2>
-    <p class="lede reveal">Four stops, from finding an event to logging it for appraisal.</p>
+    <p class="lede reveal">Four stops: find, track, log, connect.</p>
+    <div class="route-wrap"><i class="route-ruler" id="routeRuler" aria-hidden="true"></i>
     <ol class="route" id="routeList">
       <li class="stop"><span class="seg" aria-hidden="true"><i></i></span><span class="stn" aria-hidden="true"><b></b></span>
         <div class="lbl"><span class="num">01</span><h3 class="disp">Find</h3><p>Search 1,857 events by specialty, place, date and price.</p></div></li>
@@ -510,7 +516,7 @@ html[data-motion="reduce"] .tl-line i{transition:none}
         <div class="lbl"><span class="num">03</span><h3 class="disp">Log</h3><p>Record your CPD and reflections, then export a PDF or CSV for appraisal.</p></div></li>
       <li class="stop"><span class="stn" aria-hidden="true"><b></b></span>
         <div class="lbl"><span class="num">04</span><h3 class="disp">Connect <span class="badge b-hi">Coming soon</span></h3><p><b>MediConnect.</b> Mark Going or Interested, see who else is going and send a connect request with a note.</p><p class="fine">Counts show from 3 people. Profiles are visible only to signed-in members.</p></div></li>
-    </ol>
+    </ol></div>
   </div>
 </section>
 
@@ -704,7 +710,10 @@ document.addEventListener('click', function(e){
 /* ---------- mockup controls ---------- */
 var mk = document.getElementById('mk');
 var mkTag = mk.querySelector('.mk-tag');
-if (window.innerWidth <= 820){ mk.dataset.open = 'false'; mkTag.setAttribute('aria-expanded','false'); }
+function mkSet(open){ mk.dataset.open = String(open); mkTag.setAttribute('aria-expanded', String(open)); }
+var mkNarrow = window.matchMedia('(max-width:820px)');
+if (mkNarrow.matches) mkSet(false);
+mkNarrow.addEventListener('change', function(e){ mkSet(!e.matches); });
 mkTag.addEventListener('click', function(){
   var open = mk.dataset.open !== 'true';
   mk.dataset.open = String(open); mkTag.setAttribute('aria-expanded', String(open));
@@ -763,7 +772,7 @@ document.querySelectorAll('.reveal').forEach(function(el){ revIO.observe(el); })
    ========================================================= */
 var POOL = [
   {w:'TODAY',     e:'CRITICAL CARE UPDATE',    c:'LONDON',     s:'ON TODAY',                  k:'st-live',   say:'critical care update, London, on today.'},
-  {w:'IN 5 DAYS', e:'ONCOLOGY CONGRESS',       c:'BARCELONA',  s:'ABSTRACTS CLOSE IN 3 DAYS', k:'st-danger', say:'oncology congress, Barcelona, in 5 days. Abstracts close in 3 days.'},
+  {w:'IN 4 MTHS', e:'ONCOLOGY CONGRESS',       c:'BARCELONA',  s:'ABSTRACTS CLOSE IN 3 DAYS', k:'st-danger', say:'oncology congress, Barcelona, in 4 months. Abstracts close in 3 days.'},
   {w:'IN 3 WKS',  e:'GP UPDATE COURSE',        c:'SALFORD',    s:'EARLY BIRD OPEN',           k:'st-clay',   say:'GP update course, Salford, in 3 weeks. Early-bird price open.'},
   {w:'IN 6 WKS',  e:'RADIOLOGY WORKSHOP',      c:'AMSTERDAM',  s:'EARLY BIRD ENDS IN 9 DAYS', k:'st-warn',   say:'radiology workshop, Amsterdam, in 6 weeks. Early-bird price ends in 9 days.'},
   {w:'IN 2 MTHS', e:'PAEDIATRICS MEETING',     c:'EDINBURGH',  s:'NEW LISTING',               k:'st-clay',   say:'paediatrics meeting, Edinburgh, in 2 months. New listing.'},
@@ -887,10 +896,11 @@ var board = (function(){
    ========================================================= */
 var route = (function(){
   var list = document.getElementById('routeList');
+  var ruler = document.getElementById('routeRuler');
   var stops = Array.prototype.slice.call(list.children);
   var segs = stops.map(function(s){ var g = s.querySelector('.seg i'); return g ? {el:g, plan:g.parentNode.classList.contains('plan')} : null; }).filter(Boolean);
   var vertical = window.matchMedia('(max-width:860px)');
-  var raf = 0, active = false, lastTop = null, lastP = -1;
+  var io = null, lastP = -1;
   function clamp(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
   function paint(p){
     if (p === lastP) return; lastP = p;
@@ -902,24 +912,26 @@ var route = (function(){
     });
     stops.forEach(function(st, k){ st.classList.toggle('on', p >= (k === 0 ? 0.02 : k / 3 - 0.02)); });
   }
-  function frame(){
-    raf = 0;
-    if (!active || tabHidden) return;
-    var rect = list.getBoundingClientRect(), vh = window.innerHeight;
-    if (rect.top !== lastTop){
-      lastTop = rect.top;
-      paint(clamp((vh * 0.85 - rect.top) / (vh * 0.25 + rect.height)));
-    }
-    raf = requestAnimationFrame(frame);
+  /* Element-anchored progress without per-frame layout reads: the ruler spans the list plus 25vh and is
+     observed against a viewport whose bottom edge is at 85%. Its visible ratio rises 0 to 1 over exactly
+     the old travel (0.25 vh + list height); past the top edge the route is complete. */
+  var thresholds = []; for (var q = 0; q <= 100; q++) thresholds.push(q / 100);
+  function observe(){
+    if (io) io.disconnect();
+    io = new IntersectionObserver(function(es){
+      var en = es[es.length - 1];
+      if (reduced()) return;
+      paint(en.boundingClientRect.top < 0 ? 1 : en.intersectionRatio);
+    }, {rootMargin:'0px 0px -15% 0px', threshold:thresholds});
+    io.observe(ruler);
   }
   function kick(){
-    if (reduced()){ active = false; lastP = -1; paint(1); return; }
-    if (active && !raf && !tabHidden){ lastTop = null; raf = requestAnimationFrame(frame); }
+    if (reduced()){ if (io){ io.disconnect(); io = null; } paint(1); return; }
+    lastP = -1; observe();
   }
-  onView(list, function(vis){ active = vis; if (vis) kick(); }, {rootMargin:'10% 0px 10% 0px'});
-  vertical.addEventListener('change', function(){ lastP = -1; lastTop = null; segs.forEach(function(s){ s.el.style.transform = ''; }); kick(); if (!active) paint(reduced() ? 1 : 0); });
-  listeners.motion.push(function(){ if (!reduced()){ lastP = -1; lastTop = null; } kick(); });
-  return {kick:kick, init:function(){ paint(reduced() ? 1 : 0); }};
+  vertical.addEventListener('change', function(){ lastP = -1; segs.forEach(function(s){ s.el.style.transform = ''; }); kick(); });
+  listeners.motion.push(kick);
+  return {kick:kick, init:function(){ if (reduced()) paint(1); else { paint(0); observe(); } }};
 })();
 
 /* ---------- marquee: pause control, off-screen pause ---------- */

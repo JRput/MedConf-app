@@ -119,7 +119,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ================= HERO ================= */
 .hero-in{display:flex;flex-direction:column;min-height:calc(100svh - 65px - var(--mk-h));padding-top:clamp(20px,4vh,48px);padding-bottom:16px}
 .hero-grid{flex:1;display:grid;grid-template-columns:11fr 13fr;gap:clamp(28px,4vw,64px);align-items:center}
-.hero-h{margin:0;font-size:calc(clamp(38px,min(4.3vw,7.4vh),66px) * var(--dscale));color:var(--fg-strong);text-wrap:balance}
+.hero-h{margin:0;font-size:calc(clamp(44px,min(5.8vw,9.6vh),96px) * var(--dscale));color:var(--fg-strong);text-wrap:balance}
 .hero-h em{font-style:normal;color:var(--brand-text)}
 .sub{margin:22px 0 0;font-size:clamp(16px,1.3vw,19px);line-height:1.5;color:var(--fg-muted);max-width:40ch}
 .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
@@ -131,13 +131,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .scroll-cue{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--fg-muted);font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
 
 /* ---------- the demo window ---------- */
-.demo-col{min-width:0;display:flex;flex-direction:column;gap:12px}
+.demo-col{position:relative;min-width:0;display:flex;flex-direction:column;gap:12px}
+/* the demo UI sits bare on the page grid (no browser chrome) */
+.demo-col::before{content:"";position:absolute;z-index:-1;inset:-22px -22px 40px -22px;pointer-events:none;
+  background-image:linear-gradient(var(--border-subtle) 1px,transparent 1px),linear-gradient(90deg,var(--border-subtle) 1px,transparent 1px);background-size:32px 32px;background-position:-1px -1px}
+.hero{position:relative;isolation:isolate;overflow-x:clip}
 .js .demo-col{opacity:0}
 .js .loaded .demo-col{animation:fadein 280ms ease forwards 100ms}
 .win{position:relative;border-radius:var(--r-card);border:1px solid var(--border-strong);background:var(--bg);box-shadow:var(--sh-win);overflow:hidden}
-.win-bar{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
-.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--border-strong)}
-.addr{flex:1;max-width:320px;margin:0 auto;height:26px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--fg-muted);font:500 12px var(--f-mono)}
+.win-bar{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
+.win-bar .cap{font:600 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-muted)}
+.win-bar .badge{margin-left:auto}
 .wb{position:relative;height:clamp(360px,50vh,450px);overflow:hidden;font-size:14px}
 .d-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
 .d-chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -231,12 +235,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .win.connect-on .av:nth-child(2){transition-delay:40ms}.win.connect-on .av:nth-child(3){transition-delay:80ms}.win.connect-on .av:nth-child(4){transition-delay:120ms}.win.connect-on .av:nth-child(5){transition-delay:160ms}
 .avs span{margin-left:10px;font-size:13.5px;font-weight:600}
 .dc-fine{margin:10px 0 0;color:var(--fg-muted);font-size:12px}
-/* cursor */
-.cur{position:absolute;left:0;top:0;width:22px;height:22px;z-index:5;pointer-events:none;opacity:0;transform:translate(520px,380px);transition:transform 640ms var(--ease-in-out),opacity 200ms ease;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
-.cur svg{width:22px;height:22px;fill:var(--n-950);stroke:var(--n-25);stroke-width:1.4;stroke-linejoin:round;transition:transform 120ms var(--ease-out);transform-origin:20% 20%}
-[data-theme="dark"] .cur svg{fill:#faf8f4;stroke:#121110}
-.cur.on{opacity:1}
-.cur.tap svg{transform:scale(.86)}
+.use{outline:2px solid var(--brand);outline-offset:3px;border-radius:8px}
+.dchip.use,.dc-btn.use{border-radius:999px}
 .instant,.instant *{transition:none!important}
 /* step controls */
 .steps{display:flex;gap:6px}
@@ -250,9 +250,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .playb{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-ctl);border:1px solid var(--border);background:var(--surface);color:var(--fg);transition:transform 160ms var(--ease-out)}
 .playb:active{transform:scale(.97)}
 .playb .i-play{display:none}.playb[aria-pressed="true"] .i-play{display:block}.playb[aria-pressed="true"] .i-pause{display:none}
+.step .soon{font:600 10.5px/1 var(--f-mono);font-style:normal;letter-spacing:.07em;text-transform:uppercase;padding:3px 5px;border-radius:4px;color:var(--hi-text);background:var(--hi-subtle)}
 .steps-note{margin:0;color:var(--fg-muted);font-size:13px}
 .no-js-hide{display:none}.js .no-js-hide{display:flex}
-html[data-motion="reduce"] .playb,html[data-motion="reduce"] .cur{display:none}
+html[data-motion="reduce"] .playb{display:none}
 html[data-motion="reduce"] .d-panel,html[data-motion="reduce"] .today-run,html[data-motion="reduce"] .dtl-fill,html[data-motion="reduce"] .d-connect,html[data-motion="reduce"] .av,html[data-motion="reduce"] .d-toast{transition-property:opacity}
 html[data-motion="reduce"] .d-panel{opacity:0;transform:none}
 html[data-motion="reduce"] .win.panel-on .d-panel{opacity:1}
@@ -265,12 +266,12 @@ html[data-motion="reduce"] .win:not(.panel-on) .d-panel{visibility:hidden}
 @media (max-width:600px){
   .hero-in{padding-top:14px;padding-bottom:8px}
   .hero-grid{gap:16px}
-  .hero-h{font-size:calc(min(10.4vw,44px) * var(--dscale))}
+  .hero-h{font-size:calc(min(11.6vw,50px) * var(--dscale))}
   .sub{margin-top:12px;font-size:15px}
   .ctas{margin-top:16px;flex-wrap:nowrap;gap:8px}.ctas .btn-lg{min-height:48px;padding:0 12px;font-size:14.5px}
   .chips li + li{display:none}
   .hero-meta{padding-top:8px}
-  .win-bar{height:32px}.addr{display:none}.win-bar .badge{margin-left:auto}
+  .win-bar{height:32px}
   .wb{height:250px;font-size:13px}
   .d-top{padding:10px 12px}.dchip{height:32px;font-size:12.5px}.dchip-x{display:none}
   .d-list{padding:2px 12px}.d-rows.d-onc{inset:2px 12px auto}
@@ -343,9 +344,9 @@ body:not(.motion) .mq-run + .mq-run{display:none}
 /* T1 vertical key-dates line */
 .vtl{list-style:none;margin:6px 0 0;padding:0 0 0 30px;position:relative}
 .vtl::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--brand-border)}
-.vtl .fill{position:absolute;left:8px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--brand);transform-origin:center top}
-.js .vtl .fill{transform:scaleY(0);transition:transform 900ms var(--ease-out)}
-.js .vtl.in .fill{transform:none}
+.vtl::after{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--brand);transform-origin:center top}
+.js .vtl::after{transform:scaleY(0);transition:transform 900ms var(--ease-out)}
+.js .vtl.in::after{transform:none}
 .vtl li{position:relative;padding:0 0 26px;font-weight:600}
 .vtl li:last-child{padding-bottom:0}
 .vtl li i{position:absolute;left:-29px;top:3px;width:15px;height:15px;border-radius:50%;border:3px solid var(--brand-subtle)}
@@ -473,7 +474,6 @@ html[data-motion="reduce"] .hrow::before{transition:none}
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
   <symbol id="i-bm" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
-  <symbol id="i-ptr" viewBox="0 0 24 24"><path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a>
 
@@ -514,7 +514,7 @@ html[data-motion="reduce"] .hrow::before{transition:none}
 
       <div class="demo-col">
         <div class="win f-on" id="demo" role="region" aria-label="Example of MediCon in use, with example data">
-          <div class="win-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="addr">medicon / directory</span><span class="badge b-ex">Example</span></div>
+          <div class="win-bar" aria-hidden="true"><span class="cap">Directory</span><span class="badge b-ex">Example</span></div>
           <div class="wb" id="wb" aria-hidden="true">
             <div class="d-top">
               <div class="d-chips">
@@ -559,7 +559,6 @@ html[data-motion="reduce"] .hrow::before{transition:none}
               <div class="avs"><i class="av a1">AK</i><i class="av a2">RM</i><i class="av a3">SO</i><i class="av a4">JP</i><i class="av">+8</i><span>12 colleagues going</span></div>
               <p class="dc-fine">Profiles are visible only to signed-in members. Connect with a note.</p>
             </div>
-            <div class="cur" id="dCur"><svg><use href="#i-ptr"/></svg></div>
           </div>
           <p class="sr-only" id="demoSr" aria-live="off">Step 1 of 4, Find: the filter Oncology, UK, Spring narrows 1,857 events to 38.</p>
         </div>
@@ -567,7 +566,7 @@ html[data-motion="reduce"] .hrow::before{transition:none}
           <button class="step" type="button" data-s="0" aria-pressed="true"><span>01</span>Find<i class="prog"></i></button>
           <button class="step" type="button" data-s="1" aria-pressed="false"><span>02</span>Track<i class="prog"></i></button>
           <button class="step" type="button" data-s="2" aria-pressed="false"><span>03</span>Log<i class="prog"></i></button>
-          <button class="step" type="button" data-s="3" aria-pressed="false"><span>04</span>Connect<i class="prog"></i></button>
+          <button class="step" type="button" data-s="3" aria-pressed="false"><span>04</span>Connect<em class="soon" aria-hidden="true">Soon</em><span class="sr-only">, coming soon</span><i class="prog"></i></button>
           <button class="playb" type="button" aria-pressed="false" aria-label="Pause demo"><svg class="icon i-pause"><use href="#i-pause"/></svg><svg class="icon i-play"><use href="#i-play"/></svg></button>
         </div>
       </div>
@@ -616,7 +615,7 @@ html[data-motion="reduce"] .hrow::before{transition:none}
       <article class="tile t1 reveal">
         <span class="badge b-ex ex-tag">Example</span>
         <div><h3>Every key date in one place</h3><p>Abstract deadline, early-bird end and start date for each event you save.</p></div>
-        <ol class="vtl" id="vtl"><span class="fill" aria-hidden="true"></span>
+        <ol class="vtl" id="vtl">
           <li><i class="i-hi"></i>Today<small>you saved it</small></li>
           <li><i class="i-danger"></i><span class="c-danger">Abstracts close</span><small>in 3 days</small></li>
           <li><i class="i-warn"></i><span class="c-warn">Early bird ends</span><small>in 3 weeks</small></li>
@@ -769,8 +768,11 @@ document.addEventListener('click', function(e){
 
 /* ---------- mockup controls ---------- */
 var mk = document.getElementById('mk'), mkTag = mk.querySelector('.mk-tag');
-if (window.innerWidth <= 820){ mk.dataset.open = 'false'; mkTag.setAttribute('aria-expanded','false'); }
-mkTag.addEventListener('click', function(){ var o = mk.dataset.open !== 'true'; mk.dataset.open = String(o); mkTag.setAttribute('aria-expanded', String(o)); });
+function mkSet(o){ mk.dataset.open = String(o); mkTag.setAttribute('aria-expanded', String(o)); }
+var mkNarrow = window.matchMedia('(max-width:820px)');
+if (mkNarrow.matches) mkSet(false);
+mkNarrow.addEventListener('change', function(e){ mkSet(!e.matches); });
+mkTag.addEventListener('click', function(){ mkSet(mk.dataset.open !== 'true'); });
 var onMotion = [];
 function setPressed(kind, v){ mk.querySelectorAll('[data-set="'+kind+'"]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.v === v)); }); }
 function apply(kind, v){
@@ -805,7 +807,7 @@ function countTo(el, from, to, d){
    LIVE DEMO: four steps on a pausable virtual clock (about 13 s per loop)
    ========================================================= */
 var demo = (function(){
-  var win = document.getElementById('demo'), wb = document.getElementById('wb'), cur = document.getElementById('dCur');
+  var win = document.getElementById('demo'), wb = document.getElementById('wb');
   var countEl = document.getElementById('dCount'), sr = document.getElementById('demoSr');
   var stepBtns = Array.prototype.slice.call(document.querySelectorAll('.step'));
   var progs = stepBtns.map(function(b){ return b.querySelector('.prog'); });
@@ -819,23 +821,22 @@ var demo = (function(){
   ];
   function on(c){ win.classList.add(c); }
   function off(c){ win.classList.remove(c); }
-  function point(el){
-    var w = wb.getBoundingClientRect(), r = el.getBoundingClientRect();
-    cur.classList.add('on');
-    cur.style.transform = 'translate(' + Math.round(r.left - w.left + r.width * 0.55) + 'px,' + Math.round(r.top - w.top + r.height * 0.55) + 'px)';
-  }
+  /* no synthetic cursor: the element being "used" gets an outline, then the press state */
+  var used = null;
+  function clearUse(){ if (used){ used.classList.remove('use'); used = null; } }
+  function point(el){ clearUse(); used = el; el.classList.add('use'); }
   function tap(el){
-    cur.classList.add('tap'); el.classList.add('press');
-    setTimeout(function(){ cur.classList.remove('tap'); el.classList.remove('press'); }, 140);
+    el.classList.add('press');
+    setTimeout(function(){ el.classList.remove('press'); }, 160);
   }
   var $ = function(id){ return document.getElementById(id); };
   var STEPS = [
     {d:3000, acts:[[200, function(){ point($('dPreset')); }], [900, function(){ tap($('dPreset')); }], [1040, function(){ on('f-on'); countTo(countEl, 1857, 38, 700); }]]},
     {d:3000, acts:[[150, function(){ point($('dSave')); }], [850, function(){ tap($('dSave')); }], [960, function(){ on('saved'); on('toast-on'); }], [2500, function(){ off('toast-on'); }]]},
     {d:4300, acts:[[120, function(){ point($('dSave').previousElementSibling.querySelector('h4')); }], [760, function(){ tap($('dSave').previousElementSibling.querySelector('h4')); }],
-                   [860, function(){ on('panel-on'); cur.classList.remove('on'); }], [1350, function(){ on('tl-on'); }], [2500, function(){ on('today-moved'); }],
+                   [860, function(){ on('panel-on'); clearUse(); }], [1350, function(){ on('tl-on'); }], [2500, function(){ on('today-moved'); }],
                    [3050, function(){ on('log-on'); point($('dAtt')); }], [3700, function(){ tap($('dAtt')); }], [3820, function(){ on('logged'); }]]},
-    {d:3300, acts:[[150, function(){ on('connect-on'); }], [1000, function(){ point($('dGo')); }], [1650, function(){ tap($('dGo')); }], [1760, function(){ on('going'); cur.classList.remove('on'); }]]}
+    {d:3300, acts:[[150, function(){ on('connect-on'); }], [1000, function(){ point($('dGo')); }], [1650, function(){ tap($('dGo')); }], [1760, function(){ on('going'); clearUse(); }]]}
   ];
   var END = [
     function(){ on('f-on'); countEl.textContent = '38'; },
@@ -847,7 +848,7 @@ var demo = (function(){
   var cur_ = 0, elapsed = 0, fired = 0, last = null, raf = 0;
   var autoplay = true, once = false, inView = false, hover = false;
 
-  function reset(){ ALL.forEach(off); countEl.textContent = '1,857'; cur.classList.remove('on'); }
+  function reset(){ ALL.forEach(off); countEl.textContent = '1,857'; clearUse(); }
   function instantly(fn){ win.classList.add('instant'); fn(); void win.offsetWidth; requestAnimationFrame(function(){ win.classList.remove('instant'); }); }
   function mark(n){
     stepBtns.forEach(function(b, i){ b.setAttribute('aria-pressed', String(i === n)); progs[i].style.transform = ''; });
