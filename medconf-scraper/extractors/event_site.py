@@ -92,7 +92,7 @@ def registration_links(html: str, base: str) -> List[str]:
         where = url[len(base.split("?")[0]):] if url.startswith(base.split("?")[0]) else urlparse(url).path + "?" + urlparse(url).query
         if not (_REG_TEXT_RE.search(text) or _REG_PATH_RE.search(where)) or _NOT_REG_RE.search(f"{text} {where}"):
             continue
-        score = (4 * bool(re.search(r"(?i)\bfees?\b", f"{text} {where}")) + 3 * bool(re.search(r"(?i)\bindividual|international participants", text))
+        score = (4 * bool(re.search(r"(?i)\bfees?\b", f"{text} {where}")) + 3 * bool(re.search(r"(?i)\bindividual|\binternational(?: participants)?$", text))
                  + 2 * bool(re.fullmatch(r"(?i)registrations?", text)) + bool(re.search(r"(?i)regist", where)))
         scored[url] = max(score, scored.get(url, 0))
     return [u for u, _s in sorted(scored.items(), key=lambda kv: -kv[1])]
