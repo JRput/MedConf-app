@@ -375,5 +375,7 @@ class ErsnetExtractor(WordPressGenericExtractor):
                     self._evidence(out, sub[0], "strong", "subpage", "\n".join(sub_lines))
         if call:
             out["abstract_open"], out["abstract_deadline"], _said = call
-            out["abstract_deadline_note"] = None if (call[0] or call[1]) else "Abstract submission — closed"
+            # an open call always carries its note: an empty one would leave a stored "closed" note beside the open call
+            out["abstract_deadline_note"] = ("Abstract submission — see page for submission date" if call[0]
+                                             else None if call[1] else "Abstract submission — closed")
         return out
