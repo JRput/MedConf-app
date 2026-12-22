@@ -43,7 +43,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 from .abstract_classifier import extract_abstract_info
-from .organiser import clean_organiser_name
+from .organiser import clean_organiser_name, looks_like_person
 from logger import logger
 
 HOST = "https://sccm.org"
@@ -143,9 +143,23 @@ def _event_type(types: List[str]) -> str:
 # --------------------------------------------------------------------------- #
 # Listing parser
 # --------------------------------------------------------------------------- #
-# The card's own "Hosted by the Florida Chapter." sentence (capital H, a sentence of its own). Prose such as
+# The card's own "Hosted by the Florida Chapter." sentence (capital H). Prose such as
 # "REVIVE, hosted by Penn Medicine's Center ..., is a ..." is not taken. A card without the sentence has no organiser.
-_HOST_SENTENCE_RE = re.compile(r"(?:^|[.!?]\s+)Hosted by ([^.!?]{3,90}?)\s*\.(?:\s|$)")
+# Capital-H "Hosted by" anywhere in the card (it often follows a bulleted objectives list with no full stop before it),
+# up to the sentence end or the end of the card text.
+_HOST_SENTENCE_RE = re.compile(r"(?:^|(?<=\s))Hosted by ([^.!?]{3,90}?)\s*(?:[.!?](?=\s|$)|$)")
+
+
+_SCCM_UNIT_RE = re.compile(r"(?i)\b(?:section|chapter|keg|committee|council)\b")
+
+
+def _card_host(raw: str) -> Optional[str]:
+    """The shared organiser cleaner, plus SCCM's own units ("the Neuroscience Section"), which it has no signal for."""
+    name = clean_organiser_name(raw)
+    if name:
+        return name
+    n = " ".join(str(raw or "").split()).strip(" ,;:")
+    return n if 3 <= len(n) <= 90 and _SCCM_UNIT_RE.search(n) and not looks_like_person(n) else None
 
 
 def parse_cards(page_html: str, today: Optional[date] = None) -> List[Dict[str, Any]]:
@@ -193,7 +207,7 @@ def parse_cards(page_html: str, today: Optional[date] = None) -> List[Dict[str, 
 
         ident = _identity(title, start, end or start, time_txt, loc, "/".join(cats))
         m_host = _HOST_SENTENCE_RE.search(desc)
-        host = clean_organiser_name(m_host.group(1)) if m_host else None
+        host = _card_host(m_host.group(1)) if m_host else None
         if ident in seen:
             continue
         seen.add(ident)

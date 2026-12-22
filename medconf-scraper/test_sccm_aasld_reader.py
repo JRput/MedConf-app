@@ -19,7 +19,12 @@ def test_sccm_host_only_from_the_cards_own_sentence():
     html = _card("A day on firearm injury.<br> <br> Hosted by the New Jersey Chapter.", "Firearm Day") + \
         _card("FCCS course for nurses.", "FCCS") + \
         _card("REVIVE, hosted by Penn Medicine's Center for Resuscitation Science, is a one-day conference.", "REVIVE")
+    html += _card("Objectives:<ul><li>Recognise sedation risks</li><li>Plan rescue</li></ul> Hosted by the Florida Chapter.",
+                  "Pediatric Sedation")
+    html += _card("Learn<ul><li>Neuro monitoring</li></ul>Hosted by the Neuroscience Section", "Neuro Day")
     cards = {c["title"]: c for c in parse_cards(html)}
+    assert cards["Pediatric Sedation"]["host"] == "the Florida Chapter"
+    assert cards["Neuro Day"]["host"] == "the Neuroscience Section"
     assert cards["Firearm Day"]["host"] == "the New Jersey Chapter"
     assert cards["FCCS"]["host"] is None           # no sentence -> no organiser (never another card's)
     assert cards["REVIVE"]["host"] is None         # prose, not a "Hosted by X." sentence
