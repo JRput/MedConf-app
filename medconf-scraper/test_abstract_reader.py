@@ -81,3 +81,30 @@ KNOWN_GAPS = {3550}
 def test_answer_key():
     wrong = {i: r for i, (r, _g) in score().items() if not r.startswith("ok")}
     assert set(wrong) <= KNOWN_GAPS, wrong
+
+
+def test_page_finder_reaches_the_same_answers():
+    """From the event page alone, following links by itself, the finder ends where the hand-read pages end."""
+    if not os.path.exists(os.path.join(DIR, "key.json")):
+        pytest.skip("no saved pages")
+    wrong = {i: r for i, (r, _g) in score(finder=True).items() if not r.startswith("ok")}
+    assert set(wrong) <= KNOWN_GAPS, wrong
+
+
+def _decide(stored_day, *lines, whole=True, is_open=True, note=None):
+    from tools.abstract_key_test import _module
+    step = _module("abstract_step")
+    stored = {"abstract_open": is_open, "abstract_deadline": stored_day, "abstract_deadline_note": note}
+    what, new = step.decide(stored, read(*lines), whole, TODAY)
+    return what, new["abstract_deadline"], new["abstract_open"]
+
+
+def test_what_happens_to_a_stored_date():
+    line = "Abstract submission deadline: 20 January 2027"
+    assert _decide(None, line) == ("added", "2027-01-20", True)
+    assert _decide("2027-01-20", line) == ("same", "2027-01-20", True)
+    assert _decide("2027-03-01", line) == ("changed", "2027-01-20", True)
+    assert _decide("2027-03-01", "Early bird until 1 March 2027") == ("removed", None, False)
+    assert _decide("2027-03-01", "", whole=False) == ("kept_unread", "2027-03-01", True)      # an unread page removes nothing
+    assert _decide("2026-11-23", "Welcome") == ("kept_past", "2026-11-23", False)
+    assert _decide("2027-02-03", line, "Abstract submission deadline: 3 February 2027") == ("kept_conflict", "2027-02-03", True)

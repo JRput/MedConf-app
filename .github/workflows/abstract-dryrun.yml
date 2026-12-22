@@ -1,0 +1,73 @@
+name: Abstract reader dry run
+
+# Test branch only (never merged). Reads the database (GET requests) and organiser pages, SAVES NOTHING to MedConf; the results
+# are committed to this branch. Starts when medconf-scraper/tools/abstract_dryrun_RUN changes.
+on:
+  push:
+    branches: [claude/project-thread-79o5u5]
+    paths: [medconf-scraper/tools/abstract_dryrun_RUN]
+
+concurrency:
+  group: abstract-dryrun
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+      - name: Install
+        working-directory: medconf-scraper
+        run: |
+          pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Dry run
+        working-directory: medconf-scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          KIMI_API_KEY: unused
+        run: |
+          SRC=$(sed -n 2p tools/abstract_dryrun_RUN | tr -dc '0-9,')
+          python -W ignore -m tools.abstract_dryrun --shard ${{ matrix.part }}/8 ${SRC:+--sources $SRC} --out out/part${{ matrix.part }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: part-${{ matrix.part }}
+          path: medconf-scraper/out/
+          retention-days: 7
+
+  report:
+    needs: read
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: One list, committed to this branch
+        run: |
+          OUT=reports/abstracts/$(date -u +%Y-%m-%d)_run${{ github.run_id }}
+          cd medconf-scraper && python3 -m tools.abstract_dryrun --merge ../parts --out $OUT
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add $OUT && git commit -qm "Abstract dry run: results (run ${{ github.run_id }})"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && exit 0
+            sleep 10
+          done
+          exit 1
