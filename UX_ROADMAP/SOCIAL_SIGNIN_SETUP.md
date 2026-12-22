@@ -104,6 +104,9 @@ In the dashboard, check (do not change anything else):
 
 ## 5. Vercel: switch the buttons on
 
+> **2026-12-22:** Google and LinkedIn are both live. LinkedIn is on by default in `medconf-website/next.config.ts`, so it
+> needs no Vercel variable; set `NEXT_PUBLIC_AUTH_LINKEDIN` = `off` in Vercel and push a build to hide it.
+
 1. Vercel → project `medconf` → **Settings → Environment Variables** → add, for **Production** only:
    - `NEXT_PUBLIC_AUTH_GOOGLE` = `on`
    - `NEXT_PUBLIC_AUTH_LINKEDIN` = `on`
