@@ -81,6 +81,8 @@ One table, every registered source that is runner-blocked, read through the alte
 
 ## 4. Parked by choice (terms / scope)
 
+**Sites whose terms or robots.txt do not allow automated readers or AI tools are tracked in one list since 2026-12-22: `medconf-website/src/lib/admin/restricted-sources.ts`, shown to the owner at `/admin/sources` → "Not allowed". Add new ones there; the terms/robots rows below are history.**
+
 | id | Source | Reason | Revisit when |
 |---|---|---|---|
 | 140 | AAN (American Academy of Neurology) | Terms forbid automated access and AI use; robots blocks AI crawlers. Owner excluded 2026-10-23 | The society offers a listing route / permission |

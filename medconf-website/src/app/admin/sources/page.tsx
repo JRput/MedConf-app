@@ -2,14 +2,18 @@
 
 import { SITE_NAME } from '@/lib/site'
 import Link from 'next/link'
+import { useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { AccountContainer, AccountEmptyState } from '@/components/account/AccountLayout'
 import { PageHeading } from '@/components/account/PageHeading'
+import { RestrictedSourceList } from '@/components/admin/RestrictedSourceList'
 import { SourceHealthTable } from '@/components/admin/SourceHealthTable'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
 import { useSourceHealth } from '@/hooks/useSourceHealth'
+import { RESTRICTED_SOURCES } from '@/lib/admin/restricted-sources'
 
 // Admin-only, gated exactly like /admin/moderation: middleware sends signed-out visitors to login and
 // non-admins to /dashboard (everything under /admin); this page re-checks with useIsAdmin as a UI
@@ -36,6 +40,10 @@ export default function SourceHealthPage() {
 
 function Sources() {
   const { rows, loading, error, refresh } = useSourceHealth(true)
+  const [tab, setTab] = useState<'health' | 'restricted'>(() =>
+    // Client-only (this mounts after the admin check). "#not-allowed" is the link behind the icon on event rows.
+    typeof window !== 'undefined' && window.location.hash === '#not-allowed' ? 'restricted' : 'health'
+  )
 
   return (
     <AccountContainer>
@@ -56,7 +64,22 @@ function Sources() {
           </div>
         }
       />
-      {error ? (
+      <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="mb-5 min-w-0">
+        <TabsList variant="line" className="h-11 w-max justify-start gap-1 border-b border-border pb-0" aria-label="Source lists">
+          {([['health', 'Health'], ['restricted', `Not allowed (${RESTRICTED_SOURCES.length})`]] as const).map(([value, label]) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="h-11 flex-none rounded-none px-3 text-fg-muted data-[state=active]:text-fg-strong group-data-[orientation=horizontal]/tabs:after:bottom-0"
+            >
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+      {tab === 'restricted' ? (
+        <RestrictedSourceList rows={rows} />
+      ) : error ? (
         <div role="alert" className="flex items-start gap-3 rounded-lg border border-danger-border bg-danger-subtle px-4 py-3 type-small text-danger-text">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <p>{error}</p>

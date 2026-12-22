@@ -33,6 +33,18 @@ _LISTING = _ROOT + "/events-and-webinars"
 _API = _ROOT + "/jsonapi/index/events?page%5Boffset%5D={off}&page%5Blimit%5D=50&sort=field_event_start"
 _TLM_LINK_RE = re.compile(r'href="((?:https://www\.aasld\.org)?/tlm-\d+/home)"')
 _APPLICATION_ONLY_RE = re.compile(r"applications?\s+must\s+be\s+submitted|apply\s+to\s+launch|selected\s+participants", re.I)
+
+
+def _start_time(iso: Any) -> Optional[str]:
+    """HH:MM from the API's local ISO start, or None. AASLD stores all-day items (webinar series, deadlines,
+    on-demand programmes) as 00:00 - 23:59, shown on the page as "12:00 am - 11:59 pm": midnight is never a real
+    start time, so it is no start time at all (22 Dec 2026, held changes 08:00 -> 00:00 on 7 events)."""
+    m = re.search(r"T(\d{2}:\d{2})", str(iso or ""))
+    if not m or m.group(1) == "00:00":
+        return None
+    return m.group(1)
+
+
 _MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
 
 
@@ -209,11 +221,11 @@ class AasldExtractor(WordPressGenericExtractor):
             if not link and self._application_only(_ROOT + alias):
                 logger.info(f"AASLD: skipping application-only programme '{title}'")
                 continue
-            st = re.search(r"T(\d{2}:\d{2})", a.get("field_event_start") or "")
+            st_time = _start_time(a.get("field_event_start"))
             webinar = bool(re.match(r"(?i)webinar\b", title)) or "liverlearning" in link
             url = _ROOT + alias
             shells.append({"title": title, "booking_url": url, "source_url": url, "start_date": start, "end_date": end,
-                           "start_time": st.group(1) if st else None, "venue_raw": (a.get("field_location") or "").strip() or None,
+                           "start_time": st_time, "venue_raw": (a.get("field_location") or "").strip() or None,
                            "category": "Webinar" if webinar else None, "kind": "webinar" if webinar else "event",
                            "register_url": link or None, "body_text": body[:600]})
         tlm = self._tlm_shell()
