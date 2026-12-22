@@ -59,3 +59,24 @@ def test_aasld_all_day_has_no_start_time():
     assert _start_time("2027-03-05T12:00:00-05:00") == "12:00"
     assert _start_time("2027-03-05") is None
     assert _start_time(None) is None
+
+
+def test_held_changes_event_filter_keeps_whole_groups():
+    from tools.held_changes import filter_conferences
+    rows = [{"conference_id": 6102, "field": "organiser_name"}, {"conference_id": 6108, "field": "organiser_name"},
+            {"conference_id": 6108, "field": "conference_name"}]
+    assert [r["conference_id"] for r in filter_conferences(rows, only=[6102])] == [6102]
+    assert len(filter_conferences(rows, skip=[6102])) == 2
+    assert filter_conferences(rows) == rows
+
+
+def test_repair_plan_clears_only_rows_whose_own_card_disagrees():
+    from tools.repair_sccm_aasld_20261222 import plan_sccm
+    base = "https://sccm.org/education-center/conference-calendar#evt-"
+    hosts = {"a": "the Florida Chapter", "b": None, "c": "the Midwest Chapter"}
+    rows = [{"id": 1, "organiser_name": "the Florida Chapter", "source_url": base + "a"},
+            {"id": 2, "organiser_name": "the New Jersey Chapter", "source_url": base + "b"},
+            {"id": 3, "organiser_name": "the New Jersey Chapter", "source_url": base + "c"},
+            {"id": 4, "organiser_name": "the New Jersey Chapter", "source_url": base + "zz"},
+            {"id": 5, "organiser_name": None, "source_url": base + "b"}]
+    assert [r["id"] for r in plan_sccm(rows, hosts)] == [2, 3]
