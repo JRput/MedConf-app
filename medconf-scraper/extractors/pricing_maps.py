@@ -50,6 +50,8 @@ def map_for(source_id, extractor=None):
     own = getattr(extractor, "PRICING_MAP", None) if extractor is not None else None
     if own is not None:
         return own
+    if getattr(extractor, "PRICING_READER_ONLY", False) is True:
+        return None                           # the reader has read this event's own fee page itself (base.py)
     try:
         sid = int(source_id)
     except (TypeError, ValueError):

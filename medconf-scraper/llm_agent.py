@@ -1610,6 +1610,8 @@ class AgentLoop:
             if (merged.get("abstract_deadline") or merged.get("abstract_deadline_note")
                     or merged.get("abstract_open") is True):
                 return
+            if getattr(getattr(self, "extractor", None), "OWN_ABSTRACT_VERDICT", False) is True:
+                return
             from datetime import date
             from extractors.abstract_classifier import classify_page_submission
             text = (self.browser.get_page_text() or "")[:250_000]
