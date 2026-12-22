@@ -67,7 +67,7 @@ def run_source(sid, rows, stop_at):
     from playwright.sync_api import sync_playwright
     import robots_gate
     from extractors import abstract_reader as R, abstract_step, discovery, http_fetch
-    out, cache = [], {}
+    out, cache, misses = [], {}, 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page()
@@ -94,7 +94,7 @@ def run_source(sid, rows, stop_at):
                 final = http_fetch._attempt.get("landed_url") or http_fetch._attempt.get("final_url") or url
                 if own or words(html) < 60:              # what the visitor sees: the page after its scripts have run
                     shown = http_fetch._fetch_via_browser(url, page, wait_s=8.0)
-                    if words(shown) > words(html):
+                    if words(shown) > (0.8 if own else 1) * words(html):
                         html, final = shown, http_fetch._attempt.get("landed_url") or url
                 got = (final, html) if html else None
             cache[url] = got
@@ -109,7 +109,10 @@ def run_source(sid, rows, stop_at):
             try:
                 if time.time() > stop_at:
                     raise TimeoutError("source time budget used up")
+                if misses >= 3:
+                    raise TimeoutError("site not answering (3 pages in a row)")
                 own = load(url, own=True) if url else None
+                misses = 0 if own else misses + 1
                 why = "" if own and own[0] != "refused" else ("robots.txt or terms" if own else "page did not load")
                 if why:
                     res, pages = R.AbstractRead(), []
@@ -124,7 +127,8 @@ def run_source(sid, rows, stop_at):
                 what, fields = abstract_step.decide({**rec["stored"], "start_date": ev["start_date"]}, res, whole)
                 rec.update(what=what, new=fields, status=res.status, line=res.line, line_url=res.url, held=res.held,
                            not_read=why or ("" if whole else "page almost empty"), pages=[p.url for p in pages],
-                           mentions=[(m.day.isoformat(), m.kind, m.subject, m.problem, m.line[:160]) for m in res.mentions if m.subject][:20])
+                           mentions=[(m.day.isoformat(), m.kind, m.subject, m.problem, m.line[:160]) for m in res.mentions
+                                     if m.subject or m.day.isoformat() == str(rec["stored"]["abstract_deadline"])][:25])
                 if leftover(rec):
                     rec["excerpt"] = excerpt(R, pages)
             except Exception as e:  # noqa: BLE001

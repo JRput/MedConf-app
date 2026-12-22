@@ -31,11 +31,11 @@ _SUBMIT = re.compile(r"\bsubmissions?\b|\bsubmit\b|\bapply\s+here\b", re.I)
 _SITE = re.compile(r"\b(?:web\s*site|further\s+(?:details|information)|more\s+(?:info(?:rmation)?|details)|find\s+out\s+more|register(?:\s+now)?|"
                    r"regist\w+|visit|here|event\s+page|congress|conference|programme|learn\s+more|read\s+more|book(?:\s+now)?)\b", re.I)
 _NEVER = re.compile(r"(?i)^(?:mailto|tel|javascript|data):|\.(?:jpe?g|png|gif|svg|webp|ics|zip|docx?|pptx?|xlsx?|mp4)(?:$|\?)|"
-                    r"/(?:login|logon|signin|sign-in|account|cart|basket|privacy|cookies?|terms)\b")
+                    r"/(?:login|LoginIDP|LoginMembers|logon|signin|sign-in|account|cart|basket|privacy|cookies?|terms)\b")
 _NOT_AN_EVENT_SITE = re.compile(
     r"(?i)(?:^|\.)(?:facebook|twitter|x|linkedin|instagram|youtube|youtu|vimeo|tiktok|whatsapp|t|bsky|threads|flickr|google|goo|apple|"
     r"microsoft|office|outlook|yahoo|addtoany|addthis|sharethis|wikipedia|booking|hotels|airbnb|tripadvisor|trainline|nationalrail|"
-    r"mailchi|list-manage|surveymonkey|issuu|zoom|doubleclick|onetrust|cookiebot|gov|nhs|spotify)\.")
+    r"mailchi|cloudflare|list-manage|surveymonkey|issuu|zoom|doubleclick|onetrust|cookiebot|gov|nhs|spotify)\.")
 _ARCHIVE = re.compile(r"(?i)\b(?:archives?|past|previous|book-?of-?abstracts|abstract-?book|proceedings|library|journals?|award[\s-]*winners?)\b")
 
 
@@ -131,6 +131,8 @@ def find_and_read(event: Dict[str, Any], html: str, url: str, fetch: Callable[[s
         fetched += 1
         got = fetch(u)
         if not got or not any(got[1:]):
+            continue
+        if any(p.url == got[0] and p.html == got[1] for p in pages):
             continue
         page = R.Page(got[0] or u, got[1], identity=R.LINKED, link_text=t, text=got[2] if len(got) > 2 else None,
                       title=t if len(got) > 2 else "")

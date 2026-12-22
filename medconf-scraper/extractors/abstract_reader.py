@@ -14,6 +14,7 @@ How a date becomes the deadline:
 Nothing proven -> status 'none', no date, no note. A blank is better than a wrong date."""
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
@@ -21,7 +22,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import evidence as _ev
 
-MAX_LEAD_DAYS = 400
+MAX_LEAD_DAYS = 345
 OWN, LINKED = "own_page", "linked"
 
 DEADLINE, OPENS, LATE, SIDE, NOTIFY, REGISTRATION, OTHER = (
@@ -71,7 +72,7 @@ class AbstractRead:
             note = "Abstract submission is open; the organiser has not published a deadline"
         elif self.status == "closed" and not self.deadline:
             note = "Abstract submission is closed"
-        if self.late_breaking:
+        if self.late_breaking and (self.deadline or self.status in ("open", "closed")):
             late = f"Late-breaking abstracts close {_say(self.late_breaking)}"
             note = f"{note}. {late}" if note else late
         return {"abstract_open": self.status == "open",
@@ -94,9 +95,11 @@ _SIDE = re.compile(r"\btrials?[\s-]+in[\s-]+progress\b|\bsymposi(?:a|um)\b|\bwor
                    r"\bpre-?courses?\b|\bspeakers?\b|\bfaculty\b|\breviewers?\b|\bexhibit|\bsponsor", re.I)
 # these name ANOTHER call even beside "abstract submission deadline"
 _SIDE_CALL = re.compile(r"\bspecial\s+interest\b|\bSIGs?\b|\bsub-?committees?\b|\bconcurrent\s+sessions?\b|\btrials?[\s-]+in[\s-]+progress\b|"
-                        r"\brandomi[sz]ed\s+controlled\s+trials?\b|\bRCTs?\b", re.I)
-_REG_DEADLINE = re.compile(r"\bregist(?:er|ration)\b[^.]{0,40}\bdeadline\b|\bmust\s+(?:be\s+)?regist", re.I)
-_EDIT = re.compile(r"\b(?:edit(?:ed)?|modif\w+|amend\w*|chang(?:e|es|ed)|correct(?:ed|ions?))\b", re.I)
+                        r"\bfor\s+(?:\w+\s+){0,2}members\b|\brandomi[sz]ed\s+controlled\s+trials?\b|\bRCTs?\b", re.I)
+_REG_DEADLINE = re.compile(r"\bregist(?:er|ration)\b[^.]{0,40}\bdeadline\b|\bmust\s+(?:be\s+)?regist|"
+                           r"\bregistered\s+(?:by|before)\b|\b(?:early|registration)\b[^.]{0,30}\brates?\b", re.I)
+_EDIT = re.compile(r"\b(?:edit(?:ed)?|modif\w+|amend\w*|chang(?:e|es|ed)|correct(?:ed|ions?))\b|\bwill\s+be\s+complete\b|"
+                   r"\bposters?\b[^.]{0,60}\bPDFs?\b", re.I)
 _NOTIFY = re.compile(r"\bnotif|\bacceptances?\b|\bdecisions?\b|\boutcomes?\b|\bresults?\b|\bwill\s+be\s+(?:informed|contacted|announced)|"
                      r"\b(?:accepted|successful)\s+(?:abstracts?|authors?|posters?|presenters?)\b|\bwithdraw|\bupload(?![^.]{0,40}\babstracts?\b)|\bslides?\b|"
                      r"\bpublish|\bpublication\b|\bembargo|\bpresenters?\b|\brevis", re.I)
@@ -196,7 +199,8 @@ def _kind_of(words: str) -> Tuple[Optional[str], bool]:
         return NOTIFY, ext
     if _SIDE_CALL.search(words):
         return SIDE, ext
-    if _SIDE.search(words) and not re.search(r"\babstract\s+(?:submission\s+)?(?:deadline|clos)", words, re.I):
+    if _SIDE.search(words) and not re.search(
+            r"\babstract\s+(?:submission\s+)?(?:deadline|clos)|\babstracts?\b[^.]{0,40}\bsubmission\s+deadline", words, re.I):
         return SIDE, ext
     subject = _SUBJECT.search(words)
     if _REG.search(words) and not subject:
@@ -242,6 +246,8 @@ def _clauses(line: str) -> List[Tuple[int, int]]:
     """Sentence spans of a line (a full stop inside a date or an abbreviation does not end one)."""
     out, a = [], 0
     for m in re.finditer(r"(?<=[a-z\d)])[.!?;]\s+(?=[A-Z(])", line):
+        if re.search(r"(?i)\b(?:mon|tues?|wed(?:nes)?|thur?s?|fri|sat(?:ur)?|sun)(?:day)?$", line[a:m.start()]):
+            continue                                                 # "Deadline: Monday. December 21, 2026"
         out.append((a, m.end()))
         a = m.end()
     out.append((a, len(line)))
@@ -284,10 +290,13 @@ def _names_event(text: str, event: Dict[str, Any], start: Optional[date]) -> boo
     full = {w.lower() for w in re.findall(r"[^\W\d_]{3,}", name)} - {"and", "the", "for", "with"}
 
     def enough(words: set) -> bool:
-        return bool(words) and len(words & have) >= max(1, round(0.75 * len(words)))
+        return bool(words) and len(words & have) >= math.ceil(0.75 * len(words))
 
     short = re.match(r"\s*([A-Z]{4,})(?:\s+20\d\d)?\s*[:\-–]", name)                   # "VITALS 2027: Vascular Innovations ..."
-    if not (enough(want) and (len(want) > 2 or enough(full))) and not (short and short.group(1) in text):
+    # a name that is little more than an acronym ("EMTA conference 2027") is also met as "EMTA 2027"
+    acronym = re.search(r"\b([A-Z]{3,})\b", name)
+    short_form = bool(acronym and start and len(want) <= 1 and re.search(rf"\b{acronym.group(1)}\W{{0,3}}(?:20)?{start.year % 100}\b", text))
+    if not (enough(want) and (len(want) > 2 or enough(full))) and not short_form and not (short and short.group(1) in text):
         return False
     years = {int(y) for y in _YEAR.findall(text)}
     return not years or not start or bool(years & {start.year, start.year - 1})
@@ -359,6 +368,18 @@ def _other_edition(page: Page, start: Optional[date]) -> bool:
                                                    for d in [date(y, mo, dd)])
 
 
+def _all_lines(page: Page) -> List[str]:
+    text = _ev.text_from_html(page.html) if page.html else page.text or ""
+    return [ln.strip() for ln in text.split("\n") if ln.strip()]
+
+
+def _titled_otherwise(page: Page, event: Dict[str, Any]) -> bool:
+    """For a very short name: the page's title carries two or more telling words the event's name lacks
+    (TCT 2027 / "TCT Plus LATAM Valves 2027")."""
+    want = _name_words(str(event.get("conference_name") or ""))
+    return len(want) <= 1 and bool(want & _name_words(_page_lines(page)[2])) and len(_name_words(_page_lines(page)[2]) - want) >= 2
+
+
 def _belongs(pages: Sequence[Page], event: Dict[str, Any], start: Optional[date]) -> List[Tuple[Page, Optional[set]]]:
     """(page, None = all of it | the lines about this event). A page that is not this event's gives no lines.
     This event's: its own page, pages under that address, an event's own web site, a page whose title names the event, and
@@ -382,7 +403,9 @@ def _belongs(pages: Sequence[Page], event: Dict[str, Any], start: Optional[date]
             whole = own_site or under or _names_event(_page_lines(p)[2], event, start)
         else:
             if not good_hosts.get(h):
-                good_hosts[h] = _names_event(_ev.text_from_html(p.html) if p.html else p.text or "", event, start) and (
+                # another organiser's site: one of its lines names the event, and its title is not another event's
+                good_hosts[h] = any(_names_event(ln, event, start) for ln in [_page_lines(p)[2], *_all_lines(p)] if len(ln) <= 250) \
+                    and not _titled_otherwise(p, event) and (
                     not start or str(start.year) in (p.html or p.text or ""))
             whole = good_hosts[h] or (start is not None and any((y, mo, d) == (start.year, start.month, start.day) for ln in
                                                                 _page_lines(p)[0] for y, mo, d, *_ in _scan(ln)))
@@ -436,6 +459,8 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
               only: Optional[set] = None) -> List[DateMention]:
     lines, heads, title = _page_lines(page)
     page_subject = bool(_SUBJECT.search(title)) or bool(re.search(r"abstract|call-for-(?:papers|posters)", page.url.split("?")[0], re.I))
+    # a page about the late-breaking call only
+    page_late = bool(_LATE.search(title) or _LATE.search(re.sub(r"[-_]", " ", _path(page.url).split("/")[-1])))
     out: List[DateMention] = []
     heading = topic = ""
     for i, line in enumerate(lines):
@@ -477,14 +502,19 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
                 y, mo, d = one
                 nxt = spans[n + 1][0] if n + 1 < len(spans) else len(clause)
                 before, after = clause[prev_end:s], clause[e:nxt]
+                if n:
+                    before = re.sub(r"(?i)^\W*deadlines?\b", " ", before)      # "(submitted by the November 10 deadline): Thursday, February 4"
                 rng = n > 0 and bool(_CONNECT.match(before)) and prev_kind in (DEADLINE, OPENS, LATE, None)
                 kind, ext = _kind_of(before)
+                late_start = False
+                if kind == OTHER and _LATE.search(before) and len(got) > 1:
+                    kind = LATE                                                                # "LBA submission is open from 1-12 February"
                 if rng and prev_kind != REGISTRATION:
                     kind = LATE if (prev_kind == LATE or _LATE.search(label + section)) else DEADLINE
                 elif kind is None and n + 1 < len(spans) and _CONNECT.match(after):
-                    kind = LATE if _LATE.search(" ".join((before, label))) else OPENS          # start of a range
-                elif kind == LATE and n + 1 < len(spans) and _CONNECT.match(after):
-                    kind = OTHER                                                               # a late-breaking window: its end counts
+                    kind = LATE if _LATE.search(" ".join((before, label, section, topic))) else OPENS     # start of a range
+                if kind == LATE and n + 1 < len(spans) and _CONNECT.match(after):
+                    late_start = True                                                          # a late-breaking window: its end counts
                 if kind is None:
                     kind, ext2 = _kind_of(after)
                     ext = ext or ext2
@@ -500,6 +530,8 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
                 kind = kind or OTHER
                 # a side call / registration heading over a bare "Deadline" line decides what the deadline is for
                 near = " ".join((clause, label))
+                if kind == DEADLINE and page_late and not re.search(r"\b(?:regular|general|first|main)\b", near, re.I):
+                    kind = LATE
                 if kind == DEADLINE and topic and not _SUBJECT.search(near):
                     kind = SIDE if _SIDE_CALL.search(topic) else LATE
                 if kind == DEADLINE and label and (_SIDE_CALL.search(label) or _LATE.search(label)):
@@ -517,7 +549,8 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
                     day = None
                 if day:
                     words = " ".join(x for x in (label, clause) if x)
-                    out.append(DateMention(day, kind, " | ".join(x for x in (label, line) if x)[:300], page.url, ext, subject,
+                    shown = line if len(line) <= 260 else line[max(0, a + s - 160):a + e + 100].strip()
+                    out.append(DateMention(day, OTHER if late_start else kind, " | ".join(x for x in (label[-160:], shown) if x), page.url, ext, subject,
                                            not y, _problem(day, words, clause[:s], event, start, not y)))
                 prev_end, prev_kind, prev_ext = e, kind, ext
     return out
@@ -583,6 +616,8 @@ def read_abstracts(event: Dict[str, Any], pages: Sequence[Page], today: Optional
             r"\babstract\s+(?:submissions?\s+)?(?:deadline|clos)|\bdeadline\s+(?:for|to)\s+(?:\w+\s+){0,3}(?:abstract|submi)|"
             r"\babstracts?\b[^.]{0,80}\b(?:by|until|deadline|close)", m.line, re.I)}
         days = sorted(strict) if len(strict) == 1 else days
+    if days and not start:
+        res.held, days = "the event has no start date", []
     if len(days) == 1:
         res.deadline = days[0]
         best = next(m for m in mains if m.day == days[0])
