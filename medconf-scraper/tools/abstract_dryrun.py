@@ -75,6 +75,26 @@ def run_source(sid, rows, stop_at):
         def words(html):
             return len(R._ev.text_from_html(R._ev.main_html(html)).split()) if html else 0
 
+        def shown_page(url):
+            """The page as a visitor sees it: opened in the browser until its text stops growing (esmo.org fills in its
+            dates a second or two after loading). (final url, html) or None."""
+            ctx = browser.new_context(user_agent=http_fetch.DEFAULT_USER_AGENT)
+            try:
+                tab = ctx.new_page()
+                tab.goto(url, wait_until="load", timeout=30000)
+                html, n = "", -1
+                for _ in range(9):
+                    tab.wait_for_timeout(1000)
+                    html = tab.content()
+                    if words(html) == n and n >= 60 and _ >= 2:
+                        break
+                    n = words(html)
+                return None if http_fetch.looks_like_challenge(html) else (tab.url, html)
+            except Exception:  # noqa: BLE001
+                return None
+            finally:
+                ctx.close()
+
         def load(url, own=False):
             url = url.split("#")[0]
             if url in cache:
@@ -92,10 +112,10 @@ def run_source(sid, rows, stop_at):
             else:
                 html = http_fetch.fetch_html(url, browser=page, timeout=20.0)
                 final = http_fetch._attempt.get("landed_url") or http_fetch._attempt.get("final_url") or url
-                if own or words(html) < 60:              # what the visitor sees: the page after its scripts have run
-                    shown = http_fetch._fetch_via_browser(url, page, wait_s=8.0)
-                    if words(shown) > (0.8 if own else 1) * words(html):
-                        html, final = shown, http_fetch._attempt.get("landed_url") or url
+                if own or words(html) < 200:              # what the visitor sees: the page after its scripts have run
+                    shown = shown_page(url)
+                    if shown and words(shown[1]) > (0.8 if own else 1) * words(html):
+                        final, html = shown
                 got = (final, html) if html else None
             cache[url] = got
             return got

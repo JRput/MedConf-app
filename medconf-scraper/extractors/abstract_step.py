@@ -46,6 +46,22 @@ _OTHER_CALL = re.compile(r"(?i)\blate[\s-]*break|\binnovation|\bcases?\b|\bfacul
 _NOT_A_CALL = re.compile(r"(?i)\bsubmit\s+(?:an?\s+)?(?:event|job|vacancy|news|enquiry|question|feedback|review)|\bevents\s+submit\b")
 
 
+def own_section(html: str, url: str) -> str:
+    """An address ending in #name points at one part of a page shared by many events (basl.org.uk): that part's HTML.
+    The whole page when there is no such part, or it is only an anchor."""
+    name = urlsplit(url or "").fragment
+    m = re.search(rf"(?is)<(\w+)\b[^>]*\bid\s*=\s*[\"']{re.escape(name)}[\"'][^>]*>", html or "") if name else None
+    if not m:
+        return html
+    depth = 1
+    for t in re.finditer(rf"(?is)<(/?){m.group(1)}\b[^>]*>", html[m.end():]):
+        depth += -1 if t.group(1) else 1
+        if depth == 0:
+            part = html[m.start():m.end() + t.end()]
+            return part if len(R._ev.text_from_html(part).split()) >= 20 else html
+    return html
+
+
 def _links(html: str, base: str) -> List[Tuple[str, str]]:
     out, seen = [], set()
     for href, inner in _ANCHOR.findall(html or ""):
@@ -97,7 +113,7 @@ def _score(url: str, text: str, event: Dict[str, Any], start: Optional[date], ba
 def find_and_read(event: Dict[str, Any], html: str, url: str, fetch: Callable[[str], Optional[Tuple[str, ...]]],
                   today: Optional[date] = None, max_fetches: int = MAX_FETCHES) -> Tuple[R.AbstractRead, List[R.Page]]:
     start = R._ev._as_date(event.get("start_date"))
-    pages = [R.Page(url, html)]
+    pages = [R.Page(url, own_section(html, str(event.get("source_url") or "")))]
     queue: List[Tuple[int, int, int, str, str]] = []                 # (-score, order, depth, url, link text)
     seen = {url.split("#")[0].rstrip("/")}
     outside_sites: set = set()
@@ -163,8 +179,12 @@ def decide(stored: Dict[str, Any], res: R.AbstractRead, whole_read: bool, today:
     if old_day and not res.deadline:
         if res.held and any(m.day == old_day and m.kind == R.DEADLINE and m.subject and not m.problem for m in res.mentions):
             return "kept_conflict", old
+        if any(m.day == old_day and m.kind == R.DEADLINE and not m.problem for m in res.mentions):
+            return "kept_unproven", old                              # a "Deadline: <that day>" that does not say of what
         elsewhere = [m for m in res.mentions if m.day == old_day and (m.kind not in (R.DEADLINE, R.OTHER) or m.problem)]
         if elsewhere or (start_day and old_day >= start_day) or res.status == "not_open_yet":
+            if res.late_breaking == old_day and not new["abstract_deadline_note"]:
+                new["abstract_deadline_note"] = f"Late-breaking abstracts close {R._say(old_day)}"
             return "removed", new
         return ("kept_past", {**old, "abstract_open": False}) if old_day < today else ("kept_unproven", old)
     if res.deadline and not old_day:

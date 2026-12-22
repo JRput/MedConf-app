@@ -100,7 +100,7 @@ _REG_DEADLINE = re.compile(r"\bregist(?:er|ration)\b[^.]{0,40}\bdeadline\b|\bmus
                            r"\bregistered\s+(?:by|before)\b|\b(?:early|registration)\b[^.]{0,30}\brates?\b", re.I)
 _EDIT = re.compile(r"\b(?:edit(?:ed)?|modif\w+|amend\w*|chang(?:e|es|ed)|correct(?:ed|ions?))\b|\bwill\s+be\s+complete\b|"
                    r"\bposters?\b[^.]{0,60}\bPDFs?\b", re.I)
-_NOTIFY = re.compile(r"\bnotif|\bacceptances?\b|\bdecisions?\b|\boutcomes?\b|\bresults?\b|\bwill\s+be\s+(?:informed|contacted|announced)|"
+_NOTIFY = re.compile(r"\bwill\s+be\s+available\b|\bembargo|\bnotif|\bacceptances?\b|\bdecisions?\b|\boutcomes?\b|\bresults?\b|\bwill\s+be\s+(?:informed|contacted|announced)|"
                      r"\b(?:accepted|successful)\s+(?:abstracts?|authors?|posters?|presenters?)\b|\bwithdraw|\bupload(?![^.]{0,40}\babstracts?\b)|\bslides?\b|"
                      r"\bpublish|\bpublication\b|\bembargo|\bpresenters?\b|\brevis", re.I)
 _REG = re.compile(r"\bregist(?:er|ration)\b|\bearly[\s-]*bird\b|\bbook(?:ing)?s?\b|\bhotels?\b|\bhousing\b|\baccommodation\b|"
@@ -197,6 +197,7 @@ def _kind_of(words: str) -> Tuple[Optional[str], bool]:
     if _NOTIFY.search(words) and not re.search(r"\bsubmission\s+(?:deadline|clos)|\bdeadline\s+(?:for|to)\s+submi|"
                                                r"\babstract\s+(?:submission\s+)?deadline", words, re.I):
         return NOTIFY, ext
+    words = re.sub(r"(?i)\babstracts?\s+and\s+(?:session|symposi\w+|workshop)\s+(?=submission)", "abstract ", words)   # one call for both
     if _SIDE_CALL.search(words):
         return SIDE, ext
     if _SIDE.search(words) and not re.search(
@@ -629,6 +630,10 @@ def read_abstracts(event: Dict[str, Any], pages: Sequence[Page], today: Optional
         if bad:
             res.held = f"{bad[0].day.isoformat()}: {bad[0].problem}"
     said, line, url = _said(mine, str(event.get("conference_name") or ""))
+    if said == "closed" and res.deadline and res.deadline > today:
+        # "submission is now closed" and a date still to come: that date is some other deadline (travel grants, awards)
+        res.held = f"{res.deadline.isoformat()}: the page says submission is closed"
+        res.deadline, res.line, res.url, res.extended = None, "", "", False
     opened = [m for m in res.mentions if m.kind == OPENS and m.day <= today]
     if said == "later" and opened and not any(m.kind == OPENS and m.day > today and not m.problem for m in res.mentions):
         said = ""                                                    # "opens on 1 December", and that day has passed

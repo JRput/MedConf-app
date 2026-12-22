@@ -8,6 +8,8 @@ import pytest
 from tools.abstract_key_test import DIR, _reader, score
 
 R = _reader()
+from tools.abstract_key_test import _module
+S = _module("abstract_step")
 TODAY = date(2026, 12, 22)
 EVENT = {"conference_name": "Cardiology Congress 2027", "start_date": "2027-06-10", "end_date": "2027-06-12"}
 
@@ -121,3 +123,30 @@ def test_blind_test_findings():
     own = R.Page("https://x.org/cardiology-congress-2027", text="Welcome", title="Cardiology Congress 2027")
     old = R.Page("https://x.org/cardiology-congress/2025/dates", text="Abstract submission deadline: 13 May", title="Cardiology Congress 2025")
     assert R.read_abstracts(EVENT, [own, old], TODAY).status == "none"
+
+
+def test_own_section_of_a_shared_page():
+    html = ("<h3>HCC-UK</h3><div id='eventContent1'><p>" + "word " * 30 + "</p><div>inner</div></div>"
+            "<div id='eventContent2'><p>Abstract deadline 21 December 2026 " + "x " * 30 + "</p></div>")
+    part = S.own_section(html, "https://a.org/list#eventContent1")
+    assert "inner" in part and "21 December" not in part
+    assert S.own_section(html, "https://a.org/list#nothing") == html
+
+
+def test_release_date_and_closed_call_are_not_deadlines():
+    ev = {"conference_name": "Alpha Beta Congress 2027", "start_date": "2027-04-09"}
+    p = R.Page("https://ab.org/", "<title>Alpha Beta Congress 2027</title><h1>Abstracts</h1><p>The full text of this abstract will be "
+               "available on Jan 19, 2027.</p>")
+    assert R.read_abstracts(ev, [p], TODAY).deadline is None
+    p = R.Page("https://ab.org/", "<title>Alpha Beta Congress 2027</title><h1>Abstracts</h1><p>Abstract submissions for Alpha Beta Congress 2027 "
+               "are now closed.</p><h2>Abstract travel grants</h2><p>Deadline</p><p>10 February 2027</p>")
+    r = R.read_abstracts(ev, [p], TODAY)
+    assert r.deadline is None
+
+
+def test_plain_deadline_label_never_removes_a_stored_date():
+    ev = {"conference_name": "Prize Day 2027", "start_date": "2027-05-28"}
+    p = R.Page("https://x.org/e/prize", "<title>Prize Day 2027</title><h1>Prize Day 2027</h1><h3>Medal</h3><p>Deadline: Friday 2nd April 2027</p>")
+    what, new = S.decide({"abstract_open": True, "abstract_deadline": "2027-04-02", "abstract_deadline_note": None, "start_date": "2027-05-28"},
+                         R.read_abstracts(ev, [p], TODAY), True, TODAY)
+    assert what == "kept_unproven" and new["abstract_deadline"] == "2027-04-02"
