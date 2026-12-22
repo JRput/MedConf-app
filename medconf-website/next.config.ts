@@ -10,6 +10,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // LinkedIn sign-in is live since 2026-12-22 (lib/auth/oauth.ts). To hide the button, set the variable to "off" in Vercel
+  // and push a new build.
+  env: {
+    NEXT_PUBLIC_AUTH_LINKEDIN: process.env.NEXT_PUBLIC_AUTH_LINKEDIN ?? "on",
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
