@@ -1,6 +1,8 @@
 """Haiku pricing step (extractors/haiku_pricing.py): cost stop, Haiku calls (fake client), save gate (with the live fee
 rules and data contract), candidate picking (fake database). No network, no real Haiku."""
 import json
+import os
+import re
 from datetime import date
 from types import SimpleNamespace as NS
 
@@ -649,3 +651,11 @@ def test_ers_and_no_price_decisions_never_go_to_haiku():
     assert 4314 not in ids and 3617 not in ids and 3 in ids
     assert skipped[4314] == skipped[3617] == "haiku_skip"
     assert not {c["id"] for c in hp.select_candidates(sb, today=date(2026, 12, 20), ids=[4314, 3617])}
+
+
+def test_every_restricted_source_is_kept_from_haiku():
+    """Sites on the owner's "Not allowed" list never go to Haiku, which browses as an AI reader."""
+    ts = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "medconf-website", "src", "lib", "admin",
+                      "restricted-sources.ts")
+    listed = {int(n) for n in re.findall(r"sourceId: (\d+)", open(ts, encoding="utf-8").read())}
+    assert listed and listed <= hp.HAIKU_SKIP_SOURCES

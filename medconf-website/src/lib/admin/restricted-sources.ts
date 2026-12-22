@@ -20,6 +20,11 @@ export interface RestrictedSource {
   reason: string
   /** What the directory does about it. */
   action: string
+  /**
+   * Events that carry the "not scrapable" icon for admins: 'all' of the source's events, or only these ids.
+   * Leave out when nothing is missing from the events (the details come from another site that allows us).
+   */
+  marks?: 'all' | readonly number[]
   /** ISO date the rule was last read. */
   checkedOn: string
 }
@@ -46,12 +51,12 @@ export const RESTRICTED_SOURCES: readonly RestrictedSource[] = [
   {
     sourceId: 105, name: 'AUA (American Urological Association)', site: 'auanet.org', scope: 'whole', rule: 'terms',
     reason: 'The page says AUA content may not be used with bots or AI tools.',
-    action: 'Pause agreed on 22 December 2026.', checkedOn: '2026-12-22',
+    action: 'Paused since 22 December 2026. Events already listed stay until their date passes.', marks: 'all', checkedOn: '2026-12-22',
   },
   {
     sourceId: 90, name: 'DDW (Digestive Disease Week)', site: 'ddw.org', scope: 'whole', rule: 'robots',
     reason: 'The site tells automated readers to stay out.',
-    action: 'Pause agreed on 22 December 2026.', checkedOn: '2026-12-22',
+    action: 'Paused since 22 December 2026. Events already listed stay until their date passes.', marks: 'all', checkedOn: '2026-12-22',
   },
   {
     sourceId: 140, name: 'AAN (American Academy of Neurology)', site: 'aan.com', scope: 'whole', rule: 'both',
@@ -80,13 +85,14 @@ export const RESTRICTED_SOURCES: readonly RestrictedSource[] = [
   },
   {
     sourceId: 60, name: 'ERS (European Respiratory Society)', site: 'channel.ersnet.org', scope: 'part', rule: 'robots',
-    reason: 'Six academy and virtual school events keep their prices on pages the robots file asks automated readers not to open.',
-    action: 'Those six show no price and link to ERS. Everything else is read.', checkedOn: '2026-12-22',
+    reason: 'Six academy and virtual school events keep their prices on pages the robots file asks automated readers not to open. AI crawlers are asked to stay off the whole site.',
+    action: 'Those six show no price and link to ERS. Everything else is read by the ordinary scraper, never by Haiku.',
+    marks: [3617, 2669, 4230, 4231, 4638, 5994], checkedOn: '2026-12-22',
   },
   {
     sourceId: 169, name: 'Diabetes UK Professional Conference', site: 'dukpc.diabetes.org.uk', scope: 'part', rule: 'terms',
     reason: 'The conference site is run by Haymarket, whose terms ban scraping, bots and AI use without written consent.',
-    action: 'The conference site is never opened, so there are no prices. Dates and city come from the main Diabetes UK site.', checkedOn: '2026-12-02',
+    action: 'The conference site is never opened, so there are no prices. Dates and city come from the main Diabetes UK site.', marks: 'all', checkedOn: '2026-12-02',
   },
   {
     sourceId: 165, name: 'EHA Congress', site: 'congress.ehaweb.org', scope: 'part', rule: 'robots',
@@ -101,12 +107,12 @@ export const RESTRICTED_SOURCES: readonly RestrictedSource[] = [
   {
     sourceId: 157, name: 'IMCAS', site: 'imcas.com', scope: 'part', rule: 'robots',
     reason: 'The robots file does not allow the registration pages.',
-    action: 'Events are listed without prices.', checkedOn: '2026-11-09',
+    action: 'Events are listed without prices.', marks: 'all', checkedOn: '2026-11-09',
   },
   {
     sourceId: 150, name: 'BSPED Annual Meeting', site: 'bsped.org.uk', scope: 'part', rule: 'robots',
     reason: 'Registration is on a separate booking site whose robots file shuts out all automated readers.',
-    action: 'The meeting is listed without prices or venue.', checkedOn: '2026-11-09',
+    action: 'The meeting is listed without prices or venue.', marks: 'all', checkedOn: '2026-11-09',
   },
   {
     sourceId: null, name: 'ABCD (Association of British Clinical Diabetologists)', site: 'abcd.care', scope: 'check', rule: 'robots',
@@ -147,4 +153,14 @@ export function restrictionStatus(entry: RestrictedSource, rows: readonly Source
   if (!row) return { label: 'Status not loaded', tone: 'neutral' }
   if (!row.isActive) return { label: 'Switched off', tone: 'neutral' }
   return entry.scope === 'whole' ? { label: 'Still switched on', tone: 'warning' } : { label: 'Partly read', tone: 'success' }
+}
+
+/** The entry behind an event's "not scrapable" icon, or null when the event is read normally. */
+export function restrictionForEvent(sourceId: number | null | undefined, conferenceId: number): RestrictedSource | null {
+  if (sourceId == null) return null
+  return (
+    RESTRICTED_SOURCES.find(
+      (e) => e.sourceId === sourceId && (e.marks === 'all' || (Array.isArray(e.marks) && e.marks.includes(conferenceId)))
+    ) ?? null
+  )
 }

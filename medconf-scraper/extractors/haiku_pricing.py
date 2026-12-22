@@ -58,7 +58,10 @@ NO_PRICE_SOURCES = frozenset({61, 171, 39, 56, 85, 64, 12, 18})
 # Never sent to Haiku, even when flagged (Haiku browses with Anthropic's web fetch, an AI crawler):
 # ERS (60): both ERS hosts' robots.txt disallow AI crawlers (ClaudeBot), and channel.ersnet.org disallows every
 # address with a "?" (flag review thread, 22 Dec 2026). The site's robots rules are respected.
-HAIKU_SKIP_SOURCES = frozenset({60})
+# The rest: sites whose terms or robots.txt do not allow automated readers, wholly or on the pages that hold the prices
+# (DDW, AUA, AAN, AAD, CNS, BSPED, IMCAS, ESGE, EHA, Diabetes UK). Keep in step with the owner's list in
+# medconf-website/src/lib/admin/restricted-sources.ts (a test compares them).
+HAIKU_SKIP_SOURCES = frozenset({60, 90, 105, 140, 141, 142, 150, 157, 162, 165, 169})
 # Events Rai decided show no price and link to the organiser (ERS academy / virtual school, 22 Dec 2026)
 HAIKU_SKIP_EVENTS = frozenset({3617, 2669, 4230, 4231, 4638, 5994})
 FAILING_NIGHTS = 3

@@ -40,7 +40,10 @@ export default function SourceHealthPage() {
 
 function Sources() {
   const { rows, loading, error, refresh } = useSourceHealth(true)
-  const [tab, setTab] = useState<'health' | 'restricted'>('health')
+  const [tab, setTab] = useState<'health' | 'restricted'>(() =>
+    // Client-only (this mounts after the admin check). "#not-allowed" is the link behind the icon on event rows.
+    typeof window !== 'undefined' && window.location.hash === '#not-allowed' ? 'restricted' : 'health'
+  )
 
   return (
     <AccountContainer>

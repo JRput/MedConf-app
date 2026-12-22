@@ -69,6 +69,17 @@ describe('flag controls are admin-only', () => {
     expect(renderToStaticMarkup(<EventRow event={EVENT} />)).toContain('aria-label="Flag: Test Congress"')
   })
 
+  it('not-scrapable icon: admins only, only on affected events', () => {
+    const aua = { ...EVENT, sourceId: 105 } as DirectoryEvent
+    expect(renderToStaticMarkup(<EventRow event={aua} />)).toContain('aria-label="Not scrapable:')
+    expect(renderToStaticMarkup(<EventRow event={{ ...EVENT, sourceId: 60 } as DirectoryEvent} />)).not.toContain('scrapable')
+    expect(renderToStaticMarkup(<EventRow event={{ ...EVENT, id: 3617, sourceId: 60 } as DirectoryEvent} />)).toContain('Partly not scrapable:')
+    for (const v of [false, null]) {
+      h.store = { isAdmin: v, flaggedEvents: new Set(), flaggedSocieties: new Set() }
+      expect(renderToStaticMarkup(<EventRow event={aua} />)).not.toContain('scrapable')
+    }
+  })
+
   it('society icon for admins, never on the Community group', () => {
     expect(renderToStaticMarkup(<FlagIcon kind="society" society="RCEM" name="Royal College of Emergency Medicine" />)).toContain(
       'Flag: whole society Royal College of Emergency Medicine'

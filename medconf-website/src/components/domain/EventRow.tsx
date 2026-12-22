@@ -19,6 +19,7 @@ import { SocietyChip } from './SocietyChip'
 import { EventStatus } from './EventStatus'
 import { SaveToggle } from './SaveToggle'
 import { FlagIcon } from '@/components/admin/FlagIcon'
+import { NotScrapableIcon } from '@/components/admin/NotScrapableIcon'
 import { EarlyBirdLabel } from './EarlyBirdLabel'
 import { HeadlineLine } from './HeadlineLine'
 import { MayBeCancelledTag } from './MayBeCancelledTag'
@@ -395,6 +396,7 @@ export function EventRow({
       <div className="flex w-32 shrink-0 flex-col items-end gap-1">
         <div className={cn('-mt-1 -mr-1 flex items-center', expand && 'gap-3')}>
           {/* Admin-only (renders nothing for everyone else) */}
+          <NotScrapableIcon sourceId={event.sourceId} conferenceId={event.id} />
           <FlagIcon kind="event" conferenceId={event.id} name={event.name} />
           <SaveToggle saved={saved} onToggle={onToggleSave} label={event.name} />
           {expand && (
