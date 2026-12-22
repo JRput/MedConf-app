@@ -605,6 +605,8 @@ def _remediate_source(source_id: int, only_ids: Optional[Iterable[int]] = None) 
     # Detect gaps
     gaps_per_row = detect_gaps_for_rows(conferences, pricing_by_conf)
     gaps_per_row = order_gap_rows(gaps_per_row)
+    if _database()._abstracts_reserved(None, {"source_id": source.get("id")}):      # abstract_nightly.py is their only reader
+        gaps_per_row = [(r, gs) for r, gs in ((r, [g for g in gs if g != "abstract_status"]) for r, gs in gaps_per_row) if gs]
     try:   # pricing fix (Dec 2026): the nightly scrape's pricing step owns this source's prices
         import pricing_switch
         from extractors import EXTRACTOR_REGISTRY

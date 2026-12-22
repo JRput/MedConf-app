@@ -243,6 +243,7 @@ def test_on_description_is_never_attempted(monkeypatch):
 
 
 def test_on_abstract_value_is_trimmed_to_null_or_flagged_columns(monkeypatch, caplog):
+    monkeypatch.setattr("database._abstracts_reserved", lambda *a, **k: False)       # a community entry
     value = {"abstract_open": True, "abstract_deadline": "2027-01-31", "abstract_deadline_note": "Deadline 31 Jan"}
     db = _DB()
     with caplog.at_level(logging.INFO):

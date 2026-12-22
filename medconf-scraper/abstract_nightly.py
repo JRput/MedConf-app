@@ -1,8 +1,16 @@
-"""DRY RUN of the abstract reader on every live conference and workshop. Reads the database with GET requests only, reads the
-organiser pages, writes a results file. There is no save step in this tool.
+"""The nightly abstract step: THE reader and writer of abstract status / deadline / note for every live conference and
+workshop (courses have none; community entries keep what the contributor typed).
 
-  python -m tools.abstract_dryrun --shard 0/8 --out out/shard0.jsonl      # one part of the sources
-  python -m tools.abstract_dryrun --merge out --out reports/abstracts/x   # one list of every change + summary
+  read      opens the organiser pages of tonight's events (each event weekly; daily when new or near its deadline), labels
+            every date on them (extractors/abstract_reader.py) and decides (extractors/abstract_step.py). Saves nothing.
+  save      a new, changed or removed deadline is saved only when Claude Haiku reads the same from the same text
+            (haiku_agrees); anything else stays as stored and is listed as held. Too many dates of one source changing in
+            one night = none of them is saved (the brake) and the job goes red. Old values are copied to data_quarantine.
+  approved  saves a reviewed list (abstract_approved.json) once: rows that no longer hold the listed old values are skipped.
+
+  python abstract_nightly.py read --shard 0/4 --out parts/0.jsonl     # add --all for every event, --sources 60,86 for some
+  python abstract_nightly.py save --parts parts [--dry-run]
+  python abstract_nightly.py approved abstract_approved.json [--dry-run]
 """
 import argparse
 import glob
@@ -13,15 +21,16 @@ import re
 import sys
 import time
 from collections import Counter, defaultdict
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from datetime import date
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
 COLS = ("id,source_id,conference_name,start_date,end_date,event_type,source_url,booking_url,organiser_url,abstract_open,abstract_deadline,"
-        "abstract_deadline_note")
+        "abstract_deadline_note,created_at")
 SKIP_SOURCES = {90, 105, 1000}          # AUA and DDW refuse automated readers (paused 22 Dec 2026); community entries are not scraped
 SECONDS_PER_EVENT = 90
+DATE_CHANGES = ("added", "changed", "removed")                 # need Haiku's agreement
+QUIET_CHANGES = ("note", "note_removed", "kept_past")          # no date moves
+HAIKU_STOP_USD = 0.50
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 
 
@@ -58,7 +67,17 @@ def load_events():
     return by
 
 
-FORBIDDEN = {"dukpc.diabetes.org.uk"}    # diabetes_uk.py FORBIDDEN_HOSTS: its terms bar automated reading
+def due(ev, today):
+    """Is this event read tonight? Everything once a week; nightly while it is new, within two weeks before (three days after)
+    its deadline, or waiting for submission to open."""
+    def days(v):
+        try:
+            return (date.fromisoformat(str(v)[:10]) - today).days
+        except ValueError:
+            return None
+    made, left = days(ev.get("created_at")), days(ev.get("abstract_deadline"))
+    return (ev["id"] % 7 == today.toordinal() % 7 or (made is not None and made >= -3) or (left is not None and -3 <= left <= 14)
+            or str(ev.get("abstract_deadline_note") or "").startswith("Abstract submission opens"))
 
 
 def run_source(sid, rows, stop_at):
@@ -66,7 +85,8 @@ def run_source(sid, rows, stop_at):
     logging.disable(logging.CRITICAL)
     from playwright.sync_api import sync_playwright
     import robots_gate
-    from extractors import abstract_reader as R, abstract_step, discovery, http_fetch
+    from extractors import EXTRACTOR_REGISTRY, abstract_reader as R, abstract_step, discovery, http_fetch
+    forbidden = getattr(EXTRACTOR_REGISTRY.get(sid), "FORBIDDEN_HOSTS", ())      # hosts whose terms bar automated reading
     out, cache, misses = [], {}, 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -100,7 +120,7 @@ def run_source(sid, rows, stop_at):
             if url in cache:
                 return cache[url]
             host = R._host(url)
-            if any(host == h or host.endswith("." + h) for h in FORBIDDEN) or not robots_gate.allowed(url):
+            if any(host == h or host.endswith("." + h) for h in forbidden) or not robots_gate.allowed(url):
                 cache[url] = ("refused",)
                 return cache[url]
             robots_gate.pace(url)
@@ -149,7 +169,7 @@ def run_source(sid, rows, stop_at):
                            not_read=why or ("" if whole else "page almost empty"), pages=[p.url for p in pages],
                            mentions=[(m.day.isoformat(), m.kind, m.subject, m.problem, m.line[:160]) for m in res.mentions
                                      if m.subject or m.day.isoformat() == str(rec["stored"]["abstract_deadline"])][:25])
-                if leftover(rec):
+                if rec["what"] in DATE_CHANGES:
                     rec["excerpt"] = excerpt(R, pages)
             except Exception as e:  # noqa: BLE001
                 rec.update(what="kept_unread", new=rec["stored"], not_read=f"{type(e).__name__}: {str(e)[:120]}", pages=[])
@@ -159,16 +179,8 @@ def run_source(sid, rows, stop_at):
     return sid, out
 
 
-def leftover(rec):
-    """Events the reader could not settle: a conflict or an untrusted date, a stored date it cannot find, or abstract dates
-    on the page without a result. These, and only these, go to the Haiku test."""
-    return bool(rec.get("held")) or rec["what"] in ("added", "changed", "removed", "kept_conflict", "kept_past", "kept_unproven") \
-        or (rec["status"] in ("none", "open") and not rec["new"].get("abstract_deadline")
-            and (rec["status"] == "open" or any(m[1] in ("deadline", "other", "notification") for m in rec["mentions"])))
-
-
 def excerpt(R, pages, limit=9000):
-    """The lines around abstract words and dates of the pages read (what Haiku would see)."""
+    """The lines around abstract words and dates of the pages read (what Haiku sees)."""
     parts = []
     for p in pages:
         lines, _h, title = R._page_lines(p)
@@ -182,46 +194,14 @@ def excerpt(R, pages, limit=9000):
     return "\n\n".join(parts)[:limit]
 
 
-def merge(folder, out):
-    recs = [json.loads(ln) for f in sorted(glob.glob(os.path.join(folder, "**", "*.jsonl"), recursive=True)) for ln in open(f)]
-    recs.sort(key=lambda r: (r["source_id"], r["id"]))
-    os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "results.jsonl"), "w") as fh:
-        fh.writelines(json.dumps(r) + "\n" for r in recs)
-    n = Counter(r["what"] for r in recs)
-    md = [f"# Abstract reader dry run\n\n{len(recs)} events, nothing saved.\n", "| result | events |", "|---|---|"]
-    md += [f"| {k} | {v} |" for k, v in n.most_common()]
-    md.append(f"\nLeft for Haiku: {sum('excerpt' in r for r in recs)}\n\nNot read: " + ", ".join(
-        f"{k} {v}" for k, v in Counter(str(r["source_id"]) for r in recs if r["what"] == "kept_unread").most_common()))
-    for k in ("changed", "removed", "added", "kept_unproven", "kept_conflict", "kept_past", "note", "note_removed"):
-        md.append(f"\n## {k}\n")
-        for r in recs:
-            if r["what"] == k:
-                o, w = r["stored"], r["new"]
-                md.append(f"- {r['id']} {r['society']} | {r['conference_name']} | starts {r['start_date']}\n"
-                          f"  - now: {o['abstract_deadline']} open={o['abstract_open']} note={o['abstract_deadline_note']!r}\n"
-                          f"  - new: {w['abstract_deadline']} open={w['abstract_open']} note={w['abstract_deadline_note']!r}\n"
-                          f"  - line: {r.get('line')!r} {r.get('held') or ''}\n  - {r.get('line_url') or r['url']}")
-    open(os.path.join(out, "report.md"), "w").write("\n".join(md) + "\n")
-    print("\n".join(md[:16]))
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--shard", default="0/1")
-    ap.add_argument("--sources")
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--merge")
-    ap.add_argument("--minutes", type=float, default=60)
-    ap.add_argument("--workers", type=int, default=4)
-    a = ap.parse_args()
-    if a.merge:
-        return merge(a.merge, a.out)
+def read(a):
     k, n = map(int, a.shard.split("/"))
-    by = load_events()
+    today, by = date.today(), load_events()
     if a.sources:
         by = {s: r for s, r in by.items() if str(s) in a.sources.split(",")}
-    order = sorted(by, key=lambda s: -len(by[s]))
+    live = {s: len(r) for s, r in by.items()}
+    by = {s: [e for e in r if a.all or due(e, today)] for s, r in by.items()}
+    order = sorted((s for s in by if by[s]), key=lambda s: -len(by[s]))
     load, mine = [0] * n, []
     for s in order:                                      # biggest source first, always to the emptiest part
         i = load.index(min(load))
@@ -229,8 +209,7 @@ def main():
         if i == k:
             mine.append(s)
     print(f"part {a.shard}: {len(mine)} sources, {sum(len(by[s]) for s in mine)} events", flush=True)
-    failed = []
-    stop_at = time.time() + a.minutes * 60
+    failed, stop_at = [], time.time() + a.minutes * 60
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "w") as fh, ProcessPoolExecutor(a.workers) as ex:
         jobs = {ex.submit(run_source, s, by[s], stop_at): s for s in mine}
@@ -241,11 +220,120 @@ def main():
                 failed.append(jobs[f])
                 print(f"source {jobs[f]} FAILED: {type(e).__name__}: {str(e)[:300]}", flush=True)
                 continue
-            fh.writelines(json.dumps(r) + "\n" for r in recs)
+            fh.writelines(json.dumps({**r, "live": live[sid]}) + "\n" for r in recs)
             fh.flush()
             print(f"source {sid}: {dict(Counter(r['what'] for r in recs))} {sum(r['seconds'] for r in recs):.0f}s", flush=True)
     if failed:
         sys.exit(f"sources not read: {failed}")
+
+
+def haiku_agrees(rec, h, today):
+    """'' when Haiku's reading of the same text backs the change, else why it is held. `h`: extractors.abstract_haiku.ask().
+      changed  the same new date
+      added    the same date; for a date already past, "closed" is enough
+      removed  any answer that is not the stored date"""
+    if h.get("status") in ("error", "not_asked", None):
+        return "Haiku did not answer"
+    said, new = h.get("deadline") or h.get("said"), rec["new"].get("abstract_deadline")
+    if rec["what"] == "removed":
+        return "Haiku reads the stored date as the deadline" if said == rec["stored"]["abstract_deadline"] else ""
+    if said == new or (rec["what"] == "added" and not said and h["status"] == "closed" and new < today.isoformat()):
+        return ""
+    return f"Haiku reads {said or h['status']}"
+
+
+def braked(recs):
+    """Sources where too many stored dates would be replaced or removed in one run: a misread page layout, not news."""
+    n = Counter(r["source_id"] for r in recs if r["what"] in ("changed", "removed"))
+    live = {r["source_id"]: r.get("live") or 0 for r in recs}
+    return {s for s, c in n.items() if c > max(4, live[s] // 10)}
+
+
+def _show(tag, r, why=""):
+    o, w = r["stored"], r["new"]
+    print(f"{tag} {r['id']} {r.get('society')} | {r['conference_name']} | {o['abstract_deadline']} open={o['abstract_open']} "
+          f"note={o['abstract_deadline_note']!r} -> {w['abstract_deadline']} open={w['abstract_open']} note={w['abstract_deadline_note']!r}"
+          f"{' | ' + why if why else ''} | {r.get('line')!r} {r.get('line_url') or r.get('url')}", flush=True)
+
+
+def save(a):
+    import database
+    from extractors import abstract_haiku, abstract_reader as R
+    recs = [json.loads(ln) for f in sorted(glob.glob(os.path.join(a.parts, "**", "*.jsonl"), recursive=True)) for ln in open(f)]
+    today, n = date.today(), Counter(r["what"] for r in recs)
+    print(f"{len(recs)} events read: {dict(n)}")
+    if not recs:
+        sys.exit("nothing was read")
+    ask = [r for r in recs if r["what"] in DATE_CHANGES]
+    answers, budget = {}, abstract_haiku.Budget(HAIKU_STOP_USD)
+    if ask:
+        import anthropic
+        client = anthropic.Anthropic(max_retries=3)
+
+        def one(r):
+            try:
+                return r["id"], abstract_haiku.ask(client, budget, R, r, r["excerpt"], today)
+            except Exception as e:  # noqa: BLE001
+                return r["id"], {"status": "error", "refused": type(e).__name__}
+        with ThreadPoolExecutor(6) as ex:
+            answers = dict(ex.map(one, ask))
+    stop, done = braked(recs), Counter()
+    for r in recs:
+        if not a.dry_run:            # open questions from the readers this step replaced
+            for f in database.ABSTRACT_FIELDS:
+                database.clear_contract_flag(r["id"], f, r["source_id"])
+        why = ""
+        if r["what"] in DATE_CHANGES:
+            why = "BRAKE" if r["source_id"] in stop and r["what"] != "added" else haiku_agrees(r, answers[r["id"]], today)
+        elif r["what"] not in QUIET_CHANGES:
+            continue
+        if why:
+            done["held"] += 1
+            _show("HELD", r, why)
+        elif a.dry_run or database.write_abstract_fields(r["id"], r["new"], r["stored"], line=r.get("line") or "", url=r.get("line_url") or r["url"]):
+            done[r["what"]] += 1
+            _show(("WOULD SAVE " if a.dry_run else "SAVED ") + r["what"], r)
+    print(f"\n{dict(done)}; Haiku read {len(ask)} events, ${budget.spent:.3f}")
+    errors = sum(h.get("status") in ("error", "not_asked") for h in answers.values())
+    if stop:
+        sys.exit(f"BRAKE: too many deadlines would change in sources {sorted(stop)}; none of those was saved")
+    if errors:
+        sys.exit(f"Haiku did not answer for {errors} events; their stored dates stay")
+
+
+def approved(a):
+    import database
+    n = Counter()
+    for r in json.load(open(a.file)):
+        row = database._read_conference(r["id"]) or {}
+        stored = {**{k: row.get(k) for k in database.ABSTRACT_FIELDS}, **r["stored"]}
+        ok = a.dry_run or database.write_abstract_fields(r["id"], r["new"], stored, line=r.get("line") or "", url=r.get("url") or "")
+        n["saved" if ok else "skipped (already done, or changed since the review)"] += 1
+        _show("SAVED" if ok else "SKIPPED", {**r, "stored": stored})
+    print(dict(n))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("read")
+    p.add_argument("--shard", default="0/1")
+    p.add_argument("--sources")
+    p.add_argument("--all", action="store_true")
+    p.add_argument("--out", required=True)
+    p.add_argument("--minutes", type=float, default=60)
+    p.add_argument("--workers", type=int, default=4)
+    p.set_defaults(run=read)
+    p = sub.add_parser("save")
+    p.add_argument("--parts", required=True)
+    p.add_argument("--dry-run", action="store_true")
+    p.set_defaults(run=save)
+    p = sub.add_parser("approved")
+    p.add_argument("file")
+    p.add_argument("--dry-run", action="store_true")
+    p.set_defaults(run=approved)
+    a = ap.parse_args()
+    a.run(a)
 
 
 if __name__ == "__main__":

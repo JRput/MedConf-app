@@ -1,2 +1,0 @@
-67 events, $0.016 {'ok blank': 37, 'ok date': 28, 'MISSED': 1, 'STATUS': 1}
-160 events, $0.063 {'none': 46, 'open': 55, 'closed': 53, 'not_open_yet': 6}

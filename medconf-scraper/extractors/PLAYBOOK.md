@@ -364,7 +364,7 @@ never retried. The cure is the same in every extractor:
 | `specialty` | LLM | `specialty_classifier.classify_specialty(title, body)` — already wired in every extractor |
 | `venue_name` / `city` / `region` | Detail-page structured field (e.g. RCP `event-panel__item` Location, RCGP `Primary venue`) | Title-based city detection (RCP "Update in medicine – Exeter 2026") |
 | `event_format` | Same detail-page field, OR listing-hint "Online" | Title regex for `online|webinar|virtual`; default to null only when genuinely unknown |
-| `abstract_open` / `abstract_deadline` | `abstract_classifier.extract_abstract_info(text)` — already deterministic |
+| `abstract_open` / `abstract_deadline` / note | **Do not extract** - see "Abstract dates" below | - |
 
 **Rule of thumb for new extractors:** when you reach for `llm_call`, also write
 the fallback in the same method. Never `return {"description": None}` and
@@ -443,8 +443,8 @@ clean on these points, and the build JSON's `concerns` must say so explicitly).
 | 3 | **Fee table is an image** (incl. inline `data:image` base64), no currency text on the page | ISUOG / KSUOG course | audit flags "fee table appears to be an image"; explorer sends heading-adjacent images (incl. data URIs) to vision |
 | 4 | **Fees on the site's own sub-page** reached via a real "Registration" nav link, not a guessable suffix | IFAD (via SCCM) | explorer follows same-host registration/fees links before guessing suffixes |
 | 5 | **Two hops**: listing → external event site → its registration sub-page | uroweb ESSIC 2026 | extractor stores the external site as `organiser_url`; explorer applies the sub-page follow on external pages |
-| 6 | **Poster / case competition** with a closing date but no "abstract" wording | BSH International Pathology Day | `classify_submission` in `abstract_classifier`; remediator abstract fixer |
-| 7 | **Call for papers with the deadline inside a linked PDF / portal**, extractor never set abstract fields | Advance HE Teaching & Learning Conf | submission detection runs in the merge step for EVERY source; one PDF/portal link followed; audit flags "call for papers but no deadline" |
+| 6 | **Poster / case competition** with a closing date but no "abstract" wording | BSH International Pathology Day | `extractors/abstract_reader.py` |
+| 7 | **Call for papers with the deadline inside a linked PDF / portal**, extractor never set abstract fields | Advance HE Teaching & Learning Conf | `extractors/abstract_step.py` follows the page's own call / submission links and PDFs |
 | 8 | **CTA text leaking into tier labels** ("Register and save Members") and duplicate tiers | BSH via RCPSG | validator strips CTA prefixes and dedupes (label, price) |
 | 9 | **City/venue on the page but not stored** — API gives only a state/region; the page or microsite names the venue and city | ACEP (McCormick Place, Chicago) | `extractors/location_evidence.py` (JSON-LD `location`, Location/Venue/Where lines, address blocks, venue-keyword lines; footer/nav excluded) in the audit city/venue checks and `--coverage` (`LOCATION_ON_PAGE`) |
 | 10 | **Fee grid whose only currency marker is inside the cells** ("550 EUR") and whose columns are timeframes (Early / Regular / Late) — the parser read the heading window only, found no currency, and the remediator dropped a complete 16-row grid rather than guess; the old last-cell rule would also have stored only the on-site rate | 27th IUSTI World Congress via EADV (iustiprague2026.com/registration/) | `extractors/pricing_tables.py`: currency by majority vote over the price cells when the heading has none; header rows of ≥ 2 fee columns expand to one tier per cell labelled `Section · Category · Column`, `is_early_bird` + `early_bird_deadline` from the column text (`test_pricing_tables.py`) |
@@ -452,9 +452,17 @@ clean on these points, and the build JSON's `concerns` must say so explicitly).
 Rules that follow from the table:
 - `pricing_tiers = []` is only acceptable when the page, its images, its same-site registration link AND its external event site (one hop + sub-pages) have been checked. Say which in `concerns`.
 - Never leave `end_date` to the merge step's fallback if the listing or page shows a range.
-- Do not call the abstract classifier yourself unless you have better page text than the merge step — it runs for you.
+- Do not read abstract dates in an extractor: `abstract_nightly.py` is their only reader (see "Abstract dates").
 - Run with `--coverage` before sign-off: `harness.py <mod> <Cls> <build.json> --details N --coverage` checks patterns 1-9 on real pages before the source is registered (exit 2 = a PRICE_*/SUBMISSION_* warning fired; resolve it or explain it in `concerns`).
 - Run the harness twice (normal + `--force-fallback`) AND the audit; attach the audit summary to the build JSON.
+
+## Abstract dates (one reader for every source, 2026-12-22)
+
+- `abstract_nightly.py` (workflow `abstracts-nightly.yml`) is the only reader and `database.write_abstract_fields` the only writer of `abstract_open`, `abstract_deadline` and `abstract_deadline_note`. Whatever an extractor or the remediator returns for them is dropped in `database.py`. Exempt: community entries (source 1000) and owner tools.
+- `extractors/abstract_step.py` finds the pages (the event page, then its own call / submission links). `extractors/abstract_reader.py` labels EVERY date on them (deadline, opens, notification, late-breaking, registration, other event, other year ...) and only a main-call deadline that fits this event is a result. `decide()` compares it with the stored value: a stored date is removed only when the pages show it is something else, never because nothing was found.
+- A new, changed or removed date is saved only when Claude Haiku reads the same from the same text (`haiku_agrees`). More than max(4, 10 %) replaced or removed dates in one source on one night saves none of them (`BRAKE`, red job).
+- Every event is read weekly; nightly when it is new, near its deadline or waiting for its call to open. Held changes are the `HELD` lines of the save job's log.
+- A wrong date: save the page as a fixture, add the case to `test_abstract_reader.py`, fix the reader's labels, and run `python -m tools.abstract_key_test` (67 hand-read events). Never add a per-source rule.
 
 ## Coverage gate (2026-10-27)
 
@@ -465,14 +473,14 @@ Rules that follow from the table:
 
 ## Scrape-time discovery (X3, 2026-10-27)
 
-Every source gets sub-page discovery during the scrape, with no per-extractor code. After `extract_detail` and `_ensure_submission_info`, `llm_agent._discover_missing` runs `extractors/discovery.py` for each of fees, venue+city and abstract info that is still EMPTY, and fills only empty fields.
+Every source gets sub-page discovery during the scrape, with no per-extractor code. After `extract_detail`, `llm_agent._discover_missing` runs `extractors/discovery.py` for fees and venue+city that are still EMPTY, and fills only empty fields.
 
 What it does, within strict budgets and with no text LLM:
 - Reads the page the agent already holds, then follows at most 2 further HTML pages (10 s each, same site; plus one hop to `organiser_url` or to an external link whose address names this event; a ticketing-host page goes through the explorer's identity and date gated handler). A fetched page's own links lead the next pick, so an organiser homepage reaches its `/abstracts` page.
 - Follows ONE PDF (fee, abstract or venue labelled; 8 MB, 20 pages, `%PDF`, child-process parse).
 - Reads money-adjacent images (including inline `data:` images) with the vision chain inside a per-source, per-run ledger of 5 images and 120 s. Beyond it the result is `deferred: ["fee_image_pending"]`. Vision is skipped in safe-fetch mode.
 - Wall clock 20 s without vision, 140 s with it (monotonic, checked between steps).
-- Parsers: `pricing_tables`, then `fee_matrix`, then a `money.find_amounts` fee-context sweep; `abstract_classifier`; the explorer's place extractor with a `location_evidence` fallback. A tier with no currency is dropped, amount 0 is not a fee, and a label that appears at different prices is dropped as ambiguous (the page lists several editions).
+- Parsers: `pricing_tables`, then `fee_matrix`, then a `money.find_amounts` fee-context sweep; the explorer's place extractor with a `location_evidence` fallback. A tier with no currency is dropped, amount 0 is not a fee, and a label that appears at different prices is dropped as ambiguous (the page lists several editions).
 - Records `_discovery_evidence` (steps with URL, found, elapsed ms, and what was deferred); `scraper.py` logs it and pops it before validation.
 
 Per-extractor knobs on `BaseExtractor`: `DISCOVERY_ENABLED = False` opts out; `DISCOVERY_HINTS = DiscoveryHints(fees_suffixes=("/registration",), venue_urls=("{base}/{year}/venue",), anchor_words={"fees": ("delegate rates",)})` is tried before the shared pickers. Hints are optional; the engine never requires them.

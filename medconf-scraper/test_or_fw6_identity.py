@@ -144,62 +144,6 @@ class _Page:
         return self.html
 
 
-def _agent():
-    from llm_agent import AgentLoop
-    a = AgentLoop.__new__(AgentLoop)
-    a.extractor = types.SimpleNamespace()
-    a.contract = True
-    a.shells = [{"title": r["conference_name"], "booking_url": r["booking_url"]} for r in ROWS]
-    page = _Page()
-    a._text = ""
-    a.browser = types.SimpleNamespace(page=page, get_page_text=lambda: a._text)
-    return a
-
-
-def _detail(a, r, text, body):
-    """The tail of extract_detail_for_shell for one row: the held page, then the two pipeline steps in order."""
-    a.browser.page.html, a.browser.page.url, a._text = event_page(r["conference_name"], body), r["booking_url"], text
-    merged = dict(r, pricing_tiers=[{"tier_label": "Delegate", "price_gbp": 100.0, "currency": "GBP"}],
-                  venue_name="Brighton Centre", city="Brighton", abstract_open=False, abstract_deadline=None,
-                  abstract_deadline_note=None)
-    a._ensure_submission_info(merged, r["booking_url"])
-    a._discover_missing(merged, r["booking_url"])
-    return merged
-
-
-def test_call_for_papers_page_followed_for_one_row_is_judged_for_the_next(net):
-    """red on 6eb0cca: #1888's discovery skipped the link (as if followed) -> no corpus text, no deadline."""
-    a = _agent()
-    # row 1: its rendered text advertises a call -> _ensure_submission_info follows the nav link (as on the live run)
-    g = _detail(a, GASTRO, "16th World Gastroenterology. Call for abstracts.", "Dubai")
-    assert net == [CFA_URL] and g["abstract_deadline"] == "2027-02-01"
-    assert not g.get("_discovery_texts")                    # never STRONG for this row (other_year_path)
-    # row 2 (#1888): its rendered text names no programme -> nothing followed; discovery fetches the page for THIS row
-    m = _detail(a, MEETING, "ACPGBI 2027 Annual Meeting, Brighton. 28 - 30 Jun 2027. Brighton Centre.", "Brighton Centre")
-    assert net == [CFA_URL, CFA_URL]
-    texts = m.get("_discovery_texts") or []
-    assert [(t["url"], t["identity"]) for t in texts] == [(CFA_URL, discovery.STRONG)]
-    assert m["abstract_deadline"] == "2027-02-01" and m["abstract_open"] is True
-    # row 3 (#2631): the same page fetched for it is rejected for it - nothing from it is kept
-    t = _detail(a, TRIPARTITE, "2027 Tripartite Colorectal Meeting. New Orleans.", "New Orleans")
-    assert not t.get("_discovery_texts") and t["abstract_deadline"] is None
-    ev = t["_discovery_evidence"]["evidence"]
-    assert any(e.get("url") == CFA_URL and e.get("reason") == "identity_mismatch" for e in ev)
-
-
-def test_followed_link_is_still_skipped_for_the_row_that_followed_it(net):
-    a = _agent()
-    _detail(a, GASTRO, "Call for abstracts: see the abstract guidelines.", "Dubai")
-    assert net == [CFA_URL]                                 # followed once, never refetched by discovery
-
-
-def test_forbidden_host_link_is_never_unskipped(net):
-    a = _agent()
-    a.extractor = types.SimpleNamespace(FORBIDDEN_HOSTS=("acpgbi.org.uk",))
-    _detail(a, MEETING, "ACPGBI 2027 Annual Meeting, Brighton.", "Brighton Centre")
-    assert net == []
-
-
 def test_captured_page_is_judged_for_each_row():
     """The capture path (a page the extractor / submission follow fetched): STRONG for #1888, dropped for the others.
     red on 6eb0cca for the meeting row."""

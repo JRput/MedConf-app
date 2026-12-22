@@ -1,20 +1,7 @@
-"""TEST: can Claude Haiku settle what the abstract reader could not? It reads ONLY the text already fetched by the dry run
-(no browsing) and saves nothing. Stops at --stop dollars.
-
-  python -m tools.abstract_haiku --key --out out/key.jsonl                       # the hand-checked events: how good is it?
-  python -m tools.abstract_haiku --results reports/abstracts/x/results.jsonl --out out/leftovers.jsonl
-"""
-import argparse
-import gzip
+"""Claude Haiku's second reading of an event's abstract deadline, for abstract_nightly.py. It sees only the text the reader
+already fetched (no browsing), and an answer counts only when its line is on the page and carries its date."""
 import json
-import os
-import sys
 import threading
-from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
-from datetime import date
-
-from tools.abstract_key_test import DIR, _judge, _module, _reader
 
 MODEL, IN_USD, OUT_USD = "claude-haiku-5-5", 0.10 / 1e6, 0.50 / 1e6
 PROMPT = """You read a medical event's web pages and report its MAIN abstract submission deadline.
@@ -81,49 +68,3 @@ def ask(client, budget, R, ev, text, today):
     if day:
         status = "closed" if day < today else ("open" if status in ("closed", "none") else status)
     return {"status": status, "deadline": day and day.isoformat(), "line": line}
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--key", action="store_true")
-    ap.add_argument("--results")
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--stop", type=float, default=2.0)
-    a = ap.parse_args()
-    R = _reader()
-    from tools.abstract_dryrun import excerpt
-    jobs = []
-    if a.key:
-        today = date(2026, 12, 22)
-        by = defaultdict(list)
-        for p in json.load(open(os.path.join(DIR, "pages_index.json"))):
-            if p.get("file"):
-                with gzip.open(os.path.join(DIR, "pages", p["file"]), "rt", errors="replace") as fh:
-                    by[p["event_id"]].append(R.Page(p.get("final_url") or p["url"], fh.read()))
-        for e in json.load(open(os.path.join(DIR, "key.json")))["events"]:
-            jobs.append(({**e, "conference_name": e["name"]}, excerpt(R, by[e["id"]])))
-    else:
-        today = date.today()
-        jobs = [(r, r["excerpt"]) for r in map(json.loads, open(a.results)) if r.get("excerpt")]
-    import anthropic
-    client, budget = anthropic.Anthropic(max_retries=3), Budget(a.stop)
-
-    def one(j):
-        ev, text = j
-        try:
-            g = ask(client, budget, R, ev, text, today) if text.strip() else {"status": "none", "deadline": None, "line": ""}
-        except Exception as e:  # noqa: BLE001
-            g = {"status": "error", "deadline": None, "line": "", "refused": f"{type(e).__name__}"}
-        return {"id": ev["id"], "conference_name": ev["conference_name"], "haiku": g, "judged": _judge(ev, g) if a.key else None,
-                "truth": ev["truth"]["main_deadline"] if a.key else None, "reader": None if a.key else {k: ev.get(k) for k in ("what", "stored", "new", "held")}}
-
-    with ThreadPoolExecutor(6) as ex:
-        rows = list(ex.map(one, jobs))
-    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
-    with open(a.out, "w") as fh:
-        fh.writelines(json.dumps(r) + "\n" for r in rows)
-    print(f"{len(rows)} events, ${budget.spent:.3f}", dict(Counter(r["judged"] or r["haiku"]["status"] for r in rows)))
-
-
-if __name__ == "__main__":
-    sys.exit(main())

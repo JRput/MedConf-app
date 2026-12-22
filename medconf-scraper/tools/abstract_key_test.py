@@ -1,7 +1,6 @@
 """Score extractors/abstract_reader.py against hand-read events (test_fixtures/abstracts). No network, no database.
 
   python -m tools.abstract_key_test [-v] [--ids 890,899]
-  python -m tools.abstract_key_test --holdout --out answers.json      # writes the reader's answers for the blind set
 """
 import argparse, gzip, json, os, sys
 from collections import defaultdict
@@ -60,17 +59,15 @@ def _run(args):
                       "mentions": [(x.day.isoformat(), x.kind, x.subject, x.problem, x.line[:150]) for x in r.mentions]}
 
 
-def _load(holdout=False, ids=None, finder=False):
-    pre = "holdout_" if holdout else ""
-    rows = json.load(open(os.path.join(DIR, "holdout_rows.json" if holdout else "key.json")))
-    rows = rows if isinstance(rows, list) else rows["events"]
-    index = json.load(open(os.path.join(DIR, "holdout_index.json" if holdout else "pages_index.json")))
+def _load(ids=None, finder=False):
+    rows = json.load(open(os.path.join(DIR, "key.json")))["events"]
+    index = json.load(open(os.path.join(DIR, "pages_index.json")))
     by = defaultdict(list)
-    for p in index if isinstance(index, list) else index["pages"]:
+    for p in index:
         by[p["event_id"]].append(p)
     rows = [r for r in rows if not ids or r["id"] in ids]
     with ProcessPoolExecutor() as ex:
-        return rows, dict(ex.map(_run, [(r, by[r["id"]], pre + "pages", finder) for r in rows]))
+        return rows, dict(ex.map(_run, [(r, by[r["id"]], "pages", finder) for r in rows]))
 
 
 def _judge(r, g):
@@ -95,17 +92,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-v", action="store_true")
     ap.add_argument("--ids")
-    ap.add_argument("--holdout", action="store_true")
-    ap.add_argument("--out")
     ap.add_argument("--finder", action="store_true", help="start from the event page and let the page finder choose")
     a = ap.parse_args()
     ids = {int(x) for x in a.ids.split(",")} if a.ids else None
-    rows, got = _load(a.holdout, ids, a.finder)
-    if a.out:
-        json.dump(got, open(a.out, "w"), indent=1)
-    if a.holdout:
-        print(len(got), "answers written; no truth here")
-        return
+    rows, got = _load(ids, a.finder)
     tally = defaultdict(int)
     for r in rows:
         g, t = got[r["id"]], r["truth"]

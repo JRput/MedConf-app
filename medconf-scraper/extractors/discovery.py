@@ -114,9 +114,6 @@ class DiscoveryResult:
     tiers: List[Dict[str, Any]] = field(default_factory=list)
     venue_name: Optional[str] = None
     city: Optional[str] = None
-    abstract_open: Optional[bool] = None
-    abstract_deadline: Optional[str] = None
-    abstract_deadline_note: Optional[str] = None
     evidence: List[Dict[str, Any]] = field(default_factory=list)
     deferred: List[str] = field(default_factory=list)
     # per-field provenance: "pricing_tiers" | "venue" | "abstract" -> {"url", "identity"}
@@ -130,17 +127,12 @@ class DiscoveryResult:
         """{"url","identity"} of the step that produced `fieldname`, or None."""
         return self.field_evidence.get(fieldname)
 
-    def has_abstract(self) -> bool:
-        return bool(self.abstract_deadline or self.abstract_deadline_note or self.abstract_open)
-
     def found_fields(self) -> List[str]:
         out = []
         if self.tiers:
             out.append("pricing_tiers")
         if self.venue_name or self.city:
             out.append("venue")
-        if self.has_abstract():
-            out.append("abstract")
         return out
 
 
@@ -1375,17 +1367,14 @@ def _pdf_links(html: str, page_url: str) -> List[Tuple[str, str]]:
 
 # ── engine ───────────────────────────────────────────────────────────────────────
 def missing_fields(row: dict) -> List[str]:
-    """Which of fees / venue / abstract the row still lacks."""
+    """Which of fees / venue the row still lacks."""
     out = []
     if not row.get("pricing_tiers") and not row.get("_pricing_map_owned"):
         out.append(FIELD_FEES)       # a source on PRICING_MAP_SOURCES: the pricing step owns fees, discovery never looks
     fmt = (row.get("event_format") or "").lower()
     if fmt != "online" and not (row.get("venue_name") and row.get("city")):
         out.append(FIELD_VENUE)
-    if not (row.get("abstract_deadline") or row.get("abstract_deadline_note")
-            or row.get("abstract_open") is True):
-        out.append(FIELD_ABSTRACT)
-    return out
+    return out                       # abstracts: abstract_nightly.py is their only reader (Dec 2026)
 
 
 # FW7 (NEW-H1): a fee / registration candidate this run could not read (fetch failed or timed out, the wall clock ran out
@@ -1453,7 +1442,7 @@ class _Run:
         if f == FIELD_VENUE:
             return not ((self.res.venue_name or self.row.get("venue_name"))
                         and (self.res.city or self.row.get("city")))
-        return not self.res.has_abstract()
+        return False
 
     def any_needed(self) -> bool:
         return any(self.need(f) for f in _FIELD_ORDER)
@@ -1525,18 +1514,6 @@ class _Run:
                     self.res.city = pl["city"]
                 self._stamp("venue", url, ev_identity)
                 found.append(f"venue:{pl.get('method')}")
-        if self.need(FIELD_ABSTRACT):
-            try:
-                from extractors.abstract_classifier import classify_submission
-                is_open, deadline, note = classify_submission(text, self.today, self.start)
-                if deadline or note or is_open:
-                    self.res.abstract_open = bool(is_open)
-                    self.res.abstract_deadline = deadline.isoformat() if deadline else None
-                    self.res.abstract_deadline_note = note
-                    self._stamp("abstract", url, ev_identity)
-                    found.append(f"abstract:{'deadline' if deadline else 'note'}")
-            except Exception as e:  # noqa: BLE001
-                logger.debug(f"discovery: abstract classify failed: {e}")
         if html:
             if allow_images and self.need(FIELD_FEES):
                 for src in _fee_images(html, url, strict=(step == "page")):
@@ -1913,11 +1890,4 @@ def apply_to_row(row: dict, res: DiscoveryResult) -> List[str]:
         row["city"] = res.city
         written.append("city")
         _carry(row, "venue", res)
-    if res.has_abstract() and not (row.get("abstract_deadline") or row.get("abstract_deadline_note")
-                                   or row.get("abstract_open") is True):
-        row["abstract_open"] = bool(res.abstract_open)
-        row["abstract_deadline"] = res.abstract_deadline
-        row["abstract_deadline_note"] = res.abstract_deadline_note
-        written.append("abstract")
-        _carry(row, "abstract", res)
     return written

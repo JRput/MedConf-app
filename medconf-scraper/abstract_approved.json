@@ -1,0 +1,3570 @@
+[
+ {
+  "id": 599,
+  "society": "RCEM",
+  "conference_name": "RCEM Annual Conference 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "see event page for details"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://rcem.ac.uk/annual-conference-2027/"
+ },
+ {
+  "id": 848,
+  "society": "ASCO",
+  "conference_name": "ASCO Annual Meeting",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-01-26",
+   "abstract_deadline_note": "Opens November 4, 2026"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-26",
+   "abstract_deadline_note": "Late-breaking abstracts close 8 March 2027"
+  },
+  "line": "#ASCO27 is The Place to Be Heard Submit your high-impact research by January 26 for the opportunity to be a part of where groundbreaking science, innovation, and connection come together to shape the future of cancer care.",
+  "url": "https://www.asco.org/annual-meeting"
+ },
+ {
+  "id": 887,
+  "society": "ESMO",
+  "conference_name": "ESMO Targeted Anticancer Therapies Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-01",
+   "abstract_deadline_note": "Deadline from call for papers (ESMO-TAT-2027-Abstract-Regulations_d1zrhb.pdf)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-01",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstracts | 1 December 2026, 21:00 CET (Central European Time)",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-targeted-anticancer-therapies-congress-2027/abstracts"
+ },
+ {
+  "id": 889,
+  "society": "ESMO",
+  "conference_name": "ESMO Sarcoma and Rare Cancers Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-24",
+   "abstract_deadline_note": "Deadline from call for papers (ESMO-Sarcoma-and-Rare-Cancers-2027-Abstract-Regulations_n58nfq.pdf)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-24",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstracts | Tuesday, 24 November 2026",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-sarcoma-and-rare-cancers-congress-2027/abstracts"
+ },
+ {
+  "id": 890,
+  "society": "ESMO",
+  "conference_name": "ESMO Novel Cancer Therapies 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-13",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-novel-cancer-therapies-2027"
+ },
+ {
+  "id": 891,
+  "society": "ESMO",
+  "conference_name": "European Lung Cancer Congress 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-12",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-12",
+   "abstract_deadline_note": "Late-breaking abstracts close 16 February 2027"
+  },
+  "line": "Only abstracts for which no conclusive data are available at the time of the abstract submission deadline of 12 January 2027",
+  "url": "https://dam.esmo.org/image/upload/v1790322737/European-Lung-Cancer-Congress-2027-Abstract-Regulations_oztypw.pdf"
+ },
+ {
+  "id": 893,
+  "society": "ESMO",
+  "conference_name": "ESMO Breast Cancer 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-02",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-02",
+   "abstract_deadline_note": "Late-breaking abstracts close 6 April 2027"
+  },
+  "line": "The final late-breaking abstract deadline of 6 April 2027 is under no circumstances to be considered as an extension of the general submission deadline (2 February 2027).",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-breast-cancer-2027/abstracts"
+ },
+ {
+  "id": 894,
+  "society": "ESMO",
+  "conference_name": "ESMO Gynaecological Cancers Congress 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-04-13",
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-03-30",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstracts | Tuesday, 30 March 2027 , 14:00 UTC",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-gynaecological-cancers-congress-2027/abstracts"
+ },
+ {
+  "id": 897,
+  "society": "ESMO",
+  "conference_name": "ESMO Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "The ESMO Congress 2027 abstract submission will open soon.",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-congress-2027"
+ },
+ {
+  "id": 898,
+  "society": "ASCO",
+  "conference_name": "2027 ASCO Breakthrough",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-23",
+   "abstract_deadline_note": null
+  },
+  "line": "When is the abstract submission deadline? When are abstract notifications sent out? add_circle_outline The abstract submission deadline is February 23, 2027 , at 11:59 PM (ET). Abstract notifications will go out in mid-April . More details are available here .",
+  "url": "https://www.asco.org/breakthrough"
+ },
+ {
+  "id": 899,
+  "society": "ASCO",
+  "conference_name": "2027 ASCO Gastrointestinal Cancers Symposium",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-08",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-09-22",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract Submission Deadline | SEPTEMBER 22, 2026 at 11:59 PM (ET)",
+  "url": "https://www.asco.org/gi/dates-know"
+ },
+ {
+  "id": 925,
+  "society": "ESTRO",
+  "conference_name": "ESTRO 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-11",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-11",
+   "abstract_deadline_note": "Late-breaking abstracts close 31 March 2027"
+  },
+  "line": "Abstract submission closed on 11 November. Selection results will be sent by beginning of February.",
+  "url": "https://www.estro.org/Congresses/ESTRO_20273718169791"
+ },
+ {
+  "id": 949,
+  "society": "AACR",
+  "conference_name": "AACR Immuno-Oncology (AACR IO)",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-07",
+   "abstract_deadline_note": null
+  },
+  "line": "Regular abstracts are no longer being accepted for this conference. The regular abstract submission deadline was Monday, December 7, 2026 .",
+  "url": "https://www.aacr.org/meeting/aacr-io-2027/"
+ },
+ {
+  "id": 950,
+  "society": "AACR",
+  "conference_name": "AACR Special Conference in Cancer Research: Aneuploidy in Cancer: Mechanisms, Instability, and Therapeutic Opportunities",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-22",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-21",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract Submission Deadline: Monday. December 21, 2026, 1 p.m. ET (Extended) Submit an Abstract",
+  "url": "https://www.aacr.org/meeting/aacr-special-conference-in-cancer-research-aneuploidy-chromosomally-complex-cancers/"
+ },
+ {
+  "id": 951,
+  "society": "AACR",
+  "conference_name": "AACR Data Science and Artificial Intelligence in Oncology Conference",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-08",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstracts are no longer being accepted for this conference. The abstract submission deadline was December 8, 2026, 1 p.m. ET . All abstracts submitted by the December 8, 2026, 1 p.m. ET deadline will be considered",
+  "url": "https://www.aacr.org/meeting/data-science/abstracts/"
+ },
+ {
+  "id": 956,
+  "society": "AACR",
+  "conference_name": "AACR Special Conference in Cancer Research: Cancer Dormancy and Residual Disease",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-04-20",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-04-20",
+   "abstract_deadline_note": null
+  },
+  "line": "on service below. Abstract submissions will only be accepted electronically; paper abstracts will not be accepted. The abstract submission deadline is Tuesday, April 20, 2027, 1 p.m. ET.",
+  "url": "https://www.aacr.org/meeting/aacr-special-conference-in-cancer-research-cancer-dormancy-and-residual-disease/abstracts/"
+ },
+ {
+  "id": 977,
+  "society": "ESMO",
+  "conference_name": "ESMO Targeted Anticancer Therapies Asia Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-03-30",
+   "abstract_deadline_note": null
+  },
+  "line": "Tuesday, 30 March 2027 , 22:00 Hong Kong Time (HKT) / 14:00 Coordinated Universal Time (UTC)",
+  "url": "https://www.esmo.org/meeting-calendar/esmo-targeted-anticancer-therapies-asia-congress-2027/abstracts"
+ },
+ {
+  "id": 1018,
+  "society": "AACR",
+  "conference_name": "AACR Special Conference in Cancer Research: Targeting RAS—Mechanisms, Novel Therapeutics, and Clinical Impact",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-02",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstracts are no longer being accepted for this conference. The abstract submission deadline was Monday, November 2, 2026 . All abstracts submitted by the November 2, 2026 , deadline will be considered for poster presenta",
+  "url": "https://www.aacr.org/meeting/aacr-special-conference-in-cancer-research-targeting-ras-mechanisms-novel-therapeutics-and-clinical-impact/abstracts/"
+ },
+ {
+  "id": 1096,
+  "society": "SABCS",
+  "conference_name": "Thank you for making SABCS 2026 the most attended symposium in our history!",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — closed"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://sabcs.org/"
+ },
+ {
+  "id": 1097,
+  "society": "ESGO",
+  "conference_name": "ESGO 2027 Congress",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-30",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-06",
+   "abstract_deadline_note": "Late-breaking abstracts close 15 January 2027"
+  },
+  "line": "The submission deadline has passed on November 6, 2026 , at 23:59 CET",
+  "url": "https://congress.esgo.org/programme/abstract-submission/"
+ },
+ {
+  "id": 1431,
+  "society": "RCPsych",
+  "conference_name": "Essentials of neuropsychiatry for psychiatrists: Epilepsy and Parkinson’s Disease",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster submissions — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/01/29/default-calendar/faculty-of-neuropsychiatry-education-day"
+ },
+ {
+  "id": 1434,
+  "society": "RCPsych",
+  "conference_name": "CBT in practice: a primer for clinicians",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster submissions — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/03/09/default-calendar/cbt-in-practice--a-primer-for-clinicians"
+ },
+ {
+  "id": 1438,
+  "society": "RCPsych",
+  "conference_name": "CBT in practice: managing depression",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster submissions — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/04/07/default-calendar/cbt-in-practice--managing-depression"
+ },
+ {
+  "id": 1441,
+  "society": "RCPsych",
+  "conference_name": "Faculty of Liaison Psychiatry Annual Conference 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-02-26",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-26",
+   "abstract_deadline_note": null
+  },
+  "line": "You can view more details and submit your poster through this form | Deadline for submissions is Friday 26 February at 1pm.",
+  "url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/05/05/default-calendar/liaison-faculty-conference-2027"
+ },
+ {
+  "id": 1444,
+  "society": "RCPsych",
+  "conference_name": "CBT in practice: managing anxiety",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster submissions — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/05/18/default-calendar/cbt-in-practice--managing-anxiety"
+ },
+ {
+  "id": 1467,
+  "society": "RCPSG",
+  "conference_name": "Glasgow Oral Surgery Symposium",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-23",
+   "abstract_deadline_note": "Deadline from call for papers (rcpsg.ac.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submissions will open in due course.",
+  "url": "https://rcpsg.ac.uk/education/glasgow-oral-surgery-symposium"
+ },
+ {
+  "id": 1752,
+  "society": "RCPsych",
+  "conference_name": "Faculty of Medical Psychotherapy Annual Conference 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for posters — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-31",
+   "abstract_deadline_note": null
+  },
+  "line": "Call for posters - closes 31 January 2027",
+  "url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/04/14/default-calendar/faculty-of-medical-psychotherapy-annual-conference-2027"
+ },
+ {
+  "id": 1786,
+  "society": "ESC",
+  "conference_name": "EAPCI 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-26",
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission is closed"
+  },
+  "line": "Submission is now closed.",
+  "url": "https://www.escardio.org/events/congresses/eapci-congress/call-for-science/"
+ },
+ {
+  "id": 1789,
+  "society": "ESC",
+  "conference_name": "ESC Acute CardioVascular Care 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-29",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-03",
+   "abstract_deadline_note": null
+  },
+  "line": "Tuesday, 3 November 2026 – 12:00 noon CET - Abstract submission extended deadline.",
+  "url": "https://www.escardio.org/events/congresses/acute-cardiovascular-care/call-for-science/abstracts/"
+ },
+ {
+  "id": 1792,
+  "society": "ESC",
+  "conference_name": "EHRA 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-05",
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-10",
+   "abstract_deadline_note": "Late-breaking abstracts close 19 January 2027"
+  },
+  "line": "Tuesday, 10 November 2026, 12:00 noon CET - Abstract submission extended deadline",
+  "url": "https://www.escardio.org/events/congresses/ehra-congress/call-for-science/abstracts/"
+ },
+ {
+  "id": 1797,
+  "society": "ESC",
+  "conference_name": "ESC Preventive Cardiology 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-19",
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-24",
+   "abstract_deadline_note": "Late-breaking abstracts close 19 January 2027"
+  },
+  "line": "Tuesday, 24 November 2026 – 12:00 noon CET - Abstract submission extended deadline.",
+  "url": "https://www.escardio.org/events/congresses/esc-preventive-cardiology/call-for-science/abstracts/"
+ },
+ {
+  "id": 1803,
+  "society": "ESC",
+  "conference_name": "Heart Failure 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-07",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-07",
+   "abstract_deadline_note": "Late-breaking abstracts close 23 February 2027"
+  },
+  "line": "Abstracts submission | 2027-01-07",
+  "url": "https://www.escardio.org/events/congresses/heart-failure/"
+ },
+ {
+  "id": 1812,
+  "society": "ESC",
+  "conference_name": "ACNAP 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-28",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-28",
+   "abstract_deadline_note": "Late-breaking abstracts close 1 April 2027"
+  },
+  "line": "Abstract submission | 2027-01-28",
+  "url": "https://www.escardio.org/events/congresses/acnap-congress/"
+ },
+ {
+  "id": 1886,
+  "society": "ACPGBI",
+  "conference_name": "Colorectal THRIVE 2027 - Congress Where Surgeons THRIVE",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.acpgbi.org.uk/events/1870/colorectal_thrive_2027_congress_where_surgeons_thrive"
+ },
+ {
+  "id": 1888,
+  "society": "ACPGBI",
+  "conference_name": "ACPGBI 2027 Annual Meeting, Brighton",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-01",
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-01",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract Submission Deadline is Monday 1st February 2027 at 11:59pm",
+  "url": "https://www.acpgbi.org.uk/acpgbi_2027_annual_meeting_call_for_abstracts.aspx"
+ },
+ {
+  "id": 1970,
+  "society": "ACPGBI",
+  "conference_name": "World Congress on Nursing and Health Care",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2026-12-29",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract Submission Deadline Closes | 29th December, 2026",
+  "url": "https://nursinghealthcareconferences.com/"
+ },
+ {
+  "id": 1971,
+  "society": "ACPGBI",
+  "conference_name": "7th Global Summit On Nursing Education And Artificial Intelligence",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-04",
+   "abstract_deadline_note": null
+  },
+  "line": "📝 2RD Abstract Submission Ends: January 04, 2027",
+  "url": "https://nursingeducationconference.org/"
+ },
+ {
+  "id": 2044,
+  "society": "RCGP",
+  "conference_name": "RCGP & AP Managing Addictions in Primary Care 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://engage.rcgp.org.uk/event/a2kWS000000gLOD?recordId=a2kWS000000gLOD&utm_source=rcgpwebsite&utm_medium=listing&utm_campaign=events"
+ },
+ {
+  "id": 2050,
+  "society": "IAS",
+  "conference_name": "HIVR4P 2027, the 6th HIV Research for Prevention Conference",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-20",
+   "abstract_deadline_note": "Late-breaking abstracts close 21 April 2027"
+  },
+  "line": "The deadline for submission of abstracts for both HIVR4P 2027 and IAS 2027 is 20 January 2027, 23:59 CET.",
+  "url": "https://www.iasociety.org/conferences/hivscience2027/take-part/abstract-submission"
+ },
+ {
+  "id": 2052,
+  "society": "IAS",
+  "conference_name": "IAS 2027, the 14th IAS Conference on HIV Science",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-20",
+   "abstract_deadline_note": "Late-breaking abstracts close 21 April 2027"
+  },
+  "line": "Abstract submissions close: 20 January 2027, 23:59 CET",
+  "url": "https://www.iasociety.org/conferences/hivscience2027/take-part/abstract-submission"
+ },
+ {
+  "id": 2174,
+  "society": "AANS",
+  "conference_name": "American Association of Neurological Surgeons (AANS) Annual Meeting",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-04",
+   "abstract_deadline_note": null
+  },
+  "line": "Sunday, October 4, 2026 – CLOSED",
+  "url": "https://www.aans.org/event/american-association-of-neurological-surgeons-aans-annual-meeting-3/"
+ },
+ {
+  "id": 2221,
+  "society": "EAU",
+  "conference_name": "42nd Annual EAU Congress",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-08-03",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-01",
+   "abstract_deadline_note": "Late-breaking abstracts close 23 January 2027"
+  },
+  "line": "1 November 2026 (23:59 CET)\tDeadline for abstract submission",
+  "url": "https://eaucongress.uroweb.org/scientific-programme/abstract-submission"
+ },
+ {
+  "id": 2222,
+  "society": "EAU",
+  "conference_name": "27th Meeting of the European Association of Urology Nurses (EAUN)",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-01",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission deadline: 1 November 2026, 23:59 CET",
+  "url": "https://nurses.uroweb.org/international-eaun-meeting"
+ },
+ {
+  "id": 2258,
+  "society": "EANM",
+  "conference_name": "17th International Conference on Pathology, Digital Pathology & Cancer",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2026-12-31",
+   "abstract_deadline_note": "Deadline from call for papers (pathology.ucgconferences.com)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2026-12-31",
+   "abstract_deadline_note": null
+  },
+  "line": "Submit oral presentations, posters, workshops or panels for 17th International Conference on Pathology, Digital Pathology & Cancer, 2027-02-01 – 2027-02-02. Submission deadline: 2026-12-31.",
+  "url": "https://pathology.ucgconferences.com/submit-abstract"
+ },
+ {
+  "id": 2261,
+  "society": "EANM",
+  "conference_name": "6th International Dental, Advanced Dentistry, Oral Health Conference & Exhibition",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2026-12-31",
+   "abstract_deadline_note": "Deadline from call for papers (dental.ucgconferences.com)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2026-12-31",
+   "abstract_deadline_note": null
+  },
+  "line": "Submit oral presentations, posters, workshops or panels for 6th International Dental, Advanced Dentistry, Oral Health Conference & Exhibition, 2027-02-04 – 2027-02-05. Submission deadline: 2026-12-31.",
+  "url": "https://dental.ucgconferences.com/submit-abstract"
+ },
+ {
+  "id": 2280,
+  "society": "EANM",
+  "conference_name": "18th International Conference on Pathology & Laboratory Medicine",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster submissions — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2026-12-30",
+   "abstract_deadline_note": null
+  },
+  "line": "Submit oral presentations, posters, workshops or panels for 18th International Conference on Pathology & Laboratory Medicine, 2027-04-12 – 2027-04-13. Submission deadline: 2026-12-30.",
+  "url": "https://europathology.ucgconferences.com/submit-abstract"
+ },
+ {
+  "id": 2286,
+  "society": "IFOS",
+  "conference_name": "9th World Meet on ENT, Otolaryngology & HNS",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-29",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission opens until 29 January 2027!",
+  "url": "https://ent.averconferences.com/"
+ },
+ {
+  "id": 2294,
+  "society": "EANM",
+  "conference_name": "MELODI Workshop 2027 – Radiation-Induced Cancer Mechanisms: What Do We Really Know?",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-31",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission deadline extended! : January 31, 2027",
+  "url": "https://www.radiationcarcinogenesismelodi.com/"
+ },
+ {
+  "id": 2310,
+  "society": "IFOS",
+  "conference_name": "World Tinnitus Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-31",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission deadline: 31 January 2027. Abstract decisions will be communicated by 28 February 2027.",
+  "url": "https://wtc2027.co.uk/registration-and-abstracts/"
+ },
+ {
+  "id": 2317,
+  "society": "IFOS",
+  "conference_name": "GICCA 2027 – XII Ibero-American Congress on Cochlear Implants and Related Sciences",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-05-31",
+   "abstract_deadline_note": null
+  },
+  "line": "When you first create an abstract, it will be saved as a draft , allowing you to make changes until the abstract submission deadline (31 May 2027) .",
+  "url": "https://gicca2027.pcoveranatura.com/?lang=en"
+ },
+ {
+  "id": 2350,
+  "society": "SCCM",
+  "conference_name": "\"From Trauma to Transformation: Insights on Ending the Epidemic\" A Conversation with Selwyn O. Rogers Jr., MD, MPH, FACS, on Healing the Gun Violence Epidemic",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Presentation proposals — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://sccm.org/education-center/conference-calendar#evt-c9d0f1348967"
+ },
+ {
+  "id": 2359,
+  "society": "SCCM",
+  "conference_name": "Airway and Mechanical Ventilation Management",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Presentation proposals — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://sccm.org/education-center/conference-calendar#evt-5eb784ac67f9"
+ },
+ {
+  "id": 2361,
+  "society": "SCCM",
+  "conference_name": "Critical Care Ultrasound: Adult",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Presentation proposals — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://sccm.org/education-center/conference-calendar#evt-4fba406a1053"
+ },
+ {
+  "id": 2367,
+  "society": "SCCM",
+  "conference_name": "Airway and Mechanical Ventilation Management",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Presentation proposals — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://sccm.org/education-center/conference-calendar#evt-4be2121fbf97"
+ },
+ {
+  "id": 2519,
+  "society": "IHI",
+  "conference_name": "Healthcare Improvement Forum",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-07",
+   "abstract_deadline_note": "Call for posters — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-07",
+   "abstract_deadline_note": null
+  },
+  "line": "Call for Posters – closed 7 October",
+  "url": "https://healthcareimprovementforum.bmj.com/lisbon/"
+ },
+ {
+  "id": 2593,
+  "society": "RCPsych",
+  "conference_name": "Grant writing retreat 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster submissions — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/04/19/default-calendar/grant-writing-retreat-2027"
+ },
+ {
+  "id": 2631,
+  "society": "ACPGBI",
+  "conference_name": "2027 Tripartite Colorectal Meeting",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.acpgbi.org.uk/events/1894/2027_tripartite_colorectal_meeting"
+ },
+ {
+  "id": 2649,
+  "society": "ERS",
+  "conference_name": "Lung Science Conference",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — closed"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://channel.ersnet.org/event-561-lsc-2027-programming-lung-health-across-the-life-course"
+ },
+ {
+  "id": 2650,
+  "society": "ERS",
+  "conference_name": "Early Detection and Early Action Conference",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-15",
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-15",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission for the ERS Early Detection and Early Action Conference 2027 is open. The deadline to submit is 15 January, 2027.",
+  "url": "https://channel.ersnet.org/hp-554-1-abstracts-and-bursaries"
+ },
+ {
+  "id": 2671,
+  "society": "ERS",
+  "conference_name": "Putting pieces of the puzzle together: Multimodal personalised sleep apnoea treatment",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — closed"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission is closed"
+  },
+  "line": "Abstract submissions for this event are now closed.",
+  "url": "https://www.ersnet.org/events/putting-pieces-of-the-puzzle-together-multimodal-personalised-sleep-apnoea-treatment/"
+ },
+ {
+  "id": 2675,
+  "society": "ERS",
+  "conference_name": "Identifying a path towards implementation of respiratory oscillometry into research and clinic care",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-31",
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-31",
+   "abstract_deadline_note": null
+  },
+  "line": "If you wish to contribute, you may upload your abstract via the following link by the registration deadline (31 January, 2027): https://ers.app.box.com/f/22a41b00ac5c4360ab6b1e3faa4a1e60",
+  "url": "https://www.ersnet.org/events/identifying-a-path-towards-implementation-of-respiratory-oscillometry-into-research-and-clinic-care/"
+ },
+ {
+  "id": 2705,
+  "society": "BSGE",
+  "conference_name": "RCOG World Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-09-18",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.bsge.org.uk/event/rcog-world-congress-2027/"
+ },
+ {
+  "id": 2712,
+  "society": "FDI",
+  "conference_name": "FDI World Dental Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "Registration is already open, while the calls for abstract and innovation submissions will open towards the end of the year, offering further opportunities for the global dental community to contribute to WDC27.",
+  "url": "https://www.fdiworlddental.org/fdi-world-dental-congress-2027"
+ },
+ {
+  "id": 2727,
+  "society": "ECCO",
+  "conference_name": "22nd Congress of ECCO",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-21",
+   "abstract_deadline_note": "Deadline from call for papers (ecco-ibd.eu)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-23",
+   "abstract_deadline_note": null
+  },
+  "line": "Deadline for abstract submission (23:59 CET) | November 23, 2026",
+  "url": "https://ecco-ibd.eu/ecco27/abstracts/abstract-submission"
+ },
+ {
+  "id": 2735,
+  "society": "EASL",
+  "conference_name": "EASL Liver Cancer Summit 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-08-07",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-13",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission deadline is 13 October 2026, at 23:59 CEST.",
+  "url": "https://easl.eu/event/easl-liver-cancer-summit-2027/"
+ },
+ {
+  "id": 2736,
+  "society": "EASL",
+  "conference_name": "EASL Steatotic Liver Disease Summit 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-08-07",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-17",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission deadline is 17 November 2026, at 23:59 CET.",
+  "url": "https://easl.eu/event/easl-sld-summit-2027/"
+ },
+ {
+  "id": 2738,
+  "society": "EASL",
+  "conference_name": "EASL Congress 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-19",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-19",
+   "abstract_deadline_note": "Late-breaking abstracts close 20 April 2027"
+  },
+  "line": "Submit your abstract by 19 January.",
+  "url": "https://easl.eu/event/easl-congress-2027/"
+ },
+ {
+  "id": 2741,
+  "society": "EASL",
+  "conference_name": "10th European Club for Liver Cell Biology Meeting",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-05-10",
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-05-10",
+   "abstract_deadline_note": "Abstract submission opens 1 March 2027"
+  },
+  "line": "Abstract submission deadline | 10 May 2027",
+  "url": "https://eclcb10-cima.es/ECLCB-10"
+ },
+ {
+  "id": 2743,
+  "society": "EASL",
+  "conference_name": "EASL Viral HOPE Conference 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://easl.eu/event/viral-hope-conference-2027/"
+ },
+ {
+  "id": 2745,
+  "society": "EASL",
+  "conference_name": "EASL Congress 2028",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://easl.eu/event/easl-congress-2028/"
+ },
+ {
+  "id": 2746,
+  "society": "EASL",
+  "conference_name": "EASL Congress 2029",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://easl.eu/event/easl-congress-2029/"
+ },
+ {
+  "id": 2760,
+  "society": "BAPRAS",
+  "conference_name": "The Surgical Research Society - 2027 Annual Meeting",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission is open; see the organiser's page for the deadline"
+  },
+  "line": "Abstract submission is now open.",
+  "url": "https://www.bapras.org.uk/professionals/training-and-education/courses-meetings-and-events/the-surgical-research-society---2027-annual-meeting"
+ },
+ {
+  "id": 2765,
+  "society": "ESICM",
+  "conference_name": "Intensive Care Innovation",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-03",
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-12",
+   "abstract_deadline_note": null
+  },
+  "line": "The abstract submission system closed on 12 November 2026, 12:00 CET.",
+  "url": "https://www.esicm.org/events/intensive-care-innovation2027/"
+ },
+ {
+  "id": 2768,
+  "society": "ESICM",
+  "conference_name": "LIVES Physiology – Transbiology",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.esicm.org/events/lives-physiology-transbiology/"
+ },
+ {
+  "id": 2769,
+  "society": "ESICM",
+  "conference_name": "40th Annual Congress – Copenhagen",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission opens 12 January 2027"
+  },
+  "line": "Abstracts opening 12 January 2027 / 16 March 2027",
+  "url": "https://www.esicm.org/events/40th-annual-congress-copenhagen/"
+ },
+ {
+  "id": 2776,
+  "society": "APM",
+  "conference_name": "Palliative Care Congress 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "see event page for details"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-16",
+   "abstract_deadline_note": null
+  },
+  "line": "The main Call for Papers is open between Tuesday 1 September 2026 and Friday 16 October 2026. The submitting author will receive an email confirming receipt of the abstract submission. If this",
+  "url": "https://www.pccongress.org.uk/abstracts"
+ },
+ {
+  "id": 2880,
+  "society": "ACPGBI",
+  "conference_name": "Portsmouth Colorectal Congress",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.acpgbi.org.uk/events/1900/portsmouth_colorectal_congress"
+ },
+ {
+  "id": 2898,
+  "society": "RCOG",
+  "conference_name": "National Trainees Conference",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-11",
+   "abstract_deadline_note": "Deadline from call for papers (rcog.eventsair.com)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-11",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submissions close | Thursday 11 February 2027",
+  "url": "https://rcog.eventsair.com/ntc2027/call-for-abstracts"
+ },
+ {
+  "id": 2908,
+  "society": "AAOS",
+  "conference_name": "AAOS 2027 Annual Meeting",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission is closed"
+  },
+  "line": "Abstracts and applications for the 2027 Annual Meeting are closed, but you can view instructions, key dates and deadlines, and the submission form on our Abstracts and Applications page.",
+  "url": "https://www.aaos.org/annual/attend/attendee-frequently-asked-questions/"
+ },
+ {
+  "id": 2923,
+  "society": "Endocrine Society",
+  "conference_name": "Reimagining Diabetes: From Molecular Mechanisms to Transformative Therapies",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-20",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-11",
+   "abstract_deadline_note": null
+  },
+  "line": "Poster Abstract Jan 11, 2027",
+  "url": "https://www.keystonesymposia.org/conferences/conference-listing/meeting/a32027"
+ },
+ {
+  "id": 2924,
+  "society": "Endocrine Society",
+  "conference_name": "Cardiometabolism and Interorgan Crosstalk: Novel Mechanisms and Therapies",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-22",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-26",
+   "abstract_deadline_note": null
+  },
+  "line": "Poster Abstract Jan 26, 2027",
+  "url": "https://www.keystonesymposia.org/conferences/conference-listing/meeting/b22027"
+ },
+ {
+  "id": 2940,
+  "society": "CRF",
+  "conference_name": "TCT Plus LATAM Valves 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-22",
+   "abstract_deadline_note": null
+  },
+  "line": "Deadline for Clinical Case and Abstract Submission | Jan 22, 2027",
+  "url": "https://tctpluslatam.com/"
+ },
+ {
+  "id": 2949,
+  "society": "EADV",
+  "conference_name": "8th World Psoriasis & Psoriatic Arthritis Conference",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-22",
+   "abstract_deadline_note": "Deadline from call for papers (www.ifpa-pso.com)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-22",
+   "abstract_deadline_note": "Late-breaking abstracts close 15 January 2027"
+  },
+  "line": "Nov 22, 2026 – Abstract submission closes",
+  "url": "https://www.ifpa-pso.com/ifpa-conference-2027"
+ },
+ {
+  "id": 2953,
+  "society": "EADV",
+  "conference_name": "EADV Symposium 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-01",
+   "abstract_deadline_note": "Deadline from call for papers (eadv.org)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-01",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submissions closing | 1 Feb 2027",
+  "url": "https://eadv.org/symposium/scientific-programme/abstracts/"
+ },
+ {
+  "id": 2968,
+  "society": "BDIAP",
+  "conference_name": "Belfast Pathology 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://bdiap.org/events/291/belfast_pathology_2027"
+ },
+ {
+  "id": 3003,
+  "society": "CROI",
+  "conference_name": "CROI 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-19",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-01",
+   "abstract_deadline_note": "Late-breaking abstracts close 19 January 2027"
+  },
+  "line": "If you are submitting multiple abstracts, you must submit each abstract before beginning the next one. You may update a submitted abstract at any time until abstract submission closes on October 1, 2026.",
+  "url": "https://www.croiconference.org/abstract-guidelines-and-submission/"
+ },
+ {
+  "id": 3006,
+  "society": "ESAIC",
+  "conference_name": "Euroanaesthesia 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-26",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-10",
+   "abstract_deadline_note": null
+  },
+  "line": "Closed on 10 December 2026",
+  "url": "https://esaic.org/events/euroanaesthesia-2027/"
+ },
+ {
+  "id": 3007,
+  "society": "EURETINA",
+  "conference_name": "Special Focus Meeting 2027 - Inherited Retinal Diseases",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster submissions — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-20",
+   "abstract_deadline_note": null
+  },
+  "line": "– The Poster abstract submission portal will close on Sunday 20th December 2026.",
+  "url": "https://euretina.org/sfm-2027/poster-submission/"
+ },
+ {
+  "id": 3008,
+  "society": "ESR",
+  "conference_name": "ECR 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-11",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Late-breaking abstracts close 11 January 2027"
+  },
+  "line": "",
+  "url": "https://www.myesr.org/congress/"
+ },
+ {
+  "id": 3009,
+  "society": "EURETINA",
+  "conference_name": "EuretinAI - AI in Retina",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster submissions — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://euretina.org/euretinai-2027/"
+ },
+ {
+  "id": 3010,
+  "society": "EURETINA",
+  "conference_name": "Euretina Innovation Spotlight (EIS)",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster submissions — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://euretina.org/future-meetings/#euretina-innovation-spotlight-eis-2027"
+ },
+ {
+  "id": 3011,
+  "society": "EURETINA",
+  "conference_name": "27th Euretina Congress",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://euretina.org/copenhagen-27/"
+ },
+ {
+  "id": 3012,
+  "society": "EURETINA",
+  "conference_name": "28th Euretina Congress",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster submissions — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://euretina.org/future-meetings/#28th-euretina-congress-2028"
+ },
+ {
+  "id": 3014,
+  "society": "EURETINA",
+  "conference_name": "29th Euretina Congress",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster submissions — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://euretina.org/future-meetings/#29th-euretina-congress-2029"
+ },
+ {
+  "id": 3028,
+  "society": "UKIO",
+  "conference_name": "UKIO 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-08",
+   "abstract_deadline_note": "Deadline from call for papers (www.ukio.org.uk)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-08",
+   "abstract_deadline_note": null
+  },
+  "line": "The call for abstracts is open and we invite papers on clinical practice, education, or research. Submission closes at 23:59 on Monday 8 February 2027.",
+  "url": "https://www.ukio.org.uk/abstracts/"
+ },
+ {
+  "id": 3033,
+  "society": "ACPGBI",
+  "conference_name": "Rectal Cancer Imaging - From Detection to Surgical Planning",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.acpgbi.org.uk/events/1869/rectal_cancer_imaging_from_detection_to_surgical_planning"
+ },
+ {
+  "id": 3034,
+  "society": "EFORT",
+  "conference_name": "EFORT 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-15",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-17",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission opened on 15 September 2026 and closed on 17 November 2026 .",
+  "url": "https://congress.efort.org/scientific-content/abstract-information/"
+ },
+ {
+  "id": 3036,
+  "society": "ESPID",
+  "conference_name": "ESPID 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-19",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-19",
+   "abstract_deadline_note": "Late-breaking abstracts close 30 March 2027"
+  },
+  "line": "Abstract Submission Deadline | Tuesday, 19 January 2027 midnight CET (23:59)",
+  "url": "https://espidmeeting.org/abstract-submission/"
+ },
+ {
+  "id": 3088,
+  "society": "ECTRIMS",
+  "conference_name": "ECTRIMS 2027: HOME | ECTRIMS",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://ectrims.eu/ectrims2027"
+ },
+ {
+  "id": 3126,
+  "society": "ERS",
+  "conference_name": "Lower respiratory tract infections in special populations: immunocompromised, chronic disease, and beyond",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-06-30",
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-06-30",
+   "abstract_deadline_note": null
+  },
+  "line": "If you wish to contribute, you may upload your abstract via the following link by the registration deadline (30 June, 2027): https://ers.app.box.com/f/fe18b228cc0041b8b69ff52e7ecd645d",
+  "url": "https://www.ersnet.org/events/lower-respiratory-tract-infections-in-special-populations-immunocompromised-chronic-disease-and-beyond/"
+ },
+ {
+  "id": 3139,
+  "society": "ISUOG",
+  "conference_name": "37th ISUOG World Congress on Ultrasound in Obstetrics and Gynecology",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.isuog.org/event/37th-isuog-world-congress-on-ultrasound-in-obstetrics-and-gynecology.html"
+ },
+ {
+  "id": 3141,
+  "society": "EAN",
+  "conference_name": "EAN Congress 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-14",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-14",
+   "abstract_deadline_note": "Late-breaking abstracts close 5 May 2027"
+  },
+  "line": "Abstract Submission Deadline | Thursday 14 January 2027, 23:59 CET",
+  "url": "https://www.ean.org/congress2027/abstracts/public-submission-instructions"
+ },
+ {
+  "id": 3144,
+  "society": "RSNA",
+  "conference_name": "RSNA Annual Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-05-05",
+   "abstract_deadline_note": "Abstract submission opens 17 February 2027"
+  },
+  "line": "Present your research at RSNA 2027! Abstract submissions will be open Feb. 17 to May 5, 2027 , 12 p.m. CT. Additional information is coming soon.",
+  "url": "https://www.rsna.org/annual-meeting/abstract-submission"
+ },
+ {
+  "id": 3149,
+  "society": "ASN",
+  "conference_name": "ASN Kidney Week 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract dates for 2027 not published yet"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.asn-online.org/education/kidneyweek/"
+ },
+ {
+  "id": 3150,
+  "society": "ASA",
+  "conference_name": "ANESTHESIOLOGY Annual Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-03-30",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-03-30",
+   "abstract_deadline_note": "Abstract submission opens 5 January 2027"
+  },
+  "line": "Scientific Abstracts: January 5 – March 30, 2027",
+  "url": "https://www.asahq.org/annualmeeting/education/submissions"
+ },
+ {
+  "id": 3151,
+  "society": "UEG",
+  "conference_name": "UEG Week 2028",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://ueg.eu/week"
+ },
+ {
+  "id": 3207,
+  "society": "BOA",
+  "conference_name": "BOA Annual Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission opens 8 February 2027"
+  },
+  "line": "Abstract submissions will open on Monday, 08th February 2027. All Authors will be notified of the outcome of their paper by the end of July.",
+  "url": "https://www.boa.ac.uk/boa-annual-congress-2027/abstracts/abstract-instructions-guidelines.html"
+ },
+ {
+  "id": 3209,
+  "society": "ESCRS",
+  "conference_name": "41st Congress of the Hellenic Society of Intraocular Implant and Refractive Surgery (HSIOIRS)",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-06",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission deadline for free papers, e-posters and video presentations is | January, 6th 2027",
+  "url": "https://hsioirscongress.gr/en/"
+ },
+ {
+  "id": 3211,
+  "society": "ESCRS",
+  "conference_name": "45th Congress of the ESCRS",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-23",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-03-01",
+   "abstract_deadline_note": null
+  },
+  "line": "Deadline: 1 March 2027",
+  "url": "https://congress.escrs.org/"
+ },
+ {
+  "id": 3228,
+  "society": "BSIR",
+  "conference_name": "VITALS 2027: Vascular Innovations and Technological Advancements Learning Symposium",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-03",
+   "abstract_deadline_note": "Deadline from call for papers (www.bsir.org)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-03",
+   "abstract_deadline_note": null
+  },
+  "line": "Submission Deadline: Sunday 3 rd January 2027 @ Midnight.",
+  "url": "https://www.bsir.org/meeting-content/vitals-2027-abstract-submissions/"
+ },
+ {
+  "id": 3230,
+  "society": "BSIR",
+  "conference_name": "BSIR IOUK Annual Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstracts and Case Studies will open in the New Year."
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "Abstracts and Case Studies will open in the New Year.",
+  "url": "https://www.bsir.org/events/bsir-iouk-annual-meeting/"
+ },
+ {
+  "id": 3243,
+  "society": "BMFMS",
+  "conference_name": "BMFMS Annual Conference 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-03-11",
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-03-11",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submissions are open until 11 March 2027 and can be submitted via Oxford Abstracts .",
+  "url": "https://www.bmfms.org.uk/professionals/events/1170/bmfms_annual_conference_2027"
+ },
+ {
+  "id": 3291,
+  "society": "SBNS",
+  "conference_name": "Glasgow 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-14",
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-14",
+   "abstract_deadline_note": null
+  },
+  "line": "The Abstract line closes on the 14 th December.",
+  "url": "https://www.sbns.org.uk/event-calendar/glasgow-2027.html"
+ },
+ {
+  "id": 3300,
+  "society": "SBNS",
+  "conference_name": "British Skull Base Society Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.sbns.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.sbns.org.uk/event-calendar/british-skull-base-society-meeting-2027.html"
+ },
+ {
+  "id": 3318,
+  "society": "Vascular Society",
+  "conference_name": "SRS2027 Abstract submissions are open",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission is open; see the organiser's page for the deadline"
+  },
+  "line": "SRS2027 Abstract submissions are open",
+  "url": "https://vascularsociety.org.uk/events/189/srs2027-abstract-submissions-are-open"
+ },
+ {
+  "id": 3322,
+  "society": "Vascular Society",
+  "conference_name": "Find Your Algorithm",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submissions — closed"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-09",
+   "abstract_deadline_note": null
+  },
+  "line": "Please submit your abstract until February 9 th , 2027 .",
+  "url": "https://fya-congress.com/call-for-abstracts/"
+ },
+ {
+  "id": 3323,
+  "society": "Vascular Society",
+  "conference_name": "Charing Cross International Symposium",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submissions — closed"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-09",
+   "abstract_deadline_note": null
+  },
+  "line": "Extended submission deadline: 9 October 2026",
+  "url": "https://www.cxsymposium.com/abstracts/"
+ },
+ {
+  "id": 3324,
+  "society": "Vascular Society",
+  "conference_name": "9th International Conference Cardiology & Cardiovascular Diseases",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submissions — closed"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2026-12-26",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract Submission Closes: December 26 th , 2026",
+  "url": "https://cardiomeetings.com/"
+ },
+ {
+  "id": 3326,
+  "society": "Vascular Society",
+  "conference_name": "The BAS 2027 Annual Conference",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submissions — closed"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.vascularsociety.org.uk/events/186/the-bas-2027-annual-conference"
+ },
+ {
+  "id": 3329,
+  "society": "Vascular Society",
+  "conference_name": "VSASM 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submissions — closed"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.vascularsociety.org.uk/events/155/vsasm-2027"
+ },
+ {
+  "id": 3351,
+  "society": "BAUS",
+  "conference_name": "BAUS FRU & AGUS Section Meeting 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-10",
+   "abstract_deadline_note": "Deadline from call for papers (bausevents.eventsair.com)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-10",
+   "abstract_deadline_note": null
+  },
+  "line": "Please submit your abstract below, the abstract submission portal will close on the 10 January 2027.",
+  "url": "https://www.baus.org.uk/professionals/events/4708/baus_fru_agus_section_meeting_2027"
+ },
+ {
+  "id": 3375,
+  "society": "ABS",
+  "conference_name": "ABS Conference 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-05-06",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission is closed"
+  },
+  "line": "Abstract submission for the ABS Conference 2027 is now closed.",
+  "url": "https://associationofbreastsurgery.org.uk/abs-conference/abs-conference-2027/abstracts-bursaries"
+ },
+ {
+  "id": 3376,
+  "society": "ABS",
+  "conference_name": "International Breast Cancer Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-23",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-04-02",
+   "abstract_deadline_note": "Late-breaking abstracts close 30 June 2027"
+  },
+  "line": "Abstract Submission Deadline | 02 April 2027",
+  "url": "https://www.ibccdublin.ie/abstracts"
+ },
+ {
+  "id": 3411,
+  "society": "PCR",
+  "conference_name": "GulfPCR-GIM",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — closed"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-09-14",
+   "abstract_deadline_note": null
+  },
+  "line": "What is the deadline for submission to GulfPCR-GIM and PCR Gulf Valves 2027? | 14 September 2026 (23:59, CET).",
+  "url": "https://www.pcronline.com/Courses/GulfPCR-GIM/call-for-submissions"
+ },
+ {
+  "id": 3412,
+  "society": "PCR",
+  "conference_name": "PCR Tokyo Valves",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for cases — closed"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-19",
+   "abstract_deadline_note": null
+  },
+  "line": "What is the deadline for submission to PCR Tokyo Valves 2027? | 19 October 2026 (23:59, CET).",
+  "url": "https://www.pcronline.com/Courses/PCR-Tokyo-Valves/call-for-submissions"
+ },
+ {
+  "id": 3413,
+  "society": "PCR",
+  "conference_name": "SASCI-AfricaPCR",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for cases — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.pcronline.com/Courses/SASCI-AfricaPCR"
+ },
+ {
+  "id": 3415,
+  "society": "PCR",
+  "conference_name": "PCR Innovators Day",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission is open; see the organiser's page for the deadline"
+  },
+  "line": "➡️ Call for Innovations at #PCRID is open!",
+  "url": "https://www.pcronline.com/Courses/PCR-Innovators-Day/calls-for-submissions"
+ },
+ {
+  "id": 3416,
+  "society": "PCR",
+  "conference_name": "EuroPCR",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-11",
+   "abstract_deadline_note": "Late-breaking abstracts close 25 January 2027"
+  },
+  "line": "Call for Scientific Abstracts, Clinical Cases, Images and Innovations deadline is set on 11 January 23:59 CET.",
+  "url": "https://www.pcronline.com/Courses/EuroPCR/call-for-submissions"
+ },
+ {
+  "id": 3423,
+  "society": "ESHRE",
+  "conference_name": "Adolescent fertility and reproductive health: pathways to a healthy future",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/Adolescent-fertility-and-reproductive-health"
+ },
+ {
+  "id": 3424,
+  "society": "ESHRE",
+  "conference_name": "From gamete competence to embryo development: translating reproductive science into clinical practice",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/From-gamete-competence-to-embryo-development"
+ },
+ {
+  "id": 3425,
+  "society": "ESHRE",
+  "conference_name": "Shaping infertility with minimally invasive surgery",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/Shaping-infertility-with-minimally-invasive-surgery"
+ },
+ {
+  "id": 3426,
+  "society": "ESHRE",
+  "conference_name": "Emerging Stem Cell-Based Technologies in Reproductive Medicine: From Bench to Bedside",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/Emerging-Stem-Cell-Based-Technologies-in-Reproductive-Medicine"
+ },
+ {
+  "id": 3428,
+  "society": "ESHRE",
+  "conference_name": "Building safer ART teams: from teamwork to better patient care",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/Building-safer-ART-teams"
+ },
+ {
+  "id": 3429,
+  "society": "ESHRE",
+  "conference_name": "ESHRE 2027 Annual Meeting (43rd)",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-04-25",
+   "abstract_deadline_note": "Deadline from call for papers (www.eshre.eu)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-01",
+   "abstract_deadline_note": null
+  },
+  "line": "All abstracts must be submitted, via the ESHRE website by Monday, 1 February 2027 at 11:59 (midday) Central European Time (CET) .",
+  "url": "https://www.eshre.eu/ESHRE2027/Programme/Call-for-abstracts"
+ },
+ {
+  "id": 3441,
+  "society": "AUGIS",
+  "conference_name": "AUGIS Annual Scientific Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "see event page for details"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.augis.org/#asm-2027"
+ },
+ {
+  "id": 3489,
+  "society": "SBNS",
+  "conference_name": "The British Neurovascular Group Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.sbns.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.sbns.org.uk/event-calendar/the-british-neurovascular-group-meeting-2027.html"
+ },
+ {
+  "id": 3495,
+  "society": "RCPsych",
+  "conference_name": "Psychiatry: Many paths, one profession – RCPsych Psychiatric Residents’ UK Conference 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-03-26",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-03-26",
+   "abstract_deadline_note": "Abstract submission opens 15 January 2027"
+  },
+  "line": "Applications will be received from January 15th 2027 and the deadline for submissions will be 26th March.",
+  "url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/04/29/default-calendar/psychiatry--many-paths--one-profession.-rcpsych-psychiatric-residents--uk-conference-2027"
+ },
+ {
+  "id": 3497,
+  "society": "AASLD",
+  "conference_name": "Digestive Disease Week® 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-02",
+   "abstract_deadline_note": null
+  },
+  "line": "Contribute to the bigger picture! Submit your abstract and give your research the global exposure it deserves. The abstract submission window will be from Oct. 22 - Dec. 2, 2026.",
+  "url": "https://www.aasld.org/digestive-disease-weekr-2027"
+ },
+ {
+  "id": 3510,
+  "society": "RSM",
+  "conference_name": "Advances in Hand and Wrist Surgery: Evidence and Updates",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-08",
+   "abstract_deadline_note": null
+  },
+  "line": "Submission deadline: Friday 8 January 2027",
+  "url": "https://app.shocklogic.com/scripts/jmevent/Abstract.asp?Client_Id=%27RSM%27&Project_Id=%2702PSV03%27&System_Id=1"
+ },
+ {
+  "id": 3519,
+  "society": "RCPsych",
+  "conference_name": "Female sex hormones, menopause, and mental health",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster submissions — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/01/28/default-calendar/female-sex-hormones--menopause--and-mental-health"
+ },
+ {
+  "id": 3522,
+  "society": "BASL",
+  "conference_name": "HCC-UK Annual Meeting",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-21",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-29",
+   "abstract_deadline_note": null
+  },
+  "line": "ABSTRACT REMINDER - Deadline: Midday - Friday 29th January 2027",
+  "url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999"
+ },
+ {
+  "id": 3544,
+  "society": "SBNS",
+  "conference_name": "Leeds 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.sbns.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.sbns.org.uk/event-calendar/sbns-leeds-2027.html"
+ },
+ {
+  "id": 3603,
+  "society": "EANM",
+  "conference_name": "18th International Congress on Radiation Research (ICRR-2027)",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-01",
+   "abstract_deadline_note": null
+  },
+  "line": "1 February 2027 – Abstract Submission deadline extended",
+  "url": "https://icrr2027.org/"
+ },
+ {
+  "id": 3658,
+  "society": "ACEP",
+  "conference_name": "11th International Conference on Pediatric Emergency Medicine",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-14",
+   "abstract_deadline_note": null
+  },
+  "line": "SUBMISSION DEADLINE | Feb. 14, 2027",
+  "url": "https://icpem.co/en/pages/icpem-abstract"
+ },
+ {
+  "id": 3669,
+  "society": "RCPath",
+  "conference_name": "Fungal Update",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission is open; see the organiser's page for the deadline"
+  },
+  "line": "Registration and abstract submissions are now open, with early bird discounts available.",
+  "url": "https://www.rcpath.org/event/fungal-update.html"
+ },
+ {
+  "id": 3689,
+  "society": "ACPGBI",
+  "conference_name": "14th Dilemmas & Debates in Colorectal Surgery (DDCRS): Where the Future of Colorectal Surgery Takes",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.acpgbi.org.uk/events/1912/14th_dilemmas_debates_in_colorectal_surgery_ddcrs_where_the_future_of_colorectal_surgery_takes"
+ },
+ {
+  "id": 3723,
+  "society": "RCPSG",
+  "conference_name": "Scottish Bile Duct Stone MDT Summit",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster competition — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-31",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submissions are now open via Oxford Abstracts and will close on 31 January 2027 .",
+  "url": "https://rcpsg.ac.uk/education/scottish-bile-duct-summit"
+ },
+ {
+  "id": 3728,
+  "society": "RCPsych",
+  "conference_name": "Physical Health of Patients with Severe Mental Illness - North West Division Spring Conference",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-19",
+   "abstract_deadline_note": "Poster competition — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-19",
+   "abstract_deadline_note": null
+  },
+  "line": "Deadline for submissions - please send your application form to [email] by no later than Friday 19th February 2027.",
+  "url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/03/19/default-calendar/physical-health-of-patients-with-severe-mental-illness---north-west-division-spring-conference"
+ },
+ {
+  "id": 3736,
+  "society": "BSIR",
+  "conference_name": "BSIR Paediatric IR UK Annual Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submissions will open in the New Year. We will be awarding the Little Lumens Prize for the best poster presented."
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submissions will open in the New Year.",
+  "url": "https://www.bsir.org/events/bsir-paediatric-ir-uk-annual-meeting/"
+ },
+ {
+  "id": 3760,
+  "society": "ACPGBI",
+  "conference_name": "European Congress on Advanced Clinical Trials and Clinical Research (Pharma-2027) | (Clinical TRials-2027) | (Pharmacology-2027)",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2026-12-28",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract Submission Closes: December 28 th , 2026",
+  "url": "https://clinicaltrials.inovineconferences.com"
+ },
+ {
+  "id": 3768,
+  "society": "BCS",
+  "conference_name": "BCS Annual Conference 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-01-13",
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-13",
+   "abstract_deadline_note": null
+  },
+  "line": "Deadline for submissions: Wednesday, 13 January 2027, 23:59",
+  "url": "https://britishcardiovascularsociety.org.uk/abstracts-awards-2027/"
+ },
+ {
+  "id": 3800,
+  "society": "IMCAS",
+  "conference_name": "IMCAS World 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-09-30",
+   "abstract_deadline_note": "Deadline from call for papers (www.imcas.com)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-09-30",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission deadline: Wednesday 30 September 2026 23:59",
+  "url": "https://www.imcas.com/en/imcas-world-2027/submit-abstract"
+ },
+ {
+  "id": 3801,
+  "society": "IMCAS",
+  "conference_name": "IMCAS Americas 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-03-30",
+   "abstract_deadline_note": "Deadline from call for papers (www.imcas.com)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-03-30",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission deadline: Tuesday 30 March 2027 23:59",
+  "url": "https://www.imcas.com/en/imcas-americas-2027/submit-abstract"
+ },
+ {
+  "id": 3802,
+  "society": "IMCAS",
+  "conference_name": "IMCAS Asia 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-04-04",
+   "abstract_deadline_note": "Deadline from call for papers (www.imcas.com)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-04-04",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission deadline: Sunday 4 April 2027 23:59",
+  "url": "https://www.imcas.com/en/imcas-asia-2027/submit-abstract"
+ },
+ {
+  "id": 3803,
+  "society": "IMCAS",
+  "conference_name": "IMCAS China 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-06-20",
+   "abstract_deadline_note": "Deadline from call for papers (www.imcas.com)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-06-20",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission deadline: Sunday 20 June 2027 23:59",
+  "url": "https://www.imcas.com/en/imcas-china-2027/submit-abstract"
+ },
+ {
+  "id": 3807,
+  "society": "ORS",
+  "conference_name": "ORS 2028 Annual Meeting",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract dates not announced yet"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.ors.org/futureannualmeetings/#annual-meeting-2028"
+ },
+ {
+  "id": 3810,
+  "society": "BAD",
+  "conference_name": "BAD Annual Meeting 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-11",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-11",
+   "abstract_deadline_note": "Late-breaking abstracts close 17 May 2027"
+  },
+  "line": "- Abstract Deadline - 11 January 2027",
+  "url": "https://badannualmeeting.co.uk/"
+ },
+ {
+  "id": 3814,
+  "society": "ATS",
+  "conference_name": "ATS International Conference 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-01-27",
+   "abstract_deadline_note": "Main abstract call closed; late-breaking abstract deadline 27 January 2027"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Late-breaking abstracts close 27 January 2027"
+  },
+  "line": "",
+  "url": "https://site.thoracic.org/conference"
+ },
+ {
+  "id": 3818,
+  "society": "EANM",
+  "conference_name": "2027 Trinational Congress of Nuclear Medicine",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — closed"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-10",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission closed | 10.11.2026",
+  "url": "https://www.dgn-jahrestagung.de/en"
+ },
+ {
+  "id": 3824,
+  "society": "ACPGBI",
+  "conference_name": "Joint RSM Coloproctology Section President's Day & ACPGBI East Anglia Chapter Meeting",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.acpgbi.org.uk/events/1914/joint_rsm_coloproctology_section_presidents_day_acpgbi_east_anglia_chapter_meeting"
+ },
+ {
+  "id": 3897,
+  "society": "BSSH",
+  "conference_name": "BSSH Scientific Meeting 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-05-23",
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-05-23",
+   "abstract_deadline_note": null
+  },
+  "line": "Whether you have a mature study or an early idea to share, we want to hear about it. Submit your abstract by Sunday 23rd May at 23:59 (GMT).",
+  "url": "https://www.bssh.ac.uk/about/events/4759/bssh_scientific_meeting_2027"
+ },
+ {
+  "id": 3927,
+  "society": "ACPGBI",
+  "conference_name": "International Conference on Precision Oncology and Immuno-Oncology (ICPOI2027)",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-06-07",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract Submission Deadline : June 7, 2027",
+  "url": "https://oncology2027.pagesconferences.org/call-for-papers"
+ },
+ {
+  "id": 3929,
+  "society": "AACR",
+  "conference_name": "AACR on Campus South Africa",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-10",
+   "abstract_deadline_note": null
+  },
+  "line": "November 10, 2026: Abstract Submission Deadline",
+  "url": "https://www.aacr.org/professionals/education-and-training/aacr-on-campus-defeating-cancer-through-global-education-and-training-program/aacr-on-campus-south-africa-cape-town-stellenbosch/"
+ },
+ {
+  "id": 3936,
+  "society": "BMFMS",
+  "conference_name": "Nursing2027 | 3rd International Summit on Nursing, Midwifery & Healthcare Innovation",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-20",
+   "abstract_deadline_note": null
+  },
+  "line": "Call for Abstracts Closes on | January 20, 2027",
+  "url": "https://nursing2027.spectrumconferences.com/"
+ },
+ {
+  "id": 3940,
+  "society": "AUGIS",
+  "conference_name": "ROUX Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-21",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission deadline: 21 December 2026",
+  "url": "https://www.augis.org/Our-Events/ROUX-Congress-2027"
+ },
+ {
+  "id": 3957,
+  "society": "BIA",
+  "conference_name": "ESCV ENNGS Workshop Clinical Genomics and Metagenomics in Transplantation",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-07",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstracts : Deadline 7th December 2026 .",
+  "url": "https://escv.eu/workshops/"
+ },
+ {
+  "id": 3979,
+  "society": "EANS",
+  "conference_name": "78th Annual Meeting of the German Society of Neurosurgery (DGNC)",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-10",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission is possible from 15 October 2026 until 10 January 2027. Accepted abstracts will be integrated into the programme as presentations or rapid communications.",
+  "url": "https://dgnc-kongress.de/en/programme-abstracts/abstract-submission"
+ },
+ {
+  "id": 3980,
+  "society": "EANS",
+  "conference_name": "78th Annual Meeting of the German Society of Neurosurgery (DGNC)",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-10",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission is possible from 15 October 2026 until 10 January 2027. Accepted abstracts will be integrated into the programme as presentations or rapid communications.",
+  "url": "https://dgnc-kongress.de/en/programme-abstracts/abstract-submission"
+ },
+ {
+  "id": 4004,
+  "society": "ESGE",
+  "conference_name": "ESGE Days 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-17",
+   "abstract_deadline_note": "Late-breaking abstracts close 1 March 2027"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-24",
+   "abstract_deadline_note": "Late-breaking abstracts close 1 March 2027"
+  },
+  "line": "Extended Submission deadline : November 24, 2026",
+  "url": "https://esgedays.org/abstracts/abstracts"
+ },
+ {
+  "id": 4012,
+  "society": "RCPsych",
+  "conference_name": "Medical Education Conference 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-18",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-22",
+   "abstract_deadline_note": null
+  },
+  "line": "Submit a poster abstract | The submission closing date is Monday 22 February 2027 at 11.59pm",
+  "url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/05/11/default-calendar/medical-education-conference-2027"
+ },
+ {
+  "id": 4014,
+  "society": "EANM",
+  "conference_name": "Radiological Society of North America (RSNA) 2027 Conference",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-05-05",
+   "abstract_deadline_note": "Abstract submission opens 17 February 2027"
+  },
+  "line": "Present your research at RSNA 2027! Abstract submissions will be open Feb. 17 to May 5, 2027 , 12 p.m. CT. Additional information is coming soon.",
+  "url": "https://www.rsna.org/annual-meeting/abstract-submission"
+ },
+ {
+  "id": 4020,
+  "society": "Vascular Society",
+  "conference_name": "Basic Vascular Science Meeting",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-07",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract deadline 7 January 2027",
+  "url": "https://www.bvssm.com/"
+ },
+ {
+  "id": 4024,
+  "society": "SBNS",
+  "conference_name": "Queen Square AVM Convergence Multimodal Management of Cerebral Arteriovenous Malformations",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.sbns.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.sbns.org.uk/event-calendar/queen-square-avm-convergence-multimodal-management-of-cerebral-arteriovenous-malformations.html"
+ },
+ {
+  "id": 4031,
+  "society": "ESP",
+  "conference_name": "39th European Congress of Pathology",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-04-06",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-04-06",
+   "abstract_deadline_note": null
+  },
+  "line": "6 April 2027 | Abstract and bursary application submission deadline",
+  "url": "https://www.esp-pathology.org/event/ecp2027/"
+ },
+ {
+  "id": 4037,
+  "society": "ACEP",
+  "conference_name": "2027 Oncologic Emergency Medicine Conference",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-08",
+   "abstract_deadline_note": null
+  },
+  "line": "The deadline for receipt of abstracts is 11:59 PM (CST) on Friday, January 8, 2027. Notification of acceptance will be acknowledged on a rolling basis.",
+  "url": "https://mdanderson.cloud-cme.com/course/courseoverview?P=0&EID=62919"
+ },
+ {
+  "id": 4070,
+  "society": "BMFMS",
+  "conference_name": "2nd Edition of Women's Health World Conference",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.bmfms.org.uk/professionals/events/1220/2nd_edition_of_womens_health_world_conference"
+ },
+ {
+  "id": 4074,
+  "society": "IAS",
+  "conference_name": "HIV Science Geneva 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-20",
+   "abstract_deadline_note": "Late-breaking abstracts close 21 April 2027"
+  },
+  "line": "Abstract submissions close: 20 January 2027, 23:59 CET",
+  "url": "https://www.iasociety.org/conferences/hivscience2027/take-part/abstract-submission"
+ },
+ {
+  "id": 4076,
+  "society": "ACPGBI",
+  "conference_name": "From Priorities to Protocols: Diverticular Disease Sandpit",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.acpgbi.org.uk/events/1919/from_priorities_to_protocols_diverticular_disease_sandpit"
+ },
+ {
+  "id": 4108,
+  "society": "IFOS",
+  "conference_name": "ESPO 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2026-12-31",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission has been extended for ESPO 2027 Prague! | Final deadline is 31st December 2026!",
+  "url": "https://www.espo2027.com/abstracts"
+ },
+ {
+  "id": 4110,
+  "society": "IFOS",
+  "conference_name": "CHOLE2027 – 12th International Conference on Cholesteatoma and Ear Surgery",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-15",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission extended to 15 Jan 2027 Click here to submit",
+  "url": "https://www.chole2027.com/"
+ },
+ {
+  "id": 4120,
+  "society": "BOPA",
+  "conference_name": "30th BOPA Annual Conference 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission not yet announced"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.bopa.org.uk/latest-conference-2027/"
+ },
+ {
+  "id": 4194,
+  "society": "BTS",
+  "conference_name": "ATS International Conference 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-01-27",
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Late-breaking abstracts close 27 January 2027"
+  },
+  "line": "",
+  "url": "https://conference.thoracic.org/"
+ },
+ {
+  "id": 4196,
+  "society": "BTS",
+  "conference_name": "ERS International Congress 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-04",
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-04",
+   "abstract_deadline_note": null
+  },
+  "line": "The submission of abstracts (first round) and clinical cases for the ERS Congress 2027 is open. The submission deadline is 4 February 2027 at 23:59 CET.",
+  "url": "https://www.ersnet.org/congress-and-events/congress/"
+ },
+ {
+  "id": 4203,
+  "society": "ACEP",
+  "conference_name": "Ohio ACEP Residents' Assembly",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster competition — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.acep.org/master-calendar/ohio-acep-residents-assembly"
+ },
+ {
+  "id": 4205,
+  "society": "EADV",
+  "conference_name": "6th International Conference of the European Hidradenitis Suppurativa Foundation (EHSF) e.V.",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-11",
+   "abstract_deadline_note": "Deadline from call for papers (ehsf-conference.com)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-11",
+   "abstract_deadline_note": null
+  },
+  "line": "wed 11 nov All Day Extended Abstract Submission Deadline",
+  "url": "https://ehsf-conference.com/"
+ },
+ {
+  "id": 4229,
+  "society": "BAAPS",
+  "conference_name": "IMCAS WORLD 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-09-30",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission deadline: Wednesday 30 September 2026 23:59",
+  "url": "https://www.imcas.com/en/imcas-world-2027/submit-abstract"
+ },
+ {
+  "id": 4265,
+  "society": "BIA",
+  "conference_name": "BIA 29th Annual Scientific Meeting with the Spring Trainee Day 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-26",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submissions are invited for oral and poster presentations. The closing date for submitting an abstract is Friday 26 February 2027. Visit the abstract page here for more information and to submit.",
+  "url": "https://www.britishinfection.org/education-events/infection-events/bia-29th-annual-scientific-meeting-spring-trainee-day-2027?occurrenceID=447"
+ },
+ {
+  "id": 4283,
+  "society": "EADV",
+  "conference_name": "26th ESPD Congress",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-13",
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-13",
+   "abstract_deadline_note": null
+  },
+  "line": "1.Abstracts MUST be submitted electronically via the online submission system by the given deadline of Wednesday 13 January 2027 .",
+  "url": "https://www.espd.info/espd2027/abstract-submission-guidelines"
+ },
+ {
+  "id": 4301,
+  "society": "ESHRE",
+  "conference_name": "PGT Consortium Seminar on troubleshooting: from referral to report",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/PGT-Seminar"
+ },
+ {
+  "id": 4306,
+  "society": "SAM",
+  "conference_name": "ECIM 2027, 31 March – 3 April 2027, Paris",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-20",
+   "abstract_deadline_note": null
+  },
+  "line": "Key dates: Early bird registration is until 31 January 2027, abstract submission has already closed since 20 November.",
+  "url": "https://www.acutemedicine.org.uk/sam-events/ecim-2027-31-march-3-april-2027-paris/"
+ },
+ {
+  "id": 4324,
+  "society": "BESS",
+  "conference_name": "SECEC Annual Congress",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://congress.secec.eu/"
+ },
+ {
+  "id": 4335,
+  "society": "EADV",
+  "conference_name": "EADV Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract dates for 2027 not published yet"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://eadv.org/congress/"
+ },
+ {
+  "id": 4344,
+  "society": "ACPGBI",
+  "conference_name": "Pelican OReCO 2 (Optimising Rectal Cancer Outcomes) Workshop",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.acpgbi.org.uk/events/1930/pelican_oreco_2_optimising_rectal_cancer_outcomes_workshop"
+ },
+ {
+  "id": 4345,
+  "society": "ACPGBI",
+  "conference_name": "EYCN Annual Career Development Day",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.acpgbi.org.uk/events/1928/eycn_annual_career_development_day"
+ },
+ {
+  "id": 4393,
+  "society": "ACPGBI",
+  "conference_name": "GIRFT webinar: Shared decision-making and patient consent for elective surgery",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.acpgbi.org.uk/events/1931/girft_webinar_shared_decisionmaking_and_patient_consent_for_elective_surgery"
+ },
+ {
+  "id": 4398,
+  "society": "BASL",
+  "conference_name": "HBP Surgery Week 2027 and 66th Annual Congress of the Korean Association of HBP Surgery",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-01-08",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-08",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstracts - the call for abstracts is now open- abstract deadline 8th January 2027",
+  "url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999"
+ },
+ {
+  "id": 4425,
+  "society": "IHI",
+  "conference_name": "Healthcare Improvement Forum",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for posters — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://healthcareimprovementforum.bmj.com/sydney/"
+ },
+ {
+  "id": 4436,
+  "society": "SBNS",
+  "conference_name": "British Paediatric Neurosurgery Group Meeting",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.sbns.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.sbns.org.uk/event-calendar/british-paediatric-neurosurgery-group-meeting.html"
+ },
+ {
+  "id": 4564,
+  "society": "ESHRE",
+  "conference_name": "Fertility preservation in practice: from gametes and tissues to cryobanking",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-10-12",
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-10-12",
+   "abstract_deadline_note": null
+  },
+  "line": "Submission deadline: 12 October 2027",
+  "url": "https://www.eshre.eu/Education/Calendar-Campus-events/Fertility-preservation-in-practice"
+ },
+ {
+  "id": 4569,
+  "society": "ACPGBI",
+  "conference_name": "Liverpool International Colorectal Meeting",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.acpgbi.org.uk/events/1933/liverpool_international_colorectal_meeting"
+ },
+ {
+  "id": 4594,
+  "society": "ESP",
+  "conference_name": "GlomCon Europe 2027",
+  "stored": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-11",
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-11",
+   "abstract_deadline_note": "Late-breaking abstracts close 22 February 2027"
+  },
+  "line": "Submission Deadline: January 11, 2027",
+  "url": "https://www.glomcon.org/glomcon-europe"
+ },
+ {
+  "id": 4646,
+  "society": "ECCO",
+  "conference_name": "Colorectal THRIVE Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.colorectal-thrive.org/"
+ },
+ {
+  "id": 4662,
+  "society": "CoSRH",
+  "conference_name": "Save the date: CoSRH Conference 2027 | Birmingham and Online",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submissions will open in early 2027.",
+  "url": "https://www.cosrh.org/Public/Event_Display.aspx?EventKey=FACX220927"
+ },
+ {
+  "id": 4698,
+  "society": "BOPA",
+  "conference_name": "The ISOPP & BOPA Joint Conference 2028",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Abstract submission not yet announced"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.bopa.org.uk/latest-conference-2028/"
+ },
+ {
+  "id": 5988,
+  "society": "RCPsych",
+  "conference_name": "EPSIG Trainee Engagement Event 2027 - Evolutionary Psychiatry: From Theory to Practice",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Poster competition — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/03/19/default-calendar/epsig-trainee-engagement-event-2027---evolutionary-psychiatry--from-theory-to-practice"
+ },
+ {
+  "id": 6020,
+  "society": "ENT UK",
+  "conference_name": "BSHENT - British Society for the History of ENT - Annual Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": "Call for papers — see page for submission date"
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "Call for oral abstract submissions will open in June 2027.",
+  "url": "https://www.entuk.org/events/389/bshent_british_society_for_the_history_of_ent_annual_meeting_2027"
+ },
+ {
+  "id": 6066,
+  "society": "AASLD",
+  "conference_name": "The Liver Week 2027 (KASL)",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-24",
+   "abstract_deadline_note": "Late-breaking abstracts close 12 April 2027"
+  },
+  "line": "Abstract Submission Deadline | February 24, 2027",
+  "url": "https://www.theliverweek.org/2027/main.php"
+ },
+ {
+  "id": 6067,
+  "society": "AASLD",
+  "conference_name": "EASL 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-19",
+   "abstract_deadline_note": "Late-breaking abstracts close 20 April 2027"
+  },
+  "line": "Abstract submission deadline | 19 January 2027",
+  "url": "https://www.easlcongress.eu/"
+ },
+ {
+  "id": 6070,
+  "society": "AASLD",
+  "conference_name": "COLDA 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-05-21",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract Submission Deadline: Friday, 21 May 2027",
+  "url": "https://academicmedicaleducation.com/programs/10th-conference-on-liver-disease-in-africa-colda-2027"
+ },
+ {
+  "id": 3143,
+  "society": "AUA",
+  "conference_name": "AUA Annual Meeting",
+  "stored": {
+   "abstract_deadline": "2027-01-22"
+  },
+  "new": {
+   "abstract_open": null,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "line": "",
+  "url": ""
+ }
+]

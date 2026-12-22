@@ -267,14 +267,15 @@ def test_cpd_verdicts():
 
 
 def test_abstract_deadline_verdicts():
-    page = "Call for abstracts. Abstract submission deadline: 1 November 2026. Registration closes 20 January 2027."
-    d, _ = ar.extract_dates(page)
-    assert ar.check_abstract_deadline({"abstract_deadline": "2026-11-01"}, page, d).verdict == "match"
-    r = ar.check_abstract_deadline({"abstract_deadline": "2026-12-07"}, page, d)
-    assert r.verdict == "mismatch"
-    page2 = "Welcome to the meeting. " + LONG
-    assert ar.check_abstract_deadline({"abstract_deadline": "2026-12-07"}, page2, set()).verdict == "unverifiable"
-    assert ar.check_abstract_deadline({"abstract_deadline": None}, page, d) is None
+    row = {"conference_name": "Annual Meeting 2027", "start_date": "2027-03-01", "end_date": "2027-03-02", "source_url": "https://x.org/a"}
+    page = ("Annual Meeting 2027\nCall for abstracts\nAbstract submission deadline: 1 November 2026\n"
+            "Notification of acceptance: 7 December 2026\nRegistration closes 20 January 2027")
+    verdict = lambda d, text: ar.check_abstract_deadline({**row, "abstract_deadline": d}, text)      # noqa: E731
+    assert verdict("2026-11-01", page).verdict == "match"
+    assert verdict("2026-12-07", page).verdict == "mismatch"
+    assert verdict("2026-12-07", page.replace("Abstract submission deadline: 1 November 2026\n", "")).verdict == "mismatch"
+    assert verdict("2026-12-07", "Welcome to the meeting. " + LONG).verdict == "unverifiable"
+    assert verdict(None, page) is None
 
 
 def test_pricing_verdicts():
@@ -345,15 +346,6 @@ def test_check_row_audit_suspect_overrides_and_missing_is_unverifiable():
     res = {r.field: r for r in ar.check_row(_row(cpd_points=None), [], PAGE, None, {}, audit_fn=audit)}
     assert res["venue_name"].verdict == "mismatch" and "audit" in res["venue_name"].detail
     assert res["cpd_points"].verdict == "unverifiable" and res["cpd_points"].detail.startswith("missing")
-
-
-def test_check_row_abstract_status_presence_proof():
-    audit = lambda *a: {"abstract_status": FV("OK", "", "open=True")}                         # noqa: E731
-    res = {r.field: r for r in ar.check_row(_row(), [], PAGE, None, {}, audit_fn=audit)}
-    assert res["abstract_status"].verdict == "match"
-    audit = lambda *a: {"abstract_status": FV("SUSPECT", "No abstract programme on page but abstract_open=True")}   # noqa: E731
-    res = {r.field: r for r in ar.check_row(_row(), [], PAGE, None, {}, audit_fn=audit)}
-    assert res["abstract_status"].verdict == "mismatch"
 
 
 def test_check_row_unreadable_page_is_one_marker():

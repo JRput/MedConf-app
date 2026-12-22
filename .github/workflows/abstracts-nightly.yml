@@ -1,0 +1,119 @@
+name: Abstract dates nightly
+
+# The only job that reads and saves abstract deadlines (medconf-scraper/abstract_nightly.py). `read` opens the organiser
+# pages and saves nothing; `save` has Claude Haiku read the same text and saves only the dates both agree on ($0.50 stop).
+# `approved` runs when a reviewed list (abstract_approved.json) reaches main and saves exactly that list, once.
+on:
+  schedule:
+    - cron: '47 5 * * *'
+  workflow_dispatch:
+    inputs:
+      all:
+        description: 'Read every event instead of tonight''s seventh'
+        type: boolean
+        default: false
+      sources:
+        description: 'Only these source ids (comma separated)'
+        default: ''
+  push:
+    branches: [main]
+    paths: [medconf-scraper/abstract_approved.json]
+
+concurrency:
+  group: abstracts-nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  QUARANTINE_RUN_ID: abstracts-${{ github.run_id }}
+  QUARANTINE_DAYS: '90'
+
+jobs:
+  approved:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+      - name: Save the reviewed list
+        working-directory: medconf-scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
+          DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
+        run: |
+          pip install -q -r requirements.txt
+          python abstract_nightly.py approved abstract_approved.json
+
+  read:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+      - name: Install
+        working-directory: medconf-scraper
+        run: |
+          pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Read the organiser pages
+        working-directory: medconf-scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          KIMI_API_KEY: unused
+          ALL: ${{ inputs.all && '--all' || '' }}
+          SOURCES: ${{ inputs.sources }}
+        run: |
+          SRC=$(printf %s "$SOURCES" | tr -dc '0-9,')
+          python -W ignore abstract_nightly.py read --shard ${{ matrix.part }}/4 $ALL ${SRC:+--sources $SRC} --out parts/${{ matrix.part }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: part-${{ matrix.part }}
+          path: medconf-scraper/parts/
+          retention-days: 14
+
+  save:
+    needs: read
+    if: ${{ !cancelled() && github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          path: medconf-scraper/parts
+      - name: Second reading, then save
+        working-directory: medconf-scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.CLAUDE_API_KEY }}
+          DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
+        run: |
+          pip install -q -r requirements.txt
+          python -W ignore abstract_nightly.py save --parts parts
