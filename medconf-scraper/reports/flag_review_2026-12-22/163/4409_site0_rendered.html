@@ -1,0 +1,494 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+        <meta http-equiv="pragma" content="no-cache">
+        <meta http-equiv="cache-control" content="private, no-cache, no-store, must-revalidate">
+
+        <title>ESPE SCIENCE SYMPOSIUM ENDOCRINE DISRUPTING CHEMICALS: FROM FETUS TO ADULTHOOD - Login</title>
+
+		
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans+Condensed:300,700" rel="stylesheet" type="text/css">
+        <!--[if IE]> 
+        <link href='https://fonts.googleapis.com/css?family=Open+Sans+Condensed:300' rel='stylesheet' type='text/css'>
+        <link href='https://fonts.googleapis.com/css?family=Open+Sans+Condensed:700' rel='stylesheet' type='text/css'>
+        <![endif]-->
+        
+        <link href="Style/style.css" rel="stylesheet" type="text/css">
+		<script type="text/javascript" src="include/jquery.min.js"></script>
+        <script language="javascript" src="include/FunctionLibrary.js"></script>
+		
+        <!-- Include Shadowbox -->
+        <link rel="stylesheet" type="text/css" href="include/shadowbox/shadowbox.css">
+        <script type="text/javascript" src="include/shadowbox/shadowbox.js"></script>
+        <script type="text/javascript">
+            Shadowbox.init();
+        </script>
+		
+		<script language="javascript" type="text/javascript">
+            var sLang = "EN";
+			var BTT = 0;
+			var sBackToTarget = "";
+			var bForm_A_Visible = 0;
+			var bForm_I_Visible = 1;
+			var sCurrentForm = "_I";
+			var bUsaUrlRedirect = "1"
+			var UrlRedirect = "https://agenda.akesios.it/"
+			var bUsaContent = 0
+			var UrlRedirectContent = ""
+			
+			function chiudiBanner(){
+				createCookie("CookiesPrivacy","ok","");
+				 $( ".cookies_banner" ).css("height","0");
+			}
+			
+			// Handling Cookies From Javascript
+			function createCookie(name,value,days) {
+				if (days) {
+					var date = new Date();
+					date.setTime(date.getTime()+(days*24*60*60*1000));
+					var expires = "; expires="+date.toGMTString();
+				}
+				else var expires = "";
+				document.cookie = name+"="+value+expires+"; path=/";
+			}
+			
+			function readCookie(name) {
+				var nameEQ = name + "=";
+				var ca = document.cookie.split(';');
+				for(var i=0;i < ca.length;i++) {
+					var c = ca[i];
+					while (c.charAt(0)==' ') c = c.substring(1,c.length);
+					if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
+				}
+				return null;
+			}
+			
+			function eraseCookie(name) {
+				createCookie(name,"",-1);
+			}	
+			
+			eraseCookie("TraceOP_OK");
+			eraseCookie("HTML_Message");
+			
+            function BackToList(){
+				if (bUsaUrlRedirect == true){
+					window.open(UrlRedirect, "_self");
+				}else{
+					if (bUsaContent == 1){
+						window.open(UrlRedirectContent, "_self"); 
+					}else{
+						if (BTT == 0){
+							window.open("elenco.asp?iCurPage=&IDEvento=6270&noflag=", "_self");
+						}
+						else {
+							window.open(sBackToTarget, "_top");
+						}
+					}
+				}
+            }
+                
+            function selectContents(fieldObject){
+                fieldObject.select();
+            }
+                
+                
+            function CheckData(){
+				
+				
+                if ($("#txtUsername" + sCurrentForm).val() == ""){
+                    alert ("Mandatory field missing. Please fill with a valid entry");
+                    $("#txtUsername" + sCurrentForm).focus()
+                    return 0;
+                }
+        
+                if ($("#txtPassword" + sCurrentForm).val() == ""){
+                    alert ("Mandatory field missing. Please fill with a valid entry");
+                    $("#txtPassword" + sCurrentForm).focus();
+                    return 0;
+                }
+                
+				$("#txtUsername").val( $("#txtUsername" + sCurrentForm).val() );
+				$("#txtPassword").val( $("#txtPassword" + sCurrentForm).val() );
+				
+                return 1;
+            }
+			
+			/********** gestione verifica membership number **********/
+			
+			function CheckDataMembership(){
+				
+				
+                if ($("#txtMemberNumber").val() == ""){
+                    alert ("Mandatory field missing. Please fill with a valid entry");
+                    $("#txtMemberNumber").focus()
+                    return 0;
+                }
+                				
+                return 1;
+            }
+            
+            function DoLoginMembership(){
+				if (CheckDataMembership()){
+					
+					document.getElementById("frmMember").action = "VerifyMemberAPI.asp?Sec=CMS&iCurPage=&IDEvento=6270";
+					document.getElementById("frmMember").method = "POST";
+					document.getElementById("frmMember").target = "_self";
+					document.getElementById("frmMember").submit();
+				
+				}
+			}
+			
+			// Introduce new waiting style for Allotment's loading	
+			function OpenLogin() {		
+				
+				// select the overlay element - and "make it an overlay"
+				
+				var iPosition_Left = 0;
+				iPosition_Left = ($(window).width() / 2);
+				iPosition_Left = iPosition_Left - ($("#loadingbox").width() / 2);
+				$("#loadingbox").css('left', iPosition_Left);
+				
+				$("#loadingbox").css("display","block");
+				//$("#frmData").css('opacity', '0.5');
+				
+			}
+			
+			/********** fine verifica membership number **********/
+			
+			function DoLogin(){
+				if (CheckData()){
+					
+					document.getElementById("frmData").action = "CheckLogin.asp?iCurPage=&IDEvento=6270";
+					document.getElementById("frmData").method = "POST";
+					document.getElementById("frmData").target = "_self";
+					document.getElementById("frmData").submit();
+				
+				}
+			}
+        
+            function HandleEnter(e) {
+                
+                var evt = e || window.event;
+                
+                switch (evt.keyCode){
+                    case 13:
+                        
+                        DoLogin();
+                        break;
+                
+         
+                }
+         
+            }
+			
+			function ChangeTab(objSource){
+				
+				//if ((bForm_I_Visible == 1) && (bForm_A_Visible == 1)){
+
+					
+					
+					
+					
+					switch(objSource){
+						
+						case "_I":{
+							//Azzero campi
+							$("#txtUsername_A").val("");
+							$("#txtPassword_A").val("");
+							
+							$("#form_I").css("z-index", 99);
+							$("#form_A").css("z-index", 98);
+							sCurrentForm = "_I";
+							$("#TL").val("P");
+							$(".linkRecoveryUser").css("visibility","visible");
+							break;
+						}
+						
+						case "_A":{
+							//Azzero campi
+							$("#txtUsername_I").val("");
+							$("#txtPassword_I").val("");
+							
+							$("#form_I").css("z-index", 98);
+							$("#form_A").css("z-index", 99);
+							sCurrentForm = "_A";
+							$("#TL").val("A");
+							$(".linkRecoveryUser").css("visibility","collapse");
+							break;
+						}
+					}
+				//}
+				
+			}
+			
+			function LoadDefaultTab(sForm_Value){
+					
+				switch(sForm_Value){
+					
+					case "_I":{
+						$("#form_I").css("z-index", 99);
+						$("#form_A").css("z-index", 98);
+						break;
+					}
+					
+					case "_A":{
+						$("#form_I").css("z-index", 98);
+						$("#form_A").css("z-index", 99);
+						break;
+					}
+				}
+					
+			}
+			
+			
+			
+        </script>
+    <style type="text/css">
+        html, body,td,th, input, select {
+			
+				font-family: 'Open Sans Condensed', sans-serif;
+				font-size:15px;
+				
+		}
+		
+		a {
+			
+				font-family: 'Open Sans Condensed', sans-serif;
+				font-size:15px;
+				
+		}
+		
+		#loadingbox {
+		
+			/* overlay is hidden before loading */
+			/*display: none;*/
+	
+			/* standard decorations */
+			width:400px;
+			border:10px solid #666;
+	
+			/* for modern browsers use semi-transparent color on the border. nice! */
+			border:10px solid rgba(82, 82, 82, 0.698);
+	
+			/* hot CSS3 features for mozilla and webkit-based browsers (rounded borders) */
+			-moz-border-radius:8px;
+			-webkit-border-radius:8px;
+			
+			position: absolute;
+			top: 20%;
+			z-index: 10;
+		}
+	
+		#loadingbox div {
+			padding:10px;
+			border:1px solid #3B5998;
+			background-color:#fff;
+			font-family:"Trebuchet MS", Arial, Helvetica, sans-serif
+		}
+	
+		#loadingbox h2 {
+			margin:-11px;
+			margin-bottom:0px;
+			color:#fff;
+			background-color:#6D84B4;
+			padding:5px 10px;
+			border:1px solid #3B5998;
+			font-size:20px;
+		}
+        
+    </style></head>
+	
+    
+    <body leftmargin="0" rightmargin="0" topmargin="0" bottommargin="0" style=" ">
+        	
+        <form name="frmData" id="frmData" action="" method="post">
+            <table width="100%" height="100%" cellpadding="0" cellspacing="0" border="0">
+                
+				<tbody><tr>
+                    <td align="center" valign="top">
+                        <table width="703px" height="100%" cellpadding="0" cellspacing="0" border="0" class="tableListShape tableListShape0" style=" ">
+                            <tbody><tr>
+    <td align="center" style="height:130px;">
+        <table cellpadding="0" cellspacing="0" border="0" height="130px">
+            <tbody><tr valign="top">
+                <td style="background-image:url(ExtractBanner.asp?IDEvento=6270); vertical-align:top; background-repeat:no-repeat; background-position:top; width:686px; height:130px;">
+					<table cellpadding="0" cellspacing="0" border="0" width="686px" height="130px">
+						<tbody><tr>
+                        	<td style="width:686px; height:102px;" valign="top" align="right">
+                            	<table class="Language_Container" style="visibility:visible;">
+                                	<tbody><tr>
+                                    	<td align="right"><div style="float:left;"><a href="SetLang.asp?StartPage=login%2Easp&amp;IDEvento=6270&amp;lang=IT"><img id="lang_IT" alt="IT" src="Images/it-lang.png" border="0"></a></div><div style="margin-left:3px; float:left;"><a href="SetLang.asp?StartPage=login%2Easp&amp;IDEvento=6270&amp;lang=EN"><img id="lang_EN" alt="EN" src="Images/en-lang.png" border="0"></a></div></td>
+                                    </tr>
+                                </tbody></table>
+                            </td>
+                        </tr>
+                        <tr>
+                        	<td style="width:686px; height:28px;" align="right" valign="middle">
+                            	<table cellpadding="0" cellspacing="0" border="0" width="100%" height="28px;">
+                                	<tbody><tr>
+                                    	<td align="right" valign="middle" style="font-size:15px; font-weight:bold;">
+                                        	<div id="lbl_titolo">Login</div>
+                                        </td>
+                                        <td style="width:15px;"></td>
+                                    </tr>
+                                </tbody></table>
+                            </td>
+                        </tr>
+					</tbody></table>
+                </td>
+            </tr>
+        </tbody></table>
+    </td>						
+</tr>                
+<tr><td height="10px"></td></tr>
+
+							<tr><td style="height:48px;"></td></tr>
+                            <tr>
+                                <td valign="top" style="padding-left:20px; padding-right:20px;">
+								
+									<div>
+										<font size="”4”"><b>DEAR REGISTRANT</b><p><b>
+The following procedure is mandatory for you to be able to pay your registration to ESPE ESE SCIENCE SYMPOSIUM ENDOCRINE DISRUPTING CHEMICALS: FROM FETUS TO ADULTHOOD </b></p><p></p><p>
+The symposium registration fee of €180 for ESPE and ESE members and €280 for NON members includes participation in the two-day scientific programme and all related congress services. </p><p>
+The nightly accommodation rate includes an overnight stay, breakfast, dinner and airport transfer from either Palermo or Trapani airport. </p><p>
+Please note: each participant must register individually, including those booking double or triple rooms.</p><p></p><p>
+
+Participants booking double or triple rooms are also required to send an email to email@example.com, indicating the full names of all guests who will be sharing the room.
+IT IS MANDATORY TO BOOK AT LEAST TWO NIGHTS.
+</p><p>
+</p><p>
+<font size="”4”">
+</font></p><ul><li><font size="”4”"> click on <b> THE REGISTRATION BUTTON BELOW </b>
+</font></li><li><font size="”4”"> Fill the form in  and complete all required fields
+</font></li><li><font size="”4”"> Select your fee as for your registration request or status
+</font></li><li><font size="”4”"> Make the payment method via bank transfer
+</font></li></ul><font size="”4”"> <p>
+For technical assistance, please email email@example.com 
+	 
+									</p></font></font></div><font size="”4”"><font size="”4”">	
+								
+								</font></font></td>
+                            </tr>
+							<tr><td style="height:30px;"><div id="div_Loghi" style="position:relative;" align="center"></div></td></tr>
+                            <tr><td style="height:30px;"></td></tr>
+							
+                            <tr>
+                                <td valign="top" align="center">
+                                    <!-- LINK PER ISCRIZIONI DIRETTE CON SISTEMA DI LOGIN AZIENDE ATTIVO -->
+                                    
+                                    <div id="BlockSingleCmd" style="position:relative; height:70px;" align="center">
+                                        <a href="AlternativeUserProfile.asp?IDEvento=6270&amp;noflag=">
+                                            <table cellpadding="0" cellspacing="0" border="0" width="500px">
+                                                <tbody><tr>
+                                                    <td class="cmdBigButton_I_500" align="center" valign="middle" style="">Click here<br> to register</td>
+                                                </tr>
+                                                <tr><td style="height:10px;"></td></tr>
+                                            </tbody></table>
+                                        </a>
+                                    </div>
+                                    
+                                    <div id="BlockDblCmd_Create" style="position:relative;" align="center">
+                                        <table cellpadding="0" cellspacing="0" border="0" width="500px">
+                                            <tbody><tr>
+                                                <td id="" style="width:250px;" align="left">
+                                                    
+                                                </td>
+                                                <td style="width:250px;" align="right">
+                                                    
+                                                </td>
+                                            </tr>
+                                            <tr><td style="height:10px;"></td></tr>
+                                        </tbody></table>
+                                    </div>
+                                    
+									
+									
+                                    <div style="position:relative;" id="objNote">
+                                        <table cellpadding="0" cellspacing="0" border="0" width="703px">
+                                            <tbody><tr>
+                                                <td valign="top" style="padding-left:10px; padding-right:10px;" align="left">
+                                                    
+                                                </td>
+                                            </tr>
+                                        </tbody></table>
+                                    </div>
+                                    
+                                </td>
+                            </tr>
+                        </tbody></table>
+                    </td>
+                </tr>
+            </tbody></table>
+        </form>
+		<div id="footer"></div>
+        <div class="cookies_banner" style="height: 50px;">
+            	
+            <div class="txt_cookies_banner">
+				<div class="txt_cookies">This website uses cookies to ensure you get the best experience on our website. </div>
+                <div class="button_cookies"><a href="javascript:chiudiBanner()">OK</a></div> 
+                <div class="txt_cookies"><a href="PrivacyPolicy.asp" rel="shadowbox;width=800;height=590" style="color:#FFF; text-decoration:underline">More information.</a></div> 
+            </div>
+        </div>
+		
+	
+
+<script language="javascript">
+	$(function() {
+		var sLang = "EN";
+		var bIscrizioni_A = 0;
+		var bIscrizioni_I = 1;
+
+		
+		
+		if ((bIscrizioni_A == 1)&&(bIscrizioni_I == 1)){
+			$("#TL").val("P");
+			sCurrentForm = "_I";
+
+		}
+		else {
+			if ((bIscrizioni_A == 1)&&(bIscrizioni_I == 0)){
+				$("#TL").val("A");
+				sCurrentForm = "_A";
+			}
+			
+			if ((bIscrizioni_A == 0)&&(bIscrizioni_I == 1)){
+				$("#TL").val("P");
+				sCurrentForm = "_I";
+			}
+			
+		}
+	
+				
+		LoadDefaultTab(sCurrentForm);
+								
+		$(".clInstructions").each(function(){
+			$(this).hide();
+		});
+
+		$("#elInstructions_" + sLang).show();
+		
+		
+	});	
+	$(window).load( function() {
+		 if (readCookie("CookiesPrivacy") != "ok") {
+		 	$( ".cookies_banner" ).css("height","50");
+		 }
+	});
+
+	$(document).ready(function () {
+		OpenLogin();
+		$(".PAIV_Hide").css("visibility","collapse");
+var pageURL = $(location).attr("href");
+var n = pageURL.length;
+var sPage = pageURL.substring(n-16);
+if (sPage=="MainCheckOut.asp"){
+ModificaDettagli();
+}
+
+		
+	});
+
+	
+</script>
+
+
+<div id="sb-container"><div id="sb-overlay"></div><div id="sb-wrapper"><div id="sb-title"><div id="sb-title-inner"></div></div><div id="sb-wrapper-inner"><div id="sb-body"><div id="sb-body-inner"></div><div id="sb-loading"><div id="sb-loading-inner"><span>in caricamento</span></div></div></div></div><div id="sb-info"><div id="sb-info-inner"><div id="sb-counter"></div><div id="sb-nav"><a id="sb-nav-close" title="Chiudi" onclick="Shadowbox.close()"></a><a id="sb-nav-next" title="Avanti" onclick="Shadowbox.next()"></a><a id="sb-nav-play" title="Play" onclick="Shadowbox.play()"></a><a id="sb-nav-pause" title="Pausa" onclick="Shadowbox.pause()"></a><a id="sb-nav-previous" title="Indietro" onclick="Shadowbox.previous()"></a></div></div></div></div></div></body></html>
