@@ -8,6 +8,7 @@ field, with this tool:
     ./.venv/bin/python tools/held_changes.py list [--run-id ID] [--source N]
     ./.venv/bin/python tools/held_changes.py approve --source N --field F [--run-id ID] [--apply]
     ./.venv/bin/python tools/held_changes.py reject  --source N --field F [--run-id ID] [--apply]
+    (approve / reject also take --conference-id N or --except-conference-id N, repeatable: one event's whole group)
 
 approve / reject are DRY RUNS unless --apply. approve writes each held value through database.apply_held_change: compare-and-swap
 against the stored value the change was held over (a row changed since is skipped and stays open), the value it replaces is
@@ -248,7 +249,22 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--field", required=True, help="a conferences column, pricing_tiers or course_sessions")
         p.add_argument("--run-id", dest="run_id")
         p.add_argument("--apply", action="store_true", help="write; default is a dry run")
+        only = p.add_mutually_exclusive_group()
+        only.add_argument("--conference-id", dest="only_ids", type=int, action="append",
+                          help="only these events (repeatable); each event's held group is still taken whole")
+        only.add_argument("--except-conference-id", dest="except_ids", type=int, action="append",
+                          help="every event but these (repeatable)")
     return ap
+
+
+def filter_conferences(rows: List[Dict[str, Any]], only: Optional[List[int]] = None,
+                       skip: Optional[List[int]] = None) -> List[Dict[str, Any]]:
+    """Keep the held entries of some events only. The unit stays the event's whole group (every held field of the row)."""
+    if only:
+        return [r for r in rows if r.get("conference_id") in set(only)]
+    if skip:
+        return [r for r in rows if r.get("conference_id") not in set(skip)]
+    return rows
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -269,8 +285,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(describe(r, dups.get(r.get("id"))))
         return 0
     rows = select(client, source=args.source, field=args.field, run_id=args.run_id)
+    rows = filter_conferences(rows, args.only_ids, args.except_ids)
     print(f"{'APPLY' if args.apply else 'DRY RUN'}: {args.cmd} {len(rows)} held change(s) of source {args.source} "
-          f"{args.field}" + (f" (run {args.run_id})" if args.run_id else ""))
+          f"{args.field}" + (f" (run {args.run_id})" if args.run_id else "")
+          + (f" events {args.only_ids}" if args.only_ids else "")
+          + (f" except events {args.except_ids}" if args.except_ids else ""))
     for r in rows:
         print(describe(r))
     res = (approve(db, client, rows, apply=args.apply) if args.cmd == "approve"

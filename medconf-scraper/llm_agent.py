@@ -1075,6 +1075,7 @@ _FORWARDED_DETAIL_KEYS = (
     "_centres", "_centres_complete",
     "_specialty_authoritative", "_location_authoritative",
     "_invitation_only", "_sessions_confirmed_empty", "_walk_incomplete",
+    "_organiser_not_from_page",   # popped by the organiser hook below (never reaches a write)
     "organiser_name",     # Brief F: the real organiser an extractor read (a plain column; database.py writes it when non-NULL)
     "venue_address",      # VP2: an extractor that hands over a pre-split venue keeps its address (database.py: column permitting)
 )
@@ -1394,7 +1395,10 @@ class AgentLoop:
         except Exception as e:  # noqa: BLE001
             logger.warning(f"  specialty v2 skipped: {e}")
         try:
-            if not merged.get("organiser_name") and _find_organiser is not None and page_html:
+            # `_organiser_not_from_page`: the extractor's "own page" is shared by many events (SCCM's one calendar
+            # page), so its first "Hosted by" belongs to one event only. The extractor read the event's own entry.
+            from_page = not merged.pop("_organiser_not_from_page", False)
+            if from_page and not merged.get("organiser_name") and _find_organiser is not None and page_html:
                 name = _find_organiser(page_html, merged)
                 if name:
                     merged["organiser_name"] = name
@@ -1605,6 +1609,8 @@ class AgentLoop:
         try:
             if (merged.get("abstract_deadline") or merged.get("abstract_deadline_note")
                     or merged.get("abstract_open") is True):
+                return
+            if getattr(getattr(self, "extractor", None), "OWN_ABSTRACT_VERDICT", False) is True:
                 return
             from datetime import date
             from extractors.abstract_classifier import classify_page_submission

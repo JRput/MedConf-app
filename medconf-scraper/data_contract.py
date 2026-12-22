@@ -1867,6 +1867,7 @@ _OPEN_CALL_RX = re.compile(
     r"(?:now\s+)?open\b|\bsubmit\s+(?:your|an)\s+abstracts?\b|\babstracts?\s+(?:are\s+|is\s+)?(?:now\s+)?"
     r"(?:open|invited|welcome|being\s+accepted)\b|\bsubmission\s+(?:portal|site)\s+(?:is\s+)?(?:now\s+)?open\b", re.I)
 _CALL_CLOSED_RX = re.compile(r"\b(?:closed|has\s+closed|now\s+closed|ended|no\s+longer)\b", re.I)
+_CALL_NOT_YET_RX = re.compile(r"\bwill\s+open\s+(?:in|on)\b", re.I)
 
 
 def _open_call_on_page(ctx: "ContractContext") -> bool:
@@ -1920,7 +1921,9 @@ def _closed_call_on_page(ctx: "ContractContext", title=None, event_years: Option
         if named and years and not (named & years):
             continue
         return True
-    return False
+    # the page's own line that a source's reader handed over as evidence: "Poster title submissions will open in January 2027."
+    return any(_CALL_WORD_RX.search(ln) and _CALL_NOT_YET_RX.search(ln) for e in ctx.corpus
+               if e.kind == "structured" and e.identity in identities for ln in (e.text or "").split("\n"))
 
 
 def _true_to_false_reason(w: _Work, f: str) -> Optional[str]:

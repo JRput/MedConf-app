@@ -1,6 +1,8 @@
 """Haiku pricing step (extractors/haiku_pricing.py): cost stop, Haiku calls (fake client), save gate (with the live fee
 rules and data contract), candidate picking (fake database). No network, no real Haiku."""
 import json
+import os
+import re
 from datetime import date
 from types import SimpleNamespace as NS
 
@@ -631,3 +633,29 @@ def test_ai_reader_off_reads_no_prices_with_an_ai(monkeypatch):
     assert vision.extract_pricing_from_images(["https://example.org/fees.png"]) == []
     monkeypatch.delenv("PRICING_AI_READER")
     assert not pricing_switch.ai_reader_off()
+
+
+def test_ers_and_no_price_decisions_never_go_to_haiku():
+    """ERS (60) robots.txt disallows AI crawlers; 6 ERS academy events show no price by Rai's choice (22 Dec 2026)."""
+    sb = _cand_sb()
+    sb.tables["scraper_sources"].append({"id": 60, "active": True, "society": "ERS"})
+    sb.tables["conferences"] += [
+        {"id": 4314, "source_id": 60, "conference_name": "ERS webinar", "start_date": "2027-01-28", "archived": False},
+        {"id": 3617, "source_id": 500, "conference_name": "Academy", "start_date": "2027-02-01", "archived": False}]
+    for cid in (4314, 3617):
+        sb.tables["event_flags"].append({"conference_id": cid, "society": None, "fields": ["pricing"],
+                                         "status": "open", "created_at": "2026-12-19T09:00:00"})
+    skipped = {}
+    out = hp.select_candidates(sb, today=date(2026, 12, 20), skipped=skipped)
+    ids = {c["id"] for c in out}
+    assert 4314 not in ids and 3617 not in ids and 3 in ids
+    assert skipped[4314] == skipped[3617] == "haiku_skip"
+    assert not {c["id"] for c in hp.select_candidates(sb, today=date(2026, 12, 20), ids=[4314, 3617])}
+
+
+def test_every_restricted_source_is_kept_from_haiku():
+    """Sites on the owner's "Not allowed" list never go to Haiku, which browses as an AI reader."""
+    ts = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "medconf-website", "src", "lib", "admin",
+                      "restricted-sources.ts")
+    listed = {int(n) for n in re.findall(r"sourceId: (\d+)", open(ts, encoding="utf-8").read())}
+    assert listed and listed <= hp.HAIKU_SKIP_SOURCES

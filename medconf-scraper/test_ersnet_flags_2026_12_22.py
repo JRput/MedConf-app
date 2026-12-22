@@ -129,6 +129,10 @@ def test_academy_fee_tab_is_never_fetched_and_no_price_is_shown(ers):
     out = ers(ACADEMY, ACADEMY_URL, "Academy of pulmonary rehabilitation", "2027-06-23", "2027-06-24")
     assert not out.get("pricing_tiers") and ers.asked == []
     assert (out["event_format"], out["city"]) == ("hybrid", "Milan")
+    # the row was stored as "online": the banner's own words may correct it
+    from scraper import _non_destructive_changes
+    assert _non_destructive_changes({"event_format": "online"}, {"event_format": out["event_format"]},
+                                    out["_evidence"]) == {"event_format": "hybrid"}
 
 
 @pytest.mark.parametrize("old, new", [
@@ -200,3 +204,12 @@ def test_abstract_call(line, want):
 def test_year_in_review_names_the_year_reviewed_not_the_edition():
     assert dc.edition_years("Respiratory infections: year in review 2026") == set()
     assert dc.edition_years("ERS Congress 2026") == {2026}
+
+
+def test_an_open_call_replaces_a_stored_closed_note(ers):
+    """#2675: stored "Abstract submission — closed"; an empty note never overwrites it, so an open call writes its own."""
+    page = "<title>Seminar</title><h1>Seminar</h1><p>You may upload your abstract via the following link by the registration " \
+           "deadline (31 January, 2099): https://x.example</p>"
+    out = ers(page, "https://www.ersnet.org/events/seminar/", "Seminar", "2099-05-01", "2099-05-02")
+    assert (out["abstract_open"], out["abstract_deadline"]) == (True, "2099-01-31")
+    assert out["abstract_deadline_note"] == "Abstract submission — see page for submission date"
