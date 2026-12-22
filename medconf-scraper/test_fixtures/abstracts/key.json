@@ -738,21 +738,21 @@
     "note": null
    },
    "truth": {
-    "status": "no_call",
-    "main_deadline": null,
+    "status": "open",
+    "main_deadline": "2027-04-01",
     "extended": false,
     "late_breaking": [],
     "side_calls": [],
     "opens": null,
     "notification": null
    },
-   "main_deadline_on_saved_pages": null,
-   "read_line": null,
-   "read_file": null,
-   "read_url": null,
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Baltic27 - EAU Baltic Meeting abstract submission / Tallinn, Estonia / 14 - 15 May 2027 / Deadline / 01 April 2027 00:59",
+   "read_file": "2226_sub1.html.gz",
+   "read_url": "https://abstracts.uroweb.org/abstracts",
    "other_lines": [],
-   "verdict": "CORRECTLY EMPTY",
-   "cause": null
+   "verdict": "MISSED",
+   "cause": "Date only on the linked submission portal, which shows it in the reader's own time zone (00:59 on 1 April in the UK is 23:59 UTC on 31 March), so 2027-03-31 is also acceptable"
   },
   {
    "id": 2419,

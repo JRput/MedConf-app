@@ -1,0 +1,722 @@
+[
+ {
+  "id": 594,
+  "source_id": 7,
+  "society": "RCEM",
+  "name": "Navigating legal challenges in the ED",
+  "start_date": "2027-01-04",
+  "end_date": "2027-01-04",
+  "event_type": "workshop",
+  "source_url": "https://rcem.ac.uk/on-demand/navigating-legal-challenges-in-the-ed/",
+  "organiser_url": "https://rcem.ac.uk/on-demand/navigating-legal-challenges-in-the-ed/",
+  "booking_url": "https://www.rcem-events.uk/rcem/368/register?externalLogin=1",
+  "group": "C",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": null
+  }
+ },
+ {
+  "id": 597,
+  "source_id": 7,
+  "society": "RCEM",
+  "name": "EMSAS spring CPD meeting 2026",
+  "start_date": "2027-02-22",
+  "end_date": "2027-02-22",
+  "event_type": "workshop",
+  "source_url": "https://rcem.ac.uk/on-demand/emsas-spring-meeting-on-demand/",
+  "organiser_url": "https://rcem.ac.uk/on-demand/emsas-spring-meeting-on-demand/",
+  "booking_url": "https://www.rcem-events.uk/rcem/443/register?externalLogin=1",
+  "group": "C",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": null
+  }
+ },
+ {
+  "id": 848,
+  "source_id": 15,
+  "society": "ASCO",
+  "name": "ASCO Annual Meeting",
+  "start_date": "2027-06-04",
+  "end_date": "2027-06-08",
+  "event_type": "conference",
+  "source_url": "https://www.asco.org/annual-meeting",
+  "organiser_url": "https://www.asco.org/annual-meeting",
+  "booking_url": "https://www.asco.org/annual-meeting",
+  "group": "A",
+  "stored": {
+   "open": false,
+   "deadline": "2027-01-26",
+   "note": "Opens November 4, 2026"
+  }
+ },
+ {
+  "id": 959,
+  "source_id": 18,
+  "society": "AACR",
+  "name": "20th AACR Conference on The Science of Cancer Health Disparities",
+  "start_date": "2027-09-16",
+  "end_date": "2027-09-19",
+  "event_type": "conference",
+  "source_url": "https://www.aacr.org/meeting/the-science-of-cancer-health-disparities-2027/",
+  "organiser_url": "https://www.aacr.org/meeting/the-science-of-cancer-health-disparities-2027/",
+  "booking_url": "https://www.aacr.org/meeting/the-science-of-cancer-health-disparities-2027/",
+  "group": "C",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": null
+  }
+ },
+ {
+  "id": 1888,
+  "source_id": 37,
+  "society": "ACPGBI",
+  "name": "ACPGBI 2027 Annual Meeting, Brighton",
+  "start_date": "2027-06-28",
+  "end_date": "2027-06-30",
+  "event_type": "conference",
+  "source_url": "https://www.acpgbi.org.uk/events/1829/acpgbi_2027_annual_meeting_brighton",
+  "organiser_url": "https://www.acpgbi.org.uk/events/1829/acpgbi_2027_annual_meeting_brighton",
+  "booking_url": "https://www.acpgbi.org.uk/events/1829/acpgbi_2027_annual_meeting_brighton",
+  "group": "A",
+  "stored": {
+   "open": true,
+   "deadline": "2027-02-01",
+   "note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  }
+ },
+ {
+  "id": 2254,
+  "source_id": 51,
+  "society": "EANM",
+  "name": "6th Caribbean Biomedical Research Days CBRD-2027",
+  "start_date": "2027-01-13",
+  "end_date": "2027-01-15",
+  "event_type": "conference",
+  "source_url": "https://eanm.org/stec_event/6th-caribbean-biomedical-research-days-cbrd-2027/",
+  "organiser_url": "https://www.stressandbehavior.com/new-events/2027/1/13/6th-caribbean-biomedical-research-days-cbrd-2027",
+  "booking_url": "https://eanm.org/stec_event/6th-caribbean-biomedical-research-days-cbrd-2027/",
+  "group": "A",
+  "stored": {
+   "open": false,
+   "deadline": "2026-11-15",
+   "note": null
+  }
+ },
+ {
+  "id": 2258,
+  "source_id": 51,
+  "society": "EANM",
+  "name": "17th International Conference on Pathology, Digital Pathology & Cancer",
+  "start_date": "2027-02-01",
+  "end_date": "2027-02-02",
+  "event_type": "conference",
+  "source_url": "https://eanm.org/stec_event/17th-international-conference-on-pathology-digital-pathology-cancer/",
+  "organiser_url": "https://pathology.ucgconferences.com/",
+  "booking_url": "https://pathology.ucgconferences.com/",
+  "group": "A",
+  "stored": {
+   "open": true,
+   "deadline": "2026-12-31",
+   "note": "Deadline from call for papers (pathology.ucgconferences.com)"
+  }
+ },
+ {
+  "id": 2367,
+  "source_id": 52,
+  "society": "SCCM",
+  "name": "Airway and Mechanical Ventilation Management",
+  "start_date": "2027-03-13",
+  "end_date": "2027-03-13",
+  "event_type": "workshop",
+  "source_url": "https://sccm.org/education-center/conference-calendar#evt-4be2121fbf97",
+  "organiser_url": "https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz",
+  "booking_url": "https://congress2027.eventscribe.net/aaStatic.asp?SFP=TllSWkVZSE1AMjc1NzZAUHJlY291cnNlcyBhbmQgV29ya3Nob3Bz",
+  "group": "B",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": "Presentation proposals — see page for submission date"
+  }
+ },
+ {
+  "id": 2727,
+  "source_id": 64,
+  "society": "ECCO",
+  "name": "22nd Congress of ECCO",
+  "start_date": "2027-03-03",
+  "end_date": "2027-03-06",
+  "event_type": "conference",
+  "source_url": "https://ecco-ibd.eu/ecco27/our-congress/overview",
+  "organiser_url": "https://ecco-ibd.eu/ecco27/our-congress/overview",
+  "booking_url": "https://ecco-ibd.eu/ecco27/our-congress/overview",
+  "group": "A",
+  "stored": {
+   "open": false,
+   "deadline": "2026-12-21",
+   "note": "Deadline from call for papers (ecco-ibd.eu)"
+  }
+ },
+ {
+  "id": 2743,
+  "source_id": 65,
+  "society": "EASL",
+  "name": "EASL Viral HOPE Conference 2027",
+  "start_date": "2027-12-02",
+  "end_date": "2027-12-04",
+  "event_type": "conference",
+  "source_url": "https://easl.eu/event/viral-hope-conference-2027/",
+  "organiser_url": "https://easl.eu/event/viral-hope-conference-2027/",
+  "booking_url": "https://easl.eu/event/viral-hope-conference-2027/",
+  "group": "B",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": "Abstract submission — see page for submission date"
+  }
+ },
+ {
+  "id": 2765,
+  "source_id": 67,
+  "society": "ESICM",
+  "name": "Intensive Care Innovation",
+  "start_date": "2027-02-04",
+  "end_date": "2027-02-05",
+  "event_type": "conference",
+  "source_url": "https://www.esicm.org/events/intensive-care-innovation2027/",
+  "organiser_url": "https://www.humanitasedu.it/event/intensive-care-innovation-2027/",
+  "booking_url": "https://www.esicm.org/events/intensive-care-innovation2027/",
+  "group": "A",
+  "stored": {
+   "open": false,
+   "deadline": "2026-11-03",
+   "note": "Call for papers — see page for submission date"
+  }
+ },
+ {
+  "id": 2898,
+  "source_id": 9,
+  "society": "RCOG",
+  "name": "National Trainees Conference",
+  "start_date": "2027-06-21",
+  "end_date": "2027-06-22",
+  "event_type": "conference",
+  "source_url": "https://rcog.eventsair.com/ntc2027/",
+  "organiser_url": "https://rcog.eventsair.com/ntc2027/",
+  "booking_url": "https://rcog.eventsair.com/ntc26/ntc-26-sso",
+  "group": "A",
+  "stored": {
+   "open": true,
+   "deadline": "2027-02-11",
+   "note": "Deadline from call for papers (rcog.eventsair.com)"
+  }
+ },
+ {
+  "id": 3010,
+  "source_id": 86,
+  "society": "EURETINA",
+  "name": "Euretina Innovation Spotlight (EIS)",
+  "start_date": "2027-09-15",
+  "end_date": "2027-09-15",
+  "event_type": "conference",
+  "source_url": "https://euretina.org/future-meetings/#euretina-innovation-spotlight-eis-2027",
+  "organiser_url": "https://euretina.org/future-meetings/#euretina-innovation-spotlight-eis-2027",
+  "booking_url": "https://euretina.org/future-meetings/#euretina-innovation-spotlight-eis-2027",
+  "group": "B",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": "Poster submissions — see page for submission date"
+  }
+ },
+ {
+  "id": 3017,
+  "source_id": 101,
+  "society": "NHS ConfedExpo",
+  "name": "NHS ConfedExpo 2027",
+  "start_date": "2027-06-16",
+  "end_date": "2027-06-17",
+  "event_type": "conference",
+  "source_url": "https://www.nhsconfedexpo.org/",
+  "organiser_url": "https://www.nhsconfedexpo.org/",
+  "booking_url": "https://www.nhsconfedexpo.org/",
+  "group": "A",
+  "stored": {
+   "open": true,
+   "deadline": "2027-01-15",
+   "note": null
+  }
+ },
+ {
+  "id": 3033,
+  "source_id": 37,
+  "society": "ACPGBI",
+  "name": "Rectal Cancer Imaging - From Detection to Surgical Planning",
+  "start_date": "2027-05-17",
+  "end_date": "2027-05-17",
+  "event_type": "conference",
+  "source_url": "https://www.acpgbi.org.uk/events/1869/rectal_cancer_imaging_from_detection_to_surgical_planning",
+  "organiser_url": "https://www.acpgbi.org.uk/events/1869/rectal_cancer_imaging_from_detection_to_surgical_planning",
+  "booking_url": "https://www.acpgbi.org.uk/events/1869/rectal_cancer_imaging_from_detection_to_surgical_planning",
+  "group": "B",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": "Deadline from call for papers (www.acpgbi.org.uk)"
+  }
+ },
+ {
+  "id": 3147,
+  "source_id": 110,
+  "society": "BPNA",
+  "name": "BPNA Conference 2027",
+  "start_date": "2027-01-06",
+  "end_date": "2027-01-08",
+  "event_type": "conference",
+  "source_url": "https://bpna.org.uk/conference/2027/",
+  "organiser_url": "https://bpna.org.uk/conference/2027/",
+  "booking_url": "https://bpna.org.uk/conference/2027/",
+  "group": "A",
+  "stored": {
+   "open": false,
+   "deadline": "2026-09-07",
+   "note": null
+  }
+ },
+ {
+  "id": 3149,
+  "source_id": 112,
+  "society": "ASN",
+  "name": "ASN Kidney Week 2027",
+  "start_date": "2027-01-31",
+  "end_date": "2027-01-31",
+  "event_type": "conference",
+  "source_url": "https://www.asn-online.org/education/kidneyweek/",
+  "organiser_url": "https://www.asn-online.org/education/kidneyweek/",
+  "booking_url": "https://www.asn-online.org/education/kidneyweek/",
+  "group": "A",
+  "stored": {
+   "open": false,
+   "deadline": "2026-09-02",
+   "note": null
+  }
+ },
+ {
+  "id": 3212,
+  "source_id": 132,
+  "society": "ESCRS",
+  "name": "46th Congress of the ESCRS",
+  "start_date": "2028-10-06",
+  "end_date": "2028-10-10",
+  "event_type": "conference",
+  "source_url": "https://www.escrs.org/escrs-annual-events/46th-congress-of-the-escrs",
+  "organiser_url": "https://www.escrs.org/escrs-annual-events/46th-congress-of-the-escrs",
+  "booking_url": "https://www.escrs.org/escrs-annual-events/46th-congress-of-the-escrs",
+  "group": "C",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": null
+  }
+ },
+ {
+  "id": 3243,
+  "source_id": 125,
+  "society": "BMFMS",
+  "name": "BMFMS Annual Conference 2027",
+  "start_date": "2027-05-05",
+  "end_date": "2027-05-07",
+  "event_type": "conference",
+  "source_url": "https://www.bmfms.org.uk/professionals/events/1170/bmfms_annual_conference_2027",
+  "organiser_url": "https://www.bmfms.org.uk/professionals/events/1170/bmfms_annual_conference_2027",
+  "booking_url": "https://www.bmfms.org.uk/professionals/events/1170/bmfms_annual_conference_2027",
+  "group": "A",
+  "stored": {
+   "open": true,
+   "deadline": "2027-03-11",
+   "note": "Call for papers — see page for submission date"
+  }
+ },
+ {
+  "id": 3372,
+  "source_id": 121,
+  "society": "ABS",
+  "name": "9th ABS MDT Meeting - Breast Surgery and Radiotherapy: De-escalation, Precision & Controversies",
+  "start_date": "2027-01-18",
+  "end_date": "2027-01-18",
+  "event_type": "conference",
+  "source_url": "https://associationofbreastsurgery.org.uk/courses-events/abs-courses-events-calendar/9th-abs-mdt-meeting-breast-surgery-and-radiotherapy-de-escalation-precision-controversies/",
+  "organiser_url": "https://associationofbreastsurgery.org.uk/courses-events/abs-courses-events-calendar/9th-abs-mdt-meeting-breast-surgery-and-radiotherapy-de-escalation-precision-controversies/",
+  "booking_url": "https://associationofbreastsurgery.org.uk/courses-events/abs-courses-events-calendar/9th-abs-mdt-meeting-breast-surgery-and-radiotherapy-de-escalation-precision-controversies/",
+  "group": "A",
+  "stored": {
+   "open": false,
+   "deadline": "2026-11-23",
+   "note": null
+  }
+ },
+ {
+  "id": 3411,
+  "source_id": 135,
+  "society": "PCR",
+  "name": "GulfPCR-GIM",
+  "start_date": "2027-01-29",
+  "end_date": "2027-01-30",
+  "event_type": "conference",
+  "source_url": "https://www.pcronline.com/Courses/GulfPCR-GIM",
+  "organiser_url": "https://www.pcronline.com/Courses/GulfPCR-GIM",
+  "booking_url": "https://www.pcronline.com/Courses/GulfPCR-GIM",
+  "group": "B",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": "Abstract submission — closed"
+  }
+ },
+ {
+  "id": 3416,
+  "source_id": 135,
+  "society": "PCR",
+  "name": "EuroPCR",
+  "start_date": "2027-05-18",
+  "end_date": "2027-05-21",
+  "event_type": "conference",
+  "source_url": "https://www.pcronline.com/Courses/EuroPCR",
+  "organiser_url": "https://www.pcronline.com/Courses/EuroPCR",
+  "booking_url": "https://www.pcronline.com/Courses/EuroPCR",
+  "group": "B",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": "Abstract submission — see page for submission date"
+  }
+ },
+ {
+  "id": 3459,
+  "source_id": 133,
+  "society": "ICS",
+  "name": "Inside Intensive Care: ICU AHP Research and Quality Improvement in Practice",
+  "start_date": "2027-02-23",
+  "end_date": "2027-02-23",
+  "event_type": "workshop",
+  "source_url": "https://ics.ac.uk/events/calendar/inside-intensive-care-icu-ahp-research-and-quality-improvement-in-practice.html",
+  "organiser_url": "https://ics.ac.uk/events/calendar/inside-intensive-care-icu-ahp-research-and-quality-improvement-in-practice.html",
+  "booking_url": "https://ics.ac.uk/events/calendar/inside-intensive-care-icu-ahp-research-and-quality-improvement-in-practice.html",
+  "group": "C",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": null
+  }
+ },
+ {
+  "id": 3496,
+  "source_id": 87,
+  "society": "AASLD",
+  "name": "Senescence in Chronic Liver Disease: Cause and Consequences",
+  "start_date": "2027-05-15",
+  "end_date": "2027-05-16",
+  "event_type": "conference",
+  "source_url": "https://www.aasld.org/senescence-chronic-liver-diseases-cause-or-consequence",
+  "organiser_url": "https://www.aasld.org/senescence-chronic-liver-diseases-cause-or-consequence",
+  "booking_url": "https://www.aasld.org/senescence-chronic-liver-diseases-cause-or-consequence",
+  "group": "C",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": null
+  }
+ },
+ {
+  "id": 3658,
+  "source_id": 59,
+  "society": "ACEP",
+  "name": "11th International Conference on Pediatric Emergency Medicine",
+  "start_date": "2027-03-23",
+  "end_date": "2027-03-25",
+  "event_type": "conference",
+  "source_url": "https://www.acep.org/master-calendar/11th-international-conference-on-pediatric-emergency-medicine",
+  "organiser_url": "http://icpem.co",
+  "booking_url": "http://icpem.co",
+  "group": "B",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": "Abstract submission — see page for submission date"
+  }
+ },
+ {
+  "id": 3676,
+  "source_id": 121,
+  "society": "ABS",
+  "name": "ABS London Regional Meeting",
+  "start_date": "2027-03-15",
+  "end_date": "2027-03-15",
+  "event_type": "conference",
+  "source_url": "https://associationofbreastsurgery.org.uk/courses-events/abs-courses-events-calendar/abs-london-regional-meeting/",
+  "organiser_url": "https://associationofbreastsurgery.org.uk/courses-events/abs-courses-events-calendar/abs-london-regional-meeting/",
+  "booking_url": "https://associationofbreastsurgery.org.uk/courses-events/abs-courses-events-calendar/abs-london-regional-meeting/",
+  "group": "C",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": null
+  }
+ },
+ {
+  "id": 3768,
+  "source_id": 155,
+  "society": "BCS",
+  "name": "BCS Annual Conference 2027",
+  "start_date": "2027-06-07",
+  "end_date": "2027-06-09",
+  "event_type": "conference",
+  "source_url": "https://britishcardiovascularsociety.org.uk/annual-conference/",
+  "organiser_url": "https://britishcardiovascularsociety.org.uk/annual-conference/",
+  "booking_url": "https://britishcardiovascularsociety.org.uk/annual-conference/",
+  "group": "A",
+  "stored": {
+   "open": false,
+   "deadline": "2027-01-13",
+   "note": "Abstract submission — see page for submission date"
+  }
+ },
+ {
+  "id": 3804,
+  "source_id": 158,
+  "society": "ORS",
+  "name": "ORS 2027 Annual Meeting",
+  "start_date": "2027-02-19",
+  "end_date": "2027-02-23",
+  "event_type": "conference",
+  "source_url": "https://www.ors.org/2027-annual-meeting/",
+  "organiser_url": "https://www.ors.org/2027-annual-meeting/",
+  "booking_url": "https://www.ors.org/2027-annual-meeting/",
+  "group": "A",
+  "stored": {
+   "open": false,
+   "deadline": "2026-12-15",
+   "note": "General call closed; late-breaking abstracts open"
+  }
+ },
+ {
+  "id": 3956,
+  "source_id": 50,
+  "society": "EAU",
+  "name": "Bulgarian National symposium of urology and endourology 2027",
+  "start_date": "2027-06-10",
+  "end_date": "2027-06-12",
+  "event_type": "conference",
+  "source_url": "https://uroweb.org/education-events/bulgarian-national-symposium-of-urology-and-endourology-2027",
+  "organiser_url": "https://uroweb.org/education-events/bulgarian-national-symposium-of-urology-and-endourology-2027",
+  "booking_url": "https://uroweb.org/education-events/bulgarian-national-symposium-of-urology-and-endourology-2027",
+  "group": "C",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": null
+  }
+ },
+ {
+  "id": 4002,
+  "source_id": 163,
+  "society": "ESE",
+  "name": "ESE Summer School 2027",
+  "start_date": "2027-06-27",
+  "end_date": "2027-06-30",
+  "event_type": "conference",
+  "source_url": "https://www.ese-hormones.org/education-and-training/events-key-dates/ese-summer-school-2027/",
+  "organiser_url": "https://my.ese-hormones.org/ssp/register-your-interest-ese-summer-school-2027",
+  "booking_url": "https://www.ese-hormones.org/education-and-training/events-key-dates/ese-summer-school-2027/",
+  "group": "A",
+  "stored": {
+   "open": true,
+   "deadline": "2027-05-25",
+   "note": null
+  }
+ },
+ {
+  "id": 4020,
+  "source_id": 117,
+  "society": "Vascular Society",
+  "name": "Basic Vascular Science Meeting",
+  "start_date": "2027-04-16",
+  "end_date": "2027-04-17",
+  "event_type": "conference",
+  "source_url": "https://www.vascularsociety.org.uk/events/210/basic-vascular-science-meeting",
+  "organiser_url": "https://www.vascularsociety.org.uk/events/210/basic-vascular-science-meeting",
+  "booking_url": "https://www.vascularsociety.org.uk/events/210/basic-vascular-science-meeting",
+  "group": "C",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": null
+  }
+ },
+ {
+  "id": 4024,
+  "source_id": 129,
+  "society": "SBNS",
+  "name": "Queen Square AVM Convergence Multimodal Management of Cerebral Arteriovenous Malformations",
+  "start_date": "2027-04-12",
+  "end_date": "2027-04-12",
+  "event_type": "conference",
+  "source_url": "https://www.sbns.org.uk/event-calendar/queen-square-avm-convergence-multimodal-management-of-cerebral-arteriovenous-malformations.html",
+  "organiser_url": "https://www.sbns.org.uk/event-calendar/queen-square-avm-convergence-multimodal-management-of-cerebral-arteriovenous-malformations.html",
+  "booking_url": "https://www.sbns.org.uk/event-calendar/queen-square-avm-convergence-multimodal-management-of-cerebral-arteriovenous-malformations.html",
+  "group": "B",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": "Deadline from call for papers (www.sbns.org.uk)"
+  }
+ },
+ {
+  "id": 4204,
+  "source_id": 137,
+  "society": "ESHRE",
+  "name": "In vitro models of implantation and early pregnancy",
+  "start_date": "2027-11-18",
+  "end_date": "2027-11-20",
+  "event_type": "workshop",
+  "source_url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/In-vitro-models-of-implantation-and-early-pregnancy",
+  "organiser_url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/In-vitro-models-of-implantation-and-early-pregnancy",
+  "booking_url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/In-vitro-models-of-implantation-and-early-pregnancy",
+  "group": "A",
+  "stored": {
+   "open": true,
+   "deadline": "2027-10-19",
+   "note": null
+  }
+ },
+ {
+  "id": 4205,
+  "source_id": 81,
+  "society": "EADV",
+  "name": "6th International Conference of the European Hidradenitis Suppurativa Foundation (EHSF) e.V.",
+  "start_date": "2027-02-03",
+  "end_date": "2027-02-05",
+  "event_type": "conference",
+  "source_url": "https://ehsf-conference.com/",
+  "organiser_url": "https://ehsf-conference.com/",
+  "booking_url": "https://ehsf-conference.com/",
+  "group": "A",
+  "stored": {
+   "open": false,
+   "deadline": "2026-11-11",
+   "note": "Deadline from call for papers (ehsf-conference.com)"
+  }
+ },
+ {
+  "id": 4220,
+  "source_id": 165,
+  "society": "EHA",
+  "name": "EHA Congress 2027",
+  "start_date": "2027-06-10",
+  "end_date": "2027-06-13",
+  "event_type": "conference",
+  "source_url": "https://ehaweb.org/connect-network/eha2027-congress",
+  "organiser_url": "https://ehaweb.org/connect-network/eha2027-congress",
+  "booking_url": "https://ehaweb.org/connect-network/eha2027-congress",
+  "group": "A",
+  "stored": {
+   "open": false,
+   "deadline": "2027-03-01",
+   "note": "Submission opens 1 January 2027; Late-breaking abstracts close 6 May 2027"
+  }
+ },
+ {
+  "id": 4357,
+  "source_id": 168,
+  "society": "ADA",
+  "name": "ADA Clinical Update Conference 2027",
+  "start_date": "2027-02-05",
+  "end_date": "2027-02-07",
+  "event_type": "conference",
+  "source_url": "https://professional.diabetes.org/clinical-update-conference",
+  "organiser_url": "https://professional.diabetes.org/clinical-update-conference",
+  "booking_url": "https://corereg.cmrus.com/adacuc2027/",
+  "group": "C",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": null
+  }
+ },
+ {
+  "id": 4371,
+  "source_id": 171,
+  "society": "ENT UK",
+  "name": "Global Health Conference 2027",
+  "start_date": "2027-11-12",
+  "end_date": "2027-11-12",
+  "event_type": "conference",
+  "source_url": "https://www.entuk.org/events/382/global_health_conference_2027",
+  "organiser_url": "https://www.entuk.org/events/382/global_health_conference_2027",
+  "booking_url": "https://www.entuk.org/events/382/global_health_conference_2027",
+  "group": "C",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": null
+  }
+ },
+ {
+  "id": 4557,
+  "source_id": 27,
+  "society": "RCPsych",
+  "name": "Occupational Psychiatry Annual Conference",
+  "start_date": "2027-02-09",
+  "end_date": "2027-02-09",
+  "event_type": "conference",
+  "source_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/02/09/default-calendar/occupational-psychiatry-annual-conference",
+  "organiser_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/02/09/default-calendar/occupational-psychiatry-annual-conference",
+  "booking_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/02/09/default-calendar/occupational-psychiatry-annual-conference",
+  "group": "A",
+  "stored": {
+   "open": true,
+   "deadline": "2027-01-25",
+   "note": null
+  }
+ },
+ {
+  "id": 4594,
+  "source_id": 49,
+  "society": "ESP",
+  "name": "GlomCon Europe 2027",
+  "start_date": "2027-04-19",
+  "end_date": "2027-04-21",
+  "event_type": "conference",
+  "source_url": "https://www.esp-pathology.org/event/glomcon-2027/",
+  "organiser_url": "https://www.glomcon.org/glomcon-europe",
+  "booking_url": "https://www.esp-pathology.org/event/glomcon-2027/",
+  "group": "A",
+  "stored": {
+   "open": true,
+   "deadline": "2027-01-11",
+   "note": null
+  }
+ },
+ {
+  "id": 5997,
+  "source_id": 50,
+  "society": "EAU",
+  "name": "24th Meeting of the EAU Robotic Urology Section",
+  "start_date": "2027-09-08",
+  "end_date": "2027-09-10",
+  "event_type": "conference",
+  "source_url": "https://uroweb.org/education-events/24th-meeting-of-the-eau-robotic-urology-section",
+  "organiser_url": "https://uroweb.org/education-events/24th-meeting-of-the-eau-robotic-urology-section",
+  "booking_url": "https://uroweb.org/education-events/24th-meeting-of-the-eau-robotic-urology-section",
+  "group": "C",
+  "stored": {
+   "open": false,
+   "deadline": null,
+   "note": null
+  }
+ }
+]

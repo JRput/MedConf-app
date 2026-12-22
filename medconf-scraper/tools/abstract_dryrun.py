@@ -25,6 +25,15 @@ SECONDS_PER_EVENT = 90
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 
 
+def _scrub(x):
+    """No e-mail address leaves the run (the repository is public)."""
+    if isinstance(x, str):
+        return _EMAIL.sub("[email]", x)
+    if isinstance(x, list):
+        return [_scrub(v) for v in x]
+    return {k: _scrub(v) for k, v in x.items()} if isinstance(x, dict) else x
+
+
 def _get(table, params):
     import httpx
     base, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_KEY"]
@@ -121,7 +130,7 @@ def run_source(sid, rows, stop_at):
             except Exception as e:  # noqa: BLE001
                 rec.update(what="kept_unread", new=rec["stored"], not_read=f"{type(e).__name__}: {str(e)[:120]}", pages=[])
             rec["seconds"] = round(time.time() - t0, 1)
-            out.append(json.loads(_EMAIL.sub("[email]", json.dumps(rec, default=str))))
+            out.append(_scrub(json.loads(json.dumps(rec, default=str))))
         browser.close()
     return sid, out
 
@@ -196,14 +205,23 @@ def main():
         if i == k:
             mine.append(s)
     print(f"part {a.shard}: {len(mine)} sources, {sum(len(by[s]) for s in mine)} events", flush=True)
+    failed = []
     stop_at = time.time() + a.minutes * 60
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "w") as fh, ProcessPoolExecutor(a.workers) as ex:
-        for f in as_completed([ex.submit(run_source, s, by[s], stop_at) for s in mine]):
-            sid, recs = f.result()
+        jobs = {ex.submit(run_source, s, by[s], stop_at): s for s in mine}
+        for f in as_completed(jobs):
+            try:
+                sid, recs = f.result()
+            except Exception as e:  # noqa: BLE001
+                failed.append(jobs[f])
+                print(f"source {jobs[f]} FAILED: {type(e).__name__}: {str(e)[:300]}", flush=True)
+                continue
             fh.writelines(json.dumps(r) + "\n" for r in recs)
             fh.flush()
             print(f"source {sid}: {dict(Counter(r['what'] for r in recs))} {sum(r['seconds'] for r in recs):.0f}s", flush=True)
+    if failed:
+        sys.exit(f"sources not read: {failed}")
 
 
 if __name__ == "__main__":
