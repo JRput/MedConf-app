@@ -108,7 +108,7 @@ _REG = re.compile(r"\bregist(?:er|ration)\b|\bearly[\s-]*bird\b|\bbook(?:ing)?s?
 _CLOSE = re.compile(r"\bdeadlines?\b|\bclos(?:e|es|ed|ing)\b|\bdue\b|\buntil\b|\btill\b|\bno\s+later\s+than\b|\blast\s+day\b|"
                     r"\b(?:submit\w*|submissions?|sent|received|entries|uploaded?)\b[^.]{0,80}\b(?:by|before)\b|\bends?\b|\bcut-?off\b", re.I)
 _OPEN = re.compile(r"\bopen(?:s|ed|ing)?\b(?!\s+(?:until|till))|\bstarts?\b|\blaunch|\bavailable\s+from\b|\bfrom\b\s*$", re.I)
-_EXTEND = re.compile(r"\bextend|\bextension\b|\bnew\s+deadline\b|\bnow\s*:\s*$", re.I)
+_EXTEND = re.compile(r"\bextend|\bextension\b|\bnew\s+deadline\b|\bnow\s*:\s*$|\bdeadline\s+is\s+now\s*$", re.I)
 _CLOSED_SAID = re.compile(
     r"\b(?:abstracts?|posters?|papers?|calls?)\b[^.?!]{0,80}\b(?:is|are|has|have)\b[^.?!]{0,12}\bclosed\b|"
     r"\babstract\s+(?:submissions?|calls?|portal)\s*(?:[:\-–—]\s*)?(?:now\s+)?closed\b|"
@@ -648,6 +648,8 @@ def read_abstracts(event: Dict[str, Any], pages: Sequence[Page], today: Optional
         said = ""                                                    # "opens on 1 December", and that day has passed
     if opens and (not res.deadline or opens[0].day < res.deadline):
         res.opens = opens[0].day
+    late_opens = {m.day for m in good if m.kind == OTHER and _LATE.search(m.line) and _OPEN.search(m.line) and not _CLOSE.search(m.line)}
+    late = [m for m in late if m.day not in late_opens] or late      # "late-breaking submission opens 16 February", said twice
     late = [m for m in late if not res.deadline or m.day > res.deadline]      # "a placeholder is required by the January 26 deadline"
     if late:
         res.late_breaking = late[0].day

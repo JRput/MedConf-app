@@ -152,10 +152,10 @@ def test_plain_deadline_label_never_removes_a_stored_date():
     assert what == "kept_unproven" and new["abstract_deadline"] == "2027-04-02"
 
 
-def _listed(*lines, name="Alpha Beta Congress 2027", start="2027-05-31"):
+def _listed(*lines, name="Alpha Beta Congress 2027", start="2027-05-31", url="https://ab.org/"):
     body = "".join(f"<p>{x}</p>" for x in lines)
     return R.read_abstracts({"conference_name": name, "start_date": start},
-                            [R.Page("https://ab.org/", f"<title>{name}</title><h1>{name}</h1>{body}")], TODAY)
+                            [R.Page(url, f"<title>{name}</title><h1>{name}</h1>{body}")], TODAY)
 
 
 def test_list_with_a_vague_date_keeps_labels_with_their_dates():
@@ -174,3 +174,9 @@ def test_dates_above_labels_out_of_order():
                 "July 18-21, 2027", "Annual AAIC conference", "Jan. 11, 2027", "Abstract submissions close (general deadline)",
                 "Feb. 9, 2027", "Award nominations close (extended ISTAART deadline)", "July 22, 2027", "AAIC For All: Clinicians", start="2027-07-18")
     assert r.deadline == date(2027, 1, 11)
+
+
+def test_extension_news_uses_the_new_deadline_not_the_day_of_the_news():
+    r = _listed("Abstract Submission Deadline Extended", "Oct 28, 2026", "We have extended the abstract submission. The deadline is now November 6, 2026 at 23.59 CET.",
+                "Late breaking submission opens: February 16, 2027", "Late breaking abstracts February 16, 2027", "Late breaking submission closes: March 1, 2027", url="https://ab.org/abstracts/")
+    assert (r.deadline, r.late_breaking) == (date(2026, 11, 6), date(2027, 3, 1))
