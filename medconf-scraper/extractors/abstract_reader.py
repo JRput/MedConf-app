@@ -69,7 +69,7 @@ class AbstractRead:
         if self.status == "not_open_yet" and self.opens:
             note = f"Abstract submission opens {_say(self.opens)}"
         elif self.status == "open" and not self.deadline:
-            note = "Abstract submission is open; the organiser has not published a deadline"
+            note = "Abstract submission is open; see the organiser's page for the deadline"
         elif self.status == "closed" and not self.deadline:
             note = "Abstract submission is closed"
         if self.late_breaking and (self.deadline or self.status in ("open", "closed")):
