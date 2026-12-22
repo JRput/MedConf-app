@@ -126,7 +126,7 @@ _WEEKDAY = re.compile(r"\b(mon|tue|wed|thu|fri|sat|sun)(?:s|nes|rs|ur)?(?:day)?\
 _WD = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
 _YEAR = re.compile(r"\b(20\d\d)\b")
 _CONNECT = re.compile(r"^\W*(?:\d{1,2}[:.]\d{2}\s*(?:am|pm)?\s*)?(?:\(?[A-Z]{2,5}\)?\s*)?\W*(?:-|–|—|to|until|till|through|and)\s*(?:\w+day,?\s*)?$", re.I)
-_FILLER = re.compile(r"(?i)\b(?:\d{1,2}[:.]\d{2}\s*(?:am|pm)?|\d{1,2}\s*(?:am|pm)|midnight|noon|cet|cest|gmt|bst|utc|est|edt|et|pst|pt|hrs?|"
+_FILLER = re.compile(r"(?i)\b(?:mon|tues?|wed|thur?s?|fri|sat|sun)\b|\b(?:\d{1,2}[:.]\d{2}\s*(?:am|pm)?|\d{1,2}\s*(?:am|pm)|midnight|noon|cet|cest|gmt|bst|utc|est|edt|et|pst|pt|hrs?|"
                      r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|the|at|on|time|local|central|european|eastern|pacific)\b")
 
 
@@ -428,7 +428,8 @@ def _headed_dates(lines: Sequence[str], heads: Dict[str, int], i: int) -> Option
             break
         j = k
     if j and lines[j - 1] in heads:
-        return False
+        # "IMPORTANT DATES / FEB 24 / Abstract Submission Deadline / MAR 29 / ...": the heading above names the list, not the date
+        return bool(j + 1 < len(lines) and lines[j + 1] in heads and _kind_of(lines[j + 1])[0] and not _kind_of(lines[j - 1])[0])
     if j == i and j and _kind_of(lines[j - 1])[0]:
         return None                                                  # one date under a plain label; the next heading is a new topic
     return True if j + 1 < len(lines) and lines[j + 1] in heads else None
@@ -437,7 +438,7 @@ def _headed_dates(lines: Sequence[str], heads: Dict[str, int], i: int) -> Option
 _VAGUE_DATE = re.compile(
     r"(?i)^\W*(?:(?:from|by|in|until|early|mid|late|beginning|start|end|middle|to|of|the|autumn|spring|summer|winter|q[1-4]|"
     r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|"
-    r"20\d\d)\b[\s.,/–-]*)+\W*$|^\W*(?:tb[acd]|to\s+be\s+(?:announced|confirmed))\W*$")
+    r"20\d\d|\d{1,2}(?:st|nd|rd|th)?)\b[\s.,/–-]*)+\W*$|^\W*(?:tb[acd]|to\s+be\s+(?:announced|confirmed))\W*$")
 
 
 def _date_first(lines: Sequence[str], i: int) -> bool:

@@ -210,3 +210,18 @@ def test_early_registration_deadline_named_two_lines_below():
 ])
 def test_dates_of_the_main_call(lines, want):
     assert _listed(*lines, url="https://ab.org/abstracts/").deadline == want
+
+
+def test_list_that_ends_with_from_a_date():
+    r = _listed("15 October 2026", "is not a key date but a sentence about something else", "Registration and abstract submission open", "1 March 2027",
+                "Abstract submission deadline", "10 May 2027", "Notification of abstract acceptance", "15 June 2027", "Early-bird registration deadline",
+                "30 June 2027", "Standard / late registration", "From 1 July 2027", start="2027-09-22")
+    assert r.deadline == date(2027, 5, 10)
+
+
+def test_heading_over_a_list_of_dates_and_heading_labels():
+    html = ("<title>Alpha Beta Congress 2027</title><h2>IMPORTANT DATES</h2><p>FEB 24, 2027 (Wed)</p><h4>Abstract Submission Deadline</h4>"
+            "<p>MAR 29, 2027 (Mon)</p><h4>Abstract Notifications</h4><p>APR 5, 2027 (Mon)</p><h4>Late-Breaking Abstract Submission Opens</h4>"
+            "<p>APR 12, 2027 (Mon)</p><h4>Late-Breaking Abstract Submission Closes</h4>")
+    r = R.read_abstracts({"conference_name": "Alpha Beta Congress 2027", "start_date": "2027-06-03"}, [R.Page("https://ab.org/", html)], TODAY)
+    assert (r.deadline, r.late_breaking) == (date(2027, 2, 24), date(2027, 4, 12))
