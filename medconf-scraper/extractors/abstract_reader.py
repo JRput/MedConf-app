@@ -433,24 +433,33 @@ def _headed_dates(lines: Sequence[str], heads: Dict[str, int], i: int) -> Option
     return True if j + 1 < len(lines) and lines[j + 1] in heads else None
 
 
+_VAGUE_DATE = re.compile(
+    r"(?i)^\W*(?:(?:from|by|in|until|early|mid|late|beginning|start|end|middle|to|of|the|autumn|spring|summer|winter|q[1-4]|"
+    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|"
+    r"20\d\d)\b[\s.,/–-]*)+\W*$|^\W*(?:tb[acd]|to\s+be\s+(?:announced|confirmed))\W*$")
+
+
 def _date_first(lines: Sequence[str], i: int) -> bool:
     """In the list of bare dates and labels around line i, does each date stand ABOVE its label? Judged from how the list
-    begins: walk up while dates and short labels alternate."""
+    begins and ends: walk up and down while dates ("End of February 2027" counts as one) and short labels alternate."""
+    def dated(k: int) -> bool:
+        return bool(_bare(lines[k]) or (len(lines[k]) <= 40 and _VAGUE_DATE.match(lines[k])))
+
     j = i
-    while j - 2 >= 0 and _bare(lines[j - 2]) and not _bare(lines[j - 1]) and len(lines[j - 1]) < 200:
+    while j - 2 >= 0 and dated(j - 2) and not dated(j - 1) and len(lines[j - 1]) < 200:
         j -= 2
     above = lines[j - 1] if j else ""
     below = lines[i + 1] if i + 1 < len(lines) else ""
-    if not below or _bare(below):
+    if not below or dated(i + 1):
         return False
-    k_above, k_below = _kind_of(above)[0], _kind_of(below)[0]
+    k_above, k_below = _kind_of(above)[0] if len(above) <= 150 else None, _kind_of(below)[0]
     if k_above and not k_below:
         return False
     if k_below and not k_above:
         return True
     # both speak: the last date of the list decides (a label below it = date first; nothing below it = label first)
     k = i
-    while k + 2 < len(lines) and _bare(lines[k + 2]) and not _bare(lines[k + 1]):
+    while k + 2 < len(lines) and dated(k + 2) and not dated(k + 1):
         k += 2
     tail = lines[k + 1] if k + 1 < len(lines) else ""
     return bool(_kind_of(tail)[0]) and len(tail) < 200 and j < k

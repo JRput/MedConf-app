@@ -150,3 +150,27 @@ def test_plain_deadline_label_never_removes_a_stored_date():
     what, new = S.decide({"abstract_open": True, "abstract_deadline": "2027-04-02", "abstract_deadline_note": None, "start_date": "2027-05-28"},
                          R.read_abstracts(ev, [p], TODAY), True, TODAY)
     assert what == "kept_unproven" and new["abstract_deadline"] == "2027-04-02"
+
+
+def _listed(*lines, name="Alpha Beta Congress 2027", start="2027-05-31"):
+    body = "".join(f"<p>{x}</p>" for x in lines)
+    return R.read_abstracts({"conference_name": name, "start_date": start},
+                            [R.Page("https://ab.org/", f"<title>{name}</title><h1>{name}</h1>{body}")], TODAY)
+
+
+def test_list_with_a_vague_date_keeps_labels_with_their_dates():
+    r = _listed("Key Dates", "Abstract Submission Opens", "13 October 2026", "Abstract Submission Deadline", "Tuesday, 19 January 2027 midnight CET (23:59)",
+                "Abstract Notifications*", "End of February 2027", "Late-Breaking Abstract Submission Opens", "16 March 2027",
+                "Late-Breaking Abstract Submission deadline", "30 March 2027 (23:59, CEST)", "Late-Breaking Abstract Notifications*", "Mid to end of April 2027",
+                "* dates may shift")
+    assert (r.deadline, r.late_breaking) == (date(2027, 1, 19), date(2027, 3, 30))
+
+
+def test_dates_above_labels_out_of_order():
+    r = _listed("AAIC will consider late-breaking abstracts in March for research that is not finished by the January deadline; see the abstracts page for the "
+                "rules that apply to the submission of these abstracts.",
+                "Nov. 17, 2026", "Abstract submissions open", "Jan. 18, 2027", "Abstract submissions close (extended deadline for ISTAART members)",
+                "March 2027", "Registration opens", "Jan. 5, 2027", "Award nominations open", "Feb. 5, 2027", "Award nominations close (general deadline)",
+                "July 18-21, 2027", "Annual AAIC conference", "Jan. 11, 2027", "Abstract submissions close (general deadline)",
+                "Feb. 9, 2027", "Award nominations close (extended ISTAART deadline)", "July 22, 2027", "AAIC For All: Clinicians", start="2027-07-18")
+    assert r.deadline == date(2027, 1, 11)

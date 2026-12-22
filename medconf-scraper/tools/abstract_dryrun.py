@@ -162,7 +162,7 @@ def run_source(sid, rows, stop_at):
 def leftover(rec):
     """Events the reader could not settle: a conflict or an untrusted date, a stored date it cannot find, or abstract dates
     on the page without a result. These, and only these, go to the Haiku test."""
-    return bool(rec.get("held")) or rec["what"] in ("removed", "kept_conflict", "kept_past", "kept_unproven") \
+    return bool(rec.get("held")) or rec["what"] in ("added", "changed", "removed", "kept_conflict", "kept_past", "kept_unproven") \
         or (rec["status"] in ("none", "open") and not rec["new"].get("abstract_deadline")
             and (rec["status"] == "open" or any(m[1] in ("deadline", "other", "notification") for m in rec["mentions"])))
 
